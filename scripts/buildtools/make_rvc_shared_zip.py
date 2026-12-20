@@ -1,5 +1,5 @@
 """Pack what every imported RVC voice shares, for the "rvc-voices" GitHub release
-(modules/voice-import: convert.py --download-rvc fetches it, rvc.py runs it).
+(addons/voice-import: convert.py --download-rvc fetches it, rvc.py runs it).
 
     python scripts/buildtools/make_rvc_shared_zip.py --contentvec <folder> --rvc <checkout>
                                                      --licenses <file> [--out dist]
@@ -19,7 +19,7 @@ Makes <out>/rvc-voices/rvc-shared.zip:
 - rvc_code/infer/module/*.py: RVC's model code, for exporting a .pth (rvc_export.py)
 - LICENSES.txt
 
-Then put the zip's SHA-256 and size in modules/voice-import/convert.py (RVC_SHA,
+Then put the zip's SHA-256 and size in addons/voice-import/convert.py (RVC_SHA,
 RVC_BYTES) and upload it to the "rvc-voices" release.
 """
 from __future__ import annotations

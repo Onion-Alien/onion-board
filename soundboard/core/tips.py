@@ -14,7 +14,7 @@ _user32 = None   # (user32, MONITORINFO), set up once: see _api
 
 def _api():
     """user32 and the MONITORINFO struct, made once. fullscreen_in_front runs every
-    2 s (control/adminfront.py): made on each call, every call left a new struct class
+    2 s (control/hotkeys/adminfront.py): made on each call, every call left a new struct class
     behind for good (ctypes keeps the pointer type it makes for each one), ~1,000
     Python objects a minute for as long as the app ran."""
     global _user32

@@ -14,19 +14,30 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# The test files sit in folders by area (tests/engine, tests/ui, ...) and import each other and
+# the helpers in this folder by their bare name (`from test_mainwindow import window`): every
+# folder goes on sys.path here, before a test file is imported. After the repo root and the
+# standard library, so a folder named like a real package (tests/engine, tests/site) can
+# never stand in for it. golden/ holds data, not code.
+for _area in sorted(Path(__file__).resolve().parent.iterdir()):
+    if _area.is_dir() and _area.name not in ("golden", "__pycache__"):
+        if str(_area) in sys.path:
+            continue
+        sys.path.append(str(_area))
+
 # Off Windows (Linux, macOS) Windows' registry and DLLs are stood in for, so the app
 # imports, and tests marked `windows` are skipped (tests/offwindows.py).
 import offwindows  # noqa: E402
 
 offwindows.install()
 
-# Garbage collection on the main thread only, as in the app (soundboard.core.uigc): a
+# Garbage collection on the main thread only, as in the app (soundboard.core.runtime.uigc): a
 # collection on a test server's or the relay's thread freed a leftover Qt object with
 # a running timer there, and its next tick crashed the worker (access violation).
 # The same for what a finished thread lets go of (its target, often a tab's method).
 import gc  # noqa: E402
 
-from soundboard.core import uigc  # noqa: E402
+from soundboard.core.runtime import uigc  # noqa: E402
 
 gc.disable()
 uigc.hand_threads_to_ui()
@@ -104,7 +115,7 @@ if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
 # scripts/buildtools/build_engine.py; pytest_configure builds it when it's missing). Its
 # lanes never reach a real device: one opened for an output plays on miniaudio's null
 # device, and tests read what a lane mixes by pulling it (tests/enginemix.py).
-from soundboard.audio import nativeengine as _nativeengine  # noqa: E402
+from engine.playback import nativeengine as _nativeengine  # noqa: E402
 
 if (os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1"
         and not hasattr(_nativeengine.NativeEngine.open, "__wrapped__")):
@@ -197,10 +208,10 @@ def _build_the_engine():
     if "PYTEST_XDIST_WORKER" in os.environ:
         return
     import subprocess
-    from soundboard.audio import nativedsp
+    from engine.dsp import nativedsp
     for built, name, src in ((_nativeengine._path(), "build_engine.py", "engine"),
                              (nativedsp._path(), "build_dsp.py", "dsp")):
-        sources = [f for f in (ROOT / "native" / src).rglob("*") if f.is_file()]
+        sources = [f for f in (ROOT / "engine" / "native" / src).rglob("*") if f.is_file()]
         if built.is_file() and all(f.stat().st_mtime <= built.stat().st_mtime
                                    for f in sources):
             continue
@@ -298,11 +309,11 @@ def qapp():
     app.setStyle(wheelguard.AppStyle("Fusion"))   # as the app sets it (app.main)
     wheelguard.TIP_DELAY = 0   # tests ask for tooltips at once; test_tooltip_wait checks it
     if not app.styleSheet():   # the app's theme and font, as the window applies them:
-        from soundboard.ui.kit import theme  # without it a worker's first tests measured
+        from soundboard.ui.kit.appearance import theme  # without it a worker's first tests measured
         from soundboard.sounds.library import Config  # text in Qt's plain font, and the
         theme.apply(app, Config().theme)   # ones after a window in the app's
     if not hasattr(app, "_collector"):   # collects while a test spins the event loop
-        from soundboard.core.uigc import UiCollector
+        from soundboard.core.runtime.uigc import UiCollector
         app._collector = UiCollector(parent=app, freeze=False, quiet_ms=0)   # (every 100 ms)
     return app
 
@@ -333,7 +344,7 @@ def _a_fresh_native_engine():
         from enginemix import fresh_lanes
         fresh_lanes(n)
     _nativeengine._TRIED, _nativeengine._ONE = True, n
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     real_init = Engine.__init__
 
     made = []
@@ -359,7 +370,7 @@ def _a_fresh_native_engine():
 def _limited_themes_on_offer(monkeypatch):
     """Today is pinned inside every limited-edition theme's offer, so the tests that
     go through every theme still find them once the real offer has ended."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     if theme.LIMITED:
         day = min(theme.LIMITED.values())
         monkeypatch.setattr(theme, "_today", lambda: day)
@@ -369,7 +380,7 @@ def _limited_themes_on_offer(monkeypatch):
 def _memory_never_full(monkeypatch):
     """The usage count waits while the PC is short of memory: a test runner that is
     would quietly send nothing, so no load counts as full here (test_usage sets it)."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     monkeypatch.setattr(usage, "MEMORY_FULL", 101)
 
 
@@ -379,7 +390,7 @@ def _a_private_network(request, monkeypatch):
     the tests run it) is on none: a Private one, unless a test says otherwise."""
     if request.node.get_closest_marker("real_network_kind"):
         return
-    from soundboard.online import netcategory
+    from soundboard.online.network import netcategory
     monkeypatch.setattr(netcategory, "category", lambda ip: netcategory.PRIVATE)
 
 
@@ -387,7 +398,7 @@ def _a_private_network(request, monkeypatch):
 def _sounds_sorted_into_folders(monkeypatch):
     """Each test starts with the Sounds folder choices at their defaults: a window test
     that picks All in one folder (set_option) changes them for the whole process."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "ORGANIZE_BY_SOURCE", True)
     monkeypatch.setattr(files, "OWN_FOLDERS", set())
 
@@ -398,7 +409,7 @@ def _no_engine_failure_left_over(monkeypatch):
     for the rest of the run, so every window made later put up "The audio engine didn't
     start" 1.5 s in, in front of whatever that test was checking (test_engine_card sets
     it)."""
-    from soundboard.audio import nativeengine
+    from engine.playback import nativeengine
     monkeypatch.setattr(nativeengine, "_WHY", None)
 
 
@@ -408,7 +419,7 @@ def _no_connection_failure_left_over():
     "couldn't reach the site" through Tor or a proxy is shown as that reason: one an
     earlier test in the same worker left ("YouTube is switched off") would turn up in
     the next test's error."""
-    netconfig = sys.modules.get("soundboard.online.netconfig")
+    netconfig = sys.modules.get("soundboard.online.network.netconfig")
     if netconfig is not None:
         netconfig._last_failure = (0.0, "")
 
@@ -418,10 +429,10 @@ def _splash_act_back_after():
     """splash.show() picks this launch's act at random, now and then a rare one with a
     taller card: a test that showed the splash puts the act before back, or the splash
     tests after it in the same worker drew a rare launch's card."""
-    splash = sys.modules.get("soundboard.ui.bun.splash")
+    splash = sys.modules.get("soundboard.ui.bun.brand.splash")
     before = None if splash is None else splash._show
     yield
-    splash = sys.modules.get("soundboard.ui.bun.splash")
+    splash = sys.modules.get("soundboard.ui.bun.brand.splash")
     if splash is not None:   # (first imported in the test: the module's own default)
         splash._show = before if before is not None else splash.splashacts.Show()
 
@@ -431,11 +442,11 @@ def _theme_back_after():
     """A test that switched the app's theme (Comic Sans, a highlight colour, textures)
     puts the one before back: the theme is the whole process's, and the tests after it
     that read it without a window of their own (theme.stylesheet(), T) drew in it."""
-    theme = sys.modules.get("soundboard.ui.kit.theme")
+    theme = sys.modules.get("soundboard.ui.kit.appearance.theme")
     before = None if theme is None else (theme.current_name, theme.live_override,
                                          theme.textures_on)
     yield
-    theme = sys.modules.get("soundboard.ui.kit.theme")
+    theme = sys.modules.get("soundboard.ui.kit.appearance.theme")
     if theme is None or before is None:
         return
     if (theme.current_name, theme.live_override, theme.textures_on) == before:
@@ -548,13 +559,13 @@ def _never_touch_real_appdata(monkeypatch, tmp_path):
     # modules that took their own copy of APP_DIR at import: app.py's commands set up
     # the log there, and a test of one sent every later test's log lines (and crash
     # reports) into the developer's real onionboard.log
-    for mod in ("soundboard.core.app", "soundboard.core.updates"):
+    for mod in ("soundboard.core.app", "soundboard.core.upkeep.updates"):
         m = sys.modules.get(mod)
         if m is not None and Path(m.APP_DIR).is_relative_to(real):
             monkeypatch.setattr(m, "APP_DIR", tmp_path / "guard" / "app_dir")
     # ...and a test that first imports soundboard.core.app in its own body gets the real
     # folder (the loop above ran before): applog.setup itself never takes it in a test
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     real_setup = applog.setup
 
     def setup(app_dir, *a, **k):
@@ -584,9 +595,9 @@ def _keep_the_test_logging():
 
 @pytest.fixture(autouse=True)
 def _never_touch_the_real_mic(monkeypatch, tmp_path):
-    """Straight into my mic (soundboard.mic.directmic): no test writes the real shared file
+    """Straight into my mic (engine.mic.directmic): no test writes the real shared file
     the mic effect reads, runs the admin step, or sees this PC's own install or mics."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
 
     def no_admin(*_a, **_k):
         raise AssertionError("a test tried to run the mic effect's admin step")
@@ -606,8 +617,8 @@ def _never_touch_the_real_mic(monkeypatch, tmp_path):
     monkeypatch.setattr(directmic, "GG_PROPS", tmp_path / "guard" / "coreProps.json")
     monkeypatch.setattr(directmic, "_unmark", lambda paths: None)
     monkeypatch.setattr(directmic, "_marked", lambda path: False)
-    # nor its mic helper (soundboard.mic.michelper): no real Program Files, task or queue
-    from soundboard.mic import michelper
+    # nor its mic helper (engine.mic.michelper): no real Program Files, task or queue
+    from engine.mic import michelper
 
     def no_task(*_a, **_k):
         raise AssertionError("a test tried to use Windows' Task Scheduler")
@@ -624,19 +635,19 @@ def _never_touch_the_real_mic(monkeypatch, tmp_path):
 @pytest.fixture(autouse=True)
 def _never_watch_the_real_front_window(monkeypatch):
     """No test looks at this PC's window in front for games run as admin
-    (soundboard.control.adminfront): a full-screen admin program here would put a notice in it.
-    tests/test_adminfront.py drives the check with fakes."""
-    from soundboard.control import adminfront
+    (soundboard.control.hotkeys.adminfront): a full-screen admin program here would put a
+    notice in it. tests/control/test_adminfront.py drives the check with fakes."""
+    from soundboard.control.hotkeys import adminfront
     monkeypatch.setattr(adminfront.Watcher, "start", lambda self: False)
 
 
 @pytest.fixture(autouse=True)
 def _never_read_the_real_discord(monkeypatch, tmp_path):
-    """Discord's voice settings (soundboard.mic.discordcfg) come from an empty folder: the
-    developer's own Discord must not put a banner in a test or a screenshot. Tests
+    """Discord's voice settings (soundboard.features.setup.discordcfg) come from an empty
+    folder: the developer's own Discord must not put a banner in a test or a screenshot. Tests
     write a fake store under discordcfg._appdata() when they need one. Nor is it ever
     written to (discordtalk), and no Discord helper process is started."""
-    from soundboard.mic import discordcfg, discordtalk
+    from soundboard.features.setup import discordcfg, discordtalk
     root = tmp_path / "guard" / "discord-appdata"
     monkeypatch.setattr(discordcfg, "_appdata", lambda: root)
     monkeypatch.setattr(discordtalk, "start_helper", lambda *a, **k: False)
@@ -647,8 +658,8 @@ def _pictures_load_at_once(monkeypatch):
     """Pad pictures are read on a worker thread in the app (thumbs.LOAD_ASYNC); tests
     that check pictures and their caches get them at once, so a grab shows them. The
     tests of the worker itself turn it back on."""
-    from soundboard.sounds import thumbs
-    from soundboard.ui.voice import art
+    from soundboard.sounds.boards import thumbs
+    from soundboard.ui.kit.visuals import art
     monkeypatch.setattr(thumbs, "LOAD_ASYNC", False, raising=False)
     monkeypatch.setattr(art, "LOAD_ASYNC", False, raising=False)
 
@@ -669,7 +680,7 @@ def _never_count_for_real(monkeypatch):
     events riding on it) would land in the project's real stats. Tests that send one
     point usage.ENDPOINT at their own stand-in server; anything else that slips
     through (a test faking sys.frozen that builds a window) hits a closed local port."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     monkeypatch.setattr(usage, "ENDPOINT", f"http://127.0.0.1:{closed_port()}/v2/events")
 
 
@@ -686,7 +697,7 @@ def _never_write_the_real_event_log(monkeypatch):
     """An admin step that stops before its log (exit code 5) says why in Windows'
     Application event log (micadmin.event): never this PC's, from a test. Its lines would
     show in the developer's own mic logs for a week."""
-    from soundboard.mic import micadmin
+    from engine.mic import micadmin
     monkeypatch.setattr(micadmin, "event", lambda text: None)
 
 
@@ -694,7 +705,7 @@ def _never_write_the_real_event_log(monkeypatch):
 def _never_update_for_real(monkeypatch, tmp_path):
     """The update check is on by default: no test asks GitHub, downloads an installer
     into %APPDATA% or runs one. Tests fake the parts they exercise."""
-    from soundboard.core import updates
+    from soundboard.core.upkeep import updates
 
     def offline(*_a, **_k):
         raise OSError("tests don't go online")
@@ -713,7 +724,7 @@ def _never_update_ai_voices_by_itself(monkeypatch):
     """A downloaded language's voice updates AI voices by itself (a real pip install
     into the add-on's folder). Tests that make every add-on look installed would start
     one for real: here it never starts. Its own test fakes the panel's update_for."""
-    from soundboard.ui.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     monkeypatch.setattr(AiVoicePanel, "update_for", lambda self, note: False)
 
 
@@ -725,7 +736,7 @@ def NO_SPAWN(run):
 def _never_send_a_mic_log(monkeypatch):
     """A mic set-up test that turns the count on (usage.enabled) made the app send its
     log for real: the sending thread outlived the test's fakes. No test starts it."""
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     monkeypatch.setattr(micreport, "_spawn", NO_SPAWN)
 
 
@@ -736,7 +747,8 @@ def _never_use_the_real_store(monkeypatch):
     Tests that need other answers fake store._request or net.urlopen themselves."""
     import io
 
-    from soundboard.online import net, store
+    from soundboard.online.network import net
+    from soundboard.online.services import store
     real = net.urlopen
 
     class Empty(io.BytesIO):
@@ -760,7 +772,7 @@ def _no_animal_call_downloads(monkeypatch):
     test, which hands it the calls it wants instead. They count as in (a picked voice
     goes on at once, playing its made-up stand-in) unless the test waits for them
     (test_voice_download_first.py)."""
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     monkeypatch.setattr(critters, "fetch", lambda kind: None)
     monkeypatch.setattr(critters, "_calls", {})
     monkeypatch.setattr(critters, "state", lambda kinds: critters.READY)
@@ -772,30 +784,30 @@ def _test_servers_stand_in_for_the_internet(monkeypatch, request):
     internet hosts, so the relay's NEVER_THIS_PC refusal is off unless a test asks for
     it with @pytest.mark.real_this_pc."""
     if request.node.get_closest_marker("real_this_pc") is None:
-        from soundboard.online import net
+        from soundboard.online.network import net
         monkeypatch.setattr(net, "NEVER_THIS_PC", frozenset())
 
 
 @pytest.fixture(autouse=True)
 def _switches_back_on():
-    """Settings > Privacy & security's switches (soundboard.online.net) are process-wide: a
+    """Settings > Privacy & security's switches (soundboard.online.network.net) are process-wide: a
     test that switches something off doesn't leave it off for the next one."""
     yield
-    from soundboard.online import net
+    from soundboard.online.network import net
     net.configure_features()
 
 
 @pytest.fixture(autouse=True)
 def _data_prefs_back_to_default(monkeypatch):
-    """Settings > Data & quality (soundboard.online.quality.current) is process-wide too: a
+    """Settings > Data & quality (soundboard.online.network.quality.current) is process-wide too: a
     test that turns on Low data mode doesn't leave the next one without thumbnails."""
-    quality = sys.modules.get("soundboard.online.quality")
+    quality = sys.modules.get("soundboard.online.network.quality")
     if quality is not None:
         monkeypatch.setattr(quality, "current", quality.Prefs())
 
 
 class NoMidi:
-    """soundboard.control.midi's winmm backend with no devices: tests never open the
+    """soundboard.control.hotkeys.midi's winmm backend with no devices: tests never open the
     developer's real MIDI controllers (a DAW may be using them)."""
     def __init__(self):
         self.on_message = self.on_closed = lambda *_: None
@@ -812,11 +824,11 @@ class NoMidi:
 
 @pytest.fixture(autouse=True, scope="session")
 def _never_look_at_the_real_foreground():
-    """The main window asks which game is in front (soundboard.mic.voicesdk) to suggest a
+    """The main window asks which game is in front (engine.mic.voicesdk) to suggest a
     Who's listening mode: in tests nothing is, whatever the developer is playing.
     For the whole session: test windows outlive their test, timers and all."""
-    from soundboard.audio import appaudio
-    from soundboard.mic import voicesdk
+    from engine.capture import appaudio
+    from engine.mic import voicesdk
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(voicesdk, "foreground_process", lambda: (0, ""))
         # ...nor whether it fills the screen (no tip during a game, soundboard.core.tips)
@@ -833,7 +845,7 @@ def _never_look_at_the_real_foreground():
 
 @pytest.fixture(autouse=True)
 def _never_touch_real_midi(monkeypatch):
-    from soundboard.control import midi
+    from soundboard.control.hotkeys import midi
     monkeypatch.setattr(midi, "WinMM", NoMidi)
 
 
@@ -842,14 +854,14 @@ def _never_touch_real_autostart(monkeypatch):
     """Building a MainWindow re-points an existing "start with Windows" entry at this
     copy of the app; in tests that would rewrite the developer's real Run key. Tests
     that exercise autostart put their own fake winreg in."""
-    from soundboard.core import autostart
+    from soundboard.core.startup import autostart
     monkeypatch.setattr(autostart, "winreg", None)
 
 
 @pytest.fixture(autouse=True)
 def _never_touch_real_mictest(monkeypatch):
     """The setup guide saves its mic test's result in the real HKCU on closing."""
-    from soundboard.mic import mictest
+    from soundboard.features.setup.wizard import mictest
     monkeypatch.setattr(mictest, "winreg", None)
 
 
@@ -875,7 +887,7 @@ def own_time(monkeypatch, module, **fakes):
 
 def us_key_char(vk: int) -> str:
     """winkeys.key_char on a US keyboard layout, whatever layout this PC has."""
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     us = {winkeys.VK[k]: k for k in (";", "=", ",", "-", ".", "/", "`", "[", "\\", "]", "'")}
     return us.get(vk) or (chr(vk) if 0x30 <= vk <= 0x5A else "")
 
@@ -884,7 +896,7 @@ def us_key_char(vk: int) -> str:
 def _us_keyboard_layout(monkeypatch):
     """Key labels and the overlay key's layout check read the PC's keyboard layout;
     tests see a US one wherever they run."""
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     monkeypatch.setattr(winkeys, "key_char", us_key_char)
 
 
@@ -895,7 +907,7 @@ def _fail_on_swallowed_exceptions(monkeypatch):
     the user would get the crash dialog. Collect them and fail the test instead."""
     import threading
 
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     seen = []
     monkeypatch.setattr(sys, "excepthook", lambda t, v, tb: seen.append((t, v, tb)))
     monkeypatch.setattr(threading, "excepthook",
@@ -987,7 +999,7 @@ def _no_unanswered_modals(monkeypatch):
     """A modalframe.confirm / ask_text / ask_choice / notice nobody answered would wait in
     exec() forever and take its xdist worker down ("node down"). It fails at once instead,
     naming the helper and its title; answer it on purpose with `modal_answers`."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
 
     def unanswered(dlg):
         raise RuntimeError(f"modalframe.{dlg.kind}({dlg.windowTitle()!r}) opened in a test "
@@ -999,7 +1011,7 @@ def _no_unanswered_modals(monkeypatch):
 @pytest.fixture
 def modal_answers(monkeypatch):
     """Answer the shared small modals on purpose (see ModalAnswers)."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     answers = ModalAnswers()
     monkeypatch.setattr(modalframe, "_opened", answers.opened)
     return answers
@@ -1009,7 +1021,7 @@ def modal_answers(monkeypatch):
 def _never_change_real_device_formats(monkeypatch):
     """The cable check reads and sets Windows device formats. Tests see a cable that's
     already fine and can never change a real device's format."""
-    from soundboard.mic import cableformat
+    from engine.mic import cableformat
     monkeypatch.setattr(cableformat, "cable_ends", lambda names_hint=None: [])
     monkeypatch.setattr(cableformat, "set_rate", lambda end, rate=cableformat.RATE: False)
 
@@ -1031,7 +1043,7 @@ def _no_windows_speech(request, monkeypatch):
     whole suite crawl. Only the speech tests talk to it (or their own fake)."""
     if request.node.module.__name__.rsplit(".", 1)[-1] == "test_speech":
         return
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
 
 
@@ -1039,8 +1051,8 @@ def _no_windows_speech(request, monkeypatch):
 # after the test as the app stops it when the tab goes: freed while that thread was
 # still handing it something, it crashed the test worker a few tests later (access
 # violation / abort, about 1 run in 100). (module, class, method that stops it)
-_STOP_AFTER_TEST = (("soundboard.online.radio", "RadioPlayer", "shutdown"),
-                    ("soundboard.ui.apps.approw", "_Lister", "stop"))
+_STOP_AFTER_TEST = (("soundboard.features.radio.radio", "RadioPlayer", "shutdown"),
+                    ("soundboard.features.apps.approw", "_Lister", "stop"))
 
 
 @pytest.fixture(autouse=True)
@@ -1122,7 +1134,7 @@ def _ffmpeg_works(monkeypatch):
     ffmpeg: it works, version 7.1. And no test ever runs the real winget or downloads
     FFmpeg: both steps of ffmpegget.fix fail at once unless a test fakes them. Tests of
     a missing or broken one patch ``ffmpegget.check`` / ``ffmpegget._check`` themselves."""
-    from soundboard.online import ffmpegget
+    from soundboard.online.tools import ffmpegget
     works = ffmpegget.Health(ffmpegget.OK, "7.1", "ffmpeg.exe")
 
     def check():

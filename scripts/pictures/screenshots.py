@@ -39,10 +39,11 @@ import soundfile as sf  # noqa: E402
 from PySide6.QtCore import QEventLoop  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from soundboard.audio import appaudio, engine  # noqa: E402
-from soundboard.core import autostart  # noqa: E402
+from engine.capture import appaudio  # noqa: E402
+from engine.playback import engine  # noqa: E402
+from soundboard.core.startup import autostart  # noqa: E402
 from soundboard.sounds import library  # noqa: E402
-from soundboard.control import winkeys  # noqa: E402
+from soundboard.control.hotkeys import winkeys  # noqa: E402
 
 winkeys.key_char = conftest.us_key_char   # hotkeys drawn as on a US keyboard
 
@@ -104,13 +105,13 @@ def fake_machine(tmp: Path):
         setattr(engine.Engine, setter, lambda self, n, _a=attr: setattr(self, _a, _Stream()))
     # straight into the mic, set up and live (the website shows it working, not this
     # PC's own state): on the made-up mic, its effect running, nothing to fix
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     directmic.status = lambda mic_name=None: "ready"
     directmic.installed_on = lambda: ["{demo}"]
     directmic.endpoint_for = lambda name: "{demo}"
     engine.Engine.effect_alive = lambda self: True
     # this PC's own Discord settings stay out too (a warning bar would show them)
-    from soundboard.mic import discordcfg
+    from soundboard.features.setup import discordcfg
     discordcfg.read = lambda appdata=None: []
     discordcfg.signature = lambda appdata=None: ()
     engine.Engine.direct_apps = lambda self: 2
@@ -253,10 +254,11 @@ def main():
         print("saved", name)
 
     from soundboard import __version__
+    from soundboard.ui.kit import version
+    version.version_text = lambda: __version__   # as the installed app shows it (set before
+    # the window's modules, which take it by name, are imported)
     from soundboard.ui.window import mainwindow
-    from soundboard.ui.setup.setupwizard import SetupWizard
-
-    mainwindow.version_text = lambda: __version__   # as the installed app shows it
+    from soundboard.features.setup.wizard.setupwizard import SetupWizard
 
     w = mainwindow.MainWindow()
     w.soundctl._load_thread.join(15)

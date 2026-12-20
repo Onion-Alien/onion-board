@@ -14,18 +14,18 @@ import numpy as np
 from PySide6.QtGui import QGuiApplication
 from shiboken6 import isValid
 
-from soundboard.core import achievements
-from soundboard.sounds import thumbs
-from soundboard.audio.groove import Groove
-from soundboard.audio.sendfx import CEILING_DB
+from soundboard.core.community import achievements
+from soundboard.sounds.boards import thumbs
+from engine.dsp.groove import Groove
+from engine.dsp.sendfx import CEILING_DB
 from soundboard.i18n import _
 from soundboard.ui.kit import appstate
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.style.owl import OwlWidget
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
-from soundboard.ui.window.livedot import set_tab_live
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
+from soundboard.ui.window.tabs.livedot import set_tab_live
 from soundboard.win import covered
 
 if TYPE_CHECKING:
@@ -35,7 +35,7 @@ TICK_MS = 1000 // 24  # the UI timer while the window is on screen (meters, visu
 TICK_QUIET_MS = 100  # on screen with nothing moving: no sound, radio, recording or level
 TICK_IDLE_MS = 250   # ...and while it's in the tray, minimised or behind a game (stream
 #                      watchdog; appstate.BG_METER_MS, the other meters' pace behind a game)
-TICK_LITE_MS = 1000 // 15   # lite mode (ui/settings/lite.py): on screen and busy...
+TICK_LITE_MS = 1000 // 15   # lite mode (ui/kit/lite.py): on screen and busy...
 TICK_LITE_QUIET_MS = 200    # ...and quiet (the mic meters still follow, 5 times a second)
 LEVEL_FALL = 0.88     # what the levels keep a tick (at 24 a second: as fast a fall as 0.9 at 30)
 LEVEL_QUIET = 0.003  # a level below this (-50 dB) shows as nothing on the meters
@@ -157,7 +157,7 @@ class TickControl(Controller):
             elif mw.cfg.route == "mic" and mw.micctl._direct_health() != mw._direct_shown:
                 mw.statusctl._update_flow()
             mw.voice.poll()
-        if e.howl_stopped:   # the mic squealed through the speakers (soundboard.audio.howl)
+        if e.howl_stopped:   # the mic squealed through the speakers (engine.dsp.howl)
             e.howl_stopped = False
             mw._howl_stopped()
         playing = e.playing()

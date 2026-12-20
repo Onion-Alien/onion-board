@@ -1,4 +1,4 @@
-"""Check the mic effect's C++ (native/directmic/) without running it: g++ with extra
+"""Check the mic effect's C++ (engine/native/directmic/) without running it: g++ with extra
 warnings as errors, GCC's static analyzer, and cppcheck. Exit 0 = nothing found.
 
     .venv\\Scripts\\python scripts\\directmic\\check_directmic.py [--need-cppcheck]

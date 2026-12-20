@@ -6,36 +6,40 @@ lines in the files below.
 
 ## The files
 
+`soundboard/ui/bun/` is sorted by what a file does: `draw/` is his picture and its parts, `alive/` the
+animated widget, his acts beside window titles and Bun mode, `skits/` his idle skits, `games/` his games and
+their sounds, `pictures/` his pictures for single places in the app, `brand/` the logos and the start-up splash.
+
 | File | What it does |
 | --- | --- |
-| `soundboard/ui/bun/bunny.py` | `draw_bunny(p, rect, prop, **pose)`: one still picture of Bun on a 100 x 120 canvas. Everything else calls this. Also `bunny_image` / `bunny_pixmap` for static pictures (with `ROOM_TOP` above him and `ROOM_SIDE` either side: an upright ear and a wide collar reach past his canvas). |
+| `soundboard/ui/bun/draw/bunny.py` | `draw_bunny(p, rect, prop, **pose)`: one still picture of Bun on a 100 x 120 canvas. Everything else calls this. Also `bunny_image` / `bunny_pixmap` for static pictures (with `ROOM_TOP` above him and `ROOM_SIDE` either side: an upright ear and a wide collar reach past his canvas). |
 | `soundboard/style/bunnyfit.py` | His outfit per theme (`OUTFITS`) and the pieces' drawing (`PIECES`), in layers `draw_bunny` calls between its own; his look per theme (`LOOKS`: fur, floppy ears, extras). |
-| `soundboard/ui/bun/bunposes.py` | `POSES`: Bun's still poses for pop-ups (voices, game, server, make, share_sound, share_voice, picture, combine, repair, restore, radio, running, studio, desk, boombox), each a prop in his paws (`PAWS`, drawn by `draw_pose_prop`) and face keywords. Pass one as `ModalFrame(mascot="bun:radio")`. In use: running (closeask), repair (audiorecovery), game (chatguide's Game voice chat guide), combine (splicepanel), voices (voicepicker), radio (tabhelp Radio), server (voiceaddserver), make (aivoicebrowser, a new voice), share_sound (storeshare), share_voice (storevoices), picture (voicepics and voiceservers' picture pickers), restore (resetguide's Restore points), studio / desk / boombox (librarystep's three sound library choices: in a studio between big speakers, at a desk at home, out with a boombox; whole scenes, so `pose_pixmap` draws them as one picture at a tile's height). |
-| `soundboard/ui/bun/bunnywidget.py` | `BunnyWidget`: Bun alive. Bobs, blinks, flicks ears, idle fidgets (yawn, look round, foot tap), talks with the mic level, music notes, begging bubbles, naps, the click cheer, the build act (dives into a dust cloud, rummages, hammers a speaker together; the snap when it fails), Robo-Bun's version (gadget screen, sparks, LED pulse), the Pong dare (cross face, bat). Its `pose(now)` turns the clock into `draw_bunny`'s keywords plus his squash (`sx`, `sy`), lean (`angle`) and fade (`alpha`). |
-| `soundboard/ui/setup/setupshow.py` | `SetupShow(BunnyWidget)`: the mic set-up show (toolbox, speaker parts popping on, progress dots). |
-| `soundboard/ui/bun/scribebun.py` | `ScribeBunny`: the download bar's picture, Bun writing the tune on a scroll in a 56 x 59 slot. Caches pictures of him per pose in `_bun` and the last frame drawn. |
-| `soundboard/ui/bun/notebun.py` | `NoteBunny`: Send feedback's picture, by its heading: Bun in round glasses with a notebook, its cover to you, scribbling over its top as picks are ticked and words typed; on Send he shuts it, bows and a heart floats up. Its timer only runs while something moves. |
-| `soundboard/ui/bun/pilotbun.py` | `PilotBunny`: the Languages card's install picture, Bun in a little red 3D plane flying low over a lit, turning 3D Earth (real coasts, simplified, with clouds, a night side and glowing air) in a 132 x 104 slot. Flies for `REST_S` after he's shown, hovered or clicked, and all through the install (`set_flying`); still in lite mode. Caches pictures of him per pose in `_bun` and the last frame drawn. |
-| `soundboard/ui/bun/bunacts.py` | `ActBunny(BunnyWidget)`: Bun beside a window's title playing one act on a loop (skit-style functions of time), `play(act)` for a one-off, `tune(speed, semitones)` to hurry him and stretch or squash him; in lite mode a still picture of his act (`STILL`), and in the bin nothing of him below its rim is drawn (`IN_BIN`, `RIM`). `EditBunny`: Edit sound's, behind the Live controls' DJ desk (`desk`; `bunskits.mixing` while the sound plays, `set_playing`), off to `snipping` (the trim) or `tweak` (a knob, any other change) and back (`busy`). The acts: `mic_check` / `rec_light` (Record a sound), `in_bin` / `bring_back` / `bye` (Recently deleted), `box_pat` / `box_run` / `box_open` (Free sound packs), `present` (What's new). |
-| `soundboard/ui/bun/bunpong.py` | The Pong Easter egg; draws Bun with his bat (or the star when he wins). |
-| `soundboard/ui/bun/splash.py` | The start-up splash: the panel, the name and the dots; Bun's part is `splashacts.py`. |
-| `soundboard/ui/bun/splashacts.py` | Bun's start-up acts, one picked at random each launch (`pick`): headbang, karaoke, build, batting, party, sleepy (the favourite at night), Robo-Bun booting, plugging in his headphones, hop, drums, ear wiggle, peekaboo, spin. rare launches (`RARES`, rarest first): Golden Bun 1 in 50, Ice Bun 1 in 500, Galaxy Bun 1 in 5000 (planets orbit him), Rainbow Bun 1 in 50000 (his fur cycles the hues), each with a glowing border in its colour and its tier and drop rate (`Rare · 1/500`, tier names from `splash.tier_name`: Uncommon, Rare, Legendary, Super Rare) on a taller card under the dots; the season's pieces by month (`SEASONS`: October the Halloween hat and fangs, December the Santa hat); his goodbye wave as the window comes up. Every act reads in its first half second and loops; `still` is Bun at rest for Windows' Animation effects off. An act that hides part of him (peekaboo's hole) draws him on a picture first (`_bun_above`): `draw_bunny` sets clips of its own. |
+| `soundboard/ui/bun/draw/bunposes.py` | `POSES`: Bun's still poses for pop-ups (voices, game, server, make, share_sound, share_voice, picture, combine, repair, restore, radio, running, studio, desk, boombox), each a prop in his paws (`PAWS`, drawn by `draw_pose_prop`) and face keywords. Pass one as `ModalFrame(mascot="bun:radio")`. In use: running (closeask), repair (audiorecovery), game (chatguide's Game voice chat guide), combine (splicepanel), voices (voicepicker), radio (tabhelp Radio), server (voiceaddserver), make (aivoicebrowser, a new voice), share_sound (storeshare), share_voice (storevoices), picture (voicepics and voiceservers' picture pickers), restore (resetguide's Restore points), studio / desk / boombox (librarystep's three sound library choices: in a studio between big speakers, at a desk at home, out with a boombox; whole scenes, so `pose_pixmap` draws them as one picture at a tile's height). |
+| `soundboard/ui/bun/alive/bunnywidget.py` | `BunnyWidget`: Bun alive. Bobs, blinks, flicks ears, idle fidgets (yawn, look round, foot tap), talks with the mic level, music notes, begging bubbles, naps, the click cheer, the build act (dives into a dust cloud, rummages, hammers a speaker together; the snap when it fails), Robo-Bun's version (gadget screen, sparks, LED pulse), the Pong dare (cross face, bat). Its `pose(now)` turns the clock into `draw_bunny`'s keywords plus his squash (`sx`, `sy`), lean (`angle`) and fade (`alpha`). |
+| `soundboard/features/setup/setupshow.py` | `SetupShow(BunnyWidget)`: the mic set-up show (toolbox, speaker parts popping on, progress dots). |
+| `soundboard/ui/bun/pictures/scribebun.py` | `ScribeBunny`: the download bar's picture, Bun writing the tune on a scroll in a 56 x 59 slot. Caches pictures of him per pose in `_bun` and the last frame drawn. |
+| `soundboard/ui/bun/pictures/notebun.py` | `NoteBunny`: Send feedback's picture, by its heading: Bun in round glasses with a notebook, its cover to you, scribbling over its top as picks are ticked and words typed; on Send he shuts it, bows and a heart floats up. Its timer only runs while something moves. |
+| `soundboard/ui/bun/pictures/pilotbun.py` | `PilotBunny`: the Languages card's install picture, Bun in a little red 3D plane flying low over a lit, turning 3D Earth (real coasts, simplified, with clouds, a night side and glowing air) in a 132 x 104 slot. Flies for `REST_S` after he's shown, hovered or clicked, and all through the install (`set_flying`); still in lite mode. Caches pictures of him per pose in `_bun` and the last frame drawn. |
+| `soundboard/ui/bun/alive/bunacts.py` | `ActBunny(BunnyWidget)`: Bun beside a window's title playing one act on a loop (skit-style functions of time), `play(act)` for a one-off, `tune(speed, semitones)` to hurry him and stretch or squash him; in lite mode a still picture of his act (`STILL`), and in the bin nothing of him below its rim is drawn (`IN_BIN`, `RIM`). `EditBunny`: Edit sound's, behind the Live controls' DJ desk (`desk`; `bunskits.mixing` while the sound plays, `set_playing`), off to `snipping` (the trim) or `tweak` (a knob, any other change) and back (`busy`). The acts: `mic_check` / `rec_light` (Record a sound), `in_bin` / `bring_back` / `bye` (Recently deleted), `box_pat` / `box_run` / `box_open` (Free sound packs), `present` (What's new). |
+| `soundboard/ui/bun/games/bunpong.py` | The Pong Easter egg; draws Bun with his bat (or the star when he wins). |
+| `soundboard/ui/bun/brand/splash.py` | The start-up splash: the panel, the name and the dots; Bun's part is `splashacts.py`. |
+| `soundboard/ui/bun/brand/splashacts.py` | Bun's start-up acts, one picked at random each launch (`pick`): headbang, karaoke, build, batting, party, sleepy (the favourite at night), Robo-Bun booting, plugging in his headphones, hop, drums, ear wiggle, peekaboo, spin. rare launches (`RARES`, rarest first): Golden Bun 1 in 50, Ice Bun 1 in 500, Galaxy Bun 1 in 5000 (planets orbit him), Rainbow Bun 1 in 50000 (his fur cycles the hues), each with a glowing border in its colour and its tier and drop rate (`Rare · 1/500`, tier names from `splash.tier_name`: Uncommon, Rare, Legendary, Super Rare) on a taller card under the dots; the season's pieces by month (`SEASONS`: October the Halloween hat and fangs, December the Santa hat); his goodbye wave as the window comes up. Every act reads in its first half second and loops; `still` is Bun at rest for Windows' Animation effects off. An act that hides part of him (peekaboo's hole) draws him on a picture first (`_bun_above`): `draw_bunny` sets clips of its own. |
 | `scripts/pictures/make_bunny.py`, `scripts/pictures/make_favicon.py` | Installer art and icons: always plain Bun (`outfit=()`, `kit=VANILLA`). |
 | `scripts/pictures/bun_sheet.py` | Picture sheets for checking a change by eye (below). |
 | `scripts/pictures/site_mascots.py` | The website's Bun and Hoot: runs `draw_bunny` / `draw_owl` in each theme of the site's look switcher through a painter that writes SVG, into `site/index.html` (the parts the page moves in their own groups) and `site/home.css` (each look's colours). Rerun it after changing either drawing. |
 
 ## Every place he shows up
 
-`BunnyWidget` in the setup guide (`ui/setup/setupwizard.py`, a prop per page), the chat guides
-(`ui/setup/chatguide.py`, `ui/setup/streamguide.py`), Bun mode (`ui/bun/bunmode.py`, the window as a
+`BunnyWidget` in the setup guide (`features/setup/wizard/setupwizard.py`, a prop per page), the chat guides
+(`features/setup/guides/chatguide.py`, `features/setup/guides/streamguide.py`), Bun mode (`ui/bun/alive/bunmode.py`, the window as a
 floating Bun: `in_background=True` keeps him moving behind a game), the empty board (`ui/kit/padgrid.py`; `rest_after_s=30` like the Apps tab's: still after 30 s with nothing going on, until a sound, a drag or a click), the Apps tab
-(`ui/apps/appspanel.py`, sad and begging; `rest_after_s=30`: still after 30 s with nothing playing, until a sound or a click), the Radio map (`ui/radio/mapparts.py`), the YouTube search
-(`ui/sounds/ytwaiting.py`), beside the titles of Edit sound, Record a sound, Recently deleted, Free sound packs and What's new (`bunacts.ActBunny`), left of the Live controls title (`ui/sounds/speedpitch.py` `DjBunny`: his
+(`features/apps/appspanel.py`, sad and begging; `rest_after_s=30`: still after 30 s with nothing playing, until a sound or a click), the Radio map (`features/radio/mapparts.py`), the YouTube search
+(`features/sounds/youtube/ytwaiting.py`), beside the titles of Edit sound, Record a sound, Recently deleted, Free sound packs and What's new (`bunacts.ActBunny`), left of the Live controls title (`features/effects/speedpitch.py` `DjBunny`: his
 `bunskits.mixing` act on a loop, tapping sound pads and scratching a record), Robo-Bun on the AI voice
-card (`ui/voice/aivoicepanel.py`) and Pilot Bun on the Languages card's install (`ui/voice/speechinstall.py`). `SetupShow` in the setup guide; `NoteBunny` in Send feedback (`ui/kit/feedbackdialog.py`); `ScribeBunny` in the
-download bar (`ui/window/downloadbar.py`); static pictures in `ui/sounds/dialogs.py` and the smug box in
+card (`features/voice/ai/aivoicepanel.py`) and Pilot Bun on the Languages card's install (`features/voice/speech/speechinstall.py`). `SetupShow` in the setup guide; `NoteBunny` in Send feedback (`ui/kit/dialogs/feedbackdialog.py`); `ScribeBunny` in the
+download bar (`features/downloads/downloadbar.py`); static pictures in `features/sounds/editor/dialogs.py` and the smug box in
 `ui/window/mainwindow.py`; each theme's card in Settings > Appearance
-(`ui/settings/appearance.py`: Bun as he looks in that theme, drawn once per theme with
+(`features/settings/appearance.py`: Bun as he looks in that theme, drawn once per theme with
 room above him for an upright ear or a tall hat; when the mouse comes onto a card he hops
 and waves, `wave_pose`, unless Windows animations are off). To find new ones: grep for `draw_bunny`, `BunnyWidget`, `bunny_pixmap`.
 
@@ -85,12 +89,12 @@ animation at once.
 
 ## Skits
 
-Now and then an idle `BunnyWidget` plays his theme's skit (`ui/bun/bunskits.py`) instead of a
+Now and then an idle `BunnyWidget` plays his theme's skit (`ui/bun/skits/bunskits.py`) instead of a
 fidget: everywhere he idles (the empty board, Bun mode, the YouTube search). A skit is a
 function of its time alone: it adds to his pose, hides the outfit pieces it moves and
 queues drawings behind him, with him (held things) or in front, on the canvas. No words
 (only "!" and "?"), so nothing to translate. Dark, the default, has his DJ act. A new theme with an outfit gets a skit in
-`bunskits.SKITS`; one without juggles. `tests/test_bunnywidget.py`
+`bunskits.SKITS`; one without juggles. `tests/bun/test_bunnywidget.py`
 plays every theme's skit through.
 
 ## Looks
@@ -114,7 +118,7 @@ current theme's look; pass `kit=bunnyfit.VANILLA` for plain Bun (installer art).
 (lightness under 0.45) his face is drawn in light lines (`bunny.FACE_LIGHT`), his eyes get a
 light rim and his tummy patch is lighter than his fur, so his face still reads. Robo-Bun
 keeps his own metal look. A sweater gives his arms sleeves in its colour
-(`bunnyfit.sleeve`). `tests/test_bunnyfit.py` checks every look names a real theme and
+(`bunnyfit.sleeve`). `tests/bun/test_bunnyfit.py` checks every look names a real theme and
 every change shows. A bit of him drawn outside `draw_bunny` (a skit's paw, the scribe's
 paw on the quill, his ears out of the build cloud) takes its colours from
 `bunny.look_colour("fur")` / `look_colour("inner")`, never `FUR` or `PINK` (plain
@@ -153,7 +157,7 @@ To add an outfit: draw the piece as a function in `bunnyfit.py` on the 100 x 120
 (head: `head_path()`, about the 68 x 56 oval centred at 50, 64; eyes at `EYES` (x 35.5 and
 64.5) on `EYE_Y` (63); ear bases at 37, 48 and 63, 48; neck about y 90), add it to `PIECES` with its layer (and to `HATS` if
 it sits on his head), list it under the theme in `OUTFITS`, then check the sheets.
-`tests/test_bunnyfit.py` checks every listed piece exists and draws.
+`tests/bun/test_bunnyfit.py` checks every listed piece exists and draws.
 
 ### Hoot wears them too
 
@@ -176,7 +180,7 @@ wings, the colour low in his eyes, his face mask and belly, the marks on his bel
 tufts (`TUFTS`: point, round, tall, swept, tiny), his beak and his toes. Keep them
 simple bold shapes, no feather lines. Dark and High Contrast are plain teal Hoot
 (`VANILLA`); `owl.look(name)` gives a theme's, `draw_owl(kit=...)` draws one.
-`tests/test_owl.py` checks every look names a real theme and every key shows.
+`tests/bun/test_owl.py` checks every look names a real theme and every key shows.
 
 A new piece drawn for Bun shows up on Hoot too: check it with
 `bun_sheet.py owls` and `bun_sheet.py owl`. Both files are in the style kit
@@ -192,7 +196,7 @@ mixed with the lines the place he sits in gives him (the empty board's "↑ Add 
 Hoot's "↓ that button!"), never the same line twice in a row, and stay up long enough to
 read (`read_secs`). A theme with no lines of its own says Dark's. A new theme gets four
 lines for Bun and three for Hoot, short enough for one bubble (a longer translation goes
-on two lines). `tests/test_mascotlines.py` checks every theme has them.
+on two lines). `tests/bun/test_mascotlines.py` checks every theme has them.
 
 **Anything that caches a picture of Bun must key it on `theme.current_name`** (his
 outfit and look), not only the accent colour: see `ScribeBunny._layer`.
@@ -200,7 +204,7 @@ outfit and look), not only the accent colour: see `ScribeBunny._layer`.
 reused until some part of him has moved `HOLD_PX` screen pixels (`SWAY` says how far
 each pose key moves him), and a frame where nothing moved isn't painted. A new pose key
 that moves him needs its entry in `SWAY` (or `_key`, for one that changes him outright),
-or he'll lag behind it; `tests/test_bunny_hold.py` checks the kept picture draws the same.
+or he'll lag behind it; `tests/bun/test_bunny_hold.py` checks the kept picture draws the same.
 
 ## Checking a change
 

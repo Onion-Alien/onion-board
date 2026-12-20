@@ -736,7 +736,7 @@
 .ob-knobw:hover .cap, .ob-knobw.down .cap { stroke: var(--border_hi); }
 .ob-knobw .ptr { stroke: var(--text_hi); stroke-width: 3; stroke-linecap: round; }
 .ob-knobw:focus-visible { box-shadow: 0 0 0 1.5px var(--accent) inset; }
-/* the Sounds tab's panel over the pads (ui/sounds/livedock.py): no title, the buttons on
+/* the Sounds tab's panel over the pads (features/sounds/livedock.py): no title, the buttons on
    My presets' row, Speed & pitch and Effects in cards of their own, the presets' pictures under them */
 .ob-lpop.ob-ldock { padding: 0; gap: 0; overflow: hidden; display: flex; }
 .ob-ldock .lbody { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 14px; overflow-y: auto; scrollbar-width: thin; min-height: 0; }
@@ -1165,7 +1165,7 @@
   .ob-fxpop { max-height: calc(100% - 16px); overflow-y: auto; }
 }
 
-/* Pocket (ui/pocket/pockettab.py): one card in the middle, words left, Bun diving right */
+/* Pocket (features/pocket/pockettab.py): one card in the middle, words left, Bun diving right */
 .ob-pocket { align-items: center; padding: 8px 0 0; }
 .ob-pocket::before { content: ""; flex: 1 1 0; }
 .ob-pocket::after { content: ""; flex: 2 1 0; }
@@ -1190,7 +1190,7 @@
 @container ob (max-width: 760px) { .ob-pair2 { display: none; } }
 
 /* the bottom: the player and the levels as edged cards, Live controls as a pill over the
-   player card (ui/sounds/livedock.py, themesheet QFrame#transport) */
+   player card (features/sounds/livedock.py, themesheet QFrame#transport) */
 .ob-transport { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: none; min-width: 0; }
 .ob-transport[hidden] { display: none; }
 .ob-transport > .ob-player { align-self: stretch; }
@@ -1212,7 +1212,7 @@
 .ob-scard2 .lb.ob-stbig + .lb { flex: 1; align-self: baseline; }
 .ob-voices.adv .ob-voice { border: 1px solid var(--border); }
 
-/* Edit sound (ui/sounds/dialogs.py EditDialog, Simple view): a 690 px window, cards on a page that scrolls */
+/* Edit sound (features/sounds/dialogs.py EditDialog, Simple view): a 690 px window, cards on a page that scrolls */
 .ob-dlg.ob-edit { width: min(690px, 100%); height: min(560px, 100%); gap: 12px; padding: 14px 12px 12px 14px; }
 .ob-edit .body { gap: 10px; padding-right: 4px; }
 .ob-ehead { display: flex; align-items: center; gap: 14px; }

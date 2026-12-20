@@ -165,7 +165,7 @@ jobs:
           # main after a merge); the nightly and a manual run always
           mic=true
           if [ "$changed" != ALL ] && ! grep -qE \
-              '^(native/|scripts/directmic/(build|check|fuzz)_directmic\.py|scripts/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/test_directmic\.py|tests/test_native(dsp|engine|voice)\.py|tests/test_micpump\.py|soundboard/audio/native(dsp|engine|fx)\.py|tests/test_mixnative\.py|soundboard/voicefx/native\.py|soundboard/audio/enginenative\.py|soundboard/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
+              '^(engine/native/|scripts/directmic/(build|check|fuzz)_directmic\.py|scripts/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/engine/test_directmic\.py|tests/engine/test_native(dsp|engine|voice)\.py|tests/engine/test_micpump\.py|engine/dsp/native(dsp|fx)\.py|tests/engine/test_mixnative\.py|engine/dsp/voicefx/native\.py|engine/playback/(nativeengine|enginenative)\.py|engine/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
             mic=false
           fi
           echo "mic=$mic" >> "$GITHUB_OUTPUT"
@@ -261,7 +261,7 @@ jobs:
           path: |
             build/engine/obengine.dll
             build/dsp/obdsp.dll
-          key: obengine-obdsp-${{ runner.os }}-${{ hashFiles('native/engine/**', 'native/dsp/**', 'scripts/buildtools/build_engine.py', 'scripts/buildtools/build_dsp.py', 'scripts/directmic/build_directmic.py', 'soundboard/__init__.py') }}
+          key: obengine-obdsp-${{ runner.os }}-${{ hashFiles('engine/native/engine/**', 'engine/native/dsp/**', 'scripts/buildtools/build_engine.py', 'scripts/buildtools/build_dsp.py', 'scripts/directmic/build_directmic.py', 'soundboard/__init__.py') }}
       - name: Build the playback engine and the audio maths
         if: steps.engine.outputs.cache-hit != 'true'
         shell: pwsh
@@ -333,10 +333,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The mic effect (native/directmic/, the C++ Windows' audio engine runs): the test
+  # The mic effect (engine/native/directmic/, the C++ Windows' audio engine runs): the test
   # jobs skip its end-to-end tests, which need the effect and its test hosts built.
   # Here they're built with the runner's MinGW, in two jobs side by side: "tests" runs
-  # them (the `host` tests of tests/test_directmic.py; the test jobs run the rest of
+  # them (the `host` tests of tests/engine/test_directmic.py; the test jobs run the rest of
   # it), "checks" checks the C++ (scripts/directmic/check_directmic.py: warnings as errors, GCC's
   # analyzer, cppcheck) and fuzzes it for a minute. Only when the pick job says the
   # change touches it.
@@ -401,14 +401,14 @@ jobs:
         if: matrix.part == 'tests'
         env:
           QT_QPA_PLATFORM: offscreen
-        run: .venv\Scripts\python -m pytest -n 0 -m host --durations=10 --reruns 2 -rfER tests/test_directmic.py
+        run: .venv\Scripts\python -m pytest -n 0 -m host --durations=10 --reruns 2 -rfER tests/engine/test_directmic.py
       # the audio maths in C++ against the Python versions, with the DLL built: side by
       # side (no real time here: one at a time took ~5 min)
       - name: Tests (the audio maths in C++)
         if: matrix.part == 'tests'
         env:
           QT_QPA_PLATFORM: offscreen
-        run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/test_nativedsp.py tests/test_sendfx.py tests/test_liveknobs.py tests/test_dsp.py tests/test_nativeengine.py tests/test_micpump.py tests/test_nativevoice.py tests/test_mixnative.py
+        run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/engine/test_nativedsp.py tests/engine/test_sendfx.py tests/engine/test_liveknobs.py tests/engine/test_dsp.py tests/engine/test_nativeengine.py tests/engine/test_micpump.py tests/engine/test_nativevoice.py tests/engine/test_mixnative.py
       - name: Fuzz (60 s)
         if: matrix.part == 'checks'
         run: .venv\Scripts\python scripts/directmic/fuzz_directmic.py 60 2

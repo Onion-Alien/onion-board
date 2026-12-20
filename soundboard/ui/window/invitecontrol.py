@@ -1,8 +1,8 @@
 """The "{name} invited you" greeting on a first start, from the installer's note
-(soundboard.core.invite)."""
+(soundboard.core.community.invite)."""
 from __future__ import annotations
 
-from soundboard.core import invite
+from soundboard.core.community import invite
 from soundboard.i18n import _
 from soundboard.sounds import library
 

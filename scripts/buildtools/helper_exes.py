@@ -1,4 +1,4 @@
-"""Make the app's named helper exes (soundboard/core/helperexe.py) beside a built
+"""Make the app's named helper exes (soundboard/core/runtime/helperexe.py) beside a built
 OnionBoard.exe, so Task Manager tells them apart ("Onion Board download helper" and so on).
 
 Each helper is only PyInstaller's small launcher (the front of OnionBoard.exe, ~170 KB)
@@ -59,7 +59,7 @@ def make(dist: Path) -> int:
     from PyInstaller.utils.win32 import versioninfo, winutils
 
     from scripts.buildtools import version_info
-    from soundboard.core.helperexe import HELPERS
+    from soundboard.core.runtime.helperexe import HELPERS
     exe = dist / "OnionBoard.exe"
     if not exe.is_file():
         print(f"no {exe}", file=sys.stderr)

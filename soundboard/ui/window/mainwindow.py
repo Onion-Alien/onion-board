@@ -12,87 +12,98 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QPushButton,
 from PySide6.QtWidgets import QMenu  # noqa: F401  (tests swap menus in here)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.ui.kit import theme
-from soundboard.online import ytworker
-from soundboard.audio.engine import Engine
-from soundboard.audio.engineparts import LITE_BLOCK_S
-from soundboard.core import exitwatch
-from soundboard.audio import appaudio, nativedsp, nativeengine
-from soundboard.mic import directmic, voicesdk
-from soundboard.core import achievements, autostart, reset, trash
+from soundboard.ui.kit.appearance import theme
+from soundboard.online.youtube import ytworker
+from engine.playback.engine import Engine
+from engine.playback.engineparts import LITE_BLOCK_S
+from soundboard.core.diagnostics import exitwatch
+from engine.capture import appaudio
+from engine.dsp import nativedsp
+from engine.playback import nativeengine
+from engine.mic import directmic, voicesdk
+from soundboard.core.community import achievements
+from soundboard.core.startup import autostart
+from soundboard.core.userdata import reset, trash
 from soundboard.sounds import library
-from soundboard import voicefx
-from soundboard.control import remote
-from soundboard.online import ffmpegget, net, netlog
-from soundboard.mic import profiles
-from soundboard.online import quality
-from soundboard.core import usage
+from engine.dsp import voicefx
+from soundboard.control.api import remote
+from soundboard.online.tools import ffmpegget
+from soundboard.online.network import net, netlog
+from engine.mic import profiles
+from soundboard.online.network import quality
+from soundboard.core.reports import usage
 from soundboard.win import shellicon, thumbbar
 from soundboard.addons import watchaddon
-from soundboard.audio.replay import InstantReplay
+from soundboard.features.apps.replay import InstantReplay
 from soundboard.sounds.library import Config, SoundMeta
-from soundboard.ui.kit.crashdialog import free_dialog
-from soundboard.ui.kit import restyled, worker
-from soundboard.ui.window.achievepop import AchievementPops
+from soundboard.ui.kit.dialogs.crashdialog import free_dialog
+from soundboard.ui.kit.appearance import restyled
+from soundboard.ui.kit import worker
+from soundboard.ui.window.notices.achievepop import AchievementPops
 from soundboard.ui.window.ffmpegcontrol import FfmpegControl
 from soundboard.ui.window import invitecontrol
 from soundboard.ui.window.netcontrol import NetControl
-from soundboard.ui.window.soundscontrol import SoundsControl
-from soundboard.ui.window.cachecontrol import CacheControl
-from soundboard.ui.window.windowbuild import (WindowBuilder, version_text)  # noqa: F401  (settings imports it here)
-from soundboard.ui.window.fitcontrol import FitControl
-from soundboard.ui.window.transportcontrol import TransportControl
+from soundboard.features.sounds.soundscontrol import SoundsControl
+from soundboard.features.sounds.library.cachecontrol import CacheControl
+from soundboard.ui.window.windowbuild import WindowBuilder
+from soundboard.ui.window.appearance.fitcontrol import FitControl
+from soundboard.ui.player.transportcontrol import TransportControl
 from soundboard.ui.window.tickcontrol import TickControl
 from soundboard.ui.window.tickcontrol import TICK_MS
-from soundboard.ui.window.searchcontrol import SearchControl
-from soundboard.ui.window.playbackcontrol import PlaybackControl
-from soundboard.ui.window.appsetupcontrol import AppSetupControl
-from soundboard.ui.window.languagecontrol import LanguageControl
-from soundboard.ui.window.tipcontrol import TipControl
+from soundboard.features.sounds.library.searchcontrol import SearchControl
+from soundboard.ui.player.playbackcontrol import PlaybackControl
+from soundboard.features.setup.appsetupcontrol import AppSetupControl
+from soundboard.ui.window.appearance.languagecontrol import LanguageControl
+from soundboard.ui.window.notices.tipcontrol import TipControl
 from soundboard.ui.window.hotkeycontrol import HotkeyControl
 from soundboard.ui.window.aboutcontrol import AboutControl
 from soundboard.ui.window.enjoycontrol import EnjoyControl
-from soundboard.ui.window.themecontrol import ThemeControl
-from soundboard.ui.window.settingscontrol import SettingsControl
-from soundboard.ui.window.tabcontrol import TAB_INDEX, TabControl
-from soundboard.ui.window.statuscontrol import StatusControl
-from soundboard.ui.window.miccontrol import MicControl
-from soundboard.ui.window.routecontrol import RouteControl
-from soundboard.ui.window.devicecontrol import DeviceControl
-from soundboard.ui.window.editcontrol import EditControl
-from soundboard.ui.window.lockcontrol import LockControl
-from soundboard.ui.window.sourcecontrol import SourceControl
-from soundboard.ui.window.addonnotice import AddonNotice
-from soundboard.ui.window.removecontrol import RemoveControl
-from soundboard.ui.window.movecontrol import MoveControl
-from soundboard.ui.window.padcontrol import PadControl
-from soundboard.ui.window.remoteaccess import RemoteAccess
+from soundboard.ui.window.appearance.themecontrol import ThemeControl
+from soundboard.features.settings.settingscontrol import SettingsControl
+from soundboard.ui.rail.tabinfo import TAB_INDEX
+from soundboard.ui.window.tabs.tabcontrol import TabControl
+from soundboard.ui.window.notices.statuscontrol import StatusControl
+from soundboard.features.routing.miccontrol import MicControl
+from soundboard.features.routing.routecontrol import RouteControl
+from soundboard.features.routing.devicecontrol import DeviceControl
+from soundboard.features.sounds.editor.editcontrol import EditControl
+from soundboard.features.sounds.library.lockcontrol import LockControl
+from soundboard.features.sounds.sourcecontrol import SourceControl
+from soundboard.ui.window.notices.addonnotice import AddonNotice
+from soundboard.features.sounds.library.removecontrol import RemoveControl
+from soundboard.features.sounds.library.movecontrol import MoveControl
+from soundboard.features.sounds.library.padcontrol import PadControl
+from soundboard.features.settings.remoteaccess import RemoteAccess
 from soundboard.ui.window.buncontrol import BunControl
-from soundboard.ui.window.alertcontrol import AlertControl
-from soundboard.ui.window.categorycontrol import CategoryControl
-from soundboard.ui.window.importcontrol import ImportControl
+from soundboard.ui.window.notices.alertcontrol import AlertControl
+from soundboard.features.sounds.library.categorycontrol import CategoryControl
+from soundboard.features.sounds.imports.importcontrol import ImportControl
 from soundboard.ui.window.updatecontrol import UpdateControl
 from soundboard.ui.window.hearcheck import HearCheck
 from soundboard.ui.window.windowlife import WindowLife, closing, from_task_manager
 from soundboard.ui.window.windowoptions import QUIET_SAVE_MS, WindowOptions
-from soundboard.ui.window.windowtabs import WindowTabs
-from soundboard.ui.window.windowtoasts import (TOAST_EXPAND, _TONE_SPAN,  # noqa: F401  (moved)
+from soundboard.ui.window.tabs.windowtabs import WindowTabs
+from soundboard.ui.window.notices.windowtoasts import (TOAST_EXPAND, _TONE_SPAN,  # noqa: F401  (moved)
                                               WindowToasts)
-from soundboard.ui.kit import a11y, busy, fit, icons, modalframe
+from soundboard.ui.kit import a11y, busy
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit import reveal as reveal_kit
 from soundboard.ui.kit.plaintext import plain_tip
-from soundboard.ui.settings import lite
-from soundboard.ui.window import livesize, responsive
-from soundboard.ui.window import sidebar  # noqa: F401  (tests read it here)
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.ui.kit import lite
+from soundboard.ui.window.appearance import livesize
+from soundboard.ui.kit.layout import responsive
+from soundboard.ui.rail import sidebar  # noqa: F401  (tests read it here)
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.ui.window import konami, mouseback
-from soundboard.ui.window.newsounds import NewSounds
+from soundboard.features.sounds.library.newsounds import NewSounds
 from soundboard.ui.window.spacekey import SpaceKey
 from soundboard.ui.window import winwatch
-from soundboard.ui.sounds.overlay import Overlay
-from soundboard.ui.voice import voicefxpanel
+from soundboard.features.sounds.overlays.overlay import Overlay
+from soundboard.features.voice.effects import voicefxpanel
 from soundboard.ui.kit.widgets import Pad
-from soundboard.control.winkeys import Hotkeys
+from soundboard.control.hotkeys.winkeys import Hotkeys
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -103,7 +114,7 @@ DISCORD_POLL_MS = 10000  # how often Discord's voice settings are looked at (dis
 RAW_POLL_MS = 2000       # how often the apps recording the mic are counted (rawmic)
 TLS_WARM_MS = 2500     # Qt's TLS is set up this long after the start (_warm_tls)
 FF_CHECK_MS = 1500     # the FFmpeg check's answer is taken this long after the start
-VOICE_POLL_MS = 3000  # how often the game in front is looked at (soundboard.mic.voicesdk)
+VOICE_POLL_MS = 3000  # how often the game in front is looked at (engine.mic.voicesdk)
 
 
 class Bridge(QObject):
@@ -176,9 +187,9 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     TOP_BARS = ("urgent_bar", "setup_bar", "ff_bar", "addon_bar")
 
     def __init__(self):
-        from soundboard.ui.bun import splash
-        from soundboard.ui.window.resourcemonitor import ResourceControl
-        from soundboard.online import tor
+        from soundboard.ui.bun.brand import splash
+        from soundboard.ui.window.resources.resourcemonitor import ResourceControl
+        from soundboard.online.network import tor
         super().__init__()
         self.netctl = NetControl(self)
         self.soundctl = SoundsControl(self)
@@ -346,7 +357,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         with theme.styled_after(QApplication.instance()):
             self.builder._build_ui()
         restyled.again()   # what measured text, in the theme's fonts now
-        from soundboard.ui.voice.livesetups import LiveSetups
+        from soundboard.features.voice.presets.livesetups import LiveSetups
         self.livesetups = LiveSetups(self)   # My voice combos in the three Live controls
         splash.pump()
         self.devctl._init_devices()
@@ -379,7 +390,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.remctl.apply_remote()
         self.remctl.remote_addons = self.remctl._load_remote_addons()
         # Settings → Remote's Connect Twitch: listens only once the streamer has connected
-        from soundboard.control.twitchlink import TwitchLink
+        from soundboard.control.api.twitchlink import TwitchLink
         self.twitch = TwitchLink(self)
         self.twitch.apply()
         self.remctl._pocket_card()   # its card on Setup (if it's installed) and its tab
@@ -631,7 +642,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         done (nothing behind the guide but the theme and the logo). Put up before the
         window first shows (app.py), so the app never flashes up before the guide."""
         if self._backdrop is None and not self.cfg.use_mode:
-            from soundboard.ui.setup.setupbackdrop import Backdrop
+            from soundboard.features.setup.wizard.setupbackdrop import Backdrop
             self._backdrop = Backdrop(self)
         return self._backdrop
 
@@ -640,8 +651,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         `resumed`: reopened by itself after the restart the virtual cable needed.
         `install_cable`: opened on the cable step, installing it (quietly, with its
         checklist)."""
-        from soundboard.ui.setup.setupbackdrop import Backdrop
-        from soundboard.ui.setup.setupwizard import SetupWizard
+        from soundboard.features.setup.wizard.setupbackdrop import Backdrop
+        from soundboard.features.setup.wizard.setupwizard import SetupWizard
         backdrop = self.setup_backdrop()
         if backdrop is None:   # opened again: the guide's a card in the window, so the
             backdrop = Backdrop(self, logo=False)   # board behind it goes plain too
@@ -685,7 +696,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     # config that changes without Settings showing it (counts, tips, the tab shown, the
     # Voice tab's speech, what you pick and drag about on the tabs and in the levels strip)
     # or that it keeps up to date itself (app_setup_changed). A change to the rest builds a
-    # new Settings on the next click (6x an open that keeps it): tests/test_tab_hop_work.py
+    # new Settings on the next click (6x an open that keeps it): tests/ui/test_tab_hop_work.py
     # checks a whole Settings reads none of these, but for the ones named there.
     SETTINGS_PRINT_SKIP = ("sounds", "tab", "category", "tip_day", "tips_seen",
                            "update_checked", "update_auto_tried", "whats_new_seen", "load_note",
@@ -929,7 +940,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         """Everything a real quit must do, once: from closeEvent, or from aboutToQuit
         when Windows ends the session while the window is hidden in the tray. Each
         step runs even if an earlier one failed, so settings are always saved."""
-        from soundboard.online import tor
+        from soundboard.online.network import tor
         if self._shut_down:
             return
         self._shut_down = True

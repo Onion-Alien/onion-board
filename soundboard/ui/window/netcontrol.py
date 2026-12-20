@@ -13,14 +13,14 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QMenu
 
-from soundboard.online import net
-from soundboard.control import remote
+from soundboard.online.network import net
+from soundboard.control.api import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
-from soundboard.ui.settings import lite
-from soundboard.ui.window import onaircard
+from soundboard.ui.kit import lite
+from soundboard.ui.rail import onaircard
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 from soundboard.ui.kit.widgets import fit_placeholder
 
 if TYPE_CHECKING:
@@ -75,7 +75,7 @@ class NetControl(Controller):
     @staticmethod
     def packs_reachable() -> bool:
         """Free sound packs has something to add: online, or a pack already here."""
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         return not net.offline() or any(p.downloaded() for p in packs.built_in())
 
     def _search_follow_switch(self):
@@ -156,7 +156,7 @@ class NetControl(Controller):
         live = getattr(voice, "live_tabs", None)
         if voice is None or live is None:   # (the Voice tab switched off in Settings)
             return []
-        from soundboard.ui.voice.voicecards import CARD_ICONS, TAB_KEYS, TAB_NAMES
+        from soundboard.features.voice.presets.voicecards import CARD_ICONS, TAB_KEYS, TAB_NAMES
         on = {key for key, _icon, _name in live()}
         paused = set(voice.card_paused_keys())   # (Stop all's: no line)
         lines = []
@@ -220,7 +220,7 @@ class NetControl(Controller):
 
     def _network_line(self) -> onaircard.Line | None:
         """Offline mode, a proxy or Tor (and how far Tor got), or None when direct."""
-        from soundboard.online import tor
+        from soundboard.online.network import tor
         if net.offline():
             return onaircard.Line("offline", _("Offline"), "",
                                 _("Offline mode is on: nothing goes online, and what needs "
@@ -302,7 +302,7 @@ class NetControl(Controller):
 
     def _on_tor(self):
         """Something is waiting for Tor: say so (once), and when it's ready or failed."""
-        from soundboard.online import tor
+        from soundboard.online.network import tor
         mw = self.mw
         self._net_follow()
         t = tor.manager()

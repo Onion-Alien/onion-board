@@ -53,7 +53,7 @@ $subjects = @(git log "$Base..HEAD" --format=%s 2>$null)
 $changed = @(git diff --name-only $Base 2>$null) + @(git ls-files --others --exclude-standard)
 $ErrorActionPreference = "Stop"
 $isFix = ($branch -like "fix/*") -or ($subjects -match '(?i)\bfix')
-if ($isFix -and ($changed -like "soundboard/*") -and -not ($changed -like "tests/*")) {
+if ($isFix -and ($changed -match "^(engine|soundboard)/") -and -not ($changed -like "tests/*")) {
     Write-Host "WARNING: this looks like a fix but changes no tests. Add the test that would have caught it, or say why not on the PR's 'Regression test:' line." -ForegroundColor Yellow
 }
 

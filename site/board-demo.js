@@ -346,7 +346,7 @@
     }
     return h("img", { class: "bun", src: "demo/ai/bun-robot.webp", alt: "" });
   }
-  // A setting's value as the app's value box shows it (ui/sounds/soundpanel.py ValueBox):
+  // A setting's value as the app's value box shows it (features/effects/soundpanel.py ValueBox):
   // 1.00x, +3 st, -2 dB, 40%, 100%
   function liveVal(q, v) {
     if (q.pct) return Math.round(v * 100) + "%";
@@ -434,7 +434,7 @@
     paint();
     return h("div", { class: "ob-knob" }, [h("span", { class: "n", text: q.name }), k, box]);
   }
-  // A preset's picture tile (ui/sounds/presettile.py): its picture over its name; picked,
+  // A preset's picture tile (features/effects/presettile.py): its picture over its name; picked,
   // the accent tint, ring and a tick
   function liveTile(name, on, fn) {
     var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -443,7 +443,7 @@
       h("span", { class: "nm", text: name })]);
   }
   // Live controls. Sounds: the panel over the pads that the player card's pill and its 1x
-  // button open (ui/sounds/livedock.py, SpeedPitchButton inline): My presets and My voice
+  // button open (features/sounds/livedock.py, SpeedPitchButton inline): My presets and My voice
   // combos with Save preset / Save as new pad / Reset on their row, the two cards, the
   // presets' picture tiles. Radio and Apps: the Effects pop-up beside its button
   // (SpeedPitchButton, not inline). A click outside, Escape or its button closes either.
@@ -737,7 +737,7 @@
       { t: "Remove", icon: "trash", danger: true, fn: function () { removePad(p); } });
     menu(x, y, items);
   }
-  // Edit (its own window in the app, ui/sounds/dialogs.py EditDialog, Simple view): one page
+  // Edit (its own window in the app, features/sounds/dialogs.py EditDialog, Simple view): one page
   // that scrolls, cards top to bottom: how the pad looks, Trim, Playback, Speed & loudness,
   // Effects. The name, colour, picture, speed and volume work here; the rest is the app's.
   function clock(x, d) { var s = Math.max(0, x), m = Math.floor(s / 60); s -= m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(d); }
@@ -1049,7 +1049,7 @@
       h("span", { class: "ob-sep sep2" }),
       h("div", { class: "grp vol hp" }, [icon("headphones", "s"), h("span", { class: "ob-hide-m lbl", text: "My headphones" }), phones, phPct])
     ]);
-    // the player card's top line (ui/sounds/livedock.py FoldHeader): a pill with a chevron,
+    // the player card's top line (features/sounds/livedock.py FoldHeader): a pill with a chevron,
     // "Live controls" and what they change; a click opens them over the pads
     var chev = h("span", { class: "chev" }, [icon("fold", "s")]);
     var pill = h("button", { type: "button", class: "ob-lcpill", "aria-haspopup": "dialog", "aria-expanded": "false",
@@ -1686,7 +1686,7 @@
       body.append(h("div", { class: "ob-wtool" }, [h("b", { text: "What it saw" }), h("span", { class: "sp" }),
         btn("small", "Clear", "trash", function () { trig.log = []; drawBody(); })]), box);
     }
-    // Watch's settings inside the board (ui/settings/boardsettings.py, watching.py)
+    // Watch's settings inside the board (features/settings/boardsettings.py, watching.py)
     function drawSettings() {
       function told() { tryIt("Onion Watch's settings"); }
       function box(title, hint, kids) {
@@ -1767,7 +1767,7 @@
   }
 
   // ------------------------------------------------------------------ Voice
-  // The Voice tab (ui/voice/voicepanel.py): the Say bar on top, its tabs (Clean mic, Voice
+  // The Voice tab (features/voice/voicepanel.py): the Say bar on top, its tabs (Clean mic, Voice
   // changer, AI voices, Languages and, once you have one, Voice combos), one card at a time;
   // each voice that's on has a bar pinned under the cards, then the Voices strip. Voices,
   // effects and AI voices come from the app (board-demo-data.js, D.voices).
@@ -2512,7 +2512,7 @@
     ["clean", "Clean", "wave", "Clean: your sounds go out exactly as mixed."],
     ["adv", "Advanced", "sliders", "Advanced: pick the shaping yourself, for each app."]];
   var mode = "clean";
-  // Your mic (ui/window/setupbuild.py + statuscontrol.py): the mic, how the sounds get in,
+  // Your mic (features/setup/setupbuild.py + statuscontrol.py): the mic, how the sounds get in,
   // one status box.
   var ROUTES = [["mic", "Driver", "Onion Board puts your sounds into your real mic, so Discord and games need no virtual cable and nothing picked"],
     ["cable", "Virtual cable", "Use a free virtual cable instead: you pick it as the mic in Discord and games"],
@@ -2566,7 +2566,7 @@
     ]);
   }
   // ------------------------------------------------------------------ Pocket
-  // The Pocket tab (ui/pocket/pockettab.py) before the add-on is in: one card in the
+  // The Pocket tab (features/pocket/pockettab.py) before the add-on is in: one card in the
   // middle, its points and Get Onion Pocket on the left, Bun diving on the right
   // (divebun.py, drawn by the app and saved as a picture)
   function pocketPage() {

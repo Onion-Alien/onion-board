@@ -12,7 +12,7 @@ The kinds:
              because the packaged app has no pip.
 
   "service"  A separate program the app launches and talks to over a loopback
-             socket (see `soundboard.speech.service`). This is for heavy add-ons
+             socket (see `soundboard.speech.realtime.service`). This is for heavy add-ons
              such as live speech recognition: their dependencies stay in their own
              environment, and if they crash or stall the audio never notices.
              `command` is the argv; "{python}" means the module's own
@@ -22,14 +22,14 @@ The kinds:
   "translation"  A language the live computer voice can speak in. Nothing to run:
              `download` names a translation model ({"url", "sha256", "bytes"}) that
              is fetched only when the user asks for it (see
-             `soundboard.speech.translation`), and the live-voice helper loads it.
+             `soundboard.speech.realtime.translation`), and the live-voice helper loads it.
              `language` is its code (de, es…), `language_name` its name.
 
   "triggers" The Triggers tab (Onion Watch, soundboard.addons.watchaddon). A Python
              package (`package`, a folder inside the module's) loaded into the app
              from the module's folder, and `entry`, a module in it whose
              `create(host)` makes the tab (or `create(host, parent)`, made on the
-             page it goes on; see soundboard.ui.triggers.triggershost for the
+             page it goes on; see soundboard.features.triggers.triggershost for the
              host). `api_version` is the version of that host interface it was
              written for: TRIGGERS_API is what this app can host, and anything else
              is refused with a message. `imports` lists what it needs from outside
@@ -38,7 +38,7 @@ The kinds:
 
   "remote"   Another way to control the board, such as the phone remote. Packaged
              like "triggers" (`package`, `entry`, `api_version`, `imports`), but
-             `create(host)` gets soundboard.ui.settings.remotehost.RemoteHost (version
+             `create(host)` gets soundboard.features.settings.remotehost.RemoteHost (version
              REMOTE_API) and returns an object with `card(parent)` (its card on
              Settings → Remote) and `stop()`. Loaded at start-up.
 
@@ -68,10 +68,10 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.sounds import library
-from soundboard.online import net
-from soundboard.core import errors
+from soundboard.online.network import net
+from soundboard.core.diagnostics import errors
 from soundboard.win import systools, winpath
 from soundboard.i18n import _, ngettext
 
@@ -103,8 +103,14 @@ def app_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def shipped_dir() -> Path:
+    """The add-ons that ship with the app: `modules` beside the exe in a build (build.ps1 copies
+    them there), the repository's `addons` folder in a source checkout."""
+    return app_root() / ("modules" if getattr(sys, "frozen", False) else "addons")
+
+
 def search_dirs() -> list[Path]:
-    return [library.APP_DIR / "modules", app_root() / "modules"]
+    return [library.APP_DIR / "modules", shipped_dir()]
 
 
 @dataclass
@@ -147,7 +153,7 @@ class ModuleInfo:
         """For a service: are its dependencies set up (its own venv exists)? For a
         translation: has its model been downloaded?"""
         if self.kind == "translation":
-            from soundboard.speech import translation
+            from soundboard.speech.realtime import translation
             return translation.is_downloaded(self)
         if self.kind != "service" or not any("{python}" in a for a in self.command):
             return True
@@ -158,7 +164,7 @@ class ModuleInfo:
     def broken(self) -> bool:
         """A service set up once whose environment can't start any more: the Python it
         was made from is gone (uninstalled, or upgraded into another folder). Its
-        install, run again, repairs it (soundboard.online.pyget)."""
+        install, run again, repairs it (soundboard.online.tools.pyget)."""
         venv = self.path / ".venv"
         if self.kind != "service" or not (venv / "Scripts" / "python.exe").exists():
             return False
@@ -421,7 +427,7 @@ def _importable(name: str) -> bool:
 def _count_loaded(module_id: str):
     """For the usage count: an add-on is in the app (a problem's `ctx` says which)."""
     try:
-        from soundboard.core import usage
+        from soundboard.core.reports import usage
         usage.addon_loaded(module_id)
     except Exception:  # noqa: BLE001 - only a count
         log.debug("couldn't note the add-on for the usage count", exc_info=True)
@@ -653,7 +659,7 @@ def install_zip(path: Path, module_id: str, kind: str,
                 os.rename(old, dest)           # put the working copy back
             raise
     except OSError as e:
-        from soundboard.core import updates
+        from soundboard.core.upkeep import updates
         if module_id in updates.OWN_ADDONS.values():   # (never a name someone made up)
             updates.report_failure(module_id, "", "swap", updates.failure_reason(e))
         raise ModuleError(_("it couldn't be installed ({error})", error=errors.plain(e))) from e
@@ -685,7 +691,7 @@ def _carry_env(old: Path, new: Path) -> list[str]:
     under "keep" (what its install downloaded, such as the voice trainer's 445 MB
     beatrice-trainer) come along too: its install then checks they're still the ones it
     wants. Returns the names it moved."""
-    from soundboard.online import pyget
+    from soundboard.online.tools import pyget
     keep, moved = [pyget.FOLDER], []
     if (old / ".venv" / "Scripts" / "python.exe").exists() and not (old / INSTALLING).exists():
         keep.append(".venv")
@@ -810,7 +816,7 @@ def prune_leftovers(app_dir: Path | None = None, loaded=None,
         loaded = [f for m in list(sys.modules.values())
                   if isinstance(f := getattr(m, "__file__", None), str)]
     in_use = {info.path.resolve() for info in discover([app_dir / "modules",
-                                                        app_root() / "modules"])}
+                                                        shipped_dir()])}
     loaded = [Path(f).resolve() for f in loaded]
 
     def protected(d: Path) -> bool:
@@ -865,7 +871,7 @@ def _job_for(p: subprocess.Popen):
     """A job object holding `p` and whatever it starts (Windows), or None."""
     if os.name != "nt":
         return None
-    from soundboard.online.tor import JobObject
+    from soundboard.online.network.tor import JobObject
     job = None
     try:
         job = JobObject()
@@ -904,7 +910,7 @@ def install(info: ModuleInfo, on_line: Callable[[str], object],
     failed, why from usage.ADDON_FAILS; nothing else). A first install that failed
     before its packages were all in takes its half-made environment away again, so the
     add-on isn't taken for installed (no Install button, the installer skipping it)."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     repair = info.broken
     fresh = not info.installed      # (a repair too: its old environment goes first)
     tag = usage.addon_tag(info.id)
@@ -1067,7 +1073,7 @@ def _step_failed(info: ModuleInfo, argv: Sequence[str], word: str,
                 argv, why, "\n".join(lines[-15:]) or "(nothing)")
     if why == "other":
         why = _other_why(lines, code)
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     usage.failed("addon-step", usage.addon_tag(info.id), word, why)
 
 
@@ -1158,7 +1164,7 @@ def _keeps_venv(info: ModuleInfo) -> bool:
     """Can an update skip VENV_STEP and use the environment that's there? Making it again
     writes over a python.exe that may be running. Not when a later step needs the Python
     it was made from, or it doesn't work any more (then making it again repairs it)."""
-    from soundboard.online import pyget
+    from soundboard.online.tools import pyget
     first, *rest = info.install_steps
     return (first == VENV_STEP and not any("{base_python}" in a for step in rest for a in step)
             and pyget.usable_venv(info.path / ".venv"))
@@ -1178,10 +1184,10 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
     if not net.allowed("addons"):
         on_line(net.off_message("addons"))
         return "off"
-    from soundboard.online import netlog
+    from soundboard.online.network import netlog
     netlog.cause("addons", f"You installed or updated the {netlog.quoted(info.name)} "
                            "add-on")
-    from soundboard.online import pyget
+    from soundboard.online.tools import pyget
     if info.broken:   # its Python is gone: a new environment, made from one that's there
         log.info("module %s: its environment's Python is gone; making it again", info.id)
         _rmtree(info.path / ".venv")

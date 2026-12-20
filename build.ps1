@@ -68,30 +68,30 @@ if ($InstallerOnly) {
     # helpers import pytest (with pluggy, pygments, colorama...), cffi's compile-only shim
     # setuptools: about 600 modules nothing runs. Neither is a runtime need of scipy or cffi;
     # an import of one fails as it would on any PC without them.
-    # Straight into my mic: the Windows audio effect (native\directmic), built with
+    # Straight into my mic: the Windows audio effect (engine\native\directmic), built with
     # MinGW-w64 (winget install BrechtSanders.WinLibs.POSIX.UCRT), bundled as directmic\.
     & $py scripts\directmic\build_directmic.py
     if ($LASTEXITCODE -ne 0) { throw "build_directmic.py failed (is MinGW-w64's g++ installed?)" }
-    # The audio maths in C++ (native\dsp): every filter and effect runs on it, and there's
+    # The audio maths in C++ (engine\native\dsp): every filter and effect runs on it, and there's
     # no Python stand-in, so the build stops without it. Bundled as dsp\.
     & $py scripts\buildtools\build_dsp.py
     if ($LASTEXITCODE -ne 0) { throw "build_dsp.py failed" }
-    # The native playback engine (native\engine, miniaudio), loaded by
-    # soundboard\audio\nativeengine.py. Bundled as engine\.
+    # The native playback engine (engine\native\engine, miniaudio), loaded by
+    # engine\playback\nativeengine.py. Bundled as engine\.
     & $py scripts\buildtools\build_engine.py
     if ($LASTEXITCODE -ne 0) { throw "build_engine.py failed" }
-    # Its mic helper (soundboard\mic\michelper.py): the admin part alone, frozen with the effect
+    # Its mic helper (engine\mic\michelper.py): the admin part alone, frozen with the effect
     # DLL, so after the first admin prompt the app sets the effect up without asking.
     & $py scripts\buildtools\build_michelper.py @cleanArg
     if ($LASTEXITCODE -ne 0) { throw "build_michelper.py failed" }
     # YouTube's player challenge needs a JavaScript engine and most PCs have none: QuickJS,
     # fetched from its pinned release and SHA-256-checked (the repo has no binaries),
-    # bundled as qjs\ with its licence (soundboard\online\jsengine.py).
+    # bundled as qjs\ with its licence (soundboard\online\youtube\jsengine.py).
     & $py scripts\buildtools\fetch_qjs.py build\qjs
     if ($LASTEXITCODE -ne 0) { throw "fetch_qjs.py failed" }
     # Clean mic's noise remover: RNNoise's DLL, built with MinGW-w64's gcc from Xiph's pinned
     # source and model (SHA-256-checked), bundled as rnnoise\ with its licence
-    # (soundboard\voicefx\cleanmic.py).
+    # (engine\dsp\voicefx\cleanmic.py).
     & $py scripts\buildtools\fetch_rnnoise.py build\rnnoise
     if ($LASTEXITCODE -ne 0) { throw "fetch_rnnoise.py failed" }
     # PyInstaller looks for the DLLs it bundles on PATH too, so a folder there with another
@@ -103,9 +103,9 @@ if ($InstallerOnly) {
     try {
     & $py -m PyInstaller --noconfirm @cleanArg --windowed `
         --name OnionBoard --icon assets\onionboard.ico `
-        --version-file installer\version_info.txt `
-        --manifest installer\onionboard.manifest `
-        --add-data "installer\install-vbcable.ps1;." `
+        --version-file packaging\installer\version_info.txt `
+        --manifest packaging\installer\onionboard.manifest `
+        --add-data "packaging\installer\install-vbcable.ps1;." `
         --add-data "assets\onionboard.ico;." `
         --add-data "assets\art;art" `
         --add-data "assets\radio;radio" `
@@ -141,8 +141,8 @@ if ($InstallerOnly) {
     & $py scripts\buildtools\vc_runtime.py dist\OnionBoard
     if ($LASTEXITCODE -ne 0) { throw "vc_runtime.py failed" }
     # ...which can swap a runtime DLL in the bundled mic helper too: list its files again,
-    # as shipped (soundboard\mic\michelper.py install_helper refuses a build that doesn't match)
-    & $py -c "import sys; from pathlib import Path; sys.path.insert(0, '.'); from soundboard.mic import michelper; michelper.write_manifest(Path(r'dist\OnionBoard\_internal\michelper'))"
+    # as shipped (engine\mic\michelper.py install_helper refuses a build that doesn't match)
+    & $py -c "import sys; from pathlib import Path; sys.path.insert(0, '.'); from engine.mic import michelper; michelper.write_manifest(Path(r'dist\OnionBoard\_internal\michelper'))"
     if ($LASTEXITCODE -ne 0) { throw "listing the mic helper's files failed" }
 
     # PyInstaller ships all of Qt (QML, 3D, Charts, dev tools, 186 translations...).
@@ -152,7 +152,7 @@ if ($InstallerOnly) {
     & "dist\OnionBoard\OnionBoard.exe" --selftest | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "the built app failed its self-test (see above)" }
     # The app's helpers (downloads, slow renders, the computer voice) run as small named
-    # launchers of the exe, so Task Manager shows them by name (soundboard\core\helperexe.py).
+    # launchers of the exe, so Task Manager shows them by name (soundboard\core\runtime\helperexe.py).
     & $py scripts\buildtools\helper_exes.py dist\OnionBoard
     if ($LASTEXITCODE -ne 0) { throw "helper_exes.py failed" }
     # The Triggers tab's add-on (Onion Watch) runs on what this build ships: prove it with
@@ -166,7 +166,7 @@ if ($InstallerOnly) {
     # by its Install button). modules.py looks for them in the folder next to the exe.
     # AI voices, Pocket TTS and Voice from a clip don't: they're optional downloads
     # (soundboard\addons\aiaddon.py, pockettts.py and clipaddon.py; scripts\buildtools\make_*_zip.py).
-    foreach ($m in Get-ChildItem modules -Directory | Where-Object Name -notin "ai-voices", "pocket-tts", "clip-voices") {
+    foreach ($m in Get-ChildItem addons -Directory | Where-Object Name -notin "ai-voices", "pocket-tts", "clip-voices") {
         robocopy $m.FullName "dist\OnionBoard\modules\$($m.Name)" /E /XD .venv .python __pycache__ rvc-shared /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "copying module $($m.Name) failed" }
     }
@@ -217,11 +217,11 @@ if (-not $iscc) {
 }
 # Files with the same bytes as another (the mic helper's own Python, mostly) go into the
 # installer once; every copy still installs where it was. Written now, so the list
-# always matches dist\ (installer\OnionBoard.iss includes it).
+# always matches dist\ (packaging\installer\OnionBoard.iss includes it).
 & $py scripts\buildtools\installer_dupes.py dist\OnionBoard build\installer
 if ($LASTEXITCODE -ne 0) { throw "installer_dupes.py failed" }
 $version = & $py -c "import soundboard; print(soundboard.__version__)"
-& $iscc /Q "/DAppVersion=$version" installer\OnionBoard.iss
+& $iscc /Q "/DAppVersion=$version" packaging\installer\OnionBoard.iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 Write-Host "Built dist\OnionBoardSetup.exe - that's the one file to give people." -ForegroundColor Green
 # The Stream Deck plugin goes on the release next to the installer (Node.js, or it skips)

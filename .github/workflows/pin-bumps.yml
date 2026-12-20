@@ -19,9 +19,9 @@ on:
     paths:
       - scripts/pinbump/**
       - .github/workflows/pin-bumps.yml
-      - soundboard/online/torget.py      # a hand-edited pin gets checked too
-      - soundboard/online/ffmpegget.py
-      - soundboard/online/pyget.py
+      - soundboard/online/tools/torget.py      # a hand-edited pin gets checked too
+      - soundboard/online/tools/ffmpegget.py
+      - soundboard/online/tools/pyget.py
       - scripts/buildtools/fetch_qjs.py
       - pins/yt-dlp.json
 

@@ -12,11 +12,11 @@ single count or store request from a test run to find out (see *Check* below).
 
 ## 1. Usage counts
 
-- `soundboard/core/usage.py`: `ENDPOINT` is this project's count server. Set your own, or
+- `soundboard/core/reports/usage.py`: `ENDPOINT` is this project's count server. Set your own, or
   set `ENDPOINT = ""`, which sends nothing at all.
   Only a built exe sends (never a source run), and `ONIONBOARD_NO_STATS=1` turns it off
   on a PC.
-- `soundboard/ui/settings/countdialog.py` (the "Count me in" dialog) and `SECURITY.md`
+- `soundboard/features/settings/countdialog.py` (the "Count me in" dialog) and `SECURITY.md`
   *What the app does on the network* describe that count: update or remove them with it.
 - The website: every page in `site/` loads GoatCounter
   (`data-goatcounter="https://onionalien.goatcounter.com/count"`), and `site/home.js`,
@@ -25,27 +25,27 @@ single count or store request from a test run to find out (see *Check* below).
 
 ## 2. The sound store (Store / Community tab)
 
-- `soundboard/online/store.py`: `BASE` is this project's store server (a Cloudflare
+- `soundboard/online/services/store.py`: `BASE` is this project's store server (a Cloudflare
   Worker); its code isn't in this repo. Run your own server and point `BASE` at it, or
   hide the tab. `CONTACT` is our takedown address: use yours.
 
 ## 3. Updates, add-ons, packs and pins
 
-- `soundboard/core/updates.py`: `REPO` decides where *Check for updates* looks and where
+- `soundboard/core/upkeep/updates.py`: `REPO` decides where *Check for updates* looks and where
   the approved yt-dlp pin (`pins/yt-dlp.json`) and the sound-pack catalog
-  (`packs/catalog.json`, `soundboard/sounds/packs.py`) are read from. Set it to your
+  (`packs/catalog.json`, `soundboard/sounds/boards/packs.py`) are read from. Set it to your
   repo, or your users get our releases over yours.
 - `soundboard/addons/*.py`: `REPO` for Onion Watch, Onion Pocket and the AI add-on.
 - `packs/catalog.json`: download links to our release assets.
-- `soundboard/voicefx/critters.py`: `_OURS` is our website's copy of the animal, Fart and
+- `engine/dsp/voicefx/critters.py`: `_OURS` is our website's copy of the animal, Fart and
   Drum kit voices' recordings. Host the same files yourself and point it there.
 
 ## 4. Contact and feedback links
 
-- `soundboard/core/feedback.py`: `DISCORD_URL` and `FORM_URL` (our Discord and Tally
-  form); `ISSUE_URL` here and in `soundboard/ui/kit/crashdialog.py`.
-- `soundboard/ui/settings/help.py` and `countdialog.py`: links to our website and docs.
-- `soundboard/core/errors.py` keeps links to `github.com/Onion-Alien/` in error text and
+- `soundboard/core/community/feedback.py`: `DISCORD_URL` and `FORM_URL` (our Discord and Tally
+  form); `ISSUE_URL` here and in `soundboard/ui/kit/dialogs/crashdialog.py`.
+- `soundboard/features/settings/help.py` and `countdialog.py`: links to our website and docs.
+- `soundboard/core/diagnostics/errors.py` keeps links to `github.com/Onion-Alien/` in error text and
   masks every other one: use your own account name there.
 - `.github/FUNDING.yml`, the issue templates and the README's Discord, e-mail and
   download links.
@@ -59,7 +59,7 @@ its own name and icon ([README *Free, and it stays free*](../README.md#license))
   `assets/art/`, the mascot pictures, the installer art, `site/favicon.*`.
 - The visible name: the app's own text and the language files (`assets/lang/`), the
   window title, the README and the site.
-- `installer/OnionBoard.iss`: give it a **new `AppId`** (otherwise it installs over and
+- `packaging/installer/OnionBoard.iss`: give it a **new `AppId`** (otherwise it installs over and
   uninstalls Onion Board), and new publisher and support URLs.
 - `streamdeck/com.onionalien.onionboard.sdPlugin`: the Stream Deck plugin ID.
 - `pyproject.toml` URLs and `packaging/` (winget, Chocolatey) manifests.

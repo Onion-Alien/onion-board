@@ -1,0 +1,108 @@
+"""Windows' microphone privacy switches, read from a fake registry (micstate.windows_blocks_mic)."""
+import pytest
+
+from engine.mic import micstate
+
+
+class _Key:
+    def __init__(self, value):
+        self.value = value
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+@pytest.mark.parametrize("values, blocked", [
+    ({}, False),                                     # no such keys: can't tell
+    ({"pc": "Allow", "apps": "Allow", "desktop": "Allow"}, False),
+    ({"pc": "Deny", "apps": "Allow", "desktop": "Allow"}, True),
+    ({"apps": "Deny"}, True),
+    ({"pc": "Allow", "apps": "Allow", "desktop": "Deny"}, True)])
+def test_any_switch_off_blocks_the_mic(monkeypatch, values, blocked):
+    where = {micstate._CONSENT[0]: "pc", micstate._CONSENT[1]: "apps",
+             micstate._CONSENT[2]: "desktop"}
+
+    def open_key(root, path):
+        name = where[(root, path)]
+        if name not in values:
+            raise FileNotFoundError(path)
+        return _Key(values[name])
+    monkeypatch.setattr(micstate.winreg, "OpenKey", open_key)
+    monkeypatch.setattr(micstate, "_value", lambda k, name: k.value)
+    assert micstate.windows_blocks_mic() is blocked
+
+
+OLD, NEW = "{9ab2e216-0000-0000-0000-000000000000}", "{ba57e934-0000-0000-0000-000000000000}"
+
+
+def _two_endpoints(monkeypatch, states, live):
+    """The effect listed on two endpoints: Windows gave the headset a new one and the
+    old, dead one (it sorts first) is still there."""
+    micstate.forget_status()
+    monkeypatch.setattr(micstate, "installed_on", lambda: [OLD, NEW])
+    monkeypatch.setattr(micstate, "capture_endpoints", lambda: [
+        {"guid": g, "name": "Headset Microphone", "active": g in live} for g in (OLD, NEW)])
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: states[guid])
+
+
+def test_any_mic_status_skips_a_dead_endpoint_listed_first(monkeypatch):
+    _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "ready"}, live={NEW})
+    assert micstate.status() == "ready"
+    micstate.forget_status()
+
+
+def test_any_mic_status_ignores_a_dead_endpoint_that_looks_fine(monkeypatch):
+    _two_endpoints(monkeypatch, {OLD: "ready", NEW: "wiped"}, live={NEW})
+    assert micstate.status() == "wiped"
+    micstate.forget_status()
+
+
+def test_any_mic_status_picks_the_best_live_one(monkeypatch):
+    _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "outdated"}, live={OLD, NEW})
+    assert micstate.status() == "outdated"
+    micstate.forget_status()
+
+
+def test_sounds_go_to_the_mic_after_the_headset_got_a_new_endpoint(monkeypatch):
+    """The main output is the mic effect, not nothing ("Something went wrong sending
+    into your mic" while Discord heard the voice but no sounds)."""
+    from types import SimpleNamespace
+
+    from engine.mic import directmic
+    from soundboard.features.routing.routecontrol import RouteControl
+
+    _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "ready"}, live={NEW})
+    cfg = SimpleNamespace(route="mic", mic_device=None, mon_device="Headphones")
+    route = SimpleNamespace(mw=SimpleNamespace(cfg=cfg), _spare_cable_out=lambda: None)
+    assert RouteControl._main_name(route) == directmic.DEVICE
+    micstate.forget_status()
+
+
+@pytest.mark.parametrize("slots, original, there", [
+    ({}, None, False),
+    ({"fx,13": [micstate.CLSID], "fx,15": ["{X}"]}, "{X}", False),
+    ({"fx,14": ["{X}", micstate.CLOWNFISH]}, None, True),         # in a driver's effect list
+    ({"fx,2": micstate.CLOWNFISH.lower()}, None, True),           # alone in an old-style slot
+    ({"fx,5": micstate.CLSID, "fx,6": b"\x01"}, micstate.CLOWNFISH, True)])   # this one runs it
+def test_clownfish_is_found_on_the_mic(monkeypatch, slots, original, there):
+    """Clownfish Voice Changer's effect on a mic this one is on: noted with its status.
+    On a mic this one isn't on, it's nobody's business."""
+    monkeypatch.setattr(micstate, "_fx_values", lambda guid: slots)
+    monkeypatch.setattr(micstate.winreg, "OpenKey", lambda root, path: _Key(original))
+    monkeypatch.setattr(micstate, "_value", lambda k, name: k.value)
+    monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: "ready")
+    monkeypatch.setattr(micstate, "installed_on", lambda: [NEW])
+    micstate.forget_status()
+    micstate.status("My mic")
+    assert micstate.clownfish("My mic") is there
+    assert not micstate.clownfish("Another mic") and not micstate.clownfish(None)
+    monkeypatch.setattr(micstate, "installed_on", lambda: [])
+    micstate.forget_status()
+    assert not micstate.clownfish("My mic")
+    micstate.status("My mic")
+    assert not micstate.clownfish("My mic")
+    micstate.forget_status()

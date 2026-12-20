@@ -6,7 +6,7 @@ The same path as AI voices (aiaddon.py): nothing runs until *Get voice from a cl
 pressed; the zip (the add-on's code and pack.json) comes only from the project's own
 github.com/…/releases/download/ link, over HTTPS, and is kept only if it matches the
 SHA-256 GitHub lists for it. Its install then fetches the voice model (~820 MB) from
-the same release in chunks, each checked against pack.json (modules/clip-voices).
+the same release in chunks, each checked against pack.json (addons/clip-voices).
 
 ONIONBOARD_CLIP_VOICES_ZIP=<path to a ClipVoices-module.zip> uses that file instead of
 GitHub (scripts/buildtools/make_clip_voices_zip.py makes one). "Get and update add-ons"
@@ -24,7 +24,8 @@ from pathlib import Path
 from soundboard.addons import modules
 from soundboard.addons.aiaddon import Offer, friendly as _friendly
 from soundboard.addons.modules import ModuleInfo
-from soundboard.core import errors, updates
+from soundboard.core.diagnostics import errors
+from soundboard.core.upkeep import updates
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -80,7 +81,7 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
     """Uninstall it: the downloaded copy goes whole (its code, Python environment and
     voice model); a copy that came with the app keeps its own files and loses what its
     install added (the environment, the model, its self-test). Your clips stay (they're
-    in your own folder, speech/clipvoices.py). Raises modules.ModuleError."""
+    in your own folder, speech/ai/clipvoices.py). Raises modules.ModuleError."""
     log.info("Voice from a clip add-on: removing %s %s", info.id, info.version)
     if modules.is_base_copy(info, MODULE_ID, base):
         modules.uninstall(MODULE_ID, base)

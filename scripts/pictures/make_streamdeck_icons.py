@@ -129,7 +129,7 @@ SVGS = {
 
 def main():
     _app = QGuiApplication(sys.argv)   # QPainter needs a live application object
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     IMGS.mkdir(parents=True, exist_ok=True)
     for name, size in LOGOS.items():
         theme.logo_image(size).save(str(IMGS / f"{name}.png"))

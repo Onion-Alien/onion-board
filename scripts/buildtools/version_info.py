@@ -5,7 +5,8 @@ features of …" prompt, Task Manager, the file's Properties → Details. Withou
 frozen app shows up as a bare file name. This writes PyInstaller's --version-file
 from `soundboard.__version__`, so it never goes stale.
 
-Usage: python scripts/buildtools/version_info.py [out]   (default installer/version_info.txt)
+Usage: python scripts/buildtools/version_info.py [out]
+(default packaging/installer/version_info.txt)
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "installer" / "version_info.txt"
+OUT = ROOT / "packaging" / "installer" / "version_info.txt"
 NAME = "Onion Board"
 PUBLISHER = "Onion Alien"
 EXE = "OnionBoard.exe"

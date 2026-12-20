@@ -13,7 +13,8 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons, theme
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
 
 # tone -> the theme colour of its stripe and icon
 TONES = {"info": "accent_text", "warn": "warn_text", "ok": "ok_text"}

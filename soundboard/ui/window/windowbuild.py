@@ -9,7 +9,6 @@ mixins it inherits: the mini player and the mixer (playerbuild.py), the Sounds p
 (soundsbuild.py) and the Setup page (setupbuild.py)."""
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QSize, Qt
@@ -23,27 +22,29 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from soundboard.core import usage
-from soundboard.mic import directmic
-from soundboard.online import net
-from soundboard.control import remote
+from soundboard.core.reports import usage
+from engine.mic import directmic
+from soundboard.online.network import net
+from soundboard.control.api import remote
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.focuschain import previous_in_focus
-from soundboard.ui.window import sidebar, taboff
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.version import version_text
+from soundboard.ui.kit.layout.focuschain import previous_in_focus
+from soundboard.ui.rail import sidebar
+from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.window.downloadbar import DownloadBar
+from soundboard.features.downloads.downloadbar import DownloadBar
 from soundboard.ui.window.dropveil import DropVeil
-from soundboard.ui.window.fitcontrol import BODY_SIDE
+from soundboard.ui.kit.layout.responsive import BODY_SIDE
 from soundboard.ui.kit.topbar import TopBar
-from soundboard.ui.window.livedot import set_tint as set_live_tint
-from soundboard.ui.bun.logowidget import LogoWidget
-from soundboard.ui.kit.panel import ShownStack
-from soundboard.ui.window.playerbuild import PlayerBuild
-from soundboard.ui.window.setupbuild import SetupPageBuild
-from soundboard.ui.window.soundsbuild import SoundsPageBuild
-from soundboard.ui.window.sidebar import SideTabs
-from soundboard.ui.window.tabcontrol import TAB_INDEX, TAB_KEYS, TABS, rail_order
+from soundboard.ui.window.tabs.livedot import set_tint as set_live_tint
+from soundboard.ui.bun.brand.logowidget import LogoWidget
+from soundboard.ui.kit.panels.panel import ShownStack
+from soundboard.ui.player.playerbuild import PlayerBuild
+from soundboard.features.setup.setupbuild import SetupPageBuild
+from soundboard.features.sounds.soundsbuild import SoundsPageBuild
+from soundboard.ui.rail.sidebar import SideTabs
+from soundboard.ui.rail.tabinfo import TAB_INDEX, TAB_KEYS, TABS, rail_order
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
     SteadyTabs,
@@ -52,15 +53,6 @@ from soundboard.ui.kit.widgets import (
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
-
-
-def version_text() -> str:
-    """The version, as the title bar and header show it: "1.5.5", or "1.5.5 from
-    source" when run with Python rather than the installed app."""
-    from soundboard import __version__
-    if getattr(sys, "frozen", False):
-        return __version__
-    return _("{version} from source", version=__version__)
 
 
 class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
@@ -81,7 +73,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         root = mw._full = WindowRoot()
         root.setObjectName("root")   # the theme's window background (flat or the glow)
         mw._pages.addWidget(root)
-        mw._full_row = QHBoxLayout(root)   # the tab rail (ui/window/sidebar.py), then the rest
+        mw._full_row = QHBoxLayout(root)   # the tab rail (ui/rail/sidebar.py), then the rest
         mw._full_row.setContentsMargins(0, 0, 0, 0)
         mw._full_row.setSpacing(0)
         body = QWidget()
@@ -92,7 +84,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         rv.setSpacing(8)
 
         # ---- what was the header: the onion and name, the setup pill, Live, Stop all and
-        # Settings, all on the tab rail now (ui/window/sidebar.py); made here for _paint_logo
+        # Settings, all on the tab rail now (ui/rail/sidebar.py); made here for _paint_logo
         mw.logo = LogoWidget()
         mw.wordmark = QLabel("Onion Board")
         mw.wordmark.setObjectName("wordmark")
@@ -130,7 +122,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         icons.set_icon(mw.btn_air, "live", "danger_text", "on_live", size=sidebar.ICON, gap=False)
         mw.set_sending(True)
         # Keep the mode controller for shared commands; its full picker lives on Setup.
-        from soundboard.ui.setup.destpanel import ModeButton
+        from soundboard.features.setup.devices.destpanel import ModeButton
         mw.mode_btn = ModeButton(mw)
         mw.mode_btn.setParent(mw)
         mw.mode_btn.hide()
@@ -270,7 +262,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.tabs.addTab(mw.setup_page, "")
         mw.store = mw._make_tab("store")
         mw.tabs.addTab(mw.store, "")
-        mw.pocket = mw._make_tab("pocket")   # Onion Pocket (ui/pocket/pockettab.py)
+        mw.pocket = mw._make_tab("pocket")   # Onion Pocket (features/pocket/pockettab.py)
         mw.tabs.addTab(mw.pocket, "")
         mw.autoplay = mw._make_tab("autoplay")
         mw.tabs.addTab(mw.autoplay, "")
@@ -290,7 +282,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.btn_more_tabs.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         mw.btn_more_tabs.setToolTip(_("Add a tab: radio, sending a program's sound, screen "
                                         "triggers"))
-        from soundboard.ui.window import moretabs
+        from soundboard.ui.window.tabs import moretabs
         mt = mw.more_menu = moretabs.Menu(mw.btn_more_tabs)
         mt.aboutToShow.connect(lambda: mw.tabctl._fill_more_tabs(mt))
         mt.aboutToHide.connect(mw.tabctl._more_tabs_hidden)
@@ -488,7 +480,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         without the Voice tab. Its card goes in Setup's Your mic, under Mic settings
         (setupbuild._clean_line), and Settings → Audio borrows that card."""
         mw = self.mw
-        from soundboard.ui.voice.cleanmicpanel import CleanMicPanel
+        from soundboard.features.voice.effects.cleanmicpanel import CleanMicPanel
         speech = mw.cfg.speech if isinstance(mw.cfg.speech, dict) else {}
         mw.clean_mic = CleanMicPanel(mw.voice_chain, mw.engine, speech.get("clean"))
         mw.clean_mic.changed.connect(mw._clean_mic_changed)

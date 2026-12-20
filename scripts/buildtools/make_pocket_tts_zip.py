@@ -3,7 +3,7 @@
     python scripts/buildtools/make_pocket_tts_zip.py [--cache <folder>] [--out dist]
 
 PocketTts-module.zip holds one pocket-tts/ folder: the add-on's code from
-modules/pocket-tts plus the model in pocket-tts/model/: the english_2026-04 files of
+addons/pocket-tts plus the model in pocket-tts/model/: the english_2026-04 files of
 the KevinAHM/pocket-tts-onnx export of Kyutai's Pocket TTS (CC BY 4.0), downloaded at
 a pinned revision and kept only if each matches the SHA-256 pinned here. Upload it to
 the "pocket-tts" release; GitHub lists its SHA-256, which the app checks before
@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "modules" / "pocket-tts"
+SRC = ROOT / "addons" / "pocket-tts"
 REPO = "KevinAHM/pocket-tts-onnx"
 REVISION = "58a6d00cf13d239b6748cb0769f35c580a8f606c"
 FOLDER = "onnx/english_2026-04"

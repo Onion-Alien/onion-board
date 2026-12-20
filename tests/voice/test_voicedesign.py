@@ -1,0 +1,420 @@
+"""Voice → AI: a description goes to the AI service the user picked (each service's
+reply mocked), and what comes back goes on as the voice changer's own mix."""
+import io
+import json
+from urllib.error import HTTPError
+
+import pytest
+
+from soundboard.online.services import aichat
+from soundboard.features.voice.effects import describe
+from engine.dsp.voicefx import layers
+from soundboard.features.voice.effects.voicedesigndialog import VoiceDesignDialog
+from tests.conftest import process_events
+from test_voicepanel import panel as voice_panel_fixture  # noqa: F401
+
+KEY = "k" * 24   # (a stand-in, not a real key)
+SUMMARY = "An old sea dog. Lower pitch and a little room."
+ANSWER = {"summary": SUMMARY, "effects": [
+    {"type": "pitch", "settings": [{"name": "semitones", "value": -5},
+                                   {"name": "natural", "value": 1}]},
+    {"type": "reverb", "settings": [{"name": "mix", "value": 0.2}]},
+]}
+
+
+def reply(service: str, answer) -> bytes:
+    """`answer` (the JSON text) wrapped the way `service` sends it back."""
+    text = answer if isinstance(answer, str) else json.dumps(answer)
+    if service == "anthropic":
+        body = {"stop_reason": "end_turn", "content": [{"type": "thinking", "thinking": ""},
+                                                       {"type": "text", "text": text}]}
+    elif service == "gemini":
+        body = {"candidates": [{"content": {"parts": [{"text": text}]}}]}
+    else:
+        body = {"choices": [{"message": {"content": text}}]}
+    return json.dumps(body).encode()
+
+
+def fake_service(monkeypatch, answer=ANSWER, fail=None, fail_body=b""):
+    sent = []
+
+    def urlopen(request, *, timeout, feature):
+        assert feature == "voice_servers" and timeout > 0
+        sent.append(request)
+        if fail:
+            raise HTTPError(request.full_url, fail, "", {}, io.BytesIO(fail_body))
+        service = next(s.id for s in aichat.SERVICES if s.url == request.full_url)
+        return io.BytesIO(reply(service, answer))
+
+    monkeypatch.setattr(aichat.net, "urlopen", urlopen)
+    return sent
+
+
+KEY_HEADERS = {"openai": ("Authorization", f"Bearer {KEY}"),
+               "anthropic": ("X-api-key", KEY),
+               "gemini": ("X-goog-api-key", KEY),
+               "openrouter": ("Authorization", f"Bearer {KEY}")}
+
+
+@pytest.mark.parametrize("service", [s.id for s in aichat.SERVICES])
+def test_each_service_makes_the_same_mix(service, monkeypatch):
+    sent = fake_service(monkeypatch)
+    mix, said = describe.make("  a  deep old\npirate ", service, KEY)
+    assert said == SUMMARY
+    assert mix == {"pitch": {"on": True, "semitones": -5.0, "natural": 1.0},
+                   "reverb": {"on": True, "mix": 0.2},
+                   layers.KEY: {"order": ["pitch", "reverb"]}}
+    (req,) = sent
+    assert req.full_url == aichat.BY_ID[service].url
+    name, value = KEY_HEADERS[service]
+    assert req.get_header(name) == value
+    assert name not in req.headers   # never sent on to a redirect
+    body = json.loads(req.data)
+    text = json.dumps(body)
+    assert "a deep old pirate" in text and KEY not in text
+    assert "summary" in text and "English" in text   # asked for, in the app's language
+    if service == "gemini":
+        assert "additionalProperties" not in json.dumps(body["generationConfig"])
+    if service == "anthropic":
+        assert body["output_config"]["format"]["type"] == "json_schema"
+    if service in ("openai", "openrouter"):
+        assert body["response_format"]["json_schema"]["strict"] is True
+
+
+def test_a_reply_only_picks_effects_and_moves_sliders():
+    effects = describe.usable()
+    assert "backdrop" not in effects and "cat" not in effects   # on top / a download
+    assert "voice_output" not in effects
+    mix = describe.read({"effects": [
+        {"type": "nope", "settings": []},                                  # not ours
+        {"type": "pitch", "settings": [{"name": "semitones", "value": 99},  # kept in range
+                                       {"name": "rm -rf", "value": 1},
+                                       {"name": "mix", "value": True},
+                                       {"name": "size", "value": "big"}]},
+        {"type": "pitch", "settings": [{"name": "semitones", "value": 3}]},  # once only
+        {"type": "compressor", "settings": [{"name": "boost", "value": 24}]},  # capped
+        {"type": "backdrop", "settings": [{"name": "rain", "value": 1}]},
+        "junk",
+    ]}, effects)
+    assert mix == {"pitch": {"on": True, "semitones": 24.0},
+                   "compressor": {"on": True, "boost": 9},
+                   layers.KEY: {"order": ["pitch", "compressor"]}}
+    assert describe.read({"effects": "x"}, effects) == {}
+    assert describe.read([], effects) == {}
+
+
+def test_the_summary_is_one_short_plain_line():
+    assert describe.summary({"summary": "  Deep\n\x1b[31mpirate.\t  Added pitch. "}) \
+        == "Deep [31mpirate. Added pitch."
+    long = describe.summary({"summary": "word " * 200})
+    assert len(long) == describe.SUMMARY_LIMIT and long.endswith("\u2026")
+    assert describe.summary({"summary": 5}) == describe.summary({}) == ""
+
+
+@pytest.mark.parametrize("answer", ['```json\n{"effects": []}\n```', "[]",
+                                    '{"effects": [{"type": "nope"}]}'])
+def test_an_answer_it_cannot_use_says_so(answer, monkeypatch):
+    fake_service(monkeypatch, answer)
+    with pytest.raises(aichat.AskError):
+        describe.make("pirate", "openai", KEY)
+
+
+def test_bad_keys_and_errors(monkeypatch):
+    fake_service(monkeypatch, fail=401)
+    with pytest.raises(aichat.AskError, match="Check your API key"):
+        describe.make("pirate", "gemini", KEY)
+    fake_service(monkeypatch, fail=500)
+    with pytest.raises(aichat.AskError, match="HTTP 500"):
+        describe.make("pirate", "gemini", KEY)
+    sent = fake_service(monkeypatch)
+    for bad in ("short", f"{KEY}\r\nX-Evil: 1", "has space key value"):
+        with pytest.raises(aichat.AskError, match="Check your API key"):
+            describe.make("pirate", "openai", bad)
+    assert not sent
+
+
+def test_errors_show_the_services_own_reason(monkeypatch):
+    no_credit = {"error": {"message": "You have no credits remaining.\n Add credits.",
+                           "type": "insufficient_quota"}}
+    fake_service(monkeypatch, fail=429, fail_body=json.dumps(no_credit).encode())
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", "openai", KEY)
+    assert str(err.value) == "OpenAI · HTTP 429: You have no credits remaining. Add credits."
+    # a refused key says so in our words, then theirs, without ever echoing the key
+    wrong = {"error": {"message": f"Incorrect API key provided: {KEY}"}}
+    fake_service(monkeypatch, fail=401, fail_body=json.dumps(wrong).encode())
+    with pytest.raises(aichat.AskError, match="Check your API key") as err:
+        describe.make("pirate", "openai", KEY)
+    assert KEY not in str(err.value) and "Incorrect API key" in str(err.value)
+    # Gemini's list form, a long reason cut short, and a reply that isn't JSON
+    long = [{"error": {"message": "x" * 1000}}]
+    fake_service(monkeypatch, fail=400, fail_body=json.dumps(long).encode())
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", "gemini", KEY)
+    assert len(str(err.value)) < aichat.MAX_REASON + 40 and str(err.value).endswith("…")
+    fake_service(monkeypatch, fail=502, fail_body=b"<html>Bad gateway</html>")
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", "anthropic", KEY)
+    assert str(err.value) == "Anthropic (Claude) · HTTP 502"
+
+
+def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    voice_panel, _engine = voice_panel_fixture
+    keys = {"gemini": "old-gemini-key"}
+    monkeypatch.setattr(aichat, "read_key", lambda s: keys.get(s, ""))
+    monkeypatch.setattr(aichat, "remember_key", lambda s, k: keys.__setitem__(s, k))
+    fail = [True]
+
+    def urlopen(request, *, timeout, feature):
+        if fail.pop() if fail else False:
+            raise HTTPError(request.full_url, 403, "", {}, None)
+        return io.BytesIO(reply("openai", ANSWER))
+
+    monkeypatch.setattr(aichat.net, "urlopen", urlopen)
+    voice_panel.resize(1040, 680)
+    voice_panel.show()
+    qapp.processEvents()
+    voice_panel.fx.design_tile.click()
+    dialog = voice_panel.findChild(VoiceDesignDialog)
+    assert dialog.isVisible()
+    # starts on the service with a key saved, filled in
+    assert dialog.service.currentData() == "gemini" and dialog.key.text() == "old-gemini-key"
+    assert not dialog.make.isEnabled()
+    dialog.service.setCurrentIndex(dialog.service.findData("openai"))
+    assert dialog.key.text() == ""
+    dialog.key.setText(KEY)
+    dialog.description.setText("A raspy old pirate")
+    dialog.make.click()
+    assert process_events(qapp, dialog.make.isEnabled)
+    assert dialog.status.text() == "Check your API key."
+    assert "openai" not in keys   # only a key that worked is kept
+    dialog.make.click()
+    fx = voice_panel.fx
+    assert process_events(qapp, fx.btn_power.isChecked)   # (the dialog closed itself)
+    assert keys["openai"] == KEY
+    assert fx.preset == "Custom"
+    assert fx.dlg.isVisible()   # Edit voice open on it, on Advanced, saying what it made
+    assert fx.editor_modes.currentIndex() == 1
+    assert fx.advanced_editor.ai_card.isVisible()
+    assert fx.advanced_editor.ai_note.text() == SUMMARY
+    fx.dlg.reject()   # closing Edit voice drops it: it was about that one voice
+    assert process_events(qapp, lambda: not fx.advanced_editor.ai_card.isVisible())
+    assert fx.rows["pitch"].state()["on"] and fx.rows["reverb"].state()["on"]
+    assert fx.rows["pitch"].state()["semitones"] == -5
+    assert not fx.rows["robot"].state().get("on")
+
+
+def _filled_dialog(voice_panel, monkeypatch, qapp, urlopen):
+    monkeypatch.setattr(aichat, "read_key", lambda s: "")
+    monkeypatch.setattr(aichat, "remember_key", lambda s, k: None)
+    monkeypatch.setattr(aichat.net, "urlopen", urlopen)
+    voice_panel.show()
+    voice_panel.fx.design_tile.click()
+    dialog = voice_panel.findChild(VoiceDesignDialog)
+    dialog.service.setCurrentIndex(dialog.service.findData("openai"))
+    dialog.key.setText(KEY)
+    dialog.description.setText("A raspy old pirate")
+    dialog.activateWindow()
+    dialog.description.setFocus()
+    qapp.processEvents()
+    return dialog
+
+
+def test_enter_in_the_description_makes_the_voice_and_keeps_the_dialog_open(
+        voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """Enter in the description starts it. The controls switched off while it works
+    used to hand the focus to Close, which then took that same Enter: the dialog shut
+    at once and the answer was thrown away. Now it stays, and says why it failed."""
+    import threading
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    voice_panel, _engine = voice_panel_fixture
+    gate = threading.Event()
+
+    def urlopen(request, *, timeout, feature):
+        gate.wait(10)
+        raise OSError("offline")
+
+    dialog = _filled_dialog(voice_panel, monkeypatch, qapp, urlopen)
+    closed = []
+    dialog.finished.connect(closed.append)
+    QTest.keyClick(dialog.description, Qt.Key.Key_Return)
+    assert dialog._busy and not closed
+    QTest.keyClick(qapp.focusWidget(), Qt.Key.Key_Return)   # pressed again while it works
+    qapp.processEvents()
+    assert not closed and dialog.description.hasFocus()
+    gate.set()
+    assert process_events(qapp, lambda: not dialog._busy)
+    assert not closed and dialog.isVisible()
+    assert dialog.status.text() == "Couldn't connect to OpenAI."
+    assert dialog.description.hasFocus() and not dialog.description.isReadOnly()
+
+
+def test_make_clicked_keeps_the_focus_off_close(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    import threading
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    voice_panel, _engine = voice_panel_fixture
+    gate = threading.Event()
+    dialog = _filled_dialog(voice_panel, monkeypatch, qapp,
+                            lambda *a, **k: (gate.wait(10), io.BytesIO(reply("openai", ANSWER)))[1])
+    closed = []
+    dialog.finished.connect(closed.append)
+    dialog.make.setFocus()
+    dialog.make.click()
+    assert dialog._busy and not dialog.cancel.hasFocus()
+    QTest.keyClick(qapp.focusWidget(), Qt.Key.Key_Return)
+    assert not closed
+    gate.set()
+    assert process_events(qapp, lambda: closed == [1])   # made: it closes itself
+
+
+def test_the_ai_note_goes_when_another_voice_is_picked(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """"What the AI made" is about that voice only: picking another one in Edit voice
+    (or by hotkey) takes it away."""
+    voice_panel, _engine = voice_panel_fixture
+    fake_service(monkeypatch)
+    fx = voice_panel.fx
+    voice_panel.show()
+    fx.use_made(describe.make("pirate", "openai", KEY)[0], SUMMARY)
+    assert fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+    fx._tile["Robot"].click()
+    assert fx.preset == "Robot"
+    assert not fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+    fx.use_made(describe.make("pirate", "openai", KEY)[0], SUMMARY)
+    assert fx.advanced_editor.ai_note.text() == SUMMARY   # a new one shows again
+    fx.use_mix({"robot": {"on": True}})   # a combo's own mix
+    assert not fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+
+
+def test_create_a_voice_over_your_own_mix_can_be_undone(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """A voice made over a mix you built yourself replaces it; the card it shows in
+    Edit voice's corner puts that mix back, exactly as it was. Nothing of yours there
+    (an empty own mix): no card."""
+    from soundboard.ui.kit import toast
+    voice_panel, _engine = voice_panel_fixture
+    fake_service(monkeypatch)
+    fx = voice_panel.fx
+    voice_panel.show()
+    made = describe.make("pirate", "openai", KEY)[0]
+
+    fx.use_made(made, SUMMARY)   # nothing of yours to lose
+    assert not fx.made_undo.active()
+    fx.dlg.reject()
+    qapp.processEvents()
+
+    fx.use_mix({"robot": {"on": True, "freq": 140.0}})   # your own mix, by hand
+    fx.pick("Deep voice")   # ...kept aside while a voice is on
+    fx.use_made(made, SUMMARY)
+    assert fx.preset == "Custom" and fx.rows["pitch"].state()["on"]
+    assert fx.made_undo.active()
+    cards = toast.shown(fx.dlg)
+    assert any("Replaced “My own mix” with the new voice" in c.text() for c in cards)
+    fx.made_undo.undo()
+    assert fx.preset == "Deep voice" and fx.btn_power.isChecked()
+    assert not fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+    custom = fx.spec()["custom"]
+    assert custom["robot"]["on"] and custom["robot"]["freq"] == 140.0
+    assert not custom["pitch"]["on"]
+    fx.pick("Custom")   # "My own mix": the one you built
+    assert fx.rows["robot"].state()["on"] and not fx.rows["pitch"].state()["on"]
+
+    fx.use_made(made, SUMMARY)   # on your own mix itself, then Edit voice closed
+    assert fx.made_undo.active()
+    fx.dlg.reject()
+    qapp.processEvents()
+    assert not fx.made_undo.active()   # the card was on Edit voice: it goes with it
+    assert fx.rows["pitch"].state()["on"]   # and the new voice stays
+
+
+def test_describe_a_voice_is_a_card_after_make_your_own(  # noqa: F811
+        voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """Describe a voice sits with Make your own voice on the voice changer's cards (it
+    makes your own mix too), not on the Voice tab's top bar; offline, or with another
+    group of cards picked, it's gone (it asks a service online)."""
+    from PySide6.QtWidgets import QPushButton
+    from soundboard.features.voice.presets.voicetiles import ALL, CUSTOM
+    voice_panel, _engine = voice_panel_fixture
+    fx = voice_panel.fx
+    monkeypatch.setattr("soundboard.online.network.net.offline", lambda: False)
+    bar = [voice_panel._tab_flow.itemAt(i).widget()
+           for i in range(voice_panel._tab_flow.count())]
+    assert not any(isinstance(b, QPushButton) and b.text() == "AI" for b in bar)
+    fx.show_group(ALL)
+    g = fx._tile_grid
+    t, mine = fx.design_tile, fx._tile[CUSTOM]
+    assert t.isVisibleTo(fx) and t.title == "Describe a voice" and t.star.isHidden()
+    row = lambda w: g.getItemPosition(g.indexOf(w))[0]   # noqa: E731
+    assert row(t) in (row(mine), row(mine) + 1)
+    positions = {g.getItemPosition(g.indexOf(w))[:2] for w in (t, fx.random_tile, mine)}
+    assert len(positions) == 3   # no two cards in one cell
+    monkeypatch.setattr("soundboard.online.network.net.offline", lambda: True)
+    fx._place_tiles()
+    assert not t.isVisibleTo(fx)
+
+
+def test_usage_counts_open_success_and_failures(  # noqa: F811
+        voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """Describe a voice counts opens, successes (with service id) and failures (with kind),
+    using only fixed names from usage.FEATURES."""
+    from soundboard.core.reports import usage
+    from soundboard.online.network import net
+    from soundboard.ui.kit import worker
+
+    assert set(usage.AI_SERVICES) == {s.id for s in aichat.SERVICES}
+    seen = []
+    monkeypatch.setattr(usage, "used", lambda name: (assert_known(name), seen.append(name)))
+    monkeypatch.setattr(aichat, "read_key", lambda _s: "")
+    monkeypatch.setattr(aichat, "remember_key", lambda _s, _k: None)
+    monkeypatch.setattr(worker, "_spawn",
+                        lambda target, args, kwargs, name: target(*args, **kwargs))
+
+    def assert_known(name):
+        assert name in usage.FEATURES, f"{name!r} is not in usage.FEATURES"
+
+    voice_panel, _engine = voice_panel_fixture
+    voice_panel._create_voice()
+    qapp.processEvents()
+    assert "voice-describe-opened" in seen
+    for d in voice_panel.findChildren(VoiceDesignDialog):
+        d.reject()
+    qapp.processEvents()
+
+    # Success logs voice-describe-made and the service name
+    seen.clear()
+    fake_service(monkeypatch)
+    d = VoiceDesignDialog(voice_panel)
+    d.service.setCurrentIndex(d.service.findData("gemini"))
+    d.key.setText(KEY)
+    d.description.setText("a pirate")
+    d._make()
+    qapp.processEvents()
+    assert seen == ["voice-describe-made", "voice-describe-made-gemini"]
+
+    # Failures log voice-describe-failed and the failure kind
+    cases = [
+        ("auth", lambda: fake_service(monkeypatch, fail=401)),
+        ("429", lambda: fake_service(monkeypatch, fail=429)),
+        ("5xx", lambda: fake_service(monkeypatch, fail=503)),
+        ("http", lambda: fake_service(monkeypatch, fail=400)),
+        ("bad-reply", lambda: fake_service(monkeypatch, answer='{"effects": []}')),
+        ("network", lambda: monkeypatch.setattr(
+            aichat.net, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("down")))),
+        ("offline", lambda: monkeypatch.setattr(
+            aichat.net, "urlopen",
+            lambda *a, **k: (_ for _ in ()).throw(net.FeatureOff("offline")))),
+        ("error", lambda: monkeypatch.setattr(
+            describe, "make", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))),
+    ]
+    for expected_kind, setup in cases:
+        seen.clear()
+        setup()
+        d = VoiceDesignDialog(voice_panel)
+        d.key.setText(KEY)
+        d.description.setText("a pirate")
+        d._make()
+        qapp.processEvents()
+        assert seen == ["voice-describe-failed", f"voice-describe-failed-{expected_kind}"], \
+            f"case {expected_kind}: got {seen}"
+        d.reject()
+        qapp.processEvents()

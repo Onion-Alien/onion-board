@@ -26,8 +26,8 @@ from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPixmap  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from soundboard.ui.bun import bunny  # noqa: E402
-from soundboard.ui.kit import theme  # noqa: E402
+from soundboard.ui.bun.draw import bunny  # noqa: E402
+from soundboard.ui.kit.appearance import theme  # noqa: E402
 
 MIX = ["Royal", "Midnight", "Deep Fried", "Vampire", "Hacker", "Sunset", "Arctic",
        "Comic Sans", "Bubblegum", "Brainrot"]
@@ -143,8 +143,9 @@ def live(themes) -> QImage:
     clock = _Clock()
     real = time.monotonic
     time.monotonic = clock
-    from soundboard.ui.bun import bunnywidget, scribebun
-    from soundboard.ui.setup import setupshow
+    from soundboard.ui.bun.alive import bunnywidget
+    from soundboard.ui.bun.pictures import scribebun
+    from soundboard.features.setup import setupshow
     bunnywidget.local_hour = lambda: 3   # inside his nap hours
     app = QApplication.instance()
 

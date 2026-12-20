@@ -2,9 +2,9 @@
 
 A test file runs when:
 - it changed, or a test file it imports (the `window` fixture in test_mainwindow…)
-- it imports a changed module (soundboard/, perf/, scripts/, main.py), straight,
+- it imports a changed module (engine/, soundboard/, scripts/, main.py), straight,
   through a test file it imports, or through a package that imports its own modules
-  (`from soundboard import voicefx` gets `voicefx.builtin`'s presets). A module no
+  (`from engine.dsp import voicefx` gets `voicefx.builtin`'s presets). A module no
   test imports picks the tests of the nearest modules that import it.
 - it reads every source file (`rglob("*.py")`: the static checks) and an app module
   changed
@@ -55,7 +55,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 # Python whose imports are followed; scripts/ is on sys.path in the tests that use it
-CODE_DIRS = ("soundboard", "perf", "scripts", "tests")
+CODE_DIRS = ("engine", "soundboard", "scripts", "tests")
 RUN_ALL = {
     "tests/conftest.py", "pyproject.toml", "requirements.txt", "requirements-dev.txt",
     ".github/workflows/checks.yml", "scripts/pick_tests.py",
@@ -63,19 +63,21 @@ RUN_ALL = {
 # what most of the app reaches through signals, callbacks and lazy imports: a change
 # to one runs the whole suite rather than trust the imports to find every test
 HUBS = {
-    "soundboard/ui/window/mainwindow.py", "soundboard/audio/engine.py",
+    "soundboard/ui/window/mainwindow.py", "engine/playback/engine.py",
     # MainWindow's mixins: the window itself
-    "soundboard/ui/window/windowparts.py", "soundboard/ui/window/windowtoasts.py",
-    "soundboard/ui/window/windowtabs.py", "soundboard/ui/window/windowlife.py",
+    "soundboard/ui/window/windowparts.py", "soundboard/ui/window/notices/windowtoasts.py",
+    "soundboard/ui/window/tabs/windowtabs.py", "soundboard/ui/window/windowlife.py",
     "soundboard/ui/window/windowoptions.py", "soundboard/ui/window/hearcheck.py",
-    "soundboard/sounds/library.py", "soundboard/ui/settings/settings.py",
+    "soundboard/sounds/library.py", "soundboard/features/settings/settings.py",
     # library.py's code, which the tests reach through library
-    *(f"soundboard/sounds/{m}.py" for m in ("paths", "levels", "saving", "tags", "config",
-                                            "cachefiles", "decoding", "files")),
+    *(f"soundboard/sounds/{m}.py" for m in ("paths", "decode/levels", "saving", "boards/tags",
+                                            "config", "storage/cachefiles", "decode/decoding",
+                                            "soundfiles/files")),
     # engine.py's code, which the tests reach through engine
-    *(f"soundboard/audio/{m}.py" for m in ("devicelist", "enginebus")),
+    *(f"engine/playback/{m}.py" for m in ("devicelist", "enginebus")),
     # the native engine every Engine in the tests plays on (tests/conftest.py)
-    "native/engine/obengine.cpp", "native/engine/obvoice.cpp", "native/dsp/obdsp.cpp",
+    "engine/native/engine/obengine.cpp", "engine/native/engine/obvoice.cpp",
+    "engine/native/dsp/obdsp.cpp",
     "scripts/buildtools/build_engine.py",
 }
 # too common to say which test is about it
@@ -83,13 +85,15 @@ VAGUE_NAMES = {"__init__.py", "README.md", "LICENSE", ".gitignore", "requirement
 
 
 def module_name(rel: str) -> str:
-    """soundboard/ui/kit/panel.py → soundboard.ui.kit.panel; tests/ and scripts/ files go by
-    their bare name, as the tests import them (scripts/voicetests/game_roundtrip.py →
-    game_roundtrip: its folder is put on sys.path)."""
+    """panel.py → soundboard.ui.kit.panels.panel; tests/ and scripts/ files go by
+    their bare name, as the tests import them (tests/ui/test_mainwindow.py →
+    test_mainwindow: every folder of tests/ is put on sys.path; scripts/voicetests/
+    game_roundtrip.py → game_roundtrip: its folder is). scripts/perf is a package:
+    scripts.perf.runner."""
     parts = list(Path(rel).with_suffix("").parts)
     if parts[0] == "tests":
-        parts = parts[1:]
-    elif parts[0] == "scripts":
+        parts = parts[-1:]
+    elif parts[0] == "scripts" and parts[1] != "perf":
         parts = parts[-1:]
     if parts[-1] == "__init__":
         parts = parts[:-1]
@@ -99,8 +103,8 @@ def module_name(rel: str) -> str:
 def imported_names(path: Path) -> set[str]:
     """Every module name the file imports anywhere (inside functions too, and by a
     plain string to importlib.import_module or __import__), with each package above
-    it: `from soundboard.ui import panel` gives soundboard, soundboard.ui and
-    soundboard.ui.kit.panel."""
+    it. For example, `from soundboard.ui.kit.panels import panel` includes
+    soundboard.ui.kit.panels.panel and every parent package."""
     tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
     own = module_name(path.relative_to(ROOT).as_posix()).split(".")
     if path.name != "__init__.py":
@@ -164,7 +168,7 @@ def pick(changed: list[str]) -> list[str]:
     files = code_files()
     imports = {m: imported_names(p) for m, p in files.items()}
     tests = {m: p for m, p in files.items()
-             if p.parent == TESTS and p.name.startswith("test_")}
+             if TESTS in p.parents and p.name.startswith("test_")}
     # a package that imports its own modules hands them on: a test of the package
     # tests them too (voicefx/__init__.py re-exports voicefx.builtin's PRESETS)
     hands_on = {m: {n for n in imports[m] if n.startswith(m + ".") and n in files}
@@ -185,7 +189,7 @@ def pick(changed: list[str]) -> list[str]:
     for t in tests:
         u = set(imports[t])
         for m in imports[t]:
-            if m in files and files[m].parent == TESTS and m != "conftest":
+            if m in files and TESTS in files[m].parents and m != "conftest":
                 u |= imports[m]
         uses[t] = with_parts(u)
     # test_pick_tests names files of every kind as examples: it's about this script
@@ -211,9 +215,9 @@ def pick(changed: list[str]) -> list[str]:
                 seen |= level
                 found = set().union(*(users(m) for m in level)) if level else set()
             picked |= found
-            if top == "soundboard":
+            if top in ("engine", "soundboard"):
                 picked |= sweeps
-        if top not in ("soundboard", "tests"):
+        if top not in ("engine", "soundboard", "tests") or rel.startswith("engine/native/"):
             # a file the tests read or check: by its name, its folder's, or its path
             p = Path(rel)
             words = [] if p.name in VAGUE_NAMES else [p.name]
@@ -234,7 +238,7 @@ JOB_S = 600            # seconds of tests (summed over workers) worth another jo
 
 
 def all_tests() -> list[str]:
-    return sorted(p.relative_to(ROOT).as_posix() for p in TESTS.glob("test_*.py"))
+    return sorted(p.relative_to(ROOT).as_posix() for p in TESTS.rglob("test_*.py"))
 
 
 def shards(files: list[str], most: int = SHARDS, quick: bool = False) -> list[list[str]]:
@@ -268,17 +272,19 @@ def matrix(picked: list[str], most: int = SHARDS, quick: bool = False) -> list[d
 
 def case_times(reports: list[Path]) -> dict[str, float]:
     """Each test's seconds (setup + call + teardown) by its pytest id
-    (tests/test_x.py::TestClass::test_y[1]), from the JUnit reports of a full run
+    (tests/<area>/test_x.py::TestClass::test_y[1]), from the JUnit reports of a full run
     (pytest --junitxml, one per test job)."""
     import xml.etree.ElementTree as ET
     out: dict[str, float] = {}
     for report in reports:
         for case in ET.parse(report).iter("testcase"):
-            # classname "tests.test_x" or "tests.test_x.TestClass"
+            # classname "tests.<area>.test_x" or "tests.<area>.test_x.TestClass"
             parts = case.get("classname", "").split(".")
-            if len(parts) < 2 or not parts[1].startswith("test_"):
+            i = next((i for i, x in enumerate(parts) if i and x.startswith("test_")), 0)
+            if not i:
                 continue
-            test = "::".join([f"{parts[0]}/{parts[1]}.py", *parts[2:], case.get("name", "")])
+            test = "::".join(["/".join(parts[:i + 1]) + ".py", *parts[i + 1:],
+                              case.get("name", "")])
             out[test] = out.get(test, 0.0) + float(case.get("time") or 0)
     return out
 

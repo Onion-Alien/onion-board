@@ -22,7 +22,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASELINE = os.path.join(ROOT, "scripts", "checks", "pyright_baseline.json")
-CHECKED = ("soundboard/", "main.py")   # as [tool.pyright] include
+CHECKED = ("engine/", "soundboard/", "main.py")   # as [tool.pyright] include
 
 
 def pyright(files):

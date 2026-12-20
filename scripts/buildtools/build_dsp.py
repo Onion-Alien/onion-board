@@ -1,8 +1,8 @@
-"""Build the audio maths (native/dsp/obdsp.cpp) into build/dsp/obdsp.dll (libobdsp.so on
+"""Build the audio maths (engine/native/dsp/obdsp.cpp) into build/dsp/obdsp.dll (libobdsp.so on
 Linux), with the same g++ as the mic effect. On Windows it carries the same version
 resource as obmic.dll (product "Onion Board" and this version), which code signing
 needs on every file it signs. `--fuzz` also builds the fuzz DLL (any
-undefined behaviour a fault) and native/dsp/fuzzhost.cpp, which
+undefined behaviour a fault) and engine/native/dsp/fuzzhost.cpp, which
 scripts/buildtools/fuzz_dsp.py runs.
 
 No -march: it has to run on any 64-bit PC, so SSE2 is what it gets. No fast-math and no
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "directmic"))
 from build_directmic import find_gxx, find_windres, version, write_rc  # noqa: E402
 
-SRC = ROOT / "native" / "dsp"
+SRC = ROOT / "engine" / "native" / "dsp"
 OUT = ROOT / "build" / "dsp"
 WIN = sys.platform == "win32"
 NAME = "obdsp.dll" if WIN else "libobdsp.so"

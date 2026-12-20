@@ -1,6 +1,6 @@
-"""Bun mode in the main window: the window goes and a floating Bun (ui/bun/bunmode.py) takes its
-place, Back brings the window back as it was, Open the full board brings the whole board,
-and Bun says the window's toasts while he's up. Starting as Bun when the app quit as Bun.
+"""Bun mode in the main window: the window goes and a floating Bun (ui/bun/alive/bunmode.py)
+takes its place, Back brings the window back as it was, Open the full board brings the whole
+board, and Bun says the window's toasts while he's up. Starting as Bun when the app quit as Bun.
 
 MainWindow makes one ``BunControl`` (``MainWindow.bunctl``); everything here runs on the UI
 thread."""
@@ -12,9 +12,9 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.kit import fit
-from soundboard.core import usage
-from soundboard.control import winkeys
+from soundboard.ui.kit.layout import fit
+from soundboard.core.reports import usage
+from soundboard.control.hotkeys import winkeys
 from soundboard.i18n import _
 from soundboard.ui.window.controller import Controller
 
@@ -32,15 +32,15 @@ class BunControl(Controller):
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
-        self.bun_mode = None   # Bun mode's floating Bun (ui/bun/bunmode.py), once used
+        self.bun_mode = None   # Bun mode's floating Bun (ui/bun/alive/bunmode.py), once used
 
     def bun_up(self) -> bool:
         return self.bun_mode is not None and self.bun_mode.isVisible()
 
     def enter_bun_mode(self):
-        """The window goes and a floating Bun takes its place (ui/bun/bunmode.py)."""
+        """The window goes and a floating Bun takes its place (ui/bun/alive/bunmode.py)."""
         mw = self.mw
-        from soundboard.ui.bun.bunmode import BunMode
+        from soundboard.ui.bun.alive.bunmode import BunMode
         if self.bun_mode is None:
             self.bun_mode = BunMode(mw)
             self.bun_mode.back.connect(lambda: self.leave_bun_mode(False))

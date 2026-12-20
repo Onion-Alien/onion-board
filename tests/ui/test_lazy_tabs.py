@@ -1,0 +1,210 @@
+"""Voice, Radio, Apps, Store and Pocket are made the first time they're opened (TabControl.LAZY):
+a circle going round stands in until then, and a board that never opens them never
+builds them."""
+import time
+
+from PySide6.QtWidgets import QApplication
+
+from soundboard.ui.window import taboff
+from soundboard.ui.rail.tabinfo import TAB_INDEX
+from test_mainwindow import window  # noqa: F401  (the real MainWindow)
+
+LAZY_TABS = True   # (test_mainwindow.window: leave them unmade)
+
+
+def _wait(cond, secs=3.0):
+    end = time.monotonic() + secs
+    while not cond() and time.monotonic() < end:
+        QApplication.processEvents()
+        time.sleep(0.005)
+    assert cond()
+
+
+def test_lazy_tabs_wait_for_first_open(window):  # noqa: F811
+    w = window
+    for key in ("apps", "store", "pocket", "radio", "voice"):
+        w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
+    for key in ("apps", "store", "pocket"):
+        w.tabctl._swap_tab(key)
+    w.netctl._radio_follow_switch()
+    for key in w.tabctl.LAZY:
+        assert isinstance(getattr(w, key), taboff.TabLoading), key
+    assert not w.tabctl.loaded("voice")
+    assert not isinstance(w.triggers, taboff.TabLoading)
+    for key in ("apps", "store", "pocket", "radio", "voice"):
+        page = w.radio_page if key == "radio" else getattr(w, key)
+        w.tabs.setCurrentWidget(page)
+        # (Radio: behind its circle until its stations are in, RadioTab.prepare)
+        _wait(lambda k=key: not isinstance(getattr(w, k), taboff.TabLoading), 15)
+        assert w.tabs.currentIndex() == TAB_INDEX[key], key   # still on it once made
+        made = getattr(w, key)
+        QApplication.processEvents()
+        assert getattr(w, key) is made   # made once, kept
+
+
+def test_remote_poll_stays_light_until_a_voice_request(window):  # noqa: F811
+    from soundboard.control.api import remote
+
+    w = window
+    w.show()
+    QApplication.processEvents()
+    code, state = remote.dispatch(w, "status", {})
+    assert code == 200 and not state["voice"] and not state["voices_on"]
+    assert isinstance(w.voice, taboff.VoiceLoading)
+    assert w.setctl._settings_kept is None and w.setctl._spare_editor is None
+    code, state = remote.dispatch(w, "voices", {})
+    assert code == 200 and state["voices"] and w.tabctl.loaded("voice")
+
+
+def test_voice_key_loads_once_without_switching_tabs(window, monkeypatch):  # noqa: F811
+    w = window
+    registered = {}
+    monkeypatch.setattr(w.hotkeys, "register", registered.update)
+    w.cfg.voice_hotkeys = {"Robot": "ctrl+7"}
+    w.hkctl.register_hotkeys()
+    assert isinstance(w.voice, taboff.VoiceLoading)
+    before = w.tabs.currentIndex()
+    w.hkctl.on_hotkey(registered["ctrl+7"])
+    assert w.voice.fx.btn_power.isChecked() and w.voice.fx.preset == "Robot"
+    assert w.tabctl.loaded("voice") and w.tabs.currentIndex() == before
+    assert w.tabctl.load_tab("voice") is w.voice
+
+
+def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F811
+    """A first open makes the tab over many short turns of the event loop, after its
+    circle is drawn, so the circle keeps turning: in one go it held the window for
+    seconds on a busy PC."""
+    w = window
+    for key in ("apps", "radio"):
+        w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
+    w.tabctl._swap_tab("apps")
+    w.netctl._radio_follow_switch()
+    turns = []
+    step = w.tabctl._step
+    monkeypatch.setattr(w.tabctl, "_step", lambda k: (turns.append(k), step(k)))
+    for key in ("apps", "radio"):
+        turns.clear()
+        loading = getattr(w, key)
+        page = w.radio_page if key == "radio" else loading
+        w.tabs.setCurrentWidget(page)
+        assert not turns   # nothing made before the circle is drawn
+        _wait(lambda k=key: not isinstance(getattr(w, k), taboff.TabLoading), 15)
+        assert len(turns) > 1, key
+        assert w.tabs.currentIndex() == TAB_INDEX[key] and not getattr(w, key).isHidden()
+
+
+def test_load_tab_mid_make_finishes_it(window):  # noqa: F811
+    w = window
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "apps"])
+    w.tabctl._swap_tab("apps")
+    w.tabs.setCurrentWidget(w.apps)
+    _wait(lambda: "apps" in w.tabctl._make_start)   # begun, not done
+    apps = w.tabctl.load_tab("apps")
+    assert type(apps).__name__ == "AppsTab" and apps is w.apps
+    assert "apps" not in w.tabctl._making and "apps" not in w.tabctl.made
+    QApplication.processEvents()
+    assert w.apps is apps   # the steps left over don't make a second one
+
+
+def test_switched_off_while_made_drops_it(window):  # noqa: F811
+    w = window
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "apps"])
+    w.tabctl._swap_tab("apps")
+    w.tabs.setCurrentWidget(w.apps)
+    _wait(lambda: "apps" in w.tabctl._make_start)
+    w.tabctl.set_tab_on("apps", False)
+    _wait(lambda: "apps" not in w.tabctl._making)
+    assert type(w.apps) is taboff.TabOff and not w.tabctl.made
+
+
+def test_load_tab_makes_it_at_once(window):  # noqa: F811
+    w = window
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "store"])
+    w.tabctl._swap_tab("store")
+    assert isinstance(w.store, taboff.TabLoading)
+    store = w.tabctl.load_tab("store")
+    assert store is w.store and type(store).__name__ == "StoreTab"
+    assert w.tabctl.load_tab("store") is store
+
+
+def test_switched_off_lazy_tab_is_the_off_stand_in(window):  # noqa: F811
+    w = window
+    w.tabctl.set_tab_on("apps", False)
+    assert type(w.apps) is taboff.TabOff
+    assert w.tabctl.load_tab("apps") is w.apps
+
+
+def test_circle_shows_a_moment_even_when_the_tab_is_quick(window):  # noqa: F811
+    """A tab made in a few ms still shows its circle for MIN_LOADING_S: it was up for
+    a frame or none, and the tab seemed to come on with no loading screen at all."""
+    from soundboard.ui.window.tabs.tabcontrol import MIN_LOADING_S
+    w = window
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "store"])
+    w.tabctl._swap_tab("store")
+    t0 = time.monotonic()
+    w.tabs.setCurrentWidget(w.store)
+    _wait(lambda: not isinstance(w.store, taboff.TabLoading))
+    assert time.monotonic() - t0 >= MIN_LOADING_S - 0.02
+
+
+def test_radio_waits_behind_its_circle_till_ready(window, monkeypatch):  # noqa: F811
+    """Radio's stations and map are fetched and drawn behind its circle (RadioTab.prepare):
+    it comes on whole, not as an empty tab the map pops into seconds later."""
+    from soundboard.features.radio.radiopanel import RadioTab
+    from soundboard.ui.kit.layout.steps import WAITING
+    w = window
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "radio"])
+    w.netctl._radio_follow_switch()
+    ready = {"now": False}
+
+    def prepare(self, size):
+        while not ready["now"]:
+            yield WAITING
+    monkeypatch.setattr(RadioTab, "prepare", prepare)
+    w.tabs.setCurrentWidget(w.radio_page)
+    end = time.monotonic() + 1.0
+    while time.monotonic() < end:   # well past MIN_LOADING_S: still the circle
+        QApplication.processEvents()
+        time.sleep(0.005)
+    assert isinstance(w.radio, taboff.TabLoading)
+    ready["now"] = True
+    _wait(lambda: not isinstance(w.radio, taboff.TabLoading))
+    assert w.tabs.currentWidget() is w.radio_page and not w.radio.isHidden()
+
+
+def test_load_tab_while_radio_waits_puts_it_in_as_it_is(window, monkeypatch):  # noqa: F811
+    """Wanted at once (a phone's ask, a link) while Radio waits on its stations: it's put
+    in now, as it is, not after the wait (nor stuck in it)."""
+    from soundboard.features.radio.radiopanel import RadioTab
+    from soundboard.ui.kit.layout.steps import WAITING
+    w = window
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "radio"])
+    w.netctl._radio_follow_switch()
+
+    def prepare(self, size):
+        while True:
+            yield WAITING
+    monkeypatch.setattr(RadioTab, "prepare", prepare)
+    w.tabs.setCurrentWidget(w.radio_page)
+    _wait(lambda: "radio" in w.tabctl.made)   # made, waiting
+    t0 = time.monotonic()
+    radio = w.tabctl.load_tab("radio")
+    assert time.monotonic() - t0 < 1 and type(radio).__name__ == "RadioTab"
+    assert w.radio is radio and "radio" not in w.tabctl._making
+
+
+def test_tab_circle_turns_with_windows_animations_off(qapp, monkeypatch):
+    """A tab's loading circle goes round although Windows' animation effects are off
+    (a still one looked hung); Lite mode still stops it."""
+    from soundboard.ui.kit import toast
+    from soundboard.ui.kit import lite
+    monkeypatch.setattr(toast, "ANIMATE", False)   # as with animation effects off
+    page = taboff.TabLoading("radio")
+    page.resize(200, 200)
+    page.show()
+    assert page.spinner._timer.isActive()
+    page.hide()
+    monkeypatch.setattr(lite, "on", lambda: True)
+    page.show()
+    assert not page.spinner._timer.isActive()
+    page.close()

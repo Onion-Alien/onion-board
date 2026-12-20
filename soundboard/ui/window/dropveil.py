@@ -16,10 +16,10 @@ from PySide6.QtGui import QColor, QCursor, QDragEnterEvent, QFont, QFontMetrics,
 from PySide6.QtWidgets import QWidget
 from shiboken6 import isValid as qt_valid
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.window import winwatch
 
 PICTURE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".jfif"}

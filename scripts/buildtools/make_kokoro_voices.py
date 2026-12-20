@@ -1,6 +1,6 @@
 """Build the "kokoro-voices" release: Kokoro (Apache 2.0) and its voices, re-hosted on
 this project's GitHub page for the AI voices card's Computer voices
-(soundboard/speech/voicecatalog.py).
+(soundboard/speech/voices/voicecatalog.py).
 
     python scripts/buildtools/make_kokoro_voices.py --python <ai-voices .venv python>
         [--out dist/kokoro-voices] [--list]
@@ -42,7 +42,7 @@ REVISION = "1939ad2a8e416c0acfeecc08a694d14ef25f2231"
 FILES = f"https://huggingface.co/{REPO}/resolve/{REVISION}/"
 GRADES = ("https://huggingface.co/hexgrad/Kokoro-82M/resolve/"
           "f3ff3571791e39611d31c381e3a41a3af07b4987/VOICES.md")
-READER = ROOT / "modules" / "ai-voices" / "reader.py"
+READER = ROOT / "addons" / "ai-voices" / "reader.py"
 TIMEOUT_S = 120
 CATALOG_VERSION = 1
 

@@ -4,7 +4,7 @@ which test_usage.py checks on their own."""
 from __future__ import annotations
 
 from soundboard import __version__
-from soundboard.core.usagetags import bucket, os_tag
+from soundboard.core.reports.usagetags import bucket, os_tag
 
 
 def _at(attrs: dict) -> str:

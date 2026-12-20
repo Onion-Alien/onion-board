@@ -19,7 +19,7 @@ Then, before every PR:
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\precommit.ps1
-.venv\Scripts\python -m pytest tests\test_<module>.py
+.venv\Scripts\python -m pytest tests\<area>\test_<module>.py
 ```
 
 `precommit.ps1` runs ruff, the sensitive scan, the translation check and the
@@ -58,8 +58,8 @@ in a later commit.
 5. **No bundled third-party binaries.** Dependencies come from PyPI via
    `requirements.txt`; VB-Cable is downloaded when someone chooses to install it,
    because its licence forbids redistribution. Don't add `.exe`, `.dll` or driver files. Native code (the
-   playback engine in `native/engine/`, the audio maths in `native/dsp/`, the mic effect in
-   `native/directmic/`) is committed as source and built by `build.ps1`.
+   playback engine in `engine/native/engine/`, the audio maths in `engine/native/dsp/`, the mic effect in
+   `engine/native/directmic/`) is committed as source and built by `build.ps1`.
 6. **Assets must be ours.** Icons and artwork are drawn in code (`logo.py`,
    `iconshapes.py`, `bunny.py`), except pictures made for this project in `assets/art/`
    (see its README); the app works without them. Other images, fonts or sounds need
@@ -67,8 +67,8 @@ in a later commit.
 7. **No new network calls without saying so.** Anything that talks to the
    internet goes in the table in [SECURITY.md](SECURITY.md#what-the-app-does-on-the-network)
    in the same PR. No telemetry beyond the opt-out anonymous usage count
-   (`soundboard/core/usage.py`); anything new it sends goes in SECURITY.md's *The anonymous
-   usage count* and the app's own table of it (`ui/settings/countdialog.py`) in the same PR.
+   (`soundboard/core/reports/usage.py`); anything new it sends goes in SECURITY.md's *The anonymous
+   usage count* and the app's own table of it (`features/settings/countdialog.py`) in the same PR.
 8. **Loopback stays locked.** Local sockets bind to `127.0.0.1` only and must
    check a secret with `secrets.compare_digest`: a per-launch one, or, for the
    opt-in remote control API, the key shown in Settings. Never log the secret or

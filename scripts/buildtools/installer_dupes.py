@@ -1,4 +1,4 @@
-"""Store byte-identical files once in the installer (installer/OnionBoard.iss).
+"""Store byte-identical files once in the installer (packaging/installer/OnionBoard.iss).
 
 The app folder holds the same bytes at more than one path: mostly the mic helper's own
 Python (_internal\\michelper\\_internal: python313.dll, OpenSSL, the .pyd files), which
@@ -28,12 +28,12 @@ from collections import defaultdict
 from pathlib import Path, PureWindowsPath
 
 EXE = "OnionBoard.exe"
-SOURCE = r"..\dist\OnionBoard"   # as the .iss names the app folder
+SOURCE = r"..\..\dist\OnionBoard"   # as the .iss names the app folder
 
 
 def is_early(rel: PureWindowsPath) -> bool:
     """What the .iss's first three entries install: Python itself, at the top of
-    _internal (keep in step with installer/OnionBoard.iss)."""
+    _internal (keep in step with packaging/installer/OnionBoard.iss)."""
     return len(rel.parts) == 2 and rel.parts[0].lower() == "_internal" and (
         rel.suffix.lower() in (".dll", ".pyd") or rel.name.lower() == "base_library.zip")
 
@@ -101,7 +101,8 @@ def write(root: Path, out: Path) -> tuple[int, int]:
     out.mkdir(parents=True, exist_ok=True)
     excludes = "".join(",\\" + str(copy) for copy, _ in pairs)   # each after a comma
     (out / "dupes.iss").write_text(
-        "; written by scripts/buildtools/installer_dupes.py for installer/OnionBoard.iss\n"
+        "; written by scripts/buildtools/installer_dupes.py for "
+        "packaging/installer/OnionBoard.iss\n"
         f'#define DupExcludes "{excludes}"\n' + "".join(entry(c, k) for c, k in pairs),
         encoding="utf-8")
     return len(pairs), sum((root / c).stat().st_size for c, _ in pairs)

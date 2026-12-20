@@ -47,7 +47,7 @@ def ico_bytes(c1: str, c2: str, sizes=ICO_SIZES) -> bytes:
     Windows reads at every size since Vista."""
     from PySide6.QtCore import QBuffer, QIODevice
 
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     pngs = []
     for sz in sizes:
         buf = QBuffer()
@@ -258,7 +258,7 @@ def relaunch_command() -> str:
         exe = Path(sys.executable)
         gui = exe.with_name("pythonw.exe")
         return subprocess.list2cmdline([str(gui if gui.exists() else exe), str(launcher)])
-    from soundboard.core import autostart
+    from soundboard.core.startup import autostart
     return autostart.command(hidden=False)
 
 

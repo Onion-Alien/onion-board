@@ -11,13 +11,10 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.i18n import _
-from soundboard.mic import savedvoices
+from soundboard.voices import savedvoices
+from soundboard.ui.rail.tabinfo import OPTIONAL_KEYS
 
-# the tabs that can be switched off, by key (the main window's attribute for each);
-# Sounds and Setup always stay. (Store is last in TAB_KEYS, so older
-# configs' saved tab numbers still point at the same tabs, but the rail shows it
-# before Setup: windowbuild)
-KEYS = ("radio", "apps", "triggers", "voice", "store", "pocket", "autoplay")
+KEYS = OPTIONAL_KEYS
 
 
 class TabOff(QWidget):

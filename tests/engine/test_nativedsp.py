@@ -1,0 +1,401 @@
+"""The C++ audio maths (engine/native/dsp/obdsp.cpp): the same output as numpy / scipy where they
+have it, block by block, whatever the block sizes, and bad calls refused. Runs where the
+DLL is built (scripts/buildtools/build_dsp.py) and skips elsewhere."""
+
+import numpy as np
+import pytest
+
+from engine.dsp import dsp, nativedsp
+
+needs_dll = pytest.mark.skipif(nativedsp.LIB is None, reason="obdsp isn't built here")
+F32 = np.float32
+TOLERANCE_DB = -100.0   # float rounding, far under anything anyone can hear
+
+
+def signal(n, seed=1, stereo=False):
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / 48000
+    m = 0.3 * np.sin(2 * np.pi * 220 * t) + 0.1 * rng.standard_normal(n)
+    m[n // 3:n // 2] = 0.0   # silence in the middle: tails ring out
+    if stereo:
+        return np.stack([m, np.roll(m, 37) * 0.7], 1).astype(F32)
+    return m.astype(F32)
+
+
+def diff_db(a, b):
+    worst = float(np.max(np.abs(np.asarray(a, np.float64) - np.asarray(b, np.float64)), initial=0))
+    return 20 * np.log10(max(worst, 1e-30))
+
+
+def smooth_stream(x, designs, sizes, fast, axis=0, poke=False):
+    """A SmoothSos over x in blocks of `sizes` (cycled), the design switching to
+    designs[k] at block k; the output, every block's rung_out and the final zi. `poke`
+    reads and writes zi now and then, as the echo's tone filter does."""
+    f = dsp.SmoothSos(fade=300)
+    f.FAST = fast
+    out, rung, sos, i, k, shortcut = [], [], None, 0, 0, 0
+    while i < x.shape[axis]:
+        sos = designs.get(k, sos)
+        m = sizes[k % len(sizes)]
+        part = np.take(x, range(i, min(i + m, x.shape[axis])), axis=axis)
+        out.append(np.asarray(f.run(part, sos, axis=axis)).copy())
+        shortcut += f._fast is not None
+        if poke and k % 11 == 5 and f.zi is not None:
+            f.zi = f.zi.copy()
+        rung.append(f.rung_out(1e-6))
+        i, k = i + m, k + 1
+    assert (shortcut > k // 2) == fast    # the shortcut takes most blocks, or none
+    return np.concatenate(out, axis=axis), rung, f.zi
+
+
+@needs_dll
+@pytest.mark.parametrize("shape", ["mono", "stereo", "stereo-last", "float64"])
+@pytest.mark.parametrize("sizes", [[480], [1, 63, 512, 7, 480, 1000]])
+@pytest.mark.parametrize("poke", [False, True])
+def test_steady_filter_is_bit_identical(shape, sizes, poke):
+    """SmoothSos's steady-state shortcut against every block through sosfilt: the same
+    bits, with knobs moving mid-stream (fades), a switch to straight through and back,
+    a design with more sections, float32 and float64 designs."""
+    x = signal(48000, stereo=shape != "mono")
+    axis = 0
+    if shape == "stereo-last":
+        x, axis = np.ascontiguousarray(x.T), 1
+    if shape == "float64":
+        x = x.astype(np.float64)
+    lo = dsp.butter(2, 900, fs=48000)
+    designs = {0: lo, 20: dsp.butter(2, 400, btype="high", fs=48000).astype(F32),
+               21: dsp.butter(2, 500, btype="high", fs=48000), 40: None,
+               50: np.vstack([lo, dsp.butter(2, 3000, fs=48000)]), 75: lo}
+    got = smooth_stream(x, designs, sizes, True, axis, poke)
+    want = smooth_stream(x, designs, sizes, False, axis, poke)
+    assert got[0].dtype == want[0].dtype and got[0].shape == want[0].shape
+    assert got[0].tobytes() == want[0].tobytes()
+    assert got[1] == want[1]
+    assert got[2] is not None and got[2].dtype == want[2].dtype
+    assert got[2].shape == want[2].shape and got[2].tobytes() == want[2].tobytes()
+
+
+@needs_dll
+def test_steady_filter_layout_change_carries_on():
+    """Blocks that change dtype mid-stream still join exactly as through sosfilt."""
+    x = signal(9600)
+    sos = dsp.butter(2, 700, fs=48000)
+
+    def feed(fast):
+        f = dsp.SmoothSos()
+        f.FAST = fast
+        out = []
+        for k, at in enumerate(range(0, len(x), 480)):
+            part = x[at:at + 480]
+            out.append(f.run(part.astype(np.float64) if k % 3 == 1 else part, sos))
+        return np.concatenate(out)
+
+    assert feed(True).tobytes() == feed(False).tobytes()
+
+
+@needs_dll
+def test_filter_leaves_the_callers_state_alone():
+    zi = np.ones((1, 2))
+    keep = zi.copy()
+    dsp.sosfilt(dsp.butter(2, 300, fs=48000), np.ones(480), zi=zi)
+    assert (zi == keep).all()
+
+
+def talk(n, seed=2):
+    """Syllables and pauses over a room whose noise gets louder halfway: the gate opens,
+    holds, closes and learns a new floor."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / 48000
+    on = (np.sin(2 * np.pi * 0.7 * t) > 0.2) * (0.05 + 0.25 * (np.sin(2 * np.pi * 3.1 * t) > 0))
+    room = np.where(t < t[-1] / 2, 0.0005, 0.004)
+    return (on * np.sin(2 * np.pi * 150 * t) + room * rng.standard_normal(n)).astype(F32)
+
+
+def tidy_state(t):
+    return (t.g, t.open, t.held, t.peak_db, t.floor_db, t.open_db, t.talking)
+
+
+@needs_dll
+def test_clean_mic_gate_keeps_up_with_tiny_blocks():
+    """A sample or two a block: thousands in its history (it makes room as it goes)."""
+    from engine.dsp.voicefx.cleanmic import Tidy
+    x = talk(9600)
+
+    def feed(t):
+        out, i, k = [], 0, 0
+        while i < len(x):
+            n = (1, 2, 5)[k % 3]
+            out.append(t._gate(x[i:i + n].copy()))
+            i += n
+            k += 1
+        return np.concatenate(out), tidy_state(t)
+
+    a, state = feed(Tidy())
+    assert len(a) == len(x) and np.isfinite(a).all()
+    assert np.isfinite(state[0]) and np.isfinite(state[4])
+
+@needs_dll
+def test_new_calls_refuse_bad_arguments():
+    lib = nativedsp.HOLD
+    x, y = np.zeros(480, F32), np.zeros(480, F32)
+    xp, yp = x.ctypes.data, y.ctypes.data
+    edges = np.array([0, 240, 480], np.int64)
+    bad = np.array([0, 300, 200], np.int64)
+    lv = np.zeros(2, F32)
+    assert lib.ob_tidy_levels(xp, 480, edges.ctypes.data, 2, lv.ctypes.data) == 0
+    assert lib.ob_tidy_levels(xp, 480, bad.ctypes.data, 2, lv.ctypes.data) < 0
+    assert lib.ob_tidy_levels(xp, 481, edges.ctypes.data, 2, lv.ctypes.data) < 0
+    g = nativedsp.TidyGate(1.0, False, 0.0, -120.0, -70.0, -60.0)
+    g.count[0] = len(g.hist)   # a full history: no room for this block
+    dec = np.ones(4)
+    assert lib.ob_tidy_gate(xp, yp, 480, edges.ctypes.data, 2, lv.ctypes.data, dec.ctypes.data,
+                            g.hist.ctypes.data, len(g.hist), g.count.ctypes.data,
+                            g.st.ctypes.data, float("nan"), 1) < 0
+    ph, hd = np.array([0.5]), np.zeros(1, F32)
+    assert lib.ob_bitcrush(xp, yp, 480, ph.ctypes.data, hd.ctypes.data, 1.5, None, 0.1, None,
+                           1.0, None) < 0
+    ph[0] = float("nan")
+    assert lib.ob_bitcrush(xp, yp, 480, ph.ctypes.data, hd.ctypes.data, 0.5, None, 0.1, None,
+                           1.0, None) < 0
+    hist, p = np.zeros(100, F32), np.zeros(1)
+    assert lib.ob_chorus(hist.ctypes.data, 100, xp, yp, 480, p.ctypes.data, 0.1, 99.0, None,
+                         1.0, 0.5) < 0   # reads before the history
+    assert lib.ob_wobble(hist.ctypes.data, 100, xp, yp, 480, p.ctypes.data, 0.1, 100.0, None,
+                         0.5, None) < 0
+    assert lib.ob_wobble(hist.ctypes.data, 100, xp, yp, 480, p.ctypes.data, 0.1, 99.0, None,
+                         0.5, None) == 0
+
+
+@needs_dll
+def test_a_bad_call_is_refused_and_changes_nothing():
+    lib = nativedsp.HOLD
+    x, y, s = np.zeros(8, F32), np.zeros(8, F32), np.zeros(2)
+    c = np.array([1.0, 0, 0, 0, 0])
+    xp, yp = x.ctypes.data, y.ctypes.data
+    for args in ((None, 1, 1, xp, yp, 4, 1, 8, s.ctypes.data),
+                 (c.ctypes.data, 0, 1, xp, yp, 4, 1, 8, s.ctypes.data),
+                 (c.ctypes.data, 1, 1, xp, yp, 3, 1, 8, s.ctypes.data),
+                 (c.ctypes.data, 1, 1, xp, yp, 4, 1, -8, s.ctypes.data)):
+        assert lib.ob_sos(*args) < 0
+    r = nativedsp.Reverb(48000, 480, dsp.butter(2, 150, btype="high", fs=48000).astype(F32))
+    assert lib.ob_reverb_run(r.at, r.bytes - 1, xp, yp, 8, .8, .5, 0, .5, 8, 4) < 0
+    assert lib.ob_reverb_run(r.at, r.bytes, xp, yp, 8, .8, .5, 10 ** 7, .5, 8, 4) < 0
+    assert lib.ob_reverb_run(r.at, r.bytes, xp, yp, 8, .8, .5, 0, .5, 9, 4) < 0
+    assert lib.ob_reverb_run(None, r.bytes, xp, yp, 8, .8, .5, 0, .5, 8, 4) < 0
+    r.mem[0] = 0.0   # a state that lost its header
+    assert lib.ob_reverb_run(r.at, r.bytes, xp, yp, 8, .8, .5, 0, .5, 8, 4) < 0
+    with pytest.raises(ValueError):
+        nativedsp.check(-1)
+
+
+def test_a_broken_dll_falls_back(monkeypatch, tmp_path):
+    bad = tmp_path / nativedsp.NAME
+    bad.write_bytes(b"not a library")
+    monkeypatch.setattr(nativedsp, "_path", lambda: bad)
+    assert nativedsp._load() == (None, None)
+
+
+def _hermite_read(src, pos0, step, off, n):
+    """A 4-point Catmull-Rom read, written out: what ob_cubic must give."""
+    pos = pos0 + step * np.arange(n, dtype=np.float64)
+    i = pos.astype(np.int64) + off
+    f = (pos - pos.astype(np.int64)).astype(F32)
+    if src.ndim == 2:
+        f = f[:, None]
+    p0, p1, p2, p3 = src[i - 1], src[i], src[i + 1], src[i + 2]
+    return p1 + F32(0.5) * f * (p2 - p0 + f * (F32(2) * p0 - F32(5) * p1 + F32(4) * p2 - p3
+                                               + f * (F32(3) * (p1 - p2) + p3 - p0)))
+
+
+@needs_dll
+@pytest.mark.parametrize("stereo", [False, True])
+@pytest.mark.parametrize("pos0,step,off", [(1.25, 1.0594, 0), (0.0, 0.997, 1),
+                                           (3.7, 0.5, -2), (1.0, 2.0, 0), (1.5, 0.0, 0)])
+def test_cubic_read_is_the_catmull_rom_read(stereo, pos0, step, off):
+    src = signal(4000, stereo=stereo)
+    n = 1000
+    want = _hermite_read(src, pos0, step, off, n)
+    np.testing.assert_allclose(nativedsp.cubic(src, pos0, step, off, n), want, atol=1e-6)
+    dst = np.ones((n,) + src.shape[1:], F32)
+    nativedsp.cubic(src, pos0, step, off, n, dst, 0.3)
+    np.testing.assert_allclose(dst, F32(1) + want * F32(0.3), atol=1e-6)
+
+
+@needs_dll
+def test_cubic_read_refuses_reads_outside_the_signal():
+    src = signal(100)
+    for pos0, step, off, n in ((0.5, 1.0, 0, 10),     # frame -1
+                               (1.0, 1.0, 0, 98),     # one past the end
+                               (1.0, -1.0, 0, 2), (-1.0, 1.0, 2, 2)):
+        with pytest.raises(ValueError):
+            nativedsp.cubic(src, pos0, step, off, n)
+    with pytest.raises(ValueError):   # a dst that isn't shaped like the source
+        nativedsp.cubic(src, 1.0, 1.0, 0, 4, np.zeros((4, 2), F32))
+    assert len(nativedsp.cubic(src, 1.0, 1.0, 0, 0)) == 0
+
+
+@needs_dll
+@pytest.mark.parametrize("speed", [1.06, 1.3, 2.0, 3.7])
+@pytest.mark.parametrize("ch", [1, 2])
+def test_speed_lowpass_matches_numpy(speed, ch):
+    """ob_fir against the np.convolve it stands in for, ends (zeros past them) included."""
+    from engine.playback.engineparts import _aa_taps
+    h = _aa_taps(speed)
+    for n in (len(h), len(h) + 1, 2 * len(h), 700):
+        x = signal(n + 50, stereo=True)[50:, :ch].copy()
+        want = np.stack([np.convolve(x[:, c], h, "same") for c in range(ch)], 1)
+        assert diff_db(nativedsp.fir(x, h), want) < TOLERANCE_DB
+    assert np.array_equal(nativedsp.fir(np.zeros((0, ch), F32), h), np.zeros((0, ch), F32))
+    with pytest.raises(ValueError):
+        nativedsp.fir(np.zeros((100, ch), F32), np.ones(4, F32))   # an even length
+
+
+@needs_dll
+@pytest.mark.parametrize("speed", [4.0, 4.3, 10.0, 40.0])
+def test_fir_some_matches_fir_bit_for_bit(speed):
+    """ob_fir_some (the fast reader's filter, 4x and up) gives ob_fir's exact bits on every
+    frame of its main region, and refuses frames near the zero-padded ends."""
+    from engine.playback.engineparts import _aa_taps
+    h = np.ascontiguousarray(_aa_taps(speed))
+    half = len(h) // 2
+    x = signal(2 * len(h) + 300, stereo=True).copy()
+    want = nativedsp.fir(x, h)
+    got = np.full_like(x, np.nan)
+    lib = nativedsp.HOLD
+    for k0 in range(half, len(x) - half, 7):   # in pieces, as the reader asks
+        k1 = min(k0 + 7, len(x) - half)
+        assert lib.ob_fir_some(x.ctypes.data, len(x), h.ctypes.data, len(h), k0, k1,
+                               got.ctypes.data) == 0
+    assert np.array_equal(got[half:len(x) - half], want[half:len(x) - half])
+    assert lib.ob_fir_some(x.ctypes.data, len(x), h.ctypes.data, len(h), half - 1, half,
+                           got.ctypes.data) != 0
+    assert lib.ob_fir_some(x.ctypes.data, len(x), h.ctypes.data, len(h), len(x) - half,
+                           len(x) - half + 1, got.ctypes.data) != 0
+
+
+@needs_dll
+@pytest.mark.parametrize("rows", [1, 2])
+@pytest.mark.parametrize("sections", [1, 2, 3, 4, 5])
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_mono_and_stereo_filters_are_bit_identical_to_scipy(rows, sections, dtype):
+    """Mono and stereo cascades of up to 4 sections keep their memory in registers: the
+    same operations as scipy's sosfilt, so the same bits, block after block."""
+    import scipy.signal as ss
+    sos = np.vstack([ss.butter(2, 300 + 900 * k, fs=48000, output="sos")
+                     for k in range(sections)])
+    x = np.stack([signal(3000, seed=r + 1) for r in range(rows)]).astype(dtype)
+    p = nativedsp.Iir(sos=sos[None])
+    s = np.zeros((1, rows, p.S))
+    got = np.concatenate([p.step(np.ascontiguousarray(x[:, a:a + 700]), s, s.ctypes.data)[0]
+                          for a in range(0, 3000, 700)], 1)
+    want = ss.sosfilt(sos, x.astype(np.float64), axis=1).astype(dtype)
+    assert np.array_equal(got, want)
+
+
+def song(n, rate=48000, seed=3):
+    """Loud stereo with quiet stretches and a few hard peaks: the limiter's slow path,
+    its release, and its fast path in between."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / rate
+    m = 0.9 * np.sin(2 * np.pi * 55 * t) + 0.5 * rng.standard_normal(n)
+    m *= np.where((t % 1.0) < 0.6, 1.0, 0.02)
+    m[rng.integers(0, n, 30)] = 3.0
+    return np.stack([m, -0.8 * m], 1).astype(F32)
+
+
+
+
+# ------------------------------------------------------------------ the voice kernels
+
+@needs_dll
+def test_ring_stretch_refuses_bad_reads():
+    buf, last = np.zeros((100, 2), F32), np.zeros((1, 2), F32)
+    for r, avail, m, n in ((100, 5, 3, 3), (0, 0, 3, 3), (0, 6, 3, 3), (0, 5, 0, 3),
+                           (0, 5, 3, 0), (-1, 5, 3, 3)):
+        with pytest.raises(ValueError):
+            nativedsp.ring_cubic(buf, r, avail, last, m, n)
+    assert nativedsp.ring_cubic(buf, 99, 5, last, 3, 4).shape == (4, 2)
+
+
+@needs_dll
+def test_fast_tanh_is_close_to_tanh():
+    """ob_shaper's tanh (no oversampling filter: a one-tap one at factor 1)."""
+    h = np.array([1, 0], F32)
+    z = np.linspace(-12, 12, 200001).astype(F32)
+    y = nativedsp.shaper(h, 1, np.zeros(1, F32), np.zeros(1, F32), z, 0, 1.0, 1.0, 1.0, 1.0)
+    assert np.max(np.abs(y.astype(np.float64) - np.tanh(z.astype(np.float64)))) < 4e-7
+    y = nativedsp.shaper(h, 1, np.zeros(1, F32), np.zeros(1, F32), np.array([np.nan], F32), 0,
+                         1.0, 1.0, 1.0, 1.0)
+    assert np.isnan(y[0])
+
+
+@needs_dll
+def test_the_voice_calls_refuse_bad_args():
+    lib = nativedsp.HOLD
+    x, y = np.zeros(8, F32), np.zeros(8, F32)
+    xp, yp = x.ctypes.data, y.ctypes.data
+    d2, f64 = np.zeros(2), np.zeros(64)
+    t = np.zeros(17, F32)
+    st = np.zeros(4 * 64, F32)
+    ph = np.zeros(1)
+    assert lib.ob_vocoder(xp, yp, 8, t.ctypes.data, 16, ph.ctypes.data, 0.1, 1.0, 0.2,
+                          f64.ctypes.data, f64.ctypes.data, 33, 1, f64.ctypes.data, f64.ctypes.data,
+                          st.ctypes.data) < 0          # too many bands
+    ph[0] = np.nan
+    assert lib.ob_vocoder(xp, yp, 8, t.ctypes.data, 16, ph.ctypes.data, 0.1, 1.0, 0.2,
+                          f64.ctypes.data, f64.ctypes.data, 2, 1, f64.ctypes.data, f64.ctypes.data,
+                          st.ctypes.data) < 0          # a broken phase
+    h = np.ones(48, F32)
+    assert lib.ob_shaper(h.ctypes.data, 48, 4, st.ctypes.data, st.ctypes.data, xp, yp, 8, 2,
+                         1.0, 1.0, 1.0, 1.0) < 0       # no such bend
+    assert lib.ob_deess(xp, xp, yp, 8, 0, 48000, d2.ctypes.data, d2.ctypes.data + 8, 1.0, 0.25,
+                        1e-3, 0.005, 0.3, 1e-4, 0.03) < 0
+    assert lib.ob_limiter(xp, yp, 8, 1, 0.9, 48000, 1e-5, 0.05, d2.ctypes.data, st.ctypes.data,
+                          st.ctypes.data, st.ctypes.data, st.ctypes.data, 1000) < 0   # look 1
+    assert lib.ob_limiter(xp, yp, 8, 72, 0.9, 48000, 1e-5, 0.05, d2.ctypes.data, st.ctypes.data,
+                          st.ctypes.data, st.ctypes.data, st.ctypes.data, 100) < 0    # work short
+    assert np.array_equal(y, np.zeros(8, F32))
+
+
+@needs_dll
+def test_harmonics_side_by_side_are_the_one_at_a_time_sums():
+    """ob_harmonics does 8 samples side by side: each the same sum as alone, in any block
+    size (the leftover samples one at a time)."""
+    rng = np.random.default_rng(8)
+    for n in (1, 7, 8, 9, 23, 480):
+        ph = np.cumsum(rng.uniform(0, 0.2, n)) + 3.0
+        old, amps = rng.standard_normal(30), rng.standard_normal(30)
+        whole = nativedsp.harmonics(ph, old, amps)
+        ramp = np.arange(n) * (1.0 / n)
+        for i in (0, n // 2, n - 1):
+            at = old + (amps - old) * ramp[i]
+            assert nativedsp.harmonics(ph[i:i + 1], at, at)[0] == whole[i]
+
+
+@needs_dll
+def test_buzz_refuses_bad_args():
+    lib = nativedsp.HOLD
+    p = np.array([130.0, 140.0, 0.025, 4.7, 0.015, 0.1, 0.2, 3.0])
+    st = np.zeros(3)
+    amps = np.zeros(8)
+    table = np.zeros((3, 9))
+    hz = np.log(np.geomspace(60, 9000, 9))
+    work = np.zeros((2, 16))
+    w, g = work.ctypes.data, work.ctypes.data + 16 * 8
+
+    def call(n=16, kind=1, p=p, count=8, rows=3, cols=9):
+        return lib.ob_buzz(n, 48000, kind, p.ctypes.data, st.ctypes.data, count, None,
+                           amps.ctypes.data, table.ctypes.data, rows, cols, hz.ctypes.data, w, g,
+                           None, 0.0, 2.0, None)
+    assert call() == 0
+    assert call(count=0) < 0 and call(count=5000) < 0 and call(rows=1) < 0
+    assert call(cols=8) < 0                              # not (Hz, width, gain) rows
+    assert call(kind=2) < 0 and call(n=0) < 0
+    bad = p.copy()
+    bad[0] = np.nan
+    assert call(p=bad) < 0
+    bad = p.copy()
+    bad[2] = 0.0
+    assert call(kind=0, p=bad) < 0                       # Monk with no glide time
+
+

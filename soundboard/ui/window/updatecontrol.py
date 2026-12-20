@@ -20,14 +20,17 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QPushButton, QSystemTrayIcon
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import errors, exitwatch, updates, usage
-from soundboard.online import net, netlog
-from soundboard.control import remote
+from soundboard.core.diagnostics import errors, exitwatch
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
+from soundboard.online.network import net, netlog
+from soundboard.control.api import remote
 from soundboard.addons import autoupdate, watchaddon
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, modalframe, worker
+from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.kit.crashdialog import free_dialog
+from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -197,7 +200,7 @@ class UpdateControl(Controller):
         is built (a few seconds on a slower PC) instead of after it, when the loading
         screen used to wait up to START_CHECK_S more for it. Not for a start into the
         tray (no loading screen: the check after the window is up asks)."""
-        from soundboard.core.autostart import TRAY_ARG
+        from soundboard.core.startup.autostart import TRAY_ARG
         if TRAY_ARG in sys.argv or not self._start_wanted():
             return
         netlog.cause(updates.FEATURE, "Update check as the app starts")
@@ -227,7 +230,7 @@ class UpdateControl(Controller):
         cfg = mw.cfg
         if not self._start_wanted():
             return False
-        from soundboard.ui.bun import splash
+        from soundboard.ui.bun.brand import splash
         if self._early is None or self._early_done is None:   # not asked yet (check_early)
             self.check_early()
         got, done = self._early, self._early_done
@@ -330,7 +333,7 @@ class UpdateControl(Controller):
     @staticmethod
     def _wait_for(done: threading.Event, give_up) -> bool:
         """_wait's loop: until `done` is set (True) or `give_up()` (False)."""
-        from soundboard.ui.bun import splash
+        from soundboard.ui.bun.brand import splash
         while not done.is_set():
             if give_up():
                 return False
@@ -378,7 +381,7 @@ class UpdateControl(Controller):
         voice = getattr(mw, "voice", None)
         if isinstance(voice, VoiceLoading):
             from soundboard.addons import modules
-            from soundboard.speech import translation
+            from soundboard.speech.realtime import translation
             if (found.ai is not None or found.trainer is not None
                     or any(m.kind == "translation" and m.voice and translation.is_downloaded(m)
                            and not translation.voice_ready(m) for m in modules.discover())):
@@ -583,7 +586,7 @@ class UpdateControl(Controller):
         from datetime import UTC, datetime
 
         from soundboard import __version__
-        from soundboard.core.applog import windows_name
+        from soundboard.core.diagnostics.applog import windows_name
         done, total = self._update_got
         lines = [
             f"Onion Board update failed ({step}), try {self._update_fails + 1}",
@@ -789,7 +792,7 @@ class UpdateControl(Controller):
     def show_whats_new(self):
         """The header's version, clicked: the newest release's notes, any time."""
         mw = self.mw
-        from soundboard.ui.setup import whatsnew
+        from soundboard.features.setup.guides import whatsnew
         dlg = whatsnew.WhatsNewDialog(mw, [whatsnew.current()])
         dlg.exec()
         page = dlg.page
@@ -798,12 +801,12 @@ class UpdateControl(Controller):
             mw.setctl.open_settings(page)
 
     def whats_new(self, updated: bool = False):
-        """What's new in this version (ui/setup/whatsnew.py), if they haven't seen it: once,
+        """What's new in this version (whatsnew.py), if they haven't seen it: once,
         as a toast whose button opens it. Waits while the window is in the tray
         or the setup guide is about to run. `updated`: the app updated itself."""
         mw = self.mw
         from soundboard import __version__
-        from soundboard.ui.setup import whatsnew
+        from soundboard.features.setup.guides import whatsnew
         if not mw.cfg.setup_done:   # the guide comes first; this waits for next time
             return
         if not mw.isVisible():   # started with Windows, in the tray: when it's opened
@@ -829,7 +832,7 @@ class UpdateControl(Controller):
     def _open_whats_new(self, notes, updated: bool):
         """The toast's What's new button: the window, with its button to the settings."""
         mw = self.mw
-        from soundboard.ui.setup import whatsnew
+        from soundboard.features.setup.guides import whatsnew
         dlg = whatsnew.WhatsNewDialog(mw, notes, updated)
         dlg.exec()
         page = dlg.page

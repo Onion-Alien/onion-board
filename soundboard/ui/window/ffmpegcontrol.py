@@ -15,13 +15,15 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QProgressBar, QPushButton
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import errors, usage
-from soundboard.online import quality
-from soundboard.online import ffmpegget, net, netlog
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
+from soundboard.online.network import quality
+from soundboard.online.tools import ffmpegget
+from soundboard.online.network import net, netlog
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.topbar import TopBar
-from soundboard.ui.window import updatecard
+from soundboard.ui.rail import updatecard
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:

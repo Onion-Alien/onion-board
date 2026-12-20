@@ -8,7 +8,7 @@ whisper-small-bigvgan model: config.json, features.npz and five .onnx files).
 
 Makes, in <out>/clip-voices/:
 - ClipVoices-module.zip: one clip-voices/ folder with the add-on's code from
-  modules/clip-voices and pack.json, which lists the model's chunks and files with
+  addons/clip-voices and pack.json, which lists the model's chunks and files with
   their SHA-256. GitHub lists the zip's SHA-256, which the app checks before installing.
 - whisper-small-bigvgan.part001 … : the model cut into 25 MB chunks. The add-on's
   install step (helper.py --download) fetches them from the same release, checks each
@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "modules" / "clip-voices"
+SRC = ROOT / "addons" / "clip-voices"
 TAG = "clip-voices"
 BASE_URL = f"https://github.com/Onion-Alien/onion-board/releases/download/{TAG}/"
 NAME = "whisper-small-bigvgan"

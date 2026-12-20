@@ -1,5 +1,5 @@
 """Hear what they hear (the mic check): the switch, the speakers warning and the squeal stop
-(soundboard.audio.howl)."""
+(engine.dsp.howl)."""
 from __future__ import annotations
 
 import html
@@ -7,8 +7,9 @@ import logging
 import threading
 
 
-from soundboard.ui.kit import theme
-from soundboard.audio import appaudio, howl
+from soundboard.ui.kit.appearance import theme
+from engine.capture import appaudio
+from engine.dsp import howl
 from soundboard.ui.kit import busy
 from soundboard.i18n import _
 
@@ -62,7 +63,7 @@ class HearCheck(WindowParts):
 
     def _howl_stopped(self):
         """The engine heard the mic squeal through the speakers and stopped playing
-        it back (soundboard.audio.howl): untick the switch to match and say why."""
+        it back (engine.dsp.howl): untick the switch to match and say why."""
         self.unsay("speakers")
         self.btn_check.setChecked(False)   # -> on_mic_check
         stop = getattr(getattr(self, "voice", None), "stop_voice_test", None)
