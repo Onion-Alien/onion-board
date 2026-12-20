@@ -497,6 +497,7 @@ def _community_tls_context() -> ssl.SSLContext:
     # Some Windows installations trust the service through an intermediate
     # without its public root installed. Include the bundled Mozilla roots.
     ctx = ssl.create_default_context(cafile=certifi.where())
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2   # already the default
     # Match ssl.load_default_certs' server-auth purpose filter, omitting the
     # intermediate ("CA") store. The peer must still chain to a trusted root.
     purpose = ssl.Purpose.SERVER_AUTH.oid
@@ -528,6 +529,7 @@ def _tls_context(renew: bool = False) -> ssl.SSLContext:
         if (ctx is None or not 0 <= now - at < TLS_KEEP_S
                 or renew and now - at >= TLS_RENEW_S):
             ctx = ssl.create_default_context()
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2   # already the default
             ctx.set_alpn_protocols(["http/1.1"])
             ctx.post_handshake_auth = True
             _tls = (ctx, now)
