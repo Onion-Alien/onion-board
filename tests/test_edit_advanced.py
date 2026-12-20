@@ -322,7 +322,7 @@ def test_another_sound_in_advanced_keeps_the_big_trim(window):  # noqa: F811
 def test_zoomed_columns_stop_at_the_view(window):  # noqa: F811
     """The last column was the loudest of the whole rest of the sound when zoomed in."""
     import numpy as np
-    from soundboard.features.sounds.editor.trim import Waveform
+    from soundboard.features.sounds.editor.waveform import Waveform
     fine = np.zeros(1000, np.float32)
     fine[900:] = 1.0                                   # loud only near the end
     w = Waveform([], 10.0)
@@ -622,7 +622,7 @@ def test_advanced_is_painted_where_it_stays(window, qapp, monkeypatch):  # noqa:
     sections were laid out in one column, painted, then in two, which moved the row."""
     from PySide6.QtCore import QRect
     from soundboard.ui.kit.layout import fit
-    from soundboard.features.sounds.editor.trim import Waveform
+    from soundboard.features.sounds.editor.waveform import Waveform
     monkeypatch.setattr(fit, "screen_room", lambda *a: QRect(0, 0, 1920, 1040))
     painted = []
     real = Waveform.paintEvent

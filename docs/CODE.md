@@ -369,8 +369,9 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/editor/editsummary.py` | the top of Edit sound's Simple view: the sound's length and a chip with an × for everything on it |
 | `soundboard/features/sounds/editor/effectspanel.py` | shared waveform, trim, effects and presets for both edit views |
 | `soundboard/features/sounds/editor/splicepanel.py` | Edit sound Advanced's splices: the Splices section and context menu (each splice's times, play, remove, Combine splices) |
-| `soundboard/features/sounds/editor/trim.py` | the Effects tab's trim control: waveform with start / end handles and exact-time boxes; big in the Advanced view (ruler, zoom, fades drawn, splices: parts created from a dragged selection, numbered, joined to play back to back) |
+| `soundboard/features/sounds/editor/trim.py` | the Effects tab's trim control: the waveform with exact-time boxes, Keep all, and the buttons that make, cut out and join splices |
 | `soundboard/features/sounds/editor/voicepicker.py` | Edit sound → Effects → Voice: picture cards of the voice changer's voices, the AI voices and your setups, to lay a voice over a sound |
+| `soundboard/features/sounds/editor/waveform.py` | the waveform in the trim control: start / end handles; big in the Advanced view (time ruler that seeks, zoom, fades drawn, the volume line, splices: parts created from a dragged selection, numbered) |
 
 #### Recordings, backups and sound pack imports
 

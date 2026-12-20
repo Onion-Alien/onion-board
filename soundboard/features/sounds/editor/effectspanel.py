@@ -18,7 +18,8 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import (EqPanel, hint_label, icon_button, section_label)
 from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.features.effects.soundpanel import SoundPanel, name_of, popup_slider, preset_name
-from soundboard.features.sounds.editor.trim import TrimPanel, line_tip
+from soundboard.features.sounds.editor.trim import TrimPanel
+from soundboard.features.sounds.editor.waveform import line_tip
 from soundboard.features.effects.effectrow import ADDON_GROUP, GROUPS, EffectRow
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.i18n import _, ngettext

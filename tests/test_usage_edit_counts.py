@@ -66,7 +66,7 @@ def test_undo_and_redo_count_only_when_they_do_something(window, monkeypatch, us
 
 
 def test_the_waveform_counts_a_seek_and_a_zoom(window, monkeypatch, used):  # noqa: F811
-    from soundboard.features.sounds.editor.trim import RULER_H
+    from soundboard.features.sounds.editor.waveform import RULER_H
     d = _dialog(window, monkeypatch)
     wave = d.effects.trim.wave
     _click(wave, wave.length * 0.3)                  # nothing playing: neither

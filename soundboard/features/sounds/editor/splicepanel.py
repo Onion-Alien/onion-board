@@ -1,7 +1,7 @@
 """Splices in Edit sound's Advanced view: the selection on the waveform,
 the Splices section (times, play, effects, save or remove), and Combine splices, which asks
 whether the splices back to back become a new pad (with its name) or this pad's
-sound, and saves. The splices themselves live on the waveform (trim.Waveform) and in
+sound, and saves. The splices themselves live on the waveform (waveform.Waveform) and in
 the sound's effects (soundfx)."""
 from __future__ import annotations
 
@@ -31,7 +31,8 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.panels.panel import hint_label, icon_button
-from soundboard.features.sounds.editor.trim import BADGE_H, TrimPanel
+from soundboard.features.sounds.editor.trim import TrimPanel
+from soundboard.features.sounds.editor.waveform import BADGE_H
 
 log = logging.getLogger(__name__)
 

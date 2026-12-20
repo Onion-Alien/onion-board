@@ -2002,7 +2002,7 @@ def test_the_voice_search_counts_once_a_search_not_a_letter(panel, sent, monkeyp
 
 
 def test_the_waveform_zoom_counts_once_per_sound_not_per_scroll(qapp, sent):
-    from soundboard.features.sounds.editor.trim import Waveform
+    from soundboard.features.sounds.editor.waveform import Waveform
     wave = Waveform([0.5] * 100, 10.0)
     wave.set_big(True)
     for i in range(50):   # a scroll: one zoom per notch (a touchpad sends many more)
