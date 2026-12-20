@@ -96,7 +96,7 @@ def test_restart_reads_new_size_in_fresh_qt_process(window, tmp_path, monkeypatc
     assert os.environ["QT_SCALE_FACTOR"] == "0.8"
     code = (
         "import sys; from pathlib import Path; "
-        "from soundboard.core import earlystart; "
+        "from soundboard.core.startup import earlystart; "
         "earlystart.interface_size(Path(sys.argv[1])); "
         "from PySide6.QtWidgets import QApplication; "
         "a = QApplication([]); print(a.primaryScreen().devicePixelRatio())"
