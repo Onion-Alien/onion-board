@@ -9,6 +9,9 @@ updates:
     # Pins (==) still get bumped; ranges like setuptools>=77 are left alone
     # while the newest release already satisfies them.
     versioning-strategy: increase-if-necessary
+    groups:
+      yt-dlp:    # each yt-dlp needs its own yt-dlp-ejs version
+        patterns: ["yt-dlp*"]
   - package-ecosystem: pip
     directory: /addons/live-voice
     schedule:
@@ -29,3 +32,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      codeql:    # its steps only work together at the same version
+        patterns: ["github/codeql-action*"]
