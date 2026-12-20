@@ -9,7 +9,7 @@ session, never this PC's ID, and the box says so, beside Send. The form only ope
 the browser, like before (feedback.py).
 
 It's a small modal on the shared frame (kit/modalframe.py). Bun sits in its header by the
-heading taking notes (ui/bun/notebun.py): each tick and each letter typed, he writes a bit
+heading taking notes (ui/bun/pictures/notebun.py): each tick and each letter typed, he writes a bit
 more in his notebook; on Send he shuts it, bows and a heart floats up."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Bun's start-up acts: the splash (ui/bun/splash.py) picks one at random on every launch
+"""Bun's start-up acts: the splash (ui/bun/brand/splash.py) picks one at random on every launch
 and plays it on a loop until the window is up, then he waves goodbye (`goodbye`).
 
 Each act is a function of the time alone, drawing on Bun's own 100 x 120 canvas (his

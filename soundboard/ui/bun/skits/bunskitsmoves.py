@@ -1,4 +1,4 @@
-"""Bun's theme skits from Forest to Flashbang (ui/bun/bunskits.py has the list and how a skit
+"""Bun's theme skits from Forest to Flashbang (ui/bun/skits/bunskits.py has the list and how a skit
 works): the falling leaf, coffee, the coconut, the frost, the robot dance, slow motion, the hot
 floor, the notepad, the laptop and the flashbang. `bunskits` re-exports them."""
 from __future__ import annotations

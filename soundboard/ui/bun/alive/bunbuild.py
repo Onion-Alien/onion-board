@@ -1,4 +1,4 @@
-"""Bun's building act (see ui/bun/bunnywidget.py's docstring): `build()`,
+"""Bun's building act (see ui/bun/alive/bunnywidget.py's docstring): `build()`,
 `stop_building()` and the dust, junk and sparks it throws. Part of `BunnyWidget`."""
 from __future__ import annotations
 

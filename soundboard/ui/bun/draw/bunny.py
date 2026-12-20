@@ -393,7 +393,7 @@ def draw_bunny(p: QPainter, rect: QRectF, prop: str | None = None, *,
                kit: dict | None = None, wave: float | None = None, kick: float = 0.0,
                hold: tuple | None = None, stand: bool = False):
     """Draw Bun fitted (aspect kept, centred) into `rect`. The keywords pose Bun for
-    animation (ui/bun/bunnywidget.py): `blink` 0..1 closes the eyes, `mouth` 0..1 opens
+    animation (ui/bun/alive/bunnywidget.py): `blink` 0..1 closes the eyes, `mouth` 0..1 opens
     the mouth (talking), `ears` tilts both ears outward by that many degrees,
     `swing` 0..1 brings the hammer down (0 = raised, 1 = striking the plank), and
     `sad` 0..1 worries his brows, wets his eyes, turns his smile down and brings his

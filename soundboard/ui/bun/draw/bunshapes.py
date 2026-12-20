@@ -1,4 +1,4 @@
-"""The small painting helpers Bun (ui/bun/bunny.py) is drawn with: ellipses, ovals,
+"""The small painting helpers Bun (ui/bun/draw/bunny.py) is drawn with: ellipses, ovals,
 glows, shading, strokes, arcs and beans, his paw pads, navel and fluff."""
 from __future__ import annotations
 

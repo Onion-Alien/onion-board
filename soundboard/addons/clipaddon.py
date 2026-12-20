@@ -81,7 +81,7 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
     """Uninstall it: the downloaded copy goes whole (its code, Python environment and
     voice model); a copy that came with the app keeps its own files and loses what its
     install added (the environment, the model, its self-test). Your clips stay (they're
-    in your own folder, speech/clipvoices.py). Raises modules.ModuleError."""
+    in your own folder, speech/ai/clipvoices.py). Raises modules.ModuleError."""
     log.info("Voice from a clip add-on: removing %s %s", info.id, info.version)
     if modules.is_base_copy(info, MODULE_ID, base):
         modules.uninstall(MODULE_ID, base)

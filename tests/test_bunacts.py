@@ -1,4 +1,4 @@
-"""Bun's acts beside window titles (ui/bun/bunacts.py): every act draws at every moment,
+"""Bun's acts beside window titles (ui/bun/alive/bunacts.py): every act draws at every moment,
 one-offs go back to the loop, the sound's speed and pitch move him, lite mode stills him,
 and each window has him."""
 import math

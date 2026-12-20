@@ -1,4 +1,5 @@
-"""The start-up splash (ui/bun/splash.py): up while starting, pumped by imports, gone after."""
+"""The start-up splash (ui/bun/brand/splash.py): up while starting, pumped by imports, gone
+after."""
 import sys
 
 from soundboard.ui.bun.brand import splash

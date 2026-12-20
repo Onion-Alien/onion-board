@@ -1,6 +1,6 @@
-"""What Bun's games (ui/bun/bunpong.py) share: the court's colours and timings, the paper grain,
-sparks and speech bubbles, and `Game`, the base every game builds on (state, score, Bun's end,
-keys, painting the arena and the scores). `bunpong` re-exports it all."""
+"""What Bun's games (ui/bun/games/bunpong.py) share: the court's colours and timings, the
+paper grain, sparks and speech bubbles, and `Game`, the base every game builds on (state,
+score, Bun's end, keys, painting the arena and the scores). `bunpong` re-exports it all."""
 from __future__ import annotations
 
 import math
@@ -102,7 +102,7 @@ class _Spark:
 
 
 def _bubble(p: QPainter, text: str, body: QRectF, px: int, width: float):
-    """Bun's speech bubble beside his face, as everywhere else (ui/bun/bunbubble.py)."""
+    """Bun's speech bubble beside his face, as everywhere else (ui/bun/draw/bunbubble.py)."""
     f = QFont(p.font())
     f.setPixelSize(px)
     f.setBold(True)

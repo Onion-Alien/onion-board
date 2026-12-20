@@ -1,6 +1,6 @@
-"""What Bun's skits (ui/bun/bunskits.py) are made of: the `Kit` a skit fills in for a frame, the
-timing curves (`seg`, `ease`, `bump`, `held`) and the small drawings they share (paws, marks,
-puffs, bursts, sparkles, outfit pieces, hearts). `bunskits` re-exports them."""
+"""What Bun's skits (ui/bun/skits/bunskits.py) are made of: the `Kit` a skit fills in for a
+frame, the timing curves (`seg`, `ease`, `bump`, `held`) and the small drawings they share
+(paws, marks, puffs, bursts, sparkles, outfit pieces, hearts). `bunskits` re-exports them."""
 from __future__ import annotations
 
 import math

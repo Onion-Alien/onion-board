@@ -28,7 +28,7 @@ from collections.abc import Callable
 
 from soundboard.core.community.continents import CONTINENT
 
-# the rarities, commonest first: the rare loading screens' tiers (ui/bun/splashacts.py
+# the rarities, commonest first: the rare loading screens' tiers (ui/bun/brand/splashacts.py
 # RARES, splash.tier_name), whose colours the badges wear: Uncommon = Golden Bun,
 # Rare = Ice, Legendary = Galaxy, Super Rare = Rainbow
 TIERS = ("common", "uncommon", "rare", "legendary", "super")

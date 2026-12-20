@@ -1,4 +1,4 @@
-"""Where a sound came from, kept in the tags of its own file (sounds/origintag.py): every
+"""Where a sound came from, kept in the tags of its own file (sounds/soundfiles/origintag.py): every
 format the library saves holds it, the audio and the tags already there stay as they
 were, and a file that can't take it is left alone."""
 import os

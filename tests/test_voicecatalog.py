@@ -1,5 +1,6 @@
-"""Computer voices to download (speech/voicecatalog.py, features/voice/speech/computervoices.py) and
-the licence filter that picks them (scripts/buildtools/make_piper_voices.py)."""
+"""Computer voices to download (speech/voices/voicecatalog.py,
+features/voice/speech/computervoices.py) and the licence filter that picks them
+(scripts/buildtools/make_piper_voices.py)."""
 import hashlib
 import importlib.util
 import io

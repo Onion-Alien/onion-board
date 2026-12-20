@@ -1,6 +1,6 @@
 """The language voices: Piper voices that read translated lines out loud.
 
-Each translation add-on brings one (speech/translation.py puts it in
+Each translation add-on brings one (speech/realtime/translation.py puts it in
 translation\\xx\\voice\\). They're read by the AI voices add-on's reader.py, run in
 that add-on's own Python and kept running between lines:
 

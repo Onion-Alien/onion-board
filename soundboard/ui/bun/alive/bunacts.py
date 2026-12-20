@@ -11,7 +11,7 @@ then a one-off, `play`) the way the Live controls' DJ does (speedpitch.DjBunny).
   downloads, `box_open` when it lands: notes fly out.
 - What's new: `present`, he unwraps a present and a star pops out.
 
-Acts are skits (ui/bun/bunskits.py): a function of their time alone, filling a `Kit`
+Acts are skits (ui/bun/skits/bunskits.py): a function of their time alone, filling a `Kit`
 on Bun's 100 x 120 canvas, so any frame can be drawn on its own. No words, so nothing to
 translate. In lite mode he holds still like every other Bun.
 """

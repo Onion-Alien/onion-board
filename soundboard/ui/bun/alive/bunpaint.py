@@ -1,6 +1,6 @@
 """Painting Bun and what's round him: his kept picture, the speaker and the gadget he
 builds, the flying bits, his bubble, the dust and the scuffle. Part of `BunnyWidget`
-(ui/bun/bunnywidget.py), whose paintEvent puts them together."""
+(ui/bun/alive/bunnywidget.py), whose paintEvent puts them together."""
 from __future__ import annotations
 
 import math
@@ -292,7 +292,7 @@ class BunnyPaint(_Base):
 
     def _bubble(self, p: QPainter, text: str, body: QRectF):
         """A comic speech bubble beside his face, its tail pointing at his mouth (Hoot's
-        style; the same in the games and Bun mode: ui/bun/bunbubble.py)."""
+        style; the same in the games and Bun mode: ui/bun/draw/bunbubble.py)."""
         room = self.width() - 20
         fit = min(room, bunbubble.side_room(body, self.width()))
         # The font, the lines and their width are kept while nothing they depend on

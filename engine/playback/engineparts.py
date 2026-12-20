@@ -68,7 +68,7 @@ MIC_RING_S, MIC_RING_BIG_S = (0.015, 0.08), (0.025, 0.1)
 # grow up to 60 ms on underrun (40 -> 80 ms in lite mode). (cushion, ceiling, grow_to) s:
 SENT_RING_S, SENT_RING_BIG_S = (0.025, 0.14, 0.06), (0.04, 0.18, 0.08)
 # the app's own playback: the test recording, cue beeps, the setup wizard's tune, the
-# Pong game's sounds (ui/bun/bunpong.py), the mic check's probe (mic/micprobe.py: a
+# Pong game's sounds (ui/bun/games/bunpong.py), the mic check's probe (mic/micprobe.py: a
 # pitch change would hide it). With
 # previews ("<sid>:preview", "<sid>~fx:preview") they ignore the live speed / pitch
 FIXED_SIDS = frozenset({"__test__", "__cue__", "__setup__", "__check__", "__pong__",

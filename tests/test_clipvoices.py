@@ -1,4 +1,4 @@
-"""Voice from a clip: your clips (speech/clipvoices.py), saying a sound in one through
+"""Voice from a clip: your clips (speech/ai/clipvoices.py), saying a sound in one through
 the add-on's helper (a fake helper stands in: no model, no onnxruntime), the add-on's
 download checks (modules/clip-voices/helper.py) and its section on the AI voices card
 (features/voice/ai/clipvoicesection.py). No network."""

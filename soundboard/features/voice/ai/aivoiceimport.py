@@ -9,7 +9,7 @@ The section's cards are the AI voices card's own (AiVoicePanel._tile, made by
 _fill_tiles from read_voices): this places them in its own grid (place()), so picking,
 hotkeys, Edit voice and sounds said in a voice all work the same.
 
-An RVC model (.pth or .onnx, speech/rvcvoices.py) is for sounds only: its card is made
+An RVC model (.pth or .onnx, speech/ai/rvcvoices.py) is for sounds only: its card is made
 here (rvc tiles: no live voice to pick), it's on Edit sound → Effects → Voice
 (add_rvc_to_catalog), and its first import also fetches the RVC files (~230 MB).
 """

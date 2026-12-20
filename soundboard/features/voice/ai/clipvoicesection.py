@@ -1,5 +1,5 @@
 """The AI voices card's *Sounds in a clip's voice* section: get or remove the clip-voices add-on
-(soundboard/addons/clipaddon.py), your clips (a voice each, speech/clipvoices.py), and
+(soundboard/addons/clipaddon.py), your clips (a voice each, speech/ai/clipvoices.py), and
 adding one with its "I own this voice or have permission" tick.
 
     not set up   words + [Get voice from a clip] (+ progress while it downloads)

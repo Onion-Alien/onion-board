@@ -1,7 +1,7 @@
 """What flies out of Bun's headphones besides notes, by theme: hearts for Bubblegum, petals
 for Cherry Blossom, gold stars for Royal, bats and drops of blood for Vampire... (`pick`,
 `paint`). Every theme has its own; one that isn't in MIXES throws notes only. Used by
-`paint_note` (ui/bun/bunbits.py)."""
+`paint_note` (ui/bun/alive/bunbits.py)."""
 from __future__ import annotations
 
 import math

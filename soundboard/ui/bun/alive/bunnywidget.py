@@ -27,7 +27,7 @@ to the beat.
 
 `pong=True` hides an Easter egg: poke him a few times quickly and he gets cross, and
 poke him `ANNOY_CLICKS` times and he storms off the same way, comes back with a
-baseball bat and challenges you to Pong (ui/bun/bunpong.py) over the page.
+baseball bat and challenges you to Pong (ui/bun/games/bunpong.py) over the page.
 Closing the game calls `calm_down()`, and he's back to how he was.
 
 `sulk = True`: he's down and kicks at the ground, over and over, a puff of dust each

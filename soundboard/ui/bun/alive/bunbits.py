@@ -1,4 +1,4 @@
-"""Bun's animated widget's (ui/bun/bunnywidget.py) timings, colours and small parts:
+"""Bun's animated widget's (ui/bun/alive/bunnywidget.py) timings, colours and small parts:
 the build act's and dances' timings, the springs, blinking, dancing to hits, the
 floating notes (`paint_note`, `note_colors`) and the dust, junk and sparks round him.
 `bunnywidget` imports them all, so `bunnywidget.X` still works."""

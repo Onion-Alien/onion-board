@@ -97,7 +97,7 @@ class Found:
     checkpoint: Path
     info: Path | None      # the paraphernalia .toml: names and each voice's own pitch
     name: str              # the name to offer (the .toml's first voice, else the file's)
-    kind: str = "beatrice"   # or "rvc": an RVC .pth/.onnx (speech/rvcvoices.py)
+    kind: str = "beatrice"   # or "rvc": an RVC .pth/.onnx (speech/ai/rvcvoices.py)
 
 
 def _model_name(p: Path) -> str:
@@ -211,7 +211,7 @@ def clean_name(name) -> str:
 # ------------------------------------------------------------ the imported voices
 class Store:
     """Your imported voices (`voices`), read from and saved to file() (path(); the RVC
-    voices' list, speech/rvcvoices.py, is one of these with its own file and fields)."""
+    voices' list, speech/ai/rvcvoices.py, is one of these with its own file and fields)."""
 
     def __init__(self):
         self.voices: list[dict] = []

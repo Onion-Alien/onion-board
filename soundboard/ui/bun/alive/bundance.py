@@ -1,5 +1,5 @@
 """Bun dancing to what's playing (`set_groove`) and the springy layer over his pose
-(`_spring`, `springy`). Part of `BunnyWidget` (ui/bun/bunnywidget.py)."""
+(`_spring`, `springy`). Part of `BunnyWidget` (ui/bun/alive/bunnywidget.py)."""
 from __future__ import annotations
 
 import math

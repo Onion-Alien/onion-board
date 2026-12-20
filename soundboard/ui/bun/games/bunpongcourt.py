@@ -1,4 +1,4 @@
-"""Pong itself (`Court`), the first of Bun's games (ui/bun/bunpong.py): serving, Bun's
+"""Pong itself (`Court`), the first of Bun's games (ui/bun/games/bunpong.py): serving, Bun's
 paddle guessing where the ball goes, your paddle on the mouse or keys, hits, rallies and the
 ball. `bunpong` re-exports it."""
 from __future__ import annotations

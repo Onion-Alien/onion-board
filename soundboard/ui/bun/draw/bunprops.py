@@ -1,4 +1,4 @@
-"""What Bun (ui/bun/bunny.py) holds and wears on top: his props (mic, hammer, bat,
+"""What Bun (ui/bun/draw/bunny.py) holds and wears on top: his props (mic, hammer, bat,
 wrench, survey, ...), the nightcap, and the music notes, stars and sparkles that the
 animated widget throws too (`music_note`, `sparkle`)."""
 from __future__ import annotations

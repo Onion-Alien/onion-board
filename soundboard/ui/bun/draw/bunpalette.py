@@ -1,4 +1,4 @@
-"""Bun's colours and the spots on his 100 x 120 canvas (ui/bun/bunny.py draws him):
+"""Bun's colours and the spots on his 100 x 120 canvas (ui/bun/draw/bunny.py draws him):
 fur, ink, eyes, nose, his props' wood and steel, Robo-Bun's, the room round him in a
 picture. `bunny` imports them all, so `bunny.FUR` still works."""
 from __future__ import annotations
@@ -47,7 +47,7 @@ ROBOT_CYAN_HI = QColor("#b0f4ff")
 ROBOT_CYAN_GLOW = QColor(0, 212, 255, 130)
 ROBOT_BOLT = QColor("#8e98ad")
 GADGET = QColor("#b9c2d4")
-# where things get built, on the 100 x 120 canvas (ui/bun/bunnywidget.py draws the progress):
+# where things get built, on the 100 x 120 canvas (ui/bun/alive/bunnywidget.py draws the progress):
 # the wrench prop's gadget screen, and the spot on the hammer's plank
 GADGET_SCREEN = QRectF(70, 109, 24, 6.5)
 PLANK_SPOT = QRectF(84, 91, 17, 18)

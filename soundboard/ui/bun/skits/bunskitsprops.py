@@ -1,4 +1,4 @@
-"""Bun's theme skits from Blood Moon to Toxic (ui/bun/bunskits.py has the list and how a skit
+"""Bun's theme skits from Blood Moon to Toxic (ui/bun/skits/bunskits.py has the list and how a skit
 works): the moon he bites, the shades, the propeller, the frog's fly, the lasers, the bat, the
 wand, the spyglass, the sneeze, the crown, the onion and the Geiger counter. `bunskits`
 re-exports them."""

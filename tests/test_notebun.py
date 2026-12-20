@@ -1,4 +1,4 @@
-"""Send feedback's Bun (ui/bun/notebun.py): a card's mascot in its header, and his timer
+"""Send feedback's Bun (ui/bun/pictures/notebun.py): a card's mascot in its header, and his timer
 only running while something moves."""
 from types import SimpleNamespace
 

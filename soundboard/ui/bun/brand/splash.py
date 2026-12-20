@@ -1,5 +1,5 @@
 """A small start-up panel in a soft glow of the theme's colours: Bun playing one of
-his acts (ui/bun/splashacts.py, a different one picked at random each launch), the app name
+his acts (ui/bun/brand/splashacts.py, a different one picked at random each launch), the app name
 and three chasing dots; as the window comes up he waves goodbye. The theme is read
 straight from config.json; the rest of the settings load later.
 

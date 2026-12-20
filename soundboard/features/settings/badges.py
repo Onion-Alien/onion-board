@@ -1,4 +1,4 @@
-"""Settings > Achievements' badges, drawn: Bun (ui/bun/bunny.py draw_bunny) in a pose,
+"""Settings > Achievements' badges, drawn: Bun (ui/bun/draw/bunny.py draw_bunny) in a pose,
 outfit or rare look that fits each achievement, inside a rim in the achievement's
 rarity colour, sometimes with an icon beside him for what it's about. No picture files:
 a badge is drawn once per size and kept (badge()).
@@ -6,7 +6,7 @@ a badge is drawn once per size and kept (badge()).
 SCENES says each badge's scene: draw_bunny's keywords ("prop", poses, "outfit", "kit"
 or a rare look's name in "rare"), an icons.SHAPES name as "glyph" (on a chip at the
 bottom right) and "bg" for a backdrop of its own (night, stars, rainbow, seasons).
-"alien": the Onion Alien beside him (ui/bun/onionalien.py draw_alien's keywords)."""
+"alien": the Onion Alien beside him (ui/bun/brand/onionalien.py draw_alien's keywords)."""
 from __future__ import annotations
 
 import math

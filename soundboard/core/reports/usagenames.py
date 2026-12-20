@@ -20,7 +20,7 @@ TRIGGERS_FEATURES = (
     "several-places", "every-copy", "area", "hold", "quiet-in-front", "own-interval",
     "categories", "profiles", "view-pads", "view-cards")
 # the voice changer's built-in voices (voicefx/builtin/presets.py PRESETS, as voice_slug
-# writes them) and the AI voices that come with the add-on (speech/aivoicelist.py BUILT_IN
+# writes them) and the AI voices that come with the add-on (speech/ai/aivoicelist.py BUILT_IN
 # ids): which one was switched on. A voice someone made or imported is only "own"
 VOICES = ("chipmunk", "deep-voice", "high-voice", "male-voice", "demon", "robot", "talkbox",
           "autotune", "masked-caller", "anonymous", "secret-detective", "dark-lord", "hothead",
@@ -45,7 +45,7 @@ AI_VOICES = ("bear", "duke", "brick", "max", "riley", "atlas", "sarge", "moose",
              "raven", "margo", "claire", "ruby", "faye", "chloe", "pip", "ziggy", "pebble",
              "grimm", "drake")
 OWN_VOICE = "own"
-# what a phone remote add-on's request did, by part of the app (control/remote.py
+# what a phone remote add-on's request did, by part of the app (control/api/remote.py
 # PHONE_PARTS): a button pressed there, never a page only reading what's on
 PHONE_PARTS = ("pads", "queue", "replay", "sound", "voice", "radio", "apps", "setups", "hotkeys")
 # the Voice tab's tabs (features/voice/voicepanel.py VoicePanel._section keys)
@@ -112,7 +112,7 @@ ADDON_FAILS = ("off", "python", "run", "venv", "pip", "download", "step", "timeo
 # the free sound packs (soundboard.sounds.boards.packs BUILT_IN ids); any other is "other"
 PACKS = ("memes", "gaming", "tv-movies", "anime", "sports", "streamer", "esports", "general",
          "podcast", "halloween", "gm-starter", "other")
-# the kinds of voice server Add a voice server offers (speech/customvoices.py PRESETS)
+# the kinds of voice server Add a voice server offers (speech/voices/customvoices.py PRESETS)
 VOICE_SERVERS = ("kokoro", "alltalk", "openedai", "other")
 # the AI services Describe a voice offers (online/services/aichat.py SERVICES ids)
 AI_SERVICES = ("openai", "anthropic", "gemini", "openrouter")
@@ -127,7 +127,7 @@ AUTOPLAY_WHEN = ("random", "same", "times", "nonstop", "event")
 AUTOPLAY_EVENTS = ("game", "mic", "talk", "play")
 # Voice trainer failure kinds (features/voice/ai/trainvoicesection.py)
 VOICE_TRAIN_FAILS = ("memory", "gpu", "trainer", "numbers", "start", "export", "other")
-# Voice model import kinds (speech/aivoiceimport.py Found.kind)
+# Voice model import kinds (speech/ai/aivoiceimport.py Found.kind)
 VOICE_IMPORT_KINDS = ("beatrice", "rvc")
 # the Live controls' tabs (features/voice/presets/livesetups.py)
 LIVE_TABS = ("sounds", "radio", "apps")
@@ -141,9 +141,9 @@ LIVE_PRESETS = ("nightcore", "slowed-reverb", "bass-boosted", "chipmunk", "deep-
                 "underwater", "other")
 # what was done to a Voice tab recording or an Apps tab saved clip (features/apps/clipshelf.py)
 CLIP_ACTIONS = ("play", "mic", "add", "copy", "delete")
-# Bun's games (ui/bun/bunpong.py games()); any other is "other"
+# Bun's games (ui/bun/games/bunpong.py games()); any other is "other"
 BUN_GAMES = ("pong", "dodge", "homerun", "whack", "other")
-# the rare loading screens (ui/bun/splashacts.py RARES' keys)
+# the rare loading screens (ui/bun/brand/splashacts.py RARES' keys)
 SPLASH_RARES = ("gold", "ice", "galaxy", "rainbow")
 # Edit sound's settings, as counted when a save changed them (EditDialog._count_saved)
 EDIT_SETTINGS = ("name", "colour", "picture", "hotkey", "press", "loop", "hold", "only-them",
@@ -199,7 +199,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # Settings' search box used, and a search that found nothing
             "settings-search", "settings-search-nothing",
             # the mini player's mic mute switch; the setup guide opened from Setup; the
-            # mini player turned into Bun (ui/bun/bunmode.py)
+            # mini player turned into Bun (ui/bun/alive/bunmode.py)
             "mini-mic-mute", "setup-guide-opened", "bun-mode",
             # The in-game overlay and its own switches.
             "overlay-opened", "overlay-blind", "overlay-live", "overlay-mic", "overlay-voice",
@@ -409,7 +409,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # command, an alert, a donation's alert (never who, what or how much)
             "remote-used-api", "remote-used-phone", "api-chat-rules", "api-alerts",
             "api-chat-command", "api-alert", "api-alert-donation",
-            # a rare loading screen came up (ui/bun/splashacts.py RARES: Golden, Ice, Galaxy,
+            # a rare loading screen came up (ui/bun/brand/splashacts.py RARES: Golden, Ice, Galaxy,
             # Rainbow Bun); Bun or Hoot clicked into saying a line
             *(f"splash-{k}" for k in SPLASH_RARES), "bun-talk", "hoot-talk",
             # a game run as admin in front with hotkeys set: the note, its Restart as admin
