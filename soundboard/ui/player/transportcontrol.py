@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, QTimer, Signal
 
-from soundboard.sounds import videos
+from soundboard.sounds.boards import videos
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.ui.kit import worker

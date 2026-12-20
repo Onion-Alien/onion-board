@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout, 
 from engine.capture import appaudio
 from soundboard.core.diagnostics import hangwatch
 from soundboard.ui.kit.appearance import theme
-from soundboard.sounds.clipedit import LiveBuffer
+from soundboard.sounds.clips.clipedit import LiveBuffer
 from soundboard.i18n import _
 from engine.capture.recorder import ArmedRecorder
 from soundboard.ui.kit.visuals import icons

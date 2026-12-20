@@ -1,5 +1,5 @@
 """Connect Twitch: the calls to Twitch (soundboard.online.services.twitch, with a stand-in for its
-servers) and the live link (soundboard.control.twitchlink) turning its events into
+servers) and the live link (soundboard.control.api.twitchlink) turning its events into
 alerts and chat commands."""
 import io
 import json
@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from conftest import process_events
-from soundboard.control import streamapi, twitchlink
+from soundboard.control.api import streamapi, twitchlink
 from soundboard.online.network import net
 from soundboard.online.services import twitch
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)

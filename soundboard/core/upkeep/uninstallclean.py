@@ -99,7 +99,7 @@ def elevate(data: bool) -> int:
 
 def recycle_user_dir() -> bool:
     """Their sounds and settings to the Recycle Bin. True if the folder is gone."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     d = user_dir()
     if not d.exists():
         return True

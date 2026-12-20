@@ -1,5 +1,5 @@
 """The *Free sound packs* page (Sounds tab → Backup; in the tabs' place, like Settings):
-ready-made boards anyone can add in one click (soundboard.sounds.packs). A search box and
+ready-made boards anyone can add in one click (soundboard.sounds.boards.packs). A search box and
 filter chips over a grid of small cards; a card (or its Preview) opens a small window with
 what's in it and a few of its sounds as pads to try first (to your headphones only). Every
 pack's samples are fetched in the background once the page is up, so they're ready."""
@@ -21,10 +21,11 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QHBo
                                QWidget)
 
 from soundboard.core.diagnostics import errors
-from soundboard.sounds import library, packs
+from soundboard.sounds import library
+from soundboard.sounds.boards import packs
 from soundboard.online.network import net
 from engine.playback.engine import SR
-from soundboard.ui.bun import bunacts
+from soundboard.ui.bun.alive import bunacts
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit

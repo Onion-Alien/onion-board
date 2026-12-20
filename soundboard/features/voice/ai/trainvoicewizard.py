@@ -6,7 +6,7 @@ board keeps working while it trains:
 1. Your clips: drop audio files of one voice (or Add files…, or Record with the mic),
    name the voice, and say it's yours or you may use it. A bar fills towards the
    10 minutes the trainer wants.
-2. Ready: the clips cleaned (soundboard.speech.voicetrainer.clean: silence and noise
+2. Ready: the clips cleaned (soundboard.speech.ai.voicetrainer.clean: silence and noise
    between the words cut out), how much speech that left, any clip that couldn't be
    used, and Start training.
 3. Training: how far it is and how long is left, Stop and Resume; then it's made into
@@ -26,8 +26,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialo
                                QVBoxLayout, QWidget)
 
 from soundboard.i18n import _, ngettext
-from soundboard.speech import aivoiceimport as imp
-from soundboard.speech import voicetrainer as vt
+from soundboard.speech.ai import aivoiceimport as imp
+from soundboard.speech.ai import voicetrainer as vt
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
@@ -73,7 +73,7 @@ def time_left(seconds: float | None) -> str:
 def decode(path: str):
     """A clip as (audio, rate) for voicetrainer.clean."""
     from engine.playback.engine import SR
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
     return decoding.decode(path), SR
 
 

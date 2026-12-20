@@ -17,7 +17,8 @@ from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QPushBu
 from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
-from soundboard.sounds import library, stream
+from soundboard.sounds import library
+from soundboard.sounds.decode import stream
 from engine.dsp import soundfx
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.community import achievements
@@ -25,7 +26,7 @@ from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import PRESS_MODE, lined, load_original
-from soundboard.speech.live import TTS_SID
+from soundboard.speech.realtime.live import TTS_SID
 from engine.playback.shuffle import ShuffleBag
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit import worker

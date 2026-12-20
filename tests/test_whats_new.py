@@ -141,7 +141,7 @@ def test_an_update_never_opens_the_setup_guide_again(qapp, app_dir, monkeypatch)
     so setup_done stayed off): after the update the app opens on What's new, not on
     the setup guide."""
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     from soundboard.ui.window import mainwindow as main
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(engine.Engine, name, lambda self, n, _k=name: None)

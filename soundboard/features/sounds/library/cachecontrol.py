@@ -1,7 +1,7 @@
 """Long sounds' renders in the cache, kept to their size, in the main window
-(soundboard.sounds.cachelimit says why).
+(soundboard.sounds.storage.cachelimit says why).
 
-Long sounds play straight from their own files (soundboard.sounds.stream). One whose
+Long sounds play straight from their own files (soundboard.sounds.decode.stream). One whose
 changes a stream can't make is rendered into the cache instead, and those renders are
 kept to cachelimit.CAP_BYTES between them: after each sound comes in, and while files are
 added, `trim` packs the least lately played away again. A long sound without its render
@@ -19,7 +19,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer
 
 from soundboard.core.diagnostics import errors
-from soundboard.sounds import cachelimit, stream
+from soundboard.sounds.storage import cachelimit
+from soundboard.sounds.decode import stream
 from soundboard.sounds.library import load_sound
 from soundboard.ui.kit import worker
 from soundboard.ui.window.controller import Controller

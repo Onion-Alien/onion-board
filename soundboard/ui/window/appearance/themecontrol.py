@@ -22,7 +22,7 @@ from soundboard.ui.window.appearance import themecover
 from soundboard.ui.window.controller import Controller
 from soundboard.features.settings.settingscontrol import free_dialog
 from soundboard.ui.window.tabs.livedot import set_tint as set_live_tint
-from soundboard.ui.bun.logowidget import glow_icon
+from soundboard.ui.bun.brand.logowidget import glow_icon
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -115,7 +115,7 @@ class ThemeControl(Controller):
         textures off, at once; off again puts them back."""
         if on:
             achievements.at_least("lite_on", 1)   # (Zen)
-        from soundboard.ui.bun.bunnywidget import BunnyWidget
+        from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
         mw = self.mw
         if on == lite.on():
             return

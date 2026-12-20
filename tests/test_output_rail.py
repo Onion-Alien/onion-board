@@ -581,7 +581,7 @@ def test_voice_line_remove_takes_a_paused_voice_off_the_card_and_its_bar(
     panel = {"fx": voice.fx, "ai": voice.ai, "lang": voice.lang_bar}[bar_key]
     if key == "speak":   # German, read by its own voice (not a real helper in a test)
         _ready(monkeypatch, {"de"})
-        monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+        monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
         s = voice.speech
         s.set_modules(voice.modules)
         s.voices_need = ""

@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMenu
 
-from soundboard.control import adminfront, midi, winkeys
+from soundboard.control.hotkeys import adminfront, midi, winkeys
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.community import achievements
 from soundboard.core.reports import usage
@@ -129,7 +129,7 @@ class HotkeyControl(Controller):
             ids = set()
             if ai_keys:
                 from soundboard.addons import modules
-                from soundboard.speech import aivoice
+                from soundboard.speech.ai import aivoice
                 from soundboard.features.voice.ai.aivoicepanel import read_voices
 
                 module = next((m for m in modules.discover()

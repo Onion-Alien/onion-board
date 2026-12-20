@@ -24,7 +24,7 @@ def _meta(tmp_path, name: str, sid: str = "s1") -> SoundMeta:
 
 
 def test_edit_sound_window_title_follows_sound_and_rename(qapp, tmp_path):
-    from soundboard.control.winkeys import Hotkeys
+    from soundboard.control.hotkeys.winkeys import Hotkeys
 
     hk = Hotkeys()
     m1 = _meta(tmp_path, "Airhorn", "s1")

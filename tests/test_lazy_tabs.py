@@ -43,7 +43,7 @@ def test_lazy_tabs_wait_for_first_open(window):  # noqa: F811
 
 
 def test_remote_poll_stays_light_until_a_voice_request(window):  # noqa: F811
-    from soundboard.control import remote
+    from soundboard.control.api import remote
 
     w = window
     w.show()

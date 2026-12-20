@@ -213,7 +213,7 @@ def test_our_own_download_errors_keep_their_reason_in_any_language(monkeypatch):
     or a file over the size cap must not count as an unknown failure for a German user."""
     from soundboard.core.reports import usage
     from soundboard.online.youtube import ytfetch
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
     monkeypatch.setattr(decoding, "_ffmpeg", lambda: None)
     with pytest.raises(RuntimeError) as got:
         with decoding._ffmpeg_source("x.webm"):
@@ -304,7 +304,7 @@ def test_ffmpeg_decode_failures_carry_known_reasons_or_exit_code():
     """No-audio or damaged files decoded by ffmpeg classify cleanly (not dl-other);
     an unexpected silent non-zero exit keeps its exit code for diagnosis."""
     import io
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
 
     class _FakeProc:
         def __init__(self, rc):

@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from soundboard.ui.window.dropveil import DropVeil
     from soundboard.ui.player.playerbuild import CutPill
     from soundboard.features.sounds.linkbar import LinkBar
-    from soundboard.ui.bun.logowidget import LogoWidget
+    from soundboard.ui.bun.brand.logowidget import LogoWidget
     from soundboard.features.sounds.library.padbatch import PadSelection
     from soundboard.ui.kit.panels.panel import EqPanel, Flow, ViewToggle, VolumeControl
     from soundboard.ui.kit.controls.volpresets import VolumePresetsButton

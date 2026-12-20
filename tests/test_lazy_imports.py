@@ -16,11 +16,11 @@ LATER = (
     "soundboard.features.effects.speedpitch",
     "soundboard.features.settings.settings",
     "soundboard.core.userdata.backup",
-    "soundboard.sounds.packs",
+    "soundboard.sounds.boards.packs",
     "soundboard.features.apps.clipeditor",
     "soundboard.online.network.tor",
     "soundboard.features.setup.devices.audiorecovery",
-    "soundboard.control.streamapi",
+    "soundboard.control.api.streamapi",
     "soundboard.features.sounds.youtube.ytsearch",
     "soundboard.features.sounds.overlays.overlaywindow",
     "soundboard.features.voice.effects.voiceadvanced",
@@ -30,7 +30,7 @@ LATER = (
     "soundboard.features.radio.radiopanel",
     "soundboard.features.store.storetab",
     "soundboard.ui.window.resources.resourcemonitor",
-    "soundboard.ui.bun.splash",
+    "soundboard.ui.bun.brand.splash",
 )
 
 # in a fresh Python: this test process has imported everything already

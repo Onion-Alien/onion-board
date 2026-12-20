@@ -51,7 +51,7 @@ def react(window: QWidget) -> None:
     """What the code does: the achievement, every Bun showing hops and cheers, a toast."""
     from soundboard.core.community import achievements
     from soundboard.i18n import _
-    from soundboard.ui.bun.bunnywidget import BunnyWidget
+    from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
     achievements.bump("konami")
     line = _("30 extra lives!")
     for bun in window.findChildren(BunnyWidget):

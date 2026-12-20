@@ -10,7 +10,9 @@ from conftest import process_events
 from test_mainwindow import window  # noqa: F401
 
 from engine.playback.engine import SR
-from soundboard.sounds import files, library, movejobs, paths, relocate
+from soundboard.sounds.soundfiles import files
+from soundboard.sounds import library, paths
+from soundboard.sounds.storage import movejobs, relocate
 from soundboard.sounds.library import Config
 
 

@@ -94,7 +94,7 @@ def test_the_control_api_explains_in_english_whatever_the_language():
     from types import SimpleNamespace
 
     from soundboard import i18n
-    from soundboard.control import remote
+    from soundboard.control.api import remote
     from soundboard.i18n import _
     try:
         i18n.set_language("de")

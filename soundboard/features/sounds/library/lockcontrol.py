@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Signal
 
 from soundboard.i18n import _
-from soundboard.sounds import stream
+from soundboard.sounds.decode import stream
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:

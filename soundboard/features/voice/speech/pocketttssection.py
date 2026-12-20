@@ -1,6 +1,6 @@
 """AI voices' *Type in a clip's voice* section: computer voices made from a short clip with
 the optional Pocket TTS add-on (soundboard.addons.pockettts, the voices in
-soundboard.speech.pocketttsvoices).
+soundboard.speech.voices.pocketttsvoices).
 
 Without the add-on it says what it is and offers *Get Pocket TTS*; while it downloads and
 sets up, a bar and the stage; once it's in, a card per voice, then a + card that makes
@@ -28,7 +28,7 @@ from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.network import net
-from soundboard.speech import pocketttsvoices as clips
+from soundboard.speech.voices import pocketttsvoices as clips
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

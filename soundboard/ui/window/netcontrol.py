@@ -14,7 +14,7 @@ from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QMenu
 
 from soundboard.online.network import net
-from soundboard.control import remote
+from soundboard.control.api import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit import lite
@@ -75,7 +75,7 @@ class NetControl(Controller):
     @staticmethod
     def packs_reachable() -> bool:
         """Free sound packs has something to add: online, or a pack already here."""
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         return not net.offline() or any(p.downloaded() for p in packs.built_in())
 
     def _search_follow_switch(self):

@@ -1,4 +1,4 @@
-"""Moving the sounds' files (soundboard.sounds.movejobs) for the window: Settings >
+"""Moving the sounds' files (soundboard.sounds.storage.movejobs) for the window: Settings >
 Storage starts a move here, the Moves window shows them all with Cancel and Undo, and a
 move the app was closed in the middle of carries on at the next start."""
 from __future__ import annotations
@@ -13,7 +13,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QPro
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.sounds import movejobs, paths, relocate
+from soundboard.sounds.storage import movejobs, relocate
+from soundboard.sounds import paths
 from soundboard.sounds.config import SoundMeta
 from soundboard.ui.window.controller import Controller
 

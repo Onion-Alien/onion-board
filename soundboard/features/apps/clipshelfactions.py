@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QMenu, QTreeWidgetItem, QWidget
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
-from soundboard.sounds.clipshelf import Clip
+from soundboard.sounds.clips.clipshelf import Clip
 from soundboard.sounds.library import level_gain
 from soundboard.features.apps import clipeditor
 from soundboard.features.apps.cliprows import ID

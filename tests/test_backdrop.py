@@ -257,7 +257,7 @@ def test_load_puts_back_tweaks_and_sounds(row):
 
 def test_the_voice_panel_makes_loops_for_board_sounds(qapp, monkeypatch):
     from soundboard.sounds import library
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
     from soundboard.features.voice.voicepanel import VoicePanel
     from tests.test_voicepanel import FakeEngine
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
@@ -299,7 +299,7 @@ def test_board_sound_rows_line_up_with_the_built_in_ones(row, qapp):
 
 
 def _voice_panel(monkeypatch):
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
     from soundboard.features.voice.voicepanel import VoicePanel
     from tests.test_voicepanel import FakeEngine
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
@@ -674,7 +674,7 @@ def test_the_ai_voice_bar_has_the_same_effects_button(qapp, monkeypatch):
 def test_the_effects_play_on_the_computer_voices_lines():
     """The computer voice on, the voice changer off: its lines get the Effects (an
     echo), not the voice changer's Robot; with neither, the line as it is."""
-    from soundboard.speech.live import SpeechController
+    from soundboard.speech.realtime.live import SpeechController
     x = _voice(1.0)
     # (Robot's breath off: it rolls its own dice, so two renders of it never match)
     effects = {"robot": {"on": True, "noise": 0}, "extra_echo": {"on": True, "mix": 0.6}}

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication
 
 from soundboard.ui.kit.layout import fit
 from soundboard.core.reports import usage
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.i18n import _
 from soundboard.ui.window.controller import Controller
 
@@ -40,7 +40,7 @@ class BunControl(Controller):
     def enter_bun_mode(self):
         """The window goes and a floating Bun takes its place (ui/bun/bunmode.py)."""
         mw = self.mw
-        from soundboard.ui.bun.bunmode import BunMode
+        from soundboard.ui.bun.alive.bunmode import BunMode
         if self.bun_mode is None:
             self.bun_mode = BunMode(mw)
             self.bun_mode.back.connect(lambda: self.leave_bun_mode(False))

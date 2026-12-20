@@ -16,7 +16,8 @@ from PySide6.QtCore import Signal
 
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
-from soundboard.sounds import origintag, stream
+from soundboard.sounds.soundfiles import origintag
+from soundboard.sounds.decode import stream
 from soundboard.sounds.config import SoundMeta
 from soundboard.ui.kit import worker
 from soundboard.ui.window.controller import Controller

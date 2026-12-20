@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 from conftest import own_time
-from soundboard.sounds import library, videos
+from soundboard.sounds import library
+from soundboard.sounds.boards import videos
 from soundboard.core.userdata import reset, trash
 from soundboard.otherboards import resanance, soundux
 from soundboard.sounds.library import Config, SoundMeta

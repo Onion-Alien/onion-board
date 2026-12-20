@@ -8,7 +8,7 @@ import soundfile as sf
 from conftest import process_events
 from test_sounds_window_fixes import _close, quiet  # noqa: F401  (its fixture)
 
-from soundboard.sounds import files
+from soundboard.sounds.soundfiles import files
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.ui.window import mainwindow as main
 

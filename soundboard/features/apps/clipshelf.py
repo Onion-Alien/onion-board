@@ -1,5 +1,5 @@
 """Saved clips (the Apps tab, what the clip editor's Save keeps) and Recordings (the
-Voice tab, what Record keeps), stored by soundboard.sounds.clipshelf. One list for both:
+Voice tab, what Record keeps), stored by soundboard.sounds.clips.clipshelf. One list for both:
 each clip is a painted row (ClipRowDelegate) with a round play button, its name,
 where it came from and when, its waveform (which fills in as it plays) and its
 length. The hovered or picked row gets Play through mic, Add to Sounds and More
@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QLabel
                                QPushButton, QStyle, QToolTip, QTreeWidget, QTreeWidgetItem,
                                QVBoxLayout, QWidget)
 
-from soundboard.sounds.clipshelf import Clip, Shelf, VoiceClip
+from soundboard.sounds.clips.clipshelf import Clip, Shelf, VoiceClip
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.visuals import icons

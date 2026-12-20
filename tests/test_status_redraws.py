@@ -6,7 +6,7 @@ from PySide6.QtCore import QEvent, QObject, QRect
 from PySide6.QtGui import QHideEvent, QPaintEvent, QRegion, QShowEvent
 from PySide6.QtWidgets import QPushButton
 
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.ui.kit.visuals.glow import Glow
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 

@@ -387,7 +387,7 @@ def _a_private_network(request, monkeypatch):
 def _sounds_sorted_into_folders(monkeypatch):
     """Each test starts with the Sounds folder choices at their defaults: a window test
     that picks All in one folder (set_option) changes them for the whole process."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "ORGANIZE_BY_SOURCE", True)
     monkeypatch.setattr(files, "OWN_FOLDERS", set())
 
@@ -418,10 +418,10 @@ def _splash_act_back_after():
     """splash.show() picks this launch's act at random, now and then a rare one with a
     taller card: a test that showed the splash puts the act before back, or the splash
     tests after it in the same worker drew a rare launch's card."""
-    splash = sys.modules.get("soundboard.ui.bun.splash")
+    splash = sys.modules.get("soundboard.ui.bun.brand.splash")
     before = None if splash is None else splash._show
     yield
-    splash = sys.modules.get("soundboard.ui.bun.splash")
+    splash = sys.modules.get("soundboard.ui.bun.brand.splash")
     if splash is not None:   # (first imported in the test: the module's own default)
         splash._show = before if before is not None else splash.splashacts.Show()
 
@@ -624,9 +624,9 @@ def _never_touch_the_real_mic(monkeypatch, tmp_path):
 @pytest.fixture(autouse=True)
 def _never_watch_the_real_front_window(monkeypatch):
     """No test looks at this PC's window in front for games run as admin
-    (soundboard.control.adminfront): a full-screen admin program here would put a notice in it.
+    (soundboard.control.hotkeys.adminfront): a full-screen admin program here would put a notice in it.
     tests/test_adminfront.py drives the check with fakes."""
-    from soundboard.control import adminfront
+    from soundboard.control.hotkeys import adminfront
     monkeypatch.setattr(adminfront.Watcher, "start", lambda self: False)
 
 
@@ -647,7 +647,7 @@ def _pictures_load_at_once(monkeypatch):
     """Pad pictures are read on a worker thread in the app (thumbs.LOAD_ASYNC); tests
     that check pictures and their caches get them at once, so a grab shows them. The
     tests of the worker itself turn it back on."""
-    from soundboard.sounds import thumbs
+    from soundboard.sounds.boards import thumbs
     from soundboard.ui.kit.visuals import art
     monkeypatch.setattr(thumbs, "LOAD_ASYNC", False, raising=False)
     monkeypatch.setattr(art, "LOAD_ASYNC", False, raising=False)
@@ -796,7 +796,7 @@ def _data_prefs_back_to_default(monkeypatch):
 
 
 class NoMidi:
-    """soundboard.control.midi's winmm backend with no devices: tests never open the
+    """soundboard.control.hotkeys.midi's winmm backend with no devices: tests never open the
     developer's real MIDI controllers (a DAW may be using them)."""
     def __init__(self):
         self.on_message = self.on_closed = lambda *_: None
@@ -834,7 +834,7 @@ def _never_look_at_the_real_foreground():
 
 @pytest.fixture(autouse=True)
 def _never_touch_real_midi(monkeypatch):
-    from soundboard.control import midi
+    from soundboard.control.hotkeys import midi
     monkeypatch.setattr(midi, "WinMM", NoMidi)
 
 
@@ -876,7 +876,7 @@ def own_time(monkeypatch, module, **fakes):
 
 def us_key_char(vk: int) -> str:
     """winkeys.key_char on a US keyboard layout, whatever layout this PC has."""
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     us = {winkeys.VK[k]: k for k in (";", "=", ",", "-", ".", "/", "`", "[", "\\", "]", "'")}
     return us.get(vk) or (chr(vk) if 0x30 <= vk <= 0x5A else "")
 
@@ -885,7 +885,7 @@ def us_key_char(vk: int) -> str:
 def _us_keyboard_layout(monkeypatch):
     """Key labels and the overlay key's layout check read the PC's keyboard layout;
     tests see a US one wherever they run."""
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     monkeypatch.setattr(winkeys, "key_char", us_key_char)
 
 
@@ -1032,7 +1032,7 @@ def _no_windows_speech(request, monkeypatch):
     whole suite crawl. Only the speech tests talk to it (or their own fake)."""
     if request.node.module.__name__.rsplit(".", 1)[-1] == "test_speech":
         return
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
 
 

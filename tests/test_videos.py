@@ -13,8 +13,9 @@ from PySide6.QtMultimedia import QMediaPlayer
 
 from conftest import process_events
 from engine.playback import engine
-from soundboard.sounds import library, videos
-from soundboard.control import winkeys
+from soundboard.sounds import library
+from soundboard.sounds.boards import videos
+from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.features.sounds.videowindow import VideoWindow
 

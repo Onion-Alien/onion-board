@@ -22,7 +22,7 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.network import net
-from soundboard.speech import aipreview
+from soundboard.speech.ai import aipreview
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.voice.ai.aivoicebrowser import HEAR, MAKING

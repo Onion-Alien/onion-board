@@ -15,14 +15,14 @@ from PySide6.QtGui import QGuiApplication
 from shiboken6 import isValid
 
 from soundboard.core.community import achievements
-from soundboard.sounds import thumbs
+from soundboard.sounds.boards import thumbs
 from engine.dsp.groove import Groove
 from engine.dsp.sendfx import CEILING_DB
 from soundboard.i18n import _
 from soundboard.ui.kit import appstate
 from soundboard.ui.kit import lite
 from soundboard.style.owl import OwlWidget
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.window.controller import Controller
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
 from soundboard.ui.window.tabs.livedot import set_tab_live

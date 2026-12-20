@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QDialog, QToolButton, QWidget)
 
 from soundboard.core import langnames
 from soundboard.core.reports import usage
-from soundboard.speech import customvoices, tts
+from soundboard.speech.voices import customvoices, tts
 from soundboard.ui.kit import busy
 from soundboard.features.voice.speech import saybig, sayhistory
 from soundboard.ui.kit.widgets import widget_at
@@ -137,7 +137,7 @@ class SpeechSay(_Panel):
     def open_quick(self):
         """The Quick-type box hotkey: a small box on top of whatever's in front."""
         if self._quick is None:
-            from soundboard.control import winkeys
+            from soundboard.control.hotkeys import winkeys
             self._quick = saybig.QuickSayBox(lambda t: self.say_line(t, "quick"),
                                              winkeys.to_front, winkeys.front_window)
         self._quick.pop()

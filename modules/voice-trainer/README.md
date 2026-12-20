@@ -31,7 +31,7 @@ train.py --export ─> ai-voices\tools\import_model.py ─> ai-voice-models\imp-
 app: one of your imported voices ─> the AI voices helper runs it on the CPU
 ```
 
-- The app cleans the clips itself (`soundboard/speech/voicetrainer.py`): each is cut to
+- The app cleans the clips itself (`soundboard/speech/ai/voicetrainer.py`): each is cut to
   its speech (20 ms frames 12 dB above the clip's noise floor, 0.2 s kept either side),
   evened out in level and written as mono 24 kHz pieces of up to 15 s.
 - `train.py --train` runs the trainer (`trainerrun.py`) as its own process, at the
@@ -53,7 +53,7 @@ app: one of your imported voices ─> the AI voices helper runs it on the CPU
   `stream4.onnx`, `speaker.onnx`, `voices.npz`, `voice.json`) in
   `%APPDATA%\OnionBoard\ai-voice-models\imp-<id>\`, and measures the voice's own pitch
   for *Match the voice*. The app adds it to your imported voices
-  (`soundboard/speech/aivoiceimport.py`), so it's listed, deleted and run like those
+  (`soundboard/speech/ai/aivoiceimport.py`), so it's listed, deleted and run like those
   (the AI voices add-on 0.6.0 and newer).
 
 ## Licences

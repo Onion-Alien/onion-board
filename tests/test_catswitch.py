@@ -3,7 +3,7 @@ foreground window, and the board following it."""
 import pytest
 
 from soundboard.core.userdata import backup
-from soundboard.sounds.catswitch import Switcher
+from soundboard.sounds.boards.catswitch import Switcher
 from soundboard.sounds.library import Config, clean_programs
 
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)

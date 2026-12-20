@@ -23,7 +23,7 @@ APP_DIR = winpath.usable_dir(profile.base())
 # from when this app was called Soundboard; see config.migrate_from_soundboard()
 OLD_APP_DIR = winpath.usable_dir(Path(os.environ.get("APPDATA", Path.home())) / "Soundboard")
 # the sounds folder: APP_DIR\sounds, or the one picked in Settings > Storage (the
-# path in library-folder.txt, written by soundboard.sounds.relocate). Read before the
+# path in library-folder.txt, written by soundboard.sounds.storage.relocate). Read before the
 # settings, which keep each sound's file relative to it.
 LIBRARY_POINTER = "library-folder.txt"
 
@@ -47,7 +47,7 @@ def _picked_sounds_dir() -> Path | None:
 
 SOUNDS_DIR = winpath.usable_dir(_picked_sounds_dir() or default_sounds_dir())
 CACHE_DIR = winpath.usable_dir(APP_DIR / "cache")
-THUMBS_DIR = winpath.usable_dir(APP_DIR / "thumbs")   # pad pictures (soundboard.sounds.thumbs)
+THUMBS_DIR = winpath.usable_dir(APP_DIR / "thumbs")   # pad pictures (soundboard.sounds.boards.thumbs)
 CONFIG_PATH = APP_DIR / "config.json"
 # where install-vbcable.ps1 lives: installer/ in a source checkout, or the frozen
 # app's _internal folder (PyInstaller's _MEIPASS; build.ps1 bundles it at its root)

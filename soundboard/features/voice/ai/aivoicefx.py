@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from engine.dsp import voicefx
 from soundboard.i18n import _
 from soundboard.voices import savedvoices
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.effects.effectrow import EffectRow

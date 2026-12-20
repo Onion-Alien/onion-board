@@ -5,7 +5,7 @@ import pytest
 
 from conftest import process_events
 from soundboard.otherboards import soundpad
-from soundboard.sounds import packs
+from soundboard.sounds.boards import packs
 from soundboard.sounds.config import Config
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 from test_packs import entry, make_pack, served  # noqa: F401 - the fake downloads

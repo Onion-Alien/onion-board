@@ -167,7 +167,7 @@ def test_the_window_starts_on_a_category_with_subcategories(qapp, app_dir, monke
     """The category bar is built before the pads: starting on a tab with chips once tried
     to line the toolbar up with a grid that wasn't there yet (2.1.0 start-up crash)."""
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     from soundboard.ui.window import mainwindow as main
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(engine.Engine, name, lambda self, n, _k=name: None)

@@ -12,8 +12,8 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
-from soundboard.speech import aivoice
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aivoice
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit.visuals import art
 from soundboard.features.voice.ai.aivoicebrowser import mine_pixmap
 from soundboard.features.voice.effects.voicefxpanel import PICKED_ART

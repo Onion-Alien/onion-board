@@ -1,7 +1,7 @@
 """The AI voices card's Hear it samples and its "Make your own voice" editor.
 
-Hear it plays a short sample in your headphones (soundboard.speech.aipreview). Your
-own voices (soundboard.speech.aivoicelist.Store) are blends of the others; the card
+Hear it plays a short sample in your headphones (soundboard.speech.ai.aipreview). Your
+own voices (soundboard.speech.ai.aivoicelist.Store) are blends of the others; the card
 (features/voice/ai/aivoicepanel.py) lists them with the rest, to change, delete or make another.
 """
 from __future__ import annotations
@@ -17,8 +17,8 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QGridLayout, QHBoxLayout,
 
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
-from soundboard.speech import aipreview
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aipreview
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit

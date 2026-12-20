@@ -1,7 +1,7 @@
-"""Settings → Remote's Twitch card: *Connect Twitch* (soundboard.control.twitchlink signs in
+"""Settings → Remote's Twitch card: *Connect Twitch* (soundboard.control.api.twitchlink signs in
 with Twitch's device code), then what each channel point reward and each alert plays,
 and whether chat commands are on. The rules it sets are the control API's own
-(soundboard.control.streamapi), so a bot or /api/alerts sees the same ones."""
+(soundboard.control.api.streamapi), so a bot or /api/alerts sees the same ones."""
 from __future__ import annotations
 
 import html
@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGridLayout, 
                                QPushButton, QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.control import streamapi, twitchlink
+from soundboard.control.api import streamapi, twitchlink
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.services import twitch

@@ -22,7 +22,7 @@ from soundboard import __version__
 from soundboard.core.community import feedback
 from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.ui.bun.notebun import LETTER, LINE, NoteBunny
+from soundboard.ui.bun.pictures.notebun import LETTER, LINE, NoteBunny
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalDialog

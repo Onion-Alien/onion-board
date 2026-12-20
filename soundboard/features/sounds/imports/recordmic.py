@@ -19,7 +19,7 @@ from soundboard.sounds import library
 from engine.playback.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
 from engine.capture.recorder import BothTake, MicTake
-from soundboard.ui.bun import bunacts
+from soundboard.ui.bun.alive import bunacts
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalFrame

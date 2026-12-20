@@ -1,7 +1,7 @@
 """Installing Windows voices: what the elevated scripts' answers mean (nothing runs)."""
 import pytest
 
-from soundboard.speech import winvoices
+from soundboard.speech.voices import winvoices
 
 
 def test_locale_for_a_language():

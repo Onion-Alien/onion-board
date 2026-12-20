@@ -10,8 +10,8 @@ import numpy as np
 import pytest
 
 from soundboard.addons import modules
-from soundboard.speech import aivoiceimport as imp
-from soundboard.speech import rvcvoices
+from soundboard.speech.ai import aivoiceimport as imp
+from soundboard.speech.ai import rvcvoices
 from tests.conftest import process_events
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -181,7 +181,7 @@ def test_a_sound_is_said_in_an_rvc_voice_at_its_own_rate_and_length(app_dir, tmp
 
 
 def test_soundvoice_sends_rvc_voices_to_their_own_converter(monkeypatch):
-    from soundboard.speech import soundvoice
+    from soundboard.speech.ai import soundvoice
     got = []
     monkeypatch.setattr(rvcvoices, "render", lambda m, r, v, p, **k: got.append((v, p)) or m)
     soundvoice.render(np.zeros(10, np.float32), 16000, "rvc-0123456789ab", 2.0)

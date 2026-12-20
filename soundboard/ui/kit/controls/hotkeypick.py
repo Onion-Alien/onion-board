@@ -8,10 +8,10 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from soundboard.control import midi, winkeys
+from soundboard.control.hotkeys import midi, winkeys
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
-from soundboard.control.winkeys import Hotkeys
+from soundboard.control.hotkeys.winkeys import Hotkeys
 
 
 # Global hotkey actions: (config attribute, action id, label, what it does).

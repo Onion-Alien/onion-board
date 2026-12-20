@@ -1,5 +1,5 @@
 """Pocket TTS: computer voices made from a short clip (soundboard.addons.pockettts,
-soundboard.speech.pocketttsvoices, features/voice/speech/pocketttssection.py, modules/pocket-tts).
+soundboard.speech.voices.pocketttsvoices, features/voice/speech/pocketttssection.py, modules/pocket-tts).
 
 No network and no model: a local zip stands in for GitHub, and a tiny fake engine for
 the add-on's engine.py. The real engine's line protocol is checked with a fake model."""
@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QWidget
 from conftest import process_events
 from soundboard.addons import modules, pockettts
 from soundboard.core.upkeep import updates
-from soundboard.speech import customvoices, pocketttsvoices as clips
+from soundboard.speech.voices import customvoices, pocketttsvoices as clips
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "modules" / "pocket-tts" / "module.json").read_text("utf-8"))

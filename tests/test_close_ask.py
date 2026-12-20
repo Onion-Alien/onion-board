@@ -158,7 +158,7 @@ def close_message(mid=0x0010):
 def test_end_task_in_task_manager_ends_the_app(window, monkeypatch, qapp, asked):
     """It went to the tray instead (or asked), so Windows took it for hung and its icon
     stayed for minutes."""
-    from soundboard.control import adminfront
+    from soundboard.control.hotkeys import adminfront
     from soundboard.core import app as core_app
     done = []
     with monkeypatch.context() as mp:
@@ -179,7 +179,7 @@ def test_end_task_in_task_manager_ends_the_app(window, monkeypatch, qapp, asked)
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows messages")
 def test_only_a_close_with_task_manager_in_front_counts(monkeypatch):
-    from soundboard.control import adminfront
+    from soundboard.control.hotkeys import adminfront
     from soundboard.ui.window import windowlife
     for mid, is_close in ((0x0010, True), (0x0018, False), (0x0112, False)):
         msg, at = close_message(mid)

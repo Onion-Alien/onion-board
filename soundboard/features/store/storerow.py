@@ -40,7 +40,7 @@ def meta_line(s: store.Sound) -> str:
     """"by Onion Board · tavern, music", "Shared by a player", for a shared link
     "YouTube link · Shared by a player", and for one the server brought in
     "From Myinstants"."""
-    from soundboard.sounds import sourceinfo
+    from soundboard.sounds.soundfiles import sourceinfo
     site = sourceinfo.site_of(s.link) if s.is_link else None
     if s.source and site:
         return _("From {site}", site=site[1])

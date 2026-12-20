@@ -17,8 +17,11 @@ from conftest import process_events
 from enginemix import block
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.control import remotedispatch
-from soundboard.sounds import files, library, movejobs, shrink, stream
+from soundboard.control.api import remotedispatch
+from soundboard.sounds.soundfiles import files
+from soundboard.sounds import library
+from soundboard.sounds.storage import movejobs, shrink
+from soundboard.sounds.decode import stream
 from soundboard.features.sounds.library.shrinkrun import ShrinkRun
 from soundboard.features.triggers.triggershost import BoardHost
 from soundboard.features.sounds.editor import editcontrol

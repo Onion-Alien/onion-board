@@ -11,7 +11,7 @@ from PySide6.QtTest import QTest
 
 from engine.capture import appaudio
 from engine.capture.appaudio import App
-from soundboard.sounds.clipedit import BIN
+from soundboard.sounds.clips.clipedit import BIN
 from engine.playback.engine import SR, Engine
 from soundboard.sounds.library import Config
 from soundboard.features.apps import clipeditor
@@ -367,7 +367,7 @@ def test_saved_clips_play_rename_add_and_delete_with_undo(tab, qapp):
 
 
 def test_saved_clips_are_kept_for_next_time(tab, qapp):
-    from soundboard.sounds.clipshelf import Shelf
+    from soundboard.sounds.clips.clipshelf import Shelf
     ed = saved(tab, qapp).editor
     ed.freeze()
     ed.take.select(0, SR // 2)
@@ -638,7 +638,7 @@ def test_large_shelf_groups_searches_and_cancels_stale_batches(tab, qapp):
 
 
 def test_background_cleanup_hides_last_clip_and_undo_restores_it(tab, qapp):
-    from soundboard.sounds.clipshelf import DAY
+    from soundboard.sounds.clips.clipshelf import DAY
     saved(tab, qapp)
     sh = tab.shelf
     c = sh.shelf.clips[0]

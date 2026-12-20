@@ -2,7 +2,7 @@
 import pytest
 
 from soundboard import i18n
-from soundboard.speech import spoken
+from soundboard.speech.realtime import spoken
 
 
 def test_every_app_language_is_heard():

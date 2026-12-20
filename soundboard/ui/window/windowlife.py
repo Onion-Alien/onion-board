@@ -16,13 +16,13 @@ from soundboard.core.startup import earlystart
 from soundboard.core.diagnostics import exitwatch
 from soundboard.core.community import achievements
 from soundboard.core.startup import autostart
-from soundboard.control import adminfront
+from soundboard.control.hotkeys import adminfront
 from soundboard.sounds import library
 from soundboard.online.network import net
 from soundboard.core.reports import usage, usagelog
 from soundboard.ui.kit.dialogs import closeask
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.bun.logowidget import glow_icon
+from soundboard.ui.bun.brand.logowidget import glow_icon
 from soundboard.i18n import _
 
 from soundboard.ui.window.windowparts import WindowParts

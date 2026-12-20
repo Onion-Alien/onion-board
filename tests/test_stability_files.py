@@ -34,7 +34,7 @@ def test_short_path_asks_again_for_a_folder_that_wasnt_there(tmp_path, monkeypat
 
 def _old_silence_bounds(data, threshold=0.002, pad_s=0.05):
     """silence_bounds before it went a second at a time (stereo only)."""
-    from soundboard.sounds.levels import SR
+    from soundboard.sounds.decode.levels import SR
     loud = np.flatnonzero(np.max(np.abs(data), axis=1) > threshold)
     if not len(loud):
         return 0, 0
@@ -43,7 +43,7 @@ def _old_silence_bounds(data, threshold=0.002, pad_s=0.05):
 
 
 def test_silence_bounds_matches_the_whole_array_version():
-    from soundboard.sounds import levels
+    from soundboard.sounds.decode import levels
 
     sr, rng = levels.SR, np.random.default_rng(7)
     cases = [np.zeros((0, 2), np.float32), np.zeros((sr * 2, 2), np.float32),
@@ -68,7 +68,7 @@ def test_silence_bounds_matches_the_whole_array_version():
 
 
 def test_silence_bounds_takes_mono_too():
-    from soundboard.sounds import levels
+    from soundboard.sounds.decode import levels
 
     mono = np.zeros(levels.SR * 2, np.float32)
     mono[levels.SR + 5] = 0.5

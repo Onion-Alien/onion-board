@@ -2,7 +2,7 @@
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QImage, QPainter
 
-from soundboard.ui.bun import bunny
+from soundboard.ui.bun.draw import bunny
 from soundboard.features.pocket.divebun import DiveBun
 
 

@@ -150,7 +150,7 @@ def test_a_stale_or_stopped_press_doesnt_play_when_loaded(window, monkeypatch, l
 
 
 def test_api_play_of_a_loading_sound_plays_it_once_loaded(window, monkeypatch):
-    from soundboard.control import remotedispatch
+    from soundboard.control.api import remotedispatch
     played = []
     monkeypatch.setattr(window.engine, "play", lambda sid, *a, **k: played.append(sid))
     window.audio.pop("s0", None)

@@ -14,7 +14,9 @@ from test_appspanel import music
 from test_appspanel import tab as apps_tab  # noqa: F401 - the Apps tab with fake captures
 from test_mainwindow import window  # noqa: F401 - the real MainWindow, offscreen
 
-from soundboard.sounds import decoding, files, library, saving, stream
+from soundboard.sounds.decode import decoding, stream
+from soundboard.sounds.soundfiles import files
+from soundboard.sounds import library, saving
 from soundboard.core.userdata import trash
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.deleted import DeletedDialog

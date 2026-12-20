@@ -1148,7 +1148,7 @@ def test_search_myinstants_reads_the_buttons_and_downloads_the_mp3(monkeypatch, 
     path, title = ytdl.download_audio(r[0].url, dest=tmp_path)   # no yt-dlp involved
     assert path == tmp_path / "vine-boom.mp3" and path.read_bytes() == b"ID3mp3"
     assert title == "Vine boom"
-    from soundboard.sounds import sourceinfo  # the pad menu's Open on Myinstants
+    from soundboard.sounds.soundfiles import sourceinfo  # the pad menu's Open on Myinstants
     assert sourceinfo.read_from(tmp_path)["link"] == r[0].url
 
 
@@ -1176,7 +1176,7 @@ def test_results_spin_while_searching_and_offer_every_site(qapp, monkeypatch):
 
 
 def test_searching_shows_a_centred_mascot_then_the_results(qapp, monkeypatch):
-    from soundboard.ui.bun.bunnywidget import BunnyWidget
+    from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
     from soundboard.style.owl import OwlWidget
     from soundboard.features.sounds.youtube.ytsearch import SearchResults
     gate = threading.Event()

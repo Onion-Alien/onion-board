@@ -9,8 +9,8 @@ import pytest
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
 from engine.playback import mapped, soundcache
-from soundboard.sounds import thumbs
-from soundboard.speech import aipreview
+from soundboard.sounds.boards import thumbs
+from soundboard.speech.ai import aipreview
 
 
 def _working_set() -> int:

@@ -1,4 +1,4 @@
-"""Free sound packs (soundboard.sounds.packs, the Free packs page): the list, the checked
+"""Free sound packs (soundboard.sounds.boards.packs, the Free packs page): the list, the checked
 download, its switch, and a pack landing on the board. No real network: net.urlopen
 is a stand-in."""
 import hashlib
@@ -14,7 +14,7 @@ from PySide6.QtTest import QTest
 
 from soundboard.core.userdata import backup
 from soundboard.core.upkeep import updates
-from soundboard.sounds import packs
+from soundboard.sounds.boards import packs
 from soundboard.online.network import net
 from soundboard.features.sounds.imports import packcards, packdownloads, packsdialog
 from conftest import process_events

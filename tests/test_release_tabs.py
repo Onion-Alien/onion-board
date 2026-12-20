@@ -111,7 +111,7 @@ def test_leaving_a_tab_or_hiding_starts_the_idle_release(window):  # noqa: F811
 
 
 def test_idle_release_frees_the_ui_but_never_puts_sounds_to_sleep(window, monkeypatch):  # noqa: F811
-    from soundboard.sounds import thumbs
+    from soundboard.sounds.boards import thumbs
     from soundboard.ui.kit.visuals import art
     w = window
     _built(w, "store", "radio")

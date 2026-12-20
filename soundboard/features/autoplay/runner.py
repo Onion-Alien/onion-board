@@ -13,7 +13,7 @@ from soundboard.core import tips
 from soundboard.core.reports import usage
 from soundboard.features.autoplay.model import Autoplay
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
-from soundboard.sounds.tags import sub_tag
+from soundboard.sounds.boards.tags import sub_tag
 
 log = logging.getLogger(__name__)
 TICK_MS = 250

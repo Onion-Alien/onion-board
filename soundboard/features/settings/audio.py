@@ -228,7 +228,7 @@ class AudioPage(Page):
         card is where people look for them first. Hidden while the tab is switched off
         (Settings > Tabs), and its buttons reach the Voice tab there now: switched off
         and on again while Settings is open, that's a new one."""
-        from soundboard.speech import customvoices
+        from soundboard.speech.voices import customvoices
         mw = self.mw
         card, cv = self._card(
             _("Custom voices (text-to-speech)"),

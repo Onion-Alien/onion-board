@@ -5,8 +5,8 @@ import threading
 
 import numpy as np
 
-from soundboard.sounds import clipedit
-from soundboard.sounds.clipedit import BIN, LiveBuffer, Take, bin_peaks
+from soundboard.sounds.clips import clipedit
+from soundboard.sounds.clips.clipedit import BIN, LiveBuffer, Take, bin_peaks
 from engine.playback.engine import SR
 
 

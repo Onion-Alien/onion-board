@@ -65,7 +65,7 @@ from collections.abc import Callable  # noqa: F401
 from dataclasses import dataclass  # noqa: F401
 from pathlib import Path  # noqa: F401
 from soundboard.online.network import net  # noqa: F401
-from soundboard.sounds import library, sourceinfo  # noqa: F401
+from soundboard.sounds.soundfiles import sourceinfo  # noqa: F401
 from soundboard.online.network import quality  # noqa: F401
 from soundboard.core.upkeep import updates  # noqa: F401
 from soundboard.sounds.library import MAX_SECONDS  # noqa: F401

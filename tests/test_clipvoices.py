@@ -14,7 +14,7 @@ import pytest
 
 from conftest import process_events
 from soundboard.addons import clipaddon, modules
-from soundboard.speech import clipvoices, soundvoice
+from soundboard.speech.ai import clipvoices, soundvoice
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDON = ROOT / "modules" / "clip-voices"

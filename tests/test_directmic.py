@@ -5614,7 +5614,7 @@ def test_window_starts_on_the_mic_with_a_cable_there(qapp, app_dir, monkeypatch)
     """A whole start-up on the mic route with the effect working and a cable there
     (an upgraded 1.9.0 cable config): no crash, live in the mic, nothing into the cable."""
     from engine.playback import engine as eng
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     from soundboard.sounds import library
     from soundboard.ui.window import mainwindow as main
     monkeypatch.setattr(dm, "status", lambda name=None: "outdated")

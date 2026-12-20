@@ -173,14 +173,14 @@ SCENES: dict[str, dict] = {
 def tier_colour(tier: str) -> QColor:
     """A rarity's colour: its rare loading screen's glow; Common, silver."""
     if tier in TIER_SPLASH:
-        from soundboard.ui.bun import splashacts
+        from soundboard.ui.bun.brand import splashacts
         return QColor(splashacts.RARES[TIER_SPLASH[tier]][2])
     return QColor(COMMON)
 
 
 def _rare_kit(name: str) -> dict:
     from soundboard.style import bunnyfit
-    from soundboard.ui.bun import splashacts
+    from soundboard.ui.bun.brand import splashacts
     kit = {**bunnyfit.VANILLA, **splashacts.RARES[name][1]}
     if name == "rainbow":   # (the loading screen cycles it; a badge keeps one hue)
         kit["fur"], kit["inner"] = "#ffd6e8", "#9fd8ff"
@@ -189,7 +189,7 @@ def _rare_kit(name: str) -> dict:
 
 def _bun(p: QPainter, rect: QRectF, scene: dict, rare: str | None = None) -> None:
     from soundboard.style import bunnyfit
-    from soundboard.ui.bun import bunny
+    from soundboard.ui.bun.draw import bunny
     pose = {k: v for k, v in scene.items()
             if k not in ("glyph", "bg", "rare", "trio", "hoot", "alien", "prop")}
     pose.setdefault("outfit", ())
@@ -281,7 +281,7 @@ def paint(p: QPainter, r: QRectF, ach_id: str, tier: str) -> None:
         owl.draw_owl(p, QRectF(inner.left() + w * 0.48, inner.top() + w * 0.34, w * 0.56,
                                w * 0.67), look=-1.0, beak=0.8, wave=0.5)
     elif scene.get("alien") is not None:   # Bun and the Onion Alien side by side
-        from soundboard.ui.bun import onionalien
+        from soundboard.ui.bun.brand import onionalien
         bw = w * 0.7
         _bun(p, QRectF(inner.left() + w * 0.0, inner.top() + w * 0.22, bw, bw * 1.2), scene)
         onionalien.draw_alien(p, QRectF(inner.left() + w * 0.44, inner.top() + w * 0.25,

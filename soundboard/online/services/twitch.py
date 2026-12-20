@@ -1,4 +1,4 @@
-"""Talking to Twitch for Settings → Remote's *Connect Twitch* (soundboard.control.twitchlink
+"""Talking to Twitch for Settings → Remote's *Connect Twitch* (soundboard.control.api.twitchlink
 does the live part): signing in with Twitch's device code (the streamer types a short
 code on twitch.tv, so their password never comes near the app), keeping the token
 fresh, and the few Helix calls the link needs (who signed in, their channel point

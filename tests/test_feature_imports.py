@@ -84,7 +84,7 @@ ENGINE_STILL_IMPORTS = {
     "engine/capture/replay.py": {"soundboard.sounds.library"},
     "engine/dsp/renderworker.py": {
         "soundboard.core.diagnostics.errors", "soundboard.core.runtime.helperexe", "soundboard.sounds.library"},
-    "engine/dsp/soundfx.py": {"soundboard.speech.soundvoice"},
+    "engine/dsp/soundfx.py": {"soundboard.speech.ai.soundvoice"},
     "engine/dsp/voicefx/__init__.py": {"soundboard.core.diagnostics.errors", "soundboard.i18n"},
     "engine/dsp/voicefx/backdrop.py": {"soundboard.core.assets"},
     "engine/dsp/voicefx/builtin/texts.py": {"soundboard.i18n"},

@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QLabel, QProgressBar, QPushButton, QSizePolicy, Q
 from shiboken6 import isValid
 
 from soundboard.i18n import _, ngettext
-from soundboard.sounds import space
+from soundboard.sounds.storage import space
 from soundboard.sounds.config import SoundMeta
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.librarysize import limit_words, size_words
@@ -209,7 +209,7 @@ class LibraryFullDialog(modalframe.ModalDialog):
         self.accept()
 
     def _link(self) -> None:
-        from soundboard.sounds import stream
+        from soundboard.sounds.decode import stream
         mw, moved = self.mw, 0
         for m in linkable(self.metas, self.sources):
             copy, src = Path(m.file), self.sources[m.id]
@@ -285,7 +285,7 @@ class LibraryFullDialog(modalframe.ModalDialog):
 def _drop_copy(p: Path, tries: int = 3) -> None:
     """The library's copy of a sound that's linked now: deleted (the file on the PC is
     the same sound). Still open (it was just playing): tried again in a moment."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     try:
         files.discard(p)
     except OSError:

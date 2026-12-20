@@ -12,8 +12,8 @@ import pytest
 
 from soundboard.addons import aiaddon, modules
 from engine.dsp import voicefx
-from soundboard.speech import aivoice
-from soundboard.speech.aivoice import AiVoiceController, TalkGate, VoiceSource
+from soundboard.speech.ai import aivoice
+from soundboard.speech.ai.aivoice import AiVoiceController, TalkGate, VoiceSource
 from engine.dsp.voicefx import VoiceChain
 from tests.conftest import process_events
 
@@ -782,7 +782,7 @@ def test_card_lists_the_voices_once_installed(qapp, tmp_path, monkeypatch):
 def test_your_own_voices_come_before_the_ready_made_ones(qapp, tmp_path):
     """Under All, the voices you recorded (Mine) are the first cards: under the long
     grid of ready-made ones they were out of sight."""
-    from soundboard.speech import aivoicelist as avl
+    from soundboard.speech.ai import aivoicelist as avl
     from soundboard.features.voice.ai.aivoicepanel import MAKE, MINE, AiVoicePanel
     folder = tmp_path / "ai-voices"
     folder.mkdir()
@@ -901,7 +901,7 @@ def test_card_gives_up_on_a_helper_that_never_gets_ready(qapp, tmp_path, monkeyp
 
 
 def test_ai_voice_and_the_computer_voice_take_turns(qapp, monkeypatch, app_dir):
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
     from soundboard.features.voice.voicepanel import VoicePanel
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
 
@@ -925,7 +925,7 @@ def test_ai_voice_and_the_computer_voice_take_turns(qapp, monkeypatch, app_dir):
 def test_voice_settings_are_queued_with_the_audio_not_sent_from_the_ui_thread():
     import socket
 
-    from soundboard.speech.service import ServiceHost
+    from soundboard.speech.realtime.service import ServiceHost
     c = AiVoiceController(VoiceChain(), lambda ev: None)
     h = ServiceHost(["unused"], lambda e: None)
     a, b = socket.socketpair()

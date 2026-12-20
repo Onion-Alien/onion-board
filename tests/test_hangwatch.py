@@ -83,7 +83,7 @@ def app_switch():
 def spinning_switch(app_switch):
     """Python's lock handed over every 0.5 ms, as while the splash is up (splash.
     SWITCH_S): under Windows' 1 ms wait, a thread waiting for the lock spins a core."""
-    from soundboard.ui.bun import splash
+    from soundboard.ui.bun.brand import splash
     sys.setswitchinterval(splash.SWITCH_S)
     yield
 

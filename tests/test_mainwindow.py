@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QApplication, QLabel, QMenu, QScrollArea, QSlider
 from soundboard import __version__
 from engine.playback import engine
 from soundboard.sounds import library
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.kit.layout import responsive
@@ -104,7 +104,7 @@ def test_triggers_timer_during_start_up(qapp, app_dir, monkeypatch):
         for w in building:   # Discord isn't running: what its check says then
             w.bridge.discord.emit(([], None))
         qapp.processEvents()
-    from soundboard.ui.bun import splash
+    from soundboard.ui.bun.brand import splash
     monkeypatch.setattr(splash, "pump", slow_pump)
     Config(sounds=[]).save()
     w = main.MainWindow()

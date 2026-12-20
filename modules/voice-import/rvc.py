@@ -1,6 +1,6 @@
 """Say a sound in an RVC voice you imported: onnxruntime and numpy only, offline.
 
-Run by the app (soundboard/speech/rvcvoices.py), never by hand, with the voice-import
+Run by the app (soundboard/speech/ai/rvcvoices.py), never by hand, with the voice-import
 add-on's Python:
 
     rvc.py --say IN.wav --voice <folder> --out OUT.wav [--pitch SEMITONES]

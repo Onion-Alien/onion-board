@@ -11,7 +11,7 @@ from PySide6.QtGui import QImage
 from engine.playback import engine
 from soundboard.ui.kit.appearance import theme
 from soundboard.win import shellicon
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.ui.window import mainwindow as main
 from soundboard.features.setup.wizard import cablestep
 

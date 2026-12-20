@@ -24,7 +24,7 @@ from soundboard.core.diagnostics import errors, exitwatch
 from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
 from soundboard.online.network import net, netlog
-from soundboard.control import remote
+from soundboard.control.api import remote
 from soundboard.addons import autoupdate, watchaddon
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, worker
@@ -230,7 +230,7 @@ class UpdateControl(Controller):
         cfg = mw.cfg
         if not self._start_wanted():
             return False
-        from soundboard.ui.bun import splash
+        from soundboard.ui.bun.brand import splash
         if self._early is None or self._early_done is None:   # not asked yet (check_early)
             self.check_early()
         got, done = self._early, self._early_done
@@ -333,7 +333,7 @@ class UpdateControl(Controller):
     @staticmethod
     def _wait_for(done: threading.Event, give_up) -> bool:
         """_wait's loop: until `done` is set (True) or `give_up()` (False)."""
-        from soundboard.ui.bun import splash
+        from soundboard.ui.bun.brand import splash
         while not done.is_set():
             if give_up():
                 return False
@@ -381,7 +381,7 @@ class UpdateControl(Controller):
         voice = getattr(mw, "voice", None)
         if isinstance(voice, VoiceLoading):
             from soundboard.addons import modules
-            from soundboard.speech import translation
+            from soundboard.speech.realtime import translation
             if (found.ai is not None or found.trainer is not None
                     or any(m.kind == "translation" and m.voice and translation.is_downloaded(m)
                            and not translation.voice_ready(m) for m in modules.discover())):

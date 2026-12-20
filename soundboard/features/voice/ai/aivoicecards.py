@@ -13,8 +13,9 @@ from PySide6.QtWidgets import (QBoxLayout, QMenu, QPushButton, QToolButton,
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.speech import aivoicelist as avl, piper
-from soundboard.speech.customvoices import CustomVoice
+from soundboard.speech.ai import aivoicelist as avl
+from soundboard.speech.voices import piper
+from soundboard.speech.voices.customvoices import CustomVoice
 from soundboard.ui.kit.visuals import art
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.voice.ai.aivoicebrowser import HEAR, mine_icon

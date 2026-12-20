@@ -15,7 +15,8 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.online.network import net
-from soundboard.sounds import library, thumbs
+from soundboard.sounds import library
+from soundboard.sounds.boards import thumbs
 from soundboard.features.autoplay.model import clean_pic
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.visuals import icons

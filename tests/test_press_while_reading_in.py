@@ -62,7 +62,7 @@ def test_a_hold_key_let_go_before_its_sound_is_in_doesnt_start_it(window, played
 
 
 def test_api_stop_of_a_sound_being_read_in(window, played, asleep):
-    from soundboard.control import remotedispatch
+    from soundboard.control.api import remotedispatch
     window.playctl.play("s0")
     code, _body = remotedispatch.dispatch(window, "stop", {"id": "s0"})
     assert code == 200

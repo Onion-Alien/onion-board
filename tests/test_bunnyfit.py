@@ -5,7 +5,7 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 
-from soundboard.ui.bun import bunny
+from soundboard.ui.bun.draw import bunny
 from soundboard.ui.kit.appearance import theme
 from soundboard.style import bunnyfit
 

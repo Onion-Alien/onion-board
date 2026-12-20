@@ -20,8 +20,9 @@ from soundboard.core.diagnostics import applog
 from soundboard.addons import addonmarks, modules as mods
 from soundboard.core import langnames
 from soundboard.online.network import net, netlog
-from soundboard.speech import live, translation, winvoices
-from soundboard.ui.bun.pilotbun import PilotBunny
+from soundboard.speech.realtime import live, translation
+from soundboard.speech.voices import winvoices
+from soundboard.ui.bun.pictures.pilotbun import PilotBunny
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe

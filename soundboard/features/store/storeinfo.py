@@ -40,7 +40,7 @@ def kind_of(s: store.Sound) -> tuple[str, str]:
 def source_of(s: store.Sound) -> tuple[str, str]:
     """(picture, word): the site the server brought it in from, who made it, the site a
     shared link is on, or a player's own file."""
-    from soundboard.sounds import sourceinfo
+    from soundboard.sounds.soundfiles import sourceinfo
     site = sourceinfo.site_of(s.link) if s.is_link else None
     if s.source and site:
         return (site[0] if site[0] in SITE_ICONS else "browser"), site[1]

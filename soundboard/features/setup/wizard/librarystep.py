@@ -12,8 +12,8 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFrame, QGridLayout, QHB
                                QLabel, QRadioButton, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
-from soundboard.ui.bun import bunposes
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.draw import bunposes
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.panels import panel
 from soundboard.ui.kit.controls.choicetile import ChoiceTile, FoldPill
 from soundboard.ui.kit.panels.panellayouts import Flow

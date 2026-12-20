@@ -279,7 +279,7 @@ def mouse_held() -> bool:
     """A mouse button is down right now (either: they can be swapped)."""
     if sys.platform != "win32":
         return False
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     return winkeys.is_down(VK_LBUTTON) or winkeys.is_down(VK_RBUTTON)
 
 

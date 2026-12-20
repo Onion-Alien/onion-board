@@ -185,7 +185,7 @@ def test_the_edit_windows_x_stops_it_and_goes_back_to_editing(qapp, window,  # n
 
 
 def test_progress_is_split_between_the_ai_voice_and_the_rest(monkeypatch):
-    from soundboard.speech import soundvoice
+    from soundboard.speech.ai import soundvoice
     seen = []
 
     def fake(mono, rate, vid, pitch=0.0, progress=None, **_k):
@@ -203,7 +203,7 @@ def test_progress_is_split_between_the_ai_voice_and_the_rest(monkeypatch):
 
 
 def test_a_cancelled_ai_voice_isnt_logged_as_left_out(monkeypatch, caplog):
-    from soundboard.speech import soundvoice
+    from soundboard.speech.ai import soundvoice
 
     def stopped(*_a, **_k):
         raise soundvoice.Unavailable("stopped")

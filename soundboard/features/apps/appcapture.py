@@ -21,7 +21,7 @@ from engine.capture import appaudio
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.sounds import library
-from soundboard.sounds.clipedit import LiveBuffer
+from soundboard.sounds.clips.clipedit import LiveBuffer
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import MAX_SECONDS, trim_silence

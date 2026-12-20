@@ -4,8 +4,8 @@ import json
 import numpy as np
 import pytest
 
-from soundboard.sounds import clipshelf
-from soundboard.sounds.clipshelf import DAY, Shelf
+from soundboard.sounds.clips import clipshelf
+from soundboard.sounds.clips.clipshelf import DAY, Shelf
 from engine.playback.engine import SR
 
 

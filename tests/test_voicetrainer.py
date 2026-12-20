@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from soundboard.addons import modules as mods
-from soundboard.speech import voicetrainer as vt
+from soundboard.speech.ai import voicetrainer as vt
 from tests.conftest import process_events
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -294,7 +294,7 @@ def test_prepare_cleans_every_clip_and_names_the_bad_ones(app_dir):
 # ---------------------------------------------------------------- the voice it makes
 
 def test_a_trained_voice_is_an_imported_voice(app_dir):
-    from soundboard.speech import aivoiceimport as imp
+    from soundboard.speech.ai import aivoiceimport as imp
     job = vt.Job.new("Mine")
     model, folder = vt.new_model()
     assert folder == imp.models_dir() / model and model.startswith(imp.PREFIX)
@@ -306,7 +306,7 @@ def test_a_trained_voice_is_an_imported_voice(app_dir):
 
 
 def test_a_trained_voice_that_doesnt_fit_takes_its_model_away(app_dir, monkeypatch):
-    from soundboard.speech import aivoiceimport as imp
+    from soundboard.speech.ai import aivoiceimport as imp
     monkeypatch.setattr(imp.Store, "full", lambda self: True)
     model, folder = vt.new_model()
     folder.mkdir(parents=True)

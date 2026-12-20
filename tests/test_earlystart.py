@@ -23,7 +23,7 @@ _COPY = textwrap.dedent("""
     from pathlib import Path
     from soundboard.core.startup import earlystart
     shown = earlystart.show([{main!r}] + sys.argv[1:], Path({prof!r}))
-    splash = sys.modules.get("soundboard.ui.bun.splash")
+    splash = sys.modules.get("soundboard.ui.bun.brand.splash")
     print(shown, earlystart.locked(), splash is not None and splash._splash is not None,
           "numpy" in sys.modules, "soundboard.sounds.library" in sys.modules,
           "soundboard.core.app" in sys.modules, flush=True)
@@ -97,7 +97,7 @@ def test_interface_sizes_match_the_settings():
 def test_the_splash_leaves_the_apps_switch_interval_alone():
     """Up before app.py tuned the GIL's switch interval for the audio, the splash must
     not put the old, coarser one back when it closes."""
-    from soundboard.ui.bun import splash
+    from soundboard.ui.bun.brand import splash
     s = object.__new__(splash.NativeSplash)
     before = sys.getswitchinterval()
     try:

@@ -11,7 +11,7 @@ import pytest
 
 from soundboard.addons import modules
 from soundboard.core.upkeep import updates
-from soundboard.speech import customvoices, voicecatalog as vc
+from soundboard.speech.voices import customvoices, voicecatalog as vc
 from tests.conftest import process_events
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,7 +159,7 @@ def test_a_downloaded_voice_reads_through_the_reader(app_dir, monkeypatch):
 
 # ---------------------------------------------------------------- the card and window
 def _panel(qapp, app_dir, monkeypatch, addon: bool):
-    from soundboard.speech.aivoice import AiVoiceController
+    from soundboard.speech.ai.aivoice import AiVoiceController
     from soundboard.features.voice.speech import computervoices as cv
     from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     from engine.dsp.voicefx import VoiceChain

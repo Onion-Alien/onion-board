@@ -10,9 +10,9 @@ from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QLabel, QPushButton, QWidget
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.bun.bunny import H as BUN_H
-from soundboard.ui.bun.bunny import W as BUN_W
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.draw.bunny import H as BUN_H
+from soundboard.ui.bun.draw.bunny import W as BUN_W
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.style.owl import H as OWL_H
 from soundboard.style.owl import W as OWL_W
 from soundboard.style.owl import OwlWidget

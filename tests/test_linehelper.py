@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from engine.dsp import voicefx
-from soundboard.speech.live import SpeechController
+from soundboard.speech.realtime.live import SpeechController
 from engine.dsp.voicefx import VoiceChain, linehelper
 
 RATE = 48000

@@ -19,7 +19,7 @@ from soundboard.online.services import store
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.features.store.storerow import SoundRow, _blocked
 
 log = logging.getLogger("soundboard.features.store.storetab")

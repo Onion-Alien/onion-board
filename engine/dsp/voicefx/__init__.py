@@ -277,7 +277,7 @@ class VoiceChain:
     voice-to-speech feature uses it to listen. With `replace` set the chain outputs
     silence, so only the synthetic voice is heard.
 
-    `source` (optional, the AI voice: soundboard.speech.aivoice.VoiceSource) has
+    `source` (optional, the AI voice: soundboard.speech.ai.aivoice.VoiceSource) has
     `process(mono, rate) -> mono` and `latency()`: its output replaces your voice,
     then the AI voice's own Edit voice effects run on it (`source_fx`, a chain of their
     own: each AI voice keeps its own), then the effects that are on here. With the voice

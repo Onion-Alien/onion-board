@@ -31,8 +31,9 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxL
 from soundboard.addons import modules as mods
 from soundboard.ui.kit.appearance import theme
 from soundboard.online.network import net
-from soundboard.speech import customvoices, spoken, tts, winvoices
-from soundboard.speech.live import SpeechController, clean_settings
+from soundboard.speech.voices import customvoices, tts, winvoices
+from soundboard.speech.realtime import spoken
+from soundboard.speech.realtime.live import SpeechController, clean_settings
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import bar, fold_button, hint_label, section_label

@@ -31,19 +31,23 @@ from engine.playback import mapped  # noqa: F401
 from engine.playback.engine import SR  # noqa: F401
 from soundboard.core import profile  # noqa: F401
 from soundboard.win import winpath  # noqa: F401
-from soundboard.sounds import cachefiles, config, decoding, files, levels, paths, saving, tags
-from soundboard.sounds import sourceinfo  # noqa: F401
+from soundboard.sounds.storage import cachefiles
+from soundboard.sounds import config, paths, saving
+from soundboard.sounds.decode import decoding, levels
+from soundboard.sounds.soundfiles import files
+from soundboard.sounds.boards import tags
+from soundboard.sounds.soundfiles import sourceinfo  # noqa: F401
 from soundboard.sounds.paths import (  # noqa: F401
     APP_DIR, CACHE_DIR, CONFIG_PATH, OLD_APP_DIR, RESOURCE_DIR, SOUNDS_DIR, THUMBS_DIR)
-from soundboard.sounds.levels import (  # noqa: F401
-    I16, level_gain, LEVEL_WIN, peaks, silence_bounds, TARGET_RMS_DB, to_float32, to_int16,
-    trim_silence, _under_full_scale)
+from soundboard.sounds.decode.levels import (I16, level_gain, LEVEL_WIN, peaks, silence_bounds,  # noqa: F401
+                                             TARGET_RMS_DB, to_float32, to_int16, trim_silence,
+                                             _under_full_scale)
 from soundboard.sounds.saving import (  # noqa: F401
     atomic_write_text, CONFIG_BACKUPS, _rotate_backups, ROTATE_EVERY_S, _rotated, Saver, _write,
     _write_privacy)
-from soundboard.sounds.tags import (  # noqa: F401
-    CATEGORY_MAX, clean_tags, group_pack_tags, in_view, merge_tags, one_line, plain_name,
-    SOUND_NAME_MAX, split_tag, sub_names, SUB_SEP, sub_tag)
+from soundboard.sounds.boards.tags import (CATEGORY_MAX, clean_tags, group_pack_tags, in_view,  # noqa: F401
+                                           merge_tags, one_line, plain_name, SOUND_NAME_MAX,
+                                           split_tag, sub_names, SUB_SEP, sub_tag)
 from soundboard.sounds.config import (  # noqa: F401
     AUDIO_EXTS, BASIC_TABS_OFF, clean_fade, clean_hotkey, clean_programs, clean_volume_line,
     clean_setting, clean_wait, Config, CONFIG_VERSION, field_names, fits_type, lined, set_fade,
@@ -53,17 +57,21 @@ from soundboard.sounds.config import (  # noqa: F401
     PRIVACY_KEYS, ROUTES, scrub_old_configs, SETTING_RANGES, SIDE_KEYS,
     sorted_sounds, SoundMeta, TOR_BRIDGES,
     UI_SCALES, VOLUME_MAX, _with_raw)
-from soundboard.sounds.cachefiles import (  # noqa: F401
-    CACHE_GRACE_S, cache_keep, cache_path, Cancelled, load_cached, _npy_header, prune_cache,
-    render_cached, REVERSE_CHUNK, store_cached, unlink_cache)
-from soundboard.sounds.decoding import (  # noqa: F401
-    decode, decode_int16, _ffmpeg, _ffmpeg_source, FFMPEG_TIMEOUT, _ffmpeg_words, load_original,
-    load_sound, MAX_SECONDS, MP3_QUALITY, original_frames, original_length, original_peaks,
-    PEAK_CHUNK, PEAK_READS, _read, _sf_pieces, stored_ext, _stream, STREAM_S, write_stored)
-from soundboard.sounds.files import (  # noqa: F401
-    delete_file, discard, DOWNLOADS, drop_unfinished, duplicate, file_stem, fingerprint,
-    _folder_of, home, import_file, loose_sounds, MY_SOUNDS, new_file, owns, RECORDINGS, recycle,
-    save_clip, site_folder, _SITES, tidy_files, _undo_tidy, USE_RECYCLE_BIN)
+from soundboard.sounds.storage.cachefiles import (CACHE_GRACE_S, cache_keep, cache_path, Cancelled,  # noqa: F401
+                                                  load_cached, _npy_header, prune_cache,
+                                                  render_cached, REVERSE_CHUNK, store_cached,
+                                                  unlink_cache)
+from soundboard.sounds.decode.decoding import (decode, decode_int16, _ffmpeg, _ffmpeg_source,  # noqa: F401
+                                               FFMPEG_TIMEOUT, _ffmpeg_words, load_original,
+                                               load_sound, MAX_SECONDS, MP3_QUALITY,
+                                               original_frames, original_length, original_peaks,
+                                               PEAK_CHUNK, PEAK_READS, _read, _sf_pieces,
+                                               stored_ext, _stream, STREAM_S, write_stored)
+from soundboard.sounds.soundfiles.files import (delete_file, discard, DOWNLOADS, drop_unfinished,  # noqa: F401
+                                                duplicate, file_stem, fingerprint, _folder_of, home,
+                                                import_file, loose_sounds, MY_SOUNDS, new_file,
+                                                owns, RECORDINGS, recycle, save_clip, site_folder,
+                                                _SITES, tidy_files, _undo_tidy, USE_RECYCLE_BIN)
 
 log = logging.getLogger(__name__)
 

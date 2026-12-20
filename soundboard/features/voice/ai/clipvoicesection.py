@@ -28,7 +28,7 @@ from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.network import net
-from soundboard.speech import clipvoices
+from soundboard.speech.ai import clipvoices
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe

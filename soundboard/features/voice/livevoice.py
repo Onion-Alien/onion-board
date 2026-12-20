@@ -15,7 +15,8 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.core import langnames
-from soundboard.speech import live, piper, spoken, translation
+from soundboard.speech.realtime import live, spoken, translation
+from soundboard.speech.voices import piper
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.features.voice.effects.voicefxpanel import _enable

@@ -16,7 +16,7 @@ from engine.playback import engine as eng
 from soundboard.core.runtime.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.controls.choicetile import FoldPill
 from soundboard.i18n import _
 from soundboard.features.setup.wizard.wizardkit import (BUN_H, BUN_PAD, HEADER_GAP, SECTION_GAP,

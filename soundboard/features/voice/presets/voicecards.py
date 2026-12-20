@@ -13,7 +13,7 @@ from soundboard.core import langnames
 from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from engine.dsp import voicefx
-from soundboard.speech import spoken
+from soundboard.speech.realtime import spoken
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals import art
 from soundboard.ui.kit.panels.panel import card, icon_button, section_label

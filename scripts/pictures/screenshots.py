@@ -43,7 +43,7 @@ from engine.capture import appaudio  # noqa: E402
 from engine.playback import engine  # noqa: E402
 from soundboard.core.startup import autostart  # noqa: E402
 from soundboard.sounds import library  # noqa: E402
-from soundboard.control import winkeys  # noqa: E402
+from soundboard.control.hotkeys import winkeys  # noqa: E402
 
 winkeys.key_char = conftest.us_key_char   # hotkeys drawn as on a US keyboard
 

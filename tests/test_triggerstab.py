@@ -205,7 +205,7 @@ def test_the_window_loads_onion_watch_while_it_is_built(qapp, app_dir, monkeypat
     from PySide6.QtCore import QEvent
 
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     from soundboard.sounds.library import Config
     from soundboard.ui.window import mainwindow as main
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
@@ -230,7 +230,7 @@ def test_the_window_loads_onion_watch_while_it_is_built(qapp, app_dir, monkeypat
 def watch_window(qapp, app_dir, monkeypatch, pkg, screen):
     """The real MainWindow with a made-up Onion Watch installed and `screen` saved."""
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     from soundboard.sounds.library import Config
     from soundboard.ui.window import mainwindow as main
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
@@ -294,7 +294,7 @@ def test_without_onion_watch_the_tab_is_not_shown_behind_the_loading_screen(
         qapp, app_dir, monkeypatch):
     """No add-on installed (Hoot's page): warm_triggers leaves the tabs alone."""
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     from soundboard.sounds.library import Config
     from soundboard.ui.window import mainwindow as main
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):

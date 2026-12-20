@@ -27,7 +27,9 @@ from PySide6.QtWidgets import (
     QWidgetAction,
 )
 
-from soundboard.sounds import library, sourceinfo, thumbs
+from soundboard.sounds import library
+from soundboard.sounds.soundfiles import sourceinfo
+from soundboard.sounds.boards import thumbs
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.controls.hotkeypick import pretty_key

@@ -21,7 +21,8 @@ def _wav(path: Path, seconds: float = 0.2) -> Path:
 
 
 def test_ownership_follows_folder_boundaries(app_dir):
-    from soundboard.sounds import files, paths
+    from soundboard.sounds.soundfiles import files
+    from soundboard.sounds import paths
 
     root = paths.SOUNDS_DIR
     assert files.owns(root / "sub" / "a.wav")
@@ -69,7 +70,7 @@ def test_a_download_is_named_after_its_title_in_the_sites_folder(app_dir, tmp_pa
 
 def test_not_organized_by_source_every_new_sound_goes_in_the_sounds_folder(
         app_dir, tmp_path, monkeypatch):
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "ORGANIZE_BY_SOURCE", False)
     m, _ = library.import_file(str(_wav(tmp_path / "air_horn.wav")), "#123456")
     assert m.file == str(library.SOUNDS_DIR / "air horn.wav")
@@ -293,7 +294,7 @@ def test_an_add_cut_off_by_a_crash_is_taken_out_at_the_next_start(app_dir, tmp_p
     half.write_bytes(b"ID3" + b"\0" * 100)
     claimed = library.new_file("Clip", ".mp3", "Recordings")    # cut off before a byte
     # the next launch: what the earlier run noted
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "_STARTED", files.time.time() + 5)
     assert library.drop_unfinished([kept.file]) == 3
     assert Path(kept.file).is_file()
@@ -314,7 +315,7 @@ def test_an_add_still_going_is_left_alone(app_dir, tmp_path, monkeypatch):
     moved = library.new_file("Old", ".wav", "My sounds", note=False)
     assert library.drop_unfinished([]) == 0
     assert Path(going.file).is_file() and moved.is_file()
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "_STARTED", files.time.time() + 5)
     assert library.drop_unfinished([going.file]) == 0   # it got its pad
     assert Path(going.file).is_file() and moved.is_file()

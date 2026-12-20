@@ -7,7 +7,7 @@ from ctypes import c_long, c_ulong, c_void_p
 
 import pytest
 
-from soundboard.sounds import files
+from soundboard.sounds.soundfiles import files
 from soundboard.win import recyclebin
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows' Recycle Bin")

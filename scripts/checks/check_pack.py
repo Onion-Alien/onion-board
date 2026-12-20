@@ -30,7 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from soundboard.core.userdata import backup
 from soundboard.core.upkeep import updates  # noqa: E402
-from soundboard.sounds import library, packs  # noqa: E402
+from soundboard.sounds import library
+from soundboard.sounds.boards import packs  # noqa: E402
 
 SAMPLE_S = 7.0   # a preview's sounds: at most this long,
 FADE_S = 1.0     # fading out over the last second

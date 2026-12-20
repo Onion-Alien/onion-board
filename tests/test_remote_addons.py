@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QLabel
 
 from conftest import process_events, said
 from soundboard.core.userdata import backup
-from soundboard.control import remote
+from soundboard.control.api import remote
 from soundboard.addons import modules
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.features.settings.remotehost import RemoteHost

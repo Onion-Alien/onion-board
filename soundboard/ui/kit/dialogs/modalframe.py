@@ -380,10 +380,10 @@ def mascot_pixmap(kind: str, height: int, dpr: float) -> QPixmap:
         from soundboard.style.owl import owl_image
         pm = QPixmap.fromImage(owl_image(round(height * dpr), look=0.0))
     else:
-        from soundboard.ui.bun.bunny import H, ROOM_TOP, bunny_pixmap
+        from soundboard.ui.bun.draw.bunny import H, ROOM_TOP, bunny_pixmap
         # The header's height includes the space above his ears. Rendering his body
         # at that height too made an image taller than the label displaying it.
-        from soundboard.ui.bun.bunposes import pose_args
+        from soundboard.ui.bun.draw.bunposes import pose_args
         prop, kw = pose_args(pose)
         pm = bunny_pixmap(height * H / (H + ROOM_TOP), prop, dpr=dpr, **kw)
     pm.setDevicePixelRatio(dpr)
@@ -413,7 +413,7 @@ class _MascotLabel(QLabel):
         if self.kind == "owl":
             super().paintEvent(ev)
             return
-        from soundboard.ui.bun.bunny import H, ROOM_TOP, W, draw_bunny
+        from soundboard.ui.bun.draw.bunny import H, ROOM_TOP, W, draw_bunny
         from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
         # Paint the shapes straight onto the screen. A QLabel's intermediate
@@ -421,7 +421,7 @@ class _MascotLabel(QLabel):
         p = QPainter(self)
         snap_to_pixels(p)
         scale = self.height() / (H + ROOM_TOP)
-        from soundboard.ui.bun.bunposes import pose_args
+        from soundboard.ui.bun.draw.bunposes import pose_args
         prop, kw = pose_args(self.pose)
         draw_bunny(p, QRectF((self.width() - W * scale) / 2,
                             ROOM_TOP * scale, W * scale, H * scale), prop, **kw)

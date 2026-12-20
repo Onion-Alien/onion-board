@@ -200,8 +200,8 @@ def test_release_ram_matches_private_working_set_and_clears_caches_on_ui_thread(
         window, qapp, monkeypatch):  # noqa: F811
     import numpy as np
     from PySide6.QtGui import QPixmap
-    from soundboard.sounds import thumbs
-    from soundboard.speech import aipreview
+    from soundboard.sounds.boards import thumbs
+    from soundboard.speech.ai import aipreview
 
     readings = iter((200 << 20, 160 << 20))
     monkeypatch.setattr(resourcemonitor.hangwatch, "private_working_set",

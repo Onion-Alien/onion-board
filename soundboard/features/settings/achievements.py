@@ -37,7 +37,7 @@ BADGE = 56
 
 def tier_name(tier: str) -> str:
     if tier in TIER_SPLASH:
-        from soundboard.ui.bun import splash
+        from soundboard.ui.bun.brand import splash
         return splash.tier_name(TIER_SPLASH[tier])
     return _("Common")
 

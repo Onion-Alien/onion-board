@@ -22,10 +22,10 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from engine.dsp import soundfx, volumeline
-from soundboard.sounds import thumbs
+from soundboard.sounds.boards import thumbs
 from soundboard.sounds.library import (MAX_COOLDOWN_S, MAX_DELAY_S, PAD_COLORS,
                                        SoundMeta)
-from soundboard.ui.bun import bunacts
+from soundboard.ui.bun.alive import bunacts
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
@@ -36,7 +36,7 @@ from soundboard.ui.kit.appearance.restyled import measured
 from soundboard.features.sounds.editor.editadvanced import AdvancedView, ModeSwitch
 from soundboard.features.sounds.editor.editsummary import Summary
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.control.winkeys import Hotkeys
+from soundboard.control.hotkeys.winkeys import Hotkeys
 from soundboard.i18n import _
 from soundboard.online.network import net
 from soundboard.features.sounds.editor.editdialogparts import PIC_H, PIC_W, THUMB  # noqa: F401
@@ -239,7 +239,7 @@ class EditDialog(EditDialogParts, QDialog):
         g.addWidget(crow_w, 3, 1, 1, 2)
         self.picture_fetched.connect(self._on_picture_fetched)
 
-        # where a downloaded sound came from (soundboard.sounds.sourceinfo), under them
+        # where a downloaded sound came from (soundboard.sounds.soundfiles.sourceinfo), under them
         self._source_at = 4
         self.btn_source = self.source_row = None
         self._fill_source()

@@ -28,8 +28,8 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHB
 from soundboard.addons import modules as mods
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
-from soundboard.speech import aivoiceimport as imp
-from soundboard.speech import rvcvoices
+from soundboard.speech.ai import aivoiceimport as imp
+from soundboard.speech.ai import rvcvoices
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme

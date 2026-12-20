@@ -1,6 +1,6 @@
 """The pad menu's *Details* for a sound downloaded from YouTube, YouTube Music, TikTok
 or SoundCloud: its picture, title and channel, when it was uploaded and added, its
-length and views, and Open on YouTube / Copy link (soundboard.sounds.sourceinfo)."""
+length and views, and Open on YouTube / Copy link (soundboard.sounds.soundfiles.sourceinfo)."""
 from __future__ import annotations
 
 import html
@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QLabel, QVBoxLayout, QWidget)
 
-from soundboard.sounds import sourceinfo
+from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.reports import usage
 from soundboard.i18n import _

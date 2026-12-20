@@ -15,9 +15,9 @@ import pytest
 
 from soundboard.addons import modules
 from engine.dsp import voicefx
-from soundboard.speech import protocol, service
-from soundboard.speech.live import SpeechController
-from soundboard.speech.service import ServiceHost
+from soundboard.speech.realtime import protocol, service
+from soundboard.speech.realtime.live import SpeechController
+from soundboard.speech.realtime.service import ServiceHost
 from engine.dsp.voicefx import VoiceChain
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -234,7 +234,7 @@ def test_service_rejects_a_wrong_token():
 def test_service_ignores_strangers_who_connect_first(monkeypatch):
     # other local processes get to the port before the module: a wrong token, a huge
     # frame header and a silent caller are dropped, and the module still connects
-    from soundboard.speech import service
+    from soundboard.speech.realtime import service
     monkeypatch.setattr(service, "HELLO_TIMEOUT_S", 0.5)
     events = []
     module = ("import json,socket,struct,sys\n"
@@ -259,7 +259,7 @@ def test_service_ignores_strangers_who_connect_first(monkeypatch):
 
 
 def test_handshake_caps_the_first_frame():
-    from soundboard.speech import service
+    from soundboard.speech.realtime import service
     a, b = socket.socketpair()
     try:
         a.sendall(b"J" + (service.HELLO_MAX + 1).to_bytes(4, "little"))
@@ -350,7 +350,7 @@ def test_a_module_that_said_why_isnt_given_its_log_line_too(tmp_path):
 def test_a_module_that_called_then_quit_before_it_was_accepted_is_heard():
     # a busy PC: the module said hello, sent its error and exited before the serving
     # thread got to accept(); its reason must not turn into "exited before connecting"
-    from soundboard.speech import protocol, service
+    from soundboard.speech.realtime import protocol, service
     srv = socket.socket()
     srv.bind(("127.0.0.1", 0))
     srv.listen(8)
@@ -763,7 +763,7 @@ def test_no_open_device_says_so():
 def test_windows_speech_that_stops_answering_is_restarted():
     import queue
 
-    from soundboard.speech.tts import SapiTTS
+    from soundboard.speech.voices.tts import SapiTTS
 
     class Proc:
         killed = False
@@ -785,7 +785,7 @@ def test_windows_speech_that_stops_answering_is_restarted():
 def test_windows_speech_close_reaps_and_closes_pipes_after_kill():
     import subprocess as sp
 
-    from soundboard.speech.tts import SapiTTS
+    from soundboard.speech.voices.tts import SapiTTS
 
     class Pipe:
         closed = False
@@ -834,7 +834,7 @@ def test_windows_speech_close_reaps_and_closes_pipes_after_kill():
 def test_windows_speech_output_that_isnt_utf8_cant_kill_the_reader(monkeypatch):
     import io
 
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
 
     # the script switches its stdout to UTF-8 before it says anything
     assert tts._SCRIPT.index("[Console]::SetOut(") < tts._SCRIPT.index("WriteLine(")
@@ -867,7 +867,7 @@ def test_windows_speech_unused_for_a_while_is_closed_and_comes_back(monkeypatch)
 
     import soundfile as sf
 
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
     started = []
 
     class Proc:
@@ -953,7 +953,7 @@ def test_an_install_is_stopped_if_reporting_its_output_fails(tmp_path):
 @pytest.mark.skipif(sys.platform != "win32" or not shutil.which("powershell.exe"),
                     reason="needs Windows PowerShell")
 def test_windows_tts_speaks_into_memory():
-    from soundboard.speech.tts import SapiTTS
+    from soundboard.speech.voices.tts import SapiTTS
     t = SapiTTS()
     try:
         voices = t.warm_up()
@@ -972,7 +972,7 @@ def test_windows_tts_speaks_into_memory():
 @pytest.mark.skipif(sys.platform != "win32" or not shutil.which("powershell.exe"),
                     reason="needs Windows PowerShell")
 def test_windows_default_voice_comes_back_after_a_named_one():
-    from soundboard.speech.tts import SapiTTS
+    from soundboard.speech.voices.tts import SapiTTS
     t = SapiTTS()
     try:
         voices = [v for v in t.warm_up() if v.endswith(" Desktop")]
@@ -1072,7 +1072,7 @@ def translation_info(tmp_path, sha, size, lang="xx"):
 
 
 def test_download_checks_the_sum_and_unpacks_only_the_model(tmp_path):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
     seen = []
@@ -1102,7 +1102,7 @@ def _voice_files(tmp_path, onnx=b"onnx weights", cfg=b'{"dataset": "huayan"}') -
 def test_a_language_downloads_with_its_own_voice(tmp_path):
     """The voice that reads the translated lines comes with the language, checked and
     kept beside its model; a language isn't downloaded until both are in."""
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
     info.voice = _voice_files(tmp_path)
@@ -1119,7 +1119,7 @@ def test_a_language_downloaded_before_voices_fetches_just_its_voice(tmp_path, mo
     """Someone who downloaded Chinese before it had a voice: it stays downloaded (a
     Windows voice reads it meanwhile), Download the voice gets only the voice (the
     model's link isn't touched), and the model stays as it was."""
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
     translation.download(info)                      # the old download: no voice listed
@@ -1134,7 +1134,7 @@ def test_a_language_downloaded_before_voices_fetches_just_its_voice(tmp_path, mo
 
 
 def test_a_voice_with_the_wrong_sum_is_thrown_away(tmp_path):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
     info.voice = {**_voice_files(tmp_path), "sha256": "0" * 64}
@@ -1147,7 +1147,7 @@ def test_a_voice_with_the_wrong_sum_is_thrown_away(tmp_path):
 
 def test_a_new_model_download_keeps_the_voice(tmp_path):
     """Unpacking a model replaces its folder: the voice in it is moved aside and back."""
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
     info.voice = _voice_files(tmp_path)
@@ -1159,7 +1159,7 @@ def test_a_new_model_download_keeps_the_voice(tmp_path):
 
 
 def test_download_with_the_wrong_sum_is_thrown_away(tmp_path):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     _, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, "0" * 64, size)
     with pytest.raises(RuntimeError, match="checksum"):
@@ -1168,7 +1168,7 @@ def test_download_with_the_wrong_sum_is_thrown_away(tmp_path):
 
 
 def test_download_can_be_cancelled(tmp_path):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
     with pytest.raises(translation.Cancelled):
@@ -1197,7 +1197,7 @@ class _CutShort:
 
 def test_a_dropped_connection_is_reported_as_one_not_as_a_bad_checksum(tmp_path, monkeypatch):
     from soundboard.online.network import net
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
     reply = _CutShort((tmp_path / "pkg.argosmodel").read_bytes())
@@ -1214,7 +1214,7 @@ def test_a_dropped_connection_is_reported_as_one_not_as_a_bad_checksum(tmp_path,
 
 def test_removing_a_language_takes_what_a_killed_download_left(tmp_path):
     # End task mid-download leaves xx.part (or, mid-unpack, the xx.new folder)
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     info = translation_info(tmp_path, "0" * 64, 1)
     base = translation.base_dir()
     (base / "xx.new" / "model").mkdir(parents=True)
@@ -1245,7 +1245,7 @@ class _Endless:
 
 def test_an_endless_download_is_cut_off_at_the_cap(tmp_path, monkeypatch):
     from soundboard.online.network import net
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     info = translation_info(tmp_path, "0" * 64, 100_000)    # listed 100 kB: cap 150 kB
     reply = _Endless()
     monkeypatch.setattr(net, "urlopen", lambda *a, **k: reply)
@@ -1257,7 +1257,7 @@ def test_an_endless_download_is_cut_off_at_the_cap(tmp_path, monkeypatch):
 
 def test_a_listed_size_over_the_cap_is_refused_before_reading(tmp_path, monkeypatch):
     from soundboard.online.network import net
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     info = translation_info(tmp_path, "0" * 64, 0)          # no size listed: 300 MB cap
     assert translation.max_bytes(0) == translation.DEFAULT_CAP
     reply = _Endless({"Content-Length": str(translation.DEFAULT_CAP + 1)})
@@ -1296,7 +1296,7 @@ def test_live_voice_speaks_the_translation_in_the_languages_voice(tmp_path, monk
 
 
 def test_voice_listing_and_picking_a_voice_for_a_language():
-    from soundboard.speech.tts import SapiTTS, parse_voices
+    from soundboard.speech.voices.tts import SapiTTS, parse_voices
     names, langs = parse_voices("Microsoft Zira Desktop\ten-US|Microsoft Katja\tde-DE|"
                                 "Microsoft Stefan\tde-DE|Microsoft Huihui\tzh-CN|Old\t|")
     assert names == ["Microsoft Zira Desktop", "Microsoft Katja", "Microsoft Stefan",
@@ -1318,7 +1318,7 @@ def test_voice_listing_and_picking_a_voice_for_a_language():
 
 
 def test_the_speech_helper_sleeps_between_sentences_and_uses_two_threads_when_light():
-    from soundboard.speech import live
+    from soundboard.speech.realtime import live
     env = live.helper_env({"PATH": "x"})
     assert env["OMP_WAIT_POLICY"] == "PASSIVE" and env["KMP_BLOCKTIME"] == "0"
     assert "OMP_NUM_THREADS" not in env and env["PATH"] == "x"
@@ -1335,7 +1335,7 @@ def test_the_speech_helper_sleeps_between_sentences_and_uses_two_threads_when_li
 
 def test_a_saved_language_that_was_removed_turns_translating_off(qapp, monkeypatch):
     """Indonesian was picked in an older version: no crash, Don't translate, no card."""
-    from soundboard.speech import tts
+    from soundboard.speech.voices import tts
     from soundboard.features.voice.voicepanel import VoicePanel
     from tests.test_voicepanel import FakeEngine
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])

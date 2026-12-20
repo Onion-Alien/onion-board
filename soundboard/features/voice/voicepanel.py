@@ -22,8 +22,8 @@ from soundboard.core.reports import usage
 from soundboard.voices import voicesetups
 from engine.dsp import voicefx
 from soundboard.online.network import net
-from soundboard.speech.aivoice import AiVoiceController
-from soundboard.speech.live import SpeechController
+from soundboard.speech.ai.aivoice import AiVoiceController
+from soundboard.speech.realtime.live import SpeechController
 from soundboard.ui.kit import a11y, appstate
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import Flow, UndoBar

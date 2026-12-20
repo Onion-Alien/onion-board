@@ -7,7 +7,7 @@ from PySide6.QtTest import QTest
 from engine.playback import engine
 from soundboard.features.settings import settings
 from soundboard.ui.kit.appearance import theme
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.features.settings import settingscontrol
 from soundboard.ui.kit.layout import responsive
 from soundboard.features.setup.wizard import cablestep, setupwizard

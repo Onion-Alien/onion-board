@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QDialog, QWidget
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import art
 from soundboard.features.voice.presets import voicepics

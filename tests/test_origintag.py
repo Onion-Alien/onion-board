@@ -8,7 +8,9 @@ import pytest
 import soundfile as sf
 
 from engine.playback.engine import SR
-from soundboard.sounds import files, library, origintag, shrink
+from soundboard.sounds.soundfiles import files, origintag
+from soundboard.sounds import library
+from soundboard.sounds.storage import shrink
 from soundboard.online.network import quality
 from soundboard.online.services import store
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
@@ -287,7 +289,7 @@ def test_no_cover_in_other_formats(tmp_path):
 
 def test_a_download_saved_as_mp3_gets_its_thumbnail_as_cover(app_dir, qapp, tmp_path, monkeypatch):
     from PySide6.QtGui import QColor, QImage
-    from soundboard.sounds import thumbs
+    from soundboard.sounds.boards import thumbs
     monkeypatch.setattr(quality.current, "save_format", "mp3")
     pic = QImage(1920, 1080, QImage.Format.Format_RGB32)
     pic.fill(QColor("#c04020"))
@@ -308,7 +310,8 @@ def test_add_after_preview_still_gets_a_cover_and_the_usual_tags(app_dir, qapp, 
     title, artist, year and the rest the text file used to have."""
     from PySide6.QtGui import QColor, QImage
     from soundboard.sounds.library import Config
-    from soundboard.sounds import sourceinfo, thumbs
+    from soundboard.sounds.soundfiles import sourceinfo
+    from soundboard.sounds.boards import thumbs
     from soundboard.features.sounds import linkbar
     from test_sourceinfo import INFO
     monkeypatch.setattr(quality.current, "save_format", "mp3")

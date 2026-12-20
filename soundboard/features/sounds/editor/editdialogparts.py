@@ -30,7 +30,8 @@ from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.online.network import net
-from soundboard.sounds import sourceinfo, thumbs
+from soundboard.sounds.soundfiles import sourceinfo
+from soundboard.sounds.boards import thumbs
 from soundboard.sounds.library import MAX_FADE_S, PAD_COLORS
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.layout import fit

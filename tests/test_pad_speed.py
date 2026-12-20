@@ -10,8 +10,8 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
-from soundboard.control import midi
-from soundboard.sounds import thumbs
+from soundboard.control.hotkeys import midi
+from soundboard.sounds.boards import thumbs
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit import widgets
 from soundboard.ui.kit.widgets import Pad, PadGrid

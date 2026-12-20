@@ -7,7 +7,7 @@ import pytest
 from PySide6.QtCore import QPoint
 
 from engine.dsp import voicefx
-from soundboard.speech import tts
+from soundboard.speech.voices import tts
 from soundboard.ui.kit.dialogs import modalframe
 from tests.conftest import process_events
 from test_mainwindow import window  # noqa: F401
@@ -108,7 +108,7 @@ def test_voices_switch_is_visible_and_brings_the_same_voice_back(panel, qapp, ta
 def test_voices_switch_off_remembers_every_voice_and_on_brings_exactly_those(
         panel, monkeypatch):
     p, _eng = panel
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     started = []
     monkeypatch.setattr(type(p.speech), "translating",
                         lambda self: ZH if self.cb_lang.currentData() else None)
@@ -365,7 +365,7 @@ def test_changer_starts_off_even_if_it_was_left_on(qapp, monkeypatch):
 
 
 def test_speak_in_offers_the_languages_and_downloads_only_on_request(panel, monkeypatch):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     p, _ = panel
     s = p.speech
     codes = [s.cb_lang.itemData(i) for i in range(s.cb_lang.count())]
@@ -444,7 +444,7 @@ def test_a_language_with_nobody_else_to_say_it_is_read_by_its_own_voice(panel, m
     it, with no row of its own (the Chinese chip says it) and no Start."""
     p, _ = panel
     _ready(monkeypatch, {"de"})
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     s = p.speech
     s.set_modules(p.modules)
     s.voices_need = ""                             # its voice downloaded, and readable
@@ -473,7 +473,7 @@ def test_with_the_ai_voice_speaking_the_language_its_row_says_who(panel, monkeyp
     """Pixie says the Chinese: Pixie's row shows, and the language keeps its own row."""
     p, _ = panel
     _ready(monkeypatch, {"zh"})
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     s = p.speech
     s.set_modules(p.modules)
     monkeypatch.setattr(s.livevoice, "translate_for", lambda who: None)
@@ -491,7 +491,7 @@ def test_a_language_another_voice_speaks_keeps_its_row_and_has_no_chip(
     control now, with its pause and its ✕, as with no other voice on."""
     p, _ = panel
     _ready(monkeypatch, {"zh"})
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     s = p.speech
     s.set_modules(p.modules)
     s.voices_need = ""
@@ -592,7 +592,7 @@ def test_languages_tab_hides_offline_until_speech_recognition_is_in(panel, monke
     installed = [False]
     monkeypatch.setattr(mods.ModuleInfo, "installed", property(
         lambda self: installed[0] if self.id == live else True))
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     off = [False]
     monkeypatch.setattr("soundboard.online.network.net.offline", lambda: off[0])
     s.installs._refresh_module()
@@ -616,7 +616,7 @@ def test_languages_tab_hides_offline_until_speech_recognition_is_in(panel, monke
 def test_a_language_without_its_own_voice_needs_a_windows_voice(panel, monkeypatch,
                                                                modal_answers):
     """Japanese comes without a voice of its own (yet): it still uses a Windows one."""
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     p, _ = panel
     s = p.speech
     s.cb_lang.setCurrentIndex(s.cb_lang.findData("ja"))
@@ -653,7 +653,7 @@ def test_remove_speech_recognition_takes_it_back_off(panel, qapp, monkeypatch, t
     environment, its speech models and every downloaded language go; the add-on that
     came with the app stays, so Install speech recognition gets it all back."""
     import dataclasses
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     p, _ = panel
     s = p.speech
     if s.module is None:
@@ -694,7 +694,7 @@ def test_remove_speech_recognition_takes_it_back_off(panel, qapp, monkeypatch, t
 def test_voice_installed_in_windows_settings_is_found_on_return(panel, qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QDesktopServices
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     p, _ = panel
     s = p.speech
     assert process_events(qapp, lambda: not s.installs._loading())  # the first voice load
@@ -729,7 +729,7 @@ def test_voice_installed_in_windows_settings_is_found_on_return(panel, qapp, mon
 
 def _japanese_without_a_voice(s, qapp):
     """Japanese (no voice of its own yet) downloaded, and no Windows voice for it."""
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     assert process_events(qapp, lambda: not s.installs._loading())
     s.cb_lang.setCurrentIndex(s.cb_lang.findData("ja"))
     d = translation.model_dir(s._lang())
@@ -751,7 +751,7 @@ def _haruka_arrives(monkeypatch):
 
 def test_one_click_voice_install_then_its_picked_up(panel, qapp, monkeypatch):
     import threading
-    from soundboard.speech import winvoices
+    from soundboard.speech.voices import winvoices
     p, _ = panel
     s = p.speech
     _japanese_without_a_voice(s, qapp)
@@ -774,7 +774,7 @@ def test_one_click_voice_install_then_its_picked_up(panel, qapp, monkeypatch):
 
 
 def test_voice_install_cancelled_or_failed_says_so(panel, qapp, monkeypatch):
-    from soundboard.speech import winvoices
+    from soundboard.speech.voices import winvoices
     p, _ = panel
     s = p.speech
     _japanese_without_a_voice(s, qapp)
@@ -795,7 +795,7 @@ def test_voice_install_cancelled_or_failed_says_so(panel, qapp, monkeypatch):
 
 
 def test_new_voice_is_used_mid_talk_without_a_restart(panel, qapp, monkeypatch):
-    from soundboard.speech import winvoices
+    from soundboard.speech.voices import winvoices
     p, _ = panel
     s = p.speech
     _japanese_without_a_voice(s, qapp)
@@ -1528,7 +1528,7 @@ def test_every_tab_thats_on_lights_up_at_once(panel, monkeypatch):
     """The AI voice on and another language spoken for it: both tabs light up, not
     just one (Languages lit only while the computer voice spoke)."""
     p, _ = panel
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     monkeypatch.setattr(type(p.speech), "translating", lambda self: self._lang())
     monkeypatch.setattr(p.ai, "is_on", lambda: True)
     p.speech.cb_lang.blockSignals(True)
@@ -1589,7 +1589,7 @@ def sp_who(sp, voice: str) -> bool:
 
 def _chinese_downloaded(sp):
     from types import SimpleNamespace
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sp.module = SimpleNamespace(installed=True, broken=False, id="live")
     zh = next(m for m in sp.langs if m.language == "zh")
     d = translation.model_dir(zh)
@@ -1704,7 +1704,7 @@ def test_a_language_nobody_can_read_yet_waits_then_starts_by_itself(panel, monke
     voice for it. It started anyway, muted the real voice and gave every line to an
     English voice ("this voice can't read that text"), with nothing saying why."""
     p, _ = panel
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     sp = p.speech
     _chinese_downloaded(sp)
     _no_voice_reads_chinese(sp, monkeypatch)
@@ -1793,7 +1793,7 @@ def test_a_language_downloaded_without_its_voice_still_speaks(panel, monkeypatch
     """Chinese downloaded before it came with a voice: it's still downloaded, a Windows
     voice reads it, and Download the Chinese voice offers the rest."""
     import shutil
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     p, _ = panel
     sp = p.speech
     _chinese_downloaded(sp)
@@ -2070,7 +2070,7 @@ def _remembered(names_langs, fp):
 def test_a_launch_with_the_same_windows_voices_starts_no_speech_helper(qapp, monkeypatch):
     """The voice list is remembered with the Windows voices it was listed for: the
     next launch shows it without starting PowerShell (~2 s, 85 MB) just to list them."""
-    from soundboard.speech import winvoices
+    from soundboard.speech.voices import winvoices
     from soundboard.features.voice.voicepanel import VoicePanel
     fp = frozenset({"TTS_MS_EN-US_ZIRA_11.0", "TTS_MS_DE-DE_HEDDA_11.0"})
     monkeypatch.setattr(winvoices, "fingerprint", lambda: fp)
@@ -2111,7 +2111,7 @@ def test_a_launch_with_the_same_windows_voices_starts_no_speech_helper(qapp, mon
 
 
 def test_other_windows_voices_list_them_again_and_remember_that(qapp, monkeypatch):
-    from soundboard.speech import winvoices
+    from soundboard.speech.voices import winvoices
     from soundboard.features.voice.voicepanel import VoicePanel
     fp = frozenset({"TTS_MS_EN-US_ZIRA_11.0", "TTS_MS_FR-FR_JULIE_11.0"})
     monkeypatch.setattr(winvoices, "fingerprint", lambda: fp)
@@ -2189,7 +2189,7 @@ def test_status_bar_chip_click_turns_that_one_off_and_on_again(panel):
 
 def test_status_bar_chip_x_turns_off_only_that_one(panel, monkeypatch):
     p, _ = panel
-    monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
     monkeypatch.setattr(type(p.speech), "translating",
                         lambda self: ZH if self.cb_lang.currentData() else None)
     monkeypatch.setattr("soundboard.core.langnames.of", lambda m: "Chinese")
@@ -2413,7 +2413,7 @@ def test_translation_download_keeps_focus(panel, qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from soundboard.online.network import net
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     from soundboard.ui.kit import busy
     from soundboard.features.voice.speech import speechinstall
     monkeypatch.setattr(net, "allowed", lambda key: True)
@@ -2588,7 +2588,7 @@ def test_random_voice_needs_two_voices_to_pick_from(panel):
 
 
 def test_hear_it_plays_the_voice_in_the_headphones(panel, monkeypatch):
-    from soundboard.speech import aipreview
+    from soundboard.speech.ai import aipreview
     p, eng = panel
     played = []
     monkeypatch.setattr(eng, "play", lambda sid, data, gain, **k: played.append((sid, data, k)),
@@ -2617,7 +2617,7 @@ def aipreview_text():
 
 
 def test_hear_it_failing_says_why_and_comes_back(panel, monkeypatch):
-    from soundboard.speech import aipreview
+    from soundboard.speech.ai import aipreview
     from soundboard.ui.kit import busy
     p, _ = panel
     said = []
@@ -2911,7 +2911,7 @@ def test_a_folded_bar_keeps_pause_and_x_on_the_names_line(panel, qapp):
 def test_languages_know_at_start_whether_their_voice_can_read(panel):
     """Not only after a rescan: at start, with no AI voices add-on (or one without
     reader.py), a language named its own voice and said nothing."""
-    from soundboard.speech import piper
+    from soundboard.speech.voices import piper
     p, _ = panel
     m = p.ai.module
     want = ("get" if m is None or not m.installed

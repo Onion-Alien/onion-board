@@ -76,7 +76,7 @@ def show(argv: list[str], app_dir) -> bool:
             from PySide6.QtCore import Qt
             app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         from soundboard.core.startup import bootmark
-        from soundboard.ui.bun import splash
+        from soundboard.ui.bun.brand import splash
         bootmark.watch_stall(app_dir)   # a slow one writes down where it waited
         splash.show()
         return True
@@ -89,7 +89,7 @@ def shown() -> bool:
     """The loading screen itself is up (not only the lock taken)."""
     if not _app:
         return False
-    splash = sys.modules.get("soundboard.ui.bun.splash")
+    splash = sys.modules.get("soundboard.ui.bun.brand.splash")
     return splash is not None and splash._splash is not None
 
 

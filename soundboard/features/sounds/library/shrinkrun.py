@@ -28,7 +28,7 @@ class ShrinkRun(QObject):
     def __init__(self, mw, metas: list[SoundMeta] | None = None, *, cands=None,
                  quality: str | None = None, parent: QObject | None = None):
         super().__init__(parent)
-        from soundboard.sounds import shrink
+        from soundboard.sounds.storage import shrink
         self.mw = mw
         self.cands = cands if cands is not None else shrink.find(metas or [], quality=quality)
         self._repoint.connect(self._point, Qt.ConnectionType.BlockingQueuedConnection)
@@ -42,7 +42,7 @@ class ShrinkRun(QObject):
                                         free=mw.lockctl.free)
 
     def start(self) -> None:
-        from soundboard.sounds import shrink
+        from soundboard.sounds.storage import shrink
         log.info("shrink: %d sound(s) at %s quality, frees about %d MB", len(self.cands),
                  self.shrinker.quality or "the picked",
                  shrink.room_saved(self.cands) // 1_000_000)
@@ -56,7 +56,7 @@ class ShrinkRun(QObject):
         self.shrinker.cancel()
 
     def _point(self, old: str, new: str) -> None:
-        from soundboard.sounds import shrink
+        from soundboard.sounds.storage import shrink
         shrink.repoint_sounds(self.mw.cfg.sounds, old, new)
         removed = getattr(getattr(self.mw, "rmctl", None), "_removed", ())
         shrink.repoint_sounds([m for m, _i, _d in removed], old, new)   # Undo-able ones

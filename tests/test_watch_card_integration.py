@@ -107,7 +107,7 @@ def test_built_bar_keeps_its_words_with_triggers_coming_and_going(
     from PySide6.QtCore import QEvent
 
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     from soundboard.sounds.library import Config
     from soundboard.ui.window import mainwindow as main
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):

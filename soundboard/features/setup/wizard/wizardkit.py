@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton
                                QVBoxLayout, QWidget)
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.controls.choicetile import ChoiceTile
 from soundboard.ui.kit.dialogs.modalframe import BADGE, GAP, SHADOW, ModalDialog, ModalFrame
 from soundboard.i18n import _

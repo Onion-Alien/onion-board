@@ -13,7 +13,7 @@ from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtWidgets import QApplication, QSizePolicy, QWidget
 from shiboken6 import isValid as qt_valid
 
-from soundboard.control import remote
+from soundboard.control.api import remote
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog as _free_dialog, rehome_crash_reports

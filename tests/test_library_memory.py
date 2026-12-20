@@ -81,7 +81,7 @@ def test_a_long_sounds_waveform_is_read_through_once_then_kept(app_dir, monkeypa
     """Scattered reads of a long song's cache took up to half a minute on a file Windows
     hadn't read lately (Edit sound froze switching to Advanced, the song playing
     stuttered): it's read once from start to end, and its waveform kept beside it."""
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
     m = _long_sound()
     data = library.load_cached(m.id)
     reads = []
@@ -103,7 +103,7 @@ def test_two_asks_at_once_read_the_song_once(app_dir, monkeypatch):
     """Edit's small and big waveform ask together: one read of the song, not two."""
     import threading
 
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
     m = _long_sound("long2", 30)
     reads, go = [], threading.Event()
     real_read = decoding._read_wave
@@ -126,7 +126,7 @@ def test_two_asks_at_once_read_the_song_once(app_dir, monkeypatch):
 
 
 def test_the_kept_waveform_survives_a_prune_and_goes_with_its_sound(app_dir):
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
     m = _long_sound("long3", 30)
     library.original_peaks(m, 400)
     w = decoding.wave_path(m.id)

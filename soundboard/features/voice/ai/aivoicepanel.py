@@ -1,7 +1,7 @@
 """The Voice tab's AI voices card: pick a character and talk.
 
 The add-on (modules/ai-voices) does the converting in its own process; this card
-installs it, starts and stops it (soundboard.speech.aivoice) and shows how it's
+installs it, starts and stops it (soundboard.speech.ai.aivoice) and shows how it's
 doing. It looks and works as the voice changer's card: the same big ON/OFF switch
 next to its name, the same picture cards (or list) under chips: All (a heading per kind),
 Favorites, Men, Women, In between & fun, Mine. Picking one turns it on, and the voice
@@ -35,12 +35,12 @@ from soundboard.core.reports import usage
 from soundboard.online.network import net
 from soundboard.addons import modules as mods
 from soundboard.i18n import _
-from soundboard.speech import aivoice
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aivoice
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.voice.ai.aivoicebrowser import Previewer, hear_button
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.controls.glowbutton import GlowButton
 from soundboard.ui.kit.panels.panel import Flow, UndoBar, fold_button, hint_label, section_label
 from soundboard.features.voice.groupbar import GroupBar
@@ -89,7 +89,7 @@ def read_voices(module: mods.ModuleInfo | None,
 
 def imported_voices(module: mods.ModuleInfo) -> list[dict]:
     """Your imported voices, when this add-on can run them (aivoiceimport)."""
-    from soundboard.speech import aivoiceimport
+    from soundboard.speech.ai import aivoiceimport
     return aivoiceimport.Store().panel_voices() if aivoiceimport.version_ok(module) else []
 
 

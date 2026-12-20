@@ -4,7 +4,7 @@ size or a new font are measured again."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QImage, QPainter
 
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 
 LINES = ("play something?", "so quiet…",
          "music, please? a much longer line, to wrap it onto more than one")

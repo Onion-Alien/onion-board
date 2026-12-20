@@ -3,7 +3,7 @@ import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
-from soundboard.speech import aipreview
+from soundboard.speech.ai import aipreview
 from test_voicepanel import panel  # noqa: F401
 
 

@@ -20,13 +20,15 @@ from pathlib import Path
 from typing import ClassVar
 
 from soundboard import __version__
-from soundboard.sounds import paths, saving, sourceinfo, tags
+from soundboard.sounds import paths, saving
+from soundboard.sounds.soundfiles import sourceinfo
+from soundboard.sounds.boards import tags
 from engine.dsp import volumeline
 from engine.dsp.eq import BANDS as EQ_BANDS
 from engine.dsp.eq import MAX_DB as EQ_MAX_DB
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.saving import CONFIG_BACKUPS, _privacy_path
-from soundboard.sounds.tags import SUB_SEP, clean_tags
+from soundboard.sounds.boards.tags import SUB_SEP, clean_tags
 
 log = logging.getLogger("soundboard.sounds.library")
 
@@ -202,7 +204,7 @@ def clean_hotkey(combo: str, what: str) -> str:
     versions saved any text. It stays as written otherwise, for older versions."""
     if not combo:
         return ""
-    from soundboard.control import winkeys  # Win32; only needed once there's a key
+    from soundboard.control.hotkeys import winkeys  # Win32; only needed once there's a key
     if winkeys.check(combo)[1]:
         log.warning("dropped the hotkey %r of %s: invalid binding", combo[:80], what)
         return ""
@@ -478,7 +480,7 @@ class Config:
     ram_release_interval: int = 0   # seconds between automatic cleanups (0 is Off)
     lite_hint_done: bool = False   # a slower PC was told about lite mode once
     # how much room the unpacked copies of sounds took, before long sounds played from
-    # their files (soundboard.sounds.cachelimit): "fast", "lite" (long ones up to
+    # their files (soundboard.sounds.storage.cachelimit): "fast", "lite" (long ones up to
     # cache_cap_gb), "off". No longer used; kept so an older version finds them as it left them
     cache_mode: str = "fast"
     cache_cap_gb: int = 2
@@ -635,7 +637,7 @@ class Config:
                                       # saved configs keep theirs)
     category_hotkeys: dict = field(default_factory=dict)   # category -> its random-sound key
     voice_hotkeys: dict = field(default_factory=dict)      # voice name -> the key that picks it
-    # Switch category when a program is in front (soundboard.sounds.catswitch): {"game.exe":
+    # Switch category when a program is in front (soundboard.sounds.boards.catswitch): {"game.exe":
     # category}, set by the user from a category's menu; and the switch for all of it
     category_programs: dict = field(default_factory=dict)
     category_programs_on: bool = True
@@ -644,15 +646,15 @@ class Config:
     # in memory, and the key saves them as a new pad
     replay_hotkey: str = ""
     replay_seconds: int = 30
-    # local control API for Stream Deck / scripts (soundboard.control.remote): off unless turned on
+    # local control API for Stream Deck / scripts (soundboard.control.api.remote): off unless turned on
     api_enabled: bool = False
     api_port: int = 7474
     api_token: str = ""
-    # the control API's chat commands and alerts (soundboard.control.streamapi): {"chat": {...},
+    # the control API's chat commands and alerts (soundboard.control.api.streamapi): {"chat": {...},
     # "alerts": {type: [rule, ...]}, "alerts_on": bool}; set through /api/chat_rules
     # and /api/alerts
     api_stream: dict = field(default_factory=dict)
-    # Settings → Remote's *Connect Twitch* (soundboard.control.twitchlink): the sign-in, empty
+    # Settings → Remote's *Connect Twitch* (soundboard.control.api.twitchlink): the sign-in, empty
     # when not connected. The tokens are passwords: never exported with a backup or logged
     twitch_token: str = ""
     twitch_refresh: str = ""

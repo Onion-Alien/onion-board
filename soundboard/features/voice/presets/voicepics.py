@@ -14,8 +14,8 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QLabel,
 
 from engine.dsp import voicefx
 from soundboard.i18n import _
-from soundboard.sounds import thumbs
-from soundboard.speech import aivoicelist as avl
+from soundboard.sounds.boards import thumbs
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.layout import fit

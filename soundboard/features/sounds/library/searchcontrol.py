@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt
 
 from soundboard.core.community import achievements
-from soundboard.sounds import library, sourceinfo
+from soundboard.sounds import library
+from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.online.network import net
 from soundboard.online.youtube import ytdl
 from engine.playback.engine import SR

@@ -9,7 +9,8 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundboard.sounds import library, origintag, sourceinfo
+from soundboard.sounds import library
+from soundboard.sounds.soundfiles import origintag, sourceinfo
 from soundboard.core.userdata import trash
 from soundboard.online.youtube import ytdl
 from engine.playback.engine import SR

@@ -39,12 +39,14 @@ import soundfile as sf
 from soundboard import __version__
 from engine.dsp import voicefx
 from soundboard.voices import savedvoices
-from soundboard.sounds import library, paths, sourceinfo, videos
+from soundboard.sounds import library, paths
+from soundboard.sounds.soundfiles import sourceinfo
+from soundboard.sounds.boards import videos
 from soundboard.sounds.library import (AUDIO_EXTS, Config, SoundMeta, clean_fade,
                                        clean_setting, clean_tags, clean_volume_line,
                                        fits_type)
-from soundboard.sounds.sfread import SoundReader
-from soundboard.speech.live import clean_settings as clean_speech_settings
+from soundboard.sounds.decode.sfread import SoundReader
+from soundboard.speech.realtime.live import clean_settings as clean_speech_settings
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 
@@ -292,7 +294,7 @@ class Package:
     # a free pack's sounds put on the board as they came, before it all landed: sound id
     # -> its folder here. The import skips them and makes them the pack's own
     came_first: dict = field(default_factory=dict)
-    free_id: str = ""           # a free pack being added: its id in soundboard.sounds.packs
+    free_id: str = ""           # a free pack being added: its id in soundboard.sounds.boards.packs
     done: Callable[[], object] | None = None   # told once this import has ended, however
 
     @property
@@ -641,7 +643,7 @@ _TYPING_VKS = {0x08, 0x09, 0x0D, 0x1B, 0x20, 0x25, 0x26, 0x27, 0x28, *range(0x30
 def _typing_key(combo: str) -> bool:
     """`combo` is one other apps use all the time: Ctrl+C, Alt+Tab, Alt+F4, or a typing
     key with no Ctrl / Alt / Win (Shift alone doesn't count)."""
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     if winkeys.everyday(combo):
         return True
     got = winkeys.parse(combo)
@@ -686,7 +688,7 @@ def _apply_entry(meta: SoundMeta, entry: dict, color: str | None):
 
 def _put_picture(src: _Source, ps: PackedSound, meta: SoundMeta,
                  budget: _Budget | None = None):
-    from soundboard.sounds import thumbs
+    from soundboard.sounds.boards import thumbs
     if not ps.picture:
         return
     with tempfile.TemporaryDirectory(prefix="onionboard-import-") as td:
@@ -735,7 +737,7 @@ def _pack_id(src: Path) -> str:
 
 
 def _is_free_download(src: Path) -> bool:
-    """A free pack's download (soundboard.sounds.packs saves it as packs/<its id>.zip), not a
+    """A free pack's download (soundboard.sounds.boards.packs saves it as packs/<its id>.zip), not a
     pack kept under its content id."""
     d = packs_dir()
     return (src.is_file() and src.suffix.lower() == ".zip" and src.parent.resolve() ==
@@ -822,7 +824,7 @@ def keep_pack(pkg: Package) -> str:
 def _free_pack_name(free_id: str) -> str:
     """A free pack's name as the list of packs has it ("Streamer pack"), not its
     file's ("streamer")."""
-    from soundboard.sounds import packs as free  # it imports this module
+    from soundboard.sounds.boards import packs as free  # it imports this module
     return (free.name_of(free_id) or free_id)[:60]
 
 
@@ -903,7 +905,7 @@ def merge_free_copies() -> dict[str, str]:
 
 
 def kept_free_pack(free_id: str) -> Path | None:
-    """The kept copy of the free pack `free_id` (soundboard.sounds.packs), if it's kept."""
+    """The kept copy of the free pack `free_id` (soundboard.sounds.boards.packs), if it's kept."""
     for j in _free_infos(free_id):
         if j.with_suffix(".zip").is_file():
             return j.with_suffix(".zip")

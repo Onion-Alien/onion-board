@@ -1,4 +1,4 @@
-"""Cached renders of long sounds (soundboard.sounds.cachelimit, cachecontrol.py):
+"""Cached renders of long sounds (soundboard.sounds.storage.cachelimit, cachecontrol.py):
 a long song plays from its file; one with changes a stream can't make is rendered, asleep
 until pressed, and the least lately played renders are packed away past the cap."""
 from __future__ import annotations
@@ -17,10 +17,11 @@ from soundboard import __version__
 from engine.playback import engine
 from engine.dsp import soundfx
 from engine.playback.engine import SR
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from engine.mic import destination
 from engine.playback import sharestore
-from soundboard.sounds import cachelimit, library
+from soundboard.sounds.storage import cachelimit
+from soundboard.sounds import library
 from soundboard.sounds.config import Config, SoundMeta
 from soundboard.ui.window.appearance import fitcontrol
 
@@ -153,7 +154,7 @@ def test_trim_keeps_the_sound_open_in_edit_sound(board, qapp, monkeypatch):
 
 def test_a_sleeping_song_can_be_queued_and_played_from_the_play_button(board, qapp,
                                                                         monkeypatch):
-    from soundboard.control import remotedispatch
+    from soundboard.control.api import remotedispatch
     played = []
     monkeypatch.setattr(board.engine, "play", lambda sid, *a, **k: played.append(sid))
     assert "s0" in board.cachectl.sleeping
@@ -176,7 +177,7 @@ def test_the_queue_waits_while_a_sleeping_song_is_read_in(board, qapp, monkeypat
     """Play all / the remote's queue: the next sound waits for a sleeping one still being
     read in (~0.5-2 s) instead of starting too and cutting it off."""
     import threading
-    from soundboard.control import remotedispatch
+    from soundboard.control.api import remotedispatch
     from soundboard.features.sounds.library import cachecontrol
     played = []
     monkeypatch.setattr(board.engine, "play", lambda sid, *a, **k: played.append(sid))
@@ -221,7 +222,7 @@ def test_release_ram_puts_every_sound_not_playing_to_sleep(board, qapp, monkeypa
 
 
 def test_a_long_song_streams_and_never_sleeps(board, qapp):
-    from soundboard.sounds import stream
+    from soundboard.sounds.decode import stream
     assert stream.is_stream(board.audio["s2"]) and "s2" not in board.cachectl.sleeping
     assert not list(library.CACHE_DIR.glob("s2.*npy")) or all(
         p.name == "s2.wave.npy" for p in library.CACHE_DIR.glob("s2.*npy"))

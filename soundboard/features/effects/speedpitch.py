@@ -25,10 +25,10 @@ from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from engine.dsp import voicefx
-from soundboard.ui.bun import bunskits
+from soundboard.ui.bun.skits import bunskits
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.panels.panel import Flow, hint_label, reset_button, section_label
 from soundboard.ui.kit.layout.steps import finish
 from soundboard.i18n import _, ngettext

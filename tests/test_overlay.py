@@ -4,7 +4,7 @@ hotkey is registered."""
 import pytest
 
 from conftest import process_events
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.features.sounds.overlays import overlay as ovl
 from soundboard.features.sounds.overlays.overlay import Overlay, OverlaySettings

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QWidget
 
 from engine.playback import mapped
 from soundboard.core.diagnostics import hangwatch, procdetail
-from soundboard.sounds import thumbs
+from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit.panels.panel import section_label
 
 TRADITIONAL = QLocale.DataSizeFormat.DataSizeTraditionalFormat

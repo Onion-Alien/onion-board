@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QLabel, QListWidget, QPushButton, QStackedWidget,
                                QStyleOptionViewItem)
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.speech import tts
+from soundboard.speech.voices import tts
 from soundboard.features.apps import appspanel
 from soundboard.features.setup.wizard import setupwizard
 from soundboard.features.setup.guides import steamguide
@@ -66,7 +66,7 @@ def test_a_language_missing_its_voice_says_so_and_its_card_offers_it(speech, qap
                                                                       monkeypatch):
     """Downloaded, but its voice's download failed: the card said "Downloaded", the
     switch stayed off and the only Download the voice was far down the card."""
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     from soundboard.ui.kit.dialogs import modalframe
     s = speech
     assert process_events(qapp, lambda: s.cb_voice.isEnabled())

@@ -20,7 +20,8 @@ from pathlib import Path
 
 from soundboard.online.youtube import jsengine, ytworker
 from soundboard.online.network import net
-from soundboard.sounds import library, sourceinfo
+from soundboard.sounds import library
+from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.online.network import quality
 from soundboard.sounds.library import MAX_SECONDS
 from soundboard.core.diagnostics import errors
@@ -713,7 +714,7 @@ def _opts(dest: Path | None = None, progress=None, thumbnail: bool = False,
         "format": quality.current.audio_format(),   # Settings > Data & quality
         "outtmpl": str((dest or Path(tempfile.gettempdir())) / "%(id)s.%(ext)s"),
         "noplaylist": True,            # a video in a playlist: just that video
-        "writethumbnail": thumbnail,   # the pad's picture (soundboard.sounds.thumbs)
+        "writethumbnail": thumbnail,   # the pad's picture (soundboard.sounds.boards.thumbs)
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,

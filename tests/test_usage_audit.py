@@ -167,8 +167,8 @@ def test_clip_voice_and_pocket_tts_usage(monkeypatch, qapp, tmp_path):
         assert seen == ["clip-voice-added"]
 
         seen.clear()
-        monkeypatch.setattr("soundboard.speech.clipvoices.clip_bytes", lambda _i: b"")
-        monkeypatch.setattr("soundboard.speech.clipvoices.remove", lambda _i: None)
+        monkeypatch.setattr("soundboard.speech.ai.clipvoices.clip_bytes", lambda _i: b"")
+        monkeypatch.setattr("soundboard.speech.ai.clipvoices.remove", lambda _i: None)
         sec._remove_clip({"id": "c1", "name": "Test"})
         assert seen == ["clip-voice-removed"]
     finally:
@@ -196,7 +196,7 @@ def test_clip_voice_and_pocket_tts_usage(monkeypatch, qapp, tmp_path):
         assert seen == ["pocket-tts-card"]
 
         seen.clear()
-        monkeypatch.setattr("soundboard.speech.pocketttsvoices.remove", lambda _v: {})
+        monkeypatch.setattr("soundboard.speech.voices.pocketttsvoices.remove", lambda _v: {})
         monkeypatch.setattr(psec, "refresh", lambda: None)
         psec.remove_voice(SimpleNamespace(name="V", slug="v", id="v1", path=tmp_path / "v"))
         assert seen == ["pocket-tts-removed"]
@@ -273,7 +273,7 @@ def test_voice_trainer_usage(monkeypatch, qapp, tmp_path):
 
 
 def test_voice_import_usage(monkeypatch, qapp):
-    from soundboard.speech import aivoiceimport as imp
+    from soundboard.speech.ai import aivoiceimport as imp
     from soundboard.features.voice.ai.aivoiceimport import ImportSection
 
     seen = _capture_used(monkeypatch)
@@ -294,7 +294,7 @@ def test_voice_import_usage(monkeypatch, qapp):
         assert seen == ["voice-import-done", "voice-import-done-beatrice"]
 
         seen.clear()
-        monkeypatch.setattr("soundboard.speech.rvcvoices.is_rvc",
+        monkeypatch.setattr("soundboard.speech.ai.rvcvoices.is_rvc",
                             lambda vid: vid.startswith("rvc:"))
         sec._done(True, [{"id": "rvc:r1", "name": "R"}], "")
         assert seen == ["voice-import-done", "voice-import-done-rvc"]

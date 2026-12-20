@@ -6,7 +6,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 from engine.dsp import soundfx
 from engine.dsp import voicefx
 from soundboard.voices import voicesetups
-from soundboard.speech import soundvoice
+from soundboard.speech.ai import soundvoice
 from soundboard.features.sounds.editor.effectspanel import EffectsPanel
 from soundboard.features.sounds.editor.voicepicker import ALL, FAVS, Catalog, VoicePicker, describe
 

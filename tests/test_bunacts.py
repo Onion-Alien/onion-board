@@ -6,8 +6,8 @@ import time
 
 from PySide6.QtGui import QImage, QPainter
 
-from soundboard.ui.bun import bunacts
-from soundboard.ui.bun.bunskitkit import Kit
+from soundboard.ui.bun.alive import bunacts
+from soundboard.ui.bun.skits.bunskitkit import Kit
 from test_mainwindow import window  # noqa: F401
 
 ACTS = (bunacts.SNIP, bunacts.MIC, bunacts.RECORDING, bunacts.BIN_ACT, bunacts.BRING_BACK,
@@ -98,7 +98,7 @@ def test_recently_deleted_and_sound_packs_have_him(qapp, app_dir):
 def test_in_the_bin_nothing_of_him_is_drawn_below_the_rim(qapp, monkeypatch):
     """His legs, feet and tail (a long one in some looks) stay inside the bin: he's
     drawn clipped at its rim. Out of the bin he's whole."""
-    from soundboard.ui.bun.bunnywidget import BunnyWidget
+    from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
     clips = []
     real = BunnyWidget._draw_bun
 
@@ -121,7 +121,7 @@ def test_in_the_bin_nothing_of_him_is_drawn_below_the_rim(qapp, monkeypatch):
 
 
 def test_edit_bun_sits_at_his_desk_mixes_while_it_plays_and_goes_off_to_work(qapp):
-    from soundboard.ui.bun import bunskits
+    from soundboard.ui.bun.skits import bunskits
     b = bunacts.EditBunny()
     b._step_fidget(time.monotonic())
     kit = Kit()
@@ -167,7 +167,7 @@ def test_his_act_is_there_from_the_first_paint(qapp):
 
 
 def _clocked(qapp, monkeypatch, make):
-    from soundboard.ui.bun import bunnywidget as bw
+    from soundboard.ui.bun.alive import bunnywidget as bw
     from test_bunnywidget import _Clock
     clock = _Clock()
     monkeypatch.setattr(bw, "time", clock)

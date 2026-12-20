@@ -18,7 +18,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.bun.bunpalette import H as BUN_H, W as BUN_W
+from soundboard.ui.bun.draw.bunpalette import H as BUN_H, W as BUN_W
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme

@@ -25,7 +25,9 @@ import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from soundboard.sounds import library, sourceinfo, stream
+from soundboard.sounds import library
+from soundboard.sounds.soundfiles import sourceinfo
+from soundboard.sounds.decode import stream
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.sounds.saving import retry_locked

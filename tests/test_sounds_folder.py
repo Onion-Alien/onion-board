@@ -110,7 +110,7 @@ def test_the_button_opens_the_sounds_folder(window, monkeypatch):
 def test_with_no_folders_by_source_a_dropped_sound_is_used_where_it_is(window, qapp,
                                                                        monkeypatch):
     """Copied in, it came out "Name (2)" beside the one dropped there (deleted then)."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "ORGANIZE_BY_SOURCE", False)
     dropped = library.SOUNDS_DIR / "Bonk.wav"
     _wav(dropped)

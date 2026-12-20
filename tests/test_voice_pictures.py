@@ -4,7 +4,7 @@ from PySide6.QtGui import QColor, QImage
 
 from soundboard.voices import savedvoices
 from soundboard.voices.savedvoices import Store
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit.visuals import art
 from soundboard.features.voice.ai import aivoicepanel
 from soundboard.features.voice.presets import voicepics

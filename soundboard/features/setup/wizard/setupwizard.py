@@ -41,7 +41,7 @@ from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.bun.bunnywidget import TALK
+from soundboard.ui.bun.alive.bunnywidget import TALK
 from soundboard.ui.kit.controls.choicetile import ChoiceTile
 from soundboard.i18n import _
 from soundboard.ui.kit.toast import animations_on

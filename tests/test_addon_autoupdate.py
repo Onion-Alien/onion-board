@@ -135,7 +135,7 @@ def test_one_shipped_with_the_app_is_only_offered(qapp, tmp_path, addon_zip, mon
 
 
 def test_a_downloaded_language_missing_its_voice_gets_it(monkeypatch):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     from soundboard.features.voice.speech.speechinstall import SpeechInstalls
     es = SimpleNamespace(voice={"url": "x"}, language="es", language_name="Spanish", ready=True,
                          has_voice=False)

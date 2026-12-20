@@ -12,9 +12,9 @@ from PySide6.QtWidgets import QWidget
 from soundboard.core import langnames
 from soundboard.core.reports import usage
 from engine.dsp import voicefx
-from soundboard.speech import spoken
-from soundboard.speech import aivoice
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.realtime import spoken
+from soundboard.speech.ai import aivoice
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.features.voice.ai import aivoicefx

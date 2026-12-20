@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 from soundboard.core.reports import usage
 from engine.mic import directmic
 from soundboard.online.network import net
-from soundboard.control import remote
+from soundboard.control.api import remote
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.version import version_text
@@ -38,7 +38,7 @@ from soundboard.ui.window.dropveil import DropVeil
 from soundboard.ui.kit.layout.responsive import BODY_SIDE
 from soundboard.ui.kit.topbar import TopBar
 from soundboard.ui.window.tabs.livedot import set_tint as set_live_tint
-from soundboard.ui.bun.logowidget import LogoWidget
+from soundboard.ui.bun.brand.logowidget import LogoWidget
 from soundboard.ui.kit.panels.panel import ShownStack
 from soundboard.ui.player.playerbuild import PlayerBuild
 from soundboard.features.setup.setupbuild import SetupPageBuild

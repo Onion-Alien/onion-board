@@ -239,7 +239,7 @@ def test_import_takes_the_fingerprint_it_was_given(app_dir, monkeypatch):
     src = wav(app_dir / "given.wav")
     reads = []
     real = library.fingerprint
-    monkeypatch.setattr("soundboard.sounds.files.fingerprint",
+    monkeypatch.setattr("soundboard.sounds.soundfiles.files.fingerprint",
                         lambda path: reads.append(path) or real(path))
     meta, _ = import_file(str(src), "#123456", fp="known-fp")
     assert meta.fingerprint == "known-fp" and reads == []
@@ -341,7 +341,7 @@ def test_a_streamed_import_makes_what_a_whole_one_does(app_dir, monkeypatch, rat
 def test_a_streamed_import_keeps_its_waveform_at_once(app_dir, monkeypatch):
     """A long song's waveform is made as it's imported (the file fresh in memory), so
     Edit sound never reads the whole song for it later."""
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
     monkeypatch.setattr(library, "STREAM_S", 1)
     monkeypatch.setattr(decoding, "WAVE_LONG", SR)   # (a short song stands in for a long one)
     src = _music(app_dir / "song.wav", 3.3, SR)

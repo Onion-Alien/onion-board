@@ -10,11 +10,12 @@ from PySide6.QtGui import (QColor, QPainter, QPainterPath, QPen)
 from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton,
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.sounds import paths, thumbs
+from soundboard.sounds import paths
+from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.sounds.library import AUDIO_EXTS
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus

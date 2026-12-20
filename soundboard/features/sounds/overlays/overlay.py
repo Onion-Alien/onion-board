@@ -33,7 +33,7 @@ from PySide6.QtWidgets import QApplication
 
 from soundboard.core.reports import usage
 from soundboard.sounds import library
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.ui.kit.layout import fit
 from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     AUTOHIDE,

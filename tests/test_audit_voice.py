@@ -12,7 +12,7 @@ import pytest
 
 from soundboard.addons import modules
 from engine.dsp import voicefx
-from soundboard.speech import protocol, service
+from soundboard.speech.realtime import protocol, service
 
 SR = 48000
 
@@ -95,6 +95,6 @@ def test_a_hung_install_steps_grandchild_is_killed_too(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="SendInput is Windows")
 def test_win_menu_printscreen_numlock_are_extended_keys():
-    from soundboard.control import winkeys as wk
+    from soundboard.control.hotkeys import winkeys as wk
     for vk in (0x5B, 0x5C, 0x5D, 0x2C, 0x90):
         assert wk.key_input(vk, up=False).ki.dwFlags & wk.KEYEVENTF_EXTENDEDKEY

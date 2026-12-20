@@ -1,5 +1,5 @@
 """The AI voices card's My trained voices section: train an AI voice of your own from your
-clips (soundboard.speech.voicetrainer, the voice-trainer add-on), then it's one of your
+clips (soundboard.speech.ai.voicetrainer, the voice-trainer add-on), then it's one of your
 voices under Onion voices, live on the CPU.
 
 What it shows, top to bottom (one at a time where they exclude each other):
@@ -29,7 +29,7 @@ from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.network import net
-from soundboard.speech import voicetrainer as vt
+from soundboard.speech.ai import voicetrainer as vt
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import hint_label, icon_button

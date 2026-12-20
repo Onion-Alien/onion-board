@@ -791,7 +791,7 @@ def main():
     server = listen_for_second_launch(app, lambda: holder.get("w"))
     app.instance_server = server   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
     from soundboard.core.startup.autostart import TRAY_ARG
-    from soundboard.ui.bun import splash
+    from soundboard.ui.bun.brand import splash
     # a cold start can take seconds: show Bun meanwhile (from main.py, he's up already)
     if TRAY_ARG not in sys.argv and not earlystart.shown():
         bootmark.watch_stall(APP_DIR)   # a slow one writes down where it waited

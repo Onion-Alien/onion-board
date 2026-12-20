@@ -30,7 +30,7 @@ from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.bun.scribebun import ScribeBunny
+from soundboard.ui.bun.pictures.scribebun import ScribeBunny
 from soundboard.ui.kit.widgets import fmt_time
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels

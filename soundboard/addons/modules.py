@@ -12,7 +12,7 @@ The kinds:
              because the packaged app has no pip.
 
   "service"  A separate program the app launches and talks to over a loopback
-             socket (see `soundboard.speech.service`). This is for heavy add-ons
+             socket (see `soundboard.speech.realtime.service`). This is for heavy add-ons
              such as live speech recognition: their dependencies stay in their own
              environment, and if they crash or stall the audio never notices.
              `command` is the argv; "{python}" means the module's own
@@ -22,7 +22,7 @@ The kinds:
   "translation"  A language the live computer voice can speak in. Nothing to run:
              `download` names a translation model ({"url", "sha256", "bytes"}) that
              is fetched only when the user asks for it (see
-             `soundboard.speech.translation`), and the live-voice helper loads it.
+             `soundboard.speech.realtime.translation`), and the live-voice helper loads it.
              `language` is its code (de, es…), `language_name` its name.
 
   "triggers" The Triggers tab (Onion Watch, soundboard.addons.watchaddon). A Python
@@ -147,7 +147,7 @@ class ModuleInfo:
         """For a service: are its dependencies set up (its own venv exists)? For a
         translation: has its model been downloaded?"""
         if self.kind == "translation":
-            from soundboard.speech import translation
+            from soundboard.speech.realtime import translation
             return translation.is_downloaded(self)
         if self.kind != "service" or not any("{python}" in a for a in self.command):
             return True

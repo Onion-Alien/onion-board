@@ -10,7 +10,7 @@ import pytest
 
 
 def test_midi_apply_backs_off_and_deduplicates_non_busy_errors(qapp, caplog):
-    from soundboard.control import midi
+    from soundboard.control.hotkeys import midi
 
     calls = 0
 
@@ -29,7 +29,7 @@ def test_midi_apply_backs_off_and_deduplicates_non_busy_errors(qapp, caplog):
     m = midi.MidiIn(backend=_FailingBackend())
     m._wanted = {"BrokenPad"}
     try:
-        with caplog.at_level(logging.WARNING, logger="soundboard.control.midi"):
+        with caplog.at_level(logging.WARNING, logger="soundboard.control.hotkeys.midi"):
             m._apply()
             m._apply()   # within backoff window: should not retry or warn again
         assert calls == 1
@@ -65,7 +65,7 @@ def test_ffmpegget_download_stops_immediately_on_non_retryable_permission_error(
 
 
 def test_midi_backoff_ends_when_hotkeys_are_set_again(qapp):
-    from soundboard.control import midi
+    from soundboard.control.hotkeys import midi
 
     calls = 0
 

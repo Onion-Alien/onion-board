@@ -1,6 +1,6 @@
 """Build the "kokoro-voices" release: Kokoro (Apache 2.0) and its voices, re-hosted on
 this project's GitHub page for the AI voices card's Computer voices
-(soundboard/speech/voicecatalog.py).
+(soundboard/speech/voices/voicecatalog.py).
 
     python scripts/buildtools/make_kokoro_voices.py --python <ai-voices .venv python>
         [--out dist/kokoro-voices] [--list]

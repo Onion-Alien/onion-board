@@ -6,7 +6,7 @@ from PySide6.QtCore import QEvent
 
 from soundboard import __version__
 from engine.playback import engine
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import Config
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.rail.tabinfo import TAB_INDEX

@@ -9,7 +9,9 @@ from PySide6.QtTest import QTest
 
 import uicheck
 from engine.playback.engine import SR
-from soundboard.sounds import combine, decoding, library
+from soundboard.sounds.clips import combine
+from soundboard.sounds.decode import decoding
+from soundboard.sounds import library
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.sounds.editor.combinedialog import CombineSoundsDialog
 from test_board_controls import menu_pick

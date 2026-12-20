@@ -8,7 +8,7 @@ import soundfile as sf
 
 from engine.playback import nativeengine
 from engine.playback.engine import SR, Engine
-from soundboard.sounds import stream
+from soundboard.sounds.decode import stream
 from soundboard.sounds.config import SoundMeta
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None

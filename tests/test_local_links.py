@@ -143,7 +143,7 @@ def test_settings_toggle_applies_and_survives_reload(window):  # noqa: F811
 
 
 def test_organize_by_source_toggle_applies_and_survives_reload(window):  # noqa: F811
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     d = window.setctl.open_settings("storage")
     assert d.organize_by_source.isChecked() and files.ORGANIZE_BY_SOURCE   # on by default
     d.organize_flat.setChecked(True)
@@ -155,7 +155,7 @@ def test_organize_by_source_toggle_applies_and_survives_reload(window):  # noqa:
 
 
 def test_all_in_one_folder_with_a_source_ticked_keeps_that_folder(window):  # noqa: F811
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     d = window.setctl.open_settings("storage")
     assert not d.own_folders_box.isVisibleTo(d)   # only under "All in one folder"
     d.organize_flat.setChecked(True)

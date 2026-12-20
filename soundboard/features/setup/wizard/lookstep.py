@@ -15,7 +15,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.core.reports import usage
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels import panel
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.i18n import _
 from soundboard.features.setup.wizard.wizardkit import (BUN_H, BUN_PAD, HEADER_GAP, LOOK_CARD_GAP,
                                            LOOK_CARD_H, LOOK_CARD_W, SECTION_GAP,

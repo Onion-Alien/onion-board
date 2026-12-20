@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from soundboard.features.autoplay import schedule
-from soundboard.sounds.tags import split_tag
+from soundboard.sounds.boards.tags import split_tag
 
 WHEN = (("random", "shuffle", "Random pause"), ("same", "repeat", "Same pause"),
         ("times", "clock", "At set times"), ("nonstop", "play", "Non-stop"),

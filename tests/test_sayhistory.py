@@ -5,7 +5,7 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtWidgets import QApplication, QCheckBox, QPushButton, QWidget
 
-from soundboard.speech import tts
+from soundboard.speech.voices import tts
 from soundboard.features.voice.speech import saybig, sayhistory
 from soundboard.ui.kit.controls.elide import NameButton
 from tests.conftest import process_events
@@ -178,7 +178,7 @@ def test_say_what_i_copied_says_it_a_line_at_a_time(sp):
 
 def test_the_quick_box_says_the_line_and_gives_the_keyboard_back(sp, monkeypatch, qapp):
     fronted = []
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     monkeypatch.setattr(winkeys, "to_front", fronted.append)
     monkeypatch.setattr(winkeys, "front_window", lambda: 4242)
     sp.open_quick()
@@ -200,7 +200,7 @@ def test_the_quick_box_hands_the_keyboard_back_when_hiding_says_it_lost_it(
     """hide() can report the activation change while the box still counts as visible, and
     that forgets the window: after Enter the keyboard stayed nowhere."""
     fronted = []
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     monkeypatch.setattr(winkeys, "to_front", fronted.append)
     monkeypatch.setattr(winkeys, "front_window", lambda: 4242)
     sp.open_quick()

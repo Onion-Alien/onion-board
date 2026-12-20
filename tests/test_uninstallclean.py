@@ -13,7 +13,7 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 
 if sys.platform == "win32":
     from soundboard.core.upkeep import cleanup, uninstallclean as uc
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
 
 
 @pytest.fixture

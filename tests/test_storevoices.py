@@ -9,8 +9,8 @@ import pytest
 from soundboard.voices import savedvoices, voicesetups
 from engine.dsp import voicefx
 from soundboard.online.services import store, storevoices as sv
-from soundboard.speech import aipreview
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aipreview
+from soundboard.speech.ai import aivoicelist as avl
 
 ID = "0123456789ab"
 

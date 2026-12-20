@@ -1,4 +1,4 @@
-"""Sound files read in pieces (soundboard.sounds.sfread): the same audio as one read. An
+"""Sound files read in pieces (soundboard.sounds.decode.sfread): the same audio as one read. An
 MP3 of a plain tone came out with silent frames after every piece and every seek."""
 import zipfile
 from pathlib import Path
@@ -8,8 +8,9 @@ import pytest
 import soundfile as sf
 
 from soundboard.core.userdata import backup
-from soundboard.sounds import decoding, library, stream
-from soundboard.sounds.sfread import SoundReader
+from soundboard.sounds.decode import decoding, stream
+from soundboard.sounds import library
+from soundboard.sounds.decode.sfread import SoundReader
 
 SR = library.SR
 pytestmark = pytest.mark.skipif(not decoding._CAN_MP3, reason="libsndfile without MP3")

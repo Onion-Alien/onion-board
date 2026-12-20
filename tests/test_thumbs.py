@@ -1,10 +1,11 @@
-"""Pad pictures (soundboard.sounds.thumbs) and how a playing pad shows its progress."""
+"""Pad pictures (soundboard.sounds.boards.thumbs) and how a playing pad shows its progress."""
 import json
 
 import pytest
 from PySide6.QtGui import QColor, QImage
 
-from soundboard.sounds import library, thumbs
+from soundboard.sounds import library
+from soundboard.sounds.boards import thumbs
 from soundboard.online.network import net as thumbs_net
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.ui.kit.widgets import Pad

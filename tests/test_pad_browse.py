@@ -10,7 +10,7 @@ from PySide6.QtGui import QWheelEvent
 
 from soundboard.sounds import library
 from soundboard.sounds.library import Config, SoundMeta, sorted_sounds
-from soundboard.speech import tts
+from soundboard.speech.voices import tts
 from soundboard.ui.kit.widgets import LIST_ROW_H, PAD_SHRINK, SLIM_PAD_H, Pad, pad_height
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 from tests.conftest import process_events

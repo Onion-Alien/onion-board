@@ -109,7 +109,7 @@ ADDONS = ("ai-voices", "live-voice", "clip-voices", "pocket-tts", "voice-import"
 # apart), or an error in the app itself
 ADDON_FAILS = ("off", "python", "run", "venv", "pip", "download", "step", "timeout",
                "download-timeout", "other")
-# the free sound packs (soundboard.sounds.packs BUILT_IN ids); any other is "other"
+# the free sound packs (soundboard.sounds.boards.packs BUILT_IN ids); any other is "other"
 PACKS = ("memes", "gaming", "tv-movies", "anime", "sports", "streamer", "esports", "general",
          "podcast", "halloween", "gm-starter", "other")
 # the kinds of voice server Add a voice server offers (speech/customvoices.py PRESETS)

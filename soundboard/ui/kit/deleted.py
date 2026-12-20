@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QListWidgetItem, QPus
 from soundboard.core.community import achievements
 from soundboard.core.userdata import trash
 from soundboard.core.reports import usage
-from soundboard.ui.bun import bunacts
+from soundboard.ui.bun.alive import bunacts
 from soundboard.ui.kit import busy, toast, worker
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme

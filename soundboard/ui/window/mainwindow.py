@@ -26,7 +26,7 @@ from soundboard.core.startup import autostart
 from soundboard.core.userdata import reset, trash
 from soundboard.sounds import library
 from engine.dsp import voicefx
-from soundboard.control import remote
+from soundboard.control.api import remote
 from soundboard.online.tools import ffmpegget
 from soundboard.online.network import net, netlog
 from engine.mic import profiles
@@ -103,7 +103,7 @@ from soundboard.ui.window import winwatch
 from soundboard.features.sounds.overlays.overlay import Overlay
 from soundboard.features.voice.effects import voicefxpanel
 from soundboard.ui.kit.widgets import Pad
-from soundboard.control.winkeys import Hotkeys
+from soundboard.control.hotkeys.winkeys import Hotkeys
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -187,7 +187,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     TOP_BARS = ("urgent_bar", "setup_bar", "ff_bar", "addon_bar")
 
     def __init__(self):
-        from soundboard.ui.bun import splash
+        from soundboard.ui.bun.brand import splash
         from soundboard.ui.window.resources.resourcemonitor import ResourceControl
         from soundboard.online.network import tor
         super().__init__()
@@ -390,7 +390,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.remctl.apply_remote()
         self.remctl.remote_addons = self.remctl._load_remote_addons()
         # Settings → Remote's Connect Twitch: listens only once the streamer has connected
-        from soundboard.control.twitchlink import TwitchLink
+        from soundboard.control.api.twitchlink import TwitchLink
         self.twitch = TwitchLink(self)
         self.twitch.apply()
         self.remctl._pocket_card()   # its card on Setup (if it's installed) and its tab

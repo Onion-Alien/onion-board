@@ -190,11 +190,11 @@ def isolate(conf: dict):
     updates._get = updates._open = offline
     updates.start_install = no_admin
 
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     winkeys.Hotkeys.register = lambda self, mapping: None   # no global hotkeys
     winkeys.press = lambda *a, **k: False                    # no key presses (push-to-talk)
 
-    from soundboard.control import midi
+    from soundboard.control.hotkeys import midi
 
     class NoMidi:
         def __init__(self):
@@ -1298,7 +1298,7 @@ class Child:
         import numpy as np
 
         from engine.playback import mapped
-        from soundboard.sounds import thumbs
+        from soundboard.sounds.boards import thumbs
         mb = 1 << 20
         w = self.w
         in_ram = on_disk = 0

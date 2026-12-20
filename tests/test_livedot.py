@@ -5,7 +5,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QPushButton, QTabWidget, QWidget
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.speech import tts
+from soundboard.speech.voices import tts
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.window.tabs.livedot import is_tab_live, live_color, set_tab_live, set_tint
 

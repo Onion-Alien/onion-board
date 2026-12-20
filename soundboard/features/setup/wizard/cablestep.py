@@ -22,7 +22,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels import panel
 from soundboard.ui.kit.dialogs import pcrestart
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.features.setup.setupshow import SetupShow
 from soundboard.ui.kit.controls.choicetile import FoldPill
 from soundboard.ui.kit.dialogs.failreport import FailReport

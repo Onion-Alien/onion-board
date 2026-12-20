@@ -3,11 +3,11 @@
 `ComputerVoices` sits under the voice server cards: a card per voice you downloaded
 (click: it reads your typed lines, as a server's card does; right-click: Hear it,
 Remove), then a *Download voices* card that opens `CatalogWindow`, the list of voices
-there are to download (soundboard.speech.voicecatalog): a search, a language filter,
+there are to download (soundboard.speech.voices.voicecatalog): a search, a language filter,
 and a row per voice with Hear it and Download / Remove.
 
 The voices (Piper's and Kokoro's, in one list) are read by the AI voices add-on's
-reader (soundboard.speech.piper). Without the add-on the list still shows and Hear it
+reader (soundboard.speech.voices.piper). Without the add-on the list still shows and Hear it
 works; Download says it needs AI voices, with the card's own Get / Install button
 beside it. An add-on from before Kokoro reads the Piper voices but not Kokoro's: their
 rows say so, with Update AI voices.
@@ -29,7 +29,7 @@ from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.online.network import net
-from soundboard.speech import voicecatalog as vc
+from soundboard.speech.voices import voicecatalog as vc
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
@@ -87,7 +87,7 @@ def size_mb(n: int) -> str:
 
 def can_read(module, engine: str = "piper") -> bool:
     """Whether the AI voices add-on `module` can read `engine`'s voices now."""
-    from soundboard.speech import piper
+    from soundboard.speech.voices import piper
     if module is None or not module.installed:
         return False
     return piper.can_read_kokoro(module) if engine == "kokoro" else piper.can_read(module)

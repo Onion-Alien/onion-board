@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout, 
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
-from soundboard.sounds import space
+from soundboard.sounds.storage import space
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.settings import Page
@@ -176,7 +176,7 @@ class StoragePage(Page):
     def _own_folders_part(self, cv) -> None:
         """Under "All in one folder": a small tick per source that still gets its own
         folder, right there in the card (Config.own_folders)."""
-        from soundboard.sounds import files
+        from soundboard.sounds.soundfiles import files
         from soundboard.features.settings import _button_row
         d = self.dlg
         d.own_folders_box = QWidget()
@@ -228,7 +228,7 @@ class StoragePage(Page):
 
     def _folder_part(self, cv) -> None:
         """Where the sounds folder is, Change (copies the sounds there, then takes them
-        out of the old one: soundboard.sounds.relocate) and Use default."""
+        out of the old one: soundboard.sounds.storage.relocate) and Use default."""
         from soundboard.features.settings import _button_row
         from soundboard.features.settings.privacy import _PathLabel
         d = self.dlg
@@ -277,7 +277,8 @@ class StoragePage(Page):
         self._show_folder()
 
     def _show_folder(self) -> None:
-        from soundboard.sounds import movejobs, paths, relocate
+        from soundboard.sounds.storage import movejobs, relocate
+        from soundboard.sounds import paths
         d = self.dlg
         d.library_folder.set_path(str(paths.SOUNDS_DIR))
         moving = self.mw.movectl.mover.unfinished()
@@ -304,7 +305,8 @@ class StoragePage(Page):
 
     def _move_library(self, target: str) -> None:
         """Ask, then move the library's files to `target` (MoveControl.move_folder)."""
-        from soundboard.sounds import paths, relocate
+        from soundboard.sounds import paths
+        from soundboard.sounds.storage import relocate
         from soundboard.ui.kit.dialogs import modalframe
         if self.mw.movectl.busy():
             self.mw.movectl.show_window()
@@ -373,7 +375,7 @@ class StoragePage(Page):
     def _look_for_shrinks(self) -> None:
         """What the picked quality would shrink, found on a thread (it reads each
         file's header: a big library takes a moment)."""
-        from soundboard.sounds import shrink
+        from soundboard.sounds.storage import shrink
         if self._shrink_run is not None:
             return
         self._scan += 1
@@ -398,7 +400,7 @@ class StoragePage(Page):
     def _found(self, token: int, cands) -> None:
         from shiboken6 import isValid
         from soundboard.online.network import quality
-        from soundboard.sounds import shrink
+        from soundboard.sounds.storage import shrink
         d = self.dlg
         if token != self._scan or not isValid(d.storage_shrink):
             return
@@ -419,7 +421,7 @@ class StoragePage(Page):
 
     def _ask_shrink(self) -> None:
         from soundboard.online.network import quality
-        from soundboard.sounds import shrink
+        from soundboard.sounds.storage import shrink
         from soundboard.ui.kit.dialogs import modalframe
         if not self._cands:
             return
@@ -575,5 +577,5 @@ class StoragePage(Page):
 
 
 def _is_ours(file: str) -> bool:
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     return bool(file) and files.owns(file)

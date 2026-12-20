@@ -5,7 +5,7 @@ from conftest import process_events
 from PySide6.QtCore import QPoint, Qt
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
-from soundboard.control import remote
+from soundboard.control.api import remote
 from soundboard.sounds.library import Config, clean_setting
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
@@ -110,7 +110,7 @@ def test_a_switched_off_tab_is_never_built(qapp, app_dir, monkeypatch):
     from PySide6.QtCore import QEvent
 
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(engine.Engine, name, lambda self, n: None)
     monkeypatch.setattr(winkeys.Hotkeys, "register", lambda self, m: None)
@@ -226,7 +226,7 @@ def test_a_long_voice_job_finishing_after_the_tab_is_off(window, qapp, monkeypat
     import threading
 
     from soundboard.addons import aiaddon, modules
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     go = threading.Event()
     started = []
 
@@ -496,7 +496,7 @@ def test_off_from_the_start_then_on_and_off_again(qapp, app_dir, monkeypatch, fa
     from PySide6.QtCore import QEvent
 
     from engine.playback import engine
-    from soundboard.control import winkeys
+    from soundboard.control.hotkeys import winkeys
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(engine.Engine, name, lambda self, n: None)
     monkeypatch.setattr(winkeys.Hotkeys, "register", lambda self, m: None)

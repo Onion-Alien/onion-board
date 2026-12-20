@@ -12,11 +12,11 @@ from PySide6.QtWidgets import QApplication, QDialog, QLabel
 from soundboard import i18n
 from engine.playback import engine
 from soundboard.sounds import library
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import Config
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.kit import busy
-from soundboard.ui.bun.bunnywidget import BunnyWidget
+from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.features.setup.wizard import cablestep, lookstep, setupwizard, testtune, wizardkit
 from soundboard.features.setup.guides import steamguide
 
@@ -2158,7 +2158,7 @@ def test_esc_never_closes_the_guide(qapp, wizard, devices):
 
 
 def test_library_steps_choose_myself_has_the_space_limit(wizard):
-    from soundboard.sounds import space
+    from soundboard.sounds.storage import space
     w, wiz = wizard
     assert wiz.limit_slider.gb() == 0                  # No limit, as before
     assert "as much room" in wiz.limit_words.text()

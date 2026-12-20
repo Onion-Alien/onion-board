@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QWidget
 
 from soundboard.core import langnames
 from soundboard.ui.kit.appearance import theme
-from soundboard.speech import translation
+from soundboard.speech.realtime import translation
 from soundboard.features.voice.groupbar import no_match
 from soundboard.features.voice.effects.voicefxpanel import (
     DETAIL_MIN_W, MAX_COLS, TILE_ART, TILE_GAP,

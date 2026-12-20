@@ -281,7 +281,8 @@ def test_every_badge_has_a_scene_from_buns_own_kit(qapp):
     """Each badge is Bun drawn in a scene: only props, outfit pieces, rare looks and
     icons that exist (a typo would quietly draw plain Bun, or nothing)."""
     from soundboard.style import bunnyfit
-    from soundboard.ui.bun import bunny, splashacts
+    from soundboard.ui.bun.draw import bunny
+    from soundboard.ui.bun.brand import splashacts
     from soundboard.ui.kit.visuals import icons
     from soundboard.features.settings import badges
     assert set(badges.SCENES) == set(ach.BY_ID)
@@ -393,7 +394,7 @@ def test_the_onion_alien_egg_earns_its_four(cfg, monkeypatch):
 
 
 def test_the_onion_alien_crying_counts(qapp, cfg):
-    from soundboard.ui.bun import onionalien
+    from soundboard.ui.bun.brand import onionalien
     note = onionalien.AlienNote("hi")
     for _ in range(note.TEAR_1):
         note.poke()

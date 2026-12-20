@@ -21,7 +21,9 @@ from PySide6.QtCore import QTimer, Signal
 from soundboard.core.diagnostics import errors
 from soundboard.core.userdata import trash
 from soundboard.core.reports import usage
-from soundboard.sounds import library, space, thumbs
+from soundboard.sounds import library
+from soundboard.sounds.storage import space
+from soundboard.sounds.boards import thumbs
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import (
@@ -185,7 +187,7 @@ class SoundsControl(Controller):
         metas = [m for m in map(mw.meta, sids) if m is not None]
         if len(metas) < 2:   # (removed while the window was open)
             return
-        from soundboard.sounds import combine
+        from soundboard.sounds.clips import combine
         parts = [combine.Part(copy.deepcopy(m), mw.gain_for(m)) for m in metas]
         color = metas[0].color
         mw.toast(_("Combining the sounds…"), "busy")

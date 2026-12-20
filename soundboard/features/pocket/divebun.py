@@ -1,4 +1,4 @@
-"""Bun diving, the Pocket tab's picture: the app's own Bun (soundboard/ui/bun/bunny.py's
+"""Bun diving, the Pocket tab's picture: the app's own Bun (soundboard/ui/bun/draw/bunny.py's
 draw_bunny, in the current theme's look) in a dive mask, snorkel and flippers, in a
 small underwater scene. He floats, kicking his flippers, holding the phone's cable in
 one paw and the PC's in the other; he clicks them together, the plug lights up, and he
@@ -19,7 +19,7 @@ from PySide6.QtGui import (QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
 from soundboard.style import appstate, bunnyfit, hooks
-from soundboard.ui.bun.bunny import INK, LEG_HIPS, draw_bunny, standing_feet
+from soundboard.ui.bun.draw.bunny import INK, LEG_HIPS, draw_bunny, standing_feet
 
 # the scene's own coordinates, and where Bun's 100 x 120 canvas sits in them
 VIEW = QRectF(178, 62, 284, 270)

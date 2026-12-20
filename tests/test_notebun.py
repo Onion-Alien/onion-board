@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from PySide6.QtCore import QPoint
 
 from soundboard.core.reports import usage
-from soundboard.ui.bun import notebun
+from soundboard.ui.bun.pictures import notebun
 from soundboard.ui.kit.dialogs import feedbackdialog
 
 

@@ -19,9 +19,9 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFormLayout, QFrame,
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.online.network import net
-from soundboard.sounds import thumbs
-from soundboard.speech import customvoices
-from soundboard.speech.customvoices import CustomVoice
+from soundboard.sounds.boards import thumbs
+from soundboard.speech.voices import customvoices
+from soundboard.speech.voices.customvoices import CustomVoice
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.layout import fit

@@ -12,8 +12,8 @@ import soundfile as sf
 from conftest import closed_port
 
 from soundboard.sounds import library
-from soundboard.speech import customvoices, tts
-from soundboard.speech.customvoices import CustomVoice, VoiceSet
+from soundboard.speech.voices import customvoices, tts
+from soundboard.speech.voices.customvoices import CustomVoice, VoiceSet
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 
@@ -204,7 +204,7 @@ for line in sys.stdin:
 
 
 def _language_voice(lang: str, dataset: str):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     d = translation.base_dir() / lang / "voice"
     d.mkdir(parents=True)
     (d / translation.VOICE_FILE).write_bytes(b"x")
@@ -217,7 +217,7 @@ def test_a_language_is_read_by_its_own_voice_never_the_say_voice(vdir, tmp_path,
     A downloaded language's voice is in the list as `piper:xx`, is the one voice_for
     gives, and reads through the AI voices add-on's reader."""
     import sys
-    from soundboard.speech import piper
+    from soundboard.speech.voices import piper
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft David Desktop"])
     monkeypatch.setattr(tts.SapiTTS, "voice_for", lambda self, lang, prefer="": "")
     _language_voice("zh", "huayan")
@@ -243,7 +243,7 @@ def test_a_language_is_read_by_its_own_voice_never_the_say_voice(vdir, tmp_path,
 
 
 def test_language_voices_need_ai_voices():
-    from soundboard.speech import piper
+    from soundboard.speech.voices import piper
     r = piper.PiperReader(lambda: None)
     with pytest.raises(RuntimeError, match="install AI voices"):
         r.synth("hola", Path("es.onnx"))
@@ -254,7 +254,7 @@ def test_a_reader_closed_by_another_thread_mid_line_says_so():
     the UI thread while a line is being read, and the reader failed with an
     AssertionError, reported as an app error. Now it's the plain "stopped" error."""
     import io
-    from soundboard.speech import piper
+    from soundboard.speech.voices import piper
     r = piper.PiperReader(lambda: None)
     r._start = lambda: None                    # started, then closed under it
     with pytest.raises(RuntimeError, match="stopped"):
@@ -427,7 +427,7 @@ def test_voice_server_picture(vdir, qapp, monkeypatch, modal_answers):
     beside its .json as a square PNG); both saved at once, and Remove picture clears it."""
     from PySide6.QtGui import QColor, QImage
     from tests.conftest import process_events
-    from soundboard.sounds import thumbs
+    from soundboard.sounds.boards import thumbs
     from soundboard.features.voice.addons import voiceservers
     path = customvoices.save_server("Kokoro", "http://127.0.0.1:8880/v1/audio/speech")
     cv = customvoices.load()[0][0]
@@ -636,7 +636,7 @@ def test_language_voice_lines_are_as_loud_as_windows_ones():
     """Piper's lines come out at full scale (up to 7 dB louder than a Windows voice's);
     they're levelled to about -20 dBFS, with the peaks kept under 0.9."""
     import numpy as np
-    from soundboard.speech import piper
+    from soundboard.speech.voices import piper
     t = np.arange(22050) / 22050
     loud = (0.999 * np.sin(2 * np.pi * 200 * t)).astype(np.float32)
     y = piper.level(loud)

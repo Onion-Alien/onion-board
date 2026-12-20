@@ -1,4 +1,4 @@
-"""Long sounds played straight from their own files (soundboard.sounds.stream): the same
+"""Long sounds played straight from their own files (soundboard.sounds.decode.stream): the same
 samples as the decoded copy they replace, never a wait on the audio thread, silence
 where a second isn't decoded yet, and no decoded copy of them left in the cache."""
 import gc
@@ -15,7 +15,9 @@ from engine.dsp import eq, soundfx
 from engine.playback import engine as eng
 from engine.mic import destination
 from engine.playback.engine import SR
-from soundboard.sounds import cachefiles, decoding, library, stream
+from soundboard.sounds.storage import cachefiles
+from soundboard.sounds.decode import decoding, stream
+from soundboard.sounds import library
 from soundboard.sounds.config import SoundMeta
 from enginemix import mix
 

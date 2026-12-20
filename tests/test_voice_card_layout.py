@@ -6,8 +6,8 @@ from PySide6.QtWidgets import QLabel, QStyle, QStyleOptionButton
 
 from soundboard.ui.kit.appearance import theme
 from soundboard.addons import modules
-from soundboard.speech.aivoice import AiVoiceController
-from soundboard.speech import tts
+from soundboard.speech.ai.aivoice import AiVoiceController
+from soundboard.speech.voices import tts
 from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
 from soundboard.features.voice.voicepanel import VoicePanel
 from engine.dsp.voicefx import VoiceChain
@@ -245,7 +245,7 @@ def test_speech_install_has_pilot_bun_and_the_glowing_button(qapp, monkeypatch):
     """Speech recognition not in yet: its box has Pilot Bun beside the words and a
     glowing Install button, as the AI voices card has Robo-Bun. He flies while the
     install runs, rests after a while otherwise, and flies at half the frames in lite mode."""
-    from soundboard.ui.bun import pilotbun
+    from soundboard.ui.bun.pictures import pilotbun
     from soundboard.ui.kit.controls.glowbutton import GlowButton
     from soundboard.ui.kit import lite
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])

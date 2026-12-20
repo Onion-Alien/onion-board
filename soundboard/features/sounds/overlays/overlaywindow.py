@@ -34,7 +34,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QWidget
 
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.i18n import _
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

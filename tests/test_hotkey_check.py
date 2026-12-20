@@ -9,7 +9,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 from soundboard.core.userdata import backup
 from soundboard.sounds import library
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import Config, SoundMeta
 
 LONG = "ctrl+alt+" * 33 + "a"   # 298 characters

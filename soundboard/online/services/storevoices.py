@@ -31,7 +31,7 @@ from soundboard.online.services import store
 from soundboard.voices import savedvoices, voicesetups
 from engine.dsp import voicefx
 from soundboard.i18n import _
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aivoicelist as avl
 
 log = logging.getLogger(__name__)
 
@@ -416,7 +416,7 @@ def preview(v: Voice, ai_module=None) -> tuple[np.ndarray, bool]:
     0.8 at most), and whether its AI voice was left out (no AI voices add-on).
     Raises aipreview.PreviewError. Call off the UI thread: it takes a moment."""
     from engine.playback.engine import SR, resample
-    from soundboard.speech import aipreview
+    from soundboard.speech.ai import aipreview
     line = aipreview.sample()                         # 16 kHz mono
     blend = {k: v.ai[k] for k in ("mix", "formant", "pitch_hz") if k in v.ai}
     if not blend and v.ai.get("id"):

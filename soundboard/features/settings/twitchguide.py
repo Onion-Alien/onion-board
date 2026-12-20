@@ -10,7 +10,7 @@ from urllib.parse import quote
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QDialog, QPushButton
 
-from soundboard.control import remote, streamapi
+from soundboard.control.api import remote, streamapi
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit

@@ -17,7 +17,7 @@ from soundboard.core.userdata import backup
 from soundboard.core.diagnostics import errors
 from engine.playback import engine
 from soundboard.sounds import library
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.ui.window import hotkeycontrol
 from soundboard.ui.window import mainwindow as main
@@ -485,7 +485,7 @@ def test_a_backup_with_damaged_settings_still_opens(qapp, app_dir, quiet, tmp_pa
 def test_save_over_the_original_puts_an_mp3_in_its_place(window, qapp, monkeypatch):
     """Save edited copies on disk + Save over the original as MP3: the edit replaces the
     sound's file as an MP3 (the old one binned) and the pad plays it with no effects."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)   # (a test has no bin: deleted)
     window.cfg.asked_save_edits = True
     window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True
@@ -529,7 +529,7 @@ def test_edit_sound_says_what_saving_does_to_the_file(window):
 def test_save_over_the_original_takes_a_sound_trimmed_before_it_was_on(window, qapp, monkeypatch):
     """A pad trimmed earlier (the FX tag on it): the option turned on since, then Save
     with nothing else changed puts its trim into the file too."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
     window.cfg.asked_save_edits = True
     window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = False
@@ -556,7 +556,7 @@ def test_save_over_the_original_of_a_sound_that_plays(window, qapp, monkeypatch,
     """What plays keeps the old file's cache in use for a moment: the pad waits for it
     (it played the whole old sound from that cache, with its file cut). Never let go of:
     nothing is replaced, and it says so."""
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     from soundboard.features.sounds.editor import editcontrol
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
     monkeypatch.setattr(editcontrol, "LET_GO_MS", 10)
@@ -587,7 +587,7 @@ def test_save_over_the_original_of_a_sound_that_plays(window, qapp, monkeypatch,
 
 
 def test_save_over_the_original_copies_a_file_another_sound_uses(window, qapp, monkeypatch):
-    from soundboard.sounds import files
+    from soundboard.sounds.soundfiles import files
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
     window.cfg.asked_save_edits = True
     window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True

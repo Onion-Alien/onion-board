@@ -1112,7 +1112,7 @@ def test_the_voice_changer_counts_once_per_switch_on_or_pick(sent, monkeypatch):
 
 
 def test_the_voice_names_counted_are_the_apps_voices():
-    from soundboard.speech.aivoicelist import BUILT_IN
+    from soundboard.speech.ai.aivoicelist import BUILT_IN
     from engine.dsp.voicefx.builtin.presets import PRESETS
     assert [usage.voice_slug(k) for k in PRESETS] == list(usage.VOICES)
     assert [v["id"] for v in BUILT_IN] == list(usage.AI_VOICES)
@@ -1121,7 +1121,7 @@ def test_the_voice_names_counted_are_the_apps_voices():
 
 def test_a_phone_remote_counts_the_part_it_used():
     """Which part of the app a phone's button was for; a page only reading isn't counted."""
-    from soundboard.control import remote
+    from soundboard.control.api import remote
     assert remote.phone_part("play", {"id": "x"}) == "pads"
     assert remote.phone_part("radio_random", {}) == "radio"
     assert remote.phone_part("voice", {"on": "1"}) == "voice"
@@ -1434,7 +1434,7 @@ def test_views_hotkeys_leveler_and_sound_voices_count_every_day():
 
 
 def test_bun_games_are_counted_by_a_fixed_name():
-    from soundboard.ui.bun import bunpong
+    from soundboard.ui.bun.games import bunpong
     assert set(bunpong.games()) <= set(usage.BUN_GAMES)
     assert usage.game_tag("whack") == "whack" and usage.game_tag("chess") == "other"
     assert all(f"egg-game-{g}" in usage.FEATURES for g in usage.BUN_GAMES)
@@ -1552,7 +1552,7 @@ def test_ffmpeg_recovery_doesnt_track_while_the_count_is_off(sent, monkeypatch, 
 def test_packs_settings_pages_and_ytdlp_buttons_count_by_fixed_names():
     """Free packs by their built-in id (a newer one is "other"), Settings' pages by
     their key, yt-dlp's buttons by their job: every name is in FEATURES."""
-    from soundboard.sounds import packs
+    from soundboard.sounds.boards import packs
     from soundboard.online.youtube import ytdl
     from soundboard.features.settings import connection
     ids = {p.id for p in packs.built_in()}
@@ -1569,7 +1569,7 @@ def test_pack_voice_server_and_edit_follow_counts_are_fixed_names():
     """A pack's Add, a failed download, links asked for later, the Voice tab's view,
     a voice server added (by the kinds Add a voice server offers) or its card, and Edit
     sound following a pad: every name is in FEATURES, so none is dropped."""
-    from soundboard.speech import customvoices
+    from soundboard.speech.voices import customvoices
     kinds = {k for k, *_rest in customvoices.PRESETS}
     assert kinds == set(usage.VOICE_SERVERS)
     names = {*(f"pack-started-{k}" for k in usage.PACKS), "pack-failed",
@@ -1609,7 +1609,7 @@ def test_background_hidden_categories_and_stream_api_count_every_day():
 
 
 def test_stream_api_counts_a_chat_command_and_an_alert_by_name(monkeypatch):
-    from soundboard.control import streamapi
+    from soundboard.control.api import streamapi
     monkeypatch.setattr(usage, "_used", set())
     monkeypatch.setattr(usage, "_use_counts", {})
     mw = type("Window", (), {})()   # anything a weak reference can point at
@@ -1634,7 +1634,7 @@ def test_a_freeze_on_a_pc_short_of_memory_says_so(tmp_path):
 def test_a_rare_loading_screen_is_counted_by_its_tier(monkeypatch):
     """Golden, Ice, Galaxy and Rainbow Bun: each has its name in FEATURES (one per key of
     splashacts.RARES), and a launch that showed one notes it; a plain one notes none."""
-    from soundboard.ui.bun import splash, splashacts
+    from soundboard.ui.bun.brand import splash, splashacts
     assert tuple(splashacts.RARES) == ("rainbow", "galaxy", "ice", "gold")
     assert set(usage.SPLASH_RARES) == set(splashacts.RARES)
     assert {f"splash-{k}" for k in usage.SPLASH_RARES} <= set(usage.FEATURES)
@@ -1921,7 +1921,7 @@ def test_a_live_controls_slider_drag_counts_once(qapp, sent):
 
 
 def test_the_control_api_counts_once_a_run_not_every_request(qapp, sent, monkeypatch):
-    from soundboard.control import remote
+    from soundboard.control.api import remote
     monkeypatch.setattr(usage, "_once", set())
     c = remote.RemoteControl(lambda a, p: (200, {}))
     for _ in range(50):   # a Stream Deck asking for its keys and the state
@@ -2060,7 +2060,7 @@ def test_an_import_counts_add_files_once_not_once_a_file(window, sent, monkeypat
 
 
 def test_needs_ffmpeg_counts_once_a_run_not_once_a_file(sent, monkeypatch):
-    from soundboard.sounds import decoding
+    from soundboard.sounds.decode import decoding
     monkeypatch.setattr(usage, "_once", set())
     monkeypatch.setattr(decoding, "_ffmpeg", lambda: None)
     for i in range(50):   # every pad and file that needs it, at start and on import

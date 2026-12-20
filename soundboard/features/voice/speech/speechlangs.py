@@ -13,7 +13,8 @@ from soundboard.core import langnames
 from soundboard.core.reports import usage
 from soundboard.sounds import library
 from soundboard.online.network import net
-from soundboard.speech import customvoices, piper, translation
+from soundboard.speech.voices import customvoices, piper
+from soundboard.speech.realtime import translation
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.i18n import _

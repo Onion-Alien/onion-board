@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 from soundboard import __version__
 from engine.playback import engine
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.core.reports import usage
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.features.radio.radiopanel import RadioTab

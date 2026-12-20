@@ -26,7 +26,9 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
-from soundboard.sounds import files, library, sourceinfo, thumbs, videos
+from soundboard.sounds.soundfiles import files, sourceinfo
+from soundboard.sounds import library
+from soundboard.sounds.boards import thumbs, videos
 from soundboard.online.network import quality
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.reports import usage

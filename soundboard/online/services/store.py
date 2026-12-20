@@ -219,7 +219,7 @@ def check_words(name: str, tags: str = "") -> str:
 def link_ok(url: str) -> bool:
     """A link the store keeps: https, on one of the video and sound sites the app knows
     (sourceinfo), never any other web address."""
-    from soundboard.sounds import sourceinfo
+    from soundboard.sounds.soundfiles import sourceinfo
     found = sourceinfo.site_of(url)
     return url.startswith("https://") and found is not None and found[0] != "web"
 
@@ -587,7 +587,7 @@ def upload(install: str, path: str, name: str, tags: str = "", cover: int = 1,
            cat: str = "") -> str:
     """Share a sound: it waits to be checked before it shows. Its id. Raises
     StoreError. Call off the UI thread."""
-    from soundboard.sounds import origintag
+    from soundboard.sounds.soundfiles import origintag
     if why := check_file(path) or check_words(name, tags):
         raise StoreError(why)
     netlog.cause(FEATURE, f"You shared {netlog.quoted(name)} with the store")

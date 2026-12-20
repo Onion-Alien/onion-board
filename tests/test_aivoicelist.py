@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 
 from soundboard.addons import modules
-from soundboard.speech import aipreview
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aipreview
+from soundboard.speech.ai import aivoicelist as avl
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDON = ROOT / "modules" / "ai-voices"
@@ -270,7 +270,7 @@ def test_your_voice_can_have_its_own_picture(qapp, app_dir, monkeypatch):
 def ready_panel(app_dir, monkeypatch, settings=None):
     """The AI voices card with the add-on installed (yours: you can make voices)."""
     from soundboard.addons import aiaddon
-    from soundboard.speech.aivoice import AiVoiceController
+    from soundboard.speech.ai.aivoice import AiVoiceController
     from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     from engine.dsp.voicefx import VoiceChain
     folder = addon_copy(app_dir, all_speakers())
@@ -327,7 +327,7 @@ def test_card_shows_every_voice_as_a_card_under_its_kind(qapp, app_dir, monkeypa
 
 def test_card_has_a_tab_per_kind_of_voice_and_opens_on_the_last(qapp, app_dir,
                                                                  monkeypatch):
-    from soundboard.speech import aivoice
+    from soundboard.speech.ai import aivoice
     p = ready_panel(app_dir, monkeypatch, {"tab": "clip"})
     try:
         shown = lambda: [k for k, pg in p._pages.items() if not pg.isHidden()]  # noqa: E731
@@ -352,7 +352,7 @@ def test_card_has_a_tab_per_kind_of_voice_and_opens_on_the_last(qapp, app_dir,
 
 
 def test_card_favorites_are_kept_in_the_order_starred(qapp, app_dir, monkeypatch):
-    from soundboard.speech import aivoice
+    from soundboard.speech.ai import aivoice
     p = ready_panel(app_dir, monkeypatch)
     shown = lambda: {vid for vid, b in p._tile.items() if not b.isHidden()}  # noqa: E731
     saved = []
@@ -452,7 +452,7 @@ def test_a_built_in_voice_shows_its_picture_when_there_is_one(qapp, monkeypatch)
 def test_card_works_like_the_voice_changer(qapp, app_dir, monkeypatch):
     """The voice changer's switch, cards-or-list and voice bar, with Edit voice's pitch
     in a pop-up; the switch can't be turned on before the add-on is there."""
-    from soundboard.speech.aivoice import AiVoiceController
+    from soundboard.speech.ai.aivoice import AiVoiceController
     from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     from engine.dsp.voicefx import VoiceChain
     bare = AiVoicePanel(AiVoiceController(VoiceChain(), lambda e: None), {}, [])

@@ -3,7 +3,7 @@ when not, and the Voice tab shows the picture of whoever's talking for you."""
 import pytest
 from PySide6.QtGui import QColor, QImage
 
-from soundboard.speech import tts
+from soundboard.speech.voices import tts
 from soundboard.ui.kit.visuals import art
 
 

@@ -18,7 +18,8 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from engine.dsp import soundfx
 from soundboard.online.network import net
-from soundboard.sounds import catswitch, library
+from soundboard.sounds.boards import catswitch
+from soundboard.sounds import library
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import (
     PAD_COLORS,
@@ -30,7 +31,7 @@ from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 
 if TYPE_CHECKING:
-    from soundboard.sounds import packs
+    from soundboard.sounds.boards import packs
 
 log = logging.getLogger("soundboard.features.sounds.imports.importcontrol")
 
@@ -70,7 +71,7 @@ class PackImport(_Ctl):
         def _on_unpacked(self, res, pkg, err: str) -> None: ...
 
     def show_packs(self):
-        """The Free packs page (soundboard.sounds.packs), in the tabs' place as Settings
+        """The Free packs page (soundboard.sounds.boards.packs), in the tabs' place as Settings
         is (the rail, player and mixer stay): a pack it downloads is imported the way
         dropping its zip on the window is. [Done], Escape, a tab on the rail or Settings
         go back."""
@@ -252,7 +253,7 @@ class PackImport(_Ctl):
         packs.LINK_TRY_LATER after, twice as long each time they keep failing (up to
         packs.LINK_TRY_LATER_MAX), for as long as the app runs. Only what's missing is
         asked for. Add pressed, or the pack removed, calls it off."""
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         if p.id in self._pack_retries:
             return
         turn = object()
@@ -264,7 +265,7 @@ class PackImport(_Ctl):
         QTimer.singleShot(wait * 1000, self.mw, lambda: self._pack_retry(p, turn))
 
     def _pack_retry(self, p: packs.Pack, turn: object = None):
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         if turn is not None and self._pack_retries.get(p.id) is not turn:
             return   # called off
         self._pack_retries.pop(p.id, None)
@@ -291,7 +292,7 @@ class PackImport(_Ctl):
                                 preview=True) is not None
 
     def _pack_name(self, pkg) -> str:
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         from soundboard.core.userdata import backup
         return (packs.name_of(pkg.free_id) or backup.packs().get(pkg.pack_id)
                 or Path(pkg.path).name)
@@ -336,14 +337,14 @@ class PackImport(_Ctl):
     @staticmethod
     def _pack_own_categories(pid: str) -> set[str]:
         """The categories a free pack comes with (lower case); {} for any other pack."""
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         from soundboard.core.userdata import backup
         p = packs.known(backup.free_id_of(pid) or pid)
         return {c.lower() for c in p.categories} if p else set()
 
     def _ungrouped_pack_sounds(self, pid: str) -> list[SoundMeta]:
         """Sounds of pack `pid` still in its categories as tabs of their own."""
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         from soundboard.core.userdata import backup
         mw = self.mw
         name = packs.name_of(backup.free_id_of(pid)) or backup.packs().get(pid, pid)
@@ -402,7 +403,7 @@ class PackImport(_Ctl):
     def tidy_free_packs(self):
         """Once per board: put right what older versions could leave behind when a free
         pack was added twice or only part of it came. Runs a moment after start-up."""
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         from soundboard.core.userdata import backup
         mw = self.mw
         if mw.cfg.packs_tidied or mw._shut_down:
@@ -422,7 +423,7 @@ class PackImport(_Ctl):
         threading.Thread(target=run, daemon=True, name="pack-tidy").start()
 
     def _tidied(self, moved: dict[str, str], ids: dict[str, str], kept: set[str]):
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         mw = self.mw
         if mw._shut_down or mw.cfg.packs_tidied:
             return
@@ -575,7 +576,7 @@ class PackImport(_Ctl):
 
     def _pack_tabs_gone(self, pids: list[str]) -> set[str]:
         """The tabs a pack brought (lower case), for once it's no longer on the board."""
-        from soundboard.sounds import packs
+        from soundboard.sounds.boards import packs
         from soundboard.core.userdata import backup
         names: set[str] = set()
         for pid in pids:

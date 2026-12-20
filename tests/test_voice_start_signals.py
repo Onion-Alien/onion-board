@@ -1,6 +1,6 @@
 """A voice signal that runs while the Voice tab is still being built (the loading
 screen runs queued signals during its imports) must not crash the start."""
-from soundboard.speech import tts
+from soundboard.speech.voices import tts
 from soundboard.features.voice import voicepanel
 from test_voicepanel import FakeEngine
 

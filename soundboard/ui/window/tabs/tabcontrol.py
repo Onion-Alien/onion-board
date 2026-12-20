@@ -17,7 +17,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 import shiboken6
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
-from soundboard.control import winkeys
+from soundboard.control.hotkeys import winkeys
 from soundboard.online.network import net
 from soundboard.core.community import achievements
 from soundboard.core.reports import usage

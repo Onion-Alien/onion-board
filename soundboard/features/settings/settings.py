@@ -22,7 +22,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.bun import onionalien
+from soundboard.ui.bun.brand import onionalien
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import capped
 from soundboard.ui.kit.controls.wrapbutton import WrapButton

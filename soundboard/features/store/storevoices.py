@@ -21,7 +21,7 @@ from soundboard.voices import savedvoices, voicesetups
 from engine.dsp import voicefx
 from soundboard.online.services import store, storevoices as sv
 from soundboard.i18n import _
-from soundboard.speech import aivoicelist as avl
+from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

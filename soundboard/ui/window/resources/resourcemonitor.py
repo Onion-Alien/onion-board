@@ -22,7 +22,8 @@ from soundboard.core.runtime import uigc
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.online.youtube import ytworker
-from soundboard.sounds import paths, thumbs
+from soundboard.sounds import paths
+from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
@@ -266,11 +267,11 @@ class ResourceControl(Controller):
         # PySide reads the source of each module imported after it (to look for a
         # `__feature__` import), and linecache keeps it all: megabytes, from source
         linecache.clearcache()
-        if (preview := sys.modules.get("soundboard.speech.aipreview")) is not None:
+        if (preview := sys.modules.get("soundboard.speech.ai.aipreview")) is not None:
             preview.clear()
         if (ytfetch := sys.modules.get("soundboard.online.youtube.ytfetch")) is not None:
             ytfetch._kept.clear()
-        if (pilot := sys.modules.get("soundboard.ui.bun.pilotbun")) is not None:
+        if (pilot := sys.modules.get("soundboard.ui.bun.pictures.pilotbun")) is not None:
             pilot.clear_cache()
 
         def run():

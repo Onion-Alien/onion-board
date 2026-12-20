@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QWidget
 from soundboard.core.diagnostics import errors
 from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
-from soundboard.sounds import packs
+from soundboard.sounds.boards import packs
 from soundboard.ui.kit import busy
 from soundboard.i18n import _, ngettext
 from shiboken6 import isValid as qt_valid

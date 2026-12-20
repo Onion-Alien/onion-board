@@ -33,7 +33,7 @@ single count or store request from a test run to find out (see *Check* below).
 
 - `soundboard/core/upkeep/updates.py`: `REPO` decides where *Check for updates* looks and where
   the approved yt-dlp pin (`pins/yt-dlp.json`) and the sound-pack catalog
-  (`packs/catalog.json`, `soundboard/sounds/packs.py`) are read from. Set it to your
+  (`packs/catalog.json`, `soundboard/sounds/boards/packs.py`) are read from. Set it to your
   repo, or your users get our releases over yours.
 - `soundboard/addons/*.py`: `REPO` for Onion Watch, Onion Pocket and the AI add-on.
 - `packs/catalog.json`: download links to our release assets.

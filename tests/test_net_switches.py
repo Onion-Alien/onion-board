@@ -117,7 +117,8 @@ def sites_dir():
 
 
 def try_voices(sites, mode, monkeypatch):
-    from soundboard.speech import translation, winvoices
+    from soundboard.speech.realtime import translation
+    from soundboard.speech.voices import winvoices
     info = types.SimpleNamespace(language="xx", download={
         "url": url(sites, mode, "models", "/model.argosmodel"), "sha256": "0" * 64,
         "bytes": 18})
@@ -129,7 +130,7 @@ def try_voices(sites, mode, monkeypatch):
 
 
 def try_voice_servers(sites, mode, monkeypatch):
-    from soundboard.speech import customvoices
+    from soundboard.speech.voices import customvoices
     v = customvoices.CustomVoice(name="Far", url=url(sites, mode, "media", "/tts?t={text}"))
     with pytest.raises(RuntimeError, match="Custom voice servers are switched off"):
         v.synth("hi")
@@ -423,7 +424,7 @@ def test_pip_gets_the_add_ons_login(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("off", [False, True])
 def test_the_live_voice_helper_gets_the_voices_login(off, monkeypatch, tmp_path):
-    from soundboard.speech import live, service
+    from soundboard.speech.realtime import live, service
     started = {}
     monkeypatch.setattr(service.ServiceHost, "start",
                         lambda self: started.update(self.env or {"none": "1"}))

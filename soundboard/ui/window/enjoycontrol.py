@@ -165,7 +165,7 @@ class EnjoyControl(Controller):
         if self.frame is not None:
             self.frame.hide()
             self.frame.deleteLater()
-        from soundboard.ui.bun.bunny import bunny_pixmap
+        from soundboard.ui.bun.draw.bunny import bunny_pixmap
         f = self.frame = ModalFrame(title, sub, mascot="", parent=self.mw)
         bun = QLabel()
         bun.setPixmap(bunny_pixmap(BUN, "survey", dpr=self.mw.devicePixelRatioF() or 1.0))

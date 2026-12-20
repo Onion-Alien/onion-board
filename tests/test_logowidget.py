@@ -1,4 +1,4 @@
-from soundboard.ui.bun.logowidget import LogoWidget
+from soundboard.ui.bun.brand.logowidget import LogoWidget
 
 
 def test_idle_paints_without_embers(qapp):
@@ -27,7 +27,7 @@ def test_sound_flares_and_throws_embers_then_settles(qapp):
 def test_at_rest_it_only_runs_for_the_sheen(qapp):
     """Nothing playing: between two sheens nothing moves, so the timer stops until the
     next one (never a slower pace: that juddered). A sound wakes it at once."""
-    from soundboard.ui.bun import logowidget
+    from soundboard.ui.bun.brand import logowidget
     w = LogoWidget()
     w._timer.start(logowidget.FAST_MS)
     w._t0 = logowidget.time.monotonic() - logowidget.SHEEN_TIME / 2   # mid-sheen
@@ -49,7 +49,7 @@ def test_at_rest_it_only_runs_for_the_sheen(qapp):
 
 def test_glow_icon_is_the_plain_icon_at_rest_and_glows_warm_with_sound(qapp):
     from soundboard.ui.kit.appearance import theme
-    from soundboard.ui.bun.logowidget import glow_icon
+    from soundboard.ui.bun.brand.logowidget import glow_icon
     rest = glow_icon(*theme.BRAND, 0.0).pixmap(32).toImage()
     loud = glow_icon(*theme.BRAND, 1.0).pixmap(32).toImage()
     assert glow_icon(*theme.BRAND, 1.0) is glow_icon(*theme.BRAND, 1.0)   # cached
@@ -78,7 +78,7 @@ def test_a_sheen_frame_repaints_the_logo_alone_and_looks_the_same(window, qapp, 
     tile too. While it moves it paints a copy of what's under it, opaque: the same
     picture, and the copy goes when anything round it moves or the theme changes."""
     from PySide6.QtCore import QPoint, QRect, Qt
-    from soundboard.ui.bun import logowidget
+    from soundboard.ui.bun.brand import logowidget
     window.show()
     logo = window.logo
     logo._pause()
@@ -107,7 +107,7 @@ def test_the_copy_under_the_logo_covers_its_edges_between_pixels(window, qapp): 
     """At 125 % the tile starts between two screen pixels; a copy of what's under it its
     own size left the last row and column unpainted, and since it paints opaque, nothing
     cleared them: each frame's glow piled up there into lines (fast while clicking it)."""
-    from soundboard.ui.bun import logowidget
+    from soundboard.ui.bun.brand import logowidget
     window.show()
     logo = window.logo
     logo._pause()

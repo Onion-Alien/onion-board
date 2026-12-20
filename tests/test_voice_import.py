@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from soundboard.addons import modules
-from soundboard.speech import aivoiceimport as imp
-from soundboard.speech.aivoice import AiVoiceController
+from soundboard.speech.ai import aivoiceimport as imp
+from soundboard.speech.ai.aivoice import AiVoiceController
 from engine.dsp.voicefx import VoiceChain
 from tests.conftest import process_events
 
@@ -112,7 +112,7 @@ def test_delete_sets_the_model_aside_and_undo_brings_it_back(app_dir):
 
 
 def test_the_helper_is_told_where_imported_voices_are(app_dir):
-    from soundboard.speech import aivoice
+    from soundboard.speech.ai import aivoice
     env = aivoice.helper_env({})
     assert env["ONIONBOARD_IMPORTED_AI_VOICES"] == str(imp.path())
     assert env["ONIONBOARD_AI_MODELS"] == str(imp.models_dir())

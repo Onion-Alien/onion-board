@@ -180,7 +180,7 @@ def test_ytdlp_updater_and_myinstants(sites, socks, guard, monkeypatch, app_dir)
 
 
 def test_translation_model_download(sites, socks, guard, monkeypatch, app_dir):
-    from soundboard.speech import translation
+    from soundboard.speech.realtime import translation
     sites.routes["/model.argosmodel"] = (b"not really a model", "application/zip")
     info = types.SimpleNamespace(language="xx", download={
         "url": sites.url("models", "/model.argosmodel"), "sha256": "0" * 64, "bytes": 18})
@@ -190,7 +190,7 @@ def test_translation_model_download(sites, socks, guard, monkeypatch, app_dir):
 
 
 def test_a_custom_voice_server_on_this_pc_stays_direct(sites, socks, guard):
-    from soundboard.speech import customvoices
+    from soundboard.speech.voices import customvoices
     buf = io.BytesIO()
     sf.write(buf, np.zeros(2400, np.float32), 24000, format="WAV")
     sites.routes["/tts"] = (buf.getvalue(), "audio/wav")

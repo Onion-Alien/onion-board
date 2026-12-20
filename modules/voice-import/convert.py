@@ -1,6 +1,6 @@
 """The voice-import add-on: turns a beatrice-trainer checkpoint into an imported AI voice.
 
-Run by the app's Import a model (soundboard/speech/aivoiceimport.py), never by hand:
+Run by the app's Import a model (soundboard/speech/ai/aivoiceimport.py), never by hand:
 
     convert.py --download
         install step: fetch beatrice-trainer's model code (one file, pinned and checked)

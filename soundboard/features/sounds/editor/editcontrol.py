@@ -28,7 +28,9 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from engine.dsp import liveknobs, renderworker, soundfx
 from engine.dsp import voicefx
-from soundboard.sounds import library, stream, videos
+from soundboard.sounds import library
+from soundboard.sounds.decode import stream
+from soundboard.sounds.boards import videos
 from soundboard.win import systools
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta, cache_keep, duplicate, load_sound, prune_cache
@@ -442,7 +444,7 @@ class EditControl(Controller):
         """What the voice picker shows (ui.voicepicker.Catalog): the voice changer's
         voices and your saved ones, the AI voices (when that add-on is set up), your
         setups, and the Voice tab's Favorites (a star here is a star there)."""
-        from soundboard.speech import soundvoice
+        from soundboard.speech.ai import soundvoice
         from soundboard.ui.kit.visuals import art
         from soundboard.features.sounds.editor.voicepicker import Catalog
         mw = self.mw

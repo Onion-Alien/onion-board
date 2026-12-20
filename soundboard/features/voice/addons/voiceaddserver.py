@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QCheckBox, QDialog
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.speech import customvoices
+from soundboard.speech.voices import customvoices
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.dialogs import modals

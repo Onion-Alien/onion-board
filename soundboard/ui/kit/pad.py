@@ -14,9 +14,10 @@ from PySide6.QtWidgets import QAbstractButton, QApplication, QToolTip, QWidget
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core.diagnostics import hangwatch
-from soundboard.sounds import library, thumbs
+from soundboard.sounds import library
+from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit.appearance import theme
-from soundboard.control import midi
+from soundboard.control.hotkeys import midi
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.controls.hotkeypick import pretty_key
 from soundboard.ui.kit.visuals import icons

@@ -1,6 +1,6 @@
 """Build the "piper-voices" release: the Piper voices anyone may pass on, re-hosted on
 this project's GitHub page for the AI voices card's Computer voices
-(soundboard/speech/voicecatalog.py).
+(soundboard/speech/voices/voicecatalog.py).
 
     python scripts/buildtools/make_piper_voices.py [--out dist/piper-voices] [--list]
 

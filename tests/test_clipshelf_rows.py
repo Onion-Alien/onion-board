@@ -7,7 +7,7 @@ from PySide6.QtCore import QRect, Qt
 from PySide6.QtTest import QTest
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.sounds import clipshelf
+from soundboard.sounds.clips import clipshelf
 from engine.playback.engine import SR
 from soundboard.features.apps.clipshelf import length_text, when_text
 

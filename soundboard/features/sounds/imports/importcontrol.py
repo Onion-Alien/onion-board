@@ -23,13 +23,10 @@ from PySide6.QtWidgets import QApplication, QFileDialog
 from soundboard.core.diagnostics import errors
 from soundboard.core.userdata import trash
 from soundboard.core.reports import usage
-from soundboard.ui.bun import bunny
+from soundboard.ui.bun.draw import bunny
 from soundboard import otherboards
-from soundboard.sounds import (
-    library,
-    thumbs,
-    videos,
-)
+from soundboard.sounds import library
+from soundboard.sounds.boards import thumbs, videos
 from soundboard.online.youtube import ytdl
 from soundboard.win import winpath
 from soundboard.i18n import _, ngettext

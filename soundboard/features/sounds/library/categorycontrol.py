@@ -20,7 +20,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from soundboard.sounds import catswitch, library
+from soundboard.sounds.boards import catswitch
+from soundboard.sounds import library
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta

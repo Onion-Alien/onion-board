@@ -90,7 +90,7 @@ def lang_args(model: str, target) -> list[str]:
     """The live-voice helper's arguments for hearing a stream or a sound (whatever
     language it's in: a multilingual model, into English) and translating it into
     `target` (a translation add-on, downloaded)."""
-    from soundboard.speech import live, spoken, translation
+    from soundboard.speech.realtime import live, spoken, translation
     model = spoken.model_for(model if model in MODELS else "base.en", "auto")
     return ["--model", model, "--language", "auto", *live.lighter_args(model),
             "--task", "translate", "--translate", str(translation.model_dir(target))]
@@ -98,7 +98,7 @@ def lang_args(model: str, target) -> list[str]:
 
 def ai_module():
     """The AI voices add-on, ready to run, or None."""
-    from soundboard.speech import soundvoice
+    from soundboard.speech.ai import soundvoice
     return soundvoice.module()
 
 
@@ -155,7 +155,7 @@ class StreamVoice:
     language's (the same, with "part": "language")."""
 
     def __init__(self, on_event: Callable[[dict], None] | None = None):
-        from soundboard.speech.aivoice import AiVoiceController
+        from soundboard.speech.ai.aivoice import AiVoiceController
         self.chain = voicefx.VoiceChain()
         self.on_event = on_event or (lambda ev: None)
         self.ai = AiVoiceController(self.chain, self._event)
@@ -209,7 +209,7 @@ class StreamVoice:
         if lang is None:
             return
         if self.speech is None:
-            from soundboard.speech.live import SpeechController
+            from soundboard.speech.realtime.live import SpeechController
             self.speech = SpeechController(self.lines, self.chain, self._speech_event,
                                            tts=lang.tts)
         sp = self.speech
@@ -280,8 +280,8 @@ def hear_lines(lang: Lang, mono: np.ndarray, rate: int,
     starts, in seconds; the line), by the live-voice helper. Raises RuntimeError when
     it can't, library.Cancelled once `cancel()`. Slow: off the UI thread."""
     from soundboard.online.network import net
-    from soundboard.speech.live import helper_env
-    from soundboard.speech.service import QUEUE_BLOCKS, ServiceHost
+    from soundboard.speech.realtime.live import helper_env
+    from soundboard.speech.realtime.service import QUEUE_BLOCKS, ServiceHost
     events: queue.Queue[dict] = queue.Queue()
     mod = lang.module
     host = ServiceHost(mod.resolved_command(list(lang.args)), events.put, cwd=mod.path,
@@ -362,7 +362,7 @@ def translate_sound(audio: np.ndarray, lang: Lang, ai: dict | None = None,
         pos = end
         tell(hear_to + (speak_to - hear_to) * (i + 1) / len(lines))
     if ai:
-        from soundboard.speech import soundvoice
+        from soundboard.speech.ai import soundvoice
         try:
             track = soundvoice.render(track, SR, ai["id"], float(ai.get("pitch", 0.0)),
                                       cancel=cancel,

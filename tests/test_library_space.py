@@ -9,7 +9,10 @@ from conftest import process_events
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.online.network import quality
-from soundboard.sounds import decoding, files, library, space
+from soundboard.sounds.decode import decoding
+from soundboard.sounds.soundfiles import files
+from soundboard.sounds import library
+from soundboard.sounds.storage import space
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.kit.librarysize import LimitSlider, limit_words, size_words
 from soundboard.features.sounds.library import libraryfull
@@ -229,7 +232,7 @@ def test_a_long_sound_playing_from_its_file_is_linked_too(window, monkeypatch, t
                                                          qapp):
     """A long sound plays from its file (sounds.stream), which holds the library's copy
     open: Link lets go of it, so the copy is deleted, and plays the PC's file."""
-    from soundboard.sounds import stream
+    from soundboard.sounds.decode import stream
     _full(monkeypatch, window)
     src = tmp_path / "Long.wav"
     sf.write(src, _noise(40.0), library.SR, subtype="PCM_16")

@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.bun.logowidget import LogoWidget
+from soundboard.ui.bun.brand.logowidget import LogoWidget
 from soundboard.ui.kit import toast
 from test_mainwindow import window  # noqa: F401
 

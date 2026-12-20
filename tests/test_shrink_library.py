@@ -1,4 +1,4 @@
-"""Shrink sounds I already have (soundboard.sounds.shrink): what it picks, the swap, the
+"""Shrink sounds I already have (soundboard.sounds.storage.shrink): what it picks, the swap, the
 Recycle Bin, Cancel."""
 import shutil
 import threading
@@ -8,7 +8,10 @@ import pytest
 import soundfile as sf
 
 from soundboard.online.network import quality
-from soundboard.sounds import decoding, files, library, shrink, sourceinfo
+from soundboard.sounds.decode import decoding
+from soundboard.sounds.soundfiles import files, sourceinfo
+from soundboard.sounds import library
+from soundboard.sounds.storage import shrink
 from soundboard.sounds.config import SoundMeta
 from soundboard.win import recyclebin
 

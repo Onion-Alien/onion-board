@@ -1,4 +1,4 @@
-"""The local control API (soundboard.control.remote): a real server on a free 127.0.0.1 port,
+"""The local control API (soundboard.control.api.remote): a real server on a free 127.0.0.1 port,
 driven over HTTP while the Qt event loop answers."""
 import http.client
 import json
@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from conftest import process_events
-from soundboard.control import remote
+from soundboard.control.api import remote
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 TOKEN = "test-token-123"
@@ -650,7 +650,7 @@ def test_key_names_wrap_onto_two_lines(qapp):
     # a key is narrower than a card: one line left "Sad Trom…"
     from PySide6.QtGui import QFont, QFontMetrics
 
-    from soundboard.control.keyimage import two_lines
+    from soundboard.control.api.keyimage import two_lines
     fm = QFontMetrics(QFont())
     narrow = fm.horizontalAdvance("Sad Trombone") - 1
     assert two_lines("Sad Trombone", fm, narrow) == "Sad\nTrombone"
@@ -661,7 +661,7 @@ def test_key_names_wrap_onto_two_lines(qapp):
 
 
 def test_key_image_draws_stop_random_and_the_switches_as_cards_too(qapp, window):
-    from soundboard.control import keyimage
+    from soundboard.control.api import keyimage
     w = window
     d = lambda action, **p: remote.dispatch(w, action, p)   # noqa: E731
     tag = d("status")[1]["keys"]
@@ -693,7 +693,7 @@ def test_a_keys_hotkey_shows_even_when_it_is_a_combo(qapp, monkeypatch):
     # takes under 68 % of the footer) left "Ctrl+Alt+7" off every key
     from PySide6.QtGui import QFontMetrics
 
-    from soundboard.control import keyimage
+    from soundboard.control.api import keyimage
     from soundboard.sounds.library import SoundMeta
     from soundboard.ui.kit import widgets
     from soundboard.ui.kit.controls.hotkeypick import pretty_key
@@ -726,7 +726,7 @@ def test_a_keys_hotkey_shows_even_when_it_is_a_combo(qapp, monkeypatch):
 def test_a_small_keys_length_is_drawn_bigger(qapp):
     """A 72 px key is the 96 px card drawn smaller: its length was a few pixels high.
     It grows on a small key: its ink is taller than half of a 144 px key's."""
-    from soundboard.control import keyimage
+    from soundboard.control.api import keyimage
     from soundboard.sounds.library import SoundMeta
     from soundboard.ui.kit import widgets
 

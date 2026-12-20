@@ -350,7 +350,7 @@ def _say(x: np.ndarray, voice: dict, cancel=None, progress=None) -> np.ndarray:
     ai = voice.get("ai")
     if not ai or not len(x):
         return x
-    from soundboard.speech import soundvoice
+    from soundboard.speech.ai import soundvoice
     f = bakenative.to_float(x)
     try:
         y = soundvoice.render(bakenative.mono(f), SR, ai["id"], ai.get("pitch", 0.0),

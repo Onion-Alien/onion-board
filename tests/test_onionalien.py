@@ -6,7 +6,7 @@ from PySide6.QtGui import QImage, QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.bun.onionalien import AlienNote, alien_image
+from soundboard.ui.bun.brand.onionalien import AlienNote, alien_image
 
 
 def paint(w):

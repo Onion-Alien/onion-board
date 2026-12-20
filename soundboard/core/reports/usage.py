@@ -526,7 +526,7 @@ def features_now(cfg) -> list[str]:
 
 
 def _has_midi_hotkeys(cfg) -> bool:
-    from soundboard.control import midi
+    from soundboard.control.hotkeys import midi
     if any(midi.is_midi(getattr(m, "hotkey", "") or "") for m in cfg.sounds):
         return True
     for mapping in (cfg.category_hotkeys, cfg.voice_hotkeys, cfg.tab_keys):
