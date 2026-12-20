@@ -28,6 +28,7 @@ from soundboard.ui.kit import a11y, appstate
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import Flow, UndoBar
 from soundboard.ui.kit.layout.responsive import FitWidth
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.features.voice.ai import aivoicefx
 from soundboard.features.voice.speech.speechpanel import SpeechPanel
 from soundboard.features.voice.effects.voicefxpanel import EffectRow, VoiceFxPanel
@@ -91,9 +92,19 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.chk_light.blockSignals(False)
 
     def __init__(self, engine, fx_spec: dict | None = None, speech: dict | None = None,
-                 chain: voicefx.VoiceChain | None = None):
-        """`chain`: the main window's (Clean mic runs on it too); without one, its own."""
+                 chain: voicefx.VoiceChain | None = None, steps: bool = False):
+        """`chain`: the main window's (Clean mic runs on it too); without one, its own.
+        With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, a tab's first open)."""
         super().__init__()
+        gen = self._build(engine, fx_spec, speech, chain)
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self, engine, fx_spec: dict | None, speech: dict | None,
+               chain: voicefx.VoiceChain | None):
         self.engine = engine
         self._active = None              # last is_active() sent out (active_changed)
         # the warning shown (_show_problem): its panel is made further down, but a
@@ -110,6 +121,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.board_sounds: Callable[[], list] = list
         self.modules = mods.discover()
         mods.load_effects(self.modules)
+        yield
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 8, 0, 0)
@@ -216,27 +228,36 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         # (Hear it on a voice: a sample in your headphones only)
         self.fx = VoiceFxPanel({**voicefx.clean_spec(fx_spec), "enabled": False},
                                play_sample=lambda data: engine.play(
-                                   "__fx_voice_sample", data, 1.0, preview=True))
+                                   "__fx_voice_sample", data, 1.0, preview=True), steps=True)
+        yield from self.fx.build_steps
+        del self.fx.build_steps
         self.fx.changed.connect(self._fx_changed)
         self.fx.test_asked.connect(lambda on: self._test_voice(self.fx, on))
         # Edit voice's folded effect cards: "fx.<type>" in the same list
         self.fx.set_folded(k[3:] for k in self._folded if k.startswith("fx."))
         self.fx.folds_changed.connect(self._fx_folds)
         self._section("fx", self.fx, self.fx.title, self.fx.head)
+        yield
 
         # Speak another language (and the computer voice), AI voices.
         self.controller = SpeechController(engine, self.chain, lambda ev: None)
-        self.speech = SpeechPanel(self.controller, speech or {}, self.modules)
+        self.speech = SpeechPanel(self.controller, speech or {}, self.modules, steps=True)
+        yield from self.speech.build_steps
+        del self.speech.build_steps
         self.speech.changed.connect(self.speech_changed)
         self.speech.changed.connect(lambda _s: self._emit_active())   # the tab's picture
         self.speech.downloaded.connect(self._check_voices_need)   # its voice: readable yet?
         self.speech.clip_ready.connect(self.clip_ready)
         self.speech.live_changed.connect(lambda _on: self._emit_active())
         # AI voices: the live voice changer
+        yield
         from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
+        yield
         self.ai_controller = AiVoiceController(self.chain, lambda ev: None)
         saved = speech.get("ai") if isinstance(speech, dict) else None   # may be damaged
-        self.ai = AiVoicePanel(self.ai_controller, saved, self.modules, engine)
+        self.ai = AiVoicePanel(self.ai_controller, saved, self.modules, engine, steps=True)
+        yield from self.ai.build_steps
+        del self.ai.build_steps
         self.speech.ai_speaks = lambda: self.ai.is_on()
         self._voices_updated = False   # updated AI voices by itself for a language's voice
         self._check_voices_need()
@@ -267,11 +288,13 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.ai.install_started.connect(self._ai_install_started)
         self.ai.live_changed.connect(lambda on: on or self._check_voices_need())
         self.ai._event.connect(lambda _ev: self._update_bar())   # starting -> on / failed
+        yield
         self._ai_card = self._section("ai", self.ai, self.ai.title, self.ai.head)
-        net.on_change(self._ai_net_changed)
+        yield
         self.speech.live_changed.connect(self._speech_live)
         self.speech.lang_changed.connect(self._emit_active)
         self._section("speak", self.speech, self.speech.title, self.speech.head)
+        yield
         # the language's own bar, like the AI voice's, whoever speaks it
         from soundboard.features.voice.voicebar import VoiceBar
         self._reader = ""          # who speaks the language: "read", "ai", "fx" or ""
@@ -285,8 +308,10 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
             lambda code: self.speech.set_language(code) if code
             else self.speech.stop_translating())
         self._follow_offline()
+        yield
         self.custom = CustomVoices(self, self.speech.custom_title, self.speech.custom_box,
                                    self.speech.servers.check)   # the voice servers, again
+        self.destroyed.connect(self.custom.deleteLater)   # (it belongs to the window)
         self.speech.custom_wanted.connect(self._show_custom)
         # the Say bar's Read by: the voices to pick from (no AI voices tab: the dialog)
         self.speech.voices_wanted.connect(
@@ -312,6 +337,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.speech.lang_changed.connect(self._light_reader)
         self._light_reader()
         self.ai.custom_wanted.connect(lambda: self.custom.open_by(self.ai.add_tile))   # its + card
+        yield
         # Mixes: your saved mixes as cards, the last tab, there once you have one
         from soundboard.features.voice.presets.voicesetupsbar import SetupsBar
         self.setups_bar = SetupsBar(self.setups, self.current_setup, self.use_setup,
@@ -322,6 +348,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
                       end=self.setups_bar.head_tools)
         self.setups_bar.changed.connect(self._show_mixes_tab)
         self._tabs["mixes"].setVisible(bool(self.setups.setups))
+        yield
         self.show_tab(self._tab if self._tabs[self._tab].isVisibleTo(self) else "fx")
         # the last in the row of tabs, and as tall as one: it sits level with them
         self.chk_light.setFixedHeight(self._tabs["fx"].sizeHint().height())
@@ -343,11 +370,16 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.fx.design_wanted.connect(self._create_voice)
         for b in (self.btn_import_code, self.btn_export_code):
             self._tab_flow.addWidget(b)   # (centred on the tabs' line)
+        yield
         self.fx.take_code = self.take_code   # a code with an AI voice or a setup in it
+        import soundboard.features.store.storetab  # noqa: F401 - the first half of the next
+        yield
         from soundboard.features.store.storevoices import kind_name
+        yield
         self.setups_bar.share = lambda n: self.share_asked.emit(f"{kind_name('setup')}: {n}")
         self.fx.share_asked.connect(lambda n: self.share_asked.emit(f"{kind_name('fx')}: {n}"))
         outer.insertWidget(0, self.speech.say_bar)   # on top: the bottom has the mixer
+        yield
         # Keep navigation and switches above the scrolling voices in place when a
         # problem appears. The warning takes room from the scroll area, above the
         # pinned voice bars, rather than moving every control down from the top.
@@ -386,7 +418,9 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self._make_bar_controls()
         outer.addWidget(self.bar)
         for p in (self.fx, self.ai, self.speech):
+            yield
             p.show_detailed()   # the big cards, that say what each one does
+        yield
         self.fx.sound_list = lambda: [(m.id, m.name, list(m.tags)) for m in self.board_sounds()]
         self.chain.configure(self.fx.spec())
         self._update_backdrop(self.fx.spec())
@@ -400,6 +434,10 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self._meter_timer = QTimer(self)
         self._meter_timer.timeout.connect(self._meter)
         appstate.slow_in_background(self, self._meter_timer, 50)   # behind a game
+        # last, as it needs every widget here, and once now: a switch can have been
+        # flipped while the tab was still being made
+        net.on_change(self._ai_net_changed)
+        self._ai_net_changed()
 
     def showEvent(self, e):
         super().showEvent(e)

@@ -57,35 +57,32 @@ class WindowTabs(WindowParts):
         if key == "radio":
             from soundboard.features.radio.radiopanel import RadioTab
             yield
-            tab = RadioTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
-            self._home_tab(key, tab)
-            yield from tab.build_steps
-            del tab.build_steps
-            return tab
-        if key == "apps":
+            tab: Any = RadioTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
+        elif key == "apps":
             from soundboard.features.apps.appspanel import AppsTab
             yield
-            apps = AppsTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
-            self._home_tab(key, apps)
-            yield from apps.build_steps
-            del apps.build_steps
-            return apps
-        if key == "voice":
+            tab = AppsTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
+        elif key == "voice":
             from soundboard.features.voice.voicepanel import VoicePanel
             yield
-            return VoicePanel(self.engine, self.cfg.voice_fx, self.cfg.speech,
-                              chain=self.voice_chain)
-        if key == "pocket":
+            tab = VoicePanel(self.engine, self.cfg.voice_fx, self.cfg.speech,
+                             chain=self.voice_chain, steps=True)
+        elif key == "pocket":
             from soundboard.features.pocket.pockettab import PocketTab
             yield
             # (self is the MainWindow this mixin makes)
-            return PocketTab(self)  # pyright: ignore[reportArgumentType]
-        from soundboard.features.store.storetab import StoreTab
-        yield
-        return StoreTab(self.cfg, lambda path: self.impctl.import_files([path]),
-                        self._store_sample, lambda: self.setctl.open_settings("privacy"),
-                        self._save_later, self._store_link, self._voice_hooks(),
-                        self._store_link_state, self.linkbar.play_audio)
+            tab = PocketTab(self, steps=True)  # pyright: ignore[reportArgumentType]
+        else:
+            from soundboard.features.store.storetab import StoreTab
+            yield
+            tab = StoreTab(self.cfg, lambda path: self.impctl.import_files([path]),
+                           self._store_sample, lambda: self.setctl.show_settings("privacy"),
+                           self._save_later, self._store_link, self._voice_hooks(),
+                           self._store_link_state, self.linkbar.play_audio, steps=True)
+        self._home_tab(key, tab)
+        yield from tab.build_steps
+        del tab.build_steps
+        return tab
 
     def _made_tab(self, key: str) -> Any:
         """The `key` tab made ahead in steps (TabControl.load_tab), or made now."""
@@ -106,7 +103,7 @@ class WindowTabs(WindowParts):
             self._hook_live_setups("radio", r)
         else:
             r = taboff.RadioOff()
-            r.open_settings.connect(lambda: self.setctl.open_settings("privacy"))
+            r.open_settings.connect(lambda: self.setctl.show_settings("privacy"))
         r.active_changed.connect(self.tabctl._radio_live)
         if self.radio_page.indexOf(r) < 0:   # (one made ahead is in already, hidden)
             self.radio_page.addWidget(r)

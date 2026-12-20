@@ -72,7 +72,7 @@ SPLIT = [
       "_fill_more_tabs", "_add_from_more", "_go_tab", "_count_tab"]),
     ("setctl", settingscontrol.SettingsControl,
      ["open_settings", "settings_open", "close_settings", "_settings_closed", "_settings_print",
-      "_check_route_pick", "preload_dialogs", "warm_settings", "warm_triggers"]),
+      "_check_route_pick", "preload_dialogs", "show_settings"]),
     ("themectl", themecontrol.ThemeControl,
      ["apply_theme", "_apply_theme", "set_live_color", "set_theme_texture", "set_live_tab_tint",
       "_paint_logo"]),

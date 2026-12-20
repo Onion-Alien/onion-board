@@ -40,6 +40,7 @@ from soundboard.features.voice.ai.aivoicebrowser import hear_button
 from soundboard.features.voice.groupbar import GroupBar
 from soundboard.ui.kit.panels.panel import Flow, UndoBar, hint_label, section_label, steady_number
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.i18n import _, ngettext
 from soundboard.features.effects.fxcontrols import _enable
 # (callers import these from here too)
@@ -175,8 +176,20 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
 
     def __init__(self, spec: dict, store: savedvoices.Store | None = None,
-                 play_sample: Callable[[np.ndarray], object] | None = None):
+                 play_sample: Callable[[np.ndarray], object] | None = None,
+                 steps: bool = False):
+        """With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, the Voice tab's first open)."""
         super().__init__()
+        self._editor_built = False   # (first: __getattr__ and eventFilter ask it)
+        gen = self._build(spec, store, play_sample)
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self, spec: dict, store: savedvoices.Store | None,
+               play_sample: Callable[[np.ndarray], object] | None):
         # your saved voices (Fine-tune -> "Save as a voice"): their own file, see
         # soundboard.voices.savedvoices
         self.store = store if store is not None else savedvoices.Store()
@@ -218,6 +231,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         # your mic level is in the tab's status bar (features/voice/voicestatus.py), over every card
         # (to hear it: the mixer's "Hear what they hear", the one switch on every tab)
 
+        yield
         # ---- which voices show: All (under group headings), your favorites, one group
         favs = spec.get("favorites")
         self._favs: list[str] = list(favs) if isinstance(favs, list) else []
@@ -254,6 +268,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.keys: dict[str, str] = {}   # voice name -> its hotkey (the window fills it in)
         self._saved_tiles: list[VoiceTile] = []
         for name in list(voicefx.PRESETS) + [CUSTOM]:
+            yield
             if name == CUSTOM:
                 # your own mix: a + card like AI voices' Make your own voice (lit while
                 # it's on); a click turns it on and opens Edit voice
@@ -264,6 +279,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             pic = art.icon(art.voice_key(name)) or art.mystery_icon()
             b = self._make_tile(name, voicefx.shown(name), pic, VOICE_ICONS.get(name, "wave"))
             b.set_detail(fx_detail(self.effects_of(name)))
+        yield
         # the die: turns on one of the voices shown, at random. It isn't a voice itself,
         # so it never lights up and has no star; it goes after the last card
         self._shown: list[str] = []   # the voices the cards show now, in order
@@ -292,7 +308,6 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                         "for picks the effects"))
         dt.set_detail(_("An AI makes it"))
         dt.clicked.connect(self.design_wanted)
-        net.on_change(self._net_changed)   # Offline mode / the voices switch: the animals
         for c in range(self.COLS):
             grid.setColumnStretch(c, 1)
         self.bar.add_library(v, grid, lambda: self._fit_width(self.width()))
@@ -301,6 +316,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.undo_bar = UndoBar(_("Bring the voice back, as it was"))
         v.addWidget(self.undo_bar)
 
+        yield
         # ---- the voice you picked, and Edit voice (hearing it: the mixer's Hear what
         # they hear, the one switch, just below). The Voice tab pins it under
         # its scrolling cards (never scrolled out of sight); alone, it ends this panel
@@ -366,8 +382,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         v.addWidget(self.picked)
         self.picked.installEventFilter(self)   # (after its buttons: _fit_picked reads them)
 
+        yield
         # ---- the "Edit voice" window (~1,458 widgets) is built lazily in ensure_editor()
-        self._editor_built = False
         size = spec.get("panel_size")
         self._dlg_size = QSize(*size) if size else None
         self._folded_fx: set[str] = set()
@@ -398,7 +414,10 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self._mark_start()
         if self.btn_power.isChecked():   # last time's voice: on once its downloads are in
             self._held_for_download(quiet=True)
+        yield
         self._refresh()
+        # Offline mode / the voices switch: the animals (last: it needs every widget here)
+        net.on_change(self._net_changed)
 
     def ensure_editor(self):
         """Build the Edit voice dialog, its EffectRows and VoiceAdvanced on first use."""

@@ -798,7 +798,7 @@ class UpdateControl(Controller):
         page = dlg.page
         free_dialog(dlg)
         if page:
-            mw.setctl.open_settings(page)
+            mw.setctl.show_settings(page)
 
     def whats_new(self, updated: bool = False):
         """What's new in this version (whatsnew.py), if they haven't seen it: once,
@@ -839,7 +839,7 @@ class UpdateControl(Controller):
         free_dialog(dlg)
         if page:
             usage.used("whats-new-page")
-            mw.setctl.open_settings(page)
+            mw.setctl.show_settings(page)
 
     def _update_failed(self, pending: str):
         mw = self.mw

@@ -25,7 +25,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import a11y
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus, release_on_delete
-from soundboard.ui.kit.layout.steps import WAITING, finish_making
+from soundboard.ui.kit.layout.steps import WAITING, finish_making, run_for
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
@@ -218,7 +218,7 @@ class TabControl(Controller):
         off = [(k, *TABS[TAB_INDEX[k]]) for k in self._more_tab_keys()]
         self._more_added = False
         usage.used("more-tabs-opened")
-        moretabs.fill(menu, off, self._add_from_more, lambda: mw.setctl.open_settings("tabs"))
+        moretabs.fill(menu, off, self._add_from_more, lambda: mw.setctl.show_settings("tabs"))
 
     def _more_tabs_hidden(self):
         """+ More tabs closed: counted when nothing was added (a pick's triggered
@@ -256,7 +256,7 @@ class TabControl(Controller):
             act.setEnabled(False)
         menu.addSeparator()
         menu.addAction(icons.icon("settings"), _("Choose tabs in Settings"),
-                       lambda: mw.setctl.open_settings("tabs"))
+                       lambda: mw.setctl.show_settings("tabs"))
         # the key that jumps here: Ctrl+1... clash with pads' keys, so it can be changed
         menu.addSeparator()
         combo = self.tab_key(key)
@@ -552,8 +552,6 @@ class TabControl(Controller):
         mw = self.mw
         tab = yield from mw._new_tab(key)   # (on its own: nothing reaches it half-made)
         yield
-        mw._home_tab(key, tab)   # (Pocket and Store: made in one go, put there now)
-        yield
         for w in reversed(tab.findChildren(QWidget)):   # the innermost first: each
             w.ensurePolished()                          # call styles just one widget
             yield
@@ -579,17 +577,16 @@ class TabControl(Controller):
             return
         start = time.perf_counter()
         self._make_start.setdefault(key, (start, 0.0))
-        done = False
-        waiting = False
-        while not done and not waiting and time.perf_counter() - start < STEP_S:
-            try:
-                waiting = next(making) is WAITING
-            except StopIteration:
-                done = True
+        try:
+            done = run_for(making, STEP_S)
+        except Exception:   # (reported as any other) opening the tab again tries again,
+            for d in (self._making, self._make_start, self._opened_at, self.made):
+                d.pop(key, None)   # where its circle would have gone round for good
+            raise
         began, longest = self._make_start[key]
         self._make_start[key] = (began, max(longest, time.perf_counter() - start))
-        if not done:
-            QTimer.singleShot(WAIT_MS if waiting else 0, mw, lambda: self._step(key))
+        if done is not True:
+            QTimer.singleShot(WAIT_MS if done is WAITING else 0, mw, lambda: self._step(key))
             return
         self._making.pop(key, None)
         left = MIN_LOADING_S - (time.perf_counter() - self._opened_at.pop(key, 0.0))

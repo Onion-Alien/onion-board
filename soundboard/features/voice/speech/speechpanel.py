@@ -38,6 +38,8 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import bar, fold_button, hint_label, section_label
 from soundboard.ui.kit.appearance.restyled import measured, on_restyle
+from soundboard.ui.kit.layout.steps import finish
+from soundboard.ui.bun.pictures import pilotbun
 from soundboard.features.voice.livevoice import MODELS, LiveVoice
 from soundboard.features.voice.speech.speechinstall import SpeechInstalls
 from soundboard.features.voice.groupbar import GroupBar
@@ -76,8 +78,18 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
     _line_saved = Signal(object, str, str)   # its worker: audio (or None), name, error
 
     def __init__(self, controller: SpeechController, settings: dict,
-                 module_list: list[mods.ModuleInfo]):
+                 module_list: list[mods.ModuleInfo], steps: bool = False):
+        """With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, the Voice tab's first open)."""
         super().__init__()
+        gen = self._build(controller, settings, module_list)
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self, controller: SpeechController, settings: dict,
+               module_list: list[mods.ModuleInfo]):
         self.ctl = controller
         self.s = {**default_speech_settings(), **clean_settings(settings)}
         self.module = next((m for m in module_list if m.id == LIVE_MODULE and not m.error),
@@ -104,11 +116,14 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         self._voices_quiet.connect(lambda v, e: self._fill_voices(v, e, quiet=True))
         self._voice_fp: frozenset[str] | None = None   # voice tokens when last loaded
         self._warming = False         # _warm_for_a_line's start is under way
-        net.on_change(self._refresh_translation)   # Settings > Privacy's switches
+        yield
         # the live voice / translating (Start, translate_for) and the downloads and
         # installs it needs: each builds its own widgets, placed below
         self.livevoice = live = LiveVoice(self)
+        if not self.recognition_ready():   # Pilot Bun's world, beside its Install button
+            yield from pilotbun.paint_world()
         self.installs = inst = SpeechInstalls(self)
+        yield
 
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
@@ -174,6 +189,7 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         self.no_match.hide()
         cv.addWidget(self.no_match)
         v.addWidget(self.cards)
+        yield
         self._lang_ready = False   # speech recognition is in and there are languages
         # Speak in belongs to every voice on the tab (VoicePanel._sync_translate).
         # your language in, the chosen one out (through English: spoken.py).
@@ -252,6 +268,7 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         sbl.addWidget(self.lang_box)
         v.addWidget(self.settings_box)
 
+        yield
         # ---- the voice (shared by live and typed speech): set before you press Start
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
@@ -321,6 +338,7 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
                                            "spoken."))
         b_clear.clicked.connect(self.said_log.clear)
 
+        yield
         # what to install first, in its own inner area above the settings
         v.insertWidget(v.indexOf(self.settings_box), inst.missing)
         v.addWidget(inst.lbl_install)   # install / update progress
@@ -381,6 +399,7 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         # (DESIGN section 0), not under a box of past lines
         v.addLayout(lrow)
         v.addWidget(self.said_log)
+        yield
         # ---- custom voices: a TTS server on this PC, a TTS program, Piper voice packs.
         # In VoicePanel's Custom voices dialog, opened from AI voices' head
         self.custom_box = QWidget()
@@ -420,6 +439,7 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         self.lbl_custom.hide()
         ov.addWidget(self.lbl_custom)
         self.btn_opts.toggled.connect(self.opts.setVisible)
+        yield
         # ---- the Say bar (placed by VoicePanel at the top of the tab, out of the
         # crowded bottom): typing a line, then the voice's volume
         self.say_bar, row = bar()
@@ -471,6 +491,7 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         b_keep.setAccessibleName(_("Save as sound"))
         self.say_bar.installEventFilter(self)   # narrow: Save as sound goes down to its +
 
+        yield
         self.cb_voice.currentIndexChanged.connect(self._voice_picked)
         self.cb_voice.currentIndexChanged.connect(self.show_reader)
         self.show_reader()
@@ -482,7 +503,11 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         self._fill_langs()
         self.cb_lang.currentIndexChanged.connect(self._lang_picked)
         self.downloaded.connect(self._after_download)
+        yield
         inst._refresh_module()
+        # Settings > Privacy's switches (last: they need every widget here)
+        net.on_change(self._refresh_translation)
+        net.on_change(inst._net_changed)
 
         app = QGuiApplication.instance()
         if isinstance(app, QGuiApplication):

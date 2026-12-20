@@ -483,9 +483,8 @@ def test_switching_pages_hands_no_button_the_focus(qapp, win):
     win.show()
     win.tabs.setCurrentWidget(win.sounds_page)
     win.search.setFocus(Qt.FocusReason.MouseFocusReason)
-    for _ in range(2):   # the one made ahead (what the cog opens), then opened again
+    for _ in range(2):   # the one made ahead, then opened again
         win.setctl._prebuild_settings()
-        win.setctl.warm_settings()
         win.search.setFocus(Qt.FocusReason.MouseFocusReason)
         d = win.setctl.open_settings("audio")
         qapp.processEvents()

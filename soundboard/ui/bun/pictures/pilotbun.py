@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Generator
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer
@@ -35,6 +36,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.draw.bunny import H, W, draw_bunny
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit import lite
+from soundboard.ui.kit.layout.steps import finish
 
 SLOT_W, SLOT_H = 132, 104        # about Robo-Bun's size beside the AI voices install
 FPS = 30
@@ -133,12 +135,13 @@ def _noise(cells: int, seed: int) -> np.ndarray:
     return top + (bot - top) * fy
 
 
-def _fbm(cells: int, octaves: int, seed: int) -> np.ndarray:
+def _fbm(cells: int, octaves: int, seed: int) -> Generator[None, None, np.ndarray]:
     out, amp, total = np.zeros((TEX_H, TEX_W)), 1.0, 0.0
     for i in range(octaves):
         out += amp * _noise(cells * 2 ** i, seed + i)
         total += amp
         amp *= 0.5
+        yield
     return out / total
 
 
@@ -177,34 +180,50 @@ def clear_cache() -> None:
 
 def world_map() -> tuple[np.ndarray, np.ndarray]:
     """(colours with the sea in a 4th channel, clouds): painted once, on first use."""
-    if not _MAP:
-        lat = np.abs(np.linspace(90, -90, TEX_H))[:, None] * np.ones((1, TEX_W))
-        n1, n2 = _fbm(4, 5, 1), _fbm(8, 4, 7)
-        land = _mask(lambda c: True)
-        land = _smooth(0.35, 0.65, land + (n2 - 0.5) * (1 - np.abs(land - 0.5) * 2) * 0.5)
-        desert = _smooth(0.3, 0.7, _mask(lambda c: c == DESERT) + (n1 - 0.5) * 0.6)
-        ice = np.clip(_mask(lambda c: c == ICE) + _smooth(73, 80, lat) * land, 0, 1)
-        # the sea: deep, lighter over the shallows by the coasts
-        deep, mid, shallow = (np.array(c, float) for c in ((12, 38, 92), (22, 74, 150),
-                                                           (45, 140, 190)))
-        sea = deep + (mid - deep) * (n1 * 0.6)[..., None]
-        sea += (shallow - sea) * (_smooth(0, 0.5, _blur(land, 3)) * 0.8)[..., None]
-        # the land: greens, darker forest up north, then tundra; deserts; ice
-        green = np.array((58, 120, 48.0)) + np.array((34, 20, 12.0)) * n2[..., None]
-        green += (np.array((52, 86, 50.0)) - green) * _smooth(42, 58, lat)[..., None]
-        green += (np.array((128, 124, 100.0)) - green) * _smooth(60, 70, lat)[..., None]
-        sand = np.array((180, 130, 80.0)) + np.array((34, 52, 40.0)) * n2[..., None]
-        ground = green + (sand - green) * desert[..., None]
-        ground += (np.array((236, 242, 248.0)) - ground) * ice[..., None]
-        colour = sea + (ground - sea) * land[..., None]
-        floe = _smooth(76, 84, lat) * (1 - land)   # sea ice round the poles
-        colour += (np.array((225, 235, 245.0)) - colour) * floe[..., None]
-        wet = (1 - land) * (1 - floe)
-        clouds = _smooth(0.52, 0.72, _fbm(5, 6, 21) * 0.75
-                         + (0.55 + 0.25 * np.cos(np.radians(lat) * 6)) * 0.25 + 0.03)
-        _MAP["map"] = np.dstack([colour, wet]).astype(np.float32)
-        _MAP["clouds"] = (clouds * 0.95).astype(np.float32)
+    finish(paint_world())
     return _MAP["map"], _MAP["clouds"]
+
+
+def paint_world():
+    """Paint the world map, if it isn't yet, a piece at a time (kit.steps): ~0.1 s in all,
+    three times that on a slower PC."""
+    if _MAP:
+        return
+    lat = np.abs(np.linspace(90, -90, TEX_H))[:, None] * np.ones((1, TEX_W))
+    n1 = yield from _fbm(4, 5, 1)
+    n2 = yield from _fbm(8, 4, 7)
+    land = _mask(lambda c: True)
+    land = _smooth(0.35, 0.65, land + (n2 - 0.5) * (1 - np.abs(land - 0.5) * 2) * 0.5)
+    yield
+    desert = _smooth(0.3, 0.7, _mask(lambda c: c == DESERT) + (n1 - 0.5) * 0.6)
+    ice = np.clip(_mask(lambda c: c == ICE) + _smooth(73, 80, lat) * land, 0, 1)
+    yield
+    # the sea: deep, lighter over the shallows by the coasts
+    coast = _blur(land, 3)
+    yield
+    deep, mid, shallow = (np.array(c, float) for c in ((12, 38, 92), (22, 74, 150),
+                                                       (45, 140, 190)))
+    sea = deep + (mid - deep) * (n1 * 0.6)[..., None]
+    sea += (shallow - sea) * (_smooth(0, 0.5, coast) * 0.8)[..., None]
+    yield
+    # the land: greens, darker forest up north, then tundra; deserts; ice
+    green = np.array((58, 120, 48.0)) + np.array((34, 20, 12.0)) * n2[..., None]
+    green += (np.array((52, 86, 50.0)) - green) * _smooth(42, 58, lat)[..., None]
+    green += (np.array((128, 124, 100.0)) - green) * _smooth(60, 70, lat)[..., None]
+    yield
+    sand = np.array((180, 130, 80.0)) + np.array((34, 52, 40.0)) * n2[..., None]
+    ground = green + (sand - green) * desert[..., None]
+    ground += (np.array((236, 242, 248.0)) - ground) * ice[..., None]
+    yield
+    colour = sea + (ground - sea) * land[..., None]
+    floe = _smooth(76, 84, lat) * (1 - land)   # sea ice round the poles
+    colour += (np.array((225, 235, 245.0)) - colour) * floe[..., None]
+    wet = (1 - land) * (1 - floe)
+    yield
+    clouds = _smooth(0.52, 0.72, (yield from _fbm(5, 6, 21)) * 0.75
+                     + (0.55 + 0.25 * np.cos(np.radians(lat) * 6)) * 0.25 + 0.03)
+    _MAP["clouds"] = (clouds * 0.95).astype(np.float32)
+    _MAP["map"] = np.dstack([colour, wet]).astype(np.float32)
 
 
 def _sample(img: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -461,7 +480,6 @@ class PilotBunny(QWidget):
         self._timer = QTimer(self)
         self._timer.setInterval(1000 // FPS)
         self._timer.timeout.connect(self._tick)
-        world_map()   # (~0.1 s, once: now, while the app is still loading)
 
     def sizeHint(self) -> QSize:
         return QSize(SLOT_W, SLOT_H)

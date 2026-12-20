@@ -378,7 +378,7 @@ class HotkeyControl(Controller):
                                           lambda a=attr: self._quick_set_hotkey(a)), "keyboard")
         menu.addSeparator()
         icons.set_icon(menu.addAction(_("All hotkeys"),
-                                      lambda: mw.setctl.open_settings("hotkeys")),
+                                      lambda: mw.setctl.show_settings("hotkeys")),
                        "settings")
 
     def _quick_set_hotkey(self, attr: str):

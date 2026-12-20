@@ -69,7 +69,7 @@ class SpeechInstalls(QObject):
         self._voice_timer = QTimer(self)
         self._voice_timer.setInterval(3000)
         self._voice_timer.timeout.connect(self._poll_voices)
-        net.on_change(self._net_changed)   # Settings > Privacy's switches
+        # (Settings > Privacy's switches: the panel hooks _net_changed up once it's all made)
 
         # ---- under "Speak in": download it, get its Windows voice
         self.tr_row = tb = QHBoxLayout()

@@ -656,11 +656,9 @@ class Child:
         loaded = self.run_until(lambda: not w.soundctl._load_thread.is_alive(), 60)
         if self.conf.get("watch_zip") and w.triggers.needed_now():
             self.run_until(lambda: not w.triggers.pending, 30)
-        # what soundboard.core.app.main builds behind the loading screen: Settings and a
-        # spare Edit sound, then their first show (without it every Edit measured a build)
+        # a Settings and a spare Edit sound, as a board in use has (without them every
+        # Edit measured a build)
         w.setctl.preload_dialogs()
-        w.setctl.warm_settings()
-        w.setctl.warm_triggers()
         self.run_for(0.3)
         link.mark("ready", loaded=loaded, sounds=len(w.cfg.sounds),
                   watch=w.triggers.panel is not None)
@@ -693,12 +691,10 @@ class Child:
         self.foreground(True)
 
     def sc_settle(self):
-        """The start-up's work in the background through (the kept Settings' pages
-        built one at a time), then a second more."""
+        """The start-up's work in the background through, then a second more."""
         ctl = self.w.setctl
         self.foreground(True)
-        self.run_until(lambda: ctl._settings_kept is not None
-                       and not getattr(ctl, "_preload_pages", [None]), 30.0, 0.25)
+        self.run_until(lambda: ctl._settings_kept is not None, 30.0, 0.25)
         self.run_for(1.0)
 
     def sc_idle_settled(self):

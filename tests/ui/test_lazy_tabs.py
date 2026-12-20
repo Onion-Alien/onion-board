@@ -75,14 +75,15 @@ def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F8
     circle is drawn, so the circle keeps turning: in one go it held the window for
     seconds on a busy PC."""
     w = window
-    for key in ("apps", "radio"):
+    for key in w.tabctl.LAZY:
         w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
-    w.tabctl._swap_tab("apps")
+    for key in ("apps", "store", "pocket"):
+        w.tabctl._swap_tab(key)
     w.netctl._radio_follow_switch()
     turns = []
     step = w.tabctl._step
     monkeypatch.setattr(w.tabctl, "_step", lambda k: (turns.append(k), step(k)))
-    for key in ("apps", "radio"):
+    for key in w.tabctl.LAZY:
         turns.clear()
         loading = getattr(w, key)
         page = w.radio_page if key == "radio" else loading
@@ -91,6 +92,71 @@ def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F8
         _wait(lambda k=key: not isinstance(getattr(w, k), taboff.TabLoading), 15)
         assert len(turns) > 1, key
         assert w.tabs.currentIndex() == TAB_INDEX[key] and not getattr(w, key).isHidden()
+
+
+def test_every_lazy_tab_is_made_in_pieces(window):  # noqa: F811
+    """Each one's own making yields many times (the Voice tab was one piece: its circle
+    stood still for over half a second), and comes out as the whole tab."""
+    w = window
+    for key in w.tabctl.LAZY:
+        making, pieces = w._new_tab(key), 0
+        while True:
+            try:
+                next(making)
+                pieces += 1
+            except StopIteration as done:
+                tab = done.value
+                break
+        assert pieces >= 5, key
+        assert not hasattr(tab, "build_steps"), key
+        tab.shutdown()
+        tab.deleteLater()
+
+
+def test_the_window_resized_and_drawn_while_a_tab_is_made(window):  # noqa: F811
+    """Between any two pieces the half-made tab can get a resize or be drawn."""
+    w, widths = window, (640, 1180, 900, 1700)
+    w.show()
+    for key in w.tabctl.LAZY:
+        if key == "radio":
+            continue   # (its last pieces wait for the stations: the test below)
+        w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
+        for n, _piece in enumerate(w.tabctl._make_steps(key)):
+            w.resize(widths[n % 4], 720)
+            if n % 10 == 0:
+                w.grab()
+            QApplication.processEvents()
+        assert key in w.tabctl.made
+
+
+def test_a_switch_flipped_while_a_tab_is_made(window, caplog):  # noqa: F811
+    """Offline mode switched on between any two pieces of a tab: nothing reaches a widget
+    that isn't made yet, and the made tab follows it."""
+    from soundboard.online.network import net
+
+    w = window
+    try:
+        for key in ("voice", "store"):
+            on = False
+            making = w._new_tab(key)
+            while True:
+                try:
+                    next(making)
+                except StopIteration as done:
+                    tab = done.value
+                    break
+                on = not on
+                net.configure_features((), on)
+                QApplication.processEvents()
+            net.configure_features((), True)
+            QApplication.processEvents()
+            if key == "voice":
+                assert tab._tabs["ai"].isHidden() != tab.ai.ready()
+            assert "listener failed" not in caplog.text, key
+            tab.shutdown()
+            tab.deleteLater()
+    finally:
+        net.configure_features((), False)
 
 
 def test_load_tab_mid_make_finishes_it(window):  # noqa: F811

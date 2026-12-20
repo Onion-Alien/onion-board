@@ -36,6 +36,7 @@ from soundboard.features.store.members import Highlights, Submissions
 from soundboard.ui.kit.panels.panel import (CONTROL_H, beta_tag, hint_label, icon_button,
                                      section_label)
 from soundboard.ui.kit.controls.cutcombo import CutCombo
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.features.store.storefit import CARD_GAP, LIST_GAP, StoreFit
 from soundboard.features.store.storeplay import StorePlay
 from soundboard.features.store.storerow import SoundRow, count_text
@@ -101,7 +102,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                  link: Callable[[str, str, str], None] = lambda url, name, kind: None,
                  voices=None, link_state: Callable[[str], str] = lambda url: "",
                  play_file: Callable[[object, float, str, str, bool], bool]
-                 = lambda data, gain, name, key, now: False):
+                 = lambda data, gain, name, key, now: False, steps: bool = False):
+        """With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, a tab's first open)."""
         super().__init__()
         self.cfg = cfg
         self.voices = voices   # ui.storevoices.VoiceHooks: the Voices list (None: Sounds only)
@@ -148,8 +151,13 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         # store's newest, got as the app starts, so the tab and its categories show at once
         self._catalog: store.Catalog | None = None
         self._catalog_got.connect(self._on_catalog)
-        QTimer.singleShot(0, self, self._get_catalog)
+        gen = self._build()
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
 
+    def _build(self):
         # the whole tab's width, as the Sounds tab: a wide window gets more cards a row
         col = QVBoxLayout(self)
         col.setContentsMargins(0, 0, 0, 0)
@@ -198,6 +206,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.history.clicked.connect(self._show_history)
         top.addWidget(self.history)
         hv.addLayout(top)
+        yield
         # a wide tab: My submissions and Share by the title, then Sounds or Voices, the
         # search and Refresh, then every filter on one row. A narrow one puts Share and
         # the category in the toolbar, on two rows, so the card fits the smallest window
@@ -207,7 +216,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         modes = QHBoxLayout(self.modes_box)
         modes.setContentsMargins(0, 0, 0, 0)
         modes.setSpacing(4)
-        if voices is not None:
+        if self.voices is not None:
             for key, text, icon in (("sounds", _("Sounds"), "sounds"),
                                     ("voices", _("Voices"), "voice")):
                 b = QPushButton(text)
@@ -228,6 +237,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._search_wait = QTimer(self, singleShot=True, interval=SEARCH_WAIT_MS)
         self._search_wait.timeout.connect(self.reload)
         self.search.textChanged.connect(lambda _t: self._search_wait.start())
+        yield
         # the sounds' categories (or the voices' kinds), each with how many
         self.cat_pick = _CatCombo()
         self.cat_pick.setAccessibleName(_("Category"))
@@ -257,6 +267,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._one_row: bool | None = None
         self._cat_short: list[str] = []   # the dropdown's names it always has room for
         self._source = ""
+        yield
         self.filters = QWidget()
         self.filters.setMinimumWidth(1)
         filters = self._filter_row = QHBoxLayout(self.filters)
@@ -293,6 +304,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.sort_pick.activated.connect(self._sort_picked)
         filters.addWidget(self.sort_pick)
         hv.addWidget(self.filters)
+        yield
         # one height for every control, so the rows and their ends line up
         for w in (self.history, self.btn_share, *self.mode_btns.values(), self.search,
                   self.cat_pick, self.sort_pick):
@@ -303,6 +315,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         col.addWidget(head)
         self._sort = "trending"   # the default (the dropdown picks Most liked)
 
+        yield
         # the list, or a message in its place (loading, nothing found, off, failed)
         self.stack = QStackedWidget()
         scroll = self.list_area = QScrollArea()
@@ -369,6 +382,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         # found or switched off, the strip and the list's top stay where they are
         self.message.hide()
         self._list.insertWidget(1, self.message)
+        yield
         # the list couldn't be had (the store's down, no connection): sad Bun says so
         from soundboard.ui.kit.dialogs import oops
         self.oops = oops.OopsPanel()
@@ -378,6 +392,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         col.addWidget(self.stack, 1)
         self.note = QLabel()   # the last action's result, for screen readers and tests
         self.note.hide()
+        # last: its answer fills the categories and the list made above
+        QTimer.singleShot(0, self, self._get_catalog)
 
     def install(self) -> str:
         """This install's store id (made, and saved, the first time)."""

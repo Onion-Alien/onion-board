@@ -439,7 +439,6 @@
 "tests/ui/test_volume_box.py": 0.2,
 "tests/ui/test_volume_popup.py": 94.5,
 "tests/ui/test_volume_wheel.py": 0.2,
-"tests/ui/test_warm_first_opens.py": 29.9,
 "tests/ui/test_weblinks.py": 0.2,
 "tests/ui/test_wheel_guard_everywhere.py": 12.5,
 "tests/ui/test_winwatch.py": 0.2,
