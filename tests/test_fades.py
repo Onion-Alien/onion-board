@@ -79,6 +79,19 @@ def test_stop_all_skips_the_fade_out():
     assert np.all(y[480:] == 0) and v.finished
 
 
+def test_stop_all_can_keep_one_playing():
+    """Stop all sounds: the computer voice's line is heard on, the sounds aren't."""
+    e = engine_with("main")
+    e.play("a", dc(), 1.0, fade_out=2.0)
+    line = e.play("tts", dc(), 0.5, mode="overlap")
+    run(e, 5)
+    e.stop_all(keep="tts")
+    y = run(e, 3)
+    assert np.allclose(y[480:], 0.25) and not line.stopping
+    e.stop_all()
+    assert np.all(run(e, 3)[480:] == 0)
+
+
 def test_pause_during_fade_in_then_resume_finishes_the_fade():
     e = engine_with("main")
     e.play("a", dc(), 1.0, fade_in=0.1)

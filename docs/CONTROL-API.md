@@ -30,7 +30,8 @@ guide* and *Copy AI prompt* buttons there help you set it up.
 | `/api/sounds[?q=&category=]` | every sound with its hotkey, categories, colour, volume, loop, press mode, plays, length, effects, look |
 | `/api/key_image?id=…[&playing=1&progress=0.5&size=144]` | the sound's pad drawn as on the board (theme, picture, name), as a PNG `data:` URL for a Stream Deck key; `look` in `/api/sounds` changes when it would. `?control=stop`, `random`, `live`, `voice`, `mic`, `hotkeys`, … (a wrong name lists them all) `[&on=1\|0&label=…&sub=…&color=#rrggbb]` draws that key as the same card (`keys` in `/api/status` changes when those would) |
 | `/api/play?name=` / `?id=` | play a sound, as pressing its pad does (with *Press a sound again to stop it* on, a second one stops it) |
-| `/api/stop[?name=]` | stop one sound, or everything |
+| `/api/stop[?name=]` | stop one sound, or everything (the radio, programs and voices too) |
+| `/api/stop_sounds` | stop every sound and empty *Up next*; the radio, programs and voices carry on |
 | `/api/pause`, `/api/random[?category=]`, `/api/last`, `/api/queue` | pause, a random sound, the last one again, the play queue |
 | `/api/status?pads=1` | also returns the PC's `pad_sort`, `paused_ids`, and opaque `library_revision` and `queue_revision` values |
 | `/api/sounds?orders=1` | returns an object with `sounds` in custom order (including `name_rank` and `newest_rank`), `categories` and `library_revision`. Refresh when the revision changes. For `plays`, sort by descending play count, keeping ties in custom order. |

@@ -294,6 +294,11 @@ def test_newer_features_endpoints(qapp, window):
     assert w.hkctl.hotkeys_on is False             # still off: the API turns them back on
     assert d(w, "hotkeys") == (200, {"hotkeys": True})
 
+    w.voice.fx.btn_power.setChecked(True)
+    assert d(w, "stop_sounds") == (200, {"stopped": "sounds"})
+    assert w.voice.fx.btn_power.isChecked()        # only /api/stop turns the voices off
+    assert d(w, "stop") == (200, {"stopped": "all"}) and not w.voice.fx.btn_power.isChecked()
+
     assert d(w, "mic_gate", on="1") == (200, {"mic_gate": True})
     assert w.cfg.mic_gate and w.engine.mic_gate
     assert d(w, "status")[1]["mic_gate"] is True   # a phone shows the switch as it is

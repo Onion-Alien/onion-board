@@ -23,6 +23,7 @@ from soundboard.core import achievements, usage
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import PRESS_MODE, lined, load_original
+from soundboard.speech.live import TTS_SID
 from soundboard.audio.shuffle import ShuffleBag
 from soundboard.ui.kit import icons, worker
 from soundboard.ui.window import sidebar
@@ -904,6 +905,23 @@ class PlaybackControl(Controller):
         self.mw.engine.stop(sid)
 
     def stop_all(self):
+        """Stop everything: the sounds, the radio, the programs and the voices."""
+        mw = self.mw
+        mw._radio_paused = None
+        self._drop_coming()
+        mw.engine.stop_all()
+        mw.radio.stop()
+        mw.apps.stop_all()
+        mw.voice.stop_all()   # the voice changer and the other voices go off too
+
+    def stop_sounds(self):
+        """Stop all sounds: what's playing, queued or about to start. The radio, the
+        programs and the voices (a line being said too) carry on."""
+        self._drop_coming()
+        self.mw.engine.stop_all(keep=TTS_SID)
+
+    def _drop_coming(self):
+        """Nothing starts by itself after a Stop all: autoplay, the queue, waits."""
         mw = self.mw
         if run := getattr(mw.autoplay, "run", None):
             run.stop_all()
@@ -912,17 +930,12 @@ class PlaybackControl(Controller):
         self._wanted.clear()
         self._wanted_now.clear()
         self._wanted_seek.clear()
-        mw._radio_paused = None
         self._queue.clear()
         self._say_queue()
         mw.linkbar.drop_up_next()
         for sid in list(self._waiting):
             self._cancel_waiting(sid)
-        mw.engine.stop_all()
-        mw.radio.stop()
-        mw.apps.stop_all()
         mw.triggers.cancel_pending()
-        mw.voice.stop_all()   # the voice changer and the other voices go off too
         # Repeat stays on (only its button turns it off): the next song started loops
         self._repeat_sid, self._repeat_seen = None, False
 

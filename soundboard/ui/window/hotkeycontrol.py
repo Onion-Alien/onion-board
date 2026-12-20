@@ -400,6 +400,8 @@ class HotkeyControl(Controller):
             return
         if action == "__stop__":
             mw.playctl.stop_all()
+        elif action == "__stopsounds__":
+            mw.playctl.stop_sounds()
         elif action == "__last__":
             mw.playctl.play_last()
         elif action in ("__nextcat__", "__prevcat__"):

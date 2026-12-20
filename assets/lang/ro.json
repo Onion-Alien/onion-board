@@ -6144,5 +6144,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Lasă sunetele să pornească singure: amestecate, după un program sau după un eveniment. Are propria filă.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Setările microfonului pot înregistra 5 secunde din microfonul tău și le pot reda înainte și după modificări.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Fișierele MP3 mici nu mai au scurte goluri de liniște, iar o blocare la Microfon curat și o fereastră de fișiere care îngheța au fost reparate.",
-  "Song info goes inside the file": "Informațiile melodiei sunt în fișier"
+  "Song info goes inside the file": "Informațiile melodiei sunt în fișier",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Oprește toate sunetele și golește Urmează. Radioul, programele și vocile tale continuă."
 }
