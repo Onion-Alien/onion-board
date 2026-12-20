@@ -26,8 +26,13 @@ NAMES = re.compile(r"\b(livefx|LivePitch|stereopitch|stereoparts|mixlegacy|engin
                    r"bakelegacy|ReferenceMix|ReferencePump)\b")
 
 
+def there(path):
+    """A file, or a folder with a module in it: git leaves a moved folder's __pycache__."""
+    return path.is_file() or any(path.rglob("*.py"))
+
+
 def test_the_python_audio_maths_stays_gone():
-    back = [p for p in GONE if (ROOT / p).exists()]
+    back = [p for p in GONE if there(ROOT / p)]
     assert not back, f"{MESSAGE}: {back}"
 
 
