@@ -1,7 +1,12 @@
 -r requirements.in
 pytest==9.1.1
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
 pytest-rerunfailures==16.7
 ruff==0.17.6
 pyright==1.1.414
 pyinstaller==6.22.3
+# Only Windows needs these (pytest and pyinstaller pull them in there). Named here so
+# that Dependabot, which rebuilds requirements-dev.txt on Linux, doesn't drop them.
+colorama==0.4.6
+pefile==2024.8.26
+pywin32-ctypes==0.2.3
