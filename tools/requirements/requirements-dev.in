@@ -2,7 +2,7 @@
 pytest==9.1.1
 pytest-xdist==3.9.0
 pytest-rerunfailures==16.7
-ruff==0.17.6
+ruff==0.17.7
 pyright==1.1.414
 pyinstaller==6.22.3
 # Only Windows needs these (pytest and pyinstaller pull them in there). Named here so
