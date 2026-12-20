@@ -49,6 +49,7 @@ def nat():
     n.params(SEND, send_params())
     yield n
     n.mic_stop()
+    n.mic_level(None)   # (the pump keeps it: left on, the next test's voice is levelled)
     n.close()
 
 
