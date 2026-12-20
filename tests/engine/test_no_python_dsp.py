@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 APP = [p for top in ("engine", "soundboard") for p in (ROOT / top).rglob("*.py")]
 MESSAGE = "audio maths lives in engine/native/ (C++); don't add Python DSP"
 

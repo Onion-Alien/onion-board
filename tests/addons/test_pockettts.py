@@ -1,6 +1,6 @@
 """Pocket TTS: computer voices made from a short clip (soundboard.addons.pockettts,
 soundboard.speech.voices.pocketttsvoices, features/voice/speech/pocketttssection.py,
-modules/pocket-tts).
+addons/pocket-tts).
 
 No network and no model: a local zip stands in for GitHub, and a tiny fake engine for
 the add-on's engine.py. The real engine's line protocol is checked with a fake model."""
@@ -21,8 +21,8 @@ from soundboard.addons import modules, pockettts
 from soundboard.core.upkeep import updates
 from soundboard.speech.voices import customvoices, pocketttsvoices as clips
 
-ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((ROOT / "modules" / "pocket-tts" / "module.json").read_text("utf-8"))
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = json.loads((ROOT / "addons" / "pocket-tts" / "module.json").read_text("utf-8"))
 
 
 def _zip(tmp_path, manifest=MANIFEST):
@@ -67,7 +67,7 @@ def test_a_local_zip_installs(app_dir, monkeypatch):
 
 
 def test_the_source_trees_copy_is_not_an_install(app_dir):
-    assert (ROOT / "modules" / "pocket-tts" / "engine.py").is_file()
+    assert (ROOT / "addons" / "pocket-tts" / "engine.py").is_file()
     assert pockettts.installed() is None        # only %APPDATA%'s modules folder counts
     assert clips.engine_command() is None
 
@@ -189,7 +189,7 @@ def test_no_add_on_says_how_to_get_it():
 
 def _engine_module():
     spec = importlib.util.spec_from_file_location(
-        "pocket_tts_engine", ROOT / "modules" / "pocket-tts" / "engine.py")
+        "pocket_tts_engine", ROOT / "addons" / "pocket-tts" / "engine.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

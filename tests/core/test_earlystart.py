@@ -13,7 +13,7 @@ import pytest
 
 from soundboard.core.startup import earlystart
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 # one copy of the app as far as main.py's early loading screen: what it shows, and whether
 # app.py's heavy imports had to come first. It holds the lock until stdin closes.

@@ -2173,7 +2173,7 @@ def test_resume_command_finds_source_entry_point(monkeypatch):
     from pathlib import Path
 
     monkeypatch.delattr(sys, "frozen", raising=False)
-    entry = Path(__file__).resolve().parents[1] / "main.py"
+    entry = Path(__file__).resolve().parents[2] / "main.py"
     assert entry.is_file()
     assert cablestep.launch_command().endswith(f' "{entry}"')
     monkeypatch.setattr(sys, "frozen", True, raising=False)

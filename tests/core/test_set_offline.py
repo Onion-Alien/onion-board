@@ -63,7 +63,7 @@ def test_a_failed_save_is_reported(cli, monkeypatch):
 
 def test_the_installer_wires_it_up():
     """The .iss can't run here: at least keep its offline wiring from going missing."""
-    iss = Path(__file__).parent.parent / "installer" / "OnionBoard.iss"
+    iss = Path(__file__).parent.parent.parent / "packaging" / "installer" / "OnionBoard.iss"
     iss = iss.read_text(encoding="utf-8")
     assert "--set-offline" in iss
     assert "{param:OFFLINE|0}" in iss

@@ -8,7 +8,7 @@ import pytest
 
 import soundboard
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
 import version_info as vi  # noqa: E402
 

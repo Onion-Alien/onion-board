@@ -15,7 +15,7 @@ from soundboard.core.upkeep import updates
 from soundboard.speech.voices import customvoices, voicecatalog as vc
 from tests.conftest import process_events
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _builder():
@@ -349,7 +349,7 @@ def test_both_lists_come_and_kokoro_missing_keeps_piper(app_dir, monkeypatch):
 
 def _reader():
     spec = importlib.util.spec_from_file_location(
-        "ai_reader_k", ROOT / "modules" / "ai-voices" / "reader.py")
+        "ai_reader_k", ROOT / "addons" / "ai-voices" / "reader.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

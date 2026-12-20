@@ -277,7 +277,7 @@ def test_ai_voice_model_download_goes_through_the_relay(sites, socks, tmp_path):
     import subprocess
     import sys
     from pathlib import Path
-    src = Path(__file__).resolve().parent.parent / "modules" / "ai-voices"
+    src = Path(__file__).resolve().parent.parent.parent / "addons" / "ai-voices"
     for name in ("helper.py", "protocol.py"):
         shutil.copy(src / name, tmp_path / name)
     # https, as voices.json requires: the TLS handshake fails against the plain test

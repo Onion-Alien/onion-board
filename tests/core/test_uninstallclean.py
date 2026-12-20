@@ -91,6 +91,6 @@ def test_a_turned_down_prompt_says_what_stayed(pc, monkeypatch):
 def test_main_runs_it_before_the_app(monkeypatch):
     """main.py hands the flag over before the breadcrumb and logging, which write into
     the folder being deleted."""
-    text = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[2] / "main.py").read_text(encoding="utf-8")
     assert text.index('["--uninstall-cleanup"]') < text.index("bootmark")
     assert uc.FLAG == "--uninstall-cleanup"

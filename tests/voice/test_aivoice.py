@@ -17,8 +17,8 @@ from soundboard.speech.ai.aivoice import AiVoiceController, TalkGate, VoiceSourc
 from engine.dsp.voicefx import VoiceChain
 from tests.conftest import process_events
 
-ROOT = Path(__file__).resolve().parent.parent
-ADDON = ROOT / "modules" / "ai-voices"
+ROOT = Path(__file__).resolve().parent.parent.parent
+ADDON = ROOT / "addons" / "ai-voices"
 RATE = 48000
 BLOCK = 480
 
@@ -45,7 +45,7 @@ def noise(sec, amp, seed=0):
 def test_addon_ships_the_apps_protocol_and_valid_voices():
     app = (ROOT / "soundboard" / "speech" / "realtime" / "protocol.py").read_bytes()
     assert (ADDON / "protocol.py").read_bytes() == app
-    (info,) = [m for m in modules.discover([ROOT / "modules"]) if m.id == "ai-voices"]
+    (info,) = [m for m in modules.discover([ROOT / "addons"]) if m.id == "ai-voices"]
     assert not info.error and info.kind == "service" and "ai-voice" in info.provides
     data = json.loads((ADDON / "voices.json").read_text(encoding="utf-8"))
     ids = [v["id"] for v in data["voices"]]

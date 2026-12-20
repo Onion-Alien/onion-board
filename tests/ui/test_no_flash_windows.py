@@ -16,7 +16,7 @@ from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import Config
 from soundboard.ui.window import mainwindow
 
-ROOT = Path(__file__).resolve().parent.parent / "soundboard"
+ROOT = Path(__file__).resolve().parent.parent.parent / "soundboard"
 ADOPT = {"addWidget", "insertWidget", "setWidget", "addTab", "insertTab", "addRow",
          "setCentralWidget", "setCornerWidget", "setCellWidget", "addPermanentWidget"}
 NEST = {"addLayout", "insertLayout"}

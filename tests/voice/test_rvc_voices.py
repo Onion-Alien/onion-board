@@ -14,8 +14,8 @@ from soundboard.speech.ai import aivoiceimport as imp
 from soundboard.speech.ai import rvcvoices
 from tests.conftest import process_events
 
-ROOT = Path(__file__).resolve().parent.parent
-CONVERTER = ROOT / "modules" / "voice-import"
+ROOT = Path(__file__).resolve().parent.parent.parent
+CONVERTER = ROOT / "addons" / "voice-import"
 
 
 def pth(folder: Path, name="My_Voice_e200_s4000.pth", head=b"PK") -> Path:

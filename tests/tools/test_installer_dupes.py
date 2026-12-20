@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path, PureWindowsPath
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
 import installer_dupes as dupes  # noqa: E402
 
@@ -95,7 +95,7 @@ def test_no_copies_writes_an_empty_list(tmp_path):
 
 def test_the_installer_includes_the_list_before_the_folder_entry():
     bs = "\\"
-    iss = (ROOT / "installer" / "OnionBoard.iss").read_text("utf-8")
+    iss = (ROOT / "packaging" / "installer" / "OnionBoard.iss").read_text("utf-8")
     files = iss[iss.index("[Files]"):iss.index("[Icons]")]
     inc = files.index(f'#include "..{bs}build{bs}installer{bs}dupes.iss"')
     folder = files.index(f'Source: "{dupes.SOURCE}{bs}*"')

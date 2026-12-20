@@ -11,7 +11,7 @@ import pytest
 import soundboard
 from soundboard.online.network import net
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 PROBE = ("import os, sys; sys.path.insert(0, {root!r}); import {mod}; import numpy; "
          "print(os.environ.get('OPENBLAS_NUM_THREADS'), os.environ.get('{mark}'))")
 

@@ -16,8 +16,8 @@ from conftest import process_events
 from soundboard.addons import clipaddon, modules
 from soundboard.speech.ai import clipvoices, soundvoice
 
-ROOT = Path(__file__).resolve().parent.parent
-ADDON = ROOT / "modules" / "clip-voices"
+ROOT = Path(__file__).resolve().parent.parent.parent
+ADDON = ROOT / "addons" / "clip-voices"
 SR = 48000
 
 

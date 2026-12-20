@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def test_no_test_calls_monkeypatch_undo():
-    here = Path(__file__).parent
+    here = Path(__file__).parent.parent
     bad = [f"{p.name}:{n}" for p in sorted(here.rglob("*.py")) if p.name != Path(__file__).name
            for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
            if "monkeypatch.undo()" in line]

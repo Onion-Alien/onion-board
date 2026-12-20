@@ -7,7 +7,7 @@ from pathlib import Path
 from soundboard.ui.kit.appearance import theme
 from soundboard.style import KIT_VERSION, bunnyfit, hooks, owl, palettes
 
-KIT = Path(__file__).resolve().parent.parent / "soundboard" / "style"
+KIT = Path(__file__).resolve().parent.parent.parent / "soundboard" / "style"
 
 
 def test_kit_imports_nothing_from_the_app():

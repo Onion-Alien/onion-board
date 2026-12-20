@@ -57,5 +57,5 @@ assert a.next_time(datetime(2024, 1, 1)) == datetime(2024, 1, 1, 9, 30)
 assert a.to_raw()["times"] == ["09:30"]
 assert schedule.clock("09:30") == (9, 30)
 """
-    subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1],
+    subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[2],
                    check=True, timeout=30)

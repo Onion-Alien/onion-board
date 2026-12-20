@@ -8,7 +8,7 @@ import pytest
 from engine.sim import chatsim, codecsim, proxsim, realproc
 from engine.sim.codecsim import PROFILES, analyze, pink_noise
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "voicetests"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "voicetests"))
 
 SR = 48000
 

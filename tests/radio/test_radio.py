@@ -875,7 +875,7 @@ def test_a_directory_let_go_of_before_its_replies_are_freed_is_freed_once(tmp_pa
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
     r = subprocess.run([sys.executable, "-c", LET_GO_IN_REPLY, str(tmp_path), dead_base()], env=env,
                        capture_output=True, text=True, timeout=60,
-                       cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+                       cwd=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     assert r.returncode == 0 and r.stdout.strip() == "ok", (r.returncode, r.stderr[-2000:])
 
 

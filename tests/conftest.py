@@ -14,6 +14,17 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# The test files sit in folders by area (tests/engine, tests/ui, ...) and import each other and
+# the helpers in this folder by their bare name (`from test_mainwindow import window`): every
+# folder goes on sys.path here, before a test file is imported. After the repo root and the
+# standard library, so a folder named like a real package (tests/engine, tests/site) can
+# never stand in for it. golden/ holds data, not code.
+for _area in sorted(Path(__file__).resolve().parent.iterdir()):
+    if _area.is_dir() and _area.name not in ("golden", "__pycache__"):
+        if str(_area) in sys.path:
+            continue
+        sys.path.append(str(_area))
+
 # Off Windows (Linux, macOS) Windows' registry and DLLs are stood in for, so the app
 # imports, and tests marked `windows` are skipped (tests/offwindows.py).
 import offwindows  # noqa: E402

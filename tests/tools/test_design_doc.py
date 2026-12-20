@@ -5,7 +5,7 @@ from pathlib import Path
 
 from soundboard.ui.kit.appearance import theme
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 DOC = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
 

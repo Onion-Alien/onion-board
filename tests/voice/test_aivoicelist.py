@@ -11,8 +11,8 @@ from soundboard.addons import modules
 from soundboard.speech.ai import aipreview
 from soundboard.speech.ai import aivoicelist as avl
 
-ROOT = Path(__file__).resolve().parent.parent
-ADDON = ROOT / "modules" / "ai-voices"
+ROOT = Path(__file__).resolve().parent.parent.parent
+ADDON = ROOT / "addons" / "ai-voices"
 
 
 def addon_copy(tmp_path, speakers=None) -> Path:

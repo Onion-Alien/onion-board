@@ -24,7 +24,7 @@ SID2 = "S-1-5-21-1111111111-2222222222-3333333333-1002"
 ENTRA = "S-1-12-1-1234567890-1234567890-1234567890-1234567890"   # work / school account
 REAL_ELEVATED = dm._elevated   # (the conftest guard replaces it in every test)
 REAL_SCHTASKS = mh._schtasks   # (so is this)
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 # HELPER_VERSION and the admin code it stands for: change one, change the other
 ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4c620",

@@ -41,7 +41,7 @@ def test_first_start_says_who_invited_them(window, monkeypatch, tmp_path):  # no
 def test_installer_reads_a_name_in_any_script():
     # Inno's script Copy and Trim turn letters outside the Windows code page into '?':
     # a friend invited by "Ник" got no greeting at all
-    root = Path(__file__).resolve().parent.parent
-    iss = (root / "installer" / "OnionBoard.iss").read_text("utf-8")
+    root = Path(__file__).resolve().parent.parent.parent
+    iss = (root / "packaging" / "installer" / "OnionBoard.iss").read_text("utf-8")
     body = re.search(r"^function InviteName: String;$(.*?)^end;$", iss, re.S | re.M).group(1)
     assert not re.search(r"\b(Copy|Trim)\s*\(", body, re.I)

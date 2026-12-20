@@ -11,7 +11,7 @@ import pytest
 
 from soundboard.core.app import restart_cmdline
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def test_frozen_keeps_args_but_drops_the_one_off_ones():
@@ -80,5 +80,5 @@ def test_priority_really_rises_and_stays_off_what_the_app_starts():
                 "print(k.GetPriorityClass(k.GetCurrentProcess()))")])
     """)
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60,
-                         cwd=Path(__file__).resolve().parent.parent)
+                         cwd=Path(__file__).resolve().parent.parent.parent)
     assert out.stdout.split() == ["32768", "32"], out.stderr   # above normal; child at normal

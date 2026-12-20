@@ -24,7 +24,7 @@ from soundboard.online.network import net, tor
 from soundboard.online.youtube import ytdl
 from test_net_leaks import NAMES, REAL_GET, Sites   # imported before conftest stubs updates
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent   # tests/: faketor.py is there
 PT = {"pluggableTransports": {
           "lyrebird": "ClientTransportPlugin meek_lite,obfs4 exec ${pt_path}lyrebird.exe",
           "snowflake": "ClientTransportPlugin snowflake exec ${pt_path}lyrebird.exe"},

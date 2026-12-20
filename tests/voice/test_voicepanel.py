@@ -2766,7 +2766,7 @@ def test_clicking_the_lit_voice_again_turns_the_voice_changer_off(panel):
 
 def test_use_less_cpu_asks_for_the_small_speech_model_if_it_is_there(panel):
     """With Use less CPU the helper is told it may use tiny.en in place of base.en
-    (it does only when that's downloaded already: modules/live-voice --lighter)."""
+    (it does only when that's downloaded already: addons/live-voice --lighter)."""
     from engine.dsp import voicefx
     p, _ = panel
     lv = p.speech.livevoice

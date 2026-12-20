@@ -120,7 +120,7 @@ def test_every_dialog_window_is_watched():
     frameless, and Settings is a page in the main window)."""
     import ast
     from pathlib import Path
-    root = Path(__file__).resolve().parent.parent / "soundboard"
+    root = Path(__file__).resolve().parent.parent.parent / "soundboard"
     exempt = {"SettingsDialog"}
     missing = []
     for path in root.rglob("*.py"):

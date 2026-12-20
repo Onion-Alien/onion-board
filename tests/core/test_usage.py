@@ -1446,7 +1446,7 @@ def test_addon_installs_are_counted_by_a_fixed_name(monkeypatch):
 
     from soundboard.addons import modules
     import soundboard
-    shipped = Path(soundboard.__file__).parent.parent / "modules"
+    shipped = Path(soundboard.__file__).parent.parent / "addons"
     with_steps = {m.id for m in modules.discover([shipped]) if m.install_steps}
     assert with_steps and with_steps <= set(usage.ADDONS)
     seen = []

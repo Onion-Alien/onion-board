@@ -3,8 +3,8 @@ which gives freed memory back to Windows, beside what PyInstaller's own one asks
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = ROOT / "installer" / "onionboard.manifest"
+ROOT = Path(__file__).resolve().parent.parent.parent
+MANIFEST = ROOT / "packaging" / "installer" / "onionboard.manifest"
 V3 = "{urn:schemas-microsoft-com:asm.v3}"
 
 

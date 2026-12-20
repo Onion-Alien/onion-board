@@ -56,7 +56,7 @@ def test_every_one_off_command_leaves_no_breadcrumb():
 
     from soundboard.core import app
     assert list(app.ONE_OFF_COMMANDS) == list(bootmark.ONE_OFF)
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent.parent.parent
     assert "bootmark.ONE_OFF" in (root / "main.py").read_text(encoding="utf-8")
     # nothing else in main() looks at a "--flag" before the breadcrumb is cleared, however
     # it's written (a one-off command there would leave a breadcrumb behind)
@@ -91,7 +91,7 @@ def _run_main(monkeypatch, tmp_path, argv, app_module):
     monkeypatch.setitem(sys.modules, "soundboard.core.app", app_module)
     started = []
     monkeypatch.setattr(bootmark, "start", lambda *a, **k: started.append(a))
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent.parent.parent
     runpy.run_path(str(root / "main.py"), run_name="__main__")
     return started
 
@@ -139,7 +139,7 @@ def test_files_replaced_while_it_loads_quit_quietly_too(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "executable", str(tmp_path / "OnionBoard.exe"))
     monkeypatch.setattr(sys, "argv", ["OnionBoard.exe"])
     monkeypatch.setitem(sys.modules, "soundboard.core.app", Half("soundboard.core.app"))
-    main_py = str(Path(__file__).resolve().parent.parent / "main.py")
+    main_py = str(Path(__file__).resolve().parent.parent.parent / "main.py")
     with pytest.raises(SystemExit) as out:
         runpy.run_path(main_py, run_name="__main__")
     assert out.value.code == 0
@@ -151,8 +151,8 @@ def test_files_replaced_while_it_loads_quit_quietly_too(monkeypatch, tmp_path):
 
 def test_the_installer_marks_the_files_and_clears_it_before_opening_the_app():
     from pathlib import Path
-    iss = (Path(__file__).resolve().parent.parent / "installer" / "OnionBoard.iss"
-           ).read_text(encoding="utf-8")
+    iss = (Path(__file__).resolve().parent.parent.parent / "packaging" / "installer"
+           / "OnionBoard.iss").read_text(encoding="utf-8")
     assert "{app}" + chr(92) + bootmark.INSTALLING in iss
     steps = iss[iss.index("procedure CurStepChanged"):]
     assert steps.index("StartInstallingMark") < steps.index("CheckInternalNotInUse")
@@ -168,8 +168,8 @@ def test_the_uninstaller_removes_the_app_folder_the_mark_made():
     # StartInstallingMark makes {app} itself (ForceDirectories), so Setup finds it there
     # and only removes it on uninstall when told to: an empty folder stayed behind
     from pathlib import Path
-    iss = (Path(__file__).resolve().parent.parent / "installer" / "OnionBoard.iss"
-           ).read_text(encoding="utf-8")
+    iss = (Path(__file__).resolve().parent.parent.parent / "packaging" / "installer"
+           / "OnionBoard.iss").read_text(encoding="utf-8")
     mark = iss[iss.index("procedure StartInstallingMark"):]
     assert "ForceDirectories(ExpandConstant('{app}'))" in mark[:mark.index("\nend;\n")]
     dirs = iss[iss.index("\n[Dirs]\n") + 1:]
@@ -194,7 +194,7 @@ def test_the_check_comes_before_anything_a_half_copied_install_can_fail(monkeypa
     monkeypatch.setitem(sys.modules, "soundboard.core.startup.bootmark", None)  # importing it fails
     monkeypatch.delattr(soundboard, "bootmark", raising=False)
     (tmp_path / bootmark.INSTALLING).write_text("setup", encoding="utf-8")
-    main_py = str(Path(__file__).resolve().parent.parent / "main.py")
+    main_py = str(Path(__file__).resolve().parent.parent.parent / "main.py")
     with pytest.raises(SystemExit) as out:
         runpy.run_path(main_py, run_name="__main__")
     assert out.value.code == 0
@@ -223,8 +223,8 @@ def test_the_installer_copies_python_first_and_the_exe_last_moving_the_old_aside
     (Windows allows that while it runs) after closing what runs from {app}."""
     from pathlib import Path
     bs = chr(92)
-    iss = (Path(__file__).resolve().parent.parent / "installer" / "OnionBoard.iss"
-           ).read_text(encoding="utf-8")
+    iss = (Path(__file__).resolve().parent.parent.parent / "packaging" / "installer"
+           / "OnionBoard.iss").read_text(encoding="utf-8")
     files = iss[iss.index("[Files]"):iss.index("[Icons]")]
     lines = [ln for ln in files.splitlines() if ln.startswith("Source:") and "dist" in ln]
     first, rest, last = lines[:3], lines[3], lines[-1]
@@ -262,7 +262,7 @@ def test_stepping_aside_for_the_installer_takes_the_breadcrumb_away():
     """main.py quits on its own when the installer is replacing the files mid-import:
     a normal end, so it must not leave the breadcrumb for the next start to count."""
     from pathlib import Path
-    src = (Path(__file__).resolve().parent.parent / "main.py").read_text(encoding="utf-8")
+    src = (Path(__file__).resolve().parent.parent.parent / "main.py").read_text(encoding="utf-8")
     after = src[src.index("except Exception as exc:"):]
     block = after[:after.index("raise")]
     assert "bootmark.clear()" in block
@@ -340,7 +340,7 @@ def test_no_faulthandler_watchdog_in_the_app():
     """dump_traceback_later's watchdog reads running threads' frames unlocked (see
     above): the app's own threads take stacks with sys._current_frames() instead."""
     from pathlib import Path
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent.parent.parent
     users = [str(p.relative_to(root)) for p in [root / "main.py",
                                                *(root / "engine").rglob("*.py"),
                                                *(root / "soundboard").rglob("*.py")]
@@ -508,7 +508,7 @@ def test_odd_stage_or_error_text_is_never_read_out(tmp_path):
 def test_main_py_writes_down_an_error_that_ends_the_start():
     """main.py hands a start's escaping error to bootmark.failed, then re-raises it."""
     from pathlib import Path
-    text = (Path(__file__).resolve().parent.parent / "main.py").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parent.parent.parent / "main.py").read_text(encoding="utf-8")
     assert text.count("bootmark.failed(exc)") == 2
     assert text.index("try:") < text.index("earlystart.show(")
 

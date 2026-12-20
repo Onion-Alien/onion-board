@@ -20,8 +20,8 @@ from soundboard.speech.realtime.live import SpeechController
 from soundboard.speech.realtime.service import ServiceHost
 from engine.dsp.voicefx import VoiceChain
 
-ROOT = Path(__file__).resolve().parent.parent
-LIVE = ROOT / "modules" / "live-voice"
+ROOT = Path(__file__).resolve().parent.parent.parent
+LIVE = ROOT / "addons" / "live-voice"
 
 
 def wait_for(cond, timeout=30.0):
@@ -136,7 +136,7 @@ def test_effects_module_registers_and_a_broken_one_is_contained(tmp_path, monkey
 
 
 def test_repo_modules_are_valid():
-    infos = {m.id: m for m in modules.discover([ROOT / "modules"])}
+    infos = {m.id: m for m in modules.discover([ROOT / "addons"])}
     assert {"live-voice", "retro-fx"} <= set(infos)
     assert not any(m.error for m in infos.values())
     modules.load_effects(list(infos.values()))
@@ -1002,14 +1002,14 @@ LANGS = {"zh", "es", "fr", "de", "ru", "it", "pt-PT", "pt-BR", "nl", "sk", "sl",
 
 
 def test_repo_ships_the_translation_addons_not_downloaded():
-    infos = [m for m in modules.discover([ROOT / "modules"]) if m.kind == "translation"]
+    infos = [m for m in modules.discover([ROOT / "addons"]) if m.kind == "translation"]
     assert {m.language for m in infos} == LANGS
     for m in infos:
         assert not m.error and m.language_name and m.credits
         assert "CC0" in m.credits or "CC BY" in m.credits, m.id   # every model names its licence
         assert m.download["url"].startswith("https://") and m.download["bytes"] > 1e6
         assert not m.installed          # nothing is fetched until the user asks
-    assert not list((ROOT / "modules").glob("translate-*/model"))
+    assert not list((ROOT / "addons").glob("translate-*/model"))
 
 
 def test_every_speak_language_has_a_name_in_every_app_language():
@@ -1343,7 +1343,7 @@ def test_a_saved_language_that_was_removed_turns_translating_off(qapp, monkeypat
                                           "translate_on": True})
     try:
         speech = panel.speech
-        speech.set_modules(modules.discover([ROOT / "modules"]))
+        speech.set_modules(modules.discover([ROOT / "addons"]))
         assert speech.cb_lang.findData("id") == -1 and "id" not in speech._tile
         assert not speech.cb_lang.currentData() and speech.translating() is None
         speech._switch_clicked(True)                  # the ON switch asks for a language

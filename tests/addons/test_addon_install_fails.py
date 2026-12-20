@@ -17,7 +17,7 @@ from soundboard.core.reports import usage
 from soundboard.online.network import net, netrelay
 from soundboard.online.tools import pyget
 
-LIVE = Path(__file__).resolve().parent.parent / "modules" / "live-voice"
+LIVE = Path(__file__).resolve().parent.parent.parent / "addons" / "live-voice"
 PY = sys.executable
 FAIL = "import sys; sys.exit(1)"
 MAKE_VENV = ("import pathlib, sys; p = pathlib.Path('.venv/Scripts'); "

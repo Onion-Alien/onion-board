@@ -145,7 +145,7 @@ def test_a_sound_is_made_in_the_ai_voice_first_and_cancel_puts_it_back(
 
 
 # ---------------------------------------------------------------- a setup's language
-LIVE = Path(__file__).resolve().parent.parent / "modules" / "live-voice"
+LIVE = Path(__file__).resolve().parent.parent.parent / "addons" / "live-voice"
 
 
 class FakeTTS:

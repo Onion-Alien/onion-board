@@ -155,7 +155,7 @@ def test_extract_finds_texts_plurals_and_a_shadowed_translator(tmp_path):
     from pathlib import Path
     spec = importlib.util.spec_from_file_location(
         "i18n_extract",
-        Path(__file__).resolve().parent.parent / "scripts" / "checks" / "i18n_extract.py")
+        Path(__file__).resolve().parent.parent.parent / "scripts" / "checks" / "i18n_extract.py")
     ex = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ex)
     src = tmp_path / "pkg"
@@ -182,7 +182,7 @@ def test_the_app_source_has_no_shadowed_translator():
     from pathlib import Path
     spec = importlib.util.spec_from_file_location(
         "i18n_extract",
-        Path(__file__).resolve().parent.parent / "scripts" / "checks" / "i18n_extract.py")
+        Path(__file__).resolve().parent.parent.parent / "scripts" / "checks" / "i18n_extract.py")
     ex = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ex)
     _texts, _plural, problems = ex.scan()
@@ -269,7 +269,7 @@ def test_modules_imported_before_the_language_is_picked_translate_on_use():
     import subprocess
     import sys
     from pathlib import Path
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent.parent.parent
     tree = ast.parse((root / "soundboard" / "core" / "app.py").read_text(encoding="utf-8"))
     main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
     startup = next(n.lineno for n in ast.walk(main) if isinstance(n, ast.Call)
@@ -362,7 +362,7 @@ def extract_script():
     from pathlib import Path
     spec = importlib.util.spec_from_file_location(
         "i18n_extract",
-        Path(__file__).resolve().parent.parent / "scripts" / "checks" / "i18n_extract.py")
+        Path(__file__).resolve().parent.parent.parent / "scripts" / "checks" / "i18n_extract.py")
     ex = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ex)
     return ex

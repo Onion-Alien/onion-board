@@ -34,7 +34,7 @@ LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
 TOL = 2e-5   # (float32 maths)
 
-GOLDEN = Path(__file__).parent / "golden" / "nativevoice.json"
+GOLDEN = Path(__file__).parent.parent / "golden" / "nativevoice.json"
 WRITE = os.environ.get("OB_GOLDEN_WRITE") == "1"
 _saved: dict = json.loads(GOLDEN.read_text("utf-8")) if GOLDEN.is_file() else {}
 

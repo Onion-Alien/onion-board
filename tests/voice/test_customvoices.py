@@ -277,7 +277,7 @@ def test_the_reader_answers_each_line_and_survives_a_bad_one(tmp_path, monkeypat
     import importlib.util
     import io
     spec = importlib.util.spec_from_file_location(
-        "ai_reader", Path(__file__).parents[1] / "modules" / "ai-voices" / "reader.py")
+        "ai_reader", Path(__file__).parents[2] / "addons" / "ai-voices" / "reader.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     said = []

@@ -120,7 +120,7 @@ def test_the_links_packs_are_all_myinstants_links():
 
 def test_the_repo_catalog_matches_what_the_app_ships():
     from pathlib import Path
-    raw = json.loads((Path(__file__).parents[1] / "packs" / "catalog.json")
+    raw = json.loads((Path(__file__).parents[2] / "packs" / "catalog.json")
                      .read_text(encoding="utf-8"))
     assert [p.id for p in packs.parse(raw)] == [p.id for p in packs.built_in()]
     assert packs.parse(raw) == packs.built_in()

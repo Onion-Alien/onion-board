@@ -3,7 +3,7 @@ with a fake import table (no pefile, no real DLLs)."""
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
 import prune_build as pb  # noqa: E402
 
@@ -132,7 +132,7 @@ def test_the_app_never_imports_a_module_the_build_leaves_out():
     import ast
     import re
     from pathlib import Path
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent.parent.parent
     excluded = set(re.findall(r"--exclude-module\s+(\S+)",
                               (root / "build.ps1").read_text(encoding="utf-8")))
     assert "scipy.signal" in excluded

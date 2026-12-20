@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 # A hidden app (nothing is ever shown): Windows' list of monitors is made empty for this
 # process, and the message Windows sends at a monitor change goes to Qt's window.

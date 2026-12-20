@@ -3,7 +3,7 @@ newest, on a fake tree with fake file versions (no pefile, no real DLLs)."""
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
 import vc_runtime as vr  # noqa: E402
 

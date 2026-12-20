@@ -34,7 +34,7 @@ _REAL_EFFECT_RUNS, _REAL_MICS_OPEN = dm._effect_runs, dm._mics_open
 _REAL_UNWRITTEN = dm._unwritten
 _REAL_SAC = getattr(dm, "smart_app_control_on", None)
 
-BUILD = Path(__file__).resolve().parent.parent / "build" / "directmic"
+BUILD = Path(__file__).resolve().parent.parent.parent / "build" / "directmic"
 HOST = BUILD / "testhost.exe"
 DLL = BUILD / "obmic.dll"
 
@@ -150,7 +150,7 @@ def test_ring_layout_matches_the_effect(ring_file):
     assert dm.HEAD.fields["effect_version"][1] == 80
     assert dm.SLOT.itemsize == 64 and dm.SLOT.fields["read_pos"][1] == 24
     assert dm.SLOT.fields["underruns"][1] == 36 and dm.SLOT.fields["blocks"][1] == 40
-    src = (Path(__file__).resolve().parent.parent / "engine" / "native" / "directmic"
+    src = (Path(__file__).resolve().parent.parent.parent / "engine" / "native" / "directmic"
            / "obmic.cpp").read_text()
     assert f"HEADER_BYTES = {dm.HEADER};" in src and f"SLOTS = {dm.SLOTS};" in src
     assert f"RING_VERSION = {dm.VERSION};" in src
@@ -169,7 +169,7 @@ def test_ring_layout_matches_the_effect(ring_file):
 def test_ring_tells_the_effect_which_mic(ring_file):
     """The effect can be on several mics: the board names the one it sends into (the
     hash obmic.cpp's micHash makes of the mic's endpoint GUID), and leaving clears it."""
-    src = (Path(__file__).resolve().parent.parent / "engine" / "native" / "directmic"
+    src = (Path(__file__).resolve().parent.parent.parent / "engine" / "native" / "directmic"
            / "obmic.cpp").read_text()
     assert dm.HEAD.fields["only_mic"][1] == 112 and "only_mic;    // 112" in src
     assert "2166136261u" in src and "16777619u" in src

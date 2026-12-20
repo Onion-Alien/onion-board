@@ -102,7 +102,7 @@ def test_restart_reads_new_size_in_fresh_qt_process(window, tmp_path, monkeypatc
         "a = QApplication([]); print(a.primaryScreen().devicePixelRatio())"
     )
     result = subprocess.run([sys.executable, "-c", code, str(tmp_path)],
-                            env=env, cwd=Path(__file__).resolve().parents[1],
+                            env=env, cwd=Path(__file__).resolve().parents[2],
                             capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
     assert float(result.stdout.strip()) == pytest.approx(target / 100)

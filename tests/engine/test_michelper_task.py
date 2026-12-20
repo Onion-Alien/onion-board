@@ -22,7 +22,7 @@ from engine.mic import directmic as dm
 from engine.mic import michelper as mh
 
 REAL_SCHTASKS = mh._schtasks   # (the conftest guard replaces it in every test)
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 GUID = "{0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0}"
 
 pytestmark = pytest.mark.skipif(

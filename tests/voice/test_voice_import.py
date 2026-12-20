@@ -14,9 +14,9 @@ from soundboard.speech.ai.aivoice import AiVoiceController
 from engine.dsp.voicefx import VoiceChain
 from tests.conftest import process_events
 
-ROOT = Path(__file__).resolve().parent.parent
-ADDON = ROOT / "modules" / "ai-voices"
-CONVERTER = ROOT / "modules" / "voice-import"
+ROOT = Path(__file__).resolve().parent.parent.parent
+ADDON = ROOT / "addons" / "ai-voices"
+CONVERTER = ROOT / "addons" / "voice-import"
 
 
 def checkpoint(folder: Path, name="robin_00010000", toml_name="Robin", pitch=57.25) -> Path:

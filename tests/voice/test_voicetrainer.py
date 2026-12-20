@@ -14,8 +14,8 @@ from soundboard.addons import modules as mods
 from soundboard.speech.ai import voicetrainer as vt
 from tests.conftest import process_events
 
-ROOT = Path(__file__).resolve().parents[1]
-TRAINER = ROOT / "modules" / "voice-trainer"
+ROOT = Path(__file__).resolve().parents[2]
+TRAINER = ROOT / "addons" / "voice-trainer"
 
 
 @pytest.fixture
