@@ -87,7 +87,7 @@ def _install_roots() -> tuple[str, ...]:
     if _roots[0] is None:
         _roots[0] = tuple({_norm(p) for p in (
             sys.prefix, sys.base_prefix, sys.exec_prefix, getattr(sys, "_MEIPASS", ""),
-            Path(__file__).resolve().parents[2]) if p})
+            Path(__file__).resolve().parents[3]) if p})
     if _roots[1] is None:
         app_dir = getattr(sys.modules.get("soundboard.sounds.library"), "APP_DIR", None)
         if app_dir is not None:   # known once the library has loaded: ask until then

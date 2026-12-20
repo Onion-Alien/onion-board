@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
-SRC = common.ROOT / "soundboard" / "online" / "torget.py"
+SRC = common.ROOT / "soundboard" / "online" / "tools" / "torget.py"
 DIST = "https://dist.torproject.org/torbrowser/"
 KEY_URL = "https://keys.openpgp.org/vks/v1/by-fingerprint/{fpr}"
 BOOTSTRAP_S = 180          # a cold start usually reaches 100% in under 30 s

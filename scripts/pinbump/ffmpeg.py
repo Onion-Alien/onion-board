@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
-SRC = common.ROOT / "soundboard" / "online" / "ffmpegget.py"
+SRC = common.ROOT / "soundboard" / "online" / "tools" / "ffmpegget.py"
 NEWEST = "https://www.gyan.dev/ffmpeg/builds/release-version"
 SHA_URL = "https://www.gyan.dev/ffmpeg/builds/packages/{zip}.sha256"
 REPO = "GyanD/codexffmpeg"

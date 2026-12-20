@@ -89,7 +89,7 @@ def elevate(data: bool) -> int:
     from soundboard.core.upkeep import cleanup
     args = [FLAG, ADMIN] + ([DATA] if data else [])
     if not getattr(sys, "frozen", False):   # from source: main.py first
-        args = [str(Path(__file__).resolve().parents[2] / "main.py"), *args]
+        args = [str(Path(__file__).resolve().parents[3] / "main.py"), *args]
     code = cleanup.run_elevated(args, wait_s=120.0, source=())
     if code is None:   # turned down, or it didn't finish
         return (RULE_LEFT if rules_present() else 0) | \

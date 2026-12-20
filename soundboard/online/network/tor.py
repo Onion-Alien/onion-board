@@ -76,7 +76,7 @@ def bundle_dirs() -> list[Path]:
     vendor/tor from scripts/buildtools/fetch_tor.py."""
     dirs = [torget.bin_dir()]
     if not hasattr(sys, "_MEIPASS"):
-        dirs.append(Path(__file__).resolve().parents[2] / "vendor" / "tor")
+        dirs.append(Path(__file__).resolve().parents[3] / "vendor" / "tor")
     return dirs
 
 

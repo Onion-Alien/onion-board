@@ -26,5 +26,5 @@ def command(arg: str) -> list[str]:
         named = own.with_name(HELPERS[arg][0] + own.suffix)
         ok = named.is_file() and named.with_suffix(".pkg").is_file()
         return [str(named) if ok else sys.executable, arg]
-    main = Path(__file__).resolve().parents[2] / "main.py"
+    main = Path(__file__).resolve().parents[3] / "main.py"
     return [sys.executable, str(main), arg]

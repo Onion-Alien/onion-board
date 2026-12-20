@@ -53,7 +53,8 @@ def build(clean: bool = False) -> int:
     env = {**os.environ, "PATH": os.pathsep.join(
         str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / p)
         for p in ("System32", "", r"System32\Wbem"))}
-    r = subprocess.run([*cmd, str(ROOT / "soundboard" / "core" / "cleanup.py")], cwd=ROOT, env=env)
+    source = ROOT / "soundboard" / "core" / "upkeep" / "cleanup.py"
+    r = subprocess.run([*cmd, str(source)], cwd=ROOT, env=env)
     if r.returncode:
         return r.returncode
     exe = OUT / f"{NAME}.exe"
