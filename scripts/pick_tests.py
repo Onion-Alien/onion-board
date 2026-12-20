@@ -70,8 +70,9 @@ HUBS = {
     "soundboard/ui/window/windowoptions.py", "soundboard/ui/window/hearcheck.py",
     "soundboard/sounds/library.py", "soundboard/features/settings/settings.py",
     # library.py's code, which the tests reach through library
-    *(f"soundboard/sounds/{m}.py" for m in ("paths", "levels", "saving", "tags", "config",
-                                            "cachefiles", "decoding", "files")),
+    *(f"soundboard/sounds/{m}.py" for m in ("paths", "decode/levels", "saving", "boards/tags",
+                                            "config", "storage/cachefiles", "decode/decoding",
+                                            "soundfiles/files")),
     # engine.py's code, which the tests reach through engine
     *(f"engine/playback/{m}.py" for m in ("devicelist", "enginebus")),
     # the native engine every Engine in the tests plays on (tests/conftest.py)

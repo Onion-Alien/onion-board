@@ -58,7 +58,7 @@ def test_protocol_round_trip():
 
 
 def test_modules_ship_the_same_protocol():
-    app = (ROOT / "soundboard" / "speech" / "protocol.py").read_bytes()
+    app = (ROOT / "soundboard" / "speech" / "realtime" / "protocol.py").read_bytes()
     assert (LIVE / "protocol.py").read_bytes() == app
 
 

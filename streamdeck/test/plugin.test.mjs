@@ -21,7 +21,7 @@ function tempConfig(cfg) {
   return { dir, path, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-// a stand-in for Onion Board's API: answers like soundboard/control/remote.py
+// a stand-in for Onion Board's API: answers like soundboard/control/api/remote.py
 function fakeApp(state = {}) {
   const s = { playing: [], playing_progress: {}, live: true, voice: false, voice_name: "",
               mic: true, hear: false, hotkeys: true, mic_gate: false, paused: false,

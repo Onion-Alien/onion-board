@@ -43,7 +43,7 @@ def noise(sec, amp, seed=0):
 # ---------------------------------------------------------------- the add-on's files
 
 def test_addon_ships_the_apps_protocol_and_valid_voices():
-    app = (ROOT / "soundboard" / "speech" / "protocol.py").read_bytes()
+    app = (ROOT / "soundboard" / "speech" / "realtime" / "protocol.py").read_bytes()
     assert (ADDON / "protocol.py").read_bytes() == app
     (info,) = [m for m in modules.discover([ROOT / "modules"]) if m.id == "ai-voices"]
     assert not info.error and info.kind == "service" and "ai-voice" in info.provides
