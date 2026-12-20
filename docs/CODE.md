@@ -217,7 +217,11 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/autoplay/runner.py` | Timer, events, playback and stop rules for running autoplays |
 | `soundboard/features/autoplay/picture.py` | An autoplay's own picture: the tile on its card, its menu (a file, a link, remove) and the files it's kept in |
 | `soundboard/features/autoplay/soundpick.py` | Autoplay sound and category picker dialogs |
-| `soundboard/features/autoplay/tab.py` | The Autoplay tab: its cards, presets and the chip by the player bar |
+| `soundboard/features/autoplay/card.py` | one autoplay's card: it opens in place with When, What and Rules, shows the countdown, and has Start / Stop and its menu |
+| `soundboard/features/autoplay/parts.py` | the small widgets the cards are built from: number and time boxes, chips, the lines they sit on |
+| `soundboard/features/autoplay/presettiles.py` | the preset tiles on an empty Autoplay tab |
+| `soundboard/features/autoplay/tab.py` | the Autoplay tab: its bar, its list of cards, adding, duplicating and deleting one, and the chip by the player bar |
+| `soundboard/features/autoplay/wording.py` | the words it shows: presets, choices, an autoplay's pace and what it's doing now |
 
 ### Downloads
 

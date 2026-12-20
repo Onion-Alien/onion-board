@@ -148,7 +148,8 @@ class WindowTabs(WindowParts):
                 return taboff.VoiceLoading(key) if enabled else taboff.VoiceOff()
             return taboff.TabLoading(key) if enabled else taboff.TabOff()
         if key == "autoplay":
-            from soundboard.features.autoplay.tab import AutoplayTab, stop_message
+            from soundboard.features.autoplay.tab import AutoplayTab
+            from soundboard.features.autoplay.wording import stop_message
             from soundboard.ui.window.tabs.livedot import set_tab_live
             from soundboard.ui.rail.tabinfo import TAB_INDEX, TABS
 

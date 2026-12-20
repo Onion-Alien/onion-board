@@ -405,7 +405,7 @@ def test_coming_back_shows_a_changed_sound(board, qapp):  # noqa: F811
 
 
 def test_invalid_time_restores_last_valid_edit(qapp):
-    from soundboard.features.autoplay.tab import time_box
+    from soundboard.features.autoplay.parts import time_box
 
     saved = []
     box = time_box("12:00", saved.append)
