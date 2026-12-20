@@ -3723,7 +3723,7 @@
   "{n} more themes in Settings.": "Още {n} теми в Настройки.",
   "Lite mode": "Лек режим",
   "Use less CPU": "По-малко CPU",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor още го няма на този компютър: натисни „Вземи Tor“ (Настройки > Връзка), за да го изтеглиш. При пускане от изходния код става и със scripts/buildtools/fetch_tor.py.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor още го няма на този компютър: натисни „Вземи Tor“ (Настройки > Връзка), за да го изтеглиш. При пускане от изходния код става и със tools/buildtools/fetch_tor.py.",
   "Another language is downloading. Wait for it to finish.": "Изтегля се друг език. Изчакай да приключи.",
   "Download {language}?": "Да изтегля ли {language}?",
   "Downloaded": "Изтеглени",

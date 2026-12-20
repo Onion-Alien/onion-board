@@ -3660,7 +3660,7 @@
   "{n} more themes in Settings.": "设置里还有 {n} 个主题。",
   "Lite mode": "轻量模式",
   "Use less CPU": "降低 CPU 占用",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "这台电脑上还没有 Tor：按“获取 Tor”（设置 > 连接）下载它。从源码运行时，也可以用 scripts/buildtools/fetch_tor.py。",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "这台电脑上还没有 Tor：按“获取 Tor”（设置 > 连接）下载它。从源码运行时，也可以用 tools/buildtools/fetch_tor.py。",
   "Another language is downloading. Wait for it to finish.": "另一种语言正在下载。请等它完成。",
   "Download {language}?": "下载{language}？",
   "Downloaded": "已下载",

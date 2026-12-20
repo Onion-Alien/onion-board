@@ -3660,7 +3660,7 @@
   "{n} more themes in Settings.": "設定にはほかに {n} 個のテーマがあります。",
   "Lite mode": "軽量モード",
   "Use less CPU": "CPU使用率を下げる",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "この PC にはまだ Tor がありません: 「Tor を入手」（設定 > 接続）を押してダウンロードしてください。ソースから動かしている場合は scripts/buildtools/fetch_tor.py でも入手できます。",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "この PC にはまだ Tor がありません: 「Tor を入手」（設定 > 接続）を押してダウンロードしてください。ソースから動かしている場合は tools/buildtools/fetch_tor.py でも入手できます。",
   "Another language is downloading. Wait for it to finish.": "別の言語をダウンロード中です。終わるまで待ってください。",
   "Download {language}?": "{language}をダウンロードしますか？",
   "Downloaded": "ダウンロード済み",

@@ -4,8 +4,9 @@ Read startup files in parallel so the OS can cache their pages before import.
 The benefit depends on the disk, scanner and current cache contents.
 
 Two entry points, stdlib-only (no Qt, no numpy, no sound library):
-- `cli()` for `OnionBoard.exe --warm-install` (called by packaging/installer/OnionBoard.iss right
-  before the Finish page opens Onion Board for the first time)
+- `cli()` for `OnionBoard.exe --warm-install` (called by
+  tools/packaging/installer/OnionBoard.iss right before the Finish page opens Onion Board
+  for the first time)
 - `start_background()` for a cold normal start (called from main.py right after the
   early loading screen is up, warming the heavy DLLs MainWindow is about to load)
 """

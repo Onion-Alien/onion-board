@@ -55,7 +55,7 @@ Export the model with VoxShift (`python -m voxshift export-onnx`, needs PyTorch 
 its pinned Seed-VC checkout), then:
 
 ```
-python ..\..\scripts\buildtools\make_clip_voices_zip.py --model path\to\whisper-small-bigvgan
+python ..\..\tools\buildtools\make_clip_voices_zip.py --model path\to\whisper-small-bigvgan
 ```
 
 and upload everything in `dist\clip-voices\` to the `clip-voices` release.

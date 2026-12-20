@@ -6,7 +6,7 @@ feed thread), and the voice effects run on it in Python. On Windows the wait for
 is in whole milliseconds: with a switch interval under 1 ms, a thread waiting for it
 spins a full core until the holder lets go, and the window holds it through long native
 calls (Qt painting). That spin was most of the feed thread's CPU under load, and showed
-up as spikes at mic_wait. Needs the DLL built (scripts/buildtools/build_engine.py)."""
+up as spikes at mic_wait. Needs the DLL built (tools/buildtools/build_engine.py)."""
 from __future__ import annotations
 
 import ctypes

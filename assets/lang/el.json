@@ -3723,7 +3723,7 @@
   "{n} more themes in Settings.": "Ακόμα {n} θέματα στις Ρυθμίσεις.",
   "Lite mode": "Ελαφριά λειτουργία",
   "Use less CPU": "Λιγότερη χρήση CPU",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Το Tor δεν είναι ακόμα σε αυτό το PC: πάτα Πάρε το Tor (Ρυθμίσεις > Σύνδεση) για να το κατεβάσεις. Όταν τρέχεις από τον πηγαίο κώδικα, δουλεύει και το scripts/buildtools/fetch_tor.py.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Το Tor δεν είναι ακόμα σε αυτό το PC: πάτα Πάρε το Tor (Ρυθμίσεις > Σύνδεση) για να το κατεβάσεις. Όταν τρέχεις από τον πηγαίο κώδικα, δουλεύει και το tools/buildtools/fetch_tor.py.",
   "Another language is downloading. Wait for it to finish.": "Κατεβαίνει άλλη γλώσσα. Περίμενε να τελειώσει.",
   "Download {language}?": "Λήψη {language};",
   "Downloaded": "Κατεβασμένες",

@@ -270,7 +270,7 @@ def test_dropped_files_go_to_the_right_reader(tmp_path):
 
 
 def test_every_source_has_a_box_on_the_installers_import_page():
-    iss = (Path(__file__).parent.parent.parent / "packaging" / "installer"
+    iss = (Path(__file__).parent.parent.parent / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
     for src in otherboards.sources():
         assert f"AddImportBox('{src.key}'" in iss

@@ -3723,7 +3723,7 @@
   "{n} more themes in Settings.": "Ayarlar'da {n} tema daha var.",
   "Lite mode": "Hafif mod",
   "Use less CPU": "Daha az CPU kullan",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor henüz bu bilgisayarda yok: indirmek için Tor'u al'a (Ayarlar > Bağlantı) basın. Kaynaktan çalışırken scripts/buildtools/fetch_tor.py de işe yarar.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor henüz bu bilgisayarda yok: indirmek için Tor'u al'a (Ayarlar > Bağlantı) basın. Kaynaktan çalışırken tools/buildtools/fetch_tor.py de işe yarar.",
   "Another language is downloading. Wait for it to finish.": "Başka bir dil indiriliyor. Bitmesini bekleyin.",
   "Download {language}?": "{language} indirilsin mi?",
   "Downloaded": "İndirilmiş",

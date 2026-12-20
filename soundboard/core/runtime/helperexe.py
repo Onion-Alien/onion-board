@@ -2,7 +2,7 @@
 voice's lines) each run as their own named program, so Task Manager shows
 "Onion Board download helper" and so on, not three more "Onion Board"s.
 
-build.ps1 makes them (scripts/buildtools/helper_exes.py): a small launcher with its own
+build.ps1 makes them (tools/buildtools/helper_exes.py): a small launcher with its own
 name and description (<name>.exe) that runs the app's program from a copy of
 OnionBoard.exe beside it (<name>.pkg). A build without both files (or a run from source)
 starts the app's own exe / Python, as before."""

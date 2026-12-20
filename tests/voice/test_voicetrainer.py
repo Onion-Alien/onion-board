@@ -55,7 +55,7 @@ def test_addon_manifest_is_a_service_with_pinned_requirements():
         "https://github.com/Onion-Alien/onion-board/releases/download/voice-trainer/")
     licence = (TRAINER / "LICENSE-beatrice.txt").read_text(encoding="utf-8")
     assert "MIT License" in licence and "Project Beatrice" in licence
-    assert licence.strip() in (ROOT / "licenses" / "beatrice-trainer-MIT.txt").read_text(
+    assert licence.strip() in (ROOT / "docs" / "licenses" / "beatrice-trainer-MIT.txt").read_text(
         encoding="utf-8")
 
 

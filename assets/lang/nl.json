@@ -3700,7 +3700,7 @@
   "{n} more themes in Settings.": "Nog {n} thema's in Instellingen.",
   "Lite mode": "Lite-modus",
   "Use less CPU": "Minder CPU gebruiken",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor staat nog niet op deze pc: druk op Tor ophalen (Instellingen > Verbinding) om het te downloaden. Vanuit de broncode werkt scripts/buildtools/fetch_tor.py ook.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor staat nog niet op deze pc: druk op Tor ophalen (Instellingen > Verbinding) om het te downloaden. Vanuit de broncode werkt tools/buildtools/fetch_tor.py ook.",
   "Another language is downloading. Wait for it to finish.": "Er wordt een andere taal gedownload. Wacht tot die klaar is.",
   "Download {language}?": "{language} downloaden?",
   "Downloaded": "Gedownload",

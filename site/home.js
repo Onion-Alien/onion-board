@@ -796,7 +796,7 @@
 
   // ------------------------------------------------------------------ the look
   // The apps' own themes: each swaps every screenshot for the same one in that theme
-  // (screenshots/themes/<theme>/, made by scripts/pictures/site_themes.py) and tints the
+  // (screenshots/themes/<theme>/, made by tools/pictures/site_themes.py) and tints the
   // page to match. The default pictures stay the plain .png ones search engines index.
   var lookBtn = $("#look"), lookMenu = $("#look-menu");
   var looks = $$("#look-menu button");

@@ -1,4 +1,4 @@
-"""Launcher kept at the repo root so scripts/run.bat, the Desktop / Start-menu
+"""Launcher kept at the repo root so tools/run.bat, the Desktop / Start-menu
 shortcuts and PyInstaller all have one obvious entry point. The app lives in the `soundboard`
 package; `python -m soundboard` works too."""
 import sys

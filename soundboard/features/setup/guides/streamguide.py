@@ -24,7 +24,7 @@ from soundboard.features.setup.wizard.wizardkit import (
 from soundboard.core.upkeep.updates import REPO
 from soundboard.i18n import _
 
-# build.ps1 packs streamdeck/ into this, and every release carries it (DEVELOPING.md)
+# tools/build.ps1 packs addons/streamdeck/ into this, and every release carries it (DEVELOPING.md)
 STREAM_DECK_PLUGIN = (f"https://github.com/{REPO}/releases/latest/download/"
                       "com.onionalien.onionboard.streamDeckPlugin")
 

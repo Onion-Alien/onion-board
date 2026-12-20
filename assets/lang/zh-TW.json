@@ -3660,7 +3660,7 @@
   "{n} more themes in Settings.": "設定中還有 {n} 個主題。",
   "Lite mode": "輕量模式",
   "Use less CPU": "降低 CPU 使用量",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "這台電腦上還沒有 Tor：按「取得 Tor」（設定 > 連線）來下載。從原始碼執行時，也可以用 scripts/buildtools/fetch_tor.py。",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "這台電腦上還沒有 Tor：按「取得 Tor」（設定 > 連線）來下載。從原始碼執行時，也可以用 tools/buildtools/fetch_tor.py。",
   "Another language is downloading. Wait for it to finish.": "另一種語言正在下載。請等它完成。",
   "Download {language}?": "要下載{language}嗎？",
   "Downloaded": "已下載",

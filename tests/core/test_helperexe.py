@@ -1,11 +1,11 @@
 """soundboard.core.runtime.helperexe: which program each of the app's helpers starts as, and
-scripts/buildtools/helper_exes.py: how the build cuts the small named launchers."""
+tools/buildtools/helper_exes.py: how the build cuts the small named launchers."""
 import struct
 import sys
 
 import pytest
 
-from scripts.buildtools import helper_exes
+from tools.buildtools import helper_exes
 from soundboard.core.runtime import helperexe
 
 

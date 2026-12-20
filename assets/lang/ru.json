@@ -3795,7 +3795,7 @@
   "{n} more themes in Settings.": "В настройках ещё тем: {n}.",
   "Lite mode": "Облегчённый режим",
   "Use less CPU": "Меньше нагружать процессор",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor на этом ПК ещё нет: нажми «Скачать Tor» (Настройки > Соединение), чтобы его скачать. При запуске из исходников подойдёт и scripts/buildtools/fetch_tor.py.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor на этом ПК ещё нет: нажми «Скачать Tor» (Настройки > Соединение), чтобы его скачать. При запуске из исходников подойдёт и tools/buildtools/fetch_tor.py.",
   "Another language is downloading. Wait for it to finish.": "Скачивается другой язык. Подожди, пока он закончится.",
   "Download {language}?": "Скачать: {language}?",
   "Downloaded": "Скачанные",

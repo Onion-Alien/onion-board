@@ -198,7 +198,7 @@
     S.theme = D.themes[name] ? name : "Dark";
     Object.keys(t).forEach(function (k) { root.style.setProperty("--" + k, t[k]); });
     // Textured, as in the app: the theme's own pattern on the bars and cards (tiles from
-    // scripts/pictures/demo_textures.py) and a soft glow of its accents behind them
+    // tools/pictures/demo_textures.py) and a soft glow of its accents behind them
     root.style.setProperty("--tex", t.tex || "none");
     var k = light(t.bg) ? 0.55 : 1;
     root.style.setProperty("--glow1", rgba(t.accent, 0.22 * k));

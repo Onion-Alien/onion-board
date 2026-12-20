@@ -24,9 +24,9 @@ their sounds, `pictures/` his pictures for single places in the app, `brand/` th
 | `soundboard/ui/bun/games/bunpong.py` | The Pong Easter egg; draws Bun with his bat (or the star when he wins). |
 | `soundboard/ui/bun/brand/splash.py` | The start-up splash: the panel, the name and the dots; Bun's part is `splashacts.py`. |
 | `soundboard/ui/bun/brand/splashacts.py` | Bun's start-up acts, one picked at random each launch (`pick`): headbang, karaoke, build, batting, party, sleepy (the favourite at night), Robo-Bun booting, plugging in his headphones, hop, drums, ear wiggle, peekaboo, spin. rare launches (`RARES`, rarest first): Golden Bun 1 in 50, Ice Bun 1 in 500, Galaxy Bun 1 in 5000 (planets orbit him), Rainbow Bun 1 in 50000 (his fur cycles the hues), each with a glowing border in its colour and its tier and drop rate (`Rare · 1/500`, tier names from `splash.tier_name`: Uncommon, Rare, Legendary, Super Rare) on a taller card under the dots; the season's pieces by month (`SEASONS`: October the Halloween hat and fangs, December the Santa hat); his goodbye wave as the window comes up. Every act reads in its first half second and loops; `still` is Bun at rest for Windows' Animation effects off. An act that hides part of him (peekaboo's hole) draws him on a picture first (`_bun_above`): `draw_bunny` sets clips of its own. |
-| `scripts/pictures/make_bunny.py`, `scripts/pictures/make_favicon.py` | Installer art and icons: always plain Bun (`outfit=()`, `kit=VANILLA`). |
-| `scripts/pictures/bun_sheet.py` | Picture sheets for checking a change by eye (below). |
-| `scripts/pictures/site_mascots.py` | The website's Bun and Hoot: runs `draw_bunny` / `draw_owl` in each theme of the site's look switcher through a painter that writes SVG, into `site/index.html` (the parts the page moves in their own groups) and `site/home.css` (each look's colours). Rerun it after changing either drawing. |
+| `tools/pictures/make_bunny.py`, `tools/pictures/make_favicon.py` | Installer art and icons: always plain Bun (`outfit=()`, `kit=VANILLA`). |
+| `tools/pictures/bun_sheet.py` | Picture sheets for checking a change by eye (below). |
+| `tools/pictures/site_mascots.py` | The website's Bun and Hoot: runs `draw_bunny` / `draw_owl` in each theme of the site's look switcher through a painter that writes SVG, into `site/index.html` (the parts the page moves in their own groups) and `site/home.css` (each look's colours). Rerun it after changing either drawing. |
 
 ## Every place he shows up
 
@@ -209,11 +209,11 @@ or he'll lag behind it; `tests/bun/test_bunny_hold.py` checks the kept picture d
 ## Checking a change
 
 ```
-.venv\Scripts\python scripts\pictures\bun_sheet.py outfits   # every theme's outfit
-.venv\Scripts\python scripts\pictures\bun_sheet.py poses     # outfits x every pose
-.venv\Scripts\python scripts\pictures\bun_sheet.py live      # the real widgets, frame by frame
-.venv\Scripts\python scripts\pictures\bun_sheet.py owls      # Hoot in every theme's look + outfit
-.venv\Scripts\python scripts\pictures\bun_sheet.py owl       # Hoot's poses in a few outfits
+.venv\Scripts\python tools\pictures\bun_sheet.py outfits   # every theme's outfit
+.venv\Scripts\python tools\pictures\bun_sheet.py poses     # outfits x every pose
+.venv\Scripts\python tools\pictures\bun_sheet.py live      # the real widgets, frame by frame
+.venv\Scripts\python tools\pictures\bun_sheet.py owls      # Hoot in every theme's look + outfit
+.venv\Scripts\python tools\pictures\bun_sheet.py owl       # Hoot's poses in a few outfits
 ```
 
 `live` swaps `time.monotonic` for a fake clock and steps each widget's own timer

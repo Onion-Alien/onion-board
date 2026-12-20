@@ -3660,7 +3660,7 @@
   "{n} more themes in Settings.": "มีธีมอีก {n} แบบในการตั้งค่า",
   "Lite mode": "โหมดเบา",
   "Use less CPU": "ใช้ CPU น้อยลง",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor ยังไม่ได้อยู่บนพีซีเครื่องนี้: กด รับ Tor (การตั้งค่า > การเชื่อมต่อ) เพื่อดาวน์โหลด ถ้ารันจากซอร์สโค้ด ใช้ scripts/buildtools/fetch_tor.py ก็ได้",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor ยังไม่ได้อยู่บนพีซีเครื่องนี้: กด รับ Tor (การตั้งค่า > การเชื่อมต่อ) เพื่อดาวน์โหลด ถ้ารันจากซอร์สโค้ด ใช้ tools/buildtools/fetch_tor.py ก็ได้",
   "Another language is downloading. Wait for it to finish.": "กำลังดาวน์โหลดภาษาอื่นอยู่ รอให้เสร็จก่อน",
   "Download {language}?": "ดาวน์โหลด{language}ไหม?",
   "Downloaded": "ดาวน์โหลดแล้ว",

@@ -1,10 +1,10 @@
-"""scripts/pick_tests.py: which test files a PR's changes run on CI."""
+"""tools/pick_tests.py: which test files a PR's changes run on CI."""
 import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import pick_tests  # noqa: E402
 
 
@@ -26,15 +26,15 @@ def _parse_each_file_once():
 
 
 def test_what_every_test_runs_on_runs_them_all():
-    for f in ("tests/conftest.py", "pyproject.toml", "requirements.txt",
+    for f in ("tests/conftest.py", "pyproject.toml", "tools/requirements/requirements.txt",
               ".github/workflows/checks.yml"):
-        assert pick_tests.pick(["CHANGELOG.md", f]) == ["tests"]
+        assert pick_tests.pick(["docs/CHANGELOG.md", f]) == ["tests"]
 
 
 def test_a_change_no_test_is_about_runs_none():
     assert pick_tests.pick(["LICENSE"]) == []
     # the changelog runs only the check that it agrees with __init__.py's version
-    assert pick_tests.pick(["CHANGELOG.md"]) == ["tests/tools/test_release.py"]
+    assert pick_tests.pick(["docs/CHANGELOG.md"]) == ["tests/tools/test_release.py"]
 
 
 def test_a_module_runs_the_tests_that_import_it():
@@ -86,7 +86,7 @@ def test_local_adds_uncommitted_and_new_files(monkeypatch):
 
 def test_the_engines_files_pick_their_tests():
     assert "tests/engine/test_eq.py" in pick_tests.pick(["engine/dsp/eq.py"])
-    for f in ("engine/native/directmic/obmic.cpp", "scripts/directmic/build_directmic.py"):
+    for f in ("engine/native/directmic/obmic.cpp", "tools/directmic/build_directmic.py"):
         assert "tests/engine/test_directmic.py" in pick_tests.pick([f]), f
     # every source-reading check (import rules, no Python audio maths...) runs as well
     assert "tests/tools/test_feature_imports.py" in pick_tests.pick(["engine/dsp/eq.py"])

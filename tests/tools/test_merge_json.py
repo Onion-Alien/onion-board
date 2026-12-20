@@ -1,4 +1,4 @@
-"""scripts/merge_json.py: the translation catalogs merge by key, so two branches that
+"""tools/merge_json.py: the translation catalogs merge by key, so two branches that
 both add texts at the end of every catalog no longer conflict."""
 import json
 import shutil
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tools"))
 import merge_json as mj  # noqa: E402
 
 
@@ -74,7 +74,7 @@ def test_real_git_merge_of_two_branches_adding_texts(tmp_path):
     git("config", "user.email", "t@example.com")
     git("config", "user.name", "t")
     git("config", "core.autocrlf", "false")
-    script = (ROOT / "scripts" / "merge_json.py").as_posix()
+    script = (ROOT / "tools" / "merge_json.py").as_posix()
     driver = f'"{Path(sys.executable).as_posix()}" "{script}" %O %A %B'
     git("config", "merge.langjson.driver", driver)
     (tmp_path / ".gitattributes").write_text("*.json merge=langjson\n", encoding="utf-8")

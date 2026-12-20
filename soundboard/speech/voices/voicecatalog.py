@@ -1,6 +1,6 @@
 """Computer voices to download: Piper and Kokoro voices anyone may pass on, re-hosted
 on this project's GitHub page (releases "piper-voices" and "kokoro-voices", built by
-scripts/buildtools/make_piper_voices.py and make_kokoro_voices.py).
+tools/buildtools/make_piper_voices.py and make_kokoro_voices.py).
 
 The release holds catalog.json (every voice's name, language, quality, licence and its
 two files' size and SHA-256) and, per voice, <asset>.zip (voice.onnx, its settings

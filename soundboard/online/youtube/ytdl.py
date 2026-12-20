@@ -13,7 +13,7 @@ built app can't pip-install. So a newer yt-dlp is fetched from PyPI and unpacked
 %APPDATA%\\OnionBoard\\yt-dlp\\current, but only a version the project approved:
 pins/yt-dlp.json on the repo's main branch (APPROVED_URL) lists them, each with the
 SHA-256 of its yt-dlp and yt-dlp-ejs wheels. A weekly job adds new releases to it once
-their PyPI attestations check out (scripts/pinbump/ytdlp.py), and merging its PR
+their PyPI attestations check out (tools/pinbump/ytdlp.py), and merging its PR
 approves one. The app also waits until a version has been on PyPI for MIN_AGE_S, so a
 bad release gets caught and pulled first. The wheels are checked against the list's
 hashes, not PyPI's. When downloads broke and nothing approved fixes them yet, Force

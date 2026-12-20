@@ -386,7 +386,7 @@ def test_a_queued_import_with_soundpad_gone_does_nothing(
 
 
 def test_the_installer_offers_it_only_when_soundpad_is_there():
-    iss = (Path(__file__).parent.parent.parent / "packaging" / "installer"
+    iss = (Path(__file__).parent.parent.parent / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
     assert "if Preview or HasSoundpad then" in iss
     assert r"Leppsoft\soundlist.spl" in iss and otherboards.QUEUED_NAME in iss

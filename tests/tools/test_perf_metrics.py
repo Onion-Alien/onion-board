@@ -1,12 +1,12 @@
-"""scripts/perf/ (the real-use performance suite): its maths, budgets, report and the Windows
+"""tools/perf/ (the real-use performance suite): its maths, budgets, report and the Windows
 process readers on this process. Fast and headless; the suite itself runs with
-`python -m scripts.perf` (see scripts/perf/README.md)."""
+`python -m tools.perf` (see tools/perf/README.md)."""
 import os
 import sys
 
 import pytest
 
-from scripts.perf import link, stats, winproc
+from tools.perf import link, stats, winproc
 
 
 def test_percentile_and_slope():
@@ -76,7 +76,7 @@ def test_markdown_compare_and_problems():
 def test_incomplete_child_fails_the_run_even_with_a_completed_scenario(tmp_path, monkeypatch,
                                                                       exit_code):
     import json
-    from scripts.perf import runner
+    from tools.perf import runner
 
     def partial_board(name, out, args, tier, hz, scenarios):
         run = runner.Run(name, [sys.executable, "-c", f"raise SystemExit({exit_code})"],
@@ -94,7 +94,7 @@ def test_incomplete_child_fails_the_run_even_with_a_completed_scenario(tmp_path,
 
 
 def test_make_budgets_rounds_up_and_takes_the_highest():
-    from scripts.perf import make_budgets
+    from tools.perf import make_budgets
     a = {"scenarios": {"tray": {"cpu_pct": 1.2, "private_mb": 613.4, "threads": 39,
                                 "notes": "text is skipped"}}}
     b = {"scenarios": {"tray": {"cpu_pct": 4.1, "private_mb": 600.0, "threads": 41}}}
@@ -147,7 +147,7 @@ def test_descendants_never_loop_back_to_the_root():
 
 
 def test_scenarios_flag_picks_in_the_tiers_order():
-    from scripts.perf import runner
+    from tools.perf import runner
     names = ["idle_front", "dialogs", "voice_preset", "idle_end"]
     assert runner.pick(names, "") == names
     assert runner.pick(names, "voice_preset, dialogs") == ["dialogs", "voice_preset"]

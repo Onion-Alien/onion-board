@@ -1,10 +1,11 @@
-"""The manifest the built app ships (packaging/installer/onionboard.manifest): the segment heap,
-which gives freed memory back to Windows, beside what PyInstaller's own one asks for."""
+"""The manifest the built app ships (tools/packaging/installer/onionboard.manifest): the
+segment heap, which gives freed memory back to Windows, beside what PyInstaller's own
+one asks for."""
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-MANIFEST = ROOT / "packaging" / "installer" / "onionboard.manifest"
+MANIFEST = ROOT / "tools" / "packaging" / "installer" / "onionboard.manifest"
 V3 = "{urn:schemas-microsoft-com:asm.v3}"
 
 
@@ -23,5 +24,5 @@ def test_the_app_asks_for_the_segment_heap_and_no_admin_rights():
 
 
 def test_the_build_uses_it():
-    build = (ROOT / "build.ps1").read_text(encoding="utf-8")
-    assert r"--manifest packaging\installer\onionboard.manifest" in build
+    build = (ROOT / "tools" / "build.ps1").read_text(encoding="utf-8")
+    assert r"--manifest tools\packaging\installer\onionboard.manifest" in build

@@ -69,7 +69,7 @@ time.
 ## Releasing it (developers)
 
 ```
-python scripts\buildtools\make_voice_trainer_zip.py --trainer path\to\beatrice-trainer
+python tools\buildtools\make_voice_trainer_zip.py --trainer path\to\beatrice-trainer
 ```
 
 packs `BeatriceTrainer.zip` (the trainer checkout at `trainer.json`'s commit, with its

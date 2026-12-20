@@ -1,4 +1,4 @@
-"""scripts/release.py: the version bump, and the version agreeing everywhere."""
+"""tools/release.py: the version bump, and the version agreeing everywhere."""
 import re
 import sys
 from pathlib import Path
@@ -6,13 +6,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tools"))
 import release  # noqa: E402
 
 # the action's own "Version" is indented deeper: only the plugin's moves
 MANIFEST = ('{\n  "Name": "X",\n  "Version": "1.0.0.0",\n'
             '  "Actions": [{\n    "Version": "9"\n  }]\n}\n')
-LOG = "# Changelog\n\nNot released yet: changelog.d/\n\n## 1.0.0 - 2026-01-01\n\n- Old.\n"
+LOG = "# Changelog\n\nNot released yet: docs/changelog.d/\n\n## 1.0.0 - 2026-01-01\n\n- Old.\n"
 
 
 def fake_run(head="abc", main="abc", runs='[{"status":"completed","conclusion":"success"}]'):
@@ -29,7 +29,7 @@ def fake_run(head="abc", main="abc", runs='[{"status":"completed","conclusion":"
 
 def test_puts_the_entries_under_the_new_version():
     out = release.date_changelog(LOG, "1.0.1", "2026-02-02", ["- B.", "- A,\n  two lines."])
-    assert out == ("# Changelog\n\nNot released yet: changelog.d/\n\n"
+    assert out == ("# Changelog\n\nNot released yet: docs/changelog.d/\n\n"
                    "## 1.0.1 \u2014 2026-02-02\n\n- B.\n- A,\n  two lines.\n\n"
                    "## 1.0.0 - 2026-01-01\n\n- Old.\n")
 
@@ -126,12 +126,12 @@ def test_skip_ci_check_warns_but_still_needs_origin_main(monkeypatch, tmp_path, 
 
 
 def test_changelog_has_no_unreleased_section():
-    """Unreleased changes go in changelog.d/<branch>.md, one file each, so stacked
+    """Unreleased changes go in docs/changelog.d/<branch>.md, one file each, so stacked
     pull requests don't all edit the top of CHANGELOG.md and conflict."""
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
     assert not re.search(r"^## Unreleased\b", text, flags=re.M), (
-        "put your entry in changelog.d/<branch-name>.md instead of CHANGELOG.md "
-        "(see changelog.d/README.md)")
+        "put your entry in docs/changelog.d/<branch-name>.md instead of docs/CHANGELOG.md "
+        "(see docs/changelog.d/README.md)")
 
 
 def test_changelog_d_entries_are_bullets():
@@ -145,9 +145,9 @@ def test_changelog_d_entries_are_bullets():
 def test_version_matches_the_newest_changelog_release():
     """__init__.py and CHANGELOG.md drift apart when a release is cut by hand."""
     from soundboard import __version__
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
     newest = re.search(r"^## (\d[\d.]*)\s", text, flags=re.M).group(1)
-    assert newest == __version__, "bump both with scripts/release.py"
+    assert newest == __version__, "bump both with tools/release.py"
 
 
 def test_stream_deck_plugin_version_matches_the_app():
@@ -156,4 +156,4 @@ def test_stream_deck_plugin_version_matches_the_app():
     import json
     from soundboard import __version__
     version = json.loads(release.MANIFEST.read_text(encoding="utf-8"))["Version"]
-    assert version == f"{__version__}.0", "bump both with scripts/release.py"
+    assert version == f"{__version__}.0", "bump both with tools/release.py"

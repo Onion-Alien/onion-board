@@ -36,7 +36,7 @@ dev = ["pytest==9.1.1", "pytest-xdist==3.8.0", "pytest-rerunfailures==16.7", "ru
 [project.urls]
 Homepage = "https://github.com/Onion-Alien/onion-board"
 Issues = "https://github.com/Onion-Alien/onion-board/issues"
-Changelog = "https://github.com/Onion-Alien/onion-board/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/Onion-Alien/onion-board/blob/main/docs/CHANGELOG.md"
 
 [project.gui-scripts]
 soundboard = "soundboard.core.app:main"
@@ -69,8 +69,8 @@ ignore = [
 "tests/*" = ["BLE"]
 
 # ---------------------------------------------------------------- pyright
-# Type checking, basic mode. Old errors are in scripts/checks/pyright_baseline.json and only
-# new ones fail: scripts/checks/check_types.py (precommit: changed files; CI: the whole repo).
+# Type checking, basic mode. Old errors are in tools/checks/pyright_baseline.json and only
+# new ones fail: tools/checks/check_types.py (precommit: changed files; CI: the whole repo).
 [tool.pyright]
 include = ["engine", "soundboard", "main.py"]
 exclude = ["**/.venv", "build", "dist", "addons"]

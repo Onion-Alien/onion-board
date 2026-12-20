@@ -537,7 +537,7 @@ def test_installer_reopens_the_app_through_explorer():
     """Straight from setup, the new app inherits the old frozen app's variables and
     crashed on start (1.3.3 -> 1.4.0)."""
     from pathlib import Path
-    iss = (Path(__file__).parent.parent.parent / "packaging" / "installer"
+    iss = (Path(__file__).parent.parent.parent / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
     run = [line for line in iss.splitlines() if "Check: Relaunch" in line]
     assert len(run) == 1 and run[0].startswith(r'Filename: "{win}\explorer.exe"')

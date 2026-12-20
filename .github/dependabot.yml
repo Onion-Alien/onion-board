@@ -3,7 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: pip
-    directory: /
+    directory: /tools/requirements
     schedule:
       interval: weekly
     # Pins (==) still get bumped; ranges like setuptools>=77 are left alone
@@ -22,7 +22,7 @@ updates:
     schedule:
       interval: monthly
   - package-ecosystem: pip
-    directory: /scripts/pinbump    # the pin bumpers' attestation checker
+    directory: /tools/pinbump    # the pin bumpers' attestation checker
     schedule:
       interval: monthly
   - package-ecosystem: github-actions

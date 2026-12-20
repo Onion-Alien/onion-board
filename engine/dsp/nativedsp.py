@@ -6,7 +6,7 @@ interval), so calls that take a few microseconds hold it, and only a long one le
 
 The app needs it: every sample goes through it, and there's no Python version to fall
 back on. A copy without it (a broken install) plays nothing and says to reinstall; dsp's
-filters raise (need()). From source, scripts/buildtools/build_dsp.py builds it (the tests
+filters raise (need()). From source, tools/buildtools/build_dsp.py builds it (the tests
 do that themselves, tests/conftest.py)."""
 from __future__ import annotations
 
@@ -121,7 +121,7 @@ def _load():
     except (OSError, AttributeError) as ex:
         FAULT = fault(path, ex)
         log.error("native audio maths not loaded (%s): no sound until it's there (from "
-                  "source: scripts/buildtools/build_dsp.py; installed: reinstall)", ex)
+                  "source: tools/buildtools/build_dsp.py; installed: reinstall)", ex)
         return None, None
     return lib, hold
 
@@ -139,7 +139,7 @@ def need() -> None:
     """Raise Missing unless the DLL is loaded."""
     if LIB is None:
         raise Missing(f"the audio maths ({NAME}) isn't loaded: reinstall Onion Board, or "
-                      "from source run scripts/buildtools/build_dsp.py")
+                      "from source run tools/buildtools/build_dsp.py")
 
 
 def check(code: int) -> None:

@@ -3,7 +3,7 @@ engine/playback/enginenative.py).
 
 The DLL's lanes are checked offline (a pulled lane: ob_eng_render, no device) and on
 miniaudio's null backend (a timer, no sound card): these need the DLL built
-(scripts/buildtools/build_engine.py) and skip elsewhere. The chain's stages are checked
+(tools/buildtools/build_engine.py) and skip elsewhere. The chain's stages are checked
 on their own in tests/engine/test_mixnative.py, test_eq.py and test_destination.py; here, a busy
 output's whole chain is held to what it must give. The engine's routing (which output a
 lane plays, and handing one back to Python) is checked everywhere with a stand-in."""

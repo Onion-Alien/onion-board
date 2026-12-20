@@ -30,7 +30,7 @@ The optional anonymous usage count is separate.
 <!-- release -->
 Version **2.15.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
 [VirusTotal: 65 of 65 clean](https://www.virustotal.com/gui/file/dd4971bf79c2e0e8a8724bb4a239afeae43878167cc150d8d79a21ef93b2639e) ·
-[what's new](CHANGELOG.md)
+[what's new](docs/CHANGELOG.md)
 <!-- /release -->
 
 Code signing: not signed yet. Free signing through SignPath Foundation is coming; until then, Windows may warn ·
@@ -230,8 +230,8 @@ Trust only the addresses on `github.com/Onion-Alien/onion-board`.
 
 ## For developers
 
-Run from source: double-click `scripts\install.bat` (finds Python 3.12+, makes `.venv`, adds shortcuts),
-then `scripts\run.bat`. Start with [docs/DEVELOPING.md](docs/DEVELOPING.md) (setup, checks, build,
+Run from source: double-click `tools\install.bat` (finds Python 3.12+, makes `.venv`, adds shortcuts),
+then `tools\run.bat`. Start with [docs/DEVELOPING.md](docs/DEVELOPING.md) (setup, checks, build,
 release) and [docs/CODE.md](docs/CODE.md) (code layout, installer, audio). Also:
-[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [docs/PRIVACY.md](docs/PRIVACY.md) · [docs/BACKUP-FORMAT.md](docs/BACKUP-FORMAT.md) · [docs/CONTROL-API.md](docs/CONTROL-API.md).
-`scripts\docs.py` rebuilds the screenshots and this page's version line.
+[CONTRIBUTING.md](.github/CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [docs/PRIVACY.md](docs/PRIVACY.md) · [docs/BACKUP-FORMAT.md](docs/BACKUP-FORMAT.md) · [docs/CONTROL-API.md](docs/CONTROL-API.md).
+`tools\docs.py` rebuilds the screenshots and this page's version line.

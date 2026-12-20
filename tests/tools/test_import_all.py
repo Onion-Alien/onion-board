@@ -66,8 +66,8 @@ MADE_UP = {"soundboard.needsnumpy", "soundboard.ui.window"}
 def test_module_paths_in_strings_exist():
     known = modules()
     files = [*SRC, *(ROOT / "tests").rglob("*.py"),
-             *(ROOT / "scripts").rglob("*.py"), ROOT / "main.py",
-             ROOT / "build.ps1", *ROOT.glob("*.spec")]
+             *(ROOT / "tools").rglob("*.py"), ROOT / "main.py",
+             ROOT / "tools" / "build.ps1", *ROOT.glob("*.spec")]
     stale = []
     for f in files:
         if "__pycache__" in f.parts or not f.is_file() or f == Path(__file__):

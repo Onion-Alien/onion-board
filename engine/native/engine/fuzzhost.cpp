@@ -19,11 +19,11 @@
 // Every sound sits right before a page nobody may touch, so a read past its end is a crash;
 // a sound the DLL says it let go of has all its pages locked at once, so a read after that
 // is a crash too. Checks every mix it renders stays finite and inside full scale.
-// scripts/buildtools/fuzz_engine.py runs it.
+// tools/buildtools/fuzz_engine.py runs it.
 //
 //   fuzzhost <obengine_fuzz.dll> <seconds> <seed>         exit 0 = clean
 //
-// Also builds on Linux (scripts/buildtools/build_engine.py --tsan), against the engine under
+// Also builds on Linux (tools/buildtools/build_engine.py --tsan), against the engine under
 // ThreadSanitizer: the few Windows calls below are stood in for with their POSIX equivalents.
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN

@@ -1,4 +1,4 @@
-"""scripts/buildtools/installer_dupes.py: identical files go into the installer once, and every
+"""tools/buildtools/installer_dupes.py: identical files go into the installer once, and every
 copy still installs where it was."""
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import sys
 from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
+sys.path.insert(0, str(ROOT / "tools" / "buildtools"))
 import installer_dupes as dupes  # noqa: E402
 
 
@@ -79,11 +79,11 @@ def test_the_include_lists_each_copy_and_skips_it_from_the_folder_entry(tmp_path
     bs = "\\"
     assert (f'#define DupExcludes ",{bs}_internal{bs}michelper{bs}_internal{bs}python313.dll,'
             f'{bs}_internal{bs}{{odd}}{bs}x.txt"') in text
-    assert (f'Source: "..{bs}..{bs}dist{bs}OnionBoard{bs}_internal{bs}python313.dll"; '
+    assert (f'Source: "..{bs}..{bs}..{bs}dist{bs}OnionBoard{bs}_internal{bs}python313.dll"; '
             f'DestDir: "{{app}}{bs}_internal{bs}michelper{bs}_internal"; '
             f'DestName: "python313.dll"; Flags: ignoreversion') in text
     # an Inno Setup constant's brace in a folder name is doubled
-    assert (f'Source: "..{bs}..{bs}dist{bs}OnionBoard{bs}_internal{bs}y.txt"; '
+    assert (f'Source: "..{bs}..{bs}..{bs}dist{bs}OnionBoard{bs}_internal{bs}y.txt"; '
             f'DestDir: "{{app}}{bs}_internal{bs}{{{{odd}}"; DestName: "x.txt"') in text
 
 
@@ -95,13 +95,13 @@ def test_no_copies_writes_an_empty_list(tmp_path):
 
 def test_the_installer_includes_the_list_before_the_folder_entry():
     bs = "\\"
-    iss = (ROOT / "packaging" / "installer" / "OnionBoard.iss").read_text("utf-8")
+    iss = (ROOT / "tools" / "packaging" / "installer" / "OnionBoard.iss").read_text("utf-8")
     files = iss[iss.index("[Files]"):iss.index("[Icons]")]
-    inc = files.index(f'#include "..{bs}..{bs}build{bs}installer{bs}dupes.iss"')
+    inc = files.index(f'#include "..{bs}..{bs}..{bs}build{bs}installer{bs}dupes.iss"')
     folder = files.index(f'Source: "{dupes.SOURCE}{bs}*"')
     exe = files.index("BeforeInstall: MoveOldExeAside")
     assert files.index("base_library.zip") < inc < folder < exe
     assert files[folder:].splitlines()[0].endswith('base_library.zip{#DupExcludes}"')
-    build = (ROOT / "build.ps1").read_text("utf-8")
+    build = (ROOT / "tools" / "build.ps1").read_text("utf-8")
     assert build.index(f"installer_dupes.py dist{bs}OnionBoard build{bs}installer") < \
         build.index("& $iscc")

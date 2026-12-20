@@ -25,7 +25,7 @@ it at all.
 
 To move to a newer FFmpeg: choose an essentials zip available from both URLS, and
 check that the builder's published SHA-256 and GitHub's release asset digest match
-(scripts/pinbump/ffmpeg.py does this weekly and opens the PR itself).
+(tools/pinbump/ffmpeg.py does this weekly and opens the PR itself).
 Older releases may remain on GitHub after the builder removes its own copy.
 """
 from __future__ import annotations
@@ -52,7 +52,7 @@ from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-PACKAGE = "Gyan.FFmpeg.Essentials"   # what the installer adds (packaging/installer/OnionBoard.iss)
+PACKAGE = "Gyan.FFmpeg.Essentials"   # what the installer adds (OnionBoard.iss)
 FEATURE = "ffmpeg_download"          # net's switch for this download
 TIMEOUT_S = 900.0                    # winget fetches about 100 MB; a stuck one is cut here
 CHECK_TIMEOUT_S = 60.0               # `ffmpeg -version` answers in well under a second,
@@ -339,7 +339,7 @@ def why_not() -> str:
 # --------------------------------------------------------------------------- winget
 
 def winget() -> str | None:
-    """winget.exe, where the installer looks for it (packaging/installer/OnionBoard.iss)."""
+    """winget.exe, where the installer looks for it (tools/packaging/installer/OnionBoard.iss)."""
     local = os.environ.get("LOCALAPPDATA")
     if local and (Path(local) / "Microsoft" / "WindowsApps" / "winget.exe").is_file():
         return str(Path(local) / "Microsoft" / "WindowsApps" / "winget.exe")

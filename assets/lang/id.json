@@ -3660,7 +3660,7 @@
   "{n} more themes in Settings.": "{n} tema lagi di Pengaturan.",
   "Lite mode": "Mode ringan",
   "Use less CPU": "Pakai CPU lebih sedikit",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor belum ada di PC ini: tekan Dapatkan Tor (Pengaturan > Koneksi) untuk mengunduhnya. Dari kode sumber, scripts/buildtools/fetch_tor.py juga berfungsi.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor belum ada di PC ini: tekan Dapatkan Tor (Pengaturan > Koneksi) untuk mengunduhnya. Dari kode sumber, tools/buildtools/fetch_tor.py juga berfungsi.",
   "Another language is downloading. Wait for it to finish.": "Bahasa lain sedang diunduh. Tunggu sampai selesai.",
   "Download {language}?": "Unduh {language}?",
   "Downloaded": "Sudah diunduh",

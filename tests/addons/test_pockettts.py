@@ -50,7 +50,7 @@ def _fake_encode(clip: Path, out: Path):
 
 # ------------------------------------------------------------------ the download
 def test_the_add_on_is_never_built_into_the_app():
-    build = (ROOT / "build.ps1").read_text(encoding="utf-8")
+    build = (ROOT / "tools" / "build.ps1").read_text(encoding="utf-8")
     assert '-notin "ai-voices", "pocket-tts"' in build
     assert MANIFEST["id"] == pockettts.MODULE_ID and MANIFEST["kind"] == pockettts.KIND
 

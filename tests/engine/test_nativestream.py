@@ -1,7 +1,7 @@
 """Long sounds read from their files (sounds.stream) played by the native engine: the lane
 reads the decoder's seconds in place (a paged sound), silence where one isn't decoded yet,
 and a second let go of is freed only once no lane can still be reading it. Needs the DLL
-built (scripts/buildtools/build_engine.py); skips elsewhere."""
+built (tools/buildtools/build_engine.py); skips elsewhere."""
 import numpy as np
 import pytest
 import soundfile as sf

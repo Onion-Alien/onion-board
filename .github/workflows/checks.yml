@@ -56,7 +56,7 @@ jobs:
         env:
           RANGE: ${{ steps.range.outputs.range }}
         # "=": a nightly run's range is --all, which on its own reads as an option
-        run: python scripts/check_sensitive.py --history="$RANGE"
+        run: python tools/check_sensitive.py --history="$RANGE"
       # A commit's time zone says where its author is: new commits must be in UTC
       # (CLAUDE.md, "Commit times"). A PR: its commits not on main yet, and it fails.
       # main: what the push added (a merge made with GitHub's button or `gh pr merge`)
@@ -71,9 +71,9 @@ jobs:
           AFTER: ${{ github.event.after }}
         run: |
           if [ "$EVENT" = pull_request ]; then
-            sh scripts/checks/check_utc.sh "$PR_HEAD" --not origin/main
-          elif ! sh scripts/checks/check_utc.sh "$BEFORE..$AFTER"; then
-            echo "::warning::A merge on main isn't in UTC: merge with scripts/merge_pr.sh, not gh pr merge or the button"
+            sh tools/checks/check_utc.sh "$PR_HEAD" --not origin/main
+          elif ! sh tools/checks/check_utc.sh "$BEFORE..$AFTER"; then
+            echo "::warning::A merge on main isn't in UTC: merge with tools/merge_pr.sh, not gh pr merge or the button"
           fi
       # The CLI rather than gitleaks-action: the action scans `<first commit>^..`,
       # which errors on a repo's first push (the root commit has no parent).
@@ -100,11 +100,12 @@ jobs:
           fetch "$sums"
           grep " $tarball\$" "$sums" | sha256sum -c -
           tar xzf "$tarball" gitleaks
-          ./gitleaks git --redact --verbose --exit-code 1 --log-opts="$RANGE" .
+          ./gitleaks git --redact --verbose --exit-code 1 \
+            --gitleaks-ignore-path .github/.gitleaksignore --log-opts="$RANGE" .
 
-  # ruff, and which test files this change needs (scripts/pick_tests.py): a PR runs
+  # ruff, and which test files this change needs (tools/pick_tests.py): a PR runs
   # only the tests of what it changed, so a docs-only PR doesn't start Windows at all,
-  # and leaves out the slow ones (scripts/slow_tests.json: ~93% of the suite's time), so
+  # and leaves out the slow ones (tools/slow_tests.json: ~93% of the suite's time), so
   # it's done in a few minutes. main (after each merge, which release.py waits for), the
   # nightly, a manual run and a PR labelled `full-tests` take every test.
   pick:
@@ -145,14 +146,14 @@ jobs:
               changed=$(git diff --name-only "$BEFORE" "$AFTER" 2>/dev/null) || changed=ALL
             fi
           fi
-          tests=$(python scripts/pick_tests.py "$base" | tr '\n' ' ')
+          tests=$(python tools/pick_tests.py "$base" | tr '\n' ' ')
           # the test jobs: a long run split in up to six (about the same length each).
           # main's run after a merge in four: nobody waits for it, and every job it
           # holds is a Windows machine the PRs' runs queue for (20 jobs at once in all).
           # (In three, two jobs took 18 of their 20 minutes and a slow machine timed out.)
           shards=
           if [ "$EVENT" = push ]; then shards=--shards=4; fi
-          matrix=$(python scripts/pick_tests.py "$base" --matrix $shards $quick)
+          matrix=$(python tools/pick_tests.py "$base" --matrix $shards $quick)
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "quick=$quick" >> "$GITHUB_OUTPUT"
@@ -165,14 +166,14 @@ jobs:
           # main after a merge); the nightly and a manual run always
           mic=true
           if [ "$changed" != ALL ] && ! grep -qE \
-              '^(engine/native/|scripts/directmic/(build|check|fuzz)_directmic\.py|scripts/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/engine/test_directmic\.py|tests/engine/test_native(dsp|engine|voice)\.py|tests/engine/test_micpump\.py|engine/dsp/native(dsp|fx)\.py|tests/engine/test_mixnative\.py|engine/dsp/voicefx/native\.py|engine/playback/(nativeengine|enginenative)\.py|engine/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
+              '^(engine/native/|tools/directmic/(build|check|fuzz)_directmic\.py|tools/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/engine/test_directmic\.py|tests/engine/test_native(dsp|engine|voice)\.py|tests/engine/test_micpump\.py|engine/dsp/native(dsp|fx)\.py|tests/engine/test_mixnative\.py|engine/dsp/voicefx/native\.py|engine/playback/(nativeengine|enginenative)\.py|engine/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
             mic=false
           fi
           echo "mic=$mic" >> "$GITHUB_OUTPUT"
           # the type check: a change to any Python, or to what pyright reads
           py=true
           if [ "$changed" != ALL ] && ! grep -qE \
-              '(\.pyi?$|^pyproject\.toml$|^requirements|^scripts/checks/pyright_baseline\.json$|^\.github/workflows/checks\.yml$)' <<< "$changed"; then
+              '(\.pyi?$|^pyproject\.toml$|^requirements|^tools/checks/pyright_baseline\.json$|^\.github/workflows/checks\.yml$)' <<< "$changed"; then
             py=false
           fi
           echo "py=$py" >> "$GITHUB_OUTPUT"
@@ -182,22 +183,22 @@ jobs:
           echo "Windows jobs: $matrix"
       - run: |
           # ruff alone, with its hashes from the dev lock
-          sed -n '/^ruff==/,/^ *#/p' requirements-dev.txt | grep -E '^ruff==|^ +--hash' > "$RUNNER_TEMP/ruff.txt"
+          sed -n '/^ruff==/,/^ *#/p' tools/requirements/requirements-dev.txt | grep -E '^ruff==|^ +--hash' > "$RUNNER_TEMP/ruff.txt"
           python -m pip install -q --no-deps --require-hashes -r "$RUNNER_TEMP/ruff.txt"
           ruff check .
       # every text the app shows is in every catalog, none left over (CLAUDE.md)
       - name: Translations complete
-        run: python scripts/checks/i18n_extract.py --check
+        run: python tools/checks/i18n_extract.py --check
       - name: CODE.md lists every module
-        run: python scripts/checks/check_code_doc.py
-      # the Stream Deck plugin (streamdeck/): Node's own test runner, Node 24 like Stream Deck's own
+        run: python tools/checks/check_code_doc.py
+      # the Stream Deck plugin (addons/streamdeck/): Node's own test runner, Node 24 like Stream Deck's own
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
       - name: Stream Deck plugin tests
-        run: node --test "streamdeck/test/*.test.mjs"
+        run: node --test "addons/streamdeck/test/*.test.mjs"
 
-  # pyright over the whole repo: errors not in scripts/checks/pyright_baseline.json fail
+  # pyright over the whole repo: errors not in tools/checks/pyright_baseline.json fail
   # (it's empty now, so any type error does). On Windows: Linux's PySide6 has no
   # Windows-only APIs (QImage.fromHICON), so pyright there flags code that's fine.
   # Same venv cache as the Windows test jobs. Only when Python changed (pick job).
@@ -216,12 +217,12 @@ jobs:
         id: venv
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt', 'requirements-dev.txt') }}
+          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('tools/requirements/requirements.txt', 'tools/requirements/requirements-dev.txt') }}
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
-      - run: .venv\Scripts\python scripts/checks/check_types.py --all
+          .venv\Scripts\python -m pip install --require-hashes -r tools/requirements/requirements.txt -r tools/requirements/requirements-dev.txt
+      - run: .venv\Scripts\python tools/checks/check_types.py --all
 
   # The Windows tests, as the pick job split them: a long run (main, or a PR that needs
   # most of the suite) in up to six jobs side by side (pick_tests.py, SHARDS).
@@ -247,11 +248,11 @@ jobs:
         id: venv
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt', 'requirements-dev.txt') }}
+          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('tools/requirements/requirements.txt', 'tools/requirements/requirements-dev.txt') }}
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+          .venv\Scripts\python -m pip install --require-hashes -r tools/requirements/requirements.txt -r tools/requirements/requirements-dev.txt
       # The native playback engine every Engine in the tests plays on (tests/conftest.py),
       # and the audio maths in C++ the app's Python stages use (obdsp: the engine's own maths
       # to the bit), built with the image's MinGW-w64 g++ (~25 s), kept until they change
@@ -261,7 +262,7 @@ jobs:
           path: |
             build/engine/obengine.dll
             build/dsp/obdsp.dll
-          key: obengine-obdsp-${{ runner.os }}-${{ hashFiles('engine/native/engine/**', 'engine/native/dsp/**', 'scripts/buildtools/build_engine.py', 'scripts/buildtools/build_dsp.py', 'scripts/directmic/build_directmic.py', 'soundboard/__init__.py') }}
+          key: obengine-obdsp-${{ runner.os }}-${{ hashFiles('engine/native/engine/**', 'engine/native/dsp/**', 'tools/buildtools/build_engine.py', 'tools/buildtools/build_dsp.py', 'tools/directmic/build_directmic.py', 'soundboard/__init__.py') }}
       - name: Build the playback engine and the audio maths
         if: steps.engine.outputs.cache-hit != 'true'
         shell: pwsh
@@ -269,9 +270,9 @@ jobs:
           $gxx = 'C:\mingw64\bin\g++.exe'
           if (-not (Test-Path $gxx)) { $gxx = (Get-Command g++ -ErrorAction Stop).Source }
           $env:MINGW_GXX = $gxx
-          .venv\Scripts\python scripts/buildtools/build_engine.py
+          .venv\Scripts\python tools/buildtools/build_engine.py
           if ($LASTEXITCODE) { exit 1 }
-          .venv\Scripts\python scripts/buildtools/build_dsp.py
+          .venv\Scripts\python tools/buildtools/build_dsp.py
           if ($LASTEXITCODE) { exit 1 }
       # A test worker that dies outright ("worker 'gw0' crashed", no traceback: a heap
       # corruption fast-fail is past faulthandler) leaves a Windows crash dump here,
@@ -337,7 +338,7 @@ jobs:
   # jobs skip its end-to-end tests, which need the effect and its test hosts built.
   # Here they're built with the runner's MinGW, in two jobs side by side: "tests" runs
   # them (the `host` tests of tests/engine/test_directmic.py; the test jobs run the rest of
-  # it), "checks" checks the C++ (scripts/directmic/check_directmic.py: warnings as errors, GCC's
+  # it), "checks" checks the C++ (tools/directmic/check_directmic.py: warnings as errors, GCC's
   # analyzer, cppcheck) and fuzzes it for a minute. Only when the pick job says the
   # change touches it.
   mic-effect:
@@ -360,11 +361,11 @@ jobs:
         id: venv
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt', 'requirements-dev.txt') }}
+          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('tools/requirements/requirements.txt', 'tools/requirements/requirements-dev.txt') }}
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+          .venv\Scripts\python -m pip install --require-hashes -r tools/requirements/requirements.txt -r tools/requirements/requirements-dev.txt
       # the image's MinGW-w64 (C:\mingw64), not another g++ that may be on PATH first
       - name: Compiler
         shell: pwsh
@@ -389,13 +390,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Check the C++
         if: matrix.part == 'checks'
-        run: .venv\Scripts\python scripts/directmic/check_directmic.py --need-cppcheck
+        run: .venv\Scripts\python tools/directmic/check_directmic.py --need-cppcheck
       - name: Build
-        run: .venv\Scripts\python scripts/directmic/build_directmic.py ${{ matrix.part == 'tests' && '--testhost --fuzz' || '--fuzz' }}
+        run: .venv\Scripts\python tools/directmic/build_directmic.py ${{ matrix.part == 'tests' && '--testhost --fuzz' || '--fuzz' }}
       - name: Build the audio maths
-        run: .venv\Scripts\python scripts/buildtools/build_dsp.py --fuzz
+        run: .venv\Scripts\python tools/buildtools/build_dsp.py --fuzz
       - name: Build the playback engine
-        run: .venv\Scripts\python scripts/buildtools/build_engine.py --fuzz
+        run: .venv\Scripts\python tools/buildtools/build_engine.py --fuzz
       # one at a time (-n 0): side by side, the effect in its host misses real time
       - name: Tests (the real effect in the test host)
         if: matrix.part == 'tests'
@@ -411,13 +412,13 @@ jobs:
         run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/engine/test_nativedsp.py tests/engine/test_sendfx.py tests/engine/test_liveknobs.py tests/engine/test_dsp.py tests/engine/test_nativeengine.py tests/engine/test_micpump.py tests/engine/test_nativevoice.py tests/engine/test_mixnative.py
       - name: Fuzz (60 s)
         if: matrix.part == 'checks'
-        run: .venv\Scripts\python scripts/directmic/fuzz_directmic.py 60 2
+        run: .venv\Scripts\python tools/directmic/fuzz_directmic.py 60 2
       - name: Fuzz the audio maths (30 s)
         if: matrix.part == 'checks'
-        run: .venv\Scripts\python scripts/buildtools/fuzz_dsp.py 30 2
+        run: .venv\Scripts\python tools/buildtools/fuzz_dsp.py 30 2
       - name: Stress the playback engine (30 s)
         if: matrix.part == 'checks'
-        run: .venv\Scripts\python scripts/buildtools/fuzz_engine.py 30 2
+        run: .venv\Scripts\python tools/buildtools/fuzz_engine.py 30 2
 
   # The playback engine's lock-free parts (the command queue, kill slots, the settings'
   # triple buffer, page retirement, the rings) under ThreadSanitizer: the fuzz build above
@@ -439,11 +440,11 @@ jobs:
       - name: Let ThreadSanitizer map its memory
         run: sudo sysctl vm.mmap_rnd_bits=28
       - name: Build the playback engine under ThreadSanitizer
-        run: python scripts/buildtools/build_engine.py --tsan
+        run: python tools/buildtools/build_engine.py --tsan
       - name: Stress it (30 s)
         env:
           TSAN_OPTIONS: halt_on_error=1 second_deadlock_stack=1
-        run: python scripts/buildtools/fuzz_engine.py 30 2 --lib tsan
+        run: python tools/buildtools/fuzz_engine.py 30 2 --lib tsan
 
   # The nightly's flaky tests (passed on a rerun) against the last nightly's: a new one
   # fails this job, so a flake shows up the night it starts instead of hiding behind
@@ -516,7 +517,7 @@ jobs:
             echo "ruff or the test pick failed: see the pick job"; exit 1
           fi
           if [ "$TYPES" != success ] && [ "$TYPES" != skipped ]; then
-            echo "new type errors: see the types job (scripts/checks/check_types.py)"; exit 1
+            echo "new type errors: see the types job (tools/checks/check_types.py)"; exit 1
           fi
           if [ "$MIC" != success ] && [ "$MIC" != skipped ]; then
             echo "the mic effect's checks failed: see the mic-effect job"; exit 1
@@ -562,16 +563,16 @@ jobs:
         id: venv
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt', 'requirements-dev.txt') }}
+          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('tools/requirements/requirements.txt', 'tools/requirements/requirements-dev.txt') }}
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+          .venv/bin/python -m pip install --require-hashes -r tools/requirements/requirements.txt -r tools/requirements/requirements-dev.txt
       # the native playback engine the tests' Engines play on (tests/conftest.py), and the
       # audio maths in C++
       - run: |
-          .venv/bin/python scripts/buildtools/build_engine.py
-          .venv/bin/python scripts/buildtools/build_dsp.py
+          .venv/bin/python tools/buildtools/build_engine.py
+          .venv/bin/python tools/buildtools/build_dsp.py
       - run: |
           set -o pipefail
           .venv/bin/python -m pytest --durations=20 --reruns 2 -rfER $QUICK $TESTS | tee pytest.log

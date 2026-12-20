@@ -9,7 +9,7 @@ SHA-256 GitHub lists for it. Its install then fetches the voice model (~820 MB) 
 the same release in chunks, each checked against pack.json (addons/clip-voices).
 
 ONIONBOARD_CLIP_VOICES_ZIP=<path to a ClipVoices-module.zip> uses that file instead of
-GitHub (scripts/buildtools/make_clip_voices_zip.py makes one). "Get and update add-ons"
+GitHub (tools/buildtools/make_clip_voices_zip.py makes one). "Get and update add-ons"
 switched off in Settings > Privacy & security stops it (net.FeatureOff).
 """
 from __future__ import annotations

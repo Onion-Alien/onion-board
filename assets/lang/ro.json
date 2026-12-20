@@ -3795,7 +3795,7 @@
   "{n} more themes in Settings.": "Încă {n} teme în Setări.",
   "Lite mode": "Mod ușor",
   "Use less CPU": "Folosește mai puțin CPU",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor nu e încă pe PC-ul ăsta: apasă Obține Tor (Setări > Conexiune) ca să-l descarci. Din sursă merge și scripts/buildtools/fetch_tor.py.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor nu e încă pe PC-ul ăsta: apasă Obține Tor (Setări > Conexiune) ca să-l descarci. Din sursă merge și tools/buildtools/fetch_tor.py.",
   "Another language is downloading. Wait for it to finish.": "Se descarcă altă limbă. Așteaptă să termine.",
   "Download {language}?": "Descarci {language}?",
   "Downloaded": "Descărcate",

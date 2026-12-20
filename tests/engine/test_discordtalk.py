@@ -354,7 +354,7 @@ def test_the_installer_stops_the_helper_and_starts_it_again():
     runs before that check) and starts it again once the files are in; the uninstaller
     stops it and puts Discord back at once."""
     from pathlib import Path
-    iss = (Path(__file__).resolve().parents[2] / "packaging" / "installer"
+    iss = (Path(__file__).resolve().parents[2] / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
     def body(head):   # a procedure of the script, to its end
         rest = iss[iss.index(head):]

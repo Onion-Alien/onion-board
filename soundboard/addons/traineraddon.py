@@ -12,7 +12,7 @@ release (train.py --download, checked against trainer.json's SHA-256).
 
 ONIONBOARD_VOICE_TRAINER_ZIP=<path to a VoiceTrainer-module.zip> uses that file
 instead of GitHub, to try a build before it's released
-(scripts/buildtools/make_voice_trainer_zip.py makes one).
+(tools/buildtools/make_voice_trainer_zip.py makes one).
 """
 from __future__ import annotations
 

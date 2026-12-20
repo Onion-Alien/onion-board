@@ -68,8 +68,9 @@ def test_every_one_off_command_leaves_no_breadcrumb():
 
 
 def test_the_installers_mark_says_files_are_being_replaced(tmp_path):
-    """packaging/installer/OnionBoard.iss leaves installing.txt beside the exe while it replaces the
-    files; a fresh one means "installing now", one left by a setup that died doesn't."""
+    """tools/packaging/installer/OnionBoard.iss leaves installing.txt beside the exe while
+    it replaces the files; a fresh one means "installing now",
+    one left by a setup that died doesn't."""
     assert not bootmark.installing(tmp_path)
     mark = tmp_path / bootmark.INSTALLING
     mark.write_text("setup", encoding="utf-8")
@@ -151,7 +152,7 @@ def test_files_replaced_while_it_loads_quit_quietly_too(monkeypatch, tmp_path):
 
 def test_the_installer_marks_the_files_and_clears_it_before_opening_the_app():
     from pathlib import Path
-    iss = (Path(__file__).resolve().parent.parent.parent / "packaging" / "installer"
+    iss = (Path(__file__).resolve().parent.parent.parent / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text(encoding="utf-8")
     assert "{app}" + chr(92) + bootmark.INSTALLING in iss
     steps = iss[iss.index("procedure CurStepChanged"):]
@@ -168,7 +169,7 @@ def test_the_uninstaller_removes_the_app_folder_the_mark_made():
     # StartInstallingMark makes {app} itself (ForceDirectories), so Setup finds it there
     # and only removes it on uninstall when told to: an empty folder stayed behind
     from pathlib import Path
-    iss = (Path(__file__).resolve().parent.parent.parent / "packaging" / "installer"
+    iss = (Path(__file__).resolve().parent.parent.parent / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text(encoding="utf-8")
     mark = iss[iss.index("procedure StartInstallingMark"):]
     assert "ForceDirectories(ExpandConstant('{app}'))" in mark[:mark.index("\nend;\n")]
@@ -223,7 +224,7 @@ def test_the_installer_copies_python_first_and_the_exe_last_moving_the_old_aside
     (Windows allows that while it runs) after closing what runs from {app}."""
     from pathlib import Path
     bs = chr(92)
-    iss = (Path(__file__).resolve().parent.parent.parent / "packaging" / "installer"
+    iss = (Path(__file__).resolve().parent.parent.parent / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text(encoding="utf-8")
     files = iss[iss.index("[Files]"):iss.index("[Icons]")]
     lines = [ln for ln in files.splitlines() if ln.startswith("Source:") and "dist" in ln]

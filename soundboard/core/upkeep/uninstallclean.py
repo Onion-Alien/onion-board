@@ -1,6 +1,6 @@
 """The uninstaller's tidy-up of what the app put outside its own folder
-(packaging/installer/OnionBoard.iss, CurUninstallStepChanged): `OnionBoard.exe --uninstall-cleanup
-[--data]`, no window, run before the app's files go.
+(tools/packaging/installer/OnionBoard.iss, CurUninstallStepChanged):
+`OnionBoard.exe --uninstall-cleanup [--data]`, no window, run before the app's files go.
 
 - Always: the Onion Pocket firewall rule (soundboard/online/network/firewall.py), if this PC has
   one. Only admins can remove it, so Windows asks, but only on a PC that has the rule.
