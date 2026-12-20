@@ -5910,5 +5910,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Để âm thanh tự phát: ngẫu nhiên, theo lịch hoặc sau một sự kiện. Tính năng này có thẻ riêng.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Cài đặt mic có thể ghi 5 giây từ mic của bạn rồi phát lại trước và sau khi thay đổi.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Tệp MP3 nhỏ không còn những khoảng lặng ngắn, đồng thời đã sửa lỗi văng của Mic sạch và cửa sổ tệp bị treo.",
-  "Song info goes inside the file": "Thông tin bài hát nằm trong tệp"
+  "Song info goes inside the file": "Thông tin bài hát nằm trong tệp",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Dừng mọi âm thanh và xóa danh sách Tiếp theo. Radio, các chương trình và giọng của bạn vẫn tiếp tục."
 }

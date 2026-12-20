@@ -6495,5 +6495,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "دع أصواتك تعمل من تلقاء نفسها: عشوائيًا أو حسب جدول أو بعد حدث. له تبويب خاص به.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "يمكن لإعدادات الميكروفون تسجيل 5 ثوانٍ من ميكروفونك وتشغيلها قبل التغييرات وبعدها.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "لم تعد ملفات MP3 الصغيرة تحتوي على فجوات صمت قصيرة، وأُصلح تعطل في الميكروفون النظيف وتجمّد نافذة الملفات.",
-  "Song info goes inside the file": "معلومات الأغنية داخل الملف"
+  "Song info goes inside the file": "معلومات الأغنية داخل الملف",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "يوقف كل صوت ويفرغ قائمة «التالي». يستمر الراديو وبرامجك وأصواتك المغيّرة."
 }

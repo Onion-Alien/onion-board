@@ -20,6 +20,9 @@ HOTKEY_GROUPS = [
     (_("Sounds"), [
         ("stop_hotkey", "__stop__", _("Stop everything"),
          _("Stops every sound, the radio and every program, and turns the voices off.")),
+        ("stop_sounds_hotkey", "__stopsounds__", _("Stop all sounds"),
+         _("Stops every sound and empties Up next. The radio, your programs and your voices "
+           "carry on.")),
         ("pause_hotkey", "__pause__", _("Pause / resume sounds"),
          _("Pauses everything playing; press again to carry on.")),
         ("skip_hotkey", "__skip__", _("Skip to the next sound"),

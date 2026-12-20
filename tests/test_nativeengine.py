@@ -1212,6 +1212,16 @@ def test_a_pitch_past_the_lanes_limit_plays_at_it(setting):
     assert got == pytest.approx(MAX_ST if setting[1] > 0 else -MAX_ST)
 
 
+def test_stop_all_sounds_leaves_the_line_being_said_on_the_lanes():
+    e = engine_native()
+    pad = e.play("pad", tone(), 1.0, fade_out=2.0)
+    line = e.play("tts", tone(), 1.0, mode="overlap")
+    e.stop_all(keep="tts")
+    stops = e.native.did("stop")
+    assert {c[2] for c in stops} == set(pad.nat.values()) and all(c[3] == 0.0 for c in stops)
+    assert pad.stopping and not line.stopping and not e.native.did("stop_all")
+
+
 def test_the_live_effects_and_stop_all_stay_on_the_lanes():
     e = engine_native()
     e.play("pad", tone(), 1.0)

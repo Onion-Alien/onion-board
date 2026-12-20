@@ -5910,5 +5910,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "让音效自己播放：随机、按计划或在某个事件之后。它有自己的标签页。",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "麦克风设置可以录制 5 秒麦克风声音，并播放更改之前和之后的效果。",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小型 MP3 不再出现短暂的静音间隙，并修复了麦克风降噪的崩溃和文件窗口卡死的问题。",
-  "Song info goes inside the file": "歌曲信息保存在文件里"
+  "Song info goes inside the file": "歌曲信息保存在文件里",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "停止所有音效并清空“下一个”。电台、程序和变声会继续。"
 }

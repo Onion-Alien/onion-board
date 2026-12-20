@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (QApplication, QLabel, QPushButton, QStyle, QWidge
 
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard import voicefx
+from soundboard.audio.engine import SR
+from soundboard.speech.live import TTS_SID
 
 from soundboard.ui.kit.layout import responsive
 from soundboard.ui.window.appearance.fitcontrol import MINI_SIZE
@@ -715,6 +717,33 @@ def test_stop_all_turns_the_voice_changer_off_but_the_say_bars_stop_doesnt(windo
     w.voice.fx.btn_power.setChecked(True)
     w.thumbbar.actions[thumbbar.STOP]()   # the taskbar preview's Stop: the same Stop all
     assert not w.voice.fx.btn_power.isChecked()
+
+
+def test_the_stop_all_sounds_hotkey_leaves_the_voices_radio_and_programs_on(window, monkeypatch):
+    """Stop everything turns the voices off too: this key is for the sounds only. A line
+    the computer voice is saying is a voice, so it's said to its end."""
+    w = window
+    e = w.engine
+    if "mon" not in e.rates:
+        e.rates["mon"] = SR
+    e.mon_stream = e.mon_stream or object()
+    tone = np.full((SR * 5, 2), 0.1, np.float32)
+    for sid in ("s0", TTS_SID):
+        assert e.play(sid, tone, 1.0, mode="overlap") is not None
+    w.playctl.queue_sound("s1")
+    w.voice.fx.btn_power.setChecked(True)
+    off = []
+    for part in (w.radio, w.apps, w.voice):
+        monkeypatch.setattr(part, "stop" if part is w.radio else "stop_all",
+                            lambda p=part: off.append(p))
+    w._radio_paused = "a station"
+    w.hkctl.on_hotkey("__stopsounds__")
+    assert [v.sid for v in e.voices if not v.stopping] == [TTS_SID]
+    assert w.playctl._queue == [] and off == [] and w._radio_paused == "a station"
+    assert w.voice.fx.btn_power.isChecked()
+    w.hkctl.on_hotkey("__stop__")     # Stop everything: all of it, as before
+    assert not [v for v in e.voices if not v.stopping]
+    assert off == [w.radio, w.apps, w.voice] and w._radio_paused is None
 
 
 def test_the_queue_status_goes_once_the_queue_is_empty(window, monkeypatch, calls):

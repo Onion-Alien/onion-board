@@ -225,6 +225,9 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
         mw.hkctl.save_replay()
         return 200, {"saved": True}
     # play / stop: one sound, by id or name
+    if action == "stop_sounds":
+        mw.playctl.stop_sounds()
+        return 200, {"stopped": "sounds"}
     if action == "stop" and not ("id" in params or "name" in params):
         mw.playctl.stop_all()
         return 200, {"stopped": "all"}

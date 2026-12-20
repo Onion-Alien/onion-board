@@ -86,7 +86,7 @@ class WindowLife(WindowParts):
         t.setToolTip(self.title)
         menu = QMenu(self)
         icons.set_icon(menu.addAction(_("Open Onion Board"), self.show_from_tray), "sounds")
-        icons.set_icon(menu.addAction(_("Stop all sounds"), self.playctl.stop_all), "stop")
+        icons.set_icon(menu.addAction(_("Stop everything"), self.playctl.stop_all), "stop")
         self._tray_bun = menu.addAction(self.builder._bun_icon(), _("Turn into Bun"),
                                         self.bunctl.tray_bun)
         menu.aboutToShow.connect(self._name_tray_bun)

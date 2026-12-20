@@ -706,17 +706,25 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                     v.live = stage if stage is not None else (
                         liveknobs.NO_STAGE if v.live is not None else None)
 
-    def stop_all(self):
+    def stop_all(self, keep: str = ""):
         """Stop everything now: the panic button skips the sounds' own fade-outs, and
-        the live echo / reverb tails fade out at once too (liveknobs FADE)."""
-        log.debug("stop all: %d voice(s)", len(self.voices))
+        the live echo / reverb tails fade out at once too (liveknobs FADE). `keep`: the
+        one sid that plays on (Stop all sounds leaves the computer voice's line)."""
+        log.debug("stop all: %d voice(s), but %r", len(self.voices), keep)
         with self.lock:
+            kept = False
             for v in self.voices:
+                if keep and v.sid == keep:
+                    kept = kept or not (v.stopping or v.finished)
+                    continue
                 v.fade_out = 0.0
                 v.stopping = True
-            if self.native is not None:
+                if keep:
+                    self._native_stop(v, 0.0)
+            if self.native is not None and not keep:
                 self.native.stop_all(0.0)
-            self._flush_fx("sounds")
+            if not kept:   # (the line's own tail is in there too)
+                self._flush_fx("sounds")
 
     def ring_counts(self) -> dict[str, tuple[int, int]]:
         """(times it ran dry, times it skipped ahead) of the native lanes' radio rings (the

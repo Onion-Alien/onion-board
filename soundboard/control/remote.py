@@ -22,6 +22,7 @@ Every endpoint takes GET or POST and answers JSON (ENDPOINTS below is the list;
     /api/key_image?id=…[&playing=1]   a pad drawn as a Stream Deck key (PNG data URL)
     /api/play?id=… or ?name=…    play a pad (name: exact, any case)
     /api/stop?id=… or ?name=…    stop one sound;  /api/stop alone stops everything
+    /api/stop_sounds             stop every sound; the radio, programs and voices carry on
     /api/pause[?on=1|0|toggle]   pause everything / resume (no on=: toggle)
     /api/random[?category=…]     a random sound (default: the category showing;
                                  category= with nothing after it: any sound)
@@ -197,6 +198,8 @@ ENDPOINTS = {
                  "(status's keys changes when those would)",
     "play": "play one sound: ?name=Airhorn (exact name, any case) or ?id=…",
     "stop": "stop one sound (?name= or ?id=); with neither, stop everything",
+    "stop_sounds": "stop every sound and empty Up next; the radio, the programs and the "
+                   "voices carry on",
     "seek": "?id= and &at=0-1 jump to that fraction of a playing pad",
     "pause": "pause one pad with ?id= or set all pads with ?on=1 / 0 / toggle",
     "random": "a random sound from ?category=… (default: the one showing; "
@@ -292,8 +295,9 @@ ACTIONS = tuple(ENDPOINTS)
 # for the usage count's `used/phone-<part>` (usage.PHONE_PARTS): the part of the app an
 # action belongs to. _PRESSED always do something; _SET only when the request says what to
 # (without, they read what's on now). An action in neither only reads, and isn't counted
-_PRESSED = {"play": "pads", "stop": "pads", "pause": "pads", "random": "pads", "last": "pads",
-            "seek": "pads", "queue": "queue", "replay": "replay", "reset": "sound", "say": "voice",
+_PRESSED = {"play": "pads", "stop": "pads", "stop_sounds": "pads", "pause": "pads",
+            "random": "pads", "last": "pads", "seek": "pads", "queue": "queue",
+            "replay": "replay", "reset": "sound", "say": "voice",
             "radio": "radio", "radio_random": "radio", "radio_star": "radio",
             "app": "apps", "setup": "setups"}
 _SET = {"category": "pads", "volume": "pads", "live": "pads", "speed": "sound", "pitch": "sound",

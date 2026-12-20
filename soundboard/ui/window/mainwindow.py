@@ -665,8 +665,9 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         QTimer.singleShot(500, lambda: invitecontrol.welcome(self))   # "{name} invited you"
 
 
-    QUICK_HOTKEYS = ("stop_hotkey", "pause_hotkey", "skip_hotkey", "random_hotkey",
-                     "last_hotkey", "mic_hotkey", "hotkeys_off_hotkey", "overlay_hotkey")
+    QUICK_HOTKEYS = ("stop_hotkey", "stop_sounds_hotkey", "pause_hotkey", "skip_hotkey",
+                     "random_hotkey", "last_hotkey", "mic_hotkey", "hotkeys_off_hotkey",
+                     "overlay_hotkey")
 
     # ------------------------------------------------------------------ FFmpeg
     # (ui/window/ffmpegcontrol.py: the check, getting it, and its bar)

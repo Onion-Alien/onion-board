@@ -453,6 +453,7 @@ class Config:
     press_again_stops: bool = False   # a Solo sound's second press stops it (playctl.press)
     level_volumes: bool = True
     stop_hotkey: str = "ctrl+alt+s"
+    stop_sounds_hotkey: str = ""      # only the sounds: the radio, programs, voices carry on
     pause_hotkey: str = ""
     skip_hotkey: str = ""             # the player's ⏭: the next sound in Up next
     overlay_hotkey: str = "`"         # in-game overlay (see ui.overlay)
