@@ -4,7 +4,7 @@
         --model <folder from export_model.py> [--out dist]
 
 AiVoices-module.zip holds one ai-voices/ folder: the add-on's code from
-modules/ai-voices (no .venv, caches or dev tools' output) plus the voice model in
+addons/ai-voices (no .venv, caches or dev tools' output) plus the voice model in
 ai-voices/model/ (stream4.onnx, the lighter model, too: export_model.py --frames 4).
 Upload it to the "ai-voices" release; GitHub lists its SHA-256,
 which the app checks before installing it.
@@ -17,7 +17,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "modules" / "ai-voices"
+SRC = ROOT / "addons" / "ai-voices"
 MODEL_FILES = ("stream.onnx", "speaker.onnx", "voices.npz", "stream4.onnx")
 SKIP_DIRS = {".venv", "__pycache__", "model"}
 

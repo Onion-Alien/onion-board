@@ -73,7 +73,7 @@ ignore = [
 # new ones fail: scripts/checks/check_types.py (precommit: changed files; CI: the whole repo).
 [tool.pyright]
 include = ["engine", "soundboard", "main.py"]
-exclude = ["**/.venv", "build", "dist", "modules"]
+exclude = ["**/.venv", "build", "dist", "addons"]
 typeCheckingMode = "basic"
 pythonVersion = "3.12"
 pythonPlatform = "Windows"

@@ -18,7 +18,7 @@ from PySide6.QtGui import QColor, QGuiApplication, QImage, QLinearGradient, QPai
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))   # run from scripts\: make `soundboard` importable
-OUT = ROOT / "installer"
+OUT = ROOT / "packaging" / "installer"
 
 
 def side_panel(w: int, h: int) -> QImage:

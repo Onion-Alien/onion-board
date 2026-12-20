@@ -5,7 +5,7 @@ Run it after adding a translate-xx add-on or an app language (assets/lang/*.json
 
     .venv\\Scripts\\python scripts\\buildtools\\make_langnames.py
 
-It reads the add-ons in modules/ and the catalogs in assets/lang/, fetches CLDR's
+It reads the add-ons in addons/ and the catalogs in assets/lang/, fetches CLDR's
 language/territory names from jsDelivr (a few seconds), and rewrites the data file.
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ def name_in(speak: str, langs: dict, regions: dict, pattern: str) -> str:
 
 def main() -> None:
     speak = sorted(json.loads(p.read_text(encoding="utf-8"))["language"]
-                   for p in ROOT.glob("modules/translate-*/module.json"))
+                   for p in ROOT.glob("addons/translate-*/module.json"))
     ui = ["en"] + sorted(p.stem for p in (ROOT / "assets" / "lang").glob("*.json"))
     table: dict[str, dict[str, str]] = {}
     for lang in ui:

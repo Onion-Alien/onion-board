@@ -10,15 +10,15 @@ updates:
     # while the newest release already satisfies them.
     versioning-strategy: increase-if-necessary
   - package-ecosystem: pip
-    directory: /modules/live-voice
+    directory: /addons/live-voice
     schedule:
       interval: monthly
   - package-ecosystem: pip
-    directory: /modules/ai-voices
+    directory: /addons/ai-voices
     schedule:
       interval: monthly
   - package-ecosystem: pip
-    directory: /modules/clip-voices
+    directory: /addons/clip-voices
     schedule:
       interval: monthly
   - package-ecosystem: pip

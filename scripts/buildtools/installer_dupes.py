@@ -101,7 +101,8 @@ def write(root: Path, out: Path) -> tuple[int, int]:
     out.mkdir(parents=True, exist_ok=True)
     excludes = "".join(",\\" + str(copy) for copy, _ in pairs)   # each after a comma
     (out / "dupes.iss").write_text(
-        "; written by scripts/buildtools/installer_dupes.py for packaging/installer/OnionBoard.iss\n"
+        "; written by scripts/buildtools/installer_dupes.py for "
+        "packaging/installer/OnionBoard.iss\n"
         f'#define DupExcludes "{excludes}"\n' + "".join(entry(c, k) for c, k in pairs),
         encoding="utf-8")
     return len(pairs), sum((root / c).stat().st_size for c, _ in pairs)

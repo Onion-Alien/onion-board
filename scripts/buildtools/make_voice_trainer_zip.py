@@ -11,7 +11,7 @@ Makes two files for the "voice-trainer" release:
   and room sounds it trains with). Its size and SHA-256 go into trainer.json, which
   the add-on's install checks the download against (train.py --download).
 - VoiceTrainer-module.zip: one voice-trainer/ folder, the add-on's code from
-  modules/voice-trainer (with the trainer.json just written) plus the AI voices
+  addons/voice-trainer (with the trainer.json just written) plus the AI voices
   add-on's export tools in voice-trainer/tools/. GitHub lists its SHA-256, which the
   app checks before installing it.
 
@@ -27,8 +27,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "modules" / "voice-trainer"
-TOOLS = ROOT / "modules" / "ai-voices" / "tools"
+SRC = ROOT / "addons" / "voice-trainer"
+TOOLS = ROOT / "addons" / "ai-voices" / "tools"
 TRAINER_ZIP = "BeatriceTrainer.zip"
 MODULE_ZIP = "VoiceTrainer-module.zip"
 URL = ("https://github.com/Onion-Alien/onion-board/releases/download/voice-trainer/"

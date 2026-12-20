@@ -41,7 +41,7 @@ KEYS = ["voice-chipmunk", "voice-deep-voice", "voice-demon", "voice-robot", "voi
         "voice-whistle", "voice-kazoo"]
 # the AI voices' cards: one per built-in voice in the add-on's list ("ai-voice-bear")
 KEYS += ["ai-voice-" + v["id"] for v in json.loads(
-    (ROOT / "modules" / "ai-voices" / "voices.json").read_text(encoding="utf-8"))["voices"]]
+    (ROOT / "addons" / "ai-voices" / "voices.json").read_text(encoding="utf-8"))["voices"]]
 # Settings > Achievements' badges, one per achievement ("achievement-gamer_bun")
 sys.path.insert(0, str(ROOT))
 from soundboard.core.community.achievements import ALL as _ACHIEVEMENTS  # noqa: E402

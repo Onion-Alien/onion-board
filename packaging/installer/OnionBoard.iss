@@ -19,7 +19,7 @@
 ;         the cable is only the fallback way (downloaded from vb-audio.com,
 ;         signature-checked by install-vbcable.ps1; Windows asks "Yes" once)
 ;       * live voice-to-speech's set-up (its module itself always ships, like the
-;         other add-on modules in ..\modules but ai-voices): OnionBoard.exe
+;         other add-on modules in ..\..\addons but ai-voices): OnionBoard.exe
 ;         --install-addon live-voice, which gets the add-on a Python of its own
 ;         (soundboard/online/tools/pyget.py) when the PC has no good one
 ;       * Tor, unticked: the installer doesn't carry it. A ticked box runs
@@ -87,12 +87,12 @@ DisableReadyPage=yes
 DisableWelcomePage=no
 WizardStyle=modern
 WizardSizePercent=110,100
-SetupIconFile=..\assets\onionboard.ico
+SetupIconFile=..\..\assets\onionboard.ico
 ; Bun the mascot, rendered by scripts\pictures\make_bunny.py (build.ps1 runs it)
 WizardImageFile=wizard-1x.bmp,wizard-2x.bmp
 WizardSmallImageFile=wizard-small-1x.bmp,wizard-small-2x.bmp
 UninstallDisplayIcon={app}\{#AppExeName}.exe
-OutputDir=..\dist
+OutputDir=..\..\dist
 OutputBaseFilename=OnionBoardSetup
 ; zip, not solid: don't go back to lzma. Microsoft's machine-learning scanner on
 ; VirusTotal calls most solid-lzma installers of a PyInstaller app
@@ -148,16 +148,16 @@ Name: "{app}"; Flags: uninsalwaysuninstall
 ; aside (MoveOldExeAside). A copy stuck on the launcher's error box kept the exe open: the
 ; silent update gave up (Abort) and rolled back, leaving no _internal and an app that
 ; wouldn't start. Windows lets a running program's file be renamed, never replaced.
-Source: "..\dist\OnionBoard\_internal\*.dll"; DestDir: "{app}\_internal"; Flags: ignoreversion
-Source: "..\dist\OnionBoard\_internal\*.pyd"; DestDir: "{app}\_internal"; Flags: ignoreversion
-Source: "..\dist\OnionBoard\_internal\base_library.zip"; DestDir: "{app}\_internal"; Flags: ignoreversion
+Source: "..\..\dist\OnionBoard\_internal\*.dll"; DestDir: "{app}\_internal"; Flags: ignoreversion
+Source: "..\..\dist\OnionBoard\_internal\*.pyd"; DestDir: "{app}\_internal"; Flags: ignoreversion
+Source: "..\..\dist\OnionBoard\_internal\base_library.zip"; DestDir: "{app}\_internal"; Flags: ignoreversion
 ; Files with the same bytes as another (mostly the mic helper's own copy of Python) are
 ; stored once: scripts\buildtools\installer_dupes.py gives each copy an entry of its own naming the
 ; file kept, which MergeDuplicateFiles stores once, and lists it in DupExcludes for the
 ; entry below to skip. Every file still lands where it was. build.ps1 writes the list.
-#include "..\build\installer\dupes.iss"
-Source: "..\dist\OnionBoard\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "\{#AppExeName}.exe,\_internal\*.dll,\_internal\*.pyd,\_internal\base_library.zip{#DupExcludes}"
-Source: "..\dist\OnionBoard\{#AppExeName}.exe"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: MoveOldExeAside
+#include "..\..\build\installer\dupes.iss"
+Source: "..\..\dist\OnionBoard\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "\{#AppExeName}.exe,\_internal\*.dll,\_internal\*.pyd,\_internal\base_library.zip{#DupExcludes}"
+Source: "..\..\dist\OnionBoard\{#AppExeName}.exe"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: MoveOldExeAside
 #endif
 ; The cable step runs first, before the files above are copied (see CurStepChanged), so it
 ; needs its own copy of the script to extract into {tmp}.

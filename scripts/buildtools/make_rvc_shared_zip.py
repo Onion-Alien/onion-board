@@ -1,5 +1,5 @@
 """Pack what every imported RVC voice shares, for the "rvc-voices" GitHub release
-(modules/voice-import: convert.py --download-rvc fetches it, rvc.py runs it).
+(addons/voice-import: convert.py --download-rvc fetches it, rvc.py runs it).
 
     python scripts/buildtools/make_rvc_shared_zip.py --contentvec <folder> --rvc <checkout>
                                                      --licenses <file> [--out dist]

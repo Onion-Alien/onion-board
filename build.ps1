@@ -103,7 +103,7 @@ if ($InstallerOnly) {
     try {
     & $py -m PyInstaller --noconfirm @cleanArg --windowed `
         --name OnionBoard --icon assets\onionboard.ico `
-        --version-file installer\version_info.txt `
+        --version-file packaging\installer\version_info.txt `
         --manifest packaging\installer\onionboard.manifest `
         --add-data "packaging\installer\install-vbcable.ps1;." `
         --add-data "assets\onionboard.ico;." `
@@ -166,7 +166,7 @@ if ($InstallerOnly) {
     # by its Install button). modules.py looks for them in the folder next to the exe.
     # AI voices, Pocket TTS and Voice from a clip don't: they're optional downloads
     # (soundboard\addons\aiaddon.py, pockettts.py and clipaddon.py; scripts\buildtools\make_*_zip.py).
-    foreach ($m in Get-ChildItem modules -Directory | Where-Object Name -notin "ai-voices", "pocket-tts", "clip-voices") {
+    foreach ($m in Get-ChildItem addons -Directory | Where-Object Name -notin "ai-voices", "pocket-tts", "clip-voices") {
         robocopy $m.FullName "dist\OnionBoard\modules\$($m.Name)" /E /XD .venv .python __pycache__ rvc-shared /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "copying module $($m.Name) failed" }
     }
