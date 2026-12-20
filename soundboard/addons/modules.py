@@ -24,6 +24,8 @@ The kinds:
              is fetched only when the user asks for it (see
              `soundboard.speech.realtime.translation`), and the live-voice helper loads it.
              `language` is its code (de, es…), `language_name` its name.
+             English ("en") lists no `download`: speech recognition translates
+             into English by itself, so it only has its voice.
 
   "triggers" The Triggers tab (Onion Watch, soundboard.addons.watchaddon). A Python
              package (`package`, a folder inside the module's) loaded into the app
@@ -277,8 +279,9 @@ def _read(folder: Path) -> ModuleInfo | None:
         info.error = "no command"
     elif info.kind == "translation" and not (
             re.fullmatch(r"[a-z]{2,3}(-[A-Z]{2})?", info.language)
-            and str(info.download.get("url", "")).startswith("https://")
-            and re.fullmatch(r"[0-9a-f]{64}", str(info.download.get("sha256", "")))):
+            and ((info.language == "en" and not info.download) or (
+                str(info.download.get("url", "")).startswith("https://")
+                and re.fullmatch(r"[0-9a-f]{64}", str(info.download.get("sha256", "")))))):
         info.error = "needs a language code and an https download with its sha256"
     elif info.kind == "translation" and info.voice and not all(
             str(info.voice.get(u, "")).startswith("https://")

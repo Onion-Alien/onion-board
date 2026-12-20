@@ -64,6 +64,17 @@ def spoken(settings: dict) -> str:
     return (whisper_code(s) if s else None) or app_language() or "en"
 
 
+def spoken_for(settings: dict, target: str | None) -> str:
+    """`spoken`, translating into `target`. Someone who picks English doesn't speak it:
+    while only the app's language says they do (nothing typed in), any language is
+    heard ("auto"), or picking English did nothing and an English-only model misheard
+    their French."""
+    lang = spoken(settings)
+    if lang == "en" and whisper_code(target) == "en" and not typed(settings):
+        return "auto"
+    return lang
+
+
 def model_for(model: str, language: str) -> str:
     """The recognition model to load: an English-only one can't hear anything else."""
     return model if language == "en" else MULTILINGUAL.get(model, model)

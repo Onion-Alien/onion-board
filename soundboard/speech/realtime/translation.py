@@ -17,6 +17,10 @@ voices add-on's reader.py) comes with it, into translation\\xx\\voice\\ (voice.o
 and voice.onnx.json, each checked against its sha256). The voice is an extra: a
 language downloaded before it had one still counts as downloaded (a Windows voice reads
 it meanwhile), and Download the voice then fetches just the voice.
+
+English has no model (`download` is left out): the models all go from English, and
+speech recognition turns any other language into English by itself (Whisper's
+translate task), so English only ever downloads its voice.
 """
 from __future__ import annotations
 
@@ -55,7 +59,20 @@ def model_dir(info) -> Path:
     return base_dir() / info.language
 
 
+def has_model(info) -> bool:
+    """It translates with a model of its own (all but English: see the top)."""
+    return bool(getattr(info, "download", None))
+
+
+def helper_args(info) -> list[str]:
+    """What the live-voice helper adds to translate into `info` (it already hears
+    in English with --task translate, so English adds nothing)."""
+    return ["--translate", str(model_dir(info))] if has_model(info) else []
+
+
 def model_ready(info) -> bool:
+    if not has_model(info):
+        return True
     d = model_dir(info)
     return (d / "model" / "model.bin").is_file() and (d / "sentencepiece.model").is_file()
 
@@ -73,14 +90,15 @@ def voice_ready(info) -> bool:
 
 
 def is_downloaded(info) -> bool:
-    """Its model is in: it translates. Its voice may still be missing (voice_ready)."""
-    return model_ready(info)
+    """Its model is in: it translates. Its voice may still be missing (voice_ready).
+    English, with no model, is downloaded once its voice is (its only download)."""
+    return model_ready(info) if has_model(info) else bool(info.voice) and voice_ready(info)
 
 
 def _parts(info) -> list[tuple[str, str, int, Path]]:
     """What's still to fetch: (url, sha256, bytes, where it goes)."""
     todo = []
-    if not model_ready(info):
+    if has_model(info) and not model_ready(info):
         d = info.download
         todo.append((d["url"], d["sha256"], int(d.get("bytes", 0) or 0),
                      base_dir() / f"{info.language}.part"))
@@ -102,7 +120,7 @@ def size_mb(info) -> int:
 
 def _parts_all(info) -> list[tuple[str, str, int, Path]]:
     """Everything a language downloads (for its size once it's all in)."""
-    d, v = info.download, getattr(info, "voice", None)
+    d, v = info.download or {}, getattr(info, "voice", None)
     return [("", "", int(d.get("bytes", 0) or 0), Path())] + (
         [("", "", int(v.get("bytes", 0) or 0), Path())] if v else [])
 
