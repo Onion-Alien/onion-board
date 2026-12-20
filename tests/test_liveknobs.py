@@ -1,9 +1,9 @@
-"""The Effects knobs (soundboard.audio.liveknobs) and the live effects they drive
+"""The Effects knobs (engine.dsp.liveknobs) and the live effects they drive
 (nativefx.BusFx, in C++)."""
 import numpy as np
 import pytest
 
-from soundboard.audio import liveknobs, nativefx
+from engine.dsp import liveknobs, nativefx
 
 RATE = 48000
 BLOCK = 512

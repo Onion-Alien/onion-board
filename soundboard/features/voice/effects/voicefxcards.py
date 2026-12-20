@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtWidgets import QMenu, QPushButton, QWidget
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
@@ -77,7 +77,7 @@ class VoiceFxCards(_Base):
         """What the Effects pop-up shows: {"layers": {layer: level}, "sounds": [(id,
         name, level)], "extras": {type: its slider's value}} (only what's on)."""
         from soundboard.features.voice.effects.effectspopup import EXTRAS
-        from soundboard.voicefx import backdrop
+        from engine.dsp.voicefx import backdrop
         out: dict = {"layers": {}, "sounds": [], "extras": {}}
         row = self._backdrop_row()
         if row is not None and row.chk.isChecked():
@@ -103,7 +103,7 @@ class VoiceFxCards(_Base):
         """Turn one thing on top of the voice on (at `value`), change it, or take it off
         (None): a Background layer ("rain"), a board sound ("sound:<id>") or an extra
         ("extra_echo")."""
-        from soundboard.voicefx import backdrop
+        from engine.dsp.voicefx import backdrop
         row = self._backdrop_row()
         if key in backdrop.LAYERS or key.startswith("sound:"):
             if not getattr(self, "_editor_built", True):
@@ -224,7 +224,7 @@ class VoiceFxCards(_Base):
 
     def _backdrop_on(self):
         """The Background is on while it has a sound to play, off once it has none."""
-        from soundboard.voicefx import backdrop
+        from engine.dsp.voicefx import backdrop
         row = self._backdrop_row()
         if row is None:
             return

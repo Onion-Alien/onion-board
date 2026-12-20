@@ -10,7 +10,7 @@ from PySide6.QtCore import QEvent, QObject
 from PySide6.QtWidgets import QApplication, QWidget
 
 from soundboard import __version__
-from soundboard.audio import engine
+from engine.playback import engine
 from soundboard.control import winkeys
 from soundboard.core import usage
 from soundboard.sounds.library import SR, Config, SoundMeta

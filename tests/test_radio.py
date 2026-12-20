@@ -21,8 +21,8 @@ from PySide6.QtWidgets import QWidget
 
 from conftest import closed_port, process_events
 from soundboard.features.radio import radio
-from soundboard.audio.engine import SR, Engine
-from soundboard.audio.nativeengine import LANES, RING_RADIO
+from engine.playback.engine import SR, Engine
+from engine.playback.nativeengine import LANES, RING_RADIO
 from soundboard.sounds.library import Config
 from soundboard.features.radio.radio import RadioDirectory, RadioPlayer, Station
 from enginemix import mix

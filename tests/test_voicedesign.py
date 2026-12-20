@@ -7,7 +7,8 @@ from urllib.error import HTTPError
 import pytest
 
 from soundboard.online import aichat
-from soundboard.voicefx import describe, layers
+from soundboard.features.voice.effects import describe
+from engine.dsp.voicefx import layers
 from soundboard.features.voice.effects.voicedesigndialog import VoiceDesignDialog
 from tests.conftest import process_events
 from test_voicepanel import panel as voice_panel_fixture  # noqa: F401

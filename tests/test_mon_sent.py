@@ -7,9 +7,9 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import SR, Engine
-from soundboard.audio.sendfx import SafetyLimiter
-from soundboard.mic import directmic
+from engine.playback.engine import SR, Engine
+from engine.dsp.sendfx import SafetyLimiter
+from engine.mic import directmic
 from enginemix import mix
 
 BLOCK = 480

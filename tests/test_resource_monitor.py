@@ -178,7 +178,7 @@ def test_ram_is_task_managers_number_not_the_shared_dlls(qapp):
 def test_sounds_in_ram_counts_read_in_audio_and_only_the_read_parts_on_disk(tmp_path):
     import sys
     import numpy as np
-    from soundboard.audio import mapped
+    from engine.playback import mapped
     whole = np.ones(1 << 20, np.int16)   # 2 MB read in
     spans = resourcemonitor._audio_spans([whole, whole])
     assert resourcemonitor._sounds_in_ram(spans, 3000) == whole.nbytes + 3000

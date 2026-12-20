@@ -1,4 +1,4 @@
-"""My voice combos in Live controls (ui.livesetups, soundboard.mic.livesetup): a voice setup on
+"""My voice combos in Live controls (ui.livesetups, soundboard.voices.livesetup): a voice setup on
 every sound, the radio or the programs the Apps tab sends. The voice changer part is on
 at once; an AI voice is made first (sounds) or started first (streams), with a Cancel."""
 import sys
@@ -10,8 +10,8 @@ import numpy as np
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from soundboard.sounds import library
-from soundboard.mic import livesetup, voicesetups
-from soundboard.audio import renderworker
+from soundboard.voices import livesetup, voicesetups
+from engine.dsp import renderworker
 from soundboard.sounds.library import SR
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit import toast
@@ -194,7 +194,7 @@ def test_a_setup_has_its_language_and_the_helper_hears_any():
 
 
 def test_use_less_cpu_offers_the_languages_helper_the_smaller_model():
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     target = SimpleNamespace(id="translate-de", language="de", path=Path("x"))
     voicefx.set_light(True)
     try:

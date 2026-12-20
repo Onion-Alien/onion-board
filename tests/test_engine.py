@@ -6,12 +6,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundboard.audio import engine as eng
-from soundboard.mic import destination
-from soundboard.audio import soundcache
-from soundboard.audio.engine import SR, Engine, is_xrun
-from soundboard.audio.nativeengine import RATE
-from soundboard.audio.engineparts import CUT_KEEP_S, MIC_BUFFER
+from engine.playback import engine as eng
+from engine.mic import destination
+from engine.playback import soundcache
+from engine.playback.engine import SR, Engine, is_xrun
+from engine.playback.nativeengine import RATE
+from engine.playback.engineparts import CUT_KEEP_S, MIC_BUFFER
 from enginemix import block, fresh_lanes, mix
 
 
@@ -319,7 +319,7 @@ def test_sounds_only_keeps_the_mic_out_of_the_cable():
 def test_computer_voice_mode_keeps_the_real_voice_out_of_the_cable():
     """Talking as the computer voice: your real voice is heard by the speech
     recognizer (the tap) but none of it reaches the cable, only the spoken lines."""
-    from soundboard.voicefx import VoiceChain
+    from engine.dsp.voicefx import VoiceChain
     e = Engine()
     e.main_stream = object()             # stands in for an open cable output
     e.voice_chain = chain = VoiceChain()
@@ -383,7 +383,7 @@ def test_aux_source_volume_on_air_and_removal():
 def test_a_sent_program_gets_its_bass_level_back_like_a_sound():
     """A mode's low cut takes a bass-heavy song's sub-bass: a pad is given that level
     back, and a program sent from the Apps tab now is too."""
-    from soundboard.mic import destination
+    from engine.mic import destination
     e = engine_with("main")
     e.dest = destination.BUILTIN_BY_KEY["discord"]
     src = e.add_aux(("app", "music.exe"))
@@ -499,7 +499,7 @@ def test_failed_start_closes_the_stream_and_keeps_the_rate(monkeypatch):
 
 
 def test_opening_one_output_leaves_the_other_playing(monkeypatch):
-    from soundboard.audio.nativeengine import LANES, RING_RADIO
+    from engine.playback.nativeengine import LANES, RING_RADIO
     e = Engine()
     e.mon_stream = FakeStream()
     mix(e, "mon", np.zeros((480, 2), np.float32))   # (the headphones' lane, pulled)
@@ -661,7 +661,7 @@ def test_a_low_cut_gives_each_sound_back_its_own_sub_bass():
     """With a mode that cuts the sub-bass, a bass-heavy sound is turned up on the send lane
     by what the cut takes from *it*; a sound with no sub-bass playing alongside isn't, and
     the stream output, which has no cut, gets neither."""
-    from soundboard.mic import destination
+    from engine.mic import destination
     t = np.arange(SR) / SR
     boom = np.stack([np.sin(2 * np.pi * 40 * t) * 0.3 + np.sin(2 * np.pi * 800 * t) * 0.1] * 2,
                     1).astype(np.float32)
@@ -752,7 +752,7 @@ def test_a_broken_block_from_a_program_is_silenced():
     got = a.feed(x, True, True)                  # (what the lanes get)
     assert np.isfinite(a.level) and np.isfinite(got).all()
     y = np.array([[np.nan, -np.inf], [0.2, 0.2]], np.float32)
-    from soundboard.audio.engineparts import finite
+    from engine.playback.engineparts import finite
     assert np.isfinite(finite(y)).all() and y[1, 0] == np.float32(0.2)
 
 
@@ -761,7 +761,7 @@ def test_a_broken_mic_block_never_switches_the_voice_off():
     file, which anyone signed in can write) went into the voice chain as it was: the
     effects it broke were bypassed for the rest of the session (chain.errors), so the
     real voice went out, and the NaN stuck in what's sent. It's silenced first."""
-    from soundboard.voicefx import PRESETS, VoiceChain
+    from engine.dsp.voicefx import PRESETS, VoiceChain
     e = Engine()
     e.main_stream = object()             # stands in for an open cable output
     sent = mic_sent(e)
@@ -975,7 +975,7 @@ def test_stopping_mic_check_isnt_taken_for_clock_drift():
         for _ in range(5):
             e._mic(block)
             mix(e, "mon", out, 480)
-    from soundboard.audio.nativeengine import LANES, RING_MIC
+    from engine.playback.nativeengine import LANES, RING_MIC
     assert e.native.ring_stats(LANES["mon"], RING_MIC)[:2] == (0, 0)   # no gap, no skip
 
 
@@ -1071,7 +1071,7 @@ def test_whos_listening_shapes_what_is_sent_not_your_own_playback():
     """A mode's shaping (low cut, ceiling, mono) is for what others get: your
     headphones play the sounds as mixed, and hear the shaping only with Hear what
     they hear on."""
-    from soundboard.mic import destination
+    from engine.mic import destination
     t = np.arange(SR) / SR
     song = np.stack([np.sin(2 * np.pi * 40 * t) * 0.3,             # sub-bass on the left,
                      np.sin(2 * np.pi * 9000 * t) * 0.3], 1)        # treble on the right
@@ -1148,7 +1148,7 @@ def test_a_dll_that_wont_load_says_why_and_nothing_plays(monkeypatch, tmp_path, 
     """The app as it ships: it starts, says why once, takes no sound and leaves every
     output silent, without an error."""
     import logging
-    from soundboard.audio import nativeengine
+    from engine.playback import nativeengine
     monkeypatch.setattr(nativeengine, "_path", lambda: tmp_path / "nothing.dll")
     monkeypatch.setattr(nativeengine, "_ONE", None)
     monkeypatch.setattr(nativeengine, "_TRIED", False)

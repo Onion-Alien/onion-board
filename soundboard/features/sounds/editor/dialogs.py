@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
                                QVBoxLayout, QWidget)
 
 from soundboard.core import achievements, usage
-from soundboard.audio import soundfx, volumeline
+from engine.dsp import soundfx, volumeline
 from soundboard.sounds import thumbs
 from soundboard.sounds.library import (MAX_COOLDOWN_S, MAX_DELAY_S, PAD_COLORS,
                                        SoundMeta)

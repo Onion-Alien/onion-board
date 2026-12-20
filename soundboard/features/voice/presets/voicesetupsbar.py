@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QMenu, QPushButton,
                                QVBoxLayout, QWidget)
 
 from soundboard.core import usage
-from soundboard.mic import voicesetups
+from soundboard.voices import voicesetups
 from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.ui.kit import busy

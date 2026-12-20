@@ -6,11 +6,11 @@ import pytest
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QWidget
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.online import net
 from soundboard.speech import tts
 from soundboard.ui.kit import busy
-from soundboard.voicefx import critters
+from engine.dsp.voicefx import critters
 
 REAL_STATE = critters.state   # (conftest makes every download count as in)
 

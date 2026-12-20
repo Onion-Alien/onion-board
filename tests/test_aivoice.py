@@ -11,10 +11,10 @@ import numpy as np
 import pytest
 
 from soundboard.addons import aiaddon, modules
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.speech import aivoice
 from soundboard.speech.aivoice import AiVoiceController, TalkGate, VoiceSource
-from soundboard.voicefx import VoiceChain
+from engine.dsp.voicefx import VoiceChain
 from tests.conftest import process_events
 
 ROOT = Path(__file__).resolve().parent.parent

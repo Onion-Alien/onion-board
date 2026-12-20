@@ -25,7 +25,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.features.apps.clipeditor import fmt
 from soundboard.ui.kit.panels.panel import CONTROL_H, UndoBar, fold_button
 from soundboard.ui.kit.appearance.restyled import on_restyle
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.apps.cliprows import (  # noqa: F401
     _locale_time,

@@ -241,7 +241,7 @@ def test_use_less_cpu_is_auto_by_default_and_stays_on_this_pc():
 
 
 def test_use_less_cpu_follows_lite_mode_until_switched_by_hand(window):  # noqa: F811
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     try:
         box = window.voice.chk_light   # on the Voice tab itself, for every voice
         assert not window.voice.fx.isAncestorOf(box)
@@ -307,7 +307,7 @@ def test_the_audio_runs_in_bigger_blocks_in_lite_mode(window, qapp, monkeypatch)
     """Lite mode: every stream changes to 20 ms blocks (half the audio callbacks), and
     back to the driver's own when it's switched off."""
     from conftest import devices_done, process_events
-    from soundboard.audio.engineparts import LITE_BLOCK_S
+    from engine.playback.engineparts import LITE_BLOCK_S
     w = window
     devices_done(w)
     reopened = []

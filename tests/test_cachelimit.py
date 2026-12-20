@@ -14,10 +14,12 @@ import soundfile as sf
 
 from conftest import process_events
 from soundboard import __version__
-from soundboard.audio import engine, soundfx
-from soundboard.audio.engine import SR
+from engine.playback import engine
+from engine.dsp import soundfx
+from engine.playback.engine import SR
 from soundboard.control import winkeys
-from soundboard.mic import destination, sharestore
+from engine.mic import destination
+from engine.playback import sharestore
 from soundboard.sounds import cachelimit, library
 from soundboard.sounds.config import Config, SoundMeta
 from soundboard.ui.window.appearance import fitcontrol

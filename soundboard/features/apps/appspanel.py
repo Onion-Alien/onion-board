@@ -9,7 +9,7 @@ keeps the program's last minute as a live waveform to cut bits out of; closed,
 nothing of it runs. Its Save puts the bit in *Saved clips* under the cards
 (soundboard.features.apps.clipshelf), and its Big view button gives one card the whole tab.
 
-The capture is Windows' per-process loopback (soundboard.audio.appaudio), a *copy* of
+The capture is Windows' per-process loopback (engine.capture.appaudio), a *copy* of
 the program's audio: the program keeps playing on your speakers. Programs you
 switch on are remembered by their .exe and folder (path_key), with their volume.
 One that closes while sent is sent again when it comes back, until Onion Board
@@ -29,7 +29,7 @@ from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea, QSlider, QVBoxLayout, QWidget)
 
-from soundboard.audio import appaudio
+from engine.capture import appaudio
 from soundboard.ui.kit.appearance import theme
 from soundboard.core import trash, usage
 from soundboard.sounds import library

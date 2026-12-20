@@ -1,5 +1,5 @@
-"""The native playback engine (native/engine/obengine.cpp, soundboard/audio/nativeengine.py,
-soundboard/audio/enginenative.py).
+"""The native playback engine (engine/native/engine/obengine.cpp, engine/playback/nativeengine.py,
+engine/playback/enginenative.py).
 
 The DLL's lanes are checked offline (a pulled lane: ob_eng_render, no device) and on
 miniaudio's null backend (a timer, no sound card): these need the DLL built
@@ -17,10 +17,10 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio import nativeengine
-from soundboard.audio.engine import SR, Engine
-from soundboard.audio.engineparts import loop_xf, span
-from soundboard.mic import destination
+from engine.playback import nativeengine
+from engine.playback.engine import SR, Engine
+from engine.playback.engineparts import loop_xf, span
+from engine.mic import destination
 
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
@@ -154,7 +154,7 @@ def test_also_play_on_gets_what_the_send_lane_plays(nat):
 
 @needs_dll
 def test_a_native_copy_opens_plays_and_closes(nat):
-    from soundboard.audio.enginenative import NativeCopy
+    from engine.playback.enginenative import NativeCopy
     nat.pull(SEND)
     a = NativeCopy(nat, "first", null=True)
     b = NativeCopy(nat, "second", null=True)
@@ -175,7 +175,7 @@ def test_a_native_copy_opens_plays_and_closes(nat):
 
 @needs_dll
 def test_more_copies_than_lanes_are_refused(nat):
-    from soundboard.audio.enginenative import NativeCopy
+    from engine.playback.enginenative import NativeCopy
     held = [NativeCopy(nat, f"c{k}", null=True) for k in range(nativeengine.MAX_COPIES)]
     with pytest.raises(RuntimeError):
         NativeCopy(nat, "one too many", null=True)
@@ -693,7 +693,7 @@ def test_a_sound_after_a_quiet_spell_is_heard_from_its_first_sample(nat):
 
 
 def engine_for(outs=("main", "mon", "obs")):
-    from soundboard.audio.enginedevices import LaneOut
+    from engine.playback.enginedevices import LaneOut
     e = Engine()
     for o in outs:
         setattr(e, f"{o}_stream", LaneOut())
@@ -778,14 +778,14 @@ def test_redlines_farthest_pitch_lands_where_it_should(nat, st, f_in):
 
 
 def sound_voice_spec(preset):
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     return {"enabled": True, "effects": {t: dict(c, on=True)
                                          for t, c in voicefx.PRESETS[preset].items()}}
 
 
 def test_a_voice_on_the_sounds_with_python_only_effects_plays_without_it(monkeypatch,
                                                                            caplog):
-    from soundboard.voicefx import native as vnative
+    from engine.dsp.voicefx import native as vnative
     e = engine_native()
     e.play("pad", tone(), 1.0)
     monkeypatch.setattr(vnative, "all_native", lambda effects: False)
@@ -803,7 +803,7 @@ def test_a_voice_on_the_sounds_with_python_only_effects_plays_without_it(monkeyp
 def test_a_voice_taken_off_the_sounds_lets_go_of_its_effects(monkeypatch):
     import gc
     import weakref
-    from soundboard.voicefx import native as vnative
+    from engine.dsp.voicefx import native as vnative
     monkeypatch.setattr(vnative, "_libs", LIBS)
     e = engine_for(("mon",))
     e.set_sound_voice(sound_voice_spec("Deep voice"))
@@ -820,7 +820,7 @@ def test_a_voice_taken_off_the_sounds_lets_go_of_its_effects(monkeypatch):
 @needs_dll
 def test_the_voice_on_the_sounds_makes_no_cpp_effects_to_read_its_settings(monkeypatch):
     """Each lane's chain makes its own: the settings chain only names them."""
-    from soundboard.voicefx import native as vnative
+    from engine.dsp.voicefx import native as vnative
     monkeypatch.setattr(vnative, "_libs", LIBS)
     made = []
     real = LIBS[1].ob_vfx_new
@@ -835,8 +835,8 @@ def test_the_voice_on_the_sounds_makes_no_cpp_effects_to_read_its_settings(monke
 
 @needs_dll
 def test_an_effect_on_the_sounds_that_fails_on_silence_is_left_out(monkeypatch):
-    from soundboard import voicefx
-    from soundboard.voicefx import native as vnative
+    from engine.dsp import voicefx
+    from engine.dsp.voicefx import native as vnative
     monkeypatch.setattr(vnative, "_libs", LIBS)
 
     class Breaks(voicefx.Effect):   # (an add-on's effect: Python's, and broken)
@@ -1131,7 +1131,7 @@ def test_the_mic_pump_feeds_the_stall_watch_and_hands_back_what_it_sent():
 def test_an_also_play_on_device_added_while_sending_gets_the_send_lane():
     """Setup -> Devices -> Also play on, a device added (or taken off) while the send lane
     already plays: its new copies bits reach C++ (else the new device stays silent)."""
-    from soundboard.audio.enginenative import NativeCopy
+    from engine.playback.enginenative import NativeCopy
     e = engine_native()
     block(e, "main")
     c = object.__new__(NativeCopy)
@@ -1199,7 +1199,7 @@ def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():
 ])
 def test_a_pitch_past_the_lanes_limit_plays_at_it(setting):
     """(The controls never go there.)"""
-    from soundboard.audio.enginenative import MAX_ST
+    from engine.playback.enginenative import MAX_ST
     e = engine_native()
     e.play("pad", tone(), 1.0)
     setattr(e, *setting)
@@ -1328,7 +1328,7 @@ def test_a_sound_with_its_own_live_stage_stays_on_the_lanes():
 
 def test_a_live_stage_past_the_lanes_limits_plays_at_them():
     """(A pitch past what the controls make.)"""
-    from soundboard.audio.enginenative import MAX_ST
+    from engine.playback.enginenative import MAX_ST
     e = engine_native()
     e.play("pad", tone(), 1.0)
     block(e, "mon")
@@ -1486,7 +1486,7 @@ def test_opening_and_closing_an_output_takes_its_lane_along():
 
 def fake_driver(monkeypatch):
     """sounddevice with one stereo output that always opens (the lane may not)."""
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
 
     class Stream:
         def __init__(self, **kw):

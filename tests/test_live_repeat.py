@@ -3,7 +3,7 @@ stopped; off, it ends at the end of the time round it's on."""
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from tests.test_engine import engine_with
 from enginemix import mix
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)

@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from soundboard import voicefx
-from soundboard.voicefx import cleanmic
+from engine.dsp import voicefx
+from engine.dsp.voicefx import cleanmic
 from test_voicepanel import FakeEngine
 
 real = pytest.mark.skipif(not cleanmic.available(),
@@ -383,7 +383,7 @@ def test_switching_it_off_asks_first_and_keep_it_on_keeps_it(panel):
 def test_the_cog_opens_mic_settings_and_presets_set_them(panel, monkeypatch):
     p, saved = panel
     c = p.clean
-    from soundboard.voicefx import deepfilter
+    from engine.dsp.voicefx import deepfilter
     monkeypatch.setattr(deepfilter, "downloaded", lambda: True)
     assert c.settings.isHidden()
     c.b_cog.click()
@@ -420,7 +420,7 @@ def test_the_cog_opens_mic_settings_and_presets_set_them(panel, monkeypatch):
 def test_a_strong_preset_offers_the_download_first(panel, monkeypatch):
     p, saved = panel
     c = p.clean
-    from soundboard.voicefx import deepfilter
+    from engine.dsp.voicefx import deepfilter
     monkeypatch.setattr(deepfilter, "downloaded", lambda: False)
     c.b_cog.click()
     c.settings.b_preset["loud"].click()
@@ -601,7 +601,7 @@ def test_clean_mic_made_ahead_then_switched_again_is_closed(fake):
 
 
 def test_strong_starts_its_stream_where_it_is_picked(fake, monkeypatch):
-    from soundboard.voicefx import deepfilter
+    from engine.dsp.voicefx import deepfilter
     streams = []
 
     class Stream:
@@ -631,7 +631,7 @@ def test_strong_starts_its_stream_where_it_is_picked(fake, monkeypatch):
 
 
 def test_no_second_strong_model_loads_while_the_mic_pump_cleans(fake, monkeypatch):
-    from soundboard.voicefx import deepfilter
+    from engine.dsp.voicefx import deepfilter
     streams = []
     monkeypatch.setattr(deepfilter, "Stream", lambda: streams.append(1))
     monkeypatch.setattr(FakeCleaner, "wants_deep", lambda self, s: s == "strong")

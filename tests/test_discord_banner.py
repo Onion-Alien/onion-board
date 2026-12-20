@@ -1,4 +1,4 @@
-"""Discord's own settings wiping out sounds (soundboard.mic.discordcfg): the urgent bar in
+"""Discord's own settings wiping out sounds (soundboard.features.setup.discordcfg): the urgent bar in
 the real MainWindow (offscreen) and the Discord guide's advice on the mic vs the cable.
 Discord isn't really read: a fake store sits in the test's own folder."""
 import threading
@@ -7,7 +7,7 @@ import time
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.mic import discordcfg as dc
+from soundboard.features.setup import discordcfg as dc
 from soundboard.features.setup.guides import chatguide
 from conftest import process_events
 from test_discordcfg import folder, store
@@ -72,7 +72,7 @@ def test_hiding_it_lasts_until_the_settings_change(window, monkeypatch):
 
 def test_the_tick_reads_on_a_worker(window, monkeypatch, qapp):
     from conftest import process_events
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
     (folder() / "000005.log").write_bytes(store(activeInputProfile="STUDIO"))
     monkeypatch.setattr(chatguide, "on_mic", lambda mw: True)
     monkeypatch.setattr(appaudio, "_process_table", lambda: {7: (1, "discord.exe")})
@@ -148,7 +148,7 @@ def test_hiding_a_top_bar_leaves_the_focus_alone(window):
 def test_noise_problems_point_to_clean_mic(window, monkeypatch):
     """Discord's noise removal switched off: Onion Board's Clean mic does it instead
     (when this copy has it); other problems don't mention it."""
-    from soundboard.voicefx import cleanmic
+    from engine.dsp.voicefx import cleanmic
     monkeypatch.setattr(chatguide, "on_mic", lambda mw: True)
     monkeypatch.setattr(cleanmic, "available", lambda: True)
     window.alertctl._on_discord((found(noiseCancellation=True), ("a",)))

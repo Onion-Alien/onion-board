@@ -32,9 +32,9 @@ from soundboard.addons.modules import ModuleInfo
 from soundboard.speech.customvoices import VoiceSet
 from soundboard.speech.service import ServiceHost
 from soundboard.speech.tts import Speaker
-from soundboard import voicefx
-from soundboard.voicefx import VoiceChain
-from soundboard.voicefx.linehelper import LineHelper
+from engine.dsp import voicefx
+from engine.dsp.voicefx import VoiceChain
+from engine.dsp.voicefx.linehelper import LineHelper
 
 if TYPE_CHECKING:
     from soundboard.speech.aivoice import AiVoiceController
@@ -170,7 +170,7 @@ class SpeechController:
         if not len(mono):
             raise RuntimeError("this voice can't read that text")
         mono = self._effects(mono, rate)
-        from soundboard.audio.engine import resample
+        from engine.playback.engine import resample
         mono = resample(np.asarray(mono, np.float32), rate, library.SR)
         return np.ascontiguousarray(np.repeat(mono[:, None], 2, axis=1), np.float32)
 

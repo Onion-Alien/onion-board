@@ -20,7 +20,7 @@ from PySide6.QtCore import QTimer, Signal
 
 from soundboard.core import errors, trash, usage
 from soundboard.sounds import library, space, thumbs
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import (
     PAD_COLORS,

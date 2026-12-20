@@ -212,7 +212,7 @@ class ThumbBar:
 
     def _send(self):
         """On the thread: what's waiting, to Windows."""
-        from soundboard.audio.appaudio import Com
+        from engine.capture.appaudio import Com
         job, self._next = self._next, None
         if job is None:
             return
@@ -278,7 +278,7 @@ class ThumbBar:
         _free(self._icons)
         self._icons = []
         if self._tb is not None:
-            from soundboard.audio.appaudio import Com
+            from engine.capture.appaudio import Com
             Com(self._tb).release()
             self._tb = None
 
@@ -290,14 +290,14 @@ def _free(handles: list[int]):
 
 def _taskbar_list() -> int:
     """A new ITaskbarList3, initialised (for the thread that calls it: _send)."""
-    from soundboard.audio.appaudio import GUID
+    from engine.capture.appaudio import GUID
     ole = ctypes.windll.ole32
     clsid, iid = GUID.of(CLSID_TaskbarList), GUID.of(IID_ITaskbarList3)
     out = c_void_p()
     hr = ole.CoCreateInstance(byref(clsid), None, 1, byref(iid), byref(out))   # INPROC_SERVER
     if hr < 0 or not out.value:
         raise OSError(f"CoCreateInstance(TaskbarList) failed: {hr & 0xFFFFFFFF:#x}")
-    from soundboard.audio.appaudio import Com
+    from engine.capture.appaudio import Com
     Com(out.value).call(SLOT_HRINIT, (), what="HrInit")
     return out.value
 

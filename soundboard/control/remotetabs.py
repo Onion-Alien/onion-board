@@ -22,7 +22,7 @@ SAY_MAX = 2000          # characters in one ?text= (or a request's body)
 def voice_names(mw: MainWindow) -> list[str]:
     """The voices a request can pick: the built-in ones, then the saved ones ("My own
     mix" isn't one: picking it opens a window to make it)."""
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     fx = _voice_tab(mw).fx
     return [n for n in (*voicefx.PRESETS, *(n for n in fx.store.voices
                                             if n not in voicefx.PRESETS))
@@ -49,7 +49,7 @@ def voice_state(mw: MainWindow) -> dict:
 
 def dispatch_voice(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
     from soundboard.control import streamapi
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     if not mw.tabctl.tab_on("voice"):
         return 409, VOICE_OFF
     fx = _voice_tab(mw).fx
@@ -123,7 +123,7 @@ LIVE_ACTIONS = ("speed", "pitch", "effects", "reset")
 
 
 def live_state(mw: MainWindow) -> dict:
-    from soundboard.audio import liveknobs
+    from engine.dsp import liveknobs
     b = mw.speed_btn
     speed, pitch, keep = b.values()
     fx = b.fx_values()
@@ -133,7 +133,7 @@ def live_state(mw: MainWindow) -> dict:
 
 
 def dispatch_live(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
-    from soundboard.audio import liveknobs
+    from engine.dsp import liveknobs
     from soundboard.features.effects import speedpitch as sp
     b = mw.speed_btn
     speed, pitch, keep = b.values()
@@ -206,7 +206,7 @@ def dispatch_live(mw: MainWindow, action: str, params: dict) -> tuple[int, objec
 # --------------------------------------------------------------------------- who's listening
 
 def mode_state(mw: MainWindow, full: bool = True) -> dict:
-    from soundboard.mic import destination, profiles
+    from engine.mic import destination, profiles
     d = mw.cfg.dest if isinstance(mw.cfg.dest, dict) else {}
     now = destination.resolve(d)
     p = profiles.current(d)
@@ -225,7 +225,7 @@ def dispatch_mode(mw: MainWindow, params: dict) -> tuple[int, object]:
     """?simple= picks a simple mode (Game, Voice chat, Clean, Advanced); ?set= one exact
     destination mode, which is Advanced (or Clean, for Off). Both apply and save, and
     the Sounds tab's dropdown and the Setup tab's picker show it."""
-    from soundboard.mic import destination, profiles
+    from engine.mic import destination, profiles
     from soundboard.features.setup.devices import destpanel
     if "simple" in params:
         want = params["simple"].strip().lower()

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from PySide6.QtWidgets import QWidget
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import trim_silence
 from soundboard.ui.kit import appstate, busy

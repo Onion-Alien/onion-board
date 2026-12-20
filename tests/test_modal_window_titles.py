@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QWidget
 
-from soundboard.mic import savedvoices
+from soundboard.voices import savedvoices
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.sounds.editor.dialogs import EditDialog
 from soundboard.features.sounds.editor.splicepanel import CombineDialog

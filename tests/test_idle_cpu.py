@@ -9,8 +9,8 @@ from test_voicepanel import panel  # noqa: F401
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
 from soundboard.ui.kit import appstate
-from soundboard.audio import appaudio
-from soundboard.mic import directmic
+from engine.capture import appaudio
+from engine.mic import directmic
 from soundboard.ui.window import tickcontrol
 
 

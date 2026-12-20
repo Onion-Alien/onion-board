@@ -12,7 +12,7 @@ from shiboken6 import isValid as qt_valid
 from PySide6.QtWidgets import (QApplication, QBoxLayout, QFrame, QHBoxLayout, QLabel, QListWidget,
                                QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.audio.eq import PRESETS as EQ_PRESETS  # noqa: F401  (EqPanel's presets, as before)
+from engine.dsp.eq import PRESETS as EQ_PRESETS  # noqa: F401  (EqPanel's presets, as before)
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals import icons
 from soundboard.i18n import _

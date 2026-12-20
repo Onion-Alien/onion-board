@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from soundboard.core import usage
-from soundboard.mic import cableremove, destination
+from engine.mic import cableremove, destination
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, busy
 from soundboard.ui.kit.visuals import icons

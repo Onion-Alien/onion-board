@@ -4,7 +4,7 @@ import pytest
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QDialog, QFrame
 
-from soundboard.mic import directmic as dm
+from engine.mic import directmic as dm
 from test_mainwindow import window  # noqa: F401  (fixture)
 
 

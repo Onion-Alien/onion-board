@@ -1,4 +1,4 @@
-"""A failed mic effect set-up sends its log by itself: what soundboard/mic/micdiag.py wrote
+"""A failed mic effect set-up sends its log by itself: what engine/mic/micdiag.py wrote
 during the step, what the effect logged, and a fresh look at the PC, to the same server as
 the sound store (SECURITY.md lists it). Mics' names and device details go with it; the
 user's name, home folder and PC name are taken out first.
@@ -62,7 +62,7 @@ def _tail(path, kb: int) -> str:
 
 def build(kind: str, mic: str, guid: str | None = None) -> str:
     """The whole log for one failure, the verdicts on top."""
-    from soundboard.mic import directmic, micdiag
+    from engine.mic import directmic, micdiag
     step = micdiag.report_path()
     try:
         age = time.time() - step.stat().st_mtime

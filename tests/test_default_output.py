@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-from soundboard.audio import appaudio
-from soundboard.audio import engine as eng
+from engine.capture import appaudio
+from engine.playback import engine as eng
 from conftest import devices_done, said
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
@@ -230,7 +230,7 @@ CABLE = "CABLE Input (VB-Audio Virtual Cable)"
 @pytest.fixture
 def on_cable(window, monkeypatch):
     """The sounds go into VB-Cable; Windows' default output is recorded, not changed."""
-    from soundboard.mic import cableformat
+    from engine.mic import cableformat
     window.cfg.main_device = CABLE
     window.cfg.mon_device = OUTS[1]
     window._default_out = "Speakers (Realtek Audio)"
@@ -284,7 +284,7 @@ def test_a_failed_switch_says_how_and_isnt_tried_again(on_cable, qapp):
 
 
 def test_which_devices_are_the_cable():
-    from soundboard.mic.cableformat import is_cable_input
+    from engine.mic.cableformat import is_cable_input
     assert is_cable_input(CABLE) and is_cable_input("CABLE In 16ch (VB-Audio Virtual Cable)")
     assert is_cable_input("CABLE-A Input (VB-Audio Cable A)")
     assert not is_cable_input("Voicemeeter Input (VB-Audio Voicemeeter VAIO)")

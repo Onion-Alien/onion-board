@@ -68,7 +68,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.core import errors

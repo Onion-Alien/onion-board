@@ -35,7 +35,7 @@ def cfg(sent: float = 0.0):
     return types.SimpleNamespace(stats_sent=sent)
 
 
-def record(name="soundboard.audio.engine", level=logging.WARNING, msg="m", args=None,
+def record(name="engine.playback.engine", level=logging.WARNING, msg="m", args=None,
            path=r"C:\app\soundboard\audio\engine.py", line=12, func="play", exc_info=None):
     r = logging.LogRecord(name, level, path, line, msg, args, exc_info, func)
     return r
@@ -70,13 +70,13 @@ def test_off_from_source_and_with_no_stats(monkeypatch):
 
 
 def test_a_line_says_its_place_and_nothing_of_its_text(counting):
-    logging.getLogger("soundboard.audio.engine").handle(
+    logging.getLogger("engine.playback.engine").handle(
         record(msg="couldn't open %s on %s", args=(SECRET_PATH, SECRET_NAME)))
     usagelog.flush(cfg(), closing=True)
     [e] = noted(LOG_WARNING)
     assert e["level"] == "warn"
-    assert e["attrs"] == {"logger": "soundboard.audio.engine", "thread": "MainThread",
-                          "file": "soundboard/audio/engine.py", "line": 12, "func": "play"}
+    assert e["attrs"] == {"logger": "engine.playback.engine", "thread": "MainThread",
+                          "file": "engine/playback/engine.py", "line": 12, "func": "play"}
 
 
 def test_a_message_with_a_path_and_a_name_never_reaches_the_wire(counting, monkeypatch):
@@ -161,7 +161,7 @@ def test_an_exception_says_its_type_and_our_own_stack(counting):
     [e] = noted(LOG_ERROR)
     assert e["attrs"]["type"] == "ValueError"
     assert (e["attrs"]["file"], e["attrs"]["line"]) == ("soundboard/audio/mixer.py", 7)
-    assert e["attrs"]["stack"] == ["soundboard/audio/engine.py:90:play",
+    assert e["attrs"]["stack"] == ["engine/playback/engine.py:90:play",
                                    "soundboard/audio/mixer.py:7:mix"]
 
 
@@ -281,9 +281,9 @@ def test_a_line_logged_on_its_way_to_warned_isnt_counted_twice(counting):
     tb = types.SimpleNamespace(tb_frame=types.SimpleNamespace(f_code=types.SimpleNamespace(
         co_filename=r"C:\app\soundboard\audio\engine.py", co_name="play")),
         tb_lineno=90, tb_next=None)
-    usage._warned.add("OSError@soundboard/audio/engine.py:90")
+    usage._warned.add("OSError@engine/playback/engine.py:90")
     counting.handle(record(exc_info=(OSError, OSError("x"), tb)))
-    usage._failed.add("dl-other/ValueError@soundboard/audio/engine.py:90/http-403")
+    usage._failed.add("dl-other/ValueError@engine/playback/engine.py:90/http-403")
     counting.handle(record(exc_info=(ValueError, ValueError("x"), tb)))
     counting.handle(record(exc_info=(KeyError, KeyError("x"), tb)))
     usagelog.flush(cfg(), closing=True)
@@ -319,7 +319,7 @@ def test_a_saved_crash_report_survives_a_full_list_of_warnings(tmp_path):
     (folder / "crash-1.txt").write_text(
         "Onion Board crash report\nVersion:  2.9.0\nFatal:    yes\n\n"
         "Traceback (most recent call last):\n"
-        '  File "soundboard/audio/engine.py", line 12, in play\n'
+        '  File "engine/playback/engine.py", line 12, in play\n'
         "KeyError: 'x'\n", encoding="utf-8")
     warnings = [event(LOG_WARNING, logger=f"x{i}") for i in range(usage.MAX_PROBLEMS)]
     kept, _newest = usage._with_reports(warnings, tmp_path, 0.0)

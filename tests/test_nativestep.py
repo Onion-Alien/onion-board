@@ -5,9 +5,9 @@ its pages in). Needs the DLL built (scripts/buildtools/build_engine.py); skips e
 import numpy as np
 import pytest
 
-from soundboard.audio import enginenative, nativeengine
-from soundboard.audio.engine import SR, Engine
-from soundboard.audio.engineparts import Voice
+from engine.playback import enginenative, nativeengine
+from engine.playback.engine import SR, Engine
+from engine.playback.engineparts import Voice
 from tests.test_nativeengine import LINE, LIBS, engine_for, heard
 
 pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
@@ -135,7 +135,7 @@ def test_the_read_ahead_covers_the_lanes_own_copy():
 def test_a_48k_sound_on_disk_plays_on_the_lane_when_no_output_reads_it(monkeypatch):
     """The lanes read a sound on disk at 48 kHz in place even when each output plays a
     copy at its own rate (the read-ahead keeps its pages in)."""
-    from soundboard.audio import mapped
+    from engine.playback import mapped
     e = engine_for(("mon",))
     n = nativeengine.NativeEngine(LIBS)
     try:

@@ -21,8 +21,8 @@ import numpy as np
 import soundfile as sf
 import soxr
 
-from soundboard.audio import mapped
-from soundboard.audio.engine import SR
+from engine.playback import mapped
+from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds import cachefiles, paths
 from soundboard.sounds.cachefiles import (_NPY_HEAD, _refused, cache_path, load_cached,
@@ -335,7 +335,7 @@ def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool,
     its level, the stored copy and its waveform file (wave_path)."""
     if not cache:
         return _measure(pieces, rate, sid, store, via_ffmpeg)
-    from soundboard.audio.sendfx import Limiter
+    from engine.dsp.sendfx import Limiter
     rs = soxr.ResampleStream(rate, SR, 2, dtype="float32", quality="VHQ") if rate != SR else None
     paths.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     dest = cache_path(sid)
@@ -484,7 +484,7 @@ def load_sound(meta: SoundMeta, cancel: Callable[[], bool] | None = None,
     """int16 audio for a library sound as it plays, effects included. The first
     load after its effects change renders them (slow for long sounds); after that
     it is one file read. cancel, progress: see render_cached."""
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     from soundboard.sounds import stream
     if stream.can_stream(meta):   # played from its file, its changes made as it plays
         got = stream.open_stream(meta)

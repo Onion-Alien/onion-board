@@ -4,7 +4,7 @@ import pytest
 from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtTest import QTest
 
-from soundboard.audio import engine
+from engine.playback import engine
 from soundboard.features.settings import settings
 from soundboard.ui.kit.appearance import theme
 from soundboard.control import winkeys

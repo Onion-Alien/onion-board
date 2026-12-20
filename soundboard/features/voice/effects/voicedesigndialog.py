@@ -1,5 +1,5 @@
 """Voice tab → AI: describe a voice, and an AI service you have a key for picks the
-voice changer's effects for it (soundboard.voicefx.describe)."""
+voice changer's effects for it (soundboard.features.voice.effects.describe)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -15,7 +15,7 @@ from soundboard.ui.kit import worker
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.voicefx import describe
+from soundboard.features.voice.effects import describe
 
 
 def _saved_key(service: str) -> str:

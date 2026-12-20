@@ -2,7 +2,7 @@
 tab card: a new user has it on, an existing user's is switched on once, and it runs with
 the Voice tab switched off."""
 from soundboard.sounds.config import Config
-from soundboard.voicefx import cleanmic
+from engine.dsp.voicefx import cleanmic
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 

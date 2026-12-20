@@ -20,8 +20,8 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFrame,
                                QLineEdit, QTabBar, QPushButton,
                                QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
-from soundboard import voicefx
-from soundboard.audio import soundfx
+from engine.dsp import voicefx
+from engine.dsp import soundfx
 from soundboard.i18n import _
 from soundboard.sounds.library import original_peaks
 from soundboard.ui.kit.layout import fit

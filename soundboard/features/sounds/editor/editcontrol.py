@@ -23,10 +23,10 @@ from PySide6.QtGui import QDesktopServices
 from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.window.taboff import require_voice
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.core import errors, usage
-from soundboard.audio import liveknobs, renderworker, soundfx
-from soundboard import voicefx
+from engine.dsp import liveknobs, renderworker, soundfx
+from engine.dsp import voicefx
 from soundboard.sounds import library, stream, videos
 from soundboard.win import systools
 from soundboard.i18n import _
@@ -467,7 +467,7 @@ class EditControl(Controller):
         add_to_catalog(cat)   # your clip voices, when that add-on is set up
         from soundboard.features.voice.ai.aivoiceimport import add_rvc_to_catalog
         add_rvc_to_catalog(cat)   # your imported RVC voices (sounds only)
-        from soundboard.mic import voicesetups
+        from soundboard.voices import voicesetups
         cat.setups = [(n, voicesetups.sound_voice(s)) for n, s in self._setups().setups.items()
                       if voicesetups.sound_voice(s)]   # (a language alone: not for sounds yet)
         return cat
@@ -479,7 +479,7 @@ class EditControl(Controller):
         if mw.tabctl.tab_on("voice") and getattr(mw.voice, "setups", None) is not None:
             return mw.voice.setups
         if self._setup_store is None:
-            from soundboard.mic import voicesetups
+            from soundboard.voices import voicesetups
             self._setup_store = voicesetups.Store()
         return self._setup_store
 

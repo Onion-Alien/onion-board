@@ -96,9 +96,9 @@ def test_faulthandler_is_armed_early_and_exitwatch_takes_over(app_dir):
 
 def test_a_native_crash_names_the_error_and_our_deepest_line():
     assert exitwatch.native_summary(_native()) == ("access-violation",
-                                                   "soundboard/audio/engine.py:1090")
+                                                   "engine/playback/engine.py:1090")
     assert exitwatch.diagnose({}, _native(), [], 0) == (
-        "native-crash", "access-violation@soundboard/audio/engine.py:1090")
+        "native-crash", "access-violation@engine/playback/engine.py:1090")
     assert exitwatch.native_summary(
         "Windows fatal exception: code 0xc0000409\n\nCurrent thread 0x1 (most recent "
         "call first):\n  <no Python frame>\n") == ("fast-fail", "")
@@ -195,7 +195,7 @@ def test_check_last_counts_it_and_saves_a_report_not_counted_twice(app_dir, monk
     event, path = exitwatch.check_last(
         app_dir, state, native, usage.event("unclean_exit", version="1.9.8"))
     assert event["attrs"] == {"version": "1.9.8", "why": "native-crash",
-                              "detail": "access-violation@soundboard/audio/engine.py:1090",
+                              "detail": "access-violation@engine/playback/engine.py:1090",
                               "closing": "yes", "lasted_s": 60}
     # read with the run that crashed (it came in with no run, so its events couldn't
     # be matched), not with this fresh start's place and screen
@@ -286,7 +286,7 @@ def test_a_thread_that_was_only_running_is_never_blamed():
     # where Python was (the event loop) when the DLL's own code crashed
     kind, tag = exitwatch.diagnose({}, _native(), events, 0.0)
     assert kind == "native-crash"
-    assert tag.startswith("access-violation@soundboard/audio/engine.py:1090@")
+    assert tag.startswith("access-violation@engine/playback/engine.py:1090@")
     assert tag.endswith("Qt6Core.dll")
 
 
@@ -320,17 +320,17 @@ def test_the_line_is_the_crashs_own_not_a_harmless_code_before_it():
            '  File "soundboard\\core\\app.py", line 500 in main\n\n')
     crash = ("Windows fatal exception: access violation\n\n"
              "Stack (most recent call first):\n"
-             '  File "soundboard\\voicefx\\cleanmic.py", line 406 in _send\n'
+             '  File "engine\\dsp\\voicefx\\cleanmic.py", line 406 in _send\n'
              '  File "threading.py", line 994 in run\n')
     assert exitwatch.native_summary(com + crash) == ("access-violation",
-                                                     "soundboard/voicefx/cleanmic.py:406")
+                                                     "engine/dsp/voicefx/cleanmic.py:406")
     # the crash's thread unknown to Python: no line, not the COM code's
     unknown = "Windows fatal exception: access violation\n\nStack (most recent call first):\n" \
               "  <no Python frame>\n"
     assert exitwatch.native_summary(com + unknown) == ("access-violation", "")
     # and a crash first, a harmless code after it: still the crash's line
     assert exitwatch.native_summary(crash + "\n" + com) == (
-        "access-violation", "soundboard/voicefx/cleanmic.py:406")
+        "access-violation", "engine/dsp/voicefx/cleanmic.py:406")
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own exceptions")

@@ -1,11 +1,11 @@
-"""Saved voices (soundboard.mic.savedvoices): their own file, a bin, damaged files."""
+"""Saved voices (soundboard.voices.savedvoices): their own file, a bin, damaged files."""
 import json
 import time
 
 from soundboard.core import backup
-from soundboard.mic import savedvoices
+from soundboard.voices import savedvoices
 from soundboard.sounds import library
-from soundboard.mic.savedvoices import Store
+from soundboard.voices.savedvoices import Store
 
 ROBOT = {"pitch": {"on": True, "semitones": 4.0}, "echo": {"on": False}}
 

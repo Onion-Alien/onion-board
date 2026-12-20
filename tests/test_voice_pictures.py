@@ -2,8 +2,8 @@
 making one of your own AI voices (AI voices > Mine)."""
 from PySide6.QtGui import QColor, QImage
 
-from soundboard.mic import savedvoices
-from soundboard.mic.savedvoices import Store
+from soundboard.voices import savedvoices
+from soundboard.voices.savedvoices import Store
 from soundboard.speech import aivoicelist as avl
 from soundboard.ui.kit.visuals import art
 from soundboard.features.voice.ai import aivoicepanel

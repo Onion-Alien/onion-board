@@ -4,7 +4,8 @@ import sys
 
 import pytest
 
-from soundboard.audio import nativedsp, nativeengine
+from engine.dsp import nativedsp
+from engine.playback import nativeengine
 from soundboard.core import usage
 
 

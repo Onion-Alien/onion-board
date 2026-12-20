@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtWidgets import QWidget
 
 from conftest import process_events
-from soundboard.audio import achievechime
+from soundboard.ui.window.notices import achievechime
 from soundboard.core import achievements as ach
 from soundboard.sounds.library import Config
 from soundboard.ui.window.notices import achievepop as ap

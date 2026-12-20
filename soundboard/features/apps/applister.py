@@ -11,7 +11,7 @@ import time
 
 from PySide6.QtCore import QObject, Signal
 
-from soundboard.audio import appaudio
+from engine.capture import appaudio
 from soundboard.win import exeicon
 
 log = logging.getLogger("soundboard.features.apps.approw")

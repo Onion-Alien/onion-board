@@ -375,7 +375,7 @@ def _sound_named(mw: MainWindow, name: str, pool=None):
 
 def _voice_named(mw: MainWindow, name: str) -> str | None:
     from soundboard.control import remote
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     want = name.strip().casefold()
     names = remote.voice_names(mw)
     return next((n for n in names if want in (n.casefold(), voicefx.shown(n).casefold())),

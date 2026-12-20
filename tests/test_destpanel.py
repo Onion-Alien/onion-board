@@ -1,7 +1,7 @@
 """Settings → Audio → Who's listening, and the custom-mode editor."""
 from PySide6.QtWidgets import QApplication, QComboBox, QLabel
 
-from soundboard.mic import destination
+from engine.mic import destination
 from soundboard.sounds.library import Config
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.features.setup.devices.destpanel import CustomDestDialog, DestPanel, describe
@@ -189,7 +189,7 @@ def test_mode_buttons_switch_and_show_what_they_do(window):  # noqa: F811
 
 
 def test_what_do_these_do_lists_every_mode(window):  # noqa: F811
-    from soundboard.mic import profiles
+    from engine.mic import profiles
     from soundboard.features.setup.devices.destpanel import ModesHelp
     window.dest_panel.buttons["voice"].click()
     dlg = ModesHelp(window)
@@ -201,7 +201,7 @@ def test_what_do_these_do_lists_every_mode(window):  # noqa: F811
 
 
 def test_game_mode_picks_the_shaping_by_itself(window, monkeypatch):  # noqa: F811
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     monkeypatch.setattr(eng, "virtual_mic_for", lambda name, ins=None: "CABLE Output (fake)")
     toasts = []
     monkeypatch.setattr(window, "toast", lambda text, kind="": toasts.append(text))
@@ -297,7 +297,7 @@ class Heard:
 
 
 def test_the_program_listening_to_the_cable_beats_the_game_in_front(window, monkeypatch):  # noqa: F811
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     monkeypatch.setattr(eng, "virtual_mic_for", lambda name, ins=None: "CABLE Output (fake)")
     panel = window.dest_panel
 
@@ -322,7 +322,7 @@ def test_the_program_listening_to_the_cable_beats_the_game_in_front(window, monk
 
 
 def test_switch_by_itself_follows_whoever_listens(window, monkeypatch):  # noqa: F811
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     monkeypatch.setattr(eng, "virtual_mic_for", lambda name, ins=None: "CABLE Output (fake)")
     toasts = []
     monkeypatch.setattr(window, "toast", lambda text, kind="": toasts.append(text))
@@ -365,5 +365,5 @@ def test_mode_buttons_pick_with_arrow_keys(window, qapp):  # noqa: F811
 
 
 def profiles_key(mw) -> str:
-    from soundboard.mic import profiles
+    from engine.mic import profiles
     return profiles.current(mw.cfg.dest).key

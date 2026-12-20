@@ -1,6 +1,6 @@
 import numpy as np
 
-from soundboard.audio import dsp, eq
+from engine.dsp import dsp, eq
 from nativechain import EQ, needs_dll
 
 

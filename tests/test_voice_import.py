@@ -11,7 +11,7 @@ import pytest
 from soundboard.addons import modules
 from soundboard.speech import aivoiceimport as imp
 from soundboard.speech.aivoice import AiVoiceController
-from soundboard.voicefx import VoiceChain
+from engine.dsp.voicefx import VoiceChain
 from tests.conftest import process_events
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -420,8 +420,8 @@ def test_clean_up_my_mic_moves_to_clean_mic_once_for_voice_changer_users():
 
 
 def test_settings_with_the_old_clean_up_effect_load_and_older_versions_read_ours():
-    from soundboard import voicefx
-    from soundboard.mic import savedvoices
+    from engine.dsp import voicefx
+    from soundboard.voices import savedvoices
     spec = voicefx.clean_spec({"enabled": True, "effects": {
         "cleanup": {"on": True, "gate": 0.6, "hiss": 0.5}, "pitch": {"on": True}},
         "custom": {"cleanup": {"on": True}}})

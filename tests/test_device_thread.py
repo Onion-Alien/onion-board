@@ -13,10 +13,11 @@ from types import SimpleNamespace
 import pytest
 
 from conftest import process_events
-from soundboard.audio import appaudio, nativeengine
-from soundboard.audio import engine as eng
-from soundboard.audio.engine import Engine
-from soundboard.audio.engineparts import LITE_BLOCK_S, DeviceWorker
+from engine.capture import appaudio
+from engine.playback import nativeengine
+from engine.playback import engine as eng
+from engine.playback.engine import Engine
+from engine.playback.engineparts import LITE_BLOCK_S, DeviceWorker
 from test_default_output import OUTS
 from test_default_output import window as default_window  # noqa: F401
 from test_mainwindow import window as main_window  # noqa: F401

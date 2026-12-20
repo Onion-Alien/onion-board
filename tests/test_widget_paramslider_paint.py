@@ -1,7 +1,7 @@
 """Non-compact ParamSlider paints its name, value and end labels directly."""
 from PySide6.QtWidgets import QLabel, QWidget
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.features.effects.fxcontrols import ParamSlider
 
 

@@ -14,12 +14,12 @@ from PySide6.QtGui import (QActionGroup, QColor, QDrag, QFont, QKeySequence, QPa
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout, QLabel,
                                QMenu, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.audio import appaudio
+from engine.capture import appaudio
 from soundboard.core import hangwatch
 from soundboard.ui.kit.appearance import theme
 from soundboard.sounds.clipedit import LiveBuffer
 from soundboard.i18n import _
-from soundboard.audio.recorder import ArmedRecorder
+from engine.capture.recorder import ArmedRecorder
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import CardGrid, HoverCard, VolumeControl, icon_button
 from soundboard.features.apps.windowview import WindowView

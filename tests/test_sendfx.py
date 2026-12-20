@@ -5,9 +5,9 @@ of it on the cable (and on your headphones only in 'hear what they hear')."""
 import numpy as np
 import pytest
 
-from soundboard.sim import codecsim
-from soundboard.audio import sendfx
-from soundboard.audio.sendfx import Ducker, Limiter, SmartMono
+from engine.sim import codecsim
+from engine.dsp import sendfx
+from engine.dsp.sendfx import Ducker, Limiter, SmartMono
 from tests.test_engine import engine_with
 from enginemix import mix
 

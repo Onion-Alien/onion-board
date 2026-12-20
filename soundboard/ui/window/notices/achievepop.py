@@ -276,7 +276,7 @@ class AchievementPops(QObject):
         self._chime()
 
     def _chime(self):
-        from soundboard.audio import achievechime
+        from soundboard.ui.window.notices import achievechime
         engine = getattr(self.mw, "engine", None)
         cfg = getattr(self.mw, "cfg", None)
         if engine is None or not getattr(cfg, "achievement_sound", False):

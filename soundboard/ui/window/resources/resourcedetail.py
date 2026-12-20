@@ -11,7 +11,7 @@ from PySide6.QtCore import QLocale, Qt
 from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QWidget
 
-from soundboard.audio import mapped
+from engine.playback import mapped
 from soundboard.core import hangwatch, procdetail
 from soundboard.sounds import thumbs
 from soundboard.ui.kit.panels.panel import section_label

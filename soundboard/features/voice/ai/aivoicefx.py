@@ -16,9 +16,9 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.i18n import _
-from soundboard.mic import savedvoices
+from soundboard.voices import savedvoices
 from soundboard.speech import aivoicelist as avl
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

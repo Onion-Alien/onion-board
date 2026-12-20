@@ -5,7 +5,7 @@ import random
 import pytest
 from PySide6.QtWidgets import QMenu, QWidget
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.online import net
 from soundboard.speech import tts
 
@@ -13,7 +13,7 @@ ANIMALS = ("Cat", "Dog", "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm")
 
 
 def test_every_animal_needs_a_download():
-    from soundboard.voicefx.builtin.animals import _Critter
+    from engine.dsp.voicefx.builtin.animals import _Critter
     critters = {t for t, cls in voicefx.REGISTRY.items() if issubclass(cls, _Critter)}
     assert {"cat", "dog", "goat", "duck", "pig", "sheep", "cow", "farm"} <= critters
     # These listen for pitch or syllables, then synthesize the sound locally.

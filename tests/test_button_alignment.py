@@ -5,9 +5,9 @@ from types import SimpleNamespace
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio import appaudio
-from soundboard.audio import engine as eng
-from soundboard.audio.appaudio import App
+from engine.capture import appaudio
+from engine.playback import engine as eng
+from engine.capture.appaudio import App
 from soundboard.ui.rail.tabinfo import TAB_INDEX
 
 

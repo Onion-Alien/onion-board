@@ -24,7 +24,7 @@ from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout
 
 from soundboard.i18n import _
-from soundboard.mic import discordcfg
+from soundboard.features.setup import discordcfg
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe
@@ -167,7 +167,7 @@ class DiscordCard(QObject):
     def mode_on(self) -> bool:
         """Discord is set so sounds and voice effects get through (what discordtalk.set_up
         leaves it as, whoever set it)."""
-        from soundboard.mic import discordtalk
+        from soundboard.features.setup import discordtalk
         found = self.mw.alertctl.discord_found
         if not found:
             return False
@@ -291,7 +291,7 @@ class DiscordCard(QObject):
     def _mode_was_on(self, key: str) -> bool:
         """Discord mode was on with the answer before `key`: only echo cancellation is
         wrong now."""
-        from soundboard.mic import discordtalk
+        from soundboard.features.setup import discordtalk
         found = self.mw.alertctl.discord_found
         if not found:
             return False
@@ -311,7 +311,7 @@ class DiscordCard(QObject):
         saved = dict(self.mw.cfg.discord_talk)
 
         def work():
-            from soundboard.mic import discordtalk
+            from soundboard.features.setup import discordtalk
             from soundboard.sounds.library import APP_DIR
             todo, left = [], []
             try:

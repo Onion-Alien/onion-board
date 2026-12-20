@@ -20,8 +20,8 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--uninstall-cleanup"]:
     sys.exit(uninstall_cleanup_cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--direct-mic"]:
-    # the admin copy that installs / removes the mic effect (soundboard.mic.directmic), no app
-    from soundboard.mic.directmic import cli as direct_mic_cli
+    # the admin copy that installs / removes the mic effect (engine.mic.directmic), no app
+    from engine.mic.directmic import cli as direct_mic_cli
     sys.exit(direct_mic_cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--ytdl-worker"]:
@@ -30,20 +30,20 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--ytdl-worker"]:
     sys.exit(child_main())
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--render-worker"]:
-    # the app's helper that renders a slow sound's effects (soundboard.audio.renderworker)
-    from soundboard.audio.renderworker import child_main as render_main
+    # the app's helper that renders a slow sound's effects (engine.dsp.renderworker)
+    from engine.dsp.renderworker import child_main as render_main
     sys.exit(render_main())
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--line-helper"]:
     # the app's helper that puts the computer voice's lines through the voice changer
-    # (soundboard.voicefx.linehelper)
-    from soundboard.voicefx.linehelper import child_main as line_main
+    # (engine.dsp.voicefx.linehelper)
+    from engine.dsp.voicefx.linehelper import child_main as line_main
     sys.exit(line_main())
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--discord-restore"]:
     # the helper that waits, for hours, to put Discord back once it closes
-    # (soundboard.mic.discordtalk): only what that needs, no Qt and no sound library
-    from soundboard.mic.discordtalk import cli as discord_restore_cli
+    # (soundboard.features.setup.discordtalk): only what that needs, no Qt and no sound library
+    from soundboard.features.setup.discordtalk import cli as discord_restore_cli
     sys.exit(discord_restore_cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--warm-install"]:

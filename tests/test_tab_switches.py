@@ -109,7 +109,7 @@ def test_a_switched_off_tab_is_never_built(qapp, app_dir, monkeypatch):
     """Off from the last run: the real tab's class isn't even called."""
     from PySide6.QtCore import QEvent
 
-    from soundboard.audio import engine
+    from engine.playback import engine
     from soundboard.control import winkeys
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(engine.Engine, name, lambda self, n: None)
@@ -409,7 +409,7 @@ def test_off_on_cycles_leave_nothing_behind(window, qapp, fake_watch):
     from soundboard.features.radio.radiopanel import RadioOff
     from soundboard.features.triggers.triggershost import BoardHost
     from soundboard.features.voice.voicepanel import SpeechPanel
-    from soundboard.voicefx import VoiceChain
+    from engine.dsp.voicefx import VoiceChain
     w = window
     counted = (*REAL.values(), BoardHost, VoiceChain, SpeechPanel, AiVoicePanel,
                taboff.TabOff, RadioOff)
@@ -494,7 +494,7 @@ def test_the_onion_watch_nudge_is_hooked_once(window, monkeypatch):
 def test_off_from_the_start_then_on_and_off_again(qapp, app_dir, monkeypatch, fake_watch):
     from PySide6.QtCore import QEvent
 
-    from soundboard.audio import engine
+    from engine.playback import engine
     from soundboard.control import winkeys
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(engine.Engine, name, lambda self, n: None)

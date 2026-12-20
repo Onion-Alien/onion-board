@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QCheckBox, QComboBox, QLabel, QPushButton
 
-from soundboard.mic import directmic as dm
+from engine.mic import directmic as dm
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.features.setup.devices import audiorecovery
 from soundboard.features.setup.devices.audiorecovery import RecoveryCard
@@ -806,7 +806,7 @@ def _helper_box(d):
 
 
 def test_helper_switch_off_removes_it_and_on_brings_it_back(window, qapp, monkeypatch):  # noqa: F811
-    from soundboard.mic import michelper as mh
+    from engine.mic import michelper as mh
     there, removed = [True], []
     monkeypatch.setattr(mh, 'installed', lambda: there[0])
     monkeypatch.setattr(mh, 'leftover', lambda: there[0])
@@ -826,7 +826,7 @@ def test_helper_switch_off_removes_it_and_on_brings_it_back(window, qapp, monkey
 
 
 def test_helper_switch_off_with_a_no_leaves_it_on(window, qapp, monkeypatch):  # noqa: F811
-    from soundboard.mic import michelper as mh
+    from engine.mic import michelper as mh
     monkeypatch.setattr(mh, 'installed', lambda: True)
     monkeypatch.setattr(dm, 'remove_helper', lambda: None)   # No to Windows' prompt
     d = SettingsDialog(window, 'audio')
@@ -838,7 +838,7 @@ def test_helper_switch_off_with_a_no_leaves_it_on(window, qapp, monkeypatch):  #
 
 
 def test_helper_switch_off_with_no_helper_asks_nothing(window, qapp, monkeypatch):  # noqa: F811
-    from soundboard.mic import michelper as mh
+    from engine.mic import michelper as mh
     monkeypatch.setattr(mh, 'installed', lambda: False)
     monkeypatch.setattr(mh, 'leftover', lambda: False)
     monkeypatch.setattr(dm, 'remove_helper', lambda: pytest.fail("asked Windows"))

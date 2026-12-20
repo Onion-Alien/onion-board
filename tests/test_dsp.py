@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from soundboard.audio import dsp
+from engine.dsp import dsp
 
 
 def _direct_sos(sos, x):
@@ -240,7 +240,7 @@ def test_blocks_with_a_remainder_chunk_match_the_recursion():
 def test_smooth_sos_without_memory_starts_again():
     """Two streams' blocks overlapping left it with no memory: every later block raised
     "too many values to unpack", and Clean mic went off for the rest of the call."""
-    from soundboard.audio.dsp import SmoothSos, butter
+    from engine.dsp.dsp import SmoothSos, butter
     f, sos = SmoothSos(), butter(2, 80, btype="high", fs=48000)
     x = np.random.default_rng(1).standard_normal(480).astype(np.float32)
     f.run(x, sos)
@@ -282,7 +282,7 @@ def test_running_min_and_hermite_give_what_they_should():
 
 def test_without_the_dll_the_filters_say_so(monkeypatch):
     """No numpy stand-in any more: a missing DLL is an error that says what to do."""
-    from soundboard.audio import nativedsp
+    from engine.dsp import nativedsp
     monkeypatch.setattr(nativedsp, "LIB", None)
     monkeypatch.setattr(nativedsp, "HOLD", None)
     dsp._plans.clear()

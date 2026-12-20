@@ -20,7 +20,7 @@ from PySide6.QtWidgets import QMenu
 from soundboard.control import adminfront, midi, winkeys
 from soundboard.ui.kit.appearance import theme
 from soundboard.core import achievements, usage
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.controls.hotkeypick import HOTKEY_ACTIONS, HotkeyDialog, pretty_key
@@ -121,8 +121,8 @@ class HotkeyControl(Controller):
             # Validate saved bindings without building the cards at startup.
             if not keys:
                 return
-            from soundboard import voicefx
-            from soundboard.mic import savedvoices
+            from engine.dsp import voicefx
+            from soundboard.voices import savedvoices
 
             known = set(voicefx.PRESETS) | set(savedvoices.Store().voices)
             ids = set()

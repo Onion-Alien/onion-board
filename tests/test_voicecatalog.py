@@ -162,7 +162,7 @@ def _panel(qapp, app_dir, monkeypatch, addon: bool):
     from soundboard.speech.aivoice import AiVoiceController
     from soundboard.features.voice.speech import computervoices as cv
     from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
-    from soundboard.voicefx import VoiceChain
+    from engine.dsp.voicefx import VoiceChain
     monkeypatch.setattr(cv, "can_read", lambda m, engine="piper": addon and m is not None)
     voices = vc.parse({"voices": [_entry(), _entry(key="de_DE-thorsten-medium",
                                                    language="de-DE", name="Thorsten")]})

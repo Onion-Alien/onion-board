@@ -1,10 +1,11 @@
-"""Set up for the app you're using (soundboard.mic.appsetup): the rules, and the bar in the
+"""Set up for the app you're using (soundboard.features.setup.appsetup): the rules, and the bar in the
 real MainWindow (offscreen). Nothing is really listened to: the detectors are stubs."""
 import pytest
 
-from soundboard.mic import appsetup, profiles
+from soundboard.features.setup import appsetup
+from engine.mic import profiles
 from soundboard.sounds.library import Config
-from soundboard.voicefx import cleanmic
+from engine.dsp.voicefx import cleanmic
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.kit import toast
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
@@ -16,7 +17,7 @@ ZOOM = appsetup.Seen("zoom.exe", "Zoom", profiles.VOICE.key)
 
 @pytest.fixture
 def window(main_window, monkeypatch):  # noqa: F811
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     monkeypatch.setattr(eng, "virtual_mic_for", lambda name, ins=None: "CABLE Output (fake)")
     main_window.cfg.setup_done = True
     main_window.voice_watch = None
@@ -198,7 +199,7 @@ def test_the_voice_poll_feeds_it(window):
 
 def _discord_warning():
     """Discord's Advanced Voice Activity: a problem the urgent bar names (VAD)."""
-    from soundboard.mic import discordcfg
+    from soundboard.features.setup import discordcfg
     return [discordcfg.parse({"default": {
         "activeInputProfile": "CUSTOM", "noiseCancellation": False,
         "echoCancellation": False, "automaticGainControl": False,

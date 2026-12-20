@@ -18,9 +18,9 @@ import numpy as np
 import pytest
 from conftest import real_pc_timing
 
-from soundboard.audio import nativeengine
+from engine.playback import nativeengine
 from soundboard.core import app
-from soundboard.mic import micring as dm
+from engine.mic import micring as dm
 
 LIBS = nativeengine._path().is_file() and nativeengine.load() or None
 SEND = nativeengine.LANE_SEND

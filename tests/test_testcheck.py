@@ -1,6 +1,6 @@
 import numpy as np
 
-from soundboard.mic.testcheck import analyze
+from engine.mic.testcheck import analyze
 
 RATE = 48000
 

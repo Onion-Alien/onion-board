@@ -10,7 +10,7 @@ from PySide6.QtGui import QScreen
 from PySide6.QtWidgets import QApplication, QDialog, QLabel
 
 from soundboard import i18n
-from soundboard.audio import engine
+from engine.playback import engine
 from soundboard.sounds import library
 from soundboard.control import winkeys
 from soundboard.sounds.library import Config
@@ -120,7 +120,7 @@ def test_a_working_cable_offers_the_mic_as_a_plain_option(wizard, monkeypatch):
     # "Installed and connected" with the big set-up button under it read as "set it up
     # again"; and a mic set-up that failed still ended Bun's show as a win (the cable
     # worked)
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = wizard
     wiz.show()
     wiz.go(1)
@@ -139,7 +139,7 @@ def test_a_working_cable_offers_the_mic_as_a_plain_option(wizard, monkeypatch):
 def test_mic_already_set_up_is_used_not_offered_again(wizard, monkeypatch):
     # on the cable with the mic effect already working: the page said "Installed and
     # connected" and offered to set the mic up again
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     asked = []
@@ -613,7 +613,7 @@ def mic_wizard_again(qapp, app_dir, devices, monkeypatch):
 
 
 def test_new_users_are_offered_their_mic_first(mic_wizard_again, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard_again
     assert w.cfg.route == "mic"
     wiz.go(wiz.send_index)
@@ -653,7 +653,7 @@ def test_next_on_the_send_step_puts_the_sounds_in_the_mic(mic_wizard, monkeypatc
 
 
 def test_a_repair_is_offered_as_one(mic_wizard, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     _, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "wiped")
     wiz.go(wiz.send_index)
@@ -692,7 +692,7 @@ def test_a_mic_set_up_finishing_after_the_guide_closed_is_ignored(qapp, app_dir,
 
 
 def test_mic_attach_plays_show_in_wizard_without_blocking_buttons(mic_wizard, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     wiz.show()
     wiz.go(wiz.send_index)
@@ -733,7 +733,7 @@ def test_mic_attach_plays_show_in_wizard_without_blocking_buttons(mic_wizard, mo
 def test_the_mic_step_does_not_jump_when_the_set_up_works(mic_wizard, monkeypatch):
     """While it sets up, the status card already has the room its "Working" words
     take: on success nothing under it moves (it used to drop a line or two)."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     w.cfg.mic_device = "Microphone (Some Long Gaming Headset Name)"
     wiz.resize(780, wiz.height())
@@ -788,7 +788,7 @@ def test_the_real_mic_set_up_holds_the_guide_until_it_ends(mic_wizard, qapp, mon
     let it go), then success or failure. All the while Back, Next, Esc and the X
     do nothing; once it ends, either way, they all work again."""
     import threading
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     release = threading.Event()
 
@@ -867,7 +867,7 @@ def test_the_guide_stays_in_the_middle_of_the_window(mic_wizard_again, qapp, mon
     """The guide is a card inside the window, not a window of its own: it stays in
     the middle as a fold opens and shuts and as the window changes size, and shut
     again it's its size at once (no empty band)."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     from soundboard.ui.kit.layout import fit
     monkeypatch.setattr(directmic, "works", lambda *a: True)
     w, wiz = mic_wizard_again
@@ -901,7 +901,7 @@ def test_the_guide_stays_in_the_middle_of_the_window(mic_wizard_again, qapp, mon
 def test_other_ways_card_explains_and_works(mic_wizard, monkeypatch):
     """On the mic: the cable and another device are optional, in their own card with
     what each is for; Pick a device opens the device list in its place."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.go(wiz.send_index)
@@ -924,7 +924,7 @@ def test_switching_off_a_working_driver_asks_first(mic_wizard, monkeypatch):
     Tell us why opens the feedback box, Use the cable switches."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     from soundboard.ui.kit.dialogs import feedbackdialog
     w, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
@@ -947,7 +947,7 @@ def test_switching_off_a_working_driver_asks_first(mic_wizard, monkeypatch):
 
 
 def test_cable_without_a_working_driver_isnt_questioned(mic_wizard, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "missing")
     wiz.go(wiz.send_index)
@@ -956,7 +956,7 @@ def test_cable_without_a_working_driver_isnt_questioned(mic_wizard, monkeypatch)
 
 
 def test_status_card_says_each_state_plainly(mic_wizard, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     _, wiz = mic_wizard
     state = {"s": "missing"}
     monkeypatch.setattr(directmic, "status", lambda name=None: state["s"])
@@ -980,7 +980,7 @@ def test_status_card_has_no_band_under_its_words(mic_wizard, monkeypatch, qapp):
     """The same room above and below the words in every state, the mic setting up too:
     the room kept for the "Working" words (so Bun's show doesn't jump) was inside the
     card, a band under "Click Yes when Windows asks."."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     wiz.show()
     wiz.go(wiz.send_index)
@@ -1055,7 +1055,7 @@ def test_discord_tip_folds_away(mic_wizard_again, monkeypatch):
     """On the mic, Discord needs nothing picked, but its noise filter (on by default)
     wipes sounds out: Bun's button is on the page, and doing it by hand starts shut under
     its heading. On the cable Discord's steps are needed, so nothing folds."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard_again
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.go(wiz.discord_index)
@@ -1075,7 +1075,7 @@ def test_discord_tip_folds_away(mic_wizard_again, monkeypatch):
 
 def test_discord_pill_is_only_as_wide_as_its_words(mic_wizard_again, monkeypatch):
     from PySide6.QtWidgets import QSizePolicy
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     _, wiz = mic_wizard_again
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.show()
@@ -1089,7 +1089,7 @@ def test_a_steps_first_showing_is_already_its_final_look(mic_wizard, monkeypatch
     """The first Next onto the send step: it's filled in before it shows, at its own
     size. It used to paint "Checking…" with the old step's size and buttons, then its
     words cut to one line, then grow: only the first time (after that it was filled)."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "works", lambda *a: True)
     w, wiz = mic_wizard
     w.cfg.route = "mic"
@@ -1136,7 +1136,7 @@ def test_cards_line_up_with_back_and_next(mic_wizard, monkeypatch, qapp):
     """The cards' and tiles' edges are Back's left and Next's right (the pages used
     to add their own inset: everything sat 9 px in from the buttons)."""
     from PySide6.QtCore import QPoint
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     _, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.show()
@@ -1268,7 +1268,7 @@ def test_test_sound_card_and_a_lone_option_span_the_page(mic_wizard, monkeypatch
     """With the device list open the cable's tile fills the optional card's row instead
     of sitting at half width beside a hole. (Where the test sound's button sits:
     test_test_sound_button_lines_up_with_the_tiles.)"""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     _, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.show()
@@ -1489,7 +1489,7 @@ def test_last_step_never_shows_an_empty_box(wizard, devices, monkeypatch, route,
                                             mic_state, cable):
     """The last step's Discord card shows only with something in it (it was an empty
     box between the words and the closing line when the mic wasn't set up yet)."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = wizard
     devices["cable"] = cable
     monkeypatch.setattr(directmic, "status", lambda name=None: mic_state)
@@ -1509,7 +1509,7 @@ def test_last_step_never_shows_an_empty_box(wizard, devices, monkeypatch, route,
 def test_the_driver_step_says_only_what_to_press(mic_wizard, monkeypatch):
     """Not set up: the status, and what pressing the button does. No line about step 1's
     mic, and nothing yet about new mics later (mic_note, once the driver is on)."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "missing")
     wiz.show()
@@ -1526,7 +1526,7 @@ def test_the_driver_step_says_only_what_to_press(mic_wizard, monkeypatch):
 def test_no_mic_never_gets_stuck_on_the_driver_step(qapp, app_dir, devices, monkeypatch):
     """No mic, no driver: the step says so, the cable is already open, and Next moves
     on instead of asking for a mic that isn't there."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(Config, "first_start", FIRST_START)
     real = engine.list_devices
     monkeypatch.setattr(engine, "list_devices", lambda k: [] if k == "input" else real(k))
@@ -1555,7 +1555,7 @@ def test_no_mic_never_gets_stuck_on_the_driver_step(qapp, app_dir, devices, monk
 def test_no_mic_last_step_has_no_install_driver(qapp, app_dir, devices, monkeypatch, route):
     """With no mic there's no Install driver button to go Back to: the last step says what
     there is, on the mic and on a cable that isn't there."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     real = engine.list_devices
     monkeypatch.setattr(engine, "list_devices", lambda k: [] if k == "input" else real(k))
     monkeypatch.setattr(engine, "virtual_outputs", lambda: [])
@@ -1580,7 +1580,7 @@ def test_discord_reads_keep_one_thread(mic_wizard, monkeypatch, qapp):
     import threading
 
     from conftest import process_events
-    from soundboard.mic import discordcfg
+    from soundboard.features.setup import discordcfg
     _, wiz = mic_wizard
     threads = []
     monkeypatch.setattr(discordcfg, "signature",
@@ -1596,7 +1596,7 @@ def test_discord_reads_keep_one_thread(mic_wizard, monkeypatch, qapp):
 def test_the_first_launch_ends_on_the_switches(mic_wizard, monkeypatch):
     """No Discord open: "Make it yours" (the looks and the language), then the handy
     switches as the last step, Finish and all."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     w, wiz = mic_wizard
     wiz.go(wiz.look_index)
@@ -1653,7 +1653,7 @@ def test_use_less_data_and_offline_mode_apply_at_once(mic_wizard):
 def test_set_up_discord_finishes_into_bun_setting_it_up(mic_wizard, monkeypatch):
     """Ticked, Finish hands over to Bun setting Discord up (the same as every Discord
     button: chatguide.set_up_discord); unticked, it just finishes."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     from soundboard.features.setup.guides import chatguide
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     started = []
@@ -1866,7 +1866,7 @@ def test_the_last_steps_line_up(mic_wizard, qapp, monkeypatch):
     level and as tall as each other. Neither widens the guide (a widened guide left
     bands)."""
     from PySide6.QtCore import QPoint
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.show()
@@ -1904,7 +1904,7 @@ def test_the_last_steps_line_up(mic_wizard, qapp, monkeypatch):
 
 
 def test_the_send_step_says_a_new_mic_moves_the_driver(mic_wizard, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     _, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.go(wiz.send_index)
@@ -2017,7 +2017,7 @@ def test_a_failed_mic_test_offers_a_report(wizard, monkeypatch):
 def test_a_failed_mic_set_up_offers_a_report_in_the_guide(mic_wizard_again, monkeypatch):
     """Putting it on the mic failed (not a No): the guide's card has the report button,
     with the failure's short code; a No, or it working, doesn't."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     w, wiz = mic_wizard_again
     monkeypatch.setattr(w, "tell", lambda *a, **k: None)
     monkeypatch.setattr(directmic, "status", lambda name=None: "missing")

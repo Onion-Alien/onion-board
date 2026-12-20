@@ -294,7 +294,7 @@ class WindowParts(_Window):
 
     if TYPE_CHECKING:   # ---- what MainWindow itself provides (__init__ and its methods)
         from PySide6.QtCore import Signal
-        from soundboard.audio.engine import Engine
+        from engine.playback.engine import Engine
         from soundboard.sounds import library
         from soundboard.sounds.library import Config, SoundMeta
         from soundboard.win.thumbbar import ThumbBar

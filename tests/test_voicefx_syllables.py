@@ -3,8 +3,8 @@ turned into something else."""
 import numpy as np
 import pytest
 
-from soundboard import voicefx
-from soundboard.voicefx import REGISTRY, VoiceChain, critters, defaults
+from engine.dsp import voicefx
+from engine.dsp.voicefx import REGISTRY, VoiceChain, critters, defaults
 from tests.test_voicefx import _f0, _speech_like, dominant_hz, run_blocks, sine, spec_for
 
 RATE = 48000
@@ -109,7 +109,7 @@ def test_new_voices_are_grouped_and_have_icons_and_texts():
     from soundboard.ui.kit.visuals.iconshapes import SHAPES
     from soundboard.features.effects.effectrow import FX_ICONS, GROUPS
     from soundboard.features.voice.presets.voicetiles import VOICE_GROUPS
-    from soundboard.voicefx.builtin.texts import shown_texts
+    from engine.dsp.voicefx.builtin.texts import shown_texts
     funny = dict((k, n) for k, _t, n in VOICE_GROUPS)["funny"]
     in_groups = {t for _g, types in GROUPS for t in types}
     texts = shown_texts()

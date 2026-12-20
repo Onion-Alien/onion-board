@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from soundboard import voicefx
-from soundboard.voicefx import REGISTRY, VoiceChain, defaults
+from engine.dsp import voicefx
+from engine.dsp.voicefx import REGISTRY, VoiceChain, defaults
 
 RATE = 48000
 
@@ -328,7 +328,7 @@ def test_effects_wait_for_the_mic_rate_before_starting(monkeypatch):
 def test_the_computer_voice_gets_the_voice_changer():
     import numpy as np
 
-    from soundboard.voicefx import PRESETS, VoiceChain
+    from engine.dsp.voicefx import PRESETS, VoiceChain
     rate = 48000
     t = np.arange(rate) / rate
     clip = (0.3 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
@@ -349,7 +349,7 @@ SR = 48000
 
 def _vowel(f0=120.0, secs=1.5):
     """A buzzy vowel: a pulse train through three formant resonators."""
-    from soundboard.audio.dsp import lfilter
+    from engine.dsp.dsp import lfilter
     n = int(SR * secs)
     ph = np.cumsum(np.full(n, f0 / SR))
     x = (np.diff(np.floor(ph), prepend=0) > 0).astype(np.float64)
@@ -564,7 +564,7 @@ def test_every_built_in_text_can_be_translated():
     names all have a line in voicefx.builtin.shown_texts(): the Voice tab translates
     through it, while the English stays what settings and share codes keep."""
     from soundboard import i18n
-    from soundboard.voicefx import builtin
+    from engine.dsp.voicefx import builtin
     table = builtin.shown_texts()
     builtins = [c for c in REGISTRY.values() if c.__module__ == builtin.__name__]
     texts = {t for c in builtins for t in (c.name, c.description)}
@@ -707,7 +707,7 @@ def test_compressor_attack_and_release_follow_the_sliders():
 
 def _vowel_then_s():
     """A buzzy vowel, a 150 ms "sss" (noise in 5-9 kHz), the vowel again."""
-    from soundboard.audio.dsp import butter, sosfilt
+    from engine.dsp.dsp import butter, sosfilt
     t = np.arange(int(RATE * 0.4)) / RATE
     vowel = sum(np.sin(2 * np.pi * 150 * k * t) / k for k in range(1, 20)) * 0.08
     noise = np.random.default_rng(0).standard_normal(int(RATE * 0.15))
@@ -862,7 +862,7 @@ def test_reverb_has_early_reflections_before_the_tail():
 def test_reverb_old_settings_keep_their_tail():
     """Size, Brightness and Mix mean what they did: the decay at Size 0.5 is still
     about a second, and highs die faster than lows."""
-    from soundboard.audio.dsp import butter, sosfilt
+    from engine.dsp.dsp import butter, sosfilt
     ir = _impulse_response(predelay=0, size=0.5)
 
     def t60(lo, hi):
@@ -1151,7 +1151,7 @@ def test_ear_destroyer_is_loud_but_never_past_full_scale():
 
 def _calls(monkeypatch, kind, n=3, secs=0.8, hz=600.0):
     """Stand-in recordings for `kind`: n tones, each `secs` long, at CALL_RMS."""
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     t = np.arange(int(secs * RATE)) / RATE
     tone = np.sin(2 * np.pi * hz * t).astype(np.float32)
     tone *= np.float32(critters.CALL_RMS / np.sqrt(np.mean(tone ** 2)))
@@ -1159,7 +1159,7 @@ def _calls(monkeypatch, kind, n=3, secs=0.8, hz=600.0):
 
 
 def test_picking_cat_fetches_its_recordings_in_the_background(monkeypatch):
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     asked = []
     monkeypatch.setattr(critters, "fetch", asked.append)
     VoiceChain().configure(spec_for(**voicefx.PRESETS["Cat"]))
@@ -1184,7 +1184,7 @@ def test_farm_animals_make_their_own_call_until_the_recordings_are_in(kind):
 
 def test_every_farm_voice_has_pinned_recordings_and_a_group():
     from soundboard.features.voice.presets.voicetiles import VOICE_GROUPS
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     grouped = {v for _key, _title, names in VOICE_GROUPS for v in names}
     for kind in FARM:
         name = REGISTRY[kind].name
@@ -1195,7 +1195,7 @@ def test_every_farm_voice_has_pinned_recordings_and_a_group():
 
 
 def test_farm_waits_for_an_animal_and_fetches_them_all(monkeypatch):
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     asked = []
     monkeypatch.setattr(critters, "fetch", asked.append)
     VoiceChain().configure(spec_for(**voicefx.PRESETS["Farm"]))
@@ -1213,7 +1213,7 @@ def test_how_many_calls_and_length_default_to_today():
 
 
 def test_call_length_stretches_without_moving_the_pitch():
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     t = np.arange(int(0.4 * critters.RATE)) / critters.RATE
     x = (0.3 * np.sin(2 * np.pi * 300 * t) + 0.15 * np.sin(2 * np.pi * 600 * t)).astype(np.float32)
     for length in (0.5, 2.0, 4.0):
@@ -1226,7 +1226,7 @@ def test_call_length_stretches_without_moving_the_pitch():
 
 def test_call_length_is_made_off_the_audio_thread_and_handed_over(monkeypatch):
     import time
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     monkeypatch.setattr(critters, "_stretched", {})
     monkeypatch.setattr(critters, "_want", {})
     _calls(monkeypatch, "dog", n=2, secs=0.2, hz=400)
@@ -1246,7 +1246,7 @@ def test_call_length_is_made_off_the_audio_thread_and_handed_over(monkeypatch):
 
 
 def test_calls_are_cut_faded_and_levelled():
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     rng = np.random.default_rng(0)
     x = (rng.standard_normal(critters.RATE * 2) * 0.5).astype(np.float32)
     got = critters._cut(x, ((0.1, 0.5), (1.0, 1.001), (1.2, 1.9)))
@@ -1261,7 +1261,7 @@ def test_a_changed_download_is_never_used(monkeypatch, tmp_path):
     bad mirror) is thrown away, and the voice keeps its made-up call."""
     import io
     from soundboard.online import net
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
 
     class Reply(io.BytesIO):
         headers = {}
@@ -1336,8 +1336,8 @@ def test_8bit_voice_stays_under_full_scale():
 
 @pytest.mark.parametrize("voices", range(2, 9))
 def test_chorus_layers_requested_number_of_copies(voices, monkeypatch):
-    from soundboard.audio import nativedsp
-    from soundboard.voicefx.builtin import Chorus
+    from engine.dsp import nativedsp
+    from engine.dsp.voicefx.builtin import Chorus
     monkeypatch.setattr(nativedsp, "HOLD", None)
     x = np.random.default_rng(19).uniform(-0.5, 0.5, 2400).astype(np.float32)
     effect = Chorus(RATE, {"voices": voices, "mix": 1})
@@ -1355,7 +1355,7 @@ def test_chorus_layers_requested_number_of_copies(voices, monkeypatch):
 
 
 def test_chorus_voice_count_defaults_survives_save_and_handles_empty_blocks():
-    from soundboard.voicefx.builtin import Chorus
+    from engine.dsp.voicefx.builtin import Chorus
     assert Chorus(RATE).p["voices"] == 2
     spec = voicefx.clean_spec(spec_for(chorus={"voices": 8}))
     assert spec["effects"]["chorus"]["voices"] == 8
@@ -1379,7 +1379,7 @@ def test_harmony_four_voices_add_all_four_intervals():
 
 
 def test_harmony_voice_count_survives_save():
-    from soundboard.voicefx.builtin import Harmony
+    from engine.dsp.voicefx.builtin import Harmony
     assert Harmony(RATE).p["voices"] == 2
     spec = voicefx.clean_spec(spec_for(harmony={"voices": 4, "third": 5, "fourth": -7}))
     assert spec["effects"]["harmony"]["voices"] == 4

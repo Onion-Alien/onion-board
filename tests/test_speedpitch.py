@@ -188,7 +188,7 @@ def test_redline_starts_at_eight_times(qapp):
 def test_no_change_sits_mid_slider_on_lopsided_ranges(qapp):
     """1x speed and +0 dB bass sit in the middle like 0 st pitch does, though
     their ranges are lopsided (0.25x to 2x, -12 to +18 dB)."""
-    from soundboard.audio import liveknobs
+    from engine.dsp import liveknobs
     from soundboard.features.effects.speedpitch import SpeedPitchButton
     b = SpeedPitchButton()
     for s in (b.speed, b.pitch, b.fx["bass"], b.fx["treble"]):
@@ -308,7 +308,7 @@ def test_a_typed_value_past_the_range_is_capped(qapp):
 
 def test_a_lit_preset_clicked_again_puts_the_knobs_back(qapp):
     """Clicked again, a lit preset turned every knob off, a tweak made before it too."""
-    from soundboard.audio import liveknobs
+    from engine.dsp import liveknobs
     from soundboard.features.effects.speedpitch import SpeedPitchButton
     b = SpeedPitchButton()
     b.set_fx({"reverb": 0.3})
@@ -323,7 +323,7 @@ def test_a_lit_preset_clicked_again_puts_the_knobs_back(qapp):
 def test_switching_preset_puts_the_old_ones_speed_back(qapp):
     """Slowed + reverb, then Bass boosted: the 0.8x stayed on. Picking another preset
     takes the old one's place; clicked off, it all goes back to before both."""
-    from soundboard.audio import liveknobs
+    from engine.dsp import liveknobs
     from soundboard.features.effects.speedpitch import SpeedPitchButton
     b = SpeedPitchButton()
     b.set_values(1.0, 0.0, True)
@@ -381,7 +381,7 @@ def test_live_controls_count_opening_and_what_changed_by_name(qapp, what, monkey
 
 
 def test_every_live_preset_and_effect_has_a_count_name():
-    from soundboard.audio import liveknobs
+    from engine.dsp import liveknobs
     from soundboard.core import usage
     tags = {usage.live_preset_tag(n) for n in liveknobs.PRESETS}
     assert tags == set(usage.LIVE_PRESETS) - {"other"}

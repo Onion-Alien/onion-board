@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame,
                                QWidget)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.mic import directmic, michelper
+from engine.mic import directmic, michelper
 from soundboard.online import micreport
 from soundboard.ui.kit.appearance import theme
 from soundboard.core import errors, usage
@@ -454,7 +454,7 @@ def put_discord_back(mw, button, done):
     def work():
         todo, left = [], []
         try:
-            from soundboard.mic import discordtalk
+            from soundboard.features.setup import discordtalk
             from soundboard.sounds.library import APP_DIR
             todo = discordtalk.to_restore(saved)
             if todo:
@@ -568,10 +568,10 @@ class RecoveryCard(QFrame):
         if self.discord.hear is not None:
             self.discord.hear.picked.connect(self._hear_picked)
         v.addWidget(self.discord)
-        from soundboard.mic import discordtalk
+        from soundboard.features.setup import discordtalk
         self.discord.setVisible(discordtalk.installed())   # no Discord: nothing to put back
         self.discord_back.connect(self._discord_back)
-        # the mic helper (soundboard/mic/michelper.py): said plainly, and switched off here
+        # the mic helper (engine/mic/michelper.py): said plainly, and switched off here
         self.helper = WrapCheck(_("Don't ask for admin each time"), self)
         self.helper.setToolTip(_("Onion Board adds a small helper to Windows (a task that runs as "
                                  "SYSTEM), so it can set up and repair the driver without Windows "

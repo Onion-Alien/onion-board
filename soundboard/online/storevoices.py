@@ -27,8 +27,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from soundboard.online import netlog, store
-from soundboard.mic import savedvoices, voicesetups
-from soundboard import voicefx
+from soundboard.voices import savedvoices, voicesetups
+from engine.dsp import voicefx
 from soundboard.i18n import _
 from soundboard.speech import aivoicelist as avl
 
@@ -414,7 +414,7 @@ def preview(v: Voice, ai_module=None) -> tuple[np.ndarray, bool]:
     """The sample line said in `v`, ready for engine.play (float32 stereo, 48 kHz, peak
     0.8 at most), and whether its AI voice was left out (no AI voices add-on).
     Raises aipreview.PreviewError. Call off the UI thread: it takes a moment."""
-    from soundboard.audio.engine import SR, resample
+    from engine.playback.engine import SR, resample
     from soundboard.speech import aipreview
     line = aipreview.sample()                         # 16 kHz mono
     blend = {k: v.ai[k] for k in ("mix", "formant", "pitch_hz") if k in v.ai}

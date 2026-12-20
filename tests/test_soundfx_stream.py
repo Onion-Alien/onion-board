@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 import soxr
 
-from soundboard.audio import dsp, eq, soundfx
-from soundboard import voicefx
+from engine.dsp import dsp, eq, soundfx
+from engine.dsp import voicefx
 from soundboard.sounds import library
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 
 EXTRA = {
     "trim+pitch+eq": {"start": 0.1, "end": 1.3, "pitch": 3, "eq": [3, 0, -2, 0, 4, 0, 1]},

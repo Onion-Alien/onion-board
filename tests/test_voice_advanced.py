@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.features.effects.effectrow import CALLERS
 from soundboard.features.voice.effects.voiceadvanced import _key
 from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
@@ -253,7 +253,7 @@ def test_scrollbar_gutter_follows_right_to_left_layout(fx, qapp):
 
 @pytest.mark.parametrize("rate", [8000, 16000, 48000])
 def test_finishing_eq_is_flat_at_defaults_and_boosts_selected_band(rate):
-    from soundboard.voicefx.builtin.advanced import VoiceEqualizer
+    from engine.dsp.voicefx.builtin.advanced import VoiceEqualizer
     x = (.05 * np.sin(2 * np.pi * 1000 * np.arange(rate) / rate)).astype(np.float32)
     assert np.array_equal(VoiceEqualizer(rate).run(x, rate), x)
     eq = VoiceEqualizer(rate, {"freq2": 1000, "gain2": 6})
@@ -274,7 +274,7 @@ def test_blend_and_output_apply_to_live_audio_and_render(mix):
 
 
 def test_new_controls_roundtrip_through_voice_share_codes(fx):
-    from soundboard.mic import savedvoices
+    from soundboard.voices import savedvoices
     a = add(fx, "voice_eq")
     a.controls["gain2"][1].setValue(4)
     effects = fx.spec()["effects"]
@@ -455,7 +455,7 @@ def test_effects_can_be_moved_and_the_chain_follows(fx, qapp):
 
 
 def test_layers_survive_share_codes_and_old_versions_just_drop_them():
-    from soundboard.mic import savedvoices
+    from soundboard.voices import savedvoices
     effects = {"echo": {"on": True, "delay": 300},
                "layers": {"order": ["echo"], "stack": [
                    {"voice": "Robot", "on": True, "amount": .5,

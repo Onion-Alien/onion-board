@@ -64,7 +64,7 @@ def machine_dir() -> Path:
 
 def mic_parts_left() -> bool:
     """The mic effect or its helper is still on this PC: ProgramData's folder stays."""
-    from soundboard.mic import directmic as dm, michelper
+    from engine.mic import directmic as dm, michelper
     return bool(dm.anything_installed() or michelper.leftover())
 
 

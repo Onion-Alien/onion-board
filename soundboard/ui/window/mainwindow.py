@@ -14,17 +14,19 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.appearance import theme
 from soundboard.online import ytworker
-from soundboard.audio.engine import Engine
-from soundboard.audio.engineparts import LITE_BLOCK_S
+from engine.playback.engine import Engine
+from engine.playback.engineparts import LITE_BLOCK_S
 from soundboard.core import exitwatch
-from soundboard.audio import appaudio, nativedsp, nativeengine
-from soundboard.mic import directmic, voicesdk
+from engine.capture import appaudio
+from engine.dsp import nativedsp
+from engine.playback import nativeengine
+from engine.mic import directmic, voicesdk
 from soundboard.core import achievements, autostart, reset, trash
 from soundboard.sounds import library
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.control import remote
 from soundboard.online import ffmpegget, net, netlog
-from soundboard.mic import profiles
+from engine.mic import profiles
 from soundboard.online import quality
 from soundboard.core import usage
 from soundboard.win import shellicon, thumbbar
@@ -109,7 +111,7 @@ DISCORD_POLL_MS = 10000  # how often Discord's voice settings are looked at (dis
 RAW_POLL_MS = 2000       # how often the apps recording the mic are counted (rawmic)
 TLS_WARM_MS = 2500     # Qt's TLS is set up this long after the start (_warm_tls)
 FF_CHECK_MS = 1500     # the FFmpeg check's answer is taken this long after the start
-VOICE_POLL_MS = 3000  # how often the game in front is looked at (soundboard.mic.voicesdk)
+VOICE_POLL_MS = 3000  # how often the game in front is looked at (engine.mic.voicesdk)
 
 
 class Bridge(QObject):

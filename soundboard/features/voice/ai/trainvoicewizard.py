@@ -72,7 +72,7 @@ def time_left(seconds: float | None) -> str:
 
 def decode(path: str):
     """A clip as (audio, rate) for voicetrainer.clean."""
-    from soundboard.audio.engine import SR
+    from engine.playback.engine import SR
     from soundboard.sounds import decoding
     return decoding.decode(path), SR
 
@@ -315,7 +315,7 @@ class TrainVoiceDialog(QDialog):
     # recording
     def _rec_clicked(self):
         if self.take is None:
-            from soundboard.audio.recorder import MicTake
+            from engine.capture.recorder import MicTake
             self.job.recordings.mkdir(parents=True, exist_ok=True)
             try:
                 self.take = MicTake(self.engine, spool_path=self.job.recordings / "take.tmp.wav")
@@ -336,7 +336,7 @@ class TrainVoiceDialog(QDialog):
         self.b_rec.setText(_("Record"))
         icons.set_icon(self.b_rec, "record", "danger_text")
         self.rec_time.hide()
-        from soundboard.audio.engine import SR
+        from engine.playback.engine import SR
         data = take.stop()
         if not len(data):
             busy.toast(self, html.escape(_("Nothing was recorded: your mic sent no sound. "

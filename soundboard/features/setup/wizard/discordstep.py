@@ -10,8 +10,9 @@ import re
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
-from soundboard.mic import directmic, discordcfg
-from soundboard.audio import engine as eng
+from engine.mic import directmic
+from soundboard.features.setup import discordcfg
+from engine.playback import engine as eng
 from soundboard.core.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

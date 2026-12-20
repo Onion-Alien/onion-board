@@ -15,8 +15,8 @@ from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import (QAbstractSpinBox, QBoxLayout, QCheckBox, QDoubleSpinBox,
                                QGridLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget)
 
-from soundboard import voicefx
-from soundboard.audio import liveknobs
+from engine.dsp import voicefx
+from engine.dsp import liveknobs
 from soundboard.i18n import _
 from soundboard.ui.kit.controls.knob import Knob
 from soundboard.features.effects.presettile import MIN_W as MIN_TILE_W, PresetTile

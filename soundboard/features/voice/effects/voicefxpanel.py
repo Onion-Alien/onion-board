@@ -25,11 +25,12 @@ from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QDialog, QFrame, QGridL
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core import usage
-from soundboard.mic import savedvoices
+from soundboard.voices import savedvoices
 from soundboard.online import net
-from soundboard import i18n, voicefx
-from soundboard.voicefx import layers as fxlayers
-from soundboard.voicefx import describe
+from soundboard import i18n
+from engine.dsp import voicefx
+from engine.dsp.voicefx import layers as fxlayers
+from soundboard.features.voice.effects import describe
 from soundboard.ui.kit.visuals import art
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
@@ -159,7 +160,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             except (TypeError, ValueError):
                 out[q.key] = q.default
         if etype == "backdrop":
-            from soundboard.voicefx import backdrop
+            from engine.dsp.voicefx import backdrop
             extra = backdrop.clean_extra(d)
             if extra.get("tweaks"):
                 out["tweaks"] = {k: dict(v) for k, v in extra["tweaks"].items()}
@@ -177,7 +178,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                  play_sample: Callable[[np.ndarray], object] | None = None):
         super().__init__()
         # your saved voices (Fine-tune -> "Save as a voice"): their own file, see
-        # soundboard.mic.savedvoices
+        # soundboard.voices.savedvoices
         self.store = store if store is not None else savedvoices.Store()
         # the board's sounds for the Background card's "Add a sound from my board":
         # [(id, name, categories)], set by the main window

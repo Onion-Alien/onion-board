@@ -7,7 +7,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.audio import mypresets
+from soundboard.features.effects import mypresets
 from soundboard.core import usage
 from soundboard.sounds.library import Config
 from soundboard.features.sounds.editor.dialogs import EditDialog

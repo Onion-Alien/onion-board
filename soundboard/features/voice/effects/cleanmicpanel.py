@@ -28,7 +28,7 @@ from soundboard.ui.kit.panels.panel import Flow, hint_label, section_label
 from soundboard.features.voice.effects.cleanmicsettings import MicSettings
 from soundboard.features.voice.presets.voicetiles import BigSwitch
 from soundboard.features.voice.livevoice import download_bar
-from soundboard.voicefx import cleanmic, deepfilter
+from engine.dsp.voicefx import cleanmic, deepfilter
 
 log = logging.getLogger(__name__)
 

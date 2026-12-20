@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundboard.audio import mapped
+from engine.playback import mapped
 from soundboard.sounds import library
 from soundboard.sounds.library import (SR, SoundMeta, cache_path, fingerprint, import_file,
                                        load_cached, load_sound, prune_cache, save_clip,

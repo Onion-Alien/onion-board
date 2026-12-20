@@ -6,7 +6,7 @@ import time
 import pytest
 
 from soundboard.win import winshot
-from soundboard.audio.appaudio import App
+from engine.capture.appaudio import App
 from soundboard.features.apps import windowview
 from soundboard.features.apps.appspanel import AppRow
 from soundboard.ui.kit.widgets import Meter

@@ -12,7 +12,7 @@ last one (their names only). Soon after a start: how many problems there were si
 last send, as counts, never the report itself: a crash report or a freeze saved
 (`crash/<version>`, `error/<version>`, `freeze/<version>`, with the error's type and
 the file and line of this app's own code it happened in, e.g. `error/1.9.8/KeyError@
-soundboard/audio/engine.py:1090`; also the line that called it and the library function it
+engine/playback/engine.py:1090`; also the line that called it and the library function it
 was raised or stuck in, and for a freeze how long it lasted and whether the window or
 another thread was busy:
 never its message or anything else from the report), an error the app caught itself and
@@ -474,7 +474,7 @@ def features_now(cfg) -> list[str]:
     fx = cfg.voice_fx if isinstance(cfg.voice_fx, dict) else {}
     bg = (fx.get("effects") or {}).get("backdrop") if fx.get("enabled") else None
     if isinstance(bg, dict) and bg.get("on"):
-        from soundboard.voicefx import backdrop
+        from engine.dsp.voicefx import backdrop
         if bg.get("sounds") or any(_positive(bg.get(k)) for k in backdrop.LAYERS):
             out.append("voice-background")
         if bg.get("sounds"):
@@ -523,7 +523,7 @@ def features_now(cfg) -> list[str]:
         out.append("achievement-popups")
         if cfg.achievement_sound:
             out.append("achievement-chime")
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     if cfg.route == "mic" and michelper.known():   # its last check's answer, no new one
         out.append("mic-helper")
     if not cfg.mic_helper:
@@ -753,7 +753,7 @@ def warned(e: BaseException) -> None:
 def warned_at(kind: str, where: str = "") -> None:
     """warned() for an error caught in another process (the mic effect's admin step,
     read back from its log): its type `kind` (`struct.error`) and `where`, the deepest
-    of our own lines (`soundboard/mic/micadmin.py:445`), or "" if none. Anything else
+    of our own lines (`engine/mic/micadmin.py:445`), or "" if none. Anything else
     isn't counted."""
     if not re.fullmatch(r"[A-Za-z_][\w.]{0,60}", kind or ""):
         return
@@ -799,7 +799,8 @@ def failed(what: str, *detail: str) -> None:
 
 def audio_dlls() -> None:
     """Count each of the app's own audio DLLs that didn't load this start, and why."""
-    from soundboard.audio import nativedsp, nativeengine
+    from engine.dsp import nativedsp
+    from engine.playback import nativeengine
     for dll, why in (("obdsp", nativedsp.FAULT), ("obengine", nativeengine.FAULT)):
         if why:
             failed("audio-dll", dll, why)

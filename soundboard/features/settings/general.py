@@ -4,7 +4,8 @@ from __future__ import annotations
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
                                QWidget)
 
-from soundboard.mic import appsetup, profiles
+from soundboard.features.setup import appsetup
+from engine.mic import profiles
 from soundboard.core import autostart
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
@@ -51,7 +52,7 @@ class GeneralPage(Page):
         return card
 
     def _app_setup_card(self):
-        """Set up for the app you're using (soundboard.mic.appsetup): ask or not, and the
+        """Set up for the app you're using (soundboard.features.setup.appsetup): ask or not, and the
         apps remembered or never asked about."""
         card, cv = self._card(
             _("Set up for the app you're using"),

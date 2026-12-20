@@ -206,7 +206,7 @@ class _StuckCom:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="HICONs are Windows only")
 def test_explorer_stalled_never_holds_the_window(qapp, monkeypatch):
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
     monkeypatch.setattr(appaudio, "Com", _StuckCom)
     monkeypatch.setattr(thumbbar, "_taskbar_list", lambda: 1)
     _StuckCom.go = threading.Event()
@@ -239,7 +239,7 @@ def test_explorer_stalled_never_holds_the_window(qapp, monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="HICONs are Windows only")
 def test_buttons_windows_refuses_are_tried_again(qapp, monkeypatch):
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
 
     class Refused(_StuckCom):
         def call(self, *a, **k):

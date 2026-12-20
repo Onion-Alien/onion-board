@@ -12,8 +12,8 @@ from conftest import devices_done
 from test_route import opened, win  # noqa: F401  (fixtures)
 from test_setupwizard import devices  # noqa: F401  (fake devices)
 
-from soundboard.audio import engine
-from soundboard.mic import directmic
+from engine.playback import engine
+from engine.mic import directmic
 from soundboard.ui.kit import busy
 from soundboard.features.routing import miccontrol
 

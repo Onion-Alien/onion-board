@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundboard.audio import nativeengine
-from soundboard.audio.engine import SR, Engine
+from engine.playback import nativeengine
+from engine.playback.engine import SR, Engine
 from soundboard.sounds import stream
 from soundboard.sounds.config import SoundMeta
 

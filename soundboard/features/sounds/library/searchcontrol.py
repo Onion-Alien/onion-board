@@ -13,7 +13,7 @@ from PySide6.QtCore import Qt
 from soundboard.core import achievements
 from soundboard.sounds import library, sourceinfo
 from soundboard.online import net, ytdl
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit import busy

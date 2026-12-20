@@ -1,15 +1,15 @@
-"""Build the native playback engine (native/engine/obengine.cpp + miniaudio) into
+"""Build the native playback engine (engine/native/engine/obengine.cpp + miniaudio) into
 build/engine/obengine.dll (libobengine.so on Linux), with the same g++ as the mic effect and
 the same version resource as obdsp.dll. `--fuzz` also builds the fuzz DLL (any undefined
-behaviour a fault) and native/engine/fuzzhost.cpp, which scripts/buildtools/fuzz_engine.py
+behaviour a fault) and engine/native/engine/fuzzhost.cpp, which scripts/buildtools/fuzz_engine.py
 runs. `--tsan` (Linux) builds the engine and the same host under ThreadSanitizer instead
 (libobengine_tsan.so and fuzzhost_tsan; `fuzz_engine.py --lib tsan` runs them), for the data
 races and memory-order mistakes in the lock-free parts that the fuzz build can't see.
 
 miniaudio is compiled in its own unit without our warning flags (it's vendored, unchanged).
-The send limiter and phase-aware mono come from native/dsp/obdsp.cpp, compiled in with the
+The send limiter and phase-aware mono come from engine/native/dsp/obdsp.cpp, compiled in with the
 flags build_dsp.py gives it (the same maths as the Python stages' C++, to the bit), and the
-voice changer's effects from native/engine/obvoice.cpp, with the same flags.
+voice changer's effects from engine/native/engine/obvoice.cpp, with the same flags.
 """
 from __future__ import annotations
 

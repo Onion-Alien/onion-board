@@ -14,7 +14,7 @@ from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import (QBoxLayout, QDoubleSpinBox, QHBoxLayout, QLabel, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import icon_button, steady_number
 from soundboard.ui.kit.appearance.restyled import measured

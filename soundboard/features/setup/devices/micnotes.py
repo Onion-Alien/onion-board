@@ -5,7 +5,7 @@ from soundboard.i18n import _
 def clean_mic_note(rich: bool = True) -> str:
     """The sentence after "turn its noise suppression off": Onion Board's Clean mic
     does it instead. "" when Clean mic isn't in this copy (no RNNoise)."""
-    from soundboard.voicefx import cleanmic
+    from engine.dsp.voicefx import cleanmic
     if not cleanmic.available():
         return ""
     if rich:

@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
 import uicheck
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds import combine, decoding, library
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.sounds.editor.combinedialog import CombineSoundsDialog

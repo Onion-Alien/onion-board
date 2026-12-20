@@ -18,14 +18,14 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
 from soundboard.sounds import library, stream
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.ui.kit.appearance import theme
 from soundboard.core import achievements, usage
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import PRESS_MODE, lined, load_original
 from soundboard.speech.live import TTS_SID
-from soundboard.audio.shuffle import ShuffleBag
+from engine.playback.shuffle import ShuffleBag
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit import worker
 from soundboard.ui.rail import sidebar

@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.speech.live import SpeechController
-from soundboard.voicefx import VoiceChain, linehelper
+from engine.dsp.voicefx import VoiceChain, linehelper
 
 RATE = 48000
 SPEC = {"echo": {"on": True}, "reverb": {"on": True, "mix": 0.3}}

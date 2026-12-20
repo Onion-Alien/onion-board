@@ -358,7 +358,7 @@ def test_a_preset_saves_what_live_controls_saves(window):  # noqa: F811
     """Nightcore in Advanced is Nightcore in Live controls: what a pad saved from Live
     controls with it on plays (here as tape, a plain resample), and clicked again it's
     gone."""
-    from soundboard.audio import liveknobs, soundfx
+    from engine.dsp import liveknobs, soundfx
     m = window.meta("s0")
     m.fx = {}
     d = EditDialog(m, window.hotkeys, lambda *a: None, window, advanced=True)

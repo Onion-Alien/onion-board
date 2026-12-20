@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from soundboard.voicefx import deepfilter
-from soundboard.voicefx import native as vnative
+from engine.dsp.voicefx import deepfilter
+from engine.dsp.voicefx import native as vnative
 
 
 class Eng:

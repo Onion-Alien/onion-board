@@ -9,8 +9,8 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QWidget
 
 from soundboard.core import langnames, usage
-from soundboard.mic import savedvoices, voicesetups
-from soundboard import voicefx
+from soundboard.voices import savedvoices, voicesetups
+from engine.dsp import voicefx
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals import art

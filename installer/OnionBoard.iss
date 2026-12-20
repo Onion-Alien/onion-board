@@ -15,7 +15,7 @@
 ;     mode and on the app's own updates; the app gets it itself at start then)
 ;   - a "Pick what you want" page of checkboxes:
 ;       * the free VB-Cable virtual cable, unticked: sounds go straight into the mic
-;         by default (soundboard/mic/directmic.py, set up by the app's Quick setup), and
+;         by default (engine/mic/directmic.py, set up by the app's Quick setup), and
 ;         the cable is only the fallback way (downloaded from vb-audio.com,
 ;         signature-checked by install-vbcable.ps1; Windows asks "Yes" once)
 ;       * live voice-to-speech's set-up (its module itself always ships, like the
@@ -1122,7 +1122,7 @@ begin
   Result := CableNeedsRestart;
 end;
 
-// Straight into my mic's effect still on a mic (soundboard/mic/directmic.py's notes)
+// Straight into my mic's effect still on a mic (engine/mic/directmic.py's notes)
 function MicEffectLeft: Boolean;
 var
   Root: Integer;
@@ -1260,7 +1260,7 @@ end;
 // &win=11-26100&mic=...&mode=direct&fx=on&mictest=pass (see FormDetails above). mode is
 // where the sounds went (the "route" setting; "mic" is direct), fx whether Onion Board's
 // mic effect was on a mic, mictest the quick setup's last mic test
-// (soundboard/mic/mictest.py)
+// (soundboard/features/setup/wizard/mictest.py)
 function GetFormDetails: String;
 var
   S: String;
@@ -1288,7 +1288,7 @@ begin
 end;
 
 // Onion Board's Discord helper (`OnionBoard.exe --discord-restore`, no window; see
-// soundboard/mic/discordtalk.py): left running when Onion Board was closed with Discord
+// soundboard/features/setup/discordtalk.py): left running when Onion Board was closed with Discord
 // still open, to turn Discord's voice clean-up back on once Discord closes. It runs the
 // exe, so Windows listed it as "Onion Board" still open on the Preparing to Install page.
 // Stopped quietly instead, its job file left where it is: the installer starts it again

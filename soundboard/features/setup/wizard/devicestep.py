@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
-from soundboard.audio import engine as eng
+from engine.playback import engine as eng
 from soundboard.core import feedback
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.failreport import FailReport, mode_of

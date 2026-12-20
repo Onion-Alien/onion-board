@@ -10,8 +10,8 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton,
                                QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
-from soundboard.mic import cableremove, directmic, michelper
-from soundboard.audio import engine as eng
+from engine.mic import cableremove, directmic, michelper
+from engine.playback import engine as eng
 from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.sounds.library import RESOURCE_DIR

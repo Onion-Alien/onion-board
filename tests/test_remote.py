@@ -513,7 +513,7 @@ def test_mode_lists_and_switches_whos_listening(qapp, window):
 
 def test_voices_say_queue_and_hear(qapp, window):
     """The Voice tab, the play queue and Hear what they hear, from a button."""
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     w = window
     d = lambda action, **p: remote.dispatch(w, action, p)   # noqa: E731
     st, body = d("voices")

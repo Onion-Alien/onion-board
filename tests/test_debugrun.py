@@ -6,8 +6,8 @@ import sys
 import numpy as np
 import pytest
 
-from soundboard.audio import engine as eng
-from soundboard.audio.engine import SR, Engine
+from engine.playback import engine as eng
+from engine.playback.engine import SR, Engine
 from soundboard.core import applog, debugrun
 from enginemix import mix
 

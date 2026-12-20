@@ -1,7 +1,7 @@
 import numpy as np
 
-from soundboard.audio.recorder import CLIP_S, Recorder
-from soundboard.audio.engine import SR
+from engine.capture.recorder import CLIP_S, Recorder
+from engine.playback.engine import SR
 
 
 def chunk(start, n=1024):

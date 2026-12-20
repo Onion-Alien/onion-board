@@ -1,7 +1,7 @@
-"""SteelSeries Sonar's devices kept while the app's mic is Sonar's (soundboard.mic.
+"""SteelSeries Sonar's devices kept while the app's mic is Sonar's (engine.mic.
 sonarkeep): noted while the mic is fine, set back after an audio restart moved them."""
-from soundboard.mic import directmic as dm
-from soundboard.mic import sonarkeep as sk
+from engine.mic import directmic as dm
+from engine.mic import sonarkeep as sk
 from test_directmic import BEFORE, SPEAKERS, _FakeSonar, _sonar_kit
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 

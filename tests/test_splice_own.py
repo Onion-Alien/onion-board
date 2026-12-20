@@ -8,8 +8,8 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.audio import soundfx, volumeline
-from soundboard.audio.engine import SR
+from engine.dsp import soundfx, volumeline
+from engine.playback.engine import SR
 from soundboard.features.sounds.editor.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 

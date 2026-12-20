@@ -2,7 +2,7 @@
 the AI voice's audio before the voice changer's."""
 import numpy as np
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.features.voice.ai import aivoicefx
 
 from test_aivoice import fake_module

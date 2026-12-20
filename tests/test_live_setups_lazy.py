@@ -3,7 +3,7 @@ window (TabControl.LAZY): their button is wired once the real tab is made, so th
 show there as on Sounds."""
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
-from soundboard.mic import voicesetups
+from soundboard.voices import voicesetups
 from soundboard.ui.window import taboff
 
 LAZY_TABS = True   # (test_mainwindow.window: leave them unmade)

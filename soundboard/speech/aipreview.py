@@ -79,7 +79,7 @@ def sample() -> np.ndarray:
     """The line to convert: float32 mono at 16 kHz (made once per run)."""
     global _sample
     if _sample is None:
-        from soundboard.audio.engine import resample
+        from engine.playback.engine import resample
         from soundboard.speech.tts import SapiTTS
         tts = SapiTTS()
         try:
@@ -128,8 +128,8 @@ def fx_sample(effects: dict) -> np.ndarray:
     for the rest of the run. Raises PreviewError (no Windows speech voice)."""
     k = "fx:" + json.dumps(effects, sort_keys=True, default=str)
     if k not in _cache:
-        from soundboard import voicefx
-        from soundboard.audio.engine import SR, resample
+        from engine.dsp import voicefx
+        from engine.playback.engine import SR, resample
         chain = voicefx.VoiceChain()
         chain.configure({"enabled": True, "effects": effects})
         y = chain.render(resample(sample(), IN_RATE, SR), SR)
@@ -142,8 +142,8 @@ def fx_sample(effects: dict) -> np.ndarray:
 
 def with_effects(data: np.ndarray, effects: dict) -> np.ndarray:
     """Apply a private edit to an AI sample, leaving the cached voice untouched."""
-    from soundboard import voicefx
-    from soundboard.audio.engine import SR
+    from engine.dsp import voicefx
+    from engine.playback.engine import SR
     chain = voicefx.VoiceChain()
     chain.configure({"enabled": True, "effects": effects})
     y = chain.render(data[:, 0].copy(), SR)
@@ -158,7 +158,7 @@ def make(module: ModuleInfo, voice: dict) -> np.ndarray:
     0.8 at most. Raises PreviewError."""
     k = key(voice)
     if k not in _cache:
-        from soundboard.audio.engine import SR, resample
+        from engine.playback.engine import SR, resample
         y = resample(render(module, voice, sample()), OUT_RATE, SR)
         peak = float(np.max(np.abs(y))) if len(y) else 0.0
         if peak > 0.8:

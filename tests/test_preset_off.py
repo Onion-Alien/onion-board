@@ -3,7 +3,7 @@ import pytest
 from test_live_effects import live  # noqa: F401
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio import liveknobs, soundfx
+from engine.dsp import liveknobs, soundfx
 
 NC = "Nightcore"
 PLAIN = (1.0, 0.0, True)

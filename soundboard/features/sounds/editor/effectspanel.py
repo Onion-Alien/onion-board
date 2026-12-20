@@ -9,9 +9,10 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox,
                                QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget)
 
 from soundboard.core import usage
-from soundboard.audio import liveknobs, mypresets, soundfx
-from soundboard import voicefx
-from soundboard.audio.eq import PRESETS as EQ_PRESETS
+from engine.dsp import liveknobs, soundfx
+from soundboard.features.effects import mypresets
+from engine.dsp import voicefx
+from engine.dsp.eq import PRESETS as EQ_PRESETS
 from soundboard.sounds.library import (SoundMeta, original_length, original_peaks)
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

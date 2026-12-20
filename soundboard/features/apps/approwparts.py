@@ -10,7 +10,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QLayout, QSizePolicy
 
-from soundboard.audio import appaudio
+from engine.capture import appaudio
 from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons

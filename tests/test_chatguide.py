@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundboard.audio import appaudio
-from soundboard.mic import cableformat
-from soundboard.sim import chatcheck
+from engine.capture import appaudio
+from engine.mic import cableformat
+from engine.sim import chatcheck
 from soundboard.features.setup.guides import chatguide, steamguide
 from tests import test_setupwizard as _sw
 from tests.conftest import process_events
@@ -256,7 +256,7 @@ def test_cable_end_ok_only_at_48k(rate):
 
 @pytest.mark.windows   # Windows' struct layouts (a 4-byte long)
 def test_with_rate_rewrites_rate_and_byte_rate():
-    from soundboard.audio.appaudio import WAVEFORMATEX
+    from engine.capture.appaudio import WAVEFORMATEX
     wf = WAVEFORMATEX(1, 2, 44100, 44100 * 4, 4, 16, 0)
     raw = bytearray(bytes(wf))
     out = cableformat._with_rate(raw, 48000)
@@ -265,7 +265,7 @@ def test_with_rate_rewrites_rate_and_byte_rate():
 
 
 def _discord(**kw):
-    from soundboard.mic import discordcfg
+    from soundboard.features.setup import discordcfg
     base = dict(client="Discord", profile="CUSTOM", krisp=True, suppression=False,
                 echo=True, agc=False, bypass=False, vad=False, input_device="default",
                 stamp=0.0, auto=True)
@@ -317,7 +317,7 @@ class _Setup:
     def __init__(self, monkeypatch, first, then=None, hear="headphones"):
         """`hear`: the answer picked when headphones-or-speakers is asked ("" picks
         neither and continues, None cancels)."""
-        from soundboard.mic import discordtalk
+        from soundboard.features.setup import discordtalk
         from soundboard.ui.kit import busy
         self.calls, self.closed, self.opened, self.fixed, self.toasts = [], [], [], [], []
         self.untoasted: list[str] = []
@@ -357,7 +357,7 @@ class _Setup:
 
 
 def _talking():
-    from soundboard.mic import discordcfg
+    from soundboard.features.setup import discordcfg
     return discordcfg.Settings(client="Discord", profile="CUSTOM", krisp=True,
                                suppression=False, echo=True, agc=True, bypass=False,
                                vad=False, input_device="default", stamp=0.0)

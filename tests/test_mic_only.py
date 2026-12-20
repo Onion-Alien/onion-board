@@ -2,8 +2,8 @@
 out while your mic is sent and no voice changer is on (Engine.mic_only)."""
 import numpy as np
 
-from soundboard.audio.engine import SR, Engine
-from soundboard.voicefx import VoiceChain
+from engine.playback.engine import SR, Engine
+from engine.dsp.voicefx import VoiceChain
 from enginemix import mix
 
 BLOCK = 480

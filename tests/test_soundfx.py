@@ -6,8 +6,8 @@ import pytest
 import soundfile as sf
 
 from soundboard.sounds import library
-from soundboard.audio import soundfx
-from soundboard.audio.engine import SR, Engine, loop_xf
+from engine.dsp import soundfx
+from engine.playback.engine import SR, Engine, loop_xf
 from soundboard.sounds.library import SoundMeta
 from enginemix import mix
 
@@ -125,7 +125,7 @@ def test_render_runs_voice_effects_in_stereo_with_a_tail():
 
 
 def test_a_broken_module_effect_is_skipped_not_fatal(monkeypatch):
-    from soundboard import voicefx
+    from engine.dsp import voicefx
 
     class Broken(voicefx.Effect):
         type, name = "test.broken", "Broken"
@@ -140,7 +140,7 @@ def test_a_broken_module_effect_is_skipped_not_fatal(monkeypatch):
 
 
 def test_a_module_effect_that_cant_start_is_skipped(monkeypatch):
-    from soundboard import voicefx
+    from engine.dsp import voicefx
 
     class NoStart(voicefx.Effect):
         type, name = "test.nostart", "No start"

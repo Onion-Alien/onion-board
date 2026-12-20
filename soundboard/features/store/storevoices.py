@@ -17,8 +17,8 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QLabel, QLineEdit,
                                QPushButton, QVBoxLayout, QWidget)
 
 from soundboard.core import usage
-from soundboard.mic import savedvoices, voicesetups
-from soundboard import voicefx
+from soundboard.voices import savedvoices, voicesetups
+from engine.dsp import voicefx
 from soundboard.online import store, storevoices as sv
 from soundboard.i18n import _
 from soundboard.speech import aivoicelist as avl

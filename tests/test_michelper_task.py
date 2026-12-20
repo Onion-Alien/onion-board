@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from soundboard.mic import directmic as dm
-from soundboard.mic import michelper as mh
+from engine.mic import directmic as dm
+from engine.mic import michelper as mh
 
 REAL_SCHTASKS = mh._schtasks   # (the conftest guard replaces it in every test)
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,7 +34,7 @@ SERVE = """\
 import sys, time
 from pathlib import Path
 sys.path.insert(0, {root!r})
-from soundboard.mic import michelper as mh
+from engine.mic import michelper as mh
 queue = Path(sys.argv[1])
 mh.queue_dir = lambda: queue
 

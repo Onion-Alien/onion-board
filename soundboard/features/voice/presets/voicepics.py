@@ -12,7 +12,7 @@ from PySide6.QtGui import QGuiApplication, QIcon, QImage, QKeySequence, QShortcu
 from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QLabel,
                                QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget)
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.i18n import _
 from soundboard.sounds import thumbs
 from soundboard.speech import aivoicelist as avl

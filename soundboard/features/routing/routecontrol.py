@@ -13,12 +13,12 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QCheckBox, QComboBox, QGraphicsOpacityEffect
 from shiboken6 import isValid as qt_valid
 
-from soundboard.audio import appaudio
-from soundboard.mic import directmic
+from engine.capture import appaudio
+from engine.mic import directmic
 from soundboard.core import usage
 from soundboard.sounds import library
-from soundboard.audio import engine as eng
-from soundboard.audio.engine import is_virtual as is_virtual_cable
+from engine.playback import engine as eng
+from engine.playback.engine import is_virtual as is_virtual_cable
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.dialogs import modalframe

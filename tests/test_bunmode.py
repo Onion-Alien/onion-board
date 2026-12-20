@@ -268,7 +268,7 @@ def test_mascots_on_screen_dance_to_the_radio(qapp):
 
     import numpy as np
 
-    from soundboard.audio.groove import SR, Groove
+    from engine.dsp.groove import SR, Groove
     from soundboard.ui.bun.bunnywidget import BunnyWidget
     from soundboard.ui.window.tickcontrol import TickControl
     on = [True]

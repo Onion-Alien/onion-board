@@ -12,9 +12,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QBoxLayout, QCheckBox, QComboB
                                QScrollArea, QSizePolicy, QStyle, QStyledItemDelegate,
                                QStyleOptionViewItem, QVBoxLayout, QWidget)
 
-from soundboard import i18n, voicefx
+from soundboard import i18n
+from engine.dsp import voicefx
 from soundboard.core import usage
-from soundboard.voicefx import layers as fxlayers
+from engine.dsp.voicefx import layers as fxlayers
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme

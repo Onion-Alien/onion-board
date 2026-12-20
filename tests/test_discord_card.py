@@ -7,7 +7,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401  (fixture)
 
-from soundboard.mic import discordcfg, discordtalk
+from soundboard.features.setup import discordcfg, discordtalk
 from soundboard.features.setup.guides import chatguide
 from soundboard.features.setup import discordcard
 

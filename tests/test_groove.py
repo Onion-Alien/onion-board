@@ -1,8 +1,8 @@
-"""The song's beat and style, as it plays (soundboard/audio/groove.py): what Bun dances to."""
+"""The song's beat and style, as it plays (engine/dsp/groove.py): what Bun dances to."""
 import numpy as np
 
-from soundboard.audio.groove import STYLES, Groove
-from soundboard.audio.engine import SR
+from engine.dsp.groove import STYLES, Groove
+from engine.playback.engine import SR
 
 TICK = 1 / 30
 

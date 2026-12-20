@@ -9,7 +9,7 @@ import soundfile as sf
 from conftest import process_events
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds import files, library, movejobs, paths
 from soundboard.sounds.library import Config
 

@@ -4,7 +4,7 @@ Python reads them when it needs them, never each block."""
 import numpy as np
 import pytest
 
-from soundboard.audio import nativeengine
+from engine.playback import nativeengine
 from test_nativeengine import B, HEAR, SEND, heard, nat, needs_dll, tone  # noqa: F401
 
 QUEUED, ENDED = nativeengine.WHERE_QUEUED, nativeengine.WHERE_ENDED

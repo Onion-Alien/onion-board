@@ -3,7 +3,7 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QApplication
 
-from soundboard.audio import liveknobs
+from engine.dsp import liveknobs
 from soundboard.ui.kit.controls.knob import Knob
 from soundboard.features.effects.soundpanel import as_knob, popup_slider
 

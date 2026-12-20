@@ -1,4 +1,4 @@
-"""The audio maths lives in native/ (C++). The old Python copies of it (the sounds bus's
+"""The audio maths lives in engine/native/ (C++). The old Python copies of it (the sounds bus's
 mixers, live effects, stereo pitch shifter, bake and voice effects) were deleted; this keeps
 them from coming back, under their old names or as a new reference folder."""
 from __future__ import annotations
@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "soundboard"
-MESSAGE = "audio maths lives in native/ (C++); don't add Python DSP"
+MESSAGE = "audio maths lives in engine/native/ (C++); don't add Python DSP"
 
 # modules and folders that held the Python audio maths
 GONE = [

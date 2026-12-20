@@ -629,7 +629,7 @@ def native_tag(native: str, events: list[dict]) -> str:
 
 def native_summary(native: str) -> tuple[str, str]:
     """From faulthandler's output: the error (`access-violation`) and the deepest of
-    our own lines on the crashing thread (`soundboard/audio/engine.py:1090`). No stack
+    our own lines on the crashing thread (`engine/playback/engine.py:1090`). No stack
     for that thread, no line: it crashed on a thread Python doesn't know (an audio
     driver's, Qt's) or the dump was cut short, and any other thread listed was only
     running at the time, never the cause."""

@@ -14,5 +14,5 @@ def test_process_age_leaves_the_shared_kernel32_alone():
     shared.argtypes = None
     usageevents._process_age()
     assert shared.argtypes is None
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
     assert appaudio.process_started(os.getpid())

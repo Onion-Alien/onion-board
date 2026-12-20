@@ -16,8 +16,8 @@ from shiboken6 import isValid
 
 from soundboard.core import achievements
 from soundboard.sounds import thumbs
-from soundboard.audio.groove import Groove
-from soundboard.audio.sendfx import CEILING_DB
+from engine.dsp.groove import Groove
+from engine.dsp.sendfx import CEILING_DB
 from soundboard.i18n import _
 from soundboard.ui.kit import appstate
 from soundboard.ui.kit import lite
@@ -157,7 +157,7 @@ class TickControl(Controller):
             elif mw.cfg.route == "mic" and mw.micctl._direct_health() != mw._direct_shown:
                 mw.statusctl._update_flow()
             mw.voice.poll()
-        if e.howl_stopped:   # the mic squealed through the speakers (soundboard.audio.howl)
+        if e.howl_stopped:   # the mic squealed through the speakers (engine.dsp.howl)
             e.howl_stopped = False
             mw._howl_stopped()
         playing = e.playing()

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QSlider, QStyle, 
                                QVBoxLayout, QWidget)
 
 from soundboard.ui.kit.appearance import theme
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 

@@ -219,7 +219,7 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
         mw.btn_check.setChecked(on)   # -> on_mic_check
         return 200, {"hear": bool(mw.engine.mic_check)}
     if action == "replay":
-        from soundboard.audio.engine import SR
+        from engine.playback.engine import SR
         if len(mw.replay.clip()) < int(0.2 * SR):
             return 409, {"error": mw.replay.error or "nothing has played on this PC lately"}
         mw.hkctl.save_replay()

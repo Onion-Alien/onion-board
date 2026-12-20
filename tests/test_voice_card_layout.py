@@ -10,7 +10,7 @@ from soundboard.speech.aivoice import AiVoiceController
 from soundboard.speech import tts
 from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
 from soundboard.features.voice.voicepanel import VoicePanel
-from soundboard.voicefx import VoiceChain
+from engine.dsp.voicefx import VoiceChain
 from tests.test_voicepanel import FakeEngine
 
 

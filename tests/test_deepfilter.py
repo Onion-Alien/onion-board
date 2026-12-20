@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 
 from soundboard.core import updates
-from soundboard import voicefx
-from soundboard.voicefx import cleanmic, deepfilter
+from engine.dsp import voicefx
+from engine.dsp.voicefx import cleanmic, deepfilter
 from test_cleanmic import FakeCleaner, Holder, _db, _make, _noisy
 from test_voicepanel import FakeEngine
 
@@ -242,7 +242,7 @@ import numpy as np
 ctypes.windll.kernel32.SetErrorMode(0x8007)          # (no crash pop-up)
 from soundboard.sounds import library
 library.APP_DIR = Path(sys.argv[1])
-from soundboard.voicefx import deepfilter
+from engine.dsp.voicefx import deepfilter
 t = np.arange(480 * 200) / 48000
 x = sum(0.1 / k * np.sin(2 * np.pi * 140 * k * t) for k in range(1, 12))
 x = (x + 0.01 * np.random.default_rng(1).standard_normal(len(t))).astype(np.float32)

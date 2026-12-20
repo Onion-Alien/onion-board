@@ -3,9 +3,9 @@ others), its on/off switch, and Make your own voice staying on only if it's save
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import SR, Engine
+from engine.playback.engine import SR, Engine
 from soundboard.features.voice.effects.voicefxpanel import CUSTOM, VoiceFxPanel
-from soundboard.voicefx import VoiceChain
+from engine.dsp.voicefx import VoiceChain
 from enginemix import mix
 
 BLOCK = 480

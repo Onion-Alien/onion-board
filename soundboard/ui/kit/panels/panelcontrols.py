@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from soundboard.audio.eq import BAND_LABELS as EQ_LABELS, MAX_DB as EQ_MAX_DB, PRESETS as EQ_PRESETS
+from engine.dsp.eq import BAND_LABELS as EQ_LABELS, MAX_DB as EQ_MAX_DB, PRESETS as EQ_PRESETS
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme

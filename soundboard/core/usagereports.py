@@ -47,7 +47,7 @@ _OUR_FILE = re.compile(SOURCE_FILE)
 
 
 def _frames(stack: str) -> list[str]:
-    """Our own frames in a stack, outermost first, as `soundboard/audio/engine.py:1090:play`
+    """Our own frames in a stack, outermost first, as `engine/playback/engine.py:1090:play`
     (the same file, line and function anyone can look up in the public source).
     threadnames.py only wraps Thread.start / run, so its lines are left out: they name
     their caller."""
@@ -57,7 +57,7 @@ def _frames(stack: str) -> list[str]:
 
 
 def _ours(stack: str) -> list[str]:
-    """_frames as `soundboard/audio/engine.py:1090`, without the functions."""
+    """_frames as `engine/playback/engine.py:1090`, without the functions."""
     return [f.rsplit(":", 1)[0] for f in _frames(stack)]
 
 
@@ -82,7 +82,7 @@ def _tb_frames(tb) -> list[str]:
 
 def _tb_where(tb) -> str:
     """The deepest of our own lines in a caught exception's traceback, as
-    `soundboard/audio/engine.py:1090`, or ""."""
+    `engine/playback/engine.py:1090`, or ""."""
     frames = _tb_frames(tb)
     return frames[-1].rsplit(":", 1)[0] if frames else ""
 

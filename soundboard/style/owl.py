@@ -339,7 +339,7 @@ class OwlWidget(QWidget):
         super().mousePressEvent(ev)
 
     def set_groove(self, groove):
-        """What's playing, as a soundboard.audio.groove.Groove (its beat, style and hits), or
+        """What's playing, as a engine.dsp.groove.Groove (its beat, style and hits), or
         None. He bobs his head to it (not while he's a still picture: hooks.still)."""
         if hooks.still():
             groove = None

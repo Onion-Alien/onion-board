@@ -7,7 +7,7 @@ against every game profile.
       --library --level                              your own sounds
       --profiles photon fivem_radio --json fit.json
 
-Each sound goes: the mode (soundboard.mic.destination, as the engine runs it) -> the
+Each sound goes: the mode (engine.mic.destination, as the engine runs it) -> the
 send stage (phase-aware mono + limiter) -> the game's own cleanup and voice gate
 (codec_bench --defaults) -> its codec -> its proximity / radio model at close
 range. Every mode changes the sound on purpose (harmonics for the bass the chat
@@ -41,10 +41,10 @@ for folder in (ROOT / "tests", ROOT):   # tests: nativechain, a mode run through
         sys.path.insert(0, str(folder))
 
 import codec_bench as cb  # noqa: E402  (same folder: its sources and the chat's defaults)
-from soundboard.sim import codecsim, proxsim  # noqa: E402
-from soundboard.sim.codecsim import PROFILES, analyze, roundtrip  # noqa: E402
-from soundboard.mic.destination import BUILTIN, cut_shares, makeup  # noqa: E402
-from soundboard.audio.sendfx import Limiter, SmartMono  # noqa: E402
+from engine.sim import codecsim, proxsim  # noqa: E402
+from engine.sim.codecsim import PROFILES, analyze, roundtrip  # noqa: E402
+from engine.mic.destination import BUILTIN, cut_shares, makeup  # noqa: E402
+from engine.dsp.sendfx import Limiter, SmartMono  # noqa: E402
 from nativechain import Processor  # noqa: E402
 
 SR = codecsim.SR

@@ -11,7 +11,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.ui.kit import worker
 from soundboard.ui.kit.widgets import fmt_pos
 from soundboard.features.sounds.editor import effectspanel

@@ -5,7 +5,7 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import SR, Engine
+from engine.playback.engine import SR, Engine
 from enginemix import mix
 
 BLOCK = 480

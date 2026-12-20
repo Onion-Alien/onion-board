@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from soundboard.addons import modules
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.speech import protocol, service
 
 SR = 48000

@@ -576,7 +576,7 @@ def test_community_play_plays_as_a_pad_in_the_window(window, qapp, monkeypatch):
     """An upload's Play in the real window: the pad playing stops (as a pad's press
     stops it), the player bar and its Now playing chip show the sound, and another
     Play swaps it, chip and all."""
-    from soundboard.audio.engine import SR
+    from engine.playback.engine import SR
     from soundboard.sounds.linkids import PLAY_ID
     from soundboard.ui.rail.tabinfo import TAB_INDEX
     from test_space_and_playing import FakePlayer

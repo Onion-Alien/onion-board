@@ -18,7 +18,7 @@ from PySide6.QtMultimedia import QAudioBufferOutput, QAudioFormat, QMediaMetaDat
 from soundboard.online import quality
 from soundboard.online import net, netlog
 from soundboard.i18n import _
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.features.radio.radiostation import (CONNECT_S, FEATURE, RETRIES, STALL_S, STEADY_S,
     Station, TOR_CONNECT_S, TOR_RETRIES, _name_is_local, _refused, station_off_air)
 from soundboard.features.radio.radiodir import _patience, _start_for

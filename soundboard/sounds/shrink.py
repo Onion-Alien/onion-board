@@ -25,7 +25,7 @@ import numpy as np
 import soundfile as sf
 import soxr
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds import decoding, files, origintag, paths, sourceinfo
 from soundboard.sounds.config import SoundMeta
 from soundboard.sounds.sfread import SoundReader

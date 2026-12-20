@@ -9,8 +9,8 @@ from PySide6.QtCore import QEvent, QSize
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 
 from conftest import loose_look, said
-from soundboard.audio import appaudio
-from soundboard.audio.engine import SR
+from engine.capture import appaudio
+from engine.playback.engine import SR
 from soundboard.core import autostart
 from soundboard.sounds import library
 from soundboard.online import net
@@ -212,7 +212,7 @@ def test_a_short_sounds_effects_preview_writes_nothing(window, qapp, monkeypatch
     assert window.playctl.preview("s0", fx={"pitch": 5}) == "rendering"
     assert process_events(qapp, lambda: played, timeout=10)
     assert played[0][0] == "s0~fx:preview" and played[0][2] == np.int16
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     assert not library.cache_path("s0", soundfx.key({"pitch": 5})).exists()
 
 

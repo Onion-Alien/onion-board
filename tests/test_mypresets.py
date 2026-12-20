@@ -2,7 +2,7 @@
 sound → Effects, and put back with one click."""
 from PySide6.QtWidgets import QApplication
 
-from soundboard.audio import mypresets
+from soundboard.features.effects import mypresets
 
 
 def _pump():

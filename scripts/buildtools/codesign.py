@@ -8,7 +8,7 @@ programs, never the other projects' files it ships with (Python, Qt, QuickJS, RN
     python scripts/buildtools/codesign.py restore build/signed dist/OnionBoard
         puts the signed copies back, then redoes what was made from their bytes: each
         named helper's .pkg (a copy of OnionBoard.exe, scripts/buildtools/helper_exes.py),
-        the mic helper's copy of the mic effect (soundboard/mic/michelper.py: the app
+        the mic helper's copy of the mic effect (engine/mic/michelper.py: the app
         only sets the effect up through a helper carrying the same DLL) and the mic
         helper's manifest (it refuses a build whose files don't match it).
 
@@ -54,7 +54,7 @@ def collect(dist: Path, out: Path) -> int:
 def restore(signed: Path, dist: Path) -> int:
     sys.path.insert(0, str(ROOT))
     from soundboard.core.helperexe import HELPERS
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     for rel in own_files():
         if not (signed / rel).is_file():
             print(f"no signed {rel} in {signed}", file=sys.stderr)

@@ -108,8 +108,8 @@ normal looks like when auditing it:
 | Once Onion Watch is installed, with the update check above (only while *Check for updates* is ticked) | `api.github.com` | asks for Onion Watch's latest release too. A newer one is only offered on the Triggers tab; nothing is downloaded until you click *Update* (or, with *Install updates by themselves*, the row below) | `addons` |
 | The update check as the app starts, with *Install updates by themselves* ticked (Settings > Updates; an installed copy, not one run from source) | `api.github.com`, then `github.com` → GitHub's release download server | for each add-on you installed from GitHub (Onion Watch, Onion Pocket, AI voices), asks for its latest release as the rows here do, and when it's newer than yours downloads and installs it the same way as its *Update* button: the same download links, SHA-256 check and folder. Onion Watch and Onion Pocket run the new version from the next start; AI voices waits while one of its voices is on. A downloaded language that has no voice of its own yet gets it, as its *Download the voice* would (that row's `voices` switch). Copies that came with the app are left to the app's update | `addons` |
 | You pick a language under *Speak in* (Voice tab) and press its *Download* button | `argos-net.com` | downloads that language's translation model (65–196 MB) once, checks it against the SHA-256 in its add-on's `module.json`, and unpacks only the model files into `%APPDATA%\OnionBoard\translation\`. Translating what you say then happens on your PC | `voices` |
-| You pick an animal voice (*Cat*, *Dog*, *Goat*, *Duck*, *Pig*, *Sheep*, *Cow* or *Farm*, or switch on its effect) with the voice changer on, the first time (and again after a try that failed) | `onionalien.com` (this project's website, which keeps exact copies of the recordings from Wikimedia Commons, BigSoundBank and Freesound) | downloads the public-domain (CC0) recordings that voice plays: one to six files each (about 1.3 MB for Cat and Dog together, 3.3 MB for the five farm animals, which Farm uses too, plus 0.9 MB for its cowbell and donkey), from the addresses pinned in `soundboard/voicefx/critters.py`, into `%APPDATA%\OnionBoard\cache\voice-calls\`, each checked against the SHA-256 pinned there (a file that doesn't match is deleted and never used). After that they're read from there. Until they're in, or offline, the voice uses a made-up call. Nothing is sent but the requests themselves | `voices` |
-| You pick the *Fart* or *Drum kit* voice (or switch on its effect) with the voice changer on, the first time (and again after a try that failed) | `onionalien.com` (this project's website, which keeps exact copies of the recordings from BigSoundBank and Freesound's previews of public-domain uploads) | downloads the public-domain (CC0) recordings the voice plays: 13 files of farts (about 1 MB) or 9 of drums (about 0.5 MB), from the addresses pinned in `soundboard/voicefx/critters.py`, into `%APPDATA%\OnionBoard\cache\voice-calls\`, each checked against the SHA-256 pinned there (a file that doesn't match is deleted and never used). After that they're read from there. Until they're in, or offline, the voice uses made-up sounds. Nothing is sent but the requests themselves | `voices` |
+| You pick an animal voice (*Cat*, *Dog*, *Goat*, *Duck*, *Pig*, *Sheep*, *Cow* or *Farm*, or switch on its effect) with the voice changer on, the first time (and again after a try that failed) | `onionalien.com` (this project's website, which keeps exact copies of the recordings from Wikimedia Commons, BigSoundBank and Freesound) | downloads the public-domain (CC0) recordings that voice plays: one to six files each (about 1.3 MB for Cat and Dog together, 3.3 MB for the five farm animals, which Farm uses too, plus 0.9 MB for its cowbell and donkey), from the addresses pinned in `engine/dsp/voicefx/critters.py`, into `%APPDATA%\OnionBoard\cache\voice-calls\`, each checked against the SHA-256 pinned there (a file that doesn't match is deleted and never used). After that they're read from there. Until they're in, or offline, the voice uses a made-up call. Nothing is sent but the requests themselves | `voices` |
+| You pick the *Fart* or *Drum kit* voice (or switch on its effect) with the voice changer on, the first time (and again after a try that failed) | `onionalien.com` (this project's website, which keeps exact copies of the recordings from BigSoundBank and Freesound's previews of public-domain uploads) | downloads the public-domain (CC0) recordings the voice plays: 13 files of farts (about 1 MB) or 9 of drums (about 0.5 MB), from the addresses pinned in `engine/dsp/voicefx/critters.py`, into `%APPDATA%\OnionBoard\cache\voice-calls\`, each checked against the SHA-256 pinned there (a file that doesn't match is deleted and never used). After that they're read from there. Until they're in, or offline, the voice uses made-up sounds. Nothing is sent but the requests themselves | `voices` |
 | You press *Install the … voice* under *Speak in* (Voice tab) and say Yes to Windows' permission prompt | Windows Update (Microsoft) | Windows itself (`Add-WindowsCapability`, run elevated) downloads and installs its free text-to-speech voice for that language, the same as Settings → Speech → Add voices. The app only starts it and reads back whether it worked | `voices` |
 | You open *Download voices* under *Computer voices* (AI voices card, Voice tab), and press *Hear it* or *Download* on a voice there | `api.github.com`, then `github.com` → GitHub's release download server (`release-assets.githubusercontent.com`) | asks for this project's `piper-voices` and `kokoro-voices` releases and downloads their `catalog.json` (the list: each voice's name, language, quality, licence, and its files' size and SHA-256), kept only if it matches the SHA-256 GitHub lists for it, into `%APPDATA%\OnionBoard\computer-voices\cache\`. *Hear it* downloads that voice's few-second `.mp3` sample there, *Download* its zip (21-137 MB: the Piper voice model, its settings and its licence card) into `%APPDATA%\OnionBoard\computer-voices\piper\`; a Kokoro voice is its `.bin` (~0.5 MB), and the first one also brings the Kokoro model all of them share (`kokoro-model.zip`, ~92 MB: the model, its sound list and licence), into `%APPDATA%\OnionBoard\computer-voices\kokoro\` (removing the last Kokoro voice deletes the model). All only from `github.com/Onion-Alien/onion-board/releases/download/piper-voices/` or `.../kokoro-voices/`, HTTPS only, and each kept only if it matches the SHA-256 in the list (a file that doesn't match is deleted). Only the named files are taken out of a zip. The voice then reads your typed lines on your PC through the AI voices add-on's reader; nothing you type leaves your PC | `voices` |
 | You press *Report on GitHub* in the crash window | `github.com`, in your own web browser | opens a new-issue page; the report is only put on your clipboard, and nothing is posted unless you paste it and submit | — (your browser) |
@@ -154,7 +154,7 @@ When the mic effect can't be put on your mic, or Windows won't run it there, the
 - **What's in it:** the app's version; Windows' build and edition; your mic's name, how it's connected, its hardware model id (not its serial number) and its driver's name and version; the mic's effect settings at each stage, with the names of other effects on it; the effect file's size, hash and access rights; what Windows' Code Integrity, AppLocker, Defender and application logs say about the effect; Smart App Control and memory integrity on or off; the names of your virus scanners and of non-Windows files loaded in the audio engine; what Windows answered when the mic was opened; each step's timing; the effect's own log.
 - **What isn't:** your user name, home folder, PC name and e-mail addresses are taken out before it's sent. No sounds, no audio, no install ID: it can't be linked to the daily count. The server keeps a salted hash of your address (to limit how many it takes), never the address.
 - **Who sees it, how long:** only the project's owner, through a password-protected page. Deleted after 90 days.
-- **Switching it off:** untick *Count me in*, or use Offline mode. A copy running from source never sends one. The code: `soundboard/mic/micdiag.py`, `soundboard/online/micreport.py`.
+- **Switching it off:** untick *Count me in*, or use Offline mode. A copy running from source never sends one. The code: `engine/mic/micdiag.py`, `soundboard/online/micreport.py`.
 
 ### The anonymous usage count (*Count me in*)
 
@@ -204,9 +204,9 @@ or `info`), a time rounded to 10 minutes, how many times when it's more than onc
 {"name": "error", "level": "error", "t": 1762500000, "count": 3,
  "seq": 7, "since_start_s": 84.2,
  "ctx": {"screen": "sounds", "lite": true, "route": "mic", "mem": 60, "addons": ["onion-watch"]},
- "attrs": {"version": "2.9.0", "type": "KeyError", "file": "soundboard/audio/engine.py",
+ "attrs": {"version": "2.9.0", "type": "KeyError", "file": "engine/playback/engine.py",
            "line": 1090, "func": "play", "stack": ["soundboard/core/app.py:100:main",
-                                                   "soundboard/audio/engine.py:1090:play"],
+                                                   "engine/playback/engine.py:1090:play"],
            "trace": ["soundboard/core/app.py:100:main", "numpy.core.fromnumeric:42:sum"],
            "thread": "MainThread"}}
 ```
@@ -514,7 +514,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
 - `crash/<version>`, `error/<version>` or `freeze/<version>` for each crash or freeze
   report saved in `crash-reports\` since the last send, with where it happened in
   Onion Board's own code: the error's type (such as `KeyError`) and the file and line
-  (such as `soundboard/audio/engine.py:1090`, which anyone can look up in the public source),
+  (such as `engine/playback/engine.py:1090`, which anyone can look up in the public source),
   the chain of Onion Board's own code that led there (file, line and function, up to 16) and
   the Python library function it was raised or stuck in (such as `threading.wait`). The same
   problem twice in one send is one event with a count. A freeze also says how long it lasted
@@ -780,7 +780,7 @@ settings stay in
 ## What *Straight into my mic* changes on your PC
 
 Sounds reach Discord and games through your own mic by default: a small Windows audio
-effect (`native/directmic/obmic.cpp`, built from source with the app; `soundboard/mic/directmic.py`)
+effect (`engine/native/directmic/obmic.cpp`, built from source with the app; `engine/mic/directmic.py`)
 mixes them into the mic. It's the one part of the app that needs admin, and it never
 goes online.
 
@@ -876,7 +876,7 @@ goes online.
 
 Discord's own noise suppression, echo cancellation and automatic gain wipe sounds out,
 so the app checks them and, when you press the setup guide's Discord button, switches
-them off (`soundboard/mic/discordcfg.py` reads, `soundboard/mic/discordtalk.py` writes).
+them off (`soundboard/features/setup/discordcfg.py` reads, `soundboard/features/setup/discordtalk.py` writes).
 None of it ever goes online, and nothing from those files is written to the log.
 
 - **Where:** Discord keeps its settings in its web storage, a LevelDB folder at

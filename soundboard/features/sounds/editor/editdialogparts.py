@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.core import errors, usage
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe

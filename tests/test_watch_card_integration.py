@@ -106,7 +106,7 @@ def test_built_bar_keeps_its_words_with_triggers_coming_and_going(
     Watch goes icon only only when the bar itself is narrow."""
     from PySide6.QtCore import QEvent
 
-    from soundboard.audio import engine
+    from engine.playback import engine
     from soundboard.control import winkeys
     from soundboard.sounds.library import Config
     from soundboard.ui.window import mainwindow as main

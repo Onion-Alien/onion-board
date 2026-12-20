@@ -1,6 +1,6 @@
 """Voice chat guides: the settings in Discord / a game that decide whether your
 sounds come through clean, and the Discord check that listens to what Discord
-really does to them (soundboard.sim.chatcheck).
+really does to them (engine.sim.chatcheck).
 
 Discord and game voice chats run the mic through noise suppression, a gain
 control and a voice-activity gate that are built for speech: they treat music as
@@ -19,8 +19,9 @@ import shiboken6
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QPushButton
 
-from soundboard.sim import chatcheck
-from soundboard.mic import directmic, discordcfg
+from engine.sim import chatcheck
+from engine.mic import directmic
+from soundboard.features.setup import discordcfg
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.pollthread import PollThread
 from soundboard.ui.kit import busy
@@ -125,9 +126,9 @@ def _copy_mic(parent: QDialog, vm: str, kept: bool) -> QPushButton:
 # --------------------------------------------------------------------------- the check
 
 def find_discord():
-    """The running Discord program with an audio session (soundboard.audio.appaudio.App),
+    """The running Discord program with an audio session (engine.capture.appaudio.App),
     or None."""
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
     try:
         apps = appaudio.list_apps()
     except Exception:  # noqa: BLE001 - the check just can't run
@@ -193,7 +194,7 @@ def on_headphones(mw) -> bool:
 
 
 def settings_html(found: list, kept: bool, headphones: bool = False) -> str:
-    """Discord's own settings as read from its files (soundboard.mic.discordcfg): a ✓, or
+    """Discord's own settings as read from its files (soundboard.features.setup.discordcfg): a ✓, or
     each one that's hurting your sounds and what to switch. '' when none was found."""
     if not found:
         return ""
@@ -428,7 +429,7 @@ class ChatCheck(QObject):
             self.done.emit({"issues": [], "error": _("Pick where your sounds go first "
                                                      "(Setup tab → Step-by-step guide).")})
             return
-        from soundboard.audio import appaudio
+        from engine.capture import appaudio
         can, why = appaudio.supported()
         if not can:
             self.done.emit({"issues": [], "error": why})
@@ -465,7 +466,7 @@ class ChatCheck(QObject):
                 "Couldn't find Discord playing anything. Open Discord → ⚙ User Settings → "
                 "Voice & Video, click Let's Check, then check again.")})
             return
-        from soundboard.audio import appaudio
+        from engine.capture import appaudio
         self._heard = []
         cap = appaudio.AppCapture(app.pid, self._heard.append, name=app.name)
         if not cap.start(wait=False):
@@ -661,7 +662,7 @@ class DiscordSetUp(QObject):
 
     def _run(self, saved: dict, close: list[str]):
         """On a thread: Discord's files and processes."""
-        from soundboard.mic import discordtalk
+        from soundboard.features.setup import discordtalk
         from soundboard.sounds.library import APP_DIR
         try:
             if close and not discordtalk.close_clients(close):

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio.engine import SR, SWAP_FADE_S, Engine
+from engine.playback.engine import SR, SWAP_FADE_S, Engine
 from soundboard.ui.kit import worker
 from soundboard.features.sounds.editor import editcontrol
 
@@ -222,14 +222,14 @@ def test_closing_shows_the_layer_alone(pad_live, qapp):
 
 
 def test_live_merged_adds_db_and_keeps_the_strongest():
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     stages = [{"bass": 3.0, "reverb": 0.2}, {"bass": 4.0, "reverb": 0.5}]
     assert soundfx.live_merged(stages) == {"bass": 7.0, "reverb": 0.5}
     assert soundfx.live_merged([{"bass": 15.0}, {"bass": 15.0}]) == {"bass": 18.0}
 
 
 def test_live_view_reads_the_sounds_own_effects():
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     assert soundfx.live_view({}) == soundfx.NO_LIVE_VIEW
     speed, pitch, knobs = soundfx.live_view(
         {"speed": 1.5, "pitch": 2.0, "effects": {"echo": {"on": True, "mix": 0.4},

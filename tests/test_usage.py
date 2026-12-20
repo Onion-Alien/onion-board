@@ -523,16 +523,16 @@ def test_problem_events_say_where_in_our_code_never_the_message(tmp_path):
     f.write_text(_real_report(src) + "\n\nLast 60 log lines\n------\n"
                  '  File "C:\\soundboard\\ui\\other.py", line 7, in g\nOSError: x\n',
                  encoding="utf-8")
-    assert name(usage._report_event(f)) == ("error/1.9.8/KeyError@soundboard/audio/engine.py:2"
-                                      "<soundboard/audio/engine.py:3")   # and its caller
+    assert name(usage._report_event(f)) == ("error/1.9.8/KeyError@engine/playback/engine.py:2"
+                                      "<engine/playback/engine.py:3")   # and its caller
     # the freeze from a real 1.9.7 report: its deepest line of our own code
     f.write_text("Onion Board froze for 6 s\nVersion:  1.9.7\nTime:  x\n\n"
                  "What it was doing\n-----------------\n"
                  '  File "main.py", line 22, in <module>\n'
                  '  File "soundboard\\ui\\window\\mainwindow.py", line 5898, in tick\n'
-                 '  File "soundboard\\mic\\directmic.py", line 184, in make_ring\n'
+                 '  File "engine\\mic\\directmic.py", line 184, in make_ring\n'
                  '  File "pathlib\\_local.py", line 515, in stat\n', encoding="utf-8")
-    assert name(usage._report_event(f)) == ("freeze/1.9.7@soundboard/mic/directmic.py:184"
+    assert name(usage._report_event(f)) == ("freeze/1.9.7@engine/mic/directmic.py:184"
                                       "<soundboard/ui/window/mainwindow.py:5898~_local.stat")
 
 
@@ -550,7 +550,7 @@ def test_a_freeze_says_where_the_window_was_never_another_thread(tmp_path):
                  "\nOther threads\n-------------\n"
                  'Thread "audio" (12):\n'
                  '  File "soundboard\\core\\threadnames.py", line 68, in named_run\n'
-                 '  File "soundboard\\audio\\engine.py", line 400, in _loop\n'
+                 '  File "engine\\playback\\engine.py", line 400, in _loop\n'
                  'Thread "x" (13):\n'
                  '  File "soundboard\\core\\threadnames.py", line 70, in named_start\n',
                  encoding="utf-8")
@@ -565,7 +565,7 @@ def _freeze(f, lasted, window_cpu, others, inner='  File "threading.py", line 35
                  '  File "D:\\private\\code\\soundboard\\ui\\window\\mainwindow.py", '
                  'line 50, in tick\n'
                  '  File "soundboard\\core\\threadnames.py", line 70, in named_start\n'
-                 '  File "soundboard\\mic\\voicesdk.py", line 80, in listen\n' + inner
+                 '  File "engine\\mic\\voicesdk.py", line 80, in listen\n' + inner
                  + (f"\nWindow CPU: {window_cpu}%\n" if window_cpu is not None else "")
                  + "\nOther threads\n-------------\n" + others, encoding="utf-8")
 
@@ -579,27 +579,27 @@ def test_a_freeze_says_its_caller_what_it_waited_in_how_long_and_who_was_busy(tm
            '  File "soundboard\\core\\threadnames.py", line 68, in named_run\n'
            '  File "soundboard\\online\\radio.py", line 400, in _decode\n'
            'Thread "calm" (13), 0% CPU:\n'
-           '  File "soundboard\\audio\\engine.py", line 9, in _loop\n')
+           '  File "engine\\playback\\engine.py", line 9, in _loop\n')
     _freeze(f, "42 s", 1, hog)
     assert name(usage._report_event(f)) == (
-        "freeze/1.9.28@soundboard/mic/voicesdk.py:80<soundboard/ui/window/mainwindow.py:50"
+        "freeze/1.9.28@engine/mic/voicesdk.py:80<soundboard/ui/window/mainwindow.py:50"
         "~threading.wait/lasted-30s-2m/busy-thread@soundboard/online/radio.py:400")
     _freeze(f, "7 s", 100, hog)
     assert name(usage._report_event(f)).endswith("/lasted-under-10s/busy-window")
     _freeze(f, "still frozen", 0, 'Thread "calm" (13), 2% CPU:\n'
-            '  File "soundboard\\audio\\engine.py", line 9, in _loop\n')
+            '  File "engine\\playback\\engine.py", line 9, in _loop\n')
     assert name(usage._report_event(f)).endswith("~threading.wait/never-ended/idle")
     # a thread on the CPU that ran none of its Python (waiting for Python's lock that
     # the window held) is never the one blamed; a thread that worked still is
     waiter = ('Thread "mic" (14), 93% CPU, likely waiting for Python\'s lock:\n'
-              '  File "soundboard\\mic\\micring.py", line 709, in _loop\n')
+              '  File "engine\\mic\\micring.py", line 709, in _loop\n')
     _freeze(f, "12 s", 0, waiter)
     assert name(usage._report_event(f)).endswith("/lasted-10-30s/busy-waiting")
     _freeze(f, "12 s", 0, waiter + hog)
     assert name(usage._report_event(f)).endswith("/busy-thread@soundboard/online/radio.py:400")
     # stuck in our own line (time.sleep has no frame): no library part
     _freeze(f, "12 s", 0, "", inner="")
-    assert name(usage._report_event(f)) == ("freeze/1.9.28@soundboard/mic/voicesdk.py:80"
+    assert name(usage._report_event(f)) == ("freeze/1.9.28@engine/mic/voicesdk.py:80"
                                       "<soundboard/ui/window/mainwindow.py:50/lasted-10-30s/idle")
     # the whole app was held up, not the window alone (hangwatch.ALL_HELD_NOTE)
     _freeze(f, "12 s", 0, "", inner="\n(every thread was held up, this watch too)\n")
@@ -614,7 +614,7 @@ def test_a_freeze_says_its_caller_what_it_waited_in_how_long_and_who_was_busy(tm
     assert name(usage._report_event(f)).endswith("/all-held/no-cpu/lasted-10-30s/idle")
     # an older report (no Lasted / CPU lines): only what it has
     _freeze(f, "", None, hog)
-    assert name(usage._report_event(f)) == ("freeze/1.9.28@soundboard/mic/voicesdk.py:80"
+    assert name(usage._report_event(f)) == ("freeze/1.9.28@engine/mic/voicesdk.py:80"
                                       "<soundboard/ui/window/mainwindow.py:50~threading.wait")
     assert "private" not in name(usage._report_event(f))
 
@@ -623,7 +623,7 @@ def test_a_freeze_end_is_noted_without_counting_the_report_again(tmp_path, monke
     import os
     from soundboard.core import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
-    path = applog.save_freeze(5, '  File "soundboard\\audio\\engine.py", line 9, in f\n')
+    path = applog.save_freeze(5, '  File "engine\\playback\\engine.py", line 9, in f\n')
     assert name(usage._report_event(path)).endswith("/never-ended")
     os.utime(path, (1_000_000, 1_000_000))
     applog.note_freeze_end(path, 23.4)
@@ -714,7 +714,7 @@ def test_a_run_that_never_closed_itself_is_an_unclean_exit(sent, app_dir):
 
 _NATIVE = ("Windows fatal exception: access violation\n\n"
            "Current thread 0x1 (most recent call first):\n"
-           '  File "soundboard\\audio\\engine.py", line 1090 in _callback\n')
+           '  File "engine\\playback\\engine.py", line 1090 in _callback\n')
 
 
 def test_a_start_that_never_finished_is_counted_never_the_message(monkeypatch):
@@ -724,7 +724,7 @@ def test_a_start_that_never_finished_is_counted_never_the_message(monkeypatch):
     from soundboard.core import exitwatch
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     assert name(usage.startup_failed("/x", "1.9.28", 42, _NATIVE)) == (
-        "startup-failed/1.9.28/access-violation@soundboard/audio/engine.py:1090")
+        "startup-failed/1.9.28/access-violation@engine/playback/engine.py:1090")
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [
         {"kind": "windows-error", "code": "access-violation", "module": "Qt6Core.dll"}])
     event = name(usage.startup_failed("/x", "1.9.28", 42))   # (split: not an e-mail address)
@@ -763,7 +763,7 @@ def test_a_handled_problem_is_counted_once_with_our_line_never_the_message():
     except KeyError as e:
         usage.warned(e)
         usage.warned(e)   # the same (type, place) again: once
-    assert _names(usage._pending) == [f"warned/{__version__}/KeyError@soundboard/audio/engine.py:2"]
+    assert _names(usage._pending) == [f"warned/{__version__}/KeyError@engine/playback/engine.py:2"]
     assert "secret" not in str(usage._pending[0])
     # a problem whose traceback is all another library's: the type only
     try:
@@ -1107,7 +1107,7 @@ def test_the_voice_changer_counts_once_per_switch_on_or_pick(sent, monkeypatch):
 
 def test_the_voice_names_counted_are_the_apps_voices():
     from soundboard.speech.aivoicelist import BUILT_IN
-    from soundboard.voicefx.builtin.presets import PRESETS
+    from engine.dsp.voicefx.builtin.presets import PRESETS
     assert [usage.voice_slug(k) for k in PRESETS] == list(usage.VOICES)
     assert [v["id"] for v in BUILT_IN] == list(usage.AI_VOICES)
     assert usage.OWN_VOICE not in usage.VOICES + usage.AI_VOICES
@@ -1357,7 +1357,7 @@ def test_every_name_in_a_used_call_is_in_features():
 
 
 def test_mic_effect_failure_words_match_directmic():
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     assert usage.MIC_FAILS == directmic.FAIL_KINDS
     # a translated message is never matched: plain text is "code-other"
     assert directmic.fail_kind(directmic.unfinished()) == "code-other"
@@ -1375,7 +1375,7 @@ def test_voice_tabs_and_recovery_actions_match_the_ui():
 
 
 def test_network_background_and_helper_settings_count_every_day(monkeypatch):
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     monkeypatch.setattr(michelper, "known", lambda same_dll=True: True)
     cfg = Config(net_mode="tor", net_offline=True, playing_background=True, route="mic")
     got = set(usage.features_now(cfg))
@@ -1849,11 +1849,11 @@ def test_an_error_report_says_its_whole_chain_of_our_code(tmp_path):
     e = usage._report_event(f, 1234567.0)
     assert e["level"] == "error" and e["t"] == 1234200
     assert e["attrs"] == {"version": "1.9.8", "type": "KeyError",
-                          "file": "soundboard/audio/engine.py", "line": 1090, "func": "play",
+                          "file": "engine/playback/engine.py", "line": 1090, "func": "play",
                           "stack": ["soundboard/core/app.py:100:main",
-                                    "soundboard/audio/engine.py:1090:play"],
+                                    "engine/playback/engine.py:1090:play"],
                           "trace": ["soundboard/core/app.py:100:main",
-                                    "soundboard/audio/engine.py:1090:play"],
+                                    "engine/playback/engine.py:1090:play"],
                           "thread": "MainThread"}
     assert "Bob" not in json.dumps(e) and "secret" not in json.dumps(e)
 
@@ -1970,8 +1970,8 @@ def test_the_muted_ring_counts_once_per_long_mute(qapp, sent, monkeypatch):
 
 
 def test_the_mic_card_counts_unplugged_once_while_it_says_so(window, sent, monkeypatch):  # noqa: F811
-    from soundboard.mic import directmic as dm
-    from soundboard.audio import engine as eng
+    from engine.mic import directmic as dm
+    from engine.playback import engine as eng
     w = window
     monkeypatch.setattr(usage, "_showing", set())
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
@@ -2098,7 +2098,7 @@ def test_noting_a_freeze_end_never_leaves_an_empty_report(tmp_path, monkeypatch)
     putting the old time back left an empty report with a new time (a blank error)."""
     from soundboard.core import applog as al
     monkeypatch.setitem(al._state, "log_path", tmp_path / "onionboard.log")
-    path = al.save_freeze(5, '  File "soundboard\\audio\\engine.py", line 9, in f\n')
+    path = al.save_freeze(5, '  File "engine\\playback\\engine.py", line 9, in f\n')
     os.utime(path, (1_000_000, 1_000_000))
     real = os.replace
 

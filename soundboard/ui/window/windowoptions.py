@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.ui.rail import sidebar
 from soundboard.ui.kit.widgets import Pad
 from soundboard.i18n import _

@@ -15,10 +15,10 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from soundboard.audio import nativeengine
-from soundboard.audio.enginenative import MicPumpLink
-from soundboard.mic import micring as dm
-from soundboard.voicefx import VoiceChain, cleanmic, deepfilter
+from engine.playback import nativeengine
+from engine.playback.enginenative import MicPumpLink
+from engine.mic import micring as dm
+from engine.dsp.voicefx import VoiceChain, cleanmic, deepfilter
 
 from test_micpump import (Effect, Link, eng, nat, publish, ring, ring_file,  # noqa: F401
                           started, wait_for)

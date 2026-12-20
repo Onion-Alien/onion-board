@@ -8,7 +8,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from soundboard.audio.shuffle import ShuffleBag
+from engine.playback.shuffle import ShuffleBag
 from soundboard.core import tips, usage
 from soundboard.features.autoplay.model import Autoplay
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID

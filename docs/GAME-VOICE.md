@@ -1,6 +1,6 @@
 # What game voice chat does to your sounds
 
-Reference for the bench profiles in `soundboard/sim/codecsim.py` (`scripts/voicetests/codec_bench.py
+Reference for the bench profiles in `engine/sim/codecsim.py` (`scripts/voicetests/codec_bench.py
 --list` prints them) and what the bench found. Discord was measured in a real call
 (`scripts/voicetests/discord_roundtrip.py`); the game profiles come from each stack's source
 code or SDK docs where those are public, and are marked *estimate* where not.
@@ -23,7 +23,7 @@ code or SDK docs where those are public, and are marked *estimate* where not.
 | TeamSpeak | TeamSpeak 3 / 5 | Opus Voice q6 (28.7 kbps) | noise removal + AGC | [codec table](https://teamspeakdocs.github.io/ClientSDK/client_html/ar01s14.html) |
 
 Lethal Company's occlusion and walkie-talkie filters come from its decompiled
-`OccludeAudio.cs` / `StartOfRound.cs`; `soundboard/sim/proxsim.py` has the numbers.
+`OccludeAudio.cs` / `StartOfRound.cs`; `engine/sim/proxsim.py` has the numbers.
 
 ## What the bench found (2026-09)
 
@@ -169,7 +169,7 @@ super-low range (808s, bass-boosted) gains 4-9 dB. Through Dissonance the Unity 
 12 kHz ceiling measured the same as full band (−0.6 against −0.7 dB, spectral distance
 4.42 against 4.39), so one Unity mode covers Photon and Dissonance.
 
-**Suggesting the mode** (`soundboard/mic/voicesdk.py`). A voice SDK ships as its own library
+**Suggesting the mode** (`engine/mic/voicesdk.py`). A voice SDK ships as its own library
 in the game's install folder, so the program in front is matched by its files: its
 exe path is read with `PROCESS_QUERY_LIMITED_INFORMATION` (what Task Manager uses;
 anti-cheat allows it), and its install folder (for an Unreal game, three levels above

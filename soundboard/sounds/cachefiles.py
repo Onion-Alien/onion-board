@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from soundboard.audio import mapped
+from engine.playback import mapped
 from soundboard.sounds import paths
 from soundboard.sounds.config import SoundMeta
 from soundboard.sounds.levels import _i16, to_int16
@@ -53,7 +53,7 @@ def cache_path(sid: str, fx_key: str = "") -> Path:
 
 def load_cached(sid: str, fx_key: str = "") -> np.ndarray | None:
     """The cached int16 audio for a sound, or None if there is none (or it's damaged).
-    A long one stays on disk, memory-mapped (soundboard.audio.mapped)."""
+    A long one stays on disk, memory-mapped (engine.playback.mapped)."""
     p = cache_path(sid, fx_key)
     if not p.exists():
         return None
@@ -69,7 +69,7 @@ def load_cached(sid: str, fx_key: str = "") -> np.ndarray | None:
 
 def store_cached(sid: str, data: np.ndarray, fx_key: str = "") -> np.ndarray:
     """Write a sound's audio to the cache (atomically) and return it as int16 (a long
-    one mapped from the file written, soundboard.audio.mapped)."""
+    one mapped from the file written, engine.playback.mapped)."""
     i16 = to_int16(data)
     try:
         paths.CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -114,14 +114,14 @@ def render_cached(sid: str, data: np.ndarray, fx: dict | None,
                   cancel: Callable[[], bool] | None = None,
                   progress: Callable[[float], None] | None = None) -> np.ndarray:
     """Render a sound's effects (soundfx.render_into) straight into its cache file for
-    these effects and return it as int16 (a long one mapped, soundboard.audio.mapped). Only
+    these effects and return it as int16 (a long one mapped, engine.playback.mapped). Only
     a few seconds of it are in memory at a time, however long it is. If the file
     can't be written it's rendered in memory instead, like store_cached does.
     cancel: asked between pieces; True stops the render (raises Cancelled, nothing
     kept). A 2-hour song's pitch shift takes minutes, and each edit saved meanwhile
     started another one alongside it. progress(frac): how far it is, 0..1, now and
     then (from the rendering thread)."""
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     key = soundfx.key(fx)
     if not key:
         return to_int16(data)   # nothing to render (never trimmed either)
@@ -183,7 +183,7 @@ def cache_keep(sounds: list[SoundMeta]) -> set[str]:
     make those: so prune_cache clears out the decoded copies of long sounds made before
     they played from their files (a library of 1,000 songs had 37 GB of them). Only
     where its file opens: a moved or ffmpeg-only one keeps what it has."""
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     from soundboard.sounds import stream
     keep = set()
     for m in sounds:

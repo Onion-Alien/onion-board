@@ -1,4 +1,4 @@
-"""Baking a sound's effects in C++ (bakenative, native/dsp/obdsp.cpp): the keep-pitch stretch,
+"""Baking a sound's effects in C++ (bakenative, engine/native/dsp/obdsp.cpp): the keep-pitch stretch,
 every effect kind, splices with their own settings, volume lines and fades, the effects'
 tail, the gain and the clip, int16 in and out, each held to what it must give (finite,
 in range, the right length and pitch, the same twice). And the steps of a long sound's
@@ -8,9 +8,9 @@ import random
 import numpy as np
 import pytest
 
-from soundboard import voicefx
-from soundboard.audio import bakenative, soundfx
-from soundboard.audio.engine import SR
+from engine.dsp import voicefx
+from engine.dsp import bakenative, soundfx
+from engine.playback.engine import SR
 
 F32 = np.float32
 ONE_STEP = 1.5 / 32767   # an int16 step (the stretch's last float bit can round across one)
@@ -230,7 +230,7 @@ def test_the_render_helper_process_bakes_with_the_cpp_steps(app_dir, monkeypatch
     """The helper process the app bakes slow sounds in loads the C++ maths and the effects'
     twins too: its cache file is the one rendering here makes."""
     import soundfile as sf
-    from soundboard.audio import renderworker
+    from engine.dsp import renderworker
     from soundboard.sounds import library
     from soundboard.sounds.library import SoundMeta
     monkeypatch.setenv("APPDATA", str(app_dir))   # the helper never sees the real one

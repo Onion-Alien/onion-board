@@ -8,7 +8,7 @@ import pytest
 from PySide6.QtCore import QEvent
 from PySide6.QtGui import QImage
 
-from soundboard.audio import engine
+from engine.playback import engine
 from soundboard.ui.kit.appearance import theme
 from soundboard.win import shellicon
 from soundboard.control import winkeys

@@ -1,4 +1,4 @@
-"""Straight into my mic (soundboard.mic.directmic + native/directmic/obmic.cpp).
+"""Straight into my mic (engine.mic.directmic + engine/native/directmic/obmic.cpp).
 
 The end-to-end tests run the real mic effect DLL in testhost.exe (built by
 scripts/directmic/build_directmic.py --testhost), which loads it the way Windows' audio engine
@@ -21,7 +21,7 @@ from test_mainwindow import window  # noqa: F401  (fixture)
 from usage_flat import name as flat_name
 
 from ringfeeder import RingFeeder
-from soundboard.mic import directmic as dm
+from engine.mic import directmic as dm
 from soundboard.ui.kit import toast
 from soundboard.win import systools
 from soundboard.ui.kit.dialogs import modalframe
@@ -548,7 +548,7 @@ def test_a_set_up_cut_off_anywhere_can_be_undone(fake_reg, mic):
 def test_deleting_an_empty_effect_key_reaches_windows(monkeypatch, caplog):
     """The real RegDeleteKeyW call, on a key that isn't there: HKEY_LOCAL_MACHINE used
     to overflow ctypes' C int (ArgumentError) and stop the uninstall."""
-    from soundboard.mic import micadmin
+    from engine.mic import micadmin
 
     class Empty:
         h = None
@@ -1189,7 +1189,7 @@ def test_cleanup_restarts_the_audio_and_sets_sonar_back(monkeypatch):
 
 
 def test_mics_open_lists_only_the_ones_that_open(monkeypatch):
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
     said = {"{a}": True, "{b}": False, "{c}": None}
 
     def opens(g):
@@ -1207,8 +1207,8 @@ def test_a_mic_check_that_hangs_counts_as_not_opening(monkeypatch, caplog):
     more) and the step says why, while the other mics are still checked."""
     import logging
 
-    from soundboard.audio import appaudio
-    from soundboard.mic import micadmin
+    from engine.capture import appaudio
+    from engine.mic import micadmin
     hung = threading.Event()
 
     def opens(g):
@@ -1230,7 +1230,7 @@ def test_a_mic_check_that_hangs_counts_as_not_opening(monkeypatch, caplog):
 def test_a_mic_windows_refuses_doesnt_open(monkeypatch):
     """appaudio.mic_opens: Windows refusing (the 0x887C003A every app got from a mic
     left broken) is a No, not a "can't tell"."""
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
 
     class Dev:
         def __enter__(self):
@@ -1694,7 +1694,7 @@ def test_a_move_that_raises_is_still_exit_code_8(fake_reg, monkeypatch, tmp_path
 
 
 def test_the_kept_stream_slot_goes_when_the_app_does(monkeypatch):
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     gone = []
     monkeypatch.setattr(dm, "admin_uninstall", lambda: 0)
     monkeypatch.setattr(michelper, "is_helper", lambda: True)
@@ -1943,7 +1943,7 @@ def test_an_effect_that_cant_write_its_log_isnt_called_not_started(monkeypatch, 
     """The effect ran fine on a test PC whose log was denied, and the step still said
     exit code 8 ("silent", or "never-logged" when the log was never made). What it
     couldn't write goes to Windows' event log: read from there too."""
-    from soundboard.mic import micdiag
+    from engine.mic import micdiag
     monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)   # (no log file at all)
     monkeypatch.setattr(dm, "capture_endpoints",
                         lambda: [{"guid": "{aaaa}", "name": "Mic", "active": True}])
@@ -2590,7 +2590,7 @@ def test_after_the_effect_finds_the_board_late_it_gets_each_block_for_a_while(ri
 def test_the_engine_batches_the_clean_mic_only_while_your_voice_goes_nowhere_else():
     """Mic check and your voice on the stream output have a 15 ms cushion of their own:
     30 ms at once would run them dry."""
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     e = Engine()
     assert e._direct_batch_ok()
     e.mic_check, e.mon_stream = True, object()
@@ -2715,7 +2715,7 @@ def test_the_feeds_thread_goes_on_when_its_sleep_fails(ring_file, monkeypatch):
 def test_the_engines_clean_mic_failing_is_counted_not_fatal():
     """Engine._mic_direct is guarded like the device mic's callback: the failure shows
     in cb_errors and errors (so the window can say so), and the next block goes in."""
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     e = Engine()
     seen = []
 
@@ -2771,7 +2771,7 @@ def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
     """The clean mic from the mic effect switched the board's mic to the effect's rate,
     and nothing switched it back: once it stopped, the mic device's 44.1 kHz blocks were
     taken as 48 kHz (mic check, voice effects and recordings at the wrong pitch)."""
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     e = Engine()
     e.rates["main"] = e.rates["mon"] = e.rates["obs"] = 48000
     e._mic_dev_rate = e.rates["mic"] = 44100   # the mic device's rate
@@ -2805,7 +2805,7 @@ def test_the_device_mic_is_taken_under_the_feeds_lock(ring_file):
     """While straight-into-the-mic is on, the mic device's block runs under the feed's
     lock: its thread can go live on the clean mic (and switch the mic's rate) meanwhile,
     and _mic ran on both threads at once at that flip."""
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     e = Engine()
     s = RingFeeder(lambda out, *a: out.fill(0), ring_file)
     e.main_direct, e.main_stream = True, s
@@ -3322,7 +3322,7 @@ def test_audio_engine_restart_keeps_the_board_on_the_mic(ring_file, instances, m
     """Windows' audio engine exits and reloads the effect while the board keeps sending."""
     from test_engine import tone
 
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     monkeypatch.setattr(dm, "ring_path", lambda: ring_file)
     engine = Engine()
     engine.set_main_device(dm.DEVICE)
@@ -3786,7 +3786,7 @@ def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
     """Route "mic": the board's mic is the clean mic the effect hands over (the
     board's own mic stream carries its sounds by then, so it's ignored), and in
     replace mode the send mix carries the processed voice."""
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     monkeypatch.setattr(dm, "ring_path", lambda: ring_file)
     e = Engine()
     e.set_main_device(dm.DEVICE)
@@ -3816,7 +3816,7 @@ def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
 
 
 def test_engine_add_mode_leaves_the_voice_to_the_effect(ring_file, monkeypatch):
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     monkeypatch.setattr(dm, "ring_path", lambda: ring_file)
     e = Engine()
     e.direct_mode = dm.MODE_ADD
@@ -3844,7 +3844,7 @@ def test_engine_add_mode_leaves_the_voice_to_the_effect(ring_file, monkeypatch):
 
 
 def test_engine_reports_a_missing_effect(tmp_path, monkeypatch):
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     monkeypatch.setattr(dm, "ring_path", lambda: tmp_path / "nope" / "ring2.bin")
     e = Engine()
     e.set_main_device(dm.DEVICE)
@@ -3962,14 +3962,14 @@ def test_same_dll(tmp_path):
 
 
 def test_uninstaller_asks_nothing_when_nothing_is_installed(monkeypatch):
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     monkeypatch.setattr(dm, "anything_installed", lambda: False)
     monkeypatch.setattr(michelper, "leftover", lambda: False)   # no helper either
     assert dm.cli(["remove"]) == 0   # (_elevated would raise: the conftest guard)
 
 
 def test_uninstaller_takes_it_off_the_mic(monkeypatch):
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     asked = []
     monkeypatch.setattr(dm, "anything_installed", lambda: True)
     monkeypatch.setattr(dm, "_is_admin", lambda: False)
@@ -4086,7 +4086,7 @@ def test_an_admin_step_that_stops_before_its_log_says_why_in_the_event_log(monke
     """Code 5: no log file is safe to write yet, so the mic log said only "no report from
     this step: none at all". The reason goes to Windows' event log under the effect's
     name (the mic log lists those): which part failed, its error, what came before."""
-    from soundboard.mic import micadmin
+    from engine.mic import micadmin
     said = []
     monkeypatch.setattr(dm, "_admin_lock", lambda: "lock")
     monkeypatch.setattr(dm, "_release", lambda h: None)
@@ -4111,7 +4111,7 @@ def test_an_admin_step_that_stops_before_its_log_says_why_in_the_event_log(monke
 
 
 def test_the_mic_log_names_an_admin_step_that_couldnt_start(monkeypatch):
-    from soundboard.mic import micdiag
+    from engine.mic import micdiag
     text = f"{micdiag.ADMIN_START_FAILED}: the backup privileges: PermissionError: no"
     monkeypatch.setattr(micdiag, "_events", lambda channel, query, count=200: (
         [{"id": 1, "time": "2026-11-11T01:02:03", "text": text}]
@@ -4442,7 +4442,7 @@ def test_the_ring_is_made_under_a_name_nobody_can_guess(tmp_path, monkeypatch):
 def test_the_mic_folders_come_from_windows_not_the_environment(monkeypatch, tmp_path):
     """The admin step and the helper run with the asking account's environment: a
     %ProgramData% or %ProgramFiles% of theirs must not move where they write."""
-    from soundboard.mic import micbase
+    from engine.mic import micbase
     monkeypatch.setenv("ProgramData", str(tmp_path))
     monkeypatch.setenv("ProgramFiles", str(tmp_path))
     for p in (micbase.program_data(), micbase.program_files()):   # (the tests' guard
@@ -4457,7 +4457,7 @@ def test_asking_for_the_mic_folders_again_makes_nothing_new():
     import gc
     import sys
 
-    from soundboard.mic import micbase
+    from engine.mic import micbase
     if sys.platform != "win32":
         pytest.skip("Windows only")
 
@@ -4505,7 +4505,7 @@ def test_who_is_listening_looks_at_the_mic_itself(window, monkeypatch):  # noqa:
     w.cfg.route = "mic"
     w.cfg.mic_device = "Microphone (Test Headset)"
     monkeypatch.setattr(w.engine, "direct_stream", lambda: object())
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     monkeypatch.setattr(eng, "virtual_pairs", lambda: [])
     assert w.appsetctl._heard_device() == ("Microphone (Test Headset)",)
     monkeypatch.setattr(eng, "virtual_pairs",   # (no real cable needed: CI has none)
@@ -4521,7 +4521,7 @@ def test_who_is_listening_looks_at_the_mic_itself(window, monkeypatch):  # noqa:
 
 
 def test_listeners_look_at_every_device_given():
-    from soundboard.mic import voicesdk
+    from engine.mic import voicesdk
 
     class A:
         def __init__(self, exe):
@@ -4539,7 +4539,7 @@ CABLE_IN = "CABLE Input (VB-Audio Virtual Cable)"
 
 
 def _routes(w, monkeypatch, state, cables=(CABLE_IN,)):
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     monkeypatch.setattr(dm, "status", lambda name=None: state)
     monkeypatch.setattr(eng, "virtual_outputs", lambda: list(cables))
     w.cfg.route = "mic"
@@ -4864,7 +4864,7 @@ def test_install_says_what_happened_to_the_prompt(monkeypatch, code):
     monkeypatch.setattr(dm, "_elevated", lambda *a, **k: code)
     assert dm.install_on(GUID) == dm.unfinished()
     assert dm.uninstall() == dm.unfinished() and dm.cleanup(GUID) == dm.unfinished()
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     monkeypatch.setattr(cableremove, "setup_exe", lambda: Path("x.exe"))
     monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: code)
     assert cableremove.remove() == dm.unfinished()
@@ -5162,7 +5162,7 @@ def test_turning_windows_down_lets_go_of_the_button(window, monkeypatch):  # noq
 
 def test_voicemeeter_alone_isnt_a_cable_to_remove(window, monkeypatch):  # noqa: F811
     """VB-Cable's setup program left behind, only Voicemeeter's devices there: no Remove."""
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     w = window
     vm = "Voicemeeter In 1 (VB-Audio Voicemeeter VAIO)"
     _working_on_the_mic(w, monkeypatch, cables=(vm,))
@@ -5176,7 +5176,7 @@ def test_voicemeeter_alone_isnt_a_cable_to_remove(window, monkeypatch):  # noqa:
 def _working_on_the_mic(w, monkeypatch, cables=(CABLE_IN,), vbcable=True):
     from pathlib import Path
 
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     _routes(w, monkeypatch, "ready", cables)
     monkeypatch.setattr(w.engine, "main_stream", object())
     monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: False)
@@ -5220,7 +5220,7 @@ def test_redraws_never_look_for_the_cable_setup_on_the_ui_thread(window, monkeyp
     from conftest import process_events
     from PySide6.QtWidgets import QApplication
 
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     w = window
     _working_on_the_mic(w, monkeypatch)
     w.cfg.route = "cable"   # (its Remove is what it's looked up for)
@@ -5250,7 +5250,7 @@ def test_redraws_never_look_for_the_cable_setup_on_the_ui_thread(window, monkeyp
 
 
 def test_removing_the_cable(window, monkeypatch):  # noqa: F811
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     from soundboard.ui.kit import busy
     w = window
     _working_on_the_mic(w, monkeypatch)
@@ -5273,7 +5273,7 @@ def test_a_worker_that_raises_still_clears_the_busy_state(window, monkeypatch): 
     """VB-Audio's uninstaller, the cable's set-up lookup or the mic set-up raising on
     their thread: the answer still comes back as a failure, so the button and the
     "already asking" flags go back instead of staying busy until a restart."""
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     from soundboard.ui.kit import busy
     from PySide6.QtWidgets import QMessageBox
     w = window
@@ -5307,7 +5307,7 @@ def test_a_removed_cable_is_never_sent_to(window, monkeypatch):  # noqa: F811
     """Removed: Windows lists the cable until a restart, but it won't open. "Use the
     virtual cable instead" switched to it anyway: sounds went nowhere and the mic had
     to be set up again."""
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     w = window
     _working_on_the_mic(w, monkeypatch)
     said = []
@@ -5514,7 +5514,7 @@ def test_an_unplugged_or_unclear_mic_is_never_swapped(window, monkeypatch, kind)
 
 
 def test_the_fallback_mic_is_windows_default_never_a_cable(monkeypatch):
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     default = ["Microphone (USB)"]
     monkeypatch.setattr(eng, "default_device_name", lambda kind: default[0])
     monkeypatch.setattr(dm, "endpoint_for", lambda name: "{g}" if name else None)
@@ -5561,7 +5561,7 @@ def test_no_cable_or_speaker_hint_on_the_mic(window, monkeypatch, state):  # noq
 
 
 def test_cable_remover_finds_vb_audios_setup(tmp_path, monkeypatch):
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     monkeypatch.setenv("ProgramFiles", str(tmp_path))
     monkeypatch.setenv("ProgramFiles(x86)", str(tmp_path / "x86"))
     assert cableremove.setup_exe() is None
@@ -5581,7 +5581,7 @@ def test_cable_remover_finds_vb_audios_setup(tmp_path, monkeypatch):
 def test_cable_removal_goes_by_windows_list_not_the_exit_code(tmp_path, monkeypatch):
     """VB-Audio's setup exits with 1 after a removal that worked, and its codes aren't
     documented: whether it went is read from Windows' list of installed apps."""
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     from soundboard.sounds import library
     monkeypatch.setattr(library, "APP_DIR", tmp_path)
     monkeypatch.setattr(cableremove, "setup_exe", lambda: Path("VBCABLE_Setup_x64.exe"))
@@ -5598,7 +5598,7 @@ def test_cable_removal_goes_by_windows_list_not_the_exit_code(tmp_path, monkeypa
 def test_cable_removed_lasts_until_the_pc_restarts(tmp_path, monkeypatch):
     """Restarting the app forgot it: the card offered an install that can't work yet. A
     marker written before the PC last started no longer counts."""
-    from soundboard.mic import cableremove
+    from engine.mic import cableremove
     from soundboard.sounds import library
     monkeypatch.setattr(library, "APP_DIR", tmp_path)
     marker = library.APP_DIR / cableremove._MARKER
@@ -5613,7 +5613,7 @@ def test_cable_removed_lasts_until_the_pc_restarts(tmp_path, monkeypatch):
 def test_window_starts_on_the_mic_with_a_cable_there(qapp, app_dir, monkeypatch):
     """A whole start-up on the mic route with the effect working and a cable there
     (an upgraded 1.9.0 cable config): no crash, live in the mic, nothing into the cable."""
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     from soundboard.control import winkeys
     from soundboard.sounds import library
     from soundboard.ui.window import mainwindow as main
@@ -5680,7 +5680,7 @@ def test_a_held_old_copy_goes_at_the_next_restart(monkeypatch, tmp_path):
 
 def _helper(monkeypatch, ready):
     """michelper.ready()'s last answer, as the window's check on a thread left it."""
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     state = (michelper.HelperState() if ready is None
              else michelper.HelperState({True: ready, False: ready}, "test"))
     monkeypatch.setattr(michelper, "state", state)
@@ -5768,7 +5768,7 @@ def test_a_mic_with_no_sound_coming_is_not_called_not_running(window, monkeypatc
     not-running log goes out. `reopened`: the watchdog opened it again since, and it still
     sent nothing. Sound coming again clears it; sound coming with the effect off is still
     "Not running"."""
-    from soundboard.mic import micring
+    from engine.mic import micring
     from soundboard.online import micreport
     w, e = window, window.engine
     _routes(w, monkeypatch, "ready")
@@ -6044,7 +6044,7 @@ def test_a_helper_removed_meanwhile_is_noticed_when_the_window_comes_back(window
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
 
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     from soundboard.ui.kit import appstate
     w = window
     _routes(w, monkeypatch, "missing")
@@ -6081,7 +6081,7 @@ def test_a_failing_helper_check_backs_off(window, monkeypatch):  # noqa: F811
     from conftest import process_events
     from PySide6.QtWidgets import QApplication
 
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     from soundboard.features.routing import miccontrol
     w = window
     _routes(w, monkeypatch, "missing")
@@ -6301,8 +6301,8 @@ def test_every_fail_word_is_counted():
 def test_only_python_audio_sent_to_the_mic_needs_the_longer_buffer(monkeypatch):
     from types import SimpleNamespace
 
-    from soundboard.audio import engine as eng
-    from soundboard.audio.engine import SR, Engine
+    from engine.playback import engine as eng
+    from engine.playback.engine import SR, Engine
 
     class Stream:
         latency = dm.LEAD_S
@@ -6371,7 +6371,7 @@ def test_only_python_audio_sent_to_the_mic_needs_the_longer_buffer(monkeypatch):
 def test_mic_delay_recovers_independently_of_meter_decay(monkeypatch):
     from unittest.mock import Mock
 
-    from soundboard.audio.engine import CALM_S, Engine
+    from engine.playback.engine import CALM_S, Engine
 
     e = Engine()
     stream = Mock(latency=dm.LEAD_S)
@@ -6476,7 +6476,7 @@ def test_the_admin_step_raising_counts_its_type_and_our_line(tmp_path, monkeypat
     assert dm.raised_why(log_file) == ("mic-settings", "other", "err-none")
     dm.raised_why(log_file)   # the same again: once
     assert [flat_name(e) for e in usage._pending] == [
-        f"warned/{__version__}/struct.error@soundboard/mic/micadmin.py:445"]
+        f"warned/{__version__}/struct.error@engine/mic/micadmin.py:445"]
 
 
 @pytest.mark.parametrize("last, what", [
@@ -6593,7 +6593,7 @@ def test_every_admin_step_failure_word_can_be_counted():
 def test_code_8_counts_what_kind_of_mic_it_was(monkeypatch, enum, kind):
     """Error 8 said nothing about the mic: its kind is counted, a fixed word, never a name."""
     from soundboard.core import usage
-    from soundboard.mic import micstate
+    from engine.mic import micstate
     monkeypatch.setattr(micstate, "endpoint_for", lambda name: "{aaaa}")
     monkeypatch.setattr(micstate, "capture_endpoints",
                         lambda: [{"guid": "{aaaa}", "enum": enum}])
@@ -6781,7 +6781,7 @@ def test_the_ring_tick_reads_all_64_bits():
     never opened."""
     import ctypes
 
-    from soundboard.mic import micring
+    from engine.mic import micring
     assert micring._GetTickCount64.restype is ctypes.c_uint64
     k = ctypes.WinDLL("kernel32")
     k.GetTickCount64.restype = ctypes.c_uint64
@@ -6798,7 +6798,7 @@ def test_effect_running_per_its_ring_is_never_not_running(window, monkeypatch,  
     not-running log goes out. A ring with no recent block still counts as dead."""
     import struct
 
-    from soundboard.mic import micring
+    from engine.mic import micring
     from soundboard.online import micreport
     w = window
     ring = tmp_path / "ring2.bin"
@@ -6827,7 +6827,7 @@ def test_a_not_running_log_waits_to_see_the_effect_still_off(window, monkeypatch
     ring once more and goes only while the effect is still off."""
     import struct
 
-    from soundboard.mic import micring
+    from engine.mic import micring
     from soundboard.online import micreport
     w = window
     ring = tmp_path / "ring2.bin"
@@ -6858,7 +6858,7 @@ def test_no_not_running_while_the_mic_is_being_set_up(window, monkeypatch,  # no
     to a minute and more for Windows to start it, and the card shows that step: the effect
     not running yet is no "Not running", and no not-running log goes out over the
     set-up's own (it sends one itself if it fails)."""
-    from soundboard.mic import micring
+    from engine.mic import micring
     from soundboard.online import micreport
     w = window
     ring = tmp_path / "ring2.bin"

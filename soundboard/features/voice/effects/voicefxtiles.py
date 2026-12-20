@@ -15,9 +15,9 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtWidgets import QWidget
 
-from soundboard import voicefx
-from soundboard.voicefx import critters
-from soundboard.voicefx.layers import KEY as LAYERS
+from engine.dsp import voicefx
+from engine.dsp.voicefx import critters
+from engine.dsp.voicefx.layers import KEY as LAYERS
 from soundboard.core import errors, usage
 from soundboard.i18n import _
 from soundboard.online import net

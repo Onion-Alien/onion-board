@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLab
 
 from soundboard.core import langnames, usage
 from soundboard.ui.kit.appearance import theme
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.speech import spoken
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals import art

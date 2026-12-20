@@ -63,7 +63,7 @@ RUN_ALL = {
 # what most of the app reaches through signals, callbacks and lazy imports: a change
 # to one runs the whole suite rather than trust the imports to find every test
 HUBS = {
-    "soundboard/ui/window/mainwindow.py", "soundboard/audio/engine.py",
+    "soundboard/ui/window/mainwindow.py", "engine/playback/engine.py",
     # MainWindow's mixins: the window itself
     "soundboard/ui/window/windowparts.py", "soundboard/ui/window/notices/windowtoasts.py",
     "soundboard/ui/window/tabs/windowtabs.py", "soundboard/ui/window/windowlife.py",
@@ -73,9 +73,9 @@ HUBS = {
     *(f"soundboard/sounds/{m}.py" for m in ("paths", "levels", "saving", "tags", "config",
                                             "cachefiles", "decoding", "files")),
     # engine.py's code, which the tests reach through engine
-    *(f"soundboard/audio/{m}.py" for m in ("devicelist", "enginebus")),
+    *(f"engine/playback/{m}.py" for m in ("devicelist", "enginebus")),
     # the native engine every Engine in the tests plays on (tests/conftest.py)
-    "native/engine/obengine.cpp", "native/engine/obvoice.cpp", "native/dsp/obdsp.cpp",
+    "engine/native/engine/obengine.cpp", "engine/native/engine/obvoice.cpp", "engine/native/dsp/obdsp.cpp",
     "scripts/buildtools/build_engine.py",
 }
 # too common to say which test is about it

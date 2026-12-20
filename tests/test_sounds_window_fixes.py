@@ -14,7 +14,7 @@ from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QMessageBox
 
 from soundboard.core import backup, errors
-from soundboard.audio import engine
+from engine.playback import engine
 from soundboard.sounds import library
 from soundboard.control import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta

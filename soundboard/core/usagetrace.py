@@ -3,11 +3,11 @@ shows them: every frame, ours and the libraries', outermost first, the thread it
 and the exceptions that led to it (`raise ... from`, or one raised while handling another).
 
     "trace": ["soundboard/core/app.py:820:main", "PySide6.QtCore:0:exec",
-              "soundboard/audio/engine.py:1090:play", "numpy.core.fromnumeric:42:sum"],
+              "engine/playback/engine.py:1090:play", "numpy.core.fromnumeric:42:sum"],
     "thread": "MainThread",
     "cause1_type": "OSError", "cause1_how": "cause", "cause1_trace": ["..."]
 
-Our own frames are named as before (`soundboard/audio/engine.py:1090:play`, the file
+Our own frames are named as before (`engine/playback/engine.py:1090:play`, the file
 from the package folder down). A library's frame is its module, line and function
 (`numpy.core.fromnumeric:42:sum`), never its file: an installed copy's paths hold the
 Windows user name. A frame from a file outside the app's own install (a script someone

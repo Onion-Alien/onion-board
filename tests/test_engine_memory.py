@@ -6,8 +6,8 @@ import weakref
 import numpy as np
 
 from soundboard.core import uigc
-from soundboard.audio import nativeengine
-from soundboard.audio.engine import SR, Engine
+from engine.playback import nativeengine
+from engine.playback.engine import SR, Engine
 from tests.test_engine import FakeStream
 from enginemix import block
 

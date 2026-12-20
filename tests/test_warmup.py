@@ -1,8 +1,8 @@
-"""The audio warm-up (soundboard/audio/warmup.py) runs every first-use path once at
+"""The audio warm-up (engine/dsp/warmup.py) runs every first-use path once at
 start-up, so the first live toggle doesn't stutter."""
 import threading
 
-from soundboard.audio import warmup
+from engine.dsp import warmup
 
 
 def test_warm_runs_every_path_without_error():
@@ -26,7 +26,7 @@ def test_warm_up_runs_on_a_daemon_thread_once():
 def test_warm_voices_runs_every_maths_voice_on_its_own_chain(monkeypatch):
     # every built-in voice's maths effects go through a throwaway chain: never the
     # engine's, and never one that loads sound files (those start threads)
-    from soundboard import voicefx
+    from engine.dsp import voicefx
 
     seen: list[set[str]] = []
     real = voicefx.VoiceChain.configure

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QLabel, QMenu, QScrollArea, QSlider
                                QWidget)
 
 from soundboard import __version__
-from soundboard.audio import engine
+from engine.playback import engine
 from soundboard.sounds import library
 from soundboard.control import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta
@@ -1287,7 +1287,7 @@ def test_clamp_label_wraps_once_per_text_width_and_font(qapp):
 def test_setup_not_done_yet_is_one_orange_step_not_red_crosses(window, monkeypatch):
     """Cable route, no cable, mic closed: the card's two lines say what's still to
     do in the warn colour; the red cross is for things that are wrong."""
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     # the real device list: a PC with a virtual cable installed isn't "no cable"
     monkeypatch.setattr(eng, "virtual_outputs", lambda: [])
     w = window

@@ -19,8 +19,8 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFrame, QHBoxLayout, QLa
 
 from soundboard.addons import modules as mods
 from soundboard.core import usage
-from soundboard.mic import voicesetups
-from soundboard import voicefx
+from soundboard.voices import voicesetups
+from engine.dsp import voicefx
 from soundboard.online import net
 from soundboard.speech.aivoice import AiVoiceController
 from soundboard.speech.live import SpeechController
@@ -104,7 +104,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         engine.voice_chain = self.chain
         # the Background's loops (changed built-in sounds, board sounds), made on a
         # worker and handed straight to the chain
-        from soundboard.voicefx import backdrop
+        from engine.dsp.voicefx import backdrop
         self.backdrop = backdrop.Maker(self.chain.set_beds)
         # the board's sounds (library.SoundMeta), for the Background: set by the main window
         self.board_sounds: Callable[[], list] = list

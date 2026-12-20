@@ -4,7 +4,7 @@ have on is theirs: moved there, Live controls move, and the sound's own stays as
 import pytest
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.features.sounds.editor import editsummary
 from soundboard.features.sounds.editor.effectspanel import EffectsPanel
 

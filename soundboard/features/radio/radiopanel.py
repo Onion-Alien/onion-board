@@ -25,7 +25,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.core import achievements, usage
 from soundboard.features.radio import radio, radiodead
 from soundboard.i18n import _
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
 from soundboard.features.radio.radio import RadioDirectory, RadioPlayer, Station
 from soundboard.ui.kit import appstate, busy
@@ -186,7 +186,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         # a station that won't play: is its server turning this listener away?
         self.deadcheck = radiodead.DeadCheck(self)
         self.deadcheck.found.connect(self._on_refused)
-        from soundboard.audio.recorder import Recorder
+        from engine.capture.recorder import Recorder
         self.recorder = Recorder(library.APP_DIR / "radio-recording.tmp.wav", seconds=0)
 
         self._want_globe = globe   # a map at all (tests run without one)

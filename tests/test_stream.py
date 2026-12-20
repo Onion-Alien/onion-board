@@ -11,10 +11,10 @@ import pytest
 import soundfile as sf
 import soxr
 
-from soundboard.audio import eq, soundfx
-from soundboard.audio import engine as eng
-from soundboard.mic import destination
-from soundboard.audio.engine import SR
+from engine.dsp import eq, soundfx
+from engine.playback import engine as eng
+from engine.mic import destination
+from engine.playback.engine import SR
 from soundboard.sounds import cachefiles, decoding, library, stream
 from soundboard.sounds.config import SoundMeta
 from enginemix import mix
@@ -334,13 +334,13 @@ def test_cut_shares_of_a_stream_are_kept_with_its_file(tmp_path, app_dir):
     assert got.keys() == want.keys()
     assert all(abs(got[k] - want[k]) < 1e-3 for k in got)
     assert not s._core.busy   # done reading: its file closed at once
-    from soundboard.mic import sharestore
+    from engine.playback import sharestore
     assert sharestore.lookup_stream("s1", stream.open_stream(meta_of(p)), SR) == got
     assert eng.Engine().cut_shares("s2", stream.open_stream(meta_of(p, sid="s2"))) == {}
 
 
 def test_old_cut_shares_carry_over_from_the_decoded_copy(tmp_path, app_dir):
-    from soundboard.mic import sharestore
+    from engine.playback import sharestore
     p = song(tmp_path / "s.wav", 40.0)
     sharestore._dirs.clear()
     sharestore._table(str(library.CACHE_DIR))["s1.npy"] = [1, 2, SR, {"80": 0.25}]
@@ -524,7 +524,7 @@ def test_a_board_load_never_waits_for_a_streams_cut_shares(tmp_path, app_dir, mo
     """Each of a stream's share spots is a seek in its file (~0.7 s a song on a slow PC):
     a load works them out on a thread, the first press makes do without until then."""
     import threading
-    from soundboard.audio import soundcache
+    from engine.playback import soundcache
     gate = threading.Event()
     monkeypatch.setattr(soundcache, "_stream_shares", lambda d, r: (gate.wait(10), {80: 0.1})[1])
     p = song(tmp_path / "s.wav", 40.0)

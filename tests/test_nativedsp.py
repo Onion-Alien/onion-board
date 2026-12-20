@@ -1,11 +1,11 @@
-"""The C++ audio maths (native/dsp/obdsp.cpp): the same output as numpy / scipy where they
+"""The C++ audio maths (engine/native/dsp/obdsp.cpp): the same output as numpy / scipy where they
 have it, block by block, whatever the block sizes, and bad calls refused. Runs where the
 DLL is built (scripts/buildtools/build_dsp.py) and skips elsewhere."""
 
 import numpy as np
 import pytest
 
-from soundboard.audio import dsp, nativedsp
+from engine.dsp import dsp, nativedsp
 
 needs_dll = pytest.mark.skipif(nativedsp.LIB is None, reason="obdsp isn't built here")
 F32 = np.float32
@@ -118,7 +118,7 @@ def tidy_state(t):
 @needs_dll
 def test_clean_mic_gate_keeps_up_with_tiny_blocks():
     """A sample or two a block: thousands in its history (it makes room as it goes)."""
-    from soundboard.voicefx.cleanmic import Tidy
+    from engine.dsp.voicefx.cleanmic import Tidy
     x = talk(9600)
 
     def feed(t):
@@ -239,7 +239,7 @@ def test_cubic_read_refuses_reads_outside_the_signal():
 @pytest.mark.parametrize("ch", [1, 2])
 def test_speed_lowpass_matches_numpy(speed, ch):
     """ob_fir against the np.convolve it stands in for, ends (zeros past them) included."""
-    from soundboard.audio.engineparts import _aa_taps
+    from engine.playback.engineparts import _aa_taps
     h = _aa_taps(speed)
     for n in (len(h), len(h) + 1, 2 * len(h), 700):
         x = signal(n + 50, stereo=True)[50:, :ch].copy()
@@ -255,7 +255,7 @@ def test_speed_lowpass_matches_numpy(speed, ch):
 def test_fir_some_matches_fir_bit_for_bit(speed):
     """ob_fir_some (the fast reader's filter, 4x and up) gives ob_fir's exact bits on every
     frame of its main region, and refuses frames near the zero-padded ends."""
-    from soundboard.audio.engineparts import _aa_taps
+    from engine.playback.engineparts import _aa_taps
     h = np.ascontiguousarray(_aa_taps(speed))
     half = len(h) // 2
     x = signal(2 * len(h) + 300, stereo=True).copy()

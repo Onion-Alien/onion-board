@@ -35,7 +35,7 @@ winget install JRSoftware.InnoSetup    # for OnionBoardSetup.exe
 ```
 
 **Every sound plays in the native engine**, so a source run needs it built once (and again
-after a change under `native\engine\` or `native\dsp\`):
+after a change under `engine\native\engine\` or `engine\native\dsp\`):
 `.venv\Scripts\python scripts\buildtools\build_engine.py` writes `build\engine\obengine.dll`.
 Without it the app still opens, says the playback engine is missing, and plays nothing.
 `.venv\Scripts\python scripts\buildtools\build_dsp.py` writes `build\dsp\obdsp.dll`, the
@@ -83,7 +83,7 @@ and the download), `features/triggers/triggershost.py` (the host interface the a
 - **It can only import what the built app ships** (it has no pip): the standard
   library, numpy, soxr, PySide6's QtCore / QtGui / QtWidgets, and of scipy only
   `scipy.fft` and `scipy.ndimage` (why: the comment above the PyInstaller call in
-  `build.ps1`). The app itself never imports scipy; its filters are `soundboard/audio/dsp.py`.
+  `build.ps1`). The app itself never imports scipy; its filters are `engine/dsp/dsp.py`.
 - **Never drop a part a released Onion Watch lists in its `imports`**: everyone still
   on that version would lose the tab. `RELEASED_WATCH_IMPORTS` in
   `tests/test_triggers_module.py` fails if `build.ps1` stops shipping one; add each
@@ -115,7 +115,7 @@ the speakers or headphones (set `ONIONBOARD_TEST_REAL_AUDIO=1` to
 opt out).
 They're safe to run while someone is using the PC.
 Every `Engine` in the suite plays on the native playback engine (`tests/enginemix.py` reads
-its blocks with no device). The audio maths lives only in C++ (`native/`): there is no Python
+its blocks with no device). The audio maths lives only in C++ (`engine/native/`): there is no Python
 copy to compare against, so the tests check what comes out (finite, no clicks, level,
 length) and `tests/test_no_python_dsp.py` keeps Python DSP from coming back.
 
@@ -125,7 +125,7 @@ test run builds them when they're missing (about 25 s, `scripts\buildtools\build
 and `build_dsp.py`, needs MinGW-w64's g++). Its lanes never open
 a real device: a test reads what a lane mixes with `tests/enginemix.py`'s `mix()`.
 
-**The mic effect** (`native/directmic/`, `soundboard/mic/directmic.py`) has checks of its
+**The mic effect** (`engine/native/directmic/`, `engine/mic/directmic.py`) has checks of its
 own. CI's `mic-effect` job runs the first three on a PR that touches the effect:
 
 | Command | What it checks |
@@ -295,7 +295,7 @@ release, or to check something only the built app shows: `build.ps1`, `installer
 (including `install-vbcable.ps1`), PyInstaller hooks, `scripts\buildtools\prune_build.py`,
 `scripts\buildtools\vc_runtime.py`, `scripts\pictures\make_bunny.py` or bundled data (then
 `build.ps1 -NoInstaller` and start it once). An existing `dist\` or install is out of
-date after any change under `soundboard\`, `main.py`, `native\`, `assets\`,
+date after any change under `soundboard\`, `main.py`, `engine\native\`, `assets\`,
 `installer\` or `modules\` (the build copies the add-ons from there); docs, tests and
 other `scripts\` never need one.
 

@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QDialog, QMenu
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core import errors, usage
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.online import net
 from soundboard.sounds import catswitch, library
 from soundboard.i18n import _, ngettext

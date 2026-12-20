@@ -225,7 +225,7 @@ def _owner_gone(name: str) -> bool:
     m = _TEMP_OWNER.match(name)
     if not m or int(m.group(1)) == os.getpid() or sys.platform != "win32":
         return False
-    from soundboard.audio import appprocs
+    from engine.capture import appprocs
     return not appprocs.is_running(int(m.group(1)))
 
 
@@ -333,7 +333,7 @@ def selftest() -> int:
     from soundboard.ui.window import mainwindow  # noqa: F401
     from soundboard.features.setup.wizard import setupwizard  # noqa: F401
     from soundboard.ui.kit.dialogs import crashdialog  # noqa: F401
-    from soundboard.audio import engine  # noqa: F401
+    from engine.playback import engine  # noqa: F401
     from soundboard.ui.kit.appearance import theme  # noqa: F401
     from soundboard.features.radio import radio  # noqa: F401
     theme.app_icon()
@@ -343,7 +343,7 @@ def selftest() -> int:
         print("FAIL: the bundled QuickJS (qjs.exe) is missing or won't start",
               file=sys.stderr)
         return 1
-    from soundboard.voicefx import cleanmic   # Clean mic's RNNoise (build.ps1 bundles it)
+    from engine.dsp.voicefx import cleanmic   # Clean mic's RNNoise (build.ps1 bundles it)
     if getattr(sys, "frozen", False) and not cleanmic.available():
         print(f"FAIL: the bundled RNNoise (rnnoise.dll) won't load: {cleanmic.why()}",
               file=sys.stderr)
@@ -677,7 +677,7 @@ def quit_running() -> int:
 # tests/test_bootmark.py checks both, so add a new one-off command here, never as its
 # own `if` in main().
 def _discord_restore_cmd(rest):
-    from soundboard.mic import discordtalk
+    from soundboard.features.setup import discordtalk
     return discordtalk.cli(rest)
 
 
@@ -725,9 +725,9 @@ def main():
     tune_runtime_for_audio()
     from soundboard.online import ytworker
     ytworker.enabled = True   # web searches and downloads off the audio's GIL
-    from soundboard.audio import renderworker
+    from engine.dsp import renderworker
     renderworker.enabled = True   # slow effects renders (an AI voice) too
-    from soundboard.voicefx import linehelper
+    from engine.dsp.voicefx import linehelper
     linehelper.enabled = True   # and the computer voice's lines through the voice changer
     from soundboard import i18n
     from soundboard.i18n import _
@@ -834,7 +834,7 @@ def main():
     debugrun.watch_ram(w)   # (a debug run only: a RAM line every minute)
     bootmark.stage("ready")
     took["window_s"], took["devices_s"] = _time.monotonic() - at, w.devctl.start_s
-    from soundboard.audio import warmup
+    from engine.dsp import warmup
     warmup.warm_up()   # live effects, pitch and resamplers, warmed behind the loading screen
     from soundboard.ui.kit import toast
     try:

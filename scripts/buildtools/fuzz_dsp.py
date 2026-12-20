@@ -1,4 +1,4 @@
-"""Fuzz the audio maths: run native/dsp/fuzzhost.cpp against the fuzz DLL (both built by
+"""Fuzz the audio maths: run engine/native/dsp/fuzzhost.cpp against the fuzz DLL (both built by
 `scripts/buildtools/build_dsp.py --fuzz`) on a few workers, each with its own seed. Exit
 0 = no crash, hang, undefined behaviour or wrongly accepted call.
 

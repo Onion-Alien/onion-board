@@ -259,7 +259,7 @@ def test_autoplay_mixes_the_selected_sound_and_stops(board, private):  # noqa: F
     import numpy as np
 
     from enginemix import block
-    from soundboard.audio.enginedevices import LaneOut
+    from engine.playback.enginedevices import LaneOut
 
     e = board.engine
     if e.native is None:

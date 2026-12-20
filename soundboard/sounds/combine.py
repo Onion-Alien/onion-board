@@ -11,9 +11,9 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from soundboard.audio import volumeline
-from soundboard.audio.engine import SR
-from soundboard.audio.engineparts import START_FADE_S
+from engine.dsp import volumeline
+from engine.playback.engine import SR
+from engine.playback.engineparts import START_FADE_S
 from soundboard.i18n import _
 from soundboard.sounds import decoding, files
 from soundboard.sounds.cachelimit import LONG_S

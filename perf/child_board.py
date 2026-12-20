@@ -149,7 +149,7 @@ def isolate(conf: dict):
     import sounddevice as sd
 
     from perf import fakeaudio
-    from soundboard.audio import nativeengine
+    from engine.playback import nativeengine
     fakeaudio.install(sd, conf.get("mic_channels", 1))
     # The native playback lanes open devices independently of sounddevice.
     # Exercise the same engine on its null device, as the playback tests do.
@@ -170,7 +170,7 @@ def isolate(conf: dict):
                                 f"({library.APP_DIR})")
         link.hard_exit(3)
 
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     mic_dir = profile / "Mic"
     mic_dir.mkdir(parents=True, exist_ok=True)
     directmic.data_dir = lambda: mic_dir
@@ -211,15 +211,15 @@ def isolate(conf: dict):
     midi.WinMM = NoMidi
 
     from soundboard.core import autostart
-    from soundboard.mic import cableformat
+    from engine.mic import cableformat
     from soundboard.win import shellicon
     autostart.winreg = None
     shellicon.shortcut_folders = lambda: []
     cableformat.cable_ends = lambda names_hint=None: []
     cableformat.set_rate = lambda end, rate=None: False
 
-    from soundboard.audio import appaudio
-    from soundboard.mic import voicesdk
+    from engine.capture import appaudio
+    from engine.mic import voicesdk
     from soundboard.core import tips
     voicesdk.foreground_process = lambda: (0, "")
     tips.fullscreen_in_front = lambda: False
@@ -769,7 +769,7 @@ class Child:
         self.run_for(1.0)
 
     def sc_fx_preview(self):
-        from soundboard.audio import soundfx
+        from engine.dsp import soundfx
         w = self.w
         presets = [p for p in soundfx.PRESETS if p != "None (original)"]
         for k, sid in enumerate(self._sids()[:5]):
@@ -1103,7 +1103,7 @@ class Child:
     def sc_voice_heavy(self):
         out = {}
         for p in ("Talkbox", "Demon", "High voice"):
-            from soundboard import voicefx
+            from engine.dsp import voicefx
             if p in voicefx.PRESETS:
                 self.sc_voice_preset(p)
                 out[p] = True
@@ -1167,7 +1167,7 @@ class Child:
             w.bunctl.enter_bun_mode()
         elif key == "apps_card":
             # one program card (the way the owner usually has the tab): a quiet player
-            from soundboard.audio import appaudio
+            from engine.capture import appaudio
             self.state["apps"] = [appaudio.App(48_000, "fakeplayer.exe",
                                                title="Fake player")]
             self._tab("apps")
@@ -1240,7 +1240,7 @@ class Child:
         return {"route_was": route}
 
     def sc_leak_loop(self):
-        from soundboard.audio import soundfx
+        from engine.dsp import soundfx
         w = self.w
         sids = self._sids()
         n = int(self.conf.get("leak_iterations", 6))
@@ -1296,7 +1296,7 @@ class Child:
 
         import numpy as np
 
-        from soundboard.audio import mapped
+        from engine.playback import mapped
         from soundboard.sounds import thumbs
         mb = 1 << 20
         w = self.w

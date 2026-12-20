@@ -16,7 +16,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QButtonGroup, QDialog, QGridLayout, QLabel, QPushButton,
                                QScrollArea, QVBoxLayout, QWidget)
 
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.layout import fit

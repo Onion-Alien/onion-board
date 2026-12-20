@@ -1,5 +1,5 @@
 """A ring writer for the mic effect's host tests: what feeds the shared ring from the
-board's side (soundboard.mic.micring.DirectMicStream), with the clean mic handed to
+board's side (engine.mic.micring.DirectMicStream), with the clean mic handed to
 `mic_callback` and the board's output rendered with `callback` and written into the ring,
 or, given the native engine, handed to its mic pump. Only the tests use it (the app's
 stream is micring.DirectMicStream with the native pump)."""
@@ -11,13 +11,11 @@ from pathlib import Path
 
 import numpy as np
 
-from soundboard.mic.micbase import log
-from soundboard.mic.micring import (
-    DirectMicStream,
-    BATCH_REST_S, BATCH_S, BLOCK, BLOCK_S, CAPACITY, CUSHION_S, EARLY_S, LEAD_S, MIC_CAPACITY,
-    MODE_REPLACE, NATIVE_RETRY_S, POLL_S, RATE, RENDER_MAX, RingWriter, _rate_ok, _tick,
-    make_ring,
-)
+from engine.mic.micbase import log
+from engine.mic.micring import (DirectMicStream, BATCH_REST_S, BATCH_S, BLOCK, BLOCK_S, CAPACITY,
+                                CUSHION_S, EARLY_S, LEAD_S, MIC_CAPACITY, MODE_REPLACE,
+                                NATIVE_RETRY_S, POLL_S, RATE, RENDER_MAX, RingWriter, _rate_ok,
+                                _tick, make_ring)
 
 DECLICK = 120               # frames the ring's first block after the native pump ramps over
 

@@ -127,7 +127,7 @@ class _Plan:
     joined splices, in frames of it), the tape speed's resample, the EQ, the boost."""
 
     def __init__(self, path: str, rate: int, frames: int, fx: dict | None):
-        from soundboard.audio import eq, soundfx
+        from engine.dsp import eq, soundfx
         f = soundfx.clean(fx)
         self.path, self.rate, self.frames = path, rate, frames
         self.fxkey = soundfx.key(fx)   # (sharestore keeps its cut shares under it)
@@ -168,7 +168,7 @@ def plan_fx(fx: dict | None) -> dict | None:
     """The cleaned changes if a stream can make them as it plays, else None (they're
     rendered into the cache instead: effects, keep-pitch speed or pitch, reverse, an AI
     voice, a splice's own settings)."""
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     f = soundfx.clean(fx)
     if f["voice"] or soundfx._chain(f) or f["live"] or f["reverse"] or any(f["parts"]):
         return None
@@ -287,7 +287,7 @@ class _Reader:
 
     def _kept(self, j: int) -> Generator[np.ndarray, None, None]:
         """The kept parts back to back (soundfx.trim / join) from frame j of them on."""
-        from soundboard.audio import bakenative
+        from engine.dsp import bakenative
         p = self.plan
         for a, b, r_in, r_out in p.parts:
             size = b - a
@@ -330,7 +330,7 @@ class _Reader:
 
     def run(self, k: int) -> Generator[np.ndarray, None, None]:
         """The stream from frame k to its end, in pieces of any size."""
-        from soundboard.audio import bakenative, dsp
+        from engine.dsp import bakenative, dsp
         p = self.plan
         k = min(max(int(k), 0), p.n)
         if p.sos is not None:

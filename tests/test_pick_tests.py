@@ -51,9 +51,9 @@ def test_an_app_module_runs_the_checks_that_read_every_source_file():
 
 
 def test_a_module_a_package_hands_on_runs_the_tests_of_the_package():
-    # test_remote imports soundboard.voicefx, whose __init__ re-exports
+    # test_remote imports engine.dsp.voicefx, whose __init__ re-exports
     # voicefx.builtin's PRESETS: a new preset changed its "did you mean" answer (#702)
-    picked = pick_tests.pick(["soundboard/voicefx/builtin/presets.py"])
+    picked = pick_tests.pick(["engine/dsp/voicefx/builtin/presets.py"])
     assert {"tests/test_voicefx.py", "tests/test_remote.py"} <= set(picked)
     assert "tests/test_dsp.py" not in picked
 
@@ -66,7 +66,7 @@ def test_a_test_file_runs_itself_and_the_tests_that_import_it():
 def test_a_file_the_tests_read_runs_them_by_its_name():
     assert "tests/test_design_doc.py" in pick_tests.pick(["docs/DESIGN.md"])
     assert "tests/test_i18n.py" in pick_tests.pick(["assets/lang/de.json"])
-    assert "tests/test_directmic.py" in pick_tests.pick(["native/directmic/obmic.cpp"])
+    assert "tests/test_directmic.py" in pick_tests.pick(["engine/native/directmic/obmic.cpp"])
 
 
 def test_local_adds_uncommitted_and_new_files(monkeypatch):

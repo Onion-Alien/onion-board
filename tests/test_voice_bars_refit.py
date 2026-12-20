@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QApplication
 
-from soundboard.audio.engine import Engine
+from engine.playback.engine import Engine
 from soundboard.features.voice.voicepanel import VoicePanel
 
 

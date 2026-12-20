@@ -6,9 +6,9 @@ import pytest
 from test_live_effects import engine_with, live, song  # noqa: F401
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio import liveknobs, soundfx
-from soundboard.audio.engine import SR
-from soundboard.audio.sendfx import SafetyLimiter
+from engine.dsp import liveknobs, soundfx
+from engine.playback.engine import SR
+from engine.dsp.sendfx import SafetyLimiter
 from soundboard.features.sounds.editor import editcontrol
 from enginemix import block
 

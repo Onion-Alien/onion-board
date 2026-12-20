@@ -8,8 +8,9 @@ from conftest import said
 from test_engine import engine_with
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
-from soundboard.audio import howl, nativeengine
-from soundboard.audio.howl import HowlGuard
+from engine.dsp import howl
+from engine.playback import nativeengine
+from engine.dsp.howl import HowlGuard
 from enginemix import mix
 
 SR = 48000
@@ -123,7 +124,7 @@ def test_the_window_unticks_the_switch_and_says_why(window):  # noqa: F811
 
 
 def test_turning_it_on_with_speakers_warns(window, monkeypatch, qapp):  # noqa: F811
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
     monkeypatch.setattr(appaudio, "output_form_factors", lambda: {"Speakers (Realtek)": 1})
     window.engine.names["mon"] = "Speakers (Realtek)"
     window.btn_check.setChecked(True)

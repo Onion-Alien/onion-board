@@ -1,4 +1,4 @@
-"""The voice changer's effects in C++ (native/engine/obvoice.cpp, voicefx.native): each one
+"""The voice changer's effects in C++ (engine/native/engine/obvoice.cpp, voicefx.native): each one
 held to its saved output (tests/golden/nativevoice.json: a few levels and the peak of
 each one) on the same input, block by block, with its settings moved half-way; the filter
 designs held to dsp's; whole voices (every preset, and mixed-in voices) through
@@ -25,9 +25,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from soundboard import voicefx
-from soundboard.audio import dsp, nativeengine
-from soundboard.voicefx import PRESETS, REGISTRY, cleanmic, native
+from engine.dsp import voicefx
+from engine.dsp import dsp
+from engine.playback import nativeengine
+from engine.dsp.voicefx import PRESETS, REGISTRY, cleanmic, native
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
@@ -74,7 +75,7 @@ DICE = [True]   # the critters' draws fixed (a test that wants them random sets 
 def twins(monkeypatch):
     # no recorded calls unless a test hands them in (a chain asks for them in the background,
     # and a copy downloaded earlier on this PC would land mid-test on one side only)
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     monkeypatch.setattr(critters, "_calls", {})
     monkeypatch.setattr(critters, "fetch", lambda *a, **k: None)
     monkeypatch.setattr(critters, "stretch_later", lambda *a, **k: None)
@@ -465,7 +466,7 @@ def test_what_the_pump_cant_make_stays_python(monkeypatch):
 # ------------------------------------------------------------------ the pump makes it
 
 def test_the_pump_makes_your_voice_without_python(tmp_path):
-    from soundboard.mic import micring as dm
+    from engine.mic import micring as dm
     from test_micpump import Effect, publish, send_params, sine
     B, SR = dm.BLOCK, dm.RATE
     p = tmp_path / "ring2.bin"
@@ -525,8 +526,8 @@ def test_the_pump_refuses_a_chain_at_another_rate():
 
 @pytest.fixture
 def eng():
-    from soundboard.audio.engine import Engine
-    from soundboard.mic import micring as dm
+    from engine.playback.engine import Engine
+    from engine.mic import micring as dm
     nat = nativeengine.NativeEngine(LIBS)
     e = Engine()
     e.native = nat
@@ -539,7 +540,7 @@ def eng():
 
 
 def test_the_engine_hands_the_pump_a_voice_it_can_make(eng):
-    from soundboard.audio.enginenative import MicPumpLink
+    from engine.playback.enginenative import MicPumpLink
     link = MicPumpLink(eng)
     chain = voicefx.VoiceChain()
     chain.configure(spec("Ghost"))
@@ -557,7 +558,7 @@ def test_the_engine_hands_the_pump_a_voice_it_can_make(eng):
 
 
 def test_python_isnt_handed_the_voice_the_pump_makes(eng):
-    from soundboard.audio.enginenative import MicPumpLink
+    from engine.playback.enginenative import MicPumpLink
     link = MicPumpLink(eng)
     chain = voicefx.VoiceChain()
     chain.configure(spec("Ghost"))
@@ -580,7 +581,7 @@ def test_a_voice_picked_while_the_pump_runs_is_the_one_heard(eng, clean):
     blocks until they are, and only then does the pump run them. Before, the pump stopped
     handing Python blocks first, so the new voice was never swapped in: your plain voice
     went out (with Clean mic, the pump made it with no effects), or the old voice stayed."""
-    from soundboard.audio.enginenative import MicPumpLink
+    from engine.playback.enginenative import MicPumpLink
     link = MicPumpLink(eng)
     chain = voicefx.VoiceChain()
     if clean:
@@ -611,7 +612,7 @@ def test_a_voice_switched_off_stays_off_with_clean_mic(eng):
     """A voice on, then switched off, then Clean mic on: the pump makes your voice (Clean mic
     only). The chain keeps the voice's effects made while it's off; the pump was handed them
     all the same, so others went on hearing the voice you switched off."""
-    from soundboard.audio.enginenative import MicPumpLink
+    from engine.playback.enginenative import MicPumpLink
     link = MicPumpLink(eng)
     chain = voicefx.VoiceChain()
     x = voice(nativeengine.RATE, 0.1)
@@ -696,14 +697,14 @@ def _calls(seed: int, count: int, secs: float = 0.4) -> tuple[np.ndarray, ...]:
 
 
 def critters_rate() -> int:
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     return critters.RATE
 
 
 @pytest.fixture
 def recorded(monkeypatch):
     """Every call and drum 'downloaded' (stand-ins)."""
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     got = {}
     for i, kind in enumerate(("cat", "dog", "goat", "sheep", "cow", "duck", "pig", "fart",
                               "cowbell", "donkey", "drum-kick", "drum-snare", "drum-hat",
@@ -733,7 +734,7 @@ def test_the_recorded_calls_play_as_saved(recorded, etype, calls):
 
 def test_calls_that_come_in_mid_word_are_picked_up(monkeypatch):
     """The download lands while you talk: the next call is a recording."""
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     monkeypatch.setattr(critters, "_calls", {})
     rate = 48000
     b = REGISTRY["cat"](rate, {})
@@ -752,7 +753,7 @@ def test_a_replaced_set_of_calls_stays_alive_for_cpp(recorded):
     """Calls handed to C++ and then replaced (a new length) are kept, not freed under it."""
     import gc
     import weakref
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     e = REGISTRY["dog"](48000, {})
     tw = native.Twin(e, LIBS)
     tw.run(e, voice(48000, 0.1))
@@ -768,7 +769,7 @@ def test_a_replaced_set_goes_once_enough_audio_has_run_past_it(recorded, monkeyp
     before may still be playing when it comes back. Gone once it has run KEEP_S past it."""
     import gc
     import weakref
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     monkeypatch.setattr(native, "KEEP_S", 0.2)
     e = REGISTRY["dog"](48000, {})
     tw = native.Twin(e, LIBS)
@@ -850,7 +851,7 @@ def test_the_pumps_chain_counts_what_it_ran():
 
 
 def _beds(rng, sounds: int):
-    from soundboard.voicefx.backdrop import Beds
+    from engine.dsp.voicefx.backdrop import Beds
     loops = {k: (0.3 * rng.standard_normal(int(48000 * (0.5 + i * 0.1)))).astype(np.float32)
              for i, k in enumerate(("rain", "wind", "engine", "crowd", "space", "fire",
                                     "window"))}
@@ -1039,7 +1040,7 @@ def test_with_the_dice_on_they_sound_as_loud_as_saved(recorded, etype):
     Three 6 s takes flaked, the farm's often)."""
     dice_on()
     if etype in ("dog", "fart"):   # (their made-up calls: the breath and jitter)
-        from soundboard.voicefx import critters
+        from engine.dsp.voicefx import critters
         critters._calls.pop(etype, None)
     cfg = {q.key: q.default for q in REGISTRY[etype].params}
     cpp = _loudness(etype, cfg, secs=60.0)
@@ -1050,7 +1051,7 @@ def test_with_the_dice_on_they_sound_as_loud_as_saved(recorded, etype):
 def test_the_farm_picks_as_saved(recorded):
     """Which animal (and how often a cowbell or donkey) comes from the same odds: each
     recording is its own tone, so the mix of tones says who called."""
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     dice_on()
     kinds = ("goat", "duck", "pig", "sheep", "cow", "cowbell", "donkey")
     n = int(critters.RATE * 0.25)

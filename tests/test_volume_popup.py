@@ -475,7 +475,7 @@ def test_speaker_popup_switches_output_device(window):  # noqa: F811
 def test_mic_popup_switches_mic_and_shows_driver_status(window, monkeypatch):  # noqa: F811
     """My mic's pop-up has a mic dropdown and a green/red driver installed indicator
     that updates when switching between mics."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
 
     w = window
     w.resize(1500, 860)

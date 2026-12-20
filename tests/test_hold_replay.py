@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 
 from conftest import process_events, said
-from soundboard.audio.replay import MAX_BACKOFF_S, ReplayBuffer
+from engine.capture.replay import MAX_BACKOFF_S, ReplayBuffer
 from soundboard.features.apps import replay as rp
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds.library import SoundMeta
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 

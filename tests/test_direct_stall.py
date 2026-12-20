@@ -7,9 +7,9 @@ import time
 
 import numpy as np
 
-from soundboard.audio import enginedevices
-from soundboard.audio.engine import Engine
-from soundboard.audio.engineparts import DIRECT_STALL_S, STALL_DUMP_MAX, STALL_S
+from engine.playback import enginedevices
+from engine.playback.engine import Engine
+from engine.playback.engineparts import DIRECT_STALL_S, STALL_DUMP_MAX, STALL_S
 from soundboard.core import bootmark
 from enginemix import mix
 
@@ -121,7 +121,7 @@ def test_long_waits_between_callbacks_are_noted(caplog):
     mix(e, "main", out, 480, None)
     assert 0.25 <= e.cb_gap_max["main"] < 1.0           # the longest, not the last
     e._gaps_noted -= 61
-    with caplog.at_level(logging.INFO, logger="soundboard.audio.engine"):
+    with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
         e._note_gaps(time.monotonic())
         e._note_gaps(time.monotonic() + 61)              # nothing long since: quiet
     notes = [r.getMessage() for r in caplog.records if "longest wait" in r.getMessage()]
@@ -189,7 +189,7 @@ def test_stalls_while_windows_audio_restarts_are_info(caplog, tmp_path, monkeypa
         return {r.levelno for r in caplog.records
                 if "stalled" in r.getMessage() or "can't open" in r.getMessage()}
 
-    with caplog.at_level(logging.INFO, logger="soundboard.audio.engine"):
+    with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
         e = Engine()
         e.note_audio_restart()
         stall_and_fail(e)

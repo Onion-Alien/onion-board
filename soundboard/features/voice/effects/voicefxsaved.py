@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING
 from PySide6.QtGui import QGuiApplication, QIcon, QPixmap
 from PySide6.QtWidgets import QMenu, QWidget
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.core import usage
 from soundboard.i18n import _, ngettext
-from soundboard.mic import savedvoices
+from soundboard.voices import savedvoices
 from soundboard.online import net
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

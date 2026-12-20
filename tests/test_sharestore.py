@@ -5,8 +5,9 @@ import os
 
 import numpy as np
 
-from soundboard.mic import destination, sharestore
-from soundboard.audio.engine import SR, Engine
+from engine.mic import destination
+from engine.playback import sharestore
+from engine.playback.engine import SR, Engine
 
 
 def _mapped(path, seconds=3.0, amp=0.3):
@@ -87,7 +88,7 @@ def test_files_that_are_gone_are_left_out(tmp_path):
 def test_songs_mapped_by_load_are_saved_and_reused(tmp_path, monkeypatch):
     """What a real start loads: mapped.load(), which on Windows maps through its own
     _View rather than np.memmap. Its shares must be found next start too."""
-    from soundboard.audio import mapped
+    from engine.playback import mapped
     calls = _counting(monkeypatch)
     _mapped(tmp_path / "s.npy", seconds=mapped.MAP_MIN_BYTES / mapped.FRAME_BYTES / SR + 2)
     song = mapped.load(tmp_path / "s.npy")

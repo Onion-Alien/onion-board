@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.i18n import _
-from soundboard.mic import savedvoices
+from soundboard.voices import savedvoices
 from soundboard.ui.rail.tabinfo import OPTIONAL_KEYS
 
 KEYS = OPTIONAL_KEYS

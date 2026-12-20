@@ -14,8 +14,8 @@ from PySide6.QtWidgets import (QApplication, QLabel, QPushButton, QStyle, QWidge
                                QStyleOptionButton)
 
 from soundboard.ui.kit.plaintext import plain_tip
-from soundboard import voicefx
-from soundboard.audio.engine import SR
+from engine.dsp import voicefx
+from engine.playback.engine import SR
 from soundboard.speech.live import TTS_SID
 
 from soundboard.ui.kit.layout import responsive

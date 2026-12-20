@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from soundboard.audio.nativeengine import LANES
+from engine.playback.nativeengine import LANES
 
 _DIRECT = object()   # (no status: the mixer itself, not the stream's callback around it)
 
@@ -34,7 +34,7 @@ def mix(e, out: str, outdata: np.ndarray, frames: int | None = None,
 def _pump(e, outdata: np.ndarray, frames: int) -> np.ndarray:
     """Straight into the mic, what's sent is played by the mic effect's feed thread (the
     native mic pump, through MicPumpLink), not by an output's callback: as it does."""
-    from soundboard.audio.enginenative import MicPumpLink
+    from engine.playback.enginenative import MicPumpLink
     link = e.__dict__.get("_test_pump")
     starting = link is None
     if starting:

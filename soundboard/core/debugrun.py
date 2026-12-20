@@ -135,7 +135,7 @@ def ram_line(why: str, window) -> None:
     if not ON:
         return
     try:
-        from soundboard.audio import mapped
+        from engine.playback import mapped
         from soundboard.ui.window.resources.resourcemonitor import _audio_spans
         audio = list(window.audio.values())
         spans = _audio_spans(audio)

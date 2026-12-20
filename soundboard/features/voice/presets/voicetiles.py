@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QMenu, QSizePolicy, QStyle, QStyleOptionToolButto
                                QStylePainter, QToolButton, QToolTip)
 
 from soundboard.ui.kit.appearance import theme
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.ui.kit.visuals import icons
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels

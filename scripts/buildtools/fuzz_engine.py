@@ -1,4 +1,4 @@
-"""Stress the native playback engine: run native/engine/fuzzhost.cpp against the fuzz DLL
+"""Stress the native playback engine: run engine/native/engine/fuzzhost.cpp against the fuzz DLL
 (both built by `scripts/buildtools/build_engine.py --fuzz`) on a few workers, each with its
 own seed. Exit 0 = no crash, hang, undefined behaviour, read of a released sound or mix
 outside full scale. Needs no sound card (miniaudio's null backend).

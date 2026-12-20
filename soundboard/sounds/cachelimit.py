@@ -53,7 +53,7 @@ def _files(sid: str) -> list[Path]:
 
 def has_cache(meta) -> bool:
     """Is this sound's audio, effects included, unpacked already (a load is one read)?"""
-    from soundboard.audio import soundfx
+    from engine.dsp import soundfx
     return cache_path(meta.id, soundfx.key(meta.fx)).exists()
 
 
@@ -71,7 +71,7 @@ def size() -> int:
 
 def touch(sid: str) -> None:
     """Mark a sound's cache as just used (its files' times): trim keeps it longest."""
-    from soundboard.mic import sharestore   # (it imports the audio side)
+    from engine.playback import sharestore   # (it imports the audio side)
     now = time.time()
     for p in _files(sid):
         with contextlib.suppress(OSError):

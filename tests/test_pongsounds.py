@@ -7,7 +7,7 @@ import pytest
 
 from soundboard.sounds import pongsounds as ps
 from soundboard.ui.kit.appearance import theme
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 
 
 @pytest.mark.parametrize("style", ps.KINDS)

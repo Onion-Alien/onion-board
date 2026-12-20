@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from PySide6.QtCore import QPoint
 
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.speech import tts
 from soundboard.ui.kit.dialogs import modalframe
 from tests.conftest import process_events
@@ -1318,7 +1318,7 @@ def test_rename_a_saved_voice(panel, monkeypatch, modal_answers):
 def test_tiles_reflow_with_saved_voices(qapp, app_dir, monkeypatch):
     from PySide6.QtWidgets import QWidget
 
-    from soundboard.mic import savedvoices
+    from soundboard.voices import savedvoices
     from soundboard.features.voice.voicepanel import VoiceFxPanel
     store = savedvoices.Store()
     for n in ("A", "B"):
@@ -1969,7 +1969,7 @@ def test_importing_junk_says_why_and_adds_nothing(panel, monkeypatch, modal_answ
     assert p.fx.import_code("OB1-not-a-real-code") == ""
     assert said and not p.fx.store.voices
     # a built-in voice's name gets "(shared)"; saying No adds nothing
-    from soundboard.mic import savedvoices
+    from soundboard.voices import savedvoices
     code = savedvoices.share_code("Robot", {"robot": {"on": True}})
     modal_answers.add("confirm", False).add("confirm", True)
     assert p.fx.import_code(code) == "" and not p.fx.store.voices
@@ -2495,7 +2495,7 @@ def test_voice_groups_and_favorites(qapp, monkeypatch):
     """Every voice sits under one group; a starred voice shows under Favorites (in the
     order starred), is saved with the settings and comes back starred."""
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     from soundboard.features.voice.effects.voicefxpanel import (CUSTOM, FAVS, MINE, VOICE_GROUPS,
                                                   VoiceFxPanel, voice_group)
     grouped = [n for _k, _t, names in VOICE_GROUPS for n in names]
@@ -2702,7 +2702,7 @@ def test_a_shared_setup_never_turns_on_your_own_voice_of_the_same_name(panel, mo
 def test_a_saved_voice_named_like_a_ready_voice_gets_its_own_card(qapp, monkeypatch):
     # a voices.json from before "Chipmunk" was a ready voice: its card is its own
     import json
-    from soundboard.mic import savedvoices
+    from soundboard.voices import savedvoices
     mine = {"pitch": {"on": True, "semitones": -5.0}}
     savedvoices.path().parent.mkdir(parents=True, exist_ok=True)
     savedvoices.path().write_text(json.dumps({"voices": [{"name": "Chipmunk",
@@ -2767,7 +2767,7 @@ def test_clicking_the_lit_voice_again_turns_the_voice_changer_off(panel):
 def test_use_less_cpu_asks_for_the_small_speech_model_if_it_is_there(panel):
     """With Use less CPU the helper is told it may use tiny.en in place of base.en
     (it does only when that's downloaded already: modules/live-voice --lighter)."""
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     p, _ = panel
     lv = p.speech.livevoice
     assert "--lighter" not in lv._live_args()

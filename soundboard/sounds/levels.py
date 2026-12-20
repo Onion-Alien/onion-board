@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 
 
 TARGET_RMS_DB = -17.0  # loudness everything is levelled to when "Level volumes" is on
@@ -40,7 +40,7 @@ def to_int16(data: np.ndarray) -> np.ndarray:
 def _under_full_scale(data: np.ndarray, chunk: int = SR) -> np.ndarray:
     """(n, 2) audio through a lookahead limiter just under 0 dBFS (sendfx.Limiter: no
     distortion, the level elsewhere untouched), a second at a time."""
-    from soundboard.audio.sendfx import Limiter
+    from engine.dsp.sendfx import Limiter
     if data.ndim != 2 or data.shape[1] != 2:
         return data              # (only stereo is stored; anything else just clips)
     lim = Limiter(SR, ceiling_db=-0.05)

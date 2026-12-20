@@ -3,7 +3,7 @@ a pop-up with the sliders (a click outside closes it). It changes what's playing
 right now and isn't saved; to keep a version of a sound, use its Edit → Effects tab instead.
 
 Two columns: speed & pitch (and the volume) on the left, the live effects
-(soundboard.audio.liveknobs: bass, treble, muffle, reverb, echo, distortion, and presets
+(engine.dsp.liveknobs: bass, treble, muffle, reverb, echo, distortion, and presets
 that set several) on the right.
 
 The sane range (0.25–2x, ±12 st) is always there. The **Redline** tick box under
@@ -19,10 +19,11 @@ from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QDialog, QFr
                                QGridLayout, QHBoxLayout, QLabel, QMenu, QProgressBar,
                                QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.audio import liveknobs, mypresets
+from engine.dsp import liveknobs
+from soundboard.features.effects import mypresets
 from soundboard.core import achievements, usage
 from soundboard.ui.kit.appearance import theme
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.ui.bun import bunskits
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

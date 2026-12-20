@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 
 
 def test_voice_leveler_tune_array_does_not_require_native_dsp(monkeypatch):
-    from soundboard.audio import sendfx
+    from engine.dsp import sendfx
 
     monkeypatch.setattr(sendfx, "_need_dsp", lambda: (_ for _ in ()).throw(RuntimeError("no dsp")))
     arr = sendfx.VoiceLeveler.tune_array()
@@ -17,7 +17,7 @@ def test_voice_leveler_tune_array_does_not_require_native_dsp(monkeypatch):
 
 
 def test_native_copy_last_cb_grace_and_closed():
-    from soundboard.audio.enginenative import NativeCopy
+    from engine.playback.enginenative import NativeCopy
 
     nat = MagicMock()
     nat.is_open.side_effect = lambda lane: lane != 3
@@ -44,8 +44,8 @@ def test_native_copy_last_cb_grace_and_closed():
 
 
 def test_engine_retry_backoff_caps_and_resets():
-    from soundboard.audio.enginedevices import RETRY_MAX_S, EngineDevices
-    from soundboard.audio.engineparts import RETRY_S
+    from engine.playback.enginedevices import RETRY_MAX_S, EngineDevices
+    from engine.playback.engineparts import RETRY_S
 
     class _Dummy(EngineDevices):
         pass
@@ -67,7 +67,7 @@ def test_strong_on_a_cpu_without_avx2_says_why_in_the_users_language(monkeypatch
     import pytest
 
     from soundboard.i18n import _
-    from soundboard.voicefx import deepfilter
+    from engine.dsp.voicefx import deepfilter
 
     monkeypatch.setattr(deepfilter, "_lib", None)
     monkeypatch.setattr(deepfilter, "_cpu_supported", lambda: False)
@@ -78,7 +78,7 @@ def test_strong_on_a_cpu_without_avx2_says_why_in_the_users_language(monkeypatch
 
 
 def test_strong_stream_latency_takes_back_dropped_backlog():
-    from soundboard.voicefx import deepfilter
+    from engine.dsp.voicefx import deepfilter
 
     s = object.__new__(deepfilter.Stream)
     s._plugin = None

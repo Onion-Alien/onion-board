@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout
                                QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard import __version__
-from soundboard.audio import mapped
+from engine.playback import mapped
 from soundboard.core import debugrun, feedback, hangwatch, uigc, usage
 from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker

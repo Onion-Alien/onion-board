@@ -28,13 +28,13 @@ distance ("dist": frame by frame how different it sounds, lower is better; unlik
 the band columns it hears noise fill and warble) and how much the listener's
 decoder clips ("clip%"). --send runs the app's send stage (phase-aware mono +
 limiter) first; --processing adds the voice chat's own mic cleanup
-(soundboard.sim.chatsim) before the codec, the way it is when it's left on; its
+(engine.sim.chatsim) before the codec, the way it is when it's left on; its
 webrtc_* and rnnoise stages run the real libraries instead of the models
-(soundboard.sim.realproc, which needs the bench environment: requirements-bench.txt).
+(engine.sim.realproc, which needs the bench environment: requirements-bench.txt).
 --defaults instead runs each profile's own cleanup and voice gate, as the game
 ships it (outside the bench environment the real stages fall back to chatsim's
 models, and the run says so). --at puts the listener that far away in the
-proximity-chat profiles (soundboard.sim.proxsim); --situation picks a listening
+proximity-chat profiles (engine.sim.proxsim); --situation picks a listening
 situation (behind a wall, over a radio) for every profile.
 Needs ffmpeg with libopus, the same ffmpeg the importer uses for m4a / video.
 """
@@ -52,12 +52,12 @@ for folder in (ROOT / "tests", ROOT):   # tests: nativechain, a mode run through
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
-from soundboard.sim import codecsim  # noqa: E402
-from soundboard.sim.codecsim import (BANDS, PROFILES, SIGNALS, analyze, band_label,  # noqa: E402
-                                 mono_loss_db, roundtrip)
-from soundboard.sim import chatsim, proxsim, realproc  # noqa: E402
-from soundboard.mic.destination import BUILTIN_BY_KEY, cut_shares, makeup  # noqa: E402
-from soundboard.audio.sendfx import Limiter, SmartMono  # noqa: E402
+from engine.sim import codecsim  # noqa: E402
+from engine.sim.codecsim import (BANDS, PROFILES, SIGNALS, analyze, band_label, mono_loss_db,  # noqa: E402
+                                 roundtrip)
+from engine.sim import chatsim, proxsim, realproc  # noqa: E402
+from engine.mic.destination import BUILTIN_BY_KEY, cut_shares, makeup  # noqa: E402
+from engine.dsp.sendfx import Limiter, SmartMono  # noqa: E402
 from nativechain import Processor  # noqa: E402
 
 MAX_S = 20.0   # longest stretch of a file to analyse (the middle of it)

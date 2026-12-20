@@ -104,7 +104,7 @@ if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
 # scripts/buildtools/build_engine.py; pytest_configure builds it when it's missing). Its
 # lanes never reach a real device: one opened for an output plays on miniaudio's null
 # device, and tests read what a lane mixes by pulling it (tests/enginemix.py).
-from soundboard.audio import nativeengine as _nativeengine  # noqa: E402
+from engine.playback import nativeengine as _nativeengine  # noqa: E402
 
 if (os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1"
         and not hasattr(_nativeengine.NativeEngine.open, "__wrapped__")):
@@ -197,7 +197,7 @@ def _build_the_engine():
     if "PYTEST_XDIST_WORKER" in os.environ:
         return
     import subprocess
-    from soundboard.audio import nativedsp
+    from engine.dsp import nativedsp
     for built, name, src in ((_nativeengine._path(), "build_engine.py", "engine"),
                              (nativedsp._path(), "build_dsp.py", "dsp")):
         sources = [f for f in (ROOT / "native" / src).rglob("*") if f.is_file()]
@@ -333,7 +333,7 @@ def _a_fresh_native_engine():
         from enginemix import fresh_lanes
         fresh_lanes(n)
     _nativeengine._TRIED, _nativeengine._ONE = True, n
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     real_init = Engine.__init__
 
     made = []
@@ -398,7 +398,7 @@ def _no_engine_failure_left_over(monkeypatch):
     for the rest of the run, so every window made later put up "The audio engine didn't
     start" 1.5 s in, in front of whatever that test was checking (test_engine_card sets
     it)."""
-    from soundboard.audio import nativeengine
+    from engine.playback import nativeengine
     monkeypatch.setattr(nativeengine, "_WHY", None)
 
 
@@ -584,9 +584,9 @@ def _keep_the_test_logging():
 
 @pytest.fixture(autouse=True)
 def _never_touch_the_real_mic(monkeypatch, tmp_path):
-    """Straight into my mic (soundboard.mic.directmic): no test writes the real shared file
+    """Straight into my mic (engine.mic.directmic): no test writes the real shared file
     the mic effect reads, runs the admin step, or sees this PC's own install or mics."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
 
     def no_admin(*_a, **_k):
         raise AssertionError("a test tried to run the mic effect's admin step")
@@ -606,8 +606,8 @@ def _never_touch_the_real_mic(monkeypatch, tmp_path):
     monkeypatch.setattr(directmic, "GG_PROPS", tmp_path / "guard" / "coreProps.json")
     monkeypatch.setattr(directmic, "_unmark", lambda paths: None)
     monkeypatch.setattr(directmic, "_marked", lambda path: False)
-    # nor its mic helper (soundboard.mic.michelper): no real Program Files, task or queue
-    from soundboard.mic import michelper
+    # nor its mic helper (engine.mic.michelper): no real Program Files, task or queue
+    from engine.mic import michelper
 
     def no_task(*_a, **_k):
         raise AssertionError("a test tried to use Windows' Task Scheduler")
@@ -632,11 +632,11 @@ def _never_watch_the_real_front_window(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _never_read_the_real_discord(monkeypatch, tmp_path):
-    """Discord's voice settings (soundboard.mic.discordcfg) come from an empty folder: the
+    """Discord's voice settings (soundboard.features.setup.discordcfg) come from an empty folder: the
     developer's own Discord must not put a banner in a test or a screenshot. Tests
     write a fake store under discordcfg._appdata() when they need one. Nor is it ever
     written to (discordtalk), and no Discord helper process is started."""
-    from soundboard.mic import discordcfg, discordtalk
+    from soundboard.features.setup import discordcfg, discordtalk
     root = tmp_path / "guard" / "discord-appdata"
     monkeypatch.setattr(discordcfg, "_appdata", lambda: root)
     monkeypatch.setattr(discordtalk, "start_helper", lambda *a, **k: False)
@@ -686,7 +686,7 @@ def _never_write_the_real_event_log(monkeypatch):
     """An admin step that stops before its log (exit code 5) says why in Windows'
     Application event log (micadmin.event): never this PC's, from a test. Its lines would
     show in the developer's own mic logs for a week."""
-    from soundboard.mic import micadmin
+    from engine.mic import micadmin
     monkeypatch.setattr(micadmin, "event", lambda text: None)
 
 
@@ -760,7 +760,7 @@ def _no_animal_call_downloads(monkeypatch):
     test, which hands it the calls it wants instead. They count as in (a picked voice
     goes on at once, playing its made-up stand-in) unless the test waits for them
     (test_voice_download_first.py)."""
-    from soundboard.voicefx import critters
+    from engine.dsp.voicefx import critters
     monkeypatch.setattr(critters, "fetch", lambda kind: None)
     monkeypatch.setattr(critters, "_calls", {})
     monkeypatch.setattr(critters, "state", lambda kinds: critters.READY)
@@ -812,11 +812,11 @@ class NoMidi:
 
 @pytest.fixture(autouse=True, scope="session")
 def _never_look_at_the_real_foreground():
-    """The main window asks which game is in front (soundboard.mic.voicesdk) to suggest a
+    """The main window asks which game is in front (engine.mic.voicesdk) to suggest a
     Who's listening mode: in tests nothing is, whatever the developer is playing.
     For the whole session: test windows outlive their test, timers and all."""
-    from soundboard.audio import appaudio
-    from soundboard.mic import voicesdk
+    from engine.capture import appaudio
+    from engine.mic import voicesdk
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(voicesdk, "foreground_process", lambda: (0, ""))
         # ...nor whether it fills the screen (no tip during a game, soundboard.core.tips)
@@ -849,7 +849,7 @@ def _never_touch_real_autostart(monkeypatch):
 @pytest.fixture(autouse=True)
 def _never_touch_real_mictest(monkeypatch):
     """The setup guide saves its mic test's result in the real HKCU on closing."""
-    from soundboard.mic import mictest
+    from soundboard.features.setup.wizard import mictest
     monkeypatch.setattr(mictest, "winreg", None)
 
 
@@ -1009,7 +1009,7 @@ def modal_answers(monkeypatch):
 def _never_change_real_device_formats(monkeypatch):
     """The cable check reads and sets Windows device formats. Tests see a cable that's
     already fine and can never change a real device's format."""
-    from soundboard.mic import cableformat
+    from engine.mic import cableformat
     monkeypatch.setattr(cableformat, "cable_ends", lambda names_hint=None: [])
     monkeypatch.setattr(cableformat, "set_rate", lambda end, rate=cableformat.RATE: False)
 

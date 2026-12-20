@@ -27,8 +27,8 @@ import numpy as np  # noqa: F401
 import soundfile as sf  # noqa: F401
 import soxr  # noqa: F401
 
-from soundboard.audio import mapped  # noqa: F401
-from soundboard.audio.engine import SR  # noqa: F401
+from engine.playback import mapped  # noqa: F401
+from engine.playback.engine import SR  # noqa: F401
 from soundboard.core import profile  # noqa: F401
 from soundboard.win import winpath  # noqa: F401
 from soundboard.sounds import cachefiles, config, decoding, files, levels, paths, saving, tags

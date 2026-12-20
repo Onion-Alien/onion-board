@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from soundboard.core import usage
-from soundboard.mic import directmic
+from engine.mic import directmic
 from soundboard.online import net
 from soundboard.control import remote
 from soundboard.i18n import _

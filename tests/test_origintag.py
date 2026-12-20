@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds import files, library, origintag, shrink
 from soundboard.online import quality, store
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen

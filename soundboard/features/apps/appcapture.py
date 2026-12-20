@@ -17,14 +17,14 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject
 
-from soundboard.audio import appaudio
+from engine.capture import appaudio
 from soundboard.core import errors, usage
 from soundboard.sounds import library
 from soundboard.sounds.clipedit import LiveBuffer
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import MAX_SECONDS, trim_silence
-from soundboard.audio.recorder import ArmedRecorder
+from engine.capture.recorder import ArmedRecorder
 from soundboard.ui.kit import appstate, busy
 from soundboard.features.apps.approw import AppRow, _route, is_path_key
 from soundboard.features.apps.clipeditor import ClipEditor

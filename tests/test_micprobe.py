@@ -1,4 +1,4 @@
-"""The mic check after a set-up (soundboard/mic/micprobe.py): the quiet probe is found
+"""The mic check after a set-up (engine/mic/micprobe.py): the quiet probe is found
 in a recording of the mic by correlation, never in one without it, and the app shows
 what it found (the card, a toast for a mic another app lost)."""
 from __future__ import annotations
@@ -6,8 +6,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from soundboard.mic import directmic as dm
-from soundboard.mic import micprobe as mp
+from engine.mic import directmic as dm
+from engine.mic import micprobe as mp
 from test_mainwindow import window  # noqa: F401  (fixture)
 
 REAL = "{11111111-2222-3333-4444-555555555555}"
@@ -122,7 +122,7 @@ def test_alive_lists_the_mics_with_sound(monkeypatch):
 # ---------------------------------------------------------------------------- the app
 
 def _on_the_mic(w, monkeypatch):
-    from soundboard.audio import engine as eng
+    from engine.playback import engine as eng
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
     monkeypatch.setattr(eng, "virtual_outputs", lambda: [])
     monkeypatch.setattr(dm, "endpoint_for", lambda name: REAL)
@@ -310,7 +310,7 @@ def test_the_probe_plays_through_the_real_mixer():
     """The probe is mono; the mix is stereo. Played as it was, the first block raised in
     the audio callback ("operands could not be broadcast together with shapes (480,2)
     (480,) (480,2)") and every fresh set-up showed it as an audio device problem."""
-    from soundboard.audio.engine import Engine
+    from engine.playback.engine import Engine
     e = Engine()
     e.main_stream = object()
     e.dest, e.limiter_on, e.send_mono = None, False, False

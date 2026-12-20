@@ -5,7 +5,7 @@
      "events": [{"name": "error", "level": "error", "t": 1762500000, "count": 3,
                  "seq": 7, "since_start_s": 84.2,
                  "ctx": {"screen": "sounds", "lite": true, "route": "mic", "mem": 60},
-                 "attrs": {"type": "KeyError", "file": "soundboard/audio/engine.py",
+                 "attrs": {"type": "KeyError", "file": "engine/playback/engine.py",
                            "line": 1090, "func": "play", "stack": ["..."],
                            "trace": ["..."], "thread": "MainThread"}}]}
 

@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from soundboard.mic import micdiag
+from engine.mic import micdiag
 from soundboard.online import micreport
 
 _REAL_SPAWN = micreport._spawn   # before conftest's per-test NO_SPAWN guard
@@ -201,7 +201,7 @@ def test_source_runs_never_send(monkeypatch):
 
 
 def test_the_log_stays_under_the_servers_limit(monkeypatch, tmp_path):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "data_dir", lambda: tmp_path / "MicPlugin")
     (tmp_path / "MicPlugin").mkdir()
     report = tmp_path / "r.log"
@@ -245,7 +245,7 @@ def test_the_ring_line_reads_while_a_board_holds_its_lock(monkeypatch, tmp_path)
     import msvcrt
     import struct
 
-    from soundboard.mic import micring
+    from engine.mic import micring
     ring = tmp_path / "ring2.bin"
     raw = bytearray(micring.new_ring_bytes())
     struct.pack_into("<Q", raw, 72, micring._tick())
@@ -278,7 +278,7 @@ def test_the_ring_line_says_a_block_from_before_the_last_restart(monkeypatch, tm
     the line said "last block -15868.9 s ago". It says when it was, and never "ran"."""
     import struct
 
-    from soundboard.mic import micring
+    from engine.mic import micring
     ring = tmp_path / "ring2.bin"
     raw = bytearray(micring.new_ring_bytes())
     struct.pack_into("<Q", raw, 72, micring._tick() + 15_868_900)
@@ -342,7 +342,7 @@ def test_not_loaded_is_found_without_rights_to_the_audio_engine(monkeypatch, tmp
     """As admin the engine's files can't be listed (error 5): the verdict said
     nothing-found, and the same set-up as SYSTEM said engine-did-not-load-effect. The
     effect writing nothing and running on nothing while the mic is open says it too."""
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
 
     def opens(guid, during):
         during()
@@ -361,7 +361,7 @@ def test_an_effect_already_running_isnt_called_not_loaded(monkeypatch, tmp_path)
     """One start of the effect serves every app, so with the board's own stream on the mic
     opening it again writes nothing: five logs said engine-did-not-load-effect though the
     effect's log showed it started on that mic seconds before, and never stopped."""
-    from soundboard.audio import appaudio
+    from engine.capture import appaudio
     monkeypatch.setattr(appaudio, "mic_open_report",
                         lambda guid, during: during() or {"opens": True, "format": "48000 Hz"})
     monkeypatch.setattr(micdiag, "_audiodg_files", lambda: (None, "can't look inside it"))
@@ -387,7 +387,7 @@ def test_the_log_says_which_mic_the_board_told_the_effect_to_run_on(monkeypatch,
     import msvcrt
     import struct
 
-    from soundboard.mic import micring
+    from engine.mic import micring
     ring = tmp_path / "ring2.bin"
     monkeypatch.setattr(micdiag, "ring_path", lambda: ring)
 
@@ -435,7 +435,7 @@ def test_equalizer_apo_in_the_effects_place_is_named(monkeypatch):
 def test_one_verdict_on_top_the_admin_steps(monkeypatch, tmp_path):
     """The step as SYSTEM and the look as the user both wrote one, and they were both put
     on top, saying opposite things."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "data_dir", lambda: tmp_path / "MicPlugin")
     (tmp_path / "MicPlugin").mkdir()
     report = tmp_path / "r.log"

@@ -1,4 +1,4 @@
-"""Long sounds stay on disk (soundboard.audio.mapped): mapped cache files, warmed before
+"""Long sounds stay on disk (engine.playback.mapped): mapped cache files, warmed before
 they play, and deletes that cope with Windows refusing to remove a mapped file."""
 import gc
 import sys
@@ -12,7 +12,7 @@ from test_engine import engine_with
 from test_mainwindow import window  # noqa: F401 - the real MainWindow, offscreen
 
 from soundboard.sounds import library
-from soundboard.audio import mapped
+from engine.playback import mapped
 from soundboard.core import trash
 from soundboard.sounds.library import (SR, SoundMeta, cache_path, load_cached, prune_cache,
                                        store_cached)
@@ -219,7 +219,7 @@ def test_warm_and_prefetch_ask_for_minutes_not_the_whole_file(app_dir, map_all, 
 
 
 def test_a_long_sound_playing_keeps_its_next_minutes_asked_for(app_dir, map_all, monkeypatch):
-    from soundboard.audio import engine as E
+    from engine.playback import engine as E
     store_cached("long", song(3.0))
     d = load_cached("long")
     asked = []
@@ -247,7 +247,7 @@ def test_the_read_ahead_goes_on_when_its_sleep_fails(app_dir, map_all, monkeypat
     were read by the audio thread itself."""
     import types
 
-    from soundboard.audio import engine as E
+    from engine.playback import engine as E
 
     def sleep(_s):
         raise OSError("timer")
@@ -281,7 +281,7 @@ def test_the_read_ahead_goes_on_when_its_sleep_fails(app_dir, map_all, monkeypat
 def test_a_very_long_sound_is_never_copied_at_another_rate(app_dir, map_all, monkeypatch):
     """It plays from the source (a 2-hour song's copy took 17 s and 1.2 GB), and now any
     sound does: the lane plays at 48 kHz and the device converts."""
-    from soundboard.audio import engine as E
+    from engine.playback import engine as E
     store_cached("long", song(3.0))
     d = load_cached("long")
     e = engine_with("main")
@@ -320,7 +320,7 @@ def test_touch_reads_the_next_seconds_and_wraps_a_loop(app_dir, map_all, monkeyp
 
 
 def test_the_read_ahead_reads_the_next_seconds_every_round(app_dir, map_all, monkeypatch):
-    from soundboard.audio import engine as E
+    from engine.playback import engine as E
     store_cached("long", song(3.0))
     d = load_cached("long")
     touched = []
@@ -384,7 +384,7 @@ def test_presses_start_no_new_threads(app_dir, map_all, monkeypatch):
     runs (10 s to 2 min on a PC short of memory). Warming, the read-ahead and a copy at
     the device's rate go to threads kept from the first press on."""
     import _thread
-    from soundboard.audio import engine as E
+    from engine.playback import engine as E
     store_cached("long", song(3.0))
     d = load_cached("long")
     monkeypatch.setattr(E, "READ_AHEAD_EVERY_S", 0.01)

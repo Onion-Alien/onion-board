@@ -1,7 +1,7 @@
 """Windows' microphone privacy switches, read from a fake registry (micstate.windows_blocks_mic)."""
 import pytest
 
-from soundboard.mic import micstate
+from engine.mic import micstate
 
 
 class _Key:
@@ -71,7 +71,7 @@ def test_sounds_go_to_the_mic_after_the_headset_got_a_new_endpoint(monkeypatch):
     into your mic" while Discord heard the voice but no sounds)."""
     from types import SimpleNamespace
 
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     from soundboard.features.routing.routecontrol import RouteControl
 
     _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "ready"}, live={NEW})

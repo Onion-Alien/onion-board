@@ -344,7 +344,7 @@ class VoiceSource:
 
 def backup_effects(rate: int) -> list:
     """The built-in preset that stands in when the AI voice can't."""
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     out = []
     for etype, cfg in voicefx.PRESETS.get(BACKUP_PRESET, {}).items():
         cls = voicefx.REGISTRY.get(etype)
@@ -361,7 +361,7 @@ def helper_env(env: dict[str, str]) -> dict[str, str]:
     model, when the add-on has it), ONIONBOARD_MY_AI_VOICES, your own voices' file
     (a copy shipped with the app doesn't have them in its voices.json), and where your
     imported voices are (aivoiceimport.helper_vars)."""
-    from soundboard import voicefx
+    from engine.dsp import voicefx
     from soundboard.speech import aivoicelist
     from soundboard.speech import aivoiceimport
     env = {**env, "ONIONBOARD_MY_AI_VOICES": str(aivoicelist.path()), **aivoiceimport.helper_vars()}

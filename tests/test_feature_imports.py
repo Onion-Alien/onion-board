@@ -85,7 +85,7 @@ def test_replay_audio_without_qt(tmp_path):
     code = """
 import sys
 sys.modules["PySide6"] = None
-from soundboard.audio.replay import ReplayBuffer, retry_delay
+from engine.capture.replay import ReplayBuffer, retry_delay
 assert not len(ReplayBuffer(1).clip())
 assert retry_delay(1) == 3
 """

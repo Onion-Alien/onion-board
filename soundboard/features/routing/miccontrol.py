@@ -17,12 +17,12 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from soundboard.mic import directmic, michelper, micprobe, micring, sonarkeep
+from engine.mic import directmic, michelper, micprobe, micring, sonarkeep
 from soundboard.ui.kit.appearance import theme
 from soundboard.core import errors, usage
 from soundboard.core.pollthread import PollThread
 from soundboard.online import micreport, net
-from soundboard.audio import engine as eng
+from engine.playback import engine as eng
 from soundboard.i18n import _
 from soundboard.win import systools
 from soundboard.ui.kit import busy, reveal, worker
@@ -93,7 +93,7 @@ class MicControl(Controller):
 
     def keep_sonar(self):
         """About once a second: while the mic is SteelSeries Sonar's, its devices are
-        noted, and set back when an audio restart moved them (soundboard.mic.sonarkeep).
+        noted, and set back when an audio restart moved them (engine.mic.sonarkeep).
         Not during the mic effect's own steps: they set Sonar back themselves."""
         mw = self.mw
         mic = mw.cfg.mic_device or ""
@@ -137,7 +137,7 @@ class MicControl(Controller):
     @staticmethod
     def _cable_ends(main: str | None, vm: str | None) -> list:
         """The ends of the cable `main` -> `vm` with their formats (a COM call: any thread)."""
-        from soundboard.mic import cableformat
+        from engine.mic import cableformat
         try:
             return cableformat.pair(cableformat.cable_ends(), main, vm) if vm else []
         except Exception:  # noqa: BLE001 - only a hint
@@ -153,7 +153,7 @@ class MicControl(Controller):
     def fix_cable_format(self, quiet: bool = False) -> bool:
         """Put both ends of the cable on 48 kHz, then reopen the streams at the new rate."""
         mw = self.mw
-        from soundboard.mic import cableformat
+        from engine.mic import cableformat
         self._check_cable_format()
         if not self.cable_bad:
             return True
@@ -846,7 +846,7 @@ class MicControl(Controller):
                 self._no_sound_since = self._sound_since = None
         if self._no_sound_since is None or now - self._no_sound_since <= mw.DIRECT_GRACE_S:
             return False
-        from soundboard.mic import micring
+        from engine.mic import micring
         return not micring.effect_ran_lately()   # (another app's sound from it)
 
     def _mic_sends_nothing(self) -> bool:
@@ -899,7 +899,7 @@ class MicControl(Controller):
         mw = self.mw
         if mw._vb_setup_asking:
             return
-        from soundboard.mic import cableremove
+        from engine.mic import cableremove
         mw._vb_setup_asking = True
         worker.run(lambda: cableremove.setup_exe() is not None, mw.cable_setup_found,
                    "cable-setup", error=False, owner=mw)
@@ -918,7 +918,7 @@ class MicControl(Controller):
         mw = self.mw
         if busy.is_busy(mw.btn_rmcable_on):
             return
-        from soundboard.mic import cableremove
+        from engine.mic import cableremove
         self._rmcable_release = busy.hold(btn or mw.btn_rmcable_on,
                                           _("Removing… click Yes when Windows asks"))
         worker.run(lambda: cableremove.remove() or "", mw.cable_removed, "cable-remove",

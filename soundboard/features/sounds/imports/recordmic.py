@@ -16,9 +16,9 @@ from PySide6.QtWidgets import (QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabe
                                QPushButton, QRadioButton, QVBoxLayout, QWidget)
 
 from soundboard.sounds import library
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
-from soundboard.audio.recorder import BothTake, MicTake
+from engine.capture.recorder import BothTake, MicTake
 from soundboard.ui.bun import bunacts
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

@@ -59,7 +59,7 @@ from soundboard.sounds import library  # noqa: F401
 from soundboard.online import quality  # noqa: F401
 from soundboard.online import net, netlog  # noqa: F401
 from soundboard.i18n import _  # noqa: F401
-from soundboard.audio.engine import SR  # noqa: F401
+from engine.playback.engine import SR  # noqa: F401
 from soundboard.features.radio import radiostation, mapdata, radiodir, radioplayer
 from soundboard.features.radio.radiostation import (  # noqa: F401
     API_BASES, _array, ASSET_DIR, CACHE_S, CONNECT_S, COUNTRIES, COUNTRIES_SRI, COUNTRY_NAMES,

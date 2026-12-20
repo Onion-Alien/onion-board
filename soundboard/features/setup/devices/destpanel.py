@@ -1,7 +1,7 @@
 """Who's listening (on the Setup tab, and in Settings -> Audio): the simple modes
-(Game, Voice chat, Clean, Advanced: soundboard.mic.profiles) that pick the destination
+(Game, Voice chat, Clean, Advanced: engine.mic.profiles) that pick the destination
 mode shaping the sounds bus for the voice chat on the other end
-(soundboard.mic.destination), Advanced's full picker, and an editor for custom modes
+(engine.mic.destination), Advanced's full picker, and an editor for custom modes
 (describe any other codec by the same knobs)."""
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QComboBox,
                                QListWidgetItem, QMenu, QPushButton, QSlider, QVBoxLayout,
                                QWidget)
 
-from soundboard.mic import destination, profiles, voicesdk
-from soundboard.mic.destination import CEILINGS, LOWCUTS, Dest
+from engine.mic import destination, profiles, voicesdk
+from engine.mic.destination import CEILINGS, LOWCUTS, Dest
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe
@@ -316,7 +316,7 @@ class DestPanel(QWidget):
         sig = getattr(mw, "voice_engine", None)
         if sig is not None:
             sig.connect(self._on_voice_engine)   # a bound slot: gone with the panel
-        # the send stage (soundboard.audio.sendfx), whatever the mode
+        # the send stage (engine.dsp.sendfx), whatever the mode
         self.chk_mono = check(_("Send in mono (recommended)"))
         self.chk_mono.setToolTip(
             _("Every voice chat sends one channel. Onion Board makes it, smarter than Discord or "

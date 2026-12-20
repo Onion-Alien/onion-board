@@ -1,4 +1,4 @@
-"""Running audio through the native engine's chain in a test (native/engine/obengine.cpp):
+"""Running audio through the native engine's chain in a test (engine/native/engine/obengine.cpp):
 a pulled lane, no device, fed block by block. The audio maths lives only in C++, so a
 test of the EQ, a voice chat mode or the ducker runs it here and checks what comes out.
 Needs the DLL built (scripts/buildtools/build_engine.py); `needs_dll` skips elsewhere."""
@@ -7,9 +7,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from soundboard.audio import eq as eqdesign
-from soundboard.audio import nativeengine
-from soundboard.mic import destination
+from engine.dsp import eq as eqdesign
+from engine.playback import nativeengine
+from engine.mic import destination
 
 RATE = nativeengine.RATE
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None

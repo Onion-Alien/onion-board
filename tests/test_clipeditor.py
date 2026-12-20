@@ -9,10 +9,10 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 
-from soundboard.audio import appaudio
-from soundboard.audio.appaudio import App
+from engine.capture import appaudio
+from engine.capture.appaudio import App
 from soundboard.sounds.clipedit import BIN
-from soundboard.audio.engine import SR, Engine
+from engine.playback.engine import SR, Engine
 from soundboard.sounds.library import Config
 from soundboard.features.apps import clipeditor
 from soundboard.features.apps.appspanel import AppsTab

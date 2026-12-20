@@ -19,14 +19,14 @@ from PySide6.QtWidgets import (QApplication, QHBoxLayout, QPushButton,
                                QVBoxLayout, QWidget)
 
 from soundboard.core import usage
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.i18n import _
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import InfoCard
 from soundboard.features.voice.backdroprow import _row_slider, frame_padding, shadow_room
 from soundboard.ui.kit.panels.panel import Flow, hint_label
-from soundboard.voicefx import Param, backdrop
+from engine.dsp.voicefx import Param, backdrop
 
 if TYPE_CHECKING:
     from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel

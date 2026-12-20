@@ -19,8 +19,8 @@ from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout,
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.audio import bakenative, soundfx
-from soundboard.audio.engine import SR
+from engine.dsp import bakenative, soundfx
+from engine.playback.engine import SR
 from soundboard.core import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.dialogs import modalframe

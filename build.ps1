@@ -77,10 +77,10 @@ if ($InstallerOnly) {
     & $py scripts\buildtools\build_dsp.py
     if ($LASTEXITCODE -ne 0) { throw "build_dsp.py failed" }
     # The native playback engine (native\engine, miniaudio), loaded by
-    # soundboard\audio\nativeengine.py. Bundled as engine\.
+    # engine\playback\nativeengine.py. Bundled as engine\.
     & $py scripts\buildtools\build_engine.py
     if ($LASTEXITCODE -ne 0) { throw "build_engine.py failed" }
-    # Its mic helper (soundboard\mic\michelper.py): the admin part alone, frozen with the effect
+    # Its mic helper (engine\mic\michelper.py): the admin part alone, frozen with the effect
     # DLL, so after the first admin prompt the app sets the effect up without asking.
     & $py scripts\buildtools\build_michelper.py @cleanArg
     if ($LASTEXITCODE -ne 0) { throw "build_michelper.py failed" }
@@ -91,7 +91,7 @@ if ($InstallerOnly) {
     if ($LASTEXITCODE -ne 0) { throw "fetch_qjs.py failed" }
     # Clean mic's noise remover: RNNoise's DLL, built with MinGW-w64's gcc from Xiph's pinned
     # source and model (SHA-256-checked), bundled as rnnoise\ with its licence
-    # (soundboard\voicefx\cleanmic.py).
+    # (engine\dsp\voicefx\cleanmic.py).
     & $py scripts\buildtools\fetch_rnnoise.py build\rnnoise
     if ($LASTEXITCODE -ne 0) { throw "fetch_rnnoise.py failed" }
     # PyInstaller looks for the DLLs it bundles on PATH too, so a folder there with another
@@ -141,8 +141,8 @@ if ($InstallerOnly) {
     & $py scripts\buildtools\vc_runtime.py dist\OnionBoard
     if ($LASTEXITCODE -ne 0) { throw "vc_runtime.py failed" }
     # ...which can swap a runtime DLL in the bundled mic helper too: list its files again,
-    # as shipped (soundboard\mic\michelper.py install_helper refuses a build that doesn't match)
-    & $py -c "import sys; from pathlib import Path; sys.path.insert(0, '.'); from soundboard.mic import michelper; michelper.write_manifest(Path(r'dist\OnionBoard\_internal\michelper'))"
+    # as shipped (engine\mic\michelper.py install_helper refuses a build that doesn't match)
+    & $py -c "import sys; from pathlib import Path; sys.path.insert(0, '.'); from engine.mic import michelper; michelper.write_manifest(Path(r'dist\OnionBoard\_internal\michelper'))"
     if ($LASTEXITCODE -ne 0) { throw "listing the mic helper's files failed" }
 
     # PyInstaller ships all of Qt (QML, 3D, Charts, dev tools, 186 translations...).

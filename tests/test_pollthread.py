@@ -46,8 +46,8 @@ def test_the_first_start_never_waits_for_the_thread_to_get_going(monkeypatch):
     for the new thread to run; the app's long-lived threads start without waiting."""
     import time
 
-    from soundboard.audio import devicelist
-    from soundboard.audio.engineparts import DeviceWorker
+    from engine.playback import devicelist
+    from engine.playback.engineparts import DeviceWorker
 
     def stuck(self):
         time.sleep(3)

@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QWidget
 from soundboard.core import errors, usage
 from soundboard.sounds import library
 from soundboard.online import store
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.bun.bunnywidget import BunnyWidget

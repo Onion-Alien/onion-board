@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLab
                                QPushButton, QVBoxLayout, QWidget)
 
 from soundboard.core import autostart
-from soundboard.audio import engine as eng
+from engine.playback import engine as eng
 from soundboard.ui.kit.appearance import theme
 from soundboard.core import usage
 from soundboard.ui.kit.visuals import icons

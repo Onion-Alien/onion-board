@@ -21,9 +21,9 @@ from typing import ClassVar
 
 from soundboard import __version__
 from soundboard.sounds import paths, saving, sourceinfo, tags
-from soundboard.audio import volumeline
-from soundboard.audio.eq import BANDS as EQ_BANDS
-from soundboard.audio.eq import MAX_DB as EQ_MAX_DB
+from engine.dsp import volumeline
+from engine.dsp.eq import BANDS as EQ_BANDS
+from engine.dsp.eq import MAX_DB as EQ_MAX_DB
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.saving import CONFIG_BACKUPS, _privacy_path
 from soundboard.sounds.tags import SUB_SEP, clean_tags
@@ -161,7 +161,7 @@ TOR_BRIDGES = ("", "snowflake", "obfs4")   # soundboard.online.tor.BRIDGES
 #   device - any output picked by hand (Voicemeeter, a mixer, a second sound card, a
 #            device OBS captures): no cable needed, and none is picked in its place
 #   off    - nowhere: sounds play in your headphones (and the stream output) only
-#   mic    - straight into your real mic (the mic effect, soundboard.mic.directmic): Discord
+#   mic    - straight into your real mic (the mic effect, engine.mic.directmic): Discord
 #            and games keep their normal mic, no cable. New users start with it
 #            (Config.first_start); the cable is the fallback.
 ROUTES = ("cable", "device", "off", "mic")
@@ -268,7 +268,7 @@ def clean_setting(k: str, v):
                 for g in v):
             return None
         return [min(max(float(g), -EQ_MAX_DB), EQ_MAX_DB) for g in v]
-    if k == "dest":   # {"mode": key, "custom": [mode dicts]} (soundboard.mic.destination)
+    if k == "dest":   # {"mode": key, "custom": [mode dicts]} (engine.mic.destination)
         v = dict(v)
         if not isinstance(v.get("mode", ""), str):
             v.pop("mode")
@@ -383,7 +383,7 @@ class SoundMeta:
     level_gain: float = 1.0   # computed loudness-levelling gain
     duration: float = 0.0
     fingerprint: str = ""     # of the source file, to notice a re-import of the same file
-    fx: dict = field(default_factory=dict)   # speed, pitch, EQ, boost… (soundboard.audio.soundfx)
+    fx: dict = field(default_factory=dict)   # speed, pitch, EQ, boost… (engine.dsp.soundfx)
     image: str = ""           # pad picture, absolute path (usually inside THUMBS_DIR)
     tags: list[str] = field(default_factory=list)   # the categories it's in (Config.categories)
     fade_in: float = 0.0      # seconds: rises from silence when it starts
@@ -485,13 +485,13 @@ class Config:
     cache_big_asked: bool = False   # the "your sounds take a lot of space" pop-up was answered
     store_seen: bool = False   # the Community tab was opened once: its "New" mark is gone
     # Use less CPU for the voice features (the voice changer card): "on", "off", or
-    # "auto" = on while lite mode is (soundboard.voicefx.set_light)
+    # "auto" = on while lite mode is (engine.dsp.voicefx.set_light)
     light_voice: str = "auto"
     eq_enabled: bool = False
     eq_target: str = "voice"          # voice | sounds | all
     eq_preset: str = "Flat (off)"
     eq_gains: list[float] = field(default_factory=lambda: [0.0] * 7)
-    dest: dict = field(default_factory=dict)   # who's listening (soundboard.mic.destination)
+    dest: dict = field(default_factory=dict)   # who's listening (engine.mic.destination)
     send_mono: bool = True    # phase-aware mono for the send device (sendfx.SmartMono)
     duck_db: float = 0.0      # lower the sounds this much while you talk; 0 = off
     duck_on: bool = False     # older versions switch ducking on once unless this is set
@@ -559,7 +559,7 @@ class Config:
     tips_on: bool = True
     tips_seen: list = field(default_factory=list)
     tip_day: str = ""
-    # set up for the app you're using (soundboard.mic.appsetup): ask, apps {exe: simple mode},
+    # set up for the app you're using (soundboard.features.setup.appsetup): ask, apps {exe: simple mode},
     # never [exe]. Older versions keep it untouched
     app_setup: dict = field(default_factory=dict)
     voice_fx: dict = field(default_factory=dict)   # voice changer (see ui.voicepanel)
@@ -638,7 +638,7 @@ class Config:
     # category}, set by the user from a category's menu; and the switch for all of it
     category_programs: dict = field(default_factory=dict)
     category_programs_on: bool = True
-    # instant replay (soundboard.audio.replay): while this hotkey is set, the last
+    # instant replay (engine.capture.replay): while this hotkey is set, the last
     # replay_seconds of everything you hear (except Onion Board's own sounds) are kept
     # in memory, and the key saves them as a new pad
     replay_hotkey: str = ""

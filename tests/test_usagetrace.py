@@ -65,7 +65,7 @@ def test_our_own_frames_keep_their_file_from_the_package_down():
         frame = usagetrace.code_frame(e.__traceback__.tb_frame.f_code, 7, "tests.x")
     assert frame == "tests.x:7:test_our_own_frames_keep_their_file_from_the_package_down"
     code = compile("raise ValueError", r"D:\Jane\soundboard\audio\engine.py", "exec")
-    assert usagetrace.code_frame(code, 12, "x") == "soundboard/audio/engine.py:12:<module>"
+    assert usagetrace.code_frame(code, 12, "x") == "engine/playback/engine.py:12:<module>"
 
 
 def test_a_file_outside_the_install_is_only_outside():

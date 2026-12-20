@@ -3,7 +3,7 @@ come out silent, and the merged pass gives the level the separate ones did."""
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import Engine
+from engine.playback.engine import Engine
 from enginemix import mix
 
 N = 480   # one 10 ms block
@@ -33,7 +33,7 @@ def test_quiet_headphones_at_any_rate_write_silence(rate):
 def test_merged_peak_pass_matches_the_separate_ones():
     """finite_peak (one pass over |x|) gives the same samples and level as finite + peak,
     NaNs and infinities included."""
-    from soundboard.audio.engineparts import finite, finite_peak, peak
+    from engine.playback.engineparts import finite, finite_peak, peak
     rng = np.random.default_rng(2)
     for i in range(400):
         x = (rng.standard_normal((N, 2)) * (0.05, 0.5, 1.5)[i % 3]).astype(np.float32)

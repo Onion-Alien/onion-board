@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from soundboard.sim import codecsim
-from soundboard.sim.codecsim import (PROFILES, align, analyze, mono_loss_db, multitone, pink_noise,
+from engine.sim import codecsim
+from engine.sim.codecsim import (PROFILES, align, analyze, mono_loss_db, multitone, pink_noise,
                                  roundtrip, speech_like)
 
 RATE = 48000

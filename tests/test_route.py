@@ -4,7 +4,7 @@ and the Setup tab, the header pill and the setup guide count either as set up.""
 import pytest
 
 from soundboard.core import backup, reset
-from soundboard.audio import engine, enginedevices
+from engine.playback import engine, enginedevices
 from soundboard.sounds.library import Config
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
@@ -71,7 +71,7 @@ def test_the_cable_route_still_picks_the_cable(win, opened):
 
 def test_the_cable_hint_points_to_clean_mic(win, monkeypatch):
     """Pick the cable, switch the app's noise suppression off: Clean mic does it."""
-    from soundboard.voicefx import cleanmic
+    from engine.dsp.voicefx import cleanmic
     monkeypatch.setattr(cleanmic, "available", lambda: True)
     win.statusctl._update_status()
     assert "noise suppression" in win.mic_reason.text() and "Clean mic" in win.mic_reason.text()
@@ -152,7 +152,7 @@ def test_the_live_switch_never_says_others_hear_you_while_nothing_is_sent(win):
 
 def test_the_switch_goes_through_all_three_and_back(win, opened, monkeypatch):
     """Driver, Virtual cable, Nobody: each says so and sends where it says, no prompt."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "mics", lambda names: [])
     monkeypatch.setattr(directmic, "status", lambda name=None: "missing")
     attached = []
@@ -238,7 +238,7 @@ def test_no_none_in_the_mic_box_and_it_asks_for_one(win):
 
 
 def test_picking_a_mic_on_the_driver_keeps_the_route(win, opened, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     mics = [{"name": "Desk Mic", "index": 0}, {"name": "Headset Mic", "index": 1}]
     real = engine.list_devices
     monkeypatch.setattr(engine, "list_devices",
@@ -520,7 +520,7 @@ def test_a_missing_cable_is_warned_about_once_not_every_retry(monkeypatch, caplo
     monkeypatch.setattr(enginedevices, "NativeCopy", FakeTap)
     e = engine.Engine()
     try:
-        with caplog.at_level(logging.INFO, logger="soundboard.audio.engine"):
+        with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
             for _ in range(5):
                 e._open_copy("CABLE")
             warned = [r for r in caplog.records if r.levelno >= logging.WARNING]
@@ -543,7 +543,7 @@ def test_an_unplugged_output_is_warned_about_once_while_retried(monkeypatch, cap
         raise RuntimeError("device not found")
     monkeypatch.setattr(e, "_open_out", gone)
     try:
-        with caplog.at_level(logging.INFO, logger="soundboard.audio.engine"):
+        with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
             for _ in range(4):
                 e.set_mon_device("Headset")
             warned = [r for r in caplog.records if r.levelno >= logging.WARNING]
@@ -562,7 +562,7 @@ def test_also_send_is_kept_on_this_pc_and_reset_with_the_devices():
 def test_virtual_pairs_read_each_device_list_once(monkeypatch):
     """Voicemeeter adds ~18 virtual devices: a device list per device froze the window
     for seconds while Windows was busy (each list waits up to 0.25 s for PortAudio)."""
-    from soundboard.audio import devicelist
+    from engine.playback import devicelist
     outs = [f"Voicemeeter In {i} (VB-Audio Voicemeeter VAIO)" for i in range(1, 6)] + [
         "Voicemeeter Input (VB-Audio Voicemeeter VAIO)", "Speakers (Realtek)"]
     ins = ["Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)",
@@ -601,7 +601,7 @@ def test_picking_my_mic_from_another_route_says_what_windows_asks(win, monkeypat
     """Setting up the driver from another route: the route only turns to the mic once
     the set-up worked, so the card said nothing about Windows' prompt meanwhile, nor about
     a No after it (the box just went back to the old device: "it doesn't choose it")."""
-    from soundboard.mic import michelper
+    from engine.mic import michelper
     monkeypatch.setattr(michelper, "will_ask", lambda: True)
     assert win.cfg.route == "cable"
     win._attaching = True
@@ -630,7 +630,7 @@ def test_my_mic_switch_moves_both_boxes_to_the_mic_it_is_on_already(win, monkeyp
     with no set-up (no admin prompt) again. Before, it ran the set-up every time, which
     a copy run from source can't (no mic effect built), so it bounced back to the cable,
     and with no mic picked it lit My mic while the sounds stayed on the cable."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     win.cfg.mic_device = None
     monkeypatch.setattr(directmic, "mics", lambda names: [
         {"name": "Headset Mic (USB)", "active": True, "state": "missing",
@@ -658,7 +658,7 @@ def test_my_mic_switch_never_asks_windows_and_the_card_offers_the_set_up(win, mo
     admin prompt, and the card says the sounds aren't in it yet; only its button sets it
     up. It used to run the set-up from the switch and bounce back to the cable when that
     failed ("Couldn't put Onion Board on your mic"), so only Send my sounds to got there."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "mics", lambda names: [])
     # plugged in, not set up: the same on every PC (CI's has no mics to look up)
     monkeypatch.setattr(directmic, "status", lambda name=None: "missing")
@@ -682,7 +682,7 @@ def test_my_mic_switch_never_asks_windows_and_the_card_offers_the_set_up(win, mo
 
 
 def test_my_mic_switch_with_no_mic_at_all_stays_on_my_mic(win, monkeypatch, devices):  # noqa: F811
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "mics", lambda names: [])
     real = engine.list_devices
     monkeypatch.setattr(engine, "list_devices",
@@ -699,7 +699,7 @@ def test_my_mic_switch_with_no_mic_at_all_stays_on_my_mic(win, monkeypatch, devi
 
 
 def test_virtual_cable_clicked_while_my_mic_is_looked_up_wins(win, monkeypatch):
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     monkeypatch.setattr(directmic, "mics", lambda names: [
         {"name": "Desk Mic", "active": True, "state": "ready", "pa": "Desk Mic"}])
     win.seg_mic.click()
@@ -715,7 +715,7 @@ def test_virtual_cable_clicked_while_my_mic_is_looked_up_wins(win, monkeypatch):
 def test_the_switch_moves_settings_mic_effect_card_at_once(win, monkeypatch):
     """Settings → Audio has Your mic and the Mic effect card. Clicking the switch there
     left the card on the old route until its next look (5 s)."""
-    from soundboard.mic import directmic
+    from engine.mic import directmic
     from soundboard.features.setup.devices.audiorecovery import RecoveryCard
     monkeypatch.setattr(directmic, "mics", lambda names: [])
     monkeypatch.setattr(directmic, "status", lambda name=None: "missing")

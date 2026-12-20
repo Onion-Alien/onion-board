@@ -5,7 +5,7 @@ like a second selected tab."""
 from PySide6.QtCore import QEvent
 
 from soundboard import __version__
-from soundboard.audio import engine
+from engine.playback import engine
 from soundboard.control import winkeys
 from soundboard.sounds.library import Config
 from soundboard.ui.window import mainwindow as main

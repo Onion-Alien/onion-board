@@ -16,9 +16,10 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
 
-from soundboard.mic import appsetup, destination, profiles, voicesdk
+from soundboard.features.setup import appsetup
+from engine.mic import destination, profiles, voicesdk
 from soundboard import i18n
-from soundboard.audio import engine as eng
+from engine.playback import engine as eng
 from soundboard.i18n import _
 from soundboard.ui.kit.appearance import theme
 from soundboard.features.setup.devices.micnotes import clean_mic_note
@@ -79,7 +80,7 @@ class AppSetupControl(Controller):
     def _poll_voice(self):
         """Which Who's listening mode suits: the program recording the cable's far end
         (voicesdk.Listeners), else the voice engine of the game in front. The simple
-        modes (soundboard.mic.profiles) pick within their family from all of it; in
+        modes (engine.mic.profiles) pick within their family from all of it; in
         Advanced, *Pick the mode by itself* switches to the one suggested."""
         mw = self.mw
         key = mw.voice_watch.poll() if mw.voice_watch is not None else None

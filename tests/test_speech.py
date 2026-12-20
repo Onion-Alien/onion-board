@@ -14,11 +14,11 @@ import numpy as np
 import pytest
 
 from soundboard.addons import modules
-from soundboard import voicefx
+from engine.dsp import voicefx
 from soundboard.speech import protocol, service
 from soundboard.speech.live import SpeechController
 from soundboard.speech.service import ServiceHost
-from soundboard.voicefx import VoiceChain
+from engine.dsp.voicefx import VoiceChain
 
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = ROOT / "modules" / "live-voice"

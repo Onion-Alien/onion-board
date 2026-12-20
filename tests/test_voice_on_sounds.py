@@ -3,9 +3,9 @@ laid over a sound, picked from cards (ui.voicepicker)."""
 import numpy as np
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
-from soundboard.audio import soundfx
-from soundboard import voicefx
-from soundboard.mic import voicesetups
+from engine.dsp import soundfx
+from engine.dsp import voicefx
+from soundboard.voices import voicesetups
 from soundboard.speech import soundvoice
 from soundboard.features.sounds.editor.effectspanel import EffectsPanel
 from soundboard.features.sounds.editor.voicepicker import ALL, FAVS, Catalog, VoicePicker, describe

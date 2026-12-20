@@ -4,9 +4,9 @@ the callbacks are driven by hand."""
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import SR, Engine, is_fixed
-from soundboard.mic.testcheck import analyze
-from soundboard.voicefx import VoiceChain
+from engine.playback.engine import SR, Engine, is_fixed
+from engine.mic.testcheck import analyze
+from engine.dsp.voicefx import VoiceChain
 from enginemix import fresh_lanes, mix
 
 

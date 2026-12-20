@@ -11,8 +11,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
-from soundboard import voicefx
-from soundboard.audio import liveknobs, soundfx
+from engine.dsp import voicefx
+from engine.dsp import liveknobs, soundfx
 from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.sounds.library import original_length

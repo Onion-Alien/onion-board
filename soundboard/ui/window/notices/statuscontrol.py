@@ -13,11 +13,11 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
 
-from soundboard.mic import directmic, michelper
+from engine.mic import directmic, michelper
 from soundboard.ui.kit.appearance import theme
 from soundboard.core import usage
 from soundboard.online import net
-from soundboard.audio import engine as eng
+from engine.playback import engine as eng
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, reveal
 from soundboard.ui.kit.visuals import icons

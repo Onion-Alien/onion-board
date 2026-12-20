@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 
-from soundboard.audio import soundfx
+from engine.dsp import soundfx
 from soundboard.features.sounds.editor.trim import TrimPanel
 from soundboard.features.sounds.editor.waveform import Waveform
 

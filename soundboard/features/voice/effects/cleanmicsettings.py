@@ -19,7 +19,7 @@ from soundboard.ui.kit.panels.panel import Flow, VolumeControl, hint_label, sect
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.widgets import CrispSlider
 from soundboard.features.effects.fxcontrols import Switch
-from soundboard.voicefx import cleanmic
+from engine.dsp.voicefx import cleanmic
 
 QUIET, TALK = "#ffb020", "#13ce66"   # the sensitivity bar: under the line, over it
 FALL_DB_S = 30.0                     # the bar falls back this fast (dB a second)

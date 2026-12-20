@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 from PySide6.QtCore import Qt
 
-from soundboard.mic import savedvoices
-from soundboard import voicefx
-from soundboard.voicefx import backdrop
+from soundboard.voices import savedvoices
+from engine.dsp import voicefx
+from engine.dsp.voicefx import backdrop
 from tests.conftest import process_events
 
 SR = 48000

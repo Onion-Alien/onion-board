@@ -13,7 +13,7 @@ from PySide6.QtTest import QTest
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.sounds import library
-from soundboard.audio import renderworker, soundfx
+from engine.dsp import renderworker, soundfx
 from soundboard.sounds.library import SR, SoundMeta
 from soundboard.features.sounds.editor import editcontrol
 

@@ -1,4 +1,4 @@
-"""Fuzz the mic effect: run native/directmic/fuzzhost.cpp against obmic_fuzz.dll
+"""Fuzz the mic effect: run engine/native/directmic/fuzzhost.cpp against obmic_fuzz.dll
 (both built by `scripts/directmic/build_directmic.py --fuzz`) on a few workers, each
 with its own seed and folder, and sum up. Exit 0 = no crash, hang, caught fault or bad sample.
 

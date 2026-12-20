@@ -313,7 +313,7 @@ def test_share_to_the_store_goes_from_voice_combos(window, monkeypatch):  # noqa
 
 
 def test_clean_mics_strong_has_no_dead_download(window, monkeypatch):  # noqa: F811
-    from soundboard.voicefx import deepfilter
+    from engine.dsp.voicefx import deepfilter
     clean = window.clean_mic   # (Settings → Audio's: no Voice tab needed)
     strong = clean.b_strength["strong"]
     monkeypatch.setattr(deepfilter, "downloaded", lambda: False)

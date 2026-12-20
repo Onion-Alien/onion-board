@@ -1,4 +1,4 @@
-"""Build the mic effect (native/directmic/obmic.cpp) into build/directmic/obmic.dll,
+"""Build the mic effect (engine/native/directmic/obmic.cpp) into build/directmic/obmic.dll,
 with MinGW-w64's g++ (no Visual Studio needed). `--testhost` also builds testhost.exe,
 which loads the DLL like Windows' audio engine does (tests/test_directmic.py runs it).
 `--fuzz` also builds obmic_fuzz.dll (sanitizer traps on, a test switch for the guard)

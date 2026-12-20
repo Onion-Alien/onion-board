@@ -4,7 +4,7 @@ Add and Play both pressed): the player held the download, which has no settings,
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 

@@ -138,7 +138,7 @@ def test_missing_picture_still_a_working_button(window, monkeypatch):  # noqa: F
 
 
 def test_every_preset_has_its_picture():
-    from soundboard.audio import liveknobs
+    from engine.dsp import liveknobs
     for name in liveknobs.PRESETS:
         assert art.exists(presettile.art_key(name)), name
 

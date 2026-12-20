@@ -272,7 +272,7 @@ def ready_panel(app_dir, monkeypatch, settings=None):
     from soundboard.addons import aiaddon
     from soundboard.speech.aivoice import AiVoiceController
     from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
-    from soundboard.voicefx import VoiceChain
+    from engine.dsp.voicefx import VoiceChain
     folder = addon_copy(app_dir, all_speakers())
     (folder / ".venv" / "Scripts").mkdir(parents=True)
     (folder / ".venv" / "Scripts" / "python.exe").write_bytes(b"")
@@ -454,7 +454,7 @@ def test_card_works_like_the_voice_changer(qapp, app_dir, monkeypatch):
     in a pop-up; the switch can't be turned on before the add-on is there."""
     from soundboard.speech.aivoice import AiVoiceController
     from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
-    from soundboard.voicefx import VoiceChain
+    from engine.dsp.voicefx import VoiceChain
     bare = AiVoicePanel(AiVoiceController(VoiceChain(), lambda e: None), {}, [])
     try:
         assert not bare.b_start.isEnabled() and bare.b_start.text() == "Off"

@@ -1,7 +1,7 @@
 """The quick setup's mic test result, kept for the uninstaller's feedback form."""
 from types import SimpleNamespace
 
-from soundboard.mic import mictest
+from soundboard.features.setup.wizard import mictest
 
 
 class FakeKey:

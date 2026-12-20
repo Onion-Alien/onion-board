@@ -4,9 +4,9 @@ from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
 from conftest import said
 
-from soundboard.mic import directmic as dm
-from soundboard.audio import engine as eng
-from soundboard.voicefx import cleanmic
+from engine.mic import directmic as dm
+from engine.playback import engine as eng
+from engine.dsp.voicefx import cleanmic
 
 
 def pump():

@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QHBo
 from soundboard.core import errors
 from soundboard.sounds import library, packs
 from soundboard.online import net
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.ui.bun import bunacts
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy

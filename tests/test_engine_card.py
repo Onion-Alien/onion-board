@@ -4,7 +4,8 @@ import time
 from conftest import said
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
-from soundboard.audio import nativedsp, nativeengine
+from engine.dsp import nativedsp
+from engine.playback import nativeengine
 
 
 def test_a_failed_engine_gets_one_card_that_stays(window, monkeypatch):  # noqa: F811

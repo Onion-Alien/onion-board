@@ -18,7 +18,7 @@ import numpy as np
 import soundfile as sf
 
 from soundboard.sounds import sourceinfo
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds import decoding, origintag, paths, tags
 from soundboard.sounds.cachefiles import cache_path, store_cached, unlink_cache

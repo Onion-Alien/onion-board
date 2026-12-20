@@ -5,7 +5,7 @@ import functools
 
 import numpy as np
 
-from soundboard.audio.engine import SR
+from engine.playback.engine import SR
 
 
 TUNE_NOTES = (98.0, 123.47, 146.83, 196.0)   # G2 B2 D3 G3: a G-major arpeggio, down low

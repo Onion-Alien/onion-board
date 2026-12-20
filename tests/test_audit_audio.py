@@ -6,10 +6,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from soundboard.audio import appaudio, nativefx
-from soundboard.mic import cableformat
-from soundboard.mic.destination import Dest
-from soundboard.audio.engine import CH, SR, Engine, Voice
+from engine.capture import appaudio
+from engine.dsp import nativefx
+from engine.mic import cableformat
+from engine.mic.destination import Dest
+from engine.playback.engine import CH, SR, Engine, Voice
 from enginemix import mix
 
 

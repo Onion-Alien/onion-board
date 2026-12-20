@@ -2,7 +2,8 @@
 capped however many times a device has failed in a row."""
 from types import SimpleNamespace
 
-from soundboard.audio import enginedevices, replay
+from engine.playback import enginedevices
+from engine.capture import replay
 from soundboard.features.sounds.youtube import ytsearch
 
 

@@ -14,12 +14,12 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
 
-from soundboard.audio import appaudio
+from engine.capture import appaudio
 from soundboard.ui.kit.appearance import theme
-from soundboard.mic import cableformat, directmic
-from soundboard.audio import engine as eng
-from soundboard.audio.engine import is_virtual as is_virtual_cable
-from soundboard.audio.engineparts import LITE_BLOCK_S
+from engine.mic import cableformat, directmic
+from engine.playback import engine as eng
+from engine.playback.engine import is_virtual as is_virtual_cable
+from engine.playback.engineparts import LITE_BLOCK_S
 from soundboard.i18n import _, ngettext
 from soundboard.core.pollthread import PollThread
 from soundboard.ui.kit import busy

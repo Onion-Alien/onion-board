@@ -14,10 +14,10 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio import nativeengine
-from soundboard.audio.engine import Engine
-from soundboard.audio.enginenative import LANES, MicPumpLink
-from soundboard.mic import micring as dm
+from engine.playback import nativeengine
+from engine.playback.engine import Engine
+from engine.playback.enginenative import LANES, MicPumpLink
+from engine.mic import micring as dm
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 needs_dll = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
@@ -337,8 +337,8 @@ def test_it_finds_a_dead_channel(nat, ring):
 
 def test_the_pump_keeps_your_voice_at_one_volume_as_the_leveler_does(nat, ring):
     """sendfx.VoiceLeveler on what's sent, block for block, with no Python insert at all."""
-    from soundboard.audio.enginenative import _LEVEL_TUNE
-    from soundboard.audio.sendfx import VoiceLeveler
+    from engine.playback.enginenative import _LEVEL_TUNE
+    from engine.dsp.sendfx import VoiceLeveler
     blocks = []
     for k in range(80):   # quiet talking, a pause, then loud
         amp = 0.02 if k < 35 else 0.0 if k < 45 else 0.5
@@ -356,7 +356,7 @@ def test_the_pump_keeps_your_voice_at_one_volume_as_the_leveler_does(nat, ring):
 
 
 def test_while_python_inserts_the_pump_leaves_the_levelling_to_it(nat, ring):
-    from soundboard.audio.enginenative import _LEVEL_TUNE
+    from engine.playback.enginenative import _LEVEL_TUNE
     nat.mic_flags(True, False, None)
     nat.mic_level(_LEVEL_TUNE)
     ins = Inserter(nat, lambda x, seq: x * 0.5)
@@ -1145,7 +1145,7 @@ def test_the_engine_hands_hearing_yourself_and_levelling_to_the_pump(eng, monkey
 
 
 def test_also_play_on_opens_a_lane_of_the_native_engine(eng, monkeypatch):
-    from soundboard.audio import enginedevices
+    from engine.playback import enginedevices
     real = enginedevices.NativeCopy
     monkeypatch.setattr(enginedevices, "NativeCopy",
                         lambda nat, name: real(nat, name, null=True))

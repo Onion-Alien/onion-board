@@ -11,8 +11,9 @@ import logging
 import time
 from typing import TYPE_CHECKING, cast
 
-from soundboard.audio import appaudio
-from soundboard.mic import directmic, discordcfg, rawmic
+from engine.capture import appaudio
+from engine.mic import directmic, rawmic
+from soundboard.features.setup import discordcfg
 from soundboard.core import updates
 from soundboard.features.setup.devices.micnotes import clean_mic_note
 from soundboard.i18n import _
@@ -59,7 +60,7 @@ DISCORD_QUIT_S = 4.0   # the longest quitting waits for Discord's settings to be
 def _talk_snapshots(found: list, seen: set) -> dict:
     """{Discord folder: discordtalk.snapshot} for each client seen for the first time
     while set for talking (any thread: reads its files)."""
-    from soundboard.mic import discordtalk
+    from soundboard.features.setup import discordtalk
     out = {}
     for d, name in discordcfg.CLIENTS:
         s = next((x for x in found if x.client == name), None)
@@ -222,7 +223,7 @@ class AlertControl(Controller):
             try:
                 from soundboard.features.setup.guides.chatguide import DISCORD_EXES
                 names = {n for _p, n in appaudio._process_table().values()}
-                from soundboard.mic import discordtalk
+                from soundboard.features.setup import discordtalk
                 if drop_old:   # once a run: they may hold Discord's login
                     from soundboard.sounds.library import APP_DIR
                     discordtalk.drop_old_copies(APP_DIR / "discord-backup")
@@ -296,7 +297,7 @@ class AlertControl(Controller):
             return
         import threading
 
-        from soundboard.mic import discordtalk
+        from soundboard.features.setup import discordtalk
         from soundboard.sounds.library import APP_DIR
         saved = dict(cfg.discord_talk)
         backups = APP_DIR / "discord-backup"

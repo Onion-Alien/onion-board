@@ -1,9 +1,9 @@
 """Per-sound fade in / fade out in the engine (Voice.fade_in / fade_out)."""
 import numpy as np
 
-from soundboard.audio import volumeline
+from engine.dsp import volumeline
 
-from soundboard.audio.engine import SR, START_FADE_S
+from engine.playback.engine import SR, START_FADE_S
 from tests.test_engine import engine_with
 from enginemix import block, mix
 

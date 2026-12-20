@@ -5,7 +5,9 @@ silence, lowering the sounds while you talk."""
 import numpy as np
 import pytest
 
-from soundboard.audio import nativedsp, nativeengine, nativefx, recorder, sendfx
+from engine.dsp import nativedsp, nativefx, sendfx
+from engine.playback import nativeengine
+from engine.capture import recorder
 
 F32 = np.float32
 TOLERANCE_DB = -100.0   # float rounding, far under anything anyone can hear
