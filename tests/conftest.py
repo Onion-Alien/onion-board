@@ -31,6 +31,55 @@ import offwindows  # noqa: E402
 
 offwindows.install()
 
+
+def _build_the_engine():
+    """The native engine's DLL and the audio maths' (obdsp, which the app's Python stages
+    use: the engine's own maths to the bit), each built when it's missing or older than
+    its C++ (about 25 s, needs g++: CI's test jobs build them first). Here, before anything
+    imports `engine`: that loads them, and Windows won't write over a loaded DLL. Never in
+    a test worker: the run that starts them does it."""
+    if "PYTEST_XDIST_WORKER" in os.environ:
+        return
+    import subprocess
+    win = sys.platform == "win32"
+    for built, name, src in (("obengine", "build_engine.py", "engine"),
+                             ("obdsp", "build_dsp.py", "dsp")):
+        dll = ROOT / "build" / src / (f"{built}.dll" if win else f"lib{built}.so")
+        sources = [f for f in (ROOT / "engine" / "native" / src).rglob("*") if f.is_file()]
+        if dll.is_file() and all(f.stat().st_mtime <= dll.stat().st_mtime for f in sources):
+            continue
+        try:
+            subprocess.run([sys.executable, str(ROOT / "tools" / "buildtools" / name)],
+                           cwd=ROOT, timeout=300, check=True)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"\ncan't build {dll.name} ({e}): tests that play sound fail")
+
+
+_build_the_engine()
+
+# A module here can hand out names it doesn't hold itself (a module-level __getattr__, or
+# engine.py's parts). pytest 9.2's monkeypatch undoes a patch of one by deleting it, which
+# takes the real name away from every later test: put back what was there, as 9.1 did.
+from _pytest.monkeypatch import NOTSET as _NOTSET, derive_importpath  # noqa: E402
+
+if not hasattr(pytest.MonkeyPatch.setattr, "__wrapped__"):
+    _real_setattr = pytest.MonkeyPatch.setattr
+
+    def _setattr(self, target, name, value=_NOTSET, raising=True):
+        if value is _NOTSET and isinstance(target, str):
+            value = name
+            name, target = derive_importpath(target, raising)
+        from types import ModuleType
+        if not isinstance(target, ModuleType):
+            return _real_setattr(self, target, name, value, raising)
+        old = getattr(target, name, _NOTSET)
+        _real_setattr(self, target, name, value, raising)
+        if self._setattr and self._setattr[-1][2] is _NOTSET:
+            self._setattr[-1] = (target, name, old)
+
+    _setattr.__wrapped__ = _real_setattr
+    pytest.MonkeyPatch.setattr = _setattr
+
 # Garbage collection on the main thread only, as in the app (soundboard.core.runtime.uigc): a
 # collection on a test server's or the relay's thread freed a leftover Qt object with
 # a running timer there, and its next tick crashed the worker (access violation).
@@ -112,7 +161,7 @@ if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
     sounddevice.OutputStream = _SilentOutputStream
 
 # Every Engine a test makes plays on the real native engine (build/engine/obengine.dll:
-# tools/buildtools/build_engine.py; pytest_configure builds it when it's missing). Its
+# tools/buildtools/build_engine.py; built above when it's missing). Its
 # lanes never reach a real device: one opened for an output plays on miniaudio's null
 # device, and tests read what a lane mixes by pulling it (tests/enginemix.py).
 from engine.playback import nativeengine as _nativeengine  # noqa: E402
@@ -200,38 +249,12 @@ real_pc_mouse = pytest.mark.skipif(bool(os.environ.get("CI")),
                                    reason="needs a real cursor: hosted runners have none")
 
 
-def _build_the_engine():
-    """The native engine's DLL and the audio maths' (obdsp, which the app's Python stages
-    use: the engine's own maths to the bit), each built when it's missing or older than
-    its C++ (about 25 s, needs g++: CI's test jobs build them first). Never in a test
-    worker: the run that starts them does it."""
-    if "PYTEST_XDIST_WORKER" in os.environ:
-        return
-    import subprocess
+def pytest_configure(config):
+    # the audio maths has no Python stand-in: without it nothing filters, so don't run at all
     from engine.dsp import nativedsp
-    for built, name, src in ((_nativeengine._path(), "build_engine.py", "engine"),
-                             (nativedsp._path(), "build_dsp.py", "dsp")):
-        sources = [f for f in (ROOT / "engine" / "native" / src).rglob("*") if f.is_file()]
-        if built.is_file() and all(f.stat().st_mtime <= built.stat().st_mtime
-                                   for f in sources):
-            continue
-        try:
-            subprocess.run([sys.executable, str(ROOT / "tools" / "buildtools" / name)],
-                           cwd=ROOT, timeout=300, check=True)
-        except (OSError, subprocess.SubprocessError) as e:
-            print(f"\ncan't build {built.name} ({e}): tests that play sound fail")
-    # the audio maths has no Python stand-in: without it nothing filters, so don't run
-    # at all (this process imported nativedsp before the build above: load it again)
     if nativedsp.LIB is None:
-        nativedsp.LIB, nativedsp.HOLD = nativedsp._load()
-    if nativedsp.LIB is None:
-        import pytest
         raise pytest.UsageError(f"{nativedsp.NAME} didn't build or load: run "
                                 "tools/buildtools/build_dsp.py (needs g++) and look at its error")
-
-
-def pytest_configure(config):
-    _build_the_engine()
     config.addinivalue_line("markers", "real_this_pc: the relay refuses radio 127.x "
                             "(net.NEVER_THIS_PC) as in the app")
     config.addinivalue_line("markers", "windows: needs Windows itself (its registry, "
@@ -344,6 +367,8 @@ def _a_fresh_native_engine():
         from enginemix import fresh_lanes
         fresh_lanes(n)
     _nativeengine._TRIED, _nativeengine._ONE = True, n
+    if n is not None:   # (not the word of a missing DLL an earlier test loaded)
+        _nativeengine._WHY, _nativeengine.FAULT = None, ""
     from engine.playback.engine import Engine
     real_init = Engine.__init__
 

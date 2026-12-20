@@ -43,9 +43,13 @@ def fault(path: Path, ex: Exception) -> str:
     `settings-size` (the engine's settings block differs), `no-ob-fir` (a function is
     missing), `crash-access-violation` (a call into it crashed), else `other`. Only words
     we made: never the message itself."""
+    # the built app's ctypes (PyInstaller's) raises an error of its own with no number:
+    # Windows' is the one it came from
+    if isinstance(ex.__cause__, OSError):
+        ex = ex.__cause__
     num = getattr(ex, "winerror", None)
-    if num:
-        return f"err-{num}"
+    if num:   # (a policy's, 0xC0E90002, comes as a negative number)
+        return f"err-{num & 0xFFFFFFFF}"
     if not path.exists():
         return "missing"
     if isinstance(ex, FileNotFoundError):

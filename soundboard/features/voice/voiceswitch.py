@@ -120,7 +120,10 @@ class VoiceSwitch(_Panel):
         it was on."""
         found = False
         for panel in (self.fx, self.ai_edit):
-            if panel is not None and panel.btn_test.isChecked():
+            # (asking a panel for a button it hasn't built yet builds all of Edit voice,
+            # seconds on a slow PC: not opened yet, so no test is on)
+            if (panel is not None and getattr(panel, "_editor_built", True)
+                    and panel.btn_test.isChecked()):
                 panel.btn_test.setChecked(False)
                 found = True
         return found

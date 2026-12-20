@@ -108,8 +108,7 @@ class SoundsControl(Controller):
                     one(m)
             else:   # (the pool's threads start here, on the load thread: never the UI's)
                 with ThreadPoolExecutor(n, thread_name_prefix="load") as pool:
-                    for _ in pool.map(one, todo):
-                        pass
+                    list(pool.map(one, todo))
             if prev is not None:   # done only once the sounds it skipped are, too
                 prev.join()
             live = self._live_metas()   # as of now, not of the start

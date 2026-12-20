@@ -274,6 +274,12 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           .venv\Scripts\python tools/buildtools/build_dsp.py
           if ($LASTEXITCODE) { exit 1 }
+      # Kept files have the time they were built, older than this checkout's: the tests would
+      # take them for out of date and build them again. The key says they're current.
+      - name: The kept ones are current
+        if: steps.engine.outputs.cache-hit == 'true'
+        shell: bash
+        run: touch build/engine/obengine.dll build/dsp/obdsp.dll
       # A test worker that dies outright ("worker 'gw0' crashed", no traceback: a heap
       # corruption fast-fail is past faulthandler) leaves a Windows crash dump here,
       # uploaded below, so the native stack of the crash can be read.

@@ -34,3 +34,19 @@ def test_voicefx_editor_built_lazily_and_preserves_state(qapp):
     assert spec_after["preset"] == "Robot"
     assert spec_after["effects"]["robot"]["on"] is True
     assert fx.on_top_state()["layers"]["rain"] == 0.4
+
+
+def test_stopping_the_voice_test_doesnt_build_the_editor(qapp):
+    """2.15.0: a caught squeal built all of Edit voice to see whether its test was on, and
+    the window froze for seconds on a slow PC."""
+    from types import SimpleNamespace
+
+    from soundboard.features.voice import voiceswitch
+    switch = next(c for c in vars(voiceswitch).values()
+                  if isinstance(c, type) and "stop_voice_test" in vars(c))
+    fx = VoiceFxPanel(default_fx_spec())
+    me = SimpleNamespace(fx=fx, ai_edit=None)
+    assert switch.stop_voice_test(me) is False and not fx._editor_built
+    fx.ensure_editor()
+    fx.btn_test.setChecked(True)
+    assert switch.stop_voice_test(me) is True and not fx.btn_test.isChecked()
