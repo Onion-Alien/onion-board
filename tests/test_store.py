@@ -1,4 +1,4 @@
-"""Sound store (online/store.py) and the Store tab (features/store/storetab.py), against a
+"""Sound store (online/services/store.py) and the Store tab (features/store/storetab.py), against a
 fake store: no test goes online."""
 import io
 import json

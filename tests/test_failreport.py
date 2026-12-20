@@ -1,4 +1,4 @@
-"""The "Didn't work? Send us a report" form address (core/feedback.py micfail_url)."""
+"""The "Didn't work? Send us a report" form address (core/community/feedback.py micfail_url)."""
 from urllib.parse import parse_qs, urlsplit
 
 from soundboard import __version__

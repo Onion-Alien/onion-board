@@ -548,7 +548,7 @@ def _positive(v) -> bool:
 
 
 def achieved(ach_id: str) -> None:
-    """An achievement was earned (core/achievements.py): its id, for the next daily count.
+    """An achievement was earned (core/community/achievements.py): its id, for the next daily count.
     Ids not in its fixed list (a newer version's) are never sent."""
     if ach_id in achievements.BY_ID:
         used(ach_tag(ach_id))

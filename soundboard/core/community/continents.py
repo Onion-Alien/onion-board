@@ -1,5 +1,5 @@
 """Each country (ISO 3166 code, as the radio directory gives it) and its continent:
-Seven Seas (core/achievements.py). Antarctica has no stations, so it isn't one."""
+Seven Seas (core/community/achievements.py). Antarctica has no stations, so it isn't one."""
 
 CONTINENT: dict[str, str] = {
     **dict.fromkeys([

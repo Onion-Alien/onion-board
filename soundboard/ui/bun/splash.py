@@ -470,7 +470,7 @@ class NativeSplash:
 
     def _switch_back(self):
         """The switch interval from before, unless it was set again meanwhile: up from
-        main.py (core/earlystart.py), it was there before app.py tuned it for the audio."""
+        main.py (core/startup/earlystart.py), it was there before app.py tuned it for the audio."""
         if sys.getswitchinterval() == self._mine:
             sys.setswitchinterval(self._switch)
 

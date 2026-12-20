@@ -26,7 +26,7 @@ QUIT_SECONDS = 15.0     # how long --quit-running waits for the running one to b
 
 def take_lock() -> bool:
     """Only the lock, no Qt: True when this process takes it now (it's held until the
-    process exits). core/earlystart.py takes it this way before the loading screen, so
+    process exits). core/startup/earlystart.py takes it this way before the loading screen, so
     a second launch never shows one; claim_single_instance does the rest."""
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     k32.CreateMutexW.restype = ctypes.c_void_p

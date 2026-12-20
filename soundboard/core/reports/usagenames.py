@@ -1,4 +1,4 @@
-"""Every name the usage count (core/usage.py) may send: the tabs, the features (`FEATURES`),
+"""Every name the usage count (core/reports/usage.py) may send: the tabs, the features (`FEATURES`),
 the reasons a download or the mic effect failed, the first steps, the routes, the Improve
 box's picks and the patterns a language or Twitch login must match. `usage` re-exports
 them."""
@@ -114,9 +114,9 @@ PACKS = ("memes", "gaming", "tv-movies", "anime", "sports", "streamer", "esports
          "podcast", "halloween", "gm-starter", "other")
 # the kinds of voice server Add a voice server offers (speech/customvoices.py PRESETS)
 VOICE_SERVERS = ("kokoro", "alltalk", "openedai", "other")
-# the AI services Describe a voice offers (online/aichat.py SERVICES ids)
+# the AI services Describe a voice offers (online/services/aichat.py SERVICES ids)
 AI_SERVICES = ("openai", "anthropic", "gemini", "openrouter")
-# why Describe a voice failed (online/aichat.py AskError.kind): bad/refused key,
+# why Describe a voice failed (online/services/aichat.py AskError.kind): bad/refused key,
 # rate limit, 5xx, other HTTP status, connection error, offline/switch off,
 # unreadable or empty reply, or an unexpected error
 VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad-reply",
@@ -443,7 +443,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # a preset of your own changed, then its Update or Reset (never its name)
             "live-mine-updated", "live-mine-reset",
             # Settings > Achievements: one earned (achieved(): its id, from the fixed list in
-            # core/achievements.py), the filters used; pop-ups or their chime on
+            # core/community/achievements.py), the filters used; pop-ups or their chime on
             # (features_now)
             *(f"ach-{a.id.replace('_', '-')}" for a in achievements.ALL),   # (ach_tag)
             "achievements-filter",

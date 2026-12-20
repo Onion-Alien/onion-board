@@ -1,4 +1,4 @@
-"""core/earlystart.py: the loading screen from main.py, before app.py's heavy imports,
+"""core/startup/earlystart.py: the loading screen from main.py, before app.py's heavy imports,
 and only in the copy that's going to run."""
 from __future__ import annotations
 

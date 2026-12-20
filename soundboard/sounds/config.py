@@ -545,7 +545,7 @@ class Config:
     # now): kept so a config saved here still tells those versions chat was dealt with
     chat_rules: int = 0
     # fetch newer yt-dlp versions by itself: on, since YouTube soon refuses an old one, but
-    # only approved ones that are 3 days old (online/ytupdate.py). A new name, so configs
+    # only approved ones that are 3 days old (online/youtube/ytupdate.py). A new name, so configs
     # saved while it defaulted to off (ytdlp_auto_optin) get it on too
     ytdlp_auto: bool = True
     latency: str = "low"              # audio buffering: 'low' | 'high' (safer on flaky devices)
