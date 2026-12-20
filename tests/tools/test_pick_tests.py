@@ -131,13 +131,16 @@ def test_times_come_from_the_runs_junit_reports(tmp_path):
         '<testcase classname="tests.test_a" name="test_x" time="1.25"/>'
         '<testcase classname="tests.test_a.TestIt" name="test_y" time="0.5"/>'
         '<testcase classname="tests.test_b" name="test_z[1]" time="2"/>'
+        '<testcase classname="tests.ui.test_c.TestIt" name="test_w" time="3"/>'
         '</testsuite></testsuites>', encoding="utf-8")
     reports = sorted(tmp_path.rglob("*.xml"))
     assert pick_tests.refresh_times(reports) == {"tests/test_a.py": 1.8,
-                                                 "tests/test_b.py": 2.0}
+                                                 "tests/test_b.py": 2.0,
+                                                 "tests/ui/test_c.py": 3.0}
     assert pick_tests.case_times(reports) == {"tests/test_a.py::test_x": 1.25,
                                               "tests/test_a.py::TestIt::test_y": 0.5,
-                                              "tests/test_b.py::test_z[1]": 2.0}
+                                              "tests/test_b.py::test_z[1]": 2.0,
+                                              "tests/ui/test_c.py::TestIt::test_w": 3.0}
 
 
 def test_quick_splits_the_jobs_by_what_is_left_without_the_slow_tests(tmp_path,
@@ -157,7 +160,7 @@ def test_the_slow_list_names_pytest_ids_of_slow_tests():
     import json
     slow = json.loads(pick_tests.SLOW.read_text(encoding="utf-8"))
     assert slow and min(slow.values()) >= pick_tests.SLOW_S
-    assert all(t.startswith("tests/test_") and ".py::" in t for t in slow)
+    assert all(t.startswith("tests/") and "/test_" in t and ".py::" in t for t in slow)
 
 
 def test_shards_caps_the_number_of_jobs(capsys):
