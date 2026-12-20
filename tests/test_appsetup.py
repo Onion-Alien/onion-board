@@ -1,5 +1,5 @@
-"""Set up for the app you're using (soundboard.features.setup.appsetup): the rules, and the bar in the
-real MainWindow (offscreen). Nothing is really listened to: the detectors are stubs."""
+"""Set up for the app you're using (soundboard.features.setup.appsetup): the rules, and the
+bar in the real MainWindow (offscreen). Nothing is really listened to: the detectors are stubs."""
 import pytest
 
 from soundboard.features.setup import appsetup

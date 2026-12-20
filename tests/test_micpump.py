@@ -1010,7 +1010,7 @@ def test_without_a_pump_python_never_writes_the_ring(ring_file, caplog):
                            lead_s=0.03)
     w = dm.RingWriter(ring_file)
     try:
-        with caplog.at_level(logging.WARNING, logger="soundboard"):
+        with caplog.at_level(logging.WARNING, logger="engine"):
             s.start()
             for k in range(6):
                 publish(w, sine(k * B, B))

@@ -7,16 +7,19 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / "soundboard"
+APP = [p for top in ("engine", "soundboard") for p in (ROOT / top).rglob("*.py")]
 MESSAGE = "audio maths lives in engine/native/ (C++); don't add Python DSP"
 
 # modules and folders that held the Python audio maths
 GONE = [
-    "audio/livefx.py",
-    "audio/reference",
-    "voicefx/stereopitch.py",
-    "voicefx/stereoparts.py",
-    "../tests/numpyfilters.py",   # the tests' numpy stand-ins for the C++ filters
+    "soundboard/audio",   # (the engine's old place)
+    "soundboard/voicefx",
+    "engine/dsp/livefx.py",
+    "engine/dsp/reference",
+    "engine/playback/reference",
+    "engine/dsp/voicefx/stereopitch.py",
+    "engine/dsp/voicefx/stereoparts.py",
+    "tests/numpyfilters.py",   # the tests' numpy stand-ins for the C++ filters
 ]
 # names that only the Python audio maths had
 NAMES = re.compile(r"\b(livefx|LivePitch|stereopitch|stereoparts|mixlegacy|enginelegacy|"
@@ -24,13 +27,13 @@ NAMES = re.compile(r"\b(livefx|LivePitch|stereopitch|stereoparts|mixlegacy|engin
 
 
 def test_the_python_audio_maths_stays_gone():
-    back = [p for p in GONE if (APP / p).exists()]
+    back = [p for p in GONE if (ROOT / p).exists()]
     assert not back, f"{MESSAGE}: {back}"
 
 
 def test_nothing_in_the_app_names_it():
     hits = []
-    for path in APP.rglob("*.py"):
+    for path in APP:
         for k, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if NAMES.search(line):
                 hits.append(f"{path.relative_to(ROOT)}:{k}")
@@ -38,8 +41,8 @@ def test_nothing_in_the_app_names_it():
 
 
 def test_no_new_python_engine_or_effect_module():
-    """No module under soundboard/audio named like a Python twin of the C++ (a new
+    """No module under engine/ named like a Python twin of the C++ (a new
     *legacy / reference module)."""
-    odd = [str(p.relative_to(ROOT)) for p in (APP / "audio").rglob("*.py")
+    odd = [str(p.relative_to(ROOT)) for p in (ROOT / "engine").rglob("*.py")
            if re.search(r"legacy|reference", p.stem + "/" + p.parent.name)]
     assert not odd, f"{MESSAGE}: {odd}"

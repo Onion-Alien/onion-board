@@ -14,15 +14,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "soundboard"
+TOPS = ("engine", "soundboard")
+SRC = [p for top in TOPS for p in (ROOT / top).rglob("*.py")]
 
 # run in a fresh Python: importing everything at once mustn't depend on what other
 # tests have loaded or faked, and must leave this test process as it was
 IMPORT_ALL = r"""
 import importlib, pkgutil, sys, traceback
-import soundboard
+import engine, soundboard
 bad = []
-for m in pkgutil.walk_packages(soundboard.__path__, "soundboard."):
+for m in (*pkgutil.walk_packages(engine.__path__, "engine."),
+          *pkgutil.walk_packages(soundboard.__path__, "soundboard.")):
     if m.name.endswith(".__main__"):   # importing it starts the app
         continue
     try:
@@ -35,9 +37,9 @@ sys.exit(1 if bad else 0)
 
 
 def modules() -> set[str]:
-    """Every importable module and package name under soundboard/."""
+    """Every importable module and package name under engine/ and soundboard/."""
     out = set()
-    for p in SRC.rglob("*.py"):
+    for p in SRC:
         parts = p.relative_to(ROOT).with_suffix("").parts
         if "__pycache__" in parts:
             continue
@@ -55,7 +57,7 @@ def test_every_module_imports(tmp_path):
 
 
 # a module path in quotes, as code and tests write it
-QUOTED = re.compile(r"""["'](soundboard(?:\.[a-z_][a-z0-9_]*)+)["']""")
+QUOTED = re.compile(r"""["']((?:engine|soundboard)(?:\.[a-z_][a-z0-9_]*)+)["']""")
 # names that aren't module paths: logger names, and the made-up modules tests fake
 NOT_PATHS = re.compile(r"getLogger\(|types\.ModuleType\(|Half\(")
 MADE_UP = {"soundboard.needsnumpy", "soundboard.ui.window"}
@@ -63,7 +65,7 @@ MADE_UP = {"soundboard.needsnumpy", "soundboard.ui.window"}
 
 def test_module_paths_in_strings_exist():
     known = modules()
-    files = [*SRC.rglob("*.py"), *(ROOT / "tests").rglob("*.py"),
+    files = [*SRC, *(ROOT / "tests").rglob("*.py"),
              *(ROOT / "scripts").rglob("*.py"), ROOT / "main.py",
              ROOT / "build.ps1", *ROOT.glob("*.spec")]
     stale = []

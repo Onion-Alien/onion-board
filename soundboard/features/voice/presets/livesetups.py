@@ -1,5 +1,5 @@
-"""My voice combos in Live controls: a voice setup (soundboard.voices.voicesetups) on every sound, on
-the radio or on the programs the Apps tab sends.
+"""My voice combos in Live controls: a voice setup (soundboard.voices.voicesetups) on every
+sound, on the radio or on the programs the Apps tab sends.
 
 Its voice changer part is live, so it's on at once. Its AI voice takes a while:
 

@@ -115,12 +115,12 @@ def test_main_dry_run_deletes_nothing(tmp_path, monkeypatch, capsys):
 
 
 def test_every_qt_module_the_app_imports_is_kept():
-    """A PySide6 module imported anywhere in soundboard/ but missing from KEEP_MODULES
+    """A PySide6 module imported anywhere in the app but missing from KEEP_MODULES
     is deleted from the build, and the frozen app can't start (the video window's
     QtMultimediaWidgets once failed the build's self-test this way)."""
     import re
     used = set()
-    for f in (ROOT / "soundboard").rglob("*.py"):
+    for f in [*(ROOT / "engine").rglob("*.py"), *(ROOT / "soundboard").rglob("*.py")]:
         used |= set(re.findall(r"PySide6\.(Qt\w+)", f.read_text(encoding="utf-8")))
     assert used - pb.KEEP_MODULES == set()
 
@@ -137,7 +137,7 @@ def test_the_app_never_imports_a_module_the_build_leaves_out():
                               (root / "build.ps1").read_text(encoding="utf-8")))
     assert "scipy.signal" in excluded
     bad = []
-    for path in (root / "soundboard").rglob("*.py"):
+    for path in [*(root / "engine").rglob("*.py"), *(root / "soundboard").rglob("*.py")]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = ([a.name for a in node.names] if isinstance(node, ast.Import)
                      else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])

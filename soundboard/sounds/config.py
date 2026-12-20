@@ -559,8 +559,8 @@ class Config:
     tips_on: bool = True
     tips_seen: list = field(default_factory=list)
     tip_day: str = ""
-    # set up for the app you're using (soundboard.features.setup.appsetup): ask, apps {exe: simple mode},
-    # never [exe]. Older versions keep it untouched
+    # set up for the app you're using (soundboard.features.setup.appsetup): ask,
+    # apps {exe: simple mode}, never [exe]. Older versions keep it untouched
     app_setup: dict = field(default_factory=dict)
     voice_fx: dict = field(default_factory=dict)   # voice changer (see ui.voicepanel)
     speech: dict = field(default_factory=dict)     # text-to-speech / live voice settings

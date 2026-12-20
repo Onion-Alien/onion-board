@@ -281,7 +281,7 @@ def test_modules_imported_before_the_language_is_picked_translate_on_use():
     for n in early:
         if isinstance(n, ast.Import):
             wanted.update(a.name for a in n.names)
-        elif n.module and n.module.split(".")[0] == "soundboard":
+        elif n.module and n.module.split(".")[0] in ("engine", "soundboard"):
             wanted.add(n.module)
             wanted.update(f"{n.module}.{a.name}" for a in n.names)   # maybe submodules
     code = ("import importlib, sys\n"
@@ -291,7 +291,8 @@ def test_modules_imported_before_the_language_is_picked_translate_on_use():
             "    except ImportError:\n"
             "        pass   # a name imported from a module, not a submodule\n"
             "print(' '.join(sorted(n for n, m in sys.modules.items()\n"
-            "    if n.split('.')[0] == 'soundboard' and getattr(m, '__file__', None))))\n")
+            "    if n.split('.')[0] in ('engine', 'soundboard')\n"
+            "    and getattr(m, '__file__', None))))\n")
     env = dict(os.environ, PYTHONPATH=str(root), QT_QPA_PLATFORM="offscreen")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                          cwd=root, env=env, timeout=120)

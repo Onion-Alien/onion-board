@@ -83,8 +83,8 @@ def test_the_caches_together_stay_under_a_gigabyte():
 def test_process_working_set_is_never_forced_out():
     # Covers deferred startup callbacks as well as tray and manual/scheduled cleanup.
     from pathlib import Path
-    package = Path(__file__).resolve().parents[1] / "soundboard"
-    for path in package.rglob("*.py"):
+    root = Path(__file__).resolve().parents[1]
+    for path in [*(root / "engine").rglob("*.py"), *(root / "soundboard").rglob("*.py")]:
         source = path.read_text(encoding="utf-8")
         for api in ("SetProcessWorkingSetSize", "EmptyWorkingSet"):
             assert api not in source, path

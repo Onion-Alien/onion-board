@@ -790,7 +790,7 @@ def test_a_voice_on_the_sounds_with_python_only_effects_plays_without_it(monkeyp
     e.play("pad", tone(), 1.0)
     monkeypatch.setattr(vnative, "all_native", lambda effects: False)
     e.set_sound_voice(sound_voice_spec("Deep voice"))
-    with caplog.at_level(logging.WARNING, logger="soundboard"):
+    with caplog.at_level(logging.WARNING, logger="engine"):
         for _ in range(3):
             assert not block(e, "mon").any()
     assert e.native.heard(HEAR)
@@ -1461,7 +1461,7 @@ def test_the_radio_programs_and_mic_go_into_the_lanes_rings():
 
 def test_a_program_past_the_rings_isnt_heard_and_the_rest_play_on(caplog):
     e = engine_native()
-    with caplog.at_level(logging.WARNING, logger="soundboard"):
+    with caplog.at_level(logging.WARNING, logger="engine"):
         for k in range(nativeengine.MAX_AUX + 1):
             e.feed_aux(e.add_aux(k), tone(0.01))
         e.feed_aux(e.aux[-1], tone(0.01))
@@ -1543,7 +1543,7 @@ def test_a_lane_that_raises_is_silent_and_says_so_once(monkeypatch, caplog):
     def boom(out):
         raise RuntimeError("no")
     monkeypatch.setattr(e, "_native_params", boom)
-    with caplog.at_level(logging.ERROR, logger="soundboard"):
+    with caplog.at_level(logging.ERROR, logger="engine"):
         for _ in range(3):
             assert not block(e, "mon").any() and not e.native.heard(HEAR)
     assert caplog.text.count("couldn't be set up") == 1

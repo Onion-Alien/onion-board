@@ -1,5 +1,5 @@
-"""Baking a sound's effects in C++ (bakenative, engine/native/dsp/obdsp.cpp): the keep-pitch stretch,
-every effect kind, splices with their own settings, volume lines and fades, the effects'
+"""Baking a sound's effects in C++ (bakenative, engine/native/dsp/obdsp.cpp): the keep-pitch
+stretch, every effect kind, splices with their own settings, volume lines and fades, the effects'
 tail, the gain and the clip, int16 in and out, each held to what it must give (finite,
 in range, the right length and pitch, the same twice). And the steps of a long sound's
 stream and a copied splice that moved to C++ with it."""

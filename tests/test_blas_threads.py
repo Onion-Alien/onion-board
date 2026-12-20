@@ -65,7 +65,7 @@ from ctypes import wintypes
 sys.path.insert(0, {root!r})
 import soundboard
 import numpy as np
-from engine.playback import warmup
+from engine.dsp import warmup
 
 class Counters(ctypes.Structure):
     _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [

@@ -1,5 +1,5 @@
-"""Discord's own settings wiping out sounds (soundboard.features.setup.discordcfg): the urgent bar in
-the real MainWindow (offscreen) and the Discord guide's advice on the mic vs the cable.
+"""Discord's own settings wiping out sounds (soundboard.features.setup.discordcfg): the urgent
+bar in the real MainWindow (offscreen) and the Discord guide's advice on the mic vs the cable.
 Discord isn't really read: a fake store sits in the test's own folder."""
 import threading
 import time

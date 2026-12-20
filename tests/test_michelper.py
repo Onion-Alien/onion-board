@@ -88,7 +88,9 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                56: "027651a8d17d36b4d21e573bd5c9b7a2a034a60e3e082a33901c01f249dc46a8",
                57: "7a6bb815391a7467f5cddf1f95eab1fc3bd31787bb160e76397a34f1243571c5",
                58: "14402e3247b11b9eb37a24c490a113b79a903aff6addad6f9d0033e6050a7aef",
-               59: "ec047a079fd1de44c050a121b476768bf6b5d9ec2a75e6c6ece9de85e34ea84f"}
+               # 59 again when the modules moved into engine/: only import paths and comments
+               # changed, so installed helpers needn't update (no UAC prompt)
+               59: "d13024f558798a83ad35d638efbda30d1a93a2e8e9aefaa9366200e86a0f6526"}
 
 
 def _queue():
@@ -931,7 +933,7 @@ def test_the_admin_part_runs_without_numpy():
             "from engine.mic import directmic as dm, michelper as mh\n"
             "assert dm.np is None and len(dm.new_ring_bytes()) == dm.FILE_BYTES\n"
             "assert mh.allowed(['uninstall'])\n"
-            "from engine.playback import appaudio\n"
+            "from engine.capture import appaudio\n"
             "assert appaudio.np is None and callable(appaudio.mic_is_silent)\n")
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True,
                        text=True, timeout=60)
@@ -948,10 +950,10 @@ def test_ring_bytes_match_the_layout():
 
 
 def admin_source_digest() -> str:
-    admin = (ROOT / "soundboard" / "mic" / "micadmin.py").read_text(encoding="utf-8")
-    helper = (ROOT / "soundboard" / "mic" / "michelper.py").read_text(encoding="utf-8")
-    safe = (ROOT / "soundboard" / "mic" / "safefs.py").read_text(encoding="utf-8")
-    diag = (ROOT / "soundboard" / "mic" / "micdiag.py").read_text(encoding="utf-8")
+    admin = (ROOT / "engine" / "mic" / "micadmin.py").read_text(encoding="utf-8")
+    helper = (ROOT / "engine" / "mic" / "michelper.py").read_text(encoding="utf-8")
+    safe = (ROOT / "engine" / "mic" / "safefs.py").read_text(encoding="utf-8")
+    diag = (ROOT / "engine" / "mic" / "micdiag.py").read_text(encoding="utf-8")
     text = (admin + helper + safe + diag).replace("\r\n", "\n")
     return hashlib.sha256(text.encode()).hexdigest()
 

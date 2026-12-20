@@ -1154,7 +1154,7 @@ def test_a_dll_that_wont_load_says_why_and_nothing_plays(monkeypatch, tmp_path, 
     monkeypatch.setattr(nativeengine, "_TRIED", False)
     monkeypatch.setattr(nativeengine, "_WHY", None)
     assert nativeengine.failed() is None   # (not tried yet)
-    with caplog.at_level(logging.ERROR, logger="soundboard"):
+    with caplog.at_level(logging.ERROR, logger="engine"):
         e = Engine()
     for o in ("main", "mon", "obs"):
         setattr(e, f"{o}_stream", object())
