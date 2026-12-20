@@ -18,6 +18,8 @@ none of which this app touches. This removes what the app never loads:
   never loads.
 - sounddevice's PortAudio builds for other systems (32-bit and ARM64 Windows, macOS)
   and its ASIO builds: only the plain x64 one stays
+- scipy's own OpenBLAS (20 MB): PyInstaller's hook ships it with any part of scipy, but
+  only scipy.linalg and scipy.special use it, and the build leaves those out
 
 Usage: python scripts/buildtools/prune_build.py dist/OnionBoard [--dry-run]
 Exit 1 if a kept file imports a DLL that would be missing afterwards, so a change in
@@ -93,6 +95,13 @@ def closure(roots: Iterable[Path], pool: dict[str, Path],
     return seen
 
 
+def unused_scipy_libs(app_dir: Path, imports_of: Callable[[Path], list[str]]) -> list[Path]:
+    """The DLLs of scipy.libs that no scipy file in the build links against."""
+    pool = {p.name.lower(): p for p in (app_dir / "_internal" / "scipy.libs").glob("*.dll")}
+    needed = closure((app_dir / "_internal" / "scipy").rglob("*.pyd"), pool, imports_of)
+    return [p for n, p in sorted(pool.items()) if n not in needed]
+
+
 def plan(app_dir: Path, imports_of: Callable[[Path], list[str]] = _imports_pefile
          ) -> tuple[list[Path], list[str]]:
     """(paths to delete, problems). A problem is a kept file importing a DLL that
@@ -119,6 +128,7 @@ def plan(app_dir: Path, imports_of: Callable[[Path], list[str]] = _imports_pefil
             drop.append(p)
     drop += list((qt / "translations").glob("*.qm"))
     drop += [app_dir / PORTAUDIO / n for n in DROP_PORTAUDIO if (app_dir / PORTAUDIO / n).exists()]
+    drop += unused_scipy_libs(app_dir, imports_of)
 
     # 3. DLLs nothing left behind imports
     dropped = {p.resolve() for p in drop}

@@ -59,11 +59,13 @@ if ($InstallerOnly) {
     # Manager, Properties), so it says "Onion Board" and the real version.
     & $py scripts\buildtools\version_info.py
     if ($LASTEXITCODE -ne 0) { throw "version_info.py failed" }
-    # Of scipy only scipy.fft and scipy.ndimage ship (with the linalg and special they
-    # import): the app doesn't use scipy, but Onion Watch (the Triggers tab add-on) does
-    # its FFTs with scipy.fft, and released Onion Watch up to 0.5.6 needs scipy.ndimage
-    # too: without it their Triggers tab won't load (~1 MB; keep it while anyone may be
-    # on 0.5.6). scipy's __init__ names every subpackage, so the rest is excluded by name.
+    # Of scipy only scipy.fft and scipy.ndimage ship: the app doesn't use scipy, but Onion
+    # Watch (the Triggers tab add-on) does its FFTs with scipy.fft, and released Onion
+    # Watch up to 0.5.6 needs scipy.ndimage too: without it their Triggers tab won't load
+    # (~1 MB; keep it while anyone may be on 0.5.6). scipy's __init__ names every
+    # subpackage, so the rest is excluded by name. Both import scipy.special for four
+    # small functions, and that linalg and a second OpenBLAS (11 MB of the installer):
+    # rthook_scipy.py stands in for it, and prune_build.py drops the OpenBLAS.
     # The build's .venv has the dev tools too (requirements-dev.txt), and scipy's test
     # helpers import pytest (with pluggy, pygments, colorama...), cffi's compile-only shim
     # setuptools: about 600 modules nothing runs. Neither is a runtime need of scipy or cffi;
@@ -120,6 +122,8 @@ if ($InstallerOnly) {
         --copy-metadata yt-dlp --collect-all yt_dlp_ejs `
         --collect-all curl_cffi --hidden-import yt_dlp.networking._curlcffi `
         --hidden-import scipy.fft --hidden-import scipy.ndimage `
+        --runtime-hook scripts\buildtools\rthook_scipy.py `
+        --exclude-module scipy.special --exclude-module scipy.linalg `
         --exclude-module scipy.signal `
         --exclude-module scipy.stats --exclude-module scipy.optimize `
         --exclude-module scipy.interpolate --exclude-module scipy.integrate `
