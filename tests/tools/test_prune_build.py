@@ -103,6 +103,18 @@ def test_plan_reports_a_kept_file_that_would_lose_an_import(tmp_path):
     assert problems and "opengl32sw.dll" in problems[0]
 
 
+def test_scipys_openblas_goes_only_when_nothing_of_scipy_links_to_it(tmp_path):
+    app = make_tree(tmp_path)
+    blas = app / "_internal" / "scipy.libs" / "libscipy_openblas-1.dll"
+    fft = app / "_internal" / "scipy" / "fft" / "pyduccfft.pyd"
+    for p in (blas, fft):
+        p.parent.mkdir(parents=True)
+        p.write_bytes(b"x")
+    assert blas in pb.plan(app, imports_of=fake_imports)[0]
+    links = dict(IMPORTS, **{"pyduccfft.pyd": ["libscipy_openblas-1.dll"]})
+    assert blas not in pb.plan(app, imports_of=lambda p: links.get(p.name.lower(), []))[0]
+
+
 def test_main_dry_run_deletes_nothing(tmp_path, monkeypatch, capsys):
     app = make_tree(tmp_path)
     monkeypatch.setattr(pb, "_imports_pefile", fake_imports)
@@ -145,3 +157,49 @@ def test_the_app_never_imports_a_module_the_build_leaves_out():
                 if any(name == x or name.startswith(x + ".") for x in excluded):
                     bad.append(f"{path.relative_to(root)}:{node.lineno} {name}")
     assert not bad, bad
+
+
+SCIPY_AS_BUILT = r"""
+import runpy, sys
+import numpy as np
+left_out = tuple(sys.argv[1].split(","))
+
+class LeftOut:   # what the built app does with a module build.ps1 excludes
+    def find_spec(self, name, path=None, target=None):
+        if any(name == x or name.startswith(x + ".") for x in left_out):
+            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+
+sys.meta_path.insert(0, LeftOut())
+runpy.run_path(sys.argv[2])   # the runtime hook
+import scipy.fft
+import scipy.ndimage as nd
+a = np.random.default_rng(0).standard_normal((60, 90)).astype(np.float32)
+spectrum = scipy.fft.rfft2(a, (64, 96))
+assert spectrum.dtype == np.complex64
+np.testing.assert_allclose(spectrum, np.fft.rfft2(a, (64, 96)), atol=1e-3)
+np.testing.assert_allclose(scipy.fft.irfft2(spectrum, (64, 96))[:60, :90], a, atol=1e-5)
+assert scipy.fft.next_fast_len(997, real=True) == 1000
+flat = np.full((20, 20), 3.0)
+np.testing.assert_allclose(nd.gaussian_filter(flat, 2.0, mode="nearest"), 3.0)
+np.testing.assert_allclose(nd.zoom(flat, 0.5, order=1, grid_mode=True, mode="nearest"), 3.0)
+assert nd.binary_erosion(flat > 0).sum() == 18 * 18
+np.testing.assert_allclose(nd.rotate(a, 90), np.rot90(a), atol=1e-5)   # cosdg and sindg
+used = [m for m in sys.modules if m.startswith(("scipy.linalg", "scipy.special."))]
+assert not used, used
+"""
+
+
+def test_the_scipy_parts_that_ship_work_without_the_ones_left_out():
+    """The built app has no scipy.special or scipy.linalg (11 MB of the installer), which
+    scipy.fft and scipy.ndimage import: rthook_scipy.py stands in. A scipy update that
+    needs more of them fails here, not in someone's Triggers tab."""
+    import os
+    import re
+    import subprocess
+    build = (ROOT / "build.ps1").read_text(encoding="utf-8")
+    left_out = [m for m in re.findall(r"--exclude-module\s+(\S+)", build) if m.startswith("scipy.")]
+    assert {"scipy.special", "scipy.linalg"} <= set(left_out)
+    hook = re.search(r"--runtime-hook\s+(\S+)", build).group(1).replace("\\", os.sep)
+    done = subprocess.run([sys.executable, "-c", SCIPY_AS_BUILT, ",".join(left_out),
+                           str(ROOT / hook)], capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr

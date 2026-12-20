@@ -83,7 +83,9 @@ and the download), `features/triggers/triggershost.py` (the host interface the a
 - **It can only import what the built app ships** (it has no pip): the standard
   library, numpy, soxr, PySide6's QtCore / QtGui / QtWidgets, and of scipy only
   `scipy.fft` and `scipy.ndimage` (why: the comment above the PyInstaller call in
-  `build.ps1`). The app itself never imports scipy; its filters are `engine/dsp/dsp.py`.
+  `build.ps1`; `scipy.special`, which both import, is a four-function stand-in,
+  `scripts/buildtools/rthook_scipy.py`). The app itself never imports scipy; its filters are
+  `engine/dsp/dsp.py`.
 - **Never drop a part a released Onion Watch lists in its `imports`**: everyone still
   on that version would lose the tab. `RELEASED_WATCH_IMPORTS` in
   `tests/addons/test_triggers_module.py` fails if `build.ps1` stops shipping one; add each
@@ -287,9 +289,9 @@ app at start with "The specified procedure could not be found"; it also deletes 
 ICU DLL another program on PATH slipped in, as Qt uses Windows' own; PyInstaller
 itself runs with only Windows' folders on PATH),
 `scripts\buildtools\prune_build.py` (removes the parts of Qt the app never loads — QML, 3D,
-charts, the web engine, unused image formats, translations — by walking the DLL import tables, and
-sounddevice's PortAudio builds for other systems; the build fails if a kept file would lose
-an import), `OnionBoard.exe --selftest` (the
+charts, the web engine, unused image formats, translations — by walking the DLL import tables,
+sounddevice's PortAudio builds for other systems, and scipy's own OpenBLAS, which the two parts
+of scipy that ship don't use; the build fails if a kept file would lose an import), `OnionBoard.exe --selftest` (the
 trimmed app loads Qt, Multimedia and the audio stack headless, no window
 or device), licence files,
 the add-ons in `addons\` copied into `dist\OnionBoard\modules\` (all but

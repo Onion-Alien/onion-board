@@ -322,9 +322,9 @@ def selftest() -> int:
     runs it after trimming Qt (scripts/buildtools/prune_build.py), so a missing DLL fails the
     build instead of a user's first launch. Prints OK and returns 0."""
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    # scipy.fft: the app itself doesn't use scipy, but Onion Watch's matcher does, and
-    # build.ps1 ships only that part of it
-    for mod in ("numpy", "scipy.fft", "sounddevice", "soundfile", "soxr", "yt_dlp",
+    # scipy.fft and scipy.ndimage: the app itself doesn't use scipy, but Onion Watch's
+    # matcher does, and build.ps1 ships only those parts of it
+    for mod in ("numpy", "scipy.fft", "scipy.ndimage", "sounddevice", "soundfile", "soxr", "yt_dlp",
                 # yt-dlp's browser impersonation (TikTok links): its libcurl DLL loads,
                 # and this yt-dlp accepts that curl_cffi version
                 "curl_cffi.curl", "yt_dlp.networking._curlcffi"):
