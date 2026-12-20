@@ -70,11 +70,18 @@ def private_python(module_dir: Path) -> Path:
     return module_dir / FOLDER / "python.exe"
 
 
-def _version(exe: str) -> tuple[int, int] | None:
-    """(major, minor) of the Python at ``exe`` if it starts, has venv and pip's
-    ensurepip, and (on Windows) is PLATFORM; else None."""
+def usable_venv(folder: Path) -> bool:
+    """Can an add-on's environment be updated as it is: it starts, has pip, and is one
+    the add-ons can use? Runs it: never on the UI thread."""
+    return _version(str(folder / "Scripts" / "python.exe"), needs="pip") in GOOD
+
+
+def _version(exe: str, needs: str = "venv, ensurepip") -> tuple[int, int] | None:
+    """(major, minor) of the Python at ``exe`` if it starts, has the modules it ``needs``
+    (by default, the ones to make an environment with) and (on Windows) is PLATFORM;
+    else None."""
     try:
-        p = subprocess.run([exe, "-c", "import sys, sysconfig, venv, ensurepip; "
+        p = subprocess.run([exe, "-c", f"import sys, sysconfig, {needs}; "
                                        "print(*sys.version_info[:2], sysconfig.get_platform())"],
                            capture_output=True, text=True, timeout=CHECK_TIMEOUT_S,
                            stdin=subprocess.DEVNULL,
