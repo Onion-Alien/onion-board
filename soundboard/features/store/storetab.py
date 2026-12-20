@@ -1,6 +1,6 @@
-"""The Store tab: free sounds anyone can add to their board (soundboard.online.services.store), the best
-voted first, in categories, and a way to share your own. Sounds the server brings in from
-Myinstants are links like any shared one: played and added from that site.
+"""The Store tab: free sounds anyone can add to their board (soundboard.online.services.store),
+the best voted first, in categories, and a way to share your own. Sounds the server
+brings in from Myinstants are links like any shared one: played and added from that site.
 
 Nothing goes online until the tab is first opened. Every call runs on a worker thread
 and comes back through busy.emit, so a closed tab or window never gets a late answer.

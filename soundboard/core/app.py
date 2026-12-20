@@ -340,7 +340,8 @@ def selftest() -> int:
     from soundboard.features.radio import radio  # noqa: F401
     theme.app_icon()
     QMediaPlayer()   # loads the FFmpeg multimedia plugin
-    from soundboard.online.youtube import jsengine  # YouTube's player challenge (build.ps1 bundles it)
+    # YouTube's player challenge (build.ps1 bundles it)
+    from soundboard.online.youtube import jsengine
     if getattr(sys, "frozen", False) and jsengine.bundled() is None:
         print("FAIL: the bundled QuickJS (qjs.exe) is missing or won't start",
               file=sys.stderr)

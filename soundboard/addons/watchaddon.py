@@ -43,7 +43,7 @@ MODULE_ID = "onion-watch"
 KIND = "triggers"
 LOCAL_ENV = "ONIONBOARD_ONION_WATCH_ZIP"
 MAX_SIZE = 20 << 20      # the zip is ~70 KB
-FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "addons"  # its switch in Settings > Privacy & security (soundboard.online.network.net)
 
 
 @dataclass

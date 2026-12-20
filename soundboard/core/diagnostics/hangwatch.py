@@ -153,7 +153,8 @@ class HangWatch(QObject):
             stack = "".join(ui.format()) if ui else "(no stack)"
             calling = called_name(frame) if frame else ""
             try:   # before the file window's way out: closed while stuck in it, the next
-                from soundboard.core.diagnostics import exitwatch   # start's report says where it was
+                # start's report says where it was
+                from soundboard.core.diagnostics import exitwatch
                 exitwatch.note_stuck(_own_where(ui), stuck)
             except Exception:  # noqa: BLE001 - extra detail for exitwatch only
                 pass

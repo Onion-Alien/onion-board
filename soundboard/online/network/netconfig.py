@@ -219,7 +219,8 @@ _off: frozenset[str] = frozenset()   # cfg.net_off: the features switched off
 _offline = False                     # cfg.net_offline: all of them
 _generation = 0                      # bumped by every change of the Connection setting
 _last_failure: tuple[float, str] = (0.0, "")
-_tor_gate: Callable[[float], Proxy] | None = None   # soundboard.online.network.tor: waits, then its port
+# soundboard.online.network.tor: waits, then its port
+_tor_gate: Callable[[float], Proxy] | None = None
 
 
 def mode() -> str:

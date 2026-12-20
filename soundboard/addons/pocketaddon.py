@@ -45,7 +45,7 @@ MODULE_ID = "onion-pocket"
 KIND = "remote"
 LOCAL_ENV = "ONIONBOARD_ONION_POCKET_ZIP"
 MAX_SIZE = 5 << 20       # the zip is ~40 KB
-FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "addons"  # its switch in Settings > Privacy & security (soundboard.online.network.net)
 
 
 @dataclass

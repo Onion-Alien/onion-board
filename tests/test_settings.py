@@ -425,8 +425,8 @@ def test_theme_previews_reflow_when_settings_is_resized(window, qapp):  # noqa: 
 
 def test_each_switch_writes_its_setting_and_applies_at_once(window, monkeypatch):  # noqa: F811
     """Settings > Privacy & security: one switch per feature (and per sound site),
-    saved in net_off and applied to soundboard.online.network.net straight away; sub-options grey out
-    under a switch that's off, and Offline mode hides everything under it."""
+    saved in net_off and applied to soundboard.online.network.net straight away; sub-options
+    grey out under a switch that's off, and Offline mode hides everything under it."""
     monkeypatch.setattr(window, "_save_later", lambda: None)
     monkeypatch.setattr(window.updctl, "check_updates", lambda *a, **k: None)
     d = SettingsDialog(window)

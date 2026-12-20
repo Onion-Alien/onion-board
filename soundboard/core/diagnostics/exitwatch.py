@@ -345,7 +345,8 @@ def stopped():
 # no folder in front: the separator before `soundboard` is optional
 _OWN_FILE = re.compile(r"(?:^|[\\/])(" + SOURCE_FILE + r")$")
 _NATIVE_FRAME = re.compile(r'File "(?:[^"]*[\\/])?(' + SOURCE_FILE + r')", line (\d+)')
-_HANDLER_FILES = ("soundboard/core/diagnostics/applog.py", "soundboard/core/diagnostics/exitwatch.py")
+_HANDLER_FILES = ("soundboard/core/diagnostics/applog.py",
+                  "soundboard/core/diagnostics/exitwatch.py")
 
 
 def _own_frames() -> list[str]:

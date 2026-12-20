@@ -53,7 +53,8 @@ def _frames(stack: str) -> list[str]:
     their caller."""
     frames = [f"{file.replace(chr(92), '/')}:{line}:{func}"
               for file, line, func in _OUR_FRAME.findall(stack)]
-    return [f for f in frames if not f.startswith("soundboard/core/runtime/threadnames.py:")] or frames
+    return [f for f in frames
+            if not f.startswith("soundboard/core/runtime/threadnames.py:")] or frames
 
 
 def _ours(stack: str) -> list[str]:

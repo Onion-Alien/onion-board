@@ -34,7 +34,8 @@ KEEP = 6            # versions kept in the list: older ones to fall back on
 WHEEL_HOST = "https://files.pythonhosted.org/"
 WHEEL_MAX = 30_000_000
 REPOS = {"yt-dlp": "yt-dlp/yt-dlp", "yt-dlp-ejs": "yt-dlp/ejs"}   # who must have signed
-ABOUT = ("yt-dlp versions Onion Board's Update now may install (soundboard/online/youtube/ytdl.py). "
+ABOUT = ("yt-dlp versions Onion Board's Update now may install "
+         "(soundboard/online/youtube/ytdl.py). "
          "Added by scripts/pinbump/ytdlp.py, which checks each wheel against PyPI's "
          "SHA-256 and its attestation from the yt-dlp GitHub repos; a merged PR approves "
          "a version. The app waits until a version has been on PyPI for 3 days.")

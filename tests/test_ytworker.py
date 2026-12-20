@@ -206,7 +206,8 @@ def test_a_download_that_goes_quiet_after_starting_is_stuck_sooner():
 
 def test_a_stalled_helper_download_says_it_stopped_moving(monkeypatch):
     def run(*a, **kw):
-        raise ytworker.RemoteError("soundboard.online.youtube.ytworker.Stalled", "no new data for 60 s")
+        raise ytworker.RemoteError("soundboard.online.youtube.ytworker.Stalled",
+                                   "no new data for 60 s")
     monkeypatch.setattr(ytworker, "run", run)
     with pytest.raises(ytdl.FetchError, match="stopped moving"):
         ytdl._run_helper("https://www.youtube.com/watch?v=x", {}, None)

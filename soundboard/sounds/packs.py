@@ -47,7 +47,8 @@ from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-FEATURE = "sound_packs"   # its switch in Settings > Privacy & security (soundboard.online.network.net)
+# its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "sound_packs"
 CATALOG_URL = (f"https://raw.githubusercontent.com/{updates.REPO}/main/packs/catalog.json")
 # where people share a pack: a GitHub form that asks for the link and the licence
 SHARE_URL = f"https://github.com/{updates.REPO}/issues/new?template=sound-pack.yml"

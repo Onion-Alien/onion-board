@@ -130,7 +130,8 @@ from soundboard.core.reports.usagenames import (ADDONS, ADDON_FAILS, AI_SERVICES
 
 log = logging.getLogger(__name__)
 
-FEATURE = "usage_stats"   # its switch in Settings > Privacy & security (soundboard.online.network.net)
+# its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "usage_stats"
 # the project's own server; "" sends nothing. No key: one in a public repo would stop no one,
 # so the server limits what a send can be and how many it takes (SECURITY.md).
 ENDPOINT = "https://onion-board-count.onion-alien.workers.dev/v2/events"

@@ -1,5 +1,5 @@
-"""Settings > Connection > Network activity: the list soundboard.online.network.netlog keeps of every
-connection the app makes, to check for yourself where it goes.
+"""Settings > Connection > Network activity: the list soundboard.online.network.netlog
+keeps of every connection the app makes, to check for yourself where it goes.
 
 Simple: one row per server (what it was for, why, how often, how much). Detailed: one
 row per connection (why: what you did that made it, route, result, bytes each way)

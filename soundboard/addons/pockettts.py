@@ -42,7 +42,7 @@ MODULE_ID = "pocket-tts"
 KIND = "service"
 LOCAL_ENV = "ONIONBOARD_POCKET_TTS_ZIP"
 MAX_SIZE = 200 << 20     # the zip is ~90 MB, almost all model
-FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "addons"  # its switch in Settings > Privacy & security (soundboard.online.network.net)
 
 
 @dataclass

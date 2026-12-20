@@ -44,8 +44,8 @@ class ConnectionPage(Page):
 
     def _connection_card(self):
         """Connection: Direct, through a proxy, or through the app's own Tor
-        (soundboard.online.network.net, soundboard.online.network.tor). Applies at once; a proxy or Tor
-        that can't be reached makes requests fail, never go direct."""
+        (soundboard.online.network.net, soundboard.online.network.tor). Applies at once; a
+        proxy or Tor that can't be reached makes requests fail, never go direct."""
         from PySide6.QtWidgets import QButtonGroup, QLineEdit, QRadioButton
 
 
@@ -294,8 +294,8 @@ class ConnectionPage(Page):
         return card
 
     def _tor_get(self, button: QPushButton, progress, done, where: str):
-        """Download Tor (soundboard.online.tools.torget) on a worker, `button` busy meanwhile: Get Tor
-        here and Update Tor on Data & quality. `progress(text)` gets how far it is,
+        """Download Tor (soundboard.online.tools.torget) on a worker, `button` busy meanwhile:
+        Get Tor here and Update Tor on Data & quality. `progress(text)` gets how far it is,
         `done(error)` an empty error when it worked; both on the UI thread."""
         import logging
 
@@ -337,7 +337,8 @@ class ConnectionPage(Page):
         threading.Thread(target=work, daemon=True, name="tor-get").start()
 
     def _activity_card(self, page):
-        """Network activity: every connection the app has made (soundboard.online.network.netlog)."""
+        """Network activity: every connection the app has made
+        (soundboard.online.network.netlog)."""
         from soundboard.features.settings.netactivity import NetActivity
         card, cv = self._card(_("Network activity"), icon="list")
         self.dlg.net_activity = NetActivity(card)

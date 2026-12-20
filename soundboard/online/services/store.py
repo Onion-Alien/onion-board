@@ -31,7 +31,8 @@ from soundboard.i18n import _, ngettext
 
 log = logging.getLogger(__name__)
 
-FEATURE = "sound_store"   # its switch in Settings > Privacy & security (soundboard.online.network.net)
+# its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "sound_store"
 BASE = "https://onion-board-store.onion-alien.workers.dev"
 AGREEMENT = "own-cc0-v1"    # the upload agreement's version (the server checks it)
 LINK_AGREEMENT = "link-v1"  # sharing a link: only the link is kept

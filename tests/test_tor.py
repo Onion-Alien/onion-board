@@ -1,4 +1,5 @@
-"""The app's own Tor (soundboard.online.network.tor) and Tor mode in soundboard.online.network.net / ytdl, without
+"""The app's own Tor (soundboard.online.network.tor) and Tor mode in
+soundboard.online.network.net / ytdl, without
 the Tor network: torrc, the control-port client against a fake control server, the
 process manager with a stand-in tor.exe (tests/faketor.py), the job object, failing
 closed before Tor is ready, YouTube's Tor blocks, and that nothing leaks around Tor.

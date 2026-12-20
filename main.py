@@ -10,12 +10,14 @@ from soundboard.win import systools  # noqa: E402  (os and ctypes only)
 systools.no_current_folder_lookup()   # before any worker below looks a program up
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--firewall-rule"]:
-    # the admin copy a remote add-on asks for (soundboard.online.network.firewall): adds its rule, no app
+    # the admin copy a remote add-on asks for (soundboard.online.network.firewall): adds its
+    # rule, no app
     from soundboard.online.network.firewall import cli
     sys.exit(cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--uninstall-cleanup"]:
-    # the uninstaller's tidy-up of what's outside the app's folder (soundboard.core.upkeep.uninstallclean)
+    # the uninstaller's tidy-up of what's outside the app's folder
+    # (soundboard.core.upkeep.uninstallclean)
     from soundboard.core.upkeep.uninstallclean import cli as uninstall_cleanup_cli
     sys.exit(uninstall_cleanup_cli(sys.argv[2:]))
 
@@ -25,7 +27,8 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--direct-mic"]:
     sys.exit(direct_mic_cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--ytdl-worker"]:
-    # the app's helper that runs yt-dlp's searches and downloads (soundboard.online.youtube.ytworker)
+    # the app's helper that runs yt-dlp's searches and downloads
+    # (soundboard.online.youtube.ytworker)
     from soundboard.online.youtube.ytworker import child_main
     sys.exit(child_main())
 

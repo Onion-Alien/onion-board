@@ -83,7 +83,8 @@ _PART_MAX_AGE = 7 * 86400
 _transfer_locks = weakref.WeakValueDictionary()
 _transfer_guard = threading.Lock()
 SHA_RE = re.compile(r"[0-9a-f]{64}")
-FEATURE = "app_update"   # its switch in Settings > Privacy & security (soundboard.online.network.net)
+# its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "app_update"
 # set by check(): the newest release is still settling, ask again in this many seconds
 # (the app's own timer only asks every EVERY_S); 0 = nothing to ask again for
 recheck_s = 0.0

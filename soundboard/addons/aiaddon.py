@@ -44,7 +44,7 @@ MODULE_ID = "ai-voices"
 KIND = "service"
 LOCAL_ENV = "ONIONBOARD_AI_VOICES_ZIP"
 MAX_SIZE = 150 << 20     # the zip is ~40 MB, almost all voice model
-FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.network.net)
+FEATURE = "addons"  # its switch in Settings > Privacy & security (soundboard.online.network.net)
 
 
 @dataclass

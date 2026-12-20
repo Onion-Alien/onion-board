@@ -1,4 +1,5 @@
-"""The JavaScript engine yt-dlp gets for YouTube's player challenge (soundboard.online.youtube.jsengine)."""
+"""The JavaScript engine yt-dlp gets for YouTube's player challenge
+(soundboard.online.youtube.jsengine)."""
 from __future__ import annotations
 
 import pytest

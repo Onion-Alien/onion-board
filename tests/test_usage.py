@@ -2084,7 +2084,8 @@ def test_an_error_with_no_traceback_still_says_its_type(tmp_path):
     from that, never its message."""
     f = tmp_path / "crash-x.txt"
     f.write_text("Onion Board crash report\nVersion:  1.9.8\n\nError\n-----\n"
-                 "soundboard.core.diagnostics.errors.BackupError: C private words\n", encoding="utf-8")
+                 "soundboard.core.diagnostics.errors.BackupError: C private words\n",
+                 encoding="utf-8")
     assert name(usage._report_event(f)) == "error/1.9.8/BackupError"
 
 

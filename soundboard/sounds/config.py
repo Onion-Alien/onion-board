@@ -538,8 +538,8 @@ class Config:
     # Settings > Tabs: the tabs switched off ("radio", "apps", "triggers", "voice"), gone
     # from the window and never built (a new user starts with BASIC_TABS_OFF)
     tabs_off: list[str] = field(default_factory=list)
-    # the Store tab's random id for this install (soundboard.online.services.store: one vote per sound);
-    # "" until the store is first used
+    # the Store tab's random id for this install (soundboard.online.services.store: one vote
+    # per sound); "" until the store is first used
     store_id: str = ""
     # the Chat tab's rules version this user accepted, from 2.3.0 and 2.3.1 (the tab is gone
     # now): kept so a config saved here still tells those versions chat was dealt with
@@ -591,7 +591,8 @@ class Config:
     tray: bool = True                 # closing the window keeps the app in the tray
     close_asked: bool = False         # the first ✕ asked "keep running or close fully?"
     autostart_hidden: bool = True     # started with Windows: straight to the tray
-    # look at GitHub Releases for a newer version, at most every 6 hours (soundboard.core.upkeep.updates).
+    # look at GitHub Releases for a newer version, at most every 6 hours
+    # (soundboard.core.upkeep.updates).
     # Was the opt-in update_check_optin, off by default: renamed so every config starts on
     update_check: bool = True
     update_checked: float = 0.0       # time.time() of the last check
@@ -605,9 +606,9 @@ class Config:
     # the newest version whose What's new (whatsnew.py) was shown; a first start has
     # nothing to catch up on, a config without it is from an older version
     whats_new_seen: str = __version__
-    # invites (soundboard.core.community.invite): invite_name is no longer set (it was the name on the
-    # About page's invite links, kept so old settings load); invited_by is who invited them
-    # (from the installer, greeted once on the first start)
+    # invites (soundboard.core.community.invite): invite_name is no longer set (it was the
+    # name on the About page's invite links, kept so old settings load); invited_by is who
+    # invited them (from the installer, greeted once on the first start)
     invite_name: str = ""
     invited_by: str = ""
     # the version that last moved an older mic part on by itself (ui: _auto_mic_update),
@@ -674,7 +675,8 @@ class Config:
     net_offline: bool = False
     # Network activity's "Keep a history" (soundboard.online.network.netlog.keep): off = memory only
     netlog_keep: bool = False
-    # "Keep an app log" (soundboard.core.diagnostics.applog.keep): off = onionboard.log isn't written
+    # "Keep an app log" (soundboard.core.diagnostics.applog.keep): off = onionboard.log isn't
+    # written
     app_log: bool = True
     # "Hide that I'm using Tor": "" (off), "snowflake" or "obfs4" bridges
     tor_bridges: str = ""
@@ -704,9 +706,9 @@ class Config:
     stats_plays: int = 0
     # seconds the app was open since the last daily count (usage.open_tick)
     stats_open_s: float = 0.0
-    # *Enjoying Onion Board?* (soundboard.core.community.enjoy): things done in all, times shown, the
-    # total and time when last shown, words sent (never again); "done" once shown and the
-    # per-date counts are what older versions read and wrote
+    # *Enjoying Onion Board?* (soundboard.core.community.enjoy): things done in all, times
+    # shown, the total and time when last shown, words sent (never again); "done" once shown
+    # and the per-date counts are what older versions read and wrote
     enjoy_total: int = 0
     enjoy_asks: int = 0
     enjoy_at: int = 0
@@ -724,8 +726,8 @@ class Config:
     stats_events: list[dict] = field(default_factory=list)   # one-off events waiting to be sent
     # an observed FFmpeg startup/get failure awaiting a verified working copy
     stats_ffmpeg_failed: bool = False
-    # Settings > Achievements' counts, sets and what's earned (soundboard.core.community.achievements):
-    # this PC's own, never sent or exported
+    # Settings > Achievements' counts, sets and what's earned
+    # (soundboard.core.community.achievements): this PC's own, never sent or exported
     achievements: dict = field(default_factory=dict)
     # Settings > Achievements: the "Achievement unlocked" pop-up, and its chime (both
     # off unless turned on)
