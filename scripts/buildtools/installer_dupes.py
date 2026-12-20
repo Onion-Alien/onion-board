@@ -28,7 +28,7 @@ from collections import defaultdict
 from pathlib import Path, PureWindowsPath
 
 EXE = "OnionBoard.exe"
-SOURCE = r"..\dist\OnionBoard"   # as the .iss names the app folder
+SOURCE = r"..\..\dist\OnionBoard"   # as the .iss names the app folder
 
 
 def is_early(rel: PureWindowsPath) -> bool:
