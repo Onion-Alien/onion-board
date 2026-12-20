@@ -7,6 +7,7 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenu, QPushButton,
                                QVBoxLayout, QWidget, QWidgetAction)
 
+from soundboard.ui.rail.tabinfo import PITCH
 from soundboard.ui.kit import fit
 from soundboard.ui.kit import theme
 from soundboard.i18n import _
@@ -17,22 +18,6 @@ CARD_W = 500   # (wide enough that most blurbs take two lines: the menu stays sh
 ICON = 34
 GAP = 8   # px between the + More tabs button and its menu, beside it
 
-# what each tab is good for, said to sell it (the tab's own tooltip is the plain one)
-PITCH = {
-    "autoplay": _("Play sounds on a schedule or after an event."),
-    "radio": _("Thousands of live stations from all over the world. Listen yourself, or "
-               "send one into the call for everyone."),
-    "apps": _("Share Spotify, a video or a game's sound with your friends, kept apart "
-              "from your own."),
-    "triggers": _("Plays a sound by itself when something shows up in your game: a YOU "
-                  "DIED, a kill, a queue popping."),
-    "voice": _("Change your voice live: robots, monsters, other languages, or let it "
-               "speak what you type."),
-    "store": _("Free sounds and voices other players shared and voted on. Add one in a "
-               "click, or share your own."),
-    "pocket": _("Your pads on your phone: scan a code and tap a pad on the phone to play "
-                "it here. Nothing to install on the phone."),
-}
 
 
 # the menu's groups, in order, each with its tabs

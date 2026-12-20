@@ -13,7 +13,7 @@ from soundboard.ui.window import taboff
 from soundboard.features.apps.appspanel import AppsTab
 from soundboard.features.radio.radiopanel import RadioTab
 from soundboard.features.store.storetab import StoreTab
-from soundboard.ui.window.tabcontrol import TAB_INDEX, TABS
+from soundboard.ui.rail.tabinfo import TAB_INDEX, TABS
 from soundboard.features.triggers.triggerstab import TriggersTab
 from soundboard.features.autoplay.tab import AutoplayTab
 from soundboard.features.pocket.pockettab import PocketTab
@@ -21,6 +21,14 @@ from soundboard.features.voice.voicepanel import VoicePanel
 
 REAL = {"radio": RadioTab, "apps": AppsTab, "triggers": TriggersTab, "voice": VoicePanel,
         "store": StoreTab, "pocket": PocketTab, "autoplay": AutoplayTab}
+
+
+def test_saved_tab_numbers_keep_their_original_meaning():
+    # Config.tab stores an integer even when the user reorders the rail.
+    saved = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay")
+    for index, key in enumerate(saved):
+        assert TAB_INDEX[key] == index
+
 
 
 @pytest.fixture
@@ -594,8 +602,9 @@ def test_more_tabs_counts_opened_added_and_closed(window, qapp, monkeypatch):
 
 def test_more_tabs_cards_all_say_what_the_tab_is_for():
     """Every tab that can be hidden has its + More tabs card text (Community had none)."""
-    from soundboard.ui.window import moretabs, taboff
-    assert set(moretabs.PITCH) == set(taboff.KEYS)
+    from soundboard.ui.rail import tabinfo
+    from soundboard.ui.window import taboff
+    assert set(tabinfo.PITCH) == set(taboff.KEYS)
 
 
 def test_more_tabs_menu_opens_clear_of_its_button(window, qapp):

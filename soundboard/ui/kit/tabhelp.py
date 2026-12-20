@@ -7,7 +7,7 @@ from soundboard.ui.kit.modalframe import InfoCard
 
 
 def tab_card(key: str) -> tuple[str, list[tuple[str, str, str]]] | None:
-    """The About this tab card of tab `key` (tabcontrol.TAB_KEYS): its subtitle and its
+    """The About this tab card of tab `key` (tabinfo.TAB_KEYS): its subtitle and its
     points, (icon, bold line, quieter line). None for a tab without one."""
     cards = {
         "sounds": (_("Your sound buttons, ready to play."), [
@@ -88,7 +88,7 @@ class TabHelpPopup(InfoCard):
     """A help card with a mascot: Escape, the ✕, Got it or a click outside closes it, and
     the focus goes back to what opened it.
 
-    With `key` (a tab, tabcontrol.TAB_KEYS) it shows that tab's subtitle and points
+    With `key` (a tab, tabinfo.TAB_KEYS) it shows that tab's subtitle and points
     (tab_card); otherwise `text` is its one paragraph (`body`; set its format to rich
     text for bold words). `owl`: Hoot instead of Bun (the Triggers tab's)."""
 

@@ -149,7 +149,7 @@ class WindowTabs(WindowParts):
         if key == "autoplay":
             from soundboard.features.autoplay.tab import AutoplayTab, stop_message
             from soundboard.ui.window.livedot import set_tab_live
-            from soundboard.ui.window.tabcontrol import TAB_INDEX, TABS
+            from soundboard.ui.rail.tabinfo import TAB_INDEX, TABS
 
             auto = AutoplayTab(self)
             self.tab_info[key] = TABS[TAB_INDEX[key]]

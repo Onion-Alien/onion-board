@@ -28,7 +28,7 @@ from soundboard import otherboards
 from soundboard.i18n import _
 from soundboard.sounds.library import PAD_COLORS
 from soundboard.ui.kit import a11y, icons, theme
-from soundboard.ui.window.fitcontrol import SEARCH_MAX_W, SEARCH_MIN_W
+from soundboard.ui.kit.responsive import SEARCH_MAX_W, SEARCH_MIN_W
 from soundboard.features.sounds.linkbar import LinkBar
 from soundboard.features.sounds.padbatch import PadSelection
 from soundboard.ui.kit.panel import (

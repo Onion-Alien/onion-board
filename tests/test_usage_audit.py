@@ -11,7 +11,8 @@ from PySide6.QtCore import QObject
 from soundboard.core import usage, usagenames
 from soundboard.sounds.config import Config, SoundMeta
 from soundboard.features.autoplay import model as auto_model
-from soundboard.ui.window import tabcontrol, taboff
+from soundboard.ui.rail import tabinfo
+from soundboard.ui.window import taboff
 
 
 def _capture_used(monkeypatch) -> list[str]:
@@ -26,7 +27,7 @@ def _capture_used(monkeypatch) -> list[str]:
 
 
 def test_tab_and_autoplay_constants_match_sources():
-    assert set(usage.TABS) == set(tabcontrol.TAB_KEYS)
+    assert set(usage.TABS) == set(tabinfo.TAB_KEYS)
     assert set(usagenames._TOGGLE_TABS) == set(taboff.KEYS)
     assert "added-autoplay-tab" in usage.STEPS
     assert set(usage.AUTOPLAY_WHEN) == {w[0] for w in auto_model.WHEN}

@@ -39,7 +39,7 @@ from soundboard.ui.window import invitecontrol
 from soundboard.ui.window.netcontrol import NetControl
 from soundboard.features.sounds.soundscontrol import SoundsControl
 from soundboard.features.sounds.cachecontrol import CacheControl
-from soundboard.ui.window.windowbuild import (WindowBuilder, version_text)  # noqa: F401  (settings imports it here)
+from soundboard.ui.window.windowbuild import WindowBuilder
 from soundboard.ui.window.fitcontrol import FitControl
 from soundboard.ui.player.transportcontrol import TransportControl
 from soundboard.ui.window.tickcontrol import TickControl
@@ -54,7 +54,8 @@ from soundboard.ui.window.aboutcontrol import AboutControl
 from soundboard.ui.window.enjoycontrol import EnjoyControl
 from soundboard.ui.window.themecontrol import ThemeControl
 from soundboard.features.settings.settingscontrol import SettingsControl
-from soundboard.ui.window.tabcontrol import TAB_INDEX, TabControl
+from soundboard.ui.rail.tabinfo import TAB_INDEX
+from soundboard.ui.window.tabcontrol import TabControl
 from soundboard.ui.window.statuscontrol import StatusControl
 from soundboard.features.routing.miccontrol import MicControl
 from soundboard.features.routing.routecontrol import RouteControl

@@ -4,7 +4,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 from PySide6.QtTest import QTest
 
 from soundboard.ui.window import fitcontrol
-from soundboard.ui.window.tabcontrol import TAB_KEYS
+from soundboard.ui.rail.tabinfo import TAB_KEYS
 from test_mainwindow import window  # noqa: F401
 
 

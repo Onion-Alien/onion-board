@@ -9,7 +9,6 @@ mixins it inherits: the mini player and the mixer (playerbuild.py), the Sounds p
 (soundsbuild.py) and the Setup page (setupbuild.py)."""
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QSize, Qt
@@ -29,13 +28,14 @@ from soundboard.online import net
 from soundboard.control import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
+from soundboard.ui.kit.version import version_text
 from soundboard.ui.kit.focuschain import previous_in_focus
 from soundboard.ui.rail import sidebar
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 from soundboard.features.downloads.downloadbar import DownloadBar
 from soundboard.ui.window.dropveil import DropVeil
-from soundboard.ui.window.fitcontrol import BODY_SIDE
+from soundboard.ui.kit.responsive import BODY_SIDE
 from soundboard.ui.kit.topbar import TopBar
 from soundboard.ui.window.livedot import set_tint as set_live_tint
 from soundboard.ui.bun.logowidget import LogoWidget
@@ -44,7 +44,7 @@ from soundboard.ui.player.playerbuild import PlayerBuild
 from soundboard.features.setup.setupbuild import SetupPageBuild
 from soundboard.features.sounds.soundsbuild import SoundsPageBuild
 from soundboard.ui.rail.sidebar import SideTabs
-from soundboard.ui.window.tabcontrol import TAB_INDEX, TAB_KEYS, TABS, rail_order
+from soundboard.ui.rail.tabinfo import TAB_INDEX, TAB_KEYS, TABS, rail_order
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
     SteadyTabs,
@@ -53,15 +53,6 @@ from soundboard.ui.kit.widgets import (
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
-
-
-def version_text() -> str:
-    """The version, as the title bar and header show it: "1.5.5", or "1.5.5 from
-    source" when run with Python rather than the installed app."""
-    from soundboard import __version__
-    if getattr(sys, "frozen", False):
-        return __version__
-    return _("{version} from source", version=__version__)
 
 
 class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):

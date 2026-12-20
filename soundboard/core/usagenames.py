@@ -8,7 +8,7 @@ from soundboard.core import achievements
 from soundboard.core.usagetags import DL_SITES
 
 
-# the tabs whose use is counted (tabcontrol.TAB_KEYS); anything else is never sent
+# the tabs whose use is counted (tabinfo.TAB_KEYS); anything else is never sent
 TABS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay")
 _TOGGLE_TABS = ("radio", "apps", "triggers", "voice", "store", "pocket", "autoplay")
 # the Onion Watch add-on's feature names (onionwatch/core/usage.py USED + SET_UP)

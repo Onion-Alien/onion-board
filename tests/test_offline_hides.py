@@ -8,7 +8,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 from soundboard.online import net
 from soundboard.sounds import packs
 from soundboard.features.settings.settings import SettingsDialog
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 
 
 def offline(mw, on: bool):

@@ -3,7 +3,7 @@ never again (Config.store_seen)."""
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.ui.rail import railtabs
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 
 
 def _store_button(w):

@@ -295,6 +295,7 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 | `soundboard/features/setup/cardhome.py` | one card in two places: Setup's Your mic card (`MainWindow.how_home`) moves to the top of Settings → Audio when that page shows, and home when Setup shows (not on every close: each move restyles the card) |
 | `soundboard/features/setup/cableconfirm.py` | the are-you-sure box before the virtual cable: what it means (CABLE Output in every app), and the mic as its main button |
 | `soundboard/features/setup/virtualmicbox.py` | the box when the picked mic is another app's virtual one: names the app, and use the real mic / try again / try anyway / the cable |
+| `soundboard/features/setup/micnotes.py` | Clean mic advice for setup, alerts and status messages when noise removal is available |
 | `soundboard/features/setup/appsetupcontrol.py` | set up for the app you're using, in the main window (`MainWindow.appsetctl`): noticing the voice app or game in front, the bar offering to set up for it (Yes / Not now / x, Undo), its checks once done, picking where sounds go by itself |
 | `soundboard/features/setup/setupbuild.py` | building the Setup page: its cards and the step-by-step guide (`SetupPageBuild`, a mixin `WindowBuilder` inherits) |
 | `soundboard/features/setup/discordcard.py` | Discord's card on the Setup tab (`MainWindow.discord_card`), beside Your mic: the Discord mode switch (Discord's filters off or back on, read from its files), Clean mic's switch and Turn Discord mode off when I close Onion Board |
@@ -467,7 +468,7 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 | `soundboard/ui/window/hotkeycontrol.py` | hotkeys in the main window (`MainWindow.hkctl`): registering them (per category when they follow it), what each key does pressed or let go, MIDI and instant replay, setting a sound's, a category's or an app-wide key (a combo does one thing), the keyboard menu, all hotkeys off |
 | `soundboard/ui/window/invitecontrol.py` | the "{name} invited you to Onion Board" toast on a first start, from the installer's `invited-by` note (`soundboard.core.invite`) |
 | `soundboard/ui/window/statuscontrol.py` | what the main window says about its audio (`MainWindow.statusctl`): the devices' status line and card, and the Setup tab's flow (what you hear, what others hear, the set-up buttons and which one is the main one) |
-| `soundboard/ui/window/tabcontrol.py` | the main window's tabs (`MainWindow.tabctl`): which are on and shown, switching them on and off, the More tabs menu, a tab's right-click menu, moving a tab's place, the tab keys, counting which tab was opened |
+| `soundboard/ui/window/tabcontrol.py` | the main window's tabs (`MainWindow.tabctl`): which are on and shown, switching them on and off, the More tabs menu, a tab's right-click menu, moving a tab's place, counting which tab was opened |
 | `soundboard/ui/window/themecontrol.py` | the main window's look (`MainWindow.themectl`): applying a theme, the Live colour, the background texture, the live tab's tint, the onion logo |
 | `soundboard/ui/window/tipcontrol.py` | tips and help in the main window (`MainWindow.tipctl`): a tip once things settle, Show me, tips off, a tab's About this tab, the mic tips, the Help menu |
 | `soundboard/ui/window/tickcontrol.py` | the main window's tick (`MainWindow.tickctl`): the timer that moves the meters, the now-playing time and the pads' progress, how fast it runs (fast while something moves and the window is seen, slower when quiet or hidden), waking it |
@@ -489,6 +490,7 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 
 | file | what it does |
 |---|---|
+| `soundboard/ui/rail/tabinfo.py` | stable tab keys and indices, labels, descriptions and saved rail order |
 | `soundboard/ui/rail/sidebar.py` | the tab rail down the main window's left: one icon per tab, opened out to show their names (the tab widget's own bar is hidden) |
 | `soundboard/ui/rail/railsizes.py` | the tab rail's sizes (shut, open, its buttons and icons), shared by the rail's parts |
 | `soundboard/ui/rail/railtabs.py` | the tabs on the rail: the tab widget whose own bar is hidden (`SideTabs`), a rail button per tab (`RailTab`), a tab's "New" pill |
@@ -562,6 +564,7 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 | `soundboard/ui/kit/theme.py` | the current theme (its colours from the style kit's `palettes.py` → stylesheet, also read by the painted widgets); it re-exports the logo and the style sheet text |
 | `soundboard/ui/kit/themesheet.py` | the app style sheet's text (`STYLE`, `POLISH_STYLE`, `OUTLINE_STYLE`), filled with a theme's colours by `theme.stylesheet()` |
 | `soundboard/ui/kit/indicators.py` | the pictures the style sheet draws controls with (tick, radio circle, chevrons), painted in the theme's colours and saved to the temp folder |
+| `soundboard/ui/kit/version.py` | version label for installed and source builds |
 | `soundboard/ui/kit/logo.py` | the app logo: the onion mark (a jack-o'-lantern in Halloween), `app_icon`, `logo_pixmap`, `logo_image` |
 | `soundboard/ui/kit/hotkeypick.py` | hotkey names and the key picker: the global hotkey actions (`HOTKEY_GROUPS`, `HOTKEY_ACTIONS`), how a combo reads (`pretty_key`) and the window asking for one (`HotkeyDialog`). Pads, menus, Edit sound and Settings import them from here, so none of them loads the Settings window |
 | `soundboard/ui/kit/wheelguard.py` | mouse wheel scrolls the page instead of changing sliders / dropdowns (installed per widget); the app style (`AppStyle`): snug dropdowns, and submenus that open just outside their menu |

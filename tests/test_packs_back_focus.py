@@ -7,7 +7,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 
 
 def _sounds_tab(w):

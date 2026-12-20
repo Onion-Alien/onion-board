@@ -531,7 +531,7 @@ def test_a_new_remote_key_says_made_only_once_it_is_saved(window, monkeypatch): 
 
 
 def test_about_shows_the_version_and_only_opens_pages(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.window.mainwindow import version_text
+    from soundboard.ui.kit.version import version_text
     opened = []
     monkeypatch.setattr(busy.QDesktopServices, "openUrl", lambda u: opened.append(u.toString()))
     d = SettingsDialog(window, "about")

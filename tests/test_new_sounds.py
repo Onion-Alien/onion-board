@@ -6,7 +6,7 @@ from PySide6.QtCore import QPointF
 from PySide6.QtGui import QEnterEvent
 
 from soundboard.sounds.config import SoundMeta
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
 

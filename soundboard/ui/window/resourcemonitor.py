@@ -24,6 +24,7 @@ from soundboard.ui.kit import busy, fit, icons, worker
 from soundboard.ui.kit.panel import card, hint_label, section_label, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
 from soundboard.ui.kit import art
+from soundboard.ui.rail import tabinfo
 from soundboard.ui.window import tabcontrol
 from soundboard.ui.window.controller import Controller
 
@@ -402,7 +403,7 @@ class ResourceMonitor(QWidget):
         for key in tabcontrol.LAZY:
             if key not in tabcontrol.DROPPABLE:
                 continue
-            name = tabcontrol.TABS[tabcontrol.TAB_INDEX[key]][0]
+            name = tabinfo.TABS[tabinfo.TAB_INDEX[key]][0]
             label = QLabel(name)
             button = QPushButton(_("Unload"))
             button.setObjectName("small")
@@ -472,7 +473,7 @@ class ResourceMonitor(QWidget):
 
     def _sync_tabs(self):
         mw = self._control.mw
-        names = [tabcontrol.TABS[i][0] for i, key in enumerate(tabcontrol.TAB_KEYS)
+        names = [tabinfo.TABS[i][0] for i, key in enumerate(tabinfo.TAB_KEYS)
                  if key not in tabcontrol.DROPPABLE and mw.tabctl.loaded(key)]
         self._resident.setText(QLocale().createSeparatedList(names))
         changed = False

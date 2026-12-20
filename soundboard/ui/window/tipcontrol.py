@@ -10,8 +10,8 @@ from PySide6.QtWidgets import QDialog, QWidget
 
 from soundboard.ui.kit import fit
 from soundboard.i18n import _
-from soundboard.ui.window.alertcontrol import clean_mic_note
-from soundboard.ui.window.tabcontrol import TAB_KEYS
+from soundboard.features.setup.micnotes import clean_mic_note
+from soundboard.ui.rail.tabinfo import TAB_KEYS
 from soundboard.ui.window.controller import Controller
 
 

@@ -126,7 +126,7 @@ def test_tab_help_is_a_dismissible_mascot_popup(window, qapp, monkeypatch, page)
 def test_every_tab_card_has_a_few_points_with_real_icons(qapp):
     from soundboard.ui.kit.iconshapes import SHAPES
     from soundboard.ui.kit.tabhelp import tab_card
-    from soundboard.ui.window.tabcontrol import TAB_KEYS
+    from soundboard.ui.rail.tabinfo import TAB_KEYS
 
     for key in TAB_KEYS:
         subtitle, points = tab_card(key)

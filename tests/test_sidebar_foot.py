@@ -158,12 +158,13 @@ def test_ctrl_numbers_and_ctrl_tab_move_between_tabs(window):  # noqa: F811
 def test_a_tabs_right_click_menu_sets_its_own_key_instead_of_ctrl_number(window, monkeypatch):  # noqa: F811
     """Ctrl+1... clash with pads' keys: a tab's menu gives it another key, and its
     Ctrl+number then does nothing (the pad's key plays only the pad)."""
+    from soundboard.ui.rail import tabinfo
     from soundboard.ui.window import tabcontrol
     window.show()
     QApplication.processEvents()
     tabctl = window.tabctl
     shown = tabctl._shown_buttons()
-    first, second = (tabcontrol.TAB_KEYS[b.index] for b in shown[:2])
+    first, second = (tabinfo.TAB_KEYS[b.index] for b in shown[:2])
     assert tabctl.tab_key(first) == "ctrl+1"
     menu = tabctl.tab_menu(shown[0].index)
     assert "Turn into Bun" not in [a.text() for a in menu.actions()]
@@ -342,7 +343,7 @@ def test_a_tab_switch_doesnt_lay_the_rail_out_again(window, monkeypatch):  # noq
     Setup (whose hints those are) brings it up to date, and the same words put on a
     status button again change nothing. New words still show."""
     from soundboard.ui.rail import sidebar
-    from soundboard.ui.window.tabcontrol import TAB_INDEX
+    from soundboard.ui.rail.tabinfo import TAB_INDEX
     window.resize(1200, 800)
     window.show()
     QApplication.processEvents()

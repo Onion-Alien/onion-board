@@ -15,6 +15,9 @@ from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget, QWidgetItem
 
 from soundboard.core import achievements
 from soundboard.ui.kit import responsive
+from soundboard.ui.kit.responsive import (
+    BODY_SIDE, BODY_SIDE_TIGHT, SEARCH_MAX_W, SEARCH_MIN_W, SEARCH_TIGHT_W,
+)
 from soundboard.ui.kit import toast as toastmod
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.widgets import SLIM_PAD_H, pad_height
@@ -24,18 +27,10 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-BODY_SIDE = 14         # the gap around the window's content (beside the tab rail too)...
-BODY_SIDE_TIGHT = 8    # ...and beside the rail in a narrow window
 MINI_SIZE = QSize(440, 380)   # below this the window becomes the mini player...
 MINI_PAD_ROWS = 1             # ...which has the pads above it when this many rows fit
 MINI_ONE_ROW_W = 900          # ...and its card on one row from this wide (_fit_mini_card)
 RAIL_SMALL = QSize(760, 640)  # a window narrower or shorter: the rail's minor buttons go
-SEARCH_MIN_W = 220    # the Sounds tab's search box, until the window gets narrow
-SEARCH_TIGHT_W = 130  # ...then this, until it gets very narrow
-# ...and its most: a few words go in it, so past this it's only a longer empty bar
-# (456 px at 1180x720, so normal windows are unchanged). The seek bar, the levels and
-# the drop box still follow the window: wider is useful there.
-SEARCH_MAX_W = 480
 JUMP_PX = 40   # a resize this big at once is no drag step (FitControl.jumped)
 SETTLE_MS = 400   # how long after a change the window tries again what gave way (settle)
 

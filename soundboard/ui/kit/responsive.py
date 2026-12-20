@@ -23,6 +23,15 @@ from soundboard.ui.kit import icons
 
 Step = tuple[int, str, Callable[[bool], object]]   # (priority, "w" / "h", apply(compact))
 
+BODY_SIDE = 14         # the gap around the window's content (beside the tab rail too)...
+BODY_SIDE_TIGHT = 8    # ...and beside the rail in a narrow window
+SEARCH_MIN_W = 220    # the Sounds tab's search box, until the window gets narrow
+SEARCH_TIGHT_W = 130  # ...then this, until it gets very narrow
+# ...and its most: a few words go in it, so past this it's only a longer empty bar
+# (456 px at 1180x720, so normal windows are unchanged). The seek bar, the levels and
+# the drop box still follow the window: wider is useful there.
+SEARCH_MAX_W = 480
+
 MIN_SIZE = QSize(260, 120)   # the mini player (see FitControl._refit)
 
 

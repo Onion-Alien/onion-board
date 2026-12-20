@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication
 
 from soundboard.features.sounds import ytsearch
 from soundboard.ui.window import taboff, tabcontrol
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 

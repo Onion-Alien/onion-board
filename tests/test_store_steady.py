@@ -74,7 +74,7 @@ def _fixed(win, t) -> dict:
 @pytest.mark.parametrize("width", [1920, 1700, 1100, 760, 520, 470])
 def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, monkeypatch,  # noqa: F811
                                                           width):
-    from soundboard.ui.window.tabcontrol import TAB_INDEX
+    from soundboard.ui.rail.tabinfo import TAB_INDEX
     win = main_window
     monkeypatch.setattr(store, "_request", _Store())
     win.show()
@@ -140,7 +140,7 @@ def test_nothing_jumps_while_lists_load_or_when_scrolled(main_window, qapp,  # n
     strip's cards), quick clicks, clicks while scrolled down, an empty category. The
     banner, the strip and where the list starts never move; scrolled down, the list
     stays put until the new one comes, then starts at its top."""
-    from soundboard.ui.window.tabcontrol import TAB_INDEX
+    from soundboard.ui.rail.tabinfo import TAB_INDEX
     win = main_window
     monkeypatch.setattr(store, "_request", _SlowStore())
     win.show()
@@ -214,7 +214,7 @@ def test_clicking_what_is_shown_does_nothing_and_no_card_or_chip_moves(
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
-    from soundboard.ui.window.tabcontrol import TAB_INDEX
+    from soundboard.ui.rail.tabinfo import TAB_INDEX
     win = main_window
     fake = _SlowStore()
     monkeypatch.setattr(store, "_request", fake)

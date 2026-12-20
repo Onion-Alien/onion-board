@@ -9,11 +9,11 @@ from soundboard.features.settings import settings
 from soundboard.ui.kit import theme
 from soundboard.control import winkeys
 from soundboard.features.settings import settingscontrol
-from soundboard.ui.window import fitcontrol
+from soundboard.ui.kit import responsive
 from soundboard.features.setup import cablestep, setupwizard
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.window.livedot import set_tab_live
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 
 
 @pytest.fixture
@@ -321,7 +321,7 @@ def test_the_rail_mirrors_right_to_left(qapp, win, green):
         assert bar_at() == ([rail.width() - 1] if green else [])
         win.fitctl._squeeze_rail(True)
         m = win._body_lay.contentsMargins()
-        assert (m.left(), m.right()) == (fitcontrol.BODY_SIDE, fitcontrol.BODY_SIDE_TIGHT)
+        assert (m.left(), m.right()) == (responsive.BODY_SIDE, responsive.BODY_SIDE_TIGHT)
         win.fitctl._squeeze_rail(False)
     finally:
         qapp.setLayoutDirection(Qt.LeftToRight)

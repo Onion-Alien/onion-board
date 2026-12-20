@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, cast
 from soundboard.audio import appaudio
 from soundboard.mic import directmic, discordcfg, rawmic
 from soundboard.core import updates
+from soundboard.features.setup.micnotes import clean_mic_note
 from soundboard.i18n import _
 from soundboard.core.pollthread import PollThread
 from soundboard.ui.kit import busy
@@ -50,18 +51,6 @@ DISCORD_URGENT = {
 
 # the Discord problems Clean mic does the job of: its noise removal, switched off
 NOISE = (discordcfg.ISOLATION, discordcfg.KRISP, discordcfg.SUPPRESSION)
-
-
-def clean_mic_note(rich: bool = True) -> str:
-    """The sentence after "turn its noise suppression off": Onion Board's Clean mic
-    does it instead. "" when Clean mic isn't in this copy (no RNNoise)."""
-    from soundboard.voicefx import cleanmic
-    if not cleanmic.available():
-        return ""
-    if rich:
-        return _("Onion Board's <b>Clean mic</b> (Settings → Audio) takes out the noise "
-                 "instead.")
-    return _("Onion Board's Clean mic (Settings → Audio) takes out the noise instead.")
 
 
 DISCORD_QUIT_S = 4.0   # the longest quitting waits for Discord's settings to be put back

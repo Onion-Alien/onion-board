@@ -19,9 +19,10 @@ from soundboard.sounds import library
 from soundboard.control import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.ui.window import mainwindow as main
+from soundboard.ui.kit import responsive
 from soundboard.ui.window import fitcontrol
 from soundboard.ui.window.livedot import is_tab_live
-from soundboard.ui.window.tabcontrol import TABS
+from soundboard.ui.rail.tabinfo import TABS
 from soundboard.ui.kit.wheelguard import no_wheel
 from enginemix import mix
 
@@ -1135,7 +1136,7 @@ def test_the_mini_player_keeps_the_pads_while_one_row_fits(window, qapp):
 
 def test_the_window_shows_which_version_is_running(window, monkeypatch):
     from soundboard import __version__
-    from soundboard.ui.window import mainwindow
+    from soundboard.ui.kit.version import version_text
     assert window.windowTitle() == "Onion Board"   # no version in the title bar
     # the rail: who made it and the version, no "from source"
     assert window.tagline.text() == f"by Onion Alien · v{__version__}"
@@ -1145,7 +1146,7 @@ def test_the_window_shows_which_version_is_running(window, monkeypatch):
     window.on_mic_check(False)
     assert window.windowTitle() == "Onion Board"
     monkeypatch.setattr("sys.frozen", True, raising=False)
-    assert mainwindow.version_text() == __version__     # the installed app: just the number
+    assert version_text() == __version__     # the installed app: just the number
 
 
 def test_an_empty_board_has_no_status_row(window):
@@ -1545,7 +1546,7 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
     one; the room they gave up went to the search box, so at some widths a narrower
     window had a wider box (and it shrank again a few pixels later). Swept both ways
     in 5 px steps, the box only ever gets wider with the window."""
-    from soundboard.ui.window.fitcontrol import SEARCH_MIN_W
+    from soundboard.ui.kit.responsive import SEARCH_MIN_W
     window.show()
     window.tabs.setCurrentIndex(0)
     # the idle settle (showing the window arms one) tries everything again and may
@@ -1593,7 +1594,7 @@ def test_full_screen_caps_only_the_search_box(window, qapp):
     window.tabs.setCurrentIndex(0)
     window.resize(1920, 1080)
     QTest.qWait(150)   # the window's re-fit runs on a timer
-    assert window.search.width() == fitcontrol.SEARCH_MAX_W
+    assert window.search.width() == responsive.SEARCH_MAX_W
     last = window._pad_size[1]   # Pad size: the toolbar's last control
     right = last.mapTo(window.sounds_toolbar, last.rect().topRight()).x()
     assert window.sounds_toolbar.width() - right < 40
@@ -1810,7 +1811,6 @@ def test_setup_tab_in_and_out_again_measures_once(window, size, qapp, monkeypatc
     step undone and done again, the whole window measured 40-60 times (120 ms a switch
     on a slower PC). Now each side's is kept for the window's size: the second time in
     and out it's put back as it was, measured once to check."""
-    from soundboard.ui.kit import responsive
     from conftest import process_events
     window.show()
     window.tabs.setCurrentWidget(window.sounds_page)
@@ -1972,7 +1972,7 @@ def test_add_voices_opens_in_the_middle_of_the_window(window, qapp):
     """From the + card on the left of AI voices it opened with its right edge on the
     card's, over the sidebar and half off the window."""
     from soundboard.ui.kit import fit
-    from soundboard.ui.window.tabcontrol import TAB_KEYS
+    from soundboard.ui.rail.tabinfo import TAB_KEYS
     window.resize(780, 760)   # (the offscreen screen is 800 x 800)
     window.move(10, 10)
     window.show()   # (offscreen: nothing is drawn on the screen)

@@ -1330,7 +1330,7 @@ def test_each_tab_has_an_info_button_saying_what_it_is(mic_wizard, monkeypatch):
     """Voice starts ticked, Radio, Apps and Triggers are opt-in; each ⓘ drops down
     what its tab is for (+ More tabs' words), under the ⓘ."""
     from soundboard.ui.kit import tabhelp
-    from soundboard.ui.window.moretabs import PITCH
+    from soundboard.ui.rail.tabinfo import PITCH
     w, wiz = mic_wizard
     wiz.go(wiz.switch_index)
     assert [k for k, b in wiz.tab_buttons.items() if b.isChecked()] == ["voice"]

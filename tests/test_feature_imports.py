@@ -6,26 +6,38 @@ import os
 import subprocess
 import sys
 from graphlib import TopologicalSorter
+from importlib.util import resolve_name
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "soundboard"
 
 
+def runtime_nodes(node):
+    """Skip type-only bodies and still visit their runtime else branches."""
+    if isinstance(node, ast.If) and ast.unparse(node.test) in {
+        "TYPE_CHECKING", "typing.TYPE_CHECKING",
+    }:
+        children = node.orelse
+    else:
+        yield node
+        children = ast.iter_child_nodes(node)
+    for child in children:
+        yield from runtime_nodes(child)
+
+
 def imports(path):
     """Runtime imports, including delayed imports inside methods."""
+    package = ".".join(path.parent.relative_to(ROOT).parts)
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.If) and isinstance(node.test, ast.Name):
-            if node.test.id == "TYPE_CHECKING":
-                node.body = []
-    for node in ast.walk(tree):
+    for node in runtime_nodes(tree):
         if isinstance(node, ast.Import):
             for item in node.names:
                 yield item.name
-        elif isinstance(node, ast.ImportFrom) and node.module:
+        elif isinstance(node, ast.ImportFrom):
+            module = resolve_name("." * node.level + (node.module or ""), package)
             for item in node.names:
-                yield f"{node.module}.{item.name}"
+                yield f"{module}.{item.name}"
 
 
 def test_features_have_no_runtime_import_cycles():
@@ -40,11 +52,33 @@ def test_features_have_no_runtime_import_cycles():
     graph.prepare()  # CycleError gives the chain of feature names
 
 
-def test_shared_widgets_do_not_import_features():
-    for folder in ("kit", "bun"):
-        for path in (SRC / "ui" / folder).rglob("*.py"):
+def assert_no_imports(folders, forbidden):
+    for folder in folders:
+        for path in (SRC / folder).rglob("*.py"):
             for name in imports(path):
-                assert not name.startswith("soundboard.features."), (path.name, name)
+                assert not (name + ".").startswith(forbidden), (path.relative_to(SRC), name)
+
+
+def test_features_only_use_shared_window_interfaces():
+    for path in (SRC / "features").rglob("*.py"):
+        for name in imports(path):
+            if name.startswith("soundboard.ui.window."):
+                assert name.split(".")[3] in {"controller", "taboff", "mouseback"}, (
+                    path.relative_to(SRC), name,
+                )
+
+
+def test_shared_widgets_are_independent_of_features_and_shell():
+    assert_no_imports(("ui/kit", "ui/bun"), (
+        "soundboard.features.", "soundboard.ui.window.", "soundboard.ui.player.",
+        "soundboard.ui.rail.",
+    ))
+
+
+def test_audio_and_voice_effects_are_headless():
+    assert_no_imports(("audio", "voicefx"), (
+        "PySide6.", "shiboken6.", "soundboard.ui.", "soundboard.features.",
+    ))
 
 
 def test_replay_audio_without_qt(tmp_path):

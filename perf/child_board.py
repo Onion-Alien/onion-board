@@ -786,7 +786,7 @@ class Child:
         first paint; tab_switch_ms: the switch alone (the rest is Qt drawing it)."""
         from PySide6.QtWidgets import QApplication
 
-        from soundboard.ui.window.tabcontrol import TAB_KEYS
+        from soundboard.ui.rail.tabinfo import TAB_KEYS
         w = self.w
         first, switch = {}, {}
         order = [i for i in range(w.tabs.count()) if w.tabs.isTabVisible(i) and i != 0] + [0]
@@ -1121,7 +1121,7 @@ class Child:
         self.run_for(0.3)
 
     def _tab(self, key: str):
-        from soundboard.ui.window.tabcontrol import TAB_INDEX
+        from soundboard.ui.rail.tabinfo import TAB_INDEX
         self.w.tabs.setCurrentIndex(TAB_INDEX[key])
 
     def sc_apps_tab_shown(self):
@@ -1150,7 +1150,7 @@ class Child:
     SETTLE_S = 3.0
 
     def _open_page(self, key: str) -> dict | None:
-        from soundboard.ui.window.tabcontrol import TAB_INDEX
+        from soundboard.ui.rail.tabinfo import TAB_INDEX
         w = self.w
         if w.bunctl.bun_up():   # (back from Bun mode first)
             w.bunctl.leave_bun_mode(False)

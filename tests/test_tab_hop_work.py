@@ -188,7 +188,7 @@ def test_a_fit_with_nothing_picked_doesnt_walk_the_pads(window, monkeypatch):  #
 def voices_on(window, qapp, monkeypatch, size=(1188, 655)):  # noqa: F811
     """The voice changer and an AI voice on (as test_voice_bars_fit does), on a
     window short enough that their bars go into their cards on the Voice tab."""
-    from soundboard.ui.window.tabcontrol import TAB_KEYS
+    from soundboard.ui.rail.tabinfo import TAB_KEYS
     window.resize(*size)
     window.show()
     window.tabs.setCurrentIndex(TAB_KEYS.index("voice"))

@@ -6,7 +6,7 @@ import time
 from PySide6.QtWidgets import QApplication
 
 from soundboard.ui.window import taboff
-from soundboard.ui.window.tabcontrol import TAB_INDEX
+from soundboard.ui.rail.tabinfo import TAB_INDEX
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 LAZY_TABS = True   # (test_mainwindow.window: leave them unmade)

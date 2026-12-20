@@ -298,7 +298,7 @@ class LookStep(WizardStep):
 
     def _tab_info(self, key: str):
         """A tab's ⓘ: what it's for, dropped down under the ⓘ (inside the window)."""
-        from soundboard.ui.window.moretabs import PITCH
+        from soundboard.ui.rail.tabinfo import PITCH
         # (Triggers is the owl's, as on its tab)
         self._drop_down(self.tab_infos[key], tab_names()[key], PITCH.get(key, ""),
                         owl=key == "triggers")

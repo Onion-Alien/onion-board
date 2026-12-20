@@ -29,6 +29,7 @@ from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.livedot import set_tab_live
+from soundboard.ui.rail.tabinfo import TAB_INDEX, TAB_KEYS, TABS
 from soundboard.ui.rail.railtabs import set_tab_new
 
 if TYPE_CHECKING:
@@ -39,9 +40,6 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-# The tabs, in order: each one is a thing you can play (or, last, the setup). The
-# tooltip says what it's for in a few words.
-# the tabs' keys (never translated: settings, Tabs on/off, the usage count) and labels
 # made only when first opened (a circle going round until then: taboff.TabLoading), so
 # a board that never opens them never pays for them. Voice actions can also load the panel
 # from another tab. Triggers stays ready so Onion Watch can run in the background.
@@ -67,39 +65,6 @@ DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab"}
 # any): one used now and then isn't made again every few minutes. The idle release
 # (ResourceControl.idle_release) runs this long after a tab is left or the window hidden
 DROP_AFTER_S = 600.0
-
-TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay")
-TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
-        (_("Radio"), _("Internet radio stations from around the world")),
-        (_("Apps"), _("Send another program's sound (music player, game…)")),
-        (_("Triggers"), _("Play a sound when something shows up on your screen (“YOU DIED”…)")),
-        (_("Voice"), _("Change your voice, speak another language, or use text-to-speech")),
-        (_("Setup"), _("Pick where your sounds go (Discord, games, OBS…), test it")),
-        (_("Community"), _("Sounds and voices players share, voted on by everyone: add "
-                                 "them to your board or share your own")),
-        (_("Pocket"), _("Play your pads from your phone (Onion Pocket)")),
-        (_("Autoplay"), _("Play sounds on a schedule or after an event.")))
-TAB_INDEX = {key: i for i, key in enumerate(TAB_KEYS)}
-BEFORE_SETUP = ("store", "pocket")   # last in TAB_KEYS, but on the rail before Setup
-
-
-def rail_order(saved: list[str]) -> list[str]:
-    """The tabs' keys in the rail's order: as dragged (Config.sidebar_order), any tab
-    that order doesn't have in its usual place. Store comes last in TAB_KEYS
-    (older configs keep their saved tab numbers) but sits before Setup on the rail. A key
-    no tab has any more (the old "chat") is left out."""
-    keys = [k for k in dict.fromkeys(saved) if k in TAB_INDEX]
-    for k in TAB_KEYS:
-        if k in keys:
-            continue
-        if k in BEFORE_SETUP and "setup" in keys:
-            keys.insert(keys.index("setup"), k)
-        elif k == "autoplay" and "triggers" in keys:   # (with what plays by itself)
-            keys.insert(keys.index("triggers"), k)
-        else:
-            keys.append(k)
-    return keys
-
 
 # a saved key (winkeys' names, by Windows key code) -> Qt's, for a tab's own key;
 # letters, digits, F-keys and the numpad go by their ranges (qt_keys)

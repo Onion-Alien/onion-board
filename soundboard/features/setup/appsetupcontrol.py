@@ -21,7 +21,7 @@ from soundboard import i18n
 from soundboard.audio import engine as eng
 from soundboard.i18n import _
 from soundboard.ui.kit import theme
-from soundboard.ui.window.alertcontrol import clean_mic_note
+from soundboard.features.setup.micnotes import clean_mic_note
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:

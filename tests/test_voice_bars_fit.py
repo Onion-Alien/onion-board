@@ -2,7 +2,7 @@
 the bottom of the Voice tab on every sub-tab, even at minimum window height."""
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.window.tabcontrol import TAB_KEYS
+from soundboard.ui.rail.tabinfo import TAB_KEYS
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 

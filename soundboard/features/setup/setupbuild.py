@@ -29,7 +29,7 @@ from soundboard.mic import cableremove, destination
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, busy, icons
 from soundboard.features.setup import alsosend
-from soundboard.ui.window.fitcontrol import BODY_SIDE
+from soundboard.ui.kit.responsive import BODY_SIDE
 from soundboard.ui.kit.panel import (
     EqPanel,
     Flow,
