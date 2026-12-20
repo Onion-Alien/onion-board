@@ -1,4 +1,4 @@
-"""Your own presets (audio/mypresets.py): saved under a name in Live controls or Edit
+"""Your own presets (mypresets.py): saved under a name in Live controls or Edit
 sound → Effects, and put back with one click."""
 from PySide6.QtWidgets import QApplication
 

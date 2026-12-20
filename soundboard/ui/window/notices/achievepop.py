@@ -3,7 +3,7 @@ the screen, over games and other apps, as an achievement is earned.
 
 A glossy green orb pops in, a dark rounded bar slides out of it with "Achievement
 unlocked" and "<points>G - <name>", it stays a few seconds, then folds back into the orb
-and the orb shrinks away. Its chime (audio/achievechime.py), when Settings >
+and the orb shrinks away. Its chime (achievechime.py), when Settings >
 Achievements has it on (off by default), plays in your headphones
 only. It never takes focus or clicks (a game in front keeps them). Several at once
 queue up and show one after another.

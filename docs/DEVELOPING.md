@@ -295,7 +295,7 @@ release, or to check something only the built app shows: `build.ps1`, `installer
 (including `install-vbcable.ps1`), PyInstaller hooks, `scripts\buildtools\prune_build.py`,
 `scripts\buildtools\vc_runtime.py`, `scripts\pictures\make_bunny.py` or bundled data (then
 `build.ps1 -NoInstaller` and start it once). An existing `dist\` or install is out of
-date after any change under `soundboard\`, `main.py`, `engine\native\`, `assets\`,
+date after any change under `soundboard\`, `engine\`, `main.py`, `assets\`,
 `installer\` or `modules\` (the build copies the add-ons from there); docs, tests and
 other `scripts\` never need one.
 

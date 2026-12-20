@@ -134,7 +134,7 @@ class EffectsPanel(QObject):
         prow.addWidget(QLabel(_("Preset")))
         top.addWidget(presets)
         self.preset = QComboBox()
-        self.mine: dict[str, dict] = {}   # your own presets (audio/mypresets.py)
+        self.mine: dict[str, dict] = {}   # your own presets (mypresets.py)
         self._fill_presets()
         no_wheel(self.preset)
         prow.addWidget(self.preset)

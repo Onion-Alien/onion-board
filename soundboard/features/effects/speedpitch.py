@@ -378,7 +378,7 @@ class SpeedPitchButton(QPushButton):
             v.addWidget(self._rule())
         yield
 
-        # --- your own presets (audio/mypresets.py), then a voice setup (the Voice tab's
+        # --- your own presets (mypresets.py), then a voice setup (the Voice tab's
         # My voice combos) on everything here: one grid, the names in one column
         self.setup_name = ""
         self._setup_chips: dict[str, QPushButton] = {}
@@ -906,7 +906,7 @@ class SpeedPitchButton(QPushButton):
         m.addAction(icons.icon("plus"), _("Save as a new preset"), self.save_preset)
         m.exec(self.save_preset_btn.mapToGlobal(QPoint(0, self.save_preset_btn.height())))
 
-    # ---- your own presets (audio/mypresets.py): the My presets row
+    # ---- your own presets (mypresets.py): the My presets row
     @staticmethod
     def _row_name(text: str) -> QLabel:
         """A row's name (My presets, My voice combos) on its chips' line: as tall as a

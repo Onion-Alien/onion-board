@@ -136,7 +136,7 @@ LIVE_TABS = ("sounds", "radio", "apps")
 LIVE_CONTROLS = ("speed", "pitch", "keep-pitch", "redline", "repeat", "reset",
                  *(f"fx-{k}" for k in ("bass", "treble", "muffle", "reverb", "echo", "crunch",
                                           "volume")))
-# their effect presets (audio/liveknobs.py PRESETS, as dashed words); any other is "other"
+# their effect presets (engine/dsp/liveknobs.py PRESETS, as dashed words); any other is "other"
 LIVE_PRESETS = ("nightcore", "slowed-reverb", "bass-boosted", "chipmunk", "deep-voice",
                 "underwater", "other")
 # what was done to a Voice tab recording or an Apps tab saved clip (features/apps/clipshelf.py)
