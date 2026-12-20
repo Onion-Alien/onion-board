@@ -1,5 +1,5 @@
 """Render the installer's artwork (Bun the mascot, from soundboard/ui/bun/draw/bunny.py) into
-installer/. build.ps1 runs this before compiling the installer.
+packaging/installer/. build.ps1 runs this before compiling the installer.
 
     .venv\\Scripts\\python scripts\\pictures\\make_bunny.py            # installer images
     .venv\\Scripts\\python scripts\\pictures\\make_bunny.py --preview  # also a sheet of every pose

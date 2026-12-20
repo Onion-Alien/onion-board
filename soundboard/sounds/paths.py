@@ -49,7 +49,7 @@ SOUNDS_DIR = winpath.usable_dir(_picked_sounds_dir() or default_sounds_dir())
 CACHE_DIR = winpath.usable_dir(APP_DIR / "cache")
 THUMBS_DIR = winpath.usable_dir(APP_DIR / "thumbs")   # pad pictures (sounds.boards.thumbs)
 CONFIG_PATH = APP_DIR / "config.json"
-# where install-vbcable.ps1 lives: installer/ in a source checkout, or the frozen
+# where install-vbcable.ps1 lives: packaging/installer/ in a source checkout, or the frozen
 # app's _internal folder (PyInstaller's _MEIPASS; build.ps1 bundles it at its root)
 RESOURCE_DIR = (Path(sys._MEIPASS) if hasattr(sys, "_MEIPASS")   # pyright: ignore[reportAttributeAccessIssue]
                 else Path(__file__).resolve().parents[2] / "installer")

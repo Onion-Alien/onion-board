@@ -8,8 +8,8 @@ build/
 dist/
 *.spec
 *.egg-info/
-installer/*.bmp
-installer/*.png
+packaging/installer/*.bmp
+packaging/installer/*.png
 installer/version_info.txt
 .pytest_cache/
 .ruff_cache/

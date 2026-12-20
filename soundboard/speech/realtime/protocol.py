@@ -18,7 +18,7 @@ partial {text}, final {text}, stats {...}, error {text}. The app sends: config {
 quit.
 
 Service modules ship their own copy of this file (they run in their own Python and
-can't import the app); tests/test_speech.py checks the copies still agree.
+can't import the app); tests/library/test_speech.py checks the copies still agree.
 """
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
 and taking it off, Windows' audio restarted around it, and cli, the command runner
 (plus, at the end, its SteelSeries Sonar look-ups for the app, which need no admin).
 The mic helper (michelper.py) runs a frozen copy of it: change it and
-michelper.HELPER_VERSION goes up (tests/test_michelper.py)."""
+michelper.HELPER_VERSION goes up (tests/engine/test_michelper.py)."""
 from __future__ import annotations
 
 import ctypes

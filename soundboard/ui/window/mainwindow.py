@@ -696,7 +696,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     # config that changes without Settings showing it (counts, tips, the tab shown, the
     # Voice tab's speech, what you pick and drag about on the tabs and in the levels strip)
     # or that it keeps up to date itself (app_setup_changed). A change to the rest builds a
-    # new Settings on the next click (6x an open that keeps it): tests/test_tab_hop_work.py
+    # new Settings on the next click (6x an open that keeps it): tests/ui/test_tab_hop_work.py
     # checks a whole Settings reads none of these, but for the ones named there.
     SETTINGS_PRINT_SKIP = ("sounds", "tab", "category", "tip_day", "tips_seen",
                            "update_checked", "update_auto_tried", "whats_new_seen", "load_note",

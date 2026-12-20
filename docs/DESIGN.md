@@ -534,7 +534,7 @@ These are the current reference points. Copy their structure before inventing a 
     4. **Every titled card starts its title at the same height** (the card's top
        margin is the same for all; `card()` sets it), so two cards side by side have
        their titles on one line without anyone lining them up.
-    5. **Measured on the ink, by a test**: `tests/test_card_headings.py` grabs each
+    5. **Measured on the ink, by a test**: `tests/ui/test_card_headings.py` grabs each
        Setup card and checks every part's ink centre is within 1 px of the title's
        first capital, and that side-by-side titles share a line. A new card heading
        gets added to it (or to a test like it); a heading made any other way fails
@@ -545,7 +545,7 @@ These are the current reference points. Copy their structure before inventing a 
     `Minimum` vertical size policy, so long translations push the card taller.
   - **Measure the ink.** Widget bounds lie (glyphs have side bearings and empty
     space in their box). Check a rendered grab, zoomed with guide lines, and keep a
-    test that measures the ink (`tests/test_output_rail.py::_assert_keylines`).
+    test that measures the ink (`tests/ui/test_output_rail.py::_assert_keylines`).
     Within a pixel is aligned; 2+ px is a visible defect.
 
 The screen shows **what you can do**; the explaining happens on demand. Wherever it
@@ -636,7 +636,7 @@ or macOS app? If it looks like a settings form from 2005, it isn't done.
   results' Back and Show more).
 - Status text uses `theme.set_tone(label, "ok" | "warn" | "error")`, not a colour.
 - Contrast in **every** theme: 4.5:1 for text, 3:1 for icons, bold labels and a
-  control's edge. `tests/test_every_theme.py` and `tests/test_ui_audit.py` check the
+  control's edge. `tests/ui/test_every_theme.py` and `tests/ui/test_ui_audit.py` check the
   tokens in all 31; add a case there for a new colour role.
 - A live theme switch must leave nothing in the old theme's colours: anything that
   bakes a colour in (an icon, a pixmap, a widget's own style sheet) is redrawn by
@@ -748,7 +748,7 @@ Never draw a fixed colour except a sound's own colour, the user's own highlight 
    the same colour as what's behind them, the old theme's colours left after a switch.
 7. Icons and words aligned (section 4, *Icon and text alignment*): one icon column,
    one text keyline for every line, icons on the first line's cap height? Card
-   headings from `card()` only, covered by `tests/test_card_headings.py`. Check a
+   headings from `card()` only, covered by `tests/ui/test_card_headings.py`. Check a
    zoomed grab with guide lines.
 8. Tests: the new widget's flow, and that tooltips/accessible names exist on icon
    buttons.

@@ -33,7 +33,7 @@ MAX_ITEMS = 6   # an update over several versions: the newest notes, this many r
 
 def recent() -> tuple[Note, ...]:
     """The notes from 2.0 on, newest first, in the language that's on now. Add one per
-    release (tests/test_whats_new.py checks this version has one): what a player
+    release (tests/core/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
         Note("2.15.0", _("Autoplay, and new ways to edit sounds"), (

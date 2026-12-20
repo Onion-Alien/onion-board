@@ -22,7 +22,7 @@ import sys
 log = logging.getLogger(__name__)
 
 # sounds/config.py's UI_SCALES (Settings > Appearance > Interface size), spelled out so
-# this needs nothing of the sound library; tests/test_earlystart.py keeps them the same
+# this needs nothing of the sound library; tests/core/test_earlystart.py keeps them the same
 UI_SCALES = (80, 90, 100, 110, 125, 150)
 
 _locked = False   # this copy took the single-instance lock here

@@ -8,7 +8,7 @@ Each target becomes one PNG in --out (default: a ui_shots folder in the temp fol
   settings[:page]   the whole window with Settings open on that page (e.g. settings:tabs)
   <expression>      any widget, as Python on the main window `w` (e.g. w.voice)
 
-It builds the window exactly as the tests do (tests/test_mainwindow.py's `window`
+It builds the window exactly as the tests do (tests/ui/test_mainwindow.py's `window`
 fixture: a temp settings folder, no devices, no hotkeys), by writing a throwaway test
 next to the others, running it and deleting it again. Fonts come from the system's
 font folder, so the text isn't boxes."""

@@ -52,7 +52,7 @@ from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-PACKAGE = "Gyan.FFmpeg.Essentials"   # the package the installer adds (installer/OnionBoard.iss)
+PACKAGE = "Gyan.FFmpeg.Essentials"   # the package the installer adds (packaging/installer/OnionBoard.iss)
 FEATURE = "ffmpeg_download"          # net's switch for this download
 TIMEOUT_S = 900.0                    # winget fetches about 100 MB; a stuck one is cut here
 CHECK_TIMEOUT_S = 60.0               # `ffmpeg -version` answers in well under a second,
@@ -339,7 +339,7 @@ def why_not() -> str:
 # --------------------------------------------------------------------------- winget
 
 def winget() -> str | None:
-    """winget.exe, where the installer looks for it (installer/OnionBoard.iss)."""
+    """winget.exe, where the installer looks for it (packaging/installer/OnionBoard.iss)."""
     local = os.environ.get("LOCALAPPDATA")
     if local and (Path(local) / "Microsoft" / "WindowsApps" / "winget.exe").is_file():
         return str(Path(local) / "Microsoft" / "WindowsApps" / "winget.exe")

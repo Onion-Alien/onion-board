@@ -2,7 +2,7 @@
 
 Runs the real `engine/mic/micadmin.py` code (admin_install / admin_uninstall /
 _install_endpoint / _uninstall_endpoint) against the fake registry from
-`tests/test_directmic.py`, killing it at every single registry write, and checks the
+`tests/engine/test_directmic.py`, killing it at every single registry write, and checks the
 invariants: a mic always ends up exactly as it started, one mic that won't go back
 never strands the others, and the audio-stop retry behaves. Nothing touches the PC's
 real registry, audio devices or mic.

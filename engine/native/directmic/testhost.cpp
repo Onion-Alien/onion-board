@@ -8,7 +8,7 @@
 //
 // The fake mic is a constant `mic_level` (default 0 = a silent buffer), so whatever
 // else is in the output came from the ring; or with `mic_hz`, a sine that loud
-// (mic_hz < 0: noise, frame f = noise(f) as tests/test_directmic.py computes it).
+// (mic_hz < 0: noise, frame f = noise(f) as tests/engine/test_directmic.py computes it).
 // `instances` runs that many effects on the same mic (several apps recording it), each
 // writing to out.f32, out.f32.1, out.f32.2...
 // `format`: f32 (the default), pcm16, pcm24, pcm32 (extensible PCM, as some mics' audio

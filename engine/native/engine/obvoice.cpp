@@ -9,7 +9,7 @@
 // the same glides, the same float32 / double roundings where they show, and the kernels
 // both already share (engine/native/dsp/obdsp.cpp: the compressor, echo line, reverb, chorus,
 // waveshaper, splice search, cubic read, YIN, wobble, flanger, bit crusher, vocoder, the
-// monk's buzz, de-esser and limiter). tests/test_nativevoice.py holds each to
+// monk's buzz, de-esser and limiter). tests/engine/test_nativevoice.py holds each to
 // its saved output (tests/golden/nativevoice.json).
 //
 // Two ways in: one effect at a time (ob_vfx_*: the Python effect hands its block to its

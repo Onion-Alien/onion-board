@@ -6,7 +6,7 @@
 
 Makes two files for the "voice-trainer" release:
 
-- BeatriceTrainer.zip: the trainer at the commit modules/voice-trainer/trainer.json
+- BeatriceTrainer.zip: the trainer at the commit addons/voice-trainer/trainer.json
   names (its code, licence, default config and assets: pretrained weights, the noise
   and room sounds it trains with). Its size and SHA-256 go into trainer.json, which
   the add-on's install checks the download against (train.py --download).

@@ -35,7 +35,7 @@ from soundboard.win import systools
 log = logging.getLogger("cleanup")
 
 ADMIN_PART = "--admin-part"
-APP_ID = "{6B0B6E2F-6D63-4C1B-9E0B-5B8E3C2A71D4}_is1"   # installer/OnionBoard.iss AppId
+APP_ID = "{6B0B6E2F-6D63-4C1B-9E0B-5B8E3C2A71D4}_is1"   # packaging/installer/OnionBoard.iss AppId
 UNINSTALL = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
 RUN_KEYS = (r"Software\Microsoft\Windows\CurrentVersion\Run",
             r"Software\Microsoft\Windows\CurrentVersion\RunOnce",

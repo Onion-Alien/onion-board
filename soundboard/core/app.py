@@ -678,7 +678,7 @@ def quit_running() -> int:
 
 # The one-off commands main() runs and exits; each gets the arguments after its flag.
 # Its keys must be bootmark.ONE_OFF (main.py skips the breadcrumb for those):
-# tests/test_bootmark.py checks both, so add a new one-off command here, never as its
+# tests/core/test_bootmark.py checks both, so add a new one-off command here, never as its
 # own `if` in main().
 def _discord_restore_cmd(rest):
     from soundboard.features.setup import discordtalk

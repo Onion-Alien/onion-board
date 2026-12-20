@@ -12,7 +12,7 @@ Two ways in:
 
 - A twin per effect (`attach`): VoiceChain gives each of these effects a C++ twin and runs
   the block through it instead of the Python `run()`. The twin is that `run()` step for step
-  (tests/test_nativevoice.py holds each to its Python on the same input), keeps its own state
+  (tests/engine/test_nativevoice.py holds each to its Python on the same input), keeps its own state
   and reads the effect's settings (`p`) every block, so a moved slider is heard the same way.
   Its call lets go of Python's lock while it works.
 - The mic pump's own chain (`PumpVoice`): when every effect of your voice has a twin, the

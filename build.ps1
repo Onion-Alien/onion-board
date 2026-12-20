@@ -104,8 +104,8 @@ if ($InstallerOnly) {
     & $py -m PyInstaller --noconfirm @cleanArg --windowed `
         --name OnionBoard --icon assets\onionboard.ico `
         --version-file installer\version_info.txt `
-        --manifest installer\onionboard.manifest `
-        --add-data "installer\install-vbcable.ps1;." `
+        --manifest packaging\installer\onionboard.manifest `
+        --add-data "packaging\installer\install-vbcable.ps1;." `
         --add-data "assets\onionboard.ico;." `
         --add-data "assets\art;art" `
         --add-data "assets\radio;radio" `
@@ -217,11 +217,11 @@ if (-not $iscc) {
 }
 # Files with the same bytes as another (the mic helper's own Python, mostly) go into the
 # installer once; every copy still installs where it was. Written now, so the list
-# always matches dist\ (installer\OnionBoard.iss includes it).
+# always matches dist\ (packaging\installer\OnionBoard.iss includes it).
 & $py scripts\buildtools\installer_dupes.py dist\OnionBoard build\installer
 if ($LASTEXITCODE -ne 0) { throw "installer_dupes.py failed" }
 $version = & $py -c "import soundboard; print(soundboard.__version__)"
-& $iscc /Q "/DAppVersion=$version" installer\OnionBoard.iss
+& $iscc /Q "/DAppVersion=$version" packaging\installer\OnionBoard.iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 Write-Host "Built dist\OnionBoardSetup.exe - that's the one file to give people." -ForegroundColor Green
 # The Stream Deck plugin goes on the release next to the installer (Node.js, or it skips)

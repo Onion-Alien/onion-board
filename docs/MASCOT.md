@@ -94,7 +94,7 @@ fidget: everywhere he idles (the empty board, Bun mode, the YouTube search). A s
 function of its time alone: it adds to his pose, hides the outfit pieces it moves and
 queues drawings behind him, with him (held things) or in front, on the canvas. No words
 (only "!" and "?"), so nothing to translate. Dark, the default, has his DJ act. A new theme with an outfit gets a skit in
-`bunskits.SKITS`; one without juggles. `tests/test_bunnywidget.py`
+`bunskits.SKITS`; one without juggles. `tests/bun/test_bunnywidget.py`
 plays every theme's skit through.
 
 ## Looks
@@ -118,7 +118,7 @@ current theme's look; pass `kit=bunnyfit.VANILLA` for plain Bun (installer art).
 (lightness under 0.45) his face is drawn in light lines (`bunny.FACE_LIGHT`), his eyes get a
 light rim and his tummy patch is lighter than his fur, so his face still reads. Robo-Bun
 keeps his own metal look. A sweater gives his arms sleeves in its colour
-(`bunnyfit.sleeve`). `tests/test_bunnyfit.py` checks every look names a real theme and
+(`bunnyfit.sleeve`). `tests/bun/test_bunnyfit.py` checks every look names a real theme and
 every change shows. A bit of him drawn outside `draw_bunny` (a skit's paw, the scribe's
 paw on the quill, his ears out of the build cloud) takes its colours from
 `bunny.look_colour("fur")` / `look_colour("inner")`, never `FUR` or `PINK` (plain
@@ -157,7 +157,7 @@ To add an outfit: draw the piece as a function in `bunnyfit.py` on the 100 x 120
 (head: `head_path()`, about the 68 x 56 oval centred at 50, 64; eyes at `EYES` (x 35.5 and
 64.5) on `EYE_Y` (63); ear bases at 37, 48 and 63, 48; neck about y 90), add it to `PIECES` with its layer (and to `HATS` if
 it sits on his head), list it under the theme in `OUTFITS`, then check the sheets.
-`tests/test_bunnyfit.py` checks every listed piece exists and draws.
+`tests/bun/test_bunnyfit.py` checks every listed piece exists and draws.
 
 ### Hoot wears them too
 
@@ -180,7 +180,7 @@ wings, the colour low in his eyes, his face mask and belly, the marks on his bel
 tufts (`TUFTS`: point, round, tall, swept, tiny), his beak and his toes. Keep them
 simple bold shapes, no feather lines. Dark and High Contrast are plain teal Hoot
 (`VANILLA`); `owl.look(name)` gives a theme's, `draw_owl(kit=...)` draws one.
-`tests/test_owl.py` checks every look names a real theme and every key shows.
+`tests/bun/test_owl.py` checks every look names a real theme and every key shows.
 
 A new piece drawn for Bun shows up on Hoot too: check it with
 `bun_sheet.py owls` and `bun_sheet.py owl`. Both files are in the style kit
@@ -196,7 +196,7 @@ mixed with the lines the place he sits in gives him (the empty board's "↑ Add 
 Hoot's "↓ that button!"), never the same line twice in a row, and stay up long enough to
 read (`read_secs`). A theme with no lines of its own says Dark's. A new theme gets four
 lines for Bun and three for Hoot, short enough for one bubble (a longer translation goes
-on two lines). `tests/test_mascotlines.py` checks every theme has them.
+on two lines). `tests/bun/test_mascotlines.py` checks every theme has them.
 
 **Anything that caches a picture of Bun must key it on `theme.current_name`** (his
 outfit and look), not only the accent colour: see `ScribeBunny._layer`.
@@ -204,7 +204,7 @@ outfit and look), not only the accent colour: see `ScribeBunny._layer`.
 reused until some part of him has moved `HOLD_PX` screen pixels (`SWAY` says how far
 each pose key moves him), and a frame where nothing moved isn't painted. A new pose key
 that moves him needs its entry in `SWAY` (or `_key`, for one that changes him outright),
-or he'll lag behind it; `tests/test_bunny_hold.py` checks the kept picture draws the same.
+or he'll lag behind it; `tests/bun/test_bunny_hold.py` checks the kept picture draws the same.
 
 ## Checking a change
 

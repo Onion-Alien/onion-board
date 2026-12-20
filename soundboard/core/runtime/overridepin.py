@@ -8,7 +8,7 @@ reference it never took (Sbk_GetPyOverride's error path). So one exception insid
 Qt callback, while Qt goes on to resize or show a widget it hasn't called before,
 frees that class's method while the class still lists it: the next call runs
 whatever Python put in that memory (a thread's start wrapper, on 2026-10-14) or
-crashes outright. Tests: tests/test_overridepin.py reproduces it.
+crashes outright. Tests: tests/core/test_overridepin.py reproduces it.
 
 `pin()` gives each override of a Qt method a reference count no stolen reference can
 empty. They belong to classes, which live as long as the app anyway. It's cheap

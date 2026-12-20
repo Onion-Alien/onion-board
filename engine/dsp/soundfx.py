@@ -648,7 +648,7 @@ def preview_part(x: np.ndarray, fx: dict | None, seconds: float,
 # The result is what rendering the whole array at once gave, with one exception: the
 # EQ's filters keep their memory as float32 between pieces (as they do between the
 # mic's blocks), where one call over the whole sound kept it as float64. That moves a
-# sample by at most one int16 step (tests/test_soundfx.py checks it).
+# sample by at most one int16 step (tests/engine/test_soundfx.py checks it).
 
 CHUNK = 64 * BLOCK    # frames per piece; a whole number of BLOCKs (the effects' grid)
 

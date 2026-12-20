@@ -1,7 +1,7 @@
 """The AI voices to pick from: the built-in ones and the ones you make yourself.
 
 A voice is a blend of speakers from the add-on's voice model plus a formant and a
-pitch (see modules/ai-voices/voices.json). The model holds a fixed set of speakers,
+pitch (see addons/ai-voices/voices.json). The model holds a fixed set of speakers,
 so new blends of them need no new download: the app carries the built-in list
 (BUILT_IN, the same as the add-on's voices.json) and writes it, with your own voices,
 into the installed add-on's voices.json (sync), which its helper reads. An add-on
@@ -49,7 +49,7 @@ def _v(vid, name, emoji, description, about, tags, mix, formant, pitch_hz) -> di
                               formant, pitch_hz)))
 
 
-# the same voices, in the same order, as modules/ai-voices/voices.json (a test checks)
+# the same voices, in the same order, as addons/ai-voices/voices.json (a test checks)
 BUILT_IN = [
     _v("bear", "Bear", "🐻", "A big, deep voice.",
        "A big man with a deep, heavy voice. Good for a tough guy, a boss or a gentle giant.",

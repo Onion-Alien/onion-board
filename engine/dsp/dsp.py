@@ -339,7 +339,7 @@ def matched_biquad(kind: str, f0: float, gain_db: float, rate: float,
     M. Vicanek's "Matched Second Order Digital Filters" (2016), which pins three
     frequencies; fitting all of them at least halves its worst error again. For this
     app's bands the result is within ~0.3 dB of the analog EQ everywhere
-    (tests/test_eq.py); the cookbook's bilinear designs are off by up to ~2 dB at
+    (tests/engine/test_eq.py); the cookbook's bilinear designs are off by up to ~2 dB at
     12 kHz.
 
     q is the band's width for a peak and the shelf's slope for shelves

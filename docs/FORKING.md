@@ -59,7 +59,7 @@ its own name and icon ([README *Free, and it stays free*](../README.md#license))
   `assets/art/`, the mascot pictures, the installer art, `site/favicon.*`.
 - The visible name: the app's own text and the language files (`assets/lang/`), the
   window title, the README and the site.
-- `installer/OnionBoard.iss`: give it a **new `AppId`** (otherwise it installs over and
+- `packaging/installer/OnionBoard.iss`: give it a **new `AppId`** (otherwise it installs over and
   uninstalls Onion Board), and new publisher and support URLs.
 - `streamdeck/com.onionalien.onionboard.sdPlugin`: the Stream Deck plugin ID.
 - `pyproject.toml` URLs and `packaging/` (winget, Chocolatey) manifests.

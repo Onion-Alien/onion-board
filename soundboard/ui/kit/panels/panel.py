@@ -163,7 +163,7 @@ def heading_row(title: str, icon: str = "", *, beside=(), end=(), room: int = 0
     of sticking up. `room`: as if a part this tall were in it, so a heading with an ⓘ
     and one without start their titles at the same height. Returns the row, the title and
     the parts centred on it (the icon, `beside` and `end`), which
-    tests/test_card_headings.py measures on the ink."""
+    tests/ui/test_card_headings.py measures on the ink."""
     row = QHBoxLayout()
     row.setContentsMargins(0, 0, 0, 0)
     row.setSpacing(8)

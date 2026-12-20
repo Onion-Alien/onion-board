@@ -60,7 +60,7 @@ def design(gains: list[float], rate: int) -> np.ndarray | None:
     Coefficients are designed in float64 and stored as float32 so the filter runs
     the whole block in float32 (the audio format) instead of upcasting to float64 and
     converting back every block. With a 60 Hz shelf at 48 kHz the poles sit at
-    radius ~0.996: comfortably inside float32 precision (see tests/test_eq.py)."""
+    radius ~0.996: comfortably inside float32 precision (see tests/engine/test_eq.py)."""
     if _is_flat(gains):
         return None
     return _rows(gains, rate).astype(np.float32)

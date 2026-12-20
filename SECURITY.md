@@ -29,7 +29,7 @@ In scope, for example:
   lists (`ENDPOINTS` in `soundboard/control/api/remote.py`).
 - The phone remote's server (Onion Pocket, off by default) answering without its key,
   from outside the local network, or doing more than the actions it lists.
-- The installer or `installer/install-vbcable.ps1` running something that isn't what it
+- The installer or `packaging/installer/install-vbcable.ps1` running something that isn't what it
   claims to be (e.g. the VB-Cable signature check being bypassable).
 - Crafted audio / video files that cause code execution, not just a failed import.
 - *Straight into my mic* (how sounds reach others by default; see [below](#what-straight-into-my-mic-changes-on-your-pc)):
@@ -868,7 +868,7 @@ goes online.
   same admin step that removes Onion Pocket's firewall rule, which every uninstall
   does on a PC that has one).
 - **The virtual cable**, the fallback, is VB-Audio's own signed driver: installed by
-  `installer/install-vbcable.ps1` only when you ask, and removed by VB-Audio's own
+  `packaging/installer/install-vbcable.ps1` only when you ask, and removed by VB-Audio's own
   uninstaller (Setup tab → *Remove the virtual cable*, or the uninstaller's question),
   both after Windows' admin prompt.
 

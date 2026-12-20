@@ -1,6 +1,6 @@
 """Is Onion Board's installer replacing the app's files right now?
 
-installer/OnionBoard.iss leaves `installing.txt` beside OnionBoard.exe while it replaces
+packaging/installer/OnionBoard.iss leaves `installing.txt` beside OnionBoard.exe while it replaces
 the files, and removes it before it opens the app again. Started meanwhile (a
 double-click while an update installs), the app loaded half-copied libraries and Python's
 "Unhandled exception in script" box came up, one per click; and a copy stuck on an error
