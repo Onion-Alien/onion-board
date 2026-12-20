@@ -3,5 +3,5 @@
 onnxruntime==1.32.0
 numpy==2.5.5
 # the language voices (reader.py): Piper reads translated lines out loud
-piper-tts==1.8.0
+piper-tts==1.9.2
 pathvalidate==3.3.1
