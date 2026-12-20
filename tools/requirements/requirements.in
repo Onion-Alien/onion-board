@@ -9,7 +9,7 @@ soundfile==0.14.0
 soxr==1.1.0
 scipy==1.18.1
 yt-dlp==2026.11.23
-yt-dlp-ejs==0.8.0
+yt-dlp-ejs==0.9.0
 # TikTok (and some other sites) only answer a real browser: yt-dlp
 # impersonates one with this. Without it TikTok links fail. yt-dlp's tested pin.
 curl_cffi==0.17.0
