@@ -342,6 +342,7 @@ def test_no_faulthandler_watchdog_in_the_app():
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
     users = [str(p.relative_to(root)) for p in [root / "main.py",
+                                               *(root / "engine").rglob("*.py"),
                                                *(root / "soundboard").rglob("*.py")]
              if "dump_traceback_later(" in p.read_text(encoding="utf-8")]
     assert users == []
@@ -451,6 +452,26 @@ def test_an_error_names_the_deepest_line_of_ours(tmp_path):
     except KeyError as exc:
         bootmark.failed(exc, tmp_path)
     assert bootmark.why(tmp_path) == "KeyError@soundboard/core/app.py:1"
+
+
+def test_a_start_that_fails_in_the_engine_names_its_line(tmp_path):
+    bootmark.start("2.9.9", tmp_path)
+    for path, said in (
+            (r"C:\app\_internal\engine\dsp\voicefx\builtin\robot.py",
+             "KeyError@engine/dsp/voicefx/builtin/robot.py:1"),
+            (r"C:\app\soundboard\engine\playback\engine.py",
+             "KeyError@engine/playback/engine.py:1"),
+            (r"D:\Jane\engine\secret.py", "KeyError"),       # somebody else's
+            (r"D:\Jane\search_engine\playback\x.py", "KeyError")):
+        try:
+            exec(compile("raise KeyError('x')", path, "exec"))
+        except KeyError as exc:
+            bootmark.failed(exc, tmp_path)
+        assert bootmark.why(tmp_path) == said
+    stall = ('Thread 0x1 (MainThread):\n'
+             '  File "C:\\app\\engine\\playback\\engine.py", line 90 in start\n')
+    assert bootmark._STALL_FRAME_RE.findall(stall.replace(" in start", ", in start")) == [
+        ("engine\\playback\\engine.py", "90")]
 
 
 def test_stages_and_errors_never_touch_another_copys_breadcrumb(tmp_path):

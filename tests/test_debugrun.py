@@ -56,7 +56,8 @@ def test_without_the_variable_nothing_changes(logs, monkeypatch):
     before = list(root.handlers)
     assert debugrun.setup(logs) is None
     assert root.handlers == before and not debugrun.ON
-    assert not logging.getLogger("soundboard").isEnabledFor(logging.DEBUG)
+    for name in ("soundboard", "engine"):
+        assert not logging.getLogger(name).isEnabledFor(logging.DEBUG)
     debugrun.watch_ui(object())   # (no Qt touched: it does nothing)
     monkeypatch.setattr(debugrun, "later",
                         lambda *a: pytest.fail("a follow-up look without a debug run"))
@@ -66,6 +67,16 @@ def test_without_the_variable_nothing_changes(logs, monkeypatch):
     mix(e, "main", np.zeros((480, 2), np.float32), 480)
     assert v.seek_took is None   # the audio thread noted nothing
     assert not (logs / debugrun.LOG_NAME).exists()
+
+
+def test_a_debug_run_hears_the_window_code_and_the_engine(logs, monkeypatch):
+    monkeypatch.setattr(debugrun, "wanted", lambda *a: True)
+    assert debugrun.setup(logs) is not None
+    for name in ("soundboard.core.x", "engine.playback.engine"):
+        assert logging.getLogger(name).isEnabledFor(logging.DEBUG)
+    debugrun.stop()
+    for name in ("soundboard.core.x", "engine.playback.engine"):
+        assert not logging.getLogger(name).isEnabledFor(logging.DEBUG)
 
 
 def test_an_installed_copy_needs_a_second_switch(monkeypatch):

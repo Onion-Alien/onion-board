@@ -36,7 +36,7 @@ def cfg(sent: float = 0.0):
 
 
 def record(name="engine.playback.engine", level=logging.WARNING, msg="m", args=None,
-           path=r"C:\app\soundboard\audio\engine.py", line=12, func="play", exc_info=None):
+           path=r"C:\app\engine\playback\engine.py", line=12, func="play", exc_info=None):
     r = logging.LogRecord(name, level, path, line, msg, args, exc_info, func)
     return r
 
@@ -151,18 +151,18 @@ def test_an_exception_says_its_type_and_our_own_stack(counting):
         exc = sys.exc_info()
     tb = types.SimpleNamespace(
         tb_frame=types.SimpleNamespace(f_code=types.SimpleNamespace(
-            co_filename=r"C:\app\soundboard\audio\engine.py", co_name="play")),
+            co_filename=r"C:\app\engine\playback\engine.py", co_name="play")),
         tb_lineno=90, tb_next=types.SimpleNamespace(
             tb_frame=types.SimpleNamespace(f_code=types.SimpleNamespace(
-                co_filename=r"C:\app\soundboard\audio\mixer.py", co_name="mix")),
+                co_filename=r"C:\app\engine\playback\mixer.py", co_name="mix")),
             tb_lineno=7, tb_next=None))
     counting.handle(record(level=logging.ERROR, exc_info=(exc[0], exc[1], tb)))
     usagelog.flush(cfg(), closing=True)
     [e] = noted(LOG_ERROR)
     assert e["attrs"]["type"] == "ValueError"
-    assert (e["attrs"]["file"], e["attrs"]["line"]) == ("soundboard/audio/mixer.py", 7)
+    assert (e["attrs"]["file"], e["attrs"]["line"]) == ("engine/playback/mixer.py", 7)
     assert e["attrs"]["stack"] == ["engine/playback/engine.py:90:play",
-                                   "soundboard/audio/mixer.py:7:mix"]
+                                   "engine/playback/mixer.py:7:mix"]
 
 
 def test_the_same_place_is_one_event_with_a_count(counting):
@@ -279,7 +279,7 @@ def test_an_error_in_a_del_counts(counting):
 
 def test_a_line_logged_on_its_way_to_warned_isnt_counted_twice(counting):
     tb = types.SimpleNamespace(tb_frame=types.SimpleNamespace(f_code=types.SimpleNamespace(
-        co_filename=r"C:\app\soundboard\audio\engine.py", co_name="play")),
+        co_filename=r"C:\app\engine\playback\engine.py", co_name="play")),
         tb_lineno=90, tb_next=None)
     usage._warned.add("OSError@engine/playback/engine.py:90")
     counting.handle(record(exc_info=(OSError, OSError("x"), tb)))
@@ -288,6 +288,15 @@ def test_a_line_logged_on_its_way_to_warned_isnt_counted_twice(counting):
     counting.handle(record(exc_info=(KeyError, KeyError("x"), tb)))
     usagelog.flush(cfg(), closing=True)
     assert [e["attrs"]["type"] for e in noted(LOG_WARNING)] == ["KeyError"]
+
+
+def test_the_engines_warnings_are_ours_and_another_librarys_are_not(counting):
+    counting.handle(record(name="engineio.client", path=r"C:\lib\engineio\client.py"))
+    counting.handle(record(name="engine.mic.directmic", path=r"C:\app\engine\mic\directmic.py"))
+    usagelog.flush(cfg(), closing=True)
+    # (a library's line is only its logger's name: nothing of where its file sits)
+    assert [(e["attrs"]["logger"], e["attrs"].get("file")) for e in noted(LOG_WARNING)] == [
+        ("engineio.client", None), ("engine.mic.directmic", "engine/mic/directmic.py")]
 
 
 def test_events_are_json(counting):

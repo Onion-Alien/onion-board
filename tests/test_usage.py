@@ -519,7 +519,7 @@ def _real_report(where_from: str) -> str:
 
 def test_problem_events_say_where_in_our_code_never_the_message(tmp_path):
     f = tmp_path / "crash-x.txt"
-    src = "D:\\private\\code\\soundboard\\audio\\engine.py"
+    src = "D:\\private\\code\\engine\\playback\\engine.py"
     f.write_text(_real_report(src) + "\n\nLast 60 log lines\n------\n"
                  '  File "C:\\soundboard\\ui\\other.py", line 7, in g\nOSError: x\n',
                  encoding="utf-8")
@@ -655,13 +655,15 @@ def test_an_error_says_its_caller_and_the_library_call_it_came_from(tmp_path):
 
 
 def test_every_file_of_ours_counts_as_ours():
-    """A problem report names the deepest of our own lines: every module of the package
+    """A problem report names the deepest of our own lines: every module of both packages
     has to match the rule, however many folders down it sits."""
     from pathlib import Path
 
     import soundboard
     root = Path(soundboard.__file__).parent.parent
-    files = [p.relative_to(root).as_posix() for p in (root / "soundboard").rglob("*.py")]
+    files = [p.relative_to(root).as_posix() for top in ("engine", "soundboard")
+             for p in (root / top).rglob("*.py")]
+    files.remove("engine/__init__.py")   # only a docstring: no line of it can fail
     assert files and not [f for f in files if not usage._OUR_FILE.fullmatch(f)]
     assert not [f for f in files
                 if not usage._OUR_FRAME.search(f'  File "C:\\x\\{f}", line 1, in g')]
@@ -759,7 +761,7 @@ def test_a_handled_problem_is_counted_once_with_our_line_never_the_message():
     per run, as the error's type and the deepest line of our own code it came from."""
     try:
         exec(compile("def f():\n    raise KeyError('D:/private/secret.wav')\nf()",
-                     "D:\\private\\code\\soundboard\\audio\\engine.py", "exec"), {})
+                     "D:\\private\\code\\engine\\playback\\engine.py", "exec"), {})
     except KeyError as e:
         usage.warned(e)
         usage.warned(e)   # the same (type, place) again: once
@@ -1310,10 +1312,11 @@ def test_every_name_the_app_counts_is_in_features():
     dropped: catch the typo here."""
     import re
     from pathlib import Path
+    import engine
     import soundboard
-    root = Path(soundboard.__file__).parent
     names = set()
-    for f in root.rglob("*.py"):
+    for f in [f for top in (engine, soundboard)
+              for f in Path(top.__file__).parent.rglob("*.py")]:
         names |= set(re.findall(r'usage\.used\("([a-z0-9-]+)"', f.read_text(encoding="utf-8")))
     assert names and not names - set(usage.FEATURES)
     for k in ("normal", "streamer", "games", "all"):   # setupwizard.uses() keys
@@ -1335,10 +1338,11 @@ def test_every_name_in_a_used_call_is_in_features():
     and the f-string families' keys."""
     import re
     from pathlib import Path
+    import engine
     import soundboard
-    root = Path(soundboard.__file__).parent
     names = set()
-    for f in root.rglob("*.py"):
+    for f in [f for top in (engine, soundboard)
+              for f in Path(top.__file__).parent.rglob("*.py")]:
         for call in re.findall(r'usage\.used\(((?:[^()]|\([^()]*\))*)\)',
                                f.read_text(encoding="utf-8")):
             # the names: the first argument, and each `else "…"` of a choice
@@ -1843,7 +1847,7 @@ def test_an_error_report_says_its_whole_chain_of_our_code(tmp_path):
         "Onion Board crash report\nVersion:  1.9.8\nFatal:    no\n\nTraceback:\n"
         '  File "D:\\Bob\\soundboard\\core\\app.py", line 100, in main\n'
         "    run()\n"
-        '  File "D:\\Bob\\soundboard\\audio\\engine.py", line 1090, in play\n'
+        '  File "D:\\Bob\\engine\\playback\\engine.py", line 1090, in play\n'
         "    x[key]\n"
         "KeyError: 'D:\\Bob\\secret.mp3'\n", encoding="utf-8")
     e = usage._report_event(f, 1234567.0)

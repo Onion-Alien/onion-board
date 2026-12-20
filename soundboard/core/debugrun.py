@@ -23,7 +23,8 @@ MAX_BYTES = 20_000_000
 BACKUPS = 2   # + the current one: 3 files at most
 ENV = "ONIONBOARD_DEBUG"
 ENV_FROZEN = "ONIONBOARD_DEBUG_FROZEN"
-APP_LOGGER = "soundboard"   # the app's own loggers: DEBUG; other libraries stay at INFO
+# the app's own loggers: DEBUG; other libraries stay at INFO
+APP_LOGGERS = ("soundboard", "engine")
 
 ON = False
 log = logging.getLogger("soundboard.debugrun")
@@ -53,7 +54,8 @@ def setup(app_dir: Path) -> Path | None:
     h.setLevel(logging.DEBUG)
     h.debug_run = True   # pyright: ignore[reportAttributeAccessIssue]  # applog.keep skips it
     logging.getLogger().addHandler(h)
-    logging.getLogger(APP_LOGGER).setLevel(logging.DEBUG)
+    for name in APP_LOGGERS:
+        logging.getLogger(name).setLevel(logging.DEBUG)
     _state["handler"] = h
     ON = True
     log.info("debug run: everything is logged to %s", LOG_NAME)
@@ -69,7 +71,8 @@ def stop() -> None:
         logging.getLogger().removeHandler(h)
         h.close()
         _state["handler"] = None
-        logging.getLogger(APP_LOGGER).setLevel(logging.NOTSET)
+        for name in APP_LOGGERS:
+            logging.getLogger(name).setLevel(logging.NOTSET)
     f = _state["filter"]
     if f is not None:
         try:

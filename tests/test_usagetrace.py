@@ -64,8 +64,39 @@ def test_our_own_frames_keep_their_file_from_the_package_down():
     except ValueError as e:
         frame = usagetrace.code_frame(e.__traceback__.tb_frame.f_code, 7, "tests.x")
     assert frame == "tests.x:7:test_our_own_frames_keep_their_file_from_the_package_down"
-    code = compile("raise ValueError", r"D:\Jane\soundboard\audio\engine.py", "exec")
+    code = compile("raise ValueError", r"D:\Jane\engine\playback\engine.py", "exec")
     assert usagetrace.code_frame(code, 12, "x") == "engine/playback/engine.py:12:<module>"
+
+
+ENGINE_FILES = ["engine/playback/engine.py", "engine/capture/appaudio.py",
+                "engine/mic/directmic.py", "engine/sim/stages.py", "engine/dsp/eq.py",
+                "engine/dsp/voicefx/lines.py", "engine/dsp/voicefx/builtin/robot.py"]
+
+
+@pytest.mark.parametrize("file", ENGINE_FILES)
+def test_the_engines_files_are_ours_too(file):
+    """The engine sits beside the soundboard package: its lines are named in a report the
+    same way, from `engine/` on, with either kind of slash."""
+    assert usagereports._OUR_FILE.fullmatch(file)
+    for path in (file, file.replace("/", chr(92))):
+        stack = f'  File "C:{chr(92)}Jane{chr(92)}{path}", line 7, in go'
+        assert usagereports._OUR_FRAME.findall(stack) == [(path, "7", "go")]
+        assert usagetrace.code_frame(compile("x", path, "eval"), 7, "x") == f"{file}:7:<module>"
+
+
+@pytest.mark.parametrize("file", [
+    "engine/secret.py", "engine/jane/secret.py", "engine/native/engine/x.py",
+    "engine/playback/jane/secret.py", "engine/dsp/voicefx/builtin/jane/secret.py",
+    "search_engine/playback/x.py", "my-engine/playback/x.py", "game.engine/playback/x.py",
+    "engine/playback/secret.txt", "audio/playback/x.py"])
+def test_another_programs_engine_folder_is_not_ours(file):
+    """Plenty of programs have an engine folder: only our own sub-folders of it count, so
+    nobody's path gets into a report."""
+    assert not usagereports._OUR_FILE.search(file)
+    for path in (file, file.replace("/", chr(92))):
+        assert not usagereports._OUR_FRAME.search(f'  File "C:{chr(92)}{path}", line 7, in go')
+    code = compile("x", "D:/Jane Doe/" + file, "eval")
+    assert usagetrace.code_frame(code, 7, "x") == usagetrace.OUTSIDE
 
 
 def test_a_file_outside_the_install_is_only_outside():

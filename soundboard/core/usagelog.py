@@ -24,13 +24,13 @@ from soundboard.core.usagetrace import exc_trace, thread_tag
 from soundboard.core.usagetags import open_bucket
 
 MAX_PLACES = 20   # different places per run: fewer than a send's MAX_PROBLEMS, so reports fit
-OUR_LOGGERS = ("crash",)   # ours besides the soundboard.* ones; `qt` says only that Qt spoke
+OUR_LOGGERS = ("crash",)   # ours besides soundboard.* and engine.*; `qt` says only that Qt spoke
 _LOGGER = re.compile(r"[A-Za-z_][\w.\-]{0,60}", re.ASCII)
 _WORD = re.compile(r"[A-Za-z_<][\w<>.]{0,60}", re.ASCII)
 
 
 def _ours(record: logging.LogRecord) -> bool:
-    return record.name.startswith("soundboard.") or record.name in OUR_LOGGERS
+    return record.name.startswith(("soundboard.", "engine.")) or record.name in OUR_LOGGERS
 
 
 def _word(text: str) -> str:

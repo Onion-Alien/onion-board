@@ -28,7 +28,7 @@ from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-OUR_PACKAGES = ("soundboard", "onionwatch", "__main__")
+OUR_PACKAGES = ("soundboard", "engine", "onionwatch", "__main__")
 
 
 @dataclass

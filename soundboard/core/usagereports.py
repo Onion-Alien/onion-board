@@ -31,7 +31,7 @@ def set_last_run(state: dict) -> None:
         _last[:] = ["", 0.0]
 
 
-# a stack line in a report: `File "...\soundboard\audio\engine.py", line 1090, in ...`; only
+# a stack line in a report: `File "...\engine\playback\engine.py", line 1090, in ...`; only
 # our own files count, named from the package folder down (never the folder above it)
 _OUR_FRAME = re.compile(r'^\s*File "(?:[^"]*[\\/])?(' + SOURCE_FILE +
                         r')", line (\d+)(?:, in ([\w<>.]{1,60}))?', re.M)

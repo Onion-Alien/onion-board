@@ -29,7 +29,7 @@ SKIP = "soundboard/core/threadnames.py"   # only wraps Thread.run: names its cal
 # Only allow a third folder for known package layouts. Keep absolute paths,
 # caller directories and arbitrary deeper trees out of diagnostics.
 SOURCE_PATH = (
-    r"soundboard(?:"
+    r"(?:soundboard(?:"
     r"(?:/[a-z0-9_]+){0,2}"
     r"|/audio/reference/[a-z0-9_]+"
     r"|/features/voice/(?:ai|speech|effects|presets|addons)"
@@ -37,6 +37,9 @@ SOURCE_PATH = (
     r"|/features/setup/(?:wizard|guides|devices)"
     r"|/ui/kit/(?:panels|dialogs|controls|visuals|layout|appearance)"
     r"|/ui/window/(?:resources|appearance|notices|tabs)"
+    r")"
+    # other programs have an engine folder too: ours by its own folders only
+    r"|(?<![\w.-])engine/(?:playback|capture|mic|sim|dsp(?:/voicefx(?:/builtin)?)?)"
     r")/[a-z0-9_]+\.py"
 )
 # Saved stack traces can use either separator. Reported locations always use "/".

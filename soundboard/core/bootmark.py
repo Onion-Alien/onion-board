@@ -38,9 +38,13 @@ from soundboard.core.installmark import (  # noqa: E402,F401
 
 _VERSION_RE = re.compile(r"[0-9][0-9A-Za-z.\-]{0,20}")
 _STAGE_RE = re.compile(r"[a-z][a-z-]{0,20}")
-_ERROR_RE = re.compile(r"[A-Za-z_]\w{0,40}(?:@soundboard(?:/[a-z0-9_]+){1,5}\.py:[0-9]{1,6})?")
-_STALL_FRAME_RE = re.compile(
-    r'File "(?:[^"]*[\\/])?(soundboard(?:[\\/][a-z0-9_]+){1,5}\.py)", line (\d+)')
+# the app's own files, from the package folder down (engine/ by its own folders: other
+# programs have an engine folder too)
+_OURS = (r"(?:soundboard|engine[\\/](?:playback|dsp|capture|mic|sim))"
+         r"(?:[\\/][a-z0-9_]+){1,5}\.py")
+_ERROR_RE = re.compile(r"[A-Za-z_]\w{0,40}(?:@" + _OURS + r":[0-9]{1,6})?")
+_STALL_FRAME_RE = re.compile(r'File "(?:[^"]*[\\/])?(' + _OURS + r')", line (\d+)')
+_OWN_FILE_RE = re.compile(r"(?:.*/)?(" + _OURS + r")")
 STAGE_PREFIX = "stage-"   # previous_why() for a start that died with no Python error
 LOG_NAME = "onionboard.log"
 
@@ -312,9 +316,8 @@ def failed(exc: BaseException, directory: Path | None = None) -> None:
         tb = exc.__traceback__
         while tb is not None:   # our own deepest line, as the usage count spells it
             file = str(tb.tb_frame.f_code.co_filename).replace("\\", "/")
-            at = file.rfind("soundboard/")
-            if at >= 0 and file.endswith(".py"):
-                frames.append(f"{file[at:]}:{tb.tb_lineno}")
+            if m := _OWN_FILE_RE.fullmatch(file):
+                frames.append(f"{m[1]}:{tb.tb_lineno}")
             tb = tb.tb_next
         text = f"{name}@{frames[-1]}" if frames else name
         err = text if _ERROR_RE.fullmatch(text) else (
