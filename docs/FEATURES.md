@@ -214,9 +214,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   press *Start the computer voice* and each sentence you say is spoken by a
   computer voice instead of yours. Speech recognition runs on your PC (the first time, the Voice tab's *Install speech
   recognition* button downloads it, about 300 MB; needs Python 3.12+).
-  *Speak in* makes the voice say it in one of 30 languages (Chinese, Spanish,
+  *Speak in* makes the voice say it in one of 31 languages (English, Chinese, Spanish,
   French, German, Japanese, Portuguese…): talk in your own language and it's translated on
-  your PC. Each language is an add-on you download only if you pick it (67–259 MB), and it needs that
+  your PC. Each language is an add-on you download only if you pick it (64–259 MB; English needs only its voice), and it needs that
   language's Windows voice (Settings → Speech → Add voices, free).
 - **Triggers tab:** plays a sound when a picture shows up in your game: a
   game's "YOU DIED", a rare spawn, a queue popping. It's the

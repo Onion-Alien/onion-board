@@ -123,17 +123,17 @@ class LiveVoice(QObject):
         p = self.p
         # only our own models: any other name makes the helper download that repo
         model = p.s["model"] if p.s["model"] in {d for _n, d in MODELS} else MODELS[0][1]
-        lang = spoken.spoken(p.s)
+        m = p._lang_on()
+        lang = spoken.spoken_for(p.s, m.language if m is not None else None)
         # an English-only model can't hear another language: its "Any language" one
         args = ["--model", spoken.model_for(model, lang), "--language", lang]
         args += live.lighter_args(args[1])   # Use less CPU: a smaller one, if it's there
-        m = p._lang_on()
         p.ctl.live_voice = None
         if m is not None and m.installed:
             if not spoken.same(m.language, lang):   # said in it already: just spoken
                 if lang != "en":   # the translations go from English: Whisper's first
-                    args += ["--task", "translate"]
-                args += ["--translate", str(translation.model_dir(m))]
+                    args += ["--task", "translate"]   # (and English needs nothing more)
+                args += translation.helper_args(m)
             # its own voice (or a Windows one while it can't be read), never the Say
             # voice: an English one read Chinese out
             p.ctl.live_voice = p._voice_for(m) or None

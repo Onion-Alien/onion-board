@@ -93,7 +93,7 @@ def lang_args(model: str, target) -> list[str]:
     from soundboard.speech.realtime import live, spoken, translation
     model = spoken.model_for(model if model in MODELS else "base.en", "auto")
     return ["--model", model, "--language", "auto", *live.lighter_args(model),
-            "--task", "translate", "--translate", str(translation.model_dir(target))]
+            "--task", "translate", *translation.helper_args(target)]
 
 
 def ai_module():

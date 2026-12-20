@@ -998,7 +998,7 @@ def test_helper_refuses_to_run_without_the_app():
 # the app can't read them ("the download isn't a translation model"), so don't list them.
 LANGS = {"zh", "es", "fr", "de", "ru", "it", "pt-PT", "pt-BR", "nl", "sk", "sl",
          "ro", "bg", "el", "sv", "nb", "fi", "ca", "ja", "ko", "zh-TW", "th",
-         "vi", "ms", "hi", "ar", "he", "tr", "uk", "fil"}
+         "vi", "ms", "hi", "ar", "he", "tr", "uk", "fil", "en"}
 
 
 def test_repo_ships_the_translation_addons_not_downloaded():
@@ -1006,8 +1006,12 @@ def test_repo_ships_the_translation_addons_not_downloaded():
     assert {m.language for m in infos} == LANGS
     for m in infos:
         assert not m.error and m.language_name and m.credits
-        assert "CC0" in m.credits or "CC BY" in m.credits, m.id   # every model names its licence
-        assert m.download["url"].startswith("https://") and m.download["bytes"] > 1e6
+        # every model and voice names its licence
+        assert any(x in m.credits for x in ("CC0", "CC BY", "public-domain")), m.id
+        if m.language == "en":   # speech recognition translates into English itself
+            assert not m.download and m.voice["bytes"] > 1e6
+        else:
+            assert m.download["url"].startswith("https://") and m.download["bytes"] > 1e6
         assert not m.installed          # nothing is fetched until the user asks
     assert not list((ROOT / "addons").glob("translate-*/model"))
 
@@ -1042,9 +1046,31 @@ def test_translation_manifest_needs_https_and_a_checksum(tmp_path):
     write_module(tmp_path / "nosum", id="nosum", kind="translation", language="de",
                  download={"url": good["url"]})
     write_module(tmp_path / "nolang", id="nolang", kind="translation", download=good)
+    write_module(tmp_path / "en", id="en", kind="translation", language="en")
+    write_module(tmp_path / "nodl", id="nodl", kind="translation", language="de")
     got = {m.id: m for m in modules.discover([tmp_path])}
     assert got["ok"].error == "" and got["tw"].error == ""
-    assert all(got[k].error for k in ("http", "nosum", "nolang", "bad"))
+    assert got["en"].error == ""   # English needs no model: only its voice
+    assert all(got[k].error for k in ("http", "nosum", "nolang", "bad", "nodl"))
+
+
+def test_english_downloads_only_its_voice_and_adds_no_model(tmp_path):
+    """Whisper turns any language into English, so English has no translation model:
+    it's downloaded once its voice is in, and the helper gets no --translate."""
+    from soundboard.speech.realtime import translation
+    from soundboard.voices import livesetup
+    info = modules.ModuleInfo(id="translate-en", name="T", version="1", description="",
+                              kind="translation", path=tmp_path, language="en",
+                              language_name="English", voice=_voice_files(tmp_path))
+    assert not info.installed and translation.helper_args(info) == []
+    assert translation.size_mb(info) == 1
+    translation.download(info)
+    assert info.installed and translation.voice_ready(info)
+    assert not (translation.model_dir(info) / "model").exists()
+    args = livesetup.lang_args("base", info)
+    assert "--translate" not in args and args[args.index("--task") + 1] == "translate"
+    other = translation_info(tmp_path, "a" * 64, 5, lang="de")
+    assert translation.helper_args(other) == ["--translate", str(translation.model_dir(other))]
 
 
 def model_package(path: Path, top="translate-en_xx-1_0") -> tuple[str, int]:
@@ -1351,3 +1377,14 @@ def test_a_saved_language_that_was_removed_turns_translating_off(qapp, monkeypat
     finally:
         panel.shutdown()
         panel.deleteLater()
+
+
+def test_picking_english_hears_any_language_unless_you_said_you_speak_english():
+    """Whoever picks English doesn't speak it: with the app in English and nothing typed
+    in, any language is heard, so French comes out in English."""
+    from soundboard.speech.realtime import spoken
+    assert spoken.spoken_for({}, "en") == "auto"
+    assert spoken.spoken_for({}, "de") == "en"               # English in, German out
+    assert spoken.spoken_for({"spoken": "en"}, "en") == "en"  # typed in: just spoken
+    assert spoken.spoken_for({"spoken": "fr"}, "en") == "fr"
+    assert spoken.model_for("base.en", "auto") == "small"    # a model that hears them all
