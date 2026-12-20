@@ -61,7 +61,7 @@ def toasts(monkeypatch):
 @pytest.fixture
 def fx(qapp, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
-    from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
     holder = QWidget()
     panel = VoiceFxPanel({})
     panel.setParent(holder)
@@ -237,7 +237,7 @@ def test_switching_on_waits_for_the_voice_picked(fx, dl):
 
 def test_start_up_waits_for_last_times_voice(qapp, dl, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
-    from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
     panel = VoiceFxPanel({"enabled": True, "preset": "Cat",
                           "effects": {"cat": {"on": True}}})
     try:

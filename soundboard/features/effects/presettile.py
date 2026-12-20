@@ -10,10 +10,11 @@ from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QPushButton, QSizePolicy
 
-from soundboard.ui.kit import icons, theme
-from soundboard.ui.kit.choicetile import wrap
-from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.kit import art
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.controls.choicetile import wrap
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals import art
 
 RADIUS = 12      # a tile's corners (DESIGN.md: cards)
 INNER = 8        # the picture's corners (inner corners smaller than outer ones)

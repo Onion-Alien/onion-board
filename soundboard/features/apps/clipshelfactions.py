@@ -18,7 +18,8 @@ from soundboard.sounds.clipshelf import Clip
 from soundboard.sounds.library import level_gain
 from soundboard.features.apps import clipeditor
 from soundboard.features.apps.cliprows import ID
-from soundboard.ui.kit import busy, icons, worker
+from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit.visuals import icons
 
 log = logging.getLogger("soundboard.features.apps.clipshelf")
 

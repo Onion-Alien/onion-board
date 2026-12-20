@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication
 
 from soundboard.audio import soundfx, volumeline
 from soundboard.audio.engine import SR
-from soundboard.features.sounds.dialogs import EditDialog
+from soundboard.features.sounds.editor.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 LEFT = Qt.MouseButton.LeftButton
@@ -97,8 +97,8 @@ def test_splice_alone_is_one_joined_splice_with_its_own_settings():
 # ------------------------------------------------------------------ the editor
 
 def _dialog(w, monkeypatch, preview=None):
-    from soundboard.features.sounds import dialogs
-    monkeypatch.setattr(dialogs, "original_length", lambda meta: 10.0)
+    from soundboard.features.sounds.editor import effectspanel
+    monkeypatch.setattr(effectspanel, "original_length", lambda meta: 10.0)
     m = w.meta("s0")
     m.fx = {}
     d = EditDialog(m, w.hotkeys, preview or (lambda *a: None), w, advanced=True)
@@ -199,8 +199,8 @@ def _plain_again(w, eff):
 
 
 def _edit(w, monkeypatch):
-    from soundboard.features.sounds import dialogs
-    monkeypatch.setattr(dialogs, "original_length", lambda meta: 10.0)
+    from soundboard.features.sounds.editor import effectspanel
+    monkeypatch.setattr(effectspanel, "original_length", lambda meta: 10.0)
     w.cfg.edit_advanced = True
     d = w.editctl.edit("s0")
     d.resize(1400, 900)
@@ -342,7 +342,7 @@ def test_the_banner_follows_the_picked_splices_edge(window, monkeypatch):  # noq
 
 
 def test_reset_and_simples_chip_take_the_splices_effects_off(window, monkeypatch):  # noqa: F811
-    from soundboard.features.sounds import editsummary
+    from soundboard.features.sounds.editor import editsummary
     d = _dialog(window, monkeypatch)
     eff = d.effects
     keep = {"splices": [[2, 4]], "parts": [{"speed": 2.0}]}
@@ -401,7 +401,7 @@ def test_the_right_click_menu(window, monkeypatch, tmp_path, modal_answers):  # 
     d.effects.trim.show_playing(0.5, {})            # the playhead in the splice
     assert L * 0.2 < wave.play < L * 0.4
     d.splice_saved.connect(lambda fx, name: saved.append((fx, name)))
-    from soundboard.features.sounds import splicepanel
+    from soundboard.features.sounds.editor import splicepanel
     modal_answers.add("ask_text", "Just the drop")
     bar.save_as_pad(0)
     assert saved and saved[0][1] == "Just the drop"
@@ -721,8 +721,8 @@ def test_undo_and_redo_keep_the_splice_and_the_main_track_apart(window, monkeypa
 def test_a_saved_splice_loads_as_it_was_saved_under_live_controls(window, monkeypatch):  # noqa: F811
     """Sounds saved before: a splice's own settings come back as they are, Live controls
     on or not (opening doesn't make up for them)."""
-    from soundboard.features.sounds import dialogs
-    monkeypatch.setattr(dialogs, "original_length", lambda meta: 10.0)
+    from soundboard.features.sounds.editor import effectspanel
+    monkeypatch.setattr(effectspanel, "original_length", lambda meta: 10.0)
     window.cfg.edit_advanced = True
     window.speed_btn.apply_preset("Nightcore")
     saved = {"splices": [[2.0, 4.0]], "parts": [{"pitch": 3.0, "fade_in": 1.5}]}

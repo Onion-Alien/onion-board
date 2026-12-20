@@ -1,12 +1,13 @@
-"""Your voices' own pictures (features/voice/voicepics.py), and an AI voice's Save as a voice
+"""Your voices' own pictures (voicepics.py), and an AI voice's Save as a voice
 making one of your own AI voices (AI voices > Mine)."""
 from PySide6.QtGui import QColor, QImage
 
 from soundboard.mic import savedvoices
 from soundboard.mic.savedvoices import Store
 from soundboard.speech import aivoicelist as avl
-from soundboard.ui.kit import art
-from soundboard.features.voice import aivoicepanel, voicepics
+from soundboard.ui.kit.visuals import art
+from soundboard.features.voice.ai import aivoicepanel
+from soundboard.features.voice.presets import voicepics
 
 from test_mainwindow import window  # noqa: F401
 
@@ -84,7 +85,7 @@ def grid_row(grid, w) -> int:
 
 
 def test_voice_changer_mine_row_goes_first_with_or_without_saved_voices(window):  # noqa: F811
-    from soundboard.features.voice.voicetiles import MINE
+    from soundboard.features.voice.presets.voicetiles import MINE
     fx = window.voice.fx
     g = fx._tile_grid
     first = next(iter(k for k in fx._heads if k != MINE))
@@ -98,7 +99,7 @@ def test_voice_changer_mine_row_goes_first_with_or_without_saved_voices(window):
 
 
 def test_ai_mine_row_goes_first_with_or_without_saved_voices(window, monkeypatch):  # noqa: F811
-    from soundboard.features.voice.aivoicecards import MINE
+    from soundboard.features.voice.ai.aivoicecards import MINE
     ai = window.voice.ai
     monkeypatch.setattr(aivoicepanel, "read_voices",
                         lambda module, mine=None: [*avl.BUILT_IN, *ai.store.voices])
@@ -184,7 +185,7 @@ def test_the_combos_tab_shows_once_you_have_one(window, monkeypatch,  # noqa: F8
 
 
 def test_make_your_own_voice_card_opens_edit_voice_on_your_own_mix(window):  # noqa: F811
-    from soundboard.features.voice.voicetiles import CUSTOM
+    from soundboard.features.voice.presets.voicetiles import CUSTOM
     fx = window.voice.fx
     b = fx._tile[CUSTOM]
     assert b.title == "Make your own voice" and b.star.isHidden()

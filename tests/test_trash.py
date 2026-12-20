@@ -18,7 +18,7 @@ from soundboard.sounds import decoding, files, library, saving, stream
 from soundboard.core import trash
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.deleted import DeletedDialog
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 
 
 def _sound(tmp: Path, sid: str) -> SoundMeta:
@@ -154,7 +154,7 @@ def test_x_on_a_running_program_takes_it_off_the_list_until_brought_back(apps_ta
     assert "music.exe" in tab.rows and tab.cfg.apps_hidden == []
 
 def test_a_removed_destination_mode_can_be_undone(window):  # noqa: F811
-    from soundboard.features.setup.destpanel import CustomDestDialog, DestPanel
+    from soundboard.features.setup.devices.destpanel import CustomDestDialog, DestPanel
     panel = DestPanel(window)
     dlg = CustomDestDialog(window, panel)
     dlg.add()

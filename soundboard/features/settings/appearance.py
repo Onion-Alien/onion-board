@@ -10,10 +10,12 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
 from soundboard import i18n
 from soundboard.core import achievements
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons, theme
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.themecards import ThemeCard, ThemeGrid, limited_tip
+from soundboard.ui.kit.appearance.themecards import ThemeCard, ThemeGrid, limited_tip
 
 
 class AppearancePage(Page):
@@ -37,7 +39,7 @@ class AppearancePage(Page):
         texture.setMinimumHeight(84)
         tv.addWidget(texture)
         tv.addSpacing(14)
-        from soundboard.ui.kit.panel import heading_row
+        from soundboard.ui.kit.panels.panel import heading_row
         group_icons = {"Classic": "star", "Colourful": "palette", "Wild": "shuffle",
                        "Meme": "like"}
         for group, names in theme.groups():
@@ -289,7 +291,7 @@ class AppearancePage(Page):
             word = i18n.in_language(other, lambda: _("Language"))
             title = title if word == title else f"{title} · {word}"
         card, cv = self._card(title, icon="browser")
-        from soundboard.ui.kit.langpick import LangButton
+        from soundboard.ui.kit.appearance.langpick import LangButton
         pick = LangButton()
         pick.setAccessibleName(_("Language"))
         pick.setToolTip(_("Pick the language Onion Board is shown in"))
@@ -328,7 +330,7 @@ class AppearancePage(Page):
             restart.setVisible(later)
 
         def open_picker():
-            from soundboard.ui.kit.langpick import LanguageDialog
+            from soundboard.ui.kit.appearance.langpick import LanguageDialog
             if self.dlg.lang_dialog is not None and self.dlg.lang_dialog.isVisible():
                 return
             dlg = LanguageDialog(self.dlg, chosen())

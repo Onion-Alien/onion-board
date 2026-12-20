@@ -8,7 +8,7 @@ import pytest
 from soundboard.audio import appaudio
 from soundboard.mic import cableformat
 from soundboard.sim import chatcheck
-from soundboard.features.setup import chatguide, steamguide
+from soundboard.features.setup.guides import chatguide, steamguide
 from tests import test_setupwizard as _sw
 from tests.conftest import process_events
 
@@ -512,7 +512,7 @@ def test_only_a_real_answer_closes_the_question(qapp, wizard):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
-    from soundboard.ui.kit import modals
+    from soundboard.ui.kit.dialogs import modals
     w, _wiz = wizard
     box = chatguide.HearOnDialog(w)
     box.show()
@@ -532,7 +532,7 @@ def test_only_a_real_answer_closes_the_question(qapp, wizard):
 
 def test_the_close_discord_question_stays_when_clicked_outside(qapp, wizard, modal_answers,
                                                                monkeypatch):
-    from soundboard.ui.kit import modalframe, modals
+    from soundboard.ui.kit.dialogs import modalframe, modals
     w, _wiz = wizard
     stays = []
     answer = modal_answers.add("confirm", False).opened

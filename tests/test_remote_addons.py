@@ -18,7 +18,7 @@ from soundboard.control import remote
 from soundboard.addons import modules
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.features.settings.remotehost import RemoteHost
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 ADDON = '''

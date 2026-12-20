@@ -10,7 +10,7 @@ from soundboard.sounds.config import Config
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 from test_packs import entry, make_pack, served  # noqa: F401 - the fake downloads
 from test_soundpad import _board
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 
 
 @pytest.fixture

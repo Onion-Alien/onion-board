@@ -12,7 +12,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QPainter, QPixmap, QTransform
 from PySide6.QtWidgets import QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.features.radio.mapparts import LAT_BOTTOM, LAT_TOP, _mix
 
 # The world in tiles: a drag copies the ones in view (well under 1 ms) instead of

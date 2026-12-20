@@ -27,12 +27,13 @@ from soundboard.core import achievements, usage
 from soundboard.ui.kit import wheelguard
 from soundboard.online import net, store
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.features.store import storelook
 from soundboard.features.store.members import Highlights, Submissions
-from soundboard.ui.kit.panel import (CONTROL_H, beta_tag, hint_label, icon_button,
+from soundboard.ui.kit.panels.panel import (CONTROL_H, beta_tag, hint_label, icon_button,
                                      section_label)
-from soundboard.ui.kit.cutcombo import CutCombo
+from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.features.store.storefit import CARD_GAP, LIST_GAP, StoreFit
 from soundboard.features.store.storeplay import StorePlay
 from soundboard.features.store.storerow import SoundRow, count_text
@@ -367,7 +368,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.message.hide()
         self._list.insertWidget(1, self.message)
         # the list couldn't be had (the store's down, no connection): sad Bun says so
-        from soundboard.ui.kit import oops
+        from soundboard.ui.kit.dialogs import oops
         self.oops = oops.OopsPanel()
         self.oops_page = oops.centred(self.oops)
         self.stack.addWidget(self.oops_page)

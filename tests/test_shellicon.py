@@ -9,11 +9,11 @@ from PySide6.QtCore import QEvent
 from PySide6.QtGui import QImage
 
 from soundboard.audio import engine
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.win import shellicon
 from soundboard.control import winkeys
 from soundboard.ui.window import mainwindow as main
-from soundboard.features.setup import cablestep
+from soundboard.features.setup.wizard import cablestep
 
 
 def test_ico_has_every_size_as_a_valid_png(qapp):

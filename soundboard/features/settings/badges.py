@@ -16,7 +16,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QConicalGradient, QImage, QPainter, QPainterPath, QPen,
                            QPixmap, QRadialGradient)
 
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.visuals import icons
 
 # rarity -> its rare loading screen (splashacts.RARES): its colour and its look
 TIER_SPLASH = {"uncommon": "gold", "rare": "ice", "legendary": "galaxy", "super": "rainbow"}
@@ -317,7 +317,7 @@ def badge(ach_id: str, tier: str, size: int, locked: bool = False,
           dpr: float = 1.0) -> QPixmap:
     """The badge as a `size` px pixmap (at `dpr`); `locked`: grey and faded. Kept per
     theme: Bun's headphones are its accent."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     return _badge(ach_id, tier, size, locked, dpr, theme.tokens()["accent"])
 
 

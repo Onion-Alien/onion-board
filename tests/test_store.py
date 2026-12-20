@@ -14,7 +14,7 @@ from test_mainwindow import window as main_window  # noqa: F401  (the real MainW
 from soundboard.online import net, store
 from soundboard.sounds.library import Config
 from soundboard.features.store import storetab
-from soundboard.ui.kit.art import ART_DIR
+from soundboard.ui.kit.visuals.art import ART_DIR
 from soundboard.ui.rail.tabinfo import TAB_KEYS, rail_order
 
 
@@ -677,7 +677,7 @@ def test_share_window_on_a_link(qapp, fake):
 
 
 def test_card_tooltips_never_read_html(qapp):
-    from soundboard.features.sounds.ytsearch import ClampLabel, plain_tip
+    from soundboard.features.sounds.youtube.ytsearch import ClampLabel, plain_tip
     lbl = ClampLabel('<img src="x"><b>Loud</b> & proud')
     assert lbl.toolTip() == plain_tip('<img src="x"><b>Loud</b> & proud')
     assert "<img" not in lbl.toolTip() and "&lt;img" in lbl.toolTip()

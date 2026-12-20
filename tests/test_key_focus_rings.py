@@ -6,7 +6,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialog, QPushButton, QVBoxLayout
 
-from soundboard.ui.kit import theme, widgets
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit import widgets
 
 
 def _pixels(w):

@@ -20,14 +20,15 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.core import achievements as ach, usage
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import icons, theme
-from soundboard.ui.kit.panel import hint_label
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.features.settings import Page
 from soundboard.features.settings import badges
 from soundboard.features.settings.badges import TIER_SPLASH, tier_colour
 from soundboard.features.settings.pagelayout import SettingsPage
-from soundboard.ui.kit import art
-from soundboard.ui.kit.responsive import settled
+from soundboard.ui.kit.visuals import art
+from soundboard.ui.kit.layout.responsive import settled
 
 TILE_W = 250   # the narrowest a tile gets; they share each row's width
 BADGE = 56
@@ -631,7 +632,7 @@ class AchievementsPage(Page):
 
     def _filters(self) -> QWidget:
         from PySide6.QtWidgets import QButtonGroup, QComboBox, QPushButton
-        from soundboard.ui.kit.panel import Flow
+        from soundboard.ui.kit.panels.panel import Flow
         from soundboard.ui.kit.wheelguard import no_wheel
         row = QWidget()
         flow = Flow(row, gap=8)

@@ -3,8 +3,8 @@ main button is the mic, and the mic button glows."""
 from PySide6.QtWidgets import QApplication, QGraphicsDropShadowEffect, QLabel
 
 from soundboard.audio import engine as eng
-from soundboard.features.setup import cableconfirm
-from soundboard.features.setup.cableconfirm import ask
+from soundboard.features.setup.devices import cableconfirm
+from soundboard.features.setup.devices.cableconfirm import ask
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 

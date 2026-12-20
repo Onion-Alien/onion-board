@@ -1,9 +1,9 @@
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QIcon
 
-from soundboard.ui.kit import theme
-from soundboard.ui.kit import icons
-from soundboard.features.sounds.ytsearch import SearchResults
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.visuals import icons
+from soundboard.features.sounds.youtube.ytsearch import SearchResults
 
 
 def test_provider_menu_icons_follow_theme_changes(qapp):

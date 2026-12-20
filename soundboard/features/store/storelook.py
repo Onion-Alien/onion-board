@@ -13,7 +13,7 @@ from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
 from PySide6.QtWidgets import QFrame, QSizePolicy, QWidget
 
 from soundboard.online import store
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import lite
 
 if TYPE_CHECKING:

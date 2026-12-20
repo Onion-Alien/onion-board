@@ -7,9 +7,10 @@ from PySide6.QtGui import QColor, QPainter
 from soundboard.core.trash import ago
 from soundboard.i18n import _
 from soundboard.online import store
-from soundboard.ui.kit import icons, theme
-from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.kit.clamplabel import ClampLabel
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
+from soundboard.ui.kit.controls.clamplabel import ClampLabel
 
 ICON_GAP = 4                  # a picture and its words
 SIDE = 14                     # a picture

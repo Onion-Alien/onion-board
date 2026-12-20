@@ -1,4 +1,4 @@
-"""Edit sound's Advanced view (features/sounds/editadvanced.py): the same draft as the Simple
+"""Edit sound's Advanced view (features/sounds/editor/editadvanced.py): the same draft as the Simple
 tabs, the trim big on top, three columns or tabs, only the effects that are on (Add
 effect brings in more), Undo / Redo, and the switch remembered."""
 from PySide6.QtCore import QPoint, QPointF, Qt
@@ -6,8 +6,8 @@ from PySide6.QtGui import QKeySequence, QShortcut, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from soundboard.features.sounds import editadvanced
-from soundboard.features.sounds.dialogs import ADV_MIN_H, EditDialog
+from soundboard.features.sounds.editor import editadvanced
+from soundboard.features.sounds.editor.dialogs import ADV_MIN_H, EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 FX = {"speed": 1.2, "gain_db": 3.0, "effects": {"echo": {"on": True}}}
@@ -322,7 +322,7 @@ def test_another_sound_in_advanced_keeps_the_big_trim(window):  # noqa: F811
 def test_zoomed_columns_stop_at_the_view(window):  # noqa: F811
     """The last column was the loudest of the whole rest of the sound when zoomed in."""
     import numpy as np
-    from soundboard.features.sounds.trim import Waveform
+    from soundboard.features.sounds.editor.trim import Waveform
     fine = np.zeros(1000, np.float32)
     fine[900:] = 1.0                                   # loud only near the end
     w = Waveform([], 10.0)
@@ -552,11 +552,12 @@ def test_dragging_the_waveform_moves_nothing_else(window, qapp, monkeypatch):  #
     from PySide6.QtGui import QMouseEvent
     from PySide6.QtWidgets import QWidget
 
-    from soundboard.features.sounds import dialogs, editadvanced
+    from soundboard.features.sounds.editor import effectspanel
+    from soundboard.features.sounds.editor import editadvanced
     peaks = np.full(1200, 0.5, np.float32)
-    for mod in (dialogs, editadvanced):
+    for mod in (effectspanel, editadvanced):
         monkeypatch.setattr(mod, "original_peaks", lambda *a, **k: (peaks, 232.85))
-    monkeypatch.setattr(dialogs, "original_length", lambda *a, **k: 232.85)
+    monkeypatch.setattr(effectspanel, "original_length", lambda *a, **k: 232.85)
     d = window.editctl.edit("s0")
     d.load(window.meta("s0"))
     trim = d.effects.trim
@@ -606,7 +607,7 @@ def test_dragging_the_waveform_moves_nothing_else(window, qapp, monkeypatch):  #
 def test_a_window_that_scrolls_on_a_small_screen_opens_again(window, qapp):  # noqa: F811
     """On a small screen the window's content goes in a scroll area, its layout with it:
     closed and opened on a sound again, it still works out its effects line's room."""
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     window.cfg.edit_advanced = True
     d = window.editctl.edit("s0")
     fit.scroll_inside(d, d.layout())
@@ -620,8 +621,8 @@ def test_advanced_is_painted_where_it_stays(window, qapp, monkeypatch):  # noqa:
     """Picking Advanced (or opening in it) draws the waveform row once, in its place: the
     sections were laid out in one column, painted, then in two, which moved the row."""
     from PySide6.QtCore import QRect
-    from soundboard.ui.kit import fit
-    from soundboard.features.sounds.trim import Waveform
+    from soundboard.ui.kit.layout import fit
+    from soundboard.features.sounds.editor.trim import Waveform
     monkeypatch.setattr(fit, "screen_room", lambda *a: QRect(0, 0, 1920, 1040))
     painted = []
     real = Waveform.paintEvent

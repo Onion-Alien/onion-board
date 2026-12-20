@@ -24,7 +24,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.bunny import music_note
 from soundboard.style import bunnyfit
 from soundboard.ui.bun.bunskitkit import (  # noqa: F401

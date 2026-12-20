@@ -18,12 +18,13 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScroll
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import fit
-from soundboard.ui.kit import icons, panel
-from soundboard.ui.kit.elide import NameButton
-from soundboard.ui.kit.panellayouts import LIST_GAP
-from soundboard.ui.kit.panel import icon_button
-from soundboard.ui.kit.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels import panel
+from soundboard.ui.kit.controls.elide import NameButton
+from soundboard.ui.kit.panels.panellayouts import LIST_GAP
+from soundboard.ui.kit.panels.panel import icon_button
+from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 
 POPUP_W = 400        # the list's card: narrow, a long name still fits most of itself
 POPUP_ROWS = 9       # rows shown before the list scrolls

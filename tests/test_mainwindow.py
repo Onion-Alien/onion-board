@@ -19,9 +19,9 @@ from soundboard.sounds import library
 from soundboard.control import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.ui.window import mainwindow as main
-from soundboard.ui.kit import responsive
-from soundboard.ui.window import fitcontrol
-from soundboard.ui.window.livedot import is_tab_live
+from soundboard.ui.kit.layout import responsive
+from soundboard.ui.window.appearance import fitcontrol
+from soundboard.ui.window.tabs.livedot import is_tab_live
 from soundboard.ui.rail.tabinfo import TABS
 from soundboard.ui.kit.wheelguard import no_wheel
 from enginemix import mix
@@ -60,7 +60,7 @@ def window(qapp, app_dir, monkeypatch, request):
     # a test that leaves a download running gets "Download running: close anyway?":
     # Cancel, as the stock box it replaced was answered here
     from PySide6.QtCore import QTimer
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     guard = modalframe._opened
     modalframe._opened = lambda dlg: QTimer.singleShot(0, dlg, dlg.reject)
     try:
@@ -510,7 +510,7 @@ def test_maximizing_doesnt_grow_what_the_window_needs(window, qapp):
 def test_flow_asks_for_its_lines_at_its_width_not_one_chip_a_line(qapp):
     from PySide6.QtWidgets import QPushButton, QWidget
 
-    from soundboard.ui.kit.panel import Flow
+    from soundboard.ui.kit.panels.panel import Flow
     box = QWidget()
     flow = Flow(box, gap=5)
     for i in range(12):
@@ -546,7 +546,7 @@ def test_saving_effects_again_stops_the_render_still_going(qapp, window, monkeyp
     m = window.meta("s0")
     before = len(window.audio["s0"])
     stopped, going = [], threading.Event()
-    from soundboard.features.sounds import editcontrol
+    from soundboard.features.sounds.editor import editcontrol
     real = editcontrol.load_sound
 
     def slow(meta, cancel=None, **_k):
@@ -900,7 +900,7 @@ def test_the_whole_window_comes_back_after_the_mini_player(window, qapp):
 def test_every_tab_stays_the_whole_window_down_to_the_mini_size(request, qapp):
     """The icon-only tabs' padding alone needed ~480 px, so a window the rest fits
     (480 px is a 600 px window at 125 %) turned into the mini player."""
-    from soundboard.ui.window.fitcontrol import MINI_SIZE
+    from soundboard.ui.window.appearance.fitcontrol import MINI_SIZE
     from uicheck import run_with_windows_fonts
 
     if run_with_windows_fonts(request):
@@ -929,7 +929,7 @@ def test_the_voice_tab_stays_the_whole_window_near_the_mini_size_in_german(reque
     tab turned into the mini player (it goes onto two lines now)."""
     from PySide6.QtGui import QFontDatabase
     from soundboard import i18n
-    from soundboard.ui.window.fitcontrol import MINI_SIZE
+    from soundboard.ui.window.appearance.fitcontrol import MINI_SIZE
     if not QFontDatabase.families():
         # CI's offscreen Qt has no fonts at all: its stand-in letters are far wider than
         # any real font's, so German's widths only mean something with real fonts
@@ -1042,7 +1042,7 @@ def test_the_mini_player_shows_the_pads_whatever_is_in_the_search_box(window, qa
 @pytest.mark.parametrize("theme_name", ["Dark", "Retro 98"])
 def test_restoring_a_large_window_keeps_search_results(window, qapp, theme_name):
     """Maximize/restore must keep the full app and the selected search view."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.online import ytdl
 
     old_theme = window.cfg.theme
@@ -1083,9 +1083,9 @@ def test_card_titles_and_the_typed_percent_fit_the_themes_font(qapp, theme_name)
     sheet: a title's second line lost its descenders, "1000 %" didn't fit Tahoma."""
     from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-    from soundboard.ui.kit import theme
-    from soundboard.ui.kit.panel import VolumeControl
-    from soundboard.features.sounds.ytsearch import ClampLabel
+    from soundboard.ui.kit.appearance import theme
+    from soundboard.ui.kit.panels.panel import VolumeControl
+    from soundboard.features.sounds.youtube.ytsearch import ClampLabel
 
     old = theme.current_name
     try:
@@ -1270,7 +1270,7 @@ def test_a_top_bar_and_a_row_of_playing_sounds_dont_force_the_mini_player(window
 def test_clamp_label_wraps_once_per_text_width_and_font(qapp):
     """Cards repaint on every hover and scroll: the wrapped lines are kept until the
     text, width or font changes."""
-    from soundboard.features.sounds.ytsearch import ClampLabel
+    from soundboard.features.sounds.youtube.ytsearch import ClampLabel
     lbl = ClampLabel("A title long enough to wrap " * 3)
     lbl.resize(160, lbl.height())
     lines = lbl._wrapped()
@@ -1546,7 +1546,7 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
     one; the room they gave up went to the search box, so at some widths a narrower
     window had a wider box (and it shrank again a few pixels later). Swept both ways
     in 5 px steps, the box only ever gets wider with the window."""
-    from soundboard.ui.kit.responsive import SEARCH_MIN_W
+    from soundboard.ui.kit.layout.responsive import SEARCH_MIN_W
     window.show()
     window.tabs.setCurrentIndex(0)
     # the idle settle (showing the window arms one) tries everything again and may
@@ -1971,7 +1971,7 @@ def test_idle_player_refreshes_when_selected_audio_arrives(window):
 def test_add_voices_opens_in_the_middle_of_the_window(window, qapp):
     """From the + card on the left of AI voices it opened with its right edge on the
     card's, over the sidebar and half off the window."""
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     from soundboard.ui.rail.tabinfo import TAB_KEYS
     window.resize(780, 760)   # (the offscreen screen is 800 x 800)
     window.move(10, 10)

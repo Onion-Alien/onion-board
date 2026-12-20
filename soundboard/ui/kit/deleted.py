@@ -14,11 +14,13 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QListWidgetItem, QPus
 
 from soundboard.core import achievements, trash, usage
 from soundboard.ui.bun import bunacts
-from soundboard.ui.kit import busy, fit, theme, toast, worker
-from soundboard.ui.kit.modalframe import MASCOT, ModalFrame
-from soundboard.ui.kit.panel import EmptyList
+from soundboard.ui.kit import busy, toast, worker
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalFrame
+from soundboard.ui.kit.panels.panel import EmptyList
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 
 
 def _texts(what: str, keep_days: int) -> tuple[str, str, str]:

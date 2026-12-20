@@ -8,15 +8,15 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
                                QWidget)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard import voicefx
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import hint_label, reset_button
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import hint_label, reset_button
 from soundboard.i18n import _
 from soundboard.features.effects.fxcontrols import ParamSlider, Switch
 
 
-# the app's own line icons (ui/kit/icons.py), like everywhere else
+# the app's own line icons (ui/kit/visuals/icons.py), like everywhere else
 FX_ICONS = {"pitch": "mic", "growl": "wave", "robot": "keyboard",
             "compressor": "volume", "tone": "sliders", "radio": "radio", "distortion": "live",
             "shout": "speech", "helmet": "voice", "chorus": "shuffle", "echo": "history",

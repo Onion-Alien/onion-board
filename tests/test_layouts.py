@@ -1,10 +1,10 @@
-"""ui/kit/layouts.py: reading a layout's widgets leaves no item wrappers behind."""
+"""ui/kit/layout/layouts.py: reading a layout's widgets leaves no item wrappers behind."""
 import gc
 
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from soundboard.ui.kit.layouts import widget_at, widgets_of
-from soundboard.ui.kit.panellayouts import Flow
+from soundboard.ui.kit.layout.layouts import widget_at, widgets_of
+from soundboard.ui.kit.panels.panellayouts import Flow
 
 
 def _item_wrappers() -> int:

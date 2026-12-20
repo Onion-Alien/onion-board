@@ -550,7 +550,7 @@ class Config:
     latency: str = "low"              # audio buffering: 'low' | 'high' (safer on flaky devices)
     setup_done: bool = False          # the quick-setup guide has been completed
     # what the quick-setup guide's first page was told the app is for (USES in
-    # features/setup/setupwizard.py). "" = not asked yet: only a brand-new install starts so
+    # features/setup/wizard/setupwizard.py). "" = not asked yet: only a brand-new install starts so
     # (first_start), so the question comes once, on the first launch
     use_mode: str = "normal"
     # the old "Did you know?" tips' switch and day (no longer shown; kept so settings from
@@ -601,7 +601,7 @@ class Config:
     # a new version found as the app starts installs itself (UpdateControl, "auto")
     update_auto: bool = True
     update_auto_tried: str = ""       # ...once per version: a failed one isn't retried
-    # the newest version whose What's new (features/setup/whatsnew.py) was shown; a first start has
+    # the newest version whose What's new (whatsnew.py) was shown; a first start has
     # nothing to catch up on, a config without it is from an older version
     whats_new_seen: str = __version__
     # invites (soundboard.core.invite): invite_name is no longer set (it was the name on the

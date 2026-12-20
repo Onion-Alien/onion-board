@@ -15,7 +15,7 @@ from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QLayout, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
-from soundboard.ui.kit.responsive import touch
+from soundboard.ui.kit.layout.responsive import touch
 
 
 def _layout(card: QWidget) -> QLayout:

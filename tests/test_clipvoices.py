@@ -1,7 +1,7 @@
 """Voice from a clip: your clips (speech/clipvoices.py), saying a sound in one through
 the add-on's helper (a fake helper stands in: no model, no onnxruntime), the add-on's
 download checks (modules/clip-voices/helper.py) and its section on the AI voices card
-(features/voice/clipvoicesection.py). No network."""
+(features/voice/ai/clipvoicesection.py). No network."""
 import hashlib
 import json
 import subprocess
@@ -258,7 +258,7 @@ def test_a_local_zip_stands_in_for_github(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- the card's section
 def _section(fake_addon=None):
-    from soundboard.features.voice.clipvoicesection import ClipVoiceSection
+    from soundboard.features.voice.ai.clipvoicesection import ClipVoiceSection
     s = ClipVoiceSection()
     if fake_addon is not None:
         s.set_modules(modules.discover([fake_addon.parent]))
@@ -303,7 +303,7 @@ def test_adding_a_clip_from_the_section(qapp, app_dir, tmp_path, fake_addon):
 
 
 def test_add_clip_dialog_needs_a_file_and_the_tick(qapp):
-    from soundboard.features.voice.clipvoicesection import AddClipDialog
+    from soundboard.features.voice.ai.clipvoicesection import AddClipDialog
     d = AddClipDialog()
     try:
         assert not d.yes_btn.isEnabled()
@@ -317,8 +317,8 @@ def test_add_clip_dialog_needs_a_file_and_the_tick(qapp):
 
 def test_picker_shows_clip_voices_once_the_add_on_is_set_up(app_dir, tmp_path, fake_addon,
                                                             monkeypatch):
-    from soundboard.features.sounds.voicepicker import Catalog
-    from soundboard.features.voice.clipvoicesection import add_to_catalog
+    from soundboard.features.sounds.editor.voicepicker import Catalog
+    from soundboard.features.voice.ai.clipvoicesection import add_to_catalog
     c = clipvoices.add(str(_wav(tmp_path / "me.wav", 5.0)), "Me", True)
     cat = Catalog(ai=[{"id": "pixie", "name": "Pixie"}], ai_ready=False)
     monkeypatch.setattr(clipvoices, "module", lambda dirs=None: None)

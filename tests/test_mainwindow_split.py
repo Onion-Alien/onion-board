@@ -7,13 +7,20 @@ import pytest
 from soundboard.features.routing import devicecontrol, miccontrol, routecontrol
 from soundboard.features.settings import remoteaccess, settingscontrol
 from soundboard.features.setup import appsetupcontrol
-from soundboard.features.sounds import (categorycontrol, editcontrol, importcontrol, padcontrol,
-                                        removecontrol, searchcontrol, soundscontrol)
+from soundboard.features.sounds.library import (
+    categorycontrol, padcontrol, removecontrol, searchcontrol,
+)
+from soundboard.features.sounds.editor import editcontrol
+from soundboard.features.sounds.imports import importcontrol
+from soundboard.features.sounds import soundscontrol
 from soundboard.ui.player import playbackcontrol, transportcontrol
-from soundboard.ui.window import (aboutcontrol, alertcontrol, buncontrol, ffmpegcontrol,
-                                  fitcontrol, hotkeycontrol, languagecontrol, mainwindow,
-                                  netcontrol, statuscontrol, tabcontrol, themecontrol, tickcontrol,
-                                  tipcontrol, updatecontrol, windowbuild)
+from soundboard.ui.window import (
+    aboutcontrol, buncontrol, ffmpegcontrol, hotkeycontrol, mainwindow, netcontrol,
+    tickcontrol, updatecontrol, windowbuild,
+)
+from soundboard.ui.window.notices import alertcontrol, statuscontrol, tipcontrol
+from soundboard.ui.window.appearance import fitcontrol, languagecontrol, themecontrol
+from soundboard.ui.window.tabs import tabcontrol
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 # (window attribute, controller class, methods that live there now)

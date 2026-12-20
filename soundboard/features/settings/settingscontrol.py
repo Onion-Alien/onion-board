@@ -15,14 +15,14 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.control import remote
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.kit import fit
-from soundboard.ui.kit.crashdialog import free_dialog as _free_dialog, rehome_crash_reports
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.dialogs.crashdialog import free_dialog as _free_dialog, rehome_crash_reports
 from soundboard.features.setup.cardhome import give_back
 from soundboard.ui.kit import lite
 
 if TYPE_CHECKING:
     from soundboard.features.settings.settings import SettingsDialog
-    from soundboard.features.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.editor.dialogs import EditDialog
     from soundboard.features.triggers.triggerstab import TriggersTab
     from soundboard.ui.window.mainwindow import MainWindow
 
@@ -141,7 +141,7 @@ class SettingsControl(Controller):
         """Settings asked for from the mini player: the window grows to the smallest
         size that shows them (SETTINGS_ROOM, or what the window needs), on the screen."""
         mw = self.mw
-        from soundboard.ui.kit import fit
+        from soundboard.ui.kit.layout import fit
         screen = fit.screen_room(mw)
         for _try in range(4):
             size = mw._pages.size()

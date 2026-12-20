@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout, 
 from soundboard.core import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds import space
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.settings import Page
 from soundboard.ui.kit.librarysize import LimitSlider, UsageBar, limit_hint, limit_words, size_words
@@ -37,7 +37,7 @@ class StoragePage(Page):
 
     def _storage(self):
         from soundboard.online import quality
-        from soundboard.ui.kit.panel import icon_button
+        from soundboard.ui.kit.panels.panel import icon_button
         w, v = self._page()
         d = self.dlg
 
@@ -305,7 +305,7 @@ class StoragePage(Page):
     def _move_library(self, target: str) -> None:
         """Ask, then move the library's files to `target` (MoveControl.move_folder)."""
         from soundboard.sounds import paths, relocate
-        from soundboard.ui.kit import modalframe
+        from soundboard.ui.kit.dialogs import modalframe
         if self.mw.movectl.busy():
             self.mw.movectl.show_window()
             return
@@ -420,7 +420,7 @@ class StoragePage(Page):
     def _ask_shrink(self) -> None:
         from soundboard.online import quality
         from soundboard.sounds import shrink
-        from soundboard.ui.kit import modalframe
+        from soundboard.ui.kit.dialogs import modalframe
         if not self._cands:
             return
         n = len(self._cands)
@@ -440,7 +440,7 @@ class StoragePage(Page):
         self._start_shrink()
 
     def _start_shrink(self) -> None:
-        from soundboard.features.sounds.shrinkrun import ShrinkRun
+        from soundboard.features.sounds.library.shrinkrun import ShrinkRun
         d = self.dlg
         run = self._shrink_run = ShrinkRun(self.mw, cands=self._cands, parent=self)
         run.progress.connect(lambda f: d.storage_shrink_bar.setValue(round(f * 1000)))

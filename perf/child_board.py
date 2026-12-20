@@ -623,12 +623,13 @@ class Child:
                                                     listen_for_second_launch)
         claim_single_instance()
         app.instance_server = listen_for_second_launch(app, lambda: self.w)
-        from soundboard.ui.kit import a11y, quietbox
+        from soundboard.ui.kit import a11y
+        from soundboard.ui.kit.dialogs import quietbox
         quietbox.install(app)
         applog.ui_ready()
         app.setStyle("Fusion")
         a11y.install(app)
-        from soundboard.ui.kit import theme
+        from soundboard.ui.kit.appearance import theme
         app.setWindowIcon(theme.app_icon())
         if self.conf.get("real_window"):
             self._park_windows_off_screen()

@@ -25,10 +25,13 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout
 
 from soundboard.i18n import _
 from soundboard.mic import discordcfg
-from soundboard.ui.kit import busy, icons, modalframe, theme
-from soundboard.ui.kit.panel import card, hint_label, info_button
-from soundboard.ui.kit.wrapbutton import WrapCheck
-from soundboard.features.setup import chatguide
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.panels.panel import card, hint_label, info_button
+from soundboard.ui.kit.controls.wrapbutton import WrapCheck
+from soundboard.features.setup.guides import chatguide
 from soundboard.features.effects.fxcontrols import Switch
 
 if TYPE_CHECKING:
@@ -111,7 +114,7 @@ class DiscordCard(QObject):
     @staticmethod
     def _hear_line(v: QVBoxLayout, current: str):
         """Headphones or speakers: its name and what it means now, the two tiles below."""
-        from soundboard.features.setup.audiorecovery import HearOnTiles
+        from soundboard.features.setup.devices.audiorecovery import HearOnTiles
         box = QFrame()
         box.setObjectName("micstatus")
         col = QVBoxLayout(box)
@@ -339,7 +342,7 @@ class DiscordCard(QObject):
             self._switched()
 
     def _on_back(self, todo: list, left: list):
-        from soundboard.features.setup.audiorecovery import said_discord_back
+        from soundboard.features.setup.devices.audiorecovery import said_discord_back
         mw = self.mw
         said_discord_back(mw, todo, left)
         if not left:

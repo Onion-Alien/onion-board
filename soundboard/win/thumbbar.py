@@ -247,7 +247,7 @@ class ThumbBar:
         return light_windows(), size, tuple(text.items()), self.live, self.paused
 
     def buttons(self, look: tuple | None = None) -> list[THUMBBUTTON]:
-        from soundboard.ui.kit import icons
+        from soundboard.ui.kit.visuals import icons
         light, size, items, _live, _paused = look or self._look()
         text = dict(items)
         out = []

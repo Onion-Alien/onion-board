@@ -43,7 +43,7 @@ single count or store request from a test run to find out (see *Check* below).
 ## 4. Contact and feedback links
 
 - `soundboard/core/feedback.py`: `DISCORD_URL` and `FORM_URL` (our Discord and Tally
-  form); `ISSUE_URL` here and in `soundboard/ui/kit/crashdialog.py`.
+  form); `ISSUE_URL` here and in `soundboard/ui/kit/dialogs/crashdialog.py`.
 - `soundboard/features/settings/help.py` and `countdialog.py`: links to our website and docs.
 - `soundboard/core/errors.py` keeps links to `github.com/Onion-Alien/` in error text and
   masks every other one: use your own account name there.

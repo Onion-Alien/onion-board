@@ -17,8 +17,8 @@ from soundboard.sounds.library import Config
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.kit import busy
 from soundboard.ui.bun.bunnywidget import BunnyWidget
-from soundboard.features.setup import (cablestep, lookstep, setupwizard, steamguide, testtune,
-                                       wizardkit)
+from soundboard.features.setup.wizard import cablestep, lookstep, setupwizard, testtune, wizardkit
+from soundboard.features.setup.guides import steamguide
 
 INS = ["Headset Mic (USB)", "Desk Mic", "CABLE Output (VB-Audio Virtual Cable)"]
 OUTS = ["Headphones (USB)", "Speakers", "CABLE Input (VB-Audio Virtual Cable)"]
@@ -429,7 +429,7 @@ def test_mid_install_the_guide_stays_put_and_a_reopened_one_picks_it_up(
     wiz.install_cable()
     assert busy.is_busy(wiz.btn_next) and busy.is_busy(wiz.btn_back)
     asked = []
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: (asked.append(a), False)[1])
     wiz.reject()                                   # Esc: asks, and Cancel keeps it open
     assert asked and wiz.result() == 0 and wiz._proc is proc
@@ -471,7 +471,7 @@ def test_installer_that_cant_start_says_what_to_do(wizard, devices, monkeypatch)
     wiz.install_cable()
     assert "Couldn't start the cable installer" in wiz.cable_status.text()
     assert wiz._proc is None and wiz.btn_next.isEnabled()
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: True)
     wiz.restart_pc()
     end = time.monotonic() + 5
@@ -838,7 +838,7 @@ def test_back_and_next_never_stretch_the_guide(mic_wizard, qapp):
     a moment made the window as tall as the screen (and moved it up) until it
     shrank back, a flash on every Back / Next."""
     from PySide6.QtCore import QEvent, QObject
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     w, wiz = mic_wizard
     wiz.show()
     wiz.go(wiz.look_index)
@@ -868,7 +868,7 @@ def test_the_guide_stays_in_the_middle_of_the_window(mic_wizard_again, qapp, mon
     the middle as a fold opens and shuts and as the window changes size, and shut
     again it's its size at once (no empty band)."""
     from soundboard.mic import directmic
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     monkeypatch.setattr(directmic, "works", lambda *a: True)
     w, wiz = mic_wizard_again
     w.cfg.route = "mic"
@@ -925,7 +925,7 @@ def test_switching_off_a_working_driver_asks_first(mic_wizard, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from soundboard.mic import directmic
-    from soundboard.ui.kit import feedbackdialog
+    from soundboard.ui.kit.dialogs import feedbackdialog
     w, wiz = mic_wizard
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     wiz.show()
@@ -1037,7 +1037,7 @@ def test_opening_other_ways_never_shows_the_scroll_bar(mic_wizard, qapp):
 def test_the_look_steps_previews_are_ready_and_not_redrawn(mic_wizard, monkeypatch):
     """Painted when the guide opens, then a picture: nine first paints at once were a skip
     on the way to the look step, and redrawing them was most of each frame of its fade."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     _, wiz = mic_wizard
     card = wiz.look_cards[0]
     first = card._back_pix
@@ -1120,7 +1120,7 @@ def test_no_empty_band_after_a_step_grows_the_window(mic_wizard, qapp):
     """fit.watch only grows the window; a step switch could leave it far taller than
     any step needs (an empty band under the last step). It settles back."""
     from PySide6.QtTest import QTest
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     _, wiz = mic_wizard
     wiz.show()
     wiz.go(wiz.look_index)
@@ -1183,7 +1183,7 @@ def test_tiles_are_as_tall_as_their_names_need(mic_wizard, qapp):
     """One-line names get short tiles (no empty band above and below), long ones get
     room for every line; a list's tiles share one height. A picked name keeps its
     weight, so picking never needs more room."""
-    from soundboard.ui.kit.choicetile import ChoiceTile
+    from soundboard.ui.kit.controls.choicetile import ChoiceTile
     _, wiz = mic_wizard
     wiz.show()
     qapp.processEvents()
@@ -1203,7 +1203,7 @@ def test_tiles_are_as_tall_as_their_names_need(mic_wizard, qapp):
 def _device_step(qapp, monkeypatch, title=None):
     """A new user's guide built on step 1, shown (sizes are real), its test sound's
     button saying `title` when given. Returns (window, wizard)."""
-    from soundboard.features.setup import devicestep
+    from soundboard.features.setup.wizard import devicestep
     monkeypatch.setattr(Config, "first_start", FIRST_START)
     if title is not None:
         monkeypatch.setattr(devicestep, "_test_title", lambda: title)
@@ -1234,7 +1234,7 @@ def test_test_sound_button_lines_up_with_the_tiles(qapp, app_dir, devices, monke
     its words fit in the two free tiles' room, else under them on the first tile's edge.
     Its words are set here: with the real "Play a test sound", which way it goes depends
     on the fonts the PC has (Windows' fit, a test runner's without them don't)."""
-    from soundboard.features.setup.wizardkit import TILE_GAP, TILE_W
+    from soundboard.features.setup.wizard.wizardkit import TILE_GAP, TILE_W
     w, wiz = _device_step(qapp, monkeypatch, title)
     try:
         def left(wd):
@@ -1654,7 +1654,7 @@ def test_set_up_discord_finishes_into_bun_setting_it_up(mic_wizard, monkeypatch)
     """Ticked, Finish hands over to Bun setting Discord up (the same as every Discord
     button: chatguide.set_up_discord); unticked, it just finishes."""
     from soundboard.mic import directmic
-    from soundboard.features.setup import chatguide
+    from soundboard.features.setup.guides import chatguide
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     started = []
     monkeypatch.setattr(chatguide, "set_up_discord", lambda mw, *a, **k: started.append(mw))
@@ -1674,7 +1674,7 @@ def test_set_up_discord_finishes_into_bun_setting_it_up(mic_wizard, monkeypatch)
 
 
 def test_no_discord_just_finishes(mic_wizard, monkeypatch):
-    from soundboard.features.setup import chatguide
+    from soundboard.features.setup.guides import chatguide
     opened = []
     monkeypatch.setattr(chatguide, "set_up_discord", lambda *a, **k: opened.append(1))
     w, wiz = mic_wizard
@@ -1744,7 +1744,7 @@ def test_a_later_guide_keeps_the_look_and_tabs_steps(wizard):
 
 def test_the_seasonal_look_is_the_one_on_offer(monkeypatch):
     import datetime
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     for day, seasonal in ((datetime.date(2026, 10, 20), "Halloween"),
                           (datetime.date(2026, 11, 5), "Fireworks"),
                           (datetime.date(2026, 12, 5), "Christmas"),
@@ -1757,7 +1757,7 @@ def test_the_seasonal_look_is_the_one_on_offer(monkeypatch):
 
 
 def test_picking_a_look_switches_the_theme(mic_wizard):
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     w, wiz = mic_wizard
     wiz.go(wiz.PAGES - 1)
     wiz._pick_look("Ocean")
@@ -1769,7 +1769,7 @@ def test_picking_a_look_switches_the_theme(mic_wizard):
 def test_a_theme_outside_the_nine_looks_is_named(mic_wizard):
     """The board on a theme that isn't one of the nine: no look is ticked, so the line
     under them names it, and goes back to the plain count once one is picked."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     w, wiz = mic_wizard
     other = next(n for n in theme.THEMES if n not in lookstep.look_themes())
     w.themectl.apply_theme(other)
@@ -1822,7 +1822,7 @@ def test_finish_turns_on_windows_startup_when_ticked(mic_wizard, monkeypatch):
 
 
 def test_the_first_launch_backdrop(qapp, app_dir, devices):
-    from soundboard.features.setup.setupbackdrop import Backdrop
+    from soundboard.features.setup.wizard.setupbackdrop import Backdrop
     w = main.MainWindow()
     try:
         w.cfg.use_mode = ""   # the very first launch
@@ -1850,7 +1850,7 @@ def test_the_first_launch_backdrop(qapp, app_dir, devices):
 
 
 def test_the_theme_grid_keeps_to_its_columns(qapp):
-    from soundboard.ui.kit.themecards import ThemeCard, ThemeGrid
+    from soundboard.ui.kit.appearance.themecards import ThemeCard, ThemeGrid
     cards = [ThemeCard(n) for n in lookstep.look_themes()]
     grid = ThemeGrid(cards, max_columns=3)
     grid.resize(900, 400)   # room for five across
@@ -1976,8 +1976,8 @@ def test_a_failed_mic_test_offers_a_report(wizard, monkeypatch):
     under it. A click shows what the form gets first; Open the form opens it with the
     mic, the mode and a short code, never the error's own text."""
     from urllib.parse import parse_qs, urlsplit
-    from soundboard.ui.kit import failreport
-    from soundboard.features.setup import devicestep
+    from soundboard.ui.kit.dialogs import failreport
+    from soundboard.features.setup.wizard import devicestep
     w, wiz = wizard
     rep = wiz.mic_report
     wiz._tick()
@@ -2038,7 +2038,7 @@ def test_a_step_asks_for_its_height_without_the_scroll_bar(qapp):
     """With its bar showing, the page's right margin is narrower: asked at that margin,
     the words wrap less and the step came out a few px short, so the bar never went."""
     from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
-    from soundboard.features.setup.wizardparts import _StepScroll
+    from soundboard.features.setup.wizard.wizardparts import _StepScroll
     page = QWidget()
     lay = QVBoxLayout(page)
     words = QLabel("Others hear your voice, but not your sounds. " * 12)
@@ -2167,3 +2167,14 @@ def test_library_steps_choose_myself_has_the_space_limit(wizard):
     assert "asks what to do" in wiz.limit_words.text()
     wiz._pick_library("small")                         # a preset leaves the limit alone
     assert w.cfg.library_cap_gb == 10 and wiz.limit_slider.gb() == 10
+
+
+def test_resume_command_finds_source_entry_point(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    entry = Path(__file__).resolve().parents[1] / "main.py"
+    assert entry.is_file()
+    assert cablestep.launch_command().endswith(f' "{entry}"')
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    assert cablestep.launch_command() == f'"{sys.executable}"'

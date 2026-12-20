@@ -27,8 +27,8 @@ from soundboard.core import achievements, usage
 from soundboard.i18n import _
 from soundboard.ui.bun import bunbubble
 from soundboard.ui.bun.bunny import H, W, draw_bunny, sparkle
-from soundboard.ui.kit import theme
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
 
 TITLE_CSS = "font-size:17pt; font-weight:800;"   # as the guides' titles (wizardkit.py)

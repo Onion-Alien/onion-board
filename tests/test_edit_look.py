@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QDialog, QFileDialog, QLabel
 
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.sounds import library, thumbs
-from soundboard.features.sounds.dialogs import EditDialog
+from soundboard.features.sounds.editor.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 from test_thumbs import make_image
 from conftest import process_events

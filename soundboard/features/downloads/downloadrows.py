@@ -9,12 +9,12 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLay
 
 from soundboard.core import usage
 from soundboard.i18n import _
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.widgets import fmt_time
 from soundboard.ui.kit.plaintext import plain_tip
-from soundboard.ui.kit.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 from soundboard.features.downloads.downloadbits import QUEUE_ROWS, ROW_THUMB, THUMB_W, _QueueRow
-from soundboard.ui.kit.elide import ElideLabel
+from soundboard.ui.kit.controls.elide import ElideLabel
 from soundboard.features.downloads.downloadparts import pretty_title
 
 if TYPE_CHECKING:

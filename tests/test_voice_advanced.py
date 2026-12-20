@@ -8,8 +8,8 @@ from PySide6.QtTest import QTest
 
 from soundboard import voicefx
 from soundboard.features.effects.effectrow import CALLERS
-from soundboard.features.voice.voiceadvanced import _key
-from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+from soundboard.features.voice.effects.voiceadvanced import _key
+from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
 
 
 @pytest.fixture
@@ -416,7 +416,7 @@ def test_removing_a_chip_keeps_advanced_on_the_layer_it_showed(fx, qapp):
 
 
 def test_the_mic_test_sound_is_made_once():
-    from soundboard.features.setup import testtune
+    from soundboard.features.setup.wizard import testtune
     one, two = testtune.test_tune(), testtune.test_tune()
     assert one is not two and np.array_equal(one, two)   # a copy each time
     assert testtune._made.cache_info().misses <= 1

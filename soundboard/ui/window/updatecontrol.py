@@ -25,9 +25,10 @@ from soundboard.online import net, netlog
 from soundboard.control import remote
 from soundboard.addons import autoupdate, watchaddon
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, modalframe, worker
+from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.kit.crashdialog import free_dialog
+from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -789,7 +790,7 @@ class UpdateControl(Controller):
     def show_whats_new(self):
         """The header's version, clicked: the newest release's notes, any time."""
         mw = self.mw
-        from soundboard.features.setup import whatsnew
+        from soundboard.features.setup.guides import whatsnew
         dlg = whatsnew.WhatsNewDialog(mw, [whatsnew.current()])
         dlg.exec()
         page = dlg.page
@@ -798,12 +799,12 @@ class UpdateControl(Controller):
             mw.setctl.open_settings(page)
 
     def whats_new(self, updated: bool = False):
-        """What's new in this version (features/setup/whatsnew.py), if they haven't seen it: once,
+        """What's new in this version (whatsnew.py), if they haven't seen it: once,
         as a toast whose button opens it. Waits while the window is in the tray
         or the setup guide is about to run. `updated`: the app updated itself."""
         mw = self.mw
         from soundboard import __version__
-        from soundboard.features.setup import whatsnew
+        from soundboard.features.setup.guides import whatsnew
         if not mw.cfg.setup_done:   # the guide comes first; this waits for next time
             return
         if not mw.isVisible():   # started with Windows, in the tray: when it's opened
@@ -829,7 +830,7 @@ class UpdateControl(Controller):
     def _open_whats_new(self, notes, updated: bool):
         """The toast's What's new button: the window, with its button to the settings."""
         mw = self.mw
-        from soundboard.features.setup import whatsnew
+        from soundboard.features.setup.guides import whatsnew
         dlg = whatsnew.WhatsNewDialog(mw, notes, updated)
         dlg.exec()
         page = dlg.page

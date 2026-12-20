@@ -148,7 +148,7 @@ def test_folders_that_cant_be_the_library(app_dir, out):
 def test_change_in_settings_moves_the_library(window, qapp, tmp_path, out, monkeypatch):  # noqa: F811
     from PySide6.QtWidgets import QFileDialog
 
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     m, _ = library.import_file(str(_wav(tmp_path / "src" / "a.wav")), "#1", name="Boom")
     window.cfg.sounds.append(m)
     target = out / "Sound Effects"

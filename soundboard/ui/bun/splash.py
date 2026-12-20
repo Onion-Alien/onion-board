@@ -31,11 +31,11 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 from soundboard import __version__
 from soundboard.core import profile
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.bunny import sparkle
 from soundboard.i18n import _
 from soundboard.ui.bun import splashacts
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
 log = logging.getLogger(__name__)
 
@@ -730,7 +730,7 @@ class NativeSplash:
 def _set_icon(user, hwnd, k: float):
     """The taskbar button's and Alt+Tab's picture: the logo in the theme's colours,
     as the main window's is (drawn on a QImage: this runs on the splash's thread)."""
-    from soundboard.ui.kit.logo import ICON_INSET, paint_logo
+    from soundboard.ui.kit.visuals.logo import ICON_INSET, paint_logo
     try:
         for which, px in ((1, 32), (0, 16)):   # ICON_BIG, ICON_SMALL
             sz = max(16, round(px * k))

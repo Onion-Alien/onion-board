@@ -7,8 +7,8 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 from PySide6.QtWidgets import QFrame
 
 from soundboard.features.settings.settings import SettingsDialog
-from soundboard.features.setup.audiorecovery import RecoveryCard
-from soundboard.features.setup.destpanel import DestPanel
+from soundboard.features.setup.devices.audiorecovery import RecoveryCard
+from soundboard.features.setup.devices.destpanel import DestPanel
 
 
 @pytest.fixture
@@ -172,7 +172,7 @@ def test_open_audio_lands_on_the_tab(window, qapp, key, i):  # noqa: F811
 
 
 def test_settings_row_option_buttons_have_theme_aware_icons(page):
-    from soundboard.ui.kit import icons
+    from soundboard.ui.kit.visuals import icons
     groups = (page.audio_tabs.chips, page.look_tabs, list(page.ach_show.values()))
     for buttons in groups:
         assert buttons

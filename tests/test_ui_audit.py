@@ -2,7 +2,7 @@
 import pytest
 from PySide6.QtWidgets import QLineEdit
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 
 
 @pytest.mark.parametrize("name", theme.THEMES)

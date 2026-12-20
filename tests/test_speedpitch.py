@@ -7,7 +7,7 @@ import pytest
 def test_live_popup_only_shows_speed_heading_for_sounds(qapp, what):
     from PySide6.QtWidgets import QLabel
 
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     theme.apply(qapp, "Dark")
@@ -94,7 +94,7 @@ def test_the_live_controls_button_has_a_name(qapp, what):
 
 
 def test_volume_control_restyles_only_when_its_colour_changes(qapp):
-    from soundboard.ui.kit.panel import VolumeControl
+    from soundboard.ui.kit.panels.panel import VolumeControl
     vc = VolumeControl(1.0)
     calls = _count_sheets(vc.spin)
     for v in range(20, 90, 5):                 # all under 100 %: the same look
@@ -231,7 +231,7 @@ def test_the_values_can_be_typed(qapp):
 
 
 def test_live_value_editors_have_room_for_their_numbers(qapp):
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     theme.apply(qapp, "Dark")

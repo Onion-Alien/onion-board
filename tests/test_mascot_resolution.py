@@ -3,8 +3,8 @@ import math
 
 import pytest
 
-from soundboard.ui.kit import theme
-from soundboard.ui.kit.modalframe import MASCOT, ModalFrame, mascot_pixmap
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalFrame, mascot_pixmap
 
 
 @pytest.mark.parametrize("dpr", [1.0, 1.25, 1.5, 1.75, 2.0])
@@ -17,7 +17,7 @@ def test_mascot_image_fits_header_at_screen_resolution(qapp, kind, dpr):
 
 
 def test_card_mascot_refreshes_for_display_and_theme(qapp, monkeypatch):
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
 
     frame = ModalFrame("Voice chat")
     label = frame.mascot

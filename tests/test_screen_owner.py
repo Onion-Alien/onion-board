@@ -15,7 +15,7 @@ from PySide6.QtCore import QRect
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QPushButton, QWidget
 
-from soundboard.ui.kit import fit
+from soundboard.ui.kit.layout import fit
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,7 +27,7 @@ from PySide6.QtGui import QWindow
 from PySide6.QtWidgets import QApplication, QWidget
 app = QApplication([])
 from soundboard.core import uigc
-from soundboard.ui.kit import fit
+from soundboard.ui.kit.layout import fit
 main = QWidget()
 main.create()
 kind = sys.argv[1]

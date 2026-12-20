@@ -3,7 +3,7 @@ the AI voice's audio before the voice changer's."""
 import numpy as np
 
 from soundboard import voicefx
-from soundboard.features.voice import aivoicefx
+from soundboard.features.voice.ai import aivoicefx
 
 from test_aivoice import fake_module
 from test_mainwindow import window  # noqa: F401
@@ -82,7 +82,8 @@ def _ai_edit_open(window, monkeypatch):  # noqa: F811
     ai.module = fake_module()
     ai.b_start.setEnabled(True)
     monkeypatch.setattr(ai.ctl, "start", lambda *a: None)
-    monkeypatch.setattr("soundboard.features.voice.aivoicepanel.model_downloaded", lambda _m: True)
+    monkeypatch.setattr(
+        "soundboard.features.voice.ai.aivoicepanel.model_downloaded", lambda _m: True)
     vp.engine.mic_stream = vp.engine.mon_stream = object()
     ai.edit_voice("ivy")
     return vp, ai, vp.ai_edit

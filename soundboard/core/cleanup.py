@@ -40,7 +40,7 @@ UNINSTALL = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
 RUN_KEYS = (r"Software\Microsoft\Windows\CurrentVersion\Run",
             r"Software\Microsoft\Windows\CurrentVersion\RunOnce",
             r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run")
-RUN_NAMES = ("OnionBoard", "OnionBoardResumeSetup")   # autostart.py, features/setup/cablestep.py
+RUN_NAMES = ("OnionBoard", "OnionBoardResumeSetup")   # autostart.py, cablestep.py
 APP_EXES = ("onionboard.exe", "soundboard.exe", "obmichelper.exe")
 FIREWALL_RULES = ("OnionPocket",)                     # onion_pocket/lan.py FIREWALL_RULE
 STATE_ROOT = r"SOFTWARE\OnionBoard"

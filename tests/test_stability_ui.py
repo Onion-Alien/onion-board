@@ -10,7 +10,7 @@ def test_fit_screen_room_handles_stale_non_screen_wrapper(qapp, monkeypatch):
     from PySide6.QtCore import QRect
     from PySide6.QtWidgets import QApplication
 
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
 
     class _StaleWrapper:
         pass
@@ -31,7 +31,7 @@ def test_fit_screen_room_skips_a_deleted_widget_and_never_invalidates(qapp, monk
     import shiboken6
     from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
 
     gone = QWidget()
     shiboken6.delete(gone)
@@ -53,7 +53,7 @@ def test_mic_route_with_a_restart_pending_shows_the_restart(wizard, devices):  #
     says so (it showed the other-device card, "Pick the device...", before)."""
     from test_setupwizard import _DoneProc
 
-    from soundboard.features.setup import setupwizard
+    from soundboard.features.setup.wizard import setupwizard
     devices["cable"] = False
     w, wiz = wizard
     wiz.go(1)
@@ -67,7 +67,7 @@ def test_mic_route_with_a_restart_pending_shows_the_restart(wizard, devices):  #
 def test_mic_route_with_the_cable_there_stays_on_the_mic(wizard, devices, monkeypatch):  # noqa: F811
     """Tried the cable, it's there now, but the mic is the route: the mic's page, and
     the cable isn't opened behind its back."""
-    from soundboard.features.setup import cablestep
+    from soundboard.features.setup.wizard import cablestep
     w, wiz = wizard
     wiz.go(1)
     w.cfg.route = "mic"
@@ -82,7 +82,7 @@ def test_mic_route_with_the_cable_there_stays_on_the_mic(wizard, devices, monkey
 def test_download_bar_pictures_are_cached_per_size_dpr_and_theme(qapp, monkeypatch):
     from PySide6.QtGui import QColor, QPixmap
 
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.features.downloads import downloadparts as dp
 
     dp._ROUNDED_CACHE.clear()

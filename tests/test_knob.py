@@ -1,10 +1,10 @@
-"""The round knob (ui/kit/knob.py) and Live controls' effects drawn with it."""
+"""The round knob (ui/kit/controls/knob.py) and Live controls' effects drawn with it."""
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.kit.knob import DRAG_PX, Knob
+from soundboard.ui.kit.controls.knob import DRAG_PX, Knob
 from test_livedock import pump, shown
 from test_mainwindow import window  # noqa: F401
 

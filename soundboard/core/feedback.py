@@ -21,7 +21,7 @@ ISSUE_URL = f"https://github.com/{REPO}/issues/new"
 
 def feedback_url(version: str, improve=()) -> str:
     """The form, with the version and the "What would you improve?" picks (the feedback
-    box, ui/kit/feedbackdialog.py) as its hidden fields."""
+    box, ui/kit/dialogs/feedbackdialog.py) as its hidden fields."""
     if FORM_URL:
         q = {"version": version, **({"improve": ",".join(improve)} if improve else {})}
         return f"{FORM_URL}?{urlencode(q)}"
@@ -49,7 +49,7 @@ def mic_error(prefix: str, text: str) -> str:
 
 
 def micfail_url(version: str, *, mic: str, mode: str, err: str) -> str:
-    """The form for "the mic didn't work" (ui/kit/failreport.py), filled with what the
+    """The form for "the mic didn't work" (ui/kit/dialogs/failreport.py), filled with what the
     report needs (the same names as the uninstaller's form): Windows' version, the
     mic's name, direct / cable and a short error code."""
     q = {"version": version, "from": "micfail", "win": windows_version(), "mic": mic,

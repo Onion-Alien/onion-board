@@ -9,7 +9,7 @@ from test_mainwindow import window as main_window  # noqa: F401 - the real windo
 
 from soundboard.sounds import library
 from soundboard.sounds.library import SR, Config, SoundMeta
-from soundboard.features.sounds import importcontrol
+from soundboard.features.sounds.imports import importcontrol
 
 
 @pytest.fixture

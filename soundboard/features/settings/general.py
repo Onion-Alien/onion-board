@@ -7,10 +7,11 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushB
 from soundboard.mic import appsetup, profiles
 from soundboard.core import autostart
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 
 
 class GeneralPage(Page):

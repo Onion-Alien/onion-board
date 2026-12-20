@@ -6,7 +6,7 @@ from PySide6.QtCore import QAbstractAnimation
 from conftest import said, unsay
 from soundboard.ui.kit import appstate
 from soundboard.sounds import library
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.kit import lite
 from soundboard.ui.kit import toast
@@ -185,7 +185,7 @@ def test_the_theme_cover_does_not_fade(qapp):
     from PySide6.QtGui import QColor
     from PySide6.QtWidgets import QWidget
     from soundboard.style import cover
-    from soundboard.ui.window import themecover  # noqa: F401  (plugs lite mode in)
+    from soundboard.ui.window.appearance import themecover  # noqa: F401  (plugs lite mode in)
     lite.set_on(True)
     assert not cover.animate()
     host = QWidget()
@@ -202,7 +202,7 @@ def test_the_theme_cover_does_not_fade(qapp):
 
 
 def test_overlay_shows_and_goes_at_once(qapp):
-    from soundboard.features.sounds import overlaywindow
+    from soundboard.features.sounds.overlays import overlaywindow
     from types import SimpleNamespace
     win = overlaywindow.OverlayWindow(SimpleNamespace(s=SimpleNamespace(scale=100)))
     lite.set_on(True)

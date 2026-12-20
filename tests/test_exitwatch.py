@@ -109,6 +109,32 @@ def test_a_native_crash_names_the_error_and_our_deepest_line():
         "access-violation", "soundboard/ui/apps/appspanel.py:1090")
 
 
+@pytest.mark.parametrize("path", [
+    "soundboard/features/setup/wizard/cablestep.py",
+    "soundboard/ui/kit/controls/knob.py",
+    "soundboard/ui/window/tabs/tabcontrol.py",
+])
+def test_nested_frames_keep_only_the_package_path(path):
+    from soundboard.core import usagereports, usagetrace
+
+    full = "outside/prefix/" + path
+    summary = exitwatch.native_summary(_native(full.replace("/", "\\")))
+    assert summary == ("access-violation", f"{path}:1090")
+    assert exitwatch._STUCK_WHERE.fullmatch(f"{path}:1090")
+    assert usagetrace.text_frame(full, "42", "update") == f"{path}:42:update"
+    assert usagereports._where(f'  File "{full}", line 42, in update') == f"{path}:42"
+
+
+def test_unrelated_deep_trees_are_not_application_frames():
+    from soundboard.core import usagetrace
+
+    for path in ("soundboard/other/folder/tmp/file.py",
+                 "soundboard/features/setup/unknown/file.py",
+                 "soundboard/features/setup/wizard/tmp/file.py"):
+        assert not exitwatch._STUCK_WHERE.fullmatch(f"{path}:1")
+        assert path not in usagetrace.text_frame(path, "1", "update")
+
+
 def _events(*items):
     out = []
     for provider, data in items:
@@ -648,16 +674,16 @@ def test_a_qt_fatal_names_our_line_in_the_built_app(monkeypatch):
     import traceback
     frames = [traceback.FrameSummary("main.py", 84, "<module>"),
               traceback.FrameSummary(r"soundboard\core\app.py", 924, "main"),
-              traceback.FrameSummary(r"soundboard\ui\window\windowtoasts.py", 12, "toast"),
+              traceback.FrameSummary(r"soundboard\ui\window\notices\windowtoasts.py", 12, "toast"),
               traceback.FrameSummary(r"soundboard\core\applog.py", 227, "qt_handler"),
               traceback.FrameSummary(r"C:\src\soundboard\core\exitwatch.py", 357, "x")]
     monkeypatch.setattr(traceback, "extract_stack", lambda: frames)
     assert exitwatch._own_frames() == ["soundboard/core/app.py:924:main",
-                                       "soundboard/ui/window/windowtoasts.py:12:toast"]
+                                       "soundboard/ui/window/notices/windowtoasts.py:12:toast"]
     attrs = exitwatch.qt_fatal_attrs({"qt_fatal": {
         "message": "Cannot create window: no screens available", "thread": "MainThread",
         "frames": exitwatch._own_frames()}})
-    assert attrs["qt_where"] == "soundboard/ui/window/windowtoasts.py:12"
+    assert attrs["qt_where"] == "soundboard/ui/window/notices/windowtoasts.py:12"
     assert attrs["qt_fatal"] == "cannot-create-window-no-screens-available"
 
 

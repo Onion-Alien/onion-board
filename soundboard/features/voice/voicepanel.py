@@ -24,20 +24,21 @@ from soundboard import voicefx
 from soundboard.online import net
 from soundboard.speech.aivoice import AiVoiceController
 from soundboard.speech.live import SpeechController
-from soundboard.ui.kit import a11y, appstate, icons
-from soundboard.ui.kit.panel import Flow, UndoBar
-from soundboard.ui.kit.responsive import FitWidth
-from soundboard.features.voice import aivoicefx
-from soundboard.features.voice.speechpanel import SpeechPanel
-from soundboard.features.voice.voicefxpanel import EffectRow, VoiceFxPanel
+from soundboard.ui.kit import a11y, appstate
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import Flow, UndoBar
+from soundboard.ui.kit.layout.responsive import FitWidth
+from soundboard.features.voice.ai import aivoicefx
+from soundboard.features.voice.speech.speechpanel import SpeechPanel
+from soundboard.features.voice.effects.voicefxpanel import EffectRow, VoiceFxPanel
 from soundboard.features.voice.voicestatus import VoiceStatusBar
 from soundboard.i18n import _
 # the tab's parts (callers import their names from here too)
-from soundboard.features.voice.voicecombos import VoiceCombos
+from soundboard.features.voice.presets.voicecombos import VoiceCombos
 from soundboard.features.voice.voiceswitch import VoiceSwitch
-from soundboard.features.voice.voicecards import (CARD_ICONS, ORDER, TAB_KEYS, TAB_NAMES,  # noqa: F401
+from soundboard.features.voice.presets.voicecards import (CARD_ICONS, ORDER, TAB_KEYS, TAB_NAMES,  # noqa: F401
                                             CardBadge, VoiceCards)
-from soundboard.features.voice.voiceaddons import CustomVoices, VoiceAddons
+from soundboard.features.voice.addons.voiceaddons import CustomVoices, VoiceAddons
 
 __all__ = ["VoicePanel", "VoiceFxPanel", "SpeechPanel", "EffectRow"]
 
@@ -61,7 +62,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
     def _create_voice(self):
         """AI: describe a voice; its effects go on as your own mix, Edit voice open on
         Advanced with what the AI says it made."""
-        from soundboard.features.voice.voicedesigndialog import VoiceDesignDialog
+        from soundboard.features.voice.effects.voicedesigndialog import VoiceDesignDialog
 
         usage.used("voice-describe-opened")
         dialog = VoiceDesignDialog(self)
@@ -232,7 +233,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.speech.clip_ready.connect(self.clip_ready)
         self.speech.live_changed.connect(lambda _on: self._emit_active())
         # AI voices: the live voice changer
-        from soundboard.features.voice.aivoicepanel import AiVoicePanel
+        from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
         self.ai_controller = AiVoiceController(self.chain, lambda ev: None)
         saved = speech.get("ai") if isinstance(speech, dict) else None   # may be damaged
         self.ai = AiVoicePanel(self.ai_controller, saved, self.modules, engine)
@@ -247,7 +248,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
                                                 self.fx.open_effects(self.ai.btn_effects)))
         self.fx.effects_button_menu(self.ai.btn_effects)
         # its Edit voice: the voice changer's window on that AI voice's own effects,
-        # which run on its voice before the voice changer's (features/voice/aivoicefx.py)
+        # which run on its voice before the voice changer's (features/voice/ai/aivoicefx.py)
         self.ai_fx = aivoicefx.clean_all(self.speech.s.get("ai_fx"))
         self.chain.source_fx = voicefx.VoiceChain()
         self.ai_edit: aivoicefx.AiVoiceFx | None = None   # made the first time it opens
@@ -312,7 +313,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self._light_reader()
         self.ai.custom_wanted.connect(lambda: self.custom.open_by(self.ai.add_tile))   # its + card
         # Mixes: your saved mixes as cards, the last tab, there once you have one
-        from soundboard.features.voice.voicesetupsbar import SetupsBar
+        from soundboard.features.voice.presets.voicesetupsbar import SetupsBar
         self.setups_bar = SetupsBar(self.setups, self.current_setup, self.use_setup,
                                     self.setup_icon, self.setup_words, self.setup_parts,
                                     copy_code=self.copy_setup_code,
@@ -350,7 +351,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         # Keep navigation and switches above the scrolling voices in place when a
         # problem appears. The warning takes room from the scroll area, above the
         # pinned voice bars, rather than moving every control down from the top.
-        from soundboard.ui.kit import oops
+        from soundboard.ui.kit.dialogs import oops
         self.oops = oops.OopsPanel(compact=True)
         self.oops.show_problem("", "", self.try_again)
         self.oops.hide()
@@ -426,8 +427,8 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
                 self.fx.set_device_delay(s * 1000 if isinstance(s, (int, float)) else None)
 
     def fit_steps(self):
-        """What the main window may hide here when it gets small (ui/kit/responsive.py)."""
-        from soundboard.ui.kit import responsive as r
+        """What the main window may hide here when it gets small (ui/kit/layout/responsive.py)."""
+        from soundboard.ui.kit.layout import responsive as r
         return [(50, "w", r.hide(self.speech.say_stop))]
 
     def _barred(self):

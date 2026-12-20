@@ -156,7 +156,7 @@ class NetControl(Controller):
         live = getattr(voice, "live_tabs", None)
         if voice is None or live is None:   # (the Voice tab switched off in Settings)
             return []
-        from soundboard.features.voice.voicecards import CARD_ICONS, TAB_KEYS, TAB_NAMES
+        from soundboard.features.voice.presets.voicecards import CARD_ICONS, TAB_KEYS, TAB_NAMES
         on = {key for key, _icon, _name in live()}
         paused = set(voice.card_paused_keys())   # (Stop all's: no line)
         lines = []

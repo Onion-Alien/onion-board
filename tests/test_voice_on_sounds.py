@@ -7,8 +7,8 @@ from soundboard.audio import soundfx
 from soundboard import voicefx
 from soundboard.mic import voicesetups
 from soundboard.speech import soundvoice
-from soundboard.features.sounds.dialogs import EffectsPanel
-from soundboard.features.sounds.voicepicker import ALL, FAVS, Catalog, VoicePicker, describe
+from soundboard.features.sounds.editor.effectspanel import EffectsPanel
+from soundboard.features.sounds.editor.voicepicker import ALL, FAVS, Catalog, VoicePicker, describe
 
 ROBOT = {"robot": {"on": True, "freq": 100, "noise": 0.2, "mix": 1}}
 ECHO = {"echo": {"on": True, "delay": 200, "feedback": 0.3, "mix": 0.3}}

@@ -1,4 +1,4 @@
-"""The "Achievement unlocked" pop-up (ui/window/achievepop.py) and its chime."""
+"""The "Achievement unlocked" pop-up (ui/window/notices/achievepop.py) and its chime."""
 import threading
 
 import numpy as np
@@ -9,7 +9,7 @@ from conftest import process_events
 from soundboard.audio import achievechime
 from soundboard.core import achievements as ach
 from soundboard.sounds.library import Config
-from soundboard.ui.window import achievepop as ap
+from soundboard.ui.window.notices import achievepop as ap
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 

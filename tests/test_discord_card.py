@@ -8,7 +8,8 @@ from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401  (fixture)
 
 from soundboard.mic import discordcfg, discordtalk
-from soundboard.features.setup import chatguide, discordcard
+from soundboard.features.setup.guides import chatguide
+from soundboard.features.setup import discordcard
 
 FILTERS_ON = discordcfg.Settings("Discord", "CUSTOM", True, False, True, True, False, False,
                                  "default", 1.0)

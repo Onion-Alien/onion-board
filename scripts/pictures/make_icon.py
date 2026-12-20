@@ -1,5 +1,5 @@
 """Regenerate assets/onionboard.ico (the .exe, installer and shortcut icon) from the
-logo in ui/kit/logo.py, so the shortcut icon always matches the in-app one.
+logo in ui/kit/visuals/logo.py, so the shortcut icon always matches the in-app one.
 
     .venv\\Scripts\\python scripts\\pictures\\make_icon.py
 """
@@ -28,7 +28,7 @@ def png_bytes(img) -> bytes:
 
 def main():
     _app = QGuiApplication(sys.argv)   # QPainter needs a live application object
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     pngs = [png_bytes(theme.logo_image(s)) for s in SIZES]
     # ICO = header + one directory entry per size + PNG payloads (Vista+ format)
     out = struct.pack("<HHH", 0, 1, len(SIZES))

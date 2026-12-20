@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QWidget
 
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.kit.seek import fmt_len
+from soundboard.ui.kit.controls.seek import fmt_len
 
 SIZE = 144      # pixels: the biggest Stream Deck keys; it scales the picture down for the rest
 CARD = 96       # the card is laid out this big (as on the board) and drawn at SIZE
@@ -138,7 +138,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
     from soundboard.control import midi
     from soundboard.ui.kit import pad as padkit
     from soundboard.ui.kit import widgets
-    from soundboard.ui.kit.hotkeypick import pretty_key
+    from soundboard.ui.kit.controls.hotkeypick import pretty_key
 
     class KeyPad(widgets.Pad):
         def devicePixelRatioF(self):   # its picture is fitted at the key's pixels, not

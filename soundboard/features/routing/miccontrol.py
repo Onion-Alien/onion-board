@@ -18,15 +18,17 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QPushButton
 
 from soundboard.mic import directmic, michelper, micprobe, micring, sonarkeep
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import errors, usage
 from soundboard.core.pollthread import PollThread
 from soundboard.online import micreport, net
 from soundboard.audio import engine as eng
 from soundboard.i18n import _
 from soundboard.win import systools
-from soundboard.ui.kit import busy, icons, modalframe, pcrestart, reveal, worker
-from soundboard.features.setup import virtualmicbox
+from soundboard.ui.kit import busy, reveal, worker
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs import modalframe, pcrestart
+from soundboard.features.setup.devices import virtualmicbox
 from soundboard.ui.window.controller import Controller
 from soundboard.features.routing.routecontrol import MIC_FAILED
 
@@ -181,7 +183,7 @@ class MicControl(Controller):
         without one (the first set-up, a No, no usable mic helper, a repair that
         failed); otherwise it's the status box, and Windows taking it off the mic is
         fixed by itself. `step`: what the old card said for this state."""
-        from soundboard.features.setup import audiorecovery
+        from soundboard.features.setup.devices import audiorecovery
         mw = self.mw
         e = mw.engine
         ask = michelper.will_ask()
@@ -370,7 +372,7 @@ class MicControl(Controller):
         if not e.sending:
             mw.toast(_("Sending is off. Turn it on to send the test sound to your mic."), "warn")
             return
-        from soundboard.features.setup.testtune import test_tune
+        from soundboard.features.setup.wizard.testtune import test_tune
         e.play("__setup__", test_tune(), 1.0)
 
     def probe_mic(self):
@@ -749,7 +751,7 @@ class MicControl(Controller):
             QTimer.singleShot(int(mw.SETTLE_S * 1000) + 200, mw.statusctl._update_status)
             mw.cfg.route = "cable"   # so set_route() applies "mic" in full
             mw.routectl.set_route("mic", attached=True)
-            from soundboard.features.setup.setupwizard import SetupWizard
+            from soundboard.features.setup.wizard.setupwizard import SetupWizard
             modal = QApplication.activeModalWidget()
             # said once it works (_update_flow), with the card turning green and Bun
             # cheering: said now, it came while the card still read "starting…" and Bun
@@ -763,7 +765,7 @@ class MicControl(Controller):
     def _ask_mic_effect(self, action: str):
         """The status box's Reinstall / Remove: Settings' audio recovery, on this mic,
         after the same are-you-sure box."""
-        from soundboard.features.setup import audiorecovery
+        from soundboard.features.setup.devices import audiorecovery
         mw = self.mw
         recovery = audiorecovery.recovery_of(mw)
         if recovery.running or mw._attaching:
@@ -1019,7 +1021,7 @@ class MicControl(Controller):
             return
         # the steps as the guides show theirs (wizardkit.steps: each number in a column
         # of its own, the words wrapping beside it), not one block of typed-in numbers
-        from soundboard.features.setup.wizardkit import steps
+        from soundboard.features.setup.wizard.wizardkit import steps
         dlg = modalframe.ModalDialog(mw, _("Game with no mic setting"), icon="info")
         f = dlg.frame
         f.add_text(_("Some games just use Windows' main mic. A sound window just opened:"))

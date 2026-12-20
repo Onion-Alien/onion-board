@@ -16,8 +16,8 @@ from PySide6.QtWidgets import (QApplication, QLabel, QPushButton, QStyle, QWidge
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard import voicefx
 
-from soundboard.ui.kit import responsive
-from soundboard.ui.window.fitcontrol import MINI_SIZE
+from soundboard.ui.kit.layout import responsive
+from soundboard.ui.window.appearance.fitcontrol import MINI_SIZE
 from soundboard.ui.kit import toast
 from soundboard.core import backup
 from soundboard.win import thumbbar
@@ -774,7 +774,7 @@ def test_up_next_names_fill_the_room_their_row_gives_them(window, monkeypatch):
     """A long name is cut with "…" once, at the width its row really has: it was cut
     to a width worked out ahead, ~50 px short, a gap before its ▶."""
     from soundboard.ui.kit.plaintext import plain_tip
-    from soundboard.ui.kit.elide import NameButton
+    from soundboard.ui.kit.controls.elide import NameButton
     w = window
     w.resize(1200, 760)
     w.show()
@@ -907,7 +907,7 @@ def menu_pick(monkeypatch, path):
     """Make the pad menu pick the action at `path` (texts, through submenus); returns
     the top-level menu's texts as it was shown."""
     from PySide6.QtWidgets import QMenu
-    from soundboard.features.sounds import padcontrol
+    from soundboard.features.sounds.library import padcontrol
     from soundboard.ui.window import mainwindow
     shown = []
 

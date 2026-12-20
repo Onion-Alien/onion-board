@@ -396,7 +396,7 @@ def test_setup_prompts_random_link_names_only_a_real_category(window):
 def test_streamer_guide_turns_it_on_and_copies_working_links(qapp, window):
     from PySide6.QtWidgets import QApplication
 
-    from soundboard.features.setup import streamguide
+    from soundboard.features.setup.guides import streamguide
     w = window
     w.cfg.api_port = 0
     g = streamguide.StreamerGuide(w, w)
@@ -696,7 +696,7 @@ def test_a_keys_hotkey_shows_even_when_it_is_a_combo(qapp, monkeypatch):
     from soundboard.control import keyimage
     from soundboard.sounds.library import SoundMeta
     from soundboard.ui.kit import widgets
-    from soundboard.ui.kit.hotkeypick import pretty_key
+    from soundboard.ui.kit.controls.hotkeypick import pretty_key
 
     seen = []
     board = widgets.Pad._footer

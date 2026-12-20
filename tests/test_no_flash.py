@@ -5,7 +5,7 @@ from PySide6.QtCore import QEvent, QObject
 from PySide6.QtWidgets import QWidget
 
 from soundboard.sounds.library import SoundMeta
-from soundboard.features.sounds import dialogs
+from soundboard.features.sounds.editor import effectspanel
 from soundboard.features.apps.appspanel import AppRow
 from soundboard.ui.kit.widgets import Meter
 
@@ -38,9 +38,9 @@ def test_an_app_card_sending_one_way_shows_its_list_inside_the_card(qapp):
 
 
 def test_editing_a_loaded_sound_shows_its_trim_inside_the_dialog(qapp, monkeypatch):
-    monkeypatch.setattr(dialogs, "original_length", lambda m: 3.0)
-    monkeypatch.setattr(dialogs, "original_peaks", lambda m: (np.zeros(40), 3.0))
+    monkeypatch.setattr(effectspanel, "original_length", lambda m: 3.0)
+    monkeypatch.setattr(effectspanel, "original_peaks", lambda m: (np.zeros(40), 3.0))
     made = []
-    assert windows_shown(qapp, lambda: made.append(dialogs.EffectsPanel(
+    assert windows_shown(qapp, lambda: made.append(effectspanel.EffectsPanel(
         {}, SoundMeta(id="s1", name="Horn", file="")))) == []
     assert made[0].trim.parent() is made[0].trim_box

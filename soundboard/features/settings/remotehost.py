@@ -107,7 +107,7 @@ class RemoteHost:
 
     @staticmethod
     def icon(button, name: str):
-        from soundboard.ui.kit import icons
+        from soundboard.ui.kit.visuals import icons
         icons.set_icon(button, name)
 
     @staticmethod

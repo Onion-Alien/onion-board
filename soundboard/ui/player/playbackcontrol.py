@@ -16,16 +16,17 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QPushButton
 from shiboken6 import isValid as qt_valid
 
-from soundboard.ui.kit.panellayouts import CHIPS_GAP
+from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
 from soundboard.sounds import library, stream
 from soundboard.audio import soundfx
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import achievements, usage
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import PRESS_MODE, lined, load_original
 from soundboard.audio.shuffle import ShuffleBag
-from soundboard.ui.kit import icons, worker
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit import worker
 from soundboard.ui.rail import sidebar
 from soundboard.ui.window.controller import Controller
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID

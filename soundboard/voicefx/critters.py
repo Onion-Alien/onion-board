@@ -10,7 +10,7 @@ call instead, as it does until the download is in, or offline).
 
 `fetch(kind)` (any thread but the audio one) starts the download in the background;
 `state(kinds)` says whether they're all in, still coming, or failed (a voice goes on
-only once they're in: features/voice/voicefxtiles.py); `calls(kind)` (any thread, the
+only once they're in: features/voice/effects/voicefxtiles.py); `calls(kind)` (any thread, the
 audio one too) is the calls once they're ready, or None. The calls are mono float32
 at RATE, each at the same loudness (CALL_RMS).
 `stretch_later(kind, length)` (not the audio thread) makes them that many times as

@@ -456,7 +456,7 @@ def test_the_effects_pop_ups_buttons_wrap_when_their_words_are_long(qapp, monkey
 
 
 def test_a_bars_effects_button_resets_from_its_right_click(qapp, monkeypatch):
-    from soundboard.features.voice import voicefxcards
+    from soundboard.features.voice.effects import voicefxcards
     shown = []
 
     class Shown(voicefxcards.QMenu):
@@ -547,7 +547,7 @@ def test_a_background_sound_can_be_heard_before_adding_it(qapp, monkeypatch):
     """There was no way to hear Rain or Wind before keeping it: the ▶ dot inside its
     chip plays a few seconds in your own headphones (again: stops)."""
     from types import SimpleNamespace
-    from soundboard.features.voice import effectspopup
+    from soundboard.features.voice.effects import effectspopup
     p = _voice_panel(monkeypatch)
     try:
         fx = p.fx
@@ -575,7 +575,7 @@ def test_a_background_sound_can_be_heard_before_adding_it(qapp, monkeypatch):
 
 
 def test_effects_come_back_after_a_restart(qapp):
-    from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
     fx = VoiceFxPanel({"enabled": True, "preset": "Robot",
                        "effects": {"extra_radio": {"on": True, "drive": 12},
                                    "backdrop": {"on": True, "crowd": 0.3}}})
@@ -696,7 +696,7 @@ def test_the_effects_play_on_the_computer_voices_lines():
 
 def _picked_bar(qapp):
     from PySide6.QtWidgets import QLayout
-    from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
     fx = VoiceFxPanel({"enabled": False, "effects": {}})
     fx.pick("Robot")
     fx.set_on_top("rain", 0.6)

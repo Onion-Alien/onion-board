@@ -1,9 +1,9 @@
-"""Dialogs grow to fit their wrapped text (ui/kit/fit.py) instead of clipping it."""
+"""Dialogs grow to fit their wrapped text (ui/kit/layout/fit.py) instead of clipping it."""
 from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea, QVBoxLayout)
 
 from conftest import process_events
-from soundboard.ui.kit import fit
+from soundboard.ui.kit.layout import fit
 from test_setupwizard import devices, shown_window, wizard  # noqa: F401  (fixtures)
 
 

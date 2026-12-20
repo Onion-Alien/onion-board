@@ -1,5 +1,5 @@
 """Dragging the window's edge: each step fits with Qt's cached sizes, letting go fits
-once more measuring the whole window fresh (ui/window/livesize.py, Fitter.live)."""
+once more measuring the whole window fresh (ui/window/appearance/livesize.py, Fitter.live)."""
 import ctypes
 import sys
 
@@ -7,8 +7,8 @@ import pytest
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-from soundboard.ui.window import fitcontrol, livesize
-from soundboard.ui.kit import responsive
+from soundboard.ui.window.appearance import fitcontrol, livesize
+from soundboard.ui.kit.layout import responsive
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 from test_responsive import LONG, SHORT, header
 

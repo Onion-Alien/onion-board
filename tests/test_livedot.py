@@ -4,10 +4,10 @@ import pytest
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QPushButton, QTabWidget, QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.speech import tts
-from soundboard.ui.kit import icons
-from soundboard.ui.window.livedot import is_tab_live, live_color, set_tab_live, set_tint
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.window.tabs.livedot import is_tab_live, live_color, set_tab_live, set_tint
 
 
 def entries(tabs):
@@ -137,7 +137,7 @@ def test_voice_panel_reports_when_it_is_changing_your_voice(panel):
 def test_random_voice_is_a_silly_own_mix(panel):
     import random
 
-    from soundboard.features.voice.voicefxpanel import CUSTOM
+    from soundboard.features.voice.effects.voicefxpanel import CUSTOM
     for seed in range(20):
         panel.fx.randomize(random.Random(seed))
         on = {t: r.state() for t, r in panel.fx.rows.items() if r.state().get("on")}

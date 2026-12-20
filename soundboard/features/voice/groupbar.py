@@ -13,10 +13,10 @@ from PySide6.QtWidgets import (QBoxLayout, QHBoxLayout, QLineEdit, QPushButton, 
 
 from soundboard.core import usage
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import ViewToggle
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import ViewToggle
 from soundboard.ui.kit.widgets import DropdownMenu, fit_placeholder
-from soundboard.features.voice.voicetiles import MAX_COLS, TILE_GAP
+from soundboard.features.voice.presets.voicetiles import MAX_COLS, TILE_GAP
 
 BAR_H = 32        # px: the dropdown and the search box (26 + 2 * 3)
 PICK_MIN_W = 190  # px: the dropdown's width, so the search box starts in one place

@@ -3,7 +3,7 @@ search open to their videos (Add all), and Back comes back to the playlists."""
 from conftest import process_events
 
 from soundboard.online import ytdl
-from soundboard.features.sounds.ytsearch import SearchResults
+from soundboard.features.sounds.youtube.ytsearch import SearchResults
 
 PL_URL = "https://www.youtube.com/playlist?list=PLabc"
 
@@ -136,7 +136,7 @@ def test_add_all_on_a_playlist_that_fails_says_so(qapp, monkeypatch):
 def test_a_playlist_cards_buttons_stack_when_their_words_dont_fit(qapp):
     """German's "Alle hinzufügen" beside "Öffnen" was cut off on a narrow card."""
     from PySide6.QtWidgets import QBoxLayout
-    from soundboard.features.sounds.ytcard import ResultRow
+    from soundboard.features.sounds.youtube.ytcard import ResultRow
     row = ResultRow(ytdl.Result("PLx", "Mix", "Band", 0.0, source=ytdl.PLAYLIST, link=PL_URL))
     row.btn_add.setText("Alle hinzufügen")
     row.btn_play.setText("Öffnen")
@@ -187,7 +187,7 @@ def test_a_playlist_search_keeps_how_many_videos_each_has():
 
 def test_a_playlist_card_says_how_many_videos(qapp, monkeypatch):
     """A big playlist and a short one looked the same until opened: the card says."""
-    from soundboard.features.sounds.ytcard import ResultRow
+    from soundboard.features.sounds.youtube.ytcard import ResultRow
 
     def extract(target, opts, keep=False):
         return {"entries": [{"id": "PLx", "title": "Mix", "channel": "Band",

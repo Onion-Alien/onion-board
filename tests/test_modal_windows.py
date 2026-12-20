@@ -4,8 +4,9 @@ out inside its window, and toasts on the panel."""
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QFrame, QPushButton, QVBoxLayout, QWidget
 
-from soundboard.ui.kit import modalframe, theme
-from soundboard.ui.kit.modalframe import InfoCard, ModalDialog, ModalFrame
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.dialogs.modalframe import InfoCard, ModalDialog, ModalFrame
 from test_mainwindow import window  # noqa: F401
 
 
@@ -60,7 +61,7 @@ def test_a_click_outside_a_pop_up_card_goes_no_further(qapp):
 
 
 def test_the_feedback_box_blocks_the_page_behind_it(qapp, monkeypatch):
-    from soundboard.ui.kit import feedbackdialog
+    from soundboard.ui.kit.dialogs import feedbackdialog
     from types import SimpleNamespace
     w = QWidget()
     w.show()
@@ -240,7 +241,7 @@ def test_a_click_that_shuts_the_effects_card_picks_no_voice(qapp, monkeypatch):
 def test_a_card_window_is_as_tall_as_its_words(window):  # noqa: F811
     """No empty band under the title: the shadow's room isn't added twice (Reset, Restore
     points)."""
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     from soundboard.features.settings.resetguide import ResetGuide, RestorePoints
     for make in (ResetGuide, RestorePoints):
         g = make(window)
@@ -253,7 +254,7 @@ def test_a_card_window_is_as_tall_as_its_words(window):  # noqa: F811
 def test_a_card_window_stays_inside_a_small_window(qapp):
     """A short window: the guide is taller than the window's inside. It stays inside
     (it covered the window's title bar) and its words scroll."""
-    from soundboard.features.setup.chatguide import GameGuide
+    from soundboard.features.setup.guides.chatguide import GameGuide
     w = QWidget()
     w.setGeometry(0, 30, 1024, 450)
     w.show()
@@ -263,7 +264,7 @@ def test_a_card_window_stays_inside_a_small_window(qapp):
         g.show()
         qapp.processEvents()
         from PySide6.QtCore import QMargins
-        from soundboard.ui.kit import fit
+        from soundboard.ui.kit.layout import fit
         room = w.geometry().marginsAdded(QMargins(*modalframe.ROOM_PAD))   # (+ its shadow)
         assert room.contains(g.geometry()), (g.geometry(), w.geometry())
         frame = g.findChild(ModalFrame)
@@ -278,7 +279,7 @@ def test_a_card_window_stays_inside_a_small_window(qapp):
 def test_custom_modes_stays_below_the_title_bar_of_a_short_window(window):  # noqa: F811
     """520x530 inside: too tall for it, Custom modes scrolls and stays inside, below the
     window's title bar (it went to the screen's top and covered it)."""
-    from soundboard.features.setup.destpanel import CustomDestDialog
+    from soundboard.features.setup.devices.destpanel import CustomDestDialog
     window.setGeometry(8, 38, 520, 530)
     window.show()
     QApplication.processEvents()
@@ -356,7 +357,7 @@ def test_the_shadow_is_a_picture_behind_the_panel_not_an_effect_on_it(qapp):
     every repaint inside it (a hover, a slider, a row added to the Effects pop-up), with
     Python's lock held long enough to cut the sound on a slower PC. The shadow is painted
     on the window behind the panel from a picture made once per size and theme."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     card = InfoCard("Title", points=[("info", "A", "B")])
     card.show()
     qapp.processEvents()

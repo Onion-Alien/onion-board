@@ -16,15 +16,16 @@ from soundboard.features.autoplay import model, picture
 from soundboard.features.autoplay.model import RULES, fmt
 from soundboard.features.autoplay.runner import Runner
 from soundboard.features.autoplay.soundpick import CategoryPicker, pick_sounds
-from soundboard.ui.kit import icons, theme
-from soundboard.ui.kit.modalframe import _MascotLabel
-from soundboard.ui.kit.panel import (Flow, HoverCard, UndoBar, ViewToggle, bar, capped,
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.dialogs.modalframe import _MascotLabel
+from soundboard.ui.kit.panels.panel import (Flow, HoverCard, UndoBar, ViewToggle, bar, capped,
                                      hint_label, icon_button, icon_label, steady_number)
-from soundboard.ui.kit.panellabels import beta_tag, wraps
-from soundboard.ui.kit.restyled import measured
+from soundboard.ui.kit.panels.panellabels import beta_tag, wraps
+from soundboard.ui.kit.appearance.restyled import measured
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.widgets import DropdownMenu
-from soundboard.ui.kit.wrapbutton import WrapButton
+from soundboard.ui.kit.controls.wrapbutton import WrapButton
 
 Align = Qt.AlignmentFlag
 CHIPS = 12   # this many sounds picked one by one show as chips, then "+3"

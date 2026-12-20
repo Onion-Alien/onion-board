@@ -27,19 +27,19 @@ from soundboard.mic import directmic
 from soundboard.online import net
 from soundboard.control import remote
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.version import version_text
-from soundboard.ui.kit.focuschain import previous_in_focus
+from soundboard.ui.kit.layout.focuschain import previous_in_focus
 from soundboard.ui.rail import sidebar
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 from soundboard.features.downloads.downloadbar import DownloadBar
 from soundboard.ui.window.dropveil import DropVeil
-from soundboard.ui.kit.responsive import BODY_SIDE
+from soundboard.ui.kit.layout.responsive import BODY_SIDE
 from soundboard.ui.kit.topbar import TopBar
-from soundboard.ui.window.livedot import set_tint as set_live_tint
+from soundboard.ui.window.tabs.livedot import set_tint as set_live_tint
 from soundboard.ui.bun.logowidget import LogoWidget
-from soundboard.ui.kit.panel import ShownStack
+from soundboard.ui.kit.panels.panel import ShownStack
 from soundboard.ui.player.playerbuild import PlayerBuild
 from soundboard.features.setup.setupbuild import SetupPageBuild
 from soundboard.features.sounds.soundsbuild import SoundsPageBuild
@@ -122,7 +122,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         icons.set_icon(mw.btn_air, "live", "danger_text", "on_live", size=sidebar.ICON, gap=False)
         mw.set_sending(True)
         # Keep the mode controller for shared commands; its full picker lives on Setup.
-        from soundboard.features.setup.destpanel import ModeButton
+        from soundboard.features.setup.devices.destpanel import ModeButton
         mw.mode_btn = ModeButton(mw)
         mw.mode_btn.setParent(mw)
         mw.mode_btn.hide()
@@ -282,7 +282,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.btn_more_tabs.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         mw.btn_more_tabs.setToolTip(_("Add a tab: radio, sending a program's sound, screen "
                                         "triggers"))
-        from soundboard.ui.window import moretabs
+        from soundboard.ui.window.tabs import moretabs
         mt = mw.more_menu = moretabs.Menu(mw.btn_more_tabs)
         mt.aboutToShow.connect(lambda: mw.tabctl._fill_more_tabs(mt))
         mt.aboutToHide.connect(mw.tabctl._more_tabs_hidden)
@@ -480,7 +480,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         without the Voice tab. Its card goes in Setup's Your mic, under Mic settings
         (setupbuild._clean_line), and Settings → Audio borrows that card."""
         mw = self.mw
-        from soundboard.features.voice.cleanmicpanel import CleanMicPanel
+        from soundboard.features.voice.effects.cleanmicpanel import CleanMicPanel
         speech = mw.cfg.speech if isinstance(mw.cfg.speech, dict) else {}
         mw.clean_mic = CleanMicPanel(mw.voice_chain, mw.engine, speech.get("clean"))
         mw.clean_mic.changed.connect(mw._clean_mic_changed)

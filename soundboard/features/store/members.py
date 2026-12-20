@@ -11,10 +11,12 @@ from soundboard.core import usage
 from soundboard.core.trash import ago
 from soundboard.i18n import _
 from soundboard.online import store
-from soundboard.ui.kit import busy, fit, icons
-from soundboard.ui.kit.modalframe import ModalFrame
-from soundboard.ui.kit.panel import section_label
-from soundboard.ui.kit.clamplabel import ClampLabel
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs.modalframe import ModalFrame
+from soundboard.ui.kit.panels.panel import section_label
+from soundboard.ui.kit.controls.clamplabel import ClampLabel
 from soundboard.features.store.storerow import BTN_H, GAP, ICON_W, SoundRow, cover_pixmap
 from soundboard.features.store.storeshare import error_text
 

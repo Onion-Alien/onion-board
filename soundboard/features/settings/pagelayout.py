@@ -8,8 +8,8 @@ from PySide6.QtCore import QEvent, QPoint
 from PySide6.QtWidgets import QBoxLayout, QLabel, QMenu, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import info_button, paint_once_settled
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import info_button, paint_once_settled
 
 if TYPE_CHECKING:
     from soundboard.features.settings.settings import SettingsDialog

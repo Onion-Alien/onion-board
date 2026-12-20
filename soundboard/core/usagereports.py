@@ -9,7 +9,7 @@ from pathlib import Path
 
 from soundboard import __version__
 from soundboard.core.usageevents import event, place
-from soundboard.core.usagetrace import report_thread, text_attrs, text_trace
+from soundboard.core.usagetrace import SOURCE_FILE, report_thread, text_attrs, text_trace
 
 RUNNING = "running.txt"     # in the app folder while the app runs (mark_running)
 MAX_PROBLEMS = 30           # different problems per send: a bug in a loop is one, with a count
@@ -33,10 +33,8 @@ def set_last_run(state: dict) -> None:
 
 # a stack line in a report: `File "...\soundboard\audio\engine.py", line 1090, in ...`; only
 # our own files count, named from the package folder down (never the folder above it)
-# (up to two folders down, or a package of audio/reference, which sits one deeper)
-_DEPTH = r"(?:(?:[\\/][a-z0-9_]+){0,2}|[\\/]audio[\\/]reference[\\/][a-z0-9_]+)"
-_OUR_FRAME = re.compile(r'^\s*File "(?:[^"]*[\\/])?(soundboard' + _DEPTH +
-                        r'[\\/][a-z0-9_]+\.py)", line (\d+)(?:, in ([\w<>.]{1,60}))?', re.M)
+_OUR_FRAME = re.compile(r'^\s*File "(?:[^"]*[\\/])?(' + SOURCE_FILE +
+                        r')", line (\d+)(?:, in ([\w<>.]{1,60}))?', re.M)
 _ANY_FRAME = re.compile(r'^\s*File ".*", line \d+', re.M)
 _ERROR_TYPE = re.compile(r"([A-Za-z_][\w.]*)(?::|$)")
 # the same, for a printed error with no frames above it: a class name (capital first),
@@ -45,7 +43,7 @@ _BARE_TYPE = re.compile(r"((?:[a-z_]\w*\.)*[A-Z]\w{1,39})(?:: |$)")
 UNREAD_TYPE = "Unparsed"   # a saved crash report whose error couldn't be read out
 # the same "our own file" rule as _OUR_FRAME, for a caught exception's traceback object
 # (warned): the package folder down, never the folders above it
-_OUR_FILE = re.compile(r"soundboard" + _DEPTH + r"[\\/][a-z0-9_]+\.py")
+_OUR_FILE = re.compile(SOURCE_FILE)
 
 
 def _frames(stack: str) -> list[str]:

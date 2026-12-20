@@ -16,15 +16,15 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout, 
 
 from soundboard.audio import appaudio
 from soundboard.core import hangwatch
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.sounds.clipedit import LiveBuffer
 from soundboard.i18n import _
 from soundboard.audio.recorder import ArmedRecorder
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import CardGrid, HoverCard, VolumeControl, icon_button
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import CardGrid, HoverCard, VolumeControl, icon_button
 from soundboard.features.apps.windowview import WindowView
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.features.apps.applister import (  # noqa: F401
     _Lister,

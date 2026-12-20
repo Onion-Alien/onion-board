@@ -16,9 +16,12 @@ from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.sounds import library, thumbs
 from soundboard.features.autoplay.model import clean_pic
-from soundboard.ui.kit import busy, icons, modalframe, theme, toast
+from soundboard.ui.kit import busy, toast
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.widgets import DropdownMenu
-from soundboard.ui.kit import art
+from soundboard.ui.kit.visuals import art
 
 log = logging.getLogger(__name__)
 FOLDER = "autoplay-pictures"

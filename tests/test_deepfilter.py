@@ -474,7 +474,7 @@ def card(qapp, monkeypatch, app_dir):
     FakeCleaner.made = []
     monkeypatch.setattr(cleanmic, "Cleaner", FakeCleaner)
     monkeypatch.setattr(cleanmic, "available", lambda: True)
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: True)   # "Turn off anyway"
     c, chain = _make(FakeEngine(), {"on": False})
     saved = []

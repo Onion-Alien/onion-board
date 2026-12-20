@@ -6,13 +6,13 @@ from PySide6.QtTest import QTest
 
 from soundboard.audio import engine
 from soundboard.features.settings import settings
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.control import winkeys
 from soundboard.features.settings import settingscontrol
-from soundboard.ui.kit import responsive
-from soundboard.features.setup import cablestep, setupwizard
+from soundboard.ui.kit.layout import responsive
+from soundboard.features.setup.wizard import cablestep, setupwizard
 from soundboard.ui.window import mainwindow as main
-from soundboard.ui.window.livedot import set_tab_live
+from soundboard.ui.window.tabs.livedot import set_tab_live
 from soundboard.ui.rail.tabinfo import TAB_INDEX
 
 
@@ -202,7 +202,7 @@ def test_too_small_closes_settings_and_the_mini_player_grows_for_them(qapp, win)
 
 def test_a_crash_report_open_over_a_dialog_outlives_it(qapp, win):
     from soundboard.core import applog
-    from soundboard.ui.kit.crashdialog import CrashDialog
+    from soundboard.ui.kit.dialogs.crashdialog import CrashDialog
     dlg = win.setctl.open_settings()
     kept = CrashDialog(applog.Report(title="E: x", text="t"), None, dlg)
     dlg.done(0)

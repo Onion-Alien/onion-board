@@ -647,7 +647,7 @@ def _offer(rep: Report):
 def show(rep: Report, parent=None):
     """The report dialog for `rep`, the others this run listed on it (Settings'
     *See report*)."""
-    from soundboard.ui.kit.crashdialog import CrashDialog
+    from soundboard.ui.kit.dialogs.crashdialog import CrashDialog
     for other in _state["recent"]:
         if other is not rep and other.title not in rep.extra:
             _add_extra(rep, other.title)
@@ -665,7 +665,7 @@ def _show_dialog(rep: Report):
         if QApplication.instance() is None:
             _native_box(rep)
             return
-        from soundboard.ui.kit.crashdialog import CrashDialog
+        from soundboard.ui.kit.dialogs.crashdialog import CrashDialog
         dlg = CrashDialog(rep, _state["log_path"], parent=QApplication.activeWindow())
         _state["dialog"] = dlg   # keep it alive while it's shown
         dlg.exec()

@@ -20,9 +20,10 @@ from soundboard.sounds import library
 from soundboard.audio import engine as eng
 from soundboard.audio.engine import is_virtual as is_virtual_cable
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, modalframe, worker
+from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.kit.crashdialog import free_dialog
+from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -253,7 +254,7 @@ class RouteControl(Controller):
         # and a hidden page that changed size moved the rest of the window
         setctl = getattr(mw, "setctl", None)
         if setctl is not None and setctl.settings_open():
-            from soundboard.features.setup.audiorecovery import RecoveryCard   # (it imports this)
+            from soundboard.features.setup.devices.audiorecovery import RecoveryCard
             dlg = setctl._settings_dlg
             if getattr(dlg, "dev_combos", None):
                 dlg.audio._sync_devices()

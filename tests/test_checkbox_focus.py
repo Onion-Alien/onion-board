@@ -3,7 +3,7 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QCheckBox, QPushButton, QVBoxLayout, QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 
 
 def test_mouse_toggle_keeps_focus_and_tab_space_still_work(qapp):

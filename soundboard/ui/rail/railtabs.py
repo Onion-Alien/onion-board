@@ -12,10 +12,10 @@ from PySide6.QtWidgets import (QApplication, QSizePolicy, QStyle, QStyleOptionTa
                                QTabWidget, QToolButton)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit.panel import keep_focus_off
-from soundboard.ui.kit.pixels import draw_ring, on_pixels
+from soundboard.ui.kit.panels.panel import keep_focus_off
+from soundboard.ui.kit.visuals.pixels import draw_ring, on_pixels
 from soundboard.ui.rail.railsizes import ICON
 
 if TYPE_CHECKING:

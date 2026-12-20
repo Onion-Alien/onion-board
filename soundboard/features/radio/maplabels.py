@@ -11,7 +11,7 @@ from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QPainter, QPainterPath,
                            QTransform)
 from PySide6.QtWidgets import QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.features.radio.mapparts import LAT_BOTTOM, LAT_TOP, _mix
 
 LABEL_GROW_MAX = 2.2                # country names grow up to this much zoomed in

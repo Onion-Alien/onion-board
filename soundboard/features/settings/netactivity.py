@@ -25,10 +25,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QC
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
 from soundboard.online import netlog
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import busy
-from soundboard.ui.kit.modalframe import ModalDialog
-from soundboard.ui.kit.panel import Flow
+from soundboard.ui.kit.dialogs.modalframe import ModalDialog
+from soundboard.ui.kit.panels.panel import Flow
 from soundboard.i18n import _, ngettext
 from soundboard.win import systools
 

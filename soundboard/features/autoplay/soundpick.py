@@ -6,9 +6,9 @@ from PySide6.QtWidgets import QDialog
 
 from soundboard.i18n import _
 from soundboard.sounds.tags import split_tag, sub_tag
-from soundboard.ui.kit import modalframe, modals
-from soundboard.ui.kit.panel import hint_label
-from soundboard.ui.kit.soundticks import ROW_H, SoundTicks, TickList
+from soundboard.ui.kit.dialogs import modalframe, modals
+from soundboard.ui.kit.panels.panel import hint_label
+from soundboard.ui.kit.controls.soundticks import ROW_H, SoundTicks, TickList
 
 
 class _CategoryTicks(TickList):

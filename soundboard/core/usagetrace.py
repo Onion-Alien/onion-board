@@ -26,9 +26,22 @@ MAX_CHAIN = 3     # exceptions that led to the error, after the error itself
 OUTSIDE = "<outside>"
 SKIP = "soundboard/core/threadnames.py"   # only wraps Thread.run: names its caller
 
-# our own files: up to two folders down, or a package of audio/reference (one deeper)
-_OUR_FILE = re.compile(r"soundboard(?:(?:[\\/][a-z0-9_]+){0,2}"
-                       r"|[\\/]audio[\\/]reference[\\/][a-z0-9_]+)[\\/][a-z0-9_]+\.py")
+# Only allow a third folder for known package layouts. Keep absolute paths,
+# caller directories and arbitrary deeper trees out of diagnostics.
+SOURCE_PATH = (
+    r"soundboard(?:"
+    r"(?:/[a-z0-9_]+){0,2}"
+    r"|/audio/reference/[a-z0-9_]+"
+    r"|/features/voice/(?:ai|speech|effects|presets|addons)"
+    r"|/features/sounds/(?:editor|imports|library|youtube|overlays)"
+    r"|/features/setup/(?:wizard|guides|devices)"
+    r"|/ui/kit/(?:panels|dialogs|controls|visuals|layout|appearance)"
+    r"|/ui/window/(?:resources|appearance|notices|tabs)"
+    r")/[a-z0-9_]+\.py"
+)
+# Saved stack traces can use either separator. Reported locations always use "/".
+SOURCE_FILE = SOURCE_PATH.replace("/", r"[\\/]")
+_OUR_FILE = re.compile(SOURCE_FILE)
 _MODULE = re.compile(r"[A-Za-z_][\w.]{0,80}", re.ASCII)
 _FUNC = re.compile(r"[A-Za-z_<][\w<>.]{0,80}", re.ASCII)
 _TYPE = re.compile(r"[A-Za-z_][\w.]{0,60}", re.ASCII)

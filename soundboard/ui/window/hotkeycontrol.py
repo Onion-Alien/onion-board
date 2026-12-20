@@ -18,16 +18,17 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMenu
 
 from soundboard.control import adminfront, midi, winkeys
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import achievements, usage
 from soundboard.audio.engine import SR
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.kit.hotkeypick import HOTKEY_ACTIONS, HotkeyDialog, pretty_key
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit.controls.hotkeypick import HOTKEY_ACTIONS, HotkeyDialog, pretty_key
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.taboff import VoiceLoading, require_voice
-from soundboard.ui.kit.crashdialog import free_dialog
+from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -128,7 +129,7 @@ class HotkeyControl(Controller):
             if ai_keys:
                 from soundboard.addons import modules
                 from soundboard.speech import aivoice
-                from soundboard.features.voice.aivoicepanel import read_voices
+                from soundboard.features.voice.ai.aivoicepanel import read_voices
 
                 module = next((m for m in modules.discover()
                                if m.id == aivoice.MODULE_ID and not m.error), None)

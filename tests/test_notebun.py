@@ -6,11 +6,11 @@ from PySide6.QtCore import QPoint
 
 from soundboard.core import usage
 from soundboard.ui.bun import notebun
-from soundboard.ui.kit import feedbackdialog
+from soundboard.ui.kit.dialogs import feedbackdialog
 
 
 def test_bun_is_the_cards_mascot_and_the_picks_start_on_the_titles_line(qapp):
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     d = feedbackdialog.FeedbackDialog(SimpleNamespace())
     d.show()
     qapp.processEvents()

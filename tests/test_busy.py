@@ -65,7 +65,7 @@ def test_a_done_label_is_never_cut_off(qapp):
     """A "✓ Stopped" stands in for the button's icon, and where the layout can't make
     room for it (a full header) it's just the tick, never "✓ Stoppe"."""
     from PySide6.QtWidgets import QHBoxLayout, QWidget
-    from soundboard.ui.kit import icons
+    from soundboard.ui.kit.visuals import icons
     host = QWidget()
     lay = QHBoxLayout(host)
     btn = QPushButton("Stop all")

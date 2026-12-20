@@ -20,19 +20,20 @@ from shiboken6 import isValid as qt_valid
 
 
 from soundboard.ui.window import mouseback
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun import onionalien
-from soundboard.ui.kit import theme
-from soundboard.ui.kit.panel import capped
-from soundboard.ui.kit.wrapbutton import WrapButton
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.panels.panel import capped
+from soundboard.ui.kit.controls.wrapbutton import WrapButton
 from soundboard.core import usage
 from soundboard.i18n import _
-from soundboard.ui.kit.wrapbutton import WrapCheck
+from soundboard.ui.kit.controls.wrapbutton import WrapCheck
 from soundboard.features.settings import Built, _button_row as _button_row
 from soundboard.features.settings.help import HelpPage
 from soundboard.features.settings.audio import AudioPage
 from soundboard.features.settings.appearance import AppearancePage
-from soundboard.ui.kit.themecards import ThemeCard, ThemeGrid as ThemeGrid
+from soundboard.ui.kit.appearance.themecards import ThemeCard, ThemeGrid as ThemeGrid
 from soundboard.features.settings.keys import (KeysPage, HOTKEY_ACTIONS as HOTKEY_ACTIONS,
                                          HotkeyDialog as HotkeyDialog, pretty_key as pretty_key)
 from soundboard.features.settings.general import GeneralPage
@@ -783,7 +784,7 @@ class SettingsDialog(QDialog, Built):
             if details:
                 beside = (*beside, info_fold(h))
         if icon:
-            from soundboard.ui.kit.panel import heading_row
+            from soundboard.ui.kit.panels.panel import heading_row
             row, t, _marks = heading_row(title, icon, beside=beside, end=end,
                                           room=SettingsDialog.HEAD_ROOM)
             # the title takes the room the row has, so it only wraps when it doesn't

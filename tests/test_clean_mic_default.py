@@ -88,7 +88,7 @@ def test_the_voice_tabs_saves_never_undo_clean_mics(window, monkeypatch):  # noq
 def test_setups_switch_follows_and_asks_before_off(window, monkeypatch):  # noqa: F811
     """Setup's Your mic has Clean mic's switch: off asks first ("Keep it on" keeps it),
     and it follows a switch made anywhere else."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     w = window
     clean, switch = w.clean_mic, w.setup_clean
     monkeypatch.setattr(clean, "ok", True)
@@ -113,7 +113,7 @@ def test_setups_switch_follows_and_asks_before_off(window, monkeypatch):  # noqa
 def test_setups_mic_settings_open_as_a_pop_up(window, monkeypatch):  # noqa: F811
     """Mic settings on Setup open a pop-up with only the settings; shut, they go back to
     the card (never deleted with the pop-up) and Your mic stays its size."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     w = window
     clean = w.clean_mic
     seen = []

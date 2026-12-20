@@ -6,8 +6,8 @@ from PySide6.QtWidgets import QDialog, QMenu
 
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta
-from soundboard.features.sounds import deleteall
-from soundboard.features.sounds.deleteall import DeleteAllDialog
+from soundboard.features.sounds.library import deleteall
+from soundboard.features.sounds.library.deleteall import DeleteAllDialog
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 
@@ -65,7 +65,7 @@ def test_cancel_is_what_enter_presses_on_both_steps(qapp, monkeypatch):
 
 
 def _right_click_all(w, monkeypatch, pick: bool):
-    from soundboard.features.sounds import categorycontrol
+    from soundboard.features.sounds.library import categorycontrol
     shown = []
 
     class Shown(QMenu):   # Qt's own exec can't be patched on the class
@@ -108,7 +108,7 @@ def test_escape_says_no(qapp, monkeypatch):
 
 def test_its_button_says_what_it_does_on_the_shared_frame(qapp):
     """Never Yes / No (DESIGN.md): the danger button names the action, on both steps."""
-    from soundboard.ui.kit.modalframe import ModalFrame
+    from soundboard.ui.kit.dialogs.modalframe import ModalFrame
     d = DeleteAllDialog(3)
     assert isinstance(d.frame, ModalFrame) and d.btn_yes.objectName() == "danger"
     assert d.btn_yes.text() == _("Delete all sounds")

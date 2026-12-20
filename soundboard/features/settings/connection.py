@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushB
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core import errors, usage
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.online import ytdl
 from soundboard.i18n import _
 from soundboard.ui.kit import busy

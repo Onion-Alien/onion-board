@@ -5,16 +5,16 @@ from PySide6.QtWidgets import QWidget
 
 from soundboard.mic import savedvoices
 from soundboard.sounds.library import SoundMeta
-from soundboard.features.sounds.dialogs import EditDialog
-from soundboard.features.sounds.splicepanel import CombineDialog
-from soundboard.features.sounds.voicepicker import Catalog, VoicePicker
+from soundboard.features.sounds.editor.dialogs import EditDialog
+from soundboard.features.sounds.editor.splicepanel import CombineDialog
+from soundboard.features.sounds.editor.voicepicker import Catalog, VoicePicker
 from soundboard.features.store.storeshare import ShareDialog
 from soundboard.features.store.storevoices import ShareVoiceDialog
-from soundboard.features.voice.aivoicebrowser import AiVoiceEditor, Previewer
-from soundboard.features.voice.aivoicefx import AiVoiceFx
-from soundboard.features.voice.voicefxpanel import VoiceFxPanel
-from soundboard.features.voice.voicepics import PicturePicker as VoicePicturePicker
-from soundboard.features.voice.voiceservers import PicturePicker as ServerPicturePicker
+from soundboard.features.voice.ai.aivoicebrowser import AiVoiceEditor, Previewer
+from soundboard.features.voice.ai.aivoicefx import AiVoiceFx
+from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
+from soundboard.features.voice.presets.voicepics import PicturePicker as VoicePicturePicker
+from soundboard.features.voice.addons.voiceservers import PicturePicker as ServerPicturePicker
 
 
 def _meta(tmp_path, name: str, sid: str = "s1") -> SoundMeta:

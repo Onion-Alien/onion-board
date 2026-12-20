@@ -14,11 +14,11 @@ from soundboard.audio.engine import SR
 from soundboard.core import autostart
 from soundboard.sounds import library
 from soundboard.online import net
-from soundboard.features.setup import chatguide
-from soundboard.ui.kit import responsive
-from soundboard.features.sounds import importcontrol
+from soundboard.features.setup.guides import chatguide
+from soundboard.ui.kit.layout import responsive
+from soundboard.features.sounds.imports import importcontrol
 from soundboard.ui.player import playbackcontrol
-from soundboard.features.sounds.dialogs import EditDialog
+from soundboard.features.sounds.editor.dialogs import EditDialog
 from soundboard.ui.kit import worker
 from test_trim_updates_autostart import FakeReg
 
@@ -448,7 +448,7 @@ def test_a_new_theme_lets_the_closed_settings_go_without_a_rebuild(window, qapp,
     """A theme switch frees the closed Settings and builds nothing behind it: a rebuild
     a moment later ran its page builds into the next clicks and menus. The next open of
     the cog builds Settings in the new theme."""
-    from soundboard.ui.window import themecontrol
+    from soundboard.ui.window.appearance import themecontrol
     sc = window.setctl
     sc.preload_dialogs()
     kept = sc._settings_kept

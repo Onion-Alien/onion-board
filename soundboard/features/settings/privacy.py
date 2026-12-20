@@ -11,9 +11,10 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFrame, QGridLayou
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.toast import BREAK, breakable
-from soundboard.ui.kit.wrapbutton import WrapCheck
+from soundboard.ui.kit.controls.wrapbutton import WrapCheck
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
 
@@ -68,7 +69,7 @@ class PrivacyPage(Page):
 
         from soundboard.sounds import library
         from soundboard.online import quality
-        from soundboard.ui.kit.panel import icon_button
+        from soundboard.ui.kit.panels.panel import icon_button
         q = quality.current
         w, v = self._page()
         self.dlg._data_widgets = {}
@@ -379,7 +380,7 @@ class PrivacyPage(Page):
     def _name_and_pill(name: str, icon: str, pill: QLabel):
         """A helper program's name with its status right after it, or under it when a
         narrow window can't fit both."""
-        from soundboard.ui.kit.panel import heading_row
+        from soundboard.ui.kit.panels.panel import heading_row
         head, _name, _marks = heading_row(name, icon)
         title = QWidget()
         title.setLayout(head)
@@ -471,7 +472,7 @@ class PrivacyPage(Page):
         """Force update's warning: the newest yt-dlp isn't approved yet. Install anyway
         runs ytdl.force_newest like Update now runs ytdl.update."""
         from soundboard.online import ytdl
-        from soundboard.ui.kit import fit
+        from soundboard.ui.kit.layout import fit
         d = self.dlg
         if any(busy.is_busy(b) for b in d.connection._ytdlp_buttons()):
             return

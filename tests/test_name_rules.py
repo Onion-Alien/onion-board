@@ -28,7 +28,7 @@ def test_an_empty_category_name_says_so(window, typed):
 
 
 def test_a_cancelled_box_says_nothing(window, monkeypatch):
-    from soundboard.features.sounds import categorycontrol
+    from soundboard.features.sounds.library import categorycontrol
     monkeypatch.setattr(categorycontrol.modalframe, "ask_text", lambda *a, **k: None)
     assert window.catctl.new_category() == ""
     window.soundctl.rename_sound("s0")

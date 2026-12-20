@@ -18,7 +18,7 @@ def _notify(qapp):
 
     from soundboard.i18n import _
     try:
-        from soundboard.ui.kit.theme import app_icon
+        from soundboard.ui.kit.appearance.theme import app_icon
         tray = QSystemTrayIcon(app_icon(), parent=qapp)   # not a widget: no window
         tray.setToolTip("Onion Board")
         tray.messageClicked.connect(lambda: os.startfile(VOICE_URL))  # noqa: S606

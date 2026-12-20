@@ -7,12 +7,13 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QGridLayout, QLa
 
 from soundboard.ui.window.taboff import require_voice
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.features.settings import Page, _button_row
-from soundboard.ui.kit.cutcombo import CutCombo
+from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.wrapbutton import WrapCheck
-from soundboard.ui.kit.responsive import settled, touch
+from soundboard.ui.kit.controls.wrapbutton import WrapCheck
+from soundboard.ui.kit.layout.responsive import settled, touch
 
 
 class _DeviceBox(CutCombo):
@@ -41,7 +42,7 @@ class AudioTabs(QWidget):
 
     def __init__(self):
         super().__init__()
-        from soundboard.ui.kit.panel import Flow   # (it imports this module)
+        from soundboard.ui.kit.panels.panel import Flow   # (it imports this module)
         self._v = QVBoxLayout(self)
         self._v.setContentsMargins(0, 0, 0, 0)
         self._v.setSpacing(12)
@@ -155,7 +156,7 @@ class AudioPage(Page):
         # (Clean mic, its switch and Mic settings, are in it: setupbuild._clean_line)
         mic.addWidget(CardVisit(self.mw.how_home, margins=self.dlg.CARD_MARGINS))
         mic.addWidget(self._devices_card())
-        from soundboard.features.setup.audiorecovery import RecoveryCard
+        from soundboard.features.setup.devices.audiorecovery import RecoveryCard
         adv = self.dlg._advanced_only   # (Show advanced: the expert cards)
         driver.addWidget(RecoveryCard(self.mw))   # (stays: it fixes the default, mic route)
         card, cv = self._card(_("Send my mic"),
@@ -179,7 +180,7 @@ class AudioPage(Page):
                                 "out the exact voice chat by themselves; Clean sends them "
                                 "exactly as mixed; Advanced lets you pick it yourself."),
                               icon="ear")
-        from soundboard.features.setup.destpanel import DestPanel
+        from soundboard.features.setup.devices.destpanel import DestPanel
         dest = DestPanel(self.mw, wrap=True)
         dest.chk_gate.setText(_("Mute mic during sounds"))
         cv.addWidget(dest)
@@ -265,7 +266,7 @@ class AudioPage(Page):
         """The output picker: the Setup tab's Devices box, mirrored here so people find
         it where they look first (the mic's is on Your mic, above). Picking goes through
         the window."""
-        from soundboard.ui.kit.panel import icon_button   # (it imports this module)
+        from soundboard.ui.kit.panels.panel import icon_button   # (it imports this module)
         mw = self.mw
         ref = icon_button("reload", _("Re-scan devices"), size=16)
         ref.setProperty("tight", True)   # the size of Your mic's Re-scan, above it
@@ -295,7 +296,7 @@ class AudioPage(Page):
             self.dlg.dev_combos.append((cb, src))
         grid.setColumnStretch(2, 1)   # the room past the boxes, not the boxes' column
         cv.addLayout(grid)
-        from soundboard.features.setup import alsosend  # (it imports this module)
+        from soundboard.features.setup.devices import alsosend  # (it imports this module)
         # once the grid is in the card: a row added before would be its own window
         alsosend.build(mw, grid, 1, icons_col=False)   # kept up to date by mw
         self._sync_devices()

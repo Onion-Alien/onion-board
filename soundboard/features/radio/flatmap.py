@@ -39,10 +39,10 @@ from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QImage, QPainter, QPain
                            QPixmap, QTransform)
 from PySide6.QtWidgets import QPushButton, QToolTip, QVBoxLayout, QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import oops
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.dialogs import oops
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.features.radio.mapparts import (LAT_BOTTOM, LAT_TOP, SPREAD_S, _fill, _glow_image,
                                           _Loading, _mix, plan_points)
 from soundboard.features.radio.maptiles import SLICE_GAP_MS, MapTiles

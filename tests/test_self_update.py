@@ -6,7 +6,8 @@ import pytest
 from conftest import process_events
 from PySide6.QtWidgets import QPushButton
 
-from soundboard.ui.kit import modalframe, toast
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit import toast
 from soundboard import __version__
 from soundboard.core import updates
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen

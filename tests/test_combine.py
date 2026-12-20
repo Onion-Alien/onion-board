@@ -11,7 +11,7 @@ import uicheck
 from soundboard.audio.engine import SR
 from soundboard.sounds import combine, decoding, library
 from soundboard.sounds.library import SoundMeta
-from soundboard.features.sounds.combinedialog import CombineSoundsDialog
+from soundboard.features.sounds.editor.combinedialog import CombineSoundsDialog
 from test_board_controls import menu_pick
 from test_mainwindow import window as main_window  # noqa: F401
 

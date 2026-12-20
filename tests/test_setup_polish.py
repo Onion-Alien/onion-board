@@ -180,7 +180,7 @@ def test_working_mic_card_offers_reinstall_and_remove(window, monkeypatch):  # n
     recovery, same are-you-sure box); not on the mic, they go."""
     from PySide6.QtWidgets import QDialog, QPushButton
 
-    from soundboard.features.setup import audiorecovery
+    from soundboard.features.setup.devices import audiorecovery
     w = window
     _mic_works(w, monkeypatch)
     w.routectl._show_route()

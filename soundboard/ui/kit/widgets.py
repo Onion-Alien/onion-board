@@ -13,11 +13,11 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.sounds import library
 from soundboard.style import textures
-from soundboard.ui.kit import theme
-from soundboard.ui.kit.layouts import (take_out, widget_at)  # noqa: F401
-from soundboard.ui.kit.meters import (EqCurve, LoadingBar, Meter,  # noqa: F401
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.layout.layouts import (take_out, widget_at)  # noqa: F401
+from soundboard.ui.kit.visuals.meters import (EqCurve, LoadingBar, Meter,  # noqa: F401
                                       paint_now_playing)
-from soundboard.ui.kit.seek import (CrispSlider, EdgeMatch, NameAndSeek, SeekSlider,  # noqa: F401
+from soundboard.ui.kit.controls.seek import (CrispSlider, EdgeMatch, NameAndSeek, SeekSlider,  # noqa: F401
                                     fmt_len, fmt_pos, fmt_time)
 from soundboard.ui.kit.padgrid import (PadGrid, expand_dropped)  # noqa: F401
 from soundboard.ui.kit.pad import (HOVER_LIFT, HOVER_MS, LINK_PX, LIST_ROW_H,  # noqa: F401

@@ -31,14 +31,15 @@ from PySide6.QtWidgets import (QBoxLayout, QHBoxLayout, QLabel, QProgressBar,
 
 from soundboard.addons import addonmarks, modules, watchaddon
 from soundboard.online import net, netlog
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import updates, usage
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import art
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit.visuals import art
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.style.owl import OwlWidget
-from soundboard.ui.kit.panel import Flow, HoverCard, ShownStack, hint_label
-from soundboard.ui.kit.wrapbutton import WrapButton
+from soundboard.ui.kit.panels.panel import Flow, HoverCard, ShownStack, hint_label
+from soundboard.ui.kit.controls.wrapbutton import WrapButton
 from soundboard.ui.kit.widgets import LoadingBar
 from soundboard.features.triggers.logoduel import LogoDuel
 from soundboard.core import errors
@@ -582,7 +583,7 @@ class TriggersTab(QWidget):
                          "get it again from the Triggers tab any time.", n) if n else
                 _("Remove the Onion Watch add-on from Onion Board?\n\nYou can get it again "
                   "from the Triggers tab any time."))
-        from soundboard.ui.kit import modalframe
+        from soundboard.ui.kit.dialogs import modalframe
         return modalframe.confirm(self, _("Remove Onion Watch?"), text, _("Remove"))
 
     def remove(self):
@@ -741,7 +742,7 @@ class TriggersTab(QWidget):
     BAR = ("cut", "paste", "add", "watch", "interval_label")   # icon only in this order
 
     def fit_steps(self):
-        """What the main window may squeeze here when it gets small (ui/kit/responsive.py):
+        """What the main window may squeeze here when it gets small (ui/kit/layout/responsive.py):
         the hint at the top. It applies to the add-on's tab whenever it's in, also when
         it arrives later. The bottom bar's buttons go by the bar's own room (_fit_bar):
         as the window's steps they also lost their words when another tab was what
@@ -798,7 +799,7 @@ class TriggersTab(QWidget):
         return False
 
     def _apply_fit(self, key: str, compact: bool):
-        from soundboard.ui.kit import responsive as r
+        from soundboard.ui.kit.layout import responsive as r
         parts = self.panel.fit_parts() if self.panel is not None else {}
         w = parts.get(key)
         if w is None:

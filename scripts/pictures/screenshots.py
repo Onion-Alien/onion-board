@@ -254,7 +254,7 @@ def main():
 
     from soundboard import __version__
     from soundboard.ui.window import mainwindow
-    from soundboard.features.setup.setupwizard import SetupWizard
+    from soundboard.features.setup.wizard.setupwizard import SetupWizard
 
     mainwindow.version_text = lambda: __version__   # as the installed app shows it
 

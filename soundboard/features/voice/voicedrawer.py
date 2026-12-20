@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScroll
 
 from soundboard import voicefx
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.effects.fxcontrols import param_text
 

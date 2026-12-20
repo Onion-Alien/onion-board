@@ -4,8 +4,8 @@ so a long song's time read "7:40" while the seek bar sat at 17:40)."""
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.kit import theme
-from soundboard.ui.kit.seek import TIME_WIDEST
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.controls.seek import TIME_WIDEST
 from test_mainwindow import window  # noqa: F401
 
 # the themes with a font of their own, and the default one

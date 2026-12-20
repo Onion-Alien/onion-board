@@ -215,7 +215,7 @@ def _helper_job(monkeypatch, tmp_path, pending=("discord",)) -> list:
     from PySide6 import QtWidgets
 
     from soundboard.core import bootmark
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
 
     class App:   # no second QApplication in the test run, no event loop
         instance = staticmethod(QtWidgets.QApplication.instance)   # conftest asks
@@ -386,7 +386,7 @@ def test_put_back_by_hand_also_does_a_half_set_discord(tmp_path):
 def test_put_back_waits_for_an_open_discord_to_close(window, monkeypatch, tmp_path):  # noqa: F811
     """Discord open: the card leaves it to the window, which puts it back once Discord's
     gone and says so."""
-    from soundboard.features.setup.audiorecovery import RecoveryCard
+    from soundboard.features.setup.devices.audiorecovery import RecoveryCard
     toasts = []
     monkeypatch.setattr(window, "toast", lambda text, kind="", *a, **k: toasts.append(text))
     card = RecoveryCard(window)
@@ -406,7 +406,7 @@ def test_set_up_window_puts_discord_back_too(window, monkeypatch):  # noqa: F811
     row, and its button really does it (it used to be a picture of the button)."""
     import time
     from PySide6.QtWidgets import QApplication
-    from soundboard.features.setup.chatguide import DiscordFixed
+    from soundboard.features.setup.guides.chatguide import DiscordFixed
     toasts, asked = [], []
     monkeypatch.setattr(window, "toast", lambda text, kind="", *a, **k: toasts.append(text))
     monkeypatch.setattr(dt, "to_restore", lambda saved: ["discord"])

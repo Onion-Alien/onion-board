@@ -24,9 +24,10 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayou
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons, theme
-from soundboard.ui.kit.panel import vsep
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.panels.panel import vsep
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
 HEAD_H = 38         # the pills over the player card: a 30 px chip and PILL_PAD round it
 MIN_BODY = 120      # the open panel never squeezes below this (it scrolls instead)

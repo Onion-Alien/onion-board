@@ -12,10 +12,11 @@ from PySide6.QtGui import QMouseEvent, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import (QLabel, QListWidget, QPushButton, QStackedWidget,
                                QStyleOptionViewItem)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.speech import tts
 from soundboard.features.apps import appspanel
-from soundboard.features.setup import setupwizard, steamguide
+from soundboard.features.setup.wizard import setupwizard
+from soundboard.features.setup.guides import steamguide
 from soundboard.ui.kit import busy
 from tests.conftest import process_events
 from tests.test_appspanel import FakeCapture, music, tab  # noqa: F401  (fixture)
@@ -66,7 +67,7 @@ def test_a_language_missing_its_voice_says_so_and_its_card_offers_it(speech, qap
     """Downloaded, but its voice's download failed: the card said "Downloaded", the
     switch stayed off and the only Download the voice was far down the card."""
     from soundboard.speech import translation
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     s = speech
     assert process_events(qapp, lambda: s.cb_voice.isEnabled())
     fr = SimpleNamespace(id="fr", language="fr", language_name="French", installed=True,
@@ -251,7 +252,7 @@ def test_recolour_inline_with_tokens_sharing_a_hex(qapp, monkeypatch):
 
 # ---- EQ
 def test_flat_preset_and_curve_reset_turn_the_eq_off(qapp):
-    from soundboard.ui.kit.panel import EQ_PRESETS, EqPanel
+    from soundboard.ui.kit.panels.panel import EQ_PRESETS, EqPanel
     eq = EqPanel(False, "sounds", "Flat (off)", [0.0] * 7)
     other = next(n for n in EQ_PRESETS if n != "Flat (off)")
     seen = []

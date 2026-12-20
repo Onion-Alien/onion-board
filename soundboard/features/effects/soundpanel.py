@@ -1,6 +1,6 @@
 """Live controls' speed, pitch, volume and effect knobs, with their typed values, quick
 buttons and presets: one set of widgets that the Live controls pop-up
-(features/effects/speedpitch.py) and Edit sound (features/sounds/dialogs.py, both its views) lay out
+(speedpitch.py) and both Edit sound views (effectspanel.py) lay out
 their own way, so the two can't drift apart again.
 
 `SoundPanel` holds no settings of its own: it says what was moved (`tuning_edited`,
@@ -18,9 +18,9 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QBoxLayout, QCheckBox, QDoubleS
 from soundboard import voicefx
 from soundboard.audio import liveknobs
 from soundboard.i18n import _
-from soundboard.ui.kit.knob import Knob
+from soundboard.ui.kit.controls.knob import Knob
 from soundboard.features.effects.presettile import MIN_W as MIN_TILE_W, PresetTile
-from soundboard.ui.kit.panel import hint_label
+from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.ui.kit.widgets import widget_at
 from soundboard.features.effects.fxcontrols import ParamSlider
 
@@ -173,7 +173,7 @@ def as_knob(s: ParamSlider) -> ParamSlider:
 def popup_slider(q: voicefx.Param, value: float, name_w: int = NAME_W) -> ParamSlider:
     """A ParamSlider laid out for the popup: no effect-row indent, a fixed name column
     so the sliders (and the quick buttons) line up, a value you can type (ValueBox).
-    Edit sound's Advanced view uses the same ones (features/sounds/dialogs.py)."""
+    Edit sound's Advanced view uses the same ones (features/sounds/editor/dialogs.py)."""
     s = ParamSlider(q, value, centred=True)
     h = s.layout()
     assert h is not None   # name, slider, value

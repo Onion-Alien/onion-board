@@ -6,8 +6,8 @@ from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
-from soundboard.ui.kit import modalframe
-from soundboard.ui.kit.modals import closes_on_click_outside
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.dialogs.modals import closes_on_click_outside
 
 
 @pytest.fixture
@@ -107,7 +107,7 @@ def test_ask_text_cancel_is_none(owner, monkeypatch, how):
                                               ("warning", "warn", "warn_text"),
                                               ("error", "alert", "error_text")])
 def test_notice_shows_the_kinds_icon_and_one_button(owner, monkeypatch, kind, icon, tone):
-    from soundboard.ui.kit import icons
+    from soundboard.ui.kit.visuals import icons
 
     def act(dlg):
         QTest.keyClick(QApplication.focusWidget() or dlg, Qt.Key.Key_Return)
@@ -163,7 +163,7 @@ def test_danger_verb_is_drawn_in_the_danger_colour(owner, monkeypatch):
     """The verb's danger look is on screen, not just its name (named after it was styled,
     it once stayed a plain grey button)."""
     from PySide6.QtGui import QColor
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
 
     def act(dlg):
         img = dlg.yes_btn.grab().toImage()
@@ -250,7 +250,7 @@ def test_docked_frame_and_plain_rows_paint_no_band(qapp):
     """A docked frame has no edge; a "modalrow" QWidget and a slider in it are see-through
     (the app sheet gave every QWidget the window colour: a grey band on the panel)."""
     from PySide6.QtWidgets import QSlider, QWidget
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     frame = modalframe.ModalFrame("Volume", mascot="", docked=True)
     row = QWidget()
     row.setObjectName("modalrow")
@@ -336,7 +336,7 @@ def test_a_long_button_row_widens_the_box_and_left_buttons_go_first(owner, modal
 
 def test_plain_rows_and_page_stacks_need_no_name(qapp):
     from PySide6.QtWidgets import QStackedWidget
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     frame = modalframe.ModalFrame("Count me in", mascot="")
     row = QWidget()
     row.setFixedHeight(30)
@@ -403,7 +403,7 @@ def _no_screens(monkeypatch):
 
 
 def test_confirm_with_no_screen_at_all(owner, monkeypatch):
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     _no_screens(monkeypatch)
     seen = drive(monkeypatch, lambda dlg: dlg.reject())
     assert not modalframe.confirm(owner, "Restart?", "Sounds stop for a moment.", "Restart")
@@ -411,7 +411,7 @@ def test_confirm_with_no_screen_at_all(owner, monkeypatch):
 
 
 def test_screen_room_takes_the_first_screen_found(owner, monkeypatch):
-    from soundboard.ui.kit import fit
+    from soundboard.ui.kit.layout import fit
     main = QApplication.primaryScreen().availableGeometry()
     assert fit.screen_room(owner) == main
     assert fit.screen_room(None, QApplication.primaryScreen()) == main

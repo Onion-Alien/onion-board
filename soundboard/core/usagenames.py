@@ -50,7 +50,7 @@ OWN_VOICE = "own"
 PHONE_PARTS = ("pads", "queue", "replay", "sound", "voice", "radio", "apps", "setups", "hotkeys")
 # the Voice tab's tabs (features/voice/voicepanel.py VoicePanel._section keys)
 VOICE_TABS = ("fx", "ai", "speak", "mixes")
-# The Mic effect card's actions (features/setup/audiorecovery.py; "cleanup-none" counts as cleanup)
+# The Mic effect card's actions (audiorecovery.py; "cleanup-none" counts as cleanup)
 RECOVERY = ("install", "repair", "update", "reinstall", "cleanup", "remove")
 # why one of them failed: an install's reason (MIC_FAILS), or leftovers still there after
 # a clean-up, the effect still on after a remove, an install the status didn't confirm,
@@ -93,7 +93,7 @@ DL_FAILS = ("private", "age", "bot", "members", "region", "gone", "no-formats", 
 # (statuscontrol._no_load_why): sent elsewhere since, Windows took it off, not on the
 # mic, the board's sending into it not open, or open but the effect never ran
 MIC_NO_LOAD = ("off-route", "wiped", "not-on", "no-stream", "not-running")
-# how the setup guide's mic test went when its step was left (features/setup/setupwizard.py):
+# how the setup guide's mic test went when its step was left (features/setup/wizard/setupwizard.py):
 # the level bar heard them, the mic opened but stayed quiet, it wouldn't open, there was
 # no mic, or not heard while Windows' privacy settings keep apps off the mic
 # (micstate.windows_blocks_mic)
@@ -125,11 +125,11 @@ VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad
 AUTOPLAY_PRESETS = ("silence", "all", "times", "event", "scratch")
 AUTOPLAY_WHEN = ("random", "same", "times", "nonstop", "event")
 AUTOPLAY_EVENTS = ("game", "mic", "talk", "play")
-# Voice trainer failure kinds (features/voice/trainvoicesection.py)
+# Voice trainer failure kinds (features/voice/ai/trainvoicesection.py)
 VOICE_TRAIN_FAILS = ("memory", "gpu", "trainer", "numbers", "start", "export", "other")
 # Voice model import kinds (speech/aivoiceimport.py Found.kind)
 VOICE_IMPORT_KINDS = ("beatrice", "rvc")
-# the Live controls' tabs (features/voice/livesetups.py)
+# the Live controls' tabs (features/voice/presets/livesetups.py)
 LIVE_TABS = ("sounds", "radio", "apps")
 # the Live controls' sliders and switches (features/effects/speedpitch.py; the effects by their
 # liveknobs.PARAMS keys, "crunch" being Distortion)
@@ -414,7 +414,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"splash-{k}" for k in SPLASH_RARES), "bun-talk", "hoot-talk",
             # a game run as admin in front with hotkeys set: the note, its Restart as admin
             "admin-game", "admin-restart",
-            # the red "didn't work" card (ui/kit/oops.py): Try again, Report a problem
+            # the red "didn't work" card (ui/kit/dialogs/oops.py): Try again, Report a problem
             "oops-retry", "oops-report",
             # the Community tab's "store's down" page, and its down-for-maintenance one; a
             # web search's site down or turning requests away; a web search that failed
@@ -522,7 +522,7 @@ ROUTES = ("cable", "device", "off", "mic")   # library.ROUTES
 # the Apps tab's own categories (features/apps/approw.py APP_CATEGORIES + "Other"): any other
 # name in Config.apps_categories is one the user made (counted as apps-own-categories)
 APPS_BUILT_IN = ("Browsers", "Music & media", "Calls & chat", "Games", "Other")
-# the feedback box's "What would you improve?" picks (ui/kit/feedbackdialog.py)
+# the feedback box's "What would you improve?" picks (ui/kit/dialogs/feedbackdialog.py)
 IMPROVE = ("sounds", "setup", "voice-chat", "voice-changer", "speed", "looks", "bugs",
            "other")
 # the follow-up ticks that open under a pick ("More sounds" > "Memes"), sent as

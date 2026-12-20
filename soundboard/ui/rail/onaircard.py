@@ -13,11 +13,11 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPen
 from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                QSpacerItem, QVBoxLayout, QWidget)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import usage
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.rail.railsizes import BUTTON_W, OPEN_W, SIDE_OPEN
 
 
@@ -112,7 +112,7 @@ class OutputBlock(QFrame):
     def __init__(self, power: QPushButton, connection: QPushButton,
                  stop: QPushButton | None = None):
         super().__init__()
-        from soundboard.features.voice.voicefxpanel import Switch
+        from soundboard.features.voice.effects.voicefxpanel import Switch
 
         self.setObjectName("railoutput")
         # as tall as its rows: spare room in the rail's column never pads the card (the

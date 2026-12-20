@@ -7,7 +7,7 @@ import logging
 import threading
 
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.audio import appaudio, howl
 from soundboard.ui.kit import busy
 from soundboard.i18n import _

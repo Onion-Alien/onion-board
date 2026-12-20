@@ -260,7 +260,7 @@ def test_the_grid_is_opaque_in_the_page_colour(qapp):
     step. It paints the page colour itself, so a scroll copies what's on screen; Qt
     clears the flag when a scroll area adopts it and on a theme change."""
     from PySide6.QtWidgets import QScrollArea
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     grid = grid_of(2)
     area = QScrollArea()
     area.setWidget(grid)
@@ -283,7 +283,7 @@ def test_window_background_is_solid_and_near_the_page_colour(qapp):
     near the page colour, Textured (a new install's default) its accent glow over it."""
     from PySide6.QtCore import QRect
     from PySide6.QtGui import QPainter
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     old = theme.current_name
     try:
         for name in theme.THEMES:
@@ -314,7 +314,8 @@ def test_window_background_never_touches_the_disk(qapp, monkeypatch):
 
     from PySide6.QtCore import QRect
     from PySide6.QtGui import QPainter
-    from soundboard.ui.kit import indicators, theme
+    from soundboard.ui.kit.visuals import indicators
+    from soundboard.ui.kit.appearance import theme
 
     def no_disk(*_a, **_k):
         raise AssertionError("painting asked the disk")
@@ -516,7 +517,7 @@ def test_a_pads_length_reads_as_minutes_from_ten_seconds_on(qapp, secs, shown):
 
 
 def test_pad_colours_follow_the_theme(qapp, monkeypatch):
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     first = widgets.pad_colours()
     assert widgets.pad_colours() is first          # made once, not on every paint
     monkeypatch.setitem(theme.T, "card", "#123456")

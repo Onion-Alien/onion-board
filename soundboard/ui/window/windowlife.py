@@ -10,16 +10,16 @@ from ctypes import c_uint, wintypes
 
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
-from soundboard.ui.kit import fit
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import earlystart, exitwatch
 from soundboard.core import achievements, autostart
 from soundboard.control import adminfront
 from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.core import usage, usagelog
-from soundboard.ui.kit import closeask
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.dialogs import closeask
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.logowidget import glow_icon
 from soundboard.i18n import _
 

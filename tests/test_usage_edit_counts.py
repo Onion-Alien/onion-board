@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication
 from soundboard.audio import mypresets
 from soundboard.core import usage
 from soundboard.sounds.library import Config
-from soundboard.features.sounds.dialogs import EditDialog
+from soundboard.features.sounds.editor.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 LEFT = Qt.MouseButton.LeftButton
@@ -36,8 +36,8 @@ def used(monkeypatch):
 
 def _dialog(w, monkeypatch):
     """Advanced, on a 10 s sound (long enough for two splices)."""
-    from soundboard.features.sounds import dialogs
-    monkeypatch.setattr(dialogs, "original_length", lambda meta: 10.0)
+    from soundboard.features.sounds.editor import effectspanel
+    monkeypatch.setattr(effectspanel, "original_length", lambda meta: 10.0)
     m = w.meta("s0")
     m.fx = {}
     d = EditDialog(m, w.hotkeys, lambda *a: "playing", w, advanced=True)
@@ -66,7 +66,7 @@ def test_undo_and_redo_count_only_when_they_do_something(window, monkeypatch, us
 
 
 def test_the_waveform_counts_a_seek_and_a_zoom(window, monkeypatch, used):  # noqa: F811
-    from soundboard.features.sounds.trim import RULER_H
+    from soundboard.features.sounds.editor.trim import RULER_H
     d = _dialog(window, monkeypatch)
     wave = d.effects.trim.wave
     _click(wave, wave.length * 0.3)                  # nothing playing: neither

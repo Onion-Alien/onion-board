@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from soundboard.i18n import _
-from soundboard.ui.kit.modalframe import InfoCard
+from soundboard.ui.kit.dialogs.modalframe import InfoCard
 
 
 def tab_card(key: str) -> tuple[str, list[tuple[str, str, str]]] | None:

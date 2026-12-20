@@ -16,9 +16,9 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushButton, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import Flow
-from soundboard.features.voice.voicefxpanel import PICKED_ART
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import Flow
+from soundboard.features.voice.effects.voicefxpanel import PICKED_ART
 
 
 class VoiceBar(QObject):

@@ -14,12 +14,13 @@ from soundboard import voicefx
 from soundboard.speech import spoken
 from soundboard.speech import aivoice
 from soundboard.speech import aivoicelist as avl
-from soundboard.ui.kit import busy, modalframe
-from soundboard.features.voice import aivoicefx
-from soundboard.features.voice.aivoicecards import voice_icon
-from soundboard.features.voice.voicefxpanel import CUSTOM, DLG_ART
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.features.voice.ai import aivoicefx
+from soundboard.features.voice.ai.aivoicecards import voice_icon
+from soundboard.features.voice.effects.voicefxpanel import CUSTOM, DLG_ART
 from soundboard.i18n import _, ngettext
-from soundboard.features.voice.voicecards import ORDER
+from soundboard.features.voice.presets.voicecards import ORDER
 
 if TYPE_CHECKING:
     class _Panel(QWidget):

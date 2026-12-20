@@ -1,4 +1,4 @@
-"""Cached renders of long sounds (soundboard.sounds.cachelimit, features/sounds/cachecontrol.py):
+"""Cached renders of long sounds (soundboard.sounds.cachelimit, cachecontrol.py):
 a long song plays from its file; one with changes a stream can't make is rendered, asleep
 until pressed, and the least lately played renders are packed away past the cap."""
 from __future__ import annotations
@@ -20,7 +20,7 @@ from soundboard.control import winkeys
 from soundboard.mic import destination, sharestore
 from soundboard.sounds import cachelimit, library
 from soundboard.sounds.config import Config, SoundMeta
-from soundboard.ui.window import fitcontrol
+from soundboard.ui.window.appearance import fitcontrol
 
 
 REVERSE = soundfx.key({"reverse": True})
@@ -101,7 +101,7 @@ def board(qapp, app_dir, monkeypatch):
     process_events(qapp, lambda: "s1" in w.audio and "s2" in w.audio)
     yield w
     from PySide6.QtCore import QEvent, QTimer
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     guard = modalframe._opened
     modalframe._opened = lambda dlg: QTimer.singleShot(0, dlg, dlg.reject)
     try:
@@ -175,7 +175,7 @@ def test_the_queue_waits_while_a_sleeping_song_is_read_in(board, qapp, monkeypat
     read in (~0.5-2 s) instead of starting too and cutting it off."""
     import threading
     from soundboard.control import remotedispatch
-    from soundboard.features.sounds import cachecontrol
+    from soundboard.features.sounds.library import cachecontrol
     played = []
     monkeypatch.setattr(board.engine, "play", lambda sid, *a, **k: played.append(sid))
     monkeypatch.setattr(board.engine, "playing", lambda: {})

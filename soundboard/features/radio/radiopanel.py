@@ -21,16 +21,17 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFrame, QHBox
                                QWidget)
 
 from soundboard.sounds import library
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import achievements, usage
 from soundboard.features.radio import radio, radiodead
 from soundboard.i18n import _
 from soundboard.audio.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
 from soundboard.features.radio.radio import RadioDirectory, RadioPlayer, Station
-from soundboard.ui.kit import appstate, busy, icons
-from soundboard.ui.kit.steps import WAITING, finish
-from soundboard.ui.kit.panel import (CONTROL_H, EmptyList, RoundedFrame, VolumeControl, bar,
+from soundboard.ui.kit import appstate, busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.layout.steps import WAITING, finish
+from soundboard.ui.kit.panels.panel import (CONTROL_H, EmptyList, RoundedFrame, VolumeControl, bar,
                                      icon_label, vsep)
 # the station list and its filters live in radiolist.py; their names stay importable here
 from soundboard.features.radio.radiolist import (GENRE_LABELS, GENRES, LIST_MAX,  # noqa: F401
@@ -38,7 +39,7 @@ from soundboard.features.radio.radiolist import (GENRE_LABELS, GENRES, LIST_MAX,
                                            _FilterRow, _StationDelegate, in_genre)
 from soundboard.features.effects.speedpitch import SpeedPitchButton
 from soundboard.ui.kit.widgets import paint_now_playing
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.features.radio.radiobits import (  # noqa: F401
     _steady_text,
     FAV_MAX,

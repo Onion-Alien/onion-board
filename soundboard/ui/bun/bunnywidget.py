@@ -72,7 +72,7 @@ from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen  # noqa: F401
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import achievements, usage
 from soundboard.ui.bun.bunny import (  # noqa: F401
     FUR,
@@ -100,7 +100,7 @@ from soundboard.style import bunnyfit, mascotlines
 from soundboard.ui.kit import appstate
 from soundboard.ui.bun import bunskits
 from soundboard.ui.kit import lite
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.bun.bunbits import (  # noqa: F401
     accent, ANNOY_CLICKS, ANNOY_WINDOW, BACK_END, BACK_MS, BAT_POKES, BEG, blink_amount,
     BLINK_HOLD, BLINK_OPEN, BLINK_SHUT, BOB_UP, BUBBLE, CABINET, CLOUD_END, CROUCH, DANCE_FADE,

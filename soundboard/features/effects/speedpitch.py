@@ -21,15 +21,16 @@ from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QDialog, QFr
 
 from soundboard.audio import liveknobs, mypresets
 from soundboard.core import achievements, usage
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard import voicefx
 from soundboard.ui.bun import bunskits
-from soundboard.ui.kit import fit, icons
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.bunnywidget import BunnyWidget
-from soundboard.ui.kit.panel import Flow, hint_label, reset_button, section_label
-from soundboard.ui.kit.steps import finish
+from soundboard.ui.kit.panels.panel import Flow, hint_label, reset_button, section_label
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 from soundboard.features.effects.soundpanel import (QUICK, SoundPanel, ValueBox,  # noqa: F401
                                              quick_row)   # (QUICK, ValueBox: still here too)
 

@@ -265,7 +265,7 @@ def test_what_others_hear_shows_your_voice_before_the_mic_effect(window, monkeyp
 
 
 def test_unticking_others_hear_it_warns_when_the_mic_effect_isnt_on(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
 
     attached, shown = [], []
     monkeypatch.setattr(modalframe.ModalDialog, "exec",   # closed, as with Esc
@@ -289,7 +289,7 @@ def test_unticking_others_hear_it_warns_when_the_mic_effect_isnt_on(window, monk
 def test_mute_warning_can_be_turned_off_for_good(window, monkeypatch):  # noqa: F811
     from PySide6.QtWidgets import QCheckBox
 
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     shown = []
 
     def answer(box):

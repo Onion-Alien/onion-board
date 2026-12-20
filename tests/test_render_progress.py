@@ -15,7 +15,7 @@ from test_mainwindow import window  # noqa: F401
 from soundboard.sounds import library
 from soundboard.audio import renderworker, soundfx
 from soundboard.sounds.library import SR, SoundMeta
-from soundboard.features.sounds import editcontrol
+from soundboard.features.sounds.editor import editcontrol
 
 VOICE = {"voice": {"name": "Bear", "ai": {"id": "bear", "name": "Bear", "pitch": 0.0}}}
 

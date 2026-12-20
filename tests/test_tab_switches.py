@@ -197,7 +197,7 @@ def test_an_open_settings_window_follows_the_voice_tab(window, qapp, monkeypatch
     d.tab_boxes["voice"].setChecked(True)
     _flush_deletes(qapp)
     assert not card.isHidden()
-    from soundboard.features.voice.speechpanel import SpeechPanel
+    from soundboard.features.voice.speech.speechpanel import SpeechPanel
     shown = []
     monkeypatch.setattr(SpeechPanel, "show_custom_voices",
                         lambda self: shown.append(self))
@@ -405,7 +405,7 @@ def test_off_on_cycles_leave_nothing_behind(window, qapp, fake_watch):
     from PySide6.QtWidgets import QApplication
 
     from soundboard.online import net
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     from soundboard.features.radio.radiopanel import RadioOff
     from soundboard.features.triggers.triggershost import BoardHost
     from soundboard.features.voice.voicepanel import SpeechPanel
@@ -591,7 +591,7 @@ def test_more_tabs_counts_opened_added_and_closed(window, qapp, monkeypatch):
     seen.clear()
     menu.aboutToShow.emit()                  # a card picked: the menu hides first
     menu.aboutToHide.emit()
-    from soundboard.ui.window.moretabs import TabCard
+    from soundboard.ui.window.tabs.moretabs import TabCard
     [c for c in menu.findChildren(TabCard)][0].picked.emit()
     process_events(qapp, lambda: False, timeout=0.2)   # the closed check runs, and passes
     assert seen == ["more-tabs-opened", "more-tabs-added-radio"] and w.tabctl.tab_on("radio")
@@ -610,7 +610,7 @@ def test_more_tabs_cards_all_say_what_the_tab_is_for():
 def test_more_tabs_menu_opens_clear_of_its_button(window, qapp):
     """+ More tabs' menu opens beside the button on the rail, a few px clear of it, not
     down over the tabs (and with no menu arrow's room, the + is centred like the rest)."""
-    from soundboard.ui.window import moretabs
+    from soundboard.ui.window.tabs import moretabs
     w = window
     w.rail.set_open(False)   # the offscreen screen is small: room for the menu beside
     w.show()
@@ -682,7 +682,8 @@ def test_a_small_window_and_setup_leave_nothing_collapsed_for_good(window, qapp,
 
 def test_more_tabs_groups_hold_every_tab_once_and_tag_the_new_ones(window):
     from PySide6.QtWidgets import QLabel
-    from soundboard.ui.window import moretabs, taboff
+    from soundboard.ui.window.tabs import moretabs
+    from soundboard.ui.window import taboff
     keys = [k for _title, some in moretabs.GROUPS for k in some]
     assert sorted(keys) == sorted(taboff.KEYS)   # (one left out would never be offered)
     w = window

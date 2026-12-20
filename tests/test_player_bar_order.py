@@ -7,7 +7,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.ui.window import fitcontrol
+from soundboard.ui.window.appearance import fitcontrol
 
 
 def _idle():

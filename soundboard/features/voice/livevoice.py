@@ -16,14 +16,14 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QV
 
 from soundboard.core import langnames
 from soundboard.speech import live, piper, spoken, translation
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import hint_label
-from soundboard.features.voice.voicefxpanel import _enable
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import hint_label
+from soundboard.features.voice.effects.voicefxpanel import _enable
 from soundboard.core import achievements, errors
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
-    from soundboard.features.voice.speechpanel import SpeechPanel
+    from soundboard.features.voice.speech.speechpanel import SpeechPanel
 
 IDLE_HINT = ""   # nothing to say while it's off: the language cards say the rest
 MODELS = [(_("Fast (base.en)"), "base.en"), (_("Fastest (tiny.en)"), "tiny.en"),

@@ -9,10 +9,10 @@ from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QPushButton
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.rail.onaircard import OutputBlock
 from soundboard.ui.rail.railsizes import BUTTON_W, ICON
 

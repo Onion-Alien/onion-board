@@ -10,7 +10,7 @@ from test_mainwindow import window  # noqa: F401
 
 from soundboard.audio.engine import SR, SWAP_FADE_S, Engine
 from soundboard.ui.kit import worker
-from soundboard.features.sounds import editcontrol
+from soundboard.features.sounds.editor import editcontrol
 
 
 class FakeStream:

@@ -48,7 +48,7 @@ def test_at_rest_it_only_runs_for_the_sheen(qapp):
 
 
 def test_glow_icon_is_the_plain_icon_at_rest_and_glows_warm_with_sound(qapp):
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.ui.bun.logowidget import glow_icon
     rest = glow_icon(*theme.BRAND, 0.0).pixmap(32).toImage()
     loud = glow_icon(*theme.BRAND, 1.0).pixmap(32).toImage()
@@ -127,8 +127,8 @@ def test_the_loading_bar_and_glow_hold_still_behind_a_game(qapp, monkeypatch):
     from PySide6.QtWidgets import QPushButton
     from soundboard.style import appstate as style_state
     from soundboard.ui.kit import appstate, toast
-    from soundboard.ui.kit.glow import Glow
-    from soundboard.ui.kit.meters import LoadingBar
+    from soundboard.ui.kit.visuals.glow import Glow
+    from soundboard.ui.kit.visuals.meters import LoadingBar
     monkeypatch.setattr(toast, "animations_on", lambda: True)
     for mod in (appstate, style_state):           # in front
         monkeypatch.setattr(mod, "active", lambda: True)

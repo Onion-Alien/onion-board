@@ -4,7 +4,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QBoxLayout
 
 from soundboard import i18n
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.features.voice.voicestatus import VoiceStatusBar
 
 

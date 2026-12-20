@@ -32,7 +32,7 @@ from soundboard.ui.bun.bunpongbase import (
     _alpha,
     _mix,
 )
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 
 
 class Court(Game):

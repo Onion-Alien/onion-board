@@ -171,9 +171,12 @@ and `tab.py` builds the controls. Put reusable widgets in the kit so they can be
 imported without importing a tab. `tests/test_feature_imports.py` checks the shared
 widgets and detects cycles between feature packages.
 
-Keep feature files directly under their package. Problem reports recognize two
-folders below `soundboard/` and a specific deeper layout under `audio/reference/`.
-`tests/test_usage.py` checks coverage. The tables use repository-relative paths.
+Group related files under a feature when they form a workflow, such as
+`features/sounds/editor/`. Keep the tab entry point and coordination at the
+feature root. Shared UI code follows the same convention under `ui/kit/`.
+Before adding another level, check the diagnostic path rules in
+`core/usagetrace.py`. The coverage test in `tests/test_usage.py` verifies that
+problem reports can identify each source file without including its parent path.
 
 ### Package index
 
@@ -290,84 +293,129 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 
 ### Setup
 
+#### Setup page and app integration
+
 | file | what it does |
 |---|---|
-| `soundboard/features/setup/cardhome.py` | one card in two places: Setup's Your mic card (`MainWindow.how_home`) moves to the top of Settings → Audio when that page shows, and home when Setup shows (not on every close: each move restyles the card) |
-| `soundboard/features/setup/cableconfirm.py` | the are-you-sure box before the virtual cable: what it means (CABLE Output in every app), and the mic as its main button |
-| `soundboard/features/setup/virtualmicbox.py` | the box when the picked mic is another app's virtual one: names the app, and use the real mic / try again / try anyway / the cable |
-| `soundboard/features/setup/micnotes.py` | Clean mic advice for setup, alerts and status messages when noise removal is available |
 | `soundboard/features/setup/appsetupcontrol.py` | set up for the app you're using, in the main window (`MainWindow.appsetctl`): noticing the voice app or game in front, the bar offering to set up for it (Yes / Not now / x, Undo), its checks once done, picking where sounds go by itself |
-| `soundboard/features/setup/setupbuild.py` | building the Setup page: its cards and the step-by-step guide (`SetupPageBuild`, a mixin `WindowBuilder` inherits) |
+| `soundboard/features/setup/cardhome.py` | one card in two places: Setup's Your mic card (`MainWindow.how_home`) moves to the top of Settings → Audio when that page shows, and home when Setup shows (not on every close: each move restyles the card) |
 | `soundboard/features/setup/discordcard.py` | Discord's card on the Setup tab (`MainWindow.discord_card`), beside Your mic: the Discord mode switch (Discord's filters off or back on, read from its files), Clean mic's switch and Turn Discord mode off when I close Onion Board |
-| `soundboard/features/setup/pocketcard.py` | Onion Pocket's card on the Setup tab (`MainWindow.pocket_card`), only while it's installed: on the left in Set up your voice apps's place (that moves right); shut it says if phones can reach the board, its fold opens the add-on's own controls |
-| `soundboard/features/setup/setupwizard.py` | the first-run guide with Bun (mic, headphones, where your sounds go: straight into your mic, or the cable or another way out, then Discord; on the first launch, then a language and a look): its frame (the steps, Back / Next, the motion); each step's page is a mixin below |
-| `soundboard/features/setup/devicestep.py` | the guide's speakers and mic step: device tiles, the live level and the test sound |
-| `soundboard/features/setup/cablestep.py` | the guide's *where your sounds go* step: the mic effect, the virtual cable's installer (and the restart it may need, `resume_after_restart`) or another way out; *Switch to the virtual cable?* |
-| `soundboard/features/setup/discordstep.py` | the guide's last step: what to pick in Discord (or a game, Steam, OBS), read back from Discord's own settings on a kept thread |
-| `soundboard/features/setup/lookstep.py` | the guide's first-launch steps (*Make it yours*): the tabs to start with, a language, a look, the privacy switches and *Set up Discord for me* |
-| `soundboard/features/setup/librarystep.py` | the guide's *Your sound library* step: three choices with Bun (Best quality, Balanced, Save space: `quality.LIBRARY_PRESETS`) and *Choose myself* with the Sound quality, copy-or-link from the PC and the space limit |
-| `soundboard/features/setup/wizardkit.py` | the guide's shared sizes (tiles, margins, gaps, Bun's size) and small builders (`_header`, `_label`, `_card`) the steps and the chat guides use |
-| `soundboard/features/setup/wizardparts.py` | the guide's own widgets: the step bar, the page stack that fades between steps, its scroll area and the cable step's status card |
-| `soundboard/features/setup/testtune.py` | the guide's test sound: a short 8-bit fanfare made in numpy |
-| `soundboard/features/setup/miclater.py` | *Your sounds aren't in your mic yet*: shown after a guide finished without the mic effect |
-| `soundboard/features/setup/steamguide.py` | the Steam voice chat help (where Steam picks the mic, its noise cancellation) |
-| `soundboard/features/setup/setupbackdrop.py` | the first launch's plain backdrop behind the guide: the loading screen hands over to its logo, which glides to the corner, and it fades to the app when the guide closes |
-| `soundboard/features/setup/micupdate.py` | Windows' admin shield on the buttons that ask for permission |
-| `soundboard/features/setup/setupshow.py` | Bun building your mic on the Setup tab while Onion Board goes onto it (Windows asking, then loading) |
-| `soundboard/features/setup/whatsnew.py` | the *What's new* window shown once after an update, with what the release added, a button to the settings it's about and a link to the Discord (`NOTES`, newest first: add one per release) |
-| `soundboard/features/setup/alsosend.py` | Setup → Speakers and headphones → *Also play on* (`cfg.also_send`): a row per extra output with a − button, and **+ Add a device**; each gets a copy of what others hear (`Engine.set_copy_devices`, one `enginenative.NativeCopy` lane each). Also built into Settings → Audio |
-| `soundboard/features/setup/audiorecovery.py` | Settings audio recovery card, confirmation dialogs and background mic-effect repair, clean reinstall and removal |
-| `soundboard/features/setup/destpanel.py` | the mode picker and the custom-modes editor |
 | `soundboard/features/setup/discordnotify.py` | Short-lived tray notification shown by the Discord restore helper |
-| `soundboard/features/setup/chatguide.py` | the Discord and game voice-chat guides (the settings that keep sounds clean) and the check that runs from them |
-| `soundboard/features/setup/streamguide.py` | the streamer guide for remote control (Stream Deck keys, channel points, chat commands, with the links to copy) and the prompt that lets an AI assistant set it up |
+| `soundboard/features/setup/pocketcard.py` | Onion Pocket's card on the Setup tab (`MainWindow.pocket_card`), only while it's installed: on the left in Set up your voice apps's place (that moves right); shut it says if phones can reach the board, its fold opens the add-on's own controls |
+| `soundboard/features/setup/setupbuild.py` | building the Setup page: its cards and the step-by-step guide (`SetupPageBuild`, a mixin `WindowBuilder` inherits) |
+| `soundboard/features/setup/setupshow.py` | Bun building your mic on the Setup tab while Onion Board goes onto it (Windows asking, then loading) |
+
+#### First-run wizard, steps and shared navigation
+
+| file | what it does |
+|---|---|
+| `soundboard/features/setup/wizard/cablestep.py` | the guide's *where your sounds go* step: the mic effect, the virtual cable's installer (and the restart it may need, `resume_after_restart`) or another way out; *Switch to the virtual cable?* |
+| `soundboard/features/setup/wizard/devicestep.py` | the guide's speakers and mic step: device tiles, the live level and the test sound |
+| `soundboard/features/setup/wizard/discordstep.py` | the guide's last step: what to pick in Discord (or a game, Steam, OBS), read back from Discord's own settings on a kept thread |
+| `soundboard/features/setup/wizard/librarystep.py` | the guide's *Your sound library* step: three choices with Bun (Best quality, Balanced, Save space: `quality.LIBRARY_PRESETS`) and *Choose myself* with the Sound quality, copy-or-link from the PC and the space limit |
+| `soundboard/features/setup/wizard/lookstep.py` | the guide's first-launch steps (*Make it yours*): the tabs to start with, a language, a look, the privacy switches and *Set up Discord for me* |
+| `soundboard/features/setup/wizard/setupbackdrop.py` | the first launch's plain backdrop behind the guide: the loading screen hands over to its logo, which glides to the corner, and it fades to the app when the guide closes |
+| `soundboard/features/setup/wizard/setupwizard.py` | the first-run guide with Bun (mic, headphones, where your sounds go: straight into your mic, or the cable or another way out, then Discord; on the first launch, then a language and a look): its frame (the steps, Back / Next, the motion); each step's page is a mixin below |
+| `soundboard/features/setup/wizard/testtune.py` | the guide's test sound: a short 8-bit fanfare made in numpy |
+| `soundboard/features/setup/wizard/wizardkit.py` | the guide's shared sizes (tiles, margins, gaps, Bun's size) and small builders (`_header`, `_label`, `_card`) the steps and the chat guides use |
+| `soundboard/features/setup/wizard/wizardparts.py` | the guide's own widgets: the step bar, the page stack that fades between steps, its scroll area and the cable step's status card |
+
+#### Voice app guides and release highlights
+
+| file | what it does |
+|---|---|
+| `soundboard/features/setup/guides/chatguide.py` | the Discord and game voice-chat guides (the settings that keep sounds clean) and the check that runs from them |
+| `soundboard/features/setup/guides/steamguide.py` | the Steam voice chat help (where Steam picks the mic, its noise cancellation) |
+| `soundboard/features/setup/guides/streamguide.py` | the streamer guide for remote control (Stream Deck keys, channel points, chat commands, with the links to copy) and the prompt that lets an AI assistant set it up |
+| `soundboard/features/setup/guides/whatsnew.py` | the *What's new* window shown once after an update, with what the release added, a button to the settings it's about and a link to the Discord (`NOTES`, newest first: add one per release) |
+
+#### Audio destinations, device recovery and microphone guidance
+
+| file | what it does |
+|---|---|
+| `soundboard/features/setup/devices/alsosend.py` | Setup → Speakers and headphones → *Also play on* (`cfg.also_send`): a row per extra output with a − button, and **+ Add a device**; each gets a copy of what others hear (`Engine.set_copy_devices`, one `enginenative.NativeCopy` lane each). Also built into Settings → Audio |
+| `soundboard/features/setup/devices/audiorecovery.py` | Settings audio recovery card, confirmation dialogs and background mic-effect repair, clean reinstall and removal |
+| `soundboard/features/setup/devices/cableconfirm.py` | the are-you-sure box before the virtual cable: what it means (CABLE Output in every app), and the mic as its main button |
+| `soundboard/features/setup/devices/destpanel.py` | the mode picker and the custom-modes editor |
+| `soundboard/features/setup/devices/miclater.py` | *Your sounds aren't in your mic yet*: shown after a guide finished without the mic effect |
+| `soundboard/features/setup/devices/micnotes.py` | Clean mic advice for setup, alerts and status messages when noise removal is available |
+| `soundboard/features/setup/devices/micupdate.py` | Windows' admin shield on the buttons that ask for permission |
+| `soundboard/features/setup/devices/virtualmicbox.py` | the box when the picked mic is another app's virtual one: names the app, and use the real mic / try again / try anyway / the cable |
 
 ### Sounds
 
+#### Sounds tab and playback sources
+
 | file | what it does |
 |---|---|
-| `soundboard/features/sounds/dialogs.py` | per-sound Edit dialog: the Sound tab (name, volume, hotkey, fades…) and the Effects tab |
-| `soundboard/features/sounds/editadvanced.py` | Edit sound's Advanced view: the pad's picture, name and hotkey on top, the waveform pinned under them (zoom, ruler, fades, splices), then one section at a time (Speed & loudness, Fades, Effects, Equalizer, Splices) from tabs (a picker when narrow), only the effects that are on plus the Add effect picker, the Simple / Advanced switch |
-| `soundboard/features/sounds/editsummary.py` | the top of Edit sound's Simple view: the sound's length and a chip with an × for everything on it |
-| `soundboard/features/sounds/editdialogparts.py` | part of the Edit dialog: its Source line, the fade cells, the render and live-preview progress, the picture, the pad colour, the name check and the hotkey |
-| `soundboard/features/sounds/editplayer.py` | the player in Edit sound: the board's player bar again (play / pause, stop, skip, name and seek line, time, Sounds for others, Hear it myself), the Now playing chips and Stop all; the board's player sets it as it sets its own |
-| `soundboard/features/sounds/padcontrol.py` | a pad's own controls in the main window (`MainWindow.padctl`): its right-click menu, volume slider and nudges, its picture, and the View menu (sort, grid or list, row size, pad size) |
-| `soundboard/features/sounds/removecontrol.py` | taking sounds off the board (`MainWindow.rmctl`): asking first, removing one or several, the Undo bar, the Recently deleted bin and restoring from it |
-| `soundboard/features/sounds/lockcontrol.py` | sounds whose own file is being written, replaced or moved (`MainWindow.lockctl`): none plays or opens in Edit sound until that's done, and its pad says *saving…* |
-| `soundboard/features/sounds/movecontrol.py` | moving the sounds' files, in the main window (`MainWindow.movectl`): starts the moves Settings > Storage asks for, carries on with unfinished ones at the start, keeps the sounds and settings in step, and the Moves window (a bar and a table of every move with Cancel or Undo) |
-| `soundboard/features/sounds/padbatch.py` | picking several pads (Ctrl / Shift+click, Ctrl+A) and changing them together: delete with one Undo, colour, volume, fades, categories |
-| `soundboard/features/sounds/importreport.py` | what an import skipped and why, sorted into plain groups: the toast's summary line and the *See why* list you can copy |
-| `soundboard/features/sounds/categorycontrol.py` | categories in the main window (`MainWindow.catctl`): the category tabs and sub-category row, picking, adding, renaming, deleting and colouring them, a sound's categories, switching category while a chosen program is in front |
-| `soundboard/features/sounds/sourcecontrol.py` | Details → *Delete info* (`MainWindow.srcctl`): takes where a sound came from out of its file's tags on a worker, and puts the info back with a message when the file can't be changed |
-| `soundboard/features/sounds/editcontrol.py` | the Edit sound windows of the main window (`MainWindow.editctl`): one per sound plus a spare kept built, saving or saving a copy when one closes, closing them when their sound goes, Duplicate, Open file location, rendering a sound again |
-| `soundboard/features/sounds/importcontrol.py` | getting sounds in, in the main window (`MainWindow.impctl`): Add sounds / folder / link, dropped files, the sounds folder's loose files, other soundboards; its backups and sound packs are the mixins below |
-| `soundboard/features/sounds/importbackup.py` | backups in the main window (a mixin of `ImportControl`): exporting the board, a category or some sounds, importing a backup with its settings and hotkeys |
-| `soundboard/features/sounds/importpacks.py` | sound packs in the main window (a mixin of `ImportControl`): the Free packs page in the tabs' place, a pack's category, tidying, resetting and removing a pack |
-| `soundboard/features/sounds/searchcontrol.py` | the Sounds tab's search box (`MainWindow.searchctl`): filtering the pads as you type, a link pasted in it, searching YouTube and other sites from it |
-| `soundboard/features/sounds/soundscontrol.py` | the board's sounds coming in (`MainWindow.soundctl`): loading them all on a worker, each one's audio arriving, a clip, recording or download made into a sound, moving and renaming a pad |
-| `soundboard/features/sounds/cachecontrol.py` | long sounds' renders in the cache (`MainWindow.cachectl`): a long sound a stream can't play (played backwards, an AI voice, ...) asleep until pressed, the least lately played renders packed away past `cachelimit.CAP_BYTES`, Release RAM |
-| `soundboard/features/sounds/soundsbuild.py` | building the Sounds page: its toolbar, the search box, the pads and the bars around them (`SoundsPageBuild`, a mixin `WindowBuilder` inherits) |
 | `soundboard/features/sounds/linkbar.py` | the Sounds tab's link bar: a link pasted into *Search sounds* is looked up with yt-dlp, then added as a sound or played once |
-| `soundboard/features/sounds/ytsearch.py` | the Sounds tab's web search: Enter in *Search sounds* shows YouTube or SoundCloud hits as a grid of cards (thumbnail, title, length) in place of the pads; *Play* / *Add* hand one to the link bar; the one in the player shows a bouncing equalizer and *Play* becomes *Pause*; it re-exports the cards' names below |
-| `soundboard/features/sounds/ytcard.py` | one web search hit's card (`ResultRow`): the thumbnail (`Thumb`, with the download's progress and the player's equalizer over it), title, channel, counts, *Play* / *Add* |
-| `soundboard/features/sounds/ytlabels.py` | words on the web search's cards: view / like counts and `ClampLabel` (a label cut to a few lines with an ellipsis; the Store's cards use it too) |
-| `soundboard/features/sounds/ytwaiting.py` | the web search's loading view (`SearchingView`: Bun or Hoot over a sliding bar) and its *Back* button (`BackHome`) |
-| `soundboard/features/sounds/libraryfull.py` | the *Your library is full* pop-up: a sound just added (download, import, recording) took the library past its space limit; it's kept, and the pop-up offers a small MP3, linking to the PC's file instead, or a higher limit |
-| `soundboard/features/sounds/combinedialog.py` | the *Combine sounds* window (a pad's menu): which sounds, their order, the new one's name |
-| `soundboard/features/sounds/shrinkrun.py` | a `sounds.shrink` run for the window: progress and the end as Qt signals, and sounds pointed at a renamed file on the UI thread (settings saved) before the old file goes |
-| `soundboard/features/sounds/sourcedialog.py` | the pad menu's *Details* for a downloaded sound: its picture, title, channel and dates, with *Open on YouTube*, *Copy link* and *Delete info* |
 | `soundboard/features/sounds/livedock.py` | the Sounds tab's Live controls: their pill and Now playing's on the player card's top line (side by side, or stacked when narrow), and the panel they open in over the pads |
-| `soundboard/features/sounds/recordmic.py` | the Sounds tab's *Record a sound* window: a mic take (`Engine.start_mic_take`) or what's playing (`Engine.start_play_take`: sounds + radio, no mic), spooled by `recorder.MicTake`, raw or through the voice changer, trimmed and added as a pad; not modal |
-| `soundboard/features/sounds/splicepanel.py` | Edit sound Advanced's splices: the Splices section and context menu (each splice's times, play, remove, Combine splices) |
-| `soundboard/features/sounds/trim.py` | the Effects tab's trim control: waveform with start / end handles and exact-time boxes; big in the Advanced view (ruler, zoom, fades drawn, splices: parts created from a dragged selection, numbered, joined to play back to back) |
-| `soundboard/features/sounds/packsdialog.py` | the *Free sound packs* page (Sounds tab → Backup, in the tabs' place): search, filter chips and a grid of packs to add, each one's *Preview* (a few of its sounds as pads, preloaded), and where to share your own |
-| `soundboard/features/sounds/newsounds.py` | new sounds marked like unread mail: a glow on each new card until the mouse goes over it or you leave Sounds, and a count ("3 new", with an arrow while more are coming in) on the Sounds tab while you are elsewhere |
-| `soundboard/features/sounds/overlay.py` | the in-game overlay: a panel of pads that never takes focus, driven by number keys or clicks, on a chosen monitor and spot (or wherever it was dragged) |
-| `soundboard/features/sounds/overlaysettings.py` | the overlay's settings and where it goes: its keys, modes and positions, picking the monitor and placing it (`overlay` re-exports them) |
-| `soundboard/features/sounds/overlaywindow.py` | the overlay's window: the tiles and buttons, dragging, fading, following the game's monitor, painting in cached layers |
-| `soundboard/features/sounds/voicepicker.py` | Edit sound → Effects → Voice: picture cards of the voice changer's voices, the AI voices and your setups, to lay a voice over a sound |
+| `soundboard/features/sounds/soundsbuild.py` | building the Sounds page: its toolbar, the search box, the pads and the bars around them (`SoundsPageBuild`, a mixin `WindowBuilder` inherits) |
+| `soundboard/features/sounds/soundscontrol.py` | the board's sounds coming in (`MainWindow.soundctl`): loading them all on a worker, each one's audio arriving, a clip, recording or download made into a sound, moving and renaming a pad |
+| `soundboard/features/sounds/sourcecontrol.py` | Details → *Delete info* (`MainWindow.srcctl`): takes where a sound came from out of its file's tags on a worker, and puts the info back with a message when the file can't be changed |
+| `soundboard/features/sounds/sourcedialog.py` | the pad menu's *Details* for a downloaded sound: its picture, title, channel and dates, with *Open on YouTube*, *Copy link* and *Delete info* |
 | `soundboard/features/sounds/videowindow.py` | the player's *Video* window: a video pad's picture, following the pad's own audio (play, pause, seek, speed) |
-| `soundboard/features/sounds/deleteall.py` | the two "are you sure?" steps of the All tab's Delete all sounds |
+
+#### Sound editing, previews, effects and splices
+
+| file | what it does |
+|---|---|
+| `soundboard/features/sounds/editor/combinedialog.py` | the *Combine sounds* window (a pad's menu): which sounds, their order, the new one's name |
+| `soundboard/features/sounds/editor/dialogs.py` | per-sound Edit dialog: the Sound tab (name, volume, hotkey, fades…) and the Effects tab |
+| `soundboard/features/sounds/editor/editadvanced.py` | Edit sound's Advanced view: the pad's picture, name and hotkey on top, the waveform pinned under them (zoom, ruler, fades, splices), then one section at a time (Speed & loudness, Fades, Effects, Equalizer, Splices) from tabs (a picker when narrow), only the effects that are on plus the Add effect picker, the Simple / Advanced switch |
+| `soundboard/features/sounds/editor/editcontrol.py` | the Edit sound windows of the main window (`MainWindow.editctl`): one per sound plus a spare kept built, saving or saving a copy when one closes, closing them when their sound goes, Duplicate, Open file location, rendering a sound again |
+| `soundboard/features/sounds/editor/editdialogparts.py` | part of the Edit dialog: its Source line, the fade cells, the render and live-preview progress, the picture, the pad colour, the name check and the hotkey |
+| `soundboard/features/sounds/editor/editplayer.py` | the player in Edit sound: the board's player bar again (play / pause, stop, skip, name and seek line, time, Sounds for others, Hear it myself), the Now playing chips and Stop all; the board's player sets it as it sets its own |
+| `soundboard/features/sounds/editor/editsummary.py` | the top of Edit sound's Simple view: the sound's length and a chip with an × for everything on it |
+| `soundboard/features/sounds/editor/effectspanel.py` | shared waveform, trim, effects and presets for both edit views |
+| `soundboard/features/sounds/editor/splicepanel.py` | Edit sound Advanced's splices: the Splices section and context menu (each splice's times, play, remove, Combine splices) |
+| `soundboard/features/sounds/editor/trim.py` | the Effects tab's trim control: waveform with start / end handles and exact-time boxes; big in the Advanced view (ruler, zoom, fades drawn, splices: parts created from a dragged selection, numbered, joined to play back to back) |
+| `soundboard/features/sounds/editor/voicepicker.py` | Edit sound → Effects → Voice: picture cards of the voice changer's voices, the AI voices and your setups, to lay a voice over a sound |
+
+#### Recordings, backups and sound pack imports
+
+| file | what it does |
+|---|---|
+| `soundboard/features/sounds/imports/importbackup.py` | backups in the main window (a mixin of `ImportControl`): exporting the board, a category or some sounds, importing a backup with its settings and hotkeys |
+| `soundboard/features/sounds/imports/importcontrol.py` | getting sounds in, in the main window (`MainWindow.impctl`): Add sounds / folder / link, dropped files, the sounds folder's loose files, other soundboards; its backups and sound packs are the mixins below |
+| `soundboard/features/sounds/imports/importpacks.py` | sound packs in the main window (a mixin of `ImportControl`): the Free packs page in the tabs' place, a pack's category, tidying, resetting and removing a pack |
+| `soundboard/features/sounds/imports/importreport.py` | what an import skipped and why, sorted into plain groups: the toast's summary line and the *See why* list you can copy |
+| `soundboard/features/sounds/imports/packsdialog.py` | the *Free sound packs* page (Sounds tab → Backup, in the tabs' place): search, filter chips and a grid of packs to add, each one's *Preview* (a few of its sounds as pads, preloaded), and where to share your own |
+| `soundboard/features/sounds/imports/recordmic.py` | the Sounds tab's *Record a sound* window: a mic take (`Engine.start_mic_take`) or what's playing (`Engine.start_play_take`: sounds + radio, no mic), spooled by `recorder.MicTake`, raw or through the voice changer, trimmed and added as a pad; not modal |
+
+#### Library organization, search, caching and pad actions
+
+| file | what it does |
+|---|---|
+| `soundboard/features/sounds/library/cachecontrol.py` | long sounds' renders in the cache (`MainWindow.cachectl`): a long sound a stream can't play (played backwards, an AI voice, ...) asleep until pressed, the least lately played renders packed away past `cachelimit.CAP_BYTES`, Release RAM |
+| `soundboard/features/sounds/library/categorycontrol.py` | categories in the main window (`MainWindow.catctl`): the category tabs and sub-category row, picking, adding, renaming, deleting and colouring them, a sound's categories, switching category while a chosen program is in front |
+| `soundboard/features/sounds/library/deleteall.py` | the two "are you sure?" steps of the All tab's Delete all sounds |
+| `soundboard/features/sounds/library/libraryfull.py` | the *Your library is full* pop-up: a sound just added (download, import, recording) took the library past its space limit; it's kept, and the pop-up offers a small MP3, linking to the PC's file instead, or a higher limit |
+| `soundboard/features/sounds/library/lockcontrol.py` | sounds whose own file is being written, replaced or moved (`MainWindow.lockctl`): none plays or opens in Edit sound until that's done, and its pad says *saving…* |
+| `soundboard/features/sounds/library/movecontrol.py` | moving the sounds' files, in the main window (`MainWindow.movectl`): starts the moves Settings > Storage asks for, carries on with unfinished ones at the start, keeps the sounds and settings in step, and the Moves window (a bar and a table of every move with Cancel or Undo) |
+| `soundboard/features/sounds/library/newsounds.py` | new sounds marked like unread mail: a glow on each new card until the mouse goes over it or you leave Sounds, and a count ("3 new", with an arrow while more are coming in) on the Sounds tab while you are elsewhere |
+| `soundboard/features/sounds/library/padbatch.py` | picking several pads (Ctrl / Shift+click, Ctrl+A) and changing them together: delete with one Undo, colour, volume, fades, categories |
+| `soundboard/features/sounds/library/padcontrol.py` | a pad's own controls in the main window (`MainWindow.padctl`): its right-click menu, volume slider and nudges, its picture, and the View menu (sort, grid or list, row size, pad size) |
+| `soundboard/features/sounds/library/removecontrol.py` | taking sounds off the board (`MainWindow.rmctl`): asking first, removing one or several, the Undo bar, the Recently deleted bin and restoring from it |
+| `soundboard/features/sounds/library/searchcontrol.py` | the Sounds tab's search box (`MainWindow.searchctl`): filtering the pads as you type, a link pasted in it, searching YouTube and other sites from it |
+| `soundboard/features/sounds/library/shrinkrun.py` | a `sounds.shrink` run for the window: progress and the end as Qt signals, and sounds pointed at a renamed file on the UI thread (settings saved) before the old file goes |
+
+#### YouTube search and result cards
+
+| file | what it does |
+|---|---|
+| `soundboard/features/sounds/youtube/ytcard.py` | one web search hit's card (`ResultRow`): the thumbnail (`Thumb`, with the download's progress and the player's equalizer over it), title, channel, counts, *Play* / *Add* |
+| `soundboard/features/sounds/youtube/ytlabels.py` | words on the web search's cards: view / like counts and `ClampLabel` (a label cut to a few lines with an ellipsis; the Store's cards use it too) |
+| `soundboard/features/sounds/youtube/ytsearch.py` | the Sounds tab's web search: Enter in *Search sounds* shows YouTube or SoundCloud hits as a grid of cards (thumbnail, title, length) in place of the pads; *Play* / *Add* hand one to the link bar; the one in the player shows a bouncing equalizer and *Play* becomes *Pause*; it re-exports the cards' names below |
+| `soundboard/features/sounds/youtube/ytwaiting.py` | the web search's loading view (`SearchingView`: Bun or Hoot over a sliding bar) and its *Back* button (`BackHome`) |
+
+#### In-game overlay, placement and settings
+
+| file | what it does |
+|---|---|
+| `soundboard/features/sounds/overlays/overlay.py` | the in-game overlay: a panel of pads that never takes focus, driven by number keys or clicks, on a chosen monitor and spot (or wherever it was dragged) |
+| `soundboard/features/sounds/overlays/overlaysettings.py` | the overlay's settings and where it goes: its keys, modes and positions, picking the monitor and placing it (`overlay` re-exports them) |
+| `soundboard/features/sounds/overlays/overlaywindow.py` | the overlay's window: the tiles and buttons, dragging, fading, following the game's monitor, painting in cached layers |
 
 ### Store
 
@@ -393,98 +441,147 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 
 ### Voice
 
+#### Voice tab and live controls
+
 | file | what it does |
 |---|---|
-| `soundboard/features/voice/voicepanel.py` | the Voice tab: lays out its cards and bottom bar; its parts are mixins in the four files below |
-| `soundboard/features/voice/voicecombos.py` | the Voice tab's side of My voice combos: what's on as a setup, turning one back on, its share code, picture and words |
-| `soundboard/features/voice/voiceswitch.py` | the Voice tab's on / off: each voice (voice changer, AI voice, computer voice) or all together with Undo, and the voice that's on saying the translated lines |
-| `soundboard/features/voice/voicecards.py` | the Voice tab's cards and tabs: each card's head and badge, switching tabs, the status bar's chips and the cards' on / off states |
-| `soundboard/features/voice/voicebar.py` | the bar of a voice with no cards of its own (the computer voice, a voice server's): picture, name, kind, Effects, Edit |
-| `soundboard/features/voice/voiceaddons.py` | finding the Voice tab's add-ons again (installed, removed, going on or offline) and the Custom voices dialog (opened from AI voices) |
-| `soundboard/features/voice/voiceaddserver.py` | Add a voice server: pick Kokoro, AllTalk, openedai-speech or another, Find voices lists what it has as ticks, each ticked voice saved as a card of its own |
-| `soundboard/features/voice/voicedesigndialog.py`, `soundboard/voicefx/describe.py`, `soundboard/online/aichat.py` | The voice changer's Describe a voice card: describe a voice and an AI service you have a key for (OpenAI, Anthropic, Gemini, OpenRouter; one small adapter each) picks the voice changer's effects; its answer is read as a mix like any other, and the keys stay in Windows Credential Manager |
-| `soundboard/features/voice/cleanmicpanel.py` | Clean mic's panel, made and owned by the main window (`MainWindow.clean_mic`, so it runs without the Voice tab) and shown on Settings → Audio's Your mic page: on / off (switching off asks first, `ask_off`), the Mic settings button (offering Strong's download when it's picked), your mic and the cleaned mic's meters, and Hear the difference (5 s recorded, played as it was and cleaned, in your headphones) |
-| `soundboard/features/voice/cleanmicsettings.py` | Clean mic's Mic settings, laid out like a voice chat app's: presets, Input volume, Input sensitivity (automatic or a level on a live bar), Noise suppression (Off, Light, Normal, Strong) and Automatic gain control |
-| `soundboard/features/voice/voicefxpanel.py` | the Voice tab's voice changer card (`VoiceFxPanel`): picking, saving and sharing voices, Edit voice's effect cards |
-| `soundboard/features/voice/voicedrawer.py` | Quick pitch and bass edits, with private samples, in both voice libraries |
-| `soundboard/features/voice/voicefxtiles.py` | part of `VoiceFxPanel`: the voice tiles: rolling a random voice, hearing one, the tiles and where they go (grid or list, groups, favourites, search) |
-| `soundboard/features/voice/voicefxsaved.py` | part of `VoiceFxPanel`: your saved voices: naming, saving, renaming, deleting (with undo), a tile's menu, and voice codes |
-| `soundboard/features/voice/voicepics.py` | Pick a picture for one of your voices (saved voice changer voices, your own AI voices): the app's pictures, a file or a pasted one; kept as a square PNG |
-| `soundboard/features/voice/voicefxcards.py` | part of `VoiceFxPanel`: the effect cards: what's on top of the voice, the delay it adds, new effect types, folding and laying out the cards |
-| `soundboard/features/voice/voicetiles.py` | the voice changer's voice cards (`VoiceTile`, Simple or Advanced with `fx_detail`), the groups they're shown in, their sizes, and `BigSwitch` |
-| `soundboard/features/voice/voiceadvanced.py` | Edit voice's editing area for Simple and Advanced: the searchable effect library (a tile adds an effect), the effects in the voice in processing order (layers grouped under them) and the picked effect's settings (Simple: two, then More settings; Advanced: every setting with a number box, recipes, randomize locks, Move up/down); edits the effect rows the old cards hold |
-| `soundboard/features/voice/groupbar.py` | the bar over the voice cards on the Voice changer, AI voices and Languages cards: the group dropdown (with counts), the search box and the cards / list switch |
 | `soundboard/features/voice/backdroprow.py` | the voice changer's Background card (built-in sounds and board sounds behind your voice) and its Speed and pitch pop-up |
-| `soundboard/features/voice/effectspopup.py` | the voice bar's Effects pop-up: bundled CC0 background sounds, board sounds and the extra Robot, Radio, Echo and Reverb on top of any voice, one slider and a ✕ each |
-| `soundboard/features/voice/voicesetupsbar.py` | the Voice tab's Voice combos tab: your combos as cards that list their parts, save what's on, turn one back on, rename, share, delete with Undo |
-| `soundboard/features/voice/speechpanel.py` | the Voice tab's Languages card: text-to-speech, live voice-to-speech, translation; its parts are mixins in the three files below |
-| `soundboard/features/voice/speechsay.py` | the Languages card's text-to-speech: saying a typed line, saving it as a sound, the computer voices and their settings |
-| `soundboard/features/voice/sayhistory.py` | the Say bar's history pop-up: every line said (typed, hotkeys, control API, chat), to say again, copy, edit or save as a sound; kept in the speech settings |
-| `soundboard/features/voice/saybig.py` | the Say bar's Long text pop-up (each line said in turn) and the Quick-type box hotkey's small box on top of other programs |
-| `soundboard/features/voice/speechtiles.py` | the Languages card's language cards: their pictures, chips, favorites and Simple / Advanced cards |
-| `soundboard/features/voice/speechlangs.py` | the Languages card's translation: picking and downloading a language, the live voice speaking in it, who says the lines |
+| `soundboard/features/voice/groupbar.py` | the bar over the voice cards on the Voice changer, AI voices and Languages cards: the group dropdown (with counts), the search box and the cards / list switch |
 | `soundboard/features/voice/livevoice.py` | the Languages card's live voice: Start, translating for the AI voice or voice changer, the helper's events |
-| `soundboard/features/voice/livesetups.py` | My voice combos in the three Live controls (`MainWindow.livesetups`): picks a setup, makes a sound again in its AI voice before it plays, Cancel |
-| `soundboard/features/voice/speechinstall.py` | the Languages card's downloads and installs: Windows voices, translation models, speech recognition |
+| `soundboard/features/voice/voicebar.py` | the bar of a voice with no cards of its own (the computer voice, a voice server's): picture, name, kind, Effects, Edit |
+| `soundboard/features/voice/voicedrawer.py` | Quick pitch and bass edits, with private samples, in both voice libraries |
+| `soundboard/features/voice/voicepanel.py` | the Voice tab: lays out its cards and bottom bar; its parts are mixins in the four files below |
 | `soundboard/features/voice/voicestatus.py` | the Voice tab's status bar: your mic level and a chip for everything changing what others hear |
-| `soundboard/features/voice/voiceservers.py` | the Custom voices dialog's voice servers: a row each with whether it answers, its on / off switch and its settings |
-| `soundboard/features/voice/aivoicepanel.py` | the Voice tab's AI voices card: *Get AI voices*, install, remove, the add-on's voices (Onion voices) and the voice servers' cards with *Add voices* (Computer voices), on four tabs (Onion, Trained, Clip and Computer voices; the open one is saved); its parts are mixins in the three files below |
-| `soundboard/features/voice/aivoicecards.py` | the AI voices card's voice cards (chips, Favorites, Simple / Advanced and `ai_detail`, their pictures) and the bar under the voice that's on |
-| `soundboard/features/voice/aivoicefx.py` | an AI voice's Edit voice: the voice changer's window on that AI voice's own effects (kept per voice, run on it before the voice changer's) and its pitch |
-| `soundboard/features/voice/aivoicemine.py` | the AI voices card's own voices (make, edit, delete with Undo), pitch and the backup voice |
-| `soundboard/features/voice/aivoicerun.py` | the AI voices card's settings, start / stop, CPU readout and what it says while starting, running or failing |
-| `soundboard/features/voice/aivoicebrowser.py` | the AI voices card's *Hear it* samples and the *Make your own voice* editor (blend two voices, deeper/brighter, how high) |
-| `soundboard/features/voice/pocketttssection.py` | AI voices' *Type in a clip's voice* section (Pocket TTS): *Get Pocket TTS*, its install, a card per clip voice (on, it reads your typed lines; right-click to hear or remove it) and *Make a voice* (`MakeVoiceDialog`: a clip, a name and the *I own this voice or have permission* tick) |
-| `soundboard/features/voice/aivoicesections.py` | the AI voices card's sections, one per place the voices come from: `SourceSection` (a heading with an icon, a status pill and a ⋯ menu for Update / Remove, one line on what its voices do, then its own voices) and `GetBox` (an add-on not set up yet: picture, words, Get, progress) |
-| `soundboard/features/voice/clipvoicesection.py` | the AI voices card's *Sounds in a clip's voice* section (the Voice from a clip add-on): getting the add-on, how fast it is on this PC (for sounds only), your clips with Add a clip (`AddClipDialog`) and remove with Undo; `add_to_catalog` puts your clip voices in a sound's voice picker |
-| `soundboard/features/voice/computervoices.py` | Computer voices' downloads on the AI voices card: a card per downloaded voice (click: it reads your typed lines) and *Download voices*, which opens `CatalogWindow` (search, language filter, Hear it, Download / Remove per voice) |
-| `soundboard/features/voice/trainvoicesection.py` | the AI voices card's My trained voices section: why this PC can't train (no NVIDIA card: *Train on Google Colab*), getting the voice trainer add-on, *Train a voice*, a row per voice being trained; `TrainControl` owns the training that's running (one at a time), apart from any window |
-| `soundboard/features/voice/trainvoicewizard.py` | *Train a voice*: a modeless window of three pages, your clips (drop, add or record; a name; the permission tick), cleaning them, then training with Stop / Resume until it's one of your voices |
-| `soundboard/features/voice/aivoiceimport.py` | the AI voices card's *Import a model* section (`ImportSection`): its voice cards, the + card and drop target, the owner tick (`ImportDialog`), progress with Stop, errors with Try again |
+| `soundboard/features/voice/voiceswitch.py` | the Voice tab's on / off: each voice (voice changer, AI voice, computer voice) or all together with Undo, and the voice that's on saying the translated lines |
+
+#### AI voice browsing, imports, inference and training
+
+| file | what it does |
+|---|---|
+| `soundboard/features/voice/ai/aivoicebrowser.py` | the AI voices card's *Hear it* samples and the *Make your own voice* editor (blend two voices, deeper/brighter, how high) |
+| `soundboard/features/voice/ai/aivoicecards.py` | the AI voices card's voice cards (chips, Favorites, Simple / Advanced and `ai_detail`, their pictures) and the bar under the voice that's on |
+| `soundboard/features/voice/ai/aivoicefx.py` | an AI voice's Edit voice: the voice changer's window on that AI voice's own effects (kept per voice, run on it before the voice changer's) and its pitch |
+| `soundboard/features/voice/ai/aivoiceimport.py` | the AI voices card's *Import a model* section (`ImportSection`): its voice cards, the + card and drop target, the owner tick (`ImportDialog`), progress with Stop, errors with Try again |
+| `soundboard/features/voice/ai/aivoicemine.py` | the AI voices card's own voices (make, edit, delete with Undo), pitch and the backup voice |
+| `soundboard/features/voice/ai/aivoicepanel.py` | the Voice tab's AI voices card: *Get AI voices*, install, remove, the add-on's voices (Onion voices) and the voice servers' cards with *Add voices* (Computer voices), on four tabs (Onion, Trained, Clip and Computer voices; the open one is saved); its parts are mixins in the three files below |
+| `soundboard/features/voice/ai/aivoicerun.py` | the AI voices card's settings, start / stop, CPU readout and what it says while starting, running or failing |
+| `soundboard/features/voice/ai/aivoicesections.py` | the AI voices card's sections, one per place the voices come from: `SourceSection` (a heading with an icon, a status pill and a ⋯ menu for Update / Remove, one line on what its voices do, then its own voices) and `GetBox` (an add-on not set up yet: picture, words, Get, progress) |
+| `soundboard/features/voice/ai/clipvoicesection.py` | the AI voices card's *Sounds in a clip's voice* section (the Voice from a clip add-on): getting the add-on, how fast it is on this PC (for sounds only), your clips with Add a clip (`AddClipDialog`) and remove with Undo; `add_to_catalog` puts your clip voices in a sound's voice picker |
+| `soundboard/features/voice/ai/trainvoicesection.py` | the AI voices card's My trained voices section: why this PC can't train (no NVIDIA card: *Train on Google Colab*), getting the voice trainer add-on, *Train a voice*, a row per voice being trained; `TrainControl` owns the training that's running (one at a time), apart from any window |
+| `soundboard/features/voice/ai/trainvoicewizard.py` | *Train a voice*: a modeless window of three pages, your clips (drop, add or record; a name; the permission tick), cleaning them, then training with Stop / Resume until it's one of your voices |
+
+#### Text to speech, languages and spoken history
+
+| file | what it does |
+|---|---|
+| `soundboard/features/voice/speech/computervoices.py` | Computer voices' downloads on the AI voices card: a card per downloaded voice (click: it reads your typed lines) and *Download voices*, which opens `CatalogWindow` (search, language filter, Hear it, Download / Remove per voice) |
+| `soundboard/features/voice/speech/pocketttssection.py` | AI voices' *Type in a clip's voice* section (Pocket TTS): *Get Pocket TTS*, its install, a card per clip voice (on, it reads your typed lines; right-click to hear or remove it) and *Make a voice* (`MakeVoiceDialog`: a clip, a name and the *I own this voice or have permission* tick) |
+| `soundboard/features/voice/speech/saybig.py` | the Say bar's Long text pop-up (each line said in turn) and the Quick-type box hotkey's small box on top of other programs |
+| `soundboard/features/voice/speech/sayhistory.py` | the Say bar's history pop-up: every line said (typed, hotkeys, control API, chat), to say again, copy, edit or save as a sound; kept in the speech settings |
+| `soundboard/features/voice/speech/speechinstall.py` | the Languages card's downloads and installs: Windows voices, translation models, speech recognition |
+| `soundboard/features/voice/speech/speechlangs.py` | the Languages card's translation: picking and downloading a language, the live voice speaking in it, who says the lines |
+| `soundboard/features/voice/speech/speechpanel.py` | the Voice tab's Languages card: text-to-speech, live voice-to-speech, translation; its parts are mixins in the three files below |
+| `soundboard/features/voice/speech/speechsay.py` | the Languages card's text-to-speech: saying a typed line, saving it as a sound, the computer voices and their settings |
+| `soundboard/features/voice/speech/speechtiles.py` | the Languages card's language cards: their pictures, chips, favorites and Simple / Advanced cards |
+
+#### Voice effects, presets and microphone cleanup
+
+| file | what it does |
+|---|---|
+| `soundboard/features/voice/effects/cleanmicpanel.py` | Clean mic's panel, made and owned by the main window (`MainWindow.clean_mic`, so it runs without the Voice tab) and shown on Settings → Audio's Your mic page: on / off (switching off asks first, `ask_off`), the Mic settings button (offering Strong's download when it's picked), your mic and the cleaned mic's meters, and Hear the difference (5 s recorded, played as it was and cleaned, in your headphones) |
+| `soundboard/features/voice/effects/cleanmicsettings.py` | Clean mic's Mic settings, laid out like a voice chat app's: presets, Input volume, Input sensitivity (automatic or a level on a live bar), Noise suppression (Off, Light, Normal, Strong) and Automatic gain control |
+| `soundboard/features/voice/effects/effectspopup.py` | the voice bar's Effects pop-up: bundled CC0 background sounds, board sounds and the extra Robot, Radio, Echo and Reverb on top of any voice, one slider and a ✕ each |
+| `soundboard/features/voice/effects/voiceadvanced.py` | Edit voice's editing area for Simple and Advanced: the searchable effect library (a tile adds an effect), the effects in the voice in processing order (layers grouped under them) and the picked effect's settings (Simple: two, then More settings; Advanced: every setting with a number box, recipes, randomize locks, Move up/down); edits the effect rows the old cards hold |
+| `soundboard/features/voice/effects/voicedesigndialog.py`, `soundboard/voicefx/describe.py`, `soundboard/online/aichat.py` | The voice changer's Describe a voice card: describe a voice and an AI service you have a key for (OpenAI, Anthropic, Gemini, OpenRouter; one small adapter each) picks the voice changer's effects; its answer is read as a mix like any other, and the keys stay in Windows Credential Manager |
+| `soundboard/features/voice/effects/voicefxcards.py` | part of `VoiceFxPanel`: the effect cards: what's on top of the voice, the delay it adds, new effect types, folding and laying out the cards |
+| `soundboard/features/voice/effects/voicefxpanel.py` | the Voice tab's voice changer card (`VoiceFxPanel`): picking, saving and sharing voices, Edit voice's effect cards |
+| `soundboard/features/voice/effects/voicefxsaved.py` | part of `VoiceFxPanel`: your saved voices: naming, saving, renaming, deleting (with undo), a tile's menu, and voice codes |
+| `soundboard/features/voice/effects/voicefxtiles.py` | part of `VoiceFxPanel`: the voice tiles: rolling a random voice, hearing one, the tiles and where they go (grid or list, groups, favourites, search) |
+
+#### Voice cards and saved live setups
+
+| file | what it does |
+|---|---|
+| `soundboard/features/voice/presets/livesetups.py` | My voice combos in the three Live controls (`MainWindow.livesetups`): picks a setup, makes a sound again in its AI voice before it plays, Cancel |
+| `soundboard/features/voice/presets/voicecards.py` | the Voice tab's cards and tabs: each card's head and badge, switching tabs, the status bar's chips and the cards' on / off states |
+| `soundboard/features/voice/presets/voicecombos.py` | the Voice tab's side of My voice combos: what's on as a setup, turning one back on, its share code, picture and words |
+| `soundboard/features/voice/presets/voicepics.py` | Pick a picture for one of your voices (saved voice changer voices, your own AI voices): the app's pictures, a file or a pasted one; kept as a square PNG |
+| `soundboard/features/voice/presets/voicesetupsbar.py` | the Voice tab's Voice combos tab: your combos as cards that list their parts, save what's on, turn one back on, rename, share, delete with Undo |
+| `soundboard/features/voice/presets/voicetiles.py` | the voice changer's voice cards (`VoiceTile`, Simple or Advanced with `fx_detail`), the groups they're shown in, their sizes, and `BigSwitch` |
+
+#### Voice add-ons and server management
+
+| file | what it does |
+|---|---|
+| `soundboard/features/voice/addons/voiceaddons.py` | finding the Voice tab's add-ons again (installed, removed, going on or offline) and the Custom voices dialog (opened from AI voices) |
+| `soundboard/features/voice/addons/voiceaddserver.py` | Add a voice server: pick Kokoro, AllTalk, openedai-speech or another, Find voices lists what it has as ticks, each ticked voice saved as a card of its own |
+| `soundboard/features/voice/addons/voiceservers.py` | the Custom voices dialog's voice servers: a row each with whether it answers, its on / off switch and its settings |
 
 ### Main window
 
+#### Window lifecycle and controller coordination
+
 | file | what it does |
 |---|---|
-| `soundboard/ui/window/mainwindow.py` | the main window: pads, transport, tabs, the audio panel, test mode |
-| `soundboard/ui/window/windowparts.py` | `WindowParts`, the base of MainWindow's mixins below: the window's parts `WindowBuilder` makes, and (for the type checker only) what MainWindow provides; empty at run time |
-| `soundboard/ui/window/windowtoasts.py` | MainWindow's toasts (a mixin): `toast`, `say`, `tell`, `unsay`, where the cards stand and how they show, growing the window when a shrunk card is clicked |
-| `soundboard/ui/window/windowtabs.py` | MainWindow making its tabs (a mixin): Radio, Voice, Apps, Triggers and Store or their stand-ins when switched off, the Store's links and samples, sharing a voice, loading the Onion Watch add-on |
-| `soundboard/ui/window/windowlife.py` | MainWindow's life (a mixin): the tray icon and its menu, quitting and restarting, Windows ending the session, starting with Windows, the usage count |
-| `soundboard/ui/window/windowoptions.py` | MainWindow's settings changes (a mixin): `set_option` and saving, Use less CPU for voice, the EQ, pad width, single click, the master switch (`set_sending`) |
-| `soundboard/ui/window/hearcheck.py` | *Hear what they hear* in the main window (a mixin): the switch, the speakers warning, stopping when the mic squeals |
-| `soundboard/ui/window/languagecontrol.py` | the main window's language (`MainWindow.langctl`): offering Windows' language once, turning it down, switching |
-| `soundboard/ui/window/netcontrol.py` | the main window following the network and privacy switches (`MainWindow.netctl`): Offline mode, a feature switched off, the proxy / Tor and remote-control lines on the output card, how far Tor is |
-| `soundboard/ui/window/resourcemonitor.py` | Onion Board's own CPU and RAM and the sounds folder's size, and scheduled or manual RAM cleanup from the Sounds toolbar and Bun's menu |
-| `soundboard/ui/window/resourcedetail.py` | a debug run's extra part of the resource monitor (`debugrun.ON` only, English only): CPU by thread, RAM by part, helper programs, disk use, handle counts and the biggest DLLs, also in Report a problem |
 | `soundboard/ui/window/aboutcontrol.py` | the main window's About menu (`MainWindow.aboutctl`): the version, Join the Discord, Send feedback, the website |
-| `soundboard/ui/window/enjoycontrol.py` | *Enjoying Onion Board?* (`MainWindow.enjoyctl`): a card in the middle of the dimmed window with Bun's survey, a thumb up or down and a line of words, asked at a calm moment after a start; sends with `usage.survey` |
-| `soundboard/ui/window/alertcontrol.py` | the urgent bar in the main window (`MainWindow.alertctl`): an important fix for Onion Board or Onion Watch, Discord's own settings hurting your sounds, apps recording your mic around the mic effect; one at a time, each can be hidden |
 | `soundboard/ui/window/buncontrol.py` | Bun mode in the main window (`MainWindow.bunctl`): the window goes and the floating Bun takes its place, Back / Open the full board, Bun saying the toasts, starting as Bun |
 | `soundboard/ui/window/controller.py` | the base of the main window's feature controllers: a QObject the window owns, so timers and signals aimed at a controller stop with the window |
+| `soundboard/ui/window/dropveil.py` | the veil over the window while files are dragged in: "Drop to add 4 files" |
+| `soundboard/ui/window/enjoycontrol.py` | *Enjoying Onion Board?* (`MainWindow.enjoyctl`): a card in the middle of the dimmed window with Bun's survey, a thumb up or down and a line of words, asked at a calm moment after a start; sends with `usage.survey` |
 | `soundboard/ui/window/ffmpegcontrol.py` | FFmpeg in the main window (`MainWindow.ffctl`): the check at start-up, getting it by itself when it's missing or won't start (tried again quietly for a few minutes, and at once when the PC is back online), Fix it / Get FFmpeg / Reinstall, and the top bar with how far it is and Stop |
-| `soundboard/ui/window/addonnotice.py` | *Last time Onion Board closed while installing …* (`MainWindow.addonctl`): the top bar at the start after an add-on install was cut off (`addonmarks`), with Install again (goes where it's installed and starts it) and Not now |
-| `soundboard/ui/window/fitcontrol.py` | the main window fitting its size (`MainWindow.fitctl`): what gives way as it gets smaller (the rail, the mixer, the category bar, the Setup page's columns, the toolbar), the mini player, laying it all out again |
+| `soundboard/ui/window/hearcheck.py` | *Hear what they hear* in the main window (a mixin): the switch, the speakers warning, stopping when the mic squeals |
 | `soundboard/ui/window/hotkeycontrol.py` | hotkeys in the main window (`MainWindow.hkctl`): registering them (per category when they follow it), what each key does pressed or let go, MIDI and instant replay, setting a sound's, a category's or an app-wide key (a combo does one thing), the keyboard menu, all hotkeys off |
 | `soundboard/ui/window/invitecontrol.py` | the "{name} invited you to Onion Board" toast on a first start, from the installer's `invited-by` note (`soundboard.core.invite`) |
-| `soundboard/ui/window/statuscontrol.py` | what the main window says about its audio (`MainWindow.statusctl`): the devices' status line and card, and the Setup tab's flow (what you hear, what others hear, the set-up buttons and which one is the main one) |
-| `soundboard/ui/window/tabcontrol.py` | the main window's tabs (`MainWindow.tabctl`): which are on and shown, switching them on and off, the More tabs menu, a tab's right-click menu, moving a tab's place, counting which tab was opened |
-| `soundboard/ui/window/themecontrol.py` | the main window's look (`MainWindow.themectl`): applying a theme, the Live colour, the background texture, the live tab's tint, the onion logo |
-| `soundboard/ui/window/tipcontrol.py` | tips and help in the main window (`MainWindow.tipctl`): a tip once things settle, Show me, tips off, a tab's About this tab, the mic tips, the Help menu |
+| `soundboard/ui/window/konami.py` | The Konami code typed in the main window: every Bun on screen cheers, a toast, and the Old School achievement |
+| `soundboard/ui/window/mainwindow.py` | the main window: pads, transport, tabs, the audio panel, test mode |
+| `soundboard/ui/window/mouseback.py` | the mouse's back side button presses the page's Back (`mark(button)`), as in a browser: Free sound packs, Settings, search results, the setup guide |
+| `soundboard/ui/window/netcontrol.py` | the main window following the network and privacy switches (`MainWindow.netctl`): Offline mode, a feature switched off, the proxy / Tor and remote-control lines on the output card, how far Tor is |
+| `soundboard/ui/window/spacekey.py` | Space plays / pauses on the Sounds and Radio tabs wherever the focus is (not in text boxes, or on a button reached with Tab) |
+| `soundboard/ui/window/taboff.py` | what stands in, hidden, for a tab switched off in *Settings → Tabs* (`Config.tabs_off`): the real Apps / Triggers / Voice tab is never built (Radio's stand-in is `RadioOff`) |
 | `soundboard/ui/window/tickcontrol.py` | the main window's tick (`MainWindow.tickctl`): the timer that moves the meters, the now-playing time and the pads' progress, how fast it runs (fast while something moves and the window is seen, slower when quiet or hidden), waking it |
 | `soundboard/ui/window/updatecontrol.py` | Onion Board's own updates in the main window (`MainWindow.updctl`): the check (and Onion Watch's), the update card's states, the download with Cancel, installing it, What's new |
 | `soundboard/ui/window/windowbuild.py` | building the main window's parts (`MainWindow.builder`): the frame (tab rail, tabs, mixer strip, the bars on top); the pages come from the page mixins in Sounds, Setup and Player; runs once while the window is made |
-| `soundboard/ui/window/dropveil.py` | the veil over the window while files are dragged in: "Drop to add 4 files" |
-| `soundboard/ui/window/themecover.py` | a still of the window with Bun over it while a theme switch restyles every widget, faded in and out (the kit's `style/cover.py`): never a half-styled frame or a flash |
-| `soundboard/ui/window/achievepop.py` | the "Achievement unlocked" pop-up: a console-style toast at the bottom middle of the screen (an orb pops, a bar slides out with the points and name), over games, never taking focus or clicks; queued one at a time, from any thread (`achievements.on_unlock`), with its chime in the headphones only |
-| `soundboard/ui/window/spacekey.py` | Space plays / pauses on the Sounds and Radio tabs wherever the focus is (not in text boxes, or on a button reached with Tab) |
-| `soundboard/ui/window/mouseback.py` | the mouse's back side button presses the page's Back (`mark(button)`), as in a browser: Free sound packs, Settings, search results, the setup guide |
-| `soundboard/ui/window/konami.py` | The Konami code typed in the main window: every Bun on screen cheers, a toast, and the Old School achievement |
+| `soundboard/ui/window/windowlife.py` | MainWindow's life (a mixin): the tray icon and its menu, quitting and restarting, Windows ending the session, starting with Windows, the usage count |
+| `soundboard/ui/window/windowoptions.py` | MainWindow's settings changes (a mixin): `set_option` and saving, Use less CPU for voice, the EQ, pad width, single click, the master switch (`set_sending`) |
+| `soundboard/ui/window/windowparts.py` | `WindowParts`, the base of MainWindow's mixins below: the window's parts `WindowBuilder` makes, and (for the type checker only) what MainWindow provides; empty at run time |
 | `soundboard/ui/window/winwatch.py` | one event filter on the main window's own native window, for what watches the whole window (Space, the drop veil); no app-wide Python filter |
-| `soundboard/ui/window/moretabs.py` | *+ More tabs*' dropdown: a card for each switched-off tab (its picture, what it's good for, Add) |
-| `soundboard/ui/window/livesize.py` | the window's edge being dragged (Windows' WM_ENTERSIZEMOVE / WM_EXITSIZEMOVE, WM_SIZING): a still picture of the window while the edge moves, a new size at most every 16 ms, laid out once when the edge rests or is let go (letting go measures it all fresh) |
-| `soundboard/ui/window/livedot.py` | marks a tab whose feature is live (a highlight-coloured icon, with the rail's bar beside it, or a small dot), e.g. the Voice tab while your voice is being changed |
-| `soundboard/ui/window/taboff.py` | what stands in, hidden, for a tab switched off in *Settings → Tabs* (`Config.tabs_off`): the real Apps / Triggers / Voice tab is never built (Radio's stand-in is `RadioOff`) |
+
+#### Memory monitoring and resource details
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/window/resources/resourcedetail.py` | a debug run's extra part of the resource monitor (`debugrun.ON` only, English only): CPU by thread, RAM by part, helper programs, disk use, handle counts and the biggest DLLs, also in Report a problem |
+| `soundboard/ui/window/resources/resourcemonitor.py` | Onion Board's own CPU and RAM and the sounds folder's size, and scheduled or manual RAM cleanup from the Sounds toolbar and Bun's menu |
+
+#### Window sizing, language and theme changes
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/window/appearance/fitcontrol.py` | the main window fitting its size (`MainWindow.fitctl`): what gives way as it gets smaller (the rail, the mixer, the category bar, the Setup page's columns, the toolbar), the mini player, laying it all out again |
+| `soundboard/ui/window/appearance/languagecontrol.py` | the main window's language (`MainWindow.langctl`): offering Windows' language once, turning it down, switching |
+| `soundboard/ui/window/appearance/livesize.py` | the window's edge being dragged (Windows' WM_ENTERSIZEMOVE / WM_EXITSIZEMOVE, WM_SIZING): a still picture of the window while the edge moves, a new size at most every 16 ms, laid out once when the edge rests or is let go (letting go measures it all fresh) |
+| `soundboard/ui/window/appearance/themecontrol.py` | the main window's look (`MainWindow.themectl`): applying a theme, the Live colour, the background texture, the live tab's tint, the onion logo |
+| `soundboard/ui/window/appearance/themecover.py` | a still of the window with Bun over it while a theme switch restyles every widget, faded in and out (the kit's `style/cover.py`): never a half-styled frame or a flash |
+
+#### Alerts, status messages, tips and notifications
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/window/notices/achievepop.py` | the "Achievement unlocked" pop-up: a console-style toast at the bottom middle of the screen (an orb pops, a bar slides out with the points and name), over games, never taking focus or clicks; queued one at a time, from any thread (`achievements.on_unlock`), with its chime in the headphones only |
+| `soundboard/ui/window/notices/addonnotice.py` | *Last time Onion Board closed while installing …* (`MainWindow.addonctl`): the top bar at the start after an add-on install was cut off (`addonmarks`), with Install again (goes where it's installed and starts it) and Not now |
+| `soundboard/ui/window/notices/alertcontrol.py` | the urgent bar in the main window (`MainWindow.alertctl`): an important fix for Onion Board or Onion Watch, Discord's own settings hurting your sounds, apps recording your mic around the mic effect; one at a time, each can be hidden |
+| `soundboard/ui/window/notices/statuscontrol.py` | what the main window says about its audio (`MainWindow.statusctl`): the devices' status line and card, and the Setup tab's flow (what you hear, what others hear, the set-up buttons and which one is the main one) |
+| `soundboard/ui/window/notices/tipcontrol.py` | tips and help in the main window (`MainWindow.tipctl`): a tip once things settle, Show me, tips off, a tab's About this tab, the mic tips, the Help menu |
+| `soundboard/ui/window/notices/windowtoasts.py` | MainWindow's toasts (a mixin): `toast`, `say`, `tell`, `unsay`, where the cards stand and how they show, growing the window when a shrunk card is clicked |
+
+#### Tab creation, switching and visibility
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/window/tabs/livedot.py` | marks a tab whose feature is live (a highlight-coloured icon, with the rail's bar beside it, or a small dot), e.g. the Voice tab while your voice is being changed |
+| `soundboard/ui/window/tabs/moretabs.py` | *+ More tabs*' dropdown: a card for each switched-off tab (its picture, what it's good for, Add) |
+| `soundboard/ui/window/tabs/tabcontrol.py` | the main window's tabs (`MainWindow.tabctl`): which are on and shown, switching them on and off, the More tabs menu, a tab's right-click menu, moving a tab's place, counting which tab was opened |
+| `soundboard/ui/window/tabs/windowtabs.py` | MainWindow making its tabs (a mixin): Radio, Voice, Apps, Triggers and Store or their stand-ins when switched off, the Store's links and samples, sharing a voice, loading the Onion Watch add-on |
 
 ### Navigation rail
 
@@ -508,71 +605,103 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 
 ### Shared widgets
 
+#### Shared UI utilities
+
 | file | what it does |
 |---|---|
-| `soundboard/ui/kit/widgets.py` | small shared widgets (the placeholder fitter, the inline name box, the window's painted root, click focus, `SteadyTabs`), and where the hand-painted widgets below are imported from: it re-exports them all |
-| `soundboard/ui/kit/meters.py` | painted gauges: the level meter, the EQ curve, the loading bar and the "now playing" equalizer |
-| `soundboard/ui/kit/knob.py` | `Knob`: a slider drawn as a round knob (drag up or down, double-click for no change); Live controls' effects |
-| `soundboard/ui/kit/seek.py` | the player's seek row: `CrispSlider`, the click-to-seek `SeekSlider`, the sound name beside it (`NameAndSeek`, `EdgeMatch`) and the time text |
+| `soundboard/ui/kit/a11y.py` | screen-reader names for icon-only controls, taken from their tooltips as the focus moves |
+| `soundboard/ui/kit/appstate.py` | stops decorative animations (logo, mascots, live dot) while another program is in front |
+| `soundboard/ui/kit/busy.py` | click feedback for buttons: a greyed-out *Scanning…* while the work runs, then a short *✓ done* on the button (`run_busy`, `hold`, `flash`) |
+| `soundboard/ui/kit/deleted.py` | the Recently deleted window (Bring back / Delete for good) |
+| `soundboard/ui/kit/librarysize.py` | Library size, usage bar and limit slider shared by Sounds, Setup and Settings |
+| `soundboard/ui/kit/lite.py` | lite mode (Settings > General): the switch the animations, Bun, the logo and the textures ask, and whether this PC looks slow enough to suggest it |
 | `soundboard/ui/kit/pad.py` | one sound's pad (`Pad`): the hand-painted button on the board (picture, how far it has played), its sizes and colours |
 | `soundboard/ui/kit/padgrid.py` | the board: `PadGrid`, the grid that lays out the pads (the empty board's Bun, dropped files) |
-| `soundboard/ui/kit/closeask.py` | the question on the first press of the window's ✕: keep running in the tray, or close fully |
-| `soundboard/ui/kit/layouts.py` | `take_out` and `widget_at`: take an item out of a layout, or read its widget, without leaving Qt items or PySide wrappers behind |
-| `soundboard/ui/kit/focuschain.py` | `next_in_focus` and `previous_in_focus`: a step along Tab's order that doesn't leave PySide thinking the widget it returns is a child of the one asked |
-| `soundboard/ui/kit/playbutton.py` | playback button with a smooth circular edge in full and mini views |
-| `soundboard/ui/kit/pixels.py` | `snap_to_pixels` (from the style kit's `appstate.py`): every hand-painted widget calls it first so its edges land on whole pixels at 125 % / 150 % scaling |
 | `soundboard/ui/kit/plaintext.py` | `plain_tip`: text from outside the app (web titles, names from boards, backups and packs) as rich text that says exactly that text, for tooltips and message boxes (Qt reads HTML-looking text as HTML) |
-| `soundboard/ui/kit/restyled.py` | sizes worked out from a widget's text (`measured`, `on_restyle`), worked out again when its style or font changes: the window is built with the app's style sheet off (`theme.styled_after`) and `again()` re-runs them all once it's back on |
-| `soundboard/ui/kit/steps.py` | `finish`: runs a widget's piece-at-a-time making (a generator that yields between pieces) to the end at once; a tab's first open drives it a few pieces a frame instead (`TabControl._step`), so its loading circle keeps turning |
-| `soundboard/ui/kit/iconrow.py` | label icons aligned to the first line's capital ink using the current font metrics |
-| `soundboard/ui/kit/glowbutton.py` | `GlowButton`: a primary button with a soft accent glow, for the install a card needs before it works (AI voices, speech recognition) |
-| `soundboard/ui/kit/soundticks.py` | Searchable checklists for Autoplay and Combine sounds |
-| `soundboard/ui/kit/themecards.py` | Theme cards and grid shared by Setup and Settings |
-| `soundboard/ui/kit/librarysize.py` | Library size, usage bar and limit slider shared by Sounds, Setup and Settings |
-| `soundboard/ui/kit/elide.py` | Single-line labels and clickable names for downloads, clips, the queue and speech history |
-| `soundboard/ui/kit/clamplabel.py` | Fixed-height wrapping labels shared by search and Store cards |
-| `soundboard/ui/kit/panel.py` | the bar, card and heading helpers every tab is built from, icon, info, fold and reset buttons, tiles, the view toggle and the empty list's picture; the volume boxes, the equalizer, `Flow` and `CardGrid` live in the `panel*` modules below (still importable from here) |
-| `soundboard/ui/kit/panellabels.py` | a section's title, a number label as wide as its widest value, a hint's muted words (`panel` re-exports them) |
-| `soundboard/ui/kit/panellayouts.py` | `ShownStack`, keeping focus off a page switched away, `Flow` (wrapping) and `CardGrid` (`panel` re-exports them) |
-| `soundboard/ui/kit/panelcontrols.py` | `VolumeControl` (slider + typed %), `EqPanel` (the equaliser) and `UndoBar` (`panel` re-exports them) |
-| `soundboard/ui/kit/tabhelp.py` | a tab's About this tab card on the shared frame: each tab's subtitle and points (`tab_card`), Bun or Hoot in its header |
-| `soundboard/ui/kit/busy.py` | click feedback for buttons: a greyed-out *Scanning…* while the work runs, then a short *✓ done* on the button (`run_busy`, `hold`, `flash`) |
-| `soundboard/ui/kit/cutcombo.py` | `CutCombo`: a dropdown whose choice ends in "…" when it is squeezed; with `whole_names` the whole choice is its tooltip and the open list widens to it (device boxes, the Store's categories) |
-| `soundboard/ui/kit/worker.py` | `run(fn, signal, name, error=…)`: work on a thread whose answer always comes back to the UI, the error value when it raises (so no busy flag or button stays stuck), nothing when its owner is gone |
-| `soundboard/ui/kit/pcrestart.py` | the *Restart my PC* buttons' restart: Windows' `shutdown` started on a thread (starting it held the window up to two minutes), a start that fails handed back to the window |
-| `soundboard/ui/kit/modalframe.py` | the one look of pop-up cards and small modals: `ModalFrame` (rounded raised panel: mascot, title, subtitle and ✕ in the header, points with an icon, one main button), `InfoCard`, the ready-made pop-up around it, and the small modals in place of message boxes: `confirm`, `ask_text`, `ask_choice`, `notice` |
-| `soundboard/ui/kit/topbar.py` | `TopBar`: the one look of every bar across the top of the window (a stripe in its tone, icon, bold heading then the rest, buttons, ✕, all centred however the words wrap) |
-| `soundboard/ui/kit/toast.py` | the result cards in the window's bottom corner (`busy.toast` / `MainWindow.toast`): green / yellow / red, up to three stacked above the player, a repeat counted as ×2, an action button (Undo, See why), Copy on problems, a bar for progress |
-| `soundboard/ui/kit/volpresets.py` | the ▾ beside *Sounds for others* and *My mic*: a pop-up with Quiet / Normal / Max and an exact volume to two decimals (arrow buttons, wheel); `TitleRename`, the double-click rename of those titles |
-| `soundboard/ui/kit/a11y.py` | screen-reader names for icon-only controls, taken from their tooltips as the focus moves |
-| `soundboard/ui/kit/numberbox.py` | every number box takes a typed value on a pause or a click away, and Enter in one presses no window button |
-| `soundboard/ui/kit/quietbox.py` | no Windows "ding" from information/warning message boxes (same picture, shown as a pixmap); only critical errors keep their sound |
-| `soundboard/ui/kit/modals.py` | every dialog stays see-through until its first paint (no white flash on Windows); a left click on a window a modal dialog blocks closes that dialog as Cancel, unless it has `KEEP_OPEN` |
-| `soundboard/ui/kit/weblinks.py` | web links (http/https/mailto) open through a helper started with the user's own environment, so a browser the app starts doesn't inherit the relay's proxy variables |
-| `soundboard/ui/kit/icons.py` | the line icons, drawn in code and recoloured with the theme |
-| `soundboard/ui/kit/iconshapes.py` | the line icons' drawings: `SHAPES`, each icon's name to the function that draws it on a 24x24 grid |
-| `soundboard/ui/kit/art.py` | optional pictures from `assets/art` (voice tiles, the computer voice, its languages); emoji / painted icons when missing |
-| `soundboard/ui/kit/responsive.py` | small windows: what hides, in which order, as the window shrinks |
-| `soundboard/ui/kit/fit.py` | dialogs grow to fit their wrapped text instead of clipping it (`fit.watch(self)` in every dialog's `__init__`) |
-| `soundboard/ui/kit/oops.py` | The red "didn't work" card: sad Bun, what went wrong, what to do, Try again and Report a problem (search results, the store, the radio map, the voice tab) |
-| `soundboard/ui/kit/choicetile.py` | ChoiceTile (a choice as a fixed-size tile: icon, name, tick, optional level bar; the setup guide's devices) and FoldPill (a small pill that opens something under it) |
 | `soundboard/ui/kit/reveal.py` | Boxes that fold away and out instead of blinking (the Setup tab's mic card), and the green flash when the mic starts working |
-| `soundboard/ui/kit/langpick.py` | the language picker (Settings → Appearance → Language): a drop-down of languages, each with its letter coin and its own name, with a search |
-| `soundboard/ui/kit/lite.py` | lite mode (Settings > General): the switch the animations, Bun, the logo and the textures ask, and whether this PC looks slow enough to suggest it |
-| `soundboard/ui/kit/glow.py` | `Glow(button)`: a slow accent glow round the one button a step wants pressed (the setup card's mic button) |
-| `soundboard/ui/kit/appstate.py` | stops decorative animations (logo, mascots, live dot) while another program is in front |
-| `soundboard/ui/kit/theme.py` | the current theme (its colours from the style kit's `palettes.py` → stylesheet, also read by the painted widgets); it re-exports the logo and the style sheet text |
-| `soundboard/ui/kit/themesheet.py` | the app style sheet's text (`STYLE`, `POLISH_STYLE`, `OUTLINE_STYLE`), filled with a theme's colours by `theme.stylesheet()` |
-| `soundboard/ui/kit/indicators.py` | the pictures the style sheet draws controls with (tick, radio circle, chevrons), painted in the theme's colours and saved to the temp folder |
+| `soundboard/ui/kit/tabhelp.py` | a tab's About this tab card on the shared frame: each tab's subtitle and points (`tab_card`), Bun or Hoot in its header |
+| `soundboard/ui/kit/toast.py` | the result cards in the window's bottom corner (`busy.toast` / `MainWindow.toast`): green / yellow / red, up to three stacked above the player, a repeat counted as ×2, an action button (Undo, See why), Copy on problems, a bar for progress |
+| `soundboard/ui/kit/topbar.py` | `TopBar`: the one look of every bar across the top of the window (a stripe in its tone, icon, bold heading then the rest, buttons, ✕, all centred however the words wrap) |
 | `soundboard/ui/kit/version.py` | version label for installed and source builds |
-| `soundboard/ui/kit/logo.py` | the app logo: the onion mark (a jack-o'-lantern in Halloween), `app_icon`, `logo_pixmap`, `logo_image` |
-| `soundboard/ui/kit/hotkeypick.py` | hotkey names and the key picker: the global hotkey actions (`HOTKEY_GROUPS`, `HOTKEY_ACTIONS`), how a combo reads (`pretty_key`) and the window asking for one (`HotkeyDialog`). Pads, menus, Edit sound and Settings import them from here, so none of them loads the Settings window |
+| `soundboard/ui/kit/weblinks.py` | web links (http/https/mailto) open through a helper started with the user's own environment, so a browser the app starts doesn't inherit the relay's proxy variables |
 | `soundboard/ui/kit/wheelguard.py` | mouse wheel scrolls the page instead of changing sliders / dropdowns (installed per widget); the app style (`AppStyle`): snug dropdowns, and submenus that open just outside their menu |
-| `soundboard/ui/kit/wrapbutton.py` | a push button whose words go onto a second line when the room is too narrow, instead of widening its row past the window (Settings → About's long labels) |
-| `soundboard/ui/kit/feedbackdialog.py` | *Send feedback*: "What would you improve?" picks (sent with the usage count, `usage.improve`), then a thank you with the feedback form |
-| `soundboard/ui/kit/failreport.py` | "Didn't work? Send us a report" under a mic failure (the setup guide's mic test, the mic effect's set-up): shows what the feedback form gets, then opens it (`feedback.micfail_url`) |
-| `soundboard/ui/kit/crashdialog.py` | the "Onion Board hit a problem" dialog (when start-up fails, or *See report* in Settings → About): the report, *Copy report*, *Report on GitHub* (copies it, opens a new issue in the browser), *Open folder* |
-| `soundboard/ui/kit/deleted.py` | the Recently deleted window (Bring back / Delete for good) |
+| `soundboard/ui/kit/widgets.py` | small shared widgets (the placeholder fitter, the inline name box, the window's painted root, click focus, `SteadyTabs`), and where the hand-painted widgets below are imported from: it re-exports them all |
+| `soundboard/ui/kit/worker.py` | `run(fn, signal, name, error=…)`: work on a thread whose answer always comes back to the UI, the error value when it raises (so no busy flag or button stays stuck), nothing when its owner is gone |
+
+#### Panel components, labels and layouts
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/kit/panels/panel.py` | the bar, card and heading helpers every tab is built from, icon, info, fold and reset buttons, tiles, the view toggle and the empty list's picture; the volume boxes, the equalizer, `Flow` and `CardGrid` live in the `panel*` modules below (still importable from here) |
+| `soundboard/ui/kit/panels/panelcontrols.py` | `VolumeControl` (slider + typed %), `EqPanel` (the equaliser) and `UndoBar` (`panel` re-exports them) |
+| `soundboard/ui/kit/panels/panellabels.py` | a section's title, a number label as wide as its widest value, a hint's muted words (`panel` re-exports them) |
+| `soundboard/ui/kit/panels/panellayouts.py` | `ShownStack`, keeping focus off a page switched away, `Flow` (wrapping) and `CardGrid` (`panel` re-exports them) |
+
+#### Dialog frames, confirmations and error reporting
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/kit/dialogs/closeask.py` | the question on the first press of the window's ✕: keep running in the tray, or close fully |
+| `soundboard/ui/kit/dialogs/crashdialog.py` | the "Onion Board hit a problem" dialog (when start-up fails, or *See report* in Settings → About): the report, *Copy report*, *Report on GitHub* (copies it, opens a new issue in the browser), *Open folder* |
+| `soundboard/ui/kit/dialogs/failreport.py` | "Didn't work? Send us a report" under a mic failure (the setup guide's mic test, the mic effect's set-up): shows what the feedback form gets, then opens it (`feedback.micfail_url`) |
+| `soundboard/ui/kit/dialogs/feedbackdialog.py` | *Send feedback*: "What would you improve?" picks (sent with the usage count, `usage.improve`), then a thank you with the feedback form |
+| `soundboard/ui/kit/dialogs/modalframe.py` | the one look of pop-up cards and small modals: `ModalFrame` (rounded raised panel: mascot, title, subtitle and ✕ in the header, points with an icon, one main button), `InfoCard`, the ready-made pop-up around it, and the small modals in place of message boxes: `confirm`, `ask_text`, `ask_choice`, `notice` |
+| `soundboard/ui/kit/dialogs/modals.py` | every dialog stays see-through until its first paint (no white flash on Windows); a left click on a window a modal dialog blocks closes that dialog as Cancel, unless it has `KEEP_OPEN` |
+| `soundboard/ui/kit/dialogs/oops.py` | The red "didn't work" card: sad Bun, what went wrong, what to do, Try again and Report a problem (search results, the store, the radio map, the voice tab) |
+| `soundboard/ui/kit/dialogs/pcrestart.py` | the *Restart my PC* buttons' restart: Windows' `shutdown` started on a thread (starting it held the window up to two minutes), a start that fails handed back to the window |
+| `soundboard/ui/kit/dialogs/quietbox.py` | no Windows "ding" from information/warning message boxes (same picture, shown as a pixmap); only critical errors keep their sound |
+
+#### Reusable buttons, inputs and playback controls
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/kit/controls/choicetile.py` | ChoiceTile (a choice as a fixed-size tile: icon, name, tick, optional level bar; the setup guide's devices) and FoldPill (a small pill that opens something under it) |
+| `soundboard/ui/kit/controls/clamplabel.py` | Fixed-height wrapping labels shared by search and Store cards |
+| `soundboard/ui/kit/controls/cutcombo.py` | `CutCombo`: a dropdown whose choice ends in "…" when it is squeezed; with `whole_names` the whole choice is its tooltip and the open list widens to it (device boxes, the Store's categories) |
+| `soundboard/ui/kit/controls/elide.py` | Single-line labels and clickable names for downloads, clips, the queue and speech history |
+| `soundboard/ui/kit/controls/glowbutton.py` | `GlowButton`: a primary button with a soft accent glow, for the install a card needs before it works (AI voices, speech recognition) |
+| `soundboard/ui/kit/controls/hotkeypick.py` | hotkey names and the key picker: the global hotkey actions (`HOTKEY_GROUPS`, `HOTKEY_ACTIONS`), how a combo reads (`pretty_key`) and the window asking for one (`HotkeyDialog`). Pads, menus, Edit sound and Settings import them from here, so none of them loads the Settings window |
+| `soundboard/ui/kit/controls/iconrow.py` | label icons aligned to the first line's capital ink using the current font metrics |
+| `soundboard/ui/kit/controls/knob.py` | `Knob`: a slider drawn as a round knob (drag up or down, double-click for no change); Live controls' effects |
+| `soundboard/ui/kit/controls/numberbox.py` | every number box takes a typed value on a pause or a click away, and Enter in one presses no window button |
+| `soundboard/ui/kit/controls/playbutton.py` | playback button with a smooth circular edge in full and mini views |
+| `soundboard/ui/kit/controls/seek.py` | the player's seek row: `CrispSlider`, the click-to-seek `SeekSlider`, the sound name beside it (`NameAndSeek`, `EdgeMatch`) and the time text |
+| `soundboard/ui/kit/controls/soundticks.py` | Searchable checklists for Autoplay and Combine sounds |
+| `soundboard/ui/kit/controls/volpresets.py` | the ▾ beside *Sounds for others* and *My mic*: a pop-up with Quiet / Normal / Max and an exact volume to two decimals (arrow buttons, wheel); `TitleRename`, the double-click rename of those titles |
+| `soundboard/ui/kit/controls/wrapbutton.py` | a push button whose words go onto a second line when the room is too narrow, instead of widening its row past the window (Settings → About's long labels) |
+
+#### Icons, artwork, meters and painting helpers
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/kit/visuals/art.py` | optional pictures from `assets/art` (voice tiles, the computer voice, its languages); emoji / painted icons when missing |
+| `soundboard/ui/kit/visuals/glow.py` | `Glow(button)`: a slow accent glow round the one button a step wants pressed (the setup card's mic button) |
+| `soundboard/ui/kit/visuals/icons.py` | the line icons, drawn in code and recoloured with the theme |
+| `soundboard/ui/kit/visuals/iconshapes.py` | the line icons' drawings: `SHAPES`, each icon's name to the function that draws it on a 24x24 grid |
+| `soundboard/ui/kit/visuals/indicators.py` | the pictures the style sheet draws controls with (tick, radio circle, chevrons), painted in the theme's colours and saved to the temp folder |
+| `soundboard/ui/kit/visuals/logo.py` | the app logo: the onion mark (a jack-o'-lantern in Halloween), `app_icon`, `logo_pixmap`, `logo_image` |
+| `soundboard/ui/kit/visuals/meters.py` | painted gauges: the level meter, the EQ curve, the loading bar and the "now playing" equalizer |
+| `soundboard/ui/kit/visuals/pixels.py` | `snap_to_pixels` (from the style kit's `appstate.py`): every hand-painted widget calls it first so its edges land on whole pixels at 125 % / 150 % scaling |
+
+#### Responsive layout, focus order and sizing
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/kit/layout/fit.py` | dialogs grow to fit their wrapped text instead of clipping it (`fit.watch(self)` in every dialog's `__init__`) |
+| `soundboard/ui/kit/layout/focuschain.py` | `next_in_focus` and `previous_in_focus`: a step along Tab's order that doesn't leave PySide thinking the widget it returns is a child of the one asked |
+| `soundboard/ui/kit/layout/layouts.py` | `take_out` and `widget_at`: take an item out of a layout, or read its widget, without leaving Qt items or PySide wrappers behind |
+| `soundboard/ui/kit/layout/responsive.py` | small windows: what hides, in which order, as the window shrinks |
+| `soundboard/ui/kit/layout/steps.py` | `finish`: runs a widget's piece-at-a-time making (a generator that yields between pieces) to the end at once; a tab's first open drives it a few pieces a frame instead (`TabControl._step`), so its loading circle keeps turning |
+
+#### Themes, language selection and styling
+
+| file | what it does |
+|---|---|
+| `soundboard/ui/kit/appearance/langpick.py` | the language picker (Settings → Appearance → Language): a drop-down of languages, each with its letter coin and its own name, with a search |
+| `soundboard/ui/kit/appearance/restyled.py` | sizes worked out from a widget's text (`measured`, `on_restyle`), worked out again when its style or font changes: the window is built with the app's style sheet off (`theme.styled_after`) and `again()` re-runs them all once it's back on |
+| `soundboard/ui/kit/appearance/theme.py` | the current theme (its colours from the style kit's `palettes.py` → stylesheet, also read by the painted widgets); it re-exports the logo and the style sheet text |
+| `soundboard/ui/kit/appearance/themecards.py` | Theme cards and grid shared by Setup and Settings |
+| `soundboard/ui/kit/appearance/themesheet.py` | the app style sheet's text (`STYLE`, `POLISH_STYLE`, `OUTLINE_STYLE`), filled with a theme's colours by `theme.stylesheet()` |
 
 ### Mascot
 
@@ -815,7 +944,7 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 | `soundboard/core/usagetrace.py` | whole stacks for the usage count's problem events, read out without sending: `exc_trace` (a caught exception: every frame outermost first, ours as `soundboard/…py:line:func`, a library's as `module:line:func`, outside the install `<outside>`; the thread; up to `MAX_CHAIN` causes or contexts as linked stacks), `text_attrs` (the same from a saved report's printed stack), `cut` (32 frames at most), `thread_tag` |
 | `soundboard/core/usagereports.py` | the usage count's problem events, read out without sending (usage.py re-exports them): `problems` (each new report in `crash-reports\` as `_report_event`: the kind, version, error type and our own `soundboard/…py:line`, a freeze's `_freeze_tag`), `mark_running` / `mark_stopped` (`running.txt`, for `unclean-exit/`), `startup_failed` (never blank: the breadcrumb's error or stage, else `no-trace`), a report with no header (cut short) isn't counted and one whose error can't be read is `Unparsed`, and `_tb_where` for `warned()` |
 | `soundboard/core/continents.py` | each country's continent (ISO code), for Seven Seas in `core/achievements.py` |
-| `soundboard/core/achievements.py` | Settings > Achievements' counting, kept on this PC (the usage count sends only which were earned, how many and their score, roughly): `ALL` (each achievement's stat, goal, rarity, hidden), `POINTS` (each rarity's worth: `score()`), counts and sets in `cfg.achievements` fed by `usage.used()` (`EVENTS`), plays, radio stations, Store upvotes, themes, voices, sounds added (`sounds_now`) and the voice / apps / radio live time (`live()`, added up on the window's usage tick: no timer of its own); `on_unlock` feeds the pop-up (`ui/window/achievepop.py`). The page is `features/settings/achievements.py`; its badges are Bun drawn in a scene per achievement by `features/settings/badges.py` (`SCENES`: draw_bunny's props, poses, outfit pieces and rare looks, an icon chip, a backdrop), unless `assets/art/achievement-<id>.png` exists |
+| `soundboard/core/achievements.py` | Settings > Achievements' counting, kept on this PC (the usage count sends only which were earned, how many and their score, roughly): `ALL` (each achievement's stat, goal, rarity, hidden), `POINTS` (each rarity's worth: `score()`), counts and sets in `cfg.achievements` fed by `usage.used()` (`EVENTS`), plays, radio stations, Store upvotes, themes, voices, sounds added (`sounds_now`) and the voice / apps / radio live time (`live()`, added up on the window's usage tick: no timer of its own); `on_unlock` feeds the pop-up (`ui/window/notices/achievepop.py`). The page is `features/settings/achievements.py`; its badges are Bun drawn in a scene per achievement by `features/settings/badges.py` (`SCENES`: draw_bunny's props, poses, outfit pieces and rare looks, an icon chip, a backdrop), unless `assets/art/achievement-<id>.png` exists |
 | `soundboard/core/exitwatch.py` | a black box for the next start: `last-run.json` (heartbeat every 30 s, window stuck or not, a quit started, the run's ID so the next start counts its unsent reports as its own: `usagereports.set_last_run`) and `native-crash.txt` (faulthandler's stacks on a native crash) and `qt-fatal.txt` (`note_qt_fatal`, from applog's Qt message handler: what Qt said before a `qFatal` ended the app with a fast-fail, its thread and our frames; sent as `qt_fatal`/`qt_thread`/`qt_where`), and win/screenkeep's counts at every heartbeat and at a `qFatal` (`screen_keep`/`screen_held`/`screen_stood_in`/`screen_monitors`/`screen_change_s`), for a Not Responding exit what Windows' event adds (`hang_type`, and `silent_s`: the seconds since the last heartbeat, so over 30 the whole app stood still, not the window alone), armed `arm_early` (app.py, before the window) and again at `start()`, emptied at a clean quit. After an unclean exit `check_last` reads them plus Windows' Application log (wevtutil, this run's pid) and says why (`native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`, `pc-restarted`, `ended`): in the usage event and a report in `crash-reports\` (not counted again as an error) |
 | `soundboard/core/profile.py` | the profile folder: `%APPDATA%\OnionBoard`, `OnionBoard-dev` for a source copy in the temp folder (a throwaway worktree), or `ONIONBOARD_PROFILE_DIR`. Small, so `bootmark.py` and the splash read it before the sound library loads |
 | `soundboard/core/bootmark.py` | the start-up breadcrumb: main.py leaves `starting.txt` (version + pid, then how far the start got: `stage()`, and a Python error that ended it: `failed()`) before the heavy imports, and app.py removes it once `running.txt` is written; a crash report applog.py saves before that removes it too (that report is the trace, counted as `error/`). One still there at the next start means the last run died during start-up, counted as `startup-failed/<version>` (usage.py); also `startup-stall.txt`: from the loading screen until the window is up, faulthandler writes every thread's stack in it every 10 s (`watch_stall` / `stop_stall`), so a slow start says where it waited |
@@ -864,7 +993,7 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 
 | file | what it does |
 |---|---|
-| `soundboard/style/` | the style kit, shared with Onion Watch (which carries an exact copy; imports nothing else from the app, `tests/test_style_kit.py`): `palettes.py` (the themes' colours, `finish()` works out the derived tokens), `textures.py` (Textured's tiles), `bunnyfit.py` (Bun's outfit for each theme, drawn in layers by `bunny.py`; [MASCOT.md](MASCOT.md)), `owl.py` (Hoot alive, `OwlWidget`, wearing the same outfits; re-exports `owllooks.py`, his colours and look per theme, and `owldraw.py`, his shapes and `draw_owl`), `mascotlines.py` (what Bun and Hoot say when clicked, in each theme's character), `appstate.py` (`active`, `pause_in_background`, `snap_to_pixels`), `cover.py` (a still of a window, fading in and out over a theme switch: `ui/window/themecover.py` puts Bun on it), `hooks.py` (the current theme and translation, connected by `theme.py`) |
+| `soundboard/style/` | the style kit, shared with Onion Watch (which carries an exact copy; imports nothing else from the app, `tests/test_style_kit.py`): `palettes.py` (the themes' colours, `finish()` works out the derived tokens), `textures.py` (Textured's tiles), `bunnyfit.py` (Bun's outfit for each theme, drawn in layers by `bunny.py`; [MASCOT.md](MASCOT.md)), `owl.py` (Hoot alive, `OwlWidget`, wearing the same outfits; re-exports `owllooks.py`, his colours and look per theme, and `owldraw.py`, his shapes and `draw_owl`), `mascotlines.py` (what Bun and Hoot say when clicked, in each theme's character), `appstate.py` (`active`, `pause_in_background`, `snap_to_pixels`), `cover.py` (a still of a window, fading in and out over a theme switch: `ui/window/appearance/themecover.py` puts Bun on it), `hooks.py` (the current theme and translation, connected by `theme.py`) |
 
 ### Other soundboards
 
@@ -894,7 +1023,7 @@ folders below `soundboard/` and a specific deeper layout under `audio/reference/
 | `modules/` | add-ons shipped with the app: `retro-fx` (an effects module, the example to copy), `live-voice` (a service module with its own Python environment) and the `translate-<language>` modules, one per *Speak in* language (a manifest naming a model that's downloaded only when picked), and `voice-import` (PyTorch, set up the first time you import an AI voice model; RVC models also download `rvc-shared.zip` from the `rvc-voices` release, see its README). Remote add-ons such as Onion Pocket are installed into `%APPDATA%\OnionBoard\modules`. `ai-voices` (real-time voice conversion: onnxruntime + a Beatrice 2 model, see its README) lives here too but isn't built into the app: it's downloaded from its own release (`scripts/buildtools/make_ai_voices_zip.py` packs it). So is `pocket-tts` (voices from a clip: onnxruntime + Kyutai's Pocket TTS, see its README; `scripts/buildtools/make_pocket_tts_zip.py` packs it), and `voice-trainer` (train an AI voice of your own on an NVIDIA card: PyTorch + beatrice-trainer; `scripts/buildtools/make_voice_trainer_zip.py` packs it) `clip-voices` (a voice from a ~10 s clip for sounds: Seed-VC in ONNX on DirectML, built from voxshift's export code, GPL-3, see its README) is the same: its zip and its model's 25 MB parts come from the `clip-voices` release (`scripts/buildtools/make_clip_voices_zip.py` packs them and writes its `pack.json`) |
 | `build.ps1`, `installer/` | the PyInstaller build and the Inno Setup installer (`installer/OnionBoard.iss`); `installer/install-vbcable.ps1` downloads VB-Cable, checks its signature and installs it (used by the app and the installer) |
 | `assets/onionboard.ico` | the .exe, installer and shortcut icon, generated by `scripts/pictures/make_icon.py` |
-| `scripts/` | Subfolders hold the development-only tools: `pictures/` (the README and website screenshots, promo art, icons, Bun's installer art and picture sheets), `voicetests/` (measuring what game and Discord voice chat do to the sounds), `directmic/` (building, checking, fuzzing and kill-testing the mic effect) `checks/` (the checks precommit and CI run: translations, types, the module table, sound packs, UTC commit times) and `buildtools/` (the steps `build.ps1` runs, the add-on zips and the downloads a build or a source run needs); everything else sits at the top. `install.bat` / `install.ps1` / `run.bat` (run from source: set up `.venv` and shortcuts, then launch), `directmic/build_directmic.py` (builds the mic effect `obmic.dll` with MinGW-w64's g++; `--testhost` also builds the test host), `buildtools/build_cleanup.py` (freezes `soundboard/core/cleanup.py` into the one-file `dist\OnionBoardCleanup.exe` for the `cleanup-tool` release), `buildtools/build_michelper.py` (freezes the mic helper `obmichelper.exe` with the effect DLL into `build\michelper`; a `--console` build with its Python archive beside the .exe, both to avoid antivirus false positives; warns but still builds on PyInstaller's stock bootloader), `buildtools/build_bootloader.ps1` (rebuilds PyInstaller in `.venv` with a bootloader compiled by gcc, as virus scanners flag the stock one; `build.ps1` runs it when needed), `directmic/sim_directmic.py` (fuzzes the mic effect's admin install / uninstall against a fake registry, killing it at every write, and the mic helper killed at every step), `buildtools/fetch_tor.py` (unpacks Tor into the gitignored `vendor\tor` to try Tor mode from source), `pictures/prepare_art.py` (turns generated pictures into `assets/art/<key>.png`, see its README), `pictures/make_icon.py` (regenerates `assets/onionboard.ico` from the logo in `ui/kit/logo.py`), `pictures/make_bunny.py` (renders the installer artwork from `bunny.py`; `--preview` for a sheet of poses), `pictures/site_mascots.py` (writes the website's Bun and Hoot into `site/index.html` and `site/home.css` from `bunny.py` and `owl.py`, in each theme of the site's look switcher), `pick_tests.py` (the test files a branch's changes need: CI runs only those on a PR, without the slow tests `slow_tests.json` lists; `--local` adds uncommitted files), `precommit.ps1` (ruff, the sensitive scan and the translation check in one command; `-Tests` adds the picked tests), `release.py` (a release's version bump: `__version__`, the changelog heading, the release line), `checks/check_code_doc.py` (this table lists every module: CI's pick job), `check_sensitive.py` (secrets / personal-data scan, also the pre-commit hook; your own patterns go in a root `.sensitive-patterns`, see `sensitive-patterns.example`), `buildtools/make_notices.py` (third-party licences for the build), `buildtools/codesign.py` (the release workflow's code signing: copies Onion Board's own programs out of a build for SignPath and puts the signed ones back), `buildtools/prune_build.py` (drops the unused parts of Qt from the PyInstaller output; `--dry-run` lists them), `buildtools/installer_dupes.py` (lists the build's files with the same bytes as another for the installer, which then stores each once), `buildtools/vc_runtime.py` (keeps one, the newest, Microsoft C++ runtime in the PyInstaller output, so an older `msvcp140.dll` from the build PC can't stop Qt loading; `--dry-run` lists the copies), `buildtools/version_info.py` (writes the .exe's version resource from `soundboard.__version__`, so Windows and its firewall prompt name it "Onion Board"), `voicetests/codec_bench.py` (what voice chat does to your sounds, in numbers), `voicetests/discord_roundtrip.py` (the same measured through a real Discord call to a second client), `voicetests/dest_fit.py` (which *Who's listening* mode suits each game), `voicetests/game_capture.py` (which mic Windows gives a game, its resampling and ducking), `voicetests/steam_voice_roundtrip.py` (Steam's own voice codec, measured on one PC), `voicetests/game_roundtrip.py` (a real game, recorded by a friend in the lobby, whose PC runs `voicetests/game_listener.py`), `docs.py` (the README and website in one go: the screenshots, the version and VirusTotal line from `site/release.json`, the sitemap dates; `--tour` re-records the tour), `pictures/screenshots.py` (renders `site/screenshots/` offscreen from made-up demo data; set `ONIONBOARD_ONION_WATCH_ZIP` to an Onion Watch module zip to include the Triggers tab) `pictures/promo.py` (renders the Triggers promo clips: a made-up game scene drawn with QPainter, a synthesized trombone, ffmpeg) and `pictures/tour.py` (records the feature tour `site/screenshots/tour.webp` from the real app, driven in a window parked off-screen, with the same made-up data as the screenshots) |
+| `scripts/` | Subfolders hold the development-only tools: `pictures/` (the README and website screenshots, promo art, icons, Bun's installer art and picture sheets), `voicetests/` (measuring what game and Discord voice chat do to the sounds), `directmic/` (building, checking, fuzzing and kill-testing the mic effect) `checks/` (the checks precommit and CI run: translations, types, the module table, sound packs, UTC commit times) and `buildtools/` (the steps `build.ps1` runs, the add-on zips and the downloads a build or a source run needs); everything else sits at the top. `install.bat` / `install.ps1` / `run.bat` (run from source: set up `.venv` and shortcuts, then launch), `directmic/build_directmic.py` (builds the mic effect `obmic.dll` with MinGW-w64's g++; `--testhost` also builds the test host), `buildtools/build_cleanup.py` (freezes `soundboard/core/cleanup.py` into the one-file `dist\OnionBoardCleanup.exe` for the `cleanup-tool` release), `buildtools/build_michelper.py` (freezes the mic helper `obmichelper.exe` with the effect DLL into `build\michelper`; a `--console` build with its Python archive beside the .exe, both to avoid antivirus false positives; warns but still builds on PyInstaller's stock bootloader), `buildtools/build_bootloader.ps1` (rebuilds PyInstaller in `.venv` with a bootloader compiled by gcc, as virus scanners flag the stock one; `build.ps1` runs it when needed), `directmic/sim_directmic.py` (fuzzes the mic effect's admin install / uninstall against a fake registry, killing it at every write, and the mic helper killed at every step), `buildtools/fetch_tor.py` (unpacks Tor into the gitignored `vendor\tor` to try Tor mode from source), `pictures/prepare_art.py` (turns generated pictures into `assets/art/<key>.png`, see its README), `pictures/make_icon.py` (regenerates `assets/onionboard.ico` from the logo in `ui/kit/visuals/logo.py`), `pictures/make_bunny.py` (renders the installer artwork from `bunny.py`; `--preview` for a sheet of poses), `pictures/site_mascots.py` (writes the website's Bun and Hoot into `site/index.html` and `site/home.css` from `bunny.py` and `owl.py`, in each theme of the site's look switcher), `pick_tests.py` (the test files a branch's changes need: CI runs only those on a PR, without the slow tests `slow_tests.json` lists; `--local` adds uncommitted files), `precommit.ps1` (ruff, the sensitive scan and the translation check in one command; `-Tests` adds the picked tests), `release.py` (a release's version bump: `__version__`, the changelog heading, the release line), `checks/check_code_doc.py` (this table lists every module: CI's pick job), `check_sensitive.py` (secrets / personal-data scan, also the pre-commit hook; your own patterns go in a root `.sensitive-patterns`, see `sensitive-patterns.example`), `buildtools/make_notices.py` (third-party licences for the build), `buildtools/codesign.py` (the release workflow's code signing: copies Onion Board's own programs out of a build for SignPath and puts the signed ones back), `buildtools/prune_build.py` (drops the unused parts of Qt from the PyInstaller output; `--dry-run` lists them), `buildtools/installer_dupes.py` (lists the build's files with the same bytes as another for the installer, which then stores each once), `buildtools/vc_runtime.py` (keeps one, the newest, Microsoft C++ runtime in the PyInstaller output, so an older `msvcp140.dll` from the build PC can't stop Qt loading; `--dry-run` lists the copies), `buildtools/version_info.py` (writes the .exe's version resource from `soundboard.__version__`, so Windows and its firewall prompt name it "Onion Board"), `voicetests/codec_bench.py` (what voice chat does to your sounds, in numbers), `voicetests/discord_roundtrip.py` (the same measured through a real Discord call to a second client), `voicetests/dest_fit.py` (which *Who's listening* mode suits each game), `voicetests/game_capture.py` (which mic Windows gives a game, its resampling and ducking), `voicetests/steam_voice_roundtrip.py` (Steam's own voice codec, measured on one PC), `voicetests/game_roundtrip.py` (a real game, recorded by a friend in the lobby, whose PC runs `voicetests/game_listener.py`), `docs.py` (the README and website in one go: the screenshots, the version and VirusTotal line from `site/release.json`, the sitemap dates; `--tour` re-records the tour), `pictures/screenshots.py` (renders `site/screenshots/` offscreen from made-up demo data; set `ONIONBOARD_ONION_WATCH_ZIP` to an Onion Watch module zip to include the Triggers tab) `pictures/promo.py` (renders the Triggers promo clips: a made-up game scene drawn with QPainter, a synthesized trombone, ffmpeg) and `pictures/tour.py` (records the feature tour `site/screenshots/tour.webp` from the real app, driven in a window parked off-screen, with the same made-up data as the screenshots) |
 | `docs/`, `site/` | `docs/` is the reference docs (this file, DEVELOPING, DESIGN, FEATURES, ...); `site/` is the website at onionalien.com/onionboard, published by `.github/workflows/pages.yml` on every push to main that changes it (its pages, tab icons, `screenshots/` shared with the README, `release.json`, `sitemap.xml` and the search engines' ownership files) |
 | `tests/` | the pytest suite, fully headless (Qt's offscreen platform, silent stand-in audio devices, a throwaway profile; nothing is heard or shown): one `test_<module>.py` per module or feature, `conftest.py` for the guards that keep runs fast and isolated, `test_mainwindow.py`'s `window` fixture for a real main window; `offwindows.py` stands in for Windows off it. Running them: [DEVELOPING.md](DEVELOPING.md) section 3 |
 

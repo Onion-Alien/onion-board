@@ -20,7 +20,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 @pytest.mark.parametrize("size", [(440, 520), (800, 600), (1180, 720)])
 def test_category_highlight_leaves_room_before_scrollbar(window, qapp, size):  # noqa: F811
     """Selected rows leave a clear gutter, even while the short settings rail scrolls."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
 
     d = _open_in_window(window, qapp, "connection", *size)
     d._set_advanced(True)
@@ -376,7 +376,7 @@ def test_all_settings_pages_fit_their_window(window, qapp):  # noqa: F811
 
 
 def test_theme_switch_keeps_scrolled_previews_in_place(window, qapp):  # noqa: F811
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
 
     dlg = _open_in_window(window, qapp, "appearance", 1000, 640)
     area = dlg.tabs.currentWidget()
@@ -609,7 +609,7 @@ def test_theme_style_switches_textured_and_plain(window, qapp):  # noqa: F811
     """Textured (a new install's default) puts the theme's pattern on; Plain leaves the
     panels flat."""
     from soundboard.sounds import library
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     assert library.Config().theme_texture is True
     window.themectl.apply_theme("Amber Terminal")
     d = SettingsDialog(window, "appearance")
@@ -631,10 +631,10 @@ def test_a_saved_plain_choice_stays_plain():
 
 
 @pytest.mark.parametrize("kind", sorted(
-    __import__("soundboard.ui.kit.theme", fromlist=["TEXTURES"]).TEXTURES))
+    __import__("soundboard.ui.kit.appearance.theme", fromlist=["TEXTURES"]).TEXTURES))
 def test_every_texture_tile_is_see_through(qapp, kind):
     """Each tile lies over the card's own colour, so hover shades still show."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     for name in ("Dark", "Light"):
         img = theme.texture_image(kind, theme.THEMES[name])
         assert not img.isNull()
@@ -648,7 +648,7 @@ def test_textured_paints_the_glow_and_the_theme_cards_preview_it(qapp, window, m
     can copy it) and each theme card shows its own pattern. Plain: flat, no pattern."""
     from PySide6.QtCore import QPointF, QRect
     from PySide6.QtGui import QImage, QPainter
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
 
     def corner(textured):
         img = QImage(400, 300, QImage.Format.Format_ARGB32)
@@ -704,7 +704,7 @@ def test_card_headings_line_up_with_the_text_under_them(qapp, window):  # noqa: 
 
 
 def test_highlight_colour_slides_saves_and_resets(window, qapp, monkeypatch):  # noqa: F811
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     d = SettingsDialog(window, "appearance")
     # a colour change restyles only what's drawn in it: the whole app took seconds
     real_stylesheet = theme.stylesheet
@@ -1125,7 +1125,7 @@ def test_live_tabs_choices_side_by_side_like_connection(window, qapp):  # noqa: 
     """Comparable short choices look alike: Live tabs' two sit in one wrapping row,
     as Connection's and Network activity's do (offscreen fonts here are too wide to
     compare positions: the pictures check that)."""
-    from soundboard.ui.kit.panel import Flow
+    from soundboard.ui.kit.panels.panel import Flow
     d = SettingsDialog(window, "appearance")
     card = d.live_green.parentWidget()
     flows = [f for f in card.layout().findChildren(Flow)

@@ -137,7 +137,7 @@ def test_switched_off_lazy_tab_is_the_off_stand_in(window):  # noqa: F811
 def test_circle_shows_a_moment_even_when_the_tab_is_quick(window):  # noqa: F811
     """A tab made in a few ms still shows its circle for MIN_LOADING_S: it was up for
     a frame or none, and the tab seemed to come on with no loading screen at all."""
-    from soundboard.ui.window.tabcontrol import MIN_LOADING_S
+    from soundboard.ui.window.tabs.tabcontrol import MIN_LOADING_S
     w = window
     w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "store"])
     w.tabctl._swap_tab("store")
@@ -151,7 +151,7 @@ def test_radio_waits_behind_its_circle_till_ready(window, monkeypatch):  # noqa:
     """Radio's stations and map are fetched and drawn behind its circle (RadioTab.prepare):
     it comes on whole, not as an empty tab the map pops into seconds later."""
     from soundboard.features.radio.radiopanel import RadioTab
-    from soundboard.ui.kit.steps import WAITING
+    from soundboard.ui.kit.layout.steps import WAITING
     w = window
     w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "radio"])
     w.netctl._radio_follow_switch()
@@ -176,7 +176,7 @@ def test_load_tab_while_radio_waits_puts_it_in_as_it_is(window, monkeypatch):  #
     """Wanted at once (a phone's ask, a link) while Radio waits on its stations: it's put
     in now, as it is, not after the wait (nor stuck in it)."""
     from soundboard.features.radio.radiopanel import RadioTab
-    from soundboard.ui.kit.steps import WAITING
+    from soundboard.ui.kit.layout.steps import WAITING
     w = window
     w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "radio"])
     w.netctl._radio_follow_switch()

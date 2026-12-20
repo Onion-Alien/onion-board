@@ -10,13 +10,15 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QLabel, QVBoxLayout, QWidget)
 
 from soundboard.sounds import sourceinfo
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import usage
 from soundboard.i18n import _
-from soundboard.ui.kit import modalframe
-from soundboard.ui.kit import busy, fit, icons
-from soundboard.ui.kit.modalframe import WIDTH, InfoCard
-from soundboard.ui.kit.panel import icon_button
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs.modalframe import WIDTH, InfoCard
+from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.plaintext import plain_tip
 
 PIC_W, PIC_H = 160, 90   # a video's 16:9 thumbnail
@@ -50,7 +52,7 @@ class SourceDialog(InfoCard):
                          button="", width=WIDTH, parent=parent)
         self.setWindowTitle(site)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        fit.watch(self)   # grows to fit its text (ui/kit/fit.py)
+        fit.watch(self)   # grows to fit its text (ui/kit/layout/fit.py)
         self.heading.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
         # the video's picture where the mascot would be (its inner-area look: theme.py)

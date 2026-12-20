@@ -310,7 +310,7 @@ class Holder:
 
 
 def _make(engine, saved_settings=None):
-    from soundboard.features.voice.cleanmicpanel import CleanMicPanel
+    from soundboard.features.voice.effects.cleanmicpanel import CleanMicPanel
     chain = voicefx.VoiceChain()
     return CleanMicPanel(chain, engine, saved_settings), chain
 
@@ -318,7 +318,7 @@ def _make(engine, saved_settings=None):
 @pytest.fixture
 def panel(qapp, monkeypatch, fake):
     monkeypatch.setattr(cleanmic, "available", lambda: True)
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     c, chain = _make(FakeEngine(), {"on": False})
     h = Holder(c, chain)
 

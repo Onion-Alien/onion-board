@@ -3,7 +3,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 
 
 def settle(w, width, height=800):

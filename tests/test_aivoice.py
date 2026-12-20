@@ -633,7 +633,7 @@ def test_get_and_remove_the_optional_addon(tmp_path, monkeypatch):
 
 def _update_panel(tmp_path, monkeypatch, latest):
     """The card over an installed add-on, with Update's steps recorded."""
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     folder = tmp_path / "ai-voices"
     folder.mkdir()
     for f in ("module.json", "voices.json"):
@@ -721,7 +721,7 @@ def test_install_button_never_replaces_the_copy(qapp, tmp_path, monkeypatch):
 # ---------------------------------------------------------------- the Voice tab card
 
 def test_card_offers_the_download_when_the_addon_isnt_there(qapp):
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     p = AiVoicePanel(AiVoiceController(VoiceChain(), lambda e: None), {}, [])
     try:
         assert not p.b_get.isHidden() and p.ready_box.isHidden()
@@ -732,7 +732,7 @@ def test_card_offers_the_download_when_the_addon_isnt_there(qapp):
 
 
 def test_card_lists_the_voices_once_installed(qapp, tmp_path, monkeypatch):
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     folder = tmp_path / "ai-voices"
     folder.mkdir()
     for f in ("module.json", "voices.json"):
@@ -783,7 +783,7 @@ def test_your_own_voices_come_before_the_ready_made_ones(qapp, tmp_path):
     """Under All, the voices you recorded (Mine) are the first cards: under the long
     grid of ready-made ones they were out of sight."""
     from soundboard.speech import aivoicelist as avl
-    from soundboard.features.voice.aivoicepanel import MAKE, MINE, AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import MAKE, MINE, AiVoicePanel
     folder = tmp_path / "ai-voices"
     folder.mkdir()
     for f in ("module.json", "voices.json"):
@@ -812,7 +812,7 @@ def test_your_own_voices_come_before_the_ready_made_ones(qapp, tmp_path):
 def test_card_tries_once_more_when_the_helper_never_calls_back(qapp, tmp_path, monkeypatch):
     """A helper that sat silent (no hello) gets one silent retry; a second silence,
     or one that connected and then failed, is shown."""
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     folder = tmp_path / "ai-voices"
     folder.mkdir()
     for f in ("module.json", "voices.json"):
@@ -857,7 +857,7 @@ def test_card_tries_once_more_when_the_helper_never_calls_back(qapp, tmp_path, m
 def test_card_gives_up_on_a_helper_that_never_gets_ready(qapp, tmp_path, monkeypatch):
     """A helper stuck loading gets one silent retry, then the card says it failed (the
     backup keeps covering you); cards picked meanwhile don't claim to switch."""
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     folder = tmp_path / "ai-voices"
     folder.mkdir()
     for f in ("module.json", "voices.json"):
@@ -951,7 +951,7 @@ def test_voice_settings_are_queued_with_the_audio_not_sent_from_the_ui_thread():
 
 
 def test_card_shows_robot_bunny_and_setup_stages_not_pip_output(qapp):
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel, install_step
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel, install_step
     pip_msg = ("Successfully installed flatbuffers-25.12.19 numpy-2.5.3 "
                "onnxruntime-1.30.0 packaging-26.3 protobuf-7.36.2")
     assert install_step(pip_msg) is None            # pip's chatter: the stage stays up
@@ -993,7 +993,7 @@ def test_ai_voice_download_keeps_its_button_visible_and_focused(qapp, monkeypatc
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from soundboard.online import net
-    from soundboard.features.voice import aivoicepanel
+    from soundboard.features.voice.ai import aivoicepanel
     from soundboard.ui.kit import busy
     monkeypatch.setattr(net, "offline", lambda: False)
     p = aivoicepanel.AiVoicePanel(AiVoiceController(VoiceChain(), lambda e: None), {}, [])
@@ -1021,7 +1021,7 @@ def test_ai_voice_install_keeps_focus(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from soundboard.online import net
-    from soundboard.features.voice import aivoicepanel
+    from soundboard.features.voice.ai import aivoicepanel
     from soundboard.ui.kit import busy
     monkeypatch.setattr(net, "offline", lambda: False)
     folder = tmp_path / "ai-voices"
@@ -1062,7 +1062,7 @@ def test_a_load_that_ran_out_of_memory_says_so(addon_code):
 def test_downloaded_languages_voices_are_cards_on_ai_voices(qapp, tmp_path):
     """Each downloaded language's own voice is a card under Languages: clicking one
     speaks that language with it (the AI voice goes off); it's lit while it speaks."""
-    from soundboard.features.voice.aivoicepanel import LANGS, AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import LANGS, AiVoicePanel
     folder = tmp_path / "ai-voices"
     folder.mkdir()
     for f in ("module.json", "voices.json"):

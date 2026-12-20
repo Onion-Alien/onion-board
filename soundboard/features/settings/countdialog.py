@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QGridLayout, QLabel, QWidget
 
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
-from soundboard.ui.kit.modalframe import ModalDialog
+from soundboard.ui.kit.dialogs.modalframe import ModalDialog
 
 PRIVACY_URL = ("https://github.com/Onion-Alien/onion-board/blob/main/SECURITY.md"
                "#what-the-app-does-on-the-network")

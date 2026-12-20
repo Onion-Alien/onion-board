@@ -32,7 +32,7 @@ def test_every_animal_needs_a_download():
 @pytest.fixture
 def fx(qapp, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
-    from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
     holder = QWidget()
     panel = VoiceFxPanel({})
     panel.setParent(holder)
@@ -77,7 +77,7 @@ def test_the_voice_on_stays_on_when_downloads_go_off(fx, qapp):
 
 def test_saved_voice_with_an_animal_hides_too(qapp, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
-    from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
     panel = VoiceFxPanel({})
     panel.store.voices["Barky"] = {"dog": {"on": True}}
     panel.store.voices["Plain"] = {"pitch": {"on": True, "semitones": 3}}
@@ -88,7 +88,7 @@ def test_saved_voice_with_an_animal_hides_too(qapp, monkeypatch):
 
 
 def test_mix_in_a_voice_leaves_the_animals_out_offline(fx, monkeypatch):
-    from soundboard.features.voice import voicefxpanel
+    from soundboard.features.voice.effects import voicefxpanel
     seen: list[str] = []
 
     class Menu(QMenu):

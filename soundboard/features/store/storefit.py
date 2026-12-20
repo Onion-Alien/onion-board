@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLayout, QLi
 from soundboard.online import store
 from soundboard.i18n import _
 from soundboard.features.store.storerow import SoundRow
-from soundboard.ui.kit.layouts import take_out
+from soundboard.ui.kit.layout.layouts import take_out
 
 CARD_MIN_W = 400              # a voice card's narrowest (room for its words): as many across as fit
 CARD_GAP = 8                  # between the cards

@@ -21,7 +21,7 @@ from PySide6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 
 FOLD_MS = 340    # folding away or out, fade included
 FOLD_PART = 0.55  # of it, the height changing (the rest: fading)

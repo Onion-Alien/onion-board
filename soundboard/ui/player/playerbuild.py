@@ -25,27 +25,28 @@ from PySide6.QtWidgets import (
 
 from soundboard.core import usage
 from soundboard.i18n import _
-from soundboard.ui.kit import icons, theme
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
 from soundboard.features.apps.approw import ElidedLabel
 from soundboard.ui.window.buncontrol import BUN_TIP
 from soundboard.features.downloads.downloadbar import DownloadBar
-from soundboard.ui.kit.volpresets import VolumePresetsButton
-from soundboard.ui.kit.responsive import touch
-from soundboard.ui.kit.iconrow import CapIcon
-from soundboard.ui.kit.panel import (
+from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
+from soundboard.ui.kit.layout.responsive import touch
+from soundboard.ui.kit.controls.iconrow import CapIcon
+from soundboard.ui.kit.panels.panel import (
     BAR_H,
     VolumeControl,
     steady_number,
     vsep,
 )
-from soundboard.ui.kit.playbutton import PlayButton
+from soundboard.ui.kit.controls.playbutton import PlayButton
 from soundboard.ui.kit.widgets import (
     EdgeMatch,
     Meter,
     SeekSlider,
     widget_at,
 )
-from soundboard.ui.kit.seek import TIME_WIDEST
+from soundboard.ui.kit.controls.seek import TIME_WIDEST
 from soundboard.ui.kit.wheelguard import no_wheel
 
 if TYPE_CHECKING:

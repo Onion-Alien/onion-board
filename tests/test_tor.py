@@ -797,7 +797,7 @@ def test_link_bar_offers_without_tor_and_only_its_click_goes_direct(qapp, monkey
 
 
 def test_search_offers_without_tor(qapp, monkeypatch):
-    from soundboard.features.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.youtube.ytsearch import SearchResults
     calls = []
 
     def fake_search(query, count=20, source="youtube", direct=False):

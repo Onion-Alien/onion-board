@@ -6,8 +6,8 @@ from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtWidgets import QApplication, QCheckBox, QPushButton, QWidget
 
 from soundboard.speech import tts
-from soundboard.features.voice import saybig, sayhistory
-from soundboard.ui.kit.elide import NameButton
+from soundboard.features.voice.speech import saybig, sayhistory
+from soundboard.ui.kit.controls.elide import NameButton
 from tests.conftest import process_events
 from test_voicepanel import FakeEngine
 

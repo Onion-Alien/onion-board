@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
 from soundboard.core import hangwatch
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.settings.settings import SettingsDialog
 import pytest
@@ -63,7 +63,7 @@ def test_no_python_filter_on_the_whole_app(main_window):  # noqa: F811
 def test_a_switch_shows_a_still_with_bun_then_fades_to_the_new_theme(settings, main_window):  # noqa: F811
     """Never a half-styled frame: the window is covered by a picture of itself while
     every widget restyles, then that fades. A quick second click never stacks two."""
-    from soundboard.ui.window.themecover import ThemeCover
+    from soundboard.ui.window.appearance.themecover import ThemeCover
     seen = []
     real = main_window.themectl._apply_theme
 
@@ -91,7 +91,7 @@ def test_the_cover_shows_bun_in_the_theme_being_switched_to(main_window):  # noq
     """Bun and the dimming on the cover were drawn in the theme being left (his
     headphones in its accent): they're the new theme's, and the current one stays."""
     from soundboard.ui.bun.bunny import bunny_image
-    from soundboard.ui.window.themecover import BUNNY_H, ThemeCover
+    from soundboard.ui.window.appearance.themecover import BUNNY_H, ThemeCover
     old, new = "Dark", "Royal"   # different accents and bg, and Royal dresses Bun up
     theme.set_current(old)
     main_window.show()   # covers only go over a window on screen
@@ -138,7 +138,7 @@ def test_the_settings_page_youre_on_shows_in_every_theme(name):
 def test_the_cover_paints_one_frame_before_restyle(main_window):  # noqa: F811
     """The dimmed cover goes up once. Highlight changes keep a plain cover."""
     from soundboard.style import cover as kit
-    from soundboard.ui.window import themecover
+    from soundboard.ui.window.appearance import themecover
     main_window.show()
     ks = []
     real = kit.Cover.repaint
@@ -265,7 +265,7 @@ def test_the_fade_out_paints_the_board_once_not_every_frame(settings, main_windo
     """The cover fades out as two pictures, old over new, and stays opaque. A
     see-through cover (an opacity effect) made Qt paint every widget under it on each
     frame of the fade: ~18 paints of every pad per switch."""
-    from soundboard.ui.window.themecover import ThemeCover
+    from soundboard.ui.window.appearance.themecover import ThemeCover
     from soundboard.ui.kit.widgets import Pad
 
     class Paints(QObject):

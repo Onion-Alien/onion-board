@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QPushButton
 from soundboard import i18n
 from soundboard.features.effects import presettile
 from soundboard.features.effects.presettile import PresetTile
-from soundboard.ui.kit import art
+from soundboard.ui.kit.visuals import art
 from test_mainwindow import window  # noqa: F401
 
 
@@ -440,7 +440,7 @@ def test_tab_cut_has_no_dark_edge_on_a_scaled_screen(window, monkeypatch):  # no
     line down the card's right edge. The picture reaches past every side now."""
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QColor, QImage, QPainter
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
 
     def window_bg(p, rect, *_a, **_k):   # the picture's first column marked red
         p.fillRect(rect, QColor("#0000ff"))

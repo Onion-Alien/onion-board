@@ -26,15 +26,15 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScroll
                                QSpacerItem, QVBoxLayout, QWidget)
 
 from soundboard.core import jobprogress, usage
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.scribebun import ScribeBunny
 from soundboard.ui.kit.widgets import fmt_time
 from soundboard.ui.kit.plaintext import plain_tip
-from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.kit.restyled import measured, on_restyle
-from soundboard.ui.kit.elide import ElideLabel
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
+from soundboard.ui.kit.appearance.restyled import measured, on_restyle
+from soundboard.ui.kit.controls.elide import ElideLabel
 from soundboard.features.downloads.downloadparts import (KindTag, Outcome, SmoothProgressBar,
                                                 _placeholder, _rounded, pretty_title, source_of)
 from soundboard.features.downloads.downloadbits import (  # noqa: F401

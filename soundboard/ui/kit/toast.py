@@ -46,12 +46,12 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGraphicsDropShado
                                QGraphicsOpacityEffect, QHBoxLayout, QLabel, QPushButton,
                                QVBoxLayout, QWidget)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit import lite
-from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.kit.layouts import take_out
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
+from soundboard.ui.kit.layout.layouts import take_out
 
 log = logging.getLogger(__name__)
 

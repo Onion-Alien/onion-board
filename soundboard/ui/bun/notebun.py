@@ -28,8 +28,8 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from soundboard.style import bunnyfit
 from soundboard.ui.bun.bunny import INK, ROOM_SIDE, W, draw_bunny, look_colour, sparkle
 from soundboard.ui.bun.bunshapes import _ellipse
-from soundboard.ui.kit import theme
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit import lite
 
 SCALE = 0.72                     # Bun's canvas to pixels

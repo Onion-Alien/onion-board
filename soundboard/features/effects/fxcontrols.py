@@ -9,10 +9,10 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QSlider, QStyle, QStyleOptionSlider,
                                QVBoxLayout, QWidget)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard import voicefx
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
 
 # =========================================================================== voice changer

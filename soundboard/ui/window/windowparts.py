@@ -21,26 +21,26 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
                                    QLabel, QLineEdit, QProgressBar, QStackedWidget,
                                    QVBoxLayout, QWidget)
-    from soundboard.ui.window import moretabs
+    from soundboard.ui.window.tabs import moretabs
     from soundboard.features.apps.appspanel import ElidedLabel
-    from soundboard.features.setup.destpanel import DestPanel, ModeButton
+    from soundboard.features.setup.devices.destpanel import DestPanel, ModeButton
     from soundboard.features.downloads.downloadbar import DownloadBar
     from soundboard.ui.window.dropveil import DropVeil
     from soundboard.ui.player.playerbuild import CutPill
     from soundboard.features.sounds.linkbar import LinkBar
     from soundboard.ui.bun.logowidget import LogoWidget
-    from soundboard.features.sounds.padbatch import PadSelection
-    from soundboard.ui.kit.panel import EqPanel, Flow, ViewToggle, VolumeControl
-    from soundboard.ui.kit.volpresets import VolumePresetsButton
-    from soundboard.ui.kit.failreport import FailReport
-    from soundboard.ui.kit.playbutton import PlayButton
+    from soundboard.features.sounds.library.padbatch import PadSelection
+    from soundboard.ui.kit.panels.panel import EqPanel, Flow, ViewToggle, VolumeControl
+    from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
+    from soundboard.ui.kit.dialogs.failreport import FailReport
+    from soundboard.ui.kit.controls.playbutton import PlayButton
     from soundboard.ui.kit.topbar import TopBar
     from soundboard.features.setup.setupshow import SetupShow
     from soundboard.ui.rail.sidebar import SideTabs
     from soundboard.features.effects.speedpitch import SpeedPitchButton
     from soundboard.ui.kit.widgets import (DropdownMenu, EdgeMatch, NameAndSeek, PadGrid,
                                            SeekSlider, WindowRoot)
-    from soundboard.features.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.youtube.ytsearch import SearchResults
 
 # WindowParts is a plain, empty class at run time
 _Window = QMainWindow if TYPE_CHECKING else object
@@ -72,7 +72,7 @@ class WindowParts(_Window):
     btn_bin: QPushButton
     btn_cablefix: QPushButton
     _cable_started: bool   # Install the free virtual cable was clicked (check again shows)
-    install_glow: Any      # ui/kit/glow.py Glow on btn_install (the mic route's main button)
+    install_glow: Any      # glow.py Glow on btn_install (the mic route's main button)
     discord_card: Any
     btn_check: QPushButton
     btn_folder: QPushButton
@@ -301,16 +301,16 @@ class WindowParts(_Window):
         from soundboard.ui.window.aboutcontrol import AboutControl
         from soundboard.ui.window.enjoycontrol import EnjoyControl
         from soundboard.ui.window.buncontrol import BunControl
-        from soundboard.ui.window.fitcontrol import FitControl
+        from soundboard.ui.window.appearance.fitcontrol import FitControl
         from soundboard.ui.window.netcontrol import NetControl
         from soundboard.ui.window.hotkeycontrol import HotkeyControl
-        from soundboard.features.sounds.importcontrol import ImportControl
+        from soundboard.features.sounds.imports.importcontrol import ImportControl
         from soundboard.ui.window.mainwindow import Bridge
         from soundboard.ui.player.playbackcontrol import PlaybackControl
         from soundboard.features.routing.routecontrol import RouteControl
         from soundboard.features.settings.settingscontrol import SettingsControl
         from soundboard.features.sounds.soundscontrol import SoundsControl
-        from soundboard.ui.window.tabcontrol import TabControl
+        from soundboard.ui.window.tabs.tabcontrol import TabControl
         from soundboard.ui.window.tickcontrol import TickControl
         from soundboard.ui.player.transportcontrol import TransportControl
         from soundboard.ui.window.windowbuild import WindowBuilder

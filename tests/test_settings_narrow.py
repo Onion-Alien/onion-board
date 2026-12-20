@@ -6,8 +6,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QCheckBox, QFrame, QLabel, QPushButton, QWidget
 
 from conftest import process_events
-from soundboard.ui.kit.panel import Flow
-from soundboard.ui.kit.wrapbutton import WrapButton, WrapCheck, WrapLabel, two_lines
+from soundboard.ui.kit.panels.panel import Flow
+from soundboard.ui.kit.controls.wrapbutton import WrapButton, WrapCheck, WrapLabel, two_lines
 from soundboard.features.settings.settings import SettingsDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
@@ -126,7 +126,7 @@ def test_a_wrapping_label_measures_itself_in_its_styled_font(qapp):
 
 
 def test_a_mics_pills_go_under_its_name_when_narrow(qapp):
-    from soundboard.features.setup.audiorecovery import MicRow
+    from soundboard.features.setup.devices.audiorecovery import MicRow
     card = QWidget()
     card.confirm = lambda *a: None
     row = MicRow(card, {"name": "Microphone (a long device name, a long device name)",

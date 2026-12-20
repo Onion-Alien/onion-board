@@ -11,12 +11,13 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.core import errors
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons
-from soundboard.ui.kit.panel import fold_button
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import fold_button
 from soundboard.features.settings import Page, _button_row
 from soundboard.features.settings.pagelayout import fold_away
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.wrapbutton import WrapButton
+from soundboard.ui.kit.controls.wrapbutton import WrapButton
 
 
 log = logging.getLogger(__name__)
@@ -583,7 +584,7 @@ class AddonsPage(Page):
         """Uninstall Onion Pocket, after asking: its server stops, and its tab turns
         back into *Get Onion Pocket* (RemoteAccess tells it)."""
         from soundboard.addons import modules
-        from soundboard.ui.kit import modalframe
+        from soundboard.ui.kit.dialogs import modalframe
         info = self._pocket_info()
         if info is None:
             return
@@ -617,8 +618,8 @@ class AddonsPage(Page):
 
     def _remote_easy_card(self):
         """The easy way in: the streamer guide, and a prompt for an AI assistant."""
-        from soundboard.ui.kit.crashdialog import free_dialog
-        from soundboard.features.setup.streamguide import StreamerGuide, copy_prompt
+        from soundboard.ui.kit.dialogs.crashdialog import free_dialog
+        from soundboard.features.setup.guides.streamguide import StreamerGuide, copy_prompt
         mw = self.mw
         card, cv = self._card(_("Set it up the easy way"),
                               _("New to this? The streamer guide shows how to put your sounds on "

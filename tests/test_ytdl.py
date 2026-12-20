@@ -1152,7 +1152,7 @@ def test_search_myinstants_reads_the_buttons_and_downloads_the_mp3(monkeypatch, 
 
 
 def test_results_spin_while_searching_and_offer_every_site(qapp, monkeypatch):
-    from soundboard.features.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.youtube.ytsearch import SearchResults
     gate = threading.Event()
     monkeypatch.setattr(ytdl, "search", lambda q, count=20, source="youtube": (
         gate.wait(5), [])[1])
@@ -1177,7 +1177,7 @@ def test_results_spin_while_searching_and_offer_every_site(qapp, monkeypatch):
 def test_searching_shows_a_centred_mascot_then_the_results(qapp, monkeypatch):
     from soundboard.ui.bun.bunnywidget import BunnyWidget
     from soundboard.style.owl import OwlWidget
-    from soundboard.features.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.youtube.ytsearch import SearchResults
     gate = threading.Event()
     hit = ytdl.Result(id="x", title="Bruh", channel="c", seconds=3.0, source="myinstants")
     monkeypatch.setattr(ytdl, "search", lambda q, count=20, source="youtube": (
@@ -1326,7 +1326,7 @@ def test_add_on_a_second_result_while_one_downloads_adds_both(qapp, window, monk
 
 
 def test_result_counts_are_only_what_the_search_gave():
-    from soundboard.features.sounds.ytsearch import fmt_count, stats_text
+    from soundboard.features.sounds.youtube.ytsearch import fmt_count, stats_text
     yt = ytdl._youtube_hit({"id": "HEXWRTEbj1I", "title": "What Is Love",
                             "view_count": 497635348})
     assert (yt.views, yt.likes, yt.comments) == (497635348, None, None)
@@ -1346,7 +1346,7 @@ def test_result_counts_are_only_what_the_search_gave():
 def test_a_download_shows_its_progress_and_leaves_the_other_cards_free(qapp, monkeypatch):
     from soundboard.ui.kit import busy
     from soundboard.i18n import _
-    from soundboard.features.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.youtube.ytsearch import SearchResults
     hits = [ytdl.Result(f"vid{i}xxxxxx", f"Song {i}", "c", 60, "myinstants",
                         f"https://example.com/{i}.mp3") for i in range(3)]
     panel = SearchResults()
@@ -1400,7 +1400,7 @@ def test_download_progress_is_reported_at_most_ten_times_a_second():
 
 
 def test_a_pasted_link_shows_only_its_own_card(qapp, window, monkeypatch, tmp_path):  # noqa: F811
-    from soundboard.features.sounds.ytsearch import ResultRow
+    from soundboard.features.sounds.youtube.ytsearch import ResultRow
     fake_link_download(monkeypatch, tmp_path)
     hits = [ytdl.Result(f"id{i}", f"Hit {i}", "Chan", 3) for i in range(3)]
     monkeypatch.setattr(ytdl, "search", lambda q, **kw: hits)
@@ -1416,8 +1416,8 @@ def test_a_pasted_link_shows_only_its_own_card(qapp, window, monkeypatch, tmp_pa
 
 
 def test_show_more_adds_the_next_page_under_the_cards_up_to_the_cap(qapp, monkeypatch):
-    from soundboard.features.sounds import ytsearch
-    from soundboard.features.sounds.ytsearch import PAGE, SearchResults
+    from soundboard.features.sounds.youtube import ytsearch
+    from soundboard.features.sounds.youtube.ytsearch import PAGE, SearchResults
 
     asked = []
 
@@ -1455,8 +1455,8 @@ def test_show_more_adds_the_next_page_under_the_cards_up_to_the_cap(qapp, monkey
 
 
 def test_open_results_follow_a_theme_switch(qapp):
-    from soundboard.ui.kit import theme
-    from soundboard.features.sounds.ytsearch import SearchResults
+    from soundboard.ui.kit.appearance import theme
+    from soundboard.features.sounds.youtube.ytsearch import SearchResults
     panel = SearchResults()
     panel.query = "x"
     panel._on_done(0, [ytdl.Result("vid0xxxxxxx", "Song", "c", 60)], "")

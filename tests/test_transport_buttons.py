@@ -1,8 +1,8 @@
 """Tests for the modernized play/stop transport buttons and multi-theme support."""
 from PySide6.QtWidgets import QPushButton
 
-from soundboard.ui.kit import theme
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.visuals import icons
 
 
 def test_transport_icon_shapes(qapp):

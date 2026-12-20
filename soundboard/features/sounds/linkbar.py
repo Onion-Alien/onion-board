@@ -28,7 +28,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
 from soundboard.sounds import files, library, sourceinfo, thumbs, videos
 from soundboard.online import quality
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import usage
 from soundboard.online import net, netlog, ytdl
 from soundboard.sounds.linkids import PLAY_ID, PREVIEW_ID

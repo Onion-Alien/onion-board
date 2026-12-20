@@ -4,7 +4,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.sounds.library import Config
 from soundboard.features.radio.radio import RadioDirectory
 from soundboard.features.radio.radiopanel import RadioTab

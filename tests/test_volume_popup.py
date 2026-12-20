@@ -1,4 +1,4 @@
-"""The volume pop-ups (ui/kit/volpresets.py): open from the ▾ beside
+"""The volume pop-ups (ui/kit/controls/volpresets.py): open from the ▾ beside
 Sounds for others, My headphones or My mic, close on Escape or a click outside.
 Presets and the exact box set the slider volume to two decimals. The arrow buttons and the
 mouse wheel over it step 0.1 % under 10 %, 1 % above."""
@@ -383,7 +383,7 @@ def test_a_renamed_mic_title_is_kept(window):  # noqa: F811
     assert w.chk_mic.mapTo(w, w.chk_mic.rect().topLeft()) == at
     w.chk_mic.setChecked(True)
     pump()
-    from soundboard.ui.kit.volpresets import TitleRename
+    from soundboard.ui.kit.controls.volpresets import TitleRename
     again = TitleRename(w.mic_lbl, "My mic", w.cfg.mic_vol_name, lambda _n: None,
                         lambda: None)
     assert again.shown() == "A rather long mic name"
@@ -512,7 +512,7 @@ def test_mic_popup_switches_mic_and_shows_driver_status(window, monkeypatch):  #
 
 def test_rename_box_shows_how_many_letters_are_left_near_the_limit(window):  # noqa: F811
     """Past 30 letters the box shows "n/40", so the 40-letter stop is no surprise."""
-    from soundboard.ui.kit.volpresets import NAME_MAX
+    from soundboard.ui.kit.controls.volpresets import NAME_MAX
     w = window
     w.show()
     pump()
@@ -529,7 +529,7 @@ def test_rename_box_shows_how_many_letters_are_left_near_the_limit(window):  # n
 
 
 def test_long_device_names_end_in_dots_with_the_whole_name_as_tooltip(window):  # noqa: F811
-    from soundboard.ui.kit.cutcombo import CutCombo
+    from soundboard.ui.kit.controls.cutcombo import CutCombo
     w = window
     long = "Speakers (Realtek High Definition Audio)"
     for cb in (w.cb_mon, w.cb_mic, w.cb_route):

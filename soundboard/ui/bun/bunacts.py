@@ -33,7 +33,7 @@ from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.bun.bunprops import _star
 from soundboard.ui.bun.bunskitkit import (Kit, _ink, _oval, _sparkles, bump, burst, eseg,
                                           held, lerp, paw, puff, seg)
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import lite
 
 Act = tuple[float, Callable[[Kit, float], None]]   # (seconds, act)

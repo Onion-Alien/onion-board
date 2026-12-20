@@ -24,12 +24,14 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton
                                QWidget)
 
 from soundboard.sounds import pongsounds
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import usage
 from soundboard.ui.bun.bunny import H, W
 from soundboard.i18n import _
-from soundboard.ui.kit import appstate, fit, icons
-from soundboard.ui.kit.panel import hint_label, icon_button
+from soundboard.ui.kit import appstate
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import hint_label, icon_button
 from soundboard.ui.bun.bunpongbase import (  # noqa: F401
     _alpha,
     _bubble,

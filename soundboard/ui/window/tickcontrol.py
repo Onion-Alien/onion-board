@@ -25,7 +25,7 @@ from soundboard.style.owl import OwlWidget
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.window.controller import Controller
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
-from soundboard.ui.window.livedot import set_tab_live
+from soundboard.ui.window.tabs.livedot import set_tab_live
 from soundboard.win import covered
 
 if TYPE_CHECKING:

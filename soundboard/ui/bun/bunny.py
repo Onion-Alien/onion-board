@@ -13,7 +13,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QImage, QPainter, QPainterPath, QPainterPathStroker,
                            QPen, QPixmap, QRadialGradient, QTransform)  # noqa: F401
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.style import bunnyfit
 from soundboard.ui.bun.bunpalette import (  # noqa: F401
     BAT, BODY_PIECES, BOTH_PAWS, BROW, CHEEK, CROSS, EYE, EYE_Y, EYES, FACE_LIGHT, FUR,

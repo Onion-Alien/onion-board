@@ -8,7 +8,7 @@ from PySide6.QtCore import QPoint
 
 from soundboard import voicefx
 from soundboard.speech import tts
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 from tests.conftest import process_events
 from test_mainwindow import window  # noqa: F401
 
@@ -351,7 +351,7 @@ def test_everything_spoken_lands_in_the_log(panel, monkeypatch):
 
 def test_changer_starts_off_even_if_it_was_left_on(qapp, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
-    from soundboard.features.voice.voicefxpanel import POWER_TEXT
+    from soundboard.features.voice.effects.voicefxpanel import POWER_TEXT
     from soundboard.features.voice.voicepanel import VoicePanel
     p = VoicePanel(FakeEngine(), {"enabled": True, "preset": "Old telephone", "effects": {}}, {})
     try:
@@ -1000,7 +1000,7 @@ def test_voice_cards_say_what_each_voice_does(qapp, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     from PySide6.QtWidgets import QWidget
 
-    from soundboard.features.voice.voicefxpanel import DETAIL_MIN_W, VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import DETAIL_MIN_W, VoiceFxPanel
     holder = QWidget()
     fx = VoiceFxPanel({})
     fx.setParent(holder)
@@ -1024,7 +1024,7 @@ def test_voice_tiles_reflow_in_a_narrow_window(qapp, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     from PySide6.QtWidgets import QWidget
 
-    from soundboard.features.voice.voicefxpanel import MAX_COLS, VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import MAX_COLS, VoiceFxPanel
     holder = QWidget()                 # inside the tab, it gets the width there is
     fx = VoiceFxPanel({})
     fx.setParent(holder)
@@ -1130,7 +1130,7 @@ def test_random_voice_opens_fine_tune_with_what_it_set_lit_up(panel):
 
 
 def test_voice_creation_tiles_come_first_and_voices_have_pictures(panel):
-    from soundboard.ui.kit import art
+    from soundboard.ui.kit.visuals import art
     p, _ = panel
     order = _grid_order(p.fx)
     assert order[1:4] == ["Make your own voice", "Random voice", "Describe a voice"]
@@ -1510,7 +1510,7 @@ def test_a_slider_step_lays_nothing_out_and_its_value_always_fits(panel, qapp):
 
 
 def test_every_value_a_slider_shows_fits_its_label(panel):
-    from soundboard.features.voice.voicefxpanel import param_text
+    from soundboard.features.voice.effects.voicefxpanel import param_text
     p, _ = panel
     p.show()
     for row in p.fx.rows.values():
@@ -2050,7 +2050,7 @@ def test_edit_voice_has_a_tab_a_group_that_counts_whats_on(panel, qapp):
                                                          "Room"]
     addon = any(t not in ("monk",) and r.cls.__module__.startswith("soundboard_module")
                 for t, r in fx.rows.items())     # (a test may have loaded one)
-    from soundboard.features.voice.voicefxpanel import GROUPS
+    from soundboard.features.voice.effects.voicefxpanel import GROUPS
     assert (names[4:] == ["Add-ons"]) == addon and "monk" in dict(GROUPS)["Change the voice"]
     fx.pick("Robot")
     fx.rows["radio"].chk.setChecked(True)
@@ -2275,7 +2275,7 @@ def test_say_bar_has_no_volume_of_its_own(qapp, monkeypatch):
     """A typed line plays like a sound: the bottom bar's volumes set its loudness, so
     the Say bar has no slider and an old saved gain no longer turns it down (it stays
     in the settings for older versions)."""
-    from soundboard.ui.kit.panel import VolumeControl
+    from soundboard.ui.kit.panels.panel import VolumeControl
     from soundboard.features.voice.voicepanel import VoicePanel
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}},
@@ -2314,7 +2314,7 @@ def test_say_bar_fit_settles_when_nothing_changes(qapp, monkeypatch):
     """Fitting the Say bar sets no text when the fit is the same: setting one asks for a
     new layout pass, and the bar fitted itself again on every pass of the event loop."""
     import time
-    from soundboard.features.voice import speechsay
+    from soundboard.features.voice.speech import speechsay
     from soundboard.features.voice.voicepanel import VoicePanel
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     calls = []
@@ -2345,7 +2345,7 @@ def test_voice_reload_and_install_keep_focus(panel, qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from soundboard.ui.kit import busy
-    from soundboard.features.voice import speechinstall
+    from soundboard.features.voice.speech import speechinstall
     p, _ = panel
     s = p.speech
     _japanese_without_a_voice(s, qapp)
@@ -2375,7 +2375,7 @@ def test_speech_install_and_cancel_keep_focus(panel, qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from soundboard.ui.kit import busy
-    from soundboard.features.voice import speechinstall
+    from soundboard.features.voice.speech import speechinstall
     p, _ = panel
     s = p.speech
     assert process_events(qapp, lambda: not s.installs._loading())
@@ -2415,7 +2415,7 @@ def test_translation_download_keeps_focus(panel, qapp, monkeypatch):
     from soundboard.online import net
     from soundboard.speech import translation
     from soundboard.ui.kit import busy
-    from soundboard.features.voice import speechinstall
+    from soundboard.features.voice.speech import speechinstall
     monkeypatch.setattr(net, "allowed", lambda key: True)
     monkeypatch.setattr(net, "offline", lambda: False)
     p, _ = panel
@@ -2496,7 +2496,7 @@ def test_voice_groups_and_favorites(qapp, monkeypatch):
     order starred), is saved with the settings and comes back starred."""
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     from soundboard import voicefx
-    from soundboard.features.voice.voicefxpanel import (CUSTOM, FAVS, MINE, VOICE_GROUPS,
+    from soundboard.features.voice.effects.voicefxpanel import (CUSTOM, FAVS, MINE, VOICE_GROUPS,
                                                   VoiceFxPanel, voice_group)
     grouped = [n for _k, _t, names in VOICE_GROUPS for n in names]
     assert sorted(grouped) == sorted(voicefx.PRESETS)   # each preset once, none left out
@@ -2535,7 +2535,7 @@ def test_a_huge_search_stops_at_the_cap_and_says_so_briefly(qapp, monkeypatch):
     SEARCH_MAX times, and the "nothing matches" line stays one short line."""
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     from soundboard.features.voice.groupbar import SEARCH_MAX
-    from soundboard.features.voice.voicefxpanel import VoiceFxPanel
+    from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
     fx = VoiceFxPanel({})
     runs = []
     fx.bar.searched.connect(runs.append)
@@ -2565,7 +2565,7 @@ def test_random_voice_turns_on_a_shown_voice_never_the_same_twice(panel):
         last = name
     assert len(seen) > 10
     fx.show_group("scary")                    # one group shown: picks from that group only
-    from soundboard.features.voice.voicefxpanel import voice_group
+    from soundboard.features.voice.effects.voicefxpanel import voice_group
     for _i in range(10):
         assert voice_group(fx.roll(rng)) == "scary"
     assert _grid_order(fx)[-1] == "Random voice"
@@ -2612,7 +2612,7 @@ def test_hear_it_plays_the_voice_in_the_headphones(panel, monkeypatch):
 
 
 def aipreview_text():
-    from soundboard.features.voice.aivoicebrowser import HEAR
+    from soundboard.features.voice.ai.aivoicebrowser import HEAR
     return HEAR
 
 
@@ -2631,7 +2631,7 @@ def test_hear_it_failing_says_why_and_comes_back(panel, monkeypatch):
     from PySide6.QtWidgets import QApplication
     assert process_events(QApplication.instance(), lambda: said)
     assert said and "no speech voice" in said[0]
-    from soundboard.features.voice.aivoicebrowser import HEAR
+    from soundboard.features.voice.ai.aivoicebrowser import HEAR
     assert p.fx.btn_sample.text() == HEAR and not p.fx._hearing
 
 
@@ -2819,7 +2819,7 @@ def test_clicks_on_the_voice_tab_dont_check_the_disk_each_time(panel, monkeypatc
 def test_off_at_start_forgets_the_picked_voice(qapp, monkeypatch):
     """Left off last run: ON starts from no picked voice (your own mix), not the old
     one. Left on: it comes back as it was."""
-    from soundboard.features.voice.voicefxpanel import CUSTOM, at_start
+    from soundboard.features.voice.effects.voicefxpanel import CUSTOM, at_start
     ghost = voicefx.PRESETS["Ghost"]
     mine = {"echo": {"on": True, "mix": 0.3}}
     off = {"enabled": False, "preset": "Ghost", "effects": ghost, "custom": mine}
@@ -2956,7 +2956,7 @@ def test_remove_speech_recognition_while_a_language_is_on_says_why(panel, monkey
                                                                    modal_answers):
     """While a language is on, Remove speech recognition did nothing and said nothing
     (it can't take it away from under the live voice): now it says to turn it off."""
-    from soundboard.features.voice import speechinstall
+    from soundboard.features.voice.speech import speechinstall
     p, _ = panel
     s = p.speech
     if s.module is None:

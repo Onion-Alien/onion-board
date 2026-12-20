@@ -10,7 +10,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QPoint
 
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:
@@ -55,9 +56,9 @@ class AboutControl(Controller):
         self.mw.resourcectl.show_monitor(self.mw.btn_about, above=True)
 
     def ask_feedback(self):
-        """*Send feedback*: "What would you improve?" (ui/kit/feedbackdialog.py)."""
+        """*Send feedback*: "What would you improve?" (ui/kit/dialogs/feedbackdialog.py)."""
         mw = self.mw
-        from soundboard.ui.kit import feedbackdialog
+        from soundboard.ui.kit.dialogs import feedbackdialog
         mw.show_from_tray()
         self.feedback_box = feedbackdialog.ask(mw.cfg, mw)
 

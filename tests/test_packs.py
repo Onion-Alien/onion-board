@@ -15,11 +15,11 @@ from PySide6.QtTest import QTest
 from soundboard.core import backup, updates
 from soundboard.sounds import packs
 from soundboard.online import net
-from soundboard.features.sounds import packsdialog
+from soundboard.features.sounds.imports import packsdialog
 from conftest import process_events
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 from test_radio import wav_bytes
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 
 
 class Response(io.BytesIO):
@@ -197,7 +197,7 @@ def test_dialog_lists_only_the_packs_here_when_offline(qapp, served, monkeypatch
 def test_closing_the_dialog_before_the_list_arrives_is_quiet(qapp, monkeypatch):
     """Closed while a slow connection is still reading the list: the late result is
     dropped, nothing escapes the worker as a crash report."""
-    from soundboard.ui.kit.crashdialog import free_dialog
+    from soundboard.ui.kit.dialogs.crashdialog import free_dialog
     escaped = []
     monkeypatch.setattr(threading, "excepthook", lambda a: escaped.append(a.exc_value))
     monkeypatch.setattr(net, "allowed", lambda feature: True)
@@ -1002,7 +1002,7 @@ def test_a_links_packs_sounds_go_on_the_board_as_they_come_and_stay_one_pack(
         assert process_events(qapp, lambda: len(mine()) == 2, 5)   # two came: on the board
         # the pack's from the first sound on: a crash now leaves no sounds of nobody's
         assert {m.pack for m in mine()} == {backup.free_pack_id(p.id)}
-        from soundboard.features.sounds.importpacks import pack_tab_name
+        from soundboard.features.sounds.imports.importpacks import pack_tab_name
         assert all(pack_tab_name(p.name) in m.tags for m in mine()), [m.tags for m in mine()]
         for _ in range(4):
             gate.release()
@@ -1073,7 +1073,7 @@ def test_the_window_asks_for_a_pack_again_later_and_adds_it(window, qapp, myinst
     import types
     import urllib.error
 
-    from soundboard.features.sounds import importpacks
+    from soundboard.features.sounds.imports import importpacks
     timers = []
     monkeypatch.setattr(importpacks, "QTimer", types.SimpleNamespace(
         singleShot=lambda ms, ctx, fn: timers.append((ms, fn))))
@@ -1315,7 +1315,7 @@ def test_part_of_a_pack_failing_says_how_many_and_a_press_gets_the_rest_once(
         mine = window.cfg.sounds[before:]
         assert [m.name for m in mine] == [k.name for k in p.links]   # none twice, in order
         assert len({m.pack for m in mine}) == 1 and len(backup.packs()) == 1
-        from soundboard.features.sounds.importpacks import pack_tab_name
+        from soundboard.features.sounds.imports.importpacks import pack_tab_name
         assert _tabs(window)[len(tabs):] == [pack_tab_name(p.name)]
     finally:
         window.impctl.close_packs()

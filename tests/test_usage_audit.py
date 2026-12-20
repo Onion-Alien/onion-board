@@ -147,8 +147,8 @@ def test_autoplay_runner_and_tab_usage(monkeypatch, qapp):
 
 
 def test_clip_voice_and_pocket_tts_usage(monkeypatch, qapp, tmp_path):
-    from soundboard.features.voice.clipvoicesection import ClipVoiceSection
-    from soundboard.features.voice.pocketttssection import (
+    from soundboard.features.voice.ai.clipvoicesection import ClipVoiceSection
+    from soundboard.features.voice.speech.pocketttssection import (
         ClipVoicesSection as PocketSection,
         MakeVoiceDialog,
     )
@@ -206,7 +206,7 @@ def test_clip_voice_and_pocket_tts_usage(monkeypatch, qapp, tmp_path):
 
 
 def test_voice_trainer_usage(monkeypatch, qapp, tmp_path):
-    from soundboard.features.voice.trainvoicesection import TrainControl, TrainSection
+    from soundboard.features.voice.ai.trainvoicesection import TrainControl, TrainSection
 
     seen = _capture_used(monkeypatch)
     ctl = TrainControl()
@@ -260,7 +260,7 @@ def test_voice_trainer_usage(monkeypatch, qapp, tmp_path):
     seen.clear()
     sec = TrainSection()
     try:
-        monkeypatch.setattr("soundboard.features.voice.trainvoicewizard.TrainVoiceDialog",
+        monkeypatch.setattr("soundboard.features.voice.ai.trainvoicewizard.TrainVoiceDialog",
                             lambda *a, **k: SimpleNamespace(show=lambda: None,
                                                             raise_=lambda: None,
                                                             close=lambda: None))
@@ -274,7 +274,7 @@ def test_voice_trainer_usage(monkeypatch, qapp, tmp_path):
 
 def test_voice_import_usage(monkeypatch, qapp):
     from soundboard.speech import aivoiceimport as imp
-    from soundboard.features.voice.aivoiceimport import ImportSection
+    from soundboard.features.voice.ai.aivoiceimport import ImportSection
 
     seen = _capture_used(monkeypatch)
     panel = SimpleNamespace(_resync=lambda: None, module=None, installing=lambda: False)

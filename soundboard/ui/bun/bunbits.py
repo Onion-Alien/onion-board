@@ -9,7 +9,7 @@ import random
 
 from PySide6.QtGui import QColor, QPainter
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun import bunsymbols
 from soundboard.ui.bun.bunny import INK, music_note, sparkle
 from soundboard.ui.bun.bunprops import NOTE_SHAPES

@@ -1,6 +1,6 @@
 """Add-on installs the app was closed in the middle of: the marks
 (soundboard/addons/addonmarks.py) and the bar that offers them again at the next start
-(ui/window/addonnotice.py). Nothing is downloaded or installed."""
+(ui/window/notices/addonnotice.py). Nothing is downloaded or installed."""
 import pytest
 from conftest import process_events
 

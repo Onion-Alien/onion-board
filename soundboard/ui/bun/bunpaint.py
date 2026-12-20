@@ -10,7 +10,7 @@ from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.bunny import (
     draw_bunny, FUR, GADGET_SCREEN, H, INK, look_colour, PINK, PLANK_SPOT, ROBOT_CYAN,
     ROBOT_CYAN_HI, ROBOT_FUR, ROBOT_INK, sparkle, STEEL, WOOD, WOOD_DARK)

@@ -4,7 +4,7 @@ Each install (AI voices, speech recognition, a translation language, Onion Watch
 Onion Pocket) leaves a small file named after it in %APPDATA%\\OnionBoard\\installing
 while it runs, and takes it away however it ends. One still there at the next start
 means that install never finished: the window offers to do it again
-(ui/window/addonnotice.py). Only the add-on's own key is written, nothing else."""
+(ui/window/notices/addonnotice.py). Only the add-on's own key is written, nothing else."""
 from __future__ import annotations
 
 import contextlib

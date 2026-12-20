@@ -4,7 +4,7 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.kit.panelcontrols import VolumeControl
+from soundboard.ui.kit.panels.panelcontrols import VolumeControl
 
 
 def _wheel(w, dy):

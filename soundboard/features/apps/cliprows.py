@@ -12,7 +12,8 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QToolTip, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons, theme
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
 
 if TYPE_CHECKING:
     from soundboard.features.apps.clipshelf import ClipShelf

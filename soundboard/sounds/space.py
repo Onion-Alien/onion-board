@@ -7,7 +7,7 @@ The decoded cache (cachelimit) has its own cap and isn't counted.
 
 The limit is never enforced by dropping a sound: a new sound is saved first, and
 when that takes the library over the limit, the "Your library is full" pop-up
-(features/sounds/libraryfull.py) asks what to do with it.
+(features/sounds/library/libraryfull.py) asks what to do with it.
 """
 from __future__ import annotations
 

@@ -6,7 +6,7 @@ and an icon button there. No tooltip that only says "Open folder": the picture s
 it; one that adds something (the crash report's) leads with the name."""
 from PySide6.QtWidgets import QLabel, QPushButton
 
-from soundboard.ui.kit import panel
+from soundboard.ui.kit.panels import panel
 from soundboard.features.settings.settings import SettingsDialog
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
@@ -40,7 +40,7 @@ def test_settings_videos_folder_is_an_icon_button(window):  # noqa: F811
 
 def test_crash_report_folder_is_an_icon_button(qapp):
     from soundboard.core import applog
-    from soundboard.ui.kit import crashdialog
+    from soundboard.ui.kit.dialogs import crashdialog
     dlg = crashdialog.CrashDialog(applog.Report(title="ValueError: x", text="BODY"), None)
     _assert_icon_only_folder(dlg.folder_btn, more=True)
     dlg.close()
@@ -72,7 +72,7 @@ def test_resets_are_one_family(window):  # noqa: F811
     rows = window.voice.fx.findChildren(EffectRow) or window.voice.findChildren(EffectRow)
     assert rows
     _assert_reset(rows[0].btn_reset)
-    from soundboard.features.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.editor.dialogs import EditDialog
     d = EditDialog(window.meta("s1"), window.hotkeys, window.playctl.preview, window,
                    advanced=True)
     resets = [b for b in d.findChildren(QPushButton) if b.text() == "Reset"]

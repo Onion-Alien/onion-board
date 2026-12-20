@@ -172,7 +172,7 @@ def test_delete_and_undo_while_open(qapp):
 
 
 def test_edit_sound_saves_a_preset_for_every_sound(qapp, modal_answers):
-    from soundboard.features.sounds.dialogs import MINE, EffectsPanel
+    from soundboard.features.sounds.editor.effectspanel import MINE, EffectsPanel
 
     p = EffectsPanel({"pitch": 4, "gain_db": 2, "start": 1.0})
     modal_answers.add("ask_text", "High")
@@ -192,7 +192,7 @@ def test_edit_sound_saves_a_preset_for_every_sound(qapp, modal_answers):
 def test_one_live_controls_can_play_is_in_both_lists(qapp, modal_answers):
     """Edit sound's preset of only a speed, pitch and knobs is saved as Live controls'
     (it shows in its My presets too), and Live controls' show in Edit sound's box."""
-    from soundboard.features.sounds.dialogs import MINE, EffectsPanel
+    from soundboard.features.sounds.editor.effectspanel import MINE, EffectsPanel
 
     p = EffectsPanel({"speed": 1.2, "tape": True, "live": [{"bass": 6}]})
     modal_answers.add("ask_text", "Party")
@@ -214,7 +214,7 @@ def test_a_reused_edit_window_starts_clean(qapp, modal_answers):
     """Edit sound is reused for the next sound: the last one's "Deleted … Undo" row
     went with it, and presets saved in another window since weren't in the list."""
     from soundboard.sounds.library import SoundMeta
-    from soundboard.features.sounds.dialogs import MINE, EffectsPanel
+    from soundboard.features.sounds.editor.effectspanel import MINE, EffectsPanel
 
     mypresets.put("sound", "Gone", {"pitch": 2})
     p = EffectsPanel({"pitch": 2})

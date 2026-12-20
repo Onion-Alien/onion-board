@@ -16,9 +16,11 @@ from soundboard.control import streamapi, twitchlink
 from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.online import twitch
-from soundboard.ui.kit import busy, icons, theme
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 from soundboard.features.settings import _button_row
 
 RANDOM = "*"      # a picker's "A random sound"
@@ -211,7 +213,7 @@ class TwitchCard(QObject):
         row.addWidget(ai)
 
     def _guide(self):
-        from soundboard.ui.kit.crashdialog import free_dialog
+        from soundboard.ui.kit.dialogs.crashdialog import free_dialog
         from soundboard.features.settings.twitchguide import TwitchGuide
         usage.used("twitch-guide")
         g = TwitchGuide(self.page.dlg, self.mw)

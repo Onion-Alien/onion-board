@@ -20,10 +20,11 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QLabel
 
 from soundboard.sounds.clipshelf import Clip, Shelf, VoiceClip
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons, worker
+from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit.visuals import icons
 from soundboard.features.apps.clipeditor import fmt
-from soundboard.ui.kit.panel import CONTROL_H, UndoBar, fold_button
-from soundboard.ui.kit.restyled import on_restyle
+from soundboard.ui.kit.panels.panel import CONTROL_H, UndoBar, fold_button
+from soundboard.ui.kit.appearance.restyled import on_restyle
 from soundboard.audio.engine import SR
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.apps.cliprows import (  # noqa: F401

@@ -136,7 +136,7 @@ def ram_line(why: str, window) -> None:
         return
     try:
         from soundboard.audio import mapped
-        from soundboard.ui.window.resourcemonitor import _audio_spans
+        from soundboard.ui.window.resources.resourcemonitor import _audio_spans
         audio = list(window.audio.values())
         spans = _audio_spans(audio)
         streams = [a for a in audio if mapped.is_stream(a)]
@@ -149,7 +149,7 @@ def ram_line(why: str, window) -> None:
 
     def measure():
         from soundboard.core import hangwatch
-        from soundboard.ui.window.resourcemonitor import _sounds_in_ram
+        from soundboard.ui.window.resources.resourcemonitor import _sounds_in_ram
         counters = hangwatch._read_process_counters()
         log.debug("RAM (%s): app %s (Task Manager), committed %s, sounds in RAM %s; "
                   "%d sounds, %d long songs with %s decoded, device copies %s; "

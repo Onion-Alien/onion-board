@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TEST = '''\
 import pytest
 from soundboard import i18n
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from test_mainwindow import window as main_window  # noqa: F401
 
 TARGETS = {targets!r}

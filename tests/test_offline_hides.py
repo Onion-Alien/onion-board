@@ -271,7 +271,7 @@ def test_packs_page_lists_only_the_packs_here_offline(window, monkeypatch):  # n
 
 
 def test_picture_from_a_link_goes_offline(window):  # noqa: F811
-    from soundboard.features.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.editor.dialogs import EditDialog
     m = window.meta("s0")
     d = EditDialog(m, window.hotkeys, lambda *a: None, window)
     assert d.btn_pic_link.isVisible()
@@ -286,7 +286,7 @@ def test_picture_from_a_link_goes_offline(window):  # noqa: F811
 
 
 def test_share_to_the_store_goes_from_voice_combos(window, monkeypatch):  # noqa: F811
-    from soundboard.features.voice import voicesetupsbar
+    from soundboard.features.voice.presets import voicesetupsbar
     bar = window.voice.setups_bar
     seen = []
 
@@ -386,7 +386,7 @@ def _menu_words(monkeypatch, mod) -> list:
 def test_share_to_the_store_goes_from_a_pad_from_a_link(window, monkeypatch):  # noqa: F811
     from test_sourceinfo import SRC
 
-    from soundboard.features.sounds import padcontrol
+    from soundboard.features.sounds.library import padcontrol
     seen = _menu_words(monkeypatch, padcontrol)
     window.meta("s0").source = dict(SRC)
     window.padctl.pad_menu("s0", QPoint(0, 0))
@@ -401,7 +401,7 @@ def test_share_to_the_store_goes_from_a_pad_from_a_link(window, monkeypatch):  #
 
 
 def test_share_to_the_store_goes_from_a_saved_voice(window, monkeypatch):  # noqa: F811
-    from soundboard.features.voice import voicefxsaved
+    from soundboard.features.voice.effects import voicefxsaved
     seen = _menu_words(monkeypatch, voicefxsaved)
     fx = window.voice.fx
     fx.store.voices["Mine"] = {}

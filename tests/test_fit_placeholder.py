@@ -4,7 +4,7 @@ from conftest import process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 from soundboard.ui.kit.widgets import fit_placeholder
-from soundboard.ui.window.fitcontrol import MINI_SIZE
+from soundboard.ui.window.appearance.fitcontrol import MINI_SIZE
 
 
 def test_the_longest_hint_that_fits(qapp):

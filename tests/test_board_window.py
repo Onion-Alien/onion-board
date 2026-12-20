@@ -4,11 +4,11 @@ from pathlib import Path
 
 from conftest import loose_look, process_events, said, unsay, windows_cant_read
 from soundboard.core import backup
-from soundboard.features.sounds.dialogs import EditDialog
+from soundboard.features.sounds.editor.dialogs import EditDialog
 from soundboard.ui.kit import toast
 import pytest
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 
 
 @pytest.fixture

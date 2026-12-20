@@ -20,15 +20,15 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QHBoxLayout, QLa
                                QStyledItemDelegate, QStyleOptionComboBox, QVBoxLayout,
                                QWidget)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
 from soundboard.online.quality import _Shown as _ShownTable
 from soundboard.features.radio.radio import Station
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import Flow as _Flow
-from soundboard.ui.kit.panel import EmptyList, RoundedFrame
-from soundboard.ui.kit.restyled import on_restyle
-from soundboard.ui.kit.steps import finish
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import Flow as _Flow
+from soundboard.ui.kit.panels.panel import EmptyList, RoundedFrame
+from soundboard.ui.kit.appearance.restyled import on_restyle
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.ui.kit.widgets import paint_now_playing, take_out
 
 if TYPE_CHECKING:

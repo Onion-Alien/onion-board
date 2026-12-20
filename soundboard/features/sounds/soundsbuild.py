@@ -27,11 +27,13 @@ from PySide6.QtWidgets import (
 from soundboard import otherboards
 from soundboard.i18n import _
 from soundboard.sounds.library import PAD_COLORS
-from soundboard.ui.kit import a11y, icons, theme
-from soundboard.ui.kit.responsive import SEARCH_MAX_W, SEARCH_MIN_W
+from soundboard.ui.kit import a11y
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.layout.responsive import SEARCH_MAX_W, SEARCH_MIN_W
 from soundboard.features.sounds.linkbar import LinkBar
-from soundboard.features.sounds.padbatch import PadSelection
-from soundboard.ui.kit.panel import (
+from soundboard.features.sounds.library.padbatch import PadSelection
+from soundboard.ui.kit.panels.panel import (
     ViewToggle,
     CONTROL_H,
     Flow,
@@ -39,10 +41,10 @@ from soundboard.ui.kit.panel import (
     bar,
     vsep,
 )
-from soundboard.ui.kit.panellayouts import CHIPS_GAP
-from soundboard.ui.kit.playbutton import PlayButton
+from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
+from soundboard.ui.kit.controls.playbutton import PlayButton
 from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow, TabCut
-from soundboard.ui.kit.volpresets import VolumePresetsButton
+from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
     NameAndSeek,
@@ -51,8 +53,8 @@ from soundboard.ui.kit.widgets import (
     fit_placeholder,
 )
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.seek import TIME_WIDEST
-from soundboard.ui.kit.panellabels import steady_number
+from soundboard.ui.kit.controls.seek import TIME_WIDEST
+from soundboard.ui.kit.panels.panellabels import steady_number
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -113,7 +115,7 @@ class SoundsPageBuild:
         mw: MainWindow
 
     def _build_sounds_page(self) -> QWidget:
-        from soundboard.features.sounds.ytsearch import SearchResults
+        from soundboard.features.sounds.youtube.ytsearch import SearchResults
         from soundboard.core import backup
         from soundboard.features.effects.speedpitch import SpeedPitchButton
         mw = self.mw

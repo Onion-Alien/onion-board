@@ -8,7 +8,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from soundboard.mic import discordcfg as dc
-from soundboard.features.setup import chatguide
+from soundboard.features.setup.guides import chatguide
 from conftest import process_events
 from test_discordcfg import folder, store
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
@@ -129,7 +129,7 @@ def test_guide_reads_discords_files_off_the_ui_thread(window, monkeypatch):
 def test_every_problem_has_words():
     for p in dc.ORDER:
         assert p in chatguide.SETTING_FIXES
-        from soundboard.ui.window.alertcontrol import DISCORD_URGENT
+        from soundboard.ui.window.notices.alertcontrol import DISCORD_URGENT
         assert "{name}" in DISCORD_URGENT[p]
 
 

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer
 
 from soundboard.audio import appaudio
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.mic import cableformat, directmic
 from soundboard.audio import engine as eng
 from soundboard.audio.engine import is_virtual as is_virtual_cable

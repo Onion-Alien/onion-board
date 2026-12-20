@@ -428,7 +428,7 @@ def test_voice_server_picture(vdir, qapp, monkeypatch, modal_answers):
     from PySide6.QtGui import QColor, QImage
     from tests.conftest import process_events
     from soundboard.sounds import thumbs
-    from soundboard.features.voice import voiceservers
+    from soundboard.features.voice.addons import voiceservers
     path = customvoices.save_server("Kokoro", "http://127.0.0.1:8880/v1/audio/speech")
     cv = customvoices.load()[0][0]
     row = voiceservers.ServerRow(cv)
@@ -613,7 +613,7 @@ def test_say_bar_read_by_names_the_voice_and_opens_computer_voices(vdir, server,
 
 
 def test_short_voice_names_on_the_say_bar():
-    from soundboard.features.voice.speechsay import READER_MAX, short_name
+    from soundboard.features.voice.speech.speechsay import READER_MAX, short_name
     assert short_name("Amy") == "Amy"
     long = short_name("A very long voice name indeed")
     assert len(long) == READER_MAX and long.endswith("…")
@@ -715,7 +715,7 @@ def test_add_kokoro_ticks_its_voices_and_saves_one_card_each(vdir, kokoro, qapp)
     """Kokoro: Find voices lists what it has, none ticked; two ticked are two server
     voices on the same address. The same voice again isn't added twice."""
     from PySide6.QtWidgets import QWidget
-    from soundboard.features.voice.voiceaddserver import AddServerDialog
+    from soundboard.features.voice.addons.voiceaddserver import AddServerDialog
     url, _state = kokoro
     host = QWidget()
     dlg = AddServerDialog(host)
@@ -747,7 +747,7 @@ def test_add_kokoro_ticks_its_voices_and_saves_one_card_each(vdir, kokoro, qapp)
 
 def test_add_alltalk_offers_its_six_names_or_says_nothing_answers(vdir, server, qapp):
     from PySide6.QtWidgets import QWidget
-    from soundboard.features.voice.voiceaddserver import AddServerDialog
+    from soundboard.features.voice.addons.voiceaddserver import AddServerDialog
     url, _seen = server
     host = QWidget()
     dlg = AddServerDialog(host)
@@ -769,7 +769,7 @@ def test_add_other_without_a_list_types_the_voice(vdir, server, qapp):
     """Other: a server that answers but lists nothing takes a typed voice name; a voice
     called like one already in from another server gets the server's name after it."""
     from PySide6.QtWidgets import QWidget
-    from soundboard.features.voice.voiceaddserver import AddServerDialog
+    from soundboard.features.voice.addons.voiceaddserver import AddServerDialog
     url, _seen = server
     customvoices.save_server("nova", "http://127.0.0.1:1/v1/audio/speech", "nova")
     host = QWidget()

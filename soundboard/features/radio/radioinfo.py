@@ -14,7 +14,9 @@ from PySide6.QtWidgets import QWidget
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import trim_silence
-from soundboard.ui.kit import appstate, busy, icons, theme
+from soundboard.ui.kit import appstate, busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
 from soundboard.features.radio.radiobits import FAV_MAX, _steady_text
 
 if TYPE_CHECKING:
@@ -222,8 +224,8 @@ class RadioInfo(_Base):
                    "cities…  (or click a dot on the map)"))
 
     def fit_steps(self):
-        """What the main window may hide here when it gets small (ui/kit/responsive.py)."""
-        from soundboard.ui.kit import responsive as r
+        """What the main window may hide here when it gets small (ui/kit/layout/responsive.py)."""
+        from soundboard.ui.kit.layout import responsive as r
         def star_only(compact):
             self.btn_favs.setText("" if compact else _("Favorites"))
             self.btn_favs.setToolTip(_("Favorites") if compact else "")

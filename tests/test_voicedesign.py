@@ -8,7 +8,7 @@ import pytest
 
 from soundboard.online import aichat
 from soundboard.voicefx import describe, layers
-from soundboard.features.voice.voicedesigndialog import VoiceDesignDialog
+from soundboard.features.voice.effects.voicedesigndialog import VoiceDesignDialog
 from tests.conftest import process_events
 from test_voicepanel import panel as voice_panel_fixture  # noqa: F401
 
@@ -332,7 +332,7 @@ def test_describe_a_voice_is_a_card_after_make_your_own(  # noqa: F811
     makes your own mix too), not on the Voice tab's top bar; offline, or with another
     group of cards picked, it's gone (it asks a service online)."""
     from PySide6.QtWidgets import QPushButton
-    from soundboard.features.voice.voicetiles import ALL, CUSTOM
+    from soundboard.features.voice.presets.voicetiles import ALL, CUSTOM
     voice_panel, _engine = voice_panel_fixture
     fx = voice_panel.fx
     monkeypatch.setattr("soundboard.online.net.offline", lambda: False)

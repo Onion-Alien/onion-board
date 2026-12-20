@@ -433,7 +433,7 @@ class AlienNote(QWidget):
 
     # -- painting
     def paintEvent(self, ev):
-        from soundboard.ui.kit import theme
+        from soundboard.ui.kit.appearance import theme
         t = theme.tokens()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -683,7 +683,7 @@ class OnionGulp(QWidget):
         return 0.0 if u >= 1 else 1 - (1 - (1 - u) ** 2)
 
     def paintEvent(self, ev):
-        from soundboard.ui.kit import theme
+        from soundboard.ui.kit.appearance import theme
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)

@@ -1,4 +1,4 @@
-"""New sounds are marked like unread mail (features/sounds/newsounds.py): a count on the
+"""New sounds are marked like unread mail (features/sounds/library/newsounds.py): a count on the
 Sounds tab while you're elsewhere, a glow on each new card until the mouse goes over
 it or you leave Sounds having seen it."""
 import numpy as np

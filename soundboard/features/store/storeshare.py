@@ -11,14 +11,16 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QG
                                QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
-from soundboard.ui.kit.art import ART_DIR
+from soundboard.ui.kit.visuals.art import ART_DIR
 from soundboard.core import errors, usage
 from soundboard.online import store
 from soundboard.i18n import _
-from soundboard.ui.kit.modalframe import ModalFrame
-from soundboard.ui.kit import busy, fit, icons, wheelguard
-from soundboard.ui.kit.cutcombo import CutCombo
-from soundboard.ui.kit.panel import hint_label
+from soundboard.ui.kit.dialogs.modalframe import ModalFrame
+from soundboard.ui.kit import busy, wheelguard
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.controls.cutcombo import CutCombo
+from soundboard.ui.kit.panels.panel import hint_label
 
 log = logging.getLogger("soundboard.features.store.storetab")
 
@@ -212,7 +214,7 @@ class ShareDialog(QDialog):
         self.error.setText(text)
         self.error.setVisible(bool(text))
         if text:
-            from soundboard.ui.kit import theme
+            from soundboard.ui.kit.appearance import theme
             theme.set_tone(self.error, "error")
 
     def _ready(self):

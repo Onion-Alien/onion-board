@@ -248,7 +248,7 @@ def test_a_badge_picture_in_the_art_folder_is_used(qapp, tmp_path, monkeypatch):
     carries that folder, not a new one of their own."""
     from PySide6.QtGui import QColor, QImage
     from soundboard.features.settings import achievements as page
-    from soundboard.ui.kit import art
+    from soundboard.ui.kit.visuals import art
     img = QImage(64, 64, QImage.Format.Format_ARGB32)
     img.fill(QColor("#ff0000"))
     img.save(str(tmp_path / "achievement-first_blood.png"))
@@ -281,7 +281,7 @@ def test_every_badge_has_a_scene_from_buns_own_kit(qapp):
     icons that exist (a typo would quietly draw plain Bun, or nothing)."""
     from soundboard.style import bunnyfit
     from soundboard.ui.bun import bunny, splashacts
-    from soundboard.ui.kit import icons
+    from soundboard.ui.kit.visuals import icons
     from soundboard.features.settings import badges
     assert set(badges.SCENES) == set(ach.BY_ID)
     for aid, scene in badges.SCENES.items():

@@ -47,6 +47,7 @@ from datetime import datetime
 from pathlib import Path
 
 from soundboard import __version__
+from soundboard.core.usagetrace import SOURCE_FILE, SOURCE_PATH
 from soundboard.win import systools
 
 log = logging.getLogger(__name__)
@@ -94,7 +95,7 @@ _FAULT_OTHER = re.compile(r"Fatal Python error|Windows fatal exception: (?!code 
 _CRASHED_STACK = re.compile(r"^(?:Current thread|Stack)[^\n]*\n((?:[ \t]+[^\n]*\n?)*)", re.M)
 _DLL = re.compile(r"^[A-Za-z0-9_.\-]{1,40}\.(?:dll|exe|pyd)$", re.I)
 _OFFSET = re.compile(r"^0x[0-9a-f]{1,16}$", re.I)
-_STUCK_WHERE = re.compile(r"^soundboard(?:/[a-z0-9_]+){0,2}/[a-z0-9_]+\.py:\d{1,6}$")
+_STUCK_WHERE = re.compile("^" + SOURCE_PATH + r":\d{1,6}$")
 # What Windows says the window hung on (an Application Hang's HangType), as we count it
 _HANG_TYPES = {"unknown", "cross-thread", "cross-process", "quiesce",
                "top-level-window-is-idle"}
@@ -342,7 +343,8 @@ def stopped():
 
 # the built app names its files from the bundle's root (`soundboard\core\app.py`), with
 # no folder in front: the separator before `soundboard` is optional
-_OWN_FILE = re.compile(r"(?:^|[\\/])(soundboard(?:[\\/][a-z0-9_]+){0,2}[\\/][a-z0-9_]+\.py)$")
+_OWN_FILE = re.compile(r"(?:^|[\\/])(" + SOURCE_FILE + r")$")
+_NATIVE_FRAME = re.compile(r'File "(?:[^"]*[\\/])?(' + SOURCE_FILE + r')", line (\d+)')
 _HANDLER_FILES = ("soundboard/core/applog.py", "soundboard/core/exitwatch.py")
 
 
@@ -650,8 +652,7 @@ def native_summary(native: str) -> tuple[str, str]:
     cur = _CRASHED_STACK.search(native, start, end)
     stack = cur.group(1) if cur else ""
     where = ""
-    for f, line in re.findall(r'File "(?:[^"]*[\\/])?(soundboard(?:[\\/][a-z0-9_]+){0,2}'
-                              r'[\\/][a-z0-9_]+\.py)", line (\d+)', stack):
+    for f, line in _NATIVE_FRAME.findall(stack):
         where = f"{f.replace(chr(92), '/')}:{line}"
         break   # newest first: the first of ours is the deepest
     return err, where

@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPicture
 
 from soundboard.style import bunnyfit
 from soundboard.ui.bun.bunny import INK, look_colour, sparkle
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 
 
 Draw = Callable[[QPainter], None]

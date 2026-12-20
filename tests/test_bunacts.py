@@ -85,7 +85,7 @@ def test_he_keeps_his_size_in_a_short_window(qapp):
 
 def test_recently_deleted_and_sound_packs_have_him(qapp, app_dir):
     from soundboard.ui.kit.deleted import DeletedDialog
-    from soundboard.features.sounds.packsdialog import PacksDialog
+    from soundboard.features.sounds.imports.packsdialog import PacksDialog
     d = DeletedDialog("sound", "sounds", lambda _item: True)
     assert d.bun.act is bunacts.BIN_ACT
     d.delete_for_good()   # (nothing picked: no question, no bye)
@@ -146,7 +146,7 @@ def test_edit_bun_sits_at_his_desk_mixes_while_it_plays_and_goes_off_to_work(qap
 def test_edit_bun_goes_with_the_advanced_view(window):  # noqa: F811
     """Simple: the start of the top line. Advanced: the start of its top line, before
     the pad's picture and name; and back."""
-    from soundboard.features.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.editor.dialogs import EditDialog
     d = EditDialog(window.meta("s0"), window.hotkeys, lambda *a: None, window)
     assert d._head.indexOf(d.bun) == 0
     d.set_advanced(True)

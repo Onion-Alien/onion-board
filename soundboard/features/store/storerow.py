@@ -8,15 +8,15 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                QVBoxLayout)
 
-from soundboard.ui.kit.art import ART_DIR
+from soundboard.ui.kit.visuals.art import ART_DIR
 from soundboard.online import store
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
+from soundboard.ui.kit.visuals import icons
 from soundboard.features.store import storelook
 from soundboard.features.store.storeinfo import InfoLabel
 from soundboard.core.trash import ago
-from soundboard.ui.kit.panel import HoverCard, icon_button
-from soundboard.ui.kit.clamplabel import ClampLabel
+from soundboard.ui.kit.panels.panel import HoverCard, icon_button
+from soundboard.ui.kit.controls.clamplabel import ClampLabel
 
 if TYPE_CHECKING:
     from soundboard.features.store.storetab import StoreTab

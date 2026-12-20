@@ -10,11 +10,12 @@ from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QComboBox, Q
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.features.sounds import overlay as ovl
-# the actions, how a combo reads and the key picker live in ui/kit/hotkeypick.py (pads and
+from soundboard.ui.kit.visuals import icons
+from soundboard.features.sounds.overlays import overlay as ovl
+# the actions, how a combo reads and the key picker live in ui/kit/controls/hotkeypick.py (pads and
 # menus use them without loading Settings); here for the page and older imports
-from soundboard.ui.kit.hotkeypick import (HOTKEY_ACTIONS, HOTKEY_GROUP_ICONS, HOTKEY_GROUPS,
+from soundboard.ui.kit.controls.hotkeypick import (
+    HOTKEY_ACTIONS, HOTKEY_GROUP_ICONS, HOTKEY_GROUPS,
                                           HotkeyDialog, pretty_key)
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel

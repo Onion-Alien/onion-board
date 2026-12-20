@@ -94,7 +94,7 @@ def test_moving_bar_repaints_only_the_strip_it_moved_over(qapp):
 def test_level_dot_repaints_whole_and_only_when_its_look_changes(qapp):
     """The volume control's dot is a meter that paints a lit circle, not a bar: a
     strip would leave part of it stale, and how far the level went doesn't show."""
-    from soundboard.ui.kit.panelcontrols import _LevelDot
+    from soundboard.ui.kit.panels.panelcontrols import _LevelDot
     dot = _LevelDot()
     calls = []
     dot.update = lambda *a: calls.append(a)

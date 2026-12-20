@@ -12,7 +12,7 @@ from PySide6.QtGui import (QColor, QConicalGradient, QFont, QFontMetricsF, QPain
                            QPainterPath, QPen, QPolygonF, QRadialGradient)
 
 from soundboard.style import hooks
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.bunny import INK
 
 # theme -> what he throws, (kind, colour) each as likely; "note" keeps a note in the mix

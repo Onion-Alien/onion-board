@@ -29,8 +29,9 @@ from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QPushButton, QWid
 
 from soundboard.core import enjoy, tips, usage
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons
-from soundboard.ui.kit.modalframe import ModalFrame
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:
@@ -181,7 +182,7 @@ class EnjoyControl(Controller):
                         else _("Sorry about that. What annoyed you most?"),
                         _("We read every message. It's anonymous."))
         if thumb == "negative":
-            from soundboard.ui.kit.panellayouts import Flow
+            from soundboard.ui.kit.panels.panellayouts import Flow
             row = QWidget()
             flow = Flow(row, gap=8)
             for tag, words in REASONS:

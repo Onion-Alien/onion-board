@@ -279,7 +279,7 @@ def test_robo_bun_sparks_pulses_and_shorts_out(qapp):
 
 
 def test_robo_gadget_and_notes_read_on_dark_themes(qapp):
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.ui.bun.bunny import GADGET
     from soundboard.ui.bun.bunnywidget import NOTE_COLORS, _luma, note_colors
 
@@ -548,7 +548,7 @@ def test_his_dance_face_holds_a_random_while_and_can_come_up_again(qapp, monkeyp
 
 
 def test_every_themes_skit_plays_through_and_ends_clean(qapp, monkeypatch):
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.ui.bun import bunnywidget, bunskits
     clock = _Clock()
     monkeypatch.setattr(bunnywidget, "time", clock)
@@ -579,7 +579,7 @@ def test_every_themes_skit_plays_through_and_ends_clean(qapp, monkeypatch):
 
 
 def test_blood_moon_bun_bites_the_moon_and_its_cheese(qapp, monkeypatch):
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.ui.bun import bunnywidget, bunskits
     clock = _Clock()
     monkeypatch.setattr(bunnywidget, "time", clock)
@@ -715,7 +715,7 @@ def test_his_head_tilts_on_its_own_but_not_while_dancing(qapp):
 def test_pictures_of_bun_leave_room_for_an_upright_ear_and_a_wide_collar(qapp):
     """bunny_image's canvas cut the tip off an upright ear (Light) and the sides off
     Vampire's collar: they're inside the picture now, with clear edges."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.ui.bun.bunny import bunny_image
 
     for name, edge in (("Light", "top"), ("Vampire", "sides")):
@@ -731,7 +731,7 @@ def test_pictures_of_bun_leave_room_for_an_upright_ear_and_a_wide_collar(qapp):
 
 def test_bits_of_bun_drawn_outside_draw_bunny_wear_his_theme_fur(qapp):
     """A skit's paw was always plain white fur, even on Mocha's brown Bun."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     from soundboard.style import bunnyfit
     from soundboard.ui.bun import bunskits
 
@@ -960,7 +960,7 @@ def test_a_sulking_bun_rests_with_his_foot_down(qapp, monkeypatch):
 
 def test_the_store_bun_rests_after_30_s_and_the_oops_bun_after_two_kicks(qapp):
     from soundboard.ui.bun.bunbits import SULK_EVERY
-    from soundboard.ui.kit import oops
+    from soundboard.ui.kit.dialogs import oops
     from soundboard.features.store import storelook
     bun = storelook.make_bun(72)
     assert bun.rest_after_s == storelook.BUN_REST_S == 30.0
@@ -1061,7 +1061,7 @@ def test_notes_come_in_every_shape(qapp):
 def test_every_theme_throws_its_own_things(qapp):
     from soundboard.ui.bun import bunsymbols
     from soundboard.ui.bun.bunbits import _Note, paint_note
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     assert set(theme.THEMES) <= set(bunsymbols.MIXES)
     sets = [frozenset(k for k, _c in mix if k != "note") for mix in bunsymbols.MIXES.values()]
     assert len(set(sets)) == len(sets) and all(sets)   # no two themes throw the same

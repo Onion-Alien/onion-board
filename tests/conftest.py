@@ -298,7 +298,7 @@ def qapp():
     app.setStyle(wheelguard.AppStyle("Fusion"))   # as the app sets it (app.main)
     wheelguard.TIP_DELAY = 0   # tests ask for tooltips at once; test_tooltip_wait checks it
     if not app.styleSheet():   # the app's theme and font, as the window applies them:
-        from soundboard.ui.kit import theme  # without it a worker's first tests measured
+        from soundboard.ui.kit.appearance import theme  # without it a worker's first tests measured
         from soundboard.sounds.library import Config  # text in Qt's plain font, and the
         theme.apply(app, Config().theme)   # ones after a window in the app's
     if not hasattr(app, "_collector"):   # collects while a test spins the event loop
@@ -359,7 +359,7 @@ def _a_fresh_native_engine():
 def _limited_themes_on_offer(monkeypatch):
     """Today is pinned inside every limited-edition theme's offer, so the tests that
     go through every theme still find them once the real offer has ended."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     if theme.LIMITED:
         day = min(theme.LIMITED.values())
         monkeypatch.setattr(theme, "_today", lambda: day)
@@ -431,11 +431,11 @@ def _theme_back_after():
     """A test that switched the app's theme (Comic Sans, a highlight colour, textures)
     puts the one before back: the theme is the whole process's, and the tests after it
     that read it without a window of their own (theme.stylesheet(), T) drew in it."""
-    theme = sys.modules.get("soundboard.ui.kit.theme")
+    theme = sys.modules.get("soundboard.ui.kit.appearance.theme")
     before = None if theme is None else (theme.current_name, theme.live_override,
                                          theme.textures_on)
     yield
-    theme = sys.modules.get("soundboard.ui.kit.theme")
+    theme = sys.modules.get("soundboard.ui.kit.appearance.theme")
     if theme is None or before is None:
         return
     if (theme.current_name, theme.live_override, theme.textures_on) == before:
@@ -648,7 +648,7 @@ def _pictures_load_at_once(monkeypatch):
     that check pictures and their caches get them at once, so a grab shows them. The
     tests of the worker itself turn it back on."""
     from soundboard.sounds import thumbs
-    from soundboard.ui.kit import art
+    from soundboard.ui.kit.visuals import art
     monkeypatch.setattr(thumbs, "LOAD_ASYNC", False, raising=False)
     monkeypatch.setattr(art, "LOAD_ASYNC", False, raising=False)
 
@@ -713,7 +713,7 @@ def _never_update_ai_voices_by_itself(monkeypatch):
     """A downloaded language's voice updates AI voices by itself (a real pip install
     into the add-on's folder). Tests that make every add-on look installed would start
     one for real: here it never starts. Its own test fakes the panel's update_for."""
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     monkeypatch.setattr(AiVoicePanel, "update_for", lambda self, note: False)
 
 
@@ -987,7 +987,7 @@ def _no_unanswered_modals(monkeypatch):
     """A modalframe.confirm / ask_text / ask_choice / notice nobody answered would wait in
     exec() forever and take its xdist worker down ("node down"). It fails at once instead,
     naming the helper and its title; answer it on purpose with `modal_answers`."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
 
     def unanswered(dlg):
         raise RuntimeError(f"modalframe.{dlg.kind}({dlg.windowTitle()!r}) opened in a test "
@@ -999,7 +999,7 @@ def _no_unanswered_modals(monkeypatch):
 @pytest.fixture
 def modal_answers(monkeypatch):
     """Answer the shared small modals on purpose (see ModalAnswers)."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     answers = ModalAnswers()
     monkeypatch.setattr(modalframe, "_opened", answers.opened)
     return answers

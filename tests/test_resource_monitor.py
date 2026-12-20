@@ -11,7 +11,7 @@ from test_modals import wait_for
 from soundboard.sounds.library import Config
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.wheelguard import DROP_GAP
-from soundboard.ui.window import resourcemonitor
+from soundboard.ui.window.resources import resourcemonitor
 
 
 def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch):  # noqa: F811

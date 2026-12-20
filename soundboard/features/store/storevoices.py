@@ -22,9 +22,11 @@ from soundboard import voicefx
 from soundboard.online import store, storevoices as sv
 from soundboard.i18n import _
 from soundboard.speech import aivoicelist as avl
-from soundboard.ui.kit import busy, fit, icons
-from soundboard.ui.kit.modalframe import ModalFrame
-from soundboard.ui.kit.panel import HoverCard
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs.modalframe import ModalFrame
+from soundboard.ui.kit.panels.panel import HoverCard
 from soundboard.features.store.storeshare import error_text
 from soundboard.features.store.storetab import SoundRow
 
@@ -195,7 +197,7 @@ class ShareVoiceDialog(QDialog):
         self.error.setWordWrap(True)
         self.error.setTextFormat(Qt.TextFormat.PlainText)
         self.error.hide()
-        from soundboard.ui.kit import theme
+        from soundboard.ui.kit.appearance import theme
         theme.set_tone(self.error, "error")
         v.addWidget(self.error)
         # or just to a friend: the same voice as a line of text to paste them (on the

@@ -65,8 +65,8 @@ RUN_ALL = {
 HUBS = {
     "soundboard/ui/window/mainwindow.py", "soundboard/audio/engine.py",
     # MainWindow's mixins: the window itself
-    "soundboard/ui/window/windowparts.py", "soundboard/ui/window/windowtoasts.py",
-    "soundboard/ui/window/windowtabs.py", "soundboard/ui/window/windowlife.py",
+    "soundboard/ui/window/windowparts.py", "soundboard/ui/window/notices/windowtoasts.py",
+    "soundboard/ui/window/tabs/windowtabs.py", "soundboard/ui/window/windowlife.py",
     "soundboard/ui/window/windowoptions.py", "soundboard/ui/window/hearcheck.py",
     "soundboard/sounds/library.py", "soundboard/features/settings/settings.py",
     # library.py's code, which the tests reach through library
@@ -83,7 +83,7 @@ VAGUE_NAMES = {"__init__.py", "README.md", "LICENSE", ".gitignore", "requirement
 
 
 def module_name(rel: str) -> str:
-    """soundboard/ui/kit/panel.py → soundboard.ui.kit.panel; tests/ and scripts/ files go by
+    """panel.py → soundboard.ui.kit.panels.panel; tests/ and scripts/ files go by
     their bare name, as the tests import them (scripts/voicetests/game_roundtrip.py →
     game_roundtrip: its folder is put on sys.path)."""
     parts = list(Path(rel).with_suffix("").parts)
@@ -99,8 +99,8 @@ def module_name(rel: str) -> str:
 def imported_names(path: Path) -> set[str]:
     """Every module name the file imports anywhere (inside functions too, and by a
     plain string to importlib.import_module or __import__), with each package above
-    it: `from soundboard.ui import panel` gives soundboard, soundboard.ui and
-    soundboard.ui.kit.panel."""
+    it. For example, `from soundboard.ui.kit.panels import panel` includes
+    soundboard.ui.kit.panels.panel and every parent package."""
     tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
     own = module_name(path.relative_to(ROOT).as_posix()).split(".")
     if path.name != "__init__.py":

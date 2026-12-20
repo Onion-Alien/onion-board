@@ -20,7 +20,7 @@ from soundboard.core import updates
 from soundboard.addons import watchaddon
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.triggers import triggershost
-from soundboard.ui.window.livedot import is_tab_live
+from soundboard.ui.window.tabs.livedot import is_tab_live
 from soundboard.ui.rail.tabinfo import TAB_INDEX
 from soundboard.features.triggers.triggershost import BoardHost
 from soundboard.features.triggers.triggerstab import TriggersTab

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QPushButton
 
-from soundboard.ui.kit.restyled import on_restyle
+from soundboard.ui.kit.appearance.restyled import on_restyle
 
 
 SEARCH_DELAY_MS = 450      # typing pause before the directory is asked

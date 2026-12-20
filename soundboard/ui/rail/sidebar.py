@@ -19,11 +19,12 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QLayout, QPushButton,
                                QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
-from soundboard.ui.kit import icons, restyled
-from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus
-from soundboard.ui.kit.pixels import draw_ring, on_pixels, snap_to_pixels
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import restyled
+from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
+from soundboard.ui.kit.visuals.pixels import draw_ring, on_pixels, snap_to_pixels
 from soundboard.ui.rail.onaircard import OutputBlock
 from soundboard.ui.rail.railsizes import (BUTTON_W, COMPACT_H, FULL_W, ICON, ICON_PAD, LIVE_BAR_W,
                                             LOGO, OPEN_W, SHUT_W, SIDE_OPEN, SIDE_SHUT, SNAP_W,

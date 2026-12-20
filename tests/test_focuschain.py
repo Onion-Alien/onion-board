@@ -16,7 +16,7 @@ from shiboken6 import Shiboken
 from test_mainwindow import window  # noqa: F401
 from test_modals import wait_for
 
-from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus
+from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 
 
 def _pyside_parent(o) -> str | None:

@@ -57,16 +57,16 @@ def test_original_peaks_read_the_cache_without_effects(app_dir):
 
 def test_edit_reads_the_waveform_off_the_ui_thread(qapp, monkeypatch):
     import threading
-    from soundboard.features.sounds import dialogs
+    from soundboard.features.sounds.editor import effectspanel
     read_on, gate = [], threading.Event()
 
     def slow_peaks(m):
         read_on.append(threading.current_thread() is threading.main_thread())
         gate.wait(5)   # a paged-out cache: the dialog must be up before this answers
         return np.full(40, 0.5, np.float32), 3.0
-    monkeypatch.setattr(dialogs, "original_length", lambda m: 3.0)
-    monkeypatch.setattr(dialogs, "original_peaks", slow_peaks)
-    p = dialogs.EffectsPanel({}, SoundMeta(id="s1", name="Horn", file=""))
+    monkeypatch.setattr(effectspanel, "original_length", lambda m: 3.0)
+    monkeypatch.setattr(effectspanel, "original_peaks", slow_peaks)
+    p = effectspanel.EffectsPanel({}, SoundMeta(id="s1", name="Horn", file=""))
     assert p.trim.length == 3.0 and len(p.trim.wave.peaks) == 0
     gate.set()
     deadline = time.monotonic() + 5
@@ -76,10 +76,10 @@ def test_edit_reads_the_waveform_off_the_ui_thread(qapp, monkeypatch):
 
 
 def test_a_late_waveform_skips_the_next_sound_in_a_reused_edit(qapp, monkeypatch):
-    from soundboard.features.sounds import dialogs
-    monkeypatch.setattr(dialogs, "original_length", lambda m: 3.0)
-    monkeypatch.setattr(dialogs, "original_peaks", lambda m: (np.zeros(0), 3.0))
-    p = dialogs.EffectsPanel({}, SoundMeta(id="s1", name="Horn", file=""))
+    from soundboard.features.sounds.editor import effectspanel
+    monkeypatch.setattr(effectspanel, "original_length", lambda m: 3.0)
+    monkeypatch.setattr(effectspanel, "original_peaks", lambda m: (np.zeros(0), 3.0))
+    p = effectspanel.EffectsPanel({}, SoundMeta(id="s1", name="Horn", file=""))
     old = p._trim_gen
     p.set_sound(SoundMeta(id="s2", name="Bell", file=""))
     p._on_peaks(old, np.full(40, 0.5, np.float32))    # the first sound's, arriving late
@@ -87,7 +87,7 @@ def test_a_late_waveform_skips_the_next_sound_in_a_reused_edit(qapp, monkeypatch
 
 
 def test_trim_panel_values(qapp):
-    from soundboard.features.sounds.trim import TrimPanel
+    from soundboard.features.sounds.editor.trim import TrimPanel
     p = TrimPanel(np.zeros(10, np.float32), 10.0)
     assert p.values() == (0.0, 0.0)
     p.set_values(2.0, 4.0)
@@ -102,7 +102,7 @@ def test_trim_panel_values(qapp):
 def test_trim_boxes_say_minutes_and_seconds(qapp):
     """Start / End read like the ruler (2:14.70, not 134.70 s); typed either way."""
     from PySide6.QtGui import QValidator
-    from soundboard.features.sounds.trim import TrimPanel
+    from soundboard.features.sounds.editor.trim import TrimPanel
     p = TrimPanel(np.zeros(10, np.float32), 134.7)
     assert p.box_end.text() == "2:14.70" and p.box_start.text() == "0:00.00"
     for typed, want in (("1:05.5", 65.5), ("90", 90.0), ("0:07,25", 7.25)):

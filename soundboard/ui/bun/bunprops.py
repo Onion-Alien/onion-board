@@ -8,7 +8,7 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.bunpalette import (
     BAT, FUR, FUR_LINE, GADGET, GADGET_SCREEN, GRIP, INK, NOSE_EDGE, ROBOT_BOLT, ROBOT_CYAN,
     ROBOT_INK, STEEL, WOOD, WOOD_DARK)

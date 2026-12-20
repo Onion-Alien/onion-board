@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from soundboard.features.triggers.triggershost import BoardHost
-from soundboard.features.sounds import editcontrol
+from soundboard.features.sounds.editor import editcontrol
 
 import test_mainwindow
 

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio.engine import SR, Engine
-from soundboard.features.voice.voicefxpanel import CUSTOM, VoiceFxPanel
+from soundboard.features.voice.effects.voicefxpanel import CUSTOM, VoiceFxPanel
 from soundboard.voicefx import VoiceChain
 from enginemix import mix
 

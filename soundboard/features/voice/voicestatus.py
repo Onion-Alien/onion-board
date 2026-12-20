@@ -12,9 +12,9 @@ from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushBut
                                QSizePolicy, QToolButton, QWidget)
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.panel import Flow, icon_label
-from soundboard.features.voice.voicefxpanel import BigSwitch
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.panels.panel import Flow, icon_label
+from soundboard.features.voice.effects.voicefxpanel import BigSwitch
 from soundboard.ui.kit.widgets import Meter, widget_at
 
 GAP = 16            # between the mic half and the chips, side by side
@@ -177,7 +177,7 @@ class VoiceStatusBar(QFrame):
         if not self.isVisible():
             self._set_items(items)   # nothing painted: Qt lays it out when it shows
             return
-        from soundboard.ui.kit.responsive import settled
+        from soundboard.ui.kit.layout.responsive import settled
         with settled(self):
             self._set_items(items)
 

@@ -347,7 +347,7 @@ def test_edit_voice_takes_the_new_themes_font_after_a_switch(window):  # noqa: F
     """Opened once, closed, then a theme with another font (Hacker's Consolas): opened
     again, it kept the old font's sizes while drawing in the new one, so its buttons
     cut their words off ("Test voi", "Save as a voi")."""
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     app = QApplication.instance()
     fx = window.voice.fx
     theme.apply(app, "Dark")

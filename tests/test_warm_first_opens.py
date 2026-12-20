@@ -17,7 +17,8 @@ from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.features.radio.radiopanel import RadioTab
 from soundboard.features.store.storetab import StoreTab
 from soundboard.features.settings import settingscontrol
-from soundboard.ui.window import fitcontrol, taboff
+from soundboard.ui.window.appearance import fitcontrol
+from soundboard.ui.window import taboff
 from soundboard.ui.window import mainwindow as main
 
 
@@ -42,7 +43,7 @@ def win(qapp, app_dir, monkeypatch):
     w.tabctl.load_tab("voice")   # exercise explicit warming with Voice already open
     yield w
     from PySide6.QtCore import QTimer
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     guard = modalframe._opened
     modalframe._opened = lambda dlg: QTimer.singleShot(0, dlg, dlg.reject)
     try:

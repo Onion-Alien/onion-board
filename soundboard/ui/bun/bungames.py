@@ -15,7 +15,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QCursor, QLinearGradient, QPainter, QPainterPath, QPen,
                            QRadialGradient)
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.bunny import INK, W, draw_bunny, sparkle
 from soundboard.i18n import _
 from soundboard.ui.bun.bunpong import BALL, BUN_PINK, GO_KEYS, SERVE_PAUSE, Game, _alpha, _mix

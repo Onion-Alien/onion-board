@@ -108,7 +108,7 @@ def test_a_debug_run_logs_a_click_on_the_seek_bar(logs, monkeypatch, qapp):
     the slider took it (sliderPressed) and its release are each a line."""
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
-    from soundboard.ui.kit.seek import SeekSlider
+    from soundboard.ui.kit.controls.seek import SeekSlider
     monkeypatch.setenv("ONIONBOARD_DEBUG", "1")
     path = debugrun.setup(logs)
     debugrun.watch_ui(qapp)

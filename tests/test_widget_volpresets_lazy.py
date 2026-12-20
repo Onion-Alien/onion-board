@@ -1,8 +1,8 @@
 """The volume ▾'s pop-up is made on its first open, not with the window."""
 from PySide6.QtWidgets import QComboBox, QWidget
 
-from soundboard.ui.kit.volpresets import VolumePresetsButton
-from soundboard.ui.kit.panelcontrols import VolumeControl
+from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
+from soundboard.ui.kit.panels.panelcontrols import VolumeControl
 
 
 def test_volume_popup_made_on_first_open_with_its_device_and_value(qapp):

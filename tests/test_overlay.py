@@ -6,8 +6,8 @@ import pytest
 from conftest import process_events
 from soundboard.control import winkeys
 from soundboard.sounds.library import Config, SoundMeta
-from soundboard.features.sounds import overlay as ovl
-from soundboard.features.sounds.overlay import Overlay, OverlaySettings
+from soundboard.features.sounds.overlays import overlay as ovl
+from soundboard.features.sounds.overlays.overlay import Overlay, OverlaySettings
 
 
 class Host:
@@ -493,7 +493,7 @@ def test_a_switch_flipped_elsewhere_repaints(make):
 def test_long_names_show_whole_lines(qapp):
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QFontMetrics, QPainter, QPixmap
-    from soundboard.features.sounds.overlaywindow import OverlayWindow
+    from soundboard.features.sounds.overlays.overlaywindow import OverlayWindow
     pm = QPixmap(200, 200)
     real = QPainter(pm)
     drawn = []

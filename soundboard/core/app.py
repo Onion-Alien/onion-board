@@ -331,10 +331,10 @@ def selftest() -> int:
     from PySide6.QtWidgets import QApplication
     _app = QApplication(sys.argv)   # kept until the checks below have run
     from soundboard.ui.window import mainwindow  # noqa: F401
-    from soundboard.features.setup import setupwizard  # noqa: F401
-    from soundboard.ui.kit import crashdialog  # noqa: F401
+    from soundboard.features.setup.wizard import setupwizard  # noqa: F401
+    from soundboard.ui.kit.dialogs import crashdialog  # noqa: F401
     from soundboard.audio import engine  # noqa: F401
-    from soundboard.ui.kit import theme  # noqa: F401
+    from soundboard.ui.kit.appearance import theme  # noqa: F401
     from soundboard.features.radio import radio  # noqa: F401
     theme.app_icon()
     QMediaPlayer()   # loads the FFmpeg multimedia plugin
@@ -545,7 +545,7 @@ def _selftest_addon_in(path, tmp) -> int:
     import importlib
 
     from soundboard.addons import modules
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     info = modules.install_zip(path, "onion-watch", "triggers", tmp / "modules")
     entry = modules.load_package(info)
 
@@ -748,7 +748,7 @@ def main():
     if i18n.is_rtl():   # Arabic: the whole app mirrored, add-on tabs included
         from PySide6.QtCore import Qt as _Qt
         app.setLayoutDirection(_Qt.LayoutDirection.RightToLeft)
-    from soundboard.ui.kit import theme as _theme
+    from soundboard.ui.kit.appearance import theme as _theme
     i18n.use_fonts(_theme.font_families())
     # same-width digits everywhere, so a number that changes doesn't make its text jump
     from PySide6.QtGui import QFont as _QFont
@@ -756,9 +756,9 @@ def main():
     _font.setFeature(_QFont.Tag("tnum"), 1)
     app.setFont(_font)
     i18n.translate_qt_buttons(app)   # OK, Cancel, Yes… in Qt's own dialogs
-    from soundboard.ui.kit import quietbox
+    from soundboard.ui.kit.dialogs import quietbox
     quietbox.install(app)   # no Windows ding from tips and warnings
-    from soundboard.ui.kit import modals
+    from soundboard.ui.kit.dialogs import modals
     modals.install(app)   # dialogs: no white flash, a click outside closes them
     from soundboard.ui.kit.widgets import install_click_focus
     install_click_focus(app)   # a click leaves no focus ring: that's for the keyboard
@@ -796,9 +796,9 @@ def main():
     same_colours_unfocused(app)
     from soundboard.ui.kit import a11y
     a11y.install(app)   # screen-reader names for icon-only controls, as focus moves
-    from soundboard.ui.kit import numberbox
+    from soundboard.ui.kit.controls import numberbox
     numberbox.install(app)   # a typed number counts without Enter; Enter presses no button
-    from soundboard.ui.kit import theme
+    from soundboard.ui.kit.appearance import theme
     app.setWindowIcon(theme.app_icon())   # every window, and the taskbar button
 
     from soundboard.core import reset

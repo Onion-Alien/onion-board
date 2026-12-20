@@ -30,11 +30,13 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea, QSlider, QVBoxLayout, QWidget)
 
 from soundboard.audio import appaudio
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from soundboard.core import trash, usage
 from soundboard.sounds import library
 from soundboard.i18n import _
-from soundboard.ui.kit import a11y, appstate, icons, modalframe
+from soundboard.ui.kit import a11y, appstate
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.widgets import InlineNameBox, widget_at
 from soundboard.features.apps.appcapture import METER_MS, AppCapture
 # the cards and their helpers live in approw.py; their names stay importable from here
@@ -46,9 +48,9 @@ from soundboard.features.apps.approw import (APP_CATEGORIES, APP_DRAG_MIME,  # n
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.features.apps.clipeditor import WAVE_H
 from soundboard.features.apps.clipshelf import ClipShelf
-from soundboard.ui.kit.panel import UndoBar, ViewToggle, hint_label
-from soundboard.ui.kit.steps import WAITING, finish
-from soundboard.ui.kit.responsive import FitWidth, settle_layouts
+from soundboard.ui.kit.panels.panel import UndoBar, ViewToggle, hint_label
+from soundboard.ui.kit.layout.steps import WAITING, finish
+from soundboard.ui.kit.layout.responsive import FitWidth, settle_layouts
 from soundboard.features.effects.speedpitch import SpeedPitchButton
 from soundboard.ui.kit.wheelguard import no_wheel
 

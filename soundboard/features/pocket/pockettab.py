@@ -25,9 +25,11 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core import usage
 from soundboard.core import errors
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, icons, theme
-from soundboard.ui.kit.panel import Flow, HoverCard, ShownStack, heading_row, hint_label
-from soundboard.ui.kit.layouts import take_out, widgets_of
+from soundboard.ui.kit import busy
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.panels.panel import Flow, HoverCard, ShownStack, heading_row, hint_label
+from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 from soundboard.ui.window.taboff import TabOff
 
 if TYPE_CHECKING:
@@ -369,7 +371,7 @@ class PocketTab(TabOff):
         """Uninstall Onion Pocket, after asking: its server stops and the tab offers to
         get it again."""
         from soundboard.addons import modules
-        from soundboard.ui.kit import modalframe
+        from soundboard.ui.kit.dialogs import modalframe
         info, _a = self._running()
         if info is None:
             return

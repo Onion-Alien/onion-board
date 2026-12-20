@@ -1,4 +1,4 @@
-"""Computer voices to download (speech/voicecatalog.py, features/voice/computervoices.py) and
+"""Computer voices to download (speech/voicecatalog.py, features/voice/speech/computervoices.py) and
 the licence filter that picks them (scripts/buildtools/make_piper_voices.py)."""
 import hashlib
 import importlib.util
@@ -160,8 +160,8 @@ def test_a_downloaded_voice_reads_through_the_reader(app_dir, monkeypatch):
 # ---------------------------------------------------------------- the card and window
 def _panel(qapp, app_dir, monkeypatch, addon: bool):
     from soundboard.speech.aivoice import AiVoiceController
-    from soundboard.features.voice import computervoices as cv
-    from soundboard.features.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.speech import computervoices as cv
+    from soundboard.features.voice.ai.aivoicepanel import AiVoicePanel
     from soundboard.voicefx import VoiceChain
     monkeypatch.setattr(cv, "can_read", lambda m, engine="piper": addon and m is not None)
     voices = vc.parse({"voices": [_entry(), _entry(key="de_DE-thorsten-medium",
@@ -256,7 +256,7 @@ def test_download_gives_a_card_that_picks_the_voice(qapp, app_dir, monkeypatch):
     ("de-DE", False, "Deutsch"), ("en", False, "English"), ("en-GB", True, "British English"),
     ("nl-NL", True, "Nederlands (Nederland)"), ("pt-BR", True, "Português (Brasil)")])
 def test_languages_are_named_in_their_own_words(qapp, code, regions, want):
-    from soundboard.features.voice.computervoices import language_label
+    from soundboard.features.voice.speech.computervoices import language_label
     assert language_label(code, regions) == want
 
 
@@ -386,7 +386,7 @@ def test_the_reader_takes_a_bin_for_a_kokoro_voice(tmp_path, monkeypatch):
 
 
 def test_an_add_on_from_before_kokoro_says_to_update(qapp, app_dir, monkeypatch):
-    from soundboard.features.voice import computervoices as cv
+    from soundboard.features.voice.speech import computervoices as cv
     p = _panel(qapp, app_dir, monkeypatch, addon=True)
     monkeypatch.setattr(cv, "can_read", lambda m, engine="piper": engine == "piper")
     (k,) = vc.parse(_kokoro(), "kokoro")

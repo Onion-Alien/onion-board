@@ -24,7 +24,7 @@ from ringfeeder import RingFeeder
 from soundboard.mic import directmic as dm
 from soundboard.ui.kit import toast
 from soundboard.win import systools
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 
 TASKKILL = systools.tool("taskkill")   # Windows' own, by its full path
 _REAL_ELEVATED = dm._elevated   # (before the conftest guard replaces it)
@@ -6937,7 +6937,7 @@ def test_two_mics_with_one_name_get_the_effect_on_the_one_picked(monkeypatch):
 
 
 def test_a_second_copys_tile_keeps_its_number():
-    from soundboard.features.setup.wizardkit import _split_name
+    from soundboard.features.setup.wizard.wizardkit import _split_name
     assert _split_name("Microphone (HD Audio Device) #2") == ("HD Audio Device #2",
                                                               "Microphone")
     assert _split_name("Microphone (HD Audio Device)") == ("HD Audio Device", "Microphone")

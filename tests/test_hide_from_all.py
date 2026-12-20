@@ -9,7 +9,7 @@ from soundboard.sounds import library
 from soundboard.i18n import _
 from soundboard.sounds.library import Config, SoundMeta
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
-from soundboard.ui.kit import modalframe
+from soundboard.ui.kit.dialogs import modalframe
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def _add_pack(w):
 
 def _pick(w, monkeypatch, text):
     """Right-click the Packs tab and pick `text` from its Advanced menu."""
-    from soundboard.features.sounds import categorycontrol
+    from soundboard.features.sounds.library import categorycontrol
 
     class Shown(QMenu):   # Qt's own exec can't be patched on the class
         def exec(self, *a):

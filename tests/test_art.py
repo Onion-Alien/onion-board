@@ -1,10 +1,10 @@
-"""Optional artwork (ui/kit/art.py): pictures are used when present, emoji / painted icons
+"""Optional artwork (ui/kit/visuals/art.py): pictures are used when present, emoji / painted icons
 when not, and the Voice tab shows the picture of whoever's talking for you."""
 import pytest
 from PySide6.QtGui import QColor, QImage
 
 from soundboard.speech import tts
-from soundboard.ui.kit import art
+from soundboard.ui.kit.visuals import art
 
 
 def _png(folder, key, w=300, h=200):
@@ -48,7 +48,7 @@ def test_picture_is_cropped_square_with_round_corners(qapp, art_dir):
 def test_tab_icon_accepts_a_picture(qapp, art_dir):
     from PySide6.QtWidgets import QTabWidget, QWidget
 
-    from soundboard.ui.kit import icons
+    from soundboard.ui.kit.visuals import icons
     _png(art_dir, "voice-robot")
     tabs = QTabWidget()
     tabs.addTab(QWidget(), "")

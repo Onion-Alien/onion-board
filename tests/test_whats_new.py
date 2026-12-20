@@ -1,4 +1,4 @@
-"""What's new after an update (features/setup/whatsnew.py) and the privacy settings surviving an
+"""What's new after an update (whatsnew.py) and the privacy settings surviving an
 older version (library.Config: privacy.json). The real MainWindow, offscreen."""
 import json
 
@@ -9,7 +9,7 @@ from soundboard.core import updates
 from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.sounds.library import Config
-from soundboard.features.setup import whatsnew
+from soundboard.features.setup.guides import whatsnew
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
 
@@ -120,7 +120,7 @@ def test_this_version_has_its_notes():
     reused 2.7.0's note showed Twitch and Stream Deck under "What's new in 2.7.3".
     The next release's note may land before its bump (unseen() keeps it back till then)."""
     assert any(n.version == __version__ for n in whatsnew.notes()), (
-        f"no What's new note for {__version__}: add one to features/setup/whatsnew.py recent()")
+        f"no What's new note for {__version__}: see features/setup/guides/whatsnew.py recent()")
     assert not any(updates.newer(n.version) for n in whatsnew.notes()[1:]), (
         "only the newest note may be for a version after this one")
     assert [n.version for n in whatsnew.notes()] == sorted(
@@ -130,7 +130,7 @@ def test_this_version_has_its_notes():
 
 def test_an_update_over_many_versions_stays_short(window):
     dlg = whatsnew.WhatsNewDialog(window, whatsnew.unseen(""), updated=True)
-    from soundboard.ui.kit.modalframe import ModalPoint
+    from soundboard.ui.kit.dialogs.modalframe import ModalPoint
     rows = dlg.findChildren(ModalPoint)   # a point on the shared frame per note
     assert rows == dlg.points and 0 < len(rows) <= whatsnew.MAX_ITEMS
     dlg.close()

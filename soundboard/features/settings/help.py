@@ -7,8 +7,8 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 
 from soundboard.core import usage
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import icons
-from soundboard.ui.kit.wrapbutton import WrapButton
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.controls.wrapbutton import WrapButton
 from soundboard.features.settings import Page, _button_row
 
 
@@ -171,6 +171,6 @@ class HelpPage(Page):
         return card
 
     def _ask_feedback(self):
-        """*Send feedback*: "What would you improve?" (ui/kit/feedbackdialog.py)."""
-        from soundboard.ui.kit import feedbackdialog
+        """*Send feedback*: "What would you improve?" (ui/kit/dialogs/feedbackdialog.py)."""
+        from soundboard.ui.kit.dialogs import feedbackdialog
         self.dlg.feedback_box = feedbackdialog.ask(self.mw.cfg, self.dlg)

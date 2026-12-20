@@ -5,8 +5,8 @@ import gc
 import shiboken6
 from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
 
-from soundboard.ui.kit.layouts import take_out, widgets_of
-from soundboard.ui.kit.panellayouts import Flow
+from soundboard.ui.kit.layout.layouts import take_out, widgets_of
+from soundboard.ui.kit.panels.panellayouts import Flow
 
 ROWS, ROUNDS = 20, 50
 

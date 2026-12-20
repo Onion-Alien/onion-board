@@ -14,9 +14,9 @@ from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.kit.panel import card, fold_button, hint_label
+from soundboard.ui.kit.panels.panel import card, fold_button, hint_label
 from soundboard.ui.kit.widgets import widget_at
-from soundboard.ui.kit.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow

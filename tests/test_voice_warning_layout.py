@@ -3,7 +3,7 @@
 import pytest
 from PySide6.QtCore import QPoint
 
-from soundboard.ui.kit import theme
+from soundboard.ui.kit.appearance import theme
 from test_voicepanel import panel  # noqa: F401
 
 

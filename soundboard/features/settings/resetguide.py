@@ -10,10 +10,12 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFrame, QH
                                QVBoxLayout, QWidget)
 
 from soundboard.core import reset, trash
-from soundboard.ui.kit import fit, icons, modalframe
-from soundboard.ui.kit.panel import hint_label, icon_label
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.panels.panel import hint_label, icon_label
 from soundboard.i18n import _
-from soundboard.features.setup.wizardkit import SMALL_W, aligned, framed, indent, rich
+from soundboard.features.setup.wizard.wizardkit import SMALL_W, aligned, framed, indent, rich
 
 # (part, what it does) in the order the guide lists them
 OPTIONS = [

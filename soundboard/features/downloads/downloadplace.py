@@ -9,8 +9,8 @@ from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QRect, QVariantAnimatio
 from PySide6.QtWidgets import QFrame, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
-from soundboard.ui.kit import responsive
+from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.layout import responsive
 from soundboard.features.downloads.downloadbits import CARD_GAP, CARD_MARGIN, CARD_W, PILL_BAR_W
 
 if TYPE_CHECKING:

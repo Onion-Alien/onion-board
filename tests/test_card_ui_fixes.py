@@ -94,7 +94,7 @@ def test_help_cards_open_right_of_the_rail_inside_the_window(window, qapp, monke
 
 @pytest.mark.parametrize("page", ["radio_page", "triggers"])
 def test_tab_help_is_a_dismissible_mascot_popup(window, qapp, monkeypatch, page):  # noqa: F811
-    from soundboard.ui.kit.modalframe import MASCOT, mascot_pixmap
+    from soundboard.ui.kit.dialogs.modalframe import MASCOT, mascot_pixmap
     from soundboard.ui.kit.tabhelp import tab_card
 
     target = getattr(window, page)
@@ -124,7 +124,7 @@ def test_tab_help_is_a_dismissible_mascot_popup(window, qapp, monkeypatch, page)
 
 
 def test_every_tab_card_has_a_few_points_with_real_icons(qapp):
-    from soundboard.ui.kit.iconshapes import SHAPES
+    from soundboard.ui.kit.visuals.iconshapes import SHAPES
     from soundboard.ui.kit.tabhelp import tab_card
     from soundboard.ui.rail.tabinfo import TAB_KEYS
 
@@ -246,7 +246,7 @@ def test_every_live_controls_popup_gets_the_themes_background(window, qapp):  # 
 def test_delete_for_good_asks_on_the_card_with_a_red_verb(qapp, app_dir, monkeypatch):
     """Recently deleted → Delete for good was a plain Yes / No box: now the shared card,
     its button saying what it does in the danger style; Cancel deletes nothing."""
-    from soundboard.ui.kit import modalframe
+    from soundboard.ui.kit.dialogs import modalframe
     gone, asked = [], []
 
     class Bin(_OneInTheBin):
@@ -281,8 +281,9 @@ def test_closing_during_a_download_asks_on_the_card(window, monkeypatch, modal_a
 
 
 def test_both_pick_a_picture_popups_show_bun_with_a_picture(qapp):
-    from soundboard.ui.kit.modalframe import ModalFrame, MASCOT, mascot_pixmap
-    from soundboard.features.voice import voicepics, voiceservers
+    from soundboard.ui.kit.dialogs.modalframe import ModalFrame, MASCOT, mascot_pixmap
+    from soundboard.features.voice.presets import voicepics
+    from soundboard.features.voice.addons import voiceservers
 
     for dlg in (voicepics.PicturePicker(None), voiceservers.PicturePicker(None, "")):
         label = dlg.findChild(ModalFrame).mascot

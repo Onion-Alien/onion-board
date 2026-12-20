@@ -3,7 +3,7 @@ import pytest
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 from PySide6.QtTest import QTest
 
-from soundboard.ui.window import fitcontrol
+from soundboard.ui.window.appearance import fitcontrol
 from soundboard.ui.rail.tabinfo import TAB_KEYS
 from test_mainwindow import window  # noqa: F401
 
@@ -85,7 +85,7 @@ def test_a_voice_switch_paints_the_voice_tab_once(window, monkeypatch):  # noqa:
     """A voice going on or off fits the Voice tab before it paints: through
     a zero timer the fit came after Qt's paint, so the whole tab was drawn twice (the
     half-done layout, then the fitted one), the window's longest freeze on a voice switch."""
-    from soundboard.features.voice.voicetiles import VoiceTile
+    from soundboard.features.voice.presets.voicetiles import VoiceTile
     w, v = window, window.voice
     monkeypatch.setattr(v, "problem", lambda: "")
     w.resize(1400, 900)

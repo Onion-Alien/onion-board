@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QPushButton
 from test_mainwindow import window  # noqa: F401
 
 from soundboard import i18n
-from soundboard.ui.kit.wrapbutton import WrapButton, two_lines
+from soundboard.ui.kit.controls.wrapbutton import WrapButton, two_lines
 
 
 def _about(w, width):

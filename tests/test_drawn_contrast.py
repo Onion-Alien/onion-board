@@ -9,8 +9,8 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QFrame,
                                QVBoxLayout, QWidget)
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
-from soundboard.ui.kit import theme
-from soundboard.features.voice.voicetiles import VoiceTile
+from soundboard.ui.kit.appearance import theme
+from soundboard.features.voice.presets.voicetiles import VoiceTile
 
 NEED = 4.5
 SWITCHES = [("Fireworks", "Cherry Blossom"), ("Cherry Blossom", "Dark"), ("Light", "Swamp"),

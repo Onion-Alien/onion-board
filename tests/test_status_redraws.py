@@ -7,7 +7,7 @@ from PySide6.QtGui import QHideEvent, QPaintEvent, QRegion, QShowEvent
 from PySide6.QtWidgets import QPushButton
 
 from soundboard.control import winkeys
-from soundboard.ui.kit.glow import Glow
+from soundboard.ui.kit.visuals.glow import Glow
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 
@@ -83,7 +83,7 @@ def test_glow_skips_events_it_doesnt_handle_by_their_class(qapp, monkeypatch):
     glow = Glow(btn)
     painted, applied = [], []
     monkeypatch.setattr(glow, "_paint", lambda k: painted.append(k))
-    monkeypatch.setattr("soundboard.ui.kit.glow.QTimer.singleShot",
+    monkeypatch.setattr("soundboard.ui.kit.visuals.glow.QTimer.singleShot",
                         lambda ms, ctx, fn: applied.append(fn))
     assert glow.eventFilter(btn, _Paint(QRegion(QRect(0, 0, 4, 4)))) is False
     assert painted == [] and applied == []
