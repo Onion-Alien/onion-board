@@ -816,7 +816,7 @@ def error_detail(e: BaseException | None) -> list[str]:
     m = re.search(r"\[WinError (\d{1,10})\]", text)
     m2 = re.search(r"\[Errno (\d{1,5})\]", text)
     if isinstance(win, int):
-        out.append(f"err-{win}")
+        out.append(f"err-{win & 0xFFFFFFFF}")   # (some come as negative numbers)
     elif m:
         out.append(f"err-{m.group(1)}")
     elif isinstance(num, int):

@@ -165,3 +165,34 @@ def test_no_effects_leave_a_line_alone():
     x = line()
     assert c._effects(x, RATE) is x
     assert not c._lines.calls
+
+
+def test_a_helper_that_dies_while_connecting_is_no_crash(monkeypatch):
+    """2.15.0: the pipe broke as the helper died, and the error that ended the accept's
+    thread came in as a crash."""
+    import threading
+    crashes = []
+    monkeypatch.setattr(threading, "excepthook", crashes.append)
+    monkeypatch.setattr(linehelper, "START_TIMEOUT_S", 5)
+
+    class Listener:
+        address = "gone"
+
+        def __init__(self, **_k):
+            pass
+
+        def accept(self):
+            raise BrokenPipeError(232, "the pipe is being closed")
+
+        def close(self):
+            pass
+    proc = SimpleNamespace(poll=lambda: 1)
+    killed = []
+    monkeypatch.setattr(linehelper, "Listener", Listener)
+    monkeypatch.setattr(linehelper, "_kill", killed.append)
+    monkeypatch.setattr(linehelper.subprocess, "Popen", lambda *a, **k: proc)
+    monkeypatch.setattr(linehelper, "Client", lambda a: (_ for _ in ()).throw(OSError()))
+    h = linehelper.LineHelper()
+    h._connect()
+    assert crashes == [] and killed == [proc]
+    assert h._conn is None and not h._starting

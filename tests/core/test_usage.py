@@ -1770,6 +1770,8 @@ def test_error_detail_reads_the_numbers_an_error_carries():
     win = OSError(0, "x")
     win.winerror = 10013   # (what Windows sets)
     assert usage.error_detail(win)[1:] == ["err-10013"]
+    win.winerror = 0xC0E90002 - (1 << 32)   # (a policy's block: a negative number)
+    assert usage.error_detail(win)[1:] == ["err-3236495362"]
     from soundboard.online.youtube.ytsites import FetchError
     fetch = FetchError("The site refused it.")
     fetch.kind, fetch.raw = "ExtractorError", "ERROR: [youtube] x: HTTP Error 403: Forbidden"
