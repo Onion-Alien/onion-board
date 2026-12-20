@@ -383,7 +383,7 @@ class UiSampler:
         self._drop.timeout.connect(self._let_go)
         self._drop.start(50)
         self._ui = threading.main_thread().ident
-        root = Path(__file__).resolve().parent.parent
+        root = Path(__file__).resolve().parent.parent.parent
         self._pkg = (str(root / "soundboard"), str(root / "engine"))
         self._stop = threading.Event()
         self._t = threading.Thread(target=self._run, name="perf-sampler", daemon=True)

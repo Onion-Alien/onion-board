@@ -1,4 +1,4 @@
-"""python -m perf: runs Onion Board (and Onion Watch) for real in child processes on
+"""python -m scripts.perf: runs Onion Board (and Onion Watch) for real in child processes on
 throwaway profiles and measures what each scenario costs. See scripts/perf/README.md."""
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from scripts.perf import inputs, link, stats, winproc
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 HERE = Path(__file__).resolve().parent
 SAMPLE_S = 0.25
 CENSUS_EVERY = 4          # thread census every 4th sample (~1 s)
@@ -345,8 +345,8 @@ def board_run(name: str, out: Path, args, tier: dict, hz: float, scenarios: list
     conf_path = out / f"{name}.child.json"
     conf_path.write_text(json.dumps(conf, indent=1), encoding="utf-8")
     env = child_env(profile, f"perf-{os.getpid()}-{name}", args.real_window, args.env)
-    run = Run(name, [sys.executable, "-m", "scripts.perf.child_board", str(conf_path)], env, ROOT, hz,
-              out / "logs" / f"{name}.log", tier["timeout_s"] if name != "soak" else
+    run = Run(name, [sys.executable, "-m", "scripts.perf.child_board", str(conf_path)], env, ROOT,
+              hz, out / "logs" / f"{name}.log", tier["timeout_s"] if name != "soak" else
               args.minutes * 60 + 300, profile)
     return run, run.run()
 
@@ -363,8 +363,8 @@ def watch_run(name: str, out: Path, args, tier: dict, hz: float, src: Path) -> t
     env = child_env(profile, f"perf-{os.getpid()}-{name}", False, args.env)
     env["ONIONWATCH_HOME"] = str(profile / "OnionWatch")
     env["PYTHONPATH"] = os.pathsep.join([str(src), str(ROOT)])
-    run = Run(name, [sys.executable, "-m", "scripts.perf.child_watch", str(conf_path)], env, src, hz,
-              out / "logs" / f"{name}.log", tier["timeout_s"], profile)
+    run = Run(name, [sys.executable, "-m", "scripts.perf.child_watch", str(conf_path)], env, src,
+              hz, out / "logs" / f"{name}.log", tier["timeout_s"], profile)
     return run, run.run()
 
 
@@ -425,7 +425,7 @@ def frozen(exe: Path, out: Path, timeout_s: float = 150) -> dict:
 # ------------------------------------------------------------------ main
 
 def parse_args(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m perf", description=__doc__)
+    ap = argparse.ArgumentParser(prog="python -m scripts.perf", description=__doc__)
     ap.add_argument("--tier", choices=("quick", "full", "tabs", "use", "soak", "frozen"),
                     default="quick")
     ap.add_argument("--out", type=Path, help="folder for the report, profiles and logs "

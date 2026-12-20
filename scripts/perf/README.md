@@ -1,4 +1,4 @@
-# The performance suite (`python -m perf`)
+# The performance suite (`python -m scripts.perf`)
 
 It runs the real Onion Board (and, if you give it an Onion Watch checkout, the
 Triggers add-on and standalone Onion Watch) in a child process, steps it through
@@ -15,11 +15,11 @@ and process readers are tested in `tests/tools/test_perf_metrics.py`.
 From the repo folder:
 
 ```powershell
-.venv\Scripts\python -m perf --tier quick                 # ~1.5 min
-.venv\Scripts\python -m perf --tier quick --watch-src ..\onion-watch   # + Triggers, Onion Watch
-.venv\Scripts\python -m perf --tier full                  # ~3.5 min
-.venv\Scripts\python -m perf --tier soak --minutes 30     # tray idle, for leaks
-.venv\Scripts\python -m perf --tier frozen --app-dir ..\App --watch-exe <path>\OnionWatch.exe
+.venv\Scripts\python -m scripts.perf --tier quick                 # ~1.5 min
+.venv\Scripts\python -m scripts.perf --tier quick --watch-src ..\onion-watch   # + Triggers, Onion Watch
+.venv\Scripts\python -m scripts.perf --tier full                  # ~3.5 min
+.venv\Scripts\python -m scripts.perf --tier soak --minutes 30     # tray idle, for leaks
+.venv\Scripts\python -m scripts.perf --tier frozen --app-dir ..\App --watch-exe <path>\OnionWatch.exe
 ```
 
 Useful flags: `--out DIR` (default: a new folder under `%TEMP%\onionboard-perf`),

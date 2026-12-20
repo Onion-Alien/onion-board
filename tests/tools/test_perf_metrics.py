@@ -1,6 +1,6 @@
 """perf/ (the real-use performance suite): its maths, budgets, report and the Windows
 process readers on this process. Fast and headless; the suite itself runs with
-`python -m perf` (see scripts/perf/README.md)."""
+`python -m scripts.perf` (see scripts/perf/README.md)."""
 import os
 import sys
 
