@@ -13,7 +13,7 @@ A change that's meant to change the sound: `OB_GOLDEN_WRITE=1 pytest -n 0
 tests/engine/test_nativevoice.py` saves the new outputs (then look at what changed in the diff).
 
 No real mic anywhere: test signals, and a thread standing in for the mic effect as in
-test_micpump. Needs the DLL built (scripts/buildtools/build_engine.py); skips elsewhere."""
+test_micpump. Needs the DLL built (tools/buildtools/build_engine.py); skips elsewhere."""
 from __future__ import annotations
 
 import ctypes

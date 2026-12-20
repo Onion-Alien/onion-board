@@ -40,5 +40,5 @@ under which licence.
 
 ## Packing it (developers)
 
-`python scripts/buildtools/make_pocket_tts_zip.py` downloads the pinned model files
+`python tools/buildtools/make_pocket_tts_zip.py` downloads the pinned model files
 from Hugging Face, checks each one's SHA-256 and writes `dist/PocketTts-module.zip`.

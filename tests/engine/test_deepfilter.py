@@ -19,7 +19,7 @@ from test_voicepanel import FakeEngine
 
 F = deepfilter.FRAME
 real_rnnoise = pytest.mark.skipif(
-    not cleanmic.available(), reason="RNNoise not fetched (scripts/buildtools/fetch_rnnoise.py)")
+    not cleanmic.available(), reason="RNNoise not fetched (tools/buildtools/fetch_rnnoise.py)")
 # the real plugin DLL: ONIONBOARD_TEST_DEEPFILTER=<path to the downloaded DLL> (50 MB, not
 # fetched by the tests)
 REAL_DLL = os.environ.get("ONIONBOARD_TEST_DEEPFILTER", "")

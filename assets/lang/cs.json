@@ -3795,7 +3795,7 @@
   "{n} more themes in Settings.": "Další motivy v Nastavení: {n}",
   "Lite mode": "Lehký režim",
   "Use less CPU": "Méně zatěžovat CPU",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor na tomto PC ještě není: stáhni ho tlačítkem Získat Tor (Nastavení > Připojení). Při spuštění ze zdrojového kódu funguje i scripts/buildtools/fetch_tor.py.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor na tomto PC ještě není: stáhni ho tlačítkem Získat Tor (Nastavení > Připojení). Při spuštění ze zdrojového kódu funguje i tools/buildtools/fetch_tor.py.",
   "Another language is downloading. Wait for it to finish.": "Stahuje se jiný jazyk. Počkej, až skončí.",
   "Download {language}?": "Stáhnout {language}?",
   "Downloaded": "Stažené",

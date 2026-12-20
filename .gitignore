@@ -8,9 +8,9 @@ build/
 dist/
 *.spec
 *.egg-info/
-packaging/installer/*.bmp
-packaging/installer/*.png
-packaging/installer/version_info.txt
+tools/packaging/installer/*.bmp
+tools/packaging/installer/*.png
+tools/packaging/installer/version_info.txt
 .pytest_cache/
 .ruff_cache/
 
@@ -70,7 +70,7 @@ TODO*.md
 BUG-REPORT*.md
 *-AUDIT.md
 
-# Tor Expert Bundle, unpacked by scripts/buildtools/fetch_tor.py (never committed)
+# Tor Expert Bundle, unpacked by tools/buildtools/fetch_tor.py (never committed)
 vendor/
 
 # Redistributable CC0 voice backgrounds, with source and license credits.

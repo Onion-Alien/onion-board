@@ -1,4 +1,4 @@
-"""scripts/buildtools/version_info.py: OnionBoard.exe's version resource names the app "Onion
+"""tools/buildtools/version_info.py: OnionBoard.exe's version resource names the app "Onion
 Board" (Windows Firewall's prompt shows it) and carries soundboard's real version."""
 import ast
 import sys
@@ -9,7 +9,7 @@ import pytest
 import soundboard
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
+sys.path.insert(0, str(ROOT / "tools" / "buildtools"))
 import version_info as vi  # noqa: E402
 
 
@@ -48,16 +48,16 @@ def test_version_numbers():
 
 
 def test_build_ps1_uses_it():
-    build = (ROOT / "build.ps1").read_text(encoding="utf-8")
-    assert "scripts\\buildtools\\version_info.py" in build
-    assert "--version-file packaging\\installer\\version_info.txt" in build
+    build = (ROOT / "tools" / "build.ps1").read_text(encoding="utf-8")
+    assert "tools\\buildtools\\version_info.py" in build
+    assert "--version-file tools\\packaging\\installer\\version_info.txt" in build
 
 
 def test_mic_effect_version_is_its_own(tmp_path, monkeypatch):
     """obmic.dll's version resource never takes the app's version: the app tells an
     outdated mic effect by the DLL's bytes, so an app update alone must not change them
     (that asked for the admin repair after every update)."""
-    sys.path.insert(0, str(ROOT / "scripts" / "directmic"))
+    sys.path.insert(0, str(ROOT / "tools" / "directmic"))
     import build_directmic as bd
 
     texts = []

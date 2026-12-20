@@ -1,0 +1,5 @@
+-r requirements-dev.txt
+# the game-voice bench (tools/voicetests/codec_bench.py --real, tools/voicetests/game_capture.py):
+# the real WebRTC audio processing (LiveKit ships it) and RNNoise. Not shipped.
+livekit==1.3.0
+pyrnnoise==0.4.6

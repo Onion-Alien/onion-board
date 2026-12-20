@@ -5,9 +5,9 @@ root=$(git rev-parse --show-toplevel)
 py="$root/.venv/Scripts/python.exe"
 [ -x "$py" ] || py="$root/.venv/bin/python"
 [ -x "$py" ] || py=python
-"$py" "$root/scripts/check_sensitive.py" --staged || {
+"$py" "$root/tools/check_sensitive.py" --staged || {
     echo
-    echo "Commit blocked by scripts/check_sensitive.py (see CONTRIBUTING.md)."
+    echo "Commit blocked by tools/check_sensitive.py (see CONTRIBUTING.md)."
     echo "Fix the lines above, or mark a false positive with a 'sensitive-scan: allow' comment."
     exit 1
 }

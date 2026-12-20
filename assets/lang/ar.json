@@ -4020,7 +4020,7 @@
   "{n} more themes in Settings.": "سمات أخرى في الإعدادات: {n}.",
   "Lite mode": "الوضع الخفيف",
   "Use less CPU": "استخدام معالج أقل",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor غير موجود على هذا الحاسوب بعد: اضغط «احصل على Tor» (الإعدادات > الاتصال) لتنزيله. عند التشغيل من الشيفرة المصدرية، يعمل scripts/buildtools/fetch_tor.py أيضًا.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor غير موجود على هذا الحاسوب بعد: اضغط «احصل على Tor» (الإعدادات > الاتصال) لتنزيله. عند التشغيل من الشيفرة المصدرية، يعمل tools/buildtools/fetch_tor.py أيضًا.",
   "Another language is downloading. Wait for it to finish.": "لغة أخرى قيد التنزيل. انتظر حتى تنتهي.",
   "Download {language}?": "تنزيل {language}؟",
   "Downloaded": "تم تنزيلها",

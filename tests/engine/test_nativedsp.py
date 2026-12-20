@@ -1,6 +1,6 @@
 """The C++ audio maths (engine/native/dsp/obdsp.cpp): the same output as numpy / scipy where they
 have it, block by block, whatever the block sizes, and bad calls refused. Runs where the
-DLL is built (scripts/buildtools/build_dsp.py) and skips elsewhere."""
+DLL is built (tools/buildtools/build_dsp.py) and skips elsewhere."""
 
 import numpy as np
 import pytest

@@ -8,23 +8,25 @@ root in PowerShell unless noted.
 
 ```powershell
 py -3.13 -m venv .venv                 # Python 3.12+ works
-.venv\Scripts\pip install -r requirements.txt -r requirements-dev.txt
+.venv\Scripts\pip install -r tools\requirements\requirements.txt -r tools\requirements\requirements-dev.txt
 git config core.hooksPath .githooks    # secrets check, commit times in UTC (required)
-git config merge.langjson.driver "python scripts/merge_json.py %O %A %B"   # catalogs merge by key (precommit sets it too)
+git config merge.langjson.driver "python tools/merge_json.py %O %A %B"   # catalogs merge by key (precommit sets it too)
 ```
 
-`requirements.txt` and `requirements-dev.txt` list every package with its SHA-256
+`tools\requirements\requirements.txt` and `requirements-dev.txt` beside it list every package with its SHA-256
 hashes, so pip only installs the exact files they name. Don't edit them by hand: change
 the pin in `requirements.in` (the app) or `requirements-dev.in` (the tools), then
 rebuild both (Dependabot does the same for its bumps):
 
 ```powershell
 .venv\Scripts\pip install pip-tools
-.venv\Scripts\pip-compile --allow-unsafe --generate-hashes --strip-extras requirements.in
-.venv\Scripts\pip-compile --allow-unsafe --generate-hashes --strip-extras requirements-dev.in
+cd tools\requirements
+..\..\.venv\Scripts\pip-compile --allow-unsafe --generate-hashes --strip-extras requirements.in
+..\..\.venv\Scripts\pip-compile --allow-unsafe --generate-hashes --strip-extras requirements-dev.in
+cd ..\..
 ```
 
-`scripts\pinbump\requirements.in` works the same way. The GitHub Actions the workflows
+`tools\pinbump\requirements.in` works the same way. The GitHub Actions the workflows
 use are pinned to commit hashes, with the version in a comment; Dependabot bumps both.
 
 Build tools: g++ for the native audio (below) and step 4, Inno Setup only for step 4:
@@ -36,24 +38,24 @@ winget install JRSoftware.InnoSetup    # for OnionBoardSetup.exe
 
 **Every sound plays in the native engine**, so a source run needs it built once (and again
 after a change under `engine\native\engine\` or `engine\native\dsp\`):
-`.venv\Scripts\python scripts\buildtools\build_engine.py` writes `build\engine\obengine.dll`.
+`.venv\Scripts\python tools\buildtools\build_engine.py` writes `build\engine\obengine.dll`.
 Without it the app still opens, says the playback engine is missing, and plays nothing.
-`.venv\Scripts\python scripts\buildtools\build_dsp.py` writes `build\dsp\obdsp.dll`, the
+`.venv\Scripts\python tools\buildtools\build_dsp.py` writes `build\dsp\obdsp.dll`, the
 audio maths every filter and effect runs on (the app needs it: there's no Python stand-in;
 the tests build it themselves when it's missing or older than its C++).
 
 *Straight into my mic* runs from source too once the effect is built:
-`.venv\Scripts\python scripts\directmic\build_directmic.py` writes `build\directmic\obmic.dll`
+`.venv\Scripts\python tools\directmic\build_directmic.py` writes `build\directmic\obmic.dll`
 (g++ on `PATH`, winget's WinLibs folder, or `MINGW_GXX`); `--testhost` also builds
 `testhost.exe` for the tests.
 
 YouTube's player challenge uses Deno, Node or Bun if one is installed; otherwise a
-source run uses the QuickJS the build ships once `.venv\Scripts\python scripts\buildtools\fetch_qjs.py`
+source run uses the QuickJS the build ships once `.venv\Scripts\python tools\buildtools\fetch_qjs.py`
 has put it in `build\qjs\` (pinned release, SHA-256-checked). Without either, yt-dlp
 goes without (fewer YouTube formats).
 
 Clean mic (Settings → Audio) needs RNNoise: a source run finds it once
-`.venv\Scripts\python scripts\buildtools\fetch_rnnoise.py` has put `rnnoise.dll` in
+`.venv\Scripts\python tools\buildtools\fetch_rnnoise.py` has put `rnnoise.dll` in
 `build\rnnoise\` (built with MinGW-w64's gcc from Xiph's pinned source and model, both
 SHA-256-checked; about 30 s the first time). Without it
 its card says Clean mic isn't in this copy, and its tests on the real library are skipped.
@@ -65,9 +67,9 @@ module's `install.bat` or `pip install -r requirements.txt`).
 
 ## 2. Change the code
 
-- Layout: [CODE.md](CODE.md) → *Code layout*. Rules: [CONTRIBUTING.md](../CONTRIBUTING.md)
+- Layout: [CODE.md](CODE.md) → *Code layout*. Rules: [CONTRIBUTING.md](../.github/CONTRIBUTING.md)
   (audio callbacks, UI thread, tests).
-- Anything user-visible gets a changelog line: [changelog.d/README.md](../changelog.d/README.md).
+- Anything user-visible gets a changelog line: [docs/changelog.d/README.md](changelog.d/README.md).
 
 ### The Triggers tab (Onion Watch)
 
@@ -83,14 +85,14 @@ and the download), `features/triggers/triggershost.py` (the host interface the a
 - **It can only import what the built app ships** (it has no pip): the standard
   library, numpy, soxr, PySide6's QtCore / QtGui / QtWidgets, and of scipy only
   `scipy.fft` and `scipy.ndimage` (why: the comment above the PyInstaller call in
-  `build.ps1`; `scipy.special`, which both import, is a four-function stand-in,
-  `scripts/buildtools/rthook_scipy.py`). The app itself never imports scipy; its filters are
+  `tools\build.ps1`; `scipy.special`, which both import, is a four-function stand-in,
+  `tools/buildtools/rthook_scipy.py`). The app itself never imports scipy; its filters are
   `engine/dsp/dsp.py`.
 - **Never drop a part a released Onion Watch lists in its `imports`**: everyone still
   on that version would lose the tab. `RELEASED_WATCH_IMPORTS` in
-  `tests/addons/test_triggers_module.py` fails if `build.ps1` stops shipping one; add each
+  `tests/addons/test_triggers_module.py` fails if `tools\build.ps1` stops shipping one; add each
   new release's list there.
-- **Check a build runs it:** `OnionBoard.exe --selftest-addon <zip>` (`build.ps1` does
+- **Check a build runs it:** `OnionBoard.exe --selftest-addon <zip>` (`tools\build.ps1` does
   it when `ONIONBOARD_ONION_WATCH_ZIP` is set). Before a release, run it on the newest
   *released* Onion Watch zip too, not only one built from its main.
 
@@ -99,11 +101,11 @@ and the download), `features/triggers/triggershost.py` (the host interface the a
 ```powershell
 .venv\Scripts\ruff check .
 .venv\Scripts\python -m pytest -q tests\<area>\test_<module>.py
-.venv\Scripts\python scripts\check_sensitive.py
+.venv\Scripts\python tools\check_sensitive.py
 ```
 
 Or the quick checks (ruff, the sensitive scan, translations, CODE.md) in one go,
-`scripts\precommit.ps1`, before every commit. It runs no tests: push, and CI runs the
+`tools\precommit.ps1`, before every commit. It runs no tests: push, and CI runs the
 test files your change needs. `precommit.ps1 -Tests` runs those same files here, for
 when you need the answer before pushing. Don't run the whole suite (`-All`) locally:
 CI runs it on main after every merge and every night.
@@ -132,7 +134,7 @@ length) and `tests/engine/test_no_python_dsp.py` keeps Python DSP from coming ba
 
 Every `Engine` a test makes plays on the real native playback engine
 (`build\engine\obengine.dll`, with the audio maths' `build\dsp\obdsp.dll`): the first
-test run builds them when they're missing (about 25 s, `scripts\buildtools\build_engine.py`
+test run builds them when they're missing (about 25 s, `tools\buildtools\build_engine.py`
 and `build_dsp.py`, needs MinGW-w64's g++). Its lanes never open
 a real device: a test reads what a lane mixes with `tests/enginemix.py`'s `mix()`.
 
@@ -141,10 +143,10 @@ own. CI's `mic-effect` job runs the first three on a PR that touches the effect:
 
 | Command | What it checks |
 |---|---|
-| `scripts\directmic\build_directmic.py --testhost`, then `pytest tests\engine\test_directmic.py` | the real DLL in `testhost.exe`, loaded the way Windows does; never a real mic or the registry (the DLL tests are skipped until it's built) |
-| `scripts\directmic\check_directmic.py` | the C++ without running it: g++ warnings as errors, GCC's static analyzer, cppcheck (WinLibs ships it). Run it before pushing C++ changes |
-| `scripts\directmic\build_directmic.py --fuzz`, then `scripts\directmic\fuzz_directmic.py [seconds] [workers]` | `fuzzhost.exe` (sanitizer traps on) throws hostile and half-written ring files at the effect; `fuzzhost --lead` replays a late board block by block and checks the effect's lead grows just enough and comes back |
-| `scripts\directmic\sim_directmic.py` | the admin install / uninstall against a fake registry, killed at every write (and the mic helper at every step): the mic must always end up as it started. **Run it after changing the install / uninstall or the ring layout** |
+| `tools\directmic\build_directmic.py --testhost`, then `pytest tests\engine\test_directmic.py` | the real DLL in `testhost.exe`, loaded the way Windows does; never a real mic or the registry (the DLL tests are skipped until it's built) |
+| `tools\directmic\check_directmic.py` | the C++ without running it: g++ warnings as errors, GCC's static analyzer, cppcheck (WinLibs ships it). Run it before pushing C++ changes |
+| `tools\directmic\build_directmic.py --fuzz`, then `tools\directmic\fuzz_directmic.py [seconds] [workers]` | `fuzzhost.exe` (sanitizer traps on) throws hostile and half-written ring files at the effect; `fuzzhost --lead` replays a late board block by block and checks the effect's lead grows just enough and comes back |
+| `tools\directmic\sim_directmic.py` | the admin install / uninstall against a fake registry, killed at every write (and the mic helper at every step): the mic must always end up as it started. **Run it after changing the install / uninstall or the ring layout** |
 
 **Not on Windows?** The suite also runs on Linux and macOS: `tests/offwindows.py`
 stands in for Windows' registry (every key missing) and DLLs (every call fails), so the
@@ -157,7 +159,7 @@ platform) runs as on Windows. CI runs the Linux tests only when asked:
 sudo apt-get install libportaudio2 libsndfile1 libegl1 libxkbcommon0 libgl1 libfontconfig1 libdbus-1-3 \
   libpulse0 libx11-xcb1 libxrandr2
 python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pip install -r tools/requirements/requirements-dev.txt
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest
 ```
 
@@ -168,10 +170,10 @@ changes Windows (the mic effect, the registry) is still checked only on Windows.
 
 To iterate faster, run just the file you touched, e.g.
 `.venv\Scripts\python -m pytest -q tests\engine\test_engine.py`; CI runs the rest.
-`python scripts\pick_tests.py` lists the test files your branch's
+`python tools\pick_tests.py` lists the test files your branch's
 changes need (what a PR runs on CI). The full suite runs on 4 workers (pytest-xdist,
 about 10 minutes on a fast PC); one or two files run in a single process. `-n 2` caps the workers (say, while a
-game is running) and `-n 0` turns them off. You don't need to rebuild to see a change: `scripts\run.bat` runs
+game is running) and `-n 0` turns them off. You don't need to rebuild to see a change: `tools\run.bat` runs
 from source.
 
 Keeping it fast: Windows takes ~2 s to refuse a connection to a closed port, even
@@ -201,48 +203,48 @@ the `modal_answers` fixture: `modal_answers.add("confirm", True).add("ask_text",
 
 ### How heavy is it (the performance suite)
 
-`.venv\Scripts\python -m scripts.perf --tier quick` (~1.5 min) runs the real app in a child
+`.venv\Scripts\python -m tools.perf --tier quick` (~1.5 min) runs the real app in a child
 process on a throwaway profile, offscreen with fake audio devices, steps it through
 idle, tray, imports, plays, previews, tabs, dialogs, the voice changer and a leak
 loop, and writes `report.md`: CPU, RAM, threads, handles, disk writes and audio
 callback lateness per step. `--tier full` is longer, `--watch-src <onion-watch
 checkout>` adds the Triggers add-on and standalone Onion Watch, `--compare
-old\report.json` shows before → after, and over `scripts\perf\budgets.json` it exits 1. It
+old\report.json` shows before → after, and over `tools\perf\budgets.json` it exits 1. It
 isn't part of pytest. Tiers, scenarios and how to read it:
-[scripts/perf/README.md](../scripts/perf/README.md).
+[tools/perf/README.md](../tools/perf/README.md).
 
 ### What voice chat does to the sounds (the bench)
 
-`scripts\voicetests\codec_bench.py` runs sounds through each voice chat's codec, and with
+`tools\voicetests\codec_bench.py` runs sounds through each voice chat's codec, and with
 `--defaults` through its own mic cleanup and voice gate as the game ships it
 (`--list` shows every profile: the games it covers, its settings and whether
-they're measured, sourced or estimated). `scripts\voicetests\dest_fit.py` ranks the
+they're measured, sourced or estimated). `tools\voicetests\dest_fit.py` ranks the
 *Who's listening* modes for each game. The cleanup is the real WebRTC / RNNoise
 code, which lives in a separate environment so the app's stays lean:
 
 ```powershell
 py -3.13 -m venv .venv-bench
-.venv-bench\Scripts\pip install -r requirements-bench.txt
-.venv-bench\Scripts\python scripts\voicetests\codec_bench.py --library --defaults
+.venv-bench\Scripts\pip install -r tools\requirements\requirements-bench.txt
+.venv-bench\Scripts\python tools\voicetests\codec_bench.py --library --defaults
 ```
 
 The real-world checks play test signals into the virtual cable (they need it
 installed, even if you normally send your sounds elsewhere), so they aren't
 headless: mute your mic in the app and stay out of calls that use the cable.
-`scripts\voicetests\game_capture.py` (which device Windows gives a game, its resampling, ducking;
-with no flags it only reports), `scripts\voicetests\steam_voice_roundtrip.py` (Steam's own voice
-codec, one PC, one account), `scripts\voicetests\discord_roundtrip.py` and `scripts\voicetests\game_roundtrip.py` (a
+`tools\voicetests\game_capture.py` (which device Windows gives a game, its resampling, ducking;
+with no flags it only reports), `tools\voicetests\steam_voice_roundtrip.py` (Steam's own voice
+codec, one PC, one account), `tools\voicetests\discord_roundtrip.py` and `tools\voicetests\game_roundtrip.py` (a
 friend records the game on their end). The stacks, their sources and what the
 bench found: [GAME-VOICE.md](GAME-VOICE.md).
 
 **Launching the real app is not headless.** It opens a window, grabs global
-hotkeys and opens audio devices: `scripts\run.bat`, `python -m soundboard`,
+hotkeys and opens audio devices: `tools\run.bat`, `python -m soundboard`,
 `OnionBoard.exe` and the installer all do (agents: ask first, CLAUDE.md).
 
 ## 4. Build the app and the installer
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build.ps1
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
 ```
 
 This produces:
@@ -251,10 +253,10 @@ This produces:
 |---|---|
 | `dist\OnionBoard\OnionBoard.exe` | the one-folder app (PyInstaller), with `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` beside it |
 | `dist\OnionBoardSetup.exe` | the installer (Inno Setup). Skipped with a warning if Inno Setup isn't installed |
-| `dist\com.onionalien.onionboard.streamDeckPlugin` | the Stream Deck plugin (`streamdeck/`), packed by Elgato's CLI through `npx` (`scriptsuildtools\pack_streamdeck.py`, after the installer). Skipped with a warning without Node.js |
+| `dist\com.onionalien.onionboard.streamDeckPlugin` | the Stream Deck plugin (`addons/streamdeck/`), packed by Elgato's CLI through `npx` (`tools\buildtools\pack_streamdeck.py`, after the installer). Skipped with a warning without Node.js |
 
 `-AppDir <dir>` and `-InstallerDir <dir>` also copy those results elsewhere,
-e.g. `build.ps1 -AppDir ..\App -InstallerDir ..\Installer`.
+e.g. `tools\build.ps1 -AppDir ..\App -InstallerDir ..\Installer`.
 
 Rebuilds are incremental: PyInstaller reuses its analysis cache in `build\`.
 `-Clean` starts from scratch (do this for a release, or if a build misbehaves).
@@ -263,52 +265,52 @@ Rebuilds are incremental: PyInstaller reuses its analysis cache in `build\`.
 Tor isn't part of the build: the app downloads it when asked (`soundboard\online\tools\torget.py`,
 which pins the version and SHA-256 and says how to move to a newer Tor; the
 installer's *Private connection (Tor)* box runs `OnionBoard.exe --get-tor`). To try
-Tor mode from source without pressing *Get Tor*, `scripts\buildtools\fetch_tor.py` unpacks the
+Tor mode from source without pressing *Get Tor*, `tools\buildtools\fetch_tor.py` unpacks the
 same files into the gitignored `vendor\tor`.
 
-Build steps, in order: `scripts\buildtools\build_bootloader.ps1` (only when `.venv` has
+Build steps, in order: `tools\buildtools\build_bootloader.ps1` (only when `.venv` has
 PyInstaller's stock bootloader: rebuilds PyInstaller with one compiled here by
 MinGW-w64's gcc, as virus scanners flag the stock one, which is in thousands of
 programs, some of them malware; that build is then `-Clean`. Without gcc this step
 warns and the build falls back to the stock bootloader, so a dev build still works —
 install gcc for a clean release build),
-`scripts\buildtools\version_info.py` (the .exe's version resource),
-`scripts\directmic\build_directmic.py` (the mic effect; the build stops
-if g++ is missing), `scripts\buildtools\build_dsp.py` and `scripts\buildtools\build_engine.py`
-(the audio maths and the playback engine), `scripts\buildtools\fetch_qjs.py` (QuickJS for YouTube, bundled in
-`_internal\qjs\`), `scripts\buildtools\fetch_rnnoise.py` (RNNoise for Clean mic, bundled
-in `_internal\rnnoise\`), `scripts\buildtools\build_michelper.py` (the mic helper `obmichelper.exe`,
+`tools\buildtools\version_info.py` (the .exe's version resource),
+`tools\directmic\build_directmic.py` (the mic effect; the build stops
+if g++ is missing), `tools\buildtools\build_dsp.py` and `tools\buildtools\build_engine.py`
+(the audio maths and the playback engine), `tools\buildtools\fetch_qjs.py` (QuickJS for YouTube, bundled in
+`_internal\qjs\`), `tools\buildtools\fetch_rnnoise.py` (RNNoise for Clean mic, bundled
+in `_internal\rnnoise\`), `tools\buildtools\build_michelper.py` (the mic helper `obmichelper.exe`,
 a `--console` build whose Python archive sits beside the .exe rather than appended to
 it — both to avoid antivirus false positives; it warns, but still builds, on the stock
-bootloader), PyInstaller (bundles `packaging\installer\install-vbcable.ps1` and
+bootloader), PyInstaller (bundles `tools\packaging\installer\install-vbcable.ps1` and
 `assets\onionboard.ico` as data, both at the root of `_internal\`, `obmic.dll` in
 `_internal\directmic\`, `obdsp.dll` in `_internal\dsp\` and `obengine.dll` in `_internal\engine\`),
-`scripts\buildtools\vc_runtime.py` (overwrites any older copy of the C++ runtime, `msvcp140.dll`
+`tools\buildtools\vc_runtime.py` (overwrites any older copy of the C++ runtime, `msvcp140.dll`
 and the rest, with the newest, PySide6's own: an older one from the build PC stops the
 app at start with "The specified procedure could not be found"; it also deletes any
 ICU DLL another program on PATH slipped in, as Qt uses Windows' own; PyInstaller
 itself runs with only Windows' folders on PATH),
-`scripts\buildtools\prune_build.py` (removes the parts of Qt the app never loads — QML, 3D,
+`tools\buildtools\prune_build.py` (removes the parts of Qt the app never loads — QML, 3D,
 charts, the web engine, unused image formats, translations — by walking the DLL import tables,
 sounddevice's PortAudio builds for other systems, and scipy's own OpenBLAS, which the two parts
 of scipy that ship don't use; the build fails if a kept file would lose an import), `OnionBoard.exe --selftest` (the
 trimmed app loads Qt, Multimedia and the audio stack headless, no window
 or device), licence files,
 the add-ons in `addons\` copied into `dist\OnionBoard\modules\` (all but
-`ai-voices`, which has its own release), `scripts\pictures\make_bunny.py` (renders the installer artwork
-`packaging\installer\wizard*.bmp`, gitignored), `scripts\buildtools\installer_dupes.py` (files with the
+`ai-voices`, which has its own release), `tools\pictures\make_bunny.py` (renders the installer artwork
+`tools\packaging\installer\wizard*.bmp`, gitignored), `tools\buildtools\installer_dupes.py` (files with the
 same bytes as another, mostly the mic helper's own Python, go into the installer once;
 every copy still installs where it was), then `ISCC` with `/DAppVersion` taken from
 `soundboard/__init__.py`. Bump `__version__` there for a release.
 
-**When to build.** Not to try a change: `scripts\run.bat` runs from source. Build for a
-release, or to check something only the built app shows: `build.ps1`, `packaging\installer\`
-(including `install-vbcable.ps1`), PyInstaller hooks, `scripts\buildtools\prune_build.py`,
-`scripts\buildtools\vc_runtime.py`, `scripts\pictures\make_bunny.py` or bundled data (then
-`build.ps1 -NoInstaller` and start it once). An existing `dist\` or install is out of
+**When to build.** Not to try a change: `tools\run.bat` runs from source. Build for a
+release, or to check something only the built app shows: `tools\build.ps1`, `tools\packaging\installer\`
+(including `install-vbcable.ps1`), PyInstaller hooks, `tools\buildtools\prune_build.py`,
+`tools\buildtools\vc_runtime.py`, `tools\pictures\make_bunny.py` or bundled data (then
+`tools\build.ps1 -NoInstaller` and start it once). An existing `dist\` or install is out of
 date after any change under `soundboard\`, `engine\`, `main.py`, `assets\`,
-`packaging\installer\` or `addons\` (the build copies the add-ons from there); docs, tests and
-other `scripts\` never need one.
+`tools\packaging\installer\` or `addons\` (the build copies the add-ons from there); docs, tests and
+other `tools\` never need one.
 
 ## 5. Install / reinstall / uninstall
 
@@ -341,7 +343,7 @@ dist\OnionBoardSetup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICAT
   `%APPDATA%\OnionBoard\cable-restart-pending`; the installer then offers
   "Restart now / later" (suppressed by `/NORESTART`), and the setup guide shows a
   Restart button instead of reinstalling until the PC has restarted. Check the
-  state without installing: `powershell -File packaging\installer\install-vbcable.ps1 -Check`
+  state without installing: `powershell -File tools\packaging\installer\install-vbcable.ps1 -Check`
   (0 working, 3010 restart needed, 2 not installed).
 
 Headless uninstall. It first runs `OnionBoard.exe --direct-mic remove`, which puts
@@ -371,7 +373,7 @@ Get-Process OnionBoard -ErrorAction SilentlyContinue      # is it running?
   seek, and a second after each seek where the sound really is (did the audio thread take
   it). The normal log stays as it is; without the variable nothing extra runs. An
   installed copy ignores it unless `ONIONBOARD_DEBUG_FROZEN=1` is set too. Never set it
-  for tests, perf runs or release checks (`scripts/perf/runner.py` clears it).
+  for tests, perf runs or release checks (`tools/perf/runner.py` clears it).
   Code: `soundboard/core/diagnostics/debugrun.py`.
 - Config: `%APPDATA%\OnionBoard\config.json`, with backups `config.json.1`–`.3`.
 - Decoded-audio cache: `%APPDATA%\OnionBoard\cache\` (safe to delete).
@@ -388,7 +390,7 @@ Get-Process OnionBoard -ErrorAction SilentlyContinue      # is it running?
   click with no prompt), so that file only appears once the helper has done something
   (helper: `%ProgramFiles%\Onion Board Mic Helper\`, task `\Onion Board\Mic helper`,
   `schtasks /query /tn "\Onion Board\Mic helper"`; from source it's built by
-  `scripts\buildtools\build_michelper.py` after `build_directmic.py`); the ring shared with the effect is
+  `tools\buildtools\build_michelper.py` after `build_directmic.py`); the ring shared with the effect is
   `%ProgramData%\OnionBoard\MicPlugin\ring2.bin`, and what the set-up changed is noted
   under `HKLM\SOFTWARE\OnionBoard\MicPlugin`. `directmic.status()` says where it
   stands on a mic (missing / other / wiped / outdated / ready).
@@ -401,21 +403,21 @@ Get-Process OnionBoard -ErrorAction SilentlyContinue      # is it running?
 
 1. Section 3 passes. The pre-commit hook re-runs the secrets scan.
 2. Commit, push and open a pull request (main takes changes by PR only). Merge it with
-   `sh scripts/merge_pr.sh N` (why: CLAUDE.md, *Commit times and merging*).
+   `sh tools/merge_pr.sh N` (why: CLAUDE.md, *Commit times and merging*).
 
 CI (`.github/workflows/checks.yml`) runs the secrets scan over the full history,
 gitleaks, ruff and pytest:
 
 - **On a PR**, pytest runs only the test files the change needs
-  (`scripts/pick_tests.py`: tests that import a changed module or name a changed file;
+  (`tools/pick_tests.py`: tests that import a changed module or name a changed file;
   all of them when `conftest.py`, `pyproject.toml`, the requirements, the workflow or a
   hub (`ui/window/mainwindow.py`, `engine.py`, `library.py`, `settings.py`) changes; none for
   a change no test is about, like the changelog), without the slow ones: each test that
-  took a second or more in a full run, listed in `scripts/slow_tests.json`
+  took a second or more in a full run, listed in `tools/slow_tests.json`
   (`pytest --quick` leaves them out). They're a quarter of the tests but over 90% of
   the time, so a PR's run takes minutes instead of a quarter of an hour. Label a PR
   `full-tests` to run them on it too. A newer push cancels the unfinished run.
-  `python scripts/pick_tests.py --refresh-times DIR...` remakes the list (and the job
+  `python tools/pick_tests.py --refresh-times DIR...` remakes the list (and the job
   split) from a few full runs' `times-*` reports.
 - **On main after a merge**, and when the workflow is run by hand on a branch: the
   whole suite, slow tests included.
@@ -431,17 +433,17 @@ gitleaks, ruff and pytest:
    suite sees the change. Still going: wait. Failed or cancelled: fix main, or rerun it
    (`gh run rerun <id>`). `--skip-ci-check` releases anyway with a loud warning: only
    for an urgent fix when CI itself is broken.
-2. **Bump:** `.venv\Scripts\python scripts\release.py X.Y.Z` (bumps `__version__`,
-   moves the `changelog.d/` entries into the CHANGELOG under the version, checks the
+2. **Bump:** `.venv\Scripts\python tools\release.py X.Y.Z` (bumps `__version__`,
+   moves the `docs/changelog.d/` entries into the CHANGELOG under the version, checks the
    translations, refreshes the README's release line, sets the Stream Deck plugin's
    manifest `Version` to `X.Y.Z.0`; `--dry-run` checks only).
-3. **Build** (`build.ps1 -Clean`, section 4) and **install the built installer over
+3. **Build** (`tools\build.ps1 -Clean`, section 4) and **install the built installer over
    your own copy** first: a broken installer reaches everyone who clicks *Update now*.
 4. **Publish** a GitHub Release `vX.Y.Z`, not marked pre-release, with three assets:
    - `OnionBoardSetup.exe`, named exactly that. The README's download button links to
      `releases/latest/download/OnionBoardSetup.exe`, and installed copies update from
      it (`soundboard/core/upkeep/updates.py` installs it only when GitHub lists its SHA-256, and
-     runs it with `/RELAUNCH=1`, see `packaging/installer/OnionBoard.iss`).
+     runs it with `/RELAUNCH=1`, see `tools/packaging/installer/OnionBoard.iss`).
    - The same file again as `OnionBoardSetup-update.exe` (copy it to that name first:
      `gh release upload` with `#name` doesn't rename the file). *Update now* fetches
      this one when a release has it, so the download counts tell updates apart from
@@ -451,12 +453,12 @@ gitleaks, ruff and pytest:
      `releases/latest/download/com.onionalien.onionboard.streamDeckPlugin`.
      Double-clicking it installs the plugin; Stream Deck offers an update only when its
      version goes up, which `release.py` sees to.
-5. Run `python scripts/check_sensitive.py --history` once more before pushing the
+5. Run `python tools/check_sensitive.py --history` once more before pushing the
    release. Never commit build output.
 
 **Or let GitHub build it:** after the bump is merged, `git tag vX.Y.Z <main's sha>` and
 `git push origin vX.Y.Z`. The `release` workflow builds the installer from the tag
-(`build.ps1 -Clean`), scans it and the mic helper on VirusTotal (when the `VT_API_KEY`
+(`tools\build.ps1 -Clean`), scans it and the mic helper on VirusTotal (when the `VT_API_KEY`
 secret is set) and makes a **draft** release with all three assets, the SHA-256 and the scan
 line. Write the headline, install the draft's installer over your own copy, then
 publish. A tag that already has a release is left alone. To try the build without
@@ -466,11 +468,11 @@ run's `release-files` artifact for 3 days.
 
 **Code signing** (SignPath Foundation, free for open-source projects; see the
 [code signing policy](https://onionalien.com/onionboard/code-signing/)): the workflow
-builds the app (`build.ps1 -NoInstaller`), sends Onion Board's own programs
-(`scripts/buildtools/codesign.py collect`: the exe, its named helpers, the mic helper,
+builds the app (`tools\build.ps1 -NoInstaller`), sends Onion Board's own programs
+(`tools/buildtools/codesign.py collect`: the exe, its named helpers, the mic helper,
 `obmic.dll`, `obdsp.dll`, `obengine.dll`) to SignPath, puts the signed ones back (`codesign.py restore`
 also redoes the helpers' `.pkg` copies and the mic helper's manifest), builds the
-installer from them (`build.ps1 -InstallerOnly`) and sends that too. Each request waits
+installer from them (`tools\build.ps1 -InstallerOnly`) and sends that too. Each request waits
 for an approver to approve it on signpath.io. It signs only for a tag and only once the
 `SIGNPATH_API_TOKEN` secret and the `SIGNPATH_ORGANIZATION_ID` and `SIGNPATH_PROJECT_SLUG`
 variables are set (`SIGNPATH_SIGNING_POLICY_SLUG`, default `release-signing`); SignPath's

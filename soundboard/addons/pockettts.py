@@ -10,7 +10,7 @@ holds the add-on's code and the model; modules.install then makes its own Python
 environment (onnxruntime, sentencepiece).
 
 ONIONBOARD_POCKET_TTS_ZIP=<path to a PocketTts-module.zip> uses that file instead of
-GitHub, to try a build before it's released (scripts/buildtools/make_pocket_tts_zip.py
+GitHub, to try a build before it's released (tools/buildtools/make_pocket_tts_zip.py
 makes one). "Get and update add-ons" switched off in Settings > Privacy & security stops
 it (net.FeatureOff).
 """

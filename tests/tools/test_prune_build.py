@@ -1,10 +1,10 @@
-"""scripts/buildtools/prune_build.py: what's cut from the PyInstaller output, on a fake tree
+"""tools/buildtools/prune_build.py: what's cut from the PyInstaller output, on a fake tree
 with a fake import table (no pefile, no real DLLs)."""
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
+sys.path.insert(0, str(ROOT / "tools" / "buildtools"))
 import prune_build as pb  # noqa: E402
 
 # who imports whom, by file name (lower-case), standing in for the PE import table
@@ -146,7 +146,7 @@ def test_the_app_never_imports_a_module_the_build_leaves_out():
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent.parent
     excluded = set(re.findall(r"--exclude-module\s+(\S+)",
-                              (root / "build.ps1").read_text(encoding="utf-8")))
+                              (root / "tools" / "build.ps1").read_text(encoding="utf-8")))
     assert "scipy.signal" in excluded
     bad = []
     for path in [*(root / "engine").rglob("*.py"), *(root / "soundboard").rglob("*.py")]:
@@ -196,7 +196,7 @@ def test_the_scipy_parts_that_ship_work_without_the_ones_left_out():
     import os
     import re
     import subprocess
-    build = (ROOT / "build.ps1").read_text(encoding="utf-8")
+    build = (ROOT / "tools" / "build.ps1").read_text(encoding="utf-8")
     left_out = [m for m in re.findall(r"--exclude-module\s+(\S+)", build) if m.startswith("scipy.")]
     assert {"scipy.special", "scipy.linalg"} <= set(left_out)
     hook = re.search(r"--runtime-hook\s+(\S+)", build).group(1).replace("\\", os.sep)

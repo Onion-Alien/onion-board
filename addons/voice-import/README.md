@@ -42,7 +42,7 @@ for that. Its `.index` file isn't used.
    `%APPDATA%\OnionBoard\ai-voice-models\rvc-…\` and `rvc-voices.json`, apart from the
    AI voices helper's list.
 
-`scripts/buildtools/make_rvc_shared_zip.py` builds `rvc-shared.zip`.
+`tools/buildtools/make_rvc_shared_zip.py` builds `rvc-shared.zip`.
 
 ## Licences
 

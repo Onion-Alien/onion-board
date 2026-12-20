@@ -2,7 +2,7 @@
 // (NaN, Inf, huge, denormal), each buffer ending right at a page nobody may touch, so one
 // sample past the end is a crash. With the fuzz DLL any undefined behaviour is one too.
 // It also checks that bad calls are refused and that state outside the buffers is left
-// alone. scripts/buildtools/fuzz_dsp.py runs it.
+// alone. tools/buildtools/fuzz_dsp.py runs it.
 //
 //   fuzzhost <obdsp_fuzz.dll> <seconds> <seed>         exit 0 = clean
 #define WIN32_LEAN_AND_MEAN

@@ -1,8 +1,8 @@
 """Clean mic: background noise (fans, keyboards, a TV) taken out of your mic.
 
-RNNoise (BSD-3, licenses/RNNoise-BSD-3.txt) does it: a small neural network that keeps
+RNNoise (BSD-3, docs/licenses/RNNoise-BSD-3.txt) does it: a small neural network that keeps
 the voice and drops the rest, 48 kHz, 10 ms at a time, about 5% of one CPU core. Its
-rnnoise.dll comes from scripts/buildtools/fetch_rnnoise.py: build.ps1 bundles it as the
+rnnoise.dll comes from tools/buildtools/fetch_rnnoise.py: build.ps1 bundles it as the
 frozen app's rnnoise folder; a source run finds it where that script leaves it
 (build/rnnoise). Without it Clean mic just isn't offered (`available()`).
 

@@ -3723,7 +3723,7 @@
   "{n} more themes in Settings.": "További témák a Beállításokban: {n}",
   "Lite mode": "Könnyített mód",
   "Use less CPU": "Kevesebb CPU használata",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "A Tor még nincs ezen a gépen: nyomd meg a Tor beszerzése gombot (Beállítások > Kapcsolat) a letöltéséhez. Forráskódból futtatva a scripts/buildtools/fetch_tor.py is működik.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "A Tor még nincs ezen a gépen: nyomd meg a Tor beszerzése gombot (Beállítások > Kapcsolat) a letöltéséhez. Forráskódból futtatva a tools/buildtools/fetch_tor.py is működik.",
   "Another language is downloading. Wait for it to finish.": "Egy másik nyelv töltődik le. Várd meg, amíg végez.",
   "Download {language}?": "Letöltöd: {language}?",
   "Downloaded": "Letöltve",

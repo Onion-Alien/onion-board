@@ -1,7 +1,7 @@
 """Clean mic run by the native mic pump (obengine.cpp's ob_mp_clean*, voicefx.cleanmic's
 Cleaner at 48 kHz in C++) and the pump's quiet mode (ob_mp_quiet*: Python isn't handed each
 block). The C++ is checked against Python's Cleaner on the same input. Needs the engine DLL
-(scripts/buildtools/build_engine.py) and RNNoise (scripts/buildtools/fetch_rnnoise.py) for
+(tools/buildtools/build_engine.py) and RNNoise (tools/buildtools/fetch_rnnoise.py) for
 the network strengths; skips without them."""
 from __future__ import annotations
 

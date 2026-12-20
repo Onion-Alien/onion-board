@@ -7,5 +7,5 @@
 # the radio maps are checked against pinned SHA-384s: never rewrite their line endings
 assets/radio/** -text
 
-# translation catalogs merge by key, not by line (scripts/merge_json.py)
+# translation catalogs merge by key, not by line (tools/merge_json.py)
 assets/lang/*.json merge=langjson

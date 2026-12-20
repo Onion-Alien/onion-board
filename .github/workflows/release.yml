@@ -1,8 +1,8 @@
 name: release
 
 # Builds a release on GitHub's Windows machine instead of the release PC: push the tag
-# (git tag vX.Y.Z <main's sha> && git push origin vX.Y.Z) after scripts/release.py's
-# bump is merged, and this builds the installer from that tag (build.ps1 -Clean),
+# (git tag vX.Y.Z <main's sha> && git push origin vX.Y.Z) after tools/release.py's
+# bump is merged, and this builds the installer from that tag (tools/build.ps1 -Clean),
 # scans it and the mic helper on VirusTotal when the VT_API_KEY secret is set, and
 # makes a DRAFT release with its assets (OnionBoardSetup.exe, the same file as
 # OnionBoardSetup-update.exe and the Stream Deck plugin, docs/DEVELOPING.md "Release"),
@@ -13,7 +13,7 @@ name: release
 # changes this file, or run by hand with no tag (a dry run of any branch), it builds
 # and checks only: no release, no scan.
 # It never sends a usage count: ONIONBOARD_NO_STATS is set for the build, and the
-# built app only ever runs with --selftest (build.ps1).
+# built app only ever runs with --selftest (tools/build.ps1).
 # Code signing (SignPath Foundation's free signing for open-source projects): for a
 # tag, once the SIGNPATH_API_TOKEN secret and the SIGNPATH_ORGANIZATION_ID and
 # SIGNPATH_PROJECT_SLUG variables exist, Onion Board's own programs are signed before
@@ -94,7 +94,7 @@ jobs:
           if [ "v$v" != "$TAG" ]; then
             echo "::error::soundboard/__init__.py says $v but the tag is $TAG"; exit 1
           fi
-      # Node for Elgato's CLI: build.ps1 packs the Stream Deck plugin with it
+      # Node for Elgato's CLI: tools/build.ps1 packs the Stream Deck plugin with it
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
@@ -102,7 +102,7 @@ jobs:
         shell: pwsh
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install --disable-pip-version-check -q --require-hashes -r requirements-dev.txt
+          .venv\Scripts\python -m pip install --disable-pip-version-check -q --require-hashes -r tools/requirements/requirements-dev.txt
           if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
           # The runner image has both. If one goes missing, fetch a pinned release and
           # check its SHA-256 first: g++ builds the mic effect that runs inside Windows'
@@ -124,17 +124,17 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "couldn't unpack MinGW-w64" }
             "$env:RUNNER_TEMP\mingw\mingw64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           }
-      # The app first, then its own programs out to be signed (scripts/buildtools/codesign.py:
+      # The app first, then its own programs out to be signed (tools/buildtools/codesign.py:
       # OnionBoard.exe, its named helpers, the mic helper, the mic effect and the audio
       # maths DLL; never Python's, Qt's or other projects' files), then the installer.
-      - name: Build the app (build.ps1 -Clean -NoInstaller)
+      - name: Build the app (tools/build.ps1 -Clean -NoInstaller)
         shell: pwsh
         run: |
-          ./build.ps1 -Clean -NoInstaller
+          ./tools/build.ps1 -Clean -NoInstaller
           # (SignPath checks every signed file says this version)
           $v = .venv\Scripts\python -c "import soundboard; print(soundboard.__version__)"
           "VERSION=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          .venv\Scripts\python scripts\buildtools\codesign.py collect dist\OnionBoard build\tosign
+          .venv\Scripts\python tools\buildtools\codesign.py collect dist\OnionBoard build\tosign
           if ($LASTEXITCODE -ne 0) { throw "codesign.py collect failed" }
           "Code signing: $(if ($env:SIGN -eq 'true') { 'on' } else { 'off (no tag, or SignPath not set up)' })" |
             Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
@@ -167,7 +167,7 @@ jobs:
         shell: pwsh
         run: |
           $from = if ($env:SIGN -eq 'true') { "build\signed" } else { "build\tosign" }
-          .venv\Scripts\python scripts\buildtools\codesign.py restore $from dist\OnionBoard
+          .venv\Scripts\python tools\buildtools\codesign.py restore $from dist\OnionBoard
           if ($LASTEXITCODE -ne 0) { throw "codesign.py restore failed" }
           if ($env:SIGN -eq 'true') {
             foreach ($f in Get-ChildItem build\tosign -Recurse -File) {
@@ -178,10 +178,10 @@ jobs:
           }
           & dist\OnionBoard\OnionBoard.exe --selftest | Out-Host
           if ($LASTEXITCODE -ne 0) { throw "the app failed its self-test after signing" }
-      - name: Build the installer (build.ps1 -InstallerOnly)
+      - name: Build the installer (tools/build.ps1 -InstallerOnly)
         shell: pwsh
         run: |
-          ./build.ps1 -InstallerOnly
+          ./tools/build.ps1 -InstallerOnly
           if (-not (Test-Path dist\OnionBoardSetup.exe)) { throw "no dist\OnionBoardSetup.exe" }
           if (-not (Test-Path dist\com.onionalien.onionboard.streamDeckPlugin)) {
             throw "no dist\com.onionalien.onionboard.streamDeckPlugin (Node missing?)"
@@ -264,7 +264,7 @@ jobs:
       HAS_VT: ${{ secrets.VT_API_KEY != '' }}
       SHA: ${{ needs.build.outputs.sha }}
     steps:
-      # (for CHANGELOG.md only: nothing from it runs)
+      # (for docs/CHANGELOG.md only: nothing from it runs)
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
         with:
           ref: ${{ env.TAG || github.sha }}
@@ -330,7 +330,7 @@ jobs:
         run: |
           v="${TAG#v}"
           # this version's CHANGELOG section, without its heading
-          section=$(awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} /^## / {if (on) exit} on' CHANGELOG.md)
+          section=$(awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} /^## / {if (on) exit} on' docs/CHANGELOG.md)
           if [ -n "$CLEAN" ]; then
             vt="Virus scan: [VirusTotal scan](https://www.virustotal.com/gui/file/$SHA) ($CLEAN of $TOTAL engines clean)"
           else
@@ -350,7 +350,7 @@ jobs:
 
           Stream Deck: [the Onion Board plugin](https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/com.onionalien.onionboard.streamDeckPlugin). Double-click it to install, then turn on Settings → Remote → *Remote control*.
 
-          The whole list is in the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md).
+          The whole list is in the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/CHANGELOG.md).
 
           SHA-256 (OnionBoardSetup.exe): \`$SHA\`
           $vt

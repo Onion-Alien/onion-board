@@ -91,7 +91,7 @@ Needs torch + torchaudio and a [beatrice-trainer] checkout (with its LFS weights
 set BEATRICE_TRAINER=path\to\beatrice-trainer
 python tools\export_model.py --out path\to\model          # stream.onnx (16 s), speaker.onnx, voices.npz
 python tools\export_model.py --out path\to\model --frames 4   # stream4.onnx (4 s, Use less CPU)
-python ..\..\scripts\buildtools\make_ai_voices_zip.py --model path\to\model
+python ..\..\tools\buildtools\make_ai_voices_zip.py --model path\to\model
 ```
 
 `export_model.py --checkpoint my.pt.gz` exports a model you trained yourself with

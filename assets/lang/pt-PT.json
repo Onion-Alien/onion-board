@@ -3700,7 +3700,7 @@
   "{n} more themes in Settings.": "Mais {n} temas nas Definições.",
   "Lite mode": "Modo leve",
   "Use less CPU": "Usar menos CPU",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "O Tor ainda não está neste PC: carrega em Obter o Tor (Definições > Ligação) para o transferir. A partir do código-fonte, o scripts/buildtools/fetch_tor.py também funciona.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "O Tor ainda não está neste PC: carrega em Obter o Tor (Definições > Ligação) para o transferir. A partir do código-fonte, o tools/buildtools/fetch_tor.py também funciona.",
   "Another language is downloading. Wait for it to finish.": "Outro idioma está a ser transferido. Espera que termine.",
   "Download {language}?": "Transferir {language}?",
   "Downloaded": "Transferidos",

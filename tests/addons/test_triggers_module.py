@@ -270,7 +270,7 @@ RELEASED_WATCH_IMPORTS = {
 def test_the_build_ships_what_every_released_onion_watch_imports():
     from pathlib import Path
     import re
-    build = (Path(__file__).resolve().parent.parent.parent / "build.ps1").read_text(
+    build = (Path(__file__).resolve().parent.parent.parent / "tools" / "build.ps1").read_text(
         encoding="utf-8")
     hidden = set(re.findall(r"--hidden-import\s+(\S+)", build))
     excluded = set(re.findall(r"--exclude-module\s+(\S+)", build))

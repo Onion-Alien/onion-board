@@ -1,4 +1,4 @@
-"""scripts/check_sensitive.py: full-history scans stream blobs in bounded batches."""
+"""tools/check_sensitive.py: full-history scans stream blobs in bounded batches."""
 from __future__ import annotations
 
 import importlib.util
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 def _load():
     spec = importlib.util.spec_from_file_location("check_sensitive",
-                                                  ROOT / "scripts" / "check_sensitive.py")
+                                                  ROOT / "tools" / "check_sensitive.py")
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

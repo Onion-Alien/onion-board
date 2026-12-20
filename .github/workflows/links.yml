@@ -33,4 +33,5 @@ jobs:
             --root-dir ${{ github.workspace }}/site
             --exclude "youtube\.com|youtu\.be|reddit\.com|(^|\.)x\.com|twitter\.com|tiktok\.com|discord\.(com|gg)|virustotal\.com|epicgames\.com|localhost|127\.0\.0\.1"
             --exclude "^file://.*/(releases|issues)(/|$)"
-            README.md CONTRIBUTING.md SECURITY.md "docs/**/*.md" "site/**/*.html"
+            --exclude-path docs/CHANGELOG.md --exclude-path docs/licenses
+            README.md .github/CONTRIBUTING.md SECURITY.md "docs/**/*.md" "site/**/*.html"

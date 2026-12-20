@@ -818,7 +818,7 @@ The rules above are Onion Board's take on what the big design systems agree on n
    keyboard choice, Escape, save/cancel semantics and long labels. Inspect High
    Contrast/Retro 98 when colours or custom painting change.
 5. **Validate and deliver.** Translate user-visible changes in every catalog, run
-   `scripts\precommit.ps1` on the changed scope, and show the reviewed pictures.
+   `tools\precommit.ps1` on the changed scope, and show the reviewed pictures.
    Add behavioural regression checks for reported defects, not tests that merely
    repeat styling code. Follow the normal PR/CI/local UTC merge loop.
 6. **Keep the contract current.** Update this file when adding an approved reusable pattern;

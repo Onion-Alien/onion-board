@@ -3723,7 +3723,7 @@
   "{n} more themes in Settings.": "{n} teemaa lisää Asetuksissa.",
   "Lite mode": "Kevyt tila",
   "Use less CPU": "Käytä vähemmän suoritinta",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Toria ei ole vielä tällä PC:llä: lataa se painamalla Hae Tor (Asetukset > Yhteys). Lähdekoodista ajettaessa myös scripts/buildtools/fetch_tor.py toimii.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Toria ei ole vielä tällä PC:llä: lataa se painamalla Hae Tor (Asetukset > Yhteys). Lähdekoodista ajettaessa myös tools/buildtools/fetch_tor.py toimii.",
   "Another language is downloading. Wait for it to finish.": "Toinen kieli latautuu. Odota, että se valmistuu.",
   "Download {language}?": "Ladataanko kieli {language}?",
   "Downloaded": "Ladatut",

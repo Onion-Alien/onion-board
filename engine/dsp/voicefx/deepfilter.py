@@ -1,6 +1,6 @@
 """Clean mic's Strong: DeepFilterNet, an optional download.
 
-DeepFilterNet (MIT or Apache-2.0, licenses/DeepFilterNet-MIT.txt) takes out nearly
+DeepFilterNet (MIT or Apache-2.0, docs/licenses/DeepFilterNet-MIT.txt) takes out nearly
 everything but a voice, 48 kHz, 10 ms at a time. Its Windows build is upstream's LADSPA
 plugin DLL (~50 MB, the model inside it), so it isn't in the app or its installer:
 `download()` fetches that one pinned file from DeepFilterNet's own GitHub release and

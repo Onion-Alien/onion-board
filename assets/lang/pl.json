@@ -3795,7 +3795,7 @@
   "{n} more themes in Settings.": "W Ustawieniach jest jeszcze {n} motywów.",
   "Lite mode": "Tryb lekki",
   "Use less CPU": "Mniej obciążaj CPU",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tora nie ma jeszcze na tym komputerze: naciśnij Pobierz Tora (Ustawienia > Połączenie), by go pobrać. Przy uruchamianiu ze źródeł działa też scripts/buildtools/fetch_tor.py.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tora nie ma jeszcze na tym komputerze: naciśnij Pobierz Tora (Ustawienia > Połączenie), by go pobrać. Przy uruchamianiu ze źródeł działa też tools/buildtools/fetch_tor.py.",
   "Another language is downloading. Wait for it to finish.": "Pobiera się inny język. Poczekaj, aż skończy.",
   "Download {language}?": "Pobrać: {language}?",
   "Downloaded": "Pobrane",

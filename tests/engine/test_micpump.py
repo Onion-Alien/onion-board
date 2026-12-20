@@ -3,7 +3,7 @@ path of micring.DirectMicStream and enginenative's MicPumpLink).
 
 No real mic and no real mic effect anywhere: a thread here stands in for the effect,
 publishing clean mic into a ring file in a temp folder, as test_directmic does. Needs the
-DLL built (scripts/buildtools/build_engine.py); skips elsewhere."""
+DLL built (tools/buildtools/build_engine.py); skips elsewhere."""
 from __future__ import annotations
 
 import logging

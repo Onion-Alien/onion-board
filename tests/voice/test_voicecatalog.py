@@ -1,6 +1,6 @@
 """Computer voices to download (speech/voices/voicecatalog.py,
 features/voice/speech/computervoices.py) and the licence filter that picks them
-(scripts/buildtools/make_piper_voices.py)."""
+(tools/buildtools/make_piper_voices.py)."""
 import hashlib
 import importlib.util
 import io
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _builder():
     spec = importlib.util.spec_from_file_location(
-        "make_piper_voices", ROOT / "scripts" / "buildtools" / "make_piper_voices.py")
+        "make_piper_voices", ROOT / "tools" / "buildtools" / "make_piper_voices.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

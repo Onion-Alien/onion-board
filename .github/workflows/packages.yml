@@ -14,7 +14,7 @@ on:
     - cron: "7 8 * * 1"   # Mondays 08:07 UTC
   workflow_dispatch:
   pull_request:
-    paths: [".github/workflows/packages.yml", "packaging/chocolatey/**"]
+    paths: [".github/workflows/packages.yml", "tools/packaging/chocolatey/**"]
 
 permissions:
   contents: read
@@ -105,7 +105,7 @@ jobs:
           if ($code -eq "200") { "Chocolatey: already has $env:V" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY; exit 0 }
           # the repo's package with this release's version, download and checksum
           $pkg = Join-Path $env:RUNNER_TEMP onion-board
-          Copy-Item -Recurse packaging\chocolatey\onion-board $pkg
+          Copy-Item -Recurse tools\packaging\chocolatey\onion-board $pkg
           $n = Join-Path $pkg onion-board.nuspec
           (Get-Content -Raw $n) -replace '<version>[^<]+</version>', "<version>$env:V</version>" `
             -replace 'releases/tag/v[^<]+', "releases/tag/$env:TAG" | Set-Content -NoNewline $n

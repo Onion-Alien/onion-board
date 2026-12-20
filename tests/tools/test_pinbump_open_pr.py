@@ -1,11 +1,11 @@
-"""The weekly pin bumps' PR step (scripts/pinbump/open_pr.py)."""
+"""The weekly pin bumps' PR step (tools/pinbump/open_pr.py)."""
 from __future__ import annotations
 
 import importlib
 import json
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parent.parent.parent / "scripts" / "pinbump"
+SCRIPTS = Path(__file__).resolve().parent.parent.parent / "tools" / "pinbump"
 
 
 def test_a_pin_edited_on_windows_is_committed_with_lf(tmp_path, monkeypatch):

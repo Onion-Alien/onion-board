@@ -109,7 +109,7 @@ def test_nothing_running_is_nothing_to_quit(instance):
 
 def test_uninstaller_closes_the_board_before_it_counts():
     from pathlib import Path
-    iss = (Path(__file__).resolve().parents[2] / "packaging" / "installer"
+    iss = (Path(__file__).resolve().parents[2] / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
     unins = iss[iss.index("procedure CurUninstallStepChanged("):]
     unins = unins[:unins.index("\nend;")]
@@ -121,7 +121,7 @@ def test_uninstaller_spares_its_own_first_half():
     """BoardProcesses ends what runs from {app}: unins000.exe is there too, waiting for
     the uninstall's second half, and ending it made the uninstall return -1."""
     from pathlib import Path
-    iss = (Path(__file__).resolve().parents[2] / "packaging" / "installer"
+    iss = (Path(__file__).resolve().parents[2] / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
     procs = iss[iss.index("function BoardProcesses(Kill: Boolean): Integer;\nvar"):]
     procs = procs[:procs.index("\nend;")]

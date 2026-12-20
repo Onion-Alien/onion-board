@@ -1,14 +1,14 @@
 # CLAUDE.md
 
 Guidance for AI coding agents (Claude Code, Codex, Copilot, etc.) working in this repo.
-Humans: [CONTRIBUTING.md](CONTRIBUTING.md).
+Humans: [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ## This repo is public
 
 Everything written here (code, comments, docs, tests, commit messages, PR text) is
 published. The rules for everyone (no secrets, no personal data, no app-data files, no
 unlicensed audio or binaries, new network calls in `SECURITY.md`, loopback locked) are
-[CONTRIBUTING.md *Rules that aren't negotiable*](CONTRIBUTING.md#rules-that-arent-negotiable).
+[CONTRIBUTING.md *Rules that aren't negotiable*](.github/CONTRIBUTING.md#rules-that-arent-negotiable).
 On top of those, for agents:
 
 - **The maintainer's working notes stay out of the repo.** Plans, roadmaps, to-do
@@ -25,7 +25,7 @@ On top of those, for agents:
 - **Never put Claude session links** (`claude.ai/code/session_…`) or
   `Claude-Session:` trailers in commits, PRs or comments. Strip any your tooling
   adds; `Co-Authored-By` is fine.
-- Run `python scripts/check_sensitive.py` (part of `scripts\precommit.ps1`) and fix what
+- Run `python tools/check_sensitive.py` (part of `tools\precommit.ps1`) and fix what
   it reports. Don't add `# sensitive-scan: allow` to silence it without telling the user why.
 
 ## Working in a fork or clone
@@ -45,14 +45,14 @@ a user can see (labels, buttons, tooltips, dialogs, toasts, errors) does all of 
 1. Wrap it: `_("…")` / `ngettext("…", "…", n)` from `soundboard.i18n`. Whole sentences with
    `{placeholders}`: never an f-string, `+`, or an English word passed into a
    placeholder ("{what}" = "sounds" can't be translated).
-2. `python scripts/checks/i18n_extract.py --update`: adds the new texts (empty) to every
+2. `python tools/checks/i18n_extract.py --update`: adds the new texts (empty) to every
    catalog and drops the unused ones.
 3. Translate every text you added or changed into **every** catalog: plain, short,
    friendly words for gamers, the same words the catalog already uses (and Onion Watch
    uses, for shared things), every `{placeholder}`, `<b>…</b>`, `&amp;` and line break
    kept, and the language's number of plural forms (`i18n.FORMS`). Lots of text: one
    subagent per language.
-4. `scripts\precommit.ps1` checks that no text is missing.
+4. `tools\precommit.ps1` checks that no text is missing.
 
 What not to wrap, plurals and per-language notes: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
@@ -77,8 +77,8 @@ and Light as the reference look.
 - Edit files with UTF-8-safe tools. Windows PowerShell 5.1 `Get-Content`/`Set-Content`
   mangles UTF-8 (this codebase uses symbols like ⚙ ⏺ 🐰 in strings).
 - Code layout is the table in [docs/CODE.md](docs/CODE.md); keep it current when adding modules.
-- A change's changelog lines go in a new `changelog.d/<branch-name>.md`, never in
-  `CHANGELOG.md` ([changelog.d/README.md](changelog.d/README.md)).
+- A change's changelog lines go in a new `docs/changelog.d/<branch-name>.md`, never in
+  `docs/CHANGELOG.md` ([docs/changelog.d/README.md](docs/changelog.d/README.md)).
 
 ## Commit times and merging
 
@@ -88,12 +88,12 @@ repo says where the author lives. The enforcement:
 - `git config core.hooksPath .githooks` (required) turns on the hooks: `post-commit` and
   `post-merge` re-stamp new commits in UTC, and `pre-push` refuses anything that isn't.
 - CI's *Commit times in UTC* step fails a PR (and main) that has any.
-- **Merge only with `sh scripts/merge_pr.sh N [--delete-branch]`**: it checks CI is
+- **Merge only with `sh tools/merge_pr.sh N [--delete-branch]`**: it checks CI is
   green, makes the merge commit here in UTC and pushes it to main. Never GitHub's merge
   (the `gh` merge command, the API's merge call, the Merge button) or *Update branch*:
   GitHub writes those commits in your local time zone, and no hook can touch them.
 - Bring main into a branch with a local `git merge origin/main` (the hook stamps it).
-- A branch whose commits aren't UTC: `sh scripts/checks/utc_fix.sh`, then
+- A branch whose commits aren't UTC: `sh tools/checks/utc_fix.sh`, then
   `git push --force-with-lease`.
 - The same goes for anything else that records where you are: never write your time
   zone, locale, city or machine names into commits, PR text or files.

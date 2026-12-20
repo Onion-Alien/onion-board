@@ -89,7 +89,7 @@ def download(on_line=print) -> int:
 # ---------------------------------------------------------------- RVC
 RVC_SHARED = HERE / "rvc-shared"
 # ContentVec (MIT, lengyue233/content-vec-best), FCPE (MIT, torchfcpe 0.0.4) and RVC's
-# model code (MIT, RVC-Project), packed by scripts/buildtools/make_rvc_shared_zip.py
+# model code (MIT, RVC-Project), packed by tools/buildtools/make_rvc_shared_zip.py
 RVC_URL = ("https://github.com/Onion-Alien/onion-board/releases/download/rvc-voices/"
            "rvc-shared.zip")
 RVC_SHA = "44b44817f263d1b83ad3818c90f45814095bedd6cfda7d4f4d1caeb9e5822851"

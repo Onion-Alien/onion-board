@@ -430,7 +430,7 @@ def _is_implicit_shortcut(path: Path) -> bool:
 
 
 def shortcut_folders() -> list[Path]:
-    """Where the installer, scripts/install.ps1 and Windows taskbar pins/groups put
+    """Where the installer, tools/install.ps1 and Windows taskbar pins/groups put
     "Onion Board.lnk"."""
     if sys.platform != "win32":
         return []

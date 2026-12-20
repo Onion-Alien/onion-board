@@ -269,7 +269,7 @@ def test_a_badge_picture_in_the_art_folder_is_used(qapp, tmp_path, monkeypatch):
 def test_prepare_art_knows_every_badge():
     import importlib.util
     from pathlib import Path
-    script = Path(__file__).resolve().parents[2] / "scripts" / "pictures" / "prepare_art.py"
+    script = Path(__file__).resolve().parents[2] / "tools" / "pictures" / "prepare_art.py"
     spec = importlib.util.spec_from_file_location("prepare_art", script)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

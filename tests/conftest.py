@@ -112,7 +112,7 @@ if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
     sounddevice.OutputStream = _SilentOutputStream
 
 # Every Engine a test makes plays on the real native engine (build/engine/obengine.dll:
-# scripts/buildtools/build_engine.py; pytest_configure builds it when it's missing). Its
+# tools/buildtools/build_engine.py; pytest_configure builds it when it's missing). Its
 # lanes never reach a real device: one opened for an output plays on miniaudio's null
 # device, and tests read what a lane mixes by pulling it (tests/enginemix.py).
 from engine.playback import nativeengine as _nativeengine  # noqa: E402
@@ -216,7 +216,7 @@ def _build_the_engine():
                                    for f in sources):
             continue
         try:
-            subprocess.run([sys.executable, str(ROOT / "scripts" / "buildtools" / name)],
+            subprocess.run([sys.executable, str(ROOT / "tools" / "buildtools" / name)],
                            cwd=ROOT, timeout=300, check=True)
         except (OSError, subprocess.SubprocessError) as e:
             print(f"\ncan't build {built.name} ({e}): tests that play sound fail")
@@ -227,7 +227,7 @@ def _build_the_engine():
     if nativedsp.LIB is None:
         import pytest
         raise pytest.UsageError(f"{nativedsp.NAME} didn't build or load: run "
-                                "scripts/buildtools/build_dsp.py (needs g++) and look at its error")
+                                "tools/buildtools/build_dsp.py (needs g++) and look at its error")
 
 
 def pytest_configure(config):
@@ -247,12 +247,12 @@ def pytest_configure(config):
 
 def pytest_addoption(parser):
     parser.addoption("--quick", action="store_true",
-                     help="leave out the slow tests (scripts/slow_tests.json): a pull "
+                     help="leave out the slow tests (tools/slow_tests.json): a pull "
                           "request's CI run; main's run after the merge has them all")
 
 
 def pytest_collection_modifyitems(config, items):
-    """`--quick` leaves out the tests scripts/slow_tests.json lists (scripts/pick_tests.py).
+    """`--quick` leaves out the tests tools/slow_tests.json lists (tools/pick_tests.py).
     The `fonts` tests go last: a font they load stays in Qt's caches for the rest of
     the process (taking it out again doesn't undo it), so the tests after them
     measured other text (a tick 2 px off level, a window too tall for 800x600) and
@@ -261,7 +261,7 @@ def pytest_collection_modifyitems(config, items):
     `-m "not windows"` is what runs elsewhere)."""
     if config.getoption("quick"):
         import json
-        slow = json.loads((ROOT / "scripts" / "slow_tests.json").read_text(encoding="utf-8"))
+        slow = json.loads((ROOT / "tools" / "slow_tests.json").read_text(encoding="utf-8"))
         left_out = [item for item in items if item.nodeid in slow]
         if left_out:
             config.hook.pytest_deselected(items=left_out)

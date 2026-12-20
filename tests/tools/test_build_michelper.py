@@ -1,10 +1,10 @@
-"""scripts/buildtools/build_michelper.py: telling PyInstaller's stock bootloader from one compiled
+"""tools/buildtools/build_michelper.py: telling PyInstaller's stock bootloader from one compiled
 here, on fake bootloader files (no PyInstaller build)."""
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "scripts" / "buildtools"))
+sys.path.insert(0, str(ROOT / "tools" / "buildtools"))
 import build_michelper as bm  # noqa: E402
 
 
@@ -36,10 +36,10 @@ def test_the_shipped_helper_is_listed_after_the_runtime_clean_up():
     """vc_runtime.py overwrites older C++ runtime DLLs anywhere under _internal, the
     bundled helper's too: build.ps1 must list the helper's files again after it, or the
     shipped build never matches its manifest and the helper is never set up."""
-    text = (ROOT / "build.ps1").read_text(encoding="utf-8")
+    text = (ROOT / "tools" / "build.ps1").read_text(encoding="utf-8")
     assert "write_manifest" in text
     assert text.index("write_manifest") > text.index(
-        r"scripts\buildtools\vc_runtime.py dist\OnionBoard")
+        r"tools\buildtools\vc_runtime.py dist\OnionBoard")
 
 
 def test_the_probe_lists_modules_that_need_what_the_helper_leaves_out(tmp_path):

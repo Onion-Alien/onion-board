@@ -7,7 +7,7 @@ from engine.dsp.voicefx import cleanmic
 from test_voicepanel import FakeEngine
 
 real = pytest.mark.skipif(not cleanmic.available(),
-                          reason="RNNoise not fetched (scripts/buildtools/fetch_rnnoise.py)")
+                          reason="RNNoise not fetched (tools/buildtools/fetch_rnnoise.py)")
 
 
 class FakeCleaner:

@@ -55,14 +55,14 @@ single count or store request from a test run to find out (see *Check* below).
 The name **Onion Board** and the onion logo aren't covered by the license: a fork needs
 its own name and icon ([README *Free, and it stays free*](../README.md#license)).
 
-- The icon and art: `assets/onionboard.ico` (made by `scripts/pictures/make_icon.py`),
+- The icon and art: `assets/onionboard.ico` (made by `tools/pictures/make_icon.py`),
   `assets/art/`, the mascot pictures, the installer art, `site/favicon.*`.
 - The visible name: the app's own text and the language files (`assets/lang/`), the
   window title, the README and the site.
-- `packaging/installer/OnionBoard.iss`: give it a **new `AppId`** (otherwise it installs over and
+- `tools/packaging/installer/OnionBoard.iss`: give it a **new `AppId`** (otherwise it installs over and
   uninstalls Onion Board), and new publisher and support URLs.
-- `streamdeck/com.onionalien.onionboard.sdPlugin`: the Stream Deck plugin ID.
-- `pyproject.toml` URLs and `packaging/` (winget, Chocolatey) manifests.
+- `addons/streamdeck/com.onionalien.onionboard.sdPlugin`: the Stream Deck plugin ID.
+- `pyproject.toml` URLs and `tools/packaging/` (winget, Chocolatey) manifests.
 
 ## 6. The website and release pipeline
 
@@ -70,7 +70,7 @@ its own name and icon ([README *Free, and it stays free*](../README.md#license))
   and the canonical links in each page name our address.
 - `site/google*.html` and the key `.txt` file in `site/` verify **our** site with Google
   and Bing: delete them.
-- `.github/workflows/release.yml` and `scripts/release.py` publish to the repo they run
+- `.github/workflows/release.yml` and `tools/release.py` publish to the repo they run
   in, which is fine, but check the release notes text they write.
 
 ## Check

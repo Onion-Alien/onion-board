@@ -29,7 +29,7 @@ In scope, for example:
   lists (`ENDPOINTS` in `soundboard/control/api/remote.py`).
 - The phone remote's server (Onion Pocket, off by default) answering without its key,
   from outside the local network, or doing more than the actions it lists.
-- The installer or `packaging/installer/install-vbcable.ps1` running something that isn't what it
+- The installer or `tools/packaging/installer/install-vbcable.ps1` running something that isn't what it
   claims to be (e.g. the VB-Cable signature check being bypassable).
 - Crafted audio / video files that cause code execution, not just a failed import.
 - *Straight into my mic* (how sounds reach others by default; see [below](#what-straight-into-my-mic-changes-on-your-pc)):
@@ -100,7 +100,7 @@ normal looks like when auditing it:
 | FFmpeg is missing or won't start when the app starts (checked behind the loading screen by running `ffmpeg -version` on this PC; the download starts once the window is up and shows on a bar with *Stop*), and not in Offline mode, Low data mode, with this switch off or after *Don't ask again*; or you press *Fix it*, *Get FFmpeg* or *Reinstall* (the bar, or Settings → Data & quality; pressing it while this switch is off switches it back on) | first `winget` (Microsoft's package source, then the FFmpeg build it points to; it goes direct, not through the app's proxy or Tor, so it's skipped when Connection is set to either); if that's missing or doesn't work, `github.com` → GitHub's release download server (`release-assets.githubusercontent.com`), then `www.gyan.dev` (the FFmpeg builder's own site) | winget installs `Gyan.FFmpeg.Essentials` (about 100 MB): a plain install, then `--force`, then `winget uninstall` and a fresh install while it still won't start. Otherwise the app downloads a pinned essentials build's zip (`ffmpeg-9.1-essentials_build.zip`, about 115 MB) through the app's connection setting, up to 3 tries on each site, checks it against the SHA-256 pinned in `soundboard/online/tools/ffmpegget.py` (a file that doesn't match is deleted, never unpacked) and keeps only `ffmpeg.exe`, `ffprobe.exe` and the licence, in `%APPDATA%\OnionBoard\ffmpeg\bin` | `ffmpeg_download` |
 | You install the virtual cable (only if you choose to: sounds go straight into your mic by default, so its box in the installer is unticked; also the setup guide's and Setup tab's *Install the free virtual cable* button) | `vb-audio.com` | downloads VB-Cable; the installer's signature is checked before it runs | `setup_downloads` (not the installer's box) |
 | You press *Get Tor* / *Update Tor* (Settings → Connection), or tick *Private connection (Tor)* in the installer (unticked by default) | `dist.torproject.org`, or `archive.torproject.org` once dist no longer has this version (through your proxy if *Connection* is set to one; when updating, through the Tor that's already there if Tor is picked) | downloads the Tor Project's Tor Expert Bundle for Windows (about 22 MB), checks it against the SHA-256 pinned in `soundboard/online/tools/torget.py` (taken from the release's GPG-signed checksum list; a download that doesn't match is thrown away) and unpacks only `tor.exe`, `lyrebird.exe`, `pt_config.json` and their licence texts into `%APPDATA%\OnionBoard\tor\bin\`. The app doesn't ship Tor. Where Tor is blocked, this download often is too | `tor_download` |
-| Install from source (`scripts/install.ps1`) | PyPI, and `winget` if you accept installing Python | the app's `requirements.txt` | — |
+| Install from source (`tools/install.ps1`) | PyPI, and `winget` if you accept installing Python | the app's `tools/requirements/requirements.txt` | — |
 | You install a module (its Install button, its `install.bat`, or the installer's *live voice* box) | PyPI, via `pip`, plus whatever the module fetches | that module's `requirements.txt`; *live-voice* downloads a Whisper speech model from Hugging Face (via `faster-whisper`), and picking a different model in the Voice tab downloads that one the first time it starts. Each time live voice starts, `faster-whisper` also asks `huggingface.co` whether the model has changed (no audio or text is sent) | `addons` (pip); `voices` (the speech model) |
 | You install or repair live voice or AI voices (Voice tab, or the installer's *live voice* box) and this PC has no Python 3.12, 3.13 or 3.14 of its own (or the one it was set up with is gone) | `api.nuget.org` (python.org's own `python` package) | downloads Python 3.14.10 (about 15 MB) through the app's connection setting, checks it against the SHA-256 pinned in `soundboard/online/tools/pyget.py` (a file that doesn't match is deleted, never unpacked) and unpacks it into that add-on's own `.python` folder. Nothing is installed on the PC; it goes when the add-on does | `addons` |
 | You click *Add Onion Watch to this tab* on the Triggers tab | `api.github.com` | asks for the Onion Watch project's latest release (version number, release page, the first lines of its notes, and its add-on zip's download link and SHA-256) | `addons` |
@@ -724,7 +724,7 @@ closed, DNS through Tor, loopback stays direct), with Tor's SOCKS port on
 `127.0.0.1` as the proxy. Off by default. The app doesn't ship Tor: it's only
 on your PC once you press *Get Tor* or tick *Private connection (Tor)* in the
 installer (see *Get Tor* in the table above); a source checkout can also use
-`scripts/buildtools/fetch_tor.py`. Uninstalling leaves it in `%APPDATA%\OnionBoard\tor\bin\`
+`tools/buildtools/fetch_tor.py`. Uninstalling leaves it in `%APPDATA%\OnionBoard\tor\bin\`
 with your settings; delete that folder to remove it.
 
 | When | Where | Why |
@@ -845,7 +845,7 @@ goes online.
   late, the effect crossfades back to the plain mic. Since others can write the file,
   the effect trusts nothing in it: a damaged, cut-short or tampered file (even one
   that makes reading it fault) gets the plain mic passed through, never a crash of
-  Windows' audio engine. `scripts/directmic/fuzz_directmic.py` tests this.
+  Windows' audio engine. `tools/directmic/fuzz_directmic.py` tests this.
 - **Taking it off**: uninstalling Onion Board runs `--direct-mic remove`, which (through
   the mic helper, or else after Windows' prompt, and only if the effect or the helper
   is there at all) does what `--direct-mic uninstall` (as admin) does: put every mic's
@@ -868,7 +868,7 @@ goes online.
   same admin step that removes Onion Pocket's firewall rule, which every uninstall
   does on a PC that has one).
 - **The virtual cable**, the fallback, is VB-Audio's own signed driver: installed by
-  `packaging/installer/install-vbcable.ps1` only when you ask, and removed by VB-Audio's own
+  `tools/packaging/installer/install-vbcable.ps1` only when you ask, and removed by VB-Audio's own
   uninstaller (Setup tab → *Remove the virtual cable*, or the uninstaller's question),
   both after Windows' admin prompt.
 

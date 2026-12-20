@@ -3732,7 +3732,7 @@
   "{n} more themes in Settings.": "{n} pang theme sa Settings.",
   "Lite mode": "Lite mode",
   "Use less CPU": "Gumamit ng mas kaunting CPU",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Wala pa ang Tor sa PC na ito: pindutin ang Kunin ang Tor (Settings > Connection) para i-download ito. Kapag mula sa source, gumagana rin ang scripts/buildtools/fetch_tor.py.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Wala pa ang Tor sa PC na ito: pindutin ang Kunin ang Tor (Settings > Connection) para i-download ito. Kapag mula sa source, gumagana rin ang tools/buildtools/fetch_tor.py.",
   "Another language is downloading. Wait for it to finish.": "May ibang wikang dina-download. Hintaying matapos ito.",
   "Download {language}?": "I-download ang {language}?",
   "Downloaded": "Na-download na",

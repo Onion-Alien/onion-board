@@ -60,7 +60,7 @@ Versions before links packs skip such an entry.
 ## Checking a pack (maintainers)
 
 ```
-python scripts/checks/check_pack.py pack.zip --id short-name --name "Pack name" --tag pack-short-name --about "..." --author "..." --preview "Sound one" --preview "Sound two" ...
+python tools/checks/check_pack.py pack.zip --id short-name --name "Pack name" --tag pack-short-name --about "..." --author "..." --preview "Sound one" --preview "Sound two" ...
 gh release create pack-short-name pack.zip short-name-preview.zip --prerelease --title "Pack name (free sound pack)"
 ```
 

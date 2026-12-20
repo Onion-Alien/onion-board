@@ -1,6 +1,6 @@
 """The quick setup's mic test, its last result: "pass" (the level bar heard them) or
 "fail", and when (UTC), under HKCU\\Software\\OnionBoard. Only the uninstaller reads it,
-for its feedback form's address (packaging/installer/OnionBoard.iss, FormDetails), which the
+for its feedback form's address (tools/packaging/installer/OnionBoard.iss, FormDetails), which the
 user's browser opens on their Yes; nothing is sent unless they submit the form."""
 from __future__ import annotations
 

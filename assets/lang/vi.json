@@ -3660,7 +3660,7 @@
   "{n} more themes in Settings.": "Còn {n} chủ đề khác trong Cài đặt.",
   "Lite mode": "Chế độ nhẹ",
   "Use less CPU": "Dùng ít CPU hơn",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor chưa có trên PC này: hãy bấm Tải Tor (Cài đặt > Kết nối) để tải về. Khi chạy từ mã nguồn, scripts/buildtools/fetch_tor.py cũng dùng được.",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor chưa có trên PC này: hãy bấm Tải Tor (Cài đặt > Kết nối) để tải về. Khi chạy từ mã nguồn, tools/buildtools/fetch_tor.py cũng dùng được.",
   "Another language is downloading. Wait for it to finish.": "Đang tải một ngôn ngữ khác. Chờ nó xong nhé.",
   "Download {language}?": "Tải {language}?",
   "Downloaded": "Đã tải",

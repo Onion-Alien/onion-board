@@ -4,7 +4,7 @@ counted or sent.
 An invite link opens onionalien.com/invite/?from=<name>, whose download button hands out the
 installer as `OnionBoardSetup-from-<name>.exe`. The installer reads the name back out of
 its own file name and, on a new install, leaves it in `invited-by` beside the settings
-for the first start to greet them with (packaging/installer/OnionBoard.iss, InviteName).
+for the first start to greet them with (tools/packaging/installer/OnionBoard.iss, InviteName).
 """
 from __future__ import annotations
 

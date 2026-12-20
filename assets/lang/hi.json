@@ -3732,7 +3732,7 @@
   "{n} more themes in Settings.": "सेटिंग्स में {n} और थीम।",
   "Lite mode": "लाइट मोड",
   "Use less CPU": "कम CPU इस्तेमाल करें",
-  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, scripts/buildtools/fetch_tor.py also works.": "Tor अभी इस PC पर नहीं है: डाउनलोड करने के लिए Tor पाएँ (सेटिंग्स > कनेक्शन) दबाएँ। सोर्स से चलाने पर scripts/buildtools/fetch_tor.py भी काम करता है।",
+  "Tor isn't on this PC yet: press Get Tor (Settings > Connection) to download it. From source, tools/buildtools/fetch_tor.py also works.": "Tor अभी इस PC पर नहीं है: डाउनलोड करने के लिए Tor पाएँ (सेटिंग्स > कनेक्शन) दबाएँ। सोर्स से चलाने पर tools/buildtools/fetch_tor.py भी काम करता है।",
   "Another language is downloading. Wait for it to finish.": "दूसरी भाषा डाउनलोड हो रही है। उसके खत्म होने तक रुकें।",
   "Download {language}?": "{language} डाउनलोड करें?",
   "Downloaded": "डाउनलोड हो चुकी",

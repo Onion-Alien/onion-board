@@ -169,7 +169,7 @@ def test_a_debug_run_logs_what_the_app_holds_in_ram(logs, monkeypatch, qapp):
 
 
 def test_the_perf_runner_never_starts_a_debug_run(tmp_path, monkeypatch):
-    from scripts.perf import runner
+    from tools.perf import runner
     monkeypatch.setenv("ONIONBOARD_DEBUG", "1")
     monkeypatch.setenv("ONIONBOARD_DEBUG_FROZEN", "1")
     env = runner.child_env(tmp_path, "perf", False, {})
