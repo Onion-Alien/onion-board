@@ -1,6 +1,6 @@
 """The Voice tab's AI voices card: pick a character and talk.
 
-The add-on (modules/ai-voices) does the converting in its own process; this card
+The add-on (addons/ai-voices) does the converting in its own process; this card
 installs it, starts and stops it (soundboard.speech.ai.aivoice) and shows how it's
 doing. It looks and works as the voice changer's card: the same big ON/OFF switch
 next to its name, the same picture cards (or list) under chips: All (a heading per kind),

@@ -1,6 +1,6 @@
 """Translation models and voices for Speak another language (the "translation" add-ons).
 
-Each language is an add-on (modules/translate-xx/module.json) that names one
+Each language is an add-on (addons/translate-xx/module.json) that names one
 model package: an Argos Translate `.argosmodel` zip with a CTranslate2 model and a
 SentencePiece tokenizer. Nothing is fetched until the user presses Download for
 that language. Then:

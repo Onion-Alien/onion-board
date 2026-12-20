@@ -38,7 +38,7 @@ from soundboard.sounds import library
 
 log = logging.getLogger(__name__)
 
-ADDON_ID = "voice-import"           # the converter add-on (modules/voice-import)
+ADDON_ID = "voice-import"           # the converter add-on (addons/voice-import)
 AI_VOICES_ID = "ai-voices"
 MIN_AI_VOICES = (0, 6, 0)           # the first AI voices add-on that runs imported voices
 FILE_NAME = "ai-voice-imports.json"

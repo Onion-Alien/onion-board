@@ -63,7 +63,7 @@ def local_zip() -> Path | None:
 
 def addon_dir() -> Path:
     """Where it's installed: %APPDATA%\\OnionBoard\\modules. It never ships with the app,
-    and the copy in the source tree's modules/ (no model) isn't one."""
+    and the copy in the source tree's addons/ (no model) isn't one."""
     return library.APP_DIR / "modules"
 
 

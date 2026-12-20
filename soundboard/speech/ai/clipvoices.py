@@ -1,5 +1,5 @@
 """Voice from a clip: your clips (a voice each) and saying a sound in one of them through
-the clip-voices add-on (modules/clip-voices, soundboard/addons/clipaddon.py).
+the clip-voices add-on (addons/clip-voices, soundboard/addons/clipaddon.py).
 
     clip:    %APPDATA%\\OnionBoard\\clip-voices\\<id>.wav   (mono, 16-bit, up to 30 s)
     list:    %APPDATA%\\OnionBoard\\clip-voices\\clips.json  (name, when, "owned")

@@ -96,7 +96,7 @@ and the download), `features/triggers/triggershost.py` (the host interface the a
 
 ```powershell
 .venv\Scripts\ruff check .
-.venv\Scripts\python -m pytest -q tests\test_<module>.py
+.venv\Scripts\python -m pytest -q tests\<area>\test_<module>.py
 .venv\Scripts\python scripts\check_sensitive.py
 ```
 
@@ -105,6 +105,15 @@ Or the quick checks (ruff, the sensitive scan, translations, CODE.md) in one go,
 test files your change needs. `precommit.ps1 -Tests` runs those same files here, for
 when you need the answer before pushing. Don't run the whole suite (`-All`) locally:
 CI runs it on main after every merge and every night.
+
+The tests sit in a folder for the part of the app they check (`tests/engine/`, `tests/ui/`,
+`tests/core/`, `tests/online/`, `tests/library/`, `tests/voice/`, ... one `test_<module>.py`
+per module or feature, file names unique across the folders). A new test goes in the folder
+of the part it checks. What the tests share stays at the top of `tests/`: `conftest.py`, the
+helper modules (`enginemix.py`, `offwindows.py`, ...) and `golden/`. `conftest.py` puts each
+of those folders on `sys.path` after the repo root, so a test can still `import` another
+test or helper by its bare name, and a folder named like a real package (`tests/engine/`,
+`tests/site/`) never stands in for it. A test file dropped straight into `tests/` runs too.
 
 The tests are fully headless: `tests/conftest.py` forces Qt's `offscreen`
 platform and a separate single-instance name, and never touches the real
@@ -190,7 +199,7 @@ the `modal_answers` fixture: `modal_answers.add("confirm", True).add("ask_text",
 
 ### How heavy is it (the performance suite)
 
-`.venv\Scripts\python -m perf --tier quick` (~1.5 min) runs the real app in a child
+`.venv\Scripts\python -m scripts.perf --tier quick` (~1.5 min) runs the real app in a child
 process on a throwaway profile, offscreen with fake audio devices, steps it through
 idle, tray, imports, plays, previews, tabs, dialogs, the voice changer and a leak
 loop, and writes `report.md`: CPU, RAM, threads, handles, disk writes and audio
@@ -198,7 +207,7 @@ callback lateness per step. `--tier full` is longer, `--watch-src <onion-watch
 checkout>` adds the Triggers add-on and standalone Onion Watch, `--compare
 old\report.json` shows before → after, and over `scripts\perf\budgets.json` it exits 1. It
 isn't part of pytest. Tiers, scenarios and how to read it:
-[scripts/perf/README.md](../perf/README.md).
+[scripts/perf/README.md](../scripts/perf/README.md).
 
 ### What voice chat does to the sounds (the bench)
 
@@ -283,9 +292,9 @@ sounddevice's PortAudio builds for other systems; the build fails if a kept file
 an import), `OnionBoard.exe --selftest` (the
 trimmed app loads Qt, Multimedia and the audio stack headless, no window
 or device), licence files,
-the add-ons in `modules\` copied into `dist\OnionBoard\modules\` (all but
+the add-ons in `addons\` copied into `dist\OnionBoard\modules\` (all but
 `ai-voices`, which has its own release), `scripts\pictures\make_bunny.py` (renders the installer artwork
-`installer\wizard*.bmp`, gitignored), `scripts\buildtools\installer_dupes.py` (files with the
+`packaging\installer\wizard*.bmp`, gitignored), `scripts\buildtools\installer_dupes.py` (files with the
 same bytes as another, mostly the mic helper's own Python, go into the installer once;
 every copy still installs where it was), then `ISCC` with `/DAppVersion` taken from
 `soundboard/__init__.py`. Bump `__version__` there for a release.
@@ -296,7 +305,7 @@ release, or to check something only the built app shows: `build.ps1`, `packaging
 `scripts\buildtools\vc_runtime.py`, `scripts\pictures\make_bunny.py` or bundled data (then
 `build.ps1 -NoInstaller` and start it once). An existing `dist\` or install is out of
 date after any change under `soundboard\`, `engine\`, `main.py`, `assets\`,
-`packaging\installer\` or `modules\` (the build copies the add-ons from there); docs, tests and
+`packaging\installer\` or `addons\` (the build copies the add-ons from there); docs, tests and
 other `scripts\` never need one.
 
 ## 5. Install / reinstall / uninstall

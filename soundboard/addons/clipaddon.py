@@ -6,7 +6,7 @@ The same path as AI voices (aiaddon.py): nothing runs until *Get voice from a cl
 pressed; the zip (the add-on's code and pack.json) comes only from the project's own
 github.com/…/releases/download/ link, over HTTPS, and is kept only if it matches the
 SHA-256 GitHub lists for it. Its install then fetches the voice model (~820 MB) from
-the same release in chunks, each checked against pack.json (modules/clip-voices).
+the same release in chunks, each checked against pack.json (addons/clip-voices).
 
 ONIONBOARD_CLIP_VOICES_ZIP=<path to a ClipVoices-module.zip> uses that file instead of
 GitHub (scripts/buildtools/make_clip_voices_zip.py makes one). "Get and update add-ons"

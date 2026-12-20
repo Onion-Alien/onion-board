@@ -19,7 +19,7 @@ Then, before every PR:
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\precommit.ps1
-.venv\Scripts\python -m pytest tests\test_<module>.py
+.venv\Scripts\python -m pytest tests\<area>\test_<module>.py
 ```
 
 `precommit.ps1` runs ruff, the sensitive scan, the translation check and the

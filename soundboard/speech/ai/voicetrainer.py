@@ -1,5 +1,5 @@
 """My trained voices: train an AI voice of your own from your clips (the voice-trainer
-add-on, modules/voice-trainer), then run it live like the other AI voices.
+add-on, addons/voice-trainer), then run it live like the other AI voices.
 
 What lives here, apart from the UI (features/voice/trainvoice*.py):
 
