@@ -1754,7 +1754,7 @@ def test_a_vague_failure_says_its_type_place_and_number_never_its_words():
     the number it carried, never the message (a title, a path, a link)."""
     try:
         exec(compile("def f():\n    raise OSError(22, 'D:/private/secret.mp3')\nf()",
-                     "D:\\private\\soundboard\\online\\ytfetch.py", "exec"), {})
+                     "D:\\private\\soundboard\\online\\youtube\\ytfetch.py", "exec"), {})
     except OSError as e:
         usage.failed("dl-other", *usage.error_detail(e))
         usage.failed("dl-other", *usage.error_detail(e))   # the same again: once
@@ -2171,7 +2171,7 @@ def test_startup_failed_uses_qt_fatal_stall_and_prev_log(monkeypatch, tmp_path):
         "2026-11-25 10:00:00 INFO Onion Board 2.10.0 starting\n"
         "Traceback (most recent call last):\n"
         '  File "C:\\app\\_internal\\soundboard\\core\\app.py", line 680, in main\n'
-        '  File "C:\\app\\_internal\\soundboard\\core\\earlystart.py", line 64, in show\n'
+        '  File "C:\\app\\_internal\\soundboard\\core\\startup\\earlystart.py", line 64, in show\n'
         "OSError: secret user path\n"
         "2026-11-25 10:01:00 INFO Onion Board 2.10.0 starting\n",
         encoding="utf-8",

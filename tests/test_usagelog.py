@@ -133,7 +133,7 @@ def test_what_its_sent_fits_the_servers_rules(counting):
 
 
 def test_outside_our_code_is_the_loggers_name_only(counting):
-    counting.handle(record("qt", path=r"C:\app\soundboard\core\applog.py"))
+    counting.handle(record("qt", path=r"C:\app\soundboard\core\diagnostics\applog.py"))
     counting.handle(record("urllib3.connectionpool", exc_info=caught()))
     counting.handle(record(r"D:\Jane\plugin"))
     usagelog.flush(cfg(), closing=True)

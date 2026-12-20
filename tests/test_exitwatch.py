@@ -356,8 +356,8 @@ def test_faulthandler_never_walks_the_other_threads(tmp_path):
     script = folder / "crasher.py"
     script.write_text(textwrap.dedent(f"""
         import ctypes, pathlib, sys, threading, time
-        sys.path.insert(0, {str(Path(exitwatch.__file__).parents[2])!r})
-        from soundboard.core import exitwatch
+        sys.path.insert(0, {str(Path(exitwatch.__file__).parents[3])!r})
+        from soundboard.core.diagnostics import exitwatch
         exitwatch.arm_early(pathlib.Path({str(tmp_path)!r}))
         threading.Thread(target=time.sleep, args=(30,), daemon=True, name="parked").start()
         time.sleep(0.2)
@@ -405,10 +405,10 @@ def test_a_qt_fatal_is_kept_for_the_next_start(tmp_path, monkeypatch):
     script = folder / "qtkiller.py"
     script.write_text(textwrap.dedent(f"""
         import pathlib, sys
-        sys.path.insert(0, {str(Path(exitwatch.__file__).parents[2])!r})
+        sys.path.insert(0, {str(Path(exitwatch.__file__).parents[3])!r})
         import shiboken6
         from PySide6.QtCore import QCoreApplication, QThread
-        from soundboard.core import applog
+        from soundboard.core.diagnostics import applog
         app = QCoreApplication([])
         applog.install_hooks(pathlib.Path({str(tmp_path)!r}) / applog.LOG_NAME, "9.9.9")
 
@@ -552,7 +552,7 @@ from ctypes import wintypes as wt
 sys.path.insert(0, sys.argv[1])
 from PySide6.QtCore import qFatal
 from PySide6.QtWidgets import QApplication, QWidget
-from soundboard.core import applog
+from soundboard.core.diagnostics import applog
 from soundboard.win import screenkeep
 app = QApplication([])
 applog.install_hooks(pathlib.Path(sys.argv[2]) / applog.LOG_NAME, "9.9.9")
@@ -576,7 +576,7 @@ x = QWidget(); x.winId()   # Qt without it: "Cannot create window: no screens av
 
 def _no_screens_run(tmp_path, *args):
     r = subprocess.run(
-        [sys.executable, "-c", NO_SCREENS_APP, str(Path(exitwatch.__file__).parents[2]),
+        [sys.executable, "-c", NO_SCREENS_APP, str(Path(exitwatch.__file__).parents[3]),
          str(tmp_path), *args],
         env={**__import__("os").environ, "QT_QPA_PLATFORM": "windows"}, timeout=60,
         capture_output=True, text=True, creationflags=0x08000000)
@@ -690,7 +690,7 @@ def test_a_qt_fatal_names_our_line_in_the_built_app(monkeypatch):
               traceback.FrameSummary(r"soundboard\core\app.py", 924, "main"),
               traceback.FrameSummary(r"soundboard\ui\window\notices\windowtoasts.py", 12, "toast"),
               traceback.FrameSummary(r"soundboard\core\diagnostics\applog.py", 227, "qt_handler"),
-              traceback.FrameSummary(r"C:\src\soundboard\core\exitwatch.py", 357, "x")]
+              traceback.FrameSummary(r"C:\src\soundboard\core\diagnostics\exitwatch.py", 357, "x")]
     monkeypatch.setattr(traceback, "extract_stack", lambda: frames)
     assert exitwatch._own_frames() == ["soundboard/core/app.py:924:main",
                                        "soundboard/ui/window/notices/windowtoasts.py:12:toast"]

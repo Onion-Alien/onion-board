@@ -26,7 +26,7 @@ gc.disable()
 from PySide6.QtGui import QWindow
 from PySide6.QtWidgets import QApplication, QWidget
 app = QApplication([])
-from soundboard.core import uigc
+from soundboard.core.runtime import uigc
 from soundboard.ui.kit.layout import fit
 main = QWidget()
 main.create()

@@ -79,7 +79,7 @@ def test_stuck_io_does_not_hold_process_open(tmp_path, mode, stage):
     # Run in a child so this also exercises Python's interpreter shutdown hooks.
     code = """
 import runpy, sys, threading
-from soundboard.core import prewarm
+from soundboard.core.startup import prewarm
 entered = threading.Event()
 def stuck(*args, **kwargs):
     entered.set()

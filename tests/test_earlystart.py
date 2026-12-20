@@ -21,7 +21,7 @@ _COPY = textwrap.dedent("""
     import sys
     sys.path.insert(0, {root!r})
     from pathlib import Path
-    from soundboard.core import earlystart
+    from soundboard.core.startup import earlystart
     shown = earlystart.show([{main!r}] + sys.argv[1:], Path({prof!r}))
     splash = sys.modules.get("soundboard.ui.bun.splash")
     print(shown, earlystart.locked(), splash is not None and splash._splash is not None,
