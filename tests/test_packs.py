@@ -15,7 +15,7 @@ from PySide6.QtTest import QTest
 from soundboard.core import backup, updates
 from soundboard.sounds import packs
 from soundboard.online import net
-from soundboard.features.sounds.imports import packsdialog
+from soundboard.features.sounds.imports import packcards, packdownloads, packsdialog
 from conftest import process_events
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 from test_radio import wav_bytes
@@ -421,7 +421,7 @@ def test_a_pack_card_never_shows_a_window_of_its_own(qapp):
     spy = Spy()
     qapp.installEventFilter(spy)
     try:
-        cards = [packsdialog.PackCard(p) for p in packs.built_in()]
+        cards = [packcards.PackCard(p) for p in packs.built_in()]
     finally:
         qapp.removeEventFilter(spy)
     assert any(c.pack.preview_url for c in cards)
@@ -939,7 +939,7 @@ def test_a_download_goes_on_with_the_page_closed_and_shows_when_it_opens_again(
         go.set()
         assert process_events(qapp, lambda: got, 5)
         assert got == [packs.parse([links_entry(3)])[0].path]
-        assert not packsdialog.downloads().words
+        assert not packdownloads.downloads().words
     finally:
         go.set()
         again.done(0)
@@ -976,7 +976,7 @@ def test_a_links_packs_sounds_go_on_the_board_as_they_come_and_stay_one_pack(
     says once how many came."""
     from conftest import said
     monkeypatch.setattr(net, "allowed", lambda f: True)
-    monkeypatch.setattr(packsdialog, "CAME_GAP_MS", 0)
+    monkeypatch.setattr(packdownloads, "CAME_GAP_MS", 0)
     gate, real = threading.Semaphore(0), packs._fetch_link
 
     def slow(*a, **k):   # (the page's samples aren't held back)
@@ -1028,7 +1028,7 @@ def test_a_links_packs_sounds_that_come_with_the_whole_pack_go_in_its_order(
     pack: they go in between, in the pack's order, not on the end."""
     from conftest import said
     monkeypatch.setattr(net, "allowed", lambda f: True)
-    monkeypatch.setattr(packsdialog, "CAME_GAP_MS", 0)
+    monkeypatch.setattr(packdownloads, "CAME_GAP_MS", 0)
     gates = {i: threading.Event() for i in range(6)}
     real = packs._fetch_link
 
@@ -1050,7 +1050,7 @@ def test_a_links_packs_sounds_that_come_with_the_whole_pack_go_in_its_order(
         gates[0].set()
         gates[1].set()
         assert process_events(qapp, lambda: len(mine()) == 2, 5)
-        monkeypatch.setattr(packsdialog, "CAME_GAP_MS", 60_000)   # the rest wait now
+        monkeypatch.setattr(packdownloads, "CAME_GAP_MS", 60_000)   # the rest wait now
         gates[3].set()
         assert process_events(qapp, lambda: len(mine()) == 3, 5)
         for i in (2, 4, 5):
@@ -1086,7 +1086,7 @@ def test_the_window_asks_for_a_pack_again_later_and_adds_it(window, qapp, myinst
     before = len(window.cfg.sounds)
     timers[0][1]()                                     # two hours later: the site's back
     assert process_events(qapp, lambda: len(window.cfg.sounds) == before + 3
-                          and not packsdialog.downloads().words, 10)
+                          and not packdownloads.downloads().words, 10)
     assert not ctl._pack_retries
     q, = packs.parse([links_entry(2, id="other", name="Other")])
     tries = 2 * (len(packs.LINK_RETRY_WAITS) + 1)
@@ -1094,14 +1094,14 @@ def test_the_window_asks_for_a_pack_again_later_and_adds_it(window, qapp, myinst
                                       for i in range(2)})
     ctl._pack_retry(q)                                 # still no connection: later again
     assert process_events(qapp, lambda: len(timers) == 2
-                          and not packsdialog.downloads().words, 10)
+                          and not packdownloads.downloads().words, 10)
     assert "other" in ctl._pack_retries and len(window.cfg.sounds) == before + 3
     assert timers[1][0] == packs.LINK_TRY_LATER * 1000
     failing(monkeypatch, myinstants, {f"s{i}.mp3": [urllib.error.URLError("no route")] * tries
                                       for i in range(2)})
     timers[1][1]()                                     # and again: twice as long now
     assert process_events(qapp, lambda: len(timers) == 3
-                          and not packsdialog.downloads().words, 10)
+                          and not packdownloads.downloads().words, 10)
     assert timers[2][0] == 2 * packs.LINK_TRY_LATER * 1000
     ctl._pack_retries.pop("other")                     # Add pressed, or the pack removed
     n = len(myinstants.fetched)
@@ -1119,7 +1119,7 @@ def _on_page(window, qapp, *entries):
 
 
 def _landed(qapp, n: int = 15) -> bool:
-    return process_events(qapp, lambda: not packsdialog.downloads().words, n)
+    return process_events(qapp, lambda: not packdownloads.downloads().words, n)
 
 
 def _tabs(window) -> list[str]:
@@ -1156,7 +1156,7 @@ def test_a_packs_zip_imported_first_is_that_pack_when_add_is_pressed(window, qap
     assert [backup.free_id_of(k) for k in backup.packs()] == [p.id]   # kept once, as that pack
     assert window.impctl.pack_on_board(p) == 2
     assert not list(backup.packs_dir().glob("horror*"))   # the download went
-    assert packsdialog.add_state(p)[0] == packsdialog.ADDED
+    assert packcards.add_state(p)[0] == packcards.ADDED
     # the page's Remove takes them, and Add brings them back once
     window.impctl.remove_pack(backup.free_pack_id(p.id), ask=False)
     assert len(window.cfg.sounds) == base
@@ -1205,7 +1205,7 @@ def test_spam_clicking_add_puts_a_pack_on_the_board_once(window, qapp, served):
         for _ in range(5):
             card.btn.click()
             qapp.processEvents()
-        assert process_events(qapp, lambda: "horror" not in packsdialog.downloads().words
+        assert process_events(qapp, lambda: "horror" not in packdownloads.downloads().words
                               or card.btn.click() or False, 15)
         assert _landed(qapp)
         for _ in range(5):
@@ -1232,7 +1232,7 @@ def test_an_added_pack_offers_remove_and_after_that_add_again(window, qapp, serv
         assert _landed(qapp)
         assert process_events(qapp, lambda: card.btn.text() == "Remove", 5)
         dlg.add(card)   # nothing a press can reach, and no way round it
-        assert not packsdialog.downloads().words and len(window.cfg.sounds) == before + 2
+        assert not packdownloads.downloads().words and len(window.cfg.sounds) == before + 2
         dlg._press_after.clear()
         from PySide6.QtWidgets import QMessageBox
         monkeypatch.setattr(QMessageBox, "question",
@@ -1283,7 +1283,7 @@ def test_part_of_a_pack_failing_says_how_many_and_a_press_gets_the_rest_once(
     """The button says it (its tooltip and the preview in words), survives the page being
     opened again, and a press fetches only the missing ones and adds no copy."""
     monkeypatch.setattr(net, "allowed", lambda f: True)
-    monkeypatch.setattr(packsdialog, "CAME_GAP_MS", 0)
+    monkeypatch.setattr(packdownloads, "CAME_GAP_MS", 0)
     monkeypatch.setattr(packsdialog.busy, "toast", lambda *a, **k: None)
     failing(monkeypatch, myinstants, {"s1.mp3": [ValueError("bad")], "s4.mp3": [ValueError("bad")]})
     raw = _categories_entry(6)
@@ -1330,7 +1330,7 @@ def test_none_of_a_pack_coming_says_so_and_its_button_tries_again(qapp, served):
         process_events(qapp, lambda: dlg.cards, 3)
         card = dlg.cards[0]
         dlg.add(card)
-        assert process_events(qapp, lambda: not packsdialog.downloads().words, 5)
+        assert process_events(qapp, lambda: not packdownloads.downloads().words, 5)
         assert process_events(qapp, lambda: card.meta.text() == "Add failed.", 3)
         assert card.btn.toolTip().startswith("Add failed.")
         assert not busy_btn(card.btn)
@@ -1340,7 +1340,7 @@ def test_none_of_a_pack_coming_says_so_and_its_button_tries_again(qapp, served):
         dlg.press(p)
         assert process_events(qapp, lambda: got, 5)
     finally:
-        packsdialog.downloads().failed.discard(p.id)
+        packdownloads.downloads().failed.discard(p.id)
         dlg.done(0)
 
 
@@ -1464,7 +1464,7 @@ def _anime_entry() -> dict:
 def _added(window, qapp, monkeypatch, raw: dict):
     from PySide6.QtWidgets import QMessageBox
     monkeypatch.setattr(net, "allowed", lambda f: True)
-    monkeypatch.setattr(packsdialog, "CAME_GAP_MS", 0)
+    monkeypatch.setattr(packdownloads, "CAME_GAP_MS", 0)
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: True)
     dlg = _on_page(window, qapp, raw)
@@ -1540,7 +1540,7 @@ def test_my_sound_packs_refuses_while_that_pack_is_being_added(window, qapp, myi
     from conftest import said
     before = len(window.cfg.sounds)
     p = _added(window, qapp, monkeypatch, _anime_entry())
-    jobs = packsdialog.downloads()
+    jobs = packdownloads.downloads()
     jobs.words[p.id] = "Downloading…"
     try:
         items = _menu_of(window)["Anime sounds (6 sounds)"]

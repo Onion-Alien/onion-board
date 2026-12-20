@@ -381,7 +381,9 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/imports/importcontrol.py` | getting sounds in, in the main window (`MainWindow.impctl`): Add sounds / folder / link, dropped files, the sounds folder's loose files, other soundboards; its backups and sound packs are the mixins below |
 | `soundboard/features/sounds/imports/importpacks.py` | sound packs in the main window (a mixin of `ImportControl`): the Free packs page in the tabs' place, a pack's category, tidying, resetting and removing a pack |
 | `soundboard/features/sounds/imports/importreport.py` | what an import skipped and why, sorted into plain groups: the toast's summary line and the *See why* list you can copy |
-| `soundboard/features/sounds/imports/packsdialog.py` | the *Free sound packs* page (Sounds tab → Backup, in the tabs' place): search, filter chips and a grid of packs to add, each one's *Preview* (a few of its sounds as pads, preloaded), and where to share your own |
+| `soundboard/features/sounds/imports/packcards.py` | one free pack on that page: its card, the words on its Add / Remove button, and its *Preview* window with a few of its sounds as pads |
+| `soundboard/features/sounds/imports/packdownloads.py` | the free packs being downloaded, for the whole app: they go on with the page closed, and their sounds go on the board as they come |
+| `soundboard/features/sounds/imports/packsdialog.py` | the *Free sound packs* page (Sounds tab → Backup, in the tabs' place): search, filter chips and a grid of packs to add, their previews preloaded, and where to share your own |
 | `soundboard/features/sounds/imports/recordmic.py` | the Sounds tab's *Record a sound* window: a mic take (`Engine.start_mic_take`) or what's playing (`Engine.start_play_take`: sounds + radio, no mic), spooled by `recorder.MicTake`, raw or through the voice changer, trimmed and added as a pad; not modal |
 
 #### Library organization, search, caching and pad actions

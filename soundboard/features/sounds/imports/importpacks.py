@@ -146,7 +146,7 @@ class PackImport(_Ctl):
         usage.used(f"pack-added-{usage.pack_tag(Path(path).stem)}")
         self.import_files([str(path)])
 
-    # the Free packs page's way to the board (packsdialog.PackBoard)
+    # the Free packs page's way to the board (packdownloads.PackBoard)
     def pack_on_board(self, p: packs.Pack) -> int:
         """How many of free pack `p`'s sounds are on the board."""
         from soundboard.core import backup
@@ -270,7 +270,7 @@ class PackImport(_Ctl):
         if not net.allowed(packs.FEATURE):   # Offline mode meanwhile: the next time
             self._pack_try_later(p)
             return
-        from soundboard.features.sounds.imports.packsdialog import downloads
+        from soundboard.features.sounds.imports.packdownloads import downloads
         jobs = downloads()
         jobs.board = self   # (the page, which sets it, may never have been open since)
         # the one way onto the board, so it can't cross an Add pressed meanwhile
@@ -540,7 +540,7 @@ class PackImport(_Ctl):
     def _pack_being_added(self, pid: str) -> bool:
         """Free pack `pid` is on its way onto the board right now: said, and True."""
         from soundboard.core import backup
-        from soundboard.features.sounds.imports.packsdialog import downloads
+        from soundboard.features.sounds.imports.packdownloads import downloads
         if backup.free_id_of(pid) not in downloads().words:
             return False
         self.mw.toast(html.escape(_("Still adding that pack. Try again when it's done.")), "warn")
@@ -556,7 +556,7 @@ class PackImport(_Ctl):
             return
         if self._pack_being_added(pid):   # it'd come straight back when that lands
             return
-        from soundboard.features.sounds.imports.packsdialog import downloads
+        from soundboard.features.sounds.imports.packdownloads import downloads
         free = backup.free_id_of(pid)
         name = backup.packs().get(pid, pid)
         if ask and not modalframe.confirm(
