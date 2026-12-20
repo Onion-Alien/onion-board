@@ -41,7 +41,7 @@ import threading
 import time
 import types
 import weakref
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
 import numpy as np
@@ -179,7 +179,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.sound_voice: dict = {}   # a VoiceChain spec, {} = none
         self._sound_voice_gen = 0
         self.radio_voice: Any = None   # livesetup.StreamVoice, or None
-        self._apps_setup: tuple = (None, None, None, None)   # (setup, AI module, on_event, lang)
+        self._apps_setup: tuple = (None, None, None, None)   # (setup, AI module, voice, lang)
         self._aux_voice: dict = {}   # aux key -> livesetup.StreamVoice
 
         self.main_stream = self.mon_stream = self.mic_stream = self.obs_stream = None
@@ -389,11 +389,13 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.sound_voice = dict(spec or {})
         self._sound_voice_gen += 1
 
-    def set_apps_setup(self, setup: dict | None, module=None, on_event=None, lang=None):
+    def set_apps_setup(self, setup: dict | None, module=None,
+                       voice: Callable[[], Any] | None = None, lang=None):
         """(UI thread) A voice setup on every captured program, now and from now on
-        (`lang`: its language, livesetup.Lang). Raises RuntimeError when an AI voice's
-        or a language's helper can't start."""
-        self._apps_setup = (setup, module, on_event, lang)
+        (`voice` makes the livesetup.StreamVoice that runs it on one of them, `lang`: its
+        language, livesetup.Lang). Raises RuntimeError when an AI voice's or a language's
+        helper can't start."""
+        self._apps_setup = (setup, module, voice, lang)
         for a in self.aux:
             self._aux_setup(a.key)
 
@@ -402,15 +404,14 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         return next((w for sv in list(self._aux_voice.values()) if (w := sv.starting)), "")
 
     def _aux_setup(self, key):
-        setup, module, on_event, lang = self._apps_setup
+        setup, module, voice, lang = self._apps_setup
         sv = self._aux_voice.get(key)
         if not setup:
             if sv is not None:
                 sv.stop()
             return
         if sv is None:
-            from soundboard.voices.livesetup import StreamVoice
-            sv = self._aux_voice[key] = StreamVoice(on_event)
+            sv = self._aux_voice[key] = voice()
         sv.set_setup(setup, module, lang)
 
     def feed_aux(self, src: AuxSource, x: np.ndarray):

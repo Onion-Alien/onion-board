@@ -236,7 +236,8 @@ class LiveSetups(Controller):
             if sv is not None:
                 sv.set_setup(setup, module, lang)
         else:
-            eng.set_apps_setup(setup, module, lambda ev: self._event.emit("apps", ev), lang)
+            eng.set_apps_setup(setup, module, lambda: livesetup.StreamVoice(
+                lambda ev: self._event.emit("apps", ev)), lang)
         self._check_streams()
 
     def cancel(self, tab: str):

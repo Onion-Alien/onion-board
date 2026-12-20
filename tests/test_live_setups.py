@@ -76,7 +76,7 @@ def test_the_engine_puts_it_on_the_sounds_the_radio_and_programs(window):  # noq
     eng.feed_radio(x)
     assert taps and not np.allclose(taps[0], x)          # the radio went through it
     eng.radio_tap = None
-    eng.set_apps_setup({"effects": ROBOT})
+    eng.set_apps_setup({"effects": ROBOT}, voice=livesetup.StreamVoice)
     eng.add_aux("prog")
     try:
         assert eng._aux_voice["prog"].chain.enabled
