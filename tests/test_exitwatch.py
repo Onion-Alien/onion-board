@@ -125,6 +125,11 @@ def test_a_native_crash_names_the_error_and_our_deepest_line():
     "soundboard/online/youtube/ytworker.py",
     "soundboard/online/tools/ffmpegget.py",
     "soundboard/online/services/store.py",
+    "soundboard/ui/bun/draw/bunny.py",
+    "soundboard/ui/bun/games/pongsounds.py",
+    "soundboard/sounds/decode/decoding.py",
+    "soundboard/speech/ai/aivoice.py",
+    "soundboard/control/api/remote.py",
 ])
 def test_nested_frames_keep_only_the_package_path(path):
     from soundboard.core.reports import usagereports, usagetrace
@@ -144,7 +149,9 @@ def test_unrelated_deep_trees_are_not_application_frames():
                  "soundboard/features/setup/unknown/file.py",
                  "soundboard/features/setup/wizard/tmp/file.py",
                  "soundboard/core/startup/tmp/file.py",
-                 "soundboard/online/network/unknown/file.py"):
+                 "soundboard/online/network/unknown/file.py",
+                 "soundboard/ui/bun/unknown/file.py",
+                 "soundboard/ui/bun/draw/tmp/file.py"):
         assert not exitwatch._STUCK_WHERE.fullmatch(f"{path}:1")
         assert path not in usagetrace.text_frame(path, "1", "update")
 

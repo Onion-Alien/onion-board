@@ -37,6 +37,7 @@ SOURCE_PATH = (
     r"|/features/setup/(?:wizard|guides|devices)"
     r"|/ui/kit/(?:panels|dialogs|controls|visuals|layout|appearance)"
     r"|/ui/window/(?:resources|appearance|notices|tabs)"
+    r"|/ui/bun/(?:draw|alive|skits|games|pictures|brand)"
     r")"
     # other programs have an engine folder too: ours by its own folders only
     r"|(?<![\w.-])engine/(?:playback|capture|mic|sim|dsp(?:/voicefx(?:/builtin)?)?)"
