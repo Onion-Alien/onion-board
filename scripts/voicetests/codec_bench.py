@@ -48,15 +48,17 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for folder in (ROOT / "tests", ROOT):   # tests: nativechain, a mode run through the real engine
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
 
 from soundboard.sim import codecsim  # noqa: E402
 from soundboard.sim.codecsim import (BANDS, PROFILES, SIGNALS, analyze, band_label,  # noqa: E402
                                  mono_loss_db, roundtrip)
 from soundboard.sim import chatsim, proxsim, realproc  # noqa: E402
-from soundboard.mic.destination import (BUILTIN_BY_KEY, Processor, cut_shares, makeup)  # noqa: E402
+from soundboard.mic.destination import BUILTIN_BY_KEY, cut_shares, makeup  # noqa: E402
 from soundboard.audio.sendfx import Limiter, SmartMono  # noqa: E402
+from nativechain import Processor  # noqa: E402
 
 MAX_S = 20.0   # longest stretch of a file to analyse (the middle of it)
 

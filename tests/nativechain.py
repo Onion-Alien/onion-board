@@ -20,8 +20,9 @@ class Lane:
     """One pulled, heard lane of a fresh engine: run(x, params) plays x through it."""
 
     def __init__(self, lane: int = nativeengine.LANE_HEAR):
-        # (the test's own engine, tests/conftest.py: the DLL's lanes are shared)
-        self.n = nativeengine._ONE or nativeengine.NativeEngine(LIBS)
+        # (the test's own engine, tests/conftest.py, or a script's only one: the DLL's lanes
+        # are shared, so a second engine would close the first one's)
+        self.n = nativeengine.get()
         self.n.close(lane)
         self.lane = lane
         self.n.pull(lane)
