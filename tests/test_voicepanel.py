@@ -380,7 +380,7 @@ def test_speak_in_offers_the_languages_and_downloads_only_on_request(panel, monk
     assert not s.tr_box.isHidden() and not s.installs.b_dl.isHidden()
     assert s.installs.b_dl.text() == "Download German" and "214 MB" in s.lbl_tr.text()
     started = []
-    monkeypatch.setattr(s.ctl, "start_live", lambda m, args=(): started.append(args))
+    monkeypatch.setattr(s.ctl, "start_live", lambda m, args=(), **k: started.append(args))
     if s.module is not None:
         s.livevoice._toggle_live(True)                  # not downloaded: refuses to start
         assert started == [] and "Download German first" in s.livevoice.lbl_state.text()
@@ -799,7 +799,7 @@ def test_new_voice_is_used_mid_talk_without_a_restart(panel, qapp, monkeypatch):
     p, _ = panel
     s = p.speech
     _japanese_without_a_voice(s, qapp)
-    monkeypatch.setattr(s.ctl, "start_live", lambda mod, args=(): None)
+    monkeypatch.setattr(s.ctl, "start_live", lambda *a, **k: None)
     monkeypatch.setattr(type(s.ctl), "live", property(lambda self: True))
     s.livevoice._live_args()                       # translating, as it starts
     assert s.ctl.live_voice is None                # nothing speaks Japanese yet
