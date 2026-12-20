@@ -6144,5 +6144,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Nech zvuky hrát samy: náhodně, podle plánu nebo po nějaké události. Má vlastní kartu.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Nastavení mikrofonu umí nahrát 5 sekund z tvého mikrofonu a přehrát je před změnami a po nich.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Malé MP3 už nemají krátké tiché mezery a opravili jsme pád čistého mikrofonu i zamrzající okno se soubory.",
-  "Song info goes inside the file": "Informace o skladbě jsou přímo v souboru"
+  "Song info goes inside the file": "Informace o skladbě jsou přímo v souboru",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Zastaví všechny zvuky a vyprázdní Další na řadě. Rádio, tvoje programy a hlasy běží dál."
 }

@@ -6027,5 +6027,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Lascia che i tuoi suoni partano da soli: in ordine casuale, a orari fissi o dopo un evento. Ha una scheda tutta sua.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Le impostazioni microfono possono registrare 5 secondi del tuo microfono e riprodurli prima e dopo le modifiche.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "I piccoli MP3 non hanno più brevi vuoti di silenzio, e sono stati risolti un crash di Microfono pulito e una finestra dei file che si bloccava.",
-  "Song info goes inside the file": "Le info del brano sono nel file"
+  "Song info goes inside the file": "Le info del brano sono nel file",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Ferma tutti i suoni e svuota Prossimo. La radio, i tuoi programmi e le tue voci continuano."
 }

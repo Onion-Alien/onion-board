@@ -122,7 +122,8 @@ The full list. The [README](../README.md) has the short version and how to get s
 - **Global hotkeys** (set in **⚙ Settings → Hotkeys**, the overlay key in
   **⚙ Settings → Overlay**, the most-used ones from the keyboard button on the Sounds
   tab; all work in-game):
-  - Stop all, and pause/resume all.
+  - Stop everything (the voices and the radio too), stop only the sounds, and
+    pause/resume all.
   - A random sound (from the category showing), the last sound again, next /
     previous category (beeps tell you which), sounds louder / quieter, your mic on /
     off, the voice changer on / off or only while a key is held, and **all hotkeys

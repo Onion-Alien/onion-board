@@ -6027,5 +6027,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Остави звуците си да се пускат сами: разбъркано, по график или след събитие. Има си собствен раздел.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Настройките на микрофона могат да запишат 5 секунди от микрофона ти и да ги пуснат преди и след промените.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Малките MP3 файлове вече нямат кратки тихи прекъсвания, а срив в „Чист микрофон“ и замръзващ прозорец за файлове са поправени.",
-  "Song info goes inside the file": "Информацията за песента е в самия файл"
+  "Song info goes inside the file": "Информацията за песента е в самия файл",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Спира всички звуци и изчиства „Следва“. Радиото, програмите и гласовете ти продължават."
 }

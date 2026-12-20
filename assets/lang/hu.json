@@ -6027,5 +6027,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Hagyd, hogy a hangjaid maguktól szóljanak: keverve, időzítve vagy egy esemény után. Saját lapja van.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "A Mikrofonbeállítások fel tud venni 5 másodpercet a mikrofonodból, és lejátssza a változtatások előtt és után.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "A kis MP3-akban már nincsenek apró néma szünetek, és javítottuk a Tiszta mikrofon egy összeomlását és a lefagyó fájlablakot.",
-  "Song info goes inside the file": "A dal adatai a fájlban vannak"
+  "Song info goes inside the file": "A dal adatai a fájlban vannak",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Minden hangot leállít, és kiüríti a Következik listát. A rádió, a programjaid és a hangváltóid mennek tovább."
 }

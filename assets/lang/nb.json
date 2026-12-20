@@ -6027,5 +6027,6 @@
   "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "La lydene dine spille av seg selv: tilfeldig, etter en tidsplan eller etter en hendelse. Den har sin egen fane.",
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Mikrofoninnstillinger kan ta opp 5 sekunder av mikrofonen din og spille det av før og etter endringene.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Små MP3-filer får ikke lenger små stille hull, og et krasj i Ren mikrofon og et filvindu som frøs er rettet.",
-  "Song info goes inside the file": "Sanginfo ligger inne i filen"
+  "Song info goes inside the file": "Sanginfo ligger inne i filen",
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Stopper alle lyder og tømmer Neste i køen. Radioen, programmene og stemmene dine fortsetter."
 }
