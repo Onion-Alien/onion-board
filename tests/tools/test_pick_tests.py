@@ -66,7 +66,8 @@ def test_a_test_file_runs_itself_and_the_tests_that_import_it():
 def test_a_file_the_tests_read_runs_them_by_its_name():
     assert "tests/tools/test_design_doc.py" in pick_tests.pick(["docs/DESIGN.md"])
     assert "tests/core/test_i18n.py" in pick_tests.pick(["assets/lang/de.json"])
-    assert "tests/engine/test_directmic.py" in pick_tests.pick(["engine/native/directmic/obmic.cpp"])
+    assert "tests/engine/test_directmic.py" in pick_tests.pick(
+        ["engine/native/directmic/obmic.cpp"])
 
 
 def test_local_adds_uncommitted_and_new_files(monkeypatch):
