@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+from multiprocessing import AuthenticationError
 from multiprocessing.connection import Client, Connection, Listener
 
 import numpy as np
@@ -124,8 +125,13 @@ class LineHelper:
                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                         stderr=subprocess.DEVNULL, close_fds=True)
                 got: list = []
-                t = threading.Thread(target=lambda: got.append(listener.accept()), daemon=True,
-                                     name="line-helper-accept")
+
+                def accept():
+                    try:
+                        got.append(listener.accept())
+                    except (OSError, EOFError, AuthenticationError) as e:   # it died, or the
+                        log.info("the line helper didn't connect (%s)", type(e).__name__)  # wake
+                t = threading.Thread(target=accept, daemon=True, name="line-helper-accept")
                 t.start()
                 t.join(START_TIMEOUT_S)
                 if got:
