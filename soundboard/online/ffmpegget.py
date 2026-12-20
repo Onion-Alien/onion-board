@@ -451,6 +451,14 @@ def _download_once(url: str, to: Path, progress, stop) -> None:
                          "between you and the site changed it."), "own-checksum")
 
 
+def _wait(seconds: float, stop: threading.Event | None) -> None:
+    """Wait before another try. Raises Stopped as soon as ``stop`` is set."""
+    if stop is None:
+        time.sleep(seconds)
+    elif stop.wait(seconds):
+        raise Stopped(_("Stopped."))
+
+
 def download(to: Path, progress=None, stop: threading.Event | None = None) -> None:
     """The zip into ``to``: each source in turn, a few tries each (a dropped connection,
     a busy server). Raises GetError with each source's last reason (GitHub down and the
@@ -461,11 +469,7 @@ def download(to: Path, progress=None, stop: threading.Event | None = None) -> No
     for url in URLS:
         for n in range(TRIES):
             if n:
-                wait = RETRY_WAIT_S[min(n - 1, len(RETRY_WAIT_S) - 1)]
-                if stop is not None and stop.wait(wait):
-                    raise Stopped(_("Stopped."))
-                if stop is None:
-                    time.sleep(wait)
+                _wait(RETRY_WAIT_S[min(n - 1, len(RETRY_WAIT_S) - 1)], stop)
             try:
                 _download_once(url, to, progress, stop)
                 return
@@ -541,6 +545,11 @@ def unpack(zip_path: Path, dest: Path | None = None) -> Path:
     return dest
 
 
+# access denied, or in use: what a virus scan holding the new ffmpeg.exe can look like
+HELD_FAULTS = frozenset({"exit-5", "err-5", "err-32"})
+HELD_WAIT_S = (0.5, 1.5)   # then check it again
+
+
 def _own_copy(progress, stop) -> Health:
     """Step 2: download, check and unpack the app's own copy. Raises GetError."""
     log.info("downloading FFmpeg %s for the app (%s)", VERSION, net.describe(where=False))
@@ -556,18 +565,13 @@ def _own_copy(progress, stop) -> Health:
         except OSError:
             pass
     log.info("FFmpeg %s unpacked into the ffmpeg\\bin folder", VERSION)
-    # A newly unpacked executable can be held briefly. Retry only the local
-    # version check, never the download or winget.
-    result = check()
-    for delay in (0.5, 1.5):
-        if result.fault not in ("exit-5", "err-5", "err-32"):
+    health = check()
+    for seconds in HELD_WAIT_S:
+        if health.fault not in HELD_FAULTS:
             break
-        if stop is None:
-            time.sleep(delay)
-        elif stop.wait(delay):
-            raise Stopped(_("Stopped."))
-        result = check()
-    return result
+        _wait(seconds, stop)
+        health = check()
+    return health
 
 
 def is_own(path: str) -> bool:

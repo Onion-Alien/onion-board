@@ -1,6 +1,6 @@
-- Autoplay waits for the picture menu to close before opening a picker and
-  ignores the result if the card was removed in the meantime.
-- Updating an add-on reuses its working Python environment so Windows needn't
-  replace an executable that's still running.
-- If FFmpeg fails to start just after download, Onion Board retries temporary
-  access errors without downloading it again.
+- Autoplay: changing a card's picture no longer trips over a card that went away while
+  the picture window was open.
+- Updating an add-on keeps its working Python instead of making it again, which could
+  fail with "access denied".
+- FFmpeg that Windows won't start right after it's downloaded is tried again for a moment
+  before the app says it doesn't work.

@@ -3,6 +3,7 @@ own copy into the add-on's folder, and repairing an add-on whose Python has gone
 import hashlib
 import io
 import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -216,3 +217,19 @@ def test_an_install_clears_what_a_cut_short_download_left(tmp_path, frozen, monk
     monkeypatch.setattr(pyget, "pc_python", lambda: r"C:\Windows\py.exe")
     assert pyget.for_module(tmp_path, print) == r"C:\Windows\py.exe"
     assert not any(tmp_path.iterdir())
+
+
+@pytest.mark.skipif(sys.platform != "win32" or sys.version_info[:2] not in pyget.GOOD,
+                    reason="Windows add-on environment")
+def test_only_an_environment_that_starts_and_has_pip_is_kept(tmp_path, caplog):
+    folder = tmp_path / ".venv"
+    assert not pyget.usable_venv(folder)          # not there
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(folder)], check=True,
+                   timeout=60, creationflags=subprocess.CREATE_NO_WINDOW)
+    with caplog.at_level("INFO"):
+        assert not pyget.usable_venv(folder)      # no pip
+    assert "no version, or no venv / pip" in caplog.text
+    (folder / "Lib" / "site-packages" / "pip.py").touch()
+    assert pyget.usable_venv(folder)
+    (folder / "pyvenv.cfg").unlink()
+    assert not pyget.usable_venv(folder)          # it can't start

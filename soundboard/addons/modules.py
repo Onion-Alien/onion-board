@@ -1151,11 +1151,25 @@ def _run_step(argv: Sequence[str], cwd: Path,
     return None if timed_out.is_set() else p.returncode, list(last)
 
 
+VENV_STEP = ["{base_python}", "-m", "venv", "{dir}/.venv"]   # how an add-on makes its own
+
+
+def _keeps_venv(info: ModuleInfo) -> bool:
+    """Can an update skip VENV_STEP and use the environment that's there? Making it again
+    writes over a python.exe that may be running. Not when a later step needs the Python
+    it was made from, or it doesn't work any more (then making it again repairs it)."""
+    from soundboard.online import pyget
+    first, *rest = info.install_steps
+    return (first == VENV_STEP and not any("{base_python}" in a for step in rest for a in step)
+            and pyget.usable_venv(info.path / ".venv"))
+
+
 def _install(info: ModuleInfo, on_line: Callable[[str], object],
              on_note: Callable[[str], object] | None = None, *, updating: bool = False) -> str:
     """Run the module's "install" steps (module.json), streaming their output to
     `on_line`; getting a Python for it first when the PC has no good one (pyget), whose
     progress goes to `on_note` (our own words, not a step's output) or else `on_line`.
+    `updating` one that's set up keeps its environment when it can (_keeps_venv).
     Blocking: call from a worker thread. Returns "" on success, else why it didn't
     work, as one of usage.ADDON_FAILS."""
     if not info.install_steps:
@@ -1172,13 +1186,10 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
         log.info("module %s: its environment's Python is gone; making it again", info.id)
         _rmtree(info.path / ".venv")
     steps = info.install_steps
-    # An update mustn't overwrite a working python.exe that may still be in use.
-    # Only skip the standard setup step, never a custom venv command or repair.
-    if (updating and steps[0] == ["{base_python}", "-m", "venv", "{dir}/.venv"]
-            and not any("{base_python}" in arg for step in steps[1:] for arg in step)
-            and pyget.usable_venv(info.path / ".venv")):
-        steps = steps[1:]
-        py = info._fill("{python}")
+    py = ""
+    if updating and _keeps_venv(info):
+        log.info("module %s: updating the environment it has", info.id)
+        steps = steps[1:]   # (none of the rest uses `py`)
     else:
         try:
             py = pyget.for_module(info.path, on_note or on_line)

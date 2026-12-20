@@ -157,8 +157,8 @@ class PictureTile(QLabel):
         for icon, text, fn in todo:
             act = m.addAction(text)
             icons.set_icon(act, icon)
-            # Leave the closing menu's action handler before entering a dialog.
-            # Qt cancels the callback if the tile goes away first.
+            # once the menu is done, not inside its click: two of these open a dialog.
+            # Dropped if the tile goes away first
             act.triggered.connect(lambda checked=False, fn=fn: QTimer.singleShot(0, self, fn))
         return m
 

@@ -484,6 +484,24 @@ def test_new_copy_rechecks_transient_start_failures_without_downloading_again(
     assert downloads == [1]
 
 
+def test_stop_ends_the_wait_for_a_held_new_copy(monkeypatch, tmp_path):
+    _real(monkeypatch, "_own_copy")
+    monkeypatch.setattr(library, "APP_DIR", tmp_path)
+    monkeypatch.setattr(ffmpegget, "download", lambda *args: None)
+    monkeypatch.setattr(ffmpegget, "unpack", lambda path: None)
+    stop, checks = threading.Event(), []
+
+    def check():
+        checks.append(1)
+        stop.set()
+        return ffmpegget.Health(ffmpegget.BROKEN, fault="exit-5")
+
+    monkeypatch.setattr(ffmpegget, "check", check)
+    with pytest.raises(ffmpegget.Stopped):
+        ffmpegget._own_copy(None, stop)
+    assert checks == [1]
+
+
 def test_the_apps_own_copy_follows_the_app(monkeypatch, tmp_path):
     """An app update naming a newer FFmpeg replaces the app's own older copy; a copy
     from winget (or one already at VERSION) is left alone."""
