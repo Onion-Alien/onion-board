@@ -8,11 +8,12 @@ import ctypes
 import sys
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
 from conftest import process_events
-from soundboard.audio import appaudio
+from soundboard.audio import appaudio, nativeengine
 from soundboard.audio import engine as eng
 from soundboard.audio.engine import Engine
 from soundboard.audio.engineparts import LITE_BLOCK_S, DeviceWorker
@@ -67,6 +68,41 @@ def hanging_driver(monkeypatch, gate, opened):
     monkeypatch.setattr(eng.sd, "OutputStream", Stream)
     monkeypatch.setattr(eng.sd, "InputStream", Stream)
     return Stream
+
+
+def test_shutdown_queues_close_behind_busy_device_work(gate, monkeypatch):
+    e = Engine()
+    closed = threading.Event()
+    monkeypatch.setattr(e, "close_streams", closed.set)
+    assert e.devices.claim()
+    e.devices.run(lambda: gate.wait(5), lambda _: e.devices.release())
+    quick(e.shutdown, 0.05)
+    assert not closed.is_set()
+    gate.set()
+    assert closed.wait(2)
+
+
+def test_shutdown_returns_while_native_close_still_owns_the_lane(gate):
+    entered = threading.Event()
+    finished = threading.Event()
+
+    def close(lane):
+        if lane == nativeengine.LANES["main"]:
+            entered.set()
+            gate.wait(5)
+        if lane == nativeengine.LANES["obs"]:
+            finished.set()
+
+    e = Engine()
+    lib = SimpleNamespace(ob_eng_close=close, ob_eng_epoch=lambda lane: 1)
+    e.native = nativeengine.NativeEngine((lib, lib))
+    lane = nativeengine.LANES["main"]
+    quick(e.shutdown, 0.05)
+    assert entered.wait(2)
+    assert e.native._busy[lane]
+    gate.set()
+    assert finished.wait(2)
+    assert not e.native._busy[lane]
 
 
 def test_a_stalled_stream_is_reopened_off_the_ui_thread(monkeypatch, gate):
