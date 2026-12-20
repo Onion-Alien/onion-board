@@ -185,7 +185,8 @@ def wait_for(cond, timeout=30.0):
 
 def test_a_setup_has_its_language_and_the_helper_hears_any():
     assert livesetup.lang_of({"language": "de"}) == "de" and livesetup.lang_of(None) == ""
-    target = SimpleNamespace(id="translate-de", language="de", path=Path("x"))
+    target = SimpleNamespace(id="translate-de", language="de", path=Path("x"),
+                             download={"url": "https://example.com/de.zip"})
     args = livesetup.lang_args("base.en", target)
     # a stream or a sound can be in any language: a multilingual model, into English
     assert args[:6] == ["--model", "small", "--language", "auto", "--task", "translate"]
@@ -195,7 +196,8 @@ def test_a_setup_has_its_language_and_the_helper_hears_any():
 
 def test_use_less_cpu_offers_the_languages_helper_the_smaller_model():
     from engine.dsp import voicefx
-    target = SimpleNamespace(id="translate-de", language="de", path=Path("x"))
+    target = SimpleNamespace(id="translate-de", language="de", path=Path("x"),
+                             download={"url": "https://example.com/de.zip"})
     voicefx.set_light(True)
     try:
         args = livesetup.lang_args("base.en", target)
@@ -366,7 +368,8 @@ def test_a_setups_language_runs_with_the_voice_tabs_downloads(window, app_dir): 
     live = window.livesetups
     speech = window.voice.speech
     de = SimpleNamespace(id="translate-de", language="de", language_name="German",
-                         installed=False, path=Path("x"))
+                         installed=False, path=Path("x"),
+                         download={"url": "https://example.com/de.zip"})
     old = speech.langs, speech.module
     speech.langs, speech.module = [de], SimpleNamespace(installed=True, id="live-voice")
     try:
