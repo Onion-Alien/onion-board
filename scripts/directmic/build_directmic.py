@@ -82,7 +82,7 @@ def effect_version() -> str:
     effect by its bytes (micstate.same_dll), so the DLL must not carry the app's
     version: that changed its bytes at every app update and asked for the admin repair
     although the effect hadn't changed. obmic.cpp's comments count too: leave them alone
-    unless the effect itself changes (they still call engine/mic/ soundboard/mic/)."""
+    unless the effect itself changes (they still say soundboard/mic/ for engine/mic/)."""
     text = (SRC / "obmic.cpp").read_bytes().replace(b"\r\n", b"\n")
     d = hashlib.sha256(text).digest()
     return f"1.{int.from_bytes(d[:2], 'big')}.{int.from_bytes(d[2:4], 'big')}"
