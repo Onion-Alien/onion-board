@@ -47,7 +47,7 @@ class TransportControl(Controller):
         mw = self.mw
         from_tick = playing is not None
         page = mw.tabs.currentWidget()
-        settings = mw.setctl.settings_open()
+        settings = mw.setctl.settings_up()
         sounds = page is mw.sounds_page and not settings
         dock = getattr(mw, "live_dock", None)   # its header: the card's top line there
         if dock is not None:

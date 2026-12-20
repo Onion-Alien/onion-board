@@ -7,13 +7,15 @@ from test_voicepanel import FakeEngine
 
 def _build(monkeypatch, engine):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
-    real = voicepanel.VoicePanel._follow_offline
+    real, calls = voicepanel.VoicePanel._follow_offline, []
 
     def early(self):
         # what the Windows voices arriving mid-build do: lang_changed -> _emit_active,
         # before the warning's panel is made
-        assert getattr(self, "oops", None) is None
-        self._emit_active()
+        if not calls:   # (it's followed once more when the tab is all made)
+            assert getattr(self, "oops", None) is None
+            self._emit_active()
+        calls.append(1)
         real(self)
 
     monkeypatch.setattr(voicepanel.VoicePanel, "_follow_offline", early)

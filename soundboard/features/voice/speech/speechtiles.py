@@ -65,24 +65,25 @@ class SpeechTiles(_Panel):
         self._tile = {}
         for m in self.langs:
             code, name = m.language, langnames.of(m)
+            ready, size = m.installed, translation.size_mb(m)   # (each looks on the disk)
             b = VoiceTile(name)
             if self._detailed:
                 b.set_detailed(True)
-            b.setIcon(lang_icon(code, m.installed))
+            b.setIcon(lang_icon(code, ready))
             b.setIconSize(QSize(TILE_ART, TILE_ART))
             b.setCursor(Qt.CursorShape.PointingHandCursor)
-            b.setProperty("missing", not m.installed)
+            b.setProperty("missing", not ready)
             # downloaded, but the voice that speaks it isn't in (its download failed, or
             # it came before languages had voices): "Downloaded" alone hid that
             no_voice = self._voice_missing(m)
             b.set_detail(_("Voice not downloaded") if no_voice else
-                         _("Downloaded") if m.installed else
-                         _("{size} MB to download", size=translation.size_mb(m)))
+                         _("Downloaded") if ready else
+                         _("{size} MB to download", size=size))
             b.setToolTip(_("Its voice isn't downloaded yet ({size} MB). Click to download "
-                           "it.", size=translation.size_mb(m)) if no_voice else
-                         _("Others hear you in {language}.", language=name) if m.installed
+                           "it.", size=size) if no_voice else
+                         _("Others hear you in {language}.", language=name) if ready
                          else _("Not downloaded yet ({size} MB). Click to download it.",
-                                size=translation.size_mb(m)))
+                                size=size))
             b.clicked.connect(lambda __=False, c=code: self._tile_clicked(c))
             b.star.setChecked(code in self._favs)
             b.star.toggled.connect(lambda on, c=code: self.set_favorite(c, on))

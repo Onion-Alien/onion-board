@@ -30,6 +30,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import Flow, HoverCard, ShownStack, heading_row, hint_label
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.ui.window.taboff import TabOff
 
 if TYPE_CHECKING:
@@ -52,17 +53,29 @@ class PocketTab(TabOff):
     """The Pocket tab of one MainWindow (``mw.pocket``). A TabOff underneath: the window
     calls the same idle methods on every tab, and this one has nothing that plays."""
 
-    def __init__(self, mw: MainWindow):
+    def __init__(self, mw: MainWindow, steps: bool = False):
+        """With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, a tab's first open)."""
         super().__init__()
         self.mw = mw
+        gen = self._build()
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self):
         self._shown_addon = None   # the add-on object whose card is on the page
         self._offer = None         # a newer version, once Check for updates found one
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         self.stack = ShownStack()
         v.addWidget(self.stack)
-        self._build_get_page()
+        yield
+        yield from self._build_get_page()
+        yield
         self._build_have_page()
+        yield
         self.refresh()
 
     # ------------------------------------------------------------------ the add-on
@@ -100,8 +113,11 @@ class PocketTab(TabOff):
         text.addSpacing(2)
         bv.addLayout(row)
         row.addLayout(text, 1)
+        yield
         from soundboard.features.pocket.divebun import DiveBun
+        yield
         self.bun = DiveBun(196)
+        yield
         row.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignCenter)
         bv = text   # (the points, button and note go under the heading, beside Bun)
         for pic, words in (
@@ -110,6 +126,7 @@ class PocketTab(TabOff):
                 ("browser", _("iPhone or Android, in the browser: nothing to install on "
                               "the phone")),
                 ("shield", _("Off until you turn it on, for phones on your own Wi-Fi"))):
+            yield
             line = QHBoxLayout()
             line.setSpacing(8)
             dot = QLabel()

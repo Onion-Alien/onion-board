@@ -44,7 +44,7 @@ class NewSounds(Controller):
         if tabs is None or page is None or tabs.currentWidget() is not page:
             return False
         setctl = getattr(mw, "setctl", None)
-        return setctl is None or not setctl.settings_open()
+        return setctl is None or not setctl.settings_up()
 
     def pads_rebuilt(self):
         """_rebuild_pads ran: the sounds not seen before are new (the first time, they're

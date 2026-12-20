@@ -138,7 +138,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.gear.setObjectName("settings")
         mw.gear.setProperty("quiet", True)
         mw.gear.setToolTip(_("Themes, hotkeys and more"))
-        mw.gear.clicked.connect(lambda: mw.setctl.open_settings())
+        mw.gear.clicked.connect(lambda: mw.setctl.show_settings())
         # (showing its page: the accent, as a selected tab's icon; on_accent was white
         # on the soft fill, all but gone in Light)
         icons.set_icon(mw.gear, "settings", checked_color="accent", size=sidebar.ICON, gap=False)

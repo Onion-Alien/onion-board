@@ -285,7 +285,7 @@ class NetControl(Controller):
         """A card line's Settings page, or its tab on the Voice tab."""
         mw = self.mw
         if not page.startswith(VOICE_TAB):
-            mw.setctl.open_settings(page)
+            mw.setctl.show_settings(page)
             return
         if mw.tabctl.tab_on("voice"):
             mw.tabs.setCurrentWidget(mw.voice)

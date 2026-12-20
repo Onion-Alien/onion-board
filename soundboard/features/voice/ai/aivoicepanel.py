@@ -47,6 +47,7 @@ from soundboard.features.voice.groupbar import GroupBar
 from soundboard.features.voice.effects.voicefxpanel import (
     PICKED_ART, TILE_ART, TILE_GAP, BigSwitch,
                                                     VoiceTile)
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.ui.kit.wheelguard import no_wheel
 # the card's parts (callers import their names from here too)
 from soundboard.features.voice.ai.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE,  # noqa: F401
@@ -140,8 +141,18 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
     _sampled = Signal(object, object, str)   # a Hear it sample is made (Previewer)
 
     def __init__(self, controller: aivoice.AiVoiceController, settings: dict | None,
-                 module_list: list[mods.ModuleInfo], engine=None):
+                 module_list: list[mods.ModuleInfo], engine=None, steps: bool = False):
+        """With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, the Voice tab's first open)."""
         super().__init__()
+        gen = self._build(controller, settings, module_list, engine)
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self, controller: aivoice.AiVoiceController, settings: dict | None,
+               module_list: list[mods.ModuleInfo], engine):
         self.ctl = controller
         self.engine = engine           # for Hear it (None: no samples)
         self.store = avl.Store()       # your own voices
@@ -190,6 +201,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.lbl_state.hide()
         v.addWidget(self.lbl_state)
 
+        yield
         # ---- one section per place the voices come from, all open, one under the
         # other: Onion voices (the add-on's) first, then Computer voices
         self.sec_onion = SourceSection(
@@ -235,7 +247,9 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
             v.addWidget(page)
         onion = page_v["onion"]
         onion.addWidget(self.sec_onion)
+        yield
         self.sec_import = ImportSection(self)   # voices you trained yourself (aivoiceimport)
+        yield
 
         # custom voices (a TTS server on this PC): a card each, whether or not AI voices
         # are installed (VoicePanel fills them: set_servers), then a card that adds one
@@ -253,8 +267,10 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         at.setCursor(Qt.CursorShape.PointingHandCursor)
         at.clicked.connect(lambda: self.custom_wanted.emit())
         self._server_grid.addWidget(at, 0, 0)
+        yield
         # then the voices downloaded from the list, and Download voices (computervoices)
         self.computer = ComputerVoices(self, engine)
+        yield
 
         self.ready_box = QWidget()
         rv = QVBoxLayout(self.ready_box)
@@ -286,6 +302,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.no_match = hint_label("")
         self.no_match.hide()
 
+        yield
         # ---- pick a voice: a card each, as many a row as the width holds; under Mine,
         # after your own, a card that makes one (as the voice changer's My own mix)
         self._tile_grid = QGridLayout()
@@ -317,6 +334,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         rv.addWidget(self.lbl_sample)
         self.sec_onion.body.addWidget(self.ready_box)
 
+        yield
         # ---- the voice that's on: a bar like the voice changer's (the Voice tab pins it
         # under its scrolling cards). Its picture and name, then Edit voice,
         # the same as the voice changer's bar. Make your own voice is the + card under
@@ -389,6 +407,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.picked.installEventFilter(self)   # (after its buttons: _fit_picked reads them)
         self.picked.hide()                     # (only while it's on: show_picked_row)
 
+        yield
         # ---- the pitch: on top of Edit voice's Main (made with the panel, placed in the
         # window the first time it opens)
         self.pitch_box = QWidget(self)
@@ -418,6 +437,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.pitch_box.hide()
         self.keys: dict[str, str] = {}   # voice id -> its hotkey (the window fills it in)
 
+        yield
         # ---- not set up: Robo-Bun, what it is, Get (the same box as every add-on's)
         self.bun_robot = BunnyWidget(height=ROBOT_H, pad=ROBOT_PAD, robot=True)
         self.missing = GetBox(self.bun_robot)
@@ -435,6 +455,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.loading_bar = self.missing.bar
         self.sec_onion.body.insertWidget(0, self.missing)   # (shown instead of the voices)
 
+        yield
         # ---- the add-on itself: what covers you if it stops, update, remove (there
         # whether it's on or off: it's removed only while off)
         self.btn_opts = fold_button(_("More options"))
@@ -472,19 +493,23 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         trained = page_v["trained"]
         trained.addWidget(self.sec_import)
         trained.addSpacing(gap)
+        yield
         self.sec_trained = TrainSection(engine, lambda: self.ready())   # your own, trained
         self.sec_trained.voice_made.connect(lambda vid: (self.sec_import.store.reload(),
                                                          self._resync(), self.pick(vid)))
         self.sec_trained.modules_changed.connect(self.modules_changed.emit)
         trained.addWidget(self.sec_trained)
+        yield
         from soundboard.features.voice.ai.clipvoicesection import ClipVoiceSection
         self.sec_clip = ClipVoiceSection(self)   # Sounds in a clip's voice: its own add-on
         clip = page_v["clip"]
         clip.addWidget(self.sec_clip)
         clip.addSpacing(gap)
+        yield
         self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: type in a clip's voice
         clip.addWidget(self.sec_clips)
         page_v["computer"].addWidget(self.sec_computer)
+        yield
         self._pick_tab(self.s.get("tab", "onion"))   # the one open last time
         self.btn_opts.toggled.connect(self.opts.setVisible)
         no_wheel(self.sl_pitch, self.cb_backup)
@@ -494,6 +519,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.sl_pitch.sliderReleased.connect(self._pitch_released)
         self.cb_backup.currentIndexChanged.connect(self._backup_picked)
         self._show_pitch()
+        yield
         self.set_modules(module_list)
 
     # ------------------------------------------------------------ modules

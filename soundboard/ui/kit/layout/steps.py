@@ -6,11 +6,25 @@ something on its way comes in (a thread's answer, a timer's steps): the driver c
 a little later instead of asking again at once."""
 from __future__ import annotations
 
+import time
 from collections.abc import Generator
 from typing import Any
 
 
 WAITING = object()
+
+
+def run_for(gen: Generator, seconds: float) -> object:
+    """Run pieces of `gen` for about `seconds`: True once it's all made, WAITING when
+    there's nothing to do until something comes in, False when there's more to do."""
+    end = time.perf_counter() + seconds
+    while time.perf_counter() < end:
+        try:
+            if next(gen) is WAITING:
+                return WAITING
+        except StopIteration:
+            return True
+    return False
 
 
 def finish[T](gen: Generator[Any, Any, T]) -> T:

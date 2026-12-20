@@ -24,6 +24,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.brand import onionalien
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.ui.kit.panels.panel import capped
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
 from soundboard.core.reports import usage
@@ -128,16 +129,27 @@ class SettingsDialog(QDialog, Built):
     # It has an empty page of its own, so a row is still its page's tab index.
     ADVANCED = "advanced"
     _search_moves = False   # the search box is moving the page (not counted)
+    _made = False       # every part is in (it can be resized while it's made in pieces)
+    _resized = False    # ...and was: fitted to its width once it's made
 
-    def __init__(self, mw, page: str = "audio", lazy: bool = False, count: bool = True):
+    def __init__(self, mw, page: str = "audio", lazy: bool = False, count: bool = True,
+                 steps: bool = False):
         """A page in the main window, in place of the tabs (SettingsControl.open_settings),
         never a window of its own. `lazy`: build only `page` now and each other page
         the first time it's shown. Building all twelve under the app's style sheet took
         a second or two on every click of the cog; the tests build them all at once.
         `count`: a page shown counts as used (usage.py); off for one made ahead at start,
-        until it's really opened (SettingsControl.open_settings sets `counting`)."""
+        until it's really opened (SettingsControl.open_settings sets `counting`).
+        With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, SettingsControl.show_settings)."""
         super().__init__(mw)
         self.counting = count
+        self.build_steps = self._build(mw, page, lazy)
+        if not steps:
+            finish(self.build_steps)
+            del self.build_steps
+
+    def _build(self, mw, page: str, lazy: bool):
         # The pages (soundboard/features/settings), before anything builds one.
         self.help = HelpPage(self)
         self.audio = AudioPage(self)
@@ -214,7 +226,9 @@ class SettingsDialog(QDialog, Built):
             elif lazy and key != page:
                 self._unbuilt[i] = build
             else:
+                yield
                 self._fill(sa, self._make(i))
+                yield
             self.tabs.addTab(sa, title)
             icons.set_tab_icon(self.tabs, i, icon)
             item = QListWidgetItem(icons.icon(icon), title.replace("&&", "&"))
@@ -250,9 +264,11 @@ class SettingsDialog(QDialog, Built):
         for i in range(self.tabs.count()):
             self._tab_area(i).verticalScrollBar().rangeChanged.connect(self.sections.sync)
         self._advanced = bool(getattr(mw.cfg, "settings_advanced", False))
+        yield
         self._fold()
         self.show_page(page)
         self.privacy._offline_sync()
+        yield
         # a search box over the categories: 13 pages are a lot to look through for one
         # switch. Typing hides every card without the word and every page without a card.
         self.search_box = QLineEdit()
@@ -306,6 +322,7 @@ class SettingsDialog(QDialog, Built):
         side.addLayout(top)
         side.addWidget(self.search_box)
         side.addWidget(self.categories, 1)
+        yield
         right = self._right = QVBoxLayout()
         right.setContentsMargins(0, self.PAGE_TOP, 0, 0)
         right.setSpacing(8)
@@ -330,10 +347,15 @@ class SettingsDialog(QDialog, Built):
         # controls apart
         body = QWidget()
         content.setContentsMargins(0, 0, 0, 0)
+        yield
         body.setLayout(content)
+        yield
         lay.addWidget(capped(body))
         QWidget.setTabOrder(back, self.sections)
         self._narrow = False
+        self._made = True
+        if self._resized:
+            self.heading._fit_width(self.width())
 
     BAR_SLACK = 8   # px the list may run over before its scroll bar shows
 
@@ -447,6 +469,9 @@ class SettingsDialog(QDialog, Built):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
+        if not self._made:
+            self._resized = True
+            return
         self.heading._fit_width(self.width())
         QTimer.singleShot(0, self.heading._level_with_rail)   # once the rows have their places
 

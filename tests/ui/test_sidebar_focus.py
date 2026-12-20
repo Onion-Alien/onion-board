@@ -104,7 +104,8 @@ def test_the_hidden_bar_filter_never_asks_for_the_bar(qapp, monkeypatch):
     assert not bar.isVisible()
 
 
-def test_back_from_settings_by_rail_click_has_no_ring(window):  # noqa: F811
+@pytest.mark.parametrize("made", [True, False])   # False: left while its circle turns
+def test_back_from_settings_by_rail_click_has_no_ring(window, made):  # noqa: F811
     """Settings, then a click on the Sounds rail tab: hiding Settings handed the focus
     on as if Tab were pressed, and Sounds wore the keyboard ring."""
     from PySide6.QtWidgets import QApplication
@@ -114,11 +115,13 @@ def test_back_from_settings_by_rail_click_has_no_ring(window):  # noqa: F811
     w.tabs.setCurrentWidget(w.sounds_page)
     QApplication.processEvents()
     QTest.mouseClick(w.rail.foot[0], Qt.LeftButton)   # the gear
+    if made:
+        w.setctl.open_settings()
     QApplication.processEvents()
-    assert w.setctl.settings_open()
+    assert w.setctl.settings_up() and w.setctl.settings_open() is made
     QTest.mouseClick(w.rail.buttons[0], Qt.LeftButton)   # Sounds
     QApplication.processEvents()
-    assert not w.setctl.settings_open()
+    assert not w.setctl.settings_up()
     assert [b.index for b in w.rail.buttons if b._kbd_focus] == []
 
 

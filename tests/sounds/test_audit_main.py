@@ -404,15 +404,11 @@ def test_discord_check_cleans_up_when_play_fails(qapp, monkeypatch):
     assert not c.running and e.main_tap is None and stopped
 
 
-def test_settings_and_edit_built_behind_the_loading_screen(window, qapp):
-    """Built behind the loading screen (app.main): the first click of the cog or Edit
-    opens the ones already made, and the window stays as it was meanwhile."""
+def test_settings_and_edit_made_ahead_are_the_ones_opened(window, qapp):
+    """Made ahead (preload_dialogs): the cog and Edit open the ones already made."""
     window.setctl.preload_dialogs()
     window.show()
     qapp.processEvents()
-    size = window.size()
-    window.setctl.warm_settings()
-    assert window.size() == size and not window.setctl.settings_open()
     kept, spare = window.setctl._settings_kept, window.setctl._spare_editor
     assert kept is not None and spare is not None
     assert window.setctl.open_settings("audio") is kept and window.setctl.settings_open()

@@ -531,7 +531,7 @@ class PlaybackControl(Controller):
         (the mini player's Bun button turned the window back into Bun). Settings open
         over a tab: None, so Space ticks the box you clicked there, as anywhere."""
         mw = self.mw
-        if mw.setctl.settings_open():
+        if mw.setctl.settings_up():
             return None
         page = mw.tabs.currentWidget()
         if page is mw.sounds_page:
