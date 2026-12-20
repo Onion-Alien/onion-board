@@ -10,6 +10,7 @@ there).
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from typing import TYPE_CHECKING
 
@@ -34,7 +35,6 @@ from soundboard.audio.engineparts import (
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
-    import threading
     from typing import Any
     import numpy as np
     from soundboard.audio.engineparts import AuxSource, DeviceWorker, Voice
@@ -692,11 +692,14 @@ class EngineDevices:
                 log.debug("closing %s raised", attr, exc_info=True)
 
     def shutdown(self, wait_s: float = 5.0):
-        """Quitting: close every stream, and the watchdog never reopens one again. Waits
-        up to `wait_s` for the device thread's work (quitting mustn't hang on a driver
-        that never answers)."""
+        """Quitting: close every stream, and the watchdog never reopens one again. They're
+        closed on the device thread, after what it's doing, and waited for up to `wait_s`
+        in all: a driver that never answers holds up that thread, not the quit."""
         self._shut = True
-        self.close_streams(wait_s)
+        closed = threading.Event()
+        self.devices.run(self.close_streams, lambda _: closed.set())
+        if not closed.wait(wait_s):
+            log.warning("a sound device didn't close in %.0f s; quitting anyway", wait_s)
 
     def close_streams(self, wait_s: float = 5.0):
         """Close every stream, for a re-scan that opens them again: unlike shutdown(),

@@ -105,12 +105,14 @@ def test_the_counters_count(nat):
     assert c["big_bytes"] > 0
     k = nat.lane_counters(HEAR)
     assert k["mode"] == 2 and len(k["callback_us"]) == nat.CALLBACK_BINS
+    late = k["late_callbacks"]  # lane counters survive a previous device closing
     before = sum(k["callback_us"])
     nat.render(HEAR, B)
     nat.render(HEAR, B)
     k = nat.lane_counters(HEAR)
     assert sum(k["callback_us"]) == before + 2
-    assert k["callback_max_ns"] > 0 and k["late_callbacks"] == 0   # (a pulled lane is never late)
+    assert k["callback_max_ns"] > 0
+    assert k["late_callbacks"] == late   # a pulled lane is never late
     # a sound at a speed of its own, read faster: its filter made once, then kept
     misses = k["aa_misses"]
     nat.play(HEAR, tone(), 1.0, speed=1.5)

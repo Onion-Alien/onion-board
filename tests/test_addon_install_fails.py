@@ -3,6 +3,7 @@ says why with a fixed word, a first install that failed leaves nothing half made
 PC's own Python is only used when the add-ons' packages exist for it, and the live voice
 helper's speech model download tries again."""
 import socket
+import subprocess
 import sys
 import types
 import zipfile
@@ -113,6 +114,45 @@ def test_an_install_leaves_no_mark_however_it_ends(tmp_path, seen):
         m = addon(tmp_path / f"live-voice-{len(steps)}", steps)
         modules.install(m, print)
         assert not (m.path / modules.INSTALLING).exists()
+
+
+@pytest.mark.parametrize("usable", [True, False])
+def test_update_only_reuses_a_working_environment(tmp_path, monkeypatch, usable):
+    m = addon(tmp_path / "live-voice", [["{base_python}", "-m", "venv", "{dir}/.venv"],
+                                       ["{python}", "-m", "pip", "install", "example"]])
+    exe = m.path / ".venv" / "Scripts" / "python.exe"
+    exe.parent.mkdir(parents=True)
+    exe.touch()
+    ran = []
+    monkeypatch.setattr(pyget, "usable_venv", lambda folder: usable)
+
+    def run(argv, *_):
+        ran.append(argv)
+        return 0, []
+
+    monkeypatch.setattr(modules, "_run_step", run)
+    assert modules.install(m, print)
+    assert [argv[2] for argv in ran] == (["pip"] if usable else ["venv", "pip"])
+    assert ran[-1][0] == str(exe)
+
+
+@pytest.mark.skipif(sys.platform != "win32" or sys.version_info[:2] not in pyget.GOOD,
+                    reason="Windows add-on environment")
+def test_update_while_the_addon_python_is_running(tmp_path, monkeypatch):
+    m = addon(tmp_path / "live-voice", [["{base_python}", "-m", "venv", "{dir}/.venv"],
+                                       ["{python}", "-m", "pip", "--version"]])
+    folder = m.path / ".venv"
+    subprocess.run([PY, "-m", "venv", str(folder)], check=True, timeout=60,
+                   creationflags=subprocess.CREATE_NO_WINDOW)
+    monkeypatch.setattr(pyget, "for_module", lambda *_: pytest.fail("recreating a live venv"))
+    exe = str(folder / "Scripts" / "python.exe")
+    with subprocess.Popen([exe, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE,
+                          creationflags=subprocess.CREATE_NO_WINDOW) as child:
+        try:
+            assert modules.install(m, print)
+            assert child.poll() is None
+        finally:
+            child.communicate(timeout=5)
 
 
 def test_a_failed_update_keeps_the_working_environment(tmp_path, seen):
