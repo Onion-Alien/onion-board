@@ -42,7 +42,7 @@ Changelog = "https://github.com/Onion-Alien/onion-board/blob/main/CHANGELOG.md"
 soundboard = "soundboard.core.app:main"
 
 [tool.setuptools.packages.find]
-include = ["soundboard*"]
+include = ["engine*", "soundboard*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "soundboard.__version__" }
@@ -72,7 +72,7 @@ ignore = [
 # Type checking, basic mode. Old errors are in scripts/checks/pyright_baseline.json and only
 # new ones fail: scripts/checks/check_types.py (precommit: changed files; CI: the whole repo).
 [tool.pyright]
-include = ["soundboard", "main.py"]
+include = ["engine", "soundboard", "main.py"]
 exclude = ["**/.venv", "build", "dist", "modules"]
 typeCheckingMode = "basic"
 pythonVersion = "3.12"

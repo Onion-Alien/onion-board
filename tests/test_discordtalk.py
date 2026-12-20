@@ -1,6 +1,6 @@
-"""Putting Discord back the way you talk on quit (soundboard.features.setup.discordtalk): LevelDB's log
-format, the write into a fake Discord folder (never the real one: conftest), what's put
-back and when nothing is touched, and the board remembering how you talk."""
+"""Putting Discord back the way you talk on quit (soundboard.features.setup.discordtalk):
+LevelDB's log format, the write into a fake Discord folder (never the real one: conftest),
+what's put back and when nothing is touched, and the board remembering how you talk."""
 import json
 import struct
 
@@ -329,11 +329,11 @@ def test_the_helper_never_loads_qt_or_numpy(tmp_path):
     from pathlib import Path
     from soundboard.core import singleinstance
     assert dt.instance_name() == singleinstance.INSTANCE_NAME
-    main = str(Path(dt.__file__).resolve().parents[2] / "main.py")
+    main = str(Path(dt.__file__).resolve().parents[3] / "main.py")
     code = textwrap.dedent(f"""
         import atexit, runpy, sys
         def report():
-            from engine.mic import discordtalk as dt
+            from soundboard.features.setup import discordtalk as dt
             dt.running_clients(); dt.board_running()
             heavy = {{m.split('.')[0] for m in sys.modules}}
             print('HEAVY', sorted(heavy & {{'PySide6', 'shiboken6', 'numpy', 'sounddevice'}}))

@@ -1,1 +1,1 @@
-"""The audio side: the real-time engine, effects and filters, replay and recording."""
+"""Playing sounds: the real-time engine, its native half, the devices and the sound cache."""

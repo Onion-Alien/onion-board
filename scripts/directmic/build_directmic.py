@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "native" / "directmic"
+SRC = ROOT / "engine" / "native" / "directmic"
 OUT = ROOT / "build" / "directmic"
 # the resource strings: the same names the app's own OnionBoard.exe carries
 # (scripts/buildtools/version_info.py), so Windows shows one consistent publisher
@@ -81,7 +81,8 @@ def effect_version() -> str:
     ignored, so a CRLF checkout gives the same one). The app tells an outdated mic
     effect by its bytes (micstate.same_dll), so the DLL must not carry the app's
     version: that changed its bytes at every app update and asked for the admin repair
-    although the effect hadn't changed."""
+    although the effect hadn't changed. obmic.cpp's comments count too: leave them alone
+    unless the effect itself changes (they still call engine/mic/ soundboard/mic/)."""
     text = (SRC / "obmic.cpp").read_bytes().replace(b"\r\n", b"\n")
     d = hashlib.sha256(text).digest()
     return f"1.{int.from_bytes(d[:2], 'big')}.{int.from_bytes(d[2:4], 'big')}"

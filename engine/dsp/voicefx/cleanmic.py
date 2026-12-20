@@ -60,7 +60,7 @@ LIGHT_DRY = 10 ** (-12 / 20)   # Light: the mic as it was, 12 dB under the clean
 RUMBLE_HZ = 80                 # Tidy's high-pass
 NAME = "rnnoise.dll"
 DIR = (Path(sys._MEIPASS) / "rnnoise" if hasattr(sys, "_MEIPASS")   # pyright: ignore[reportAttributeAccessIssue]
-       else Path(__file__).resolve().parents[2] / "build" / "rnnoise")
+       else Path(__file__).resolve().parents[3] / "build" / "rnnoise")
 
 _lock = threading.Lock()
 _lib: ctypes.CDLL | None = None

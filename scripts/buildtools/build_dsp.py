@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "directmic"))
 from build_directmic import find_gxx, find_windres, version, write_rc  # noqa: E402
 
-SRC = ROOT / "native" / "dsp"
+SRC = ROOT / "engine" / "native" / "dsp"
 OUT = ROOT / "build" / "dsp"
 WIN = sys.platform == "win32"
 NAME = "obdsp.dll" if WIN else "libobdsp.so"

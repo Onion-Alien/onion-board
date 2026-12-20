@@ -165,7 +165,7 @@ jobs:
           # main after a merge); the nightly and a manual run always
           mic=true
           if [ "$changed" != ALL ] && ! grep -qE \
-              '^(engine/native/|scripts/directmic/(build|check|fuzz)_directmic\.py|scripts/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/test_directmic\.py|tests/test_native(dsp|engine|voice)\.py|tests/test_micpump\.py|soundboard/audio/native(dsp|engine|fx)\.py|tests/test_mixnative\.py|soundboard/voicefx/native\.py|soundboard/audio/enginenative\.py|engine/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
+              '^(engine/native/|scripts/directmic/(build|check|fuzz)_directmic\.py|scripts/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/test_directmic\.py|tests/test_native(dsp|engine|voice)\.py|tests/test_micpump\.py|engine/dsp/native(dsp|fx)\.py|tests/test_mixnative\.py|engine/dsp/voicefx/native\.py|engine/playback/(nativeengine|enginenative)\.py|engine/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
             mic=false
           fi
           echo "mic=$mic" >> "$GITHUB_OUTPUT"

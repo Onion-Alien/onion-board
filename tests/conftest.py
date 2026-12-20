@@ -200,7 +200,7 @@ def _build_the_engine():
     from engine.dsp import nativedsp
     for built, name, src in ((_nativeengine._path(), "build_engine.py", "engine"),
                              (nativedsp._path(), "build_dsp.py", "dsp")):
-        sources = [f for f in (ROOT / "native" / src).rglob("*") if f.is_file()]
+        sources = [f for f in (ROOT / "engine" / "native" / src).rglob("*") if f.is_file()]
         if built.is_file() and all(f.stat().st_mtime <= built.stat().st_mtime
                                    for f in sources):
             continue
@@ -632,8 +632,8 @@ def _never_watch_the_real_front_window(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _never_read_the_real_discord(monkeypatch, tmp_path):
-    """Discord's voice settings (soundboard.features.setup.discordcfg) come from an empty folder: the
-    developer's own Discord must not put a banner in a test or a screenshot. Tests
+    """Discord's voice settings (soundboard.features.setup.discordcfg) come from an empty
+    folder: the developer's own Discord must not put a banner in a test or a screenshot. Tests
     write a fake store under discordcfg._appdata() when they need one. Nor is it ever
     written to (discordtalk), and no Discord helper process is started."""
     from soundboard.features.setup import discordcfg, discordtalk

@@ -2,9 +2,9 @@
 
 A test file runs when:
 - it changed, or a test file it imports (the `window` fixture in test_mainwindow…)
-- it imports a changed module (soundboard/, perf/, scripts/, main.py), straight,
+- it imports a changed module (engine/, soundboard/, perf/, scripts/, main.py), straight,
   through a test file it imports, or through a package that imports its own modules
-  (`from soundboard import voicefx` gets `voicefx.builtin`'s presets). A module no
+  (`from engine.dsp import voicefx` gets `voicefx.builtin`'s presets). A module no
   test imports picks the tests of the nearest modules that import it.
 - it reads every source file (`rglob("*.py")`: the static checks) and an app module
   changed
@@ -55,7 +55,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 # Python whose imports are followed; scripts/ is on sys.path in the tests that use it
-CODE_DIRS = ("soundboard", "perf", "scripts", "tests")
+CODE_DIRS = ("engine", "soundboard", "perf", "scripts", "tests")
 RUN_ALL = {
     "tests/conftest.py", "pyproject.toml", "requirements.txt", "requirements-dev.txt",
     ".github/workflows/checks.yml", "scripts/pick_tests.py",
@@ -75,7 +75,8 @@ HUBS = {
     # engine.py's code, which the tests reach through engine
     *(f"engine/playback/{m}.py" for m in ("devicelist", "enginebus")),
     # the native engine every Engine in the tests plays on (tests/conftest.py)
-    "engine/native/engine/obengine.cpp", "engine/native/engine/obvoice.cpp", "engine/native/dsp/obdsp.cpp",
+    "engine/native/engine/obengine.cpp", "engine/native/engine/obvoice.cpp",
+    "engine/native/dsp/obdsp.cpp",
     "scripts/buildtools/build_engine.py",
 }
 # too common to say which test is about it
@@ -211,9 +212,9 @@ def pick(changed: list[str]) -> list[str]:
                 seen |= level
                 found = set().union(*(users(m) for m in level)) if level else set()
             picked |= found
-            if top == "soundboard":
+            if top in ("engine", "soundboard"):
                 picked |= sweeps
-        if top not in ("soundboard", "tests"):
+        if top not in ("engine", "soundboard", "tests") or rel.startswith("engine/native/"):
             # a file the tests read or check: by its name, its folder's, or its path
             p = Path(rel)
             words = [] if p.name in VAGUE_NAMES else [p.name]

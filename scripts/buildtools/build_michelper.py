@@ -33,7 +33,7 @@ NEEDS = ("engine.mic.michelper", "engine.mic.directmic", "engine.mic.micbase",
          "engine.mic.micdiag", "engine.mic.safefs",
          "engine.capture.appaudio", "engine.capture.appcom", "engine.capture.appprocs",
          "engine.capture.appmics")
-# Imports every module of the soundboard package with EXCLUDE refused, as in the helper,
+# Imports every module of engine and soundboard with EXCLUDE refused, as in the helper,
 # and prints those that fail. PyInstaller follows imports inside functions too, so
 # directmic's lazy `engine` and `appaudio` (applog -> the crash dialog -> all of the UI)
 # put the whole app in the helper: 276 modules, 6 MB, of which 18 can load there.
@@ -45,7 +45,7 @@ class Refuse:
         if name.partition(".")[0] in EXCLUDE:
             raise ImportError(name)
 sys.meta_path.insert(0, Refuse())
-for p in sorted(pathlib.Path("soundboard").rglob("*.py")):
+for p in sorted(p for top in ("engine", "soundboard") for p in pathlib.Path(top).rglob("*.py")):
     parts = p.with_suffix("").parts
     name = ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
     try:
@@ -56,7 +56,7 @@ for p in sorted(pathlib.Path("soundboard").rglob("*.py")):
 
 
 def unloadable() -> list[str]:
-    """The soundboard modules that can't be imported without EXCLUDE: in the helper an
+    """The app's modules that can't be imported without EXCLUDE: in the helper an
     import of one raises ImportError whether it's bundled or not, so it's left out (with
     what only it imports). Every other module the helper reaches still ships."""
     r = subprocess.run([sys.executable, "-c", PROBE, *EXCLUDE], cwd=ROOT, text=True,
@@ -138,7 +138,7 @@ def build(clean: bool = False) -> int:
     env = {**os.environ, "PATH": os.pathsep.join(
         str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / p)
         for p in ("System32", "", r"System32\Wbem"))}
-    r = subprocess.run([*spec_cmd, str(ROOT / "soundboard" / "mic" / "michelper.py")], cwd=ROOT,
+    r = subprocess.run([*spec_cmd, str(ROOT / "engine" / "mic" / "michelper.py")], cwd=ROOT,
                        env=env, stdout=subprocess.DEVNULL)
     if r.returncode:
         return r.returncode

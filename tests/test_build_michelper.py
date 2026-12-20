@@ -55,9 +55,12 @@ def test_the_probe_lists_modules_that_need_what_the_helper_leaves_out(tmp_path):
     (pkg / "lazy.py").write_text("def f():\n    import numpy\n")
     (pkg / "ui" / "__init__.py").write_text("")
     (pkg / "ui" / "window.py").write_text("from PySide6 import QtWidgets\n")
+    (tmp_path / "engine").mkdir()
+    (tmp_path / "engine" / "__init__.py").write_text("")
+    (tmp_path / "engine" / "fft.py").write_text("import scipy\n")
     r = subprocess.run([sys.executable, "-c", bm.PROBE, *bm.EXCLUDE], cwd=tmp_path,
                        capture_output=True, text=True, timeout=60, check=True)
-    assert r.stdout.split() == ["soundboard.needsnumpy", "soundboard.ui.window",
+    assert r.stdout.split() == ["engine.fft", "soundboard.needsnumpy", "soundboard.ui.window",
                                 "soundboard.viaother"]
 
 
@@ -66,7 +69,7 @@ def test_the_build_stops_if_the_helper_itself_would_be_left_out(monkeypatch):
 
     import pytest
     monkeypatch.setattr(bm.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
-        a, 0, "soundboard.ui.window.mainwindow\nsoundboard.audio.appaudio\n", ""))
+        a, 0, "soundboard.ui.window.mainwindow\nengine.capture.appaudio\n", ""))
     with pytest.raises(RuntimeError, match="engine.capture.appaudio"):
         bm.unloadable()
     monkeypatch.setattr(bm.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(

@@ -1,4 +1,4 @@
-"""Every module in soundboard/ is in docs/CODE.md's *Code layout* table (CLAUDE.md:
+"""Every module in engine/ and soundboard/ is in docs/CODE.md's *Code layout* table (CLAUDE.md:
 "keep it current when adding modules"), and the table names no module that's gone.
 
     python scripts/checks/check_code_doc.py      exit 1 and list them if not (CI's pick job)
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs" / "CODE.md"
-SRC = ROOT / "soundboard"
+TOPS = ("engine/", "soundboard/")   # the folders whose modules are listed
 
 
 def table_rows(text: str) -> list[list[str]]:
@@ -35,9 +35,9 @@ def covered(rows: list[list[str]]) -> tuple[set[str], set[str], list[str]]:
     for names in rows:
         folder = None
         for name in names:
-            if not name.startswith("soundboard/") and folder is not None:
+            if not name.startswith(TOPS) and folder is not None:
                 name = folder + name   # a bare name after a path of the same row
-            if not name.startswith("soundboard/"):
+            if not name.startswith(TOPS):
                 continue
             path = ROOT / name
             if name.endswith("/"):
@@ -53,7 +53,7 @@ def covered(rows: list[list[str]]) -> tuple[set[str], set[str], list[str]]:
 
 def missing(files: set[str], folders: set[str]) -> list[str]:
     out = []
-    for p in sorted(SRC.rglob("*.py")):
+    for p in sorted(p for top in TOPS for p in (ROOT / top).rglob("*.py")):
         rel = p.relative_to(ROOT).as_posix()
         if p.name == "__init__.py" or "__pycache__" in rel or rel in files:
             continue

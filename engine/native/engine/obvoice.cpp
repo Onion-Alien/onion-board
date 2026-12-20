@@ -1,4 +1,4 @@
-// The voice changer's effects in C++ (soundboard/voicefx/builtin): Compressor, Tone, Radio,
+// The voice changer's effects in C++ (engine/dsp/voicefx/builtin): Compressor, Tone, Radio,
 // Distortion, Echo, Reverb, Chorus, Pitch, Parametric equalizer, Voice blend & output,
 // Wobble, Flanger, Wah-wah, Helmet, Shout blowout, Bit crusher, Glitch, Ring modulator,
 // Monster growl, Studio polish, Robot, Singing monk and Harmony, with the Effects pop-up's

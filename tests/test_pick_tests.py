@@ -83,6 +83,14 @@ def test_local_adds_uncommitted_and_new_files(monkeypatch):
     assert ("diff", "--name-only", "--no-renames", "abc") in calls
 
 
+def test_the_engines_files_pick_their_tests():
+    assert "tests/test_eq.py" in pick_tests.pick(["engine/dsp/eq.py"])
+    for f in ("engine/native/directmic/obmic.cpp", "scripts/directmic/build_directmic.py"):
+        assert "tests/test_directmic.py" in pick_tests.pick([f]), f
+    # every source-reading check (import rules, no Python audio maths...) runs as well
+    assert "tests/test_feature_imports.py" in pick_tests.pick(["engine/dsp/eq.py"])
+
+
 def test_a_hub_runs_them_all():
     # signals and lazy imports reach these from everywhere: no import line says which
     # tests a change to one can break, so the whole suite runs

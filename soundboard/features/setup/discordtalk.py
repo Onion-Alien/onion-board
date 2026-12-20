@@ -688,7 +688,7 @@ def _helper_cmd(*args: str) -> list[str]:
     """This program (the exe, or main.py under pythonw) run with `args`."""
     if getattr(sys, "frozen", False):
         return [sys.executable, *args]
-    main = Path(__file__).resolve().parents[2] / "main.py"
+    main = Path(__file__).resolve().parents[3] / "main.py"
     exe = Path(sys.executable)
     pyw = exe.with_name("pythonw.exe")
     return [str(pyw if pyw.is_file() else exe), str(main), *args]

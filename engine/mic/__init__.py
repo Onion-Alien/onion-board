@@ -1,1 +1,1 @@
-"""Getting sounds into voice chat: the mic effect and its helper, routes, voice setups."""
+"""Getting sounds into voice chat: the mic effect, its helper and the virtual cable."""

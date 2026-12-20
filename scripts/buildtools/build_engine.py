@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "directmic"))
 from build_directmic import find_gxx, find_windres, version, write_rc  # noqa: E402
 
-SRC = ROOT / "native" / "engine"
+SRC = ROOT / "engine" / "native" / "engine"
 OUT = ROOT / "build" / "engine"
 WIN = sys.platform == "win32"
 NAME = "obengine.dll" if WIN else "libobengine.so"
@@ -31,7 +31,7 @@ OURS = ["-Wall", "-Wextra"]
 LINK = (["-static", "-static-libgcc", "-static-libstdc++", "-Wl,--no-insert-timestamp"]
         if WIN else ["-fPIC", "-static-libgcc", "-static-libstdc++"])
 LIBS = ["-lole32", "-lwinmm"] if WIN else ["-ldl", "-lpthread", "-lm"]
-DSP = ROOT / "native" / "dsp" / "obdsp.cpp"
+DSP = ROOT / "engine" / "native" / "dsp" / "obdsp.cpp"
 VOICE = SRC / "obvoice.cpp"   # the voice changer's effects, with obdsp's flags
 DSP_FLAGS = ["-O3", "-Wall", "-Wextra", "-ffp-contract=off", "-fno-math-errno", "-fopenmp-simd"]
 FUZZ = ["-g", "-fsanitize=undefined,float-cast-overflow", "-fsanitize-trap=all",

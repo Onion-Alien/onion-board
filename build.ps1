@@ -68,15 +68,15 @@ if ($InstallerOnly) {
     # helpers import pytest (with pluggy, pygments, colorama...), cffi's compile-only shim
     # setuptools: about 600 modules nothing runs. Neither is a runtime need of scipy or cffi;
     # an import of one fails as it would on any PC without them.
-    # Straight into my mic: the Windows audio effect (native\directmic), built with
+    # Straight into my mic: the Windows audio effect (engine\native\directmic), built with
     # MinGW-w64 (winget install BrechtSanders.WinLibs.POSIX.UCRT), bundled as directmic\.
     & $py scripts\directmic\build_directmic.py
     if ($LASTEXITCODE -ne 0) { throw "build_directmic.py failed (is MinGW-w64's g++ installed?)" }
-    # The audio maths in C++ (native\dsp): every filter and effect runs on it, and there's
+    # The audio maths in C++ (engine\native\dsp): every filter and effect runs on it, and there's
     # no Python stand-in, so the build stops without it. Bundled as dsp\.
     & $py scripts\buildtools\build_dsp.py
     if ($LASTEXITCODE -ne 0) { throw "build_dsp.py failed" }
-    # The native playback engine (native\engine, miniaudio), loaded by
+    # The native playback engine (engine\native\engine, miniaudio), loaded by
     # engine\playback\nativeengine.py. Bundled as engine\.
     & $py scripts\buildtools\build_engine.py
     if ($LASTEXITCODE -ne 0) { throw "build_engine.py failed" }

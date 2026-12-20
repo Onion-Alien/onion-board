@@ -1,5 +1,5 @@
 """Find every text wrapped for translation (`_("…")`, `ngettext("…", "…", n)`) in
-soundboard/ and compare it with the language catalogs in assets/lang/.
+engine/ and soundboard/ and compare it with the language catalogs in assets/lang/.
 
     python scripts/checks/i18n_extract.py            report, per language: missing / unused
     python scripts/checks/i18n_extract.py --update   add missing texts to every catalog (empty,
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "soundboard"
+SRC = (ROOT / "engine", ROOT / "soundboard")
 LANG = ROOT / "assets" / "lang"
 SKIP = {"en", "xx"}   # English is the source; xx is generated
 
@@ -31,12 +31,12 @@ def _str(node) -> str | None:
         else None
 
 
-def scan(src: Path = SRC) -> tuple[dict[str, set[str]], dict[str, bool], list[str]]:
-    """({text: {where…}}, {text: is it plural}, [shadowing problems])."""
+def scan(*folders: Path) -> tuple[dict[str, set[str]], dict[str, bool], list[str]]:
+    """({text: {where…}}, {text: is it plural}, [shadowing problems]) of `folders` (SRC)."""
     texts: dict[str, set[str]] = {}
     plural: dict[str, bool] = {}
     problems: list[str] = []
-    for path in sorted(src.rglob("*.py")):
+    for src, path in ((s, p) for s in folders or SRC for p in sorted(s.rglob("*.py"))):
         rel = path.relative_to(src.parent).as_posix()
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"), rel)
