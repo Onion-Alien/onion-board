@@ -1,5 +1,6 @@
 """Pocket TTS: computer voices made from a short clip (soundboard.addons.pockettts,
-soundboard.speech.voices.pocketttsvoices, features/voice/speech/pocketttssection.py, modules/pocket-tts).
+soundboard.speech.voices.pocketttsvoices, features/voice/speech/pocketttssection.py,
+modules/pocket-tts).
 
 No network and no model: a local zip stands in for GitHub, and a tiny fake engine for
 the add-on's engine.py. The real engine's line protocol is checked with a fake model."""

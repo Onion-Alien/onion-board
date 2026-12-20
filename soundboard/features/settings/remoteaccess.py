@@ -1,7 +1,7 @@
-"""Remote control in the main window: the local control API (soundboard.control.api.remote) started and
-stopped to match the settings, and the phone-remote add-ons (soundboard.addons.modules, e.g. Onion
-Pocket): starting them, loading a newly installed or updated one in place of the old,
-removing one, and stopping them all when the app quits.
+"""Remote control in the main window: the local control API (soundboard.control.api.remote)
+started and stopped to match the settings, and the phone-remote add-ons
+(soundboard.addons.modules, e.g. Onion Pocket): starting them, loading a newly installed or
+updated one in place of the old, removing one, and stopping them all when the app quits.
 
 MainWindow makes one ``RemoteAccess`` (``MainWindow.remctl``); everything here runs on the
 UI thread."""

@@ -1893,7 +1893,8 @@ def test_saved_station_list_is_still_plain_json(tmp_path):
 
 
 def test_phone_remote_lists_searches_and_drives_the_radio(qapp, tab, server, monkeypatch):
-    """soundboard.control.api.remote's radio actions, on the tab itself: what a phone sees and does."""
+    """soundboard.control.api.remote's radio actions, on the tab itself: what a phone sees
+    and does."""
     from types import SimpleNamespace
 
     from soundboard.control.api import remote

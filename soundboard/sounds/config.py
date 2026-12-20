@@ -646,7 +646,8 @@ class Config:
     # in memory, and the key saves them as a new pad
     replay_hotkey: str = ""
     replay_seconds: int = 30
-    # local control API for Stream Deck / scripts (soundboard.control.api.remote): off unless turned on
+    # local control API for Stream Deck / scripts (soundboard.control.api.remote): off unless
+    # turned on
     api_enabled: bool = False
     api_port: int = 7474
     api_token: str = ""

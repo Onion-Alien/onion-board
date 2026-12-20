@@ -1,5 +1,5 @@
-"""Games run as admin (soundboard.control.hotkeys.adminfront): Windows keeps their keys from the board,
-so a full-screen admin window in front gets a notice with Restart as admin."""
+"""Games run as admin (soundboard.control.hotkeys.adminfront): Windows keeps their keys from
+the board, so a full-screen admin window in front gets a notice with Restart as admin."""
 import os
 
 from conftest import process_events, said

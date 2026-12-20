@@ -624,8 +624,8 @@ def _never_touch_the_real_mic(monkeypatch, tmp_path):
 @pytest.fixture(autouse=True)
 def _never_watch_the_real_front_window(monkeypatch):
     """No test looks at this PC's window in front for games run as admin
-    (soundboard.control.hotkeys.adminfront): a full-screen admin program here would put a notice in it.
-    tests/test_adminfront.py drives the check with fakes."""
+    (soundboard.control.hotkeys.adminfront): a full-screen admin program here would put a
+    notice in it. tests/test_adminfront.py drives the check with fakes."""
     from soundboard.control.hotkeys import adminfront
     monkeypatch.setattr(adminfront.Watcher, "start", lambda self: False)
 

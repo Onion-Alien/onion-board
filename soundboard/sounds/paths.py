@@ -47,7 +47,7 @@ def _picked_sounds_dir() -> Path | None:
 
 SOUNDS_DIR = winpath.usable_dir(_picked_sounds_dir() or default_sounds_dir())
 CACHE_DIR = winpath.usable_dir(APP_DIR / "cache")
-THUMBS_DIR = winpath.usable_dir(APP_DIR / "thumbs")   # pad pictures (soundboard.sounds.boards.thumbs)
+THUMBS_DIR = winpath.usable_dir(APP_DIR / "thumbs")   # pad pictures (sounds.boards.thumbs)
 CONFIG_PATH = APP_DIR / "config.json"
 # where install-vbcable.ps1 lives: installer/ in a source checkout, or the frozen
 # app's _internal folder (PyInstaller's _MEIPASS; build.ps1 bundles it at its root)
