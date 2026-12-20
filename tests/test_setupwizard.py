@@ -639,7 +639,7 @@ def test_new_users_are_offered_their_mic_first(mic_wizard_again, monkeypatch):
 
 
 def test_next_on_the_send_step_puts_the_sounds_in_the_mic(mic_wizard, monkeypatch):
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w, wiz = mic_wizard
     calls, counted = [], []
     monkeypatch.setattr(w.micctl, "attach_mic", lambda *a, **k: calls.append(1))
@@ -1364,7 +1364,7 @@ def test_unticking_a_tab_switches_it_off(mic_wizard):
     ({"triggers", "voice"}, "games"), ({"radio", "apps", "triggers"}, "all"),
     ({"radio"}, "custom")])
 def test_the_tabs_count_as_the_old_answers(tabs, use):
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     assert lookstep.use_for(tabs) == use
     assert f"use-{use}" in usage.FEATURES
 
@@ -1631,7 +1631,7 @@ def test_use_less_data_and_offline_mode_apply_at_once(mic_wizard):
     """The Internet card's two switches are Settings' own: Use less data sets every
     Data & quality choice to its lightest; Offline mode turns everything online off,
     and the tabs that only work online (and Use less data) can't be ticked then."""
-    from soundboard.online import net, quality
+    from soundboard.online.network import net, quality
     w, wiz = mic_wizard
     wiz.go(wiz.switch_index)
     assert not wiz.chk_low_data.isChecked() and not wiz.chk_offline.isChecked()
@@ -1797,7 +1797,7 @@ def test_a_new_language_restarts_into_it_on_finish(mic_wizard, monkeypatch):
 
 
 def test_finish_only_touches_windows_startup_when_the_box_changed(mic_wizard, monkeypatch):
-    from soundboard.core import autostart
+    from soundboard.core.startup import autostart
     w, wiz = mic_wizard
     calls = []
     monkeypatch.setattr(autostart, "is_enabled", lambda: False)
@@ -1810,7 +1810,7 @@ def test_finish_only_touches_windows_startup_when_the_box_changed(mic_wizard, mo
 
 
 def test_finish_turns_on_windows_startup_when_ticked(mic_wizard, monkeypatch):
-    from soundboard.core import autostart
+    from soundboard.core.startup import autostart
     w, wiz = mic_wizard
     calls = []
     monkeypatch.setattr(autostart, "is_enabled", lambda: False)
@@ -2059,7 +2059,7 @@ def test_a_step_asks_for_its_height_without_the_scroll_bar(qapp):
     (False, False, False, False, "no-open")])
 def test_leaving_the_mic_step_counts_how_its_test_went(wizard, monkeypatch, heard, blocked,
                                                         no_mics, opened, kind):
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w, wiz = wizard
     counted = []
     monkeypatch.setattr(usage, "used", counted.append)

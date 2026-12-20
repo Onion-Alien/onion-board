@@ -113,7 +113,7 @@ def ready(converter) -> bool:
 
 def _env() -> dict[str, str]:
     from soundboard.addons import modules
-    from soundboard.online import net
+    from soundboard.online.network import net
     return net.child_env(modules.FEATURE)
 
 

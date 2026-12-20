@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
@@ -58,7 +58,7 @@ class ProblemsLine(QWidget):
         self.refresh()
 
     def refresh(self):
-        from soundboard.core import applog
+        from soundboard.core.diagnostics import applog
         n = len(applog.recent())
         self.text.setText(ngettext("Onion Board hit {n} problem since it started.",
                                    "Onion Board hit {n} problems since it started.", n))
@@ -71,7 +71,7 @@ class ProblemsLine(QWidget):
         super().showEvent(e)
 
     def _see(self):
-        from soundboard.core import applog
+        from soundboard.core.diagnostics import applog
         reps = applog.recent()
         if reps:
             applog.show(reps[-1], self.window())
@@ -108,7 +108,7 @@ class HelpPage(Page):
         """The version (as the title bar shows it), and where the app and its licences
         live."""
         from soundboard.ui.kit.version import version_text
-        from soundboard.core.updates import REPO
+        from soundboard.core.upkeep.updates import REPO
         card, cv = self._card("Onion Board", icon="onion")
         ver = self.dlg.about_version = QLabel(_("Version {version}", version=version_text()))
         ver.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -135,8 +135,8 @@ class HelpPage(Page):
         """Ways to reach the author. All of them only open a page in the browser:
         nothing is sent from the app (feedback.py)."""
         from soundboard import __version__
-        from soundboard.core import feedback
-        from soundboard.core.updates import REPO
+        from soundboard.core.community import feedback
+        from soundboard.core.upkeep.updates import REPO
         card, cv = self._card(_("Get in touch"),
                               _("The Discord is where to chat, ask for help and hear about new "
                                 "versions. The feedback form needs no account. Found a security "

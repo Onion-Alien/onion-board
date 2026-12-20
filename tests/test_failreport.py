@@ -2,7 +2,7 @@
 from urllib.parse import parse_qs, urlsplit
 
 from soundboard import __version__
-from soundboard.core import feedback
+from soundboard.core.community import feedback
 
 
 def test_the_error_code_keeps_only_numbers():

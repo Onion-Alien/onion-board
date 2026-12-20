@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QDialog, QLabel, QLayout,
 
 from soundboard.addons import modules as mods
 from soundboard.core import langnames
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import piper, spoken
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.dialogs.modalframe import GAP, ModalFrame

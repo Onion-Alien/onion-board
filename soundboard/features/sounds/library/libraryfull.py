@@ -39,7 +39,7 @@ SMALL, LINK, RAISE = "small", "link", "raise"
 
 def small_estimate(m: SoundMeta) -> int:
     """About how many bytes `m` takes as a Small MP3."""
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     return int(m.duration * quality.MP3_QUALITIES[SMALL][2] * 1000 / 8)
 
 

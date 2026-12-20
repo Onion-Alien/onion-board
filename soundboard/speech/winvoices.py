@@ -19,8 +19,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from soundboard.online import net
-from soundboard.core import errors
+from soundboard.online.network import net
+from soundboard.core.diagnostics import errors
 from soundboard.win import systools
 
 log = logging.getLogger(__name__)

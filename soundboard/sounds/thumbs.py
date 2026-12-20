@@ -202,7 +202,8 @@ def link_picture(page: str, base: str) -> str:
 def _get(url: str, timeout: int = 20) -> tuple[bytes, str]:
     """`url`'s answer, under the switch of the site it's on (ytdl.site_feature: a
     YouTube picture is YouTube's, whatever page named it)."""
-    from soundboard.online import net, ytdl
+    from soundboard.online.network import net
+    from soundboard.online.youtube import ytdl
     req = urllib.request.Request(url, headers=_HEADERS)
     with net.urlopen(req, timeout=timeout, feature=ytdl.site_feature(url)) as r:
         body = r.read(MAX_LINK_BYTES + 1)
@@ -214,7 +215,8 @@ def _get(url: str, timeout: int = 20) -> tuple[bytes, str]:
 
 def youtube_cover(url: str, sid: str) -> str:
     """A missing download picture, including Add after Play. Never fetch the page."""
-    from soundboard.online import netlog, ytdl
+    from soundboard.online.network import netlog
+    from soundboard.online.youtube import ytdl
     from soundboard.sounds import sourceinfo
     site = sourceinfo.site_of(url)
     if not site or site[0] not in ("youtube", "ytmusic"):
@@ -238,8 +240,9 @@ def fetch(url: str, what: str = "a sound's picture",
     a post…) whose preview picture is taken. The network log says it was for `what`,
     asked for at `where`. Blocks (call it off the UI thread); raises
     LinkError, or net.FeatureOff when links are switched off."""
-    from soundboard.core import errors
-    from soundboard.online import net, netlog, ytdl
+    from soundboard.core.diagnostics import errors
+    from soundboard.online.network import net, netlog
+    from soundboard.online.youtube import ytdl
     url = url.strip()
     if url and "://" not in url:
         url = "https://" + url

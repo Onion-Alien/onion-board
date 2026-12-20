@@ -6,7 +6,7 @@ import pytest
 
 from engine.dsp import nativedsp
 from engine.playback import nativeengine
-from soundboard.core import usage
+from soundboard.core.reports import usage
 
 
 def test_fault_is_one_safe_word(tmp_path):

@@ -26,7 +26,7 @@ from soundboard.ui.bun import onionalien
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import capped
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.controls.wrapbutton import WrapCheck
 from soundboard.features.settings import Built, _button_row as _button_row
@@ -932,7 +932,7 @@ class SettingsDialog(QDialog, Built):
         cv.addWidget(h)
         return box
 
-    # what each switch contacts, and when (soundboard.online.net.FEATURES)
+    # what each switch contacts, and when (soundboard.online.network.net.FEATURES)
     NET_HINTS = {
         "sounds_web": _("Searches and pasted links on the Sounds tab go to that site, and "
                         "search results show its thumbnails. Off: the search bar only "
@@ -977,7 +977,7 @@ class SettingsDialog(QDialog, Built):
 
     @classmethod
     def _offline_pages(cls) -> tuple[str, ...]:
-        from soundboard.online import net
+        from soundboard.online.network import net
         return cls.OFFLINE_PAGES if net.offline() else ()
 
     def done(self, r):

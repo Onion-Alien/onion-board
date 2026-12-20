@@ -9,7 +9,8 @@ from PySide6.QtGui import QColor, QLinearGradient, QPainter
 from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QPushButton,
                                QStyle, QStyleOptionButton, QStylePainter, QWidget)
 
-from soundboard.core import langnames, usage
+from soundboard.core import langnames
+from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from engine.dsp import voicefx
 from soundboard.speech import spoken

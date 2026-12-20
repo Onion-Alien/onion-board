@@ -15,7 +15,7 @@ from shiboken6 import isValid as qt_valid
 
 from engine.capture import appaudio
 from engine.mic import directmic
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.sounds import library
 from engine.playback import engine as eng
 from engine.playback.engine import is_virtual as is_virtual_cable

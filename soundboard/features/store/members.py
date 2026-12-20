@@ -7,10 +7,10 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.core import usage
-from soundboard.core.trash import ago
+from soundboard.core.reports import usage
+from soundboard.core.userdata.trash import ago
 from soundboard.i18n import _
-from soundboard.online import store
+from soundboard.online.services import store
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

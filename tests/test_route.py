@@ -3,7 +3,7 @@
 and the Setup tab, the header pill and the setup guide count either as set up."""
 import pytest
 
-from soundboard.core import backup, reset
+from soundboard.core.userdata import backup, reset
 from engine.playback import engine, enginedevices
 from soundboard.sounds.library import Config
 from soundboard.features.settings.settings import SettingsDialog

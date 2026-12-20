@@ -15,7 +15,7 @@ from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QRegion
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from engine.dsp import soundfx, volumeline
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels

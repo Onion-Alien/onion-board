@@ -1,4 +1,4 @@
-"""Settings > Connection > Network activity: the list soundboard.online.netlog keeps of every
+"""Settings > Connection > Network activity: the list soundboard.online.network.netlog keeps of every
 connection the app makes, to check for yourself where it goes.
 
 Simple: one row per server (what it was for, why, how often, how much). Detailed: one
@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QC
                                QRadioButton, QSizePolicy, QStackedWidget, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
-from soundboard.online import netlog
+from soundboard.online.network import netlog
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog

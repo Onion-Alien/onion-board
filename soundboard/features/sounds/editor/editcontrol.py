@@ -24,7 +24,8 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.window.taboff import require_voice
 from engine.playback.engine import SR
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from engine.dsp import liveknobs, renderworker, soundfx
 from engine.dsp import voicefx
 from soundboard.sounds import library, stream, videos

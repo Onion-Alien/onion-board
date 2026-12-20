@@ -75,7 +75,7 @@ def is_imported(voice: dict) -> bool:
 def version_ok(module) -> bool:
     """This AI voices add-on runs imported voices (an older one would use another
     voice in their place without a word)."""
-    from soundboard.core import updates
+    from soundboard.core.upkeep import updates
     v = updates.parse_version(str(getattr(module, "version", "") or ""))
     return v is not None and v >= MIN_AI_VOICES
 
@@ -462,7 +462,7 @@ def run_import(converter, ai_voices, found: Found, name: str,
 def self_test(ai_voices, voice: dict, cancelled: Callable[[], bool] = lambda: False) -> float:
     """This PC's real-time factor for `voice` with the AI voices add-on: proves the model
     it was converted into loads and runs. Raises Failed("wont-run")."""
-    from soundboard.online import net
+    from soundboard.online.network import net
     tmp = models_dir() / f"{voice['model']}.test.json"
     tmp.write_text(json.dumps({"voices": [voice]}), encoding="utf-8")
     env = {**net.child_env("voices"), **helper_vars(), "ONIONBOARD_IMPORTED_AI_VOICES": str(tmp)}

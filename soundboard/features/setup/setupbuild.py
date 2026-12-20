@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from engine.mic import cableremove, destination
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, busy

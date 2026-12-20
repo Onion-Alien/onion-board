@@ -1,4 +1,4 @@
-"""A Python for the add-ons (soundboard.online.pyget): which one is used, getting python.org's
+"""A Python for the add-ons (soundboard.online.tools.pyget): which one is used, getting python.org's
 own copy into the add-on's folder, and repairing an add-on whose Python has gone."""
 import hashlib
 import io
@@ -11,7 +11,8 @@ from pathlib import Path
 import pytest
 
 from soundboard.addons import modules
-from soundboard.online import net, pyget
+from soundboard.online.network import net
+from soundboard.online.tools import pyget
 
 
 def service(path: Path) -> modules.ModuleInfo:

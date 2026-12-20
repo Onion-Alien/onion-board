@@ -15,8 +15,8 @@ from PySide6.QtCore import QTimer
 
 from engine.mic import directmic, michelper
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import usage
-from soundboard.online import net
+from soundboard.core.reports import usage
+from soundboard.online.network import net
 from engine.playback import engine as eng
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, reveal

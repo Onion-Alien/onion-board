@@ -24,8 +24,8 @@ import logging
 from dataclasses import dataclass
 
 from soundboard.addons import aiaddon, pocketaddon, traineraddon
-from soundboard.core import updates
-from soundboard.online import net
+from soundboard.core.upkeep import updates
+from soundboard.online.network import net
 
 log = logging.getLogger(__name__)
 

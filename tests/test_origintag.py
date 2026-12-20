@@ -9,7 +9,8 @@ import soundfile as sf
 
 from engine.playback.engine import SR
 from soundboard.sounds import files, library, origintag, shrink
-from soundboard.online import quality, store
+from soundboard.online.network import quality
+from soundboard.online.services import store
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 from test_sourceinfo import SRC
 
@@ -178,7 +179,7 @@ def test_edits_and_shrinking_keep_it(app_dir, tmp_path):
 
 
 def test_a_backup_brings_it_back(app_dir, tmp_path):
-    from soundboard.core import backup
+    from soundboard.core.userdata import backup
     m, _d = library.import_file(str(_sound(tmp_path / "id.mp3")), "#1", name="Song",
                                 source=dict(SRC))
     z = tmp_path / "board.zip"

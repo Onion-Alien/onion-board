@@ -10,7 +10,7 @@ one the list gives, so nobody can swap a pack's sounds after it was checked.
 
 A pack can also be only links (a "links" list in place of the zip's url and sha256):
 Myinstants sounds' MP3s, each fetched from that site when Add is pressed, the way a
-pasted Myinstants link is (soundboard.online.ytdl: its own switch, Tor and proxy
+pasted Myinstants link is (soundboard.online.youtube.ytdl: its own switch, Tor and proxy
 settings), then put in a zip of the same format on this PC (download_links). None of
 it is stored by the project; a link that has gone is skipped and counted. Myinstants
 is a free site: its links are fetched gently (_Pace: two at a time, spaced out, every
@@ -38,14 +38,16 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from soundboard.core import backup, errors, updates
+from soundboard.core.userdata import backup
+from soundboard.core.diagnostics import errors
+from soundboard.core.upkeep import updates
 from soundboard.sounds import library
-from soundboard.online import net, netlog
+from soundboard.online.network import net, netlog
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-FEATURE = "sound_packs"   # its switch in Settings > Privacy & security (soundboard.online.net)
+FEATURE = "sound_packs"   # its switch in Settings > Privacy & security (soundboard.online.network.net)
 CATALOG_URL = (f"https://raw.githubusercontent.com/{updates.REPO}/main/packs/catalog.json")
 # where people share a pack: a GitHub form that asks for the link and the licence
 SHARE_URL = f"https://github.com/{updates.REPO}/issues/new?template=sound-pack.yml"
@@ -81,7 +83,7 @@ class Link:
 def _link_ok(url: str) -> bool:
     """A Myinstants sound's MP3, nothing else (the list is public: no other site, no
     query, no name that could leave the folder it's saved in)."""
-    from soundboard.online.ytsites import MYINSTANTS
+    from soundboard.online.youtube.ytsites import MYINSTANTS
     leaf = url.removeprefix(MYINSTANTS + "/media/sounds/")
     return (leaf != url and len(leaf) > 4 and leaf.lower().endswith(".mp3")
             and not any(c in leaf for c in '/\\?#:') and ".." not in leaf)
@@ -801,7 +803,7 @@ def _try_again(e: Exception) -> tuple[float, bool] | None:
     """A failed link worth another try: (the least wait the site asked for, whether it
     said "too many requests"). None when it isn't: gone, not a sound, switched off,
     turned away over Tor."""
-    from soundboard.online.ytsites import SwitchedOff, TorBlocked
+    from soundboard.online.youtube.ytsites import SwitchedOff, TorBlocked
     if isinstance(e, (SwitchedOff, TorBlocked)):
         return None
     cause = e.__cause__ or e.__context__
@@ -843,7 +845,7 @@ def _fetch_link(link: Link, dest: Path, pace: _Pace,
     connection, a server error) gets up to len(LINK_RETRY_WAITS) more tries, each after
     a longer wait; "too many requests" doesn't use those up: every link waits
     (_Pace.busy) and this one is asked for again."""
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     attempt = 0
     while True:
         pace.wait()
@@ -894,7 +896,7 @@ def download_links(pack: Pack, progress: Callable[[int, int], object] | None = N
         return kept, 0, 0   # all of it is kept: not fetched again
     from concurrent.futures import ThreadPoolExecutor
 
-    from soundboard.online.ytsites import temp_folder
+    from soundboard.online.youtube.ytsites import temp_folder
     netlog.cause(FEATURE, f"You pressed Add on the {netlog.quoted(pack.name)} pack: its "
                           f"sounds, from Myinstants")
     tmp = temp_folder("sb-linkpack-")
@@ -1045,7 +1047,7 @@ def samples(pack: Pack, cancelled: Callable[[], bool] | None = None) -> list[Sam
 def _link_samples(pack: Pack, cancelled: Callable[[], bool] | None) -> list[Sample]:
     """A links pack's first SAMPLES sounds, each fetched once (then kept with the other
     previews, under its own name: the list changing fetches only what's new)."""
-    from soundboard.online.ytsites import temp_folder
+    from soundboard.online.youtube.ytsites import temp_folder
     d = previews_dir() / f"{pack.id}-links"
     pace = _Pace(cancelled)
     d.mkdir(parents=True, exist_ok=True)
@@ -1084,7 +1086,7 @@ def _samples(pack: Pack, cancelled: Callable[[], bool] | None) -> list[Sample]:
                               f"{netlog.quoted(pack.name)} to try")
     updates.fetch(pack.preview_url, pack.preview_sha256, zpath, (updates.DOWNLOADS,),
                   PREVIEW_MAX, "pack", pack.preview_size, None, cancelled, feature=FEATURE)
-    from soundboard.core import backup  # it imports the library's heavier parts
+    from soundboard.core.userdata import backup  # it imports the library's heavier parts
     try:
         pkg = backup.read(zpath)
     except backup.BackupError as e:

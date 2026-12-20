@@ -16,7 +16,7 @@ from conftest import process_events
 from PySide6.QtCore import QCoreApplication, QEvent
 from test_triggers_module import make_module, zip_of
 
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from soundboard.addons import watchaddon
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.triggers import triggershost
@@ -855,7 +855,7 @@ def test_addon_download_keeps_focus(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.ui.kit import busy
     from soundboard.features.triggers import triggerstab
     monkeypatch.setattr(net, "allowed", lambda key: True)

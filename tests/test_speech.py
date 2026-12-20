@@ -1196,7 +1196,7 @@ class _CutShort:
 
 
 def test_a_dropped_connection_is_reported_as_one_not_as_a_bad_checksum(tmp_path, monkeypatch):
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.speech import translation
     sha, size = model_package(tmp_path / "pkg.argosmodel")
     info = translation_info(tmp_path, sha, size)
@@ -1244,7 +1244,7 @@ class _Endless:
 
 
 def test_an_endless_download_is_cut_off_at_the_cap(tmp_path, monkeypatch):
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.speech import translation
     info = translation_info(tmp_path, "0" * 64, 100_000)    # listed 100 kB: cap 150 kB
     reply = _Endless()
@@ -1256,7 +1256,7 @@ def test_an_endless_download_is_cut_off_at_the_cap(tmp_path, monkeypatch):
 
 
 def test_a_listed_size_over_the_cap_is_refused_before_reading(tmp_path, monkeypatch):
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.speech import translation
     info = translation_info(tmp_path, "0" * 64, 0)          # no size listed: 300 MB cap
     assert translation.max_bytes(0) == translation.DEFAULT_CAP

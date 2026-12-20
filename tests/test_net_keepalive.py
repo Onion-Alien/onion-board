@@ -1,4 +1,4 @@
-"""soundboard.online.nethttp's kept connections: a run of GETs to one site shares one
+"""soundboard.online.network.nethttp's kept connections: a run of GETs to one site shares one
 connection, and nothing that decides whether or how a request may go is skipped for it
 (the route, the switches, Offline mode, a body cut short, a site that hung up)."""
 import http.server
@@ -10,7 +10,7 @@ import pytest
 
 from conftest import ipv4_only
 from fakeproxy import Socks5
-from soundboard.online import net, netconfig, nethttp, netlog
+from soundboard.online.network import net, netconfig, nethttp, netlog
 
 F = "app_update"   # any switched-on feature
 

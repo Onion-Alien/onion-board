@@ -75,7 +75,7 @@ def test_a_narrow_card_stacks_its_buttons_instead_of_cutting_them(qapp):
 def test_a_failed_search_shows_the_red_card_and_try_again_runs_it(qapp, monkeypatch):
     """The search can't get through: the red card says why, Try again searches the same
     words once more, and the results take its place."""
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     from soundboard.features.sounds.youtube.ytsearch import SearchResults
     calls = []
 
@@ -99,7 +99,7 @@ def test_a_failed_search_shows_the_red_card_and_try_again_runs_it(qapp, monkeypa
 def test_a_site_thats_down_gets_no_restart_the_app_advice(qapp, monkeypatch):
     """The site answered 5xx: waiting fixes that, closing Onion Board doesn't, so the
     card says only the site's trouble and Try again (no "close and open it again")."""
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     from soundboard.features.sounds.youtube.ytsearch import SearchResults
     calls = []
 
@@ -153,7 +153,7 @@ def test_the_voice_strip_shows_while_the_voice_cant_work():
 def test_a_narrow_short_store_card_never_squeezes_its_words(request, qapp, monkeypatch):
     """The Store tab narrow and short: Bun steps out, and the words keep the lines
     they wrap to (they were drawn on top of each other); with the room back, Bun too."""
-    from soundboard.online import store
+    from soundboard.online.services import store
     from uicheck import run_with_windows_fonts
 
     if run_with_windows_fonts(request):
@@ -179,7 +179,7 @@ def test_a_narrow_short_store_card_never_squeezes_its_words(request, qapp, monke
 
 def _failed_search(qapp, monkeypatch, width, height):
     """The search card holding the long words of a site that doesn't answer over Tor."""
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     from soundboard.features.sounds.youtube.ytsearch import SearchResults
 
     def blocked(*_a, **_k):

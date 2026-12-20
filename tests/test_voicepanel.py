@@ -547,8 +547,8 @@ def test_a_grey_language_card_asks_then_downloads_and_turns_it_on(panel, monkeyp
     _ready(monkeypatch, ready)
     s = p.speech
     s.set_modules(p.modules)
-    monkeypatch.setattr("soundboard.online.net.offline", lambda: False)
-    monkeypatch.setattr("soundboard.online.net.allowed", lambda what: True)
+    monkeypatch.setattr("soundboard.online.network.net.offline", lambda: False)
+    monkeypatch.setattr("soundboard.online.network.net.allowed", lambda what: True)
     modal_answers.add("confirm", False).add("confirm", True)
     got = []
     monkeypatch.setattr(s.installs, "_download", lambda m=None: got.append(m.language))
@@ -573,7 +573,7 @@ def test_a_grey_language_card_offline_says_why(panel, monkeypatch, modal_answers
     _ready(monkeypatch, set())
     s = p.speech
     s.set_modules(p.modules)
-    monkeypatch.setattr("soundboard.online.net.offline", lambda: True)
+    monkeypatch.setattr("soundboard.online.network.net.offline", lambda: True)
     toasts = []
     monkeypatch.setattr("soundboard.ui.kit.busy.toast", lambda w, t, *a, **k: toasts.append(t))
     s._tile_clicked("it")
@@ -594,7 +594,7 @@ def test_languages_tab_hides_offline_until_speech_recognition_is_in(panel, monke
         lambda self: installed[0] if self.id == live else True))
     monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
     off = [False]
-    monkeypatch.setattr("soundboard.online.net.offline", lambda: off[0])
+    monkeypatch.setattr("soundboard.online.network.net.offline", lambda: off[0])
     s.installs._refresh_module()
     p._ai_net_changed()
     p.show_tab("speak")
@@ -817,7 +817,7 @@ def test_new_voice_is_used_mid_talk_without_a_restart(panel, qapp, monkeypatch):
 
 
 def test_update_shows_progress_and_blocks_a_second_install(panel, qapp, monkeypatch):
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     from soundboard.addons import modules as mods
     p, _ = panel
     s = p.speech
@@ -2412,7 +2412,7 @@ def test_speech_install_and_cancel_keep_focus(panel, qapp, monkeypatch):
 def test_translation_download_keeps_focus(panel, qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.speech import translation
     from soundboard.ui.kit import busy
     from soundboard.features.voice.speech import speechinstall

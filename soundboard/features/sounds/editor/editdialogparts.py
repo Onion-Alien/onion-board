@@ -25,10 +25,11 @@ from PySide6.QtWidgets import (
 )
 
 from engine.dsp import soundfx
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds import sourceinfo, thumbs
 from soundboard.sounds.library import MAX_FADE_S, PAD_COLORS
 from soundboard.ui.kit import busy, toast

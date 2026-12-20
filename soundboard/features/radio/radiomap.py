@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QWidget
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.features.radio import radio, radiodead
 from soundboard.features.radio.radio import Station

@@ -13,8 +13,9 @@ import pytest
 from usage_flat import name as flat_name
 
 from soundboard.addons import modules
-from soundboard.core import usage
-from soundboard.online import net, netrelay, pyget
+from soundboard.core.reports import usage
+from soundboard.online.network import net, netrelay
+from soundboard.online.tools import pyget
 
 LIVE = Path(__file__).resolve().parent.parent / "modules" / "live-voice"
 PY = sys.executable

@@ -11,12 +11,13 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QDialog, QToolButton, QWidget)
 
-from soundboard.core import langnames, usage
+from soundboard.core import langnames
+from soundboard.core.reports import usage
 from soundboard.speech import customvoices, tts
 from soundboard.ui.kit import busy
 from soundboard.features.voice.speech import saybig, sayhistory
 from soundboard.ui.kit.widgets import widget_at
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _, ngettext
 
 log = logging.getLogger(__name__)

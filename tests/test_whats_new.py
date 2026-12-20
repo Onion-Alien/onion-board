@@ -5,9 +5,9 @@ import json
 import pytest
 
 from soundboard import __version__
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds.library import Config
 from soundboard.features.setup.guides import whatsnew
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
@@ -159,7 +159,7 @@ def test_an_update_never_opens_the_setup_guide_again(qapp, app_dir, monkeypatch)
 
 
 def test_a_first_start_still_gets_the_setup_guide(app_dir):
-    from soundboard.core import reset
+    from soundboard.core.userdata import reset
     assert not reset.is_update(Config(stats_version=""))
     assert not reset.is_update(Config(stats_version=__version__))
     assert reset.is_update(Config(stats_version="2.2.2"))
@@ -187,7 +187,7 @@ def _write(raw: dict):
 
 
 def test_a_small_discord_link_sits_under_the_notes(window):
-    from soundboard.core import feedback
+    from soundboard.core.community import feedback
     dlg = whatsnew.WhatsNewDialog(window, whatsnew.NOTES[:1])
     link = dlg.discord_link
     assert f'href="{feedback.DISCORD_URL}"' in link.text()

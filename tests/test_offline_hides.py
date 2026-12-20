@@ -5,7 +5,7 @@ from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QApplication, QMenu
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds import packs
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.rail.tabinfo import TAB_INDEX
@@ -147,7 +147,7 @@ def test_addons_without_one_installed_goes_offline(window):  # noqa: F811
 
 
 def test_on_air_card_says_proxy_and_tor(window, monkeypatch):  # noqa: F811
-    from soundboard.online import tor
+    from soundboard.online.network import tor
 
     def line():
         lines = window.rail.output._lines

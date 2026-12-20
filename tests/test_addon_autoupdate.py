@@ -7,8 +7,8 @@ from conftest import process_events
 from test_triggerstab import FakeHost, addon_zip, pkg  # noqa: F401 - fixtures
 
 from soundboard.addons import aiaddon, autoupdate, pocketaddon, traineraddon, watchaddon
-from soundboard.core import updates
-from soundboard.online import net
+from soundboard.core.upkeep import updates
+from soundboard.online.network import net
 from soundboard.features.triggers.triggerstab import TriggersTab
 
 

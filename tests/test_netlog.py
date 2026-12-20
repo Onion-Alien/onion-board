@@ -1,4 +1,4 @@
-"""soundboard.online.netlog (Settings > Connection > Network activity): every connection the
+"""soundboard.online.network.netlog (Settings > Connection > Network activity): every connection the
 app makes is listed, with its feature, route and bytes; refused ones as blocked; never
 a password or the relay's secret; and the view shows them simply or in detail."""
 import time
@@ -7,7 +7,7 @@ import urllib.error
 import pytest
 
 from fakeproxy import Socks5
-from soundboard.online import net, netlog
+from soundboard.online.network import net, netlog
 from test_net import F, dead_port, login, relay_auth, relay_get, relay_request
 from test_net import site, socks  # noqa: F401  (fixtures)
 

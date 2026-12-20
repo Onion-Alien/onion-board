@@ -14,7 +14,7 @@ class _OneInTheBin:
 
     def items(self, kind=None):
         import time
-        from soundboard.core import trash
+        from soundboard.core.userdata import trash
         return [trash.Item("x", trash.SOUND, "Airhorn", time.time())]
 
     def take(self, item_id):
@@ -25,7 +25,7 @@ class _OneInTheBin:
 
 
 def test_long_deleted_names_keep_the_full_description_and_selection(qapp, app_dir):
-    from soundboard.core import trash
+    from soundboard.core.userdata import trash
     from uicheck import assert_breathing_room
 
     name = "Recording " * 12

@@ -20,7 +20,9 @@ from PySide6.QtCore import QFileSystemWatcher, Qt, QTimer, QUrl, QVariantAnimati
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QFileDialog
 
-from soundboard.core import errors, trash, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.userdata import trash
+from soundboard.core.reports import usage
 from soundboard.ui.bun import bunny
 from soundboard import otherboards
 from soundboard.sounds import (
@@ -28,7 +30,7 @@ from soundboard.sounds import (
     thumbs,
     videos,
 )
-from soundboard.online import ytdl
+from soundboard.online.youtube import ytdl
 from soundboard.win import winpath
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import (
@@ -261,7 +263,7 @@ class ImportControl(BackupImport, PackImport, Controller):
         categories from another soundboard; those already here are skipped quietly.
         A folder opens up into the sounds in it (and its subfolders) on the worker: a
         whole drive or a big Music folder froze the window while it was looked through."""
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         files = [f for f in files if f]
         extras = extras or {}
         if any(os.path.isdir(f) and not self._is_package(f) for f in files):
@@ -302,7 +304,7 @@ class ImportControl(BackupImport, PackImport, Controller):
     def _import_now(self, files: list[str], extras: dict[str, otherboards.Entry],
                     zips: dict[str, list[str]]):
         """import_files once the zips are sorted: `zips` maps a plain zip to its sounds."""
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         mw = self.mw
         count = len(files) + sum(len(n) for n in zips.values())
         if not count:

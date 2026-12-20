@@ -57,7 +57,8 @@ def report(window: QWidget | None, url: str = ""):
     """Report a problem: the bug form in the browser (`url`: one already filled in
     with what went wrong), with the app's version."""
     from soundboard import __version__
-    from soundboard.core import feedback, usage
+    from soundboard.core.community import feedback
+    from soundboard.core.reports import usage
     from soundboard.ui.kit import busy
     usage.used("oops-report")
     busy.open_url(url or feedback.problem_url(__version__), window=window,
@@ -235,7 +236,7 @@ class OopsPanel(QFrame):
     def _pressed_retry(self):
         if self._retry is None:
             return
-        from soundboard.core import usage
+        from soundboard.core.reports import usage
         usage.used("oops-retry")
         try:
             self._retry()

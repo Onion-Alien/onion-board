@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QBoxLayout, QHBoxLayout, QPushButton, QSizePolicy
 
 from soundboard.core import jobprogress
 from soundboard.ui.kit.appearance import theme
-from soundboard.online import ytdl
+from soundboard.online.youtube import ytdl
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import HoverCard

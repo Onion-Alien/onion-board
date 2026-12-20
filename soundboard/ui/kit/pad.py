@@ -13,7 +13,7 @@ from PySide6.QtGui import (QColor, QDrag, QFont, QFontMetrics, QLinearGradient, 
 from PySide6.QtWidgets import QAbstractButton, QApplication, QToolTip, QWidget
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import hangwatch
+from soundboard.core.diagnostics import hangwatch
 from soundboard.sounds import library, thumbs
 from soundboard.ui.kit.appearance import theme
 from soundboard.control import midi

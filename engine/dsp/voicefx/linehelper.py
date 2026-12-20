@@ -55,7 +55,7 @@ def can_render(effects: dict) -> bool:
 
 
 def _command() -> list[str]:
-    from soundboard.core import helperexe
+    from soundboard.core.runtime import helperexe
     return helperexe.command(ARG)
 
 
@@ -209,7 +209,7 @@ def child_main() -> int:
     logging.basicConfig(level=logging.WARNING)
     # (first: connected means ready, and a line never waits for these)
     from engine.dsp import voicefx
-    from soundboard.core import errors
+    from soundboard.core.diagnostics import errors
     conn = Client(addr, authkey=bytes.fromhex(key))
     while True:
         try:

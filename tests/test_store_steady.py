@@ -11,7 +11,7 @@ from test_mainwindow import window as main_window  # noqa: F401  (the real MainW
 from test_store import FakeStore, _sound
 from test_storevoices_ui import FakeVoices, _voice
 
-from soundboard.online import store
+from soundboard.online.services import store
 
 
 class _Store(FakeStore):

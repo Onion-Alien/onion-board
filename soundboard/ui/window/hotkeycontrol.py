@@ -19,7 +19,8 @@ from PySide6.QtWidgets import QMenu
 
 from soundboard.control import adminfront, midi, winkeys
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta

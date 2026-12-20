@@ -22,9 +22,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from engine.mic import directmic
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.control import remote
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons

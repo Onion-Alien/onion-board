@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 from PySide6.QtCore import QTimer
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import achievements
-from soundboard.online import net
-from soundboard.core import usage
+from soundboard.core.community import achievements
+from soundboard.online.network import net
+from soundboard.core.reports import usage
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.layout.steps import finish
@@ -231,7 +231,8 @@ class WindowTabs(WindowParts):
         """The Voice tab's "Share to the store…": the Share a voice window on that voice."""
         import html
 
-        from soundboard.online import net, store
+        from soundboard.online.network import net
+        from soundboard.online.services import store
         from soundboard.features.store.storevoices import open_share
         if not net.allowed(store.FEATURE):
             busy.toast(self, html.escape(net.off_message(store.FEATURE)), "error")

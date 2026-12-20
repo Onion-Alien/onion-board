@@ -2,7 +2,7 @@ import sys
 
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from soundboard.core import overridepin
+from soundboard.core.runtime import overridepin
 
 
 def test_an_override_raising_cannot_free_another_widgets_method(qapp):

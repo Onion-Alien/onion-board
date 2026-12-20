@@ -241,7 +241,7 @@ def test_custom_ai_voice_card_menu_copies_share_code(window):  # noqa: F811
     """One of your own AI voices has Copy share code in its right-click menu; built-in
     AI voices do not. The copied code decodes back to the same blend."""
     from PySide6.QtGui import QGuiApplication
-    from soundboard.online import storevoices
+    from soundboard.online.services import storevoices
 
     ai = window.voice.ai
     mine = ai.store.put({

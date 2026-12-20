@@ -1,11 +1,12 @@
-"""Settings > Achievements: the counting (soundboard.core.achievements) and its page."""
+"""Settings > Achievements: the counting (soundboard.core.community.achievements) and its page."""
 import time
 from types import SimpleNamespace
 
 import pytest
 from conftest import process_events
 
-from soundboard.core import achievements as ach, usage
+from soundboard.core.community import achievements as ach
+from soundboard.core.reports import usage
 from soundboard.features.settings.achievements import TIER_SPLASH, texts
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
@@ -649,7 +650,7 @@ def test_the_score_and_fifty_earned(cfg):
 
 
 def test_a_settings_reset_keeps_what_was_earned_and_earns_fresh_start(tmp_path, monkeypatch):
-    from soundboard.core import reset
+    from soundboard.core.userdata import reset
     assert "achievements" in reset.KEEP
     c = SimpleNamespace(achievements={"n": {"fresh_start": 1}, "got": {"first_blood": 5}},
                         sounds=[])

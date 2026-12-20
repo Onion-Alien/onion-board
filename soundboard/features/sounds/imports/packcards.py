@@ -9,7 +9,7 @@ from PySide6.QtGui import QFont, QIcon, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.core import backup
+from soundboard.core.userdata import backup
 from soundboard.sounds import packs
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

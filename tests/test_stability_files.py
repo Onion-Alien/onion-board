@@ -13,7 +13,7 @@ import pytest
 
 
 def test_short_path_skips_unc_and_empty():
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
 
     assert applog._short_path(r"\\server\share\profile") == ""
     assert applog._short_path("") == ""
@@ -21,7 +21,7 @@ def test_short_path_skips_unc_and_empty():
 
 @pytest.mark.skipif(sys.platform != "win32", reason="8.3 names are Windows'")
 def test_short_path_asks_again_for_a_folder_that_wasnt_there(tmp_path, monkeypatch):
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
 
     monkeypatch.setattr(applog, "_short_paths", {})
     later = tmp_path / "a folder with a long name"
@@ -105,7 +105,7 @@ def _cross_drive(monkeypatch):
 
 
 def test_bin_move_across_drives_copies_then_removes(tmp_path, monkeypatch):
-    from soundboard.core import trash
+    from soundboard.core.userdata import trash
 
     src = tmp_path / "a.wav"
     src.write_bytes(b"audio")
@@ -116,7 +116,7 @@ def test_bin_move_across_drives_copies_then_removes(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("fails", ["copy", "remove"])
 def test_bin_move_that_fails_keeps_the_original(tmp_path, monkeypatch, fails):
-    from soundboard.core import trash
+    from soundboard.core.userdata import trash
 
     src = tmp_path / "a.wav"
     src.write_bytes(b"audio")

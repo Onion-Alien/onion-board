@@ -720,7 +720,7 @@ def cli(rest: list[str]) -> int:
     again with QUIET (no second notification). The uninstaller runs it with NOW: put
     back whatever's closed and end at once, exit code STILL_OPEN when a Discord is
     still open (the uninstaller then says how to put it back by hand)."""
-    from soundboard.core.bootmark import app_dir
+    from soundboard.core.startup.bootmark import app_dir
     app = app_dir()
     if NOTIFY in rest:   # (before the log below: that one is the waiting helper's)
         from soundboard.features.setup.discordnotify import show_notification

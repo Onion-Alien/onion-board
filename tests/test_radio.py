@@ -791,7 +791,7 @@ def test_with_tor_a_mirror_dropping_the_connection_isnt_blamed_on_the_internet(
     then "didn't answer over Tor" (the internet is fine), never "check your internet".
     Only the user's "without Tor" try goes direct."""
     from soundboard.features.radio import radiodir
-    from soundboard.online import tor
+    from soundboard.online.network import tor
     routes = []
     monkeypatch.setattr(radiodir, "_on_tor", lambda: True, raising=False)
     monkeypatch.setattr(radiodir, "_newnym_at", 0.0, raising=False)
@@ -810,7 +810,7 @@ def test_with_tor_a_mirror_dropping_the_connection_isnt_blamed_on_the_internet(
     assert all(m == radio.directory_silent_over_tor() for _k, m in fails), fails
     assert "internet" not in fails[0][1] and "radio-browser.info" in fails[0][1]
     # new routes were asked for, and shared: not one per ask (a search asks 3 at once)
-    from soundboard.online.ytsites import TOR_TRIES
+    from soundboard.online.youtube.ytsites import TOR_TRIES
     assert TOR_TRIES <= len(routes) <= 2 * TOR_TRIES
     # the without-Tor try goes through the relay's direct login, and gets its answer
     assert radiodir._the_nam(direct=True).proxy().user() == "direct-" + radio.FEATURE

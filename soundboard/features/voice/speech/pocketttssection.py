@@ -23,9 +23,11 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout,
 
 from soundboard.addons import modules as mods
 from soundboard.addons import pockettts
-from soundboard.core import applog, errors, updates, usage
+from soundboard.core.diagnostics import applog, errors
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import pocketttsvoices as clips
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit

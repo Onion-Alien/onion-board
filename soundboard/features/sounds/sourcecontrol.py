@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Signal
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.sounds import origintag, stream
 from soundboard.sounds.config import SoundMeta

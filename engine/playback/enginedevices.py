@@ -18,7 +18,7 @@ import sounddevice as sd
 
 from engine.mic import directmic
 from engine.playback.enginenative import MicPumpLink, NativeCopy
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from engine.playback.engineparts import (CH, DIRECT_STALL_S, GAP_NOTE_S, MIC_BUFFER,
                                          RESTART_QUIET_S, RETRY_S, STALL_DUMP_MAX, STALL_S, DEVICES,
                                          _holding_devices, close_quietly)
@@ -569,7 +569,7 @@ class EngineDevices:
         if self._stall_dumps >= STALL_DUMP_MAX:
             return
         self._stall_dumps += 1
-        from soundboard.core import bootmark
+        from soundboard.core.startup import bootmark
         try:
             text = bootmark._stacks(frames=STALL_DUMP_FRAMES)
             path = bootmark.app_dir() / STALL_DUMP_NAME

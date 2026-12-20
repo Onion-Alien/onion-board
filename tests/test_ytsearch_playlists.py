@@ -2,7 +2,7 @@
 search open to their videos (Add all), and Back comes back to the playlists."""
 from conftest import process_events
 
-from soundboard.online import ytdl
+from soundboard.online.youtube import ytdl
 from soundboard.features.sounds.youtube.ytsearch import SearchResults
 
 PL_URL = "https://www.youtube.com/playlist?list=PLabc"
@@ -162,7 +162,7 @@ def _lockup(kind, badge):
 
 def test_a_playlist_search_keeps_how_many_videos_each_has():
     """yt-dlp reads a found playlist's "7 videos" but drops it: the search keeps it."""
-    from soundboard.online import ytworker
+    from soundboard.online.youtube import ytworker
 
     class IE:
         def _extract_lockup_view_model(self, vm):

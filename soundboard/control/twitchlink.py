@@ -4,7 +4,7 @@ device code), then Twitch's EventSub socket, whose events go where a bot's would
 alerts, chat lines to the chat commands, whose replies are posted back in chat.
 
 MainWindow makes one ``TwitchLink`` (``MainWindow.twitch``). It lives on the UI thread;
-Twitch's HTTP calls (soundboard.online.twitch) run on its own thread and come back here
+Twitch's HTTP calls (soundboard.online.services.twitch) run on its own thread and come back here
 through ``_answer``. Nothing runs unless the streamer connected, Twitch is offered
 (twitch.CLIENT_ID) and its switch in Settings > Privacy & security is on.
 """
@@ -20,10 +20,11 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 
 from soundboard.control import streamapi
-from soundboard.core import usage
-from soundboard.core.pollthread import PollThread
+from soundboard.core.reports import usage
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.i18n import _
-from soundboard.online import net, twitch
+from soundboard.online.network import net
+from soundboard.online.services import twitch
 from soundboard.sounds import library
 
 # what Disconnect forgets, in config.json and its older copies

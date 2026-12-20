@@ -21,14 +21,14 @@
 ;       * live voice-to-speech's set-up (its module itself always ships, like the
 ;         other add-on modules in ..\modules but ai-voices): OnionBoard.exe
 ;         --install-addon live-voice, which gets the add-on a Python of its own
-;         (soundboard/online/pyget.py) when the PC has no good one
+;         (soundboard/online/tools/pyget.py) when the PC has no good one
 ;       * Tor, unticked: the installer doesn't carry it. A ticked box runs
 ;         OnionBoard.exe --get-tor, which downloads the Tor Project's Expert Bundle
-;         (soundboard/online/torget.py: SHA-256 pinned, the saved proxy used) into
+;         (soundboard/online/tools/torget.py: SHA-256 pinned, the saved proxy used) into
 ;         %APPDATA%\OnionBoard\tor\bin (Settings > Connection's "Get Tor" button does
 ;         the same). A failed download says so and leaves the app working without it
 ;       * Keep a history of network activity, unticked: runs OnionBoard.exe
-;         --keep-netlog (config netlog_keep; soundboard/online/netlog.py keep())
+;         --keep-netlog (config netlog_keep; soundboard/online/network/netlog.py keep())
 ;       * a Desktop shortcut
 ;   - a "Bring your sounds over" page (ImportPage in [Code]), only when another
 ;     soundboard's board is on this PC: Soundpad's %APPDATA%\Leppsoft\soundlist.spl,
@@ -143,7 +143,7 @@ Name: "{app}"; Flags: uninsalwaysuninstall
 ; In this order, for an app started while the files are replaced (a double-click during
 ; an update): first Python itself (the .dll / .pyd files at the top of _internal and
 ; base_library.zip), so a start gets past the launcher and Python's start-up hooks to
-; main.py's check (soundboard/core/installmark.py) and quits quietly; then the rest;
+; main.py's check (soundboard/core/upkeep/installmark.py) and quits quietly; then the rest;
 ; OnionBoard.exe last, after closing any copy running from {app} and moving the old exe
 ; aside (MoveOldExeAside). A copy stuck on the launcher's error box kept the exe open: the
 ; silent update gave up (Abort) and rolled back, leaving no _internal and an app that
@@ -178,7 +178,7 @@ Filename: "{app}\{#AppExeName}.exe"; Parameters: "--set-offline"; \
 Filename: "{app}\{#AppExeName}.exe"; Parameters: "--keep-netlog"; \
   StatusMsg: "Switching on the network activity history..."; \
   Check: KeepNetlogParam; Flags: runhidden waituntilterminated
-; "Count me in" (soundboard/core/usage.py): unticked, it's switched off before the first
+; "Count me in" (soundboard/core/reports/usage.py): unticked, it's switched off before the first
 ; start; the only thing ever sent is one anonymous "opt-out/installer" (no ID). Ticked on a page the user saw, it's switched on (an
 ; old install had it off); a silent update never switches it on.
 Filename: "{app}\{#AppExeName}.exe"; Parameters: "--usage-count off"; \
@@ -189,7 +189,7 @@ Filename: "{app}\{#AppExeName}.exe"; Parameters: "--usage-count off"; \
 Filename: "{app}\{#AppExeName}.exe"; Parameters: "--usage-count on{code:HeardArg}"; \
   StatusMsg: "Nearly done..."; \
   Tasks: countme; Check: not WizardSilent; Flags: runhidden waituntilterminated
-; Pre-read the startup DLLs in parallel (soundboard/core/prewarm.py) before the first
+; Pre-read the startup DLLs in parallel (soundboard/core/startup/prewarm.py) before the first
 ; launch opens: lets Windows Defender scan and cache them without holding the Windows
 ; loader lock across every import on first start.
 ; Bound the wait outside the helper too, including time spent loading Python itself.
@@ -202,7 +202,7 @@ Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; WorkingDir: "{app}"; \
 ; FFmpeg, live voice and Tor download from CurStepChanged in [Code] (RunExtra), so the
 ; window keeps working and Cancel can stop them.
 Filename: "{app}\{#AppExeName}.exe"; Description: "Open Onion Board now"; Flags: nowait postinstall skipifsilent; BeforeInstall: EndInstallingMark
-; The app's own updater (soundboard/core/updates.py) runs this silently with /RELAUNCH=1 after
+; The app's own updater (soundboard/core/upkeep/updates.py) runs this silently with /RELAUNCH=1 after
 ; closing itself: open it again once the new version is in place.
 ; Through Explorer, so the app starts with the user's own environment like a
 ; double-click does: the updater that started setup is a frozen Python app whose
@@ -254,7 +254,7 @@ var
   ImportTop: Integer;          // where the next box goes
   HeardPage: TWizardPage;      // "Where did you hear about Onion Board?": new installs
   HeardRadios: array of TNewRadioButton;
-  HeardKeys: array of String;  // what each one sends (soundboard/core/usage.py's HEARD)
+  HeardKeys: array of String;  // what each one sends (soundboard/core/reports/usage.py's HEARD)
   HeardBoxes: array of TNewEdit; // each pick's "which one?" box (nil: none)
   DiscordLink: TNewStaticText; // the Finished page's "Join the Onion Board Discord"
   InvitedBy: String;           // InviteName, for a new install only (else '')
@@ -565,7 +565,7 @@ begin
 end;
 
 // The last page of a new install with Count me in ticked: where they heard about the
-// app, sent once with the first-start count (soundboard/core/usage.py heard_tag, which
+// app, sent once with the first-start count (soundboard/core/reports/usage.py heard_tag, which
 // drops a typed answer that doesn't look like a name). YouTube, Reddit, Google and
 // Other show a box for which one once picked; it can stay empty. "Rather not say" is picked.
 procedure CreateHeardPage;
@@ -596,7 +596,7 @@ begin
     HeardRadios[5].Checked := True;
 end;
 
-// Invite a friend (soundboard/core/invite.py): the site hands the installer out as
+// Invite a friend (soundboard/core/community/invite.py): the site hands the installer out as
 // "OnionBoardSetup-from-<name>.exe" when the link had a name on it. The name, or ''.
 // A second download of the same file ends in " (1)": that's cut off (the site lets no
 // brackets into the name). Delete and SetLength only: the script's Copy and Trim turn
@@ -919,7 +919,7 @@ begin
             FileExists(ExpandConstant('{commonpf64}\WinGet\Links\ffmpeg.exe'));
 end;
 
-// installing.txt beside the exe while the files are replaced (soundboard/core/bootmark.py
+// installing.txt beside the exe while the files are replaced (soundboard/core/startup/bootmark.py
 // INSTALLING): the app started meanwhile (a double-click mid-update) quits quietly
 // instead of loading half-copied libraries ("Unhandled exception in script", one box per
 // click). Gone before the app is opened again, and whatever way setup ends.
@@ -1353,7 +1353,7 @@ var
   Code, Default: Integer;
 begin
   // Done: one optional question, never in a silent uninstall. Only the browser opens
-  // the page (soundboard/core/feedback.py's form); nothing is sent unless they submit it.
+  // the page (soundboard/core/community/feedback.py's form); nothing is sent unless they submit it.
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent then
   begin
     // "--direct-mic remove" above couldn't take it off the mic (Windows' prompt was
@@ -1385,15 +1385,15 @@ begin
       mbInformation, MB_OK);
   // an Onion Board still open (hidden in the tray, say) went on running, and sending its
   // counts, after the uninstall: asked to quit first, which saves its settings
-  // (soundboard/core/singleinstance.py); what's still running 15 s later is ended
+  // (soundboard/core/startup/singleinstance.py); what's still running 15 s later is ended
   Exec(ExpandConstant('{app}\{#AppExeName}.exe'), '--quit-running', '', SW_HIDE,
        ewWaitUntilTerminated, Code);
   BoardProcesses(True);
-  // the anonymous usage count's "uninstall/<version>" (soundboard/core/usage.py): the app
+  // the anonymous usage count's "uninstall/<version>" (soundboard/core/reports/usage.py): the app
   // sends it only if the count is switched on, and gives up after 15 s offline
   Exec(ExpandConstant('{app}\{#AppExeName}.exe'), '--uninstall-count', '', SW_HIDE,
        ewWaitUntilTerminated, Code);
-  // what the app put outside its folder (soundboard/core/uninstallclean.py): the Onion
+  // what the app put outside its folder (soundboard/core/upkeep/uninstallclean.py): the Onion
   // Pocket firewall rule (Windows asks, only on a PC that has one) and, on their Yes,
   // their sounds and settings (to the Recycle Bin) and ProgramData's logs. After the
   // count, which reads the settings. The mic effect comes off first, so its shared
@@ -1562,7 +1562,7 @@ end;
 
 // The live voice box: the app sets the add-on up itself (OnionBoard.exe --install-addon,
 // the same as the Voice tab's Install button), getting a Python of its own into the
-// add-on's folder first when the PC has no good one (soundboard/online/pyget.py).
+// add-on's folder first when the PC has no good one (soundboard/online/tools/pyget.py).
 procedure GetLiveVoice;
 var
   Code: Integer;

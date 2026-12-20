@@ -1,6 +1,6 @@
-"""Get Tor (soundboard.online.torget): the download goes through net.urlopen, is checked
+"""Get Tor (soundboard.online.tools.torget): the download goes through net.urlopen, is checked
 against the pinned SHA-256, and only the kept files are unpacked into
-%APPDATA%\\OnionBoard\\tor\\bin, where soundboard.online.tor then finds tor.exe. Also the
+%APPDATA%\\OnionBoard\\tor\\bin, where soundboard.online.network.tor then finds tor.exe. Also the
 Settings button and `OnionBoard.exe --get-tor` (the installer's Tor box). No
 network: the tarball is made here and served by a stand-in for net.urlopen."""
 import hashlib
@@ -10,7 +10,8 @@ import tarfile
 import pytest
 
 from conftest import process_events
-from soundboard.online import net, tor, torget
+from soundboard.online.network import net, tor
+from soundboard.online.tools import torget
 
 
 def make_tarball(extra: dict[str, bytes] | None = None, drop: str = "") -> bytes:
@@ -137,7 +138,8 @@ def test_tor_mode_without_tor_asks_for_another_connection(monkeypatch, app_dir):
 
 def test_get_tor_command_line(served, app_dir, monkeypatch):
     """The installer's box: OnionBoard.exe --get-tor, exit code 0 once Tor is there."""
-    from soundboard.core import app, applog
+    from soundboard.core import app
+    from soundboard.core.diagnostics import applog
     monkeypatch.setattr(app, "APP_DIR", app_dir)
     monkeypatch.setattr(applog, "setup", lambda d: d / "log")
     assert app.get_tor() == 0
@@ -248,7 +250,7 @@ def test_a_tor_from_an_older_app_follows_the_app_update(served, app_dir, monkeyp
     but never while Connection is set to Tor (it's carrying the traffic), and nothing
     is fetched for someone who never got Tor."""
     from soundboard.core import app
-    from soundboard.online import ffmpegget
+    from soundboard.online.tools import ffmpegget
     monkeypatch.setattr(ffmpegget, "update_own", lambda: None)
     assert not torget.outdated()
     app.helpers_follow_app()

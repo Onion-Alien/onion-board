@@ -8,7 +8,7 @@ import pytest
 
 from soundboard.voices import savedvoices, voicesetups
 from engine.dsp import voicefx
-from soundboard.online import store, storevoices as sv
+from soundboard.online.services import store, storevoices as sv
 from soundboard.speech import aipreview
 from soundboard.speech import aivoicelist as avl
 

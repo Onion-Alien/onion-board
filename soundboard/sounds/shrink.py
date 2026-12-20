@@ -64,7 +64,7 @@ class Outcome:
 def _setting(quality: str | None) -> tuple[float, str, int]:
     """The MP3 setting to save at: `quality` (an online.quality.MP3_QUALITIES key), or
     the picked Sound quality's for None."""
-    from soundboard.online import quality as q
+    from soundboard.online.network import quality as q
     return q.MP3_QUALITIES[quality] if quality in q.MP3_QUALITIES else decoding._mp3_setting()
 
 

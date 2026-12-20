@@ -11,7 +11,7 @@ import types
 import numpy as np
 import pytest
 
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from engine.dsp import voicefx
 from engine.dsp.voicefx import cleanmic, deepfilter
 from test_cleanmic import FakeCleaner, Holder, _db, _make, _noisy

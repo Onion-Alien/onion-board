@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton
 
 from soundboard.sounds import pongsounds
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.ui.bun.bunny import H, W
 from soundboard.i18n import _
 from soundboard.ui.kit import appstate

@@ -9,9 +9,10 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QWidget
 
 from soundboard.addons import modules as mods
-from soundboard.core import langnames, usage
+from soundboard.core import langnames
+from soundboard.core.reports import usage
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import customvoices, piper, translation
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.dialogs import modalframe

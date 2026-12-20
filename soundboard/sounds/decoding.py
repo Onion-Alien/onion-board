@@ -221,7 +221,7 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
     its output at once). The process is gone when this ends, however it ends."""
     ff = _ffmpeg()
     if not ff:
-        from soundboard.core import usage  # the name only, never the file
+        from soundboard.core.reports import usage  # the name only, never the file
         usage.used_once("needs-ffmpeg")   # once a run: every pad and file asks again
         raise NeedsFFmpeg(_("This file needs FFmpeg to play. Get it in "
                             "Settings > Updates.")) from cause
@@ -746,12 +746,12 @@ SHRINK_OVER = 1.25  # a file from the PC is re-saved only when it's this much bi
 
 
 def stored_ext() -> str:
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     return ".mp3" if quality.current.save_format == "mp3" and _CAN_MP3 else ".flac"
 
 
 def _mp3_setting() -> tuple[float, str, int]:
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     return quality.MP3_QUALITIES.get(quality.current.mp3_quality,
                                      quality.MP3_QUALITIES["high"])
 
@@ -761,7 +761,7 @@ def shrinks(path: str | Path) -> bool:
     smaller: only below "high" (there, as before, a file from the PC stays as it is),
     and only when it would come out SHRINK_OVER times smaller or more. Reads the file's
     header for its length; a file it can't read that way stays as it is."""
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     q = quality.current
     if q.save_format != "mp3" or q.mp3_quality == "high" or not _CAN_MP3:
         return False

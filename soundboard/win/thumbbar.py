@@ -22,7 +22,7 @@ import logging
 import sys
 from ctypes import POINTER, Structure, byref, c_uint, c_void_p, c_wchar, sizeof, wintypes
 
-from soundboard.core.pollthread import PollThread
+from soundboard.core.runtime.pollthread import PollThread
 
 log = logging.getLogger(__name__)
 

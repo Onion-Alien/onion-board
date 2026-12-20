@@ -389,7 +389,7 @@ class Run:
     def start(self) -> None:
         argv = self.module.resolved_command(self.args)
         flags = (CREATE_NO_WINDOW | BELOW_NORMAL) if os.name == "nt" else 0
-        from soundboard.online import net
+        from soundboard.online.network import net
         env = net.child_env("addons")   # (training itself goes nowhere: only Repair's download)
         self.proc = subprocess.Popen(argv, cwd=self.module.path, stdout=subprocess.PIPE,
                                      stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,

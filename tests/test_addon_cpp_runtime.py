@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 
 from soundboard.addons import modules
-from soundboard.online import net, pyget
+from soundboard.online.network import net
+from soundboard.online.tools import pyget
 
 PY = sys.executable
 

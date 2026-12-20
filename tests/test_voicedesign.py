@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 
 import pytest
 
-from soundboard.online import aichat
+from soundboard.online.services import aichat
 from soundboard.features.voice.effects import describe
 from engine.dsp.voicefx import layers
 from soundboard.features.voice.effects.voicedesigndialog import VoiceDesignDialog
@@ -336,7 +336,7 @@ def test_describe_a_voice_is_a_card_after_make_your_own(  # noqa: F811
     from soundboard.features.voice.presets.voicetiles import ALL, CUSTOM
     voice_panel, _engine = voice_panel_fixture
     fx = voice_panel.fx
-    monkeypatch.setattr("soundboard.online.net.offline", lambda: False)
+    monkeypatch.setattr("soundboard.online.network.net.offline", lambda: False)
     bar = [voice_panel._tab_flow.itemAt(i).widget()
            for i in range(voice_panel._tab_flow.count())]
     assert not any(isinstance(b, QPushButton) and b.text() == "AI" for b in bar)
@@ -348,7 +348,7 @@ def test_describe_a_voice_is_a_card_after_make_your_own(  # noqa: F811
     assert row(t) in (row(mine), row(mine) + 1)
     positions = {g.getItemPosition(g.indexOf(w))[:2] for w in (t, fx.random_tile, mine)}
     assert len(positions) == 3   # no two cards in one cell
-    monkeypatch.setattr("soundboard.online.net.offline", lambda: True)
+    monkeypatch.setattr("soundboard.online.network.net.offline", lambda: True)
     fx._place_tiles()
     assert not t.isVisibleTo(fx)
 
@@ -357,8 +357,8 @@ def test_usage_counts_open_success_and_failures(  # noqa: F811
         voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
     """Describe a voice counts opens, successes (with service id) and failures (with kind),
     using only fixed names from usage.FEATURES."""
-    from soundboard.core import usage
-    from soundboard.online import net
+    from soundboard.core.reports import usage
+    from soundboard.online.network import net
     from soundboard.ui.kit import worker
 
     assert set(usage.AI_SERVICES) == {s.id for s in aichat.SERVICES}

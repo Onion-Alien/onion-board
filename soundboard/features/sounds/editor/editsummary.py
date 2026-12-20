@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
 from engine.dsp import voicefx
 from engine.dsp import liveknobs, soundfx
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.sounds.library import original_length
 from soundboard.ui.kit.panels.panel import Flow

@@ -1,4 +1,4 @@
-"""Build the cleanup tool (soundboard/core/cleanup.py) into dist/OnionBoardCleanup.exe: one
+"""Build the cleanup tool (soundboard/core/upkeep/cleanup.py) into dist/OnionBoardCleanup.exe: one
 file people download from the `cleanup-tool` release to take everything of Onion Board
 off their PC. Like the mic helper it carries only the admin part of the mic effect (no
 Qt, no numpy, no effect DLL: it only ever removes it).

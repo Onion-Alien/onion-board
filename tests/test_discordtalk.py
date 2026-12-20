@@ -214,7 +214,7 @@ def _helper_job(monkeypatch, tmp_path, pending=("discord",)) -> list:
     loop) ends at once. Returns the notifications it shows."""
     from PySide6 import QtWidgets
 
-    from soundboard.core import bootmark
+    from soundboard.core.startup import bootmark
     from soundboard.ui.kit.appearance import theme
 
     class App:   # no second QApplication in the test run, no event loop
@@ -327,7 +327,7 @@ def test_the_helper_never_loads_qt_or_numpy(tmp_path):
     import sys
     import textwrap
     from pathlib import Path
-    from soundboard.core import singleinstance
+    from soundboard.core.startup import singleinstance
     assert dt.instance_name() == singleinstance.INSTANCE_NAME
     main = str(Path(dt.__file__).resolve().parents[3] / "main.py")
     code = textwrap.dedent(f"""

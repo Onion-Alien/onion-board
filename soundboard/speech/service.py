@@ -35,7 +35,7 @@ import numpy as np
 import soxr
 
 from soundboard.speech import protocol
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 
 log = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ MAX_LOG = 1 << 20           # a module's log past this starts again on its next 
 
 def _keeping_logs() -> bool:
     """Settings' "Keep an app log": off, a module's output goes nowhere either."""
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     return applog.keeping()
 # "2026-01-02 03:04:05,678 ERROR " (the logging prefix the add-ons use): not worth showing
 _LOG_PREFIX = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d[,.]\d+ [A-Z]+ ")
@@ -69,7 +69,7 @@ class ServiceHost:
         for speech recognition; the AI voice uses soundboard.speech.resample)."""
         self.argv, self.cwd, self.log_path, self.name = argv, cwd, log_path, name
         self.on_audio, self.make_resampler = on_audio, make_resampler
-        self.env = env          # None: this process's (soundboard.online.net.child_env makes one)
+        self.env = env          # None: this process's (soundboard.online.network.net.child_env makes one)
         self.on_event = on_event
         self._proc: subprocess.Popen | None = None
         self._sock: socket.socket | None = None

@@ -1,11 +1,11 @@
-"""Python threads carry their names in Windows too (soundboard.core.threadnames)."""
+"""Python threads carry their names in Windows too (soundboard.core.runtime.threadnames)."""
 import ctypes
 import sys
 import threading
 
 import pytest
 
-from soundboard.core import threadnames
+from soundboard.core.runtime import threadnames
 
 
 def _windows_name(native_id: int) -> str:

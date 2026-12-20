@@ -1749,7 +1749,7 @@ def test_a_mic_that_wont_open_without_the_effect_on_it_keeps_it(fake_reg, monkey
 def test_code_10_says_windows_didnt_start_it():
     err = dm.Failure(dm._CODE_TEXT[dm.MIC_SHUT_UNDONE](), "code-10")
     assert dm.fail_kind(err) == "code-10" and "code-10" in dm.FAIL_KINDS
-    from soundboard.core import usagenames
+    from soundboard.core.reports import usagenames
     assert "code-10" in usagenames.MIC_FAILS
 
 
@@ -4754,7 +4754,7 @@ def test_why_a_set_up_failed_is_counted_as_its_word(window, monkeypatch, auto, c
                                                     counted):
     """The worker's install() result carries the word; the window counts it for a click
     and for the fix-by-itself (the signal in between hands over a plain str)."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w = window
     _routes(w, monkeypatch, "missing")
     monkeypatch.setattr(usage, "enabled", lambda: True)
@@ -4776,7 +4776,7 @@ def test_a_set_up_that_raised_counts_where_and_offers_the_cable(window, monkeypa
     """Exit code 1 (only Windows 10 PCs so far, the same failure on every try): where in
     the admin step and what Windows said are counted from its log, and the error card
     has the cable one click away (new users who only got "Try again" uninstalled)."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w = window
     _routes(w, monkeypatch, "missing")
     monkeypatch.setattr(usage, "enabled", lambda: True)
@@ -5064,7 +5064,7 @@ def test_a_mic_left_silent_by_the_set_up_is_still_set_up(window, monkeypatch):  
     restart (a headset switched off): the effect still sends the sounds on that
     silence, so it's set up and the sounds go into the mic, with a warning, not a
     failed set-up and its error box."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w = window
     _routes(w, monkeypatch, "missing")
     w.cfg.mic_device = "My mic"
@@ -5085,7 +5085,7 @@ def test_a_mic_left_silent_by_the_set_up_is_still_set_up(window, monkeypatch):  
 
 def test_a_set_up_in_the_stream_slot_is_counted(window, monkeypatch):  # noqa: F811
     """How many mics the stream slot saves from exit code 8: the only way to see it."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w = window
     _routes(w, monkeypatch, "missing")
     w.cfg.mic_device = "My mic"
@@ -5455,7 +5455,7 @@ def test_a_slow_load_gets_one_longer_wait(window, monkeypatch):  # noqa: F811
     """Not running yet when the wait ran out (the board's sending into the mic comes
     back on its next retry after the audio restart): one longer wait, still
     "starting..." and not counted, before it counts as not working, with why."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w = window
     _routes(w, monkeypatch, "missing")
     w.cfg.mic_device = "My mic"
@@ -5769,7 +5769,7 @@ def test_a_mic_with_no_sound_coming_is_not_called_not_running(window, monkeypatc
     sent nothing. Sound coming again clears it; sound coming with the effect off is still
     "Not running"."""
     from engine.mic import micring
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     w, e = window, window.engine
     _routes(w, monkeypatch, "ready")
     w.cfg.mic_device = "My mic"
@@ -6294,7 +6294,7 @@ def test_no_such_mic_says_why_as_a_fixed_word(monkeypatch, picked, why):
 
 
 def test_every_fail_word_is_counted():
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     assert set(dm.FAIL_KINDS) == set(usage.MIC_FAILS)
 
 
@@ -6460,7 +6460,7 @@ def test_the_admin_step_raising_counts_its_type_and_our_line(tmp_path, monkeypat
     """"other" told nothing about which error it was: its type and the deepest of our own
     lines go out like an error the app caught itself, never the message or a path."""
     from soundboard import __version__
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     monkeypatch.setattr(usage, "_pending", [])
     monkeypatch.setattr(usage, "_warned", set())
     log_file = tmp_path / "directmic-admin.log"
@@ -6579,7 +6579,7 @@ def test_audio_that_wont_stop_gets_a_longer_second_wait_and_is_logged(monkeypatc
 
 
 def test_every_admin_step_failure_word_can_be_counted():
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     assert {f"at-{w}" for w in dm.RAISED_WHERE} | set(dm.RAISED_WHAT) \
         | set(dm.RAISED_ERR) == set(usage.MIC_RAISED)
     assert set(dm.STUCK_WHICH) == set(usage.MIC_STUCK)
@@ -6592,7 +6592,7 @@ def test_every_admin_step_failure_word_can_be_counted():
     ("MMDEVAPI", "other"), ("", "other")])
 def test_code_8_counts_what_kind_of_mic_it_was(monkeypatch, enum, kind):
     """Error 8 said nothing about the mic: its kind is counted, a fixed word, never a name."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     from engine.mic import micstate
     monkeypatch.setattr(micstate, "endpoint_for", lambda name: "{aaaa}")
     monkeypatch.setattr(micstate, "capture_endpoints",
@@ -6721,7 +6721,7 @@ def test_the_mic_box_tick_is_level_with_its_headline(window, monkeypatch):  # no
 def test_an_unlisted_error_or_exit_code_is_counted_as_its_number(tmp_path, monkeypatch):
     """err-other and code-other told nothing: the number itself goes out (failed())."""
     from soundboard import __version__
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     monkeypatch.setattr(usage, "_pending", [])
     monkeypatch.setattr(usage, "_warned", set())
     monkeypatch.setattr(usage, "_failed", set())
@@ -6741,7 +6741,7 @@ def test_an_unlisted_error_or_exit_code_is_counted_as_its_number(tmp_path, monke
 def test_the_mic_card_says_when_a_log_went_to_us(window, monkeypatch, sent):  # noqa: F811
     """The log of a failed set-up goes by itself and names the mic, so the card says so,
     and only when one really went (Count me in off: none, no note)."""
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     w = window
     _routes(w, monkeypatch, "ready")
     monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: True)
@@ -6799,7 +6799,7 @@ def test_effect_running_per_its_ring_is_never_not_running(window, monkeypatch,  
     import struct
 
     from engine.mic import micring
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     w = window
     ring = tmp_path / "ring2.bin"
     raw = bytearray(micring.new_ring_bytes())
@@ -6828,7 +6828,7 @@ def test_a_not_running_log_waits_to_see_the_effect_still_off(window, monkeypatch
     import struct
 
     from engine.mic import micring
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     w = window
     ring = tmp_path / "ring2.bin"
     raw = bytearray(micring.new_ring_bytes())
@@ -6859,7 +6859,7 @@ def test_no_not_running_while_the_mic_is_being_set_up(window, monkeypatch,  # no
     not running yet is no "Not running", and no not-running log goes out over the
     set-up's own (it sends one itself if it fails)."""
     from engine.mic import micring
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     w = window
     ring = tmp_path / "ring2.bin"
     ring.write_bytes(bytes(micring.new_ring_bytes()))   # the effect never ran

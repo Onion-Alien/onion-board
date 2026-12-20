@@ -8,7 +8,7 @@ import pytest
 
 from engine.playback import engine as eng
 from engine.playback.engine import SR, Engine
-from soundboard.core import applog, debugrun
+from soundboard.core.diagnostics import applog, debugrun
 from enginemix import mix
 
 

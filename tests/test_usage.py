@@ -1,4 +1,4 @@
-"""The anonymous usage count (soundboard/core/usage.py): on for new installs, off for
+"""The anonymous usage count (soundboard/core/reports/usage.py): on for new installs, off for
 copies from before it existed, off when the installer's box is unticked, never sent
 from source, without a key or while switched off, and it says only what SECURITY.md
 says it does."""
@@ -12,9 +12,12 @@ from types import SimpleNamespace
 import pytest
 
 from soundboard import __version__, i18n
-from soundboard.core import app, applog, reset, usage, usageevents
+from soundboard.core import app
+from soundboard.core.diagnostics import applog
+from soundboard.core.userdata import reset
+from soundboard.core.reports import usage, usageevents
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds.library import Config
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 from usage_flat import name, names
@@ -144,7 +147,7 @@ def test_first_start_says_where_they_heard(sent, answer, path):
 
 
 def test_the_count_waits_while_the_pc_is_short_of_memory(sent, monkeypatch):
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     monkeypatch.setattr(usage, "MEMORY_FULL", 90)   # conftest's is never reached
     monkeypatch.setattr(hangwatch, "memory_load", lambda: 93)
     cfg = Config()
@@ -327,7 +330,7 @@ def test_no_opt_out_in_tor_mode(sent, monkeypatch):
 
 
 def test_update_now_fetches_its_own_copy_of_the_installer():
-    from soundboard.core import updates
+    from soundboard.core.upkeep import updates
 
     def asset(name, sha):
         return {"name": name, "browser_download_url": updates.DOWNLOADS + "v9/" + name,
@@ -452,7 +455,8 @@ def test_a_report_the_last_run_never_counted_says_it_was_that_runs(app_dir, monk
     and says which run it was (from that run's last-run.json), so it isn't read as a freeze
     in the new run. Only a report saved since that run began; never one from this run."""
     import time
-    from soundboard.core import exitwatch, usagereports
+    from soundboard.core.diagnostics import exitwatch
+    from soundboard.core.reports import usagereports
     monkeypatch.setattr(usagereports, "_last", ["", 0.0])
     born = usageevents.BORN_WALL
     freeze = "Onion Board froze for 12 s\nVersion:  1.9.7\n"
@@ -545,14 +549,14 @@ def test_a_freeze_says_where_the_window_was_never_another_thread(tmp_path):
                  "What it was doing\n-----------------\n"
                  '  File "main.py", line 22, in <module>\n'
                  '  File "soundboard\\ui\\window\\mainwindow.py", line 5898, in tick\n'
-                 '  File "soundboard\\core\\threadnames.py", line 70, in named_start\n'
+                 '  File "soundboard\\core\\runtime\\threadnames.py", line 70, in named_start\n'
                  '  File "threading.py", line 999, in start\n'
                  "\nOther threads\n-------------\n"
                  'Thread "audio" (12):\n'
-                 '  File "soundboard\\core\\threadnames.py", line 68, in named_run\n'
+                 '  File "soundboard\\core\\runtime\\threadnames.py", line 68, in named_run\n'
                  '  File "engine\\playback\\engine.py", line 400, in _loop\n'
                  'Thread "x" (13):\n'
-                 '  File "soundboard\\core\\threadnames.py", line 70, in named_start\n',
+                 '  File "soundboard\\core\\runtime\\threadnames.py", line 70, in named_start\n',
                  encoding="utf-8")
     assert name(usage._report_event(f)) == ("freeze/1.9.20@soundboard/ui/window/mainwindow.py:5898"
                                       "~threading.start")
@@ -564,7 +568,7 @@ def _freeze(f, lasted, window_cpu, others, inner='  File "threading.py", line 35
                  "What it was doing\n-----------------\n"
                  '  File "D:\\private\\code\\soundboard\\ui\\window\\mainwindow.py", '
                  'line 50, in tick\n'
-                 '  File "soundboard\\core\\threadnames.py", line 70, in named_start\n'
+                 '  File "soundboard\\core\\runtime\\threadnames.py", line 70, in named_start\n'
                  '  File "engine\\mic\\voicesdk.py", line 80, in listen\n' + inner
                  + (f"\nWindow CPU: {window_cpu}%\n" if window_cpu is not None else "")
                  + "\nOther threads\n-------------\n" + others, encoding="utf-8")
@@ -576,7 +580,7 @@ def test_a_freeze_says_its_caller_what_it_waited_in_how_long_and_who_was_busy(tm
     window was working itself, waiting on a busy thread, or everyone was waiting."""
     f = tmp_path / "crash-x.txt"
     hog = ('Thread "radio" (12), 95% CPU:\n'
-           '  File "soundboard\\core\\threadnames.py", line 68, in named_run\n'
+           '  File "soundboard\\core\\runtime\\threadnames.py", line 68, in named_run\n'
            '  File "soundboard\\online\\radio.py", line 400, in _decode\n'
            'Thread "calm" (13), 0% CPU:\n'
            '  File "engine\\playback\\engine.py", line 9, in _loop\n')
@@ -621,7 +625,7 @@ def test_a_freeze_says_its_caller_what_it_waited_in_how_long_and_who_was_busy(tm
 
 def test_a_freeze_end_is_noted_without_counting_the_report_again(tmp_path, monkeypatch):
     import os
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     path = applog.save_freeze(5, '  File "engine\\playback\\engine.py", line 9, in f\n')
     assert name(usage._report_event(path)).endswith("/never-ended")
@@ -723,7 +727,7 @@ def test_a_start_that_never_finished_is_counted_never_the_message(monkeypatch):
     """A run whose breadcrumb was left (bootmark.py) died during start-up: counted as
     startup-failed/<version>, with the native stacks faulthandler caught when there are
     any, or Windows' own error for that process."""
-    from soundboard.core import exitwatch
+    from soundboard.core.diagnostics import exitwatch
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     assert name(usage.startup_failed("/x", "1.9.28", 42, _NATIVE)) == (
         "startup-failed/1.9.28/access-violation@engine/playback/engine.py:1090")
@@ -743,7 +747,7 @@ def test_a_start_cut_short_by_the_pc_restarting_isnt_counted(monkeypatch):
     """The breadcrumb was left before Windows last started: the PC was shut down,
     restarted or lost power while the app loaded (a start with Windows, say). Not the
     app's problem, the same as an unclean exit's `pc-restarted`: nothing is counted."""
-    from soundboard.core import exitwatch
+    from soundboard.core.diagnostics import exitwatch
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     monkeypatch.setattr(exitwatch, "boot_time", lambda: 2000.0)
     assert name(usage.startup_failed("/x", "1.9.28", 42, started=1000.0)) == ""
@@ -778,7 +782,7 @@ def test_a_handled_problem_is_counted_once_with_our_line_never_the_message():
 
 
 def test_errors_counts_a_reportable_problem_but_not_the_pc_situation(monkeypatch):
-    from soundboard.core import errors
+    from soundboard.core.diagnostics import errors
     counted = []
     monkeypatch.setattr(usage, "warned", counted.append)
     errors.html(TypeError("boom in our code"))     # a bug: counted, offered a report
@@ -1233,7 +1237,7 @@ def test_closing_the_window_sends_what_waits_and_saves(window, sent):  # noqa: F
 def test_a_slow_quit_is_out_of_sight_and_no_freeze(window, sent, qapp):  # noqa: F811
     # 2.3.1: a quit taking over 5 s, the window still showing, came in as a freeze
     # stuck in the quit count's wait
-    from soundboard.core.hangwatch import HangWatch
+    from soundboard.core.diagnostics.hangwatch import HangWatch
     window.show()
     qapp.hangwatch = HangWatch(hang_s=60)
     try:
@@ -1292,7 +1296,7 @@ def test_open_time_is_a_rough_bucket(seconds, b):
 
 
 def test_settings_that_are_set_count_every_day(monkeypatch):
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     monkeypatch.setattr(quality, "current", quality.Prefs(keep_source=False))
     cfg = Config(sidebar_open=False, apps_categories=["Games", "Other", "Stream stuff"])
     assert {"source-off", "rail-shut", "apps-own-categories"} <= set(usage.features_now(cfg))
@@ -1459,7 +1463,7 @@ def test_addon_installs_are_counted_by_a_fixed_name(monkeypatch):
 
 
 def test_getting_python_for_an_addon_is_counted(monkeypatch, tmp_path):
-    from soundboard.online import pyget
+    from soundboard.online.tools import pyget
     seen = []
     monkeypatch.setattr(usage, "used", seen.append)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
@@ -1549,7 +1553,7 @@ def test_packs_settings_pages_and_ytdlp_buttons_count_by_fixed_names():
     """Free packs by their built-in id (a newer one is "other"), Settings' pages by
     their key, yt-dlp's buttons by their job: every name is in FEATURES."""
     from soundboard.sounds import packs
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     from soundboard.features.settings import connection
     ids = {p.id for p in packs.built_in()}
     assert ids and ids <= set(usage.PACKS)
@@ -1650,7 +1654,7 @@ def test_an_earned_achievement_is_counted_by_its_id_only(sent):
     usage.achieved("first_blood")
     usage.achieved("made_up_by_a_newer_version")
     assert usage._used == {"ach-first-blood"}
-    from soundboard.core import achievements
+    from soundboard.core.community import achievements
     assert {usage.ach_tag(a.id) for a in achievements.ALL} <= set(usage.FEATURES)
 
 
@@ -1755,7 +1759,7 @@ def test_a_vague_failure_says_its_type_place_and_number_never_its_words():
         usage.failed("dl-other", *usage.error_detail(e))
         usage.failed("dl-other", *usage.error_detail(e))   # the same again: once
     assert _names(usage._pending) == [f"failed/{__version__}/dl-other/"
-                              "OSError@soundboard/online/ytfetch.py:2/errno-22"]
+                              "OSError@soundboard/online/youtube/ytfetch.py:2/errno-22"]
     assert "secret" not in str(usage._pending[0]) and "private" not in str(usage._pending[0])
 
 
@@ -1766,7 +1770,7 @@ def test_error_detail_reads_the_numbers_an_error_carries():
     win = OSError(0, "x")
     win.winerror = 10013   # (what Windows sets)
     assert usage.error_detail(win)[1:] == ["err-10013"]
-    from soundboard.online.ytsites import FetchError
+    from soundboard.online.youtube.ytsites import FetchError
     fetch = FetchError("The site refused it.")
     fetch.kind, fetch.raw = "ExtractorError", "ERROR: [youtube] x: HTTP Error 403: Forbidden"
     assert usage.error_detail(fetch) == ["ExtractorError", "http-403"]
@@ -1786,7 +1790,7 @@ def test_timeout_kind_says_which_wait_ran_out(text, word):
 
 
 def test_a_search_timeout_says_if_it_was_our_own_helper():
-    from soundboard.online.ytsites import FetchError
+    from soundboard.online.youtube.ytsites import FetchError
     e = FetchError("The site took too long to answer. Try again.")
     e.kind = "helper-timeout"
     assert usage.failure_detail("timeout", e) == ["helper"]
@@ -2080,7 +2084,7 @@ def test_an_error_with_no_traceback_still_says_its_type(tmp_path):
     from that, never its message."""
     f = tmp_path / "crash-x.txt"
     f.write_text("Onion Board crash report\nVersion:  1.9.8\n\nError\n-----\n"
-                 "soundboard.core.errors.BackupError: C private words\n", encoding="utf-8")
+                 "soundboard.core.diagnostics.errors.BackupError: C private words\n", encoding="utf-8")
     assert name(usage._report_event(f)) == "error/1.9.8/BackupError"
 
 
@@ -2100,7 +2104,7 @@ def test_reports_are_written_whole_or_not_at_all(tmp_path, monkeypatch):
 def test_noting_a_freeze_end_never_leaves_an_empty_report(tmp_path, monkeypatch):
     """note_freeze_end rewrote the report in place: an app ended between emptying it and
     putting the old time back left an empty report with a new time (a blank error)."""
-    from soundboard.core import applog as al
+    from soundboard.core.diagnostics import applog as al
     monkeypatch.setitem(al._state, "log_path", tmp_path / "onionboard.log")
     path = al.save_freeze(5, '  File "engine\\playback\\engine.py", line 9, in f\n')
     os.utime(path, (1_000_000, 1_000_000))
@@ -2118,7 +2122,7 @@ def test_noting_a_freeze_end_never_leaves_an_empty_report(tmp_path, monkeypatch)
 def test_a_start_that_died_is_never_a_blank_startup_failed(monkeypatch):
     """Nothing but the breadcrumb to go on: how far it got, its Python error, or at least
     no-trace (a breadcrumb from a version that didn't write these down)."""
-    from soundboard.core import exitwatch
+    from soundboard.core.diagnostics import exitwatch
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
     assert name(usage.startup_failed("/x", "2.9.9", 42, why="stage-window")) == (
@@ -2135,7 +2139,7 @@ def test_startup_failed_uses_qt_fatal_stall_and_prev_log(monkeypatch, tmp_path):
     """When starting.txt only has a stage (e.g. stage-window or stage-boot),
     startup_failed surfaces qt-fatal, startup-stall.txt, or a traceback in the
     previous run's log in the existing `<word>@soundboard/x.py:N` shape."""
-    from soundboard.core import applog, exitwatch
+    from soundboard.core.diagnostics import applog, exitwatch
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
 
@@ -2172,7 +2176,7 @@ def test_startup_failed_uses_qt_fatal_stall_and_prev_log(monkeypatch, tmp_path):
         encoding="utf-8",
     )
     assert name(usage.startup_failed(tmp_path, "2.10.0", 42, why="stage-boot")) == (
-        "startup-failed/2.10.0/OSError@soundboard/core/earlystart.py:64")
+        "startup-failed/2.10.0/OSError@soundboard/core/startup/earlystart.py:64")
 
 
 

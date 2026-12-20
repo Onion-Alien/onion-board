@@ -21,7 +21,7 @@ from shiboken6 import isValid as qt_valid
 
 from engine.dsp import bakenative, soundfx
 from engine.playback.engine import SR
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.sounds.library import load_original

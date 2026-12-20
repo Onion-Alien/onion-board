@@ -25,7 +25,8 @@ from PySide6.QtGui import QColor, QCursor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
                                QSpacerItem, QVBoxLayout, QWidget)
 
-from soundboard.core import jobprogress, usage
+from soundboard.core import jobprogress
+from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons

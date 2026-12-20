@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QLabel, QVBoxL
 
 from soundboard.sounds import sourceinfo
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit import busy

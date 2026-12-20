@@ -34,7 +34,9 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer, Signal
 
 from soundboard.ui.window.taboff import require_voice
-from soundboard.core import errors, langnames, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core import langnames
+from soundboard.core.reports import usage
 from soundboard.voices import livesetup, voicesetups
 from engine.dsp import renderworker, soundfx
 from soundboard.sounds import library

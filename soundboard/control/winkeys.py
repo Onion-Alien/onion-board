@@ -550,7 +550,7 @@ class Hotkeys(QObject):
                 except Exception:  # noqa: BLE001 - one bad message mustn't end hotkeys
                     log.exception("hotkey thread: handling message 0x%x failed", msg.message)
         except BaseException:  # noqa: BLE001 - even SystemExit: reported, then revived
-            from soundboard.core import applog
+            from soundboard.core.diagnostics import applog
             applog.report(where="hotkey thread")
         finally:
             # let go of everything before `alive` turns False: a restarted thread

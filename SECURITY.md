@@ -97,12 +97,12 @@ normal looks like when auditing it:
 | You speak a line with a custom voice server you added (Voice tab → More options → *Custom voices*; a `.json` with a `"url"` in `%APPDATA%\OnionBoard\voices\`) | the address you gave it (normally a TTS server on your own PC, e.g. `127.0.0.1`) | sends the line's text (and the voice / model / API key you entered) and gets the spoken audio back. Nothing is sent until you add one | `voice_servers` |
 | You press *Make the voice* in Voice → AI | the AI service you picked there: `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com` or `openrouter.ai` | your API key (only to that service, never on a redirect), the words you typed and the list of the voice changer's effects; it answers with effects and settings, which are read like any shared voice (unknown ones dropped, every number kept inside its slider). Nothing about your mic or your sounds is sent. Once it works, the key is kept in Windows Credential Manager | `voice_servers` |
 | You install the app and FFmpeg isn't on this PC yet (always, no box, but the installer's options page says so first; not in Offline mode or on the app's own updates) | `winget` (Microsoft's package source, then the FFmpeg build it points to) | installs `Gyan.FFmpeg.Essentials` | — (the installer) |
-| FFmpeg is missing or won't start when the app starts (checked behind the loading screen by running `ffmpeg -version` on this PC; the download starts once the window is up and shows on a bar with *Stop*), and not in Offline mode, Low data mode, with this switch off or after *Don't ask again*; or you press *Fix it*, *Get FFmpeg* or *Reinstall* (the bar, or Settings → Data & quality; pressing it while this switch is off switches it back on) | first `winget` (Microsoft's package source, then the FFmpeg build it points to; it goes direct, not through the app's proxy or Tor, so it's skipped when Connection is set to either); if that's missing or doesn't work, `github.com` → GitHub's release download server (`release-assets.githubusercontent.com`), then `www.gyan.dev` (the FFmpeg builder's own site) | winget installs `Gyan.FFmpeg.Essentials` (about 100 MB): a plain install, then `--force`, then `winget uninstall` and a fresh install while it still won't start. Otherwise the app downloads a pinned essentials build's zip (`ffmpeg-9.1-essentials_build.zip`, about 115 MB) through the app's connection setting, up to 3 tries on each site, checks it against the SHA-256 pinned in `soundboard/online/ffmpegget.py` (a file that doesn't match is deleted, never unpacked) and keeps only `ffmpeg.exe`, `ffprobe.exe` and the licence, in `%APPDATA%\OnionBoard\ffmpeg\bin` | `ffmpeg_download` |
+| FFmpeg is missing or won't start when the app starts (checked behind the loading screen by running `ffmpeg -version` on this PC; the download starts once the window is up and shows on a bar with *Stop*), and not in Offline mode, Low data mode, with this switch off or after *Don't ask again*; or you press *Fix it*, *Get FFmpeg* or *Reinstall* (the bar, or Settings → Data & quality; pressing it while this switch is off switches it back on) | first `winget` (Microsoft's package source, then the FFmpeg build it points to; it goes direct, not through the app's proxy or Tor, so it's skipped when Connection is set to either); if that's missing or doesn't work, `github.com` → GitHub's release download server (`release-assets.githubusercontent.com`), then `www.gyan.dev` (the FFmpeg builder's own site) | winget installs `Gyan.FFmpeg.Essentials` (about 100 MB): a plain install, then `--force`, then `winget uninstall` and a fresh install while it still won't start. Otherwise the app downloads a pinned essentials build's zip (`ffmpeg-9.1-essentials_build.zip`, about 115 MB) through the app's connection setting, up to 3 tries on each site, checks it against the SHA-256 pinned in `soundboard/online/tools/ffmpegget.py` (a file that doesn't match is deleted, never unpacked) and keeps only `ffmpeg.exe`, `ffprobe.exe` and the licence, in `%APPDATA%\OnionBoard\ffmpeg\bin` | `ffmpeg_download` |
 | You install the virtual cable (only if you choose to: sounds go straight into your mic by default, so its box in the installer is unticked; also the setup guide's and Setup tab's *Install the free virtual cable* button) | `vb-audio.com` | downloads VB-Cable; the installer's signature is checked before it runs | `setup_downloads` (not the installer's box) |
-| You press *Get Tor* / *Update Tor* (Settings → Connection), or tick *Private connection (Tor)* in the installer (unticked by default) | `dist.torproject.org`, or `archive.torproject.org` once dist no longer has this version (through your proxy if *Connection* is set to one; when updating, through the Tor that's already there if Tor is picked) | downloads the Tor Project's Tor Expert Bundle for Windows (about 22 MB), checks it against the SHA-256 pinned in `soundboard/online/torget.py` (taken from the release's GPG-signed checksum list; a download that doesn't match is thrown away) and unpacks only `tor.exe`, `lyrebird.exe`, `pt_config.json` and their licence texts into `%APPDATA%\OnionBoard\tor\bin\`. The app doesn't ship Tor. Where Tor is blocked, this download often is too | `tor_download` |
+| You press *Get Tor* / *Update Tor* (Settings → Connection), or tick *Private connection (Tor)* in the installer (unticked by default) | `dist.torproject.org`, or `archive.torproject.org` once dist no longer has this version (through your proxy if *Connection* is set to one; when updating, through the Tor that's already there if Tor is picked) | downloads the Tor Project's Tor Expert Bundle for Windows (about 22 MB), checks it against the SHA-256 pinned in `soundboard/online/tools/torget.py` (taken from the release's GPG-signed checksum list; a download that doesn't match is thrown away) and unpacks only `tor.exe`, `lyrebird.exe`, `pt_config.json` and their licence texts into `%APPDATA%\OnionBoard\tor\bin\`. The app doesn't ship Tor. Where Tor is blocked, this download often is too | `tor_download` |
 | Install from source (`scripts/install.ps1`) | PyPI, and `winget` if you accept installing Python | the app's `requirements.txt` | — |
 | You install a module (its Install button, its `install.bat`, or the installer's *live voice* box) | PyPI, via `pip`, plus whatever the module fetches | that module's `requirements.txt`; *live-voice* downloads a Whisper speech model from Hugging Face (via `faster-whisper`), and picking a different model in the Voice tab downloads that one the first time it starts. Each time live voice starts, `faster-whisper` also asks `huggingface.co` whether the model has changed (no audio or text is sent) | `addons` (pip); `voices` (the speech model) |
-| You install or repair live voice or AI voices (Voice tab, or the installer's *live voice* box) and this PC has no Python 3.12, 3.13 or 3.14 of its own (or the one it was set up with is gone) | `api.nuget.org` (python.org's own `python` package) | downloads Python 3.14.10 (about 15 MB) through the app's connection setting, checks it against the SHA-256 pinned in `soundboard/online/pyget.py` (a file that doesn't match is deleted, never unpacked) and unpacks it into that add-on's own `.python` folder. Nothing is installed on the PC; it goes when the add-on does | `addons` |
+| You install or repair live voice or AI voices (Voice tab, or the installer's *live voice* box) and this PC has no Python 3.12, 3.13 or 3.14 of its own (or the one it was set up with is gone) | `api.nuget.org` (python.org's own `python` package) | downloads Python 3.14.10 (about 15 MB) through the app's connection setting, checks it against the SHA-256 pinned in `soundboard/online/tools/pyget.py` (a file that doesn't match is deleted, never unpacked) and unpacks it into that add-on's own `.python` folder. Nothing is installed on the PC; it goes when the add-on does | `addons` |
 | You click *Add Onion Watch to this tab* on the Triggers tab | `api.github.com` | asks for the Onion Watch project's latest release (version number, release page, the first lines of its notes, and its add-on zip's download link and SHA-256) | `addons` |
 | Right after that, or when you click *Update* on the Triggers tab | `github.com` → GitHub's release download server (`release-assets.githubusercontent.com`) | downloads `OnionWatch-module.zip` (only from `github.com/Onion-Alien/onion-watch/releases/download/`, HTTPS only) into `%APPDATA%\OnionBoard\updates\`, checks it against the SHA-256 GitHub lists for it, and unpacks it into `%APPDATA%\OnionBoard\modules\onion-watch\` only if every file stays inside that folder. That code then runs inside the app, like any module. The zip is deleted afterwards | `addons` |
 | Once Onion Watch is installed, with the update check above (only while *Check for updates* is ticked) | `api.github.com` | asks for Onion Watch's latest release too. A newer one is only offered on the Triggers tab; nothing is downloaded until you click *Update* (or, with *Install updates by themselves*, the row below) | `addons` |
@@ -131,7 +131,7 @@ normal looks like when auditing it:
 | Always | a local named pipe (`OnionBoard.App`) | single instance: a second launch asks the first to come to the front. It only accepts that one request | — (this PC) |
 
 To see it happen, Settings → Connection → *Network activity* lists every
-connection the app makes or refuses while it runs (`soundboard/online/netlog.py`):
+connection the app makes or refuses while it runs (`soundboard/online/network/netlog.py`):
 server, feature, why (what you did that caused it, or the app's own timer), route,
 result, bytes, and the HTTP request line, answer and TLS
 version where the app can read them (inside a radio or yt-dlp `https` tunnel it
@@ -154,7 +154,7 @@ When the mic effect can't be put on your mic, or Windows won't run it there, the
 - **What's in it:** the app's version; Windows' build and edition; your mic's name, how it's connected, its hardware model id (not its serial number) and its driver's name and version; the mic's effect settings at each stage, with the names of other effects on it; the effect file's size, hash and access rights; what Windows' Code Integrity, AppLocker, Defender and application logs say about the effect; Smart App Control and memory integrity on or off; the names of your virus scanners and of non-Windows files loaded in the audio engine; what Windows answered when the mic was opened; each step's timing; the effect's own log.
 - **What isn't:** your user name, home folder, PC name and e-mail addresses are taken out before it's sent. No sounds, no audio, no install ID: it can't be linked to the daily count. The server keeps a salted hash of your address (to limit how many it takes), never the address.
 - **Who sees it, how long:** only the project's owner, through a password-protected page. Deleted after 90 days.
-- **Switching it off:** untick *Count me in*, or use Offline mode. A copy running from source never sends one. The code: `engine/mic/micdiag.py`, `soundboard/online/micreport.py`.
+- **Switching it off:** untick *Count me in*, or use Offline mode. A copy running from source never sends one. The code: `engine/mic/micdiag.py`, `soundboard/online/services/micreport.py`.
 
 ### The anonymous usage count (*Count me in*)
 
@@ -278,7 +278,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   `6-10`, `11-20` or `21-plus`) and their score (`ach-score/0`, `1-50`, `51-150`,
   `151-400`, `401-1000`, `1001-2000` or `2001-plus`);
 - **which features you used or have set up since then**, as `used/<name>`: only the
-  names in `FEATURES` in `soundboard/core/usage.py`, each with how many times since the last
+  names in `FEATURES` in `soundboard/core/reports/usage.py`, each with how many times since the last
   send, never what you did with them. Some examples by area:
   - tabs: `used/more-tabs-opened`, `used/more-tabs-added-radio`, `used/more-tabs-closed`,
     a tab hidden from its right-click menu (`used/tab-hidden-voice`), Ctrl+1 to 9 or
@@ -600,7 +600,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
 **Send feedback** ("What would you improve?") sends your picks right away, with a
 one-off random session instead of this PC's ID, so they can't be linked to you or to the
 daily count: `improve/sounds`, `improve/looks`… (only the names in `IMPROVE` in
-`soundboard/core/usage.py`), the follow-up ticks that open under a pick
+`soundboard/core/reports/usage.py`), the follow-up ticks that open under a pick
 (`improve/sounds/memes`, only the names in `IMPROVE_MORE`), and what you typed under
 *Something else* or *Fewer bugs* as dashed words (`improve/other/more-anime-sounds`,
 `improve/bugs/said/crashes-when-i-alt-tab`, at most 100 and 200 characters; anything
@@ -638,7 +638,7 @@ it unticks the installer's own downloads (VB-Cable, live voice, Tor) and skips F
 Connection settings live on Settings → Connection; automatic update preferences
 live only on Settings → Updates. Changing a category does not change permissions.
 Off means fully off, in every
-Connection mode: every request names its feature, and `soundboard/online/net.py` refuses a
+Connection mode: every request names its feature, and `soundboard/online/network/net.py` refuses a
 switched-off one (or one that names none) before anything is looked up or connected.
 FFmpeg and Qt connect from C++, so they always go through the app's loopback relay,
 Direct mode included; the relay's per-launch login names the feature, and the relay
@@ -667,7 +667,7 @@ voice servers' login, but one that ignores proxy settings can't be stopped.
 Settings → Connection → *Through a proxy* sends what the app
 fetches through a SOCKS5 (`socks5h://host:port`; `socks5://` and a bare `host:port`
 mean the same) or HTTP (`http://host:port`, via `CONNECT`) proxy. All of it goes
-through `soundboard/online/net.py`:
+through `soundboard/online/network/net.py`:
 
 | What | How it reaches the proxy |
 |---|---|
@@ -733,7 +733,7 @@ with your settings; delete that folder to remove it.
 
 - **What it is.** `tor.exe` and `lyrebird.exe` are the Tor Project's own Windows
   Expert Bundle (`dist.torproject.org`), unmodified. The download is checked
-  against a SHA-256 pinned in `soundboard/online/torget.py`, taken from the
+  against a SHA-256 pinned in `soundboard/online/tools/torget.py`, taken from the
   release's GPG-signed `sha256sums-signed-build.txt`. Antivirus programs sometimes
   flag `tor.exe` (a false positive common to Tor).
 - **Only while it's needed.** Tor starts when Tor mode is on and something goes
@@ -864,7 +864,7 @@ goes online.
   driver update, *Reset sound settings*), what's there now stays. The shared file and
   the admin log stay in `%ProgramData%\OnionBoard\`, unless you say Yes to the
   uninstaller's *Also delete your sounds and settings?*: then, once the effect and the
-  helper are off, that folder goes too (`soundboard/core/uninstallclean.py`, in the
+  helper are off, that folder goes too (`soundboard/core/upkeep/uninstallclean.py`, in the
   same admin step that removes Onion Pocket's firewall rule, which every uninstall
   does on a PC that has one).
 - **The virtual cable**, the fallback, is VB-Audio's own signed driver: installed by

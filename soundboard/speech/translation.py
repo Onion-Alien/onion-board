@@ -28,8 +28,9 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
 from soundboard.sounds import library
-from soundboard.online import net
-from soundboard.core import errors, updates
+from soundboard.online.network import net
+from soundboard.core.diagnostics import errors
+from soundboard.core.upkeep import updates
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)

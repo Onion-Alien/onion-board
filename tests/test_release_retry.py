@@ -5,8 +5,8 @@ import urllib.error
 
 import pytest
 
-from soundboard.online import net
-from soundboard.core import updates
+from soundboard.online.network import net
+from soundboard.core.upkeep import updates
 from soundboard.addons import watchaddon
 
 REAL_GET = updates._get

@@ -1,4 +1,4 @@
-"""soundboard.core.helperexe: which program each of the app's helpers starts as, and
+"""soundboard.core.runtime.helperexe: which program each of the app's helpers starts as, and
 scripts/buildtools/helper_exes.py: how the build cuts the small named launchers."""
 import struct
 import sys
@@ -6,7 +6,7 @@ import sys
 import pytest
 
 from scripts.buildtools import helper_exes
-from soundboard.core import helperexe
+from soundboard.core.runtime import helperexe
 
 
 def test_source_run_starts_main_py():

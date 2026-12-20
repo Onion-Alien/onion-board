@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QDialog, QWidget
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.speech import aivoicelist as avl
 from soundboard.ui.kit import busy
@@ -77,7 +77,7 @@ class AiVoiceMine(_Panel):
 
     def _share_payload(self, vid: str) -> tuple[dict, dict] | None:
         """(voice, payload) for one of your own AI voices if it can be shared as a code."""
-        from soundboard.online import storevoices
+        from soundboard.online.services import storevoices
         vo = self.store.get(vid) or next((v for v in self.voices if v.get("id") == vid), None)
         if vo is None:
             return None
@@ -92,7 +92,7 @@ class AiVoiceMine(_Panel):
         """One of your own AI voices as a share code, onto the clipboard. Returns the code."""
         from PySide6.QtGui import QGuiApplication
 
-        from soundboard.online import storevoices
+        from soundboard.online.services import storevoices
         found = self._share_payload(vid)
         if found is None:
             return ""

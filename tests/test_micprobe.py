@@ -143,7 +143,7 @@ def test_a_missing_probe_turns_the_card_to_repair(window, monkeypatch):  # noqa:
 
 
 def test_the_probe_result_reaches_the_card_and_names_a_cut_off_mic(window, monkeypatch):  # noqa: F811
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     from soundboard.features.routing import miccontrol
     w = window
     _on_the_mic(w, monkeypatch)
@@ -170,7 +170,7 @@ def test_the_probe_result_reaches_the_card_and_names_a_cut_off_mic(window, monke
 def test_for_now_the_probe_is_only_counted(window, monkeypatch, real, count):  # noqa: F811
     """Count only (PROBE_SHOWS off): what it found goes into the usage count, and the
     card and the toasts stay as they were."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     w = window
     _on_the_mic(w, monkeypatch)
     said, counted = [], []

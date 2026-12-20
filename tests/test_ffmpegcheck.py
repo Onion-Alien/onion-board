@@ -8,9 +8,10 @@ import time
 import pytest
 from conftest import process_events, said
 
-from soundboard.online import ffmpegget, net
-from soundboard.online import quality
-from soundboard.core import usage
+from soundboard.online.tools import ffmpegget
+from soundboard.online.network import net
+from soundboard.online.network import quality
+from soundboard.core.reports import usage
 from soundboard.ui.window import ffmpegcontrol, mainwindow
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 

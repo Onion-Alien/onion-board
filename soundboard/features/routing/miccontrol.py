@@ -19,9 +19,11 @@ from PySide6.QtWidgets import QApplication, QPushButton
 
 from engine.mic import directmic, michelper, micprobe, micring, sonarkeep
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import errors, usage
-from soundboard.core.pollthread import PollThread
-from soundboard.online import micreport, net
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
+from soundboard.core.runtime.pollthread import PollThread
+from soundboard.online.services import micreport
+from soundboard.online.network import net
 from engine.playback import engine as eng
 from soundboard.i18n import _
 from soundboard.win import systools
@@ -672,7 +674,7 @@ class MicControl(Controller):
                        "mic-effect-failed")
             kind, self._mic_fail_kind = self._mic_fail_kind or "code-other", ""
             if updating:
-                from soundboard.core import updates
+                from soundboard.core.upkeep import updates
                 reason = "elevation-declined" if err == directmic.declined() else kind
                 updates.report_failure("mic-helper", "", "apply", reason)
             if auto or err != directmic.declined():   # why, as a fixed word (never err)

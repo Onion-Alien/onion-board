@@ -4,9 +4,9 @@ from __future__ import annotations
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QPainter
 
-from soundboard.core.trash import ago
+from soundboard.core.userdata.trash import ago
 from soundboard.i18n import _
-from soundboard.online import store
+from soundboard.online.services import store
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels

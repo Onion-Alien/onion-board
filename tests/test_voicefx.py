@@ -1260,7 +1260,7 @@ def test_a_changed_download_is_never_used(monkeypatch, tmp_path):
     """Each recording is pinned to its SHA-256: a file that changed upstream (or a
     bad mirror) is thrown away, and the voice keeps its made-up call."""
     import io
-    from soundboard.online import net
+    from soundboard.online.network import net
     from engine.dsp.voicefx import critters
 
     class Reply(io.BytesIO):

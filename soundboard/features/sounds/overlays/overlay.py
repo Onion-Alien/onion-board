@@ -31,7 +31,7 @@ from PySide6.QtCore import (QRect, QTimer)
 from PySide6.QtGui import (QGuiApplication)
 from PySide6.QtWidgets import QApplication
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.sounds import library
 from soundboard.control import winkeys
 from soundboard.ui.kit.layout import fit

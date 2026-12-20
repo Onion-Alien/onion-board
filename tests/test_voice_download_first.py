@@ -7,7 +7,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QWidget
 
 from engine.dsp import voicefx
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import tts
 from soundboard.ui.kit import busy
 from engine.dsp.voicefx import critters

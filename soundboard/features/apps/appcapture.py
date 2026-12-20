@@ -18,7 +18,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QObject
 
 from engine.capture import appaudio
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.sounds import library
 from soundboard.sounds.clipedit import LiveBuffer
 from engine.playback.engine import SR

@@ -183,7 +183,7 @@ def isolate(conf: dict):
         raise RuntimeError("perf run: no admin steps")
     directmic._elevated = no_admin
 
-    from soundboard.core import updates
+    from soundboard.core.upkeep import updates
 
     def offline(*_a, **_k):
         raise OSError("perf run: offline")
@@ -210,7 +210,7 @@ def isolate(conf: dict):
             pass
     midi.WinMM = NoMidi
 
-    from soundboard.core import autostart
+    from soundboard.core.startup import autostart
     from engine.mic import cableformat
     from soundboard.win import shellicon
     autostart.winreg = None
@@ -611,7 +611,7 @@ class Child:
     # -- start
     def start_app(self):
         from soundboard.core import app as sbapp
-        from soundboard.core import applog
+        from soundboard.core.diagnostics import applog
         from soundboard import i18n
         from soundboard.sounds import library
         applog.setup(library.APP_DIR)
@@ -620,8 +620,8 @@ class Child:
         from PySide6.QtWidgets import QApplication
         link.mark("app_start")
         self.app = app = QApplication([sys.argv[0]])
-        from soundboard.core.singleinstance import (claim_single_instance,
-                                                    listen_for_second_launch)
+        from soundboard.core.startup.singleinstance import (claim_single_instance,
+                                                            listen_for_second_launch)
         claim_single_instance()
         app.instance_server = listen_for_second_launch(app, lambda: self.w)
         from soundboard.ui.kit import a11y
@@ -648,8 +648,8 @@ class Child:
             w.setAttribute(Qt.WA_ShowWithoutActivating)
             w.move(-9000, 200)
         w.show()
-        from soundboard.core.hangwatch import HangWatch
-        from soundboard.core.uigc import UiCollector
+        from soundboard.core.diagnostics.hangwatch import HangWatch
+        from soundboard.core.runtime.uigc import UiCollector
         app.hangwatch = HangWatch(parent=app)
         app.collector = UiCollector(parent=app)
         self.foreground(True)

@@ -956,7 +956,7 @@ def test_an_empty_board_offers_free_sounds_and_sound_files(window, qapp, monkeyp
     free sounds (the Free sound packs page) and Add sound files (the file picker). Only
     on a board with no sounds at all, and Get free sounds not in Offline mode with no
     pack here."""
-    from soundboard.online import net
+    from soundboard.online.network import net
     picked = []
     monkeypatch.setattr(window.impctl, "add_dialog", lambda: picked.append(True))
     window.show()
@@ -1043,7 +1043,7 @@ def test_the_mini_player_shows_the_pads_whatever_is_in_the_search_box(window, qa
 def test_restoring_a_large_window_keeps_search_results(window, qapp, theme_name):
     """Maximize/restore must keep the full app and the selected search view."""
     from soundboard.ui.kit.appearance import theme
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
 
     old_theme = window.cfg.theme
     try:
@@ -1761,7 +1761,7 @@ def test_add_is_a_menu_of_every_way_in(window, monkeypatch):
 
 def test_a_link_pasted_in_offline_mode_says_why_nothing_happens(window, monkeypatch):
     """Offline, a pasted link showed nothing at all: now one note names Offline mode."""
-    from soundboard.online import net
+    from soundboard.online.network import net
     said = []
     monkeypatch.setattr(window, "toast", lambda text, *a, **k: said.append(text))
     window.show()                            # offscreen: nothing appears
@@ -1855,8 +1855,8 @@ def test_several_links_pasted_show_a_card_each_and_add_all_queues_them(window, q
                                                                        monkeypatch):
     """Links pasted together: each is looked up and shown as a card, and Add all sends
     every one not on the board yet to the download queue."""
-    from soundboard.online import ytdl
-    from soundboard.online.ytsites import Result
+    from soundboard.online.youtube import ytdl
+    from soundboard.online.youtube.ytsites import Result
     urls = ["https://www.youtube.com/watch?v=a", "https://soundcloud.com/x/y",
             "https://www.youtube.com/watch?v=bad"]
 
@@ -1889,7 +1889,7 @@ def test_several_links_pasted_show_a_card_each_and_add_all_queues_them(window, q
     assert not res.add_all_btn.isHidden() and res.add_all_btn.text() == "Add all (2)"
     res.add_all_btn.click()
     assert picked == [(urls[0], False), (urls[1], False)]
-    from soundboard.core import achievements
+    from soundboard.core.community import achievements
     assert achievements.value("bulk_links") >= 2   # (Bulk Buyer at 10)
     assert res.add_all_btn.isHidden()   # all on their way: nothing left to add twice
     res.mark(urls[1], "add", False)     # one didn't work: Add all is back for it
@@ -1901,8 +1901,8 @@ def test_several_links_pasted_show_a_card_each_and_add_all_queues_them(window, q
 def test_a_pasted_playlist_shows_its_videos_with_add_all(window, qapp, monkeypatch):
     """A playlist link: a card per video (a grid, not the one wide card), its name and
     how many of its videos are listed over them, and Add all queues them."""
-    from soundboard.online import ytdl
-    from soundboard.online.ytsites import Result
+    from soundboard.online.youtube import ytdl
+    from soundboard.online.youtube.ytsites import Result
     url = "https://www.youtube.com/playlist?list=PLabc"
     vids = [Result(f"vid0000000{i}", f"Song {i}", "Band", 60.0) for i in range(2)]
     monkeypatch.setattr(ytdl, "lookup_all", lambda u, direct=False: ytdl.Playlist(

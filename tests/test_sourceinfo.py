@@ -10,8 +10,8 @@ import pytest
 import soundfile as sf
 
 from soundboard.sounds import library, origintag, sourceinfo
-from soundboard.core import trash
-from soundboard.online import ytdl
+from soundboard.core.userdata import trash
+from soundboard.online.youtube import ytdl
 from engine.playback.engine import SR
 from soundboard.sounds.library import Config, SoundMeta
 
@@ -212,7 +212,7 @@ def test_switched_off_new_downloads_keep_nothing_and_old_info_stays(qapp, monkey
                                                                     tmp_path):
     """Settings > Data & quality > Remember where it came from, off: a new download
     keeps no source or text file; one kept before stays, just not shown."""
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     from soundboard.features.sounds import linkbar
     monkeypatch.setattr(quality, "current", quality.Prefs(keep_source=False))
     old = SoundMeta(id="o", name="Old", file=str(tmp_path / "old.mp3"), source=dict(SRC))
@@ -281,7 +281,7 @@ def test_inside_the_file_off_writes_a_text_file_instead(monkeypatch, tmp_path):
     """Settings > Data & quality > Keep it inside the sound file, off: the info goes in
     "Song.txt" beside the sound, the sound file isn't touched, and a text file of the
     user's own there is never written over."""
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     from test_origintag import _sound
     monkeypatch.setattr(quality, "current", quality.Prefs(info_in_file=False))
     p = _sound(tmp_path / "Song.mp3")

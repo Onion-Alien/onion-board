@@ -27,15 +27,16 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
 from soundboard.sounds import files, library, sourceinfo, thumbs, videos
-from soundboard.online import quality
+from soundboard.online.network import quality
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import usage
-from soundboard.online import net, netlog, ytdl
+from soundboard.core.reports import usage
+from soundboard.online.network import net, netlog
+from soundboard.online.youtube import ytdl
 from soundboard.sounds.linkids import PLAY_ID, PREVIEW_ID
 from soundboard.sounds.library import SR, decode_int16, fingerprint, import_file, site_folder
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.widgets import fmt_time
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)

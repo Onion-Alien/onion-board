@@ -14,8 +14,9 @@ import time
 import pytest
 
 from fakeproxy import Socks5
-from soundboard.online import net, tor, torget
-from soundboard.core import updates
+from soundboard.online.network import net, tor
+from soundboard.online.tools import torget
+from soundboard.core.upkeep import updates
 from test_tor import FakeTor, _wait, fake_tor  # noqa: F401 - fake_tor is a fixture
 from test_torget import Response, make_tarball, served  # noqa: F401 - served is a fixture
 

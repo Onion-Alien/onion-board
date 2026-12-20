@@ -12,7 +12,7 @@ from PySide6.QtCore import QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
 from PySide6.QtWidgets import QFrame, QSizePolicy, QWidget
 
-from soundboard.online import store
+from soundboard.online.services import store
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import lite
 

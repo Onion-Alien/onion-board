@@ -8,7 +8,8 @@ import time
 from conftest import process_events
 from test_store import FakeStore, _sound
 
-from soundboard.online import net, store
+from soundboard.online.network import net
+from soundboard.online.services import store
 from soundboard.sounds.library import Config
 from soundboard.features.store import storetab
 

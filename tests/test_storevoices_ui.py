@@ -7,7 +7,7 @@ from conftest import process_events
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 from soundboard.voices import savedvoices, voicesetups
-from soundboard.online import store
+from soundboard.online.services import store
 from soundboard.sounds.library import Config
 from soundboard.speech import aipreview
 from soundboard.speech import aivoicelist as avl

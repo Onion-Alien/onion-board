@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundboard.core import backup
+from soundboard.core.userdata import backup
 from soundboard.sounds import decoding, library, stream
 from soundboard.sounds.sfread import SoundReader
 

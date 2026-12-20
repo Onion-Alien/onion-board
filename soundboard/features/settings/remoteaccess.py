@@ -12,7 +12,7 @@ import logging
 import sys
 from typing import TYPE_CHECKING
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.ui.kit.appearance import theme
 from soundboard.control import remote
 from soundboard.i18n import _

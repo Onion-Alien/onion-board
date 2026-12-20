@@ -17,7 +17,7 @@ import sys
 from PySide6.QtCore import QObject, QUrl, Slot
 from PySide6.QtGui import QDesktopServices
 
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.win import systools
 
 log = logging.getLogger(__name__)

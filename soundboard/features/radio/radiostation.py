@@ -15,7 +15,7 @@ from PySide6.QtCore import QUrl
 
 from soundboard.core.assets import asset_root
 from soundboard.sounds import library
-from soundboard.online import net, netlog
+from soundboard.online.network import net, netlog
 from soundboard.i18n import _
 
 
@@ -31,7 +31,7 @@ SEARCH_MAX_CHARS = 80
 CACHE_S = 24 * 3600        # how long the map's station list is reused
 TIMEOUT_MS = 15000
 USER_AGENT = "OnionBoard"   # Radio Browser asks apps to name themselves; no version
-FEATURE = "radio"           # its switch in Settings > Privacy & security (soundboard.online.net)
+FEATURE = "radio"           # its switch in Settings > Privacy & security (soundboard.online.network.net)
 RETRIES = 3                # a dropped stream is reopened this many times in a row
 CONNECT_S = 20.0           # a station that sends no audio this long after opening is dead
 STALL_S = 8.0              # ...and one that goes quiet this long while playing is reopened
@@ -416,7 +416,7 @@ def directory_silent_over_tor() -> str:
     """With Tor on, the directory kept closing the connection although Tor works (it
     turns some of Tor's addresses away): the internet is fine. The Radio tab offers
     to try without Tor. The same words as a download site doing that (ytsites)."""
-    from soundboard.online.ytsites import TOR_TRIES
+    from soundboard.online.youtube.ytsites import TOR_TRIES
     return _("{site} didn't answer over Tor (it ignores some of Tor's addresses), and nor "
              "did {tries} other Tor routes. You can try this one without Tor: {site} would "
              "then see your own address.", site="radio-browser.info", tries=TOR_TRIES)

@@ -20,8 +20,10 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QPushButton, QSystemTrayIcon
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import errors, exitwatch, updates, usage
-from soundboard.online import net, netlog
+from soundboard.core.diagnostics import errors, exitwatch
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
+from soundboard.online.network import net, netlog
 from soundboard.control import remote
 from soundboard.addons import autoupdate, watchaddon
 from soundboard.i18n import _
@@ -198,7 +200,7 @@ class UpdateControl(Controller):
         is built (a few seconds on a slower PC) instead of after it, when the loading
         screen used to wait up to START_CHECK_S more for it. Not for a start into the
         tray (no loading screen: the check after the window is up asks)."""
-        from soundboard.core.autostart import TRAY_ARG
+        from soundboard.core.startup.autostart import TRAY_ARG
         if TRAY_ARG in sys.argv or not self._start_wanted():
             return
         netlog.cause(updates.FEATURE, "Update check as the app starts")
@@ -584,7 +586,7 @@ class UpdateControl(Controller):
         from datetime import UTC, datetime
 
         from soundboard import __version__
-        from soundboard.core.applog import windows_name
+        from soundboard.core.diagnostics.applog import windows_name
         done, total = self._update_got
         lines = [
             f"Onion Board update failed ({step}), try {self._update_fails + 1}",

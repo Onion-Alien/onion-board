@@ -3,7 +3,7 @@ building them isn't using them, so it sends no usage count: only a real open doe
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 
 
 def _record(monkeypatch):

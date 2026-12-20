@@ -30,7 +30,7 @@ HELPER_EFFECT = f"{HELPER_DIR}/_internal/directmic/obmic.dll"
 def own_files() -> list[str]:
     """Onion Board's own programs in a built app folder, relative to it."""
     sys.path.insert(0, str(ROOT))
-    from soundboard.core.helperexe import HELPERS
+    from soundboard.core.runtime.helperexe import HELPERS
     return (["OnionBoard.exe"]
             + [f"{stem}.exe" for stem, _ in HELPERS.values()]
             + [f"{HELPER_DIR}/obmichelper.exe", EFFECT, "_internal/dsp/obdsp.dll",
@@ -53,7 +53,7 @@ def collect(dist: Path, out: Path) -> int:
 
 def restore(signed: Path, dist: Path) -> int:
     sys.path.insert(0, str(ROOT))
-    from soundboard.core.helperexe import HELPERS
+    from soundboard.core.runtime.helperexe import HELPERS
     from engine.mic import michelper
     for rel in own_files():
         if not (signed / rel).is_file():

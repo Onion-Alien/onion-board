@@ -348,7 +348,7 @@ def test_play_now_goes_before_adds_after_waiting_plays(qapp, monkeypatch):
 
 
 def test_downloads_are_counted_by_site_and_how_they_were_picked(qapp, monkeypatch):
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     calls = []
     monkeypatch.setattr(usage, "downloaded", lambda cfg, *a: calls.append(a))
     monkeypatch.setattr(usage, "_used", set())
@@ -412,7 +412,7 @@ def test_add_with_save_video_says_why_no_video_was_kept(qapp, monkeypatch, tmp_p
 def test_the_switched_off_line_follows_the_switches(qapp):
     """Offline mode's line stayed up after Offline mode was switched off and only the
     sounds switch was: the line is redone whenever a switch changes."""
-    from soundboard.online import net
+    from soundboard.online.network import net
     try:
         net.configure_features(offline=True)
         bar, __ = _bar()

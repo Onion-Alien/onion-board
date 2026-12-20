@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
                                QSizePolicy, QSlider, QVBoxLayout, QWidget)
 
 from soundboard import i18n
-from soundboard.core import achievements
+from soundboard.core.community import achievements
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

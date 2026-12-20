@@ -41,7 +41,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from engine.capture import appaudio  # noqa: E402
 from engine.playback import engine  # noqa: E402
-from soundboard.core import autostart  # noqa: E402
+from soundboard.core.startup import autostart  # noqa: E402
 from soundboard.sounds import library  # noqa: E402
 from soundboard.control import winkeys  # noqa: E402
 

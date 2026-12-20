@@ -13,7 +13,7 @@ import pytest
 from PySide6.QtWidgets import QLabel
 
 from conftest import process_events, said
-from soundboard.core import backup
+from soundboard.core.userdata import backup
 from soundboard.control import remote
 from soundboard.addons import modules
 from soundboard.features.settings.settings import SettingsDialog
@@ -235,7 +235,7 @@ def test_never_on_a_network_windows_calls_public(qapp, window, loaded,  # noqa: 
                                                  monkeypatch):
     """A café's Wi-Fi: no server, whatever Windows Firewall would let in; and one
     already listening stops when its network turns Public, saying so."""
-    from soundboard.online import netcategory
+    from soundboard.online.network import netcategory
     srv = loaded.server
     monkeypatch.setattr(netcategory, "category", lambda ip: netcategory.PUBLIC)
     assert not srv.start(0, "add-on-key", "127.0.0.1") and not srv.running
@@ -280,7 +280,7 @@ def test_an_unreadable_answer_stops_it_only_the_second_time(qapp, loaded, monkey
 
 @pytest.mark.real_network_kind
 def test_the_network_category_never_raises():
-    from soundboard.online import netcategory
+    from soundboard.online.network import netcategory
     assert netcategory.category("203.0.113.9") is None   # no adapter has it
     assert netcategory.category("not an address") is None
 
@@ -394,9 +394,9 @@ def test_add_ons_card_checks_reinstalls_and_reports(qapp, window,  # noqa: F811
     Update to X when GitHub has a newer one, Reinstall swaps in a fresh copy, and
     Report a problem opens a bug report naming the add-on and its version."""
 
-    from soundboard.core import feedback
+    from soundboard.core.community import feedback
     from soundboard.sounds import library
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.addons import pocketaddon
     from soundboard.ui.kit import busy
     base = library.APP_DIR / "modules"

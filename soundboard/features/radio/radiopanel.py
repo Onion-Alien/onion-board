@@ -22,7 +22,8 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFrame, QHBox
 
 from soundboard.sounds import library
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.features.radio import radio, radiodead
 from soundboard.i18n import _
 from engine.playback.engine import SR

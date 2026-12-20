@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.win import shellicon
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _

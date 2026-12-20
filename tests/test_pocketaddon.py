@@ -9,8 +9,8 @@ from PySide6.QtWidgets import QLabel
 
 from conftest import process_events
 from soundboard.addons import modules, pocketaddon
-from soundboard.online import net
-from soundboard.core import updates
+from soundboard.online.network import net
+from soundboard.core.upkeep import updates
 from soundboard.features.settings.settings import SettingsDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 from test_remote_addons import ADDON, _module

@@ -14,7 +14,7 @@ import numpy as np
 from PySide6.QtGui import QGuiApplication
 from shiboken6 import isValid
 
-from soundboard.core import achievements
+from soundboard.core.community import achievements
 from soundboard.sounds import thumbs
 from engine.dsp.groove import Groove
 from engine.dsp.sendfx import CEILING_DB

@@ -13,7 +13,8 @@ from conftest import process_events, said
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QMessageBox
 
-from soundboard.core import backup, errors
+from soundboard.core.userdata import backup
+from soundboard.core.diagnostics import errors
 from engine.playback import engine
 from soundboard.sounds import library
 from soundboard.control import winkeys

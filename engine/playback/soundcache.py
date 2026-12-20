@@ -18,7 +18,7 @@ from collections import OrderedDict
 import numpy as np
 import soxr
 
-from soundboard.core import pollthread
+from soundboard.core.runtime import pollthread
 from engine.mic import destination
 from engine.playback import sharestore
 from engine.playback import mapped

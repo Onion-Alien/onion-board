@@ -20,13 +20,13 @@ import offwindows  # noqa: E402
 
 offwindows.install()
 
-# Garbage collection on the main thread only, as in the app (soundboard.core.uigc): a
+# Garbage collection on the main thread only, as in the app (soundboard.core.runtime.uigc): a
 # collection on a test server's or the relay's thread freed a leftover Qt object with
 # a running timer there, and its next tick crashed the worker (access violation).
 # The same for what a finished thread lets go of (its target, often a tab's method).
 import gc  # noqa: E402
 
-from soundboard.core import uigc  # noqa: E402
+from soundboard.core.runtime import uigc  # noqa: E402
 
 gc.disable()
 uigc.hand_threads_to_ui()
@@ -302,7 +302,7 @@ def qapp():
         from soundboard.sounds.library import Config  # text in Qt's plain font, and the
         theme.apply(app, Config().theme)   # ones after a window in the app's
     if not hasattr(app, "_collector"):   # collects while a test spins the event loop
-        from soundboard.core.uigc import UiCollector
+        from soundboard.core.runtime.uigc import UiCollector
         app._collector = UiCollector(parent=app, freeze=False, quiet_ms=0)   # (every 100 ms)
     return app
 
@@ -369,7 +369,7 @@ def _limited_themes_on_offer(monkeypatch):
 def _memory_never_full(monkeypatch):
     """The usage count waits while the PC is short of memory: a test runner that is
     would quietly send nothing, so no load counts as full here (test_usage sets it)."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     monkeypatch.setattr(usage, "MEMORY_FULL", 101)
 
 
@@ -379,7 +379,7 @@ def _a_private_network(request, monkeypatch):
     the tests run it) is on none: a Private one, unless a test says otherwise."""
     if request.node.get_closest_marker("real_network_kind"):
         return
-    from soundboard.online import netcategory
+    from soundboard.online.network import netcategory
     monkeypatch.setattr(netcategory, "category", lambda ip: netcategory.PRIVATE)
 
 
@@ -408,7 +408,7 @@ def _no_connection_failure_left_over():
     "couldn't reach the site" through Tor or a proxy is shown as that reason: one an
     earlier test in the same worker left ("YouTube is switched off") would turn up in
     the next test's error."""
-    netconfig = sys.modules.get("soundboard.online.netconfig")
+    netconfig = sys.modules.get("soundboard.online.network.netconfig")
     if netconfig is not None:
         netconfig._last_failure = (0.0, "")
 
@@ -548,13 +548,13 @@ def _never_touch_real_appdata(monkeypatch, tmp_path):
     # modules that took their own copy of APP_DIR at import: app.py's commands set up
     # the log there, and a test of one sent every later test's log lines (and crash
     # reports) into the developer's real onionboard.log
-    for mod in ("soundboard.core.app", "soundboard.core.updates"):
+    for mod in ("soundboard.core.app", "soundboard.core.upkeep.updates"):
         m = sys.modules.get(mod)
         if m is not None and Path(m.APP_DIR).is_relative_to(real):
             monkeypatch.setattr(m, "APP_DIR", tmp_path / "guard" / "app_dir")
     # ...and a test that first imports soundboard.core.app in its own body gets the real
     # folder (the loop above ran before): applog.setup itself never takes it in a test
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     real_setup = applog.setup
 
     def setup(app_dir, *a, **k):
@@ -669,7 +669,7 @@ def _never_count_for_real(monkeypatch):
     events riding on it) would land in the project's real stats. Tests that send one
     point usage.ENDPOINT at their own stand-in server; anything else that slips
     through (a test faking sys.frozen that builds a window) hits a closed local port."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     monkeypatch.setattr(usage, "ENDPOINT", f"http://127.0.0.1:{closed_port()}/v2/events")
 
 
@@ -694,7 +694,7 @@ def _never_write_the_real_event_log(monkeypatch):
 def _never_update_for_real(monkeypatch, tmp_path):
     """The update check is on by default: no test asks GitHub, downloads an installer
     into %APPDATA% or runs one. Tests fake the parts they exercise."""
-    from soundboard.core import updates
+    from soundboard.core.upkeep import updates
 
     def offline(*_a, **_k):
         raise OSError("tests don't go online")
@@ -725,7 +725,7 @@ def NO_SPAWN(run):
 def _never_send_a_mic_log(monkeypatch):
     """A mic set-up test that turns the count on (usage.enabled) made the app send its
     log for real: the sending thread outlived the test's fakes. No test starts it."""
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     monkeypatch.setattr(micreport, "_spawn", NO_SPAWN)
 
 
@@ -736,7 +736,8 @@ def _never_use_the_real_store(monkeypatch):
     Tests that need other answers fake store._request or net.urlopen themselves."""
     import io
 
-    from soundboard.online import net, store
+    from soundboard.online.network import net
+    from soundboard.online.services import store
     real = net.urlopen
 
     class Empty(io.BytesIO):
@@ -772,24 +773,24 @@ def _test_servers_stand_in_for_the_internet(monkeypatch, request):
     internet hosts, so the relay's NEVER_THIS_PC refusal is off unless a test asks for
     it with @pytest.mark.real_this_pc."""
     if request.node.get_closest_marker("real_this_pc") is None:
-        from soundboard.online import net
+        from soundboard.online.network import net
         monkeypatch.setattr(net, "NEVER_THIS_PC", frozenset())
 
 
 @pytest.fixture(autouse=True)
 def _switches_back_on():
-    """Settings > Privacy & security's switches (soundboard.online.net) are process-wide: a
+    """Settings > Privacy & security's switches (soundboard.online.network.net) are process-wide: a
     test that switches something off doesn't leave it off for the next one."""
     yield
-    from soundboard.online import net
+    from soundboard.online.network import net
     net.configure_features()
 
 
 @pytest.fixture(autouse=True)
 def _data_prefs_back_to_default(monkeypatch):
-    """Settings > Data & quality (soundboard.online.quality.current) is process-wide too: a
+    """Settings > Data & quality (soundboard.online.network.quality.current) is process-wide too: a
     test that turns on Low data mode doesn't leave the next one without thumbnails."""
-    quality = sys.modules.get("soundboard.online.quality")
+    quality = sys.modules.get("soundboard.online.network.quality")
     if quality is not None:
         monkeypatch.setattr(quality, "current", quality.Prefs())
 
@@ -842,7 +843,7 @@ def _never_touch_real_autostart(monkeypatch):
     """Building a MainWindow re-points an existing "start with Windows" entry at this
     copy of the app; in tests that would rewrite the developer's real Run key. Tests
     that exercise autostart put their own fake winreg in."""
-    from soundboard.core import autostart
+    from soundboard.core.startup import autostart
     monkeypatch.setattr(autostart, "winreg", None)
 
 
@@ -895,7 +896,7 @@ def _fail_on_swallowed_exceptions(monkeypatch):
     the user would get the crash dialog. Collect them and fail the test instead."""
     import threading
 
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     seen = []
     monkeypatch.setattr(sys, "excepthook", lambda t, v, tb: seen.append((t, v, tb)))
     monkeypatch.setattr(threading, "excepthook",
@@ -1122,7 +1123,7 @@ def _ffmpeg_works(monkeypatch):
     ffmpeg: it works, version 7.1. And no test ever runs the real winget or downloads
     FFmpeg: both steps of ffmpegget.fix fail at once unless a test fakes them. Tests of
     a missing or broken one patch ``ffmpegget.check`` / ``ffmpegget._check`` themselves."""
-    from soundboard.online import ffmpegget
+    from soundboard.online.tools import ffmpegget
     works = ffmpegget.Health(ffmpegget.OK, "7.1", "ffmpeg.exe")
 
     def check():

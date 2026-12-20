@@ -10,7 +10,7 @@ from test_cache_and_import import wav
 from test_engine import engine_with
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.core import backup, trash
+from soundboard.core.userdata import backup, trash
 from engine.dsp import eq, soundfx
 from engine.playback import mapped
 from soundboard.sounds import library

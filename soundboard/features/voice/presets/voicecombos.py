@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QWidget
 
-from soundboard.core import langnames, usage
+from soundboard.core import langnames
+from soundboard.core.reports import usage
 from soundboard.voices import savedvoices, voicesetups
 from engine.dsp import voicefx
 from soundboard.ui.kit import busy
@@ -86,7 +87,7 @@ class VoiceCombos(_Panel):
         too, as nobody else has it). False if there's nothing in it to share."""
         from PySide6.QtGui import QGuiApplication
 
-        from soundboard.online import storevoices
+        from soundboard.online.services import storevoices
         setup = self.setups.setups.get(name)
         if setup is None:
             return False
@@ -105,7 +106,7 @@ class VoiceCombos(_Panel):
         the code ("" when nothing's on that can be shared)."""
         from PySide6.QtGui import QGuiApplication
 
-        from soundboard.online import storevoices
+        from soundboard.online.services import storevoices
         setup = self.current_setup()
         name = setup.pop("name", "")
         ai = setup.get("ai") or {}

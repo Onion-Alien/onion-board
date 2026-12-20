@@ -1,4 +1,4 @@
-"""Export / import (soundboard.core.backup): a board round-trips through a zip, sound packs
+"""Export / import (soundboard.core.userdata.backup): a board round-trips through a zip, sound packs
 and single sound folders import too, and a crafted archive can't write outside the
 library, smuggle in opt-ins or blow up the disk."""
 import json
@@ -9,7 +9,7 @@ import pytest
 import soundfile as sf
 from conftest import windows_cant_read
 
-from soundboard.core import backup
+from soundboard.core.userdata import backup
 from soundboard.sounds import library
 from soundboard.sounds.library import SR, Config, SoundMeta
 

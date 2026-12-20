@@ -19,8 +19,8 @@ import pytest
 from conftest import process_events
 from fakeproxy import Socks5, no_leaks
 from soundboard.addons import modules
-from soundboard.online import net
-from soundboard.core import updates
+from soundboard.online.network import net
+from soundboard.core.upkeep import updates
 from engine.playback.engine import SR
 from test_net_leaks import REAL_GET, REAL_OPEN, NAMES, Sites
 from test_radio import wav_bytes
@@ -65,7 +65,7 @@ def reachable(sites, mode, name, path):
 # ---------------------------------------------------------------- each feature, off
 
 def try_sounds_web(sites, mode, monkeypatch):
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     monkeypatch.setattr(ytdl, "MYINSTANTS", url(sites, mode, "myinstants", "").rstrip("/"))
     with pytest.raises(ytdl.SwitchedOff, match="sounds online is switched off"):
         ytdl.search("bruh", source="myinstants")
@@ -76,7 +76,7 @@ def try_sounds_web(sites, mode, monkeypatch):
 
 
 def try_ytdlp_update(sites, mode, monkeypatch):
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     with pytest.raises(ytdl.SwitchedOff, match="yt-dlp"):
         ytdl.update()
     with pytest.raises(ytdl.SwitchedOff, match="yt-dlp"):
@@ -166,7 +166,7 @@ def test_a_switched_off_feature_makes_no_connection(feature, mode, sites, socks,
 @pytest.mark.parametrize("mode", MODES)
 def test_a_switched_off_site_is_refused_and_the_others_still_search(mode, sites, socks,
                                                                      monkeypatch, app_dir):
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     net.configure(mode, socks.url())
     net.configure_features(["sounds_web.youtube", "sounds_web.other"])
     with no_leaks(monkeypatch) as leaks:

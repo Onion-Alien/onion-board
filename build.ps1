@@ -86,7 +86,7 @@ if ($InstallerOnly) {
     if ($LASTEXITCODE -ne 0) { throw "build_michelper.py failed" }
     # YouTube's player challenge needs a JavaScript engine and most PCs have none: QuickJS,
     # fetched from its pinned release and SHA-256-checked (the repo has no binaries),
-    # bundled as qjs\ with its licence (soundboard\online\jsengine.py).
+    # bundled as qjs\ with its licence (soundboard\online\youtube\jsengine.py).
     & $py scripts\buildtools\fetch_qjs.py build\qjs
     if ($LASTEXITCODE -ne 0) { throw "fetch_qjs.py failed" }
     # Clean mic's noise remover: RNNoise's DLL, built with MinGW-w64's gcc from Xiph's pinned
@@ -152,7 +152,7 @@ if ($InstallerOnly) {
     & "dist\OnionBoard\OnionBoard.exe" --selftest | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "the built app failed its self-test (see above)" }
     # The app's helpers (downloads, slow renders, the computer voice) run as small named
-    # launchers of the exe, so Task Manager shows them by name (soundboard\core\helperexe.py).
+    # launchers of the exe, so Task Manager shows them by name (soundboard\core\runtime\helperexe.py).
     & $py scripts\buildtools\helper_exes.py dist\OnionBoard
     if ($LASTEXITCODE -ne 0) { throw "helper_exes.py failed" }
     # The Triggers tab's add-on (Onion Watch) runs on what this build ships: prove it with

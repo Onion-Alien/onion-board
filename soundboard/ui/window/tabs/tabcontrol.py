@@ -18,8 +18,9 @@ import shiboken6
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 from soundboard.control import winkeys
-from soundboard.online import net
-from soundboard.core import achievements, usage
+from soundboard.online.network import net
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y
 from soundboard.ui.kit.visuals import icons

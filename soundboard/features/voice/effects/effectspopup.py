@@ -18,7 +18,7 @@ from PySide6.QtCore import QEvent, QMargins, QPoint, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QPushButton,
                                QVBoxLayout, QWidget)
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from engine.dsp import voicefx
 from soundboard.i18n import _
 from soundboard.ui.kit.layout import fit

@@ -25,10 +25,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from soundboard.addons import modules
-from soundboard.online import net
-from soundboard.core import updates
+from soundboard.online.network import net
+from soundboard.core.upkeep import updates
 from soundboard.addons.modules import ModuleInfo
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -43,7 +43,7 @@ MODULE_ID = "onion-watch"
 KIND = "triggers"
 LOCAL_ENV = "ONIONBOARD_ONION_WATCH_ZIP"
 MAX_SIZE = 20 << 20      # the zip is ~70 KB
-FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.net)
+FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.network.net)
 
 
 @dataclass

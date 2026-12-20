@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from soundboard.core import earlystart
+from soundboard.core.startup import earlystart
 
 ROOT = Path(__file__).resolve().parent.parent
 

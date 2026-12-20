@@ -32,7 +32,7 @@ def test_off_by_default_and_old_settings_load_without_it():
 
 
 def test_it_stays_on_this_pc_in_a_settings_export():
-    from soundboard.core import backup
+    from soundboard.core.userdata import backup
     assert {"lite_mode", "lite_hint_done"} <= backup.LOCAL_SETTINGS
 
 
@@ -233,7 +233,7 @@ def test_switching_skips_a_bun_qt_already_freed(qapp):
 # ------------------------------------------------------------------ Use less CPU (voice)
 
 def test_use_less_cpu_is_auto_by_default_and_stays_on_this_pc():
-    from soundboard.core import backup
+    from soundboard.core.userdata import backup
     assert library.Config().light_voice == "auto"
     assert library.Config.from_raw({"light_voice": "on"}).light_voice == "on"
     assert library.Config.from_raw({"light_voice": "maybe"}).light_voice == "auto"

@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 from PySide6.QtWidgets import QApplication, QFrame
 
-from soundboard.core import app, earlystart
+from soundboard.core import app
+from soundboard.core.startup import earlystart
 from soundboard.ui.kit.panels.panel import BAR_H, CONTROL_H
 from test_mainwindow import window  # noqa: F401
 

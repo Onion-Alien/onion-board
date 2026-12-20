@@ -19,7 +19,8 @@ from soundboard.speech import live, piper, spoken, translation
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.features.voice.effects.voicefxpanel import _enable
-from soundboard.core import achievements, errors
+from soundboard.core.community import achievements
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 
 if TYPE_CHECKING:

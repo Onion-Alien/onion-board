@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, QSize, QTimer
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget, QWidgetItem
 
-from soundboard.core import achievements
+from soundboard.core.community import achievements
 from soundboard.ui.kit.layout import responsive
 from soundboard.ui.kit.layout.responsive import (
     BODY_SIDE, BODY_SIDE_TIGHT, SEARCH_MAX_W, SEARCH_MIN_W, SEARCH_TIGHT_W,

@@ -14,10 +14,10 @@ from typing import TYPE_CHECKING, cast
 from engine.capture import appaudio
 from engine.mic import directmic, rawmic
 from soundboard.features.setup import discordcfg
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from soundboard.features.setup.devices.micnotes import clean_mic_note
 from soundboard.i18n import _
-from soundboard.core.pollthread import PollThread
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.window.controller import Controller
 

@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QWidget
 
 from conftest import process_events
 from soundboard.ui.window.notices import achievechime
-from soundboard.core import achievements as ach
+from soundboard.core.community import achievements as ach
 from soundboard.sounds.library import Config
 from soundboard.ui.window.notices import achievepop as ap
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
@@ -125,7 +125,7 @@ def test_pop_ups_turned_off_show_nothing_and_play_nothing(qapp, pops):
 
 
 def test_an_earned_one_is_counted_by_its_id_even_with_pop_ups_off(qapp, pops, monkeypatch):
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     monkeypatch.setattr(usage, "_used", set())
     pops.mw.cfg = Config()   # pop-ups off: still earned, so still counted
     pops.earned.emit("golden_bun")

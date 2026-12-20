@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox,
                                QBoxLayout, QGridLayout,
                                QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget)
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from engine.dsp import liveknobs, soundfx
 from soundboard.features.effects import mypresets
 from engine.dsp import voicefx

@@ -39,7 +39,7 @@ def test_settings_videos_folder_is_an_icon_button(window):  # noqa: F811
 
 
 def test_crash_report_folder_is_an_icon_button(qapp):
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     from soundboard.ui.kit.dialogs import crashdialog
     dlg = crashdialog.CrashDialog(applog.Report(title="ValueError: x", text="BODY"), None)
     _assert_icon_only_folder(dlg.folder_btn, more=True)

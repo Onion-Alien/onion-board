@@ -216,7 +216,7 @@ def test_unloaded_radio_is_collectible_with_retained_child(window):  # noqa: F81
     from PySide6.QtCore import QEvent
     from PySide6.QtWidgets import QToolButton
 
-    from soundboard.core import uigc
+    from soundboard.core.runtime import uigc
 
     w = window
     w.show()

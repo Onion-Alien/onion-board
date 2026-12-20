@@ -18,9 +18,10 @@ from PySide6.QtWidgets import QWidget
 from engine.dsp import voicefx
 from engine.dsp.voicefx import critters
 from engine.dsp.voicefx.layers import KEY as LAYERS
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import aipreview
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.visuals import icons

@@ -36,7 +36,7 @@ from pathlib import Path
 
 import numpy as np
 
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from soundboard.i18n import _
 from soundboard.sounds import library
 

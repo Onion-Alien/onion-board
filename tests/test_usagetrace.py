@@ -11,8 +11,8 @@ import traceback
 
 import pytest
 
-from soundboard.core import usage, usageevents, usagelog, usagereports, usagetrace
-from soundboard.core.usageevents import event
+from soundboard.core.reports import usage, usageevents, usagelog, usagereports, usagetrace
+from soundboard.core.reports.usageevents import event
 
 # the count server's rules for a value and a list
 VALUE_RE = re.compile(r"^[\w/._:@<>~+-]{1,300}$")

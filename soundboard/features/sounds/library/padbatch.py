@@ -16,7 +16,8 @@ from PySide6.QtWidgets import (QApplication, QColorDialog, QDialog, QDoubleSpinB
                                QHBoxLayout, QLabel, QMenu, QPushButton, QWidget)
 
 from soundboard.sounds import library
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.sounds.library import MAX_FADE_S, PAD_COLORS, SoundMeta
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe

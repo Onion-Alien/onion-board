@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import CONTROL_H, Flow, VolumeControl, vsep

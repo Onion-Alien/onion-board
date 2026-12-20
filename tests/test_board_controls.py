@@ -21,7 +21,7 @@ from soundboard.speech.live import TTS_SID
 from soundboard.ui.kit.layout import responsive
 from soundboard.ui.window.appearance.fitcontrol import MINI_SIZE
 from soundboard.ui.kit import toast
-from soundboard.core import backup
+from soundboard.core.userdata import backup
 from soundboard.win import thumbbar
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.ui.kit.widgets import Pad
@@ -1108,7 +1108,7 @@ def test_pad_menu_has_the_sites_entries_only_for_downloads(window, monkeypatch):
     dialogs = []
     monkeypatch.setattr(sourcedialog.SourceDialog, "show",
                         lambda self: dialogs.append(self))
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     monkeypatch.setattr(quality, "current", quality.Prefs(keep_source=False))
     shown = menu_pick(monkeypatch, ["Duplicate"])
     w.padctl.pad_menu("s0", None)

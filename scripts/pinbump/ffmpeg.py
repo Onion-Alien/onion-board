@@ -1,4 +1,4 @@
-"""Bump soundboard/online/ffmpegget.py to the newest FFmpeg essentials build from gyan.dev,
+"""Bump soundboard/online/tools/ffmpegget.py to the newest FFmpeg essentials build from gyan.dev,
 once the builder's published SHA-256, GitHub's digest of the GyanD/codexffmpeg release
 file and the bytes from every source in URLS all agree, and its ffmpeg and ffprobe
 encode and read back a second of MP3 and M4A. See common.py.
@@ -126,7 +126,7 @@ def main() -> int:
             common.open_pr(
                 "ffmpeg", new, [SRC], f"FFmpeg: pin the essentials build to {new}",
                 f"Weekly pin bump: FFmpeg essentials {current} -> {new} "
-                "(`soundboard/online/ffmpegget.py`).\n\n"
+                "(`soundboard/online/tools/ffmpegget.py`).\n\n"
                 f"- `{zip_name}`: the builder's published SHA-256, GitHub's digest of the "
                 f"{REPO} release file and the bytes from both URLS all match.\n"
                 f"- SHA-256 `{digest}`, {len(data):,} bytes; the zip holds every KEEP "

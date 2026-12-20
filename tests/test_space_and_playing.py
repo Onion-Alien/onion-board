@@ -7,7 +7,7 @@ from PySide6.QtGui import QKeyEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from soundboard.online import ytdl
+from soundboard.online.youtube import ytdl
 from engine.playback.engine import SR
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.features.sounds.youtube.ytsearch import ResultRow

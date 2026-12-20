@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHB
                                QVBoxLayout, QWidget)
 
 from soundboard.addons import modules as mods
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.speech import aivoiceimport as imp
 from soundboard.speech import rvcvoices

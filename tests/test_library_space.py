@@ -8,7 +8,7 @@ import soundfile as sf
 from conftest import process_events
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.online import quality
+from soundboard.online.network import quality
 from soundboard.sounds import decoding, files, library, space
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.kit.librarysize import LimitSlider, limit_words, size_words
@@ -122,7 +122,7 @@ def test_quality_and_copy_moved_from_data_to_storage(window):  # noqa: F811
 
 
 def test_storage_is_shown_offline_and_found_by_search(window, monkeypatch):  # noqa: F811
-    from soundboard.online import net
+    from soundboard.online.network import net
     monkeypatch.setattr(net, "offline", lambda: True)
     d = SettingsDialog(window, "storage")
     assert d._page_keys[d.tabs.currentIndex()] == "storage"

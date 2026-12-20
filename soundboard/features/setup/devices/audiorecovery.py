@@ -21,10 +21,11 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame,
 from shiboken6 import isValid as qt_valid
 
 from engine.mic import directmic, michelper
-from soundboard.online import micreport
+from soundboard.online.services import micreport
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import errors, usage
-from soundboard.core.pollthread import PollThread
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

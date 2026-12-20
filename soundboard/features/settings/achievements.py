@@ -1,6 +1,6 @@
 """Settings → Achievements (under Show advanced): every achievement as a tile, its badge
 in its rarity's colour (the rare loading screens' colours), hidden ones as ??? until
-earned. The counting is soundboard.core.achievements; this page only shows it, with
+earned. The counting is soundboard.core.community.achievements; this page only shows it, with
 each tile's points and the score so far at the top.
 
 A badge is Bun drawn in a scene for it (badges.py) unless a picture
@@ -18,7 +18,8 @@ from PySide6.QtWidgets import (QGridLayout, QLabel, QLayout, QSizePolicy,
 
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import achievements as ach, usage
+from soundboard.core.community import achievements as ach
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme

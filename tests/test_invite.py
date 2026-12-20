@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 from conftest import said
-from soundboard.core import invite
+from soundboard.core.community import invite
 from soundboard.sounds import library
 from soundboard.ui.window import invitecontrol
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)

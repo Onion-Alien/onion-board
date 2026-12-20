@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QWidget
 
 from conftest import process_events
 from soundboard.addons import modules, pockettts
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from soundboard.speech import customvoices, pocketttsvoices as clips
 
 ROOT = Path(__file__).resolve().parents[1]

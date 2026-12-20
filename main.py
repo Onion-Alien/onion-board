@@ -10,13 +10,13 @@ from soundboard.win import systools  # noqa: E402  (os and ctypes only)
 systools.no_current_folder_lookup()   # before any worker below looks a program up
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--firewall-rule"]:
-    # the admin copy a remote add-on asks for (soundboard.online.firewall): adds its rule, no app
-    from soundboard.online.firewall import cli
+    # the admin copy a remote add-on asks for (soundboard.online.network.firewall): adds its rule, no app
+    from soundboard.online.network.firewall import cli
     sys.exit(cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--uninstall-cleanup"]:
-    # the uninstaller's tidy-up of what's outside the app's folder (soundboard.core.uninstallclean)
-    from soundboard.core.uninstallclean import cli as uninstall_cleanup_cli
+    # the uninstaller's tidy-up of what's outside the app's folder (soundboard.core.upkeep.uninstallclean)
+    from soundboard.core.upkeep.uninstallclean import cli as uninstall_cleanup_cli
     sys.exit(uninstall_cleanup_cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--direct-mic"]:
@@ -25,8 +25,8 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--direct-mic"]:
     sys.exit(direct_mic_cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--ytdl-worker"]:
-    # the app's helper that runs yt-dlp's searches and downloads (soundboard.online.ytworker)
-    from soundboard.online.ytworker import child_main
+    # the app's helper that runs yt-dlp's searches and downloads (soundboard.online.youtube.ytworker)
+    from soundboard.online.youtube.ytworker import child_main
     sys.exit(child_main())
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--render-worker"]:
@@ -47,19 +47,19 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--discord-restore"]:
     sys.exit(discord_restore_cli(sys.argv[2:]))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--warm-install"]:
-    # the installer's post-extract pre-read of the startup DLLs (soundboard.core.prewarm):
+    # the installer's post-extract pre-read of the startup DLLs (soundboard.core.startup.prewarm):
     # lets antivirus scan and cache them in parallel before the first launch takes the loader lock
-    from soundboard.core.prewarm import cli as prewarm_cli
+    from soundboard.core.startup.prewarm import cli as prewarm_cli
     sys.exit(prewarm_cli(sys.argv[2:]))
 
-from soundboard.core import installmark  # noqa: E402  (os, sys and time only)
+from soundboard.core.upkeep import installmark  # noqa: E402  (os, sys and time only)
 
 # the installer is replacing these files: it opens the app once it's done. First, before
 # anything that a half-copied install could fail to import
 if __name__ == "__main__" and installmark.step_aside(sys.argv[1:]):
     sys.exit(0)
 
-from soundboard.core import bootmark  # noqa: E402  (small: no Qt, no sound library)
+from soundboard.core.startup import bootmark  # noqa: E402  (small: no Qt, no sound library)
 
 try:
     if __name__ == "__main__" and not (set(sys.argv[1:]) & set(bootmark.ONE_OFF)):
@@ -72,10 +72,10 @@ try:
             bootmark.show_update_recovery(directory,
                                          "https://github.com/Onion-Alien/onion-board/releases")
         # Bun on screen now, not after the heavy import below: the copy that runs only
-        from soundboard.core import earlystart  # noqa: E402
+        from soundboard.core.startup import earlystart  # noqa: E402
         earlystart.show(sys.argv, bootmark.app_dir())
         if getattr(sys, "frozen", False):
-            from soundboard.core import prewarm  # noqa: E402
+            from soundboard.core.startup import prewarm  # noqa: E402
             prewarm.start_background()
 
     from soundboard.core.app import main  # noqa: E402

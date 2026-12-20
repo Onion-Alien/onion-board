@@ -12,8 +12,9 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QG
                                QVBoxLayout, QWidget)
 
 from soundboard.ui.kit.visuals.art import ART_DIR
-from soundboard.core import errors, usage
-from soundboard.online import store
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
+from soundboard.online.services import store
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit import busy, wheelguard

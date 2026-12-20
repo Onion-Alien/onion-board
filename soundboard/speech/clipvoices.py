@@ -234,7 +234,7 @@ def render(mono: np.ndarray, rate: int, voice_id: str, mod=None, cancel=lambda: 
     """`mono` (float32 at `rate`) said in the clip voice `voice_id`, the same length and
     rate. Raises Unavailable if it can't be done. Slow (seconds on a graphics card, about
     7x the sound's length on a CPU): call it off the UI thread."""
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.speech import resample
     if len(mono) / rate > MAX_S:
         raise Unavailable(f"longer than {MAX_S:.0f} s")

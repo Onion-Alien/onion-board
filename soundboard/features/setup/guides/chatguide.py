@@ -23,7 +23,7 @@ from engine.sim import chatcheck
 from engine.mic import directmic
 from soundboard.features.setup import discordcfg
 from soundboard.ui.kit.appearance import theme
-from soundboard.core.pollthread import PollThread
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
@@ -31,7 +31,8 @@ from soundboard.ui.kit.panels import panel
 from soundboard.ui.kit import toast as toastmod
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.features.setup.wizard.wizardkit import (GUIDE_W, SMALL_W, _ok, actions,
                                            aligned, framed, rich, small_ask, steps)

@@ -73,7 +73,8 @@ from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen  #
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.ui.bun.bunny import (  # noqa: F401
     FUR,
     GADGET_SCREEN,

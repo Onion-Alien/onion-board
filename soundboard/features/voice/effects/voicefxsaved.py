@@ -12,10 +12,10 @@ from PySide6.QtGui import QGuiApplication, QIcon, QPixmap
 from PySide6.QtWidgets import QMenu, QWidget
 
 from engine.dsp import voicefx
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.voices import savedvoices
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe
@@ -237,7 +237,7 @@ class VoiceFxSaved(_Base):
                                        verb=_("Import"))
             if text is None:
                 return ""
-        from soundboard.online import storevoices
+        from soundboard.online.services import storevoices
         try:
             v, notes = storevoices.read_code(text)
         except savedvoices.CodeError as e:

@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 
 log = logging.getLogger(__name__)
 
@@ -448,7 +448,7 @@ def _file(src: Source) -> Path:
     dest = cache_dir() / (src.sha256[:16] + Path(src.url).suffix)
     if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == src.sha256:
         return dest
-    from soundboard.online import net
+    from soundboard.online.network import net
     import urllib.request
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")

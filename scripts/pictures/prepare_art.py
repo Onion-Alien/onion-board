@@ -44,7 +44,7 @@ KEYS += ["ai-voice-" + v["id"] for v in json.loads(
     (ROOT / "modules" / "ai-voices" / "voices.json").read_text(encoding="utf-8"))["voices"]]
 # Settings > Achievements' badges, one per achievement ("achievement-gamer_bun")
 sys.path.insert(0, str(ROOT))
-from soundboard.core.achievements import ALL as _ACHIEVEMENTS  # noqa: E402
+from soundboard.core.community.achievements import ALL as _ACHIEVEMENTS  # noqa: E402
 KEYS += ["achievement-" + a.id for a in _ACHIEVEMENTS]
 
 

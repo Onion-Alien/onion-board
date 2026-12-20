@@ -18,10 +18,10 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFrame, QHBoxLayout, QLa
                                QScrollArea, QVBoxLayout, QWidget)
 
 from soundboard.addons import modules as mods
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.voices import voicesetups
 from engine.dsp import voicefx
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech.aivoice import AiVoiceController
 from soundboard.speech.live import SpeechController
 from soundboard.ui.kit import a11y, appstate

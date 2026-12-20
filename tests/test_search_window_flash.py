@@ -3,7 +3,7 @@ import pytest
 from PySide6.QtCore import QEvent, QObject
 from PySide6.QtWidgets import QWidget
 
-from soundboard.online.ytdl import Result
+from soundboard.online.youtube.ytdl import Result
 from soundboard.features.sounds.youtube.ytsearch import ResultRow
 
 

@@ -1,4 +1,4 @@
-"""Connect Twitch: the calls to Twitch (soundboard.online.twitch, with a stand-in for its
+"""Connect Twitch: the calls to Twitch (soundboard.online.services.twitch, with a stand-in for its
 servers) and the live link (soundboard.control.twitchlink) turning its events into
 alerts and chat commands."""
 import io
@@ -10,7 +10,8 @@ import pytest
 
 from conftest import process_events
 from soundboard.control import streamapi, twitchlink
-from soundboard.online import net, twitch
+from soundboard.online.network import net
+from soundboard.online.services import twitch
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 
@@ -192,7 +193,7 @@ def test_connect_signs_in_then_listens(qapp, window, monkeypatch):
     assert ("subscribe", "tok", "42", "sess-1") in t.calls
     assert process_events(qapp, lambda: t.link.rewards == ["Honk", "Hydrate"])
     # the tokens never go into a backup
-    from soundboard.core import backup
+    from soundboard.core.userdata import backup
     assert {"twitch_token", "twitch_refresh"} <= backup.LOCAL_SETTINGS
 
 

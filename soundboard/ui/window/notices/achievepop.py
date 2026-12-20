@@ -20,7 +20,8 @@ from PySide6.QtGui import (QColor, QFont, QFontMetrics, QGuiApplication,
 from PySide6.QtWidgets import QWidget
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit import lite

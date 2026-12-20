@@ -154,8 +154,8 @@ VOLUME_MAX = 10.0             # the mixer's volume boxes take up to 1000 %
 PAD_WIDTH_RANGE = (110, 240)  # the Sounds tab's pad-size slider
 # settings shown on a control with a fixed range: a value from a hand-edited config or
 # someone's backup is brought into it (Qt raises OverflowError on one past an int)
-NET_MODES = ("direct", "proxy", "tor")   # soundboard.online.net.MODES
-TOR_BRIDGES = ("", "snowflake", "obfs4")   # soundboard.online.tor.BRIDGES
+NET_MODES = ("direct", "proxy", "tor")   # soundboard.online.network.net.MODES
+TOR_BRIDGES = ("", "snowflake", "obfs4")   # soundboard.online.network.tor.BRIDGES
 # where what others hear goes (Config.route; Setup -> Your mic -> How your sounds get in):
 #   cable  - a virtual cable, whose other end Discord / the game uses as its mic
 #   device - any output picked by hand (Voicemeeter, a mixer, a second sound card, a
@@ -538,7 +538,7 @@ class Config:
     # Settings > Tabs: the tabs switched off ("radio", "apps", "triggers", "voice"), gone
     # from the window and never built (a new user starts with BASIC_TABS_OFF)
     tabs_off: list[str] = field(default_factory=list)
-    # the Store tab's random id for this install (soundboard.online.store: one vote per sound);
+    # the Store tab's random id for this install (soundboard.online.services.store: one vote per sound);
     # "" until the store is first used
     store_id: str = ""
     # the Chat tab's rules version this user accepted, from 2.3.0 and 2.3.1 (the tab is gone
@@ -591,7 +591,7 @@ class Config:
     tray: bool = True                 # closing the window keeps the app in the tray
     close_asked: bool = False         # the first ✕ asked "keep running or close fully?"
     autostart_hidden: bool = True     # started with Windows: straight to the tray
-    # look at GitHub Releases for a newer version, at most every 6 hours (soundboard.core.updates).
+    # look at GitHub Releases for a newer version, at most every 6 hours (soundboard.core.upkeep.updates).
     # Was the opt-in update_check_optin, off by default: renamed so every config starts on
     update_check: bool = True
     update_checked: float = 0.0       # time.time() of the last check
@@ -605,7 +605,7 @@ class Config:
     # the newest version whose What's new (whatsnew.py) was shown; a first start has
     # nothing to catch up on, a config without it is from an older version
     whats_new_seen: str = __version__
-    # invites (soundboard.core.invite): invite_name is no longer set (it was the name on the
+    # invites (soundboard.core.community.invite): invite_name is no longer set (it was the name on the
     # About page's invite links, kept so old settings load); invited_by is who invited them
     # (from the installer, greeted once on the first start)
     invite_name: str = ""
@@ -659,26 +659,26 @@ class Config:
     twitch_user_id: str = ""
     # the card's "let the developer see this channel's name" box (off until ticked; reset
     # on Disconnect, so a new account is asked again): the daily usage count adds
-    # twitch-channel/<login> while connected (soundboard.core.usage.hits)
+    # twitch-channel/<login> while connected (soundboard.core.reports.usage.hits)
     twitch_share: bool = False
     # "remote" add-ons' own settings (soundboard.features.settings.remotehost), by add-on id: Onion
     # Pocket's on / off, port and key
     remote_addons: dict = field(default_factory=dict)
-    # Settings > Connection (soundboard.online.net): "direct", "proxy" through
-    # net_proxy (socks5h://host:port or http://host:port), or "tor" (soundboard.online.tor)
+    # Settings > Connection (soundboard.online.network.net): "direct", "proxy" through
+    # net_proxy (socks5h://host:port or http://host:port), or "tor" (soundboard.online.network.tor)
     net_mode: str = "direct"
     net_proxy: str = ""
-    # Settings > Privacy & security, the switches (soundboard.online.net.FEATURES): the
+    # Settings > Privacy & security, the switches (soundboard.online.network.net.FEATURES): the
     # features switched off (opt-out: everything's on by default), and Offline mode
     net_off: list[str] = field(default_factory=list)
     net_offline: bool = False
-    # Network activity's "Keep a history" (soundboard.online.netlog.keep): off = memory only
+    # Network activity's "Keep a history" (soundboard.online.network.netlog.keep): off = memory only
     netlog_keep: bool = False
-    # "Keep an app log" (soundboard.core.applog.keep): off = onionboard.log isn't written
+    # "Keep an app log" (soundboard.core.diagnostics.applog.keep): off = onionboard.log isn't written
     app_log: bool = True
     # "Hide that I'm using Tor": "" (off), "snowflake" or "obfs4" bridges
     tor_bridges: str = ""
-    # the anonymous usage count (soundboard.core.usage; its switch is "usage_stats" in
+    # the anonymous usage count (soundboard.core.reports.usage; its switch is "usage_stats" in
     # net_off): this PC's random ID, made on the first send, and when the last daily
     # one went. A config without stats_id is from before the count existed.
     stats_id: str = ""
@@ -704,7 +704,7 @@ class Config:
     stats_plays: int = 0
     # seconds the app was open since the last daily count (usage.open_tick)
     stats_open_s: float = 0.0
-    # *Enjoying Onion Board?* (soundboard.core.enjoy): things done in all, times shown, the
+    # *Enjoying Onion Board?* (soundboard.core.community.enjoy): things done in all, times shown, the
     # total and time when last shown, words sent (never again); "done" once shown and the
     # per-date counts are what older versions read and wrote
     enjoy_total: int = 0
@@ -724,7 +724,7 @@ class Config:
     stats_events: list[dict] = field(default_factory=list)   # one-off events waiting to be sent
     # an observed FFmpeg startup/get failure awaiting a verified working copy
     stats_ffmpeg_failed: bool = False
-    # Settings > Achievements' counts, sets and what's earned (soundboard.core.achievements):
+    # Settings > Achievements' counts, sets and what's earned (soundboard.core.community.achievements):
     # this PC's own, never sent or exported
     achievements: dict = field(default_factory=dict)
     # Settings > Achievements: the "Achievement unlocked" pop-up, and its chime (both

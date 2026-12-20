@@ -6,7 +6,8 @@ import pytest
 from conftest import own_module
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
-from soundboard.core import enjoy, usage
+from soundboard.core.community import enjoy
+from soundboard.core.reports import usage
 from soundboard.sounds.library import Config
 
 DAY = 86400.0

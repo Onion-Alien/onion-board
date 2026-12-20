@@ -38,7 +38,7 @@ else:
     except ImportError:   # the mic helper (engine/mic/michelper.py) ships without numpy:
         np = None         # it only uses mic_is_silent(), which never needs it
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 
 # its parts, each building on the ones before; all they have is reached through
@@ -665,7 +665,7 @@ class AppCapture:
             self.sink(x)
             return True
         except Exception:  # noqa: BLE001
-            from soundboard.core import applog
+            from soundboard.core.diagnostics import applog
             applog.report(where=f"sending {self.name}'s audio")
             # surfaces on the Apps tab, which stops the capture and shows this
             self.error = _("Sending this program's sound failed. "

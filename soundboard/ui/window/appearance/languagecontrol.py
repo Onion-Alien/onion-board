@@ -8,7 +8,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from soundboard import i18n
-from soundboard.core import achievements
+from soundboard.core.community import achievements
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:

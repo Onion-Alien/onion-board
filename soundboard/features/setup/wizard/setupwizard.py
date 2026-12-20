@@ -33,10 +33,10 @@ from PySide6.QtCore import (QEasingCurve, QEvent, QEventLoop, QSize, Qt, QTimer,
 from PySide6.QtWidgets import (QApplication, QDialog, QGraphicsOpacityEffect, QHBoxLayout,
                                QLabel, QPushButton, QVBoxLayout, QWidget)
 
-from soundboard.core import autostart
+from soundboard.core.startup import autostart
 from engine.mic import directmic, micstate
 from soundboard.features.setup.wizard import mictest
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit

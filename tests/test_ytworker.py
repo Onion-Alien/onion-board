@@ -1,4 +1,4 @@
-"""soundboard.online.ytworker: yt-dlp in a helper process, off the audio callbacks' GIL."""
+"""soundboard.online.youtube.ytworker: yt-dlp in a helper process, off the audio callbacks' GIL."""
 import sys
 import threading
 import time
@@ -6,7 +6,7 @@ from contextlib import nullcontext
 
 import pytest
 
-from soundboard.online import ytdl, ytworker
+from soundboard.online.youtube import ytdl, ytworker
 
 
 @pytest.fixture
@@ -206,7 +206,7 @@ def test_a_download_that_goes_quiet_after_starting_is_stuck_sooner():
 
 def test_a_stalled_helper_download_says_it_stopped_moving(monkeypatch):
     def run(*a, **kw):
-        raise ytworker.RemoteError("soundboard.online.ytworker.Stalled", "no new data for 60 s")
+        raise ytworker.RemoteError("soundboard.online.youtube.ytworker.Stalled", "no new data for 60 s")
     monkeypatch.setattr(ytworker, "run", run)
     with pytest.raises(ytdl.FetchError, match="stopped moving"):
         ytdl._run_helper("https://www.youtube.com/watch?v=x", {}, None)
@@ -222,7 +222,7 @@ def test_a_download_past_its_cap_stops_while_it_runs(monkeypatch):
     assert ytdl._opts(video=True)["max_filesize"] == ytdl.VIDEO_MAX_BYTES
 
     def run(*a, **kw):
-        raise ytworker.RemoteError("soundboard.online.ytworker.TooBig", "over 1 bytes")
+        raise ytworker.RemoteError("soundboard.online.youtube.ytworker.TooBig", "over 1 bytes")
     monkeypatch.setattr(ytworker, "run", run)
     with pytest.raises(ytdl.DownloadError, match="200 MB"):
         ytdl._run_helper("https://example.com/stream", {"max_filesize": ytdl.MAX_BYTES}, None)
@@ -297,7 +297,7 @@ def test_a_search_failing_with_kept_settings_is_done_again_the_old_way(search_yd
 
 
 def test_youtube_settings_are_kept_in_direct_mode_only(monkeypatch):
-    from soundboard.online import net
+    from soundboard.online.network import net
     keeps = []
     monkeypatch.setattr(ytdl, "_gate", lambda source: "sounds_web")
     monkeypatch.setattr(ytdl, "_over_tor", lambda fn, site: fn())
@@ -486,7 +486,7 @@ def test_a_cancelled_download_ends_its_helper():
     """Cancel raises ytdl.Cancelled from the progress callback: the helper is ended,
     not left downloading to the end with nobody reading its answer."""
     from multiprocessing import Pipe
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     mine, theirs = Pipe()
     h = ytworker._Helper.__new__(ytworker._Helper)
     h.conn, killed = mine, []

@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.ui.bun import bunnywidget as bw
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.bun.logowidget import LogoWidget

@@ -16,7 +16,7 @@ import numpy as np
 from engine.mic import directmic
 from engine.dsp.howl import HowlGuard
 from engine.dsp.sendfx import CEILING_DB, SAFETY_DB, VoiceLeveler
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from engine.playback.engineparts import MIC_RING_S, is_xrun, AuxSource
 
 if TYPE_CHECKING:

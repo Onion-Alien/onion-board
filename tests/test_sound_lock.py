@@ -268,7 +268,7 @@ def test_the_window_works_while_the_file_is_replaced(slow_swap, qapp):
 def test_a_sound_removed_while_its_file_is_replaced(slow_swap, qapp, undo):
     """Undo brings it back with the new file; not undone, the new file is what goes to
     Recently deleted."""
-    from soundboard.core import trash
+    from soundboard.core.userdata import trash
     w = slow_swap
     _save(w, qapp)
     assert process_events(qapp, w.swapping.is_set, 10)

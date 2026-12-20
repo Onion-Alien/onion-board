@@ -24,7 +24,7 @@ from collections.abc import Callable
 
 import numpy as np
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 
 log = logging.getLogger(__name__)
 

@@ -4,7 +4,7 @@ from soundboard.sounds.library import Config
 
 
 def test_tip_settings_survive_save_and_stay_out_of_backups(app_dir):
-    from soundboard.core import backup
+    from soundboard.core.userdata import backup
     Config(tips_on=False, tips_seen=["effects", "newer-tip"], tip_day="2026-10-07").save()
     c = Config.load()
     assert c.tips_on is False and c.tips_seen == ["effects", "newer-tip"]

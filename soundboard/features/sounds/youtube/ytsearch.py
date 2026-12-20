@@ -26,16 +26,18 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea,
                                QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.core import achievements, usage
-from soundboard.online import quality
-from soundboard.online import net, netlog, ytdl
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
+from soundboard.online.network import quality
+from soundboard.online.network import net, netlog
+from soundboard.online.youtube import ytdl
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import CardGrid, Flow, RoundedFrame
 from soundboard.ui.kit.layout.responsive import FitWidth
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _, ngettext
 from soundboard.features.sounds.youtube.ytcard import ResultRow
 from soundboard.features.sounds.youtube.ytwaiting import BackHome, SearchingView

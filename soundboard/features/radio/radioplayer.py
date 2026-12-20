@@ -15,8 +15,8 @@ import numpy as np
 from PySide6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtMultimedia import QAudioBufferOutput, QAudioFormat, QMediaMetaData, QMediaPlayer
 
-from soundboard.online import quality
-from soundboard.online import net, netlog
+from soundboard.online.network import quality
+from soundboard.online.network import net, netlog
 from soundboard.i18n import _
 from engine.playback.engine import SR
 from soundboard.features.radio.radiostation import (CONNECT_S, FEATURE, RETRIES, STALL_S, STEADY_S,
@@ -564,5 +564,5 @@ class RadioPlayer(QObject):
 
 
 def _tor_ready() -> bool:
-    from soundboard.online import tor
+    from soundboard.online.network import tor
     return tor.manager().state == tor.READY

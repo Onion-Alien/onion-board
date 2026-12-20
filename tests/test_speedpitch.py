@@ -356,7 +356,7 @@ def test_my_setups_label_lines_up_with_its_chips(qapp):
 def test_live_controls_count_opening_and_what_changed_by_name(qapp, what, monkeypatch):
     """The usage count hears that it was opened, that something changed in it and which
     control, never the values; values put back while it's shut (at start) aren't a use."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     monkeypatch.setattr(usage, "_used", set())
@@ -382,7 +382,7 @@ def test_live_controls_count_opening_and_what_changed_by_name(qapp, what, monkey
 
 def test_every_live_preset_and_effect_has_a_count_name():
     from engine.dsp import liveknobs
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     tags = {usage.live_preset_tag(n) for n in liveknobs.PRESETS}
     assert tags == set(usage.LIVE_PRESETS) - {"other"}
     assert {f"fx-{q.key}" for q in liveknobs.PARAMS} <= set(usage.LIVE_CONTROLS)

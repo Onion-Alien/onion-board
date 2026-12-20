@@ -116,7 +116,7 @@ class SoundsPageBuild:
 
     def _build_sounds_page(self) -> QWidget:
         from soundboard.features.sounds.youtube.ytsearch import SearchResults
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         from soundboard.features.effects.speedpitch import SpeedPitchButton
         mw = self.mw
         c = mw.cfg

@@ -3,7 +3,7 @@ categories, undo after Remove, export / import, the trim control, the tray."""
 from pathlib import Path
 
 from conftest import loose_look, process_events, said, unsay, windows_cant_read
-from soundboard.core import backup
+from soundboard.core.userdata import backup
 from soundboard.features.sounds.editor.dialogs import EditDialog
 from soundboard.ui.kit import toast
 import pytest
@@ -489,7 +489,7 @@ def test_the_tray_menu_offers_the_discord_and_feedback(window, monkeypatch):
     from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
     from soundboard import __version__
-    from soundboard.core import feedback
+    from soundboard.core.community import feedback
     from soundboard.ui.kit import busy
     opened = []
     monkeypatch.setattr(busy.QDesktopServices, "openUrl", lambda u: opened.append(u.toString()))

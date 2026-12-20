@@ -94,7 +94,7 @@ def test_failed_repair_never_reports_success(window, qapp, monkeypatch, state, e
 def test_failed_fix_counts_why(window, qapp, monkeypatch, result, state, counted):  # noqa: F811
     """The card's failure count carries a fixed reason word, and No to Windows' prompt
     isn't a failure."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     sent = []
     monkeypatch.setattr(usage, 'used', sent.append)
     window.cfg.mic_device = 'Test mic'
@@ -115,7 +115,7 @@ def test_failed_fix_counts_why(window, qapp, monkeypatch, result, state, counted
 @pytest.mark.parametrize('targeted', [False, True])
 def test_recovery_failure_sends_the_affected_mics_report(window, qapp, monkeypatch,  # noqa: F811
                                                        action, targeted):
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     from soundboard.features.setup.devices.audiorecovery import recovery_of
     sent = []
     window.cfg.mic_device = 'Current mic'
@@ -140,7 +140,7 @@ def test_recovery_failure_sends_the_affected_mics_report(window, qapp, monkeypat
 @pytest.mark.parametrize('failure', [None, 'said-no'])
 def test_success_and_cancel_do_not_send_recovery_failure_reports(window, qapp, monkeypatch,  # noqa: F811
                                                                failure):
-    from soundboard.online import micreport
+    from soundboard.online.services import micreport
     from soundboard.features.setup.devices.audiorecovery import recovery_of
     sent = []
     window.cfg.mic_device = 'Test mic'
@@ -157,7 +157,7 @@ def test_success_and_cancel_do_not_send_recovery_failure_reports(window, qapp, m
 
 
 def test_crashed_fix_counts_error(window, qapp, monkeypatch):  # noqa: F811
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     from soundboard.features.setup.devices.audiorecovery import recovery_of
     sent = []
     monkeypatch.setattr(usage, 'used', sent.append)

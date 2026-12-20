@@ -39,7 +39,7 @@ def test_midi_apply_backs_off_and_deduplicates_non_busy_errors(qapp, caplog):
 
 
 def test_ytfetch_remote_reconstructs_real_memory_error():
-    from soundboard.online import ytfetch, ytworker
+    from soundboard.online.youtube import ytfetch, ytworker
 
     err = ytfetch._remote(ytworker.RemoteError("builtins.MemoryError", "oom"))
     assert isinstance(err, MemoryError)
@@ -48,7 +48,7 @@ def test_ytfetch_remote_reconstructs_real_memory_error():
 def test_ffmpegget_download_stops_immediately_on_non_retryable_permission_error(
     tmp_path, monkeypatch
 ):
-    from soundboard.online import ffmpegget
+    from soundboard.online.tools import ffmpegget
 
     attempts = 0
 
@@ -93,7 +93,7 @@ def test_midi_backoff_ends_when_hotkeys_are_set_again(qapp):
 
 
 def test_ffmpegget_download_tries_the_other_source_after_a_404(tmp_path, monkeypatch):
-    from soundboard.online import ffmpegget
+    from soundboard.online.tools import ffmpegget
 
     tried = []
 

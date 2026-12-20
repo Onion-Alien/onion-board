@@ -14,7 +14,9 @@ from typing import TYPE_CHECKING, Protocol
 from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
 from PySide6.QtWidgets import QWidget
 
-from soundboard.core import errors, updates, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
 from soundboard.sounds import packs
 from soundboard.ui.kit import busy
 from soundboard.i18n import _, ngettext

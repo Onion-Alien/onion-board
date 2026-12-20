@@ -8,7 +8,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from soundboard.features.effects import mypresets
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.sounds.library import Config
 from soundboard.features.sounds.editor.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)

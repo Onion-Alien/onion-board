@@ -18,7 +18,7 @@ import time
 import numpy as np
 
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import aivoice, aivoiceimport, resample
 from soundboard.speech.service import QUEUE_BLOCKS, ServiceHost
 

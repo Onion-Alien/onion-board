@@ -9,7 +9,7 @@ import pytest
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 def test_process_age_leaves_the_shared_kernel32_alone():
-    from soundboard.core import usageevents
+    from soundboard.core.reports import usageevents
     shared = ctypes.windll.kernel32.GetProcessTimes
     shared.argtypes = None
     usageevents._process_age()

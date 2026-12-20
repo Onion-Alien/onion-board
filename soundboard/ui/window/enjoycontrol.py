@@ -1,6 +1,6 @@
 """*Enjoying Onion Board?*: a small card in the middle of the window, over a dimmed app,
 with Bun holding a survey and a thumb up and down. Asked at a start of people who really
-use the app, a few times at most, never again once they sent words (soundboard.core.enjoy
+use the app, a few times at most, never again once they sent words (soundboard.core.community.enjoy
 says when). A thumb is sent at once (usage.survey); the card then asks one plain question
 (what they wish it had, or what annoyed them most) over a box with an example in it, with
 Send and a quiet Skip; after a thumb down, one-tap reasons above the box too (REASONS:
@@ -27,7 +27,9 @@ from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QColor, QKeySequence, QPainter, QShortcut
 from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QPushButton, QWidget
 
-from soundboard.core import enjoy, tips, usage
+from soundboard.core.community import enjoy
+from soundboard.core import tips
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

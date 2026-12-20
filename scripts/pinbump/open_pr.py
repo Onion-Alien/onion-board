@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 # the files the checkers rewrite: a bundle naming any other is refused
-PINNED = {"soundboard/online/torget.py", "soundboard/online/ffmpegget.py",
-          "soundboard/online/pyget.py", "scripts/buildtools/fetch_qjs.py",
+PINNED = {"soundboard/online/tools/torget.py", "soundboard/online/tools/ffmpegget.py",
+          "soundboard/online/tools/pyget.py", "scripts/buildtools/fetch_qjs.py",
           "pins/yt-dlp.json"}
 NAME = re.compile(r"[a-z0-9-]{1,30}")
 VERSION = re.compile(r"[0-9A-Za-z.+-]{1,60}")

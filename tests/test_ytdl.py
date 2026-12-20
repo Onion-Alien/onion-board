@@ -18,7 +18,8 @@ import pytest
 import soundfile as sf
 
 from conftest import process_events
-from soundboard.online import net, ytdl
+from soundboard.online.network import net
+from soundboard.online.youtube import ytdl
 from engine.playback.engine import SR
 from soundboard.sounds.library import Config
 from PySide6.QtWidgets import QLabel, QPushButton
@@ -704,7 +705,7 @@ def test_link_bar_offers_to_update_the_downloader_and_tries_again(qapp, monkeypa
 
 def test_link_bar_doesnt_offer_an_update_when_its_switched_off_or_a_site_refused(
         qapp, monkeypatch):
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.features.sounds.linkbar import LinkBar
     errors = [ytdl.FetchError("ERROR: Sign in to confirm you're not a bot")]
     monkeypatch.setattr(ytdl, "download_audio", lambda url, progress=None, auto_update=True:
@@ -1032,7 +1033,7 @@ def test_enter_searches_youtube_and_a_result_plays_through_the_link_bar(
     ("", False),
 ])
 def test_web_url_lets_only_http_links_through(url, ok):
-    from soundboard.online import net
+    from soundboard.online.network import net
     assert bool(net.web_url(url)) is ok
 
 
@@ -1053,7 +1054,7 @@ def test_search_thumbnails_obey_the_switch_of_the_site_they_are_on(qapp, window,
                                                                    monkeypatch):
     """A thumbnail goes out under its own server's site switch: with YouTube off (and
     other links on), i.ytimg.com isn't asked, even for a result from another site."""
-    from soundboard.online import net
+    from soundboard.online.network import net
     asked = no_thumbnail_fetch(monkeypatch, window)
     yt = ytdl.Result("HEXWRTEbj1I", "What Is Love", "Haddaway", 241)   # i.ytimg.com
     page = ytdl.Result("y", "Page", "page", 3, source="generic",
@@ -1527,7 +1528,7 @@ def test_a_download_cut_off_is_said_in_plain_words():
 
 
 def test_several_links_pasted_together_are_a_list():
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     two = "https://youtu.be/a\nhttps://soundcloud.com/x/y"
     assert ytdl.as_links(two) == ["https://youtu.be/a", "https://soundcloud.com/x/y"]
     assert ytdl.as_links("https://youtu.be/a, www.tiktok.com/@b/video/1  https://youtu.be/a") \
@@ -1605,7 +1606,7 @@ def test_an_empty_playlist_or_a_failed_one_says_why(monkeypatch):
 def test_looking_up_a_dead_share_link_says_the_video_is_gone(monkeypatch):
     """A link pasted into search is looked up, not downloaded: a share link of a deleted
     video says so there too, and counts as gone in any language."""
-    from soundboard.core import errors
+    from soundboard.core.diagnostics import errors
     fake_yt_dlp(monkeypatch, {}, fail="ERROR: Unsupported URL: https://www.tiktok.com/")
     with pytest.raises(ytdl.FetchError) as e:
         ytdl.lookup("https://vm.tiktok.com/ZMabc/")
@@ -1666,7 +1667,7 @@ def test_a_cancelled_download_deletes_its_folder_though_yt_dlp_still_holds_its_f
     Windows refuses to delete it while the cancel is being handled. The folder goes
     once that's over, instead of staying till the next launch."""
     import contextlib
-    from soundboard.online import ytfetch
+    from soundboard.online.youtube import ytfetch
     monkeypatch.setattr(ytdl.tempfile, "tempdir", str(tmp_path))
     monkeypatch.setattr(ytfetch, "_ydl", contextlib.nullcontext)
 

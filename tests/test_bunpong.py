@@ -10,7 +10,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.ui.bun import bunnywidget as bw
 from soundboard.ui.bun import bunpong
 from soundboard.ui.bun.bunnywidget import BunnyWidget

@@ -1,11 +1,12 @@
 """yt-dlp's connection failures in plain words, and its certificate check falling back
-to Windows' list (soundboard.online.ytfetch). The texts are yt-dlp 2026.08.19's own,
+to Windows' list (soundboard.online.youtube.ytfetch). The texts are yt-dlp 2026.08.19's own,
 for a YouTube search through a local proxy that broke each connection in its way."""
 import pytest
 
-from soundboard.core import errors, usage
-from soundboard.online import ytfetch, ytworker
-from soundboard.online.ytsites import FetchError
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
+from soundboard.online.youtube import ytfetch, ytworker
+from soundboard.online.youtube.ytsites import FetchError
 
 _TAIL = ("; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , "
          "filling out the appropriate issue template. Confirm you are on the latest "

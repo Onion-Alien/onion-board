@@ -1,4 +1,4 @@
-"""The Store tab: free sounds anyone can add to their board (soundboard.online.store), the best
+"""The Store tab: free sounds anyone can add to their board (soundboard.online.services.store), the best
 voted first, in categories, and a way to share your own. Sounds the server brings in from
 Myinstants are links like any shared one: played and added from that site.
 
@@ -23,9 +23,11 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout,
                                QScrollArea, QStackedWidget, QStyle, QStyleOptionComboBox,
                                QVBoxLayout, QWidget)
 
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.ui.kit import wheelguard
-from soundboard.online import net, store
+from soundboard.online.network import net
+from soundboard.online.services import store
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
@@ -853,7 +855,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         def run():
             try:
                 if voices:
-                    from soundboard.online import storevoices
+                    from soundboard.online.services import storevoices
                     found, more = storevoices.browse(install, kind, sort, query, offset)
                 else:
                     found, more = store.browse(install, sort, query, offset, cat, source)
@@ -905,7 +907,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if new.serial != self._serial or self._closed:   # (another list was asked for)
             self._drop_new_cards()
             return
-        from soundboard.online.storevoices import Voice
+        from soundboard.online.services.storevoices import Voice
         from soundboard.features.store.storevoices import VoiceRow
         # made inside the list: joining it from outside (addWidget) styled each card twice,
         # half the cost of a page and a 5 s+ stall on a slower PC
@@ -1103,7 +1105,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         def run():
             try:
                 if self._is_voice(row):
-                    from soundboard.online import storevoices
+                    from soundboard.online.services import storevoices
                     busy.emit(self._voted, row, storevoices.vote(install, s.id, value), "")
                 else:
                     busy.emit(self._voted, row, store.vote(install, s.id, value), "")
@@ -1163,7 +1165,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         def run():
             try:
                 if voice:
-                    from soundboard.online import storevoices
+                    from soundboard.online.services import storevoices
                     storevoices.report(install, s.id, reason)
                 else:
                     store.report(install, s.id, reason)

@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QPushButton
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit import toast
 from soundboard import __version__
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
 
@@ -152,7 +152,7 @@ def test_found_behind_the_loading_screen_it_installs_before_the_window(
 
 def _closing_marks(monkeypatch):
     """exitwatch's "an installer closes the app" mark, as calls: "closing" / "staying"."""
-    from soundboard.core import exitwatch
+    from soundboard.core.diagnostics import exitwatch
     marks = []
     monkeypatch.setattr(exitwatch, "closed_by_windows", lambda: marks.append("closing"))
     monkeypatch.setattr(exitwatch, "staying", lambda: marks.append("staying"), raising=False)
@@ -306,7 +306,7 @@ def test_a_slow_github_waits_from_when_it_was_asked(window, qapp, monkeypatch, i
 
 def test_into_the_tray_the_start_doesnt_ask_early(window, monkeypatch, installer):
     import sys
-    from soundboard.core.autostart import TRAY_ARG
+    from soundboard.core.startup.autostart import TRAY_ARG
     asked = []
     monkeypatch.setattr(updates, "check", lambda *a, **k: asked.append(1))
     monkeypatch.setattr(sys, "argv", [*sys.argv, TRAY_ARG])
@@ -573,7 +573,7 @@ def test_an_urgent_onion_watch_fix_gets_the_banner_on_its_tab_only(window, monke
 
 def test_the_start_check_lets_newer_add_ons_install_themselves(window, qapp, monkeypatch):
     from soundboard.addons import autoupdate, watchaddon
-    from soundboard.online import net
+    from soundboard.online.network import net
     calls = []
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(net, "allowed", lambda feature: True)
@@ -601,7 +601,7 @@ def test_answered_behind_the_loading_screen_the_add_ons_are_still_asked(window, 
     """GitHub answered update_at_start in time (nothing new for the app): the check
     once the window is up skips the app's own but still lets newer add-ons install."""
     from soundboard.addons import autoupdate, watchaddon
-    from soundboard.online import net
+    from soundboard.online.network import net
     calls = []
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(net, "allowed", lambda feature: True)

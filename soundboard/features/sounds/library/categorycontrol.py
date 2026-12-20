@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from soundboard.sounds import catswitch, library
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.controls.hotkeypick import pretty_key

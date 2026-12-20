@@ -70,8 +70,8 @@ from pathlib import Path, PurePosixPath
 
 from engine.dsp import voicefx
 from soundboard.sounds import library
-from soundboard.online import net
-from soundboard.core import errors
+from soundboard.online.network import net
+from soundboard.core.diagnostics import errors
 from soundboard.win import systools, winpath
 from soundboard.i18n import _, ngettext
 
@@ -158,7 +158,7 @@ class ModuleInfo:
     def broken(self) -> bool:
         """A service set up once whose environment can't start any more: the Python it
         was made from is gone (uninstalled, or upgraded into another folder). Its
-        install, run again, repairs it (soundboard.online.pyget)."""
+        install, run again, repairs it (soundboard.online.tools.pyget)."""
         venv = self.path / ".venv"
         if self.kind != "service" or not (venv / "Scripts" / "python.exe").exists():
             return False
@@ -421,7 +421,7 @@ def _importable(name: str) -> bool:
 def _count_loaded(module_id: str):
     """For the usage count: an add-on is in the app (a problem's `ctx` says which)."""
     try:
-        from soundboard.core import usage
+        from soundboard.core.reports import usage
         usage.addon_loaded(module_id)
     except Exception:  # noqa: BLE001 - only a count
         log.debug("couldn't note the add-on for the usage count", exc_info=True)
@@ -653,7 +653,7 @@ def install_zip(path: Path, module_id: str, kind: str,
                 os.rename(old, dest)           # put the working copy back
             raise
     except OSError as e:
-        from soundboard.core import updates
+        from soundboard.core.upkeep import updates
         if module_id in updates.OWN_ADDONS.values():   # (never a name someone made up)
             updates.report_failure(module_id, "", "swap", updates.failure_reason(e))
         raise ModuleError(_("it couldn't be installed ({error})", error=errors.plain(e))) from e
@@ -685,7 +685,7 @@ def _carry_env(old: Path, new: Path) -> list[str]:
     under "keep" (what its install downloaded, such as the voice trainer's 445 MB
     beatrice-trainer) come along too: its install then checks they're still the ones it
     wants. Returns the names it moved."""
-    from soundboard.online import pyget
+    from soundboard.online.tools import pyget
     keep, moved = [pyget.FOLDER], []
     if (old / ".venv" / "Scripts" / "python.exe").exists() and not (old / INSTALLING).exists():
         keep.append(".venv")
@@ -865,7 +865,7 @@ def _job_for(p: subprocess.Popen):
     """A job object holding `p` and whatever it starts (Windows), or None."""
     if os.name != "nt":
         return None
-    from soundboard.online.tor import JobObject
+    from soundboard.online.network.tor import JobObject
     job = None
     try:
         job = JobObject()
@@ -904,7 +904,7 @@ def install(info: ModuleInfo, on_line: Callable[[str], object],
     failed, why from usage.ADDON_FAILS; nothing else). A first install that failed
     before its packages were all in takes its half-made environment away again, so the
     add-on isn't taken for installed (no Install button, the installer skipping it)."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     repair = info.broken
     fresh = not info.installed      # (a repair too: its old environment goes first)
     tag = usage.addon_tag(info.id)
@@ -1067,7 +1067,7 @@ def _step_failed(info: ModuleInfo, argv: Sequence[str], word: str,
                 argv, why, "\n".join(lines[-15:]) or "(nothing)")
     if why == "other":
         why = _other_why(lines, code)
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     usage.failed("addon-step", usage.addon_tag(info.id), word, why)
 
 
@@ -1158,7 +1158,7 @@ def _keeps_venv(info: ModuleInfo) -> bool:
     """Can an update skip VENV_STEP and use the environment that's there? Making it again
     writes over a python.exe that may be running. Not when a later step needs the Python
     it was made from, or it doesn't work any more (then making it again repairs it)."""
-    from soundboard.online import pyget
+    from soundboard.online.tools import pyget
     first, *rest = info.install_steps
     return (first == VENV_STEP and not any("{base_python}" in a for step in rest for a in step)
             and pyget.usable_venv(info.path / ".venv"))
@@ -1178,10 +1178,10 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
     if not net.allowed("addons"):
         on_line(net.off_message("addons"))
         return "off"
-    from soundboard.online import netlog
+    from soundboard.online.network import netlog
     netlog.cause("addons", f"You installed or updated the {netlog.quoted(info.name)} "
                            "add-on")
-    from soundboard.online import pyget
+    from soundboard.online.tools import pyget
     if info.broken:   # its Python is gone: a new environment, made from one that's there
         log.info("module %s: its environment's Python is gone; making it again", info.id)
         _rmtree(info.path / ".venv")

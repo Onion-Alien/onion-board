@@ -12,9 +12,10 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
-from soundboard.core import backup, updates
+from soundboard.core.userdata import backup
+from soundboard.core.upkeep import updates
 from soundboard.sounds import packs
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.features.sounds.imports import packcards, packdownloads, packsdialog
 from conftest import process_events
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
@@ -560,7 +561,7 @@ def test_older_versions_skip_a_links_pack():
 def myinstants(monkeypatch):
     """ytdl.download_audio stands in for Myinstants: links whose leaf is in `gone`
     fail, the rest come back as a small MP3. Records every link fetched."""
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
 
     class Site:
         gone: set = set()
@@ -624,7 +625,7 @@ def test_a_links_pack_with_no_link_left_says_so_and_keeps_nothing(app_dir, myins
 def failing(monkeypatch, myinstants, errors: dict):
     """download_audio raising, for each leaf, the errors listed (one per try, then fine),
     each from `cause` like the real one (its HTTP status kept on __cause__)."""
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     real = ytdl.download_audio
 
     def fake(url, dest=None, **kw):
@@ -841,7 +842,7 @@ def test_a_link_coming_through_starts_the_waits_over(app_dir, myinstants, monkey
 
 
 def DownloadErrorFrom(cause):
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     try:
         raise ytdl.DownloadError("Download failed") from cause
     except ytdl.DownloadError as e:
@@ -864,7 +865,7 @@ def test_only_half_an_hour_of_too_many_requests_stops_it(app_dir, myinstants,
 
 
 def test_switched_off_or_turned_away_over_tor_isnt_tried_again():
-    from soundboard.online import ytsites
+    from soundboard.online.youtube import ytsites
     assert packs._try_again(ytsites.SwitchedOff("off")) is None
     assert packs._try_again(ytsites.TorBlocked("no")) is None
     assert packs._try_again(ytsites.DownloadError("That isn't a Myinstants sound link.")) is None

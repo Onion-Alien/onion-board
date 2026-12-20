@@ -14,7 +14,8 @@ from PySide6.QtCore import (QElapsedTimer, QEvent, QPointF, QRect, QRectF, QSize
 from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QImage, QPainter, QPainterPath, QPen,
                            QPixmap, QRadialGradient, QTextLayout, QTextOption)
 from PySide6.QtWidgets import QSizePolicy, QWidget
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.ui.kit import lite
 from soundboard.ui.bun.bunshapes import _shade
 

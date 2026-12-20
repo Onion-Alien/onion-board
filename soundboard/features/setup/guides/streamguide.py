@@ -21,7 +21,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.features.setup.wizard.wizardkit import (
     GUIDE_W, actions, aligned, framed, indent, rich,
                                            scrolled_steps)
-from soundboard.core.updates import REPO
+from soundboard.core.upkeep.updates import REPO
 from soundboard.i18n import _
 
 # build.ps1 packs streamdeck/ into this, and every release carries it (DEVELOPING.md)

@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 
 from soundboard import __version__
-from soundboard.core import applog, exitwatch, usage
+from soundboard.core.diagnostics import applog, exitwatch
+from soundboard.core.reports import usage
 
 
 @pytest.fixture
@@ -115,7 +116,7 @@ def test_a_native_crash_names_the_error_and_our_deepest_line():
     "soundboard/ui/window/tabs/tabcontrol.py",
 ])
 def test_nested_frames_keep_only_the_package_path(path):
-    from soundboard.core import usagereports, usagetrace
+    from soundboard.core.reports import usagereports, usagetrace
 
     full = "outside/prefix/" + path
     summary = exitwatch.native_summary(_native(full.replace("/", "\\")))
@@ -126,7 +127,7 @@ def test_nested_frames_keep_only_the_package_path(path):
 
 
 def test_unrelated_deep_trees_are_not_application_frames():
-    from soundboard.core import usagetrace
+    from soundboard.core.reports import usagetrace
 
     for path in ("soundboard/other/folder/tmp/file.py",
                  "soundboard/features/setup/unknown/file.py",
@@ -274,7 +275,7 @@ def test_a_thread_that_was_only_running_is_never_blamed():
     count names the DLL from Windows' log, not that line."""
     dump = ("Windows fatal exception: access violation\n\n"
             "Thread 0x0000265c (most recent call first):\n"
-            '  File "soundboard\\online\\netrelay.py", line 309 in _pipe\n'
+            '  File "soundboard\\online\\network\\netrelay.py", line 309 in _pipe\n'
             '  File "threading.py", line 994 in run\n')
     assert exitwatch.native_summary(dump) == ("access-violation", "")
     assert exitwatch.diagnose({}, dump, [], 0.0) == ("native-crash", "access-violation")
@@ -675,7 +676,7 @@ def test_a_qt_fatal_names_our_line_in_the_built_app(monkeypatch):
     frames = [traceback.FrameSummary("main.py", 84, "<module>"),
               traceback.FrameSummary(r"soundboard\core\app.py", 924, "main"),
               traceback.FrameSummary(r"soundboard\ui\window\notices\windowtoasts.py", 12, "toast"),
-              traceback.FrameSummary(r"soundboard\core\applog.py", 227, "qt_handler"),
+              traceback.FrameSummary(r"soundboard\core\diagnostics\applog.py", 227, "qt_handler"),
               traceback.FrameSummary(r"C:\src\soundboard\core\exitwatch.py", 357, "x")]
     monkeypatch.setattr(traceback, "extract_stack", lambda: frames)
     assert exitwatch._own_frames() == ["soundboard/core/app.py:924:main",

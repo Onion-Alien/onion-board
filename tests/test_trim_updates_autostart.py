@@ -8,7 +8,8 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.core import autostart, updates
+from soundboard.core.startup import autostart
+from soundboard.core.upkeep import updates
 from engine.dsp import soundfx
 from soundboard.sounds import library
 from soundboard.sounds.library import SR, Config, SoundMeta

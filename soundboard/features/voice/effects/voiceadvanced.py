@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QBoxLayout, QCheckBox, QComboB
 
 from soundboard import i18n
 from engine.dsp import voicefx
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from engine.dsp.voicefx import layers as fxlayers
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons

@@ -16,9 +16,12 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout
 
 from soundboard import __version__
 from engine.playback import mapped
-from soundboard.core import debugrun, feedback, hangwatch, uigc, usage
+from soundboard.core.diagnostics import debugrun, hangwatch
+from soundboard.core.community import feedback
+from soundboard.core.runtime import uigc
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
-from soundboard.online import ytworker
+from soundboard.online.youtube import ytworker
 from soundboard.sounds import paths, thumbs
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.layout import fit
@@ -265,7 +268,7 @@ class ResourceControl(Controller):
         linecache.clearcache()
         if (preview := sys.modules.get("soundboard.speech.aipreview")) is not None:
             preview.clear()
-        if (ytfetch := sys.modules.get("soundboard.online.ytfetch")) is not None:
+        if (ytfetch := sys.modules.get("soundboard.online.youtube.ytfetch")) is not None:
             ytfetch._kept.clear()
         if (pilot := sys.modules.get("soundboard.ui.bun.pilotbun")) is not None:
             pilot.clear_cache()

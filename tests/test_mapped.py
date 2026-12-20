@@ -13,7 +13,7 @@ from test_mainwindow import window  # noqa: F401 - the real MainWindow, offscree
 
 from soundboard.sounds import library
 from engine.playback import mapped
-from soundboard.core import trash
+from soundboard.core.userdata import trash
 from soundboard.sounds.library import (SR, SoundMeta, cache_path, load_cached, prune_cache,
                                        store_cached)
 from enginemix import block, mix

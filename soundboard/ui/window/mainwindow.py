@@ -13,22 +13,25 @@ from PySide6.QtWidgets import QMenu  # noqa: F401  (tests swap menus in here)
 from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.online import ytworker
+from soundboard.online.youtube import ytworker
 from engine.playback.engine import Engine
 from engine.playback.engineparts import LITE_BLOCK_S
-from soundboard.core import exitwatch
+from soundboard.core.diagnostics import exitwatch
 from engine.capture import appaudio
 from engine.dsp import nativedsp
 from engine.playback import nativeengine
 from engine.mic import directmic, voicesdk
-from soundboard.core import achievements, autostart, reset, trash
+from soundboard.core.community import achievements
+from soundboard.core.startup import autostart
+from soundboard.core.userdata import reset, trash
 from soundboard.sounds import library
 from engine.dsp import voicefx
 from soundboard.control import remote
-from soundboard.online import ffmpegget, net, netlog
+from soundboard.online.tools import ffmpegget
+from soundboard.online.network import net, netlog
 from engine.mic import profiles
-from soundboard.online import quality
-from soundboard.core import usage
+from soundboard.online.network import quality
+from soundboard.core.reports import usage
 from soundboard.win import shellicon, thumbbar
 from soundboard.addons import watchaddon
 from soundboard.features.apps.replay import InstantReplay
@@ -186,7 +189,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     def __init__(self):
         from soundboard.ui.bun import splash
         from soundboard.ui.window.resources.resourcemonitor import ResourceControl
-        from soundboard.online import tor
+        from soundboard.online.network import tor
         super().__init__()
         self.netctl = NetControl(self)
         self.soundctl = SoundsControl(self)
@@ -937,7 +940,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         """Everything a real quit must do, once: from closeEvent, or from aboutToQuit
         when Windows ends the session while the window is hidden in the tray. Each
         step runs even if an earlier one failed, so settings are always saved."""
-        from soundboard.online import tor
+        from soundboard.online.network import tor
         if self._shut_down:
             return
         self._shut_down = True

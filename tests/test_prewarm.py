@@ -1,4 +1,4 @@
-"""First-launch binary pre-warming (soundboard.core.prewarm) and lean app.py imports."""
+"""First-launch binary pre-warming (soundboard.core.startup.prewarm) and lean app.py imports."""
 from __future__ import annotations
 
 import subprocess
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from soundboard.core import prewarm
+from soundboard.core.startup import prewarm
 
 
 def _fake_install(root: Path) -> Path:

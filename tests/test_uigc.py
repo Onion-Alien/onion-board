@@ -1,4 +1,4 @@
-"""Garbage collection runs on the UI thread only (soundboard.core.uigc)."""
+"""Garbage collection runs on the UI thread only (soundboard.core.runtime.uigc)."""
 import gc
 import threading
 import time
@@ -6,7 +6,7 @@ import weakref
 
 from PySide6.QtCore import QObject, QTimer
 
-from soundboard.core import uigc
+from soundboard.core.runtime import uigc
 
 
 def dropped_cycle():
@@ -214,7 +214,7 @@ def test_warm_means_in_front_with_memory_to_spare(qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QGuiApplication
 
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     state = [Qt.ApplicationState.ApplicationActive]
     monkeypatch.setattr(QGuiApplication, "applicationState", lambda: state[0])
     monkeypatch.setattr(hangwatch, "memory_load", lambda: 50)
@@ -236,7 +236,7 @@ def test_warm_waits_till_the_app_is_back_in_ram(qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QGuiApplication
 
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     monkeypatch.setattr(QGuiApplication, "applicationState",
                         lambda: Qt.ApplicationState.ApplicationActive)
     monkeypatch.setattr(hangwatch, "memory_load", lambda: 50)
@@ -249,7 +249,7 @@ def test_warm_waits_till_the_app_is_back_in_ram(qapp, monkeypatch):
 
 
 def test_resident_share_is_a_share_or_unknown():
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     share = hangwatch.resident_share()
     assert share is None or 0.0 < share <= 1.0
 

@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtWidgets import QMenu, QWidget
 
 from engine.dsp import voicefx
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import tts
 
 ANIMALS = ("Cat", "Dog", "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm")

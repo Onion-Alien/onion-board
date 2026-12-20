@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from soundboard.control import adminfront
-from soundboard.core import autostart
+from soundboard.core.startup import autostart
 from soundboard.ui.kit import toast
 
 

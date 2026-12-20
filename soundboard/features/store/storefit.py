@@ -8,7 +8,7 @@ from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLayout, QLineEdit, QPushButton,
                                QScrollArea, QWidget)
 
-from soundboard.online import store
+from soundboard.online.services import store
 from soundboard.i18n import _
 from soundboard.features.store.storerow import SoundRow
 from soundboard.ui.kit.layout.layouts import take_out

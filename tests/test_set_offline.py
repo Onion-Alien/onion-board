@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from soundboard.core import app, applog
+from soundboard.core import app
+from soundboard.core.diagnostics import applog
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 
 
 @pytest.fixture

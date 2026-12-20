@@ -30,9 +30,10 @@ from PySide6.QtWidgets import (QBoxLayout, QHBoxLayout, QLabel, QProgressBar,
                                QPushButton, QVBoxLayout, QWidget)
 
 from soundboard.addons import addonmarks, modules, watchaddon
-from soundboard.online import net, netlog
+from soundboard.online.network import net, netlog
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import updates, usage
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import art
 from soundboard.ui.kit import busy
@@ -42,7 +43,7 @@ from soundboard.ui.kit.panels.panel import Flow, HoverCard, ShownStack, hint_lab
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
 from soundboard.ui.kit.widgets import LoadingBar
 from soundboard.features.triggers.logoduel import LogoDuel
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 
 log = logging.getLogger(__name__)
 

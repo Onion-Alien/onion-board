@@ -3,7 +3,7 @@ import sys
 
 from PySide6.QtGui import QCloseEvent
 import pytest
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
 

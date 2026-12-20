@@ -16,9 +16,9 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFormLayout, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QPushButton,
                                QScrollArea, QToolButton, QVBoxLayout, QWidget)
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds import thumbs
 from soundboard.speech import customvoices
 from soundboard.speech.customvoices import CustomVoice

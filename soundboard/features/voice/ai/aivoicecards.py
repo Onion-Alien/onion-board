@@ -11,7 +11,7 @@ from PySide6.QtGui import QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QBoxLayout, QMenu, QPushButton, QToolButton,
                                QWidget)
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.speech import aivoicelist as avl, piper
 from soundboard.speech.customvoices import CustomVoice

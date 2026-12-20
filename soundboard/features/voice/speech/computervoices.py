@@ -24,9 +24,11 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QHBoxLayout, QLabel,
                                QLineEdit, QMenu, QPushButton, QScrollArea, QVBoxLayout,
                                QWidget)
 
-from soundboard.core import errors, updates, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import voicecatalog as vc
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit

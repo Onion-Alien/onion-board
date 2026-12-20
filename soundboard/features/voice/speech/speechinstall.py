@@ -16,10 +16,10 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout
 
-from soundboard.core import applog
+from soundboard.core.diagnostics import applog
 from soundboard.addons import addonmarks, modules as mods
 from soundboard.core import langnames
-from soundboard.online import net, netlog
+from soundboard.online.network import net, netlog
 from soundboard.speech import live, translation, winvoices
 from soundboard.ui.bun.pilotbun import PilotBunny
 from soundboard.ui.kit import busy
@@ -28,7 +28,7 @@ from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.controls.glowbutton import GlowButton
 from soundboard.ui.kit.panels.panel import hint_label, icon_button
 from soundboard.features.voice.effects.voicefxpanel import _enable
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _, ngettext
 
 if TYPE_CHECKING:
@@ -461,7 +461,7 @@ class SpeechInstalls(QObject):
             self.lbl_missing.setText(_(
                 "The live-voice add-on is missing from this copy of Onion Board. Run the "
                 "installer again (it comes with every install), then press Refresh below."))
-        elif m.broken:   # the Python it was set up with is gone (soundboard.online.pyget)
+        elif m.broken:   # the Python it was set up with is gone (soundboard.online.tools.pyget)
             self.lbl_missing.setText(_("Speech recognition stopped working: the Python it "
                                        "was set up with is gone from this PC. Press Repair "
                                        "to set it up again."))

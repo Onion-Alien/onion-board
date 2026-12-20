@@ -1,11 +1,11 @@
-"""Other libraries' errors in plain words, reported to us (soundboard.core.errors)."""
+"""Other libraries' errors in plain words, reported to us (soundboard.core.diagnostics.errors)."""
 import urllib.error
 from urllib.parse import unquote
 
 import pytest
 from yt_dlp.utils import DownloadError, bug_reports_message
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 
 
 def test_yt_dlp_known_errors_are_plain_and_not_for_reporting():
@@ -44,8 +44,8 @@ def test_a_site_refusing_a_download_isnt_counted_as_the_app_going_wrong(monkeypa
     """yt-dlp's words we have no plain version of still get a Report it link, but
     aren't sent as a warned/ count: the site said no, the count can't say why, and
     the download's own failure count already has it."""
-    from soundboard.core import usage
-    from soundboard.online import ytdl
+    from soundboard.core.reports import usage
+    from soundboard.online.youtube import ytdl
     counted = []
     monkeypatch.setattr(usage, "warned", counted.append)
     try:
@@ -86,7 +86,7 @@ def test_bugs_are_reportable_but_dont_show_python_jargon():
 
 
 def test_our_own_messages_are_kept():
-    from soundboard.online.ytdl import DownloadError as OurError
+    from soundboard.online.youtube.ytdl import DownloadError as OurError
     p = errors.describe(OurError("That's a playlist — open one video and try again."))
     assert p.text == "That's a playlist — open one video and try again."
     assert not p.reportable
@@ -129,7 +129,7 @@ def test_details_are_scrubbed(monkeypatch):
 def test_the_original_error_is_kept_for_reports_and_the_log(caplog):
     import logging
     e = DownloadError("ERROR: [youtube] dQw4w9WgXcQ: Private video. Use --cookies for it.")
-    with caplog.at_level(logging.INFO, logger="soundboard.core.errors"):
+    with caplog.at_level(logging.INFO, logger="soundboard.core.diagnostics.errors"):
         p = errors.describe(e)
     assert p.text == "That video is private."
     assert "Private video. Use --cookies for it." in p.detail   # what a report carries
@@ -148,7 +148,7 @@ def test_the_original_error_is_kept_for_reports_and_the_log(caplog):
     ("Something nobody has seen", "other"),
 ])
 def test_a_failed_download_has_one_short_reason_for_the_count(raw, why):
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     e = RuntimeError("shown words")
     e.raw = raw
     assert errors.download_reason(e) == why
@@ -172,14 +172,15 @@ def test_download_reasons_read_both_ytdlps_and_our_words(raw, why):
     (ConnectionResetError("[WinError 10054] Eine Verbindung wurde getrennt"), "offline", []),
     (ConnectionError("[WinError 10060] Zeitlimit"), "timeout", ["other"]),
     (OSError("[WinError 10013] Zugriff verweigert"), "other",
-     ["FetchError@soundboard/online/ytsearch.py", "err-10013"]),
+     ["FetchError@soundboard/online/youtube/ytsearch.py", "err-10013"]),
 ])
 def test_a_failed_myinstants_search_keeps_its_reason_in_any_language(monkeypatch, cause, why,
                                                                      detail):
     """The words shown are translated and the reason patterns are English: Myinstants
     not answering must not count as "another reason" for a German user."""
-    from soundboard.core import usage
-    from soundboard.online import net, ytsearch
+    from soundboard.core.reports import usage
+    from soundboard.online.network import net
+    from soundboard.online.youtube import ytsearch
 
     def refuse(*_a, **_k):
         raise cause
@@ -198,7 +199,7 @@ def test_a_failed_myinstants_search_keeps_its_reason_in_any_language(monkeypatch
 def test_a_full_disk_is_said_plainly_and_never_counted_as_a_new_problem():
     """yt-dlp's "[Errno 28]" and our own OSError (writing the cache) both say the disk
     is full, and count as disk-full, not as a download failure to look into."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     raw = "ERROR: unable to write data: [Errno 28] No space left on device"
     e = RuntimeError(raw)
     assert errors.download_reason(e) == "disk-full"
@@ -210,8 +211,8 @@ def test_a_full_disk_is_said_plainly_and_never_counted_as_a_new_problem():
 def test_our_own_download_errors_keep_their_reason_in_any_language(monkeypatch):
     """Their words are translated, the reason patterns are English: a missing FFmpeg
     or a file over the size cap must not count as an unknown failure for a German user."""
-    from soundboard.core import usage
-    from soundboard.online import ytfetch
+    from soundboard.core.reports import usage
+    from soundboard.online.youtube import ytfetch
     from soundboard.sounds import decoding
     monkeypatch.setattr(decoding, "_ffmpeg", lambda: None)
     with pytest.raises(RuntimeError) as got:
@@ -227,7 +228,7 @@ def test_our_own_download_errors_keep_their_reason_in_any_language(monkeypatch):
 def test_a_report_link_never_carries_the_home_folder_in_what_it_said(monkeypatch, tmp_path):
     """The message itself can name a path (a downloader error): it goes in the address
     the browser opens, so it's scrubbed like the details are."""
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setattr(applog.Path, "home", lambda: tmp_path / "Ann")
     p = errors.Problem(f"Couldn't write {tmp_path / 'Ann' / 'Music' / 'x.mp3'}",
                        reportable=True)
@@ -240,7 +241,7 @@ def test_a_drm_track_and_an_unsupported_link_say_why_and_count_as_known():
     protected". That reads as plain words, not "the downloader ran into a problem" with
     a Report button, and both it and a page yt-dlp can't read are counted as what they
     are, not as an unknown failure to look into."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     drm = DownloadError("ERROR: [soundcloud] 718846078: This video is DRM protected")
     p = errors.describe(drm, downloader=True)
     assert p.text == "That track is copy-protected, so it can't be downloaded."
@@ -254,8 +255,8 @@ def test_a_drm_track_and_an_unsupported_link_say_why_and_count_as_known():
 def test_helper_timeout_and_refused_links_count_as_known_reasons(monkeypatch):
     """A lookup helper timeout counts as timeout/helper (not search-other), and refused
     playlists/live streams or stalled downloads keep their reason in any language."""
-    from soundboard.core import usage
-    from soundboard.online import ytfetch, ytworker
+    from soundboard.core.reports import usage
+    from soundboard.online.youtube import ytfetch, ytworker
 
     monkeypatch.setattr(ytworker, "enabled", True)
     monkeypatch.setattr(ytworker, "run", lambda *a, **kw: (_ for _ in ()).throw(TimeoutError()))
@@ -292,7 +293,7 @@ def test_helper_timeout_and_refused_links_count_as_known_reasons(monkeypatch):
     ("ERROR: Tor proxy not found on 127.0.0.1:9050", "proxy"),
 ])
 def test_site_refusals_and_extractor_errors_classify_cleanly(raw, why):
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     e = RuntimeError("shown")
     e.raw = raw
     assert errors.download_reason(e) == why
@@ -345,7 +346,7 @@ def test_a_channels_live_page_while_its_off_air_says_live_streams_cant_be_added(
     to report and was counted as search-other. It's a live-stream link, refused like
     one, here and through the download helper (its DownloadError wraps the class)."""
     from yt_dlp.utils import UserNotLive
-    from soundboard.online import ytdl, ytworker
+    from soundboard.online.youtube import ytdl, ytworker
     if helper:
         err = ytdl._remote(ytworker.RemoteError(
             "yt_dlp.utils.DownloadError", "ERROR: [tiktok:live] x: The channel is not "

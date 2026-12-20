@@ -22,8 +22,8 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScroll
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import usage
-from soundboard.core import errors
+from soundboard.core.reports import usage
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
@@ -254,7 +254,7 @@ class PocketTab(TabOff):
         self.stack.setCurrentWidget(self.have_page)
 
     def _say_version(self, info):
-        from soundboard.core import updates
+        from soundboard.core.upkeep import updates
         if self._offer is not None and not updates.newer(self._offer.version, info.version):
             self._offer = None
         self.version.setText(_("Onion Pocket {version} is installed.",
@@ -274,7 +274,7 @@ class PocketTab(TabOff):
         """Download, install and start Onion Pocket (the newest, or `offer`) on a thread;
         the page follows once it's in. Returns at once."""
         from soundboard.addons import pocketaddon
-        from soundboard.online import netlog
+        from soundboard.online.network import netlog
         btn = btn or self.btn_get
         if busy.is_busy(btn):
             return
@@ -314,8 +314,8 @@ class PocketTab(TabOff):
         """Check for updates; once one is found the button says *Update to X* and a
         click gets it (the running copy is swapped, paired phones stay)."""
         from soundboard.addons import pocketaddon
-        from soundboard.core import updates
-        from soundboard.online import net, netlog
+        from soundboard.core.upkeep import updates
+        from soundboard.online.network import net, netlog
         info, _addon = self._running()
         if info is None or busy.is_busy(self.btn_check):
             return
@@ -360,7 +360,7 @@ class PocketTab(TabOff):
 
     def _report(self):
         from soundboard import __version__
-        from soundboard.core import feedback
+        from soundboard.core.community import feedback
         info, _a = self._running()
         busy.open_url(feedback.problem_url(
             __version__, f"Onion Pocket {info.version}" if info else "Onion Pocket"),

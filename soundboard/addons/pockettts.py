@@ -23,9 +23,10 @@ from pathlib import Path
 
 from soundboard.addons import modules
 from soundboard.addons.modules import ModuleInfo
-from soundboard.core import errors, updates
+from soundboard.core.diagnostics import errors
+from soundboard.core.upkeep import updates
 from soundboard.i18n import _
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds import library
 
 log = logging.getLogger(__name__)
@@ -41,7 +42,7 @@ MODULE_ID = "pocket-tts"
 KIND = "service"
 LOCAL_ENV = "ONIONBOARD_POCKET_TTS_ZIP"
 MAX_SIZE = 200 << 20     # the zip is ~90 MB, almost all model
-FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.net)
+FEATURE = "addons"       # its switch in Settings > Privacy & security (soundboard.online.network.net)
 
 
 @dataclass

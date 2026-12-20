@@ -15,7 +15,7 @@ from PySide6.QtGui import QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (QComboBox, QDialog, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QPushButton, QSlider, QVBoxLayout, QWidget)
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.speech import aipreview
 from soundboard.speech import aivoicelist as avl

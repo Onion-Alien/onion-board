@@ -249,7 +249,7 @@ Rebuilds are incremental: PyInstaller reuses its analysis cache in `build\`.
 `-Clean` starts from scratch (do this for a release, or if a build misbehaves).
 `-NoInstaller` stops after the app folder and skips the Inno Setup compression.
 
-Tor isn't part of the build: the app downloads it when asked (`soundboard\online\torget.py`,
+Tor isn't part of the build: the app downloads it when asked (`soundboard\online\tools\torget.py`,
 which pins the version and SHA-256 and says how to move to a newer Tor; the
 installer's *Private connection (Tor)* box runs `OnionBoard.exe --get-tor`). To try
 Tor mode from source without pressing *Get Tor*, `scripts\buildtools\fetch_tor.py` unpacks the
@@ -361,7 +361,7 @@ Get-Process OnionBoard -ErrorAction SilentlyContinue      # is it running?
   it). The normal log stays as it is; without the variable nothing extra runs. An
   installed copy ignores it unless `ONIONBOARD_DEBUG_FROZEN=1` is set too. Never set it
   for tests, perf runs or release checks (`perf/runner.py` clears it).
-  Code: `soundboard/core/debugrun.py`.
+  Code: `soundboard/core/diagnostics/debugrun.py`.
 - Config: `%APPDATA%\OnionBoard\config.json`, with backups `config.json.1`–`.3`.
 - Decoded-audio cache: `%APPDATA%\OnionBoard\cache\` (safe to delete).
 - A source copy run from inside the temp folder (a throwaway git worktree) uses
@@ -429,7 +429,7 @@ gitleaks, ruff and pytest:
 4. **Publish** a GitHub Release `vX.Y.Z`, not marked pre-release, with three assets:
    - `OnionBoardSetup.exe`, named exactly that. The README's download button links to
      `releases/latest/download/OnionBoardSetup.exe`, and installed copies update from
-     it (`soundboard/core/updates.py` installs it only when GitHub lists its SHA-256, and
+     it (`soundboard/core/upkeep/updates.py` installs it only when GitHub lists its SHA-256, and
      runs it with `/RELAUNCH=1`, see `installer/OnionBoard.iss`).
    - The same file again as `OnionBoardSetup-update.exe` (copy it to that name first:
      `gh release upload` with `#name` doesn't rename the file). *Update now* fetches

@@ -12,7 +12,8 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QMenu, QTreeWidgetItem, QWidget
 
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.clipshelf import Clip
 from soundboard.sounds.library import level_gain

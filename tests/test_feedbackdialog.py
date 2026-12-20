@@ -7,7 +7,8 @@ import pytest
 from usage_flat import name
 
 from soundboard import __version__
-from soundboard.core import feedback, usage
+from soundboard.core.community import feedback
+from soundboard.core.reports import usage
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.dialogs import feedbackdialog
 

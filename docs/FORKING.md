@@ -12,7 +12,7 @@ single count or store request from a test run to find out (see *Check* below).
 
 ## 1. Usage counts
 
-- `soundboard/core/usage.py`: `ENDPOINT` is this project's count server. Set your own, or
+- `soundboard/core/reports/usage.py`: `ENDPOINT` is this project's count server. Set your own, or
   set `ENDPOINT = ""`, which sends nothing at all.
   Only a built exe sends (never a source run), and `ONIONBOARD_NO_STATS=1` turns it off
   on a PC.
@@ -25,13 +25,13 @@ single count or store request from a test run to find out (see *Check* below).
 
 ## 2. The sound store (Store / Community tab)
 
-- `soundboard/online/store.py`: `BASE` is this project's store server (a Cloudflare
+- `soundboard/online/services/store.py`: `BASE` is this project's store server (a Cloudflare
   Worker); its code isn't in this repo. Run your own server and point `BASE` at it, or
   hide the tab. `CONTACT` is our takedown address: use yours.
 
 ## 3. Updates, add-ons, packs and pins
 
-- `soundboard/core/updates.py`: `REPO` decides where *Check for updates* looks and where
+- `soundboard/core/upkeep/updates.py`: `REPO` decides where *Check for updates* looks and where
   the approved yt-dlp pin (`pins/yt-dlp.json`) and the sound-pack catalog
   (`packs/catalog.json`, `soundboard/sounds/packs.py`) are read from. Set it to your
   repo, or your users get our releases over yours.
@@ -42,10 +42,10 @@ single count or store request from a test run to find out (see *Check* below).
 
 ## 4. Contact and feedback links
 
-- `soundboard/core/feedback.py`: `DISCORD_URL` and `FORM_URL` (our Discord and Tally
+- `soundboard/core/community/feedback.py`: `DISCORD_URL` and `FORM_URL` (our Discord and Tally
   form); `ISSUE_URL` here and in `soundboard/ui/kit/dialogs/crashdialog.py`.
 - `soundboard/features/settings/help.py` and `countdialog.py`: links to our website and docs.
-- `soundboard/core/errors.py` keeps links to `github.com/Onion-Alien/` in error text and
+- `soundboard/core/diagnostics/errors.py` keeps links to `github.com/Onion-Alien/` in error text and
   masks every other one: use your own account name there.
 - `.github/FUNDING.yml`, the issue templates and the README's Discord, e-mail and
   download links.

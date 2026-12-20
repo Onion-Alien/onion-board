@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from soundboard.addons import modules
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from soundboard.speech import customvoices, voicecatalog as vc
 from tests.conftest import process_events
 

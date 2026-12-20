@@ -258,7 +258,7 @@ def relaunch_command() -> str:
         exe = Path(sys.executable)
         gui = exe.with_name("pythonw.exe")
         return subprocess.list2cmdline([str(gui if gui.exists() else exe), str(launcher)])
-    from soundboard.core import autostart
+    from soundboard.core.startup import autostart
     return autostart.command(hidden=False)
 
 

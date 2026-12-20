@@ -8,8 +8,9 @@ import types
 
 import pytest
 
-from soundboard.core import applog, usage, usagelog
-from soundboard.core.usageevents import LOG_ERROR, LOG_WARNING, level_of
+from soundboard.core.diagnostics import applog
+from soundboard.core.reports import usage, usagelog
+from soundboard.core.reports.usageevents import LOG_ERROR, LOG_WARNING, level_of
 
 SECRET_PATH = r"D:\Music\Jane Doe\my secret sound.mp3"
 SECRET_NAME = "Jane's Headset"
@@ -307,7 +308,7 @@ def test_events_are_json(counting):
 
 def test_warnings_never_push_a_crash_out_of_a_send():
     """A send and the waiting list are cut at a limit: errors stay, whatever came first."""
-    from soundboard.core.usageevents import event
+    from soundboard.core.reports.usageevents import event
     warnings = [event(LOG_WARNING, logger=f"x{i}") for i in range(usage.MAX_PROBLEMS + 5)]
     kept, _newest = usage._with_reports([*warnings, event("unclean_exit", version="1")],
                                         None, 0.0)
@@ -322,7 +323,7 @@ def test_warnings_never_push_a_crash_out_of_a_send():
 
 
 def test_a_saved_crash_report_survives_a_full_list_of_warnings(tmp_path):
-    from soundboard.core.usageevents import event
+    from soundboard.core.reports.usageevents import event
     folder = tmp_path / applog.REPORTS_DIR
     folder.mkdir()
     (folder / "crash-1.txt").write_text(

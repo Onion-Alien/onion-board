@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushB
 
 from soundboard.features.setup import appsetup
 from engine.mic import profiles
-from soundboard.core import autostart
+from soundboard.core.startup import autostart
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

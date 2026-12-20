@@ -21,7 +21,7 @@ from engine.playback import engine as eng
 from engine.playback.engine import is_virtual as is_virtual_cable
 from engine.playback.engineparts import LITE_BLOCK_S
 from soundboard.i18n import _, ngettext
-from soundboard.core.pollthread import PollThread
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.kit import lite
 from soundboard.ui.window.controller import Controller

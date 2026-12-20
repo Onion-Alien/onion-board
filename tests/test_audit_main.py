@@ -11,9 +11,9 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 from conftest import loose_look, said
 from engine.capture import appaudio
 from engine.playback.engine import SR
-from soundboard.core import autostart
+from soundboard.core.startup import autostart
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.features.setup.guides import chatguide
 from soundboard.ui.kit.layout import responsive
 from soundboard.features.sounds.imports import importcontrol

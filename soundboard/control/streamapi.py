@@ -39,7 +39,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow

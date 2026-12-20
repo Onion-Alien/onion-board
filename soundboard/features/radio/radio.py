@@ -56,8 +56,8 @@ from PySide6.QtCore import QObject, Qt, QThread, QTimer, QUrl, Signal  # noqa: F
 from PySide6.QtMultimedia import QAudioBufferOutput, QAudioFormat, QMediaMetaData, QMediaPlayer  # noqa: F401
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest  # noqa: F401
 from soundboard.sounds import library  # noqa: F401
-from soundboard.online import quality  # noqa: F401
-from soundboard.online import net, netlog  # noqa: F401
+from soundboard.online.network import quality  # noqa: F401
+from soundboard.online.network import net, netlog  # noqa: F401
 from soundboard.i18n import _  # noqa: F401
 from engine.playback.engine import SR  # noqa: F401
 from soundboard.features.radio import radiostation, mapdata, radiodir, radioplayer

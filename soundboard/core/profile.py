@@ -7,7 +7,7 @@ the settings its own way can't touch the real profile (one emptied a whole libra
 cache, and the next real launch decoded every sound again). ONIONBOARD_PROFILE_DIR,
 when set, names the folder outright (any copy, installed or not).
 
-Small on purpose (os, sys, tempfile): main.py's breadcrumb (soundboard.core.bootmark)
+Small on purpose (os, sys, tempfile): main.py's breadcrumb (soundboard.core.startup.bootmark)
 and the splash read it before the sound library is imported."""
 from __future__ import annotations
 

@@ -9,8 +9,8 @@ from PySide6.QtCore import QBuffer, QByteArray, QTimer
 from PySide6.QtGui import QImage
 
 from conftest import process_events
-from soundboard.online import quality
-from soundboard.online import ytdl
+from soundboard.online.network import quality
+from soundboard.online.youtube import ytdl
 from soundboard.features.sounds.youtube import ytsearch
 
 
@@ -129,7 +129,7 @@ def test_a_picture_for_a_search_thats_gone_is_dropped(qapp, server, monkeypatch)
 def test_a_failed_search_is_counted_with_why(qapp, monkeypatch):
     """A web search that failed is counted, with the kind of failure (usage.DL_FAILS)
     read from yt-dlp's own words, never the search or the message."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
 
     def search(*a, **kw):
         raise Exception("ERROR: [youtube] Sign in to confirm you're not a bot")

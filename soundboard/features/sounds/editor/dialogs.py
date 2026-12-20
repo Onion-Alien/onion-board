@@ -19,7 +19,8 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
                                QPushButton, QScrollArea, QSizePolicy, QSlider,
                                QVBoxLayout, QWidget)
 
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from engine.dsp import soundfx, volumeline
 from soundboard.sounds import thumbs
 from soundboard.sounds.library import (MAX_COOLDOWN_S, MAX_DELAY_S, PAD_COLORS,
@@ -37,7 +38,7 @@ from soundboard.features.sounds.editor.editsummary import Summary
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.control.winkeys import Hotkeys
 from soundboard.i18n import _
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.features.sounds.editor.editdialogparts import PIC_H, PIC_W, THUMB  # noqa: F401
 from soundboard.features.sounds.editor.editdialogparts import EditDialogParts
 from soundboard.features.sounds.editor.effectspanel import EffectsPanel

@@ -20,8 +20,8 @@ import soundfile as sf
 
 from conftest import closed_port, process_events
 from fakeproxy import Socks5, no_leaks
-from soundboard.online import net
-from soundboard.core import updates
+from soundboard.online.network import net
+from soundboard.core.upkeep import updates
 from engine.playback.engine import SR
 from test_radio import wav_bytes
 
@@ -148,7 +148,7 @@ def test_add_on_release_check(sites, socks, guard, monkeypatch, app_dir):
 
 
 def test_ytdlp_updater_and_myinstants(sites, socks, guard, monkeypatch, app_dir):
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     # Update now, for real through the proxy / Tor: the approved list, then its wheels
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
@@ -219,7 +219,7 @@ def counter(sites, monkeypatch):
     count server that only the fake proxy / Tor can reach."""
     import sys
 
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     sites.routes["/v2/events"] = (b"", "")
     monkeypatch.setattr(usage, "ENDPOINT", sites.url("counter", "/v2/events"))
     monkeypatch.setattr(sys, "frozen", True, raising=False)
@@ -306,7 +306,7 @@ def test_ai_voice_model_download_goes_through_the_relay(sites, socks, tmp_path):
 # ---------------------------------------------------------------- yt-dlp (the real one)
 
 def test_ytdlp_probes_and_downloads_through_the_proxy(sites, socks, guard, app_dir):
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     sites.routes["/clip.wav"] = (wav_bytes(1.0), "audio/wav")
     url = sites.url("media", "/clip.wav")
     title, _secs = ytdl.probe(url)
@@ -317,7 +317,7 @@ def test_ytdlp_probes_and_downloads_through_the_proxy(sites, socks, guard, app_d
 
 
 def test_ytdlp_search_goes_to_the_proxy_even_when_it_fails(socks, guard, app_dir):
-    from soundboard.online import ytdl
+    from soundboard.online.youtube import ytdl
     with pytest.raises(ytdl.DownloadError):
         ytdl.search("what is love", count=3)        # the fake proxy can't reach YouTube
     assert any("youtube" in h for h in socks.hosts_asked())
@@ -342,8 +342,8 @@ def test_search_thumbnails_through_the_proxy(qapp, sites, socks, monkeypatch):
     from PySide6.QtCore import QBuffer, QByteArray
     from PySide6.QtGui import QImage
 
-    from soundboard.online import quality
-    from soundboard.online import ytdl
+    from soundboard.online.network import quality
+    from soundboard.online.youtube import ytdl
     from soundboard.features.sounds.youtube.ytsearch import ResultRow, SearchResults
     shown = []
     monkeypatch.setattr(ResultRow, "set_thumb", lambda row, pm: shown.append(pm.size().toTuple()))

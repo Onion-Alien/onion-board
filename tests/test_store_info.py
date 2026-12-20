@@ -4,7 +4,7 @@ import time
 from conftest import process_events
 from test_store import FakeStore, _sound, _wait
 
-from soundboard.online import store
+from soundboard.online.services import store
 from soundboard.sounds.library import Config
 from soundboard.ui.kit.visuals.iconshapes import SHAPES
 from soundboard.features.store import storeinfo, storetab

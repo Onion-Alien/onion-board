@@ -16,7 +16,7 @@ from engine.dsp import voicefx
 from engine.dsp.voicefx import layers
 from soundboard import i18n
 from soundboard.i18n import _
-from soundboard.online import aichat
+from soundboard.online.services import aichat
 from engine.dsp.voicefx.builtin.presets import PRESETS
 
 LIMIT = 300          # the description's longest

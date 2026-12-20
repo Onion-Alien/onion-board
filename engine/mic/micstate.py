@@ -12,7 +12,7 @@ import winreg
 from collections.abc import Sequence
 from pathlib import Path
 
-from soundboard.core.pollthread import PollThread
+from soundboard.core.runtime.pollthread import PollThread
 from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_SFX, EAPO_CLSIDS, EAPO_KEY,
                                 EAPO_NONE, EFFECT_SET, EFFECT_SET_NOW, ENDPOINTS_KEY,
                                 ENDPOINT_SLOTS, FX, NAME_DESC, NAME_ENUM, NAME_IFACE, OUR_SLOTS,

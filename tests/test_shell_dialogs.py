@@ -201,7 +201,7 @@ def test_too_small_closes_settings_and_the_mini_player_grows_for_them(qapp, win)
 
 
 def test_a_crash_report_open_over_a_dialog_outlives_it(qapp, win):
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     from soundboard.ui.kit.dialogs.crashdialog import CrashDialog
     dlg = win.setctl.open_settings()
     kept = CrashDialog(applog.Report(title="E: x", text="t"), None, dlg)
@@ -232,7 +232,7 @@ def test_the_rail_keeps_up_with_the_tabs(qapp, win, monkeypatch):
     highlight colour change, a tab switched off / on / swapped, offline mode, Ctrl+Tab."""
     from PySide6.QtTest import QTest
 
-    from soundboard.online import net
+    from soundboard.online.network import net
     tabs, rail = win.tabs, win.rail
     win.show()
 

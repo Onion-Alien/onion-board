@@ -21,7 +21,8 @@ from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QDialog, QFr
 
 from engine.dsp import liveknobs
 from soundboard.features.effects import mypresets
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from engine.dsp import voicefx
 from soundboard.ui.bun import bunskits

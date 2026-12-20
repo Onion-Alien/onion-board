@@ -167,7 +167,7 @@ def test_release_says_how_much_ram_came_back(qapp):
 
 def test_ram_is_task_managers_number_not_the_shared_dlls(qapp):
     import sys
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     if sys.platform != "win32":
         assert hangwatch.private_working_set() is None
         return
@@ -356,7 +356,7 @@ def test_it_opens_while_windows_has_no_screen(window, qapp, monkeypatch):  # noq
 
 
 def test_debug_run_shows_what_uses_cpu_and_ram(window, qapp, monkeypatch):  # noqa: F811
-    from soundboard.core import debugrun
+    from soundboard.core.diagnostics import debugrun
     monkeypatch.setattr(debugrun, "ON", True)
     window.resourcectl._monitor = None   # (built again: the details are made on build)
     window.show()

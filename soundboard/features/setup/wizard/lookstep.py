@@ -9,10 +9,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                                QPushButton, QVBoxLayout, QWidget)
 
-from soundboard.core import autostart
+from soundboard.core.startup import autostart
 from engine.playback import engine as eng
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels import panel
 from soundboard.ui.bun.bunnywidget import BunnyWidget
@@ -208,7 +208,7 @@ class LookStep(WizardStep):
         self.chk_discord.clicked.connect(lambda: setattr(self, "_discord_touched", True))
         # the internet: Low data mode and Offline mode, as on Settings > Privacy and
         # Data (both applied at once)
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         card, cl = self._switch_card(_("Internet"), "browser",
                                      _("On a hotspot, a capped plan or no internet?"))
         self.chk_low_data = QCheckBox(_("Use less data"))
@@ -257,12 +257,12 @@ class LookStep(WizardStep):
 
     def _set_low_data(self, on: bool):
         """Use less data: every Data & quality choice at its lightest, or back."""
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         self.win.set_option("data", quality.change(**(quality.LOW if on else quality.NORMAL)))
 
     def _set_offline(self, on: bool):
         """Offline mode, at once (the window follows: net.on_change)."""
-        from soundboard.online import net
+        from soundboard.online.network import net
         cfg = self.win.cfg
         self.win.set_option("net_offline", on)
         net.configure_features(cfg.net_off, cfg.net_offline)
@@ -271,7 +271,7 @@ class LookStep(WizardStep):
     def _offline_tabs(self):
         """In Offline mode the tabs that only work online can't be ticked (as in
         Settings), and Use less data has nothing to save."""
-        from soundboard.online import net
+        from soundboard.online.network import net
         offline = net.offline()
         for key, chk in self.tab_buttons.items():
             needs = self.win.tabctl.needs_online(key)

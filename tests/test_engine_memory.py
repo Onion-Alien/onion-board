@@ -5,7 +5,7 @@ import weakref
 
 import numpy as np
 
-from soundboard.core import uigc
+from soundboard.core.runtime import uigc
 from engine.playback import nativeengine
 from engine.playback.engine import SR, Engine
 from tests.test_engine import FakeStream

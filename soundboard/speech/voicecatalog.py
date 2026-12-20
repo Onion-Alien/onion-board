@@ -35,7 +35,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 from soundboard.sounds import library
 
 log = logging.getLogger(__name__)

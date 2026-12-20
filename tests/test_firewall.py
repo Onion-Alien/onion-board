@@ -1,11 +1,11 @@
-"""soundboard.online.firewall: the admin copy that adds a remote add-on's firewall rule, so
+"""soundboard.online.network.firewall: the admin copy that adds a remote add-on's firewall rule, so
 Windows' prompt names Onion Board. Nothing here runs netsh or asks for admin."""
 import subprocess
 import sys
 
 import pytest
 
-from soundboard.online import firewall
+from soundboard.online.network import firewall
 from soundboard.win import systools
 
 NETSH = systools.tool("netsh")   # Windows' own, by its full path

@@ -24,9 +24,9 @@ from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QDialog, QFrame, QGridL
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.voices import savedvoices
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard import i18n
 from engine.dsp import voicefx
 from engine.dsp.voicefx import layers as fxlayers

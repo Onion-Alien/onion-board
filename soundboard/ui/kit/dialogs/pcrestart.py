@@ -10,7 +10,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, Signal
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.ui.kit import worker
 from soundboard.win import systools
 

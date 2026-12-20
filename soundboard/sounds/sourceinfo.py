@@ -153,7 +153,7 @@ def clean(v) -> dict:
 def shown(meta) -> dict:
     """What the pad menu and Edit show for a sound: its cleaned source, or {} while
     Settings > Data & quality > Remember where it came from is off (kept, not shown)."""
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     return clean(meta.source) if quality.current.keep_source else {}
 
 
@@ -201,7 +201,7 @@ def keep(audio: str | Path, src: dict) -> None:
     """Put where it came from in the tags of `audio`, a file of ours, or in a text file
     next to it while Keep it inside the sound file is off; nothing while Remember where
     it came from is off. Best effort: the sound keeps it too. Off the UI thread."""
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     if not src or not quality.current.keep_source:
         return
     if not quality.current.info_in_file:
@@ -236,7 +236,7 @@ def write_sidecar(audio: str | Path, src: dict) -> None:
 def from_file(audio: str | Path) -> dict:
     """What a file being added says about where it came from (it was a download here, or on
     a friend's board), or {}; also while Remember where it came from is off."""
-    from soundboard.online import quality
+    from soundboard.online.network import quality
     return clean(origintag.read(audio)) if quality.current.keep_source else {}
 
 

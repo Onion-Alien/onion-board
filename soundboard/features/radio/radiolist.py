@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QHBoxLayout, QLa
 
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
-from soundboard.online.quality import _Shown as _ShownTable
+from soundboard.online.network.quality import _Shown as _ShownTable
 from soundboard.features.radio.radio import Station
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import Flow as _Flow

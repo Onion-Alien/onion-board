@@ -13,7 +13,8 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QCheckBox, QDialog
                                QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLineEdit,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.speech import customvoices
 from soundboard.ui.kit import busy

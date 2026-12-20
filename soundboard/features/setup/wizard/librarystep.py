@@ -45,7 +45,7 @@ class LibraryStep(WizardStep):
     """SetupWizard's sound library page and its choices."""
 
     def _page_library(self) -> QWidget:
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         p = QWidget()
         v = QVBoxLayout(p)
         v.addLayout(_header(_("Your sound library"),
@@ -98,7 +98,7 @@ class LibraryStep(WizardStep):
     def _library_card(self) -> QFrame:
         """Behind the pill: the Sound quality, the copy-or-link switch and the space
         limit."""
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         card, cl = _card(14, 8, roomy=False)
         self.library_card = card
         cl.addWidget(_section(_("Sound quality")))
@@ -138,7 +138,7 @@ class LibraryStep(WizardStep):
 
     # ------------------------------------------------------------------ choices
     def _apply_library(self, sound_quality: str, copy: bool):
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         if quality.current.sound_quality != sound_quality:
             self.win.set_option("data", quality.change(**quality.quality_fields(sound_quality)))
         if self.win.cfg.copy_local_sounds != copy:
@@ -146,7 +146,7 @@ class LibraryStep(WizardStep):
         self._sync_library()
 
     def _pick_library(self, key: str):
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         self._apply_library(*quality.LIBRARY_PRESETS[key])
 
     def _pick_quality(self, key: str):
@@ -154,7 +154,7 @@ class LibraryStep(WizardStep):
             self._apply_library(key, self.win.cfg.copy_local_sounds)
 
     def _pick_copy(self, on: bool):
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         if not self._library_syncing:
             self._apply_library(quality.current.sound_quality, on)
 
@@ -166,7 +166,7 @@ class LibraryStep(WizardStep):
     def _sync_library(self):
         """The page shows the settings as they are: the preset they make ticked (none, and
         Choose myself open, for their own mix), the quality, the switch and the words."""
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         self._library_syncing = True
         try:
             q, copy = quality.current.sound_quality, self.win.cfg.copy_local_sounds

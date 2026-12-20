@@ -1,4 +1,4 @@
-"""Bump soundboard/online/torget.py to the newest stable Tor Expert Bundle on
+"""Bump soundboard/online/tools/torget.py to the newest stable Tor Expert Bundle on
 dist.torproject.org, once its signature checks out against the Tor Browser
 developers' key named in torget.py's docstring and its tor.exe bootstraps a real
 connection to the Tor network. See common.py.
@@ -125,7 +125,7 @@ def main() -> int:
     common.open_pr(
         "tor", new, [SRC], f"Tor: pin the Expert Bundle to {new}",
         f"Weekly pin bump: Tor Expert Bundle {current} -> {new} "
-        f"(`soundboard/online/torget.py`).\n\n"
+        f"(`soundboard/online/tools/torget.py`).\n\n"
         f"- `{tarball}.asc` is a good signature by the key in torget.py's docstring "
         f"(`{fpr}`).\n- SHA-256 `{digest}`, {len(data):,} bytes.\n"
         "- Smoke test: on a Windows runner its tor.exe bootstrapped to 100%.\n\n"

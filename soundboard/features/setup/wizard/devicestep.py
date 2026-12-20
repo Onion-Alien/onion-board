@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFrame, QGridLayout, QHB
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
 from engine.playback import engine as eng
-from soundboard.core import feedback
+from soundboard.core.community import feedback
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.failreport import FailReport, mode_of
 from soundboard.ui.bun.bunnywidget import BunnyWidget

@@ -14,7 +14,7 @@ def test_a_pin_edited_on_windows_is_committed_with_lf(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(SCRIPTS))
     open_pr = importlib.import_module("open_pr")
     common = open_pr.common
-    rel = "soundboard/online/torget.py"
+    rel = "soundboard/online/tools/torget.py"
     root, bundle = tmp_path / "repo", tmp_path / "out" / "tor"
     for folder in (root, bundle / "files"):
         (folder / rel).parent.mkdir(parents=True)

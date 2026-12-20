@@ -15,11 +15,11 @@ from pathlib import Path
 # driver threads and ~30 MB each, never freed; the globe is gone and windows draw
 # the ordinary way again.)
 from soundboard import __version__
-from soundboard.core import applog
+from soundboard.core.diagnostics import applog
 from soundboard.sounds.paths import APP_DIR, OLD_APP_DIR
-from soundboard.core.singleinstance import (bring_to_front, claim_single_instance,
-                                            comes_to_front, listen_for_second_launch,
-                                            stay_behind)
+from soundboard.core.startup.singleinstance import (bring_to_front, claim_single_instance,
+                                                    comes_to_front, listen_for_second_launch,
+                                                    stay_behind)
 
 
 def migrate_from_soundboard() -> None:
@@ -148,7 +148,7 @@ def restart_cmdline(argv: list[str], frozen: bool) -> str:
     """What Windows starts the app again with after an installer closed it: the same
     arguments, minus the one-off ones (as in MainWindow.restart_app), and with the
     window shown: it was most likely open, and coming back hidden looks like it's gone."""
-    from soundboard.core.autostart import TRAY_ARG
+    from soundboard.core.startup.autostart import TRAY_ARG
     args = list(argv[1:] if frozen else argv)
     if not frozen and args:   # python main.py: the script by full path, any cwd works
         args[0] = os.path.abspath(args[0])
@@ -262,7 +262,7 @@ def clean_temp_leftovers(now: float | None = None) -> int:
 def packs_dedupe():
     """Free packs an older version stored twice (backup.drop_duplicate_packs), off the
     UI thread."""
-    from soundboard.core import backup
+    from soundboard.core.userdata import backup
     try:
         backup.drop_duplicate_packs()
     except Exception:  # noqa: BLE001 - tidying up must never hurt the running app
@@ -283,7 +283,8 @@ def start_ytdlp_check(cfg):
     the app's own FFmpeg and Tor brought to the versions this release names."""
     import threading
 
-    from soundboard.online import netlog, ytdl
+    from soundboard.online.network import netlog
+    from soundboard.online.youtube import ytdl
     netlog.cause(ytdl.UPDATE_FEATURE, "Automatic daily check for a newer downloader "
                                       "(yt-dlp), after start-up")
     threading.Thread(target=ytdl.auto_update, args=(cfg.ytdlp_auto,), daemon=True,
@@ -296,7 +297,8 @@ def helpers_follow_app():
     version of itself is replaced by the one this version names (pinned and checked
     against its SHA-256, so it's as safe as the app update itself). Tor waits while
     Connection is set to Tor (it's carrying the app's traffic); Update Tor does it."""
-    from soundboard.online import ffmpegget, net, netlog, tor, torget
+    from soundboard.online.tools import ffmpegget, torget
+    from soundboard.online.network import net, netlog, tor
     try:
         netlog.cause(ffmpegget.FEATURE, "FFmpeg follows the app update (its own copy)")
         h = ffmpegget.update_own()
@@ -338,7 +340,7 @@ def selftest() -> int:
     from soundboard.features.radio import radio  # noqa: F401
     theme.app_icon()
     QMediaPlayer()   # loads the FFmpeg multimedia plugin
-    from soundboard.online import jsengine  # YouTube's player challenge (build.ps1 bundles it)
+    from soundboard.online.youtube import jsengine  # YouTube's player challenge (build.ps1 bundles it)
     if getattr(sys, "frozen", False) and jsengine.bundled() is None:
         print("FAIL: the bundled QuickJS (qjs.exe) is missing or won't start",
               file=sys.stderr)
@@ -354,13 +356,14 @@ def selftest() -> int:
 
 def get_tor() -> int:
     """`OnionBoard.exe --get-tor`: the installer's "Private connection (Tor)" box.
-    Downloads Tor into %APPDATA%\\OnionBoard\\tor\\bin (soundboard.online.torget, the same
+    Downloads Tor into %APPDATA%\\OnionBoard\\tor\\bin (soundboard.online.tools.torget, the same
     routine as Settings' Get Tor button) the way the saved Connection setting says, so
     a proxy set there is used. No window. Returns 0 when Tor is there (already, or
     now), 1 if it couldn't be got."""
     applog.setup(APP_DIR)
     from soundboard.sounds import library
-    from soundboard.online import net, tor, torget
+    from soundboard.online.network import net, tor
+    from soundboard.online.tools import torget
     if torget.installed():
         return 0
     cfg = library.Config.load()
@@ -382,11 +385,11 @@ def install_addon(module_id: str) -> int:
     """`OnionBoard.exe --install-addon live-voice`: the installer's live voice box. Runs
     the add-on's install (soundboard.addons.modules.install, the same as the Voice tab's
     Install button), getting a Python for it first when the PC has no good one
-    (soundboard.online.pyget), the way the saved Connection setting says. No window. Returns
+    (soundboard.online.tools.pyget), the way the saved Connection setting says. No window. Returns
     0 when it's set up (already, or now), 1 if it couldn't be."""
     applog.setup(APP_DIR)
     from soundboard.sounds import library
-    from soundboard.online import net, tor
+    from soundboard.online.network import net, tor
     from soundboard.addons import modules
     info = modules.find(module_id)
     if info is None or info.error:
@@ -470,8 +473,8 @@ def set_usage_count(on: bool, heard: str = "") -> int:
         return 1
     if not on and "usage_stats" not in cfg.net_off:   # on until now: say so once
         try:
-            from soundboard.online import net
-            from soundboard.core import usage
+            from soundboard.online.network import net
+            from soundboard.core.reports import usage
             net.configure_from(cfg)
             if net.mode() != net.TOR:   # Tor isn't running: don't start it
                 log.info("--usage-count off: opt-out %s",
@@ -483,8 +486,8 @@ def set_usage_count(on: bool, heard: str = "") -> int:
         cfg.stats_heard = heard[:200]
     if on:   # a new install: one `installed` count (usage.installed; nothing for an update)
         try:
-            from soundboard.online import net
-            from soundboard.core import usage
+            from soundboard.online.network import net
+            from soundboard.core.reports import usage
             net.configure_from(cfg)
             log.info("--usage-count on: installed %s",
                      "sent" if usage.installed(cfg) else "not sent")
@@ -506,8 +509,8 @@ def uninstall_count() -> int:
     try:
         applog.setup(APP_DIR)
         from soundboard.sounds import library
-        from soundboard.core import usage
-        from soundboard.online import net
+        from soundboard.core.reports import usage
+        from soundboard.online.network import net
         cfg = library.Config.load()
         if not cfg.stats_id:   # never counted (switched off, or from before the count)
             return 0
@@ -602,7 +605,7 @@ def ui_scale_startup(app_dir: Path) -> int:
     """Size the whole interface by config.json's `ui_scale` (Settings > Appearance >
     Interface size): earlystart.interface_size, which also runs before the early
     loading screen's QApplication."""
-    from soundboard.core import earlystart
+    from soundboard.core.startup import earlystart
     pct = earlystart.interface_size(app_dir)
     log.info("interface size: %d%%", pct)
     return pct
@@ -662,7 +665,7 @@ def quit_running() -> int:
     try:
         applog.setup(APP_DIR)
         from PySide6.QtCore import QCoreApplication
-        from soundboard.core import singleinstance
+        from soundboard.core.startup import singleinstance
         _app = QCoreApplication.instance() or QCoreApplication(sys.argv)  # noqa: F841
         closed = singleinstance.ask_running_to_quit()
         log.info("--quit-running: %s", "none running" if closed else "still running")
@@ -702,18 +705,21 @@ def main():
     for flag, run in ONE_OFF_COMMANDS.items():   # first match wins, in this order
         if flag in sys.argv:
             sys.exit(run(sys.argv[sys.argv.index(flag) + 1:]))
-    from soundboard.core import bootmark, earlystart, exitwatch, threadnames, usagelog
+    from soundboard.core.startup import bootmark, earlystart
+    from soundboard.core.diagnostics import exitwatch
+    from soundboard.core.runtime import threadnames
+    from soundboard.core.reports import usagelog
     bootmark.stage("setup")   # how far a start that dies got (bootmark.py)
     threadnames.install()   # first: every thread after this has its name in Windows too
     migrate_from_soundboard()
     last_run = earlystart.last_run   # main.py's early loading screen read it, then armed
     if last_run is None:
         last_run = exitwatch.read_last(APP_DIR)   # the last run's black box, before arming wipes it
-    from soundboard.core import usagereports
+    from soundboard.core.reports import usagereports
     usagereports.set_last_run(last_run[0])   # its unsent reports are counted as its own
     log_path = applog.setup(APP_DIR)
     applog.install_hooks(log_path, __version__)
-    from soundboard.core import debugrun
+    from soundboard.core.diagnostics import debugrun
     debugrun.setup(APP_DIR)   # ONIONBOARD_DEBUG=1 only: its own log, at DEBUG
     usagelog.install()   # warnings and errors, for the usage count
     if earlystart.last_run is None:
@@ -723,7 +729,7 @@ def main():
         for msg in MIGRATION_ERRORS:
             log.error("%s", msg)
     tune_runtime_for_audio()
-    from soundboard.online import ytworker
+    from soundboard.online.youtube import ytworker
     ytworker.enabled = True   # web searches and downloads off the audio's GIL
     from engine.dsp import renderworker
     renderworker.enabled = True   # slow effects renders (an AI voice) too
@@ -743,7 +749,7 @@ def main():
     made = QApplication.instance()   # by main.py, for the early loading screen
     app = made if isinstance(made, QApplication) else QApplication(sys.argv)
     bootmark.stage("qt")
-    from soundboard.core import uigc
+    from soundboard.core.runtime import uigc
     uigc.from_start(app)   # garbage collection on this thread only, from now on
     if i18n.is_rtl():   # Arabic: the whole app mirrored, add-on tabs included
         from PySide6.QtCore import Qt as _Qt
@@ -783,13 +789,13 @@ def main():
     holder = {}
     server = listen_for_second_launch(app, lambda: holder.get("w"))
     app.instance_server = server   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
-    from soundboard.core.autostart import TRAY_ARG
+    from soundboard.core.startup.autostart import TRAY_ARG
     from soundboard.ui.bun import splash
     # a cold start can take seconds: show Bun meanwhile (from main.py, he's up already)
     if TRAY_ARG not in sys.argv and not earlystart.shown():
         bootmark.watch_stall(APP_DIR)   # a slow one writes down where it waited
         splash.show()
-    from soundboard.online import ffmpegget
+    from soundboard.online.tools import ffmpegget
     ffmpegget.start_check()   # meanwhile: is FFmpeg there and does it start? (never waited on)
     from soundboard.ui.kit.wheelguard import AppStyle
     app.setStyle(AppStyle("Fusion"))   # also: the wheel never changes a dropdown or tab
@@ -801,10 +807,10 @@ def main():
     from soundboard.ui.kit.appearance import theme
     app.setWindowIcon(theme.app_icon())   # every window, and the taskbar button
 
-    from soundboard.core import reset
+    from soundboard.core.userdata import reset
     reset_note = reset.run_pending()   # a reset / restore asked for: before the settings load
     import time as _time
-    from soundboard.core import usageevents
+    from soundboard.core.reports import usageevents
     # how long each part of the start took, sent with run.ready (usage.ready)
     took = {"boot_s": usageevents.since_start()}
     at = _time.monotonic()
@@ -841,7 +847,8 @@ def main():
         toast.prewarm(w)   # the first notice (a pad press says what's playing), on this thread
     except Exception:  # noqa: BLE001 - a warm-up that fails just means the old cost
         log.debug("notice warm-up skipped", exc_info=True)
-    from soundboard.core import updates, usage
+    from soundboard.core.upkeep import updates
+    from soundboard.core.reports import usage
     unclean = usage.mark_running(APP_DIR)   # the last run ended without closing itself?
     usage.started(w.cfg)   # this launch, and updated/<from>-to-<to> after an update
     if splash.rare():   # a rare loading screen came up (Golden Bun and the rest)
@@ -935,7 +942,7 @@ def main():
     elif not w.cfg.setup_done:   # first launch: the setup wizard
         QTimer.singleShot(400, w.run_setup)
     if unclean and RESTARTED_ARG in sys.argv:   # Windows started it again after a crash
-        from soundboard.core import usage
+        from soundboard.core.reports import usage
         usage.used("crash-restarted")
         QTimer.singleShot(900, lambda: w.toast(
             _("Onion Board closed unexpectedly, so it started again."), "warn"))
@@ -977,10 +984,10 @@ def main():
     problem_send.setInterval(60_000)
     problem_send.timeout.connect(w.send_usage)
     applog.on_problem(lambda _rep: problem_send.isActive() or problem_send.start())
-    from soundboard.core.hangwatch import HangWatch
+    from soundboard.core.diagnostics.hangwatch import HangWatch
     # a frozen window gets its stack logged
     app.hangwatch = HangWatch(parent=app)   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
-    from soundboard.core.uigc import UiCollector
+    from soundboard.core.runtime.uigc import UiCollector
     # garbage collection on this thread only
     app.collector = UiCollector(parent=app, quiet=w.engine.quiet)   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
     code = app.exec()

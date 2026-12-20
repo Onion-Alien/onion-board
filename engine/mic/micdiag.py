@@ -5,7 +5,7 @@ The admin step (`--direct-mic install`, Windows' prompt or the mic helper) write
 goes to REPORT, beside the admin logs, started afresh each step: every log line with its
 time, the mic's effect settings at each stage, and on a failure what can only be seen as
 admin (Code Integrity, audiodg's loaded files). `snapshot()` is the part anyone can read,
-for when no admin step ran. What the app does with it: soundboard/online/micreport.py.
+for when no admin step ran. What the app does with it: soundboard/online/services/micreport.py.
 
 Everything here is a look: it never changes anything, and never fails the step.
 Audio callbacks never come near it."""

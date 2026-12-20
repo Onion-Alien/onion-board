@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from soundboard.core import bootmark, earlystart
+from soundboard.core.startup import bootmark, earlystart
 
 
 @pytest.fixture(autouse=True)
@@ -191,7 +191,7 @@ def test_the_check_comes_before_anything_a_half_copied_install_can_fail(monkeypa
     monkeypatch.setattr(sys, "executable", str(tmp_path / "OnionBoard.exe"))
     monkeypatch.setattr(sys, "argv", ["OnionBoard.exe"])
     import soundboard
-    monkeypatch.setitem(sys.modules, "soundboard.core.bootmark", None)   # importing it fails
+    monkeypatch.setitem(sys.modules, "soundboard.core.startup.bootmark", None)   # importing it fails
     monkeypatch.delattr(soundboard, "bootmark", raising=False)
     (tmp_path / bootmark.INSTALLING).write_text("setup", encoding="utf-8")
     main_py = str(Path(__file__).resolve().parent.parent / "main.py")
@@ -206,7 +206,7 @@ def test_installmark_needs_nothing_but_os_sys_and_time():
     import ast
     from pathlib import Path
 
-    from soundboard.core import installmark
+    from soundboard.core.upkeep import installmark
     tree = ast.parse(Path(installmark.__file__).read_text(encoding="utf-8"))
     names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)
              for a in n.names}

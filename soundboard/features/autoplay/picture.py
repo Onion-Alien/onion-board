@@ -12,9 +12,9 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QLabel
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds import library, thumbs
 from soundboard.features.autoplay.model import clean_pic
 from soundboard.ui.kit import busy, toast

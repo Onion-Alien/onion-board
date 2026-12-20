@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.addons.modules import ModuleInfo
 from soundboard.speech.customvoices import VoiceSet
 from soundboard.speech.service import ServiceHost
@@ -46,7 +46,7 @@ def speech_model_dirs() -> list[Path]:
     """The speech recognition models the live voice downloaded: faster-whisper's own
     (core.backup.SPEECH_MODELS), in the Hugging Face cache. Only those folders, never
     the rest of the cache (other programs share it)."""
-    from soundboard.core.backup import SPEECH_MODELS
+    from soundboard.core.userdata.backup import SPEECH_MODELS
     hub = os.environ.get("HF_HUB_CACHE") or os.path.join(
         os.environ.get("HF_HOME") or os.path.join(Path.home(), ".cache", "huggingface"),
         "hub")
@@ -219,7 +219,7 @@ class SpeechController:
                    replace: bool | None = None):
         """`replace`: mute your real voice (None: the mute_real_voice setting)."""
         self.stop_live()
-        from soundboard.online import netlog
+        from soundboard.online.network import netlog
         netlog.cause("voices", f"You started live voice ({module.name}): it may fetch "
                                "its speech model")
         holder: list[ServiceHost] = []

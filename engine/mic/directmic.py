@@ -496,7 +496,7 @@ def raised_why(log_path: Path | None = None) -> tuple[str, str, str]:
         what = RAISED_KIND.get(name, "other")
     _count_raised(kind.group(1) if kind else "", lines)
     if err == "err-other" and m:   # a number RAISED_ERR doesn't list: the number itself
-        from soundboard.core import usage
+        from soundboard.core.reports import usage
         usage.failed("mic-code-1", f"err-{m.group(1)}")
     return where, what, err
 
@@ -504,7 +504,7 @@ def raised_why(log_path: Path | None = None) -> tuple[str, str, str]:
 def _count_raised(name: str, lines: list[str]):
     """Count the admin step's exception as its type and the deepest of our own lines in
     its traceback (usage.warned_at: never the message, a path or a mic)."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     ours = usage._ours("\n".join(lines))
     usage.warned_at(name, ours[-1] if ours else "")
 
@@ -574,7 +574,7 @@ def install_on(guid: str | None, *, clean: bool = False,
     import time
     began = time.monotonic()
     err = _install_on(guid, clean=clean, ask_windows=ask_windows, force=force)
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     usage.timed("mic-setup", time.monotonic() - began, ok="yes" if err is None else
                 getattr(err, "kind", "other"), how="reinstall" if clean else "install")
     return err
@@ -611,7 +611,7 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         return Failure(_CODE_TEXT[code]() + f" (code {code})", f"code-{code}")
     if code:
         if code not in FAIL_CODES:   # "code-other" alone can't tell a crash from a refusal
-            from soundboard.core import usage
+            from soundboard.core.reports import usage
             usage.failed("mic-code", f"exit-{code & 0xFFFFFFFF}")
         return Failure(_("Installing failed (code {code}). The log is in {folder}.",
                          code=code, folder=data_dir().parent),

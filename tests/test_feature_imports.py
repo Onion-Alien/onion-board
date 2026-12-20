@@ -79,41 +79,41 @@ def test_shared_widgets_are_independent_of_features_and_shell():
 # engine is meant to stand on its own, so hand it what it needs instead of adding a line.
 ENGINE_STILL_IMPORTS = {
     "engine/capture/appaudio.py": {
-        "soundboard.core.applog", "soundboard.core.errors", "soundboard.i18n"},
+        "soundboard.core.diagnostics.applog", "soundboard.core.diagnostics.errors", "soundboard.i18n"},
     "engine/capture/recorder.py": {"soundboard.sounds.library"},
     "engine/capture/replay.py": {"soundboard.sounds.library"},
     "engine/dsp/renderworker.py": {
-        "soundboard.core.errors", "soundboard.core.helperexe", "soundboard.sounds.library"},
+        "soundboard.core.diagnostics.errors", "soundboard.core.runtime.helperexe", "soundboard.sounds.library"},
     "engine/dsp/soundfx.py": {"soundboard.speech.soundvoice"},
-    "engine/dsp/voicefx/__init__.py": {"soundboard.core.errors", "soundboard.i18n"},
+    "engine/dsp/voicefx/__init__.py": {"soundboard.core.diagnostics.errors", "soundboard.i18n"},
     "engine/dsp/voicefx/backdrop.py": {"soundboard.core.assets"},
     "engine/dsp/voicefx/builtin/texts.py": {"soundboard.i18n"},
     "engine/dsp/voicefx/critters.py": {
-        "soundboard.core.errors", "soundboard.online.net", "soundboard.sounds.paths"},
+        "soundboard.core.diagnostics.errors", "soundboard.online.network.net", "soundboard.sounds.paths"},
     "engine/dsp/voicefx/deepfilter.py": {
-        "soundboard.core.updates", "soundboard.i18n", "soundboard.sounds.library"},
-    "engine/dsp/voicefx/linehelper.py": {"soundboard.core.errors", "soundboard.core.helperexe"},
+        "soundboard.core.upkeep.updates", "soundboard.i18n", "soundboard.sounds.library"},
+    "engine/dsp/voicefx/linehelper.py": {"soundboard.core.diagnostics.errors", "soundboard.core.runtime.helperexe"},
     "engine/mic/cableremove.py": {"soundboard.i18n", "soundboard.sounds.library"},
     "engine/mic/destination.py": {"soundboard.i18n"},
-    "engine/mic/directmic.py": {"soundboard.core.usage", "soundboard.i18n"},
+    "engine/mic/directmic.py": {"soundboard.core.reports.usage", "soundboard.i18n"},
     "engine/mic/micadmin.py": {"soundboard.win.systools"},
     "engine/mic/micdiag.py": {"soundboard", "soundboard.win.systools"},
     "engine/mic/michelper.py": {"soundboard.win.systools"},
     "engine/mic/micring.py": {"soundboard.i18n"},
-    "engine/mic/micstate.py": {"soundboard.core.pollthread"},
+    "engine/mic/micstate.py": {"soundboard.core.runtime.pollthread"},
     "engine/mic/profiles.py": {"soundboard.i18n"},
-    "engine/mic/voicesdk.py": {"soundboard.core.threadnames", "soundboard.i18n"},
-    "engine/playback/devicelist.py": {"soundboard.core.pollthread"},
-    "engine/playback/engine.py": {"soundboard.core.debugrun", "soundboard.core.pollthread"},
-    "engine/playback/enginebus.py": {"soundboard.core.errors"},
+    "engine/mic/voicesdk.py": {"soundboard.core.runtime.threadnames", "soundboard.i18n"},
+    "engine/playback/devicelist.py": {"soundboard.core.runtime.pollthread"},
+    "engine/playback/engine.py": {"soundboard.core.diagnostics.debugrun", "soundboard.core.runtime.pollthread"},
+    "engine/playback/enginebus.py": {"soundboard.core.diagnostics.errors"},
     "engine/playback/enginedevices.py": {
-        "soundboard.core.bootmark", "soundboard.core.errors", "soundboard.i18n"},
+        "soundboard.core.startup.bootmark", "soundboard.core.diagnostics.errors", "soundboard.i18n"},
     "engine/playback/engineparts.py": {
-        "soundboard.core.debugrun", "soundboard.core.pollthread"},
-    "engine/playback/mapped.py": {"soundboard.core.pollthread"},
+        "soundboard.core.diagnostics.debugrun", "soundboard.core.runtime.pollthread"},
+    "engine/playback/mapped.py": {"soundboard.core.runtime.pollthread"},
     "engine/playback/sharestore.py": {"soundboard.sounds.library", "soundboard.sounds.paths"},
     "engine/playback/soundcache.py": {
-        "soundboard.core.pollthread", "soundboard.sounds.library"},
+        "soundboard.core.runtime.pollthread", "soundboard.sounds.library"},
     "engine/sim/codecsim.py": {"soundboard.sounds.library"},
 }
 

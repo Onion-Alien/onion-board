@@ -9,7 +9,8 @@ import html
 
 from PySide6.QtWidgets import QWidget
 
-from soundboard.core import langnames, usage
+from soundboard.core import langnames
+from soundboard.core.reports import usage
 from engine.dsp import voicefx
 from soundboard.speech import spoken
 from soundboard.speech import aivoice

@@ -2,7 +2,7 @@
 Try again, no "close the app" advice, no Report. One that may work next time keeps them."""
 from conftest import process_events
 
-from soundboard.online import ytdl
+from soundboard.online.youtube import ytdl
 from soundboard.features.sounds.youtube.ytsearch import SearchResults
 
 URL = "https://soundcloud.com/someone/a-track"

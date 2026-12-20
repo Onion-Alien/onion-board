@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QFrame, QLabel, QPushBut
                                QWidget)
 
 from conftest import process_events
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.features.settings.settings import SettingsDialog, ThemeCard
 from soundboard.ui.kit import busy
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
@@ -159,7 +159,7 @@ def size_settings(win, qapp, d, width, height):
 def test_the_cog_builds_only_the_page_it_opens_and_the_rest_when_shown(window):  # noqa: F811
     """Building all twelve pages under the app's style sheet took a second or two on
     every click of the cog: the window builds the others when they're first picked."""
-    from soundboard.online import net
+    from soundboard.online.network import net
     net.configure_features(["app_update"], False)   # its button is on a page built later
     with windows_shown() as shown:
         d = SettingsDialog(window, "audio", lazy=True)
@@ -229,7 +229,7 @@ def test_the_device_boxes_are_filled_again_only_when_the_devices_change(window):
 
 def test_feedback_and_problem_buttons_only_open_the_browser(window, monkeypatch):  # noqa: F811
     from soundboard import __version__
-    from soundboard.core import feedback
+    from soundboard.core.community import feedback
     opened = []
     monkeypatch.setattr(busy.QDesktopServices, "openUrl", lambda u: opened.append(u.toString()))
     d = SettingsDialog(window, "about")
@@ -249,7 +249,7 @@ def test_feedback_and_problem_buttons_only_open_the_browser(window, monkeypatch)
 
 
 def test_join_the_discord_comes_first_and_only_opens_the_browser(window, monkeypatch):  # noqa: F811
-    from soundboard.core import feedback
+    from soundboard.core.community import feedback
     opened = []
     monkeypatch.setattr(busy.QDesktopServices, "openUrl", lambda u: opened.append(u.toString()))
     d = SettingsDialog(window, "about")
@@ -298,7 +298,7 @@ def test_onion_watch_can_be_removed_from_settings(window, monkeypatch):  # noqa:
 
 
 def test_connection_choice_applies_at_once_and_fails_closed(window, qapp, monkeypatch):  # noqa: F811
-    from soundboard.online import net
+    from soundboard.online.network import net
     monkeypatch.setattr(window, "_save_later", lambda: None)
     d = SettingsDialog(window, "privacy")
     try:
@@ -425,7 +425,7 @@ def test_theme_previews_reflow_when_settings_is_resized(window, qapp):  # noqa: 
 
 def test_each_switch_writes_its_setting_and_applies_at_once(window, monkeypatch):  # noqa: F811
     """Settings > Privacy & security: one switch per feature (and per sound site),
-    saved in net_off and applied to soundboard.online.net straight away; sub-options grey out
+    saved in net_off and applied to soundboard.online.network.net straight away; sub-options grey out
     under a switch that's off, and Offline mode hides everything under it."""
     monkeypatch.setattr(window, "_save_later", lambda: None)
     monkeypatch.setattr(window.updctl, "check_updates", lambda *a, **k: None)
@@ -919,7 +919,7 @@ def test_search_shows_the_look_tab_with_the_words(window, qapp, query, tab,  # n
 def test_switching_count_me_in_off_sends_one_opt_out_first(window, qapp, monkeypatch):  # noqa: F811
     """Count me in on -> off: the anonymous opt-out goes while the count is still
     allowed, and the switch takes hold right after; other switches never send it."""
-    from soundboard.core import usage
+    from soundboard.core.reports import usage
     calls = []
     monkeypatch.setattr(usage, "opt_out",
                         lambda where: calls.append((where, net.allowed("usage_stats"))))
@@ -1354,7 +1354,9 @@ def test_downloads_card_shows_each_helper_program(window, qapp, monkeypatch, tmp
     Update Tor doing what the Updates and Connection pages do. Offline mode hides those."""
     import threading
 
-    from soundboard.online import jsengine, tor, torget, ytdl
+    from soundboard.online.youtube import jsengine, ytdl
+    from soundboard.online.network import tor
+    from soundboard.online.tools import torget
     off_ui = []
 
     def version():

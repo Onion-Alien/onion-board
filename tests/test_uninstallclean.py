@@ -1,4 +1,4 @@
-"""The uninstaller's tidy-up (soundboard/core/uninstallclean.py): the firewall rule goes,
+"""The uninstaller's tidy-up (soundboard/core/upkeep/uninstallclean.py): the firewall rule goes,
 their sounds only on Yes, ProgramData's folder never while the mic effect is still
 there, and Windows' prompt only when something needs admin."""
 from __future__ import annotations
@@ -12,7 +12,7 @@ import pytest
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 
 if sys.platform == "win32":
-    from soundboard.core import cleanup, uninstallclean as uc
+    from soundboard.core.upkeep import cleanup, uninstallclean as uc
     from soundboard.sounds import files
 
 

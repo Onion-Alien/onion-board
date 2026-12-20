@@ -12,9 +12,10 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QWidget
 
-from soundboard.core import errors, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.sounds import library
-from soundboard.online import store
+from soundboard.online.services import store
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
@@ -53,7 +54,7 @@ class StorePlay(_Base):
 
     @staticmethod
     def _is_voice(row) -> bool:
-        from soundboard.online.storevoices import Voice
+        from soundboard.online.services.storevoices import Voice
         return isinstance(row.sound, Voice)
 
     def _hear_voice(self, row: SoundRow):
@@ -63,7 +64,7 @@ class StorePlay(_Base):
         module = self.voices.ai_module() if self.voices is not None else None
 
         def run():
-            from soundboard.online import storevoices
+            from soundboard.online.services import storevoices
             try:
                 data, left_out = storevoices.preview(v, module)
                 busy.emit(self._decoded, row, (data, left_out), 1.0, serial)

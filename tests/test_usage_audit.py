@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from PySide6.QtCore import QObject
 
-from soundboard.core import usage, usagenames
+from soundboard.core.reports import usage, usagenames
 from soundboard.sounds.config import Config, SoundMeta
 from soundboard.features.autoplay import model as auto_model
 from soundboard.ui.rail import tabinfo

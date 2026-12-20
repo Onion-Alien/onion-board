@@ -11,7 +11,8 @@ import pytest
 from conftest import process_events
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
-from soundboard.online import net, store
+from soundboard.online.network import net
+from soundboard.online.services import store
 from soundboard.sounds.library import Config
 from soundboard.features.store import storetab
 from soundboard.ui.kit.visuals.art import ART_DIR
@@ -742,7 +743,8 @@ def test_the_list_is_not_a_tab_stop(qapp, fake):
 def test_switched_back_on_the_store_says_so(qapp, fake):
     """Community off and on again in Privacy: the list just reloaded, no word why."""
     from conftest import said
-    from soundboard.online import net, store
+    from soundboard.online.network import net
+    from soundboard.online.services import store
     t = storetab.StoreTab(Config(), [].append, lambda d, g: True, lambda: None)
     t.show()
     assert _wait(qapp, lambda: t._rows)

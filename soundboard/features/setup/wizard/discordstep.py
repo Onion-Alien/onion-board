@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication, QHBoxLayout, QPushButton, QVBoxLayou
 from engine.mic import directmic
 from soundboard.features.setup import discordcfg
 from engine.playback import engine as eng
-from soundboard.core.pollthread import PollThread
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.bunnywidget import BunnyWidget

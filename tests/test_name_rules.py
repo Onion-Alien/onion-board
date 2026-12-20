@@ -3,7 +3,7 @@ when a name can't be used as typed; a restored backup brings back a removed pad 
 shared its audio with one still here."""
 import pytest
 
-from soundboard.core import backup
+from soundboard.core.userdata import backup
 from soundboard.sounds import library
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 

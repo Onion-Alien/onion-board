@@ -15,7 +15,7 @@ from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QMenu,
                                QVBoxLayout, QWidget)
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons

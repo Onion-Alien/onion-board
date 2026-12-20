@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar, QPushB
 from engine.mic import cableremove, directmic, michelper
 from engine.playback import engine as eng
 from soundboard.sounds import library
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.sounds.library import RESOURCE_DIR
 from soundboard.features.setup.devices import cableconfirm
 from soundboard.ui.kit.visuals.glow import Glow
@@ -28,7 +28,7 @@ from soundboard.ui.kit.controls.choicetile import FoldPill
 from soundboard.ui.kit.dialogs.failreport import FailReport
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.features.setup.wizard.wizardkit import (BUN_H, BUN_PAD, HEADER_GAP, NOWHERE,
                                            SECTION_GAP, SETTLE_MS, TITLE_CSS, _bad, _cable_text,

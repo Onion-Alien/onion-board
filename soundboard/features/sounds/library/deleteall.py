@@ -8,7 +8,7 @@ import time
 
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 
-from soundboard.core import trash
+from soundboard.core.userdata import trash
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame

@@ -12,12 +12,14 @@ from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import earlystart, exitwatch
-from soundboard.core import achievements, autostart
+from soundboard.core.startup import earlystart
+from soundboard.core.diagnostics import exitwatch
+from soundboard.core.community import achievements
+from soundboard.core.startup import autostart
 from soundboard.control import adminfront
 from soundboard.sounds import library
-from soundboard.online import net
-from soundboard.core import usage, usagelog
+from soundboard.online.network import net
+from soundboard.core.reports import usage, usagelog
 from soundboard.ui.kit.dialogs import closeask
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.logowidget import glow_icon
@@ -95,7 +97,7 @@ class WindowLife(WindowParts):
         self._tray_voices.aboutToShow.connect(self._fill_tray_voices)
         menu.addSeparator()
         # the Discord opens in the browser (feedback.py); Send feedback asks first
-        from soundboard.core import feedback
+        from soundboard.core.community import feedback
         icons.set_icon(menu.addAction(_("Join the Discord"), lambda: self.aboutctl._open_page(
             feedback.DISCORD_URL)), "speech")
         icons.set_icon(menu.addAction(_("Send feedback"), self.aboutctl.ask_feedback), "edit")
@@ -313,7 +315,7 @@ class WindowLife(WindowParts):
 
     def restart_app(self):
         """Quit and start again (a reset or restore point runs at start-up: see
-        soundboard.core.reset). The new copy waits for this one to be gone first."""
+        soundboard.core.userdata.reset). The new copy waits for this one to be gone first."""
         for w in QApplication.topLevelWidgets():   # Settings, the guide
             if isinstance(w, QDialog) and w.isVisible():
                 w.reject()

@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.sounds import cachelimit, stream
 from soundboard.sounds.library import load_sound
 from soundboard.ui.kit import worker

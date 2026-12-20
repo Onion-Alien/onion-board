@@ -25,7 +25,7 @@ import time
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from soundboard.core.pollthread import PollThread
+from soundboard.core.runtime.pollthread import PollThread
 
 log = logging.getLogger(__name__)
 

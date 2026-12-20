@@ -14,7 +14,7 @@ from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)

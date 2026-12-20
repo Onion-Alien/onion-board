@@ -688,7 +688,7 @@ def test_update_without_a_newer_release_only_repairs(qapp, tmp_path, monkeypatch
 
 
 def test_update_whose_download_fails_leaves_the_copy_alone(qapp, tmp_path, monkeypatch):
-    from soundboard.core import updates
+    from soundboard.core.upkeep import updates
 
     def bad(_offer, _progress=None):
         raise updates.UpdateError("the download was damaged")
@@ -992,7 +992,7 @@ def test_card_shows_robot_bunny_and_setup_stages_not_pip_output(qapp):
 def test_ai_voice_download_keeps_its_button_visible_and_focused(qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.features.voice.ai import aivoicepanel
     from soundboard.ui.kit import busy
     monkeypatch.setattr(net, "offline", lambda: False)
@@ -1020,7 +1020,7 @@ def test_ai_voice_download_keeps_its_button_visible_and_focused(qapp, monkeypatc
 def test_ai_voice_install_keeps_focus(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
-    from soundboard.online import net
+    from soundboard.online.network import net
     from soundboard.features.voice.ai import aivoicepanel
     from soundboard.ui.kit import busy
     monkeypatch.setattr(net, "offline", lambda: False)

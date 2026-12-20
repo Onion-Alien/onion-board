@@ -23,7 +23,7 @@ from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtNetwork import QNetworkReply, QNetworkRequest
 from shiboken6 import isValid as qt_valid
 
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.features.radio.radiostation import FEATURE, Station, radio_dir
 
 log = logging.getLogger("soundboard.features.radio.radio")

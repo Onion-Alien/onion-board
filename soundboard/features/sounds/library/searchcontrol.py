@@ -10,9 +10,10 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
 
-from soundboard.core import achievements
+from soundboard.core.community import achievements
 from soundboard.sounds import library, sourceinfo
-from soundboard.online import net, ytdl
+from soundboard.online.network import net
+from soundboard.online.youtube import ytdl
 from engine.playback.engine import SR
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta

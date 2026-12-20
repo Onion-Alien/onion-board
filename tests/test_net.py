@@ -1,4 +1,4 @@
-"""soundboard.online.net: proxy addresses, SOCKS5 / HTTP CONNECT, failing closed, loopback
+"""soundboard.online.network.net: proxy addresses, SOCKS5 / HTTP CONNECT, failing closed, loopback
 staying direct, the relay and its secret, and applying a change at once."""
 import base64
 import ipaddress
@@ -15,7 +15,7 @@ import pytest
 
 from conftest import closed_port, ipv4_only
 from fakeproxy import HttpConnect, Socks5, no_leaks
-from soundboard.online import net
+from soundboard.online.network import net
 
 ROUTER, NAS = "192.168.1.1", "10.0.0.5"  # sensitive-scan: allow (test address)
 F = "app_update"   # the feature these tests' requests are for (any switched-on one)
@@ -662,7 +662,7 @@ def test_one_tls_context_is_shared_and_made_again_later(monkeypatch):
 def test_community_retry_uses_public_and_server_auth_windows_roots(monkeypatch):
     from unittest.mock import Mock
     import certifi
-    from soundboard.online import nethttp
+    from soundboard.online.network import nethttp
 
     def certificates(store):
         assert store == "ROOT"
@@ -688,8 +688,9 @@ def test_community_retry_uses_public_and_server_auth_windows_roots(monkeypatch):
 ])
 def test_expired_windows_intermediate_retries_only_the_handshake(
         monkeypatch, feature, code, redirect, retry):
-    from soundboard.core import usage
-    from soundboard.online import aichat, nethttp, store
+    from soundboard.core.reports import usage
+    from soundboard.online.services import aichat, store
+    from soundboard.online.network import nethttp
     endpoint = {"sound_store": store.BASE, "voice_servers": aichat.BY_ID["openai"].url
                 }.get(feature, usage.ENDPOINT)
     host = "elsewhere.test" if redirect else urllib.parse.urlsplit(endpoint).hostname
@@ -723,7 +724,7 @@ def test_a_root_windows_added_since_is_found_by_reading_the_store_again(
     """A fresh Windows adds a root the first time its own networking needs one. The
     shared context had read the store before that, so a language's voice failed
     "The secure connection failed" for up to an hour, until the app was restarted."""
-    from soundboard.online import nethttp
+    from soundboard.online.network import nethttp
     clock = [1000.0]
     monkeypatch.setattr(nethttp.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(nethttp, "_tls", (None, 0.0))

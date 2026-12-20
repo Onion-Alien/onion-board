@@ -11,7 +11,7 @@ from PySide6.QtGui import QAction, QActionGroup, QIcon
 from PySide6.QtWidgets import (QBoxLayout, QHBoxLayout, QLineEdit, QPushButton, QSizePolicy,
                                QStyle, QStyleOptionButton, QStylePainter, QVBoxLayout, QWidget)
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import ViewToggle

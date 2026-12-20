@@ -13,9 +13,9 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGridLayout, 
 from shiboken6 import isValid as qt_valid
 
 from soundboard.control import streamapi, twitchlink
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.online import twitch
+from soundboard.online.services import twitch
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme

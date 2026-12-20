@@ -7,7 +7,8 @@ import types
 import pytest
 
 from conftest import process_events
-from soundboard.online import net, quality, ytdl, ytfetch, ytworker
+from soundboard.online.network import net, quality
+from soundboard.online.youtube import ytdl, ytfetch, ytworker
 from test_ytdl import fake_link_download  # noqa: F401
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 

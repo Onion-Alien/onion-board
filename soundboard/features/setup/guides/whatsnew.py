@@ -12,7 +12,8 @@ from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton
 
 from soundboard import __version__
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import feedback, updates
+from soundboard.core.community import feedback
+from soundboard.core.upkeep import updates
 from soundboard.ui.kit.layout import fit
 from soundboard.i18n import _
 from soundboard.features.setup.wizard.wizardkit import SMALL_W, aligned, framed

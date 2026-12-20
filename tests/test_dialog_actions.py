@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QPushButton
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.settings import countdialog
 from soundboard.features.sounds import sourcedialog

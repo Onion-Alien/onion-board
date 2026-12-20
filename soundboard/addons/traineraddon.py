@@ -22,7 +22,7 @@ from pathlib import Path
 
 from soundboard.addons import aiaddon, modules
 from soundboard.addons.modules import ModuleInfo
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 
 log = logging.getLogger(__name__)
 

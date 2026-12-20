@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushBut
                                QSpacerItem, QVBoxLayout, QWidget)
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels

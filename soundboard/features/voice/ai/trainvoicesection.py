@@ -24,9 +24,11 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLay
 
 from soundboard.addons import traineraddon
 from soundboard.addons import modules as mods
-from soundboard.core import applog, errors, updates, usage
+from soundboard.core.diagnostics import applog, errors
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.online import net
+from soundboard.online.network import net
 from soundboard.speech import voicetrainer as vt
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons

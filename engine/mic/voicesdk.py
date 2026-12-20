@@ -268,7 +268,7 @@ class _Kept:
             if self._thread is None:
                 def body():
                     threading.current_thread().name = self.THREAD_NAME
-                    from soundboard.core import threadnames   # (Thread.start would have)
+                    from soundboard.core.runtime import threadnames   # (Thread.start would have)
                     threadnames.name_native(threading.get_native_id(), self.THREAD_NAME)
                     try:
                         self._run()

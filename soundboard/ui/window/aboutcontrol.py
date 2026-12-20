@@ -39,7 +39,7 @@ class AboutControl(Controller):
         What's new is the version under the app's name."""
         mw = self.mw
         from soundboard import __version__
-        from soundboard.core import feedback
+        from soundboard.core.community import feedback
         m = mw.about_menu
         m.clear()
         icons.set_icon(m.addAction(_("Join the Discord"), lambda: self._open_page(

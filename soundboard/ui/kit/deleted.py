@@ -1,4 +1,4 @@
-"""The "Recently deleted" window: what's in the bin (soundboard.core.trash, or another bin
+"""The "Recently deleted" window: what's in the bin (soundboard.core.userdata.trash, or another bin
 shaped like it, such as the saved voices' in soundboard.voices.savedvoices), newest first,
 with Bring back and Delete for good."""
 from __future__ import annotations
@@ -12,7 +12,9 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QListWidgetItem, QPushButton,
                                QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout)
 
-from soundboard.core import achievements, trash, usage
+from soundboard.core.community import achievements
+from soundboard.core.userdata import trash
+from soundboard.core.reports import usage
 from soundboard.ui.bun import bunacts
 from soundboard.ui.kit import busy, toast, worker
 from soundboard.ui.kit.layout import fit

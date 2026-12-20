@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QProgressBar,
                                QPushButton, QTableWidget, QTableWidgetItem, QWidget)
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.sounds import movejobs, paths, relocate
 from soundboard.sounds.config import SoundMeta

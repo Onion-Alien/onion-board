@@ -345,7 +345,8 @@ class PadControl(Controller):
             a_src_info = add(("info",), _("Details"), _("Channel, upload date, length, views"),
                              sm)
             # the Store tab can take its link (only the link: whoever adds it downloads it)
-            from soundboard.online import net, store
+            from soundboard.online.network import net
+            from soundboard.online.services import store
             if (mw.tabctl.tab_on("store") and not net.offline()
                     and store.link_ok(src["link"])):
                 a_src_share = add(("store",), _("Share to the store"),

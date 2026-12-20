@@ -24,7 +24,8 @@ from pathlib import Path
 from soundboard.addons import modules
 from soundboard.addons.aiaddon import Offer, friendly as _friendly
 from soundboard.addons.modules import ModuleInfo
-from soundboard.core import errors, updates
+from soundboard.core.diagnostics import errors
+from soundboard.core.upkeep import updates
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)

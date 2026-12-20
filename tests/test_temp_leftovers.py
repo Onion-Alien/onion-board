@@ -56,7 +56,7 @@ def test_a_download_folder_of_an_app_that_was_closed_goes_at_once(tmp_path, monk
     """The app hard-closed mid-download left a big .part in %TEMP%: the next launch
     removes it, not a day later. A running app's (this one's, another's) stays."""
     import subprocess
-    from soundboard.online import ytsites
+    from soundboard.online.youtube import ytsites
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     done = subprocess.Popen([sys.executable, "-c", "pass"])

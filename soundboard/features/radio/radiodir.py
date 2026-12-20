@@ -15,14 +15,14 @@ from shiboken6 import isValid as qt_valid
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
-from soundboard.online import quality
-from soundboard.online import net, netlog
+from soundboard.online.network import quality
+from soundboard.online.network import net, netlog
 from soundboard.features.radio.radiostation import (
     API_BASES, ASSET_DIR, CACHE_S, COUNTRIES, FEATURE,
     GLOBE_FIRST, GLOBE_LIMIT, SEARCH_LIMIT, Station, TIMEOUT_MS, USER_AGENT, _refused,
     _server_down, _stations, directory_down, directory_silent_over_tor, directory_unreachable,
     loads_gently, radio_dir, search_text)
-from soundboard.online.ytsites import TOR_TRIES
+from soundboard.online.youtube.ytsites import TOR_TRIES
 from soundboard.features.radio.mapdata import outline_labels, outline_rings
 
 log = logging.getLogger("soundboard.features.radio.radio")
@@ -93,7 +93,7 @@ def _new_route(since: float) -> None:
     try already got one after `since`: a search asks three things at once, and one
     new identity serves them all."""
     global _newnym_at
-    from soundboard.online import tor
+    from soundboard.online.network import tor
     with _newnym_lock:
         if _newnym_at > since:
             return

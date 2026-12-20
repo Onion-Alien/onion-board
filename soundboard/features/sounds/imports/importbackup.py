@@ -1,5 +1,5 @@
 """Backups in the main window: exporting the board, a category or some sounds to a backup
-(soundboard/core/backup.py), and importing one: its sounds, settings and hotkeys.
+(soundboard/core/userdata/backup.py), and importing one: its sounds, settings and hotkeys.
 A mixin of ImportControl (importcontrol.py), which owns the window's bridge signals."""
 from __future__ import annotations
 
@@ -13,7 +13,8 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QFileDialog
 
-from soundboard.core import achievements, errors
+from soundboard.core.community import achievements
+from soundboard.core.diagnostics import errors
 from soundboard.sounds import (
     library,
     paths,
@@ -72,11 +73,11 @@ class BackupImport(_Ctl):
         @staticmethod
         def _pack_own_categories(pid: str) -> set[str]: ...
 
-    # Export / import: see soundboard/core/backup.py and docs/BACKUP-FORMAT.md. The file
+    # Export / import: see soundboard/core/userdata/backup.py and docs/BACKUP-FORMAT.md. The file
     # work runs on a thread; the result comes back through the bridge.
     @staticmethod
     def _is_package(path: str) -> bool:
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         p = Path(path)
         if os.path.isdir(p):   # (Path.is_dir raises on a file Windows can't look at)
             return (paths.readable_file(p / backup.MANIFEST)
@@ -112,7 +113,7 @@ class BackupImport(_Ctl):
 
     def export_sounds(self, sounds: list[SoundMeta], name: str):
         """A sound pack: just these sounds (no settings), e.g. to share with friends."""
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         mw = self.mw
         if not sounds:
             mw.toast(_("There are no sounds in it to export."), "warn")
@@ -122,7 +123,7 @@ class BackupImport(_Ctl):
             self._export(f, sounds, with_settings=False)
 
     def _export(self, path: str, sounds: list[SoundMeta], with_settings: bool):
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         mw = self.mw
         mw._save_now()
         # snapshot on this thread: the UI keeps editing the live config (and each
@@ -174,13 +175,13 @@ class BackupImport(_Ctl):
         A full backup's settings are only applied if the user says so. `free_id`: it's
         that free pack. done() once the import has ended, however it went.
         Reading it (a big zip takes a moment) runs on a worker; this returns at once."""
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         self._on_worker(lambda: backup.read(path),
                         lambda pkg, err: self._package_read(path, pkg, err, free_id, done),
                         "import-read")
 
     def _package_read(self, path: str, pkg, err, free_id: str = "", done=None):
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         mw = self.mw
         if err is not None:
             if done is not None:
@@ -255,7 +256,7 @@ class BackupImport(_Ctl):
                    error=lambda e: (None, pkg, errors.plain(e)), owner=mw)
 
     def _apply_backup_settings(self, raw: dict):
-        from soundboard.core import backup
+        from soundboard.core.userdata import backup
         mw = self.mw
         was_off = list(mw.cfg.tabs_off)
         had_programs = dict(mw.cfg.category_programs)

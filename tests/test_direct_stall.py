@@ -10,7 +10,7 @@ import numpy as np
 from engine.playback import enginedevices
 from engine.playback.engine import Engine
 from engine.playback.engineparts import DIRECT_STALL_S, STALL_DUMP_MAX, STALL_S
-from soundboard.core import bootmark
+from soundboard.core.startup import bootmark
 from enginemix import mix
 
 

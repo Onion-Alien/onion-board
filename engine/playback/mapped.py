@@ -41,7 +41,7 @@ from pathlib import Path
 
 import numpy as np
 
-from soundboard.core import pollthread
+from soundboard.core.runtime import pollthread
 
 log = logging.getLogger(__name__)
 

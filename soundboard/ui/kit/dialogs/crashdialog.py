@@ -16,7 +16,7 @@ import shiboken6
 
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
 from soundboard.ui.kit.panels.panel import icon_button
-from soundboard.core.updates import REPO
+from soundboard.core.upkeep.updates import REPO
 from soundboard.i18n import _
 
 ISSUE_URL = f"https://github.com/{REPO}/issues/new"

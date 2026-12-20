@@ -79,7 +79,7 @@ link's #fragment, which browsers never send). It answers only addresses on the l
 network, takes the key only in a header (never ?token=, which would end up in a
 browser's history), and an address that gets the key wrong FAIL_LIMIT times in a row
 is ignored for LOCK_S seconds. It never listens on a network Windows calls Public
-(a café's Wi-Fi), whatever Windows Firewall says (soundboard.online.netcategory), nor on
+(a café's Wi-Fi), whatever Windows Firewall says (soundboard.online.network.netcategory), nor on
 one Windows can't name (refused the same, never taken as a home network). Either
 server keeps at most MAX_CONNECTIONS open at once (PEER_CONNECTIONS from one address).
 
@@ -122,9 +122,11 @@ from urllib.parse import parse_qs, parse_qsl, urlsplit
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt, QTimer, Signal
 
-from soundboard.core import achievements, errors, usage
-from soundboard.online import netcategory
-from soundboard.core.pollthread import PollThread
+from soundboard.core.community import achievements
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
+from soundboard.online.network import netcategory
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.i18n import _
 
 if TYPE_CHECKING:

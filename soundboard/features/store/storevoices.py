@@ -1,5 +1,5 @@
 """The Store tab's Voices: community voice changer voices, AI voices and setups
-(soundboard.online.storevoices), one row each, and the Share a voice window.
+(soundboard.online.services.storevoices), one row each, and the Share a voice window.
 
 Everything a row shows comes from storevoices.voice_from (checked plain text and
 in-range numbers) and is put on labels as plain text, never markup."""
@@ -16,10 +16,10 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QDialog, QLabel, QLineEdit,
                                QPushButton, QVBoxLayout, QWidget)
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.voices import savedvoices, voicesetups
 from engine.dsp import voicefx
-from soundboard.online import store, storevoices as sv
+from soundboard.online.services import store, storevoices as sv
 from soundboard.i18n import _
 from soundboard.speech import aivoicelist as avl
 from soundboard.ui.kit import busy

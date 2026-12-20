@@ -20,9 +20,9 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QHBo
                                QLineEdit, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout,
                                QWidget)
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.sounds import library, packs
-from soundboard.online import net
+from soundboard.online.network import net
 from engine.playback.engine import SR
 from soundboard.ui.bun import bunacts
 from soundboard.ui.window import mouseback

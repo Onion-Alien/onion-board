@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent
 
-from soundboard.core.hangwatch import HangWatch
+from soundboard.core.diagnostics.hangwatch import HangWatch
 from conftest import process_events, real_pc_timing
 
 # Long enough that a busy machine (the full suite on every core) or another test's
@@ -42,9 +42,9 @@ def beat_for(qapp, seconds):
 
 
 def test_a_frozen_window_logs_what_it_was_doing_once(qapp, caplog, tmp_path, monkeypatch):
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
-    caplog.set_level(logging.WARNING, logger="soundboard.core.hangwatch")
+    caplog.set_level(logging.WARNING, logger="soundboard.core.diagnostics.hangwatch")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
     try:
@@ -93,7 +93,7 @@ def test_a_freeze_report_says_how_busy_each_thread_was(qapp, tmp_path, monkeypat
                                                        app_switch):
     """A window asleep (waiting) uses no CPU; a thread spinning uses a whole core, and
     as it runs its own Python, it isn't taken for one waiting for Python's lock."""
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     go = threading.Event()
 
@@ -126,7 +126,8 @@ def test_a_thread_spinning_for_pythons_lock_is_not_blamed(qapp, tmp_path, monkey
     doing so. The report marks it as waiting and the count doesn't blame its line."""
     import ctypes
 
-    from soundboard.core import applog, usagereports
+    from soundboard.core.diagnostics import applog
+    from soundboard.core.reports import usagereports
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     go = threading.Event()
     keeps_lock = ctypes.PyDLL("kernel32").Sleep   # PyDLL: the call keeps the GIL
@@ -170,7 +171,7 @@ class Dialog:
 
 
 def test_a_freeze_report_shows_the_other_threads_too(qapp, tmp_path, monkeypatch):
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     go = threading.Event()
     worker = threading.Thread(target=waiting_in_a_worker, args=(go,), name="busy-worker",
@@ -193,7 +194,7 @@ def test_a_freeze_report_shows_the_other_threads_too(qapp, tmp_path, monkeypatch
 
 
 def test_a_freeze_inside_a_dialogs_exec_says_so(qapp, tmp_path, monkeypatch):
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
@@ -207,7 +208,7 @@ def test_a_freeze_inside_a_dialogs_exec_says_so(qapp, tmp_path, monkeypatch):
 
 
 def test_a_responsive_window_logs_nothing(qapp, caplog):
-    caplog.set_level(logging.WARNING, logger="soundboard.core.hangwatch")
+    caplog.set_level(logging.WARNING, logger="soundboard.core.diagnostics.hangwatch")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
     try:
@@ -239,7 +240,7 @@ class SleepingPC:
 def test_time_the_pc_slept_is_no_freeze(qapp, tmp_path, monkeypatch):
     """2.0.4 counted every sleep with the app open as a freeze of the whole sleep,
     stuck wherever the window happened to be."""
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     pc = SleepingPC()
@@ -270,7 +271,7 @@ def test_stuck_uses_the_watchs_own_clock(qapp):
 
 
 def test_the_awake_clock_moves_with_time():
-    from soundboard.core.hangwatch import awake_clock
+    from soundboard.core.diagnostics.hangwatch import awake_clock
     clock = awake_clock()
     a = clock()
     time.sleep(0.2)
@@ -283,7 +284,7 @@ def test_a_freeze_that_held_every_thread_says_so(qapp, tmp_path, monkeypatch):
     tells that apart from the window alone being stuck."""
     import ctypes
 
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
@@ -303,7 +304,7 @@ def test_a_freeze_report_says_how_full_the_pcs_memory_was(qapp, tmp_path, monkey
     """An idle window stuck at random lines for 10-30 s, over and over on one PC, looked
     like Windows swapping the app to disk: the report now says how full memory was and
     how fast the app page-faulted while it was stuck."""
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     faults = iter([1000, 1000 + 3000])   # before and after the half-second sample
     monkeypatch.setattr(hangwatch, "memory_load", lambda: 93)
@@ -323,7 +324,8 @@ def test_a_freeze_report_names_a_deep_garbage_sweep(monkeypatch):
     """A deep sweep that ended while the window was stuck held it (the stack names only
     app.exec() by the time the watch looks): the report says so, with how long it took;
     an older one doesn't count."""
-    from soundboard.core import hangwatch, uigc
+    from soundboard.core.diagnostics import hangwatch
+    from soundboard.core.runtime import uigc
     monkeypatch.setattr(uigc, "last_deep", (time.monotonic() - 3, 11.8))
     assert hangwatch.deep_sweep_within(12) == 11.8
     assert "11.8 s" in hangwatch.GC_SWEEP_NOTE.format(took=11.8)
@@ -334,7 +336,8 @@ def test_a_freeze_report_names_a_deep_garbage_sweep(monkeypatch):
 
 
 def test_the_saved_report_has_the_deep_sweep_note(qapp, tmp_path, monkeypatch):
-    from soundboard.core import applog, uigc
+    from soundboard.core.diagnostics import applog
+    from soundboard.core.runtime import uigc
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
@@ -349,7 +352,7 @@ def test_the_saved_report_has_the_deep_sweep_note(qapp, tmp_path, monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own figures")
 def test_the_memory_figures_read_on_windows():
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     load, faults = hangwatch.memory_load(), hangwatch.page_faults()
     assert 0 <= load <= 100 and faults > 0
 
@@ -360,7 +363,7 @@ def test_the_memory_figure_looks_the_dll_up_once(monkeypatch):
     and a stalled drive froze the window there for 30 s."""
     import ctypes
 
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     hangwatch.memory_load()
     calls = []
     real = ctypes.WinDLL
@@ -383,7 +386,7 @@ class FileDialog:
 
 
 def test_a_dialogs_exec_is_named_without_the_source(qapp, tmp_path, monkeypatch):
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
@@ -396,7 +399,7 @@ def test_a_dialogs_exec_is_named_without_the_source(qapp, tmp_path, monkeypatch)
 
 
 def test_the_apps_own_event_loop_is_no_dialog(qapp, tmp_path, monkeypatch):
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
@@ -410,12 +413,12 @@ def test_the_apps_own_event_loop_is_no_dialog(qapp, tmp_path, monkeypatch):
 
 def test_windows_file_window_is_logged_not_reported(qapp, caplog, tmp_path, monkeypatch):
     """Opening it stalls in Windows' shell, on our thread: nothing of ours to fix."""
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
     try:
-        with caplog.at_level(logging.INFO, logger="soundboard.core.hangwatch"):
+        with caplog.at_level(logging.INFO, logger="soundboard.core.diagnostics.hangwatch"):
             # (the arguments call things too: it's the outer call that counts)
             _no_source("def run(q, s):\n"
                        "    files = q.getOpenFileNames(\n"
@@ -431,7 +434,7 @@ def test_closed_while_stuck_in_the_file_window_the_next_start_knows_where(
         qapp, tmp_path, monkeypatch):
     """No freeze report for it, but an app ended in it left no line at all. Once the file
     window answers again the note goes, and so a later exit isn't blamed on it."""
-    from soundboard.core import applog, exitwatch
+    from soundboard.core.diagnostics import applog, exitwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     noted = []
     monkeypatch.setattr(exitwatch, "note_stuck", lambda where, s: noted.append("stuck"))
@@ -451,7 +454,7 @@ def test_a_freeze_nobody_used_the_cpu_in_says_so(qapp, tmp_path, monkeypatch):
     """Every thread held up and no CPU used: nothing of ours was busy holding them."""
     import ctypes
 
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
@@ -468,7 +471,7 @@ def test_a_freeze_with_a_thread_on_the_cpu_doesnt_say_no_cpu(qapp, tmp_path, mon
     import ctypes
     import itertools
 
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     seconds = itertools.count()   # a second of CPU between any two looks
@@ -488,7 +491,7 @@ def test_shutdown_stops_hangwatch_before_exitwatch_quitting(qapp, monkeypatch):
     hangwatch and left behind as a never-ended freeze after hangwatch.stop() runs."""
     from types import SimpleNamespace
 
-    from soundboard.core import exitwatch
+    from soundboard.core.diagnostics import exitwatch
     from soundboard.ui.window.mainwindow import MainWindow
 
     order = []
@@ -515,7 +518,7 @@ def test_shutdown_stops_hangwatch_before_exitwatch_quitting(qapp, monkeypatch):
 def test_stop_during_cpu_sample_does_not_save_never_ended_report(qapp, tmp_path, monkeypatch):
     """If shutdown stops hangwatch while it is sampling CPU for a stall, don't write a
     freeze report that can never see the window recover (never-ended)."""
-    from soundboard.core import applog
+    from soundboard.core.diagnostics import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
     done = threading.Event()
@@ -541,7 +544,7 @@ def test_hangwatch_notifies_exitwatch_of_stuck_and_unstuck(qapp, tmp_path, monke
     """HangWatch tells exitwatch where the UI froze and clears it once the window
     responds again."""
     from types import SimpleNamespace
-    from soundboard.core import applog, exitwatch, hangwatch
+    from soundboard.core.diagnostics import applog, exitwatch, hangwatch
 
     assert hangwatch._own_where([
         SimpleNamespace(filename=r"C:\app\soundboard\core\app.py", lineno=899),
@@ -572,7 +575,7 @@ def test_hangwatch_notifies_exitwatch_of_stuck_and_unstuck(qapp, tmp_path, monke
 @pytest.mark.skipif(sys.platform != "win32", reason="timed on Windows' precise timer")
 def test_a_wait_that_keeps_pythons_lock_is_timed():
     """The PC's own lateness, taken off the watch's: a precise 1 ms wait that keeps the lock."""
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
     late = [hangwatch.held_wait_late() for _ in range(5)]
     assert all(x is not None and 0.0 <= x < 0.5 for x in late), late
 
@@ -584,7 +587,7 @@ def test_pad_drag_does_not_trigger_freeze_report(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import QEvent, QPointF, Qt
     from PySide6.QtGui import QMouseEvent
 
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
     from soundboard.sounds.library import SoundMeta
     from soundboard.ui.kit import pad as padmod
 
@@ -634,7 +637,7 @@ def test_pad_drag_does_not_trigger_freeze_report(qapp, tmp_path, monkeypatch):
 def test_a_drag_stuck_after_the_button_is_let_go_is_reported(qapp, tmp_path, monkeypatch):
     """Only a held button excuses a drag: one that never ends once it's let go is a real
     freeze, also when the user then clicks on the stuck window."""
-    from soundboard.core import applog, hangwatch
+    from soundboard.core.diagnostics import applog, hangwatch
 
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     settle(qapp)
@@ -660,7 +663,7 @@ def test_a_drag_stuck_after_the_button_is_let_go_is_reported(qapp, tmp_path, mon
 
 
 def test_a_drag_that_fails_is_over_and_needs_no_watch(qapp, monkeypatch):
-    from soundboard.core import hangwatch
+    from soundboard.core.diagnostics import hangwatch
 
     monkeypatch.delattr(qapp, "hangwatch", raising=False)
     with hangwatch.dragging():

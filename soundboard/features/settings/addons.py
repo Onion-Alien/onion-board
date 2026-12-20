@@ -9,7 +9,7 @@ from PySide6.QtCore import QObject, QTimer, Qt, Signal
 from PySide6.QtWidgets import QCheckBox, QGridLayout, QHBoxLayout, QLabel, QPushButton, QWidget
 from shiboken6 import isValid as qt_valid
 
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
@@ -144,7 +144,7 @@ class AddonsPage(Page):
         """Offline mode on an add-on's row (after its refresh): Check for updates and
         Reinstall go; not installed, with nothing on this PC to install it from, the
         whole row goes. The Add-ons card goes when no row is left."""
-        from soundboard.online import net
+        from soundboard.online.network import net
         if not net.offline():
             row = True
         else:
@@ -166,7 +166,7 @@ class AddonsPage(Page):
 
     def _addon_report(self, btn, what: str):
         from soundboard import __version__
-        from soundboard.core import feedback
+        from soundboard.core.community import feedback
         busy.open_url(feedback.problem_url(__version__, what), btn,
                       opened=_("✓ Opened in your browser"),
                       failed=_("Couldn't open your browser. The page is"))
@@ -174,8 +174,8 @@ class AddonsPage(Page):
     def _addon_check(self, btn, feature: str, latest, newer_than: str, on_offer):
         """Check for updates: asks GitHub on a thread (`latest()` -> offer or None);
         a newer one calls `on_offer(offer)`, else the button says it's up to date."""
-        from soundboard.online import net, netlog
-        from soundboard.core import updates
+        from soundboard.online.network import net, netlog
+        from soundboard.core.upkeep import updates
         if not net.allowed(feature):
             busy.toast(self.dlg, html.escape(_("Add-on downloads are off (Privacy)")), "warn")
             return
@@ -324,7 +324,7 @@ class AddonsPage(Page):
     # ---- Onion Pocket (the phone remote, soundboard.addons.pocketaddon)
     def _pocket_block(self, grid):
         from soundboard.addons import pocketaddon
-        from soundboard.core import updates
+        from soundboard.core.upkeep import updates
         status, b = self._addon_block(grid, "Onion Pocket", _("your pads on your phone"))
         self.dlg.pocket_remove_addons = b["remove"]
         self.dlg.pocket_buttons = b
@@ -382,7 +382,7 @@ class AddonsPage(Page):
         """Get / reinstall / update Onion Pocket from the Add-ons card: downloads it
         (pocketaddon.get), the main window swaps it in for any running copy (paired
         phones stay), and the Pocket tab shows the new one's card."""
-        from soundboard.online import netlog
+        from soundboard.online.network import netlog
         from soundboard.addons import pocketaddon
 
         release = busy.hold(btn, text)

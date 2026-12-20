@@ -20,7 +20,8 @@ from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
 from soundboard.sounds import library, stream
 from engine.dsp import soundfx
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import PRESS_MODE, lined, load_original

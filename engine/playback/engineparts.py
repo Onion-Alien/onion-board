@@ -23,7 +23,8 @@ import soxr
 
 from engine.mic import destination
 from engine.playback import mapped
-from soundboard.core import debugrun, pollthread
+from soundboard.core.diagnostics import debugrun
+from soundboard.core.runtime import pollthread
 
 # the engine's logger, as before the move (log lines and filters keep their name)
 log = logging.getLogger("engine.playback.engine")

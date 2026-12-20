@@ -1,7 +1,7 @@
 """Achievement Tiles paint their badge and labels directly with zero child widgets."""
 from PySide6.QtWidgets import QWidget
 
-from soundboard.core import achievements as ach
+from soundboard.core.community import achievements as ach
 from soundboard.features.settings.achievements import Tile, texts
 
 

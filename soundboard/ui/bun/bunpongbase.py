@@ -23,7 +23,8 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QWidget
 
-from soundboard.core import achievements, usage
+from soundboard.core.community import achievements
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.bun import bunbubble
 from soundboard.ui.bun.bunny import H, W, draw_bunny, sparkle

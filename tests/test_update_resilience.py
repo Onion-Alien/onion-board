@@ -4,7 +4,7 @@ import io
 
 import pytest
 
-from soundboard.core import updates
+from soundboard.core.upkeep import updates
 
 _start_install = updates.start_install
 
@@ -154,7 +154,7 @@ def test_a_folder_swap_cut_off_half_way_gets_the_old_one_back(tmp_path):
 
 
 def test_startup_health_tracks_failed_starts_of_the_target(tmp_path, monkeypatch):
-    from soundboard.core import bootmark
+    from soundboard.core.startup import bootmark
 
     bootmark.arm_update(tmp_path, "2.15.0", "Recovery", "Download")
     monkeypatch.setattr(bootmark, "still_running", lambda pid: False)

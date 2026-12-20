@@ -18,7 +18,9 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer, Signal
 
-from soundboard.core import errors, trash, usage
+from soundboard.core.diagnostics import errors
+from soundboard.core.userdata import trash
+from soundboard.core.reports import usage
 from soundboard.sounds import library, space, thumbs
 from engine.playback.engine import SR
 from soundboard.i18n import _

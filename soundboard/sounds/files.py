@@ -252,7 +252,7 @@ def import_file(src: str, color: str, name: str = "",
     (stored_ext()): a 300 MB video used to be copied whole, and the library stays
     playable if ffmpeg goes away. So is a file libsndfile reads under a name outside
     AUDIO_EXTS (.au, .caf, .w64…): only those come back in from a backup
-    (soundboard.core.backup).
+    (soundboard.core.userdata.backup).
     `fp`: `src`'s fingerprint() when the caller has it already (an import checks it
     first): read again from the file otherwise.
     `source`: where a download came from (sourceinfo), kept on the sound and in the tags

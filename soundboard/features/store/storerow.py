@@ -9,12 +9,12 @@ from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QPushButton, QS
                                QVBoxLayout)
 
 from soundboard.ui.kit.visuals.art import ART_DIR
-from soundboard.online import store
+from soundboard.online.services import store
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.store import storelook
 from soundboard.features.store.storeinfo import InfoLabel
-from soundboard.core.trash import ago
+from soundboard.core.userdata.trash import ago
 from soundboard.ui.kit.panels.panel import HoverCard, icon_button
 from soundboard.ui.kit.controls.clamplabel import ClampLabel
 

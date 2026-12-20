@@ -29,8 +29,10 @@ from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QComboBox, Q
                                QWidget)
 
 from soundboard.addons import aiaddon, addonmarks
-from soundboard.core import applog, errors, updates, usage
-from soundboard.online import net
+from soundboard.core.diagnostics import applog, errors
+from soundboard.core.upkeep import updates
+from soundboard.core.reports import usage
+from soundboard.online.network import net
 from soundboard.addons import modules as mods
 from soundboard.i18n import _
 from soundboard.speech import aivoice
@@ -542,7 +544,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
             self.lbl_missing.setText(_(
                 "AI voices are an optional add-on (about 180 MB, the voice model and its "
                 "runtime). Nothing is downloaded until you press Get AI voices."))
-        elif m.broken:   # the Python they were set up with is gone (soundboard.online.pyget)
+        elif m.broken:   # the Python they were set up with is gone (soundboard.online.tools.pyget)
             self.lbl_missing.setText(_("AI voices stopped working: the Python they were set "
                                        "up with is gone from this PC. Press Repair to set "
                                        "them up again."))

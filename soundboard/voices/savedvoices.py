@@ -30,7 +30,7 @@ import zlib
 from pathlib import Path
 
 from soundboard.sounds import library
-from soundboard.core import trash
+from soundboard.core.userdata import trash
 from engine.dsp import voicefx
 from engine.dsp.voicefx import layers
 from soundboard.i18n import _
@@ -459,7 +459,7 @@ class Store:
         return added
 
     # ------------------------------------------------------------ the bin
-    # (shaped like soundboard.core.trash, for ui.deleted.DeletedDialog)
+    # (shaped like soundboard.core.userdata.trash, for ui.deleted.DeletedDialog)
     def items(self, kind: str | None = None) -> list[trash.Item]:
         return [i for i in reversed(self.deleted) if kind in (None, VOICE)]
 

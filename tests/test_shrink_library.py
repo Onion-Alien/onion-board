@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundboard.online import quality
+from soundboard.online.network import quality
 from soundboard.sounds import decoding, files, library, shrink, sourceinfo
 from soundboard.sounds.config import SoundMeta
 from soundboard.win import recyclebin

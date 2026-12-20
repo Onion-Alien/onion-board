@@ -31,7 +31,8 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton,
 
 from engine.capture import appaudio
 from soundboard.ui.kit.appearance import theme
-from soundboard.core import trash, usage
+from soundboard.core.userdata import trash
+from soundboard.core.reports import usage
 from soundboard.sounds import library
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, appstate

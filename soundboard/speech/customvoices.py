@@ -38,10 +38,10 @@ import numpy as np
 import soundfile as sf
 
 from soundboard.sounds import library
-from soundboard.online import net, netlog
+from soundboard.online.network import net, netlog
 from soundboard.speech import piper, pocketttsvoices, voicecatalog
 from soundboard.speech.tts import TTS_RATE, SapiTTS
-from soundboard.core import errors
+from soundboard.core.diagnostics import errors
 
 log = logging.getLogger(__name__)
 

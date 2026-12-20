@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout, 
                                QLabel, QProgressBar, QPushButton, QRadioButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
-from soundboard.core import usage
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds import space
 from soundboard.ui.kit.appearance import theme
@@ -36,7 +36,7 @@ class StoragePage(Page):
     _cands: list = []
 
     def _storage(self):
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         from soundboard.ui.kit.panels.panel import icon_button
         w, v = self._page()
         d = self.dlg
@@ -397,7 +397,7 @@ class StoragePage(Page):
 
     def _found(self, token: int, cands) -> None:
         from shiboken6 import isValid
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         from soundboard.sounds import shrink
         d = self.dlg
         if token != self._scan or not isValid(d.storage_shrink):
@@ -418,7 +418,7 @@ class StoragePage(Page):
             d.storage_shrink_words.setText(_("Your sounds are already this small."))
 
     def _ask_shrink(self) -> None:
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         from soundboard.sounds import shrink
         from soundboard.ui.kit.dialogs import modalframe
         if not self._cands:
@@ -489,7 +489,7 @@ class StoragePage(Page):
         """Every part shows things as they are now (the page is shown again, a sound
         was added, the setup guide or the full pop-up changed a setting)."""
         from shiboken6 import isValid
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         d = self.dlg
         if not hasattr(d, "storage_used") or not isValid(d.storage_used):
             return
@@ -557,7 +557,7 @@ class StoragePage(Page):
         self.refresh()
 
     def _set_quality(self, _i: int) -> None:
-        from soundboard.online import quality
+        from soundboard.online.network import quality
         if self._syncing:
             return
         key = self.dlg.storage_quality.currentData()

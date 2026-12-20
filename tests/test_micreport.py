@@ -6,7 +6,7 @@ import sys
 import pytest
 
 from engine.mic import micdiag
-from soundboard.online import micreport
+from soundboard.online.services import micreport
 
 _REAL_SPAWN = micreport._spawn   # before conftest's per-test NO_SPAWN guard
 
@@ -182,7 +182,7 @@ def test_no_test_starts_a_real_send():
 
 
 def test_it_goes_to_the_stores_server():
-    from soundboard.online import store
+    from soundboard.online.services import store
     assert micreport.URL == store.BASE + "/v1/miclog"
 
 
