@@ -165,6 +165,9 @@ def test_a_narrow_short_store_card_never_squeezes_its_words(request, qapp, monke
     w = request.getfixturevalue("window")
     w.show()
     w.tabs.setCurrentWidget(w.store)
+    # its first load fails by itself (down): waited for, or its "Loading" page comes in
+    # after the card on a slow PC
+    assert process_events(qapp, lambda: w.store.stack.currentWidget() is w.store.oops_page)
     w.store._problem("Couldn't open the store",
                      "Couldn't reach the sound store. Check your internet and try again.")
     card = w.store.oops
