@@ -1,4 +1,4 @@
-"""Part of the download card (ui/window/downloadbar.py `DownloadBar`): its look in the theme: the
+"""Part of the download card (downloadbar.py `DownloadBar`): its look in the theme: the
 style sheet, the card's and rows' gradients, and lining up its two lines of text."""
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from PySide6.QtGui import QFontMetricsF
 from PySide6.QtWidgets import QFrame, QSizePolicy
 
 from soundboard.ui.kit import theme
-from soundboard.ui.window.downloadbits import PILL_R
-from soundboard.ui.window.downloadparts import SOFT, glow
+from soundboard.features.downloads.downloadbits import PILL_R
+from soundboard.features.downloads.downloadparts import SOFT, glow
 
 if TYPE_CHECKING:
     from typing import Any

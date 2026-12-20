@@ -112,7 +112,7 @@ def test_two_writers_of_one_cache_leave_a_whole_file_and_no_temp(app_dir, monkey
 def test_load_all_skips_sounds_an_earlier_load_is_still_decoding(app_dir, monkeypatch):
     """_load_all again while the first is still on a slow sound (a pack import, Undo)
     doesn't decode that sound a second time; its thread ends after the first one's."""
-    from soundboard.ui.window import soundscontrol as mw
+    from soundboard.features.sounds import soundscontrol as mw
     slow, other = (SoundMeta(id="slow", name="slow", file="slow.wav"),
                     SoundMeta(id="other", name="other", file="o.wav"))
     started, go = threading.Event(), threading.Event()
@@ -156,7 +156,7 @@ def test_load_all_loads_side_by_side_on_a_pc_with_cores(app_dir, monkeypatch):
     """A big board's sounds load on a few threads at once (each lets go of Python's
     lock for most of its work); every one still arrives once, a failure included.
     A PC with few cores keeps one thread."""
-    from soundboard.ui.window import soundscontrol as mw
+    from soundboard.features.sounds import soundscontrol as mw
     monkeypatch.setattr(mw.os, "cpu_count", lambda: 16)
     assert mw.load_workers(100) == 3 and mw.load_workers(2) == 2
     monkeypatch.setattr(mw.os, "cpu_count", lambda: 4)

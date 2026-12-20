@@ -316,7 +316,7 @@ def test_two_imports_together_decode_one_at_a_time(
     import threading
     import time
 
-    from soundboard.ui.window import importcontrol
+    from soundboard.features.sounds import importcontrol
     w = main_window
     monkeypatch.setenv("APPDATA", str(tmp_path))
     _board(tmp_path)

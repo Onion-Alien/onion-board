@@ -40,7 +40,7 @@ from soundboard.ui.kit.panel import (
     info_button,
 )
 from soundboard.features.setup.setupshow import SetupShow
-from soundboard.ui.window.sidebar import SHUT_W
+from soundboard.ui.rail.railsizes import SHUT_W
 from soundboard.features.setup import cableconfirm
 from soundboard.ui.kit.failreport import FailReport
 from soundboard.ui.kit.cutcombo import CutCombo

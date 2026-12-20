@@ -16,7 +16,7 @@ from soundboard.core import usage
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.kit.steps import finish
 from soundboard.ui.window import taboff
-from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.ui.kit.widgets import Meter
 from soundboard.i18n import _
 

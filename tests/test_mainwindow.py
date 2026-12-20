@@ -232,7 +232,7 @@ def test_a_web_search_sound_gets_a_chip_and_the_player_follows_it(window, monkey
     only Stop all could reach it."""
     import numpy as np
 
-    from soundboard.features.sounds.linkbar import PLAY_ID
+    from soundboard.sounds.linkids import PLAY_ID
     live = {"s0": (0.2, False)}
     monkeypatch.setattr(window.engine, "playing", lambda: dict(live))
     monkeypatch.setattr(window.engine, "stop", lambda sid: live.pop(sid, None))
@@ -258,7 +258,7 @@ def test_a_stopped_web_song_leaves_the_player(window, monkeypatch):
     stopped it and its name stayed in the player bar for good."""
     import numpy as np
 
-    from soundboard.features.sounds.linkbar import PLAY_ID
+    from soundboard.sounds.linkids import PLAY_ID
     live = {}
     monkeypatch.setattr(window.engine, "playing", lambda: dict(live))
     monkeypatch.setattr(window.engine, "stop", lambda sid: live.pop(sid, None))
@@ -373,7 +373,7 @@ def test_long_download_list_folds_before_the_mini_player(window, qapp):
     and it opens again once the window is big enough. It's a card in the page's
     bottom-right corner, never in the page's layout."""
     from PySide6.QtTest import QTest
-    from soundboard.ui.window import downloadbar as db
+    from soundboard.features.downloads import downloadbar as db
     window.show()
     window.tabs.setCurrentWidget(window.sounds_page)
     bar = window.download_bar
@@ -545,7 +545,7 @@ def test_saving_effects_again_stops_the_render_still_going(qapp, window, monkeyp
     m = window.meta("s0")
     before = len(window.audio["s0"])
     stopped, going = [], threading.Event()
-    from soundboard.ui.window import editcontrol
+    from soundboard.features.sounds import editcontrol
     real = editcontrol.load_sound
 
     def slow(meta, cancel=None, **_k):
@@ -691,7 +691,7 @@ def test_sounds_tab_lights_up_while_a_sound_plays(window, monkeypatch):
     playing["__test__"] = (0.1, False)           # the mic test's playback isn't a sound
     window.tickctl.tick()
     assert not is_tab_live(tabs, i) and not tabs.tabToolTip(i).startswith("●")
-    from soundboard.features.sounds.linkbar import PLAY_ID  # a web search's Play lights it too
+    from soundboard.sounds.linkids import PLAY_ID  # a web search's Play lights it too
     playing.clear()
     playing[PLAY_ID] = (0.1, False)
     window.tickctl.tick()

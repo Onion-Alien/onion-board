@@ -144,7 +144,7 @@ def test_a_missing_probe_turns_the_card_to_repair(window, monkeypatch):  # noqa:
 
 def test_the_probe_result_reaches_the_card_and_names_a_cut_off_mic(window, monkeypatch):  # noqa: F811
     from soundboard.core import usage
-    from soundboard.ui.window import miccontrol
+    from soundboard.features.routing import miccontrol
     w = window
     _on_the_mic(w, monkeypatch)
     monkeypatch.setattr(miccontrol, "PROBE_SHOWS", True)
@@ -184,7 +184,7 @@ def test_for_now_the_probe_is_only_counted(window, monkeypatch, real, count):  #
 def test_the_probe_runs_once_after_a_set_up_into_the_mic_only(window, monkeypatch):  # noqa: F811
     """After a set-up that works: once, played to others only (never your headphones),
     loud enough again when the sounds' volume to others is turned down."""
-    from soundboard.ui.window import miccontrol
+    from soundboard.features.routing import miccontrol
     w = window
     _on_the_mic(w, monkeypatch)
     plays, runs = [], []
@@ -222,7 +222,7 @@ def test_a_song_playing_meanwhile_drowns_the_probe():
 def test_the_probe_waits_while_a_sound_plays_to_others(window, monkeypatch):  # noqa: F811
     """A song still playing after the set-up: no probe yet (it would read as missing),
     tried again every PROBE_WAIT_S, and run once the song is over."""
-    from soundboard.ui.window import miccontrol
+    from soundboard.features.routing import miccontrol
     w = window
     _on_the_mic(w, monkeypatch)
     runs, timers = [], []
@@ -251,7 +251,7 @@ def test_the_probe_waits_while_a_sound_plays_to_others(window, monkeypatch):  # 
 
 def test_a_sound_started_during_the_probe_makes_it_unsure(window, monkeypatch):  # noqa: F811
     """Not found while a sound went out meanwhile: "can't tell", never "missing"."""
-    from soundboard.ui.window import miccontrol
+    from soundboard.features.routing import miccontrol
     w = window
     _on_the_mic(w, monkeypatch)
     playing, got = [False], []
@@ -274,7 +274,7 @@ def test_a_sound_started_during_the_probe_makes_it_unsure(window, monkeypatch): 
 
 @pytest.mark.parametrize("why", ["muted", "voice only", "no sounds volume"])
 def test_no_probe_when_nothing_goes_to_others(window, monkeypatch, why):  # noqa: F811
-    from soundboard.ui.window import miccontrol
+    from soundboard.features.routing import miccontrol
     w = window
     _on_the_mic(w, monkeypatch)
     runs = []
@@ -296,7 +296,7 @@ def test_no_probe_when_nothing_goes_to_others(window, monkeypatch, why):  # noqa
 
 
 def test_a_new_set_up_clears_the_old_verdict(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.window import miccontrol
+    from soundboard.features.routing import miccontrol
     w = window
     _on_the_mic(w, monkeypatch)
     monkeypatch.setattr(miccontrol.worker, "run", lambda *a, **k: None)

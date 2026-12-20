@@ -30,7 +30,7 @@ from soundboard.ui.kit.crashdialog import free_dialog
 if TYPE_CHECKING:
     from soundboard.sounds import packs
 
-log = logging.getLogger("soundboard.ui.window.importcontrol")
+log = logging.getLogger("soundboard.features.sounds.importcontrol")
 
 PACK_SAMPLE = "__pack_sample"   # Free packs' "hear it first" voice (headphones only)
 

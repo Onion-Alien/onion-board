@@ -16,7 +16,8 @@ from soundboard.core import usage
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.features.radio.radiopanel import RadioTab
 from soundboard.features.store.storetab import StoreTab
-from soundboard.ui.window import fitcontrol, settingscontrol, taboff
+from soundboard.features.settings import settingscontrol
+from soundboard.ui.window import fitcontrol, taboff
 from soundboard.ui.window import mainwindow as main
 
 

@@ -30,7 +30,7 @@ from soundboard.speech import clipvoices
 from soundboard.ui.kit import busy, icons, modalframe, theme
 from soundboard.ui.kit.panel import hint_label, icon_button
 from soundboard.features.voice.aivoicesections import GetBox, SourceSection, addon_status, art_tile
-from soundboard.ui.window.downloadparts import ElideLabel
+from soundboard.ui.kit.elide import ElideLabel
 
 log = logging.getLogger(__name__)
 

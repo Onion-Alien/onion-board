@@ -36,7 +36,8 @@ def click(pad, mods=Qt.NoModifier):
 def menu_shows(monkeypatch, look):
     """Menus open as a QMenu subclass that hands itself to `look` instead of blocking
     (Qt's own exec can't be patched on the class)."""
-    from soundboard.ui.window import categorycontrol, mainwindow
+    from soundboard.features.sounds import categorycontrol
+    from soundboard.ui.window import mainwindow
     from soundboard.features.sounds import padbatch
 
     class Shown(QMenu):

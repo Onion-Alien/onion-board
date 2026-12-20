@@ -37,40 +37,40 @@ from soundboard.ui.window.achievepop import AchievementPops
 from soundboard.ui.window.ffmpegcontrol import FfmpegControl
 from soundboard.ui.window import invitecontrol
 from soundboard.ui.window.netcontrol import NetControl
-from soundboard.ui.window.soundscontrol import SoundsControl
-from soundboard.ui.window.cachecontrol import CacheControl
+from soundboard.features.sounds.soundscontrol import SoundsControl
+from soundboard.features.sounds.cachecontrol import CacheControl
 from soundboard.ui.window.windowbuild import (WindowBuilder, version_text)  # noqa: F401  (settings imports it here)
 from soundboard.ui.window.fitcontrol import FitControl
-from soundboard.ui.window.transportcontrol import TransportControl
+from soundboard.ui.player.transportcontrol import TransportControl
 from soundboard.ui.window.tickcontrol import TickControl
 from soundboard.ui.window.tickcontrol import TICK_MS
-from soundboard.ui.window.searchcontrol import SearchControl
-from soundboard.ui.window.playbackcontrol import PlaybackControl
-from soundboard.ui.window.appsetupcontrol import AppSetupControl
+from soundboard.features.sounds.searchcontrol import SearchControl
+from soundboard.ui.player.playbackcontrol import PlaybackControl
+from soundboard.features.setup.appsetupcontrol import AppSetupControl
 from soundboard.ui.window.languagecontrol import LanguageControl
 from soundboard.ui.window.tipcontrol import TipControl
 from soundboard.ui.window.hotkeycontrol import HotkeyControl
 from soundboard.ui.window.aboutcontrol import AboutControl
 from soundboard.ui.window.enjoycontrol import EnjoyControl
 from soundboard.ui.window.themecontrol import ThemeControl
-from soundboard.ui.window.settingscontrol import SettingsControl
+from soundboard.features.settings.settingscontrol import SettingsControl
 from soundboard.ui.window.tabcontrol import TAB_INDEX, TabControl
 from soundboard.ui.window.statuscontrol import StatusControl
-from soundboard.ui.window.miccontrol import MicControl
-from soundboard.ui.window.routecontrol import RouteControl
-from soundboard.ui.window.devicecontrol import DeviceControl
-from soundboard.ui.window.editcontrol import EditControl
-from soundboard.ui.window.lockcontrol import LockControl
-from soundboard.ui.window.sourcecontrol import SourceControl
+from soundboard.features.routing.miccontrol import MicControl
+from soundboard.features.routing.routecontrol import RouteControl
+from soundboard.features.routing.devicecontrol import DeviceControl
+from soundboard.features.sounds.editcontrol import EditControl
+from soundboard.features.sounds.lockcontrol import LockControl
+from soundboard.features.sounds.sourcecontrol import SourceControl
 from soundboard.ui.window.addonnotice import AddonNotice
-from soundboard.ui.window.removecontrol import RemoveControl
-from soundboard.ui.window.movecontrol import MoveControl
-from soundboard.ui.window.padcontrol import PadControl
-from soundboard.ui.window.remoteaccess import RemoteAccess
+from soundboard.features.sounds.removecontrol import RemoveControl
+from soundboard.features.sounds.movecontrol import MoveControl
+from soundboard.features.sounds.padcontrol import PadControl
+from soundboard.features.settings.remoteaccess import RemoteAccess
 from soundboard.ui.window.buncontrol import BunControl
 from soundboard.ui.window.alertcontrol import AlertControl
-from soundboard.ui.window.categorycontrol import CategoryControl
-from soundboard.ui.window.importcontrol import ImportControl
+from soundboard.features.sounds.categorycontrol import CategoryControl
+from soundboard.features.sounds.importcontrol import ImportControl
 from soundboard.ui.window.updatecontrol import UpdateControl
 from soundboard.ui.window.hearcheck import HearCheck
 from soundboard.ui.window.windowlife import WindowLife, closing, from_task_manager
@@ -84,10 +84,10 @@ from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit import lite
 from soundboard.ui.window import livesize
 from soundboard.ui.kit import responsive
-from soundboard.ui.window import sidebar  # noqa: F401  (tests read it here)
-from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.ui.rail import sidebar  # noqa: F401  (tests read it here)
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.ui.window import konami, mouseback
-from soundboard.ui.window.newsounds import NewSounds
+from soundboard.features.sounds.newsounds import NewSounds
 from soundboard.ui.window.spacekey import SpaceKey
 from soundboard.ui.window import winwatch
 from soundboard.features.sounds.overlay import Overlay

@@ -31,7 +31,7 @@ from soundboard.features.sounds import importreport
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 
-log = logging.getLogger("soundboard.ui.window.importcontrol")
+log = logging.getLogger("soundboard.features.sounds.importcontrol")
 
 # a plain, empty class at run time (ImportControl itself is the Controller)
 _Ctl = Controller if TYPE_CHECKING else object

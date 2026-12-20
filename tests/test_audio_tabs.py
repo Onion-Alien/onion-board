@@ -84,7 +84,7 @@ def test_away_its_home_keeps_the_cards_size(window, qapp):  # noqa: F811
 @pytest.mark.parametrize("how", ["freed", "page rebuilt"])
 def test_a_settings_freed_with_the_card_in_it_gives_it_back(window, qapp, how):  # noqa: F811
     from shiboken6 import isValid
-    from soundboard.ui.window import settingscontrol
+    from soundboard.features.settings import settingscontrol
     home = window.how_home
     window.show()
     window.tabs.setCurrentIndex(0)

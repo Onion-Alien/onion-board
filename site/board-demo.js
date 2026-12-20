@@ -2512,7 +2512,7 @@
     ["clean", "Clean", "wave", "Clean: your sounds go out exactly as mixed."],
     ["adv", "Advanced", "sliders", "Advanced: pick the shaping yourself, for each app."]];
   var mode = "clean";
-  // Your mic (ui/window/setupbuild.py + statuscontrol.py): the mic, how the sounds get in,
+  // Your mic (features/setup/setupbuild.py + statuscontrol.py): the mic, how the sounds get in,
   // one status box.
   var ROUTES = [["mic", "Driver", "Onion Board puts your sounds into your real mic, so Discord and games need no virtual cable and nothing picked"],
     ["cable", "Virtual cable", "Use a free virtual cable instead: you pick it as the mic in Discord and games"],

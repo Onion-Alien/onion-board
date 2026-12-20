@@ -29,7 +29,7 @@ from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.livedot import set_tab_live
-from soundboard.ui.window.railtabs import set_tab_new
+from soundboard.ui.rail.railtabs import set_tab_new
 
 if TYPE_CHECKING:
     # (the tabs' own code is imported when a tab is made: windowtabs._make_tab)

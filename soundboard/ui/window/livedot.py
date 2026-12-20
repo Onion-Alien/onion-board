@@ -4,7 +4,7 @@ while a program's sound is sent, Triggers while the screen is watched), so it
 can't be left on by accident without you noticing from another tab.
 
 Two ways to mark it (Settings → Appearance): a tint, the default (a bar beside the
-tab on the rail, ui/window/sidebar.py, and a coloured icon), or a small dot drawn into the
+tab on the rail, ui/rail/sidebar.py, and a coloured icon), or a small dot drawn into the
 tab's icon. Both use the theme's "live" colour (its accent)."""
 from __future__ import annotations
 

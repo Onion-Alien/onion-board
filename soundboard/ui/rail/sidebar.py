@@ -24,12 +24,12 @@ from soundboard.i18n import _
 from soundboard.ui.kit import icons, restyled
 from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.pixels import draw_ring, on_pixels, snap_to_pixels
-from soundboard.ui.window.onaircard import OutputBlock
-from soundboard.ui.window.railsizes import (BUTTON_W, COMPACT_H, FULL_W, ICON, ICON_PAD, LIVE_BAR_W,
+from soundboard.ui.rail.onaircard import OutputBlock
+from soundboard.ui.rail.railsizes import (BUTTON_W, COMPACT_H, FULL_W, ICON, ICON_PAD, LIVE_BAR_W,
                                             LOGO, OPEN_W, SHUT_W, SIDE_OPEN, SIDE_SHUT, SNAP_W,
                                             TEXT_W)
-from soundboard.ui.window.railtabs import RailTab, SideTabs
-from soundboard.ui.window.updatecard import UpdateCard
+from soundboard.ui.rail.railtabs import RailTab, SideTabs
+from soundboard.ui.rail.updatecard import UpdateCard
 
 
 def put(w: QPushButton, text: str, full: str = "", tip: str = ""):

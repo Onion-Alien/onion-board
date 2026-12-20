@@ -238,7 +238,7 @@ def test_missing_fingerprints_are_read_off_the_ui_thread(window, qapp, monkeypat
     by the load thread: the UI thread reads no sound file for it while the window
     comes up."""
     import threading
-    from soundboard.ui.window import soundscontrol
+    from soundboard.features.sounds import soundscontrol
     _loaded(window, qapp)
     on_ui = []
     real = soundscontrol.fingerprint

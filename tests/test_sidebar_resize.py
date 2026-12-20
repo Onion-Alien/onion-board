@@ -4,7 +4,7 @@ from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QLabel, QPushButton, QWidget
 from test_mainwindow import window  # noqa: F401
-from soundboard.ui.window.sidebar import (FULL_W, OPEN_W, SHUT_W, SNAP_W, SideRail, SideTabs,
+from soundboard.ui.rail.sidebar import (FULL_W, OPEN_W, SHUT_W, SNAP_W, SideRail, SideTabs,
                                           _Arrow)
 
 

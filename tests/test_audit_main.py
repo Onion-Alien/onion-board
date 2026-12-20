@@ -16,7 +16,8 @@ from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.features.setup import chatguide
 from soundboard.ui.kit import responsive
-from soundboard.ui.window import importcontrol, playbackcontrol
+from soundboard.features.sounds import importcontrol
+from soundboard.ui.player import playbackcontrol
 from soundboard.features.sounds.dialogs import EditDialog
 from soundboard.ui.kit import worker
 from test_trim_updates_autostart import FakeReg
@@ -484,7 +485,7 @@ def test_settings_kept_after_a_live_page_only_that_page_built_again(window, qapp
     import time
     from shiboken6 import isValid as qt_valid
     from tests.conftest import process_events
-    from soundboard.ui.window import settingscontrol
+    from soundboard.features.settings import settingscontrol
     monkeypatch.setattr(settingscontrol, "REBUILD_MS", 0, raising=False)
     sc = window.setctl
     sc.preload_dialogs()

@@ -8,7 +8,8 @@ from soundboard.audio import engine
 from soundboard.features.settings import settings
 from soundboard.ui.kit import theme
 from soundboard.control import winkeys
-from soundboard.ui.window import fitcontrol, settingscontrol
+from soundboard.features.settings import settingscontrol
+from soundboard.ui.window import fitcontrol
 from soundboard.features.setup import cablestep, setupwizard
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.window.livedot import set_tab_live

@@ -567,7 +567,7 @@ def test_store_tab_in_the_window(window, qapp, tmp_path):
 def _chip_name(window) -> str:
     from PySide6.QtWidgets import QPushButton
 
-    from soundboard.features.sounds.linkbar import PLAY_ID
+    from soundboard.sounds.linkids import PLAY_ID
     chip = window._chips.get(PLAY_ID)
     return chip.findChild(QPushButton, "chipname").text() if chip is not None else ""
 
@@ -577,7 +577,7 @@ def test_community_play_plays_as_a_pad_in_the_window(window, qapp, monkeypatch):
     stops it), the player bar and its Now playing chip show the sound, and another
     Play swaps it, chip and all."""
     from soundboard.audio.engine import SR
-    from soundboard.features.sounds.linkbar import PLAY_ID
+    from soundboard.sounds.linkids import PLAY_ID
     from soundboard.ui.window.tabcontrol import TAB_INDEX
     from test_space_and_playing import FakePlayer
     monkeypatch.setattr(store, "_request", FakeStore([_sound(1, name="Air horn"),

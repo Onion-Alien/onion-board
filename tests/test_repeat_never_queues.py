@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio.engine import SR
-from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
 

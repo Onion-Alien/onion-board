@@ -28,7 +28,7 @@ from soundboard.win import systools
 from soundboard.ui.kit import busy, icons, modalframe, pcrestart, reveal, worker
 from soundboard.features.setup import virtualmicbox
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.window.routecontrol import MIC_FAILED
+from soundboard.features.routing.routecontrol import MIC_FAILED
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow

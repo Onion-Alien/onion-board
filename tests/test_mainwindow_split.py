@@ -4,14 +4,16 @@ out must not come back, and the window must still make each controller: a QObjec
 owns, so timers and signals aimed at the controller stop with the window."""
 import pytest
 
-from soundboard.ui.window import (aboutcontrol, alertcontrol, appsetupcontrol, buncontrol,
-                                  categorycontrol, devicecontrol, editcontrol, ffmpegcontrol,
-                                  fitcontrol, hotkeycontrol, importcontrol, languagecontrol,
-                                  mainwindow, miccontrol, netcontrol, padcontrol,
-                                  playbackcontrol, remoteaccess, removecontrol, routecontrol,
-                                  searchcontrol, settingscontrol, soundscontrol, statuscontrol,
-                                  tabcontrol, themecontrol, tickcontrol, tipcontrol,
-                                  transportcontrol, updatecontrol, windowbuild)
+from soundboard.features.routing import devicecontrol, miccontrol, routecontrol
+from soundboard.features.settings import remoteaccess, settingscontrol
+from soundboard.features.setup import appsetupcontrol
+from soundboard.features.sounds import (categorycontrol, editcontrol, importcontrol, padcontrol,
+                                        removecontrol, searchcontrol, soundscontrol)
+from soundboard.ui.player import playbackcontrol, transportcontrol
+from soundboard.ui.window import (aboutcontrol, alertcontrol, buncontrol, ffmpegcontrol,
+                                  fitcontrol, hotkeycontrol, languagecontrol, mainwindow,
+                                  netcontrol, statuscontrol, tabcontrol, themecontrol, tickcontrol,
+                                  tipcontrol, updatecontrol, windowbuild)
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 # (window attribute, controller class, methods that live there now)

@@ -7,9 +7,9 @@ from PySide6.QtWidgets import QWidget
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.ui.kit import wheelguard
-from soundboard.ui.window import sidebar as sb
-from soundboard.ui.window.onaircard import Line, OutputBlock
-from soundboard.ui.window.sidebar import SideRail
+from soundboard.ui.rail import sidebar as sb
+from soundboard.ui.rail.onaircard import Line, OutputBlock
+from soundboard.ui.rail.sidebar import SideRail
 
 LINES = [Line("leaf", "Voice changer on", "ok", "", "voice", "voice"),
          Line("tor", "Through Tor", "ok", "", "privacy", "connection")]

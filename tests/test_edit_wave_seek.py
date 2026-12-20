@@ -16,7 +16,7 @@ from soundboard.ui.kit import worker
 from soundboard.ui.kit.widgets import fmt_pos
 from soundboard.features.sounds import dialogs
 from soundboard.features.sounds.trim import RULER_H, Waveform
-from soundboard.ui.window import editcontrol
+from soundboard.features.sounds import editcontrol
 from test_live_effects import engine_with, song
 from test_mainwindow import window  # noqa: F401
 

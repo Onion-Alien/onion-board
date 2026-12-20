@@ -60,7 +60,7 @@ def test_copy_keeps_the_sound_where_it_is(window):
 
 def test_pad_menu_has_move_and_copy(window, monkeypatch):
     from PySide6.QtWidgets import QMenu
-    from soundboard.ui.window import padcontrol
+    from soundboard.features.sounds import padcontrol
     window.catctl.set_category("")
     pick = {}
 
@@ -136,7 +136,7 @@ def tab_menu_shows(window, monkeypatch, name, pick=None):
     """Open category `name`'s tab menu; return its "Move all sounds to" submenu (or None)
     and, with `pick`, choose that target in it."""
     from PySide6.QtWidgets import QMenu
-    from soundboard.ui.window import categorycontrol
+    from soundboard.features.sounds import categorycontrol
     seen = []
 
     class Shown(QMenu):   # Qt's own exec can't be patched on the class

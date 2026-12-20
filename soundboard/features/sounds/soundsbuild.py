@@ -39,10 +39,10 @@ from soundboard.ui.kit.panel import (
     bar,
     vsep,
 )
-from soundboard.ui.window.playbackcontrol import CHIPS_GAP
+from soundboard.ui.kit.panellayouts import CHIPS_GAP
 from soundboard.ui.kit.playbutton import PlayButton
 from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow, TabCut
-from soundboard.ui.window.volpresets import VolumePresetsButton
+from soundboard.ui.kit.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
     NameAndSeek,

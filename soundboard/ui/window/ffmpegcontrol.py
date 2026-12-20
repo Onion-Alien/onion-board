@@ -21,7 +21,7 @@ from soundboard.online import ffmpegget, net, netlog
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.topbar import TopBar
-from soundboard.ui.window import updatecard
+from soundboard.ui.rail import updatecard
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:

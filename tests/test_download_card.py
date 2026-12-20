@@ -1,4 +1,4 @@
-"""The download card in the page's bottom-right corner (ui/window/downloadbar.py): where
+"""The download card in the page's bottom-right corner (features/downloads/downloadbar.py): where
 it sits, its pill, how it winds down, ▶ and Show on what was added, and the toasts
 standing on it."""
 from __future__ import annotations
@@ -8,7 +8,7 @@ from PySide6.QtCore import QEvent, QPointF
 from PySide6.QtGui import QEnterEvent
 from PySide6.QtTest import QTest
 
-from soundboard.ui.window import downloadbar as db
+from soundboard.features.downloads import downloadbar as db
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 
@@ -247,7 +247,7 @@ def test_added_rows_play_and_show_their_pad(window, qapp):
 def test_a_preview_loading_says_preview_not_playing_once(window, monkeypatch):
     """A search card's Preview loading: the card says Preview (only you hear it). It
     said Playing once, as if others would hear it. Play pressed meanwhile: it's a Play."""
-    from soundboard.ui.window.downloadparts import _
+    from soundboard.features.downloads.downloadparts import _
 
     lb, bar = window.linkbar, window.download_bar
 

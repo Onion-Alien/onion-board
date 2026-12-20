@@ -172,7 +172,7 @@ class ModeButton(QPushButton):
 
     def refresh(self):
         from soundboard.ui.kit import icons
-        from soundboard.ui.window import sidebar
+        from soundboard.ui.rail import sidebar
         d = _dest_cfg(self.mw)
         p = profiles.current(d)
         self.menu_.clear()

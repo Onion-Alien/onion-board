@@ -7,7 +7,7 @@ import pytest
 
 from soundboard.audio import engine as eng
 from soundboard.audio.engine import SR, Engine
-from soundboard.ui.window.devicecontrol import DeviceControl
+from soundboard.features.routing.devicecontrol import DeviceControl
 
 
 @pytest.fixture

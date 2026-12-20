@@ -6082,7 +6082,7 @@ def test_a_failing_helper_check_backs_off(window, monkeypatch):  # noqa: F811
     from PySide6.QtWidgets import QApplication
 
     from soundboard.mic import michelper
-    from soundboard.ui.window import miccontrol
+    from soundboard.features.routing import miccontrol
     w = window
     _routes(w, monkeypatch, "missing")
     w.cfg.mic_device = "My mic"

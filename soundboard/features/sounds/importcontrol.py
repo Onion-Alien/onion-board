@@ -43,8 +43,8 @@ from soundboard.ui.kit import busy, worker
 from soundboard.features.sounds import importreport
 from soundboard.ui.kit import toast as toastmod
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.window.importbackup import BackupImport
-from soundboard.ui.window.importpacks import (
+from soundboard.features.sounds.importbackup import BackupImport
+from soundboard.features.sounds.importpacks import (
     PACK_SAMPLE, PackImport, pack_tab_name)  # noqa: F401  (moved there)
 from soundboard.ui.kit.widgets import expand_dropped
 

@@ -14,7 +14,7 @@ from PySide6.QtCore import QTimer
 
 from soundboard.i18n import ngettext
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.window.railtabs import set_tab_count
+from soundboard.ui.rail.railtabs import set_tab_count
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow

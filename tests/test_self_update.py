@@ -443,7 +443,7 @@ def test_cancel_stops_the_download(window, boxes, qapp, monkeypatch):
 
 
 def test_shut_the_update_is_one_rail_button(window, boxes):
-    from soundboard.ui.window import sidebar
+    from soundboard.ui.rail import sidebar
     window.resize(1180, 720)
     window.show()
     window.updctl._on_update(_rel(), "", False)

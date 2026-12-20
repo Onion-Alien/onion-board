@@ -1,4 +1,4 @@
-"""The tab rail's sizes (ui/window/sidebar.py), shared by its parts: the tab buttons
+"""The tab rail's sizes (ui/rail/sidebar.py), shared by its parts: the tab buttons
 (railtabs.py), the On Air card (onaircard.py) and the update card (updatecard.py)."""
 from __future__ import annotations
 

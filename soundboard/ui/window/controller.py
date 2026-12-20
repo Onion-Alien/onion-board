@@ -1,4 +1,4 @@
-"""The base of MainWindow's feature controllers (ui/*control.py, ui/window/remoteaccess.py).
+"""The base of MainWindow's feature controllers (ui/*control.py, features/settings/remoteaccess.py).
 
 Each one is a QObject the window owns, not a plain object: a timer or signal aimed at
 one of its methods then stops with the window (Qt drops a connection when its receiver

@@ -30,19 +30,20 @@ from soundboard.control import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.kit.focuschain import previous_in_focus
-from soundboard.ui.window import sidebar, taboff
+from soundboard.ui.rail import sidebar
+from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.window.downloadbar import DownloadBar
+from soundboard.features.downloads.downloadbar import DownloadBar
 from soundboard.ui.window.dropveil import DropVeil
 from soundboard.ui.window.fitcontrol import BODY_SIDE
 from soundboard.ui.kit.topbar import TopBar
 from soundboard.ui.window.livedot import set_tint as set_live_tint
 from soundboard.ui.bun.logowidget import LogoWidget
 from soundboard.ui.kit.panel import ShownStack
-from soundboard.ui.window.playerbuild import PlayerBuild
-from soundboard.ui.window.setupbuild import SetupPageBuild
-from soundboard.ui.window.soundsbuild import SoundsPageBuild
-from soundboard.ui.window.sidebar import SideTabs
+from soundboard.ui.player.playerbuild import PlayerBuild
+from soundboard.features.setup.setupbuild import SetupPageBuild
+from soundboard.features.sounds.soundsbuild import SoundsPageBuild
+from soundboard.ui.rail.sidebar import SideTabs
 from soundboard.ui.window.tabcontrol import TAB_INDEX, TAB_KEYS, TABS, rail_order
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
@@ -81,7 +82,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         root = mw._full = WindowRoot()
         root.setObjectName("root")   # the theme's window background (flat or the glow)
         mw._pages.addWidget(root)
-        mw._full_row = QHBoxLayout(root)   # the tab rail (ui/window/sidebar.py), then the rest
+        mw._full_row = QHBoxLayout(root)   # the tab rail (ui/rail/sidebar.py), then the rest
         mw._full_row.setContentsMargins(0, 0, 0, 0)
         mw._full_row.setSpacing(0)
         body = QWidget()
@@ -92,7 +93,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         rv.setSpacing(8)
 
         # ---- what was the header: the onion and name, the setup pill, Live, Stop all and
-        # Settings, all on the tab rail now (ui/window/sidebar.py); made here for _paint_logo
+        # Settings, all on the tab rail now (ui/rail/sidebar.py); made here for _paint_logo
         mw.logo = LogoWidget()
         mw.wordmark = QLabel("Onion Board")
         mw.wordmark.setObjectName("wordmark")

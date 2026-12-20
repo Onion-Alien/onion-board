@@ -9,7 +9,7 @@ from soundboard.sounds.library import Config
 from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
 from soundboard.features.setup import setupwizard, wizardkit
-from soundboard.ui.window.routecontrol import ROUTE_DEVICE
+from soundboard.features.routing.routecontrol import ROUTE_DEVICE
 from conftest import devices_done
 from test_setupwizard import devices, resume, wizard  # noqa: F401  (fake devices)
 

@@ -34,9 +34,10 @@ from soundboard.ui.kit.widgets import fmt_time
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.kit.restyled import measured, on_restyle
-from soundboard.ui.window.downloadparts import (ElideLabel, KindTag, Outcome, SmoothProgressBar,
+from soundboard.ui.kit.elide import ElideLabel
+from soundboard.features.downloads.downloadparts import (KindTag, Outcome, SmoothProgressBar,
                                                 _placeholder, _rounded, pretty_title, source_of)
-from soundboard.ui.window.downloadbits import (  # noqa: F401
+from soundboard.features.downloads.downloadbits import (  # noqa: F401
     _QueueRow,
     _Summary,
     BAR_MIN_W,
@@ -56,10 +57,10 @@ from soundboard.ui.window.downloadbits import (  # noqa: F401
     TIGHT_BELOW,
     WIDE_AT,
 )
-from soundboard.ui.window.downloadparts import SOFT, glow  # noqa: F401  (importable here, as before)
-from soundboard.ui.window.downloadlook import DownloadLook
-from soundboard.ui.window.downloadplace import DownloadPlace
-from soundboard.ui.window.downloadrows import DownloadRows
+from soundboard.features.downloads.downloadparts import SOFT, glow  # noqa: F401  (importable here, as before)
+from soundboard.features.downloads.downloadlook import DownloadLook
+from soundboard.features.downloads.downloadplace import DownloadPlace
+from soundboard.features.downloads.downloadrows import DownloadRows
 
 
 FOLD_MS = 4000                # everything added: the card folds to its pill after this

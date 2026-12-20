@@ -65,7 +65,7 @@ def test_cancel_is_what_enter_presses_on_both_steps(qapp, monkeypatch):
 
 
 def _right_click_all(w, monkeypatch, pick: bool):
-    from soundboard.ui.window import categorycontrol
+    from soundboard.features.sounds import categorycontrol
     shown = []
 
     class Shown(QMenu):   # Qt's own exec can't be patched on the class

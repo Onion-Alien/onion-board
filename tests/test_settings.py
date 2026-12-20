@@ -505,7 +505,7 @@ def test_a_new_remote_key_says_made_only_once_it_is_saved(window, monkeypatch): 
     only once it's on disk. A failed save says so instead (after a restart the old key
     would be back, and a Stream Deck set up with the new one would stop working)."""
     from soundboard.sounds import library
-    from soundboard.ui.window import remoteaccess
+    from soundboard.features.settings import remoteaccess
     flashed, toasts, ui_saves = [], [], []
     monkeypatch.setattr(busy, "flash", lambda btn, text, ms=0: flashed.append(text))
     monkeypatch.setattr(busy, "toast", lambda w, text, kind="", *a, **k: toasts.append(kind))
@@ -1465,7 +1465,7 @@ def test_the_category_list_looks_like_the_rails_tabs(window):  # noqa: F811
     from PySide6.QtGui import QFontInfo
     from PySide6.QtWidgets import QToolButton
 
-    from soundboard.ui.window.railsizes import ICON
+    from soundboard.ui.rail.railsizes import ICON
     d = window.setctl.open_settings("audio")
     cats = d.categories
     tab = next(b for b in window.findChildren(QToolButton) if b.objectName() == "railtab")

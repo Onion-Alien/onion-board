@@ -320,7 +320,7 @@ def test_picked_but_failing_says_not_working(window, qapp, monkeypatch):  # noqa
 def test_full_card_only_when_every_line_fits(window, qapp):  # noqa: F811
     """Dragging the rail open, the small card stays until the rail snaps fully open:
     never a squeezed in-between card."""
-    from soundboard.ui.window.sidebar import OPEN_W, SHUT_W, SNAP_W
+    from soundboard.ui.rail.sidebar import OPEN_W, SHUT_W, SNAP_W
     window.resize(1180, 720)
     window.show()
     window.cfg.route, window.cfg.main_device = "device", None
@@ -378,7 +378,7 @@ def test_card_lines_sit_in_their_group_panels(window, qapp):  # noqa: F811
     """Voice and Connection: each its own panel with its name over its lines, the other
     lines in one more panel, untitled; a panel with no lines hidden. The small card
     (rail shut) keeps every line's icon in its group's box, no names."""
-    from soundboard.ui.window.onaircard import Line
+    from soundboard.ui.rail.onaircard import Line
     window.resize(1275, 980)
     window.show()
     window.rail.set_open(True)
@@ -418,7 +418,7 @@ def test_card_lines_sit_in_their_group_panels(window, qapp):  # noqa: F811
 def test_card_line_hover_fill_has_room_in_its_panel(window, qapp):  # noqa: F811
     """A group's first line (its hover fill) sat right under the group's name and 4 px
     from the panel's edges: a gap under the name and the card's padding round it."""
-    from soundboard.ui.window.onaircard import Line
+    from soundboard.ui.rail.onaircard import Line
     window.resize(1275, 980)
     window.show()
     window.rail.set_open(True)
@@ -439,7 +439,7 @@ def test_card_line_hover_fill_has_room_in_its_panel(window, qapp):  # noqa: F811
 def test_card_line_words_are_centred_on_their_icon(window, qapp, monkeypatch):  # noqa: F811
     """A line's lowercase letters sit level with its icon (centred on the cap height, the
     words looked a pixel or two low)."""
-    from soundboard.ui.window.onaircard import Line
+    from soundboard.ui.rail.onaircard import Line
     window.resize(1275, 980)
     window.show()
     window.rail.set_open(True)
@@ -468,7 +468,7 @@ def test_card_lines_start_in_one_place_whatever_else_is_on(window, qapp):  # noq
     """Open, the lines are left-aligned: their icons in one column with their panels'
     names over them, and their words on one keyline, the same with a short line alone or
     beside a long one (centred, the short ones moved over whenever a long line came on)."""
-    from soundboard.ui.window.onaircard import Line
+    from soundboard.ui.rail.onaircard import Line
     window.resize(1275, 980)
     window.show()
     window.rail.set_open(True)

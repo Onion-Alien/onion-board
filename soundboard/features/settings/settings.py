@@ -44,7 +44,7 @@ from soundboard.features.settings.addons import AddonsPage
 from soundboard.features.settings.heading import Heading, _BackArrow, _Mark
 from soundboard.features.settings.pagelayout import (SectionsButton, SettingsPage, info_fold,
                                                       open_folds)
-from soundboard.ui.window.railsizes import ICON as RAIL_ICON
+from soundboard.ui.rail.railsizes import ICON as RAIL_ICON
 
 log = logging.getLogger(__name__)
 

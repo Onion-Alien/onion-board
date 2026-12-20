@@ -16,6 +16,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QPushButton
 from shiboken6 import isValid as qt_valid
 
+from soundboard.ui.kit.panellayouts import CHIPS_GAP
 from soundboard.sounds import library, stream
 from soundboard.audio import soundfx
 from soundboard.ui.kit import theme
@@ -25,11 +26,11 @@ from soundboard.i18n import _
 from soundboard.sounds.library import PRESS_MODE, lined, load_original
 from soundboard.audio.shuffle import ShuffleBag
 from soundboard.ui.kit import icons, worker
-from soundboard.ui.window import sidebar
+from soundboard.ui.rail import sidebar
 from soundboard.ui.window.controller import Controller
-from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD
-from soundboard.ui.window.upnext import UpNextChip, UpNextPopup, Waiting
+from soundboard.ui.player.upnext import UpNextChip, UpNextPopup, Waiting
 from soundboard.ui.kit.widgets import fmt_pos
 
 if TYPE_CHECKING:
@@ -45,7 +46,6 @@ PREVIEW_S = 30
 # each one wrote its whole render to the disk, though most previews are never saved
 # (and one this short is quick to render again when it is)
 PREVIEW_MEM_S = 60
-CHIPS_GAP = 8         # between the now-playing row's chips (DESIGN.md: in_row)
 CHIP_NAME_W = 150     # a chip's name is cut to this, unless the row has room (_fit_chip_name)
 CHIPS_ROW_H = 30      # the now-playing row: a chip's 24 px ■ button, its margins and border
 WANTED_S = 10.0       # a sound pressed while it loads still plays once loaded within this

@@ -386,7 +386,7 @@ def _menu_words(monkeypatch, mod) -> list:
 def test_share_to_the_store_goes_from_a_pad_from_a_link(window, monkeypatch):  # noqa: F811
     from test_sourceinfo import SRC
 
-    from soundboard.ui.window import padcontrol
+    from soundboard.features.sounds import padcontrol
     seen = _menu_words(monkeypatch, padcontrol)
     window.meta("s0").source = dict(SRC)
     window.padctl.pad_menu("s0", QPoint(0, 0))

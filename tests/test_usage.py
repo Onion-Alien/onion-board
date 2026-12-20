@@ -1941,7 +1941,7 @@ def test_the_no_mic_strip_counts_once_while_it_shows(panel, sent, monkeypatch): 
 
 def test_the_muted_ring_counts_once_per_long_mute(qapp, sent, monkeypatch):
     from PySide6.QtWidgets import QPushButton, QWidget
-    from soundboard.ui.window import onaircard
+    from soundboard.ui.rail import onaircard
     monkeypatch.setattr(usage, "_showing", set())
     now = [1000.0]
     monkeypatch.setattr(onaircard.time, "monotonic", lambda: now[0])

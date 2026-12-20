@@ -1,4 +1,4 @@
-"""Long sounds' renders in the cache (soundboard.sounds.cachelimit, ui/window/cachecontrol.py):
+"""Cached renders of long sounds (soundboard.sounds.cachelimit, features/sounds/cachecontrol.py):
 a long song plays from its file; one with changes a stream can't make is rendered, asleep
 until pressed, and the least lately played renders are packed away past the cap."""
 from __future__ import annotations
@@ -175,7 +175,7 @@ def test_the_queue_waits_while_a_sleeping_song_is_read_in(board, qapp, monkeypat
     read in (~0.5-2 s) instead of starting too and cutting it off."""
     import threading
     from soundboard.control import remotedispatch
-    from soundboard.ui.window import cachecontrol
+    from soundboard.features.sounds import cachecontrol
     played = []
     monkeypatch.setattr(board.engine, "play", lambda sid, *a, **k: played.append(sid))
     monkeypatch.setattr(board.engine, "playing", lambda: {})

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 
 from soundboard import voicefx
-from soundboard.ui.window import sidebar
+from soundboard.ui.rail import sidebar
 from soundboard.ui.kit.widgets import Pad
 from soundboard.i18n import _
 

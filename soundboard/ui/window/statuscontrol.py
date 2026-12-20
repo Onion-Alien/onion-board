@@ -20,7 +20,7 @@ from soundboard.online import net
 from soundboard.audio import engine as eng
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, icons, reveal
-from soundboard.ui.window import sidebar
+from soundboard.ui.rail import sidebar
 from soundboard.ui.window.alertcontrol import clean_mic_note
 from soundboard.ui.window.controller import Controller
 

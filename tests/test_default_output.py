@@ -109,7 +109,7 @@ def test_the_default_when_the_app_starts(window, monkeypatch):
 def test_a_listed_device_that_wont_open_gets_a_rescan_with_backoff(window, monkeypatch, qapp):
     """Plugged in after the app started, or its format changed in Windows: PortAudio's
     old list can't open it, however often the engine retries."""
-    from soundboard.ui.window import devicecontrol
+    from soundboard.features.routing import devicecontrol
     from test_idle_cpu import recover
     scans = []
     monkeypatch.setattr(window.devctl, "_refresh_off_ui",

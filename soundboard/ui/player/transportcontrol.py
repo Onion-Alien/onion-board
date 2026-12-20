@@ -19,7 +19,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import worker
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
-from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.ui.kit.widgets import fmt_pos
 
 if TYPE_CHECKING:

@@ -21,7 +21,7 @@ from soundboard.control import remotedispatch
 from soundboard.sounds import files, library, movejobs, shrink, stream
 from soundboard.features.sounds.shrinkrun import ShrinkRun
 from soundboard.features.triggers.triggershost import BoardHost
-from soundboard.ui.window import editcontrol
+from soundboard.features.sounds import editcontrol
 
 S = "s0"
 

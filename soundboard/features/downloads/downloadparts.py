@@ -1,5 +1,5 @@
-"""The download card's parts (ui/window/downloadbar.py): its smooth progress bar, the
-title label, the kind tag, the tick / cross flash when a pick ends, a pick's title
+"""The download card's parts (features/downloads/downloadbar.py): its smooth progress bar, the
+kind tag, the tick / cross flash when a pick ends, a pick's title
 and source in words, the pictures' rounded corners and stand-in, and how strong the
 accent glow is on this theme."""
 from __future__ import annotations
@@ -10,7 +10,7 @@ import time
 import urllib.parse
 
 from PySide6.QtCore import QRectF, QSize, Qt, QTimer, QVariantAnimation
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QPen, QPixmap
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QWidget
 
 from soundboard.ui.kit import theme
@@ -103,32 +103,6 @@ class SmoothProgressBar(QWidget):
                 p.setBrush(g)
                 p.drawRect(QRectF(gx, r.top(), gw, r.height()))
                 p.restore()
-        p.end()
-
-
-class ElideLabel(QLabel):
-    """A one-line label that shrinks with its box and ends in … when the text doesn't fit."""
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setTextFormat(Qt.TextFormat.PlainText)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-
-    def minimumSizeHint(self) -> QSize:
-        return QSize(0, super().minimumSizeHint().height())
-
-    def sizeHint(self) -> QSize:
-        return QSize(self.fontMetrics().horizontalAdvance(self.text()) + 2,
-                     super().sizeHint().height())
-
-    def paintEvent(self, _e):
-        p = QPainter(self)
-        snap_to_pixels(p)
-        text = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width())
-        self.style().drawItemText(p, self.rect(),
-                                  int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                                  self.palette(), self.isEnabled(), text,
-                                  QPalette.ColorRole.WindowText)
         p.end()
 
 

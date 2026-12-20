@@ -1,4 +1,4 @@
-"""Onion Board's own update at the rail's foot (ui/window/sidebar.py): a small card
+"""Onion Board's own update at the rail's foot (ui/rail/sidebar.py): a small card
 open, a button with a filling ring shut."""
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from soundboard.ui.kit import theme
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.window.onaircard import OutputBlock
-from soundboard.ui.window.railsizes import BUTTON_W, ICON
+from soundboard.ui.rail.onaircard import OutputBlock
+from soundboard.ui.rail.railsizes import BUTTON_W, ICON
 
 
 class UpdateCard(QPushButton):

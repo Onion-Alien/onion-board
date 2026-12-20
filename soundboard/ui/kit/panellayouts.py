@@ -10,6 +10,10 @@ from PySide6.QtWidgets import QApplication, QLayout, QStackedWidget, QStyle, QTa
 from shiboken6 import isValid as qt_valid
 
 
+CHIPS_GAP = 8   # between chips in the player and editor
+LIST_GAP = 8    # between a scrolling list and its scroll bar
+
+
 @contextmanager
 def keep_focus_off(stack: QTabWidget | QStackedWidget):
     """Switching `stack`'s page with the focus on the page going away: Qt hands it to the

@@ -22,7 +22,8 @@ from soundboard.ui.kit import fit
 from soundboard.ui.kit import busy, icons, panel
 from soundboard.ui.kit.modalframe import SHADOW, InfoCard
 from soundboard.ui.kit.layouts import take_out, widgets_of
-from soundboard.ui.window.upnext import LIST_GAP, _Name
+from soundboard.ui.kit.elide import NameButton
+from soundboard.ui.kit.panellayouts import LIST_GAP
 
 HISTORY_KEY = "say_history"   # in the speech settings: [{"t": epoch, "text", "src"}]
 HISTORY_MAX = 200
@@ -190,7 +191,7 @@ class SayHistoryPopup(InfoCard):
         when.setObjectName("muted")
         # every row's words start at the same place ("03:21" is narrower than "03:22")
         when.setMinimumWidth(when.fontMetrics().horizontalAdvance("00:00") + 2)
-        name = _Name(text)
+        name = NameButton(text)
         name.setToolTip(name.toolTip() + "\n" + _("Click to put it back in the box"))
         name.clicked.connect(lambda _c=False, t=text: (self.acts.edit(t), self.close()))
         h.addWidget(tick)

@@ -492,7 +492,7 @@ def test_a_big_import_shows_bun_and_closing_it_only_hides_it(main_window, qapp, 
     on; each sound is on the board (playable) before the import ends; the finished card
     with Undo still comes."""
     import threading
-    from soundboard.ui.window import importcontrol
+    from soundboard.features.sounds import importcontrol
     w = main_window
     t = np.arange(SR // 10) / SR
     files = []
@@ -528,7 +528,7 @@ def test_a_big_import_shows_bun_and_closing_it_only_hides_it(main_window, qapp, 
 def test_stop_on_a_big_import_keeps_whats_in_and_skips_the_rest(main_window, qapp, tmp_path,  # noqa: F811
                                                                  monkeypatch):
     import threading
-    from soundboard.ui.window import importcontrol
+    from soundboard.features.sounds import importcontrol
     w = main_window
     t = np.arange(SR // 10) / SR
     files = []
@@ -563,7 +563,7 @@ def test_one_slow_file_keeps_its_busy_card_until_its_in(main_window, qapp, tmp_p
                                                        monkeypatch):
     """A long file can take longer to read than a notice stays up: its card waits."""
     import threading
-    from soundboard.ui.window import importcontrol
+    from soundboard.features.sounds import importcontrol
     w = main_window
     p = tmp_path / "Hour.wav"
     sf.write(p, np.zeros((SR // 10, 2)), SR)

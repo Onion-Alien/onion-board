@@ -35,7 +35,7 @@ from soundboard.ui.kit import modalframe, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.seek import SHORT_S, fmt_time
-from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow

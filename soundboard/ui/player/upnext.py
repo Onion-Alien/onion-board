@@ -11,17 +11,17 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from PySide6.QtCore import QPoint, QSize, Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea,
-                               QSizePolicy, QStyle, QStyleOptionButton,
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import fit
 from soundboard.ui.kit import icons, panel
-from soundboard.ui.kit.plaintext import plain_tip
+from soundboard.ui.kit.elide import NameButton
+from soundboard.ui.kit.panellayouts import LIST_GAP
 from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.layouts import take_out, widgets_of
 
@@ -29,7 +29,6 @@ POPUP_W = 400        # the list's card: narrow, a long name still fits most of i
 POPUP_ROWS = 9       # rows shown before the list scrolls
 CHIP_H = 30          # as tall as the now-playing chips beside it
 ROW_H = 32           # a row: its 24 px ✕, margins and the 4 px gap
-LIST_GAP = 8         # between a scrolling list and its scroll bar (DESIGN: breathing room)
 
 @dataclass
 class Waiting:
@@ -41,40 +40,6 @@ class Waiting:
     on_play: Callable[[], object]
     on_move: Callable[[int], object]
     group: str = ""
-
-
-class _Name(QPushButton):
-    """A row's name: the whole name, cut with "…" once, at the width the row really
-    gives it (it was cut to a width worked out ahead, ~50 px short of the room there
-    was). Its whole name is its tooltip."""
-
-    def __init__(self, text: str):
-        super().__init__()
-        self.full = text
-        self.setObjectName("chipname")
-        self.setToolTip(plain_tip(text))   # a sound's name: web / board text
-        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self._fit()
-
-    def sizeHint(self) -> QSize:
-        return QSize(0, super().sizeHint().height())
-
-    def minimumSizeHint(self) -> QSize:
-        return QSize(0, super().minimumSizeHint().height())
-
-    def _fit(self):
-        opt = QStyleOptionButton()
-        self.initStyleOption(opt)
-        # inside the style sheet's padding
-        room = self.style().subElementRect(QStyle.SubElement.SE_PushButtonContents,
-                                           opt, self).width()
-        text = self.fontMetrics().elidedText(self.full, Qt.TextElideMode.ElideRight,
-                                             max(room, 0))
-        self.setText(text.replace("&", "&&"))   # "R&B", not "RB"
-
-    def resizeEvent(self, e):
-        super().resizeEvent(e)
-        self._fit()
 
 
 class _Grip(QLabel):
@@ -225,7 +190,7 @@ class UpNextPopup(QWidget):
             num = QLabel(str(i + 1))
             num.setObjectName("muted")
             num.setFixedWidth(22)
-            name = _Name(it.text)
+            name = NameButton(it.text)
             name.clicked.connect(it.on_click)
             play = QPushButton()
             play.setObjectName("chipstop")

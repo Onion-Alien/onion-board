@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication, QPushButton
 
 from soundboard.online import ytdl
 from soundboard.audio.engine import SR
-from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.features.sounds.ytsearch import ResultRow
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 

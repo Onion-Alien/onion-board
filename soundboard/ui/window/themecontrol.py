@@ -19,7 +19,7 @@ from soundboard.ui.kit import icons
 from soundboard.ui.kit import lite
 from soundboard.ui.window import themecover
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.window.settingscontrol import free_dialog
+from soundboard.features.settings.settingscontrol import free_dialog
 from soundboard.ui.window.livedot import set_tint as set_live_tint
 from soundboard.ui.bun.logowidget import glow_icon
 

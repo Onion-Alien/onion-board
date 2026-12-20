@@ -2,7 +2,7 @@
 never again (Config.store_seen)."""
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.ui.window import railtabs
+from soundboard.ui.rail import railtabs
 from soundboard.ui.window.tabcontrol import TAB_INDEX
 
 

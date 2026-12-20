@@ -3,7 +3,7 @@ and the tick / ✗ flash lands on Bun, not on the picture."""
 from PySide6.QtGui import QColor, QPixmap
 
 from conftest import process_events
-from soundboard.ui.window.downloadbar import DownloadBar
+from soundboard.features.downloads.downloadbar import DownloadBar
 
 
 def _bar(qapp):
@@ -81,7 +81,7 @@ def test_one_pick_hands_over_to_the_next_without_a_jump(qapp):
 
 def test_a_long_up_next_is_made_a_few_rows_at_a_time(qapp, monkeypatch):
     """Hundreds of rows at once held the window for 6 to 23 s on a busy PC."""
-    from soundboard.ui.window import downloadrows
+    from soundboard.features.downloads import downloadrows
     bar = _bar(qapp)
     made = []
     real = downloadrows.DownloadRows._row

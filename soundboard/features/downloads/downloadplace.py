@@ -1,4 +1,4 @@
-"""Part of the download card (ui/window/downloadbar.py `DownloadBar`): where it sits and how it
+"""Part of the download card (downloadbar.py `DownloadBar`): where it sits and how it
 folds: the banner or the corner card over the page (above the player bar and anything low on
 the page), folding to its pill and gliding between the two."""
 from __future__ import annotations
@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QFrame, QWidget
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.kit import responsive
-from soundboard.ui.window.downloadbits import CARD_GAP, CARD_MARGIN, CARD_W, PILL_BAR_W
+from soundboard.features.downloads.downloadbits import CARD_GAP, CARD_MARGIN, CARD_W, PILL_BAR_W
 
 if TYPE_CHECKING:
     from typing import Any

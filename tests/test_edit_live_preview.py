@@ -9,7 +9,7 @@ from test_mainwindow import window  # noqa: F401
 from soundboard.audio import liveknobs, soundfx
 from soundboard.audio.engine import SR
 from soundboard.audio.sendfx import SafetyLimiter
-from soundboard.ui.window import editcontrol
+from soundboard.features.sounds import editcontrol
 from enginemix import block
 
 

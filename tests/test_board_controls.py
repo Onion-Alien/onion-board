@@ -738,7 +738,7 @@ def test_up_next_is_one_chip_whose_list_reaches_every_queued_sound(window, monke
     """13 queued: the row used to show five cut-off names and "+8 more", so the 10th
     couldn't be taken out. Now one chip says how many wait; its list has them all,
     whole names, each with its ✕, and Clear."""
-    from soundboard.ui.window.upnext import UpNextChip
+    from soundboard.ui.player.upnext import UpNextChip
     from uicheck import assert_breathing_room
     w = window
     w.resize(1200, 760)
@@ -774,7 +774,7 @@ def test_up_next_names_fill_the_room_their_row_gives_them(window, monkeypatch):
     """A long name is cut with "…" once, at the width its row really has: it was cut
     to a width worked out ahead, ~50 px short, a gap before its ▶."""
     from soundboard.ui.kit.plaintext import plain_tip
-    from soundboard.ui.window.upnext import _Name
+    from soundboard.ui.kit.elide import NameButton
     w = window
     w.resize(1200, 760)
     w.show()
@@ -787,7 +787,7 @@ def test_up_next_names_fill_the_room_their_row_gives_them(window, monkeypatch):
     w._up_next_chip.click()
     QApplication.processEvents()
     for row in up_next_rows(w):
-        name = row.findChild(_Name)
+        name = row.findChild(NameButton)
         shown = name.text().replace("&&", "&")
         assert shown.endswith("…") and shown != name.full
         opt = QStyleOptionButton()
@@ -907,7 +907,8 @@ def menu_pick(monkeypatch, path):
     """Make the pad menu pick the action at `path` (texts, through submenus); returns
     the top-level menu's texts as it was shown."""
     from PySide6.QtWidgets import QMenu
-    from soundboard.ui.window import mainwindow, padcontrol
+    from soundboard.features.sounds import padcontrol
+    from soundboard.ui.window import mainwindow
     shown = []
 
     class Menu(QMenu):
@@ -1323,7 +1324,7 @@ def test_live_save_takes_the_community_sound_in_the_player(window, monkeypatch, 
     """A Community (or web search) sound in the player is what Save as new pad saves,
     not the pad played before it: its audio becomes a sound of its own, in its site's
     folder, at the end of the board, with Live controls' changes on it."""
-    from soundboard.features.sounds.linkbar import PLAY_ID
+    from soundboard.sounds.linkids import PLAY_ID
     w = window
     sp = w.speed_btn
     asked = []
@@ -1438,7 +1439,7 @@ def test_a_toggle_sound_stops_the_others_when_it_starts(window, monkeypatch):
 
 def test_a_toggle_sound_stops_the_web_search_song_only_when_it_starts(window, monkeypatch,
                                                                       calls):
-    from soundboard.features.sounds.linkbar import PLAY_ID
+    from soundboard.sounds.linkids import PLAY_ID
     w = window
     stopped = []
     monkeypatch.setattr(w.playctl, "_stop_sound", stopped.append)

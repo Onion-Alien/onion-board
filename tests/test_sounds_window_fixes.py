@@ -556,7 +556,7 @@ def test_save_over_the_original_of_a_sound_that_plays(window, qapp, monkeypatch,
     (it played the whole old sound from that cache, with its file cut). Never let go of:
     nothing is replaced, and it says so."""
     from soundboard.sounds import files
-    from soundboard.ui.window import editcontrol
+    from soundboard.features.sounds import editcontrol
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
     monkeypatch.setattr(editcontrol, "LET_GO_MS", 10)
     told = []

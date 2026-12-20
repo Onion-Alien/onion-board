@@ -66,7 +66,7 @@ def test_rebuilding_a_list_leaves_no_items(qapp):
 
 
 def test_up_next_refilled_fifty_times_frees_its_rows(qapp):
-    from soundboard.ui.window.upnext import UpNextPopup, Waiting
+    from soundboard.ui.player.upnext import UpNextPopup, Waiting
 
     parent = QWidget()
     pop = UpNextPopup(parent, on_clear=lambda: None)

@@ -1,4 +1,4 @@
-"""The tabs on the rail (ui/window/sidebar.py): the tab widget whose own bar is hidden
+"""The tabs on the rail (ui/rail/sidebar.py): the tab widget whose own bar is hidden
 (SideTabs), one rail button per tab (RailTab), and the "New" pill on a tab or its
 count of new things ("3 new", with an arrow while more are coming in: newsounds.py)."""
 from __future__ import annotations
@@ -16,10 +16,10 @@ from soundboard.ui.kit import theme
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.panel import keep_focus_off
 from soundboard.ui.kit.pixels import draw_ring, on_pixels
-from soundboard.ui.window.railsizes import ICON
+from soundboard.ui.rail.railsizes import ICON
 
 if TYPE_CHECKING:
-    from soundboard.ui.window.sidebar import SideRail
+    from soundboard.ui.rail.sidebar import SideRail
 
 # A tab only moves after being held this long, so a sloppy click never moves one.
 HOLD_TO_MOVE_S = 1.0

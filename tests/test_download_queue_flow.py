@@ -10,7 +10,7 @@ import pytest
 
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.sounds import linkbar as linkbar_mod
-from soundboard.features.sounds.linkbar import PLAY_ID
+from soundboard.sounds.linkids import PLAY_ID
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 A = "https://www.youtube.com/watch?v=aaaaaaaaaaa"

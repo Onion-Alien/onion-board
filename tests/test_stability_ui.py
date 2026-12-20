@@ -83,7 +83,7 @@ def test_download_bar_pictures_are_cached_per_size_dpr_and_theme(qapp, monkeypat
     from PySide6.QtGui import QColor, QPixmap
 
     from soundboard.ui.kit import theme
-    from soundboard.ui.window import downloadparts as dp
+    from soundboard.features.downloads import downloadparts as dp
 
     dp._ROUNDED_CACHE.clear()
     dp._PLACEHOLDER_CACHE.clear()

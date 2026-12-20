@@ -1,4 +1,4 @@
-"""Part of the download card (ui/window/downloadbar.py `DownloadBar`): the list under the running
+"""Part of the download card (downloadbar.py `DownloadBar`): the list under the running
 pick: the picks waiting, up next, added and failed, one row each, and retrying a failed one."""
 from __future__ import annotations
 
@@ -13,8 +13,9 @@ from soundboard.ui.kit import theme
 from soundboard.ui.kit.widgets import fmt_time
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.layouts import take_out, widgets_of
-from soundboard.ui.window.downloadbits import QUEUE_ROWS, ROW_THUMB, THUMB_W, _QueueRow
-from soundboard.ui.window.downloadparts import ElideLabel, pretty_title
+from soundboard.features.downloads.downloadbits import QUEUE_ROWS, ROW_THUMB, THUMB_W, _QueueRow
+from soundboard.ui.kit.elide import ElideLabel
+from soundboard.features.downloads.downloadparts import pretty_title
 
 if TYPE_CHECKING:
     from typing import Any

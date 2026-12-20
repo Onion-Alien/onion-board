@@ -1,4 +1,4 @@
-"""The On Air card at the rail's foot (ui/window/sidebar.py): the Live switch, who's
+"""The On Air card at the rail's foot (ui/rail/sidebar.py): the Live switch, who's
 listening, Stop all, and the status lines under them (Line: offline, Tor, proxy,
 remote control...), with its dots and the muted-a-long-time ring."""
 from __future__ import annotations
@@ -18,7 +18,7 @@ from soundboard.core import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import icons
 from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.window.railsizes import BUTTON_W, OPEN_W, SIDE_OPEN
+from soundboard.ui.rail.railsizes import BUTTON_W, OPEN_W, SIDE_OPEN
 
 
 class _Dot(QWidget):

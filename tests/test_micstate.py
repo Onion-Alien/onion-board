@@ -72,7 +72,7 @@ def test_sounds_go_to_the_mic_after_the_headset_got_a_new_endpoint(monkeypatch):
     from types import SimpleNamespace
 
     from soundboard.mic import directmic
-    from soundboard.ui.window.routecontrol import RouteControl
+    from soundboard.features.routing.routecontrol import RouteControl
 
     _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "ready"}, live={NEW})
     cfg = SimpleNamespace(route="mic", mic_device=None, mon_device="Headphones")

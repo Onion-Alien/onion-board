@@ -17,26 +17,26 @@ if TYPE_CHECKING:
     from soundboard.ui.kit.widgets import Meter
     from soundboard.features.radio.radiopanel import RadioOff, RadioTab
     from soundboard.ui.window.taboff import TabLoading
-    from soundboard.ui.window import sidebar
+    from soundboard.ui.rail import sidebar
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
                                    QLabel, QLineEdit, QProgressBar, QStackedWidget,
                                    QVBoxLayout, QWidget)
     from soundboard.ui.window import moretabs
     from soundboard.features.apps.appspanel import ElidedLabel
     from soundboard.features.setup.destpanel import DestPanel, ModeButton
-    from soundboard.ui.window.downloadbar import DownloadBar
+    from soundboard.features.downloads.downloadbar import DownloadBar
     from soundboard.ui.window.dropveil import DropVeil
-    from soundboard.ui.window.playerbuild import CutPill
+    from soundboard.ui.player.playerbuild import CutPill
     from soundboard.features.sounds.linkbar import LinkBar
     from soundboard.ui.bun.logowidget import LogoWidget
     from soundboard.features.sounds.padbatch import PadSelection
     from soundboard.ui.kit.panel import EqPanel, Flow, ViewToggle, VolumeControl
-    from soundboard.ui.window.volpresets import VolumePresetsButton
+    from soundboard.ui.kit.volpresets import VolumePresetsButton
     from soundboard.ui.kit.failreport import FailReport
     from soundboard.ui.kit.playbutton import PlayButton
     from soundboard.ui.kit.topbar import TopBar
     from soundboard.features.setup.setupshow import SetupShow
-    from soundboard.ui.window.sidebar import SideTabs
+    from soundboard.ui.rail.sidebar import SideTabs
     from soundboard.features.effects.speedpitch import SpeedPitchButton
     from soundboard.ui.kit.widgets import (DropdownMenu, EdgeMatch, NameAndSeek, PadGrid,
                                            SeekSlider, WindowRoot)
@@ -304,15 +304,15 @@ class WindowParts(_Window):
         from soundboard.ui.window.fitcontrol import FitControl
         from soundboard.ui.window.netcontrol import NetControl
         from soundboard.ui.window.hotkeycontrol import HotkeyControl
-        from soundboard.ui.window.importcontrol import ImportControl
+        from soundboard.features.sounds.importcontrol import ImportControl
         from soundboard.ui.window.mainwindow import Bridge
-        from soundboard.ui.window.playbackcontrol import PlaybackControl
-        from soundboard.ui.window.routecontrol import RouteControl
-        from soundboard.ui.window.settingscontrol import SettingsControl
-        from soundboard.ui.window.soundscontrol import SoundsControl
+        from soundboard.ui.player.playbackcontrol import PlaybackControl
+        from soundboard.features.routing.routecontrol import RouteControl
+        from soundboard.features.settings.settingscontrol import SettingsControl
+        from soundboard.features.sounds.soundscontrol import SoundsControl
         from soundboard.ui.window.tabcontrol import TabControl
         from soundboard.ui.window.tickcontrol import TickControl
-        from soundboard.ui.window.transportcontrol import TransportControl
+        from soundboard.ui.player.transportcontrol import TransportControl
         from soundboard.ui.window.windowbuild import WindowBuilder
         cfg: Config
         engine: Engine

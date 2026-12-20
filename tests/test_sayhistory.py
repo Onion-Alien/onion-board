@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QPushButton, QWidget
 
 from soundboard.speech import tts
 from soundboard.features.voice import saybig, sayhistory
-from soundboard.ui.window.upnext import _Name
+from soundboard.ui.kit.elide import NameButton
 from tests.conftest import process_events
 from test_voicepanel import FakeEngine
 
@@ -78,7 +78,7 @@ def test_history_rows_say_copy_edit_and_say_picked_in_order(sp, qapp):
     pop = sp._history_pop
     assert pop.isVisible() and pop.count.text() == "3"
     rows = [pop.rows_v.itemAt(i).widget() for i in range(3)]   # newest first
-    assert [r.findChild(_Name).full for r in rows] == ["c", "b", "a"]
+    assert [r.findChild(NameButton).full for r in rows] == ["c", "b", "a"]
     btn = {b.accessibleName(): b for b in rows[2].findChildren(QPushButton)}
     btn["Copy it"].click()
     assert QGuiApplication.clipboard().text() == "a"

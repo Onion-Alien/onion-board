@@ -15,7 +15,7 @@ from test_setupwizard import devices  # noqa: F401  (fake devices)
 from soundboard.audio import engine
 from soundboard.mic import directmic
 from soundboard.ui.kit import busy
-from soundboard.ui.window import miccontrol
+from soundboard.features.routing import miccontrol
 
 MICS = ["Desk Mic", "Headset Mic", "USB Mic"]
 

@@ -33,7 +33,7 @@ floating Bun: `in_background=True` keeps him moving behind a game), the empty bo
 (`features/sounds/ytwaiting.py`), beside the titles of Edit sound, Record a sound, Recently deleted, Free sound packs and What's new (`bunacts.ActBunny`), left of the Live controls title (`features/effects/speedpitch.py` `DjBunny`: his
 `bunskits.mixing` act on a loop, tapping sound pads and scratching a record), Robo-Bun on the AI voice
 card (`features/voice/aivoicepanel.py`) and Pilot Bun on the Languages card's install (`features/voice/speechinstall.py`). `SetupShow` in the setup guide; `NoteBunny` in Send feedback (`ui/kit/feedbackdialog.py`); `ScribeBunny` in the
-download bar (`ui/window/downloadbar.py`); static pictures in `features/sounds/dialogs.py` and the smug box in
+download bar (`features/downloads/downloadbar.py`); static pictures in `features/sounds/dialogs.py` and the smug box in
 `ui/window/mainwindow.py`; each theme's card in Settings > Appearance
 (`features/settings/appearance.py`: Bun as he looks in that theme, drawn once per theme with
 room above him for an upright ear or a tall hat; when the mouse comes onto a card he hops

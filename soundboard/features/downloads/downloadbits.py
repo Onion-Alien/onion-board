@@ -1,4 +1,4 @@
-"""What the download card's parts (ui/window/downloadbar.py) share: its sizes and timings (but
+"""What the download card's parts (downloadbar.py) share: its sizes and timings (but
 FOLD_MS and FOLDED_MS, which stay in downloadbar) and the clickable queue row and summary line.
 `downloadbar` re-exports them."""
 from __future__ import annotations

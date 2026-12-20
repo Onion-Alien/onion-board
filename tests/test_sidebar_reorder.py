@@ -6,8 +6,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.sounds.library import Config
-from soundboard.ui.window.railtabs import HOLD_TO_MOVE_S
-from soundboard.ui.window.sidebar import SideRail, SideTabs
+from soundboard.ui.rail.railtabs import HOLD_TO_MOVE_S
+from soundboard.ui.rail.sidebar import SideRail, SideTabs
 
 
 @pytest.fixture

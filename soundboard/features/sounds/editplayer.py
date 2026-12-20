@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from soundboard.ui.kit.panellayouts import CHIPS_GAP
 from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
@@ -37,7 +38,6 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-CHIPS_GAP = 8   # as the main window's Now playing row
 NAME_MIN = 60   # the name, at the least: cut short before the window is made wider
 
 

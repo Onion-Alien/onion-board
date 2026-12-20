@@ -18,7 +18,7 @@ from soundboard.control import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit import lite
-from soundboard.ui.window import onaircard
+from soundboard.ui.rail import onaircard
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.tabcontrol import TAB_INDEX
 from soundboard.ui.kit.widgets import fit_placeholder
