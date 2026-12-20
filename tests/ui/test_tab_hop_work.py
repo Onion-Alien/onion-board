@@ -56,16 +56,25 @@ def hop(window, qapp):  # noqa: F811
             qapp.processEvents()
 
 
-def warmed(window, qapp):  # noqa: F811
+def warmed(window, qapp, monkeypatch):  # noqa: F811
+    """Hops until one works nothing out (a side is tried again until it's had one look of
+    each kind, which takes 3-5 hops, more with other fonts), and at least 3."""
     bars_on(window, qapp)
-    for _ in range(3):   # (a side is tried again until it's had one look of each kind)
-        hop(window, qapp)
+    for n in range(8):
+        if n < 2:
+            hop(window, qapp)
+            continue
+        with monkeypatch.context() as m:
+            steps = counted(m, "_apply")
+            hop(window, qapp)
+        if not steps:
+            return
 
 
 def test_a_hop_works_nothing_out_once_it_has_been_seen(window, qapp, monkeypatch):  # noqa: F811
     """Each hop through Setup and Settings worked the fit out again: 80 measures of the whole
     window, 130 steps undone and done again."""
-    warmed(window, qapp)
+    warmed(window, qapp, monkeypatch)
     steps = counted(monkeypatch, "_apply")
     hop(window, qapp)
     assert not steps
@@ -102,7 +111,7 @@ def test_a_hop_ends_where_working_it_out_does(window, qapp, monkeypatch):  # noq
 def test_any_layout_asking_for_other_room_works_it_out_again(window, qapp, monkeypatch):  # noqa: F811
     """Something on a tab out of sight wanting a little more doesn't change what the window
     needs now, but it can with a step undone: what was kept isn't used."""
-    warmed(window, qapp)
+    warmed(window, qapp, monkeypatch)
     scroll = window.voice._scroll
     scroll.setMinimumHeight(scroll.minimumHeight() + 1)
     qapp.processEvents()
