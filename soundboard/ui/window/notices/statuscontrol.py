@@ -375,15 +375,19 @@ class StatusControl(Controller):
         mw.btn_restart_pc.setVisible(restart)
         # the effect won't run here, or setting it up failed: the way that needs no effect
         # (Smart App Control blocking it: the cable is the card's one button already)
+        # Bun's show stands in for the buttons while it's being set up; a failed one's
+        # sad ending (up to ~8 s) waits on nothing, so the buttons come back at once
+        # with the message that says to try again
+        show = mw.setup_show.on and not mw.setup_show.failing
         failed = (mic_route and button is not None and not mw.micctl.sac_blocks
                   and not mw._attaching
-                  and not mw.setup_show.on
+                  and not show
                   and (state == "unrouted" or bool(mw.micctl.fail_code)))
         mw.btn_mic_cable.setVisible(failed)
         mw.mic_log_note.setVisible(failed and mw.micctl._log_sent)
         mw.btn_install.setVisible((button is not None if mic_route else
                                    state == "missing" and not restart)
-                                    and not mw.setup_show.on)   # Bun's show instead
+                                    and not show)   # Bun's show instead
         if not busy.is_busy(mw.btn_install):
             mw.btn_install.setText(button or _("Install the free virtual cable"))
             # Windows' shield when its prompt comes, like Windows' own buttons
