@@ -73,7 +73,14 @@ def test_voice_key_loads_once_without_switching_tabs(window, monkeypatch):  # no
 def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F811
     """A first open makes the tab over many short turns of the event loop, after its
     circle is drawn, so the circle keeps turning: in one go it held the window for
-    seconds on a busy PC."""
+    seconds on a busy PC.
+    Each turn runs pieces for about STEP_S, so on a fast PC a small tab (Pocket: about
+    10 ms in all) can fit in one turn, as it should. A tiny STEP_S here makes every
+    tab take many turns on any PC, so what's checked is that its making goes back to
+    the event loop between turns, not how fast the PC is."""
+    from soundboard.ui.window.tabs import tabcontrol
+
+    monkeypatch.setattr(tabcontrol, "STEP_S", 0.0005)
     w = window
     for key in w.tabctl.LAZY:
         w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
