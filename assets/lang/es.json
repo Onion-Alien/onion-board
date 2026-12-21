@@ -111,9 +111,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "Todo lo que sale hacia los demás ahora mismo (Discord, un juego, OBS…): tu micro más lo que esté en directo",
   "Export": "Exportar",
   "Export as a sound pack": "Exportar como paquete de sonidos",
-  "Export everything (sounds + settings)": "Exportar todo (sonidos + ajustes)",
   "Export failed": "Falló la exportación",
-  "Export this category": "Exportar esta categoría",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Exporta tus sonidos y ajustes a un archivo, o importa una copia de seguridad o un paquete de sonidos",
   "Exported {n} sound to {name}.": [
     "{n} sonido exportado a {name}.",
@@ -141,11 +139,9 @@
   "Hotkeys are on again.": "Los atajos vuelven a estar activados.",
   "How loud your voice is for others. The dot shows activity when you talk": "Qué tan fuerte oyen los demás tu voz. El punto muestra actividad cuando hablas",
   "I've installed it: check again": "Ya lo instalé: comprobar otra vez",
-  "Import a backup or sound pack": "Importar una copia de seguridad o un paquete de sonidos",
   "Import a backup, sound pack or zip of sounds": "Importar una copia de seguridad, un paquete de sonidos o un zip de sonidos",
   "Import backup": "Importar copia de seguridad",
   "Import failed": "Falló la importación",
-  "Import from another soundboard": "Importar de otra soundboard",
   "Import from {name}": "Importar de {name}",
   "Important fix available": "Hay un arreglo importante",
   "Imported {n} sound": [
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Los MP3 pequeños ya no tienen pequeños huecos de silencio, y se han arreglado un cierre de Micro limpio y una ventana de archivos que se congelaba.",
   "Song info goes inside the file": "La info de la canción va dentro del archivo",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Para todos los sonidos y vacía A continuación. La radio, tus programas y tus voces siguen.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Tu antivirus u otra app de seguridad ha impedido configurar la parte del micro de Onion Board. Permite Onion Board en esa app y vuelve a intentarlo, o usa el cable en su lugar."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Tu antivirus u otra app de seguridad ha impedido configurar la parte del micro de Onion Board. Permite Onion Board en esa app y vuelve a intentarlo, o usa el cable en su lugar.",
+  "Backup or sound pack file…": "Archivo de copia de seguridad o paquete de sonidos…",
+  "Everything (sounds + settings)…": "Todo (sonidos + ajustes)…",
+  "From another soundboard": "De otra soundboard",
+  "This category…": "Esta categoría…"
 }

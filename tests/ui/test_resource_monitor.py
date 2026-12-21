@@ -76,11 +76,13 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     window.resize(600, 680)
     window.fitctl._refit()
     assert wait_for(qapp, lambda: not window.btn_resources.isVisible())
-    library_menu = window.btn_more.menu()
-    QTest.mouseClick(window.btn_more, Qt.MouseButton.LeftButton)
-    action = next(a for a in library_menu.actions() if a.text() == "Resource monitor")
-    QTest.mouseClick(library_menu, Qt.MouseButton.LeftButton,
-                     pos=library_menu.actionGeometry(action).center())
+    # too narrow for the toolbar button: Bun's menu still has it (the Library menu doesn't)
+    assert not any(a.text() == "Resource monitor" for a in window.btn_more.menu().actions())
+    window.aboutctl._show_about_menu()
+    bun_menu = window.about_menu
+    action = next(a for a in bun_menu.actions() if a.text() == "Resource monitor")
+    QTest.mouseClick(bun_menu, Qt.MouseButton.LeftButton,
+                     pos=bun_menu.actionGeometry(action).center())
     assert wait_for(qapp, monitor.isVisible)
     monitor.close()
 

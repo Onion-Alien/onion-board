@@ -345,11 +345,9 @@
   "Export": "Vie",
   "Export as a sound pack": "Vie äänipakettina",
   "Export everything": "Vie kaikki",
-  "Export everything (sounds + settings)": "Vie kaikki (äänet + asetukset)",
   "Export failed": "Vienti epäonnistui",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Vienti laittaa jokaisen äänen (kuvineen, efekteineen, pikanäppäimineen ja kategorioineen) ja asetuksesi yhteen .zip-tiedostoon: pidä se tallessa, tai tuo se toisella PC:llä. Kaverin äänipaketin tuominen lisää sen äänet; jo olemassa olevat ohitetaan.",
   "Export sounds": "Vie ääniä",
-  "Export this category": "Vie tämä kategoria",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Vie äänesi ja asetuksesi tiedostoon, tai tuo varmuuskopio tai äänipaketti",
   "Exported {n} sound to {name}.": [
     "Vietiin {n} ääni tiedostoon {name}.",
@@ -426,11 +424,9 @@
   "I'm bored…": "Tylsää…",
   "I've installed it: check again": "Asensin sen: tarkista uudelleen",
   "If one doesn't connect, try the other": "Jos toinen ei yhdistä, kokeile toista",
-  "Import a backup or sound pack": "Tuo varmuuskopio tai äänipaketti",
   "Import a backup, sound pack or zip of sounds": "Tuo varmuuskopio, äänipaketti tai äänien zip",
   "Import backup": "Tuo varmuuskopio",
   "Import failed": "Tuonti epäonnistui",
-  "Import from another soundboard": "Tuo toisesta soundboardista",
   "Import from {name}": "Tuo sovelluksesta {name}",
   "Important fix available": "Tärkeä korjaus saatavilla",
   "Important fix in Onion Board {version}: {fix}": "Tärkeä korjaus Onion Boardissa {version}: {fix}",
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Pieniin MP3-tiedostoihin ei tule enää lyhyitä hiljaisia katkoja, ja puhtaan mikin kaatuminen sekä jumittuva tiedostoikkuna on korjattu.",
   "Song info goes inside the file": "Kappaleen tiedot ovat tiedoston sisällä",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Pysäyttää kaikki äänet ja tyhjentää Seuraavana-jonon. Radio, ohjelmasi ja puheäänesi jatkuvat.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Virustorjuntasi tai muu tietoturvasovellus esti Onion Boardin mikkiosan käyttöönoton. Salli Onion Board siinä sovelluksessa ja yritä sitten uudelleen, tai käytä sen sijaan kaapelia."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Virustorjuntasi tai muu tietoturvasovellus esti Onion Boardin mikkiosan käyttöönoton. Salli Onion Board siinä sovelluksessa ja yritä sitten uudelleen, tai käytä sen sijaan kaapelia.",
+  "Backup or sound pack file…": "Varmuuskopio- tai äänipakettitiedosto…",
+  "Everything (sounds + settings)…": "Kaikki (äänet + asetukset)…",
+  "From another soundboard": "Toisesta soundboardista",
+  "This category…": "Tämä kategoria…"
 }

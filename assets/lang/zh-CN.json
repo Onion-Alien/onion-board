@@ -118,9 +118,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "此刻发送给别人的一切（Discord、游戏、OBS…）：你的麦克风加上正在播放的内容",
   "Export": "导出",
   "Export as a sound pack": "导出为音效包",
-  "Export everything (sounds + settings)": "导出全部（音效 + 设置）",
   "Export failed": "导出失败",
-  "Export this category": "导出这个分类",
   "Export your sounds and settings to a file, or import a backup or sound pack": "把音效和设置导出为文件，或导入备份或音效包",
   "Exported {n} sound to {name}.": [
     "已导出 {n} 个音效到 {name}。"
@@ -147,11 +145,9 @@
   "Hotkeys are on again.": "快捷键已重新开启。",
   "How loud your voice is for others. The dot shows activity when you talk": "别人听到你的声音有多响。说话时圆点会显示活动",
   "I've installed it: check again": "我已安装：再检查一次",
-  "Import a backup or sound pack": "导入备份或音效包",
   "Import a backup, sound pack or zip of sounds": "导入备份、音效包或音效压缩包",
   "Import backup": "导入备份",
   "Import failed": "导入失败",
-  "Import from another soundboard": "从其他音效板导入",
   "Import from {name}": "从 {name} 导入",
   "Important fix available": "有重要修复可用",
   "Imported {n} sound": [
@@ -5912,5 +5908,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小型 MP3 不再出现短暂的静音间隙，并修复了麦克风降噪的崩溃和文件窗口卡死的问题。",
   "Song info goes inside the file": "歌曲信息保存在文件里",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "停止所有音效并清空“下一个”。电台、程序和变声会继续。",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "你的杀毒软件或其他安全应用阻止了 Onion Board 麦克风组件的设置。请在该应用中允许 Onion Board，然后重试，或改用音频线。"
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "你的杀毒软件或其他安全应用阻止了 Onion Board 麦克风组件的设置。请在该应用中允许 Onion Board，然后重试，或改用音频线。",
+  "Backup or sound pack file…": "备份或音效包文件…",
+  "Everything (sounds + settings)…": "全部（音效 + 设置）…",
+  "From another soundboard": "从其他音效板",
+  "This category…": "这个分类…"
 }

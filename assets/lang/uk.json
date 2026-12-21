@@ -113,9 +113,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "Усе, що зараз іде до інших (Discord, гра, OBS…): ваш мікрофон плюс усе, що в ефірі",
   "Export": "Експорт",
   "Export as a sound pack": "Експортувати як звуковий пак",
-  "Export everything (sounds + settings)": "Експортувати все (звуки + налаштування)",
   "Export failed": "Експорт не вдався",
-  "Export this category": "Експортувати цю категорію",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Експортувати звуки й налаштування у файл або імпортувати резервну копію чи звуковий пак",
   "Exported {n} sound to {name}.": [
     "Експортовано {n} звук у {name}.",
@@ -145,11 +143,9 @@
   "Hotkeys are on again.": "Гарячі клавіші знову ввімкнено.",
   "How loud your voice is for others. The dot shows activity when you talk": "Наскільки гучно інші чують ваш голос. Крапка показує активність, коли ви говорите",
   "I've installed it: check again": "Я встановив: перевірити ще раз",
-  "Import a backup or sound pack": "Імпортувати резервну копію або звуковий пак",
   "Import a backup, sound pack or zip of sounds": "Імпортувати резервну копію, звуковий пак або zip зі звуками",
   "Import backup": "Імпорт резервної копії",
   "Import failed": "Імпорт не вдався",
-  "Import from another soundboard": "Імпорт з іншого саундборду",
   "Import from {name}": "Імпорт з {name}",
   "Important fix available": "Доступне важливе виправлення",
   "Imported {n} sound": [
@@ -6146,5 +6142,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "У невеликих MP3 більше немає коротких пропусків тиші, а збій «Чистого мікрофона» і зависання вікна файлів виправлено.",
   "Song info goes inside the file": "Відомості про пісню зберігаються у файлі",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Зупиняє всі звуки й очищає «Далі». Радіо, програми та голоси працюють далі.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Антивірус або інший застосунок безпеки не дав налаштувати частину Onion Board для мікрофона. Дозвольте Onion Board у цьому застосунку й спробуйте знову або натомість використайте кабель."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Антивірус або інший застосунок безпеки не дав налаштувати частину Onion Board для мікрофона. Дозвольте Onion Board у цьому застосунку й спробуйте знову або натомість використайте кабель.",
+  "Backup or sound pack file…": "Файл резервної копії або звукового паку…",
+  "Everything (sounds + settings)…": "Усе (звуки + налаштування)…",
+  "From another soundboard": "З іншого саундборду",
+  "This category…": "Цю категорію…"
 }

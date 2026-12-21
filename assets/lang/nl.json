@@ -111,9 +111,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "Alles wat nu naar anderen gaat (Discord, een game, OBS…): je mic plus alles wat live is",
   "Export": "Exporteren",
   "Export as a sound pack": "Exporteren als geluidspakket",
-  "Export everything (sounds + settings)": "Alles exporteren (geluiden + instellingen)",
   "Export failed": "Exporteren mislukt",
-  "Export this category": "Deze categorie exporteren",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Exporteer je geluiden en instellingen naar een bestand, of importeer een back-up of geluidspakket",
   "Exported {n} sound to {name}.": [
     "{n} geluid geëxporteerd naar {name}.",
@@ -141,11 +139,9 @@
   "Hotkeys are on again.": "Sneltoetsen staan weer aan.",
   "How loud your voice is for others. The dot shows activity when you talk": "Hoe hard je stem is voor anderen. De stip laat activiteit zien als je praat",
   "I've installed it: check again": "Ik heb hem geïnstalleerd: opnieuw controleren",
-  "Import a backup or sound pack": "Een back-up of geluidspakket importeren",
   "Import a backup, sound pack or zip of sounds": "Een back-up, geluidspakket of zip met geluiden importeren",
   "Import backup": "Back-up importeren",
   "Import failed": "Importeren mislukt",
-  "Import from another soundboard": "Importeren uit een andere soundboard",
   "Import from {name}": "Importeren uit {name}",
   "Important fix available": "Belangrijke fix beschikbaar",
   "Imported {n} sound": [
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Kleine mp3's krijgen geen korte stille gaten meer, en een crash van Schone mic en een vastlopend bestandsvenster zijn opgelost.",
   "Song info goes inside the file": "Info over het nummer zit in het bestand",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Stopt alle geluiden en maakt Hierna leeg. De radio, je programma's en je stemmen gaan door.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Je virusscanner of een andere beveiligingsapp hield tegen dat het mic-deel van Onion Board werd ingesteld. Sta Onion Board toe in die app en probeer het opnieuw, of gebruik in plaats daarvan de kabel."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Je virusscanner of een andere beveiligingsapp hield tegen dat het mic-deel van Onion Board werd ingesteld. Sta Onion Board toe in die app en probeer het opnieuw, of gebruik in plaats daarvan de kabel.",
+  "Backup or sound pack file…": "Back-up- of geluidspakketbestand…",
+  "Everything (sounds + settings)…": "Alles (geluiden + instellingen)…",
+  "From another soundboard": "Uit een andere soundboard",
+  "This category…": "Deze categorie…"
 }

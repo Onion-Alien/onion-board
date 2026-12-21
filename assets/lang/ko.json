@@ -118,9 +118,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "지금 다른 사람(Discord, 게임, OBS…)에게 나가는 모든 것: 내 마이크 + 라이브 중인 것",
   "Export": "내보내기",
   "Export as a sound pack": "사운드 팩으로 내보내기",
-  "Export everything (sounds + settings)": "전부 내보내기(사운드 + 설정)",
   "Export failed": "내보내기 실패",
-  "Export this category": "이 카테고리 내보내기",
   "Export your sounds and settings to a file, or import a backup or sound pack": "사운드와 설정을 파일로 내보내거나, 백업이나 사운드 팩 가져오기",
   "Exported {n} sound to {name}.": [
     "사운드 {n}개를 {name}(으)로 내보냈습니다."
@@ -147,11 +145,9 @@
   "Hotkeys are on again.": "단축키가 다시 켜졌습니다.",
   "How loud your voice is for others. The dot shows activity when you talk": "다른 사람에게 들리는 내 목소리 크기. 말하면 점이 활동을 표시합니다",
   "I've installed it: check again": "설치했습니다: 다시 확인",
-  "Import a backup or sound pack": "백업이나 사운드 팩 가져오기",
   "Import a backup, sound pack or zip of sounds": "백업, 사운드 팩 또는 사운드 zip 가져오기",
   "Import backup": "백업 가져오기",
   "Import failed": "가져오기 실패",
-  "Import from another soundboard": "다른 사운드보드에서 가져오기",
   "Import from {name}": "{name}에서 가져오기",
   "Important fix available": "중요한 수정 사항이 있습니다",
   "Imported {n} sound": [
@@ -5912,5 +5908,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "작은 MP3에 더 이상 짧은 무음 구간이 생기지 않고, 마이크 잡음 제거 충돌과 파일 창 멈춤 문제를 고쳤어요.",
   "Song info goes inside the file": "노래 정보가 파일 안에 저장돼요",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "모든 사운드를 멈추고 다음 재생을 비웁니다. 라디오, 프로그램, 음성은 계속됩니다.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "백신 프로그램이나 다른 보안 앱이 Onion Board의 마이크 부분 설정을 막았어요. 그 앱에서 Onion Board를 허용한 다음 다시 시도하거나, 대신 케이블을 쓰세요."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "백신 프로그램이나 다른 보안 앱이 Onion Board의 마이크 부분 설정을 막았어요. 그 앱에서 Onion Board를 허용한 다음 다시 시도하거나, 대신 케이블을 쓰세요.",
+  "Backup or sound pack file…": "백업이나 사운드 팩 파일…",
+  "Everything (sounds + settings)…": "전부(사운드 + 설정)…",
+  "From another soundboard": "다른 사운드보드에서",
+  "This category…": "이 카테고리…"
 }

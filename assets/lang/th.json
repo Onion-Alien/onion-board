@@ -118,9 +118,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "ทุกอย่างที่ส่งออกไปหาคนอื่นตอนนี้ (Discord, เกม, OBS…): ไมค์ของคุณบวกสิ่งที่ออนแอร์อยู่",
   "Export": "ส่งออก",
   "Export as a sound pack": "ส่งออกเป็นแพ็กเสียง",
-  "Export everything (sounds + settings)": "ส่งออกทั้งหมด (เสียง + การตั้งค่า)",
   "Export failed": "ส่งออกไม่สำเร็จ",
-  "Export this category": "ส่งออกหมวดหมู่นี้",
   "Export your sounds and settings to a file, or import a backup or sound pack": "ส่งออกเสียงและการตั้งค่าเป็นไฟล์ หรือนำเข้าข้อมูลสำรองหรือแพ็กเสียง",
   "Exported {n} sound to {name}.": [
     "ส่งออก {n} เสียงไปที่ {name} แล้ว"
@@ -147,11 +145,9 @@
   "Hotkeys are on again.": "เปิดปุ่มลัดอีกครั้งแล้ว",
   "How loud your voice is for others. The dot shows activity when you talk": "ความดังของเสียงพูดคุณที่คนอื่นได้ยิน จุดจะแสดงกิจกรรมตอนคุณพูด",
   "I've installed it: check again": "ติดตั้งแล้ว: ตรวจอีกครั้ง",
-  "Import a backup or sound pack": "นำเข้าข้อมูลสำรองหรือแพ็กเสียง",
   "Import a backup, sound pack or zip of sounds": "นำเข้าข้อมูลสำรอง แพ็กเสียง หรือไฟล์ zip ของเสียง",
   "Import backup": "นำเข้าข้อมูลสำรอง",
   "Import failed": "นำเข้าไม่สำเร็จ",
-  "Import from another soundboard": "นำเข้าจากซาวด์บอร์ดอื่น",
   "Import from {name}": "นำเข้าจาก {name}",
   "Important fix available": "มีการแก้ไขสำคัญ",
   "Imported {n} sound": [
@@ -5912,5 +5908,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "ไฟล์ MP3 ขนาดเล็กจะไม่มีช่วงเงียบสั้น ๆ อีก และแก้ไขการแครชของไมค์ไร้เสียงรบกวนกับหน้าต่างไฟล์ที่ค้างแล้ว",
   "Song info goes inside the file": "ข้อมูลเพลงอยู่ในไฟล์",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "หยุดทุกเสียงและล้างรายการถัดไป วิทยุ โปรแกรม และเสียงพูดของคุณยังทำงานต่อ",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "โปรแกรมป้องกันไวรัสหรือแอปความปลอดภัยอื่นขัดขวางการตั้งค่าส่วนไมค์ของ Onion Board อนุญาต Onion Board ในแอปนั้น แล้วลองอีกครั้ง หรือใช้สายแทน"
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "โปรแกรมป้องกันไวรัสหรือแอปความปลอดภัยอื่นขัดขวางการตั้งค่าส่วนไมค์ของ Onion Board อนุญาต Onion Board ในแอปนั้น แล้วลองอีกครั้ง หรือใช้สายแทน",
+  "Backup or sound pack file…": "ไฟล์ข้อมูลสำรองหรือแพ็กเสียง…",
+  "Everything (sounds + settings)…": "ทั้งหมด (เสียง + การตั้งค่า)…",
+  "From another soundboard": "จากซาวด์บอร์ดอื่น",
+  "This category…": "หมวดหมู่นี้…"
 }

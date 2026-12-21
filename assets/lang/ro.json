@@ -349,11 +349,9 @@
   "Export": "Exportă",
   "Export as a sound pack": "Exportă ca pachet de sunete",
   "Export everything": "Exportă tot",
-  "Export everything (sounds + settings)": "Exportă tot (sunete + setări)",
   "Export failed": "Exportul a eșuat",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Exportul pune fiecare sunet (cu imaginea, efectele, tasta rapidă și categoriile lui) și setările tale într-un singur .zip: păstrează-l la loc sigur, sau importă-l pe alt PC. Importul pachetului de sunete al unui prieten îi adaugă sunetele; cele pe care le ai deja sunt sărite.",
   "Export sounds": "Exportă sunete",
-  "Export this category": "Exportă categoria asta",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Exportă-ți sunetele și setările într-un fișier, sau importă o copie de rezervă sau un pachet de sunete",
   "Exported {n} sound to {name}.": [
     "Am exportat {n} sunet în {name}.",
@@ -432,11 +430,9 @@
   "I'm bored…": "Mă plictisesc…",
   "I've installed it: check again": "L-am instalat: verifică din nou",
   "If one doesn't connect, try the other": "Dacă unul nu se conectează, încearcă-l pe celălalt",
-  "Import a backup or sound pack": "Importă o copie de rezervă sau un pachet de sunete",
   "Import a backup, sound pack or zip of sounds": "Importă o copie de rezervă, un pachet de sunete sau un zip cu sunete",
   "Import backup": "Importă copia de rezervă",
   "Import failed": "Importul a eșuat",
-  "Import from another soundboard": "Importă din alt soundboard",
   "Import from {name}": "Importă din {name}",
   "Important fix available": "Reparație importantă disponibilă",
   "Important fix in Onion Board {version}: {fix}": "Reparație importantă în Onion Board {version}: {fix}",
@@ -6146,5 +6142,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Fișierele MP3 mici nu mai au scurte goluri de liniște, iar o blocare la Microfon curat și o fereastră de fișiere care îngheța au fost reparate.",
   "Song info goes inside the file": "Informațiile melodiei sunt în fișier",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Oprește toate sunetele și golește Urmează. Radioul, programele și vocile tale continuă.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Antivirusul tău sau altă aplicație de securitate a împiedicat configurarea părții de microfon a Onion Board. Permite Onion Board în acea aplicație, apoi încearcă din nou, sau folosește în schimb cablul."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Antivirusul tău sau altă aplicație de securitate a împiedicat configurarea părții de microfon a Onion Board. Permite Onion Board în acea aplicație, apoi încearcă din nou, sau folosește în schimb cablul.",
+  "Backup or sound pack file…": "Fișier de rezervă sau pachet de sunete…",
+  "Everything (sounds + settings)…": "Tot (sunete + setări)…",
+  "From another soundboard": "Din alt soundboard",
+  "This category…": "Categoria asta…"
 }

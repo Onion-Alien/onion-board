@@ -345,11 +345,9 @@
   "Export": "Eksportér",
   "Export as a sound pack": "Eksportér som lydpakke",
   "Export everything": "Eksportér alt",
-  "Export everything (sounds + settings)": "Eksportér alt (lyde + indstillinger)",
   "Export failed": "Eksport mislykkedes",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Eksport lægger hver lyd (med dens billede, effekter, genvejstast og kategorier) og dine indstillinger i én .zip: gem den et sikkert sted, eller importér den på en anden pc. At importere en vens lydpakke tilføjer dens lyde; dem, du allerede har, springes over.",
   "Export sounds": "Eksportér lyde",
-  "Export this category": "Eksportér denne kategori",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Eksportér dine lyde og indstillinger til en fil, eller importér en backup eller lydpakke",
   "Exported {n} sound to {name}.": [
     "Eksporterede {n} lyd til {name}.",
@@ -426,11 +424,9 @@
   "I'm bored…": "Jeg keder mig…",
   "I've installed it: check again": "Jeg har installeret det: tjek igen",
   "If one doesn't connect, try the other": "Hvis den ene ikke forbinder, så prøv den anden",
-  "Import a backup or sound pack": "Importér en backup eller lydpakke",
   "Import a backup, sound pack or zip of sounds": "Importér en backup, lydpakke eller zip med lyde",
   "Import backup": "Importér backup",
   "Import failed": "Import mislykkedes",
-  "Import from another soundboard": "Importér fra en anden soundboard",
   "Import from {name}": "Importér fra {name}",
   "Important fix available": "Vigtig rettelse klar",
   "Important fix in Onion Board {version}: {fix}": "Vigtig rettelse i Onion Board {version}: {fix}",
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Små MP3-filer får ikke længere små stille huller, og et nedbrud i Ren mikrofon og et filvindue, der frøs, er rettet.",
   "Song info goes inside the file": "Sanginfo ligger inde i filen",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Stopper alle lyde og tømmer Næste i køen. Radioen, dine programmer og dine stemmer fortsætter.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Dit antivirusprogram eller en anden sikkerhedsapp forhindrede, at Onion Boards mikrofondel blev sat op. Tillad Onion Board i den app, og prøv så igen, eller brug kablet i stedet."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Dit antivirusprogram eller en anden sikkerhedsapp forhindrede, at Onion Boards mikrofondel blev sat op. Tillad Onion Board i den app, og prøv så igen, eller brug kablet i stedet.",
+  "Backup or sound pack file…": "Backup- eller lydpakkefil…",
+  "Everything (sounds + settings)…": "Alt (lyde + indstillinger)…",
+  "From another soundboard": "Fra en anden soundboard",
+  "This category…": "Denne kategori…"
 }

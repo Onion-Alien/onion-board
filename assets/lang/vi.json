@@ -118,9 +118,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "Mọi thứ đang gửi tới người khác lúc này (Discord, game, OBS…): mic của bạn cộng những gì đang trực tiếp",
   "Export": "Xuất",
   "Export as a sound pack": "Xuất thành gói âm thanh",
-  "Export everything (sounds + settings)": "Xuất tất cả (âm thanh + cài đặt)",
   "Export failed": "Xuất thất bại",
-  "Export this category": "Xuất danh mục này",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Xuất âm thanh và cài đặt ra file, hoặc nhập bản sao lưu hay gói âm thanh",
   "Exported {n} sound to {name}.": [
     "Đã xuất {n} âm thanh vào {name}."
@@ -147,11 +145,9 @@
   "Hotkeys are on again.": "Phím tắt đã bật lại.",
   "How loud your voice is for others. The dot shows activity when you talk": "Giọng bạn to bao nhiêu với người khác. Chấm cho thấy hoạt động khi bạn nói",
   "I've installed it: check again": "Tôi đã cài: kiểm tra lại",
-  "Import a backup or sound pack": "Nhập bản sao lưu hoặc gói âm thanh",
   "Import a backup, sound pack or zip of sounds": "Nhập bản sao lưu, gói âm thanh hoặc file zip âm thanh",
   "Import backup": "Nhập bản sao lưu",
   "Import failed": "Nhập thất bại",
-  "Import from another soundboard": "Nhập từ soundboard khác",
   "Import from {name}": "Nhập từ {name}",
   "Important fix available": "Có bản sửa lỗi quan trọng",
   "Imported {n} sound": [
@@ -5912,5 +5908,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Tệp MP3 nhỏ không còn những khoảng lặng ngắn, đồng thời đã sửa lỗi văng của Mic sạch và cửa sổ tệp bị treo.",
   "Song info goes inside the file": "Thông tin bài hát nằm trong tệp",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Dừng mọi âm thanh và xóa danh sách Tiếp theo. Radio, các chương trình và giọng của bạn vẫn tiếp tục.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Phần mềm diệt virus hoặc một ứng dụng bảo mật khác đã chặn việc cài đặt phần mic của Onion Board. Hãy cho phép Onion Board trong ứng dụng đó rồi thử lại, hoặc dùng cáp thay vào đó."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Phần mềm diệt virus hoặc một ứng dụng bảo mật khác đã chặn việc cài đặt phần mic của Onion Board. Hãy cho phép Onion Board trong ứng dụng đó rồi thử lại, hoặc dùng cáp thay vào đó.",
+  "Backup or sound pack file…": "Tệp sao lưu hoặc gói âm thanh…",
+  "Everything (sounds + settings)…": "Tất cả (âm thanh + cài đặt)…",
+  "From another soundboard": "Từ soundboard khác",
+  "This category…": "Danh mục này…"
 }

@@ -350,11 +350,9 @@
   "Export": "Eksport",
   "Export as a sound pack": "Eksport sebagai pek bunyi",
   "Export everything": "Eksport semua",
-  "Export everything (sounds + settings)": "Eksport semua (bunyi + tetapan)",
   "Export failed": "Eksport gagal",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Eksport meletakkan setiap bunyi (dengan gambar, kesan, hotkey dan kategorinya) dan tetapan anda ke dalam satu .zip: simpan baik-baik, atau import di PC lain. Mengimport pek bunyi kawan menambah bunyinya; yang anda sudah ada dilangkau.",
   "Export sounds": "Eksport bunyi",
-  "Export this category": "Eksport kategori ini",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Eksport bunyi dan tetapan anda ke fail, atau import sandaran atau pek bunyi",
   "Exported {n} sound to {name}.": [
     "{n} bunyi dieksport ke {name}."
@@ -430,11 +428,9 @@
   "I'm bored…": "bosannya…",
   "I've installed it: check again": "Saya sudah memasangnya: semak lagi",
   "If one doesn't connect, try the other": "Jika satu tidak bersambung, cuba yang satu lagi",
-  "Import a backup or sound pack": "Import sandaran atau pek bunyi",
   "Import a backup, sound pack or zip of sounds": "Import sandaran, pek bunyi atau zip bunyi",
   "Import backup": "Import sandaran",
   "Import failed": "Import gagal",
-  "Import from another soundboard": "Import dari soundboard lain",
   "Import from {name}": "Import dari {name}",
   "Important fix available": "Pembaikan penting tersedia",
   "Important fix in Onion Board {version}: {fix}": "Pembaikan penting dalam Onion Board {version}: {fix}",
@@ -5912,5 +5908,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "MP3 kecil tidak lagi mempunyai jurang senyap yang pendek, dan ranap Mikrofon bersih serta tetingkap fail yang membeku telah dibaiki.",
   "Song info goes inside the file": "Maklumat lagu ada di dalam fail",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Menghentikan setiap bunyi dan mengosongkan Seterusnya. Radio, program dan suara anda diteruskan.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Antivirus anda atau aplikasi keselamatan lain menghalang bahagian mikrofon Onion Board daripada dipasang. Benarkan Onion Board dalam aplikasi itu, kemudian cuba lagi, atau gunakan kabel sebaliknya."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Antivirus anda atau aplikasi keselamatan lain menghalang bahagian mikrofon Onion Board daripada dipasang. Benarkan Onion Board dalam aplikasi itu, kemudian cuba lagi, atau gunakan kabel sebaliknya.",
+  "Backup or sound pack file…": "Fail sandaran atau pek bunyi…",
+  "Everything (sounds + settings)…": "Semua (bunyi + tetapan)…",
+  "From another soundboard": "Dari soundboard lain",
+  "This category…": "Kategori ini…"
 }
