@@ -636,6 +636,11 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         app = blocking_app(guid)   # (Try anyway: named here too)
         text = app_mic(app) if app else effect_not_started_virtual()
         return Failure(text + f" (code {code})", f"code-{code}")
+    if code == EFFECT_NOT_STARTED and unstarted_why() == "never-logged":
+        # Windows never ran the effect on this PC, in either slot, after every restart:
+        # far fewer of those PCs got it working later than ones where it had run before,
+        # so the cable comes first, not "Restart your PC and try again"
+        return Failure(effect_never_ran() + f" (code {code})", f"code-{code}")
     if code in _CODE_TEXT:   # what to do, not just a number
         return Failure(_CODE_TEXT[code]() + f" (code {code})", f"code-{code}")
     if code:
@@ -660,6 +665,16 @@ def effect_not_started() -> str:
     return _("Windows didn't start Onion Board on your mic. Restart your PC and try again. "
              "If that doesn't help, use the virtual cable: you pick it as the mic in your "
              "games and voice chat.")
+
+
+def effect_never_ran() -> str:
+    """effect_not_started() when the effect has never run on this PC at all (unstarted_why
+    "never-logged"): Windows' sound didn't load it on this mic, whatever was tried, and
+    trying again or restarting rarely changes that."""
+    return _("Windows' sound has never started Onion Board's mic part on this PC, even "
+             "after several tries, so trying again rarely helps. Use the virtual cable "
+             "instead: pick it as the mic in your games and voice chat. Your voice goes "
+             "through it too.")
 
 
 def smart_app_blocks() -> str:

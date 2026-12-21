@@ -6035,5 +6035,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Les autres n'entendent rien : <b>{device}</b>, le micro choisi dans Discord ou ton jeu, est désactivé. Clique sur <b>Ouvrir les paramètres Son</b>, puis dans l'onglet <b>Enregistrement</b>, clic droit dessus → <b>Activer</b>.",
   "The cable's mic side is off in Windows": "Le côté micro du câble est désactivé dans Windows",
   "Cable off": "Câble coupé",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Pas assez d'espace libre sur {drive} pour récupérer FFmpeg. Libère {mb} Mo et réessaie."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Pas assez d'espace libre sur {drive} pour récupérer FFmpeg. Libère {mb} Mo et réessaie.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Le son de Windows n'a jamais lancé la partie micro d'Onion Board sur ce PC, même après plusieurs essais : réessayer aide donc rarement. Utilise plutôt le câble virtuel : choisis-le comme micro dans tes jeux et ton chat vocal. Ta voix passe aussi par lui."
 }

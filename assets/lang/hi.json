@@ -6035,5 +6035,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "दूसरों को कुछ सुनाई नहीं देता: <b>{device}</b>, जो माइक आपने Discord या गेम में चुना है, बंद है। <b>साउंड सेटिंग्स खोलें</b> पर क्लिक करें, फिर <b>Recording</b> टैब में उस पर राइट-क्लिक करें → <b>Enable</b>।",
   "The cable's mic side is off in Windows": "केबल का माइक वाला हिस्सा Windows में बंद है",
   "Cable off": "केबल बंद है",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "FFmpeg लाने के लिए {drive} पर पर्याप्त खाली जगह नहीं है। {mb} MB खाली करें और फिर से कोशिश करें।"
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "FFmpeg लाने के लिए {drive} पर पर्याप्त खाली जगह नहीं है। {mb} MB खाली करें और फिर से कोशिश करें।",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows की आवाज़ ने इस पीसी पर Onion Board का माइक वाला हिस्सा कभी शुरू नहीं किया, कई बार कोशिश करने के बाद भी, इसलिए फिर से कोशिश करने से शायद ही कोई फ़र्क पड़ता है। इसकी जगह वर्चुअल केबल इस्तेमाल करें: इसे अपने गेम और वॉइस चैट में माइक के रूप में चुनें। आपकी आवाज़ भी इसी से जाती है।"
 }

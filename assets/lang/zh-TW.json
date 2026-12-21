@@ -5918,5 +5918,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "別人什麼都聽不到：你在 Discord 或遊戲裡選的麥克風 <b>{device}</b> 已關閉。按 <b>開啟音效設定</b>，然後在 <b>錄製</b> 分頁對它按右鍵 → <b>啟用</b>。",
   "The cable's mic side is off in Windows": "線材的麥克風端在 Windows 中已關閉",
   "Cable off": "音源線已關閉",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} 的可用空間不足，無法取得 FFmpeg。請騰出 {mb} MB 後再試一次。"
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} 的可用空間不足，無法取得 FFmpeg。請騰出 {mb} MB 後再試一次。",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "即使試了好幾次，Windows 音效也從未在這台電腦上啟動過 Onion Board 的麥克風部分，所以再試一次很少有用。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。"
 }

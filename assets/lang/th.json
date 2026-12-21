@@ -5918,5 +5918,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "คนอื่นไม่ได้ยินอะไรเลย: <b>{device}</b> ไมค์ที่คุณเลือกใน Discord หรือเกมปิดอยู่ คลิก <b>เปิดการตั้งค่าเสียง</b> แล้วในแท็บ <b>Recording</b> คลิกขวาที่มัน → <b>Enable</b>",
   "The cable's mic side is off in Windows": "ฝั่งไมค์ของสายเคเบิลถูกปิดใน Windows",
   "Cable off": "สายปิดอยู่",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "พื้นที่ว่างใน {drive} ไม่พอสำหรับดาวน์โหลด FFmpeg ลบไฟล์ออกให้ได้ {mb} MB แล้วลองใหม่"
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "พื้นที่ว่างใน {drive} ไม่พอสำหรับดาวน์โหลด FFmpeg ลบไฟล์ออกให้ได้ {mb} MB แล้วลองใหม่",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "เสียงของ Windows ไม่เคยเริ่มส่วนไมค์ของ Onion Board บนพีซีเครื่องนี้เลย แม้จะลองหลายครั้งแล้ว การลองใหม่จึงแทบไม่ช่วย ให้ใช้สายเสมือนแทน: เลือกมันเป็นไมค์ในเกมและแชตเสียงของคุณ เสียงของคุณก็ผ่านสายนี้ด้วย"
 }

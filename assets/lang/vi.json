@@ -5918,5 +5918,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Người khác không nghe thấy gì: <b>{device}</b>, micrô bạn chọn trong Discord hoặc game, đang tắt. Bấm <b>Mở cài đặt Sound</b>, rồi ở thẻ <b>Recording</b> chuột phải vào nó → <b>Enable</b>.",
   "The cable's mic side is off in Windows": "Phía micrô của cáp đang bị tắt trong Windows",
   "Cable off": "Cáp tắt",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Không đủ dung lượng trống trên {drive} để tải FFmpeg. Hãy giải phóng {mb} MB rồi thử lại."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Không đủ dung lượng trống trên {drive} để tải FFmpeg. Hãy giải phóng {mb} MB rồi thử lại.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Âm thanh của Windows chưa bao giờ khởi động phần mic của Onion Board trên PC này, kể cả sau vài lần thử, nên thử lại hiếm khi giúp được. Hãy dùng cáp ảo thay thế: chọn nó làm mic trong game và trò chuyện thoại. Giọng của bạn cũng đi qua nó."
 }
