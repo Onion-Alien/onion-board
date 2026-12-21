@@ -252,6 +252,8 @@ class VoiceSwitch(_Panel):
         vid = self.ai.current_voice()
         effects = self.ai_fx.get(vid, {})
         fx = self.chain.source_fx
+        if fx is None:   # the Voice tab went (voices_off): kept in the settings, no mic to run on
+            return
         fx.errors.clear()   # (an edit gives a bypassed effect another go)
         fx.configure(aivoicefx.chain_spec(effects))
         ed = self.ai_edit
