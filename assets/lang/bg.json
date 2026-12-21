@@ -6033,5 +6033,6 @@
   "“{name}” is on. Click it again to stop translating.": "„{name}“ е включен. Кликни го пак, за да спреш превода.",
   "Open Sound settings": "Отвори настройките на звука",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Другите не чуват нищо: <b>{device}</b>, микрофонът, който избра в Discord или играта, е изключен. Натисни <b>Отвори настройките на звука</b>, после в раздела <b>Recording</b> десен клик върху него → <b>Enable</b>.",
-  "The cable's mic side is off in Windows": "Микрофонната страна на кабела е изключена в Windows"
+  "The cable's mic side is off in Windows": "Микрофонната страна на кабела е изключена в Windows",
+  "Cable off": "Кабелът е изключен"
 }

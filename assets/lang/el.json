@@ -6033,5 +6033,6 @@
   "“{name}” is on. Click it again to stop translating.": "Η γλώσσα «{name}» είναι ανοιχτή. Πάτα την ξανά για να σταματήσει η μετάφραση.",
   "Open Sound settings": "Άνοιγμα Ρυθμίσεων ήχου",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Οι άλλοι δεν ακούνε τίποτα: το <b>{device}</b>, το μικρόφωνο που διάλεξες στο Discord ή στο παιχνίδι, είναι κλειστό. Πάτα <b>Άνοιγμα Ρυθμίσεων ήχου</b>, μετά στην καρτέλα <b>Εγγραφή</b> δεξί κλικ πάνω του → <b>Ενεργοποίηση</b>.",
-  "The cable's mic side is off in Windows": "Η πλευρά μικροφώνου του καλωδίου είναι κλειστή στα Windows"
+  "The cable's mic side is off in Windows": "Η πλευρά μικροφώνου του καλωδίου είναι κλειστή στα Windows",
+  "Cable off": "Καλώδιο κλειστό"
 }

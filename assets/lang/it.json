@@ -6033,5 +6033,6 @@
   "“{name}” is on. Click it again to stop translating.": "“{name}” è attivo. Clicca di nuovo per smettere di tradurre.",
   "Open Sound settings": "Apri impostazioni Audio",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Gli altri non sentono niente: <b>{device}</b>, il microfono scelto in Discord o nel gioco, è disattivato. Clicca <b>Apri impostazioni Audio</b>, poi nella scheda <b>Registrazione</b> clic destro su di esso → <b>Attiva</b>.",
-  "The cable's mic side is off in Windows": "Il lato microfono del cavo è disattivato in Windows"
+  "The cable's mic side is off in Windows": "Il lato microfono del cavo è disattivato in Windows",
+  "Cable off": "Cavo spento"
 }

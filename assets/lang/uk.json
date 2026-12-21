@@ -6150,5 +6150,6 @@
   "“{name}” is on. Click it again to stop translating.": "«{name}» увімкнено. Клацніть ще раз, щоб вимкнути переклад.",
   "Open Sound settings": "Відкрити налаштування звуку",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Вас ніхто не чує: <b>{device}</b>, мікрофон, вибраний у Discord чи грі, вимкнено. Натисніть <b>Відкрити налаштування звуку</b>, потім на вкладці <b>Запис</b> правий клік на ньому → <b>Увімкнути</b>.",
-  "The cable's mic side is off in Windows": "Мікрофонну сторону кабелю вимкнено у Windows"
+  "The cable's mic side is off in Windows": "Мікрофонну сторону кабелю вимкнено у Windows",
+  "Cable off": "Кабель вимк."
 }

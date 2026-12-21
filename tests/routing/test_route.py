@@ -808,7 +808,9 @@ def test_the_cable_with_its_mic_end_switched_off_in_windows_is_no_green(win, ope
     assert win.mic_line.property("tone") == "warn"
     assert "CABLE Output" in win.mic_reason.text() and "Enable" in win.mic_reason.text()
     assert win.btn_cablemic.isVisibleTo(win.how_home.card)
-    assert win.statusctl.setup_state != "ok" and win.mic_pill.text() == "Mic off"
+    assert win.statusctl.setup_state != "ok" and win.mic_pill.text() == "Cable off"
+    # (the side panel's pill too: "Mic off" read as your own mic being off)
+    assert win.pill.property("railtext") == "Cable off"
     opened_tab = []
     monkeypatch.setattr(win.micctl, "open_recording_tab", lambda: opened_tab.append(1))
     win.btn_cablemic.click()

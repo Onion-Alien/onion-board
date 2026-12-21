@@ -6033,5 +6033,6 @@
   "“{name}” is on. Click it again to stop translating.": "«{name}» er på. Klikk igjen for å slutte å oversette.",
   "Open Sound settings": "Åpne lydinnstillingene",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "De andre hører ingenting: <b>{device}</b>, mikrofonen du valgte i Discord eller spillet, er av. Klikk <b>Åpne lydinnstillingene</b>, og høyreklikk den i fanen <b>Innspilling</b> → <b>Aktiver</b>.",
-  "The cable's mic side is off in Windows": "Mikrofonsiden av kabelen er av i Windows"
+  "The cable's mic side is off in Windows": "Mikrofonsiden av kabelen er av i Windows",
+  "Cable off": "Kabel av"
 }

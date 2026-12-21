@@ -483,7 +483,7 @@ class StatusControl(Controller):
                 pill = (_("Setup needed") if short
                         else _("One-time setup needed, others can't hear you yet"))
             elif cable_off:
-                pill = _("Mic off") if short else _("The cable's mic side is off in Windows")
+                pill = _("Cable off") if short else _("The cable's mic side is off in Windows")
             elif picked:   # set up, but it won't open (or the cable's mic end is gone)
                 pill = (_("Not working") if short
                         else _("Can't send to {device}, click to fix", device=picked))
