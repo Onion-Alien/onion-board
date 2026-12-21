@@ -312,6 +312,9 @@ class VoiceTile(QToolButton):
         self.setAccessibleName(title)
         self.setMouseTracking(True)
         self._tip = ""          # its own tip; a cut-short name shows the whole name
+        # the lit card's tip, when its second click turns off something other than the
+        # voice changer (a language card: the translating)
+        self.on_tip = ""
         self.detailed = False   # Advanced: a line under the name saying what it does
         self.detail = ""
         self._cut = False
@@ -419,13 +422,13 @@ class VoiceTile(QToolButton):
         self.update()
 
     def _show_tip(self, *_a):
-        """Its own tip; the lit card's says a second click turns the voice changer off
-        (the same on every card: clicking the voice that's on is the off switch)."""
+        """Its own tip; the lit card's says what a second click turns off: the voice
+        changer (clicking the voice that's on is the off switch), or its `on_tip`."""
         if self.progress is not None:
             tip = _("Downloading “{name}”: {percent}%. It goes on once it's in; click "
                     "again to cancel.", name=self.title, percent=round(self.progress * 100))
         elif self.isCheckable() and self.isChecked():
-            tip = _("“{name}” is on. Click it again to turn the voice changer off.",
+            tip = self.on_tip or _("“{name}” is on. Click it again to turn the voice changer off.",
                     name=self.title)
         else:
             tip = self._tip or (self.title if self._cut else "")
