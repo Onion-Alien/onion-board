@@ -144,7 +144,7 @@ def _unframed(data: bytes) -> bytes:
     return bytes(out)
 
 
-def _varint(b: bytes, i: int) -> tuple[int, int]:
+def _varint(b: bytes | bytearray, i: int) -> tuple[int, int]:
     v = shift = 0
     while True:
         c = b[i]
@@ -155,11 +155,12 @@ def _varint(b: bytes, i: int) -> tuple[int, int]:
         shift += 7
 
 
-def unsnappy(b: bytes) -> bytes:
+def unsnappy(b: bytes) -> bytearray:
     """Snappy decompression (the format LevelDB packs table blocks with). The size is
     known up front, so it fills one buffer: grown copy by copy, a big table's buffer was
     copied again and again, each time with Python's lock held (the window waited on it,
-    for seconds on a PC short of memory)."""
+    for seconds on a PC short of memory). That buffer is the answer: a last copy of it
+    into bytes was one more."""
     n, i = _varint(b, 0)
     end = len(b)
     if n > 32 * end + 32:   # more than any Snappy data packs into: a broken length
@@ -202,16 +203,16 @@ def unsnappy(b: bytes) -> bytes:
         o += ln
     if o != n:
         raise ValueError("bad snappy length")
-    return bytes(out)
+    return out
 
 
-def _block(data: bytes, off: int, size: int) -> bytes:
+def _block(data: bytes, off: int, size: int) -> bytes | bytearray:
     raw = data[off:off + size]
     kind = data[off + size] if off + size < len(data) else 0
     return unsnappy(raw) if kind == 1 else raw
 
 
-def table_blocks(data: bytes) -> list[bytes]:
+def table_blocks(data: bytes) -> list[bytes | bytearray]:
     """A LevelDB table (.ldb)'s data blocks, uncompressed: the footer points at the
     index block, whose values point at the data blocks."""
     if len(data) < 48 or data[-8:] != bytes.fromhex("57fb808b247547db"):
@@ -257,7 +258,7 @@ def _table_store(f: Path, data: bytes, st) -> dict | None:
 VOICE_KEYS = ("echoCancellation", "modeOptions", "activeInputProfile", "noiseCancellation")
 
 
-def _latest_store(data: bytes) -> dict | None:
+def _latest_store(data: bytes | bytearray) -> dict | None:
     """The last MediaEngineStore JSON in some bytes that parses: found by its value
     ({"default": {... voice settings ...}}), since a table may store the key cut short."""
     dec = json.JSONDecoder()
