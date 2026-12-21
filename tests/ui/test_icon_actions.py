@@ -68,8 +68,9 @@ def test_resets_are_one_family(window):  # noqa: F811
     assert live_reset.minimumWidth() >= 96 and live_reset.minimumHeight() >= 36
     assert not live_reset.icon().isNull()
     assert live_reset.toolTip()
-    window.voice.fx.ensure_editor()   # its EffectRows are built on first open
-    rows = window.voice.fx.findChildren(EffectRow) or window.voice.findChildren(EffectRow)
+    fx = window.voice.fx
+    fx.ensure_editor()   # Edit voice and its EffectRows are built on first open
+    rows = fx.dlg.findChildren(EffectRow)   # (the dialog sits on the app's window)
     assert rows
     _assert_reset(rows[0].btn_reset)
     from soundboard.features.sounds.editor.dialogs import EditDialog
