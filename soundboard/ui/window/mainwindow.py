@@ -931,6 +931,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         its tray icon stays for up to minutes. So no tray and no question: save, and end
         here, not after the event loops of any open dialogs."""
         log.info("closed from Task Manager")
+        exitwatch.task_manager()   # (the reason for a hang Windows logs from here on)
         self._quitting = True
         if self.tray is not None:
             self.tray.hide()   # (Windows leaves the icon of an app that just ends)

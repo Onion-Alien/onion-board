@@ -144,7 +144,7 @@ def _unframed(data: bytes) -> bytes:
     return bytes(out)
 
 
-def _varint(b: bytes, i: int) -> tuple[int, int]:
+def _varint(b: bytes | bytearray, i: int) -> tuple[int, int]:
     v = shift = 0
     while True:
         c = b[i]
@@ -155,11 +155,19 @@ def _varint(b: bytes, i: int) -> tuple[int, int]:
         shift += 7
 
 
-def unsnappy(b: bytes) -> bytes:
-    """Snappy decompression (the format LevelDB packs table blocks with)."""
+def unsnappy(b: bytes) -> bytearray:
+    """Snappy decompression (the format LevelDB packs table blocks with). The size is
+    known up front, so it fills one buffer: grown copy by copy, a big table's buffer was
+    copied again and again, each time with Python's lock held (the window waited on it,
+    for seconds on a PC short of memory). That buffer is the answer: a last copy of it
+    into bytes was one more."""
     n, i = _varint(b, 0)
-    out = bytearray()
-    while i < len(b):
+    end = len(b)
+    if n > 32 * end + 32:   # more than any Snappy data packs into: a broken length
+        raise ValueError("bad snappy length")
+    out = bytearray(n)
+    o = 0
+    while i < end:
         tag = b[i]
         i += 1
         kind = tag & 3
@@ -170,7 +178,10 @@ def unsnappy(b: bytes) -> bytes:
                 ln = int.from_bytes(b[i:i + nb], "little")
                 i += nb
             ln += 1
-            out += b[i:i + ln]
+            if i + ln > end or o + ln > n:
+                raise ValueError("bad snappy literal")
+            out[o:o + ln] = b[i:i + ln]
+            o += ln
             i += ln
             continue
         if kind == 1:
@@ -182,26 +193,26 @@ def unsnappy(b: bytes) -> bytes:
         else:
             ln, off = (tag >> 2) + 1, int.from_bytes(b[i:i + 4], "little")
             i += 4
-        if off <= 0 or off > len(out):
+        if off <= 0 or off > o or o + ln > n:
             raise ValueError("bad snappy copy")
-        start = len(out) - off
-        while ln > 0:   # an overlapping copy repeats the last `off` bytes
-            chunk = out[start:start + min(ln, off)]
-            out += chunk
-            start += len(chunk)
-            ln -= len(chunk)
-    if len(out) != n:
+        start = o - off
+        if off >= ln:
+            out[o:o + ln] = out[start:start + ln]
+        else:   # an overlapping copy repeats the last `off` bytes
+            out[o:o + ln] = (out[start:o] * (ln // off + 1))[:ln]
+        o += ln
+    if o != n:
         raise ValueError("bad snappy length")
-    return bytes(out)
+    return out
 
 
-def _block(data: bytes, off: int, size: int) -> bytes:
+def _block(data: bytes, off: int, size: int) -> bytes | bytearray:
     raw = data[off:off + size]
     kind = data[off + size] if off + size < len(data) else 0
     return unsnappy(raw) if kind == 1 else raw
 
 
-def table_blocks(data: bytes) -> list[bytes]:
+def table_blocks(data: bytes) -> list[bytes | bytearray]:
     """A LevelDB table (.ldb)'s data blocks, uncompressed: the footer points at the
     index block, whose values point at the data blocks."""
     if len(data) < 48 or data[-8:] != bytes.fromhex("57fb808b247547db"):
@@ -247,7 +258,7 @@ def _table_store(f: Path, data: bytes, st) -> dict | None:
 VOICE_KEYS = ("echoCancellation", "modeOptions", "activeInputProfile", "noiseCancellation")
 
 
-def _latest_store(data: bytes) -> dict | None:
+def _latest_store(data: bytes | bytearray) -> dict | None:
     """The last MediaEngineStore JSON in some bytes that parses: found by its value
     ({"default": {... voice settings ...}}), since a table may store the key cut short."""
     dec = json.JSONDecoder()
@@ -288,19 +299,28 @@ def parse(store: dict, client: str = "Discord", stamp: float = 0.0) -> Settings:
                     ptt=str(d.get("mode", "VOICE_ACTIVITY")) == "PUSH_TO_TALK")
 
 
+def file_store(f: Path) -> tuple[dict | None, float]:
+    """One data file's newest store (None: none in it, or it can't be read) and the
+    file's time. A table read before isn't read again: tables never change once
+    written, and a check reading every one each time read megabytes to find nothing new."""
+    try:
+        st = f.stat()
+        if f.suffix == ".log":
+            return _latest_store(_unframed(f.read_bytes())), st.st_mtime
+        key = (str(f), st.st_size, st.st_mtime)
+        if key in _TABLES:
+            return _TABLES[key], st.st_mtime
+        return _table_store(f, f.read_bytes(), st), st.st_mtime
+    except OSError:   # Discord holds the LOCK file only; a table can vanish mid-scan
+        return None, 0.0
+
+
 def read_client(client_dir: str, name: str, appdata: Path | None = None) -> Settings | None:
     folder = _folder(client_dir, appdata)
     if folder is None or not folder.is_dir():
         return None
     for f in _files(folder):
-        try:
-            data = f.read_bytes()
-            st = f.stat()
-        except OSError:   # Discord holds the LOCK file only; a table can vanish mid-scan
-            continue
-        stamp = st.st_mtime
-        store = (_latest_store(_unframed(data)) if f.suffix == ".log"
-                 else _table_store(f, data, st))
+        store, stamp = file_store(f)
         if store is not None:
             return parse(store, name, stamp)
     return None

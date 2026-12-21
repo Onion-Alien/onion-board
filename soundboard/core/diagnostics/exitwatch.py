@@ -28,7 +28,8 @@ screen), `ended` (none of those: ended in Task Manager, or killed without a trac
 
 Two of them aren't the app's problem and are neither counted nor reported (NOT_PROBLEMS):
 `windows-closed` (Windows logging off / restarting, or an installer, asked the app to
-close and then ended it before its quit finished) and `pc-restarted`.
+close and then ended it before its quit finished, with or without logging that as an
+Application Hang) and `pc-restarted`.
 """
 from __future__ import annotations
 
@@ -231,7 +232,7 @@ class ExitWatch:
     def quitting(self):
         """A real quit has started (MainWindow.shutdown)."""
         self.state["quitting"] = True
-        self.state["alive"] = time.time()
+        self.state["alive"] = self.state["quit_at"] = time.time()
         self._write()
         self._wake.set()
 
@@ -257,6 +258,12 @@ class ExitWatch:
         if changed:
             self.state["alive"] = time.time()
             self._write()
+
+    def task_manager(self):
+        """Task Manager's End task asked the app to close: Windows logs an app still
+        there a moment later as hung (an Application Hang) and ends it."""
+        self.state["task_manager"] = True
+        self._write()
 
     def closed_by_windows(self):
         """Windows (log-off, restart) or an installer asked the app to close: it may
@@ -322,6 +329,11 @@ def note_stuck(where: str, stuck_s: float):
 def note_unstuck():
     for w in _current:
         w.note_unstuck()
+
+
+def task_manager():
+    for w in _current:
+        w.task_manager()
 
 
 def closed_by_windows():
@@ -573,8 +585,9 @@ def _hang_details(ev: ET.Element) -> dict:
 
 
 def hang_attrs(state: dict, events: list[dict]) -> dict:
-    """What Windows' hang event adds: what the window hung on (`hang_type`), and how long
-    the app hadn't checked in by then (`silent_s`). The check-in is a thread of its own:
+    """What Windows' hang event adds: what the window hung on (`hang_type`), how long
+    the app hadn't checked in by then (`silent_s`), and how long its quit had been
+    running (`closing_s`, when it was closing). The check-in is a thread of its own:
     well over HEARTBEAT_S means the whole app stood still (Python's lock was kept, or
     the PC slept), less that only the window did."""
     ev = next((e for e in events if e["kind"] == "not-responding"), None)
@@ -583,11 +596,12 @@ def hang_attrs(state: dict, events: list[dict]) -> dict:
     out: dict = {}
     if ev.get("hang_type"):
         out["hang_type"] = ev["hang_type"]
-    try:
-        if ev.get("at") and float(state["alive"]) > 0:
-            out["silent_s"] = max(0, round(ev["at"] - float(state["alive"])))
-    except (KeyError, TypeError, ValueError):
-        pass
+    for key, since in (("silent_s", "alive"), ("closing_s", "quit_at")):
+        try:
+            if ev.get("at") and float(state[since]) > 0:
+                out[key] = max(0, round(ev["at"] - float(state[since])))
+        except (KeyError, TypeError, ValueError):
+            pass
     return out
 
 
@@ -678,10 +692,12 @@ def diagnose(state: dict, native: str, events: list[dict], booted: float) -> tup
     for ev in events:
         if ev["kind"] == "windows-error":
             return "windows-error", "@".join(p for p in (ev["code"], ev["module"]) if p)
-    if any(ev["kind"] == "not-responding" for ev in events):
-        return "not-responding", _safe_stuck_where(state)
+    # Windows asked the app to close (log-off, restart, an installer), so the window
+    # was answering then: a hang it logs after that is Windows ending the quit early
     if state.get("closed_by_windows"):
         return "windows-closed", ""
+    if any(ev["kind"] == "not-responding" for ev in events):
+        return "not-responding", _safe_stuck_where(state)
     if state.get("quitting"):
         return "while-closing", _safe_quit_step(state)
     if float(state.get("stuck_s") or 0) >= FROZEN_S:
@@ -737,7 +753,8 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
              f"Started:  {when(state.get('started'))}",
              f"Last seen running: {when(state.get('alive'))}",
              f"Window stuck then: {state.get('stuck_s', '?')} s",
-             f"Closing:  {'yes' if state.get('quitting') else 'no'}"]
+             f"Closing:  {'yes' if state.get('quitting') else 'no'}"
+             + (" (Task Manager's End task)" if state.get("task_manager") else "")]
     if screens := screen_attrs(state):
         lines.append("Screens:  " + ", ".join(f"{k.removeprefix('screen_')} {v}"
                                               for k, v in screens.items()))
@@ -785,6 +802,8 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
     attrs = {**unclean_event.get("attrs", {}), "why": kind, **({"detail": tag} if tag else {})}
     if state.get("quitting"):   # a windows-error says nothing about closing by itself
         attrs["closing"] = "yes"
+        if state.get("task_manager"):   # ended from Task Manager, not by the app's ✕
+            attrs["closed_by"] = "task-manager"
         if kind != "while-closing" and (step := _safe_quit_step(state)):
             attrs["closing_step"] = step
     if kind in ("native-crash", "windows-error"):
