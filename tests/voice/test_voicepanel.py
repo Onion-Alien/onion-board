@@ -1690,6 +1690,24 @@ def test_a_language_voice_falls_back_to_windows_without_new_ai_voices(panel, mon
     assert [v["id"] for v in p._language_voices()] == ["piper:zh"]
 
 
+def test_the_lit_language_card_says_a_click_stops_translating(panel, monkeypatch):
+    """A lit language card's click turns the language off, not the voice changer: its
+    tip said "turn the voice changer off"."""
+    p, _ = panel
+    monkeypatch.setattr("soundboard.speech.realtime.spoken.heard", lambda: True)
+    sp = p.speech
+    _chinese_downloaded(sp)
+    sp._fill_tiles()
+    sp.set_language("zh")
+    zh = sp._tile["zh"]
+    assert zh.isChecked()
+    assert "stop translating" in zh.toolTip()
+    assert "voice changer" not in zh.toolTip()
+    sp._tile_clicked("zh")                         # the lit card again: the language off
+    assert not zh.isChecked() and (sp.cb_lang.currentData() or "") == ""
+    assert "stop translating" not in zh.toolTip()
+
+
 def _no_voice_reads_chinese(sp, monkeypatch):
     """Only an English Windows voice, and the language's own one can't be read yet."""
     tts_ = sp.ctl.tts

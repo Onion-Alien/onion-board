@@ -84,6 +84,8 @@ class SpeechTiles(_Panel):
                          _("Others hear you in {language}.", language=name) if ready
                          else _("Not downloaded yet ({size} MB). Click to download it.",
                                 size=size))
+            # its second click turns the language off, not the voice changer
+            b.on_tip = _("“{name}” is on. Click it again to stop translating.", name=name)
             b.clicked.connect(lambda __=False, c=code: self._tile_clicked(c))
             b.star.setChecked(code in self._favs)
             b.star.toggled.connect(lambda on, c=code: self.set_favorite(c, on))
