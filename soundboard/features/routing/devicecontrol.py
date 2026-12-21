@@ -39,6 +39,9 @@ RECOVER_WAIT_S = (20, 40, 80, 160, 300)
 # ...and one Windows doesn't list (unplugged): looked for at the timer's pace for a
 # few checks (a quick re-plug), then only this often (seconds)
 GONE_CHECKS, GONE_WAIT_S = 4, 6
+# a recording device plugged in or enabled in Windows: Windows writes its device list a
+# few times in a row, so it's looked at once, this long (seconds) after the last write
+INPUTS_SETTLE_S = 1.0
 
 
 def _listed(name: str, names) -> bool:
@@ -85,6 +88,9 @@ class DeviceControl(Controller):
         self._cable_mic: tuple[str, str | None] | None = None
         self._cable_mic_at = 0.0   # when it was last asked
         self._cable_mic_asking = False
+        self._inputs_watch = None   # Windows' recording devices (appaudio.EndpointWatch)
+        self._inputs_due = 0.0   # ...written: looked at from then (0: nothing to look at)
+        self._inputs_tried: set[str] = set()   # new ones a re-scan was already done for
 
     def refresh_devices(self) -> str:
         """Re-scan the sound devices and reopen the streams. Returns a short result
@@ -404,13 +410,26 @@ class DeviceControl(Controller):
                 if kind not in listed:
                     listed[kind] = appaudio.endpoint_names(kind)
                 if _listed(name, listed[kind] or ()):
-                    return key, name
+                    return key, name, ""
+            # gone (switched off in Windows' sound settings), but another playback end
+            # of the same cable is there (VB-Cable's "CABLE Input" next to "CABLE In
+            # 16ch": one cable, one mic end): a re-scan drops the dead one from
+            # PortAudio's list, and _pick_devices takes the other, as at start-up
+            for key, name in failing:
+                if key != "main":
+                    continue
+                twin = next((n for n in listed.get("output") or ()
+                             if eng.same_cable(n, name) and not _listed(name, (n,))), None)
+                if twin:
+                    return key, name, twin
             return None
 
         self._off_ui(ask, self._recover_found)
 
-    def _recover_found(self, found: tuple[str, str] | None):
-        """_recover_devices' answer from Windows (UI thread, holding the device thread)."""
+    def _recover_found(self, found: tuple[str, str, str] | None):
+        """_recover_devices' answer from Windows (UI thread, holding the device thread):
+        (key, its device, "") when Windows lists that device, (key, its device, the same
+        cable's other end) when only that one is there, None when neither is."""
         mw = self.mw
         now = time.monotonic()
         if found is None:
@@ -422,12 +441,54 @@ class DeviceControl(Controller):
                 self._recover_at = now + GONE_WAIT_S
             mw.engine.devices.release()
             return
-        key, name = found
+        key, name, twin = found
         self._gone_n = 0
         self._recover_at = now + RECOVER_WAIT_S[min(self._recover_n, len(RECOVER_WAIT_S) - 1)]
         self._recover_n += 1
-        log.info("%s device %r is listed by Windows but won't open: re-scanning", key, name)
+        if twin:
+            log.info("%s device %r is gone, the same cable's %r is there: re-scanning",
+                     key, name, twin)
+        else:
+            log.info("%s device %r is listed by Windows but won't open: re-scanning",
+                     key, name)
         self._refresh_off_ui()
+
+    def _inputs_tick(self):
+        """The timer's look for a recording device plugged in or enabled in Windows since
+        the last scan (a USB mic, Stereo Mix): PortAudio's list doesn't have it, so the
+        Your mic box didn't either until Re-scan was clicked. Costs nothing while nothing
+        changes: Windows signals a write to its device list (appaudio.EndpointWatch).
+        Then, once the writes have settled, Windows' list is asked on the device thread,
+        and a re-scan picks up a device PortAudio doesn't list yet."""
+        mw = self.mw
+        if self._inputs_watch is None:
+            self._inputs_watch = appaudio.EndpointWatch("input")
+        now = time.monotonic()
+        if self._inputs_watch.changed():
+            self._inputs_due = now + INPUTS_SETTLE_S
+        if not self._inputs_due or now < self._inputs_due:
+            return
+        if not mw.engine.devices.claim():
+            return   # the device thread is busy: the next tick looks again
+        self._inputs_due = 0.0
+        self._off_ui(lambda: appaudio.endpoint_names("input"), self._inputs_found)
+
+    def _inputs_found(self, have: set[str] | None):
+        """_inputs_tick's answer from Windows (UI thread, holding the device thread)."""
+        mw = self.mw
+        if have is None:
+            mw.engine.devices.release()
+            return
+        self._inputs_tried &= have   # unplugged since: plugging it in again re-scans
+        listed = [d["name"] for d in eng.list_devices("input")]
+        new = {n for n in have if n not in self._inputs_tried and not _listed(n, listed)}
+        if not new:   # removed, or only its settings changed: the list is right
+            mw.engine.devices.release()
+            return
+        # once per device: one PortAudio can't list never re-scans again and again
+        self._inputs_tried |= new
+        log.info("recording device %s added in Windows: re-scanning", sorted(new))
+        self._refresh_off_ui(quiet=True)
 
     def _default_tick(self):
         """The timer's look at Windows' default output (a COM call): only while the
