@@ -293,6 +293,40 @@ def _os_fault(step: str, e: BaseException) -> str:
     return f"{head}err-{num}" if isinstance(num, int) else f"{head}{type(e).__name__}"
 
 
+# free space the app's own copy needs where it goes: the 115 MB zip and the ~212 MB
+# unpacked ffmpeg.exe + ffprobe.exe are both there until the zip is deleted. winget
+# needs more than that (it unpacks the whole zip, ffplay.exe too).
+SPACE_NEEDED = 350_000_000
+DISK_FULL = frozenset({"own-err-28", "own-err-112", "own-unpack-err-28", "own-unpack-err-112"})
+
+
+def _free_bytes(folder: Path) -> int | None:
+    """Free bytes on the drive ``folder`` is on (or will be: its nearest existing
+    parent); None when Windows won't say."""
+    for p in (folder, *folder.parents):
+        try:
+            if p.exists():
+                return shutil.disk_usage(p).free
+        except OSError:
+            return None
+    return None
+
+
+def _short_of_space() -> GetError | None:
+    """A GetError saying how much to free and where, when the drive the app's own copy
+    goes on has less than SPACE_NEEDED free; else None."""
+    folder = own_dir().parent
+    free = _free_bytes(folder)
+    if free is None or free >= SPACE_NEEDED:
+        return None
+    mb = max(1, -(-(SPACE_NEEDED - free) // 1_000_000))   # rounded up
+    drive = folder.drive or folder.anchor or str(folder)   # "C:"
+    log.info("only %d MB free on %s: FFmpeg needs %d MB", free // 1_000_000, drive,
+             SPACE_NEEDED // 1_000_000)
+    return GetError(_("Not enough free space on {drive} to get FFmpeg. Free up {mb} MB "
+                      "and try again.", drive=drive, mb=mb), "disk-full")
+
+
 # this PC's disk is full or refused the file: no other try or source gets past that
 LOCAL_FAULTS = frozenset({"own-err-28", "own-err-112", "own-err-5", "own-err-13"})
 
@@ -576,6 +610,16 @@ def _own_copy(progress, stop) -> Health:
     try:
         download(part, progress, stop)
         unpack(part)
+    except GetError as e:
+        if (e.fault.split() or [""])[-1] in DISK_FULL:
+            try:
+                part.unlink()   # (counted as free below)
+            except OSError:
+                pass
+            short = _short_of_space()
+            if short is not None:   # how much to free, where
+                raise GetError(str(short), e.fault) from None
+        raise
     finally:
         try:
             part.unlink()
@@ -629,6 +673,9 @@ def fix(force: bool = False, progress: Callable[[int, int], None] | None = None,
             return before            # fixed meanwhile (the other button, the installer)
         if why_not():
             raise GetError(why_not(), "off")
+        short = _short_of_space()
+        if short is not None:   # winget's and the app's own download would both fail
+            raise short
         reasons: list[str] = []
         faults: list[str] = []   # each step's, for the usage count: "winget-… own-…"
         # winget can't go through a proxy or Tor: then only the app's own download

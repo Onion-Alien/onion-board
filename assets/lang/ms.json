@@ -5917,5 +5917,6 @@
   "Open Sound settings": "Buka Sound settings",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Orang lain tidak mendengar apa-apa: <b>{device}</b>, mikrofon yang anda pilih dalam Discord atau permainan, dimatikan. Klik <b>Buka Sound settings</b>, kemudian dalam tab <b>Recording</b> klik kanan padanya → <b>Enable</b>.",
   "The cable's mic side is off in Windows": "Bahagian mikrofon kabel dimatikan dalam Windows",
-  "Cable off": "Kabel dimatikan"
+  "Cable off": "Kabel dimatikan",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Ruang kosong pada {drive} tidak cukup untuk mendapatkan FFmpeg. Kosongkan {mb} MB dan cuba lagi."
 }

@@ -701,3 +701,45 @@ def test_a_full_disk_still_stops_at_once(tmp_path, monkeypatch):
         ffmpegget.download(tmp_path / "ffmpeg.zip")
     assert got.value.fault == "own-err-28" and asked == [1]
     assert str(got.value) == "FFmpeg: The disk is full."   # (it said "Couldn't reach github.com")
+
+
+def _free(monkeypatch, free):
+    monkeypatch.setattr(ffmpegget.shutil, "disk_usage",
+                        lambda p: ffmpegget.shutil._ntuple_diskusage(10**12, 10**12 - free,
+                                                                     free))
+
+
+def test_a_full_disk_is_said_before_winget_downloads_anything(monkeypatch, tmp_path):
+    """winget's 100 MB download failed on a full disk (0x8A15005B: it couldn't unpack,
+    0x8A150011: a cut-short file), then the app's own: every start, with only "The disk
+    is full." Now neither starts, and it says where and how much to free."""
+    monkeypatch.setattr(library, "APP_DIR", tmp_path / "OnionBoard")
+    did = _steps(monkeypatch)
+    _states(monkeypatch, ffmpegget.MISSING)
+    _free(monkeypatch, 50_000_000)
+    with pytest.raises(ffmpegget.GetError) as got:
+        ffmpegget.fix()
+    assert did == [] and got.value.fault == "disk-full"
+    assert tmp_path.drive in str(got.value) and "300 MB" in str(got.value)
+    assert not ffmpegget.worth_retrying(got.value)
+    _free(monkeypatch, ffmpegget.SPACE_NEEDED)   # enough: on as before
+    assert ffmpegget.fix().state == ffmpegget.OK and did == ["winget"]
+
+
+def test_a_disk_that_fills_up_mid_download_says_how_much_to_free(monkeypatch, tmp_path):
+    monkeypatch.setattr(library, "APP_DIR", tmp_path)
+    _real(monkeypatch, "_own_copy", "_download_once")
+    free = [ffmpegget.SPACE_NEEDED]   # enough at the start, not by the end
+
+    def full(req, **kw):
+        (tmp_path / "ffmpeg" / (ffmpegget.ZIP + ".partial")).write_bytes(b"half")
+        free[0] = 120_000_000
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(ffmpegget.net, "urlopen", full)
+    monkeypatch.setattr(ffmpegget.shutil, "disk_usage",
+                        lambda p: ffmpegget.shutil._ntuple_diskusage(10**12, 0, free[0]))
+    with pytest.raises(ffmpegget.GetError) as got:
+        ffmpegget._own_copy(None, None)
+    assert got.value.fault == "own-err-28"
+    assert "230 MB" in str(got.value) and tmp_path.drive in str(got.value)
+    assert list((tmp_path / "ffmpeg").iterdir()) == []   # no half zip left
