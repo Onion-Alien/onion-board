@@ -847,6 +847,19 @@ class NoMidi:
         pass
 
 
+class NoWatch:
+    """appaudio.EndpointWatch in tests: Windows' devices never change."""
+
+    def __init__(self, kind):
+        pass
+
+    def changed(self):
+        return False
+
+    def close(self):
+        pass
+
+
 @pytest.fixture(autouse=True, scope="session")
 def _never_look_at_the_real_foreground():
     """The main window asks which game is in front (engine.mic.voicesdk) to suggest a
@@ -863,6 +876,8 @@ def _never_look_at_the_real_foreground():
         mp.setattr(appaudio, "default_output_name", lambda: None)
         # ...nor which devices it has (a failing device is re-scanned when it's listed)
         mp.setattr(appaudio, "endpoint_names", lambda kind: None)
+        # ...nor watch them for one plugged in (devicecontrol._inputs_tick)
+        mp.setattr(appaudio, "EndpointWatch", NoWatch)
         # ...nor who records the cable (Who's listening suggests a mode from it)
         mp.setattr(appaudio, "recording_apps", lambda device: [])
         yield
