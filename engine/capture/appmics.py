@@ -1,6 +1,7 @@
 """Windows' recording and playback endpoints asked now (not PortAudio's list from
 start-up): whether a mic opens and is silent, a short recording of one, the
-active devices' names. The mic helper runs mic_is_silent (without numpy).
+active devices' names and a watch that says when they may have changed. The mic
+helper runs mic_is_silent (without numpy).
 Part of engine.capture.appaudio, which re-exports all of it.
 """
 from __future__ import annotations
@@ -343,6 +344,74 @@ def endpoint_names(kind: str) -> set[str] | None:
     finally:
         if own:
             _ole32.CoUninitialize()
+
+
+MMDEVICES_KEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio"
+REG_NOTIFY_CHANGE_NAME, REG_NOTIFY_CHANGE_LAST_SET = 0x1, 0x4
+REG_NOTIFY_THREAD_AGNOSTIC = 0x10000000   # the watch outlives the thread that armed it
+
+
+class EndpointWatch:
+    """Says when Windows' recording ('input') or playback ('output') devices may have
+    changed (one plugged in, or enabled or disabled in Windows' sound settings) without
+    asking Windows anything until then: Windows keeps its endpoints in the registry and
+    signals an event when that part is written (RegNotifyChangeKeyValue), and changed()
+    only looks at the event. Not on Windows, or when the key can't be watched, changed()
+    is always False."""
+
+    def __init__(self, kind: str):
+        self._key = None
+        self._event = None
+        if not _win:
+            return
+        import winreg
+        self._k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self._adv = ctypes.WinDLL("advapi32", use_last_error=True)
+        self._k32.CreateEventW.restype = c_void_p
+        self._k32.CreateEventW.argtypes = (c_void_p, c_int, c_int, c_wchar_p)
+        self._k32.WaitForSingleObject.argtypes = (c_void_p, c_ulong)
+        self._k32.WaitForSingleObject.restype = c_ulong
+        self._k32.CloseHandle.argtypes = (c_void_p,)
+        self._adv.RegNotifyChangeKeyValue.argtypes = (c_void_p, c_int, c_ulong, c_void_p, c_int)
+        self._adv.RegNotifyChangeKeyValue.restype = ctypes.c_long
+        try:
+            self._key = winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                MMDEVICES_KEY + ("\\Capture" if kind == "input" else "\\Render"),
+                0, winreg.KEY_NOTIFY)
+        except OSError:
+            log.debug("can't watch Windows' %s devices", kind, exc_info=True)
+            return
+        self._event = self._k32.CreateEventW(None, 0, 0, None)   # resets when looked at
+        if not self._event or not self._arm():
+            log.debug("can't watch Windows' %s devices", kind)
+            self.close()
+
+    def _arm(self) -> bool:
+        """Ask for the next write's signal (each request is good for one)."""
+        assert self._key is not None
+        return self._adv.RegNotifyChangeKeyValue(
+            c_void_p(int(self._key)), 1,
+            REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_THREAD_AGNOSTIC,
+            c_void_p(self._event), 1) == 0
+
+    def changed(self) -> bool:
+        """Windows' devices were written since the last call (one system call)."""
+        if self._event is None:
+            return False
+        if self._k32.WaitForSingleObject(c_void_p(self._event), 0) != 0:   # WAIT_OBJECT_0
+            return False
+        if not self._arm():
+            self.close()
+        return True
+
+    def close(self):
+        if self._event:
+            self._k32.CloseHandle(c_void_p(self._event))
+        self._event = None
+        if self._key is not None:
+            self._key.Close()
+            self._key = None
 
 
 def capture_mics() -> list[tuple[str, str]] | None:

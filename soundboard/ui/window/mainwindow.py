@@ -429,6 +429,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._default_timer = QTimer(self)
         self._default_timer.timeout.connect(self.devctl._default_tick)
         self._default_timer.timeout.connect(self.devctl._recover_devices)
+        self._default_timer.timeout.connect(self.devctl._inputs_tick)   # a mic plugged in
         self.default_found.connect(self.devctl._on_default_found)
         self.device_step.connect(lambda step: step())
         if sys.platform == "win32":
