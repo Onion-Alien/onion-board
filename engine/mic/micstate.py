@@ -35,6 +35,24 @@ def render_endpoints() -> list[dict]:
     return _endpoints(RENDER_KEY)
 
 
+def cable_mic_off(render_name: str | None) -> str | None:
+    """The name of the recording end of the virtual cable `render_name` plays into (VB-
+    Cable's "CABLE Output", the mic picked in Discord) when Windows knows it but has it
+    off: switched off in Sound settings, or not there. None when it's on, or when the
+    cable has no mic end Windows knows (a mixer's input). The engine's own device list
+    can't say: it's read once, and a disabled device isn't in it at all. Reads the
+    registry: not on the UI thread."""
+    from engine.playback.devicelist import virtual_mic_for
+    if not render_name:
+        return None
+    mics = capture_endpoints()
+    name = virtual_mic_for(render_name, [e["name"] for e in mics])
+    if name is None:
+        return None
+    same = [e for e in mics if _squash(e["name"]) == _squash(name)]
+    return None if any(e["active"] for e in same) else name
+
+
 def _endpoints(key: str) -> list[dict]:
     found = []
     try:

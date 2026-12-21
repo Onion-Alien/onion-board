@@ -6030,5 +6030,8 @@
   "Everything (sounds + settings)…": "Tudo (sons + definições)…",
   "From another soundboard": "De outro soundboard",
   "This category…": "Esta categoria…",
-  "“{name}” is on. Click it again to stop translating.": "“{name}” está ligado. Clica outra vez para parar de traduzir."
+  "“{name}” is on. Click it again to stop translating.": "“{name}” está ligado. Clica outra vez para parar de traduzir.",
+  "Open Sound settings": "Abrir definições de Som",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Os outros não ouvem nada: <b>{device}</b>, o microfone que escolheste no Discord ou no jogo, está desativado. Clica em <b>Abrir definições de Som</b> e, no separador <b>Gravação</b>, clica com o botão direito nele → <b>Ativar</b>.",
+  "The cable's mic side is off in Windows": "O lado de microfone do cabo está desativado no Windows"
 }

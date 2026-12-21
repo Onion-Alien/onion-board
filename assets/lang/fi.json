@@ -6030,5 +6030,8 @@
   "Everything (sounds + settings)…": "Kaikki (äänet + asetukset)…",
   "From another soundboard": "Toisesta soundboardista",
   "This category…": "Tämä kategoria…",
-  "“{name}” is on. Click it again to stop translating.": "“{name}” on päällä. Klikkaa sitä uudelleen lopettaaksesi kääntämisen."
+  "“{name}” is on. Click it again to stop translating.": "“{name}” on päällä. Klikkaa sitä uudelleen lopettaaksesi kääntämisen.",
+  "Open Sound settings": "Avaa ääniasetukset",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Muut eivät kuule mitään: <b>{device}</b>, mikrofoni jonka valitsit Discordissa tai pelissä, on pois päältä. Klikkaa <b>Avaa ääniasetukset</b> ja klikkaa sitä oikealla <b>Tallennus</b>-välilehdellä → <b>Ota käyttöön</b>.",
+  "The cable's mic side is off in Windows": "Kaapelin mikrofonipuoli on pois päältä Windowsissa"
 }

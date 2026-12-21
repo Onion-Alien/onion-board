@@ -774,3 +774,58 @@ def test_the_cable_says_where_the_voice_comes_from_and_where_it_goes(win, opened
     win.statusctl._update_status()
     assert win.mic_line.text() == "Your sounds go into the virtual cable"
     assert win.mic_sub.text() == "Not sent, sounds only"
+
+
+def _cable_mic_checked(win, qapp):
+    """One _cable_mic_tick, its answer from the thread back in the window."""
+    import time
+    win.devctl._cable_mic_stale = True   # (as _inputs_tick's watch says on a change)
+    win.devctl._cable_mic_tick()
+    give_up = time.monotonic() + 10
+    while win.devctl._cable_mic_asking and time.monotonic() < give_up:
+        qapp.processEvents()
+        time.sleep(0.01)
+    assert not win.devctl._cable_mic_asking
+
+
+def test_the_cable_with_its_mic_end_switched_off_in_windows_is_no_green(win, opened, qapp,
+                                                                       monkeypatch):
+    """VB-Cable's "CABLE Output" (the mic picked in Discord) switched off in Windows: the
+    sounds still went into "CABLE Input", and the card said green "Your sounds and voice
+    go into the virtual cable" while the call heard nothing. It says the mic side is off
+    and how to switch it on, and goes back to green by itself once it's on again."""
+    from engine.mic import directmic
+    mics = [{"guid": "{a}", "name": "Desk Mic", "active": True},
+            {"guid": "{b}", "name": "CABLE Output (VB-Audio Virtual Cable)", "active": False}]
+    monkeypatch.setattr(directmic, "capture_endpoints", lambda: mics)
+    assert directmic.cable_mic_off(CABLE) == "CABLE Output (VB-Audio Virtual Cable)"
+    assert directmic.cable_mic_off(PHONES) is None   # (not a cable: nothing to say)
+    win.cfg.mic_device, win.cfg.mic_enabled = "Desk Mic", True
+    win.routectl.set_route("cable", CABLE)
+    devices_done(win)
+    _cable_mic_checked(win, qapp)
+    assert win.mic_line.text() == "The cable's mic side is off in Windows"
+    assert win.mic_line.property("tone") == "warn"
+    assert "CABLE Output" in win.mic_reason.text() and "Enable" in win.mic_reason.text()
+    assert win.btn_cablemic.isVisibleTo(win.how_home.card)
+    assert win.statusctl.setup_state != "ok" and win.mic_pill.text() == "Mic off"
+    opened_tab = []
+    monkeypatch.setattr(win.micctl, "open_recording_tab", lambda: opened_tab.append(1))
+    win.btn_cablemic.click()
+    assert opened_tab == [1]   # (connected through the method, not a copy of it)
+    mics[1]["active"] = True   # switched on again
+    win.devctl._cable_mic_tick()   # nothing changed as far as Windows' watch says: not asked
+    assert not win.devctl._cable_mic_asking
+    assert win.mic_line.text() == "The cable's mic side is off in Windows"
+
+    class Changed:   # appaudio.EndpointWatch: Windows wrote its recording devices
+        def changed(self):
+            return True
+    win.devctl._inputs_watch = Changed()
+    monkeypatch.setattr(win.engine.devices, "claim", lambda: False)   # (no re-scan here)
+    win.devctl._inputs_tick()
+    assert win.devctl._cable_mic_stale
+    _cable_mic_checked(win, qapp)
+    assert win.mic_line.text() == "Your sounds and voice go into the virtual cable"
+    assert not win.btn_cablemic.isVisibleTo(win.how_home.card)
+    assert win.statusctl.setup_state == "ok"

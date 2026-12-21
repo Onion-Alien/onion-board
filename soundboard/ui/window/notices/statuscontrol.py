@@ -194,6 +194,9 @@ class StatusControl(Controller):
         # mixer, not a pipe): like any device sent to, never "Virtual mic not connected"
         mixer = route == "device" or (route == "cable" and bool(dev) and not vm
                                       and eng.is_virtual(dev) and any_cable)
+        # the cable's mic end (the one picked in Discord) switched off in Windows: the
+        # sounds go in fine, and nobody hears them
+        cable_off = mw.devctl.cable_mic_off(dev) if route == "cable" else None
         # setting up straight into the mic from another route (the picker or the
         # button): the route only turns to "mic" once it works, so it's said here too
         if mw._attaching:
@@ -246,6 +249,12 @@ class StatusControl(Controller):
                      "sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks "
                      "them up there) and on the <b>stream output</b> if you set one "
                      "(Settings → Audio). To send them out, pick <b>Driver</b> above.")
+        elif cable_off:
+            state = "unrouted"
+            step = _("Others hear nothing: <b>{device}</b>, the mic you picked in Discord or "
+                     "your game, is off. Click <b>Open Sound settings</b>, then on the "
+                     "<b>Recording</b> tab right-click it → <b>Enable</b>.",
+                     device=html.escape(cable_off))
         elif mixer and dev and e.main_stream is not None and not vm:
             state = "ok"
             name = html.escape(dev)
@@ -297,7 +306,7 @@ class StatusControl(Controller):
         if mic_route:
             reason, button = mw.micctl._show_mic_status(direct, state, settling, step)
         else:
-            reason = self._show_route_status(state, bool(vm), dev, step)
+            reason = self._show_route_status(state, bool(vm), dev, step, bool(cable_off))
         mw.mic_reason.setText(reason)
         reveal.set_shown(mw.mic_reason, bool(reason))
         mw.routectl.lock_while_setting_up()   # (a set-up from Settings' card too)
@@ -429,6 +438,7 @@ class StatusControl(Controller):
         mw.chat_hint.setVisible(mic_side)
         cablefix = state == "ok" and bool(vm) and bool(mw.micctl.cable_bad)
         mw.btn_cablefix.setVisible(cablefix)
+        mw.btn_cablemic.setVisible(bool(cable_off) and not mic_busy)
         # "off" was picked on purpose: it's set up, as far as the rest of the app goes
         self.setup_state = "ok" if state == "off" else state
         # a device is picked to send to (not the headphones): failing is "Not working",
@@ -472,6 +482,8 @@ class StatusControl(Controller):
             elif state == "missing":
                 pill = (_("Setup needed") if short
                         else _("One-time setup needed, others can't hear you yet"))
+            elif cable_off:
+                pill = _("Mic off") if short else _("The cable's mic side is off in Windows")
             elif picked:   # set up, but it won't open (or the cable's mic end is gone)
                 pill = (_("Not working") if short
                         else _("Can't send to {device}, click to fix", device=picked))
@@ -551,8 +563,10 @@ class StatusControl(Controller):
         mw.mic_sub.setToolTip(sub)
         mw.mic_sub.setVisible(bool(sub))
 
-    def _show_route_status(self, state: str, cable_mic: bool, dev: str | None, step: str) -> str:
-        """The status box off the mic route (on it: _show_mic_status). Gives its reason."""
+    def _show_route_status(self, state: str, cable_mic: bool, dev: str | None, step: str,
+                           cable_off: bool = False) -> str:
+        """The status box off the mic route (on it: _show_mic_status). Gives its reason.
+        `cable_off`: the cable's mic end is switched off in Windows."""
         from soundboard.features.setup.devices import audiorecovery
         mw = self.mw
         voice = bool(mw.cfg.mic_device) and mw.cfg.mic_enabled
@@ -562,6 +576,8 @@ class StatusControl(Controller):
             look = ("warn", "reload", _("Setting up…"))
         elif state == "off":
             look = ("", "headphones", _("Only you hear your sounds"))
+        elif cable_off:
+            look = ("warn", "warn", _("The cable's mic side is off in Windows"))
         elif state == "ok" and cable_mic:
             look = ("ok", "check", _("Your sounds and voice go into the virtual cable") if voice
                     else _("Your sounds go into the virtual cable"))

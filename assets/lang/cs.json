@@ -6147,5 +6147,8 @@
   "Everything (sounds + settings)…": "Všechno (zvuky + nastavení)…",
   "From another soundboard": "Z jiného soundboardu",
   "This category…": "Tuto kategorii…",
-  "“{name}” is on. Click it again to stop translating.": "„{name}“ je zapnutý. Dalším kliknutím překlad vypneš."
+  "“{name}” is on. Click it again to stop translating.": "„{name}“ je zapnutý. Dalším kliknutím překlad vypneš.",
+  "Open Sound settings": "Otevřít nastavení zvuku",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Ostatní nic neslyší: <b>{device}</b>, mikrofon, který máš v Discordu nebo ve hře, je vypnutý. Klikni na <b>Otevřít nastavení zvuku</b>, pak na kartě <b>Záznam</b> na něj klikni pravým → <b>Povolit</b>.",
+  "The cable's mic side is off in Windows": "Mikrofonní strana kabelu je ve Windows vypnutá"
 }

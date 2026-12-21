@@ -5913,5 +5913,8 @@
   "Everything (sounds + settings)…": "Tất cả (âm thanh + cài đặt)…",
   "From another soundboard": "Từ soundboard khác",
   "This category…": "Danh mục này…",
-  "“{name}” is on. Click it again to stop translating.": "“{name}” đang bật. Bấm lần nữa để dừng dịch."
+  "“{name}” is on. Click it again to stop translating.": "“{name}” đang bật. Bấm lần nữa để dừng dịch.",
+  "Open Sound settings": "Mở cài đặt Sound",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Người khác không nghe thấy gì: <b>{device}</b>, micrô bạn chọn trong Discord hoặc game, đang tắt. Bấm <b>Mở cài đặt Sound</b>, rồi ở thẻ <b>Recording</b> chuột phải vào nó → <b>Enable</b>.",
+  "The cable's mic side is off in Windows": "Phía micrô của cáp đang bị tắt trong Windows"
 }

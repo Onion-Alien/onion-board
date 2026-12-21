@@ -1012,16 +1012,23 @@ class MicControl(Controller):
                        error=html.escape(why)), "warn")
         pcrestart.start(mw, failed)   # (off this thread: starting it held the window)
 
-    def open_windows_mic(self):
-        mw = self.mw
-        vm = mw.statusctl.virtual_mic or _("your virtual cable")
+    def open_recording_tab(self) -> bool:
+        """Windows' Sound settings on its Recording tab; False (and how to open it by
+        hand, said) when it won't start."""
         try:
             subprocess.Popen([systools.tool("control"), "mmsys.cpl,,1"], creationflags=0x08000000)
         except OSError:
             log.warning("couldn't open the Sound control panel", exc_info=True)
-            mw.tell(_("Couldn't open the Sound settings"),
-                      _("Open it yourself: press Win+R, type  mmsys.cpl  and press "
-                        "Enter, then go to the Recording tab."), "warn", 15000)
+            self.mw.tell(_("Couldn't open the Sound settings"),
+                         _("Open it yourself: press Win+R, type  mmsys.cpl  and press "
+                           "Enter, then go to the Recording tab."), "warn", 15000)
+            return False
+        return True
+
+    def open_windows_mic(self):
+        mw = self.mw
+        vm = mw.statusctl.virtual_mic or _("your virtual cable")
+        if not self.open_recording_tab():
             return
         # the steps as the guides show theirs (wizardkit.steps: each number in a column
         # of its own, the words wrapping beside it), not one block of typed-in numbers

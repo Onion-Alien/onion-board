@@ -5913,5 +5913,8 @@
   "Everything (sounds + settings)…": "全部（音效 + 設定）…",
   "From another soundboard": "從其他音效板",
   "This category…": "這個分類…",
-  "“{name}” is on. Click it again to stop translating.": "「{name}」已開啟。再按一下可停止翻譯。"
+  "“{name}” is on. Click it again to stop translating.": "「{name}」已開啟。再按一下可停止翻譯。",
+  "Open Sound settings": "開啟音效設定",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "別人什麼都聽不到：你在 Discord 或遊戲裡選的麥克風 <b>{device}</b> 已關閉。按 <b>開啟音效設定</b>，然後在 <b>錄製</b> 分頁對它按右鍵 → <b>啟用</b>。",
+  "The cable's mic side is off in Windows": "線材的麥克風端在 Windows 中已關閉"
 }

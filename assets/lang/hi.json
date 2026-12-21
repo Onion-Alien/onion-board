@@ -6030,5 +6030,8 @@
   "Everything (sounds + settings)…": "सब कुछ (साउंड + सेटिंग्स)…",
   "From another soundboard": "किसी दूसरे साउंडबोर्ड से",
   "This category…": "यह कैटेगरी…",
-  "“{name}” is on. Click it again to stop translating.": "“{name}” चालू है। अनुवाद बंद करने के लिए इस पर फिर क्लिक करें।"
+  "“{name}” is on. Click it again to stop translating.": "“{name}” चालू है। अनुवाद बंद करने के लिए इस पर फिर क्लिक करें।",
+  "Open Sound settings": "साउंड सेटिंग्स खोलें",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "दूसरों को कुछ सुनाई नहीं देता: <b>{device}</b>, जो माइक आपने Discord या गेम में चुना है, बंद है। <b>साउंड सेटिंग्स खोलें</b> पर क्लिक करें, फिर <b>Recording</b> टैब में उस पर राइट-क्लिक करें → <b>Enable</b>।",
+  "The cable's mic side is off in Windows": "केबल का माइक वाला हिस्सा Windows में बंद है"
 }

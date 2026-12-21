@@ -71,6 +71,7 @@ class WindowParts(_Window):
     seg_mic: QPushButton
     btn_bin: QPushButton
     btn_cablefix: QPushButton
+    btn_cablemic: QPushButton
     _cable_started: bool   # Install the free virtual cable was clicked (check again shows)
     install_glow: Any      # glow.py Glow on btn_install (the mic route's main button)
     discord_card: Any
