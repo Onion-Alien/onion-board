@@ -79,8 +79,11 @@ def _resample_next(ref: weakref.ref) -> None:
             eng._resampling.discard(key)
 
 
-def _shares_next(ref: weakref.ref, sid: str, data, src_rate: int, key) -> None:
-    """A sound's cut shares, asked by _shares_soon. Holds the engine only weakly."""
+def _shares_next(ref: weakref.ref, sid: str, held: list, src_rate: int, key) -> None:
+    """A sound's cut shares, asked by _shares_soon. Holds the engine only weakly, and
+    the sound (in `held`) only until they're in: a song's mapped file left open by the
+    job can't be replaced on Windows (its effects baked again)."""
+    data = held.pop()
     eng = ref()
     if eng is None:
         return
@@ -198,8 +201,8 @@ class SoundCache:
     def cut_shares(self, sid: str, data: np.ndarray, src_rate: int = SR,
                    wait: bool = False) -> dict:
         """destination.cut_shares of a sound, worked out once (~12 ms for a song). A long
-        sound read from its file: kept on disk (sharestore); worked out on a thread if
-        they aren't, unless `wait` (a load's worker): {} meanwhile (no make-up). Any sound
+        sound read from its file or mapped: kept on disk (sharestore); worked out on a thread
+        if they aren't, unless `wait` (a load's worker): {} meanwhile (no make-up). Any sound
         whose shares a thread is working out now gets {} too, not a second go here: that
         would read all of it on the pressing thread."""
         key = sid.split(":")[0]
@@ -220,6 +223,14 @@ class SoundCache:
                 sharestore.remember_stream(key, data, src_rate, shares)
         else:
             shares = sharestore.lookup(data, src_rate)   # a long song's, from the last start
+            if shares is None and not wait and mapped.is_mapped(data):
+                # a song on disk: working them out reads it, and on the pressing thread
+                # (the window's) a disk waking up or a PC short of memory froze it for
+                # 10-30 s. The worker reads it; a press waits SHARES_WAIT_S at most, as
+                # prepare() does, then plays without the make-up once.
+                self._shares_soon(sid, data, src_rate).wait(SHARES_WAIT_S)
+                hit = self._shares.get(key)
+                return hit[2] if hit is not None and hit[0]() is data else {}
         if shares is None:
             shares = destination.cut_shares(data, src_rate)
             if self._forgets.get(key, 0) == gen:   # (else its file may be another's now)
@@ -238,7 +249,7 @@ class SoundCache:
             if done is not None:
                 return done
             done = self._share_jobs[key] = threading.Event()
-        _resampler.run(functools.partial(_shares_next, weakref.ref(self), sid, data,
+        _resampler.run(functools.partial(_shares_next, weakref.ref(self), sid, [data],
                                          src_rate, key))
         return done
 
