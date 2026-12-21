@@ -64,6 +64,42 @@ def test_get_says_winget_could_not_install_it(monkeypatch):
     assert "No package found matching input criteria." in str(e.value)
 
 
+def test_an_older_winget_gets_the_command_without_the_newer_switch(monkeypatch):
+    """An older winget refuses a switch it doesn't know (--disable-interactivity) with
+    "invalid command line arguments": it gets the install again without it."""
+    _real(monkeypatch, "_winget")
+    have = []
+    monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
+    monkeypatch.setattr(library, "_ffmpeg", lambda: "ffmpeg.exe" if have else None)
+    calls = []
+
+    def run(args, **kw):
+        calls.append(args[1:])
+        if "--disable-interactivity" in args:
+            return subprocess.CompletedProcess(args, ffmpegget.BAD_ARGS - (1 << 32), b"", b"")
+        have.append(True)
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+    monkeypatch.setattr(ffmpegget.subprocess, "run", run)
+    assert ffmpegget.get() == "ffmpeg.exe"
+    assert len(calls) == 2
+    assert "--disable-interactivity" not in calls[1]
+    assert [a for a in calls[0] if a != "--disable-interactivity"] == calls[1]
+
+
+def test_winget_isnt_asked_twice_for_other_failures(monkeypatch):
+    _real(monkeypatch, "_winget")
+    monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
+    monkeypatch.setattr(library, "_ffmpeg", lambda: None)
+    calls = []
+    monkeypatch.setattr(ffmpegget.subprocess, "run", lambda args, **kw: (
+        calls.append(args), subprocess.CompletedProcess(args, 0x8A150011, b"", b""))[1])
+    with pytest.raises(ffmpegget.GetError) as e:
+        ffmpegget.get()
+    assert len(calls) == 1
+    assert e.value.fault == "winget-exit-2316632081"
+
+
 def test_get_is_refused_offline_or_switched_off(monkeypatch):
     monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
     net.configure_features([], offline=True)
