@@ -98,3 +98,29 @@ def test_songs_mapped_by_load_are_saved_and_reused(tmp_path, monkeypatch):
     assert json.loads((tmp_path / sharestore.NAME).read_text())["files"]["s.npy"]
     again = Engine().cut_shares("s", mapped.load(tmp_path / "s.npy"))
     assert calls == [1] and again == first   # read back, not worked out
+
+
+def test_a_press_never_reads_a_song_on_disk_on_its_own_thread(tmp_path, monkeypatch):
+    """Working out a mapped song's shares reads it from disk: on the pressing thread
+    (the window's) a disk waking up froze it for 10-30 s. A worker reads it; the press
+    waits a moment for the answer, and plays without the make-up if it isn't in yet."""
+    import threading
+    import time
+    from engine.playback import soundcache
+    real = destination.cut_shares
+    readers, slow = [], [0.0]
+
+    def reading(d, r, *a, **k):
+        readers.append(threading.current_thread())
+        time.sleep(slow[0])
+        return real(d, r, *a, **k)
+    monkeypatch.setattr(destination, "cut_shares", reading)
+    song = _mapped(tmp_path / "s.npy")
+    shares = Engine().cut_shares("s", song)
+    assert shares and readers and threading.current_thread() not in readers
+    # a disk too slow to answer in time: the press goes on without them
+    slow[0] = 1.0
+    t = time.perf_counter()
+    assert Engine().cut_shares("s2", _mapped(tmp_path / "s2.npy")) == {}
+    assert time.perf_counter() - t < soundcache.SHARES_WAIT_S + 0.5
+    assert threading.current_thread() not in readers

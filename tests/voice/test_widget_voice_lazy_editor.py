@@ -50,3 +50,41 @@ def test_stopping_the_voice_test_doesnt_build_the_editor(qapp):
     fx.ensure_editor()
     fx.btn_test.setChecked(True)
     assert switch.stop_voice_test(me) is True and not fx.btn_test.isChecked()
+
+
+def test_edit_voice_is_made_where_it_stays(qapp):
+    """Edit voice's first open styles its ~1,400 widgets once: it was made inside the
+    Voice tab's card and then moved (its effect cards out of the card, the window onto
+    the app's window), and each move styled every widget in it again. On a slow PC that
+    first open froze the window for seconds."""
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtWidgets import QDialog, QMainWindow, QTabWidget
+
+    class Moves(QObject):
+        def __init__(self):
+            super().__init__()
+            self.moved = []
+
+        def eventFilter(self, o, e):
+            if e.type() == QEvent.Type.ParentChange and isinstance(o, (QDialog, QTabWidget)):
+                self.moved.append(o)
+            return False
+
+    win = QMainWindow()
+    fx = VoiceFxPanel(default_fx_spec())
+    win.setCentralWidget(fx)
+    win.show()
+    moves = Moves()
+    qapp.installEventFilter(moves)
+    try:
+        fx.open_tweak()
+        qapp.processEvents()
+    finally:
+        qapp.removeEventFilter(moves)
+    try:
+        assert fx.dlg.parentWidget() is win and fx.more.parentWidget() is fx.dlg
+        assert fx.dlg not in moves.moved and fx.more not in moves.moved
+    finally:
+        fx.dlg.close()
+        win.close()
+        win.deleteLater()

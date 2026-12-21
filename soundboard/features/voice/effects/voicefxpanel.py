@@ -425,8 +425,11 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         if self._editor_built:
             return
         self._editor_built = True
-        # ---- the "Edit voice" window: not modal, so the voices stay clickable
-        self.dlg = QDialog(self)
+        # ---- the "Edit voice" window: not modal, so the voices stay clickable. Made on
+        # the app's window already when the panel is in it (open_tweak moves it there):
+        # moving it later styled its ~1,400 widgets all over again, on a slow PC for
+        # seconds while the window froze
+        self.dlg = QDialog(self.window())
         self.dlg.setWindowTitle(_("Edit voice"))
         self.dlg.setModal(False)
         self.dlg.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, False)
@@ -560,9 +563,11 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         # ---- the effects, a tab a group (one long page was too much to scroll):
         # Main has Pitch & voice, then Change the voice, Character,
         # Room and Add-ons, each tab's cards in two columns
-        self.more = QTabWidget()
+        # (never seen: made on the window itself, not in the card and moved out after,
+        # which styled every card in it twice)
+        self.more = QTabWidget(self.dlg)
         self.more.setDocumentMode(True)
-        bv.addWidget(self.more, 1)
+        self.more.hide()
 
         def tab(title: str) -> tuple[QScrollArea, QVBoxLayout]:
             scroll = QScrollArea()
@@ -650,9 +655,6 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.editor_modes.setExpanding(False)
         self.editor_modes.addTab(_("Simple"))
         self.editor_modes.addTab(_("Advanced"))
-        bv.removeWidget(self.more)
-        self.more.setParent(self.dlg)
-        self.more.hide()
         bv.addWidget(self.editor_modes)
         self.advanced_editor = VoiceAdvanced(self)
         bv.addWidget(self.advanced_editor, 1)
