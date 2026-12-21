@@ -6035,5 +6035,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Другите не чуват нищо: <b>{device}</b>, микрофонът, който избра в Discord или играта, е изключен. Натисни <b>Отвори настройките на звука</b>, после в раздела <b>Recording</b> десен клик върху него → <b>Enable</b>.",
   "The cable's mic side is off in Windows": "Микрофонната страна на кабела е изключена в Windows",
   "Cable off": "Кабелът е изключен",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Няма достатъчно свободно място на {drive}, за да изтеглиш FFmpeg. Освободи {mb} MB и опитай пак."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Няма достатъчно свободно място на {drive}, за да изтеглиш FFmpeg. Освободи {mb} MB и опитай пак.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Звукът на Windows никога не е пускал частта с микрофона на Onion Board на този компютър, дори след няколко опита, затова нов опит рядко помага. Ползвай виртуалния кабел вместо това: избери го като микрофон в игрите и гласовия чат. Гласът ти също минава през него."
 }

@@ -6035,5 +6035,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Οι άλλοι δεν ακούνε τίποτα: το <b>{device}</b>, το μικρόφωνο που διάλεξες στο Discord ή στο παιχνίδι, είναι κλειστό. Πάτα <b>Άνοιγμα Ρυθμίσεων ήχου</b>, μετά στην καρτέλα <b>Εγγραφή</b> δεξί κλικ πάνω του → <b>Ενεργοποίηση</b>.",
   "The cable's mic side is off in Windows": "Η πλευρά μικροφώνου του καλωδίου είναι κλειστή στα Windows",
   "Cable off": "Καλώδιο κλειστό",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Δεν υπάρχει αρκετός ελεύθερος χώρος στο {drive} για το FFmpeg. Ελευθέρωσε {mb} MB και δοκίμασε ξανά."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Δεν υπάρχει αρκετός ελεύθερος χώρος στο {drive} για το FFmpeg. Ελευθέρωσε {mb} MB και δοκίμασε ξανά.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Ο ήχος των Windows δεν έχει ξεκινήσει ποτέ το κομμάτι του μικροφώνου του Onion Board σε αυτόν τον υπολογιστή, ούτε μετά από αρκετές προσπάθειες, οπότε μια νέα προσπάθεια σπάνια βοηθά. Χρησιμοποίησε αντί γι' αυτό το εικονικό καλώδιο: διάλεξέ το ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία. Η φωνή σου περνάει κι αυτή από εκεί."
 }

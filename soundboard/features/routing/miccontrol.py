@@ -724,7 +724,9 @@ class MicControl(Controller):
                 # sounds meanwhile (_main_name), and the one-click stays on offer
                 # with the way that works on every PC one click away: new users who only
                 # got "Try again" tried again (the same failure) and uninstalled
-                if not err.startswith(directmic.smart_app_blocks()):   # (blocked each time)
+                # (blocked each time, or never ran on this PC: trying again won't help)
+                if not err.startswith((directmic.smart_app_blocks(),
+                                       directmic.effect_never_ran())):
                     err = _("{error}\n\nTry again any time from the Setup tab.", error=err)
                 mw.tell(_("Couldn't put Onion Board on your mic"), err, "error",
                         action=(_("Use the cable"), mw.routectl.use_cable),

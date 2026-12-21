@@ -6152,5 +6152,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Ceilalți nu aud nimic: <b>{device}</b>, microfonul ales în Discord sau în joc, e oprit. Apasă <b>Deschide Setările de sunet</b>, apoi în fila <b>Înregistrare</b> clic dreapta pe el → <b>Activare</b>.",
   "The cable's mic side is off in Windows": "Partea de microfon a cablului e oprită în Windows",
   "Cable off": "Cablu oprit",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Nu e destul spațiu liber pe {drive} pentru FFmpeg. Eliberează {mb} MB și încearcă din nou."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Nu e destul spațiu liber pe {drive} pentru FFmpeg. Eliberează {mb} MB și încearcă din nou.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Sunetul Windows n-a pornit niciodată partea de microfon a Onion Board pe acest PC, nici după mai multe încercări, așa că o nouă încercare ajută rar. Folosește în schimb cablul virtual: alege-l ca microfon în jocuri și în chatul vocal. Și vocea ta trece prin el."
 }

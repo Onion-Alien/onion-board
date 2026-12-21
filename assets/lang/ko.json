@@ -5918,5 +5918,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "다른 사람에게 아무것도 안 들립니다: Discord나 게임에서 고른 마이크 <b>{device}</b>가 꺼져 있습니다. <b>소리 설정 열기</b>를 누르고 <b>녹음</b> 탭에서 우클릭 → <b>사용</b>.",
   "The cable's mic side is off in Windows": "케이블의 마이크 쪽이 Windows에서 꺼져 있습니다",
   "Cable off": "케이블 꺼짐",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive}에 FFmpeg를 받을 공간이 부족해요. {mb}MB를 비우고 다시 시도하세요."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive}에 FFmpeg를 받을 공간이 부족해요. {mb}MB를 비우고 다시 시도하세요.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "이 PC에서는 여러 번 시도해도 Windows 사운드가 Onion Board의 마이크 부분을 한 번도 실행하지 않았어요. 그래서 다시 시도해도 거의 도움이 안 돼요. 대신 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다. 목소리도 이걸로 함께 나가요."
 }

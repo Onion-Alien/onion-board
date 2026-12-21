@@ -6503,5 +6503,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "لا يسمعك أحد: <b>{device}</b>، الميكروفون الذي اخترته في Discord أو لعبتك، متوقف. انقر <b>افتح إعدادات الصوت</b>، ثم في تبويب <b>Recording</b> انقر عليه بالزر الأيمن → <b>Enable</b>.",
   "The cable's mic side is off in Windows": "جانب الميكروفون في الكابل متوقف في Windows",
   "Cable off": "الكابل متوقف",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "لا توجد مساحة كافية على {drive} لتنزيل FFmpeg. أفرغ {mb} ميغابايت وحاول مجددًا."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "لا توجد مساحة كافية على {drive} لتنزيل FFmpeg. أفرغ {mb} ميغابايت وحاول مجددًا.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "لم يشغّل صوت Windows جزء الميكروفون من Onion Board على هذا الكمبيوتر أبدًا، حتى بعد عدة محاولات، لذلك نادرًا ما تفيد إعادة المحاولة. استخدم الكابل الافتراضي بدلًا من ذلك: اختره كميكروفون في ألعابك والدردشة الصوتية. صوتك يمر عبره أيضًا."
 }

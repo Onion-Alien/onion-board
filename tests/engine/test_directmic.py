@@ -1616,6 +1616,41 @@ def test_code_8_on_a_virtual_mic_says_use_the_cable(monkeypatch, tmp_path):
     assert str(dm.install_on(GUID)).startswith(dm.effect_not_started())
 
 
+@pytest.mark.parametrize("how", ["never-logged", "silent", None])
+def test_code_8_where_the_effect_never_ran_leads_with_the_cable(window, monkeypatch,  # noqa: F811
+                                                                 tmp_path, how):
+    """Exit code 8 with the effect never having run on the PC at all (both slots, every
+    restart): most of those PCs never got it working, and the ones told "Restart your PC
+    and try again" mostly failed again, each try restarting Windows' sound several times.
+    That case says so and offers the cable, with no "try again". The effect having run
+    before (silent), or the step not saying (an older helper), keeps the restart advice."""
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"dll")
+    monkeypatch.setattr(dm, "bundled_dll", lambda: dll)
+    log_file = tmp_path / "directmic-admin.log"
+    log_file.write_text("the effect didn't start on its mic after the audio restart\n"
+                        + (f"{dm.UNSTARTED} {how}\n" if how else ""), "utf-8")
+    monkeypatch.setattr(dm, "admin_logs", lambda: [log_file])
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: dm.EFFECT_NOT_STARTED)
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: False)
+    _virtual_mic(monkeypatch, "USB")
+    err = dm.install_on(GUID)
+    assert err.kind == "code-8"
+    w, told = window, []
+    monkeypatch.setattr(w, "tell", lambda *a, **k: told.append((a, k)))
+    w.micctl._mic_fail_kind = err.kind
+    w._attaching = True
+    w.micctl._mic_attached("A mic", str(err))
+    (_title, text, _tone), said = told[0]
+    assert said["action"][0] == "Use the cable"
+    if how == "never-logged":
+        assert str(err) == dm.effect_never_ran() + " (code 8)"
+        assert "Restart" not in text and text == str(err)   # (no "Try again any time")
+    else:
+        assert str(err).startswith(dm.effect_not_started())
+        assert "Try again any time" in text
+
+
 @pytest.mark.parametrize("enum", ["USB", "ROOT"])
 @pytest.mark.parametrize("code", [dm.EFFECT_NOT_STARTED, dm.MIC_SHUT_UNDONE])
 def test_a_set_up_smart_app_control_blocks_says_so(window, monkeypatch, tmp_path,  # noqa: F811

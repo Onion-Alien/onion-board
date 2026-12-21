@@ -6035,5 +6035,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Diğerleri hiçbir şey duymuyor: Discord'da veya oyunda seçtiğiniz mikrofon <b>{device}</b> kapalı. <b>Ses ayarlarını aç</b>'a tıklayın, sonra <b>Kayıt</b> sekmesinde ona sağ tıklayın → <b>Etkinleştir</b>.",
   "The cable's mic side is off in Windows": "Kablonun mikrofon tarafı Windows'ta kapalı",
   "Cable off": "Kablo kapalı",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} üzerinde FFmpeg'i indirmek için yeterli boş alan yok. {mb} MB yer aç ve tekrar dene."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} üzerinde FFmpeg'i indirmek için yeterli boş alan yok. {mb} MB yer aç ve tekrar dene.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows'un sesi bu bilgisayarda Onion Board'un mikrofon parçasını birkaç denemeden sonra bile hiç başlatmadı, bu yüzden tekrar denemek nadiren işe yarar. Bunun yerine sanal kabloyu kullan: oyunlarında ve sesli sohbette onu mikrofon olarak seç. Sesin de onun üzerinden gider."
 }

@@ -6035,5 +6035,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "A többiek semmit sem hallanak: a <b>{device}</b>, amit a Discordban vagy a játékban választottál mikrofonnak, ki van kapcsolva. Kattints a <b>Hangbeállítások megnyitása</b> gombra, aztán a <b>Felvétel</b> fülön jobb klikk rajta → <b>Engedélyezés</b>.",
   "The cable's mic side is off in Windows": "A kábel mikrofonoldala ki van kapcsolva a Windowsban",
   "Cable off": "Kábel kikapcsolva",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Nincs elég szabad hely a(z) {drive} meghajtón az FFmpeg letöltéséhez. Szabadíts fel {mb} MB-ot, és próbáld újra."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Nincs elég szabad hely a(z) {drive} meghajtón az FFmpeg letöltéséhez. Szabadíts fel {mb} MB-ot, és próbáld újra.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "A Windows hangja ezen a gépen még soha nem indította el az Onion Board mikrofonos részét, több próbálkozás után sem, ezért az újrapróbálás ritkán segít. Használd inkább a virtuális kábelt: válaszd ki mikrofonként a játékaidban és a hangos csevegésben. A hangod is ezen megy át."
 }

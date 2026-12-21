@@ -6035,5 +6035,6 @@
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Muut eivät kuule mitään: <b>{device}</b>, mikrofoni jonka valitsit Discordissa tai pelissä, on pois päältä. Klikkaa <b>Avaa ääniasetukset</b> ja klikkaa sitä oikealla <b>Tallennus</b>-välilehdellä → <b>Ota käyttöön</b>.",
   "The cable's mic side is off in Windows": "Kaapelin mikrofonipuoli on pois päältä Windowsissa",
   "Cable off": "Kaapeli pois",
-  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Asemalla {drive} ei ole tarpeeksi tilaa FFmpegille. Vapauta {mb} Mt ja yritä uudelleen."
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Asemalla {drive} ei ole tarpeeksi tilaa FFmpegille. Vapauta {mb} Mt ja yritä uudelleen.",
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windowsin ääni ei ole koskaan käynnistänyt Onion Boardin mikkiosaa tällä PC:llä, ei edes usean yrityksen jälkeen, joten uusi yritys auttaa harvoin. Käytä sen sijaan virtuaalikaapelia: valitse se mikiksi peleissä ja puhechatissa. Äänesi kulkee myös sen kautta."
 }
