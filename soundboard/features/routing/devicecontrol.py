@@ -42,6 +42,7 @@ GONE_CHECKS, GONE_WAIT_S = 4, 6
 # a recording device plugged in or enabled in Windows: Windows writes its device list a
 # few times in a row, so it's looked at once, this long (seconds) after the last write
 INPUTS_SETTLE_S = 1.0
+MME_NAME_LEN = 31   # MME cuts device names to this many characters
 
 
 def _listed(name: str, names) -> bool:
@@ -49,6 +50,17 @@ def _listed(name: str, names) -> bool:
     A second copy's " #2" (devicelist.copy_of) isn't part of Windows' name."""
     squash = " ".join(eng.copy_of(name)[0].split()).lower()
     return any(" ".join(n.split()).lower() == squash for n in names)
+
+
+def _in_windows(name: str, names) -> bool:
+    """`name` (PortAudio's) is one of Windows' `names`: _listed, or cut short. Without
+    WASAPI PortAudio lists MME's names, which stop at 31 characters."""
+    if _listed(name, names):
+        return True
+    own = eng.copy_of(name)[0]
+    cut = " ".join(own.split()).lower()
+    return len(own) >= MME_NAME_LEN and any(
+        " ".join(n.split()).lower().startswith(cut) for n in names)
 
 
 def _is_cable(name: str | None) -> bool:
@@ -91,6 +103,7 @@ class DeviceControl(Controller):
         self._inputs_watch = None   # Windows' recording devices (appaudio.EndpointWatch)
         self._inputs_due = 0.0   # ...written: looked at from then (0: nothing to look at)
         self._inputs_tried: set[str] = set()   # new ones a re-scan was already done for
+        self._inputs_dropped: set[str] = set()   # ...and gone ones (PortAudio's names)
 
     def refresh_devices(self) -> str:
         """Re-scan the sound devices and reopen the streams. Returns a short result
@@ -456,10 +469,12 @@ class DeviceControl(Controller):
     def _inputs_tick(self):
         """The timer's look for a recording device plugged in or enabled in Windows since
         the last scan (a USB mic, Stereo Mix): PortAudio's list doesn't have it, so the
-        Your mic box didn't either until Re-scan was clicked. Costs nothing while nothing
+        Your mic box didn't either until Re-scan was clicked. The same for one switched
+        off or unplugged, which stayed in the box. Costs nothing while nothing
         changes: Windows signals a write to its device list (appaudio.EndpointWatch).
         Then, once the writes have settled, Windows' list is asked on the device thread,
-        and a re-scan picks up a device PortAudio doesn't list yet."""
+        and a re-scan picks up a device PortAudio doesn't list yet, or drops one Windows
+        no longer has."""
         mw = self.mw
         if self._inputs_watch is None:
             self._inputs_watch = appaudio.EndpointWatch("input")
@@ -482,13 +497,24 @@ class DeviceControl(Controller):
             return
         self._inputs_tried &= have   # unplugged since: plugging it in again re-scans
         listed = [d["name"] for d in eng.list_devices("input")]
-        new = {n for n in have if n not in self._inputs_tried and not _listed(n, listed)}
-        if not new:   # removed, or only its settings changed: the list is right
+        self._inputs_dropped &= set(listed)   # gone from PortAudio's list: done with it
+        new = {n for n in have if n not in self._inputs_tried
+               and not any(_in_windows(p, (n,)) for p in listed)}
+        # switched off or unplugged in Windows, still in the Your mic box (the cables'
+        # mic ends aren't in it: cable_mic_off says when one is off)
+        gone = {n for n in listed if n not in self._inputs_dropped
+                and not is_virtual_cable(n) and not _in_windows(n, have)}
+        if not new and not gone:   # only its settings changed: the list is right
             mw.engine.devices.release()
             return
-        # once per device: one PortAudio can't list never re-scans again and again
+        # once per device: one PortAudio can't list (or won't drop) never re-scans
+        # again and again
         self._inputs_tried |= new
-        log.info("recording device %s added in Windows: re-scanning", sorted(new))
+        self._inputs_dropped |= gone
+        if new:
+            log.info("recording device %s added in Windows: re-scanning", sorted(new))
+        if gone:
+            log.info("recording device %s removed in Windows: re-scanning", sorted(gone))
         self._refresh_off_ui(quiet=True)
 
     def _default_tick(self):
