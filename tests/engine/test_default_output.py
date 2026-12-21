@@ -137,6 +137,69 @@ def test_a_listed_device_that_wont_open_gets_a_rescan_with_backoff(window, monke
     assert window.devctl._recover_n == 0
 
 
+def test_a_switched_off_cable_input_falls_back_to_the_other_one(window, monkeypatch, qapp):
+    """VB-Cable has two playback ends ("CABLE In 16ch" and "CABLE Input") into one mic
+    end. The one in use switched off in Windows' sound settings while the app runs: it
+    goes to the other, as a start-up with it off does, and stays there once it's back
+    (the same cable, so nothing to switch back for)."""
+    from test_idle_cpu import recover
+    sixteen = "CABLE In 16ch (VB-Audio Virtual Cable)"
+    devs = eng.list_devices("output")
+    devs.append({"index": len(OUTS), "name": sixteen})
+    monkeypatch.setattr(eng, "list_name",
+                        lambda i: next(d["name"] for d in devs if d["index"] == i))
+
+    def rescan():   # PortAudio's new list: Windows doesn't list a switched-off device
+        devs[:] = [d for d in devs if d["name"] != sixteen]
+        return True
+    monkeypatch.setattr(eng, "rescan", rescan)
+    e = window.engine
+    sent = []
+
+    def set_main(self, name):
+        sent.append(name)
+        self.names["main"] = name
+        if name == sixteen:
+            self.errors["main"] = "That audio device isn't available"
+        else:
+            self.errors.pop("main", None)
+    monkeypatch.setattr(eng.Engine, "set_main_device", set_main)
+    window.cfg.route, window.cfg.main_device = "cable", sixteen
+    e.main_stream = None
+    set_main(e, sixteen)
+    windows = {"output": set(OUTS)}                    # 16ch is off: not listed
+    monkeypatch.setattr(appaudio, "endpoint_names", lambda kind: windows.get(kind, set()))
+    recover(window, qapp)
+    devices_done(window)
+    assert window.cfg.main_device == OUTS[2] and sent[-1] == OUTS[2]
+    assert "main" not in e.errors
+    # 16ch switched on again: it stays on the one that works, no flapping
+    devs.append({"index": len(OUTS), "name": sixteen})
+    windows["output"] = {*OUTS, sixteen}
+    sent.clear()
+    for _ in range(3):
+        recover(window, qapp)
+    devices_done(window)
+    assert window.cfg.main_device == OUTS[2] and not sent
+
+
+def test_a_switched_off_cable_with_no_other_end_isnt_rescanned(window, monkeypatch, qapp):
+    """Only another end of the same cable is a reason to re-scan: with none there, the
+    engine's own retries pick the device up when it's back."""
+    from test_idle_cpu import recover
+    scans = []
+    monkeypatch.setattr(window.devctl, "_refresh_off_ui",
+                        lambda: scans.append(1) or window.engine.devices.release())
+    e = window.engine
+    monkeypatch.setitem(e.names, "main", "CABLE In 16ch (VB-Audio Virtual Cable)")
+    monkeypatch.setitem(e.errors, "main", "That audio device isn't available")
+    e.main_stream = None
+    monkeypatch.setattr(appaudio, "endpoint_names",
+                        lambda kind: {OUTS[1], "CABLE-A Input (VB-Audio Cable A)"})
+    recover(window, qapp)
+    assert not scans
+
+
 def test_picking_a_bluetooth_hands_free_mic_just_uses_it(window, monkeypatch):
     """Earbuds picked as the mic are used like any mic: no warning about call quality
     (people with earbuds know) or about Windows' effects."""

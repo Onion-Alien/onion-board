@@ -399,13 +399,26 @@ class DeviceControl(Controller):
                 if kind not in listed:
                     listed[kind] = appaudio.endpoint_names(kind)
                 if _listed(name, listed[kind] or ()):
-                    return key, name
+                    return key, name, ""
+            # gone (switched off in Windows' sound settings), but another playback end
+            # of the same cable is there (VB-Cable's "CABLE Input" next to "CABLE In
+            # 16ch": one cable, one mic end): a re-scan drops the dead one from
+            # PortAudio's list, and _pick_devices takes the other, as at start-up
+            for key, name in failing:
+                if key != "main":
+                    continue
+                twin = next((n for n in listed.get("output") or ()
+                             if eng.same_cable(n, name) and not _listed(name, (n,))), None)
+                if twin:
+                    return key, name, twin
             return None
 
         self._off_ui(ask, self._recover_found)
 
-    def _recover_found(self, found: tuple[str, str] | None):
-        """_recover_devices' answer from Windows (UI thread, holding the device thread)."""
+    def _recover_found(self, found: tuple[str, str, str] | None):
+        """_recover_devices' answer from Windows (UI thread, holding the device thread):
+        (key, its device, "") when Windows lists that device, (key, its device, the same
+        cable's other end) when only that one is there, None when neither is."""
         mw = self.mw
         now = time.monotonic()
         if found is None:
@@ -417,11 +430,16 @@ class DeviceControl(Controller):
                 self._recover_at = now + GONE_WAIT_S
             mw.engine.devices.release()
             return
-        key, name = found
+        key, name, twin = found
         self._gone_n = 0
         self._recover_at = now + RECOVER_WAIT_S[min(self._recover_n, len(RECOVER_WAIT_S) - 1)]
         self._recover_n += 1
-        log.info("%s device %r is listed by Windows but won't open: re-scanning", key, name)
+        if twin:
+            log.info("%s device %r is gone, the same cable's %r is there: re-scanning",
+                     key, name, twin)
+        else:
+            log.info("%s device %r is listed by Windows but won't open: re-scanning",
+                     key, name)
         self._refresh_off_ui()
 
     def _default_tick(self):
