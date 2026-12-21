@@ -351,11 +351,28 @@ def _last_line(out: str) -> str:
     return lines[-1] if lines else ""
 
 
+# winget's "invalid command line arguments" (APPINSTALLER_CLI_ERROR_INVALID_CL_ARGUMENTS)
+BAD_ARGS = 0x8A150002
+# switches winget only took on in later versions: an older one refuses the whole command
+NEWER_SWITCHES = ("--disable-interactivity",)
+
+
 def _winget(args: list[str]) -> subprocess.CompletedProcess:
-    """winget with ``args``, hidden; raises GetError with words for the user."""
+    """winget with ``args``, hidden; raises GetError with words for the user. An older
+    winget that doesn't know a newer switch gets the command again without it."""
     exe = winget()
     if exe is None:
         raise GetError(_("winget isn't on this PC."), "winget-missing")
+    p = _run_winget(exe, args)
+    older = [a for a in args if a not in NEWER_SWITCHES]
+    if (p.returncode & 0xFFFFFFFF) == BAD_ARGS and older != args:
+        log.info("winget refused %s (an older winget): again without %s",
+                 args[0], ", ".join(NEWER_SWITCHES))
+        p = _run_winget(exe, older)
+    return p
+
+
+def _run_winget(exe: str, args: list[str]) -> subprocess.CompletedProcess:
     try:
         return subprocess.run([exe, *args], capture_output=True, timeout=TIMEOUT_S,
                               stdin=subprocess.DEVNULL,
