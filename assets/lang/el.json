@@ -345,11 +345,9 @@
   "Export": "Εξαγωγή",
   "Export as a sound pack": "Εξαγωγή ως πακέτο ήχων",
   "Export everything": "Εξαγωγή όλων",
-  "Export everything (sounds + settings)": "Εξαγωγή όλων (ήχοι + ρυθμίσεις)",
   "Export failed": "Η εξαγωγή απέτυχε",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Η Εξαγωγή βάζει κάθε ήχο (με την εικόνα, τα εφέ, τη συντόμευση και τις κατηγορίες του) και τις ρυθμίσεις σου σε ένα .zip: φύλαξέ το, ή κάνε το εισαγωγή σε άλλο PC. Η εισαγωγή του πακέτου ήχων ενός φίλου προσθέτει τους ήχους του· όσους έχεις ήδη τους παραλείπει.",
   "Export sounds": "Εξαγωγή ήχων",
-  "Export this category": "Εξαγωγή αυτής της κατηγορίας",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Κάνε εξαγωγή των ήχων και των ρυθμίσεών σου σε αρχείο, ή εισαγωγή αντιγράφου ασφαλείας ή πακέτου ήχων",
   "Exported {n} sound to {name}.": [
     "Έγινε εξαγωγή {n} ήχου στο {name}.",
@@ -426,11 +424,9 @@
   "I'm bored…": "Βαριέμαι…",
   "I've installed it: check again": "Το εγκατέστησα: έλεγξε ξανά",
   "If one doesn't connect, try the other": "Αν το ένα δεν συνδέεται, δοκίμασε το άλλο",
-  "Import a backup or sound pack": "Εισαγωγή αντιγράφου ασφαλείας ή πακέτου ήχων",
   "Import a backup, sound pack or zip of sounds": "Εισαγωγή αντιγράφου ασφαλείας, πακέτου ήχων ή zip με ήχους",
   "Import backup": "Εισαγωγή αντιγράφου",
   "Import failed": "Η εισαγωγή απέτυχε",
-  "Import from another soundboard": "Εισαγωγή από άλλο soundboard",
   "Import from {name}": "Εισαγωγή από {name}",
   "Important fix available": "Διαθέσιμη σημαντική διόρθωση",
   "Important fix in Onion Board {version}: {fix}": "Σημαντική διόρθωση στο Onion Board {version}: {fix}",
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Τα μικρά MP3 δεν έχουν πια μικρά σιωπηλά κενά, και διορθώθηκαν ένα κρασάρισμα στο Καθαρό μικρόφωνο και ένα παράθυρο αρχείων που πάγωνε.",
   "Song info goes inside the file": "Τα στοιχεία του τραγουδιού μπαίνουν μέσα στο αρχείο",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Σταματάει κάθε ήχο και αδειάζει το Επόμενο. Το ραδιόφωνο, τα προγράμματα και οι φωνές σου συνεχίζουν.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Το πρόγραμμα προστασίας από ιούς ή άλλη εφαρμογή ασφαλείας εμπόδισε τη ρύθμιση του κομματιού του μικροφώνου του Onion Board. Επίτρεψε το Onion Board σε αυτή την εφαρμογή και δοκίμασε ξανά, ή χρησιμοποίησε αντί γι' αυτό το καλώδιο."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Το πρόγραμμα προστασίας από ιούς ή άλλη εφαρμογή ασφαλείας εμπόδισε τη ρύθμιση του κομματιού του μικροφώνου του Onion Board. Επίτρεψε το Onion Board σε αυτή την εφαρμογή και δοκίμασε ξανά, ή χρησιμοποίησε αντί γι' αυτό το καλώδιο.",
+  "Backup or sound pack file…": "Αρχείο αντιγράφου ασφαλείας ή πακέτου ήχων…",
+  "Everything (sounds + settings)…": "Όλα (ήχοι + ρυθμίσεις)…",
+  "From another soundboard": "Από άλλο soundboard",
+  "This category…": "Αυτή την κατηγορία…"
 }

@@ -354,11 +354,9 @@
   "Export": "I-export",
   "Export as a sound pack": "I-export bilang sound pack",
   "Export everything": "I-export lahat",
-  "Export everything (sounds + settings)": "I-export lahat (sounds + settings)",
   "Export failed": "Pumalya ang export",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Inilalagay ng Export ang bawat sound (kasama ang larawan, effects, hotkey at kategorya nito) at ang settings mo sa isang .zip: itago nang maayos, o i-import sa ibang PC. Kapag nag-import ng sound pack ng kaibigan, idinadagdag ang mga sound nito; nilalaktawan ang mga meron ka na.",
   "Export sounds": "I-export ang mga sound",
-  "Export this category": "I-export ang kategoryang ito",
   "Export your sounds and settings to a file, or import a backup or sound pack": "I-export ang mga sound at settings mo sa isang file, o mag-import ng backup o sound pack",
   "Exported {n} sound to {name}.": [
     "Na-export ang {n} sound sa {name}.",
@@ -436,11 +434,9 @@
   "I'm bored…": "Nabo-bored ako…",
   "I've installed it: check again": "Na-install ko na: i-check ulit",
   "If one doesn't connect, try the other": "Kung hindi kumonekta ang isa, subukan ang isa pa",
-  "Import a backup or sound pack": "Mag-import ng backup o sound pack",
   "Import a backup, sound pack or zip of sounds": "Mag-import ng backup, sound pack o zip ng mga sound",
   "Import backup": "I-import ang backup",
   "Import failed": "Pumalya ang import",
-  "Import from another soundboard": "I-import mula sa ibang soundboard",
   "Import from {name}": "I-import mula sa {name}",
   "Important fix available": "May importanteng fix",
   "Important fix in Onion Board {version}: {fix}": "Importanteng fix sa Onion Board {version}: {fix}",
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Wala nang maliliit na tahimik na putol ang maliliit na MP3, at naayos na ang crash sa Malinis na mic at ang nagfi-freeze na file window.",
   "Song info goes inside the file": "Nasa loob na ng file ang info ng kanta",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Itinitigil ang bawat sound at inaalisan ng laman ang Susunod. Tuloy ang radio, mga program at mga voice mo.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Hinarang ng antivirus mo o ng ibang security app ang pag-set up ng mic part ng Onion Board. Payagan ang Onion Board sa app na iyon, tapos subukan ulit, o gamitin na lang ang cable."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Hinarang ng antivirus mo o ng ibang security app ang pag-set up ng mic part ng Onion Board. Payagan ang Onion Board sa app na iyon, tapos subukan ulit, o gamitin na lang ang cable.",
+  "Backup or sound pack file…": "File ng backup o sound pack…",
+  "Everything (sounds + settings)…": "Lahat (sounds + settings)…",
+  "From another soundboard": "Mula sa ibang soundboard",
+  "This category…": "Ang kategoryang ito…"
 }

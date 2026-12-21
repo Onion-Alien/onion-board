@@ -111,9 +111,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "Şu anda diğerlerine (Discord, oyun, OBS…) giden her şey: mikrofonunuz artı canlı olan her şey",
   "Export": "Dışa aktar",
   "Export as a sound pack": "Ses paketi olarak dışa aktar",
-  "Export everything (sounds + settings)": "Her şeyi dışa aktar (sesler + ayarlar)",
   "Export failed": "Dışa aktarma başarısız",
-  "Export this category": "Bu kategoriyi dışa aktar",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Seslerinizi ve ayarlarınızı bir dosyaya aktarın ya da bir yedek veya ses paketi içe aktarın",
   "Exported {n} sound to {name}.": [
     "{n} ses {name} dosyasına aktarıldı.",
@@ -141,11 +139,9 @@
   "Hotkeys are on again.": "Kısayol tuşları tekrar açık.",
   "How loud your voice is for others. The dot shows activity when you talk": "Diğerleri için sesinizin ne kadar yüksek olduğu. Konuştuğunuzda nokta etkinliği gösterir",
   "I've installed it: check again": "Kurdum: tekrar kontrol et",
-  "Import a backup or sound pack": "Yedek ya da ses paketi içe aktar",
   "Import a backup, sound pack or zip of sounds": "Yedek, ses paketi ya da zip'lenmiş ses içe aktar",
   "Import backup": "Yedeği içe aktar",
   "Import failed": "İçe aktarma başarısız",
-  "Import from another soundboard": "Başka bir soundboard'dan içe aktar",
   "Import from {name}": "{name} içinden içe aktar",
   "Important fix available": "Önemli düzeltme var",
   "Imported {n} sound": [
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Küçük MP3'lerde artık kısa sessiz boşluklar olmuyor. Temiz mikrofon çökmesi ve donan dosya penceresi de düzeltildi.",
   "Song info goes inside the file": "Şarkı bilgisi dosyanın içinde",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Tüm sesleri durdurur ve Sıradaki listesini boşaltır. Radyo, programların ve ses filtrelerin devam eder.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Antivirüsün veya başka bir güvenlik uygulaması Onion Board'un mikrofon parçasının kurulmasını engelledi. O uygulamada Onion Board'a izin ver, sonra tekrar dene ya da bunun yerine kabloyu kullan."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Antivirüsün veya başka bir güvenlik uygulaması Onion Board'un mikrofon parçasının kurulmasını engelledi. O uygulamada Onion Board'a izin ver, sonra tekrar dene ya da bunun yerine kabloyu kullan.",
+  "Backup or sound pack file…": "Yedek ya da ses paketi dosyası…",
+  "Everything (sounds + settings)…": "Her şey (sesler + ayarlar)…",
+  "From another soundboard": "Başka bir soundboard'dan",
+  "This category…": "Bu kategori…"
 }

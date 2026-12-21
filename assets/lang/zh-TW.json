@@ -118,9 +118,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "目前送給別人的所有聲音（Discord、遊戲、OBS…）：你的麥克風加上所有正在播放的聲音",
   "Export": "匯出",
   "Export as a sound pack": "匯出為音效包",
-  "Export everything (sounds + settings)": "匯出全部（音效 + 設定）",
   "Export failed": "匯出失敗",
-  "Export this category": "匯出這個分類",
   "Export your sounds and settings to a file, or import a backup or sound pack": "把你的音效和設定匯出成檔案，或匯入備份或音效包",
   "Exported {n} sound to {name}.": [
     "已匯出 {n} 個音效到 {name}。"
@@ -147,11 +145,9 @@
   "Hotkeys are on again.": "快速鍵已重新開啟。",
   "How loud your voice is for others. The dot shows activity when you talk": "別人聽到你的聲音有多大聲。說話時圓點會顯示活動",
   "I've installed it: check again": "我裝好了：再檢查一次",
-  "Import a backup or sound pack": "匯入備份或音效包",
   "Import a backup, sound pack or zip of sounds": "匯入備份、音效包或音效 zip 檔",
   "Import backup": "匯入備份",
   "Import failed": "匯入失敗",
-  "Import from another soundboard": "從其他音效板匯入",
   "Import from {name}": "從 {name} 匯入",
   "Important fix available": "有重要修正可以更新",
   "Imported {n} sound": [
@@ -5912,5 +5908,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小型 MP3 不再出現短暫的靜音間隙，並修正了麥克風降噪的當機和檔案視窗卡住的問題。",
   "Song info goes inside the file": "歌曲資訊儲存在檔案裡",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "停止所有音效並清空「下一首」。電台、程式和你的聲音會繼續。",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "你的防毒軟體或其他安全性應用程式阻止了 Onion Board 麥克風部分的設定。請在該應用程式中允許 Onion Board，然後再試一次，或改用音源線。"
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "你的防毒軟體或其他安全性應用程式阻止了 Onion Board 麥克風部分的設定。請在該應用程式中允許 Onion Board，然後再試一次，或改用音源線。",
+  "Backup or sound pack file…": "備份或音效包檔案…",
+  "Everything (sounds + settings)…": "全部（音效 + 設定）…",
+  "From another soundboard": "從其他音效板",
+  "This category…": "這個分類…"
 }

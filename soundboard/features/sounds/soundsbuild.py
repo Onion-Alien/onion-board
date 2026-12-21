@@ -190,26 +190,31 @@ class SoundsPageBuild:
         more.setToolTip(_("Export your sounds and settings to a file, or import a backup or "
                           "sound pack"))
         icons.set_icon(more, "archive", size=18)
+        # short on purpose: the free packs, Import ▸ and Export ▸, then the bin and the
+        # folder. The app-wide bits (resources, hotkeys) live in Bun's menu and Settings.
         mm = DropdownMenu(more)
-        icons.set_icon(mm.addAction(_("Import a backup or sound pack"), mw.impctl.import_dialog),
-                       "folder")
         mw._packs_act = mm.addAction(_("Free sound packs"), mw.impctl.show_packs)
-        icons.set_icon(mw._packs_act, "download")
+        icons.set_icon(mw._packs_act, "store")
         mm.aboutToShow.connect(lambda: mw.netctl._follow_packs())
-        om = mm.addMenu(_("Import from another soundboard"))
+        im = mm.addMenu(_("Import"))
+        icons.set_icon(im.menuAction(), "download")
+        icons.set_icon(im.addAction(_("Backup or sound pack file…"), mw.impctl.import_dialog),
+                       "folder")
+        om = im.addMenu(_("From another soundboard"))
         icons.set_icon(om.menuAction(), "copy")
         for src in otherboards.sources():
             icons.set_icon(om.addAction(f"{src.name}…",
                                         lambda src=src: mw.impctl.import_other(src)),
                            "sounds")
-        pm = mw._packs_menu = mm.addMenu(_("My sound packs"))
+        pm = mw._packs_menu = im.addMenu(_("My sound packs"))
         icons.set_icon(pm.menuAction(), "sounds")
         pm.aboutToShow.connect(lambda: mw.impctl._fill_packs_menu(pm))
-        mm.addSeparator()
-        icons.set_icon(mm.addAction(_("Export everything (sounds + settings)"),
-                                    mw.impctl.export_board), "download")
-        mw._act_export_cat = mm.addAction(_("Export this category"), mw.impctl.export_category)
-        icons.set_icon(mw._act_export_cat, "download")
+        xm = mm.addMenu(_("Export"))
+        icons.set_icon(xm.menuAction(), "upload")
+        icons.set_icon(xm.addAction(_("Everything (sounds + settings)…"),
+                                    mw.impctl.export_board), "archive")
+        mw._act_export_cat = xm.addAction(_("This category…"), mw.impctl.export_category)
+        icons.set_icon(mw._act_export_cat, "folder")
         mm.addSeparator()
         icons.set_icon(mm.addAction(_("Recently deleted sounds"), mw.rmctl.show_deleted), "trash")
         icons.set_icon(mm.addAction(_("Open the sounds folder"), mw.impctl.open_sounds_folder),
@@ -217,10 +222,6 @@ class SoundsPageBuild:
         mm.aboutToShow.connect(lambda: (
             mw._act_export_cat.setEnabled(bool(mw.cfg.category)),
             pm.menuAction().setVisible(bool(backup.packs()))))
-        mm.addSeparator()
-        icons.set_icon(mm.addAction(_("Resource monitor"),
-                                   lambda: mw.resourcectl.show_monitor(more)), "wave")
-        icons.set_icon(mm.addAction(_("Release RAM"), mw.resourcectl.quick_release), "reload")
         more.setMenu(mm)
         more.setProperty("toolbarMenu", True)
         mw.btn_bin = QPushButton()
@@ -244,8 +245,6 @@ class SoundsPageBuild:
         mw.btn_keys.setProperty("toolbarMenu", True)
         km.setTitle(_("Quick hotkeys"))
         icons.set_icon(km.menuAction(), "keyboard")
-        mm.addSeparator()
-        mm.addMenu(km)
         for utility in (mw.btn_folder, mw.btn_keys, mw.btn_bin):
             utility.setParent(page)
             utility.hide()

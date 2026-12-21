@@ -345,11 +345,9 @@
   "Export": "Exportar",
   "Export as a sound pack": "Exportar como paquete de sonidos",
   "Export everything": "Exportar todo",
-  "Export everything (sounds + settings)": "Exportar todo (sonidos + configuración)",
   "Export failed": "Falló la exportación",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Exportar pone todos los sonidos (con su imagen, efectos, atajo y categorías) y tu configuración en un solo .zip: guárdalo bien, o impórtalo en otra PC. Importar el paquete de sonidos de un amigo agrega sus sonidos; los que ya tienes se omiten.",
   "Export sounds": "Exportar sonidos",
-  "Export this category": "Exportar esta categoría",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Exporta tus sonidos y tu configuración a un archivo, o importa una copia de seguridad o un paquete de sonidos",
   "Exported {n} sound to {name}.": [
     "{n} sonido exportado a {name}.",
@@ -426,11 +424,9 @@
   "I'm bored…": "Me aburro…",
   "I've installed it: check again": "Ya lo instalé: revisar otra vez",
   "If one doesn't connect, try the other": "Si uno no se conecta, prueba el otro",
-  "Import a backup or sound pack": "Importar una copia de seguridad o un paquete de sonidos",
   "Import a backup, sound pack or zip of sounds": "Importar una copia de seguridad, un paquete de sonidos o un zip de sonidos",
   "Import backup": "Importar copia de seguridad",
   "Import failed": "Falló la importación",
-  "Import from another soundboard": "Importar de otra soundboard",
   "Import from {name}": "Importar de {name}",
   "Important fix available": "Hay un arreglo importante",
   "Important fix in Onion Board {version}: {fix}": "Arreglo importante en Onion Board {version}: {fix}",
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Los MP3 pequeños ya no tienen pequeños huecos de silencio, y se corrigieron un cierre de Micrófono limpio y una ventana de archivos que se congelaba.",
   "Song info goes inside the file": "La info de la canción va dentro del archivo",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Detiene todos los sonidos y vacía A continuación. La radio, tus programas y tus voces siguen.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Tu antivirus u otra app de seguridad impidió configurar la parte del micrófono de Onion Board. Permite Onion Board en esa app y vuelve a intentarlo, o usa el cable en su lugar."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Tu antivirus u otra app de seguridad impidió configurar la parte del micrófono de Onion Board. Permite Onion Board en esa app y vuelve a intentarlo, o usa el cable en su lugar.",
+  "Backup or sound pack file…": "Archivo de copia de seguridad o paquete de sonidos…",
+  "Everything (sounds + settings)…": "Todo (sonidos + configuración)…",
+  "From another soundboard": "De otra soundboard",
+  "This category…": "Esta categoría…"
 }

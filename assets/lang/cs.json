@@ -349,11 +349,9 @@
   "Export": "Exportovat",
   "Export as a sound pack": "Exportovat jako balíček zvuků",
   "Export everything": "Exportovat všechno",
-  "Export everything (sounds + settings)": "Exportovat všechno (zvuky + nastavení)",
   "Export failed": "Export selhal",
   "Export puts every sound (with its picture, effects, hotkey and categories) and your settings into one .zip: keep it safe, or import it on another PC. Importing a friend's sound pack adds its sounds; ones you already have are skipped.": "Export dá každý zvuk (s obrázkem, efekty, zkratkou a kategoriemi) a tvoje nastavení do jednoho .zip: dobře si ho schovej, nebo ho importuj na jiném PC. Import balíčku zvuků od kámoše přidá jeho zvuky; ty, které už máš, přeskočí.",
   "Export sounds": "Exportovat zvuky",
-  "Export this category": "Exportovat tuto kategorii",
   "Export your sounds and settings to a file, or import a backup or sound pack": "Exportuj svoje zvuky a nastavení do souboru, nebo importuj zálohu či balíček zvuků",
   "Exported {n} sound to {name}.": [
     "{n} zvuk exportován do {name}.",
@@ -432,11 +430,9 @@
   "I'm bored…": "Nudím se…",
   "I've installed it: check again": "Nainstalováno: zkontrolovat znovu",
   "If one doesn't connect, try the other": "Pokud se jedno nepřipojí, zkus druhé",
-  "Import a backup or sound pack": "Importovat zálohu nebo balíček zvuků",
   "Import a backup, sound pack or zip of sounds": "Importovat zálohu, balíček zvuků nebo zip se zvuky",
   "Import backup": "Importovat zálohu",
   "Import failed": "Import selhal",
-  "Import from another soundboard": "Importovat z jiného soundboardu",
   "Import from {name}": "Import z {name}",
   "Important fix available": "Je dostupná důležitá oprava",
   "Important fix in Onion Board {version}: {fix}": "Důležitá oprava v Onion Board {version}: {fix}",
@@ -6146,5 +6142,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Malé MP3 už nemají krátké tiché mezery a opravili jsme pád čistého mikrofonu i zamrzající okno se soubory.",
   "Song info goes inside the file": "Informace o skladbě jsou přímo v souboru",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Zastaví všechny zvuky a vyprázdní Další na řadě. Rádio, tvoje programy a hlasy běží dál.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Tvůj antivirus nebo jiná bezpečnostní aplikace zabránila nastavení části Onion Board pro mikrofon. Povol Onion Board v té aplikaci a zkus to znovu, nebo místo toho použij kabel."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Tvůj antivirus nebo jiná bezpečnostní aplikace zabránila nastavení části Onion Board pro mikrofon. Povol Onion Board v té aplikaci a zkus to znovu, nebo místo toho použij kabel.",
+  "Backup or sound pack file…": "Soubor zálohy nebo balíčku zvuků…",
+  "Everything (sounds + settings)…": "Všechno (zvuky + nastavení)…",
+  "From another soundboard": "Z jiného soundboardu",
+  "This category…": "Tuto kategorii…"
 }

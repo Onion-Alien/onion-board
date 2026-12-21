@@ -120,9 +120,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "अभी दूसरों तक जो कुछ जा रहा है (Discord, गेम, OBS…): आपका माइक और जो भी लाइव है",
   "Export": "एक्सपोर्ट करें",
   "Export as a sound pack": "साउंड पैक की तरह एक्सपोर्ट करें",
-  "Export everything (sounds + settings)": "सब कुछ एक्सपोर्ट करें (साउंड + सेटिंग्स)",
   "Export failed": "एक्सपोर्ट फ़ेल हुआ",
-  "Export this category": "यह कैटेगरी एक्सपोर्ट करें",
   "Export your sounds and settings to a file, or import a backup or sound pack": "अपने साउंड और सेटिंग्स फ़ाइल में एक्सपोर्ट करें, या कोई बैकअप या साउंड पैक इम्पोर्ट करें",
   "Exported {n} sound to {name}.": [
     "{n} साउंड {name} में एक्सपोर्ट किया।",
@@ -151,11 +149,9 @@
   "Hotkeys are on again.": "हॉटकी फिर से चालू हैं।",
   "How loud your voice is for others. The dot shows activity when you talk": "दूसरों के लिए आपकी आवाज़ कितनी तेज़ है। बोलने पर बिंदु गतिविधि दिखाता है",
   "I've installed it: check again": "मैंने इंस्टॉल कर लिया: फिर से जाँचें",
-  "Import a backup or sound pack": "बैकअप या साउंड पैक इम्पोर्ट करें",
   "Import a backup, sound pack or zip of sounds": "बैकअप, साउंड पैक या साउंड की zip इम्पोर्ट करें",
   "Import backup": "बैकअप इम्पोर्ट करें",
   "Import failed": "इम्पोर्ट फ़ेल हुआ",
-  "Import from another soundboard": "किसी दूसरे साउंडबोर्ड से इम्पोर्ट करें",
   "Import from {name}": "{name} से इम्पोर्ट करें",
   "Important fix available": "ज़रूरी फ़िक्स उपलब्ध है",
   "Imported {n} sound": [
@@ -6029,5 +6025,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "छोटी MP3 में अब छोटे-छोटे ख़ामोश गैप नहीं आते, और साफ़ माइक का क्रैश और अटकने वाली फ़ाइल विंडो ठीक कर दी गई है।",
   "Song info goes inside the file": "गाने की जानकारी फ़ाइल के अंदर",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "हर साउंड रोक देता है और अगला की सूची खाली कर देता है। रेडियो, आपके प्रोग्राम और आपकी आवाज़ें चलती रहती हैं।",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "आपके एंटीवायरस या किसी दूसरे सुरक्षा ऐप ने Onion Board के माइक वाले हिस्से को सेट होने से रोक दिया। उस ऐप में Onion Board को अनुमति दें, फिर दोबारा कोशिश करें, या इसके बजाय केबल इस्तेमाल करें।"
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "आपके एंटीवायरस या किसी दूसरे सुरक्षा ऐप ने Onion Board के माइक वाले हिस्से को सेट होने से रोक दिया। उस ऐप में Onion Board को अनुमति दें, फिर दोबारा कोशिश करें, या इसके बजाय केबल इस्तेमाल करें।",
+  "Backup or sound pack file…": "बैकअप या साउंड पैक फ़ाइल…",
+  "Everything (sounds + settings)…": "सब कुछ (साउंड + सेटिंग्स)…",
+  "From another soundboard": "किसी दूसरे साउंडबोर्ड से",
+  "This category…": "यह कैटेगरी…"
 }

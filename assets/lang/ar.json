@@ -128,9 +128,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "كل ما يخرج إلى الآخرين الآن (Discord، لعبة، OBS…): الميكروفون وكل ما هو مباشر",
   "Export": "تصدير",
   "Export as a sound pack": "تصدير كحزمة أصوات",
-  "Export everything (sounds + settings)": "تصدير كل شيء (الأصوات + الإعدادات)",
   "Export failed": "فشل التصدير",
-  "Export this category": "تصدير هذه الفئة",
   "Export your sounds and settings to a file, or import a backup or sound pack": "صدّر أصواتك وإعداداتك إلى ملف، أو استورد نسخة احتياطية أو حزمة أصوات",
   "Exported {n} sound to {name}.": [
     "صُدّر {n} صوت إلى {name}.",
@@ -167,11 +165,9 @@
   "Hotkeys are on again.": "الاختصارات تعمل مجددًا.",
   "How loud your voice is for others. The dot shows activity when you talk": "مدى علوّ صوتك لدى الآخرين. تُظهر النقطة النشاط عندما تتكلم",
   "I've installed it: check again": "ثبّتُّه: تحقّق مجددًا",
-  "Import a backup or sound pack": "استيراد نسخة احتياطية أو حزمة أصوات",
   "Import a backup, sound pack or zip of sounds": "استورد نسخة احتياطية أو حزمة أصوات أو ملف zip من الأصوات",
   "Import backup": "استيراد نسخة احتياطية",
   "Import failed": "فشل الاستيراد",
-  "Import from another soundboard": "استيراد من لوحة أصوات أخرى",
   "Import from {name}": "استيراد من {name}",
   "Important fix available": "إصلاح مهم متاح",
   "Imported {n} sound": [
@@ -6497,5 +6493,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "لم تعد ملفات MP3 الصغيرة تحتوي على فجوات صمت قصيرة، وأُصلح تعطل في الميكروفون النظيف وتجمّد نافذة الملفات.",
   "Song info goes inside the file": "معلومات الأغنية داخل الملف",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "يوقف كل صوت ويفرغ قائمة «التالي». يستمر الراديو وبرامجك وأصواتك المغيّرة.",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "منع برنامج مكافحة الفيروسات أو تطبيق أمان آخر إعداد جزء الميكروفون من Onion Board. اسمح لـ Onion Board في ذلك التطبيق، ثم حاول مرة أخرى، أو استخدم الكابل بدلًا من ذلك."
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "منع برنامج مكافحة الفيروسات أو تطبيق أمان آخر إعداد جزء الميكروفون من Onion Board. اسمح لـ Onion Board في ذلك التطبيق، ثم حاول مرة أخرى، أو استخدم الكابل بدلًا من ذلك.",
+  "Backup or sound pack file…": "ملف نسخة احتياطية أو حزمة أصوات…",
+  "Everything (sounds + settings)…": "كل شيء (الأصوات + الإعدادات)…",
+  "From another soundboard": "من لوحة أصوات أخرى",
+  "This category…": "هذه الفئة…"
 }

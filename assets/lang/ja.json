@@ -118,9 +118,7 @@
   "Everything going out to others right now (Discord, a game, OBS…): your mic plus whatever is live": "今相手（Discord、ゲーム、OBS…）に届いているすべて: マイクとライブ中のもの",
   "Export": "エクスポート",
   "Export as a sound pack": "サウンドパックとしてエクスポート",
-  "Export everything (sounds + settings)": "すべてをエクスポート（サウンド＋設定）",
   "Export failed": "エクスポートに失敗しました",
-  "Export this category": "このカテゴリをエクスポート",
   "Export your sounds and settings to a file, or import a backup or sound pack": "サウンドと設定をファイルにエクスポート、またはバックアップやサウンドパックをインポート",
   "Exported {n} sound to {name}.": [
     "{n} 個のサウンドを {name} にエクスポートしました。"
@@ -147,11 +145,9 @@
   "Hotkeys are on again.": "ホットキーがオンに戻りました。",
   "How loud your voice is for others. The dot shows activity when you talk": "相手に聞こえるあなたの声の音量。話すとドットが反応します",
   "I've installed it: check again": "インストールした：もう一度確認",
-  "Import a backup or sound pack": "バックアップやサウンドパックをインポート",
   "Import a backup, sound pack or zip of sounds": "バックアップ、サウンドパック、サウンドの zip をインポート",
   "Import backup": "バックアップをインポート",
   "Import failed": "インポートに失敗しました",
-  "Import from another soundboard": "ほかのサウンドボードからインポート",
   "Import from {name}": "{name} からインポート",
   "Important fix available": "重要な修正があります",
   "Imported {n} sound": [
@@ -5912,5 +5908,9 @@
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小さなMP3に短い無音のすき間が入らなくなりました。「マイクのノイズ除去」のクラッシュと、固まるファイルウィンドウも直しました。",
   "Song info goes inside the file": "曲の情報をファイルの中に保存",
   "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "すべてのサウンドを停止し、「次に再生」を空にします。ラジオ、プログラム、ボイスはそのまま続きます。",
-  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "ウイルス対策ソフトか別のセキュリティ アプリが、Onion Board のマイク部分の設定を止めました。そのアプリで Onion Board を許可してからもう一度試すか、代わりにケーブルを使ってください。"
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "ウイルス対策ソフトか別のセキュリティ アプリが、Onion Board のマイク部分の設定を止めました。そのアプリで Onion Board を許可してからもう一度試すか、代わりにケーブルを使ってください。",
+  "Backup or sound pack file…": "バックアップやサウンドパックのファイル…",
+  "Everything (sounds + settings)…": "すべて（サウンド＋設定）…",
+  "From another soundboard": "ほかのサウンドボードから",
+  "This category…": "このカテゴリ…"
 }
