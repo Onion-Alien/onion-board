@@ -10,6 +10,7 @@ import json
 import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -234,6 +235,44 @@ def test_the_engines_text_prep():
     with pytest.raises(ValueError):
         eng.Engine._prepare("   ")
     assert eng.Engine._cut([1, 9, 2, 3, 9, 9, 4], {9}) == [(0, 2), (2, 6), (6, 7)]
+
+
+class _WindowsSentencePiece:
+    """sentencepiece.SentencePieceProcessor as it acts on Windows: a path it opens itself
+    with a letter outside ASCII in it is NOT_FOUND (a user name like "José")."""
+
+    def __init__(self, model_file=None, model_proto=None):
+        self.proto = model_proto
+        if model_file is not None:
+            self.Load(model_file)
+
+    def Load(self, path):  # noqa: N802 - the real name
+        if not str(path).isascii():
+            raise RuntimeError(f'NOT_FOUND: "{path}": No such file or directory')
+        self.proto = Path(path).read_bytes()
+
+    def Encode(self, text):  # noqa: N802 - the real name
+        return [1, 2, 3]
+
+
+def test_the_engine_loads_from_a_folder_with_a_non_ascii_name(tmp_path, monkeypatch):
+    # %APPDATA% holds the Windows user name: the self-test at the end of the install
+    # failed with RuntimeError for every "José" or "Андрей"
+    model = tmp_path / "Jösé Андрей 王" / "model"
+    model.mkdir(parents=True)
+    (model / "tokenizer.model").write_bytes(b"spm model")
+    (model / "bundle.json").write_text(json.dumps({
+        "latent_dim": 32, "conditioning_dim": 1024, "frame_rate": 12.5,
+        "flow_lm_state_manifest": [], "mimi_state_manifest": [],
+        "tokenizer_file": "tokenizer.model"}), "utf-8")
+    ort = SimpleNamespace(SessionOptions=SimpleNamespace,
+                          InferenceSession=lambda path, **kw: Path(path))
+    monkeypatch.setitem(sys.modules, "onnxruntime", ort)
+    monkeypatch.setitem(sys.modules, "sentencepiece",
+                        SimpleNamespace(SentencePieceProcessor=_WindowsSentencePiece))
+    eng = _engine_module().Engine(model)
+    assert eng.tok.proto == b"spm model"
+    assert eng.main == model / "flow_lm_main_int8.onnx"
 
 
 # ------------------------------------------------------------------ the voice list

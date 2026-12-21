@@ -191,6 +191,26 @@ def test_segmenter_cuts_very_long_speech(helper_segmenter):
     assert len(seg.feed(x)) == 2
 
 
+def test_translator_loads_from_a_folder_with_a_non_ascii_name(helper_segmenter, tmp_path,
+                                                              monkeypatch):
+    # sentencepiece on Windows can't open a path with a letter outside ASCII (a user
+    # name like "José" in %APPDATA%): the helper reads the file for it
+    def sentencepiece(model_file=None, model_proto=None):
+        if model_file is not None and not str(model_file).isascii():
+            raise RuntimeError(f'NOT_FOUND: "{model_file}": No such file or directory')
+        return SimpleNamespace(proto=model_proto)
+
+    folder = tmp_path / "Jösé" / "en_de"
+    folder.mkdir(parents=True)
+    (folder / "sentencepiece.model").write_bytes(b"spm model")
+    monkeypatch.setitem(sys.modules, "sentencepiece",
+                        SimpleNamespace(SentencePieceProcessor=sentencepiece))
+    monkeypatch.setitem(sys.modules, "ctranslate2",
+                        SimpleNamespace(Translator=lambda path, **kw: path))
+    t = helper_segmenter.Translator(str(folder), "cpu")
+    assert t.sp.proto == b"spm model"
+
+
 def fake_live(events):
     return ServiceHost([sys.executable, str(LIVE / "helper.py"), "--fake"], events.append,
                        name="live-voice")
