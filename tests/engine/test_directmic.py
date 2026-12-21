@@ -3131,6 +3131,40 @@ def test_a_late_board_is_filled_in_with_the_mic_from_then(ring_file, stall):
     assert exact > 0.98, exact
 
 
+class Gated(Echo):
+    """An Echo board whose voice has a pause every quarter second (speech has them)."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.taken = 0
+
+    def mic(self, x, rate):
+        k = (self.taken + np.arange(len(x))) % (dm.RATE // 4)
+        self.taken += len(x)
+        super().mic(x * (k < 0.15 * dm.RATE)[:, None].astype(np.float32), rate)
+
+
+@needs_host
+@realtime
+def test_extra_delay_left_by_a_stall_goes_back_to_the_lead(ring_file):
+    """After a stall the board sends what it owes in a burst; an effect that resynced part
+    way through read the rest of it late from then on (70 ms here: less than the jump
+    that resyncs). It goes back to its lead, skipping only where it's quiet."""
+    board = Gated(gain=1.0)
+
+    def during(s):
+        time.sleep(1.2)
+        with s.lock:   # the rest of the burst, all at once
+            s._ring.write(np.zeros(int(0.07 * dm.RATE), np.float32))
+
+    (x,), _, _ = _run_host(ring_file, 48000, 1, 6.0, mic=0.3, mic_hz=-1, callback=board,
+                           mic_callback=board.mic, mode=dm.MODE_REPLACE, during=during)
+    early, _ = _delay(x[:, 0], 48000, start_s=1.4, span_s=0.6, most_s=0.2)
+    assert early >= (dm.LEAD_S + 0.05) * 48000, early / 48   # (the burst did land)
+    lag, _ = _delay(x[:, 0], 48000, start_s=4.8, span_s=1.0, most_s=0.2)
+    assert lag <= 0.05 * 48000, lag / 48
+
+
 @needs_host
 @realtime
 def test_the_feed_keeps_up_with_a_busy_board_while_mostly_asleep(ring_file):
