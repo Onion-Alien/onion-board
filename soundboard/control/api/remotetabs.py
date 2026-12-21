@@ -251,9 +251,21 @@ APP_ACTIONS = ("apps", "app")
 APPS_OFF = {"error": "the Apps tab is switched off in Onion Board's Settings > Tabs"}
 
 
-def _apps_tab(mw: MainWindow):
+def _built(mw: MainWindow, key: str):
+    """The `key` tab (Radio or Apps), made now if it's still the circle that stands in
+    until it's first opened (or after Release RAM let it go): a request works as a click
+    on the tab would. Switched off, it's the stand-in that says so."""
+    from soundboard.ui.window.taboff import TabLoading
+    tab = getattr(mw, key, None)
+    if isinstance(tab, TabLoading):
+        tab = mw.tabctl.load_tab(key)
+    return tab
+
+
+def _apps_tab(mw: MainWindow, build: bool = False):
+    """The Apps tab, or None while it's switched off (or, without `build`, not made yet)."""
     from soundboard.features.apps.appspanel import AppsTab
-    a = getattr(mw, "apps", None)
+    a = _built(mw, "apps") if build else getattr(mw, "apps", None)
     return a if isinstance(a, AppsTab) else None
 
 
@@ -265,7 +277,7 @@ def app_dict(row) -> dict:
 def dispatch_apps(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
     """The Apps tab's Send switch and volume, through the cards themselves, so the PC
     shows what a request did."""
-    tab = _apps_tab(mw)
+    tab = _apps_tab(mw, build=True)
     if tab is None:
         return 409, APPS_OFF
     rows = list(tab.rows.values())
@@ -314,6 +326,8 @@ def dispatch_setups(mw: MainWindow, action: str, params: dict) -> tuple[int, obj
     tab = (params.get("tab") or "sounds").strip().lower()
     if tab not in SETUP_TABS:
         return 400, {"error": "tab= takes sounds, radio or apps"}
+    if tab != "sounds":
+        _built(mw, tab)
     if ls.button(tab) is None:
         return 409, RADIO_OFF if tab == "radio" else APPS_OFF
     if "name" not in params:
@@ -357,9 +371,11 @@ RADIO_OFF = {"error": "the radio is switched off in Onion Board's Settings (Priv
 VOICE_OFF = {"error": "the Voice tab is switched off in Onion Board's Settings > Tabs"}
 
 
-def _radio_tab(mw: MainWindow):
+def _radio_tab(mw: MainWindow, build: bool = False):
+    """The Radio tab, or None while Radio is switched off (or, without `build`, while the
+    tab isn't made yet: a status read never makes it)."""
     from soundboard.features.radio.radiopanel import RadioTab
-    r = getattr(mw, "radio", None)
+    r = _built(mw, "radio") if build else getattr(mw, "radio", None)
     return r if isinstance(r, RadioTab) else None
 
 
@@ -384,7 +400,7 @@ def radio_state(mw: MainWindow) -> dict:
 
 
 def dispatch_radio(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
-    r = _radio_tab(mw)
+    r = _radio_tab(mw, build=True)
     if r is None:
         return 409, RADIO_OFF
     if action == "stations":

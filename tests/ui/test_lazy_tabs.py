@@ -274,3 +274,37 @@ def test_tab_circle_turns_with_windows_animations_off(qapp, monkeypatch):
     page.show()
     assert not page.spinner._timer.isActive()
     page.close()
+
+
+def test_remote_radio_and_apps_requests_make_their_tab(window):  # noqa: F811
+    """A phone or Stream Deck request for the radio or the Apps tab, before either was
+    opened, makes the tab as opening it would and does what it asked: it answered
+    "switched off in Settings" while the tab was still its loading circle. A status read
+    still makes nothing, and a radio really switched off still says so."""
+    from soundboard.control.api import remote
+
+    w = window
+    for key in ("apps", "radio"):
+        w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
+    w.tabctl._swap_tab("apps")
+    w.netctl._radio_follow_switch()
+    assert remote.dispatch(w, "status", {})[0] == 200
+    assert isinstance(w.radio, taboff.TabLoading) and isinstance(w.apps, taboff.TabLoading)
+
+    code, body = remote.dispatch(w, "radio_random", {})
+    assert code != 409, body
+    assert type(w.radio).__name__ == "RadioTab"
+    code, body = remote.dispatch(w, "radio_volume", {"set": "30"})
+    assert code == 200 and body["volume"] == 30
+
+    code, body = remote.dispatch(w, "apps", {})
+    assert code == 200 and isinstance(body, list)
+    assert type(w.apps).__name__ == "AppsTab"
+
+    w.tabctl.drop_idle_tabs()   # Release RAM: Radio back to its circle
+    assert isinstance(w.radio, taboff.TabLoading)
+    code, body = remote.dispatch(w, "setup", {"tab": "radio", "name": ""})
+    assert code == 200 and body["on"]["radio"] == ""
+
+    w.tabctl.set_tab_on("radio", False)
+    assert remote.dispatch(w, "radio_random", {}) == (409, remote.RADIO_OFF)
