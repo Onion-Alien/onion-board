@@ -115,3 +115,80 @@ def test_the_real_watch_opens_and_closes():
     finally:
         w.close()
     assert w.changed() is False
+
+
+def _rescan_to(window, scans, windows):
+    """eng.rescan that leaves PortAudio listing what Windows has now."""
+    def rescan():
+        scans.append(1)
+        window.devs[:] = [{"index": i, "name": n} for i, n in enumerate(sorted(windows["input"]))]
+        return True
+    return rescan
+
+
+def test_a_device_disabled_in_windows_leaves_the_mic_box(window, monkeypatch, qapp):
+    """Switched off in Windows' sound settings (Stereo Mix): out of the box by itself,
+    the picked mic stays, and one re-scan per change, not one at every write."""
+    windows = {"input": {*INS, STEREO_MIX}}
+    window.devs[:] = [{"index": i, "name": n} for i, n in enumerate([*INS, STEREO_MIX])]
+    window.devctl._pick_devices()
+    scans = []
+    monkeypatch.setattr(appaudio, "endpoint_names", lambda kind: set(windows[kind]))
+    monkeypatch.setattr(eng, "rescan", _rescan_to(window, scans, windows))
+    assert window.cb_mic.findData(STEREO_MIX) != -1
+    windows["input"].discard(STEREO_MIX)                 # disabled in Windows
+    Watch.written = True
+    tick(window, qapp)
+    assert len(scans) == 1
+    assert window.cb_mic.findData(STEREO_MIX) == -1      # gone, no Re-scan clicked
+    assert window.cfg.mic_device == INS[1]               # and the picked mic stays
+    assert window.cb_mic.currentData() == INS[1]
+    for _ in range(3):                                   # more writes: nothing to drop
+        Watch.written = True
+        tick(window, qapp)
+    assert len(scans) == 1
+
+
+def test_a_device_portaudio_wont_drop_is_rescanned_for_once(window, monkeypatch, qapp):
+    """PortAudio still lists it after the re-scan: no re-scan at every write after."""
+    windows = {"input": set(INS)}
+    window.devs[:] = [{"index": i, "name": n} for i, n in enumerate([*INS, STEREO_MIX])]
+    scans = []
+    monkeypatch.setattr(appaudio, "endpoint_names", lambda kind: set(windows[kind]))
+    monkeypatch.setattr(eng, "rescan", lambda: scans.append(1) or True)
+    for _ in range(3):
+        Watch.written = True
+        tick(window, qapp)
+    assert len(scans) == 1
+
+
+def test_the_picked_mic_switched_off_stays_picked(window, monkeypatch, qapp):
+    """The picked mic itself switched off: as with one unplugged, it stays picked (its
+    name shown greyed), and comes back when it's switched on again."""
+    windows = {"input": {INS[0]}}
+    scans = []
+    monkeypatch.setattr(appaudio, "endpoint_names", lambda kind: set(windows[kind]))
+    monkeypatch.setattr(eng, "rescan", _rescan_to(window, scans, windows))
+    Watch.written = True
+    tick(window, qapp)
+    assert len(scans) == 1
+    assert window.cfg.mic_device == INS[1]
+    assert window.cb_mic.findData(INS[1]) == -1 and window.cb_mic.placeholderText() == INS[1]
+    windows["input"].add(INS[1])                         # on again
+    Watch.written = True
+    tick(window, qapp)
+    assert len(scans) == 2 and window.cb_mic.currentData() == INS[1]
+
+
+def test_a_name_mme_cut_short_isnt_taken_for_gone(window, monkeypatch, qapp):
+    """Without WASAPI PortAudio's names are MME's, cut at 31 characters."""
+    full = "Microphone (USB Gaming Headset Pro Wireless)"
+    windows = {"input": {*INS, full}}
+    window.devs[:] = [{"index": i, "name": n} for i, n in enumerate([*INS, full[:31]])]
+    scans = []
+    monkeypatch.setattr(appaudio, "endpoint_names", lambda kind: set(windows[kind]))
+    monkeypatch.setattr(eng, "rescan", lambda: scans.append(1) or True)
+    for _ in range(2):   # neither taken for gone nor for a new one
+        Watch.written = True
+        tick(window, qapp)
+    assert not scans
