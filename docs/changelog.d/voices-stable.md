@@ -1,1 +1,0 @@
-- Opening or closing Edit voice keeps the voice cards and scroll position in place.

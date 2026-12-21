@@ -2,6 +2,67 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.15.1 — 2026-12-21
+
+- Straight into my mic no longer stays a little late after the app freezes for a moment:
+  sounds and your voice go back to their normal delay within a few seconds.
+- Setup: after a failed "Put my sounds straight into my mic", its button (and Use the
+  cable) was gone for about 8 seconds while Bun's sad ending played, though the message
+  said to try again. The buttons now come back at once.
+- Voice tab > Languages: the tip on the language that's on said a click turns the voice
+  changer off, but it turns the language off. It now says it stops translating.
+- A phone, Pocket or Stream Deck asking for a random station (or any radio, Apps or voice
+  combo request) before the Radio or Apps tab was opened said "the radio is switched off".
+  The tab is now made then, as opening it would, and the request works.
+- The Library menu is shorter: Free sound packs, then Import and Export, each opening
+  its own list. Resource monitor and Release RAM stay in Bun's menu, and Quick hotkeys
+  is in Settings.
+- Playing a long song from disk no longer freezes the window while a slow or waking disk
+  is read to set its volume: that's read in the background now.
+- Edit voice opens about a third faster the first time (on a slower PC it held the window
+  for seconds).
+- When an antivirus or another security app blocks Straight into my mic's set-up, the
+  app now says so and what to do, instead of "Installing failed (code 1)".
+- Voice tab: changing an AI voice's Edit voice just as the Voice tab closed (closing the
+  app, or switching the tab off) could show an error. Fixed.
+- Getting FFmpeg works on PCs with an older winget, which turned the install down because
+  it didn't know one of its settings.
+- *Speak in* can now say what you say in English: talk in French, Spanish or any other
+  language and others hear you in English. Speech recognition does the translating, so
+  English only downloads its voice (64 MB).
+- The loading circle keeps turning while the Voice, Community and Pocket tabs open for the
+  first time. On the Voice tab it stood still for over half a second, longer on a slower PC.
+- Settings shows the same loading circle the first time you open it. The window froze for a
+  moment there, about half a second on a slower PC.
+- Stopping all sounds, or a squeal being caught, no longer freezes the app for a moment on a
+  slow PC when Edit voice hasn't been opened yet.
+- When Windows or an antivirus blocks one of the app's audio files, the anonymous problem
+  count now says why, so it can be fixed.
+- The computer voice's helper stopping while it starts is no longer noted as a crash.
+- Updated the parts that download from YouTube and other sites (yt-dlp 2026.12.12) and the
+  one that converts sound speeds (soxr 1.2.0).
+- Quitting no longer hangs when a sound device's driver never answers: the app waits up
+  to 5 seconds for it, then closes.
+- Adding sounds skips loading the full-library dialog unless the limit is exceeded.
+- Straight into my mic no longer adds 80 ms of delay to your voice when you
+  preview a sound, play a pad with native effects or capture a silent app.
+- Your mic catches up after short audio stalls on the virtual cable and in
+  headphones. Straight into my mic now returns to its normal delay after silence
+  even when the board is in the background.
+- Autoplay: changing a card's picture no longer trips over a card that went away while
+  the picture window was open.
+- Updating an add-on keeps its working Python instead of making it again, which could
+  fail with "access denied".
+- FFmpeg that Windows won't start right after it's downloaded is tried again for a moment
+  before the app says it doesn't work.
+- The download is about 11 MB smaller: it no longer carries a big maths library that
+  nothing in the app used.
+- New hotkey, **Stop all sounds** (Settings > Hotkeys, and Library > Quick hotkeys): it
+  stops your sounds and empties Up next, and leaves the radio, your programs and your
+  voices on. **Stop everything** still stops all of it, and is now called that in the
+  tray and on Bun too.
+- Opening or closing Edit voice keeps the voice cards and scroll position in place.
+
 ## 2.15.0 — 2026-12-19
 
 - Edit sound can cut a part out of the middle of a sound, in Simple and Advanced: drag
