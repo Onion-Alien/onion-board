@@ -6504,5 +6504,13 @@
   "The cable's mic side is off in Windows": "جانب الميكروفون في الكابل متوقف في Windows",
   "Cable off": "الكابل متوقف",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "لا توجد مساحة كافية على {drive} لتنزيل FFmpeg. أفرغ {mb} ميغابايت وحاول مجددًا.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "لم يشغّل صوت Windows جزء الميكروفون من Onion Board على هذا الكمبيوتر أبدًا، حتى بعد عدة محاولات، لذلك نادرًا ما تفيد إعادة المحاولة. استخدم الكابل الافتراضي بدلًا من ذلك: اختره كميكروفون في ألعابك والدردشة الصوتية. صوتك يمر عبره أيضًا."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "لم يشغّل صوت Windows جزء الميكروفون من Onion Board على هذا الكمبيوتر أبدًا، حتى بعد عدة محاولات، لذلك نادرًا ما تفيد إعادة المحاولة. استخدم الكابل الافتراضي بدلًا من ذلك: اختره كميكروفون في ألعابك والدردشة الصوتية. صوتك يمر عبره أيضًا.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "الميكروفون الذي توصله أو تشغّله في Windows يظهر تلقائيًا، والذي توقفه يختفي من القائمة.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "اختصار جديد يوقف أصواتك ويفرغ قائمة «التالي»، ويُبقي الراديو وأصواتك المغيّرة تعمل.",
+  "Clearer set-up": "إعداد أوضح",
+  "Speak in English": "التحدث بالإنجليزية",
+  "Speak in English, and fewer set-up snags": "التحدث بالإنجليزية، ومشاكل إعداد أقل",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "صار بإمكان «التحدث بـ» تحويل ما تقوله بالفرنسية أو الإسبانية أو أي لغة أخرى إلى الإنجليزية للآخرين.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "تبويب التهيئة يخبرك عندما يكون جانب الميكروفون في الكابل الافتراضي متوقفًا في Windows، ويُثبَّت Pocket TTS عندما يحتوي اسمك في Windows على أحرف مثل é.",
+  "Your mic list keeps up": "قائمة الميكروفونات محدّثة دائمًا"
 }

@@ -5919,5 +5919,13 @@
   "The cable's mic side is off in Windows": "ฝั่งไมค์ของสายเคเบิลถูกปิดใน Windows",
   "Cable off": "สายปิดอยู่",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "พื้นที่ว่างใน {drive} ไม่พอสำหรับดาวน์โหลด FFmpeg ลบไฟล์ออกให้ได้ {mb} MB แล้วลองใหม่",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "เสียงของ Windows ไม่เคยเริ่มส่วนไมค์ของ Onion Board บนพีซีเครื่องนี้เลย แม้จะลองหลายครั้งแล้ว การลองใหม่จึงแทบไม่ช่วย ให้ใช้สายเสมือนแทน: เลือกมันเป็นไมค์ในเกมและแชตเสียงของคุณ เสียงของคุณก็ผ่านสายนี้ด้วย"
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "เสียงของ Windows ไม่เคยเริ่มส่วนไมค์ของ Onion Board บนพีซีเครื่องนี้เลย แม้จะลองหลายครั้งแล้ว การลองใหม่จึงแทบไม่ช่วย ให้ใช้สายเสมือนแทน: เลือกมันเป็นไมค์ในเกมและแชตเสียงของคุณ เสียงของคุณก็ผ่านสายนี้ด้วย",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "ไมค์ที่คุณเสียบหรือเปิดใน Windows จะขึ้นมาเอง และไมค์ที่คุณปิดจะหายไปจากรายการ",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "ปุ่มลัดใหม่จะหยุดเสียงของคุณและล้าง “ถัดไป” โดยวิทยุและเสียงพูดของคุณยังเปิดอยู่",
+  "Clearer set-up": "เซ็ตอัปที่ชัดเจนขึ้น",
+  "Speak in English": "พูดเป็นภาษาอังกฤษ",
+  "Speak in English, and fewer set-up snags": "พูดเป็นภาษาอังกฤษ และเซ็ตอัปติดขัดน้อยลง",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“พูดเป็นภาษา” แปลสิ่งที่คุณพูดเป็นภาษาฝรั่งเศส สเปน หรือภาษาอื่น ให้เป็นภาษาอังกฤษสำหรับคนอื่นได้แล้ว",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "แท็บเซ็ตอัปจะบอกเมื่อฝั่งไมค์ของสายเสมือนถูกปิดใน Windows และ Pocket TTS ติดตั้งได้แม้ชื่อ Windows ของคุณจะมีตัวอักษรอย่าง é",
+  "Your mic list keeps up": "รายการไมค์อัปเดตเอง"
 }

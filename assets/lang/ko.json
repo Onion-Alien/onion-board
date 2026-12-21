@@ -5919,5 +5919,13 @@
   "The cable's mic side is off in Windows": "케이블의 마이크 쪽이 Windows에서 꺼져 있습니다",
   "Cable off": "케이블 꺼짐",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive}에 FFmpeg를 받을 공간이 부족해요. {mb}MB를 비우고 다시 시도하세요.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "이 PC에서는 여러 번 시도해도 Windows 사운드가 Onion Board의 마이크 부분을 한 번도 실행하지 않았어요. 그래서 다시 시도해도 거의 도움이 안 돼요. 대신 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다. 목소리도 이걸로 함께 나가요."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "이 PC에서는 여러 번 시도해도 Windows 사운드가 Onion Board의 마이크 부분을 한 번도 실행하지 않았어요. 그래서 다시 시도해도 거의 도움이 안 돼요. 대신 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다. 목소리도 이걸로 함께 나가요.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Windows에서 꽂거나 켠 마이크는 저절로 목록에 나타나고, 끈 마이크는 목록에서 사라집니다.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "새 단축키로 사운드를 멈추고 다음 재생을 비웁니다. 라디오와 음성은 켜진 그대로입니다.",
+  "Clearer set-up": "더 알기 쉬운 셋업",
+  "Speak in English": "영어로 말하기",
+  "Speak in English, and fewer set-up snags": "영어로 말하기와 더 쉬워진 셋업",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "이제 ‘말할 언어’가 프랑스어, 스페인어 등 다른 언어로 한 말을 다른 사람들을 위해 영어로 바꿔 줍니다.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "셋업 탭에서 가상 케이블의 마이크 쪽이 Windows에서 꺼져 있으면 알려 주고, Windows 이름에 é 같은 글자가 있어도 Pocket TTS가 설치됩니다.",
+  "Your mic list keeps up": "마이크 목록 자동 업데이트"
 }

@@ -6153,5 +6153,13 @@
   "The cable's mic side is off in Windows": "Мікрофонну сторону кабелю вимкнено у Windows",
   "Cable off": "Кабель вимк.",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "На {drive} бракує місця, щоб завантажити FFmpeg. Звільни {mb} МБ і спробуй знову.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Звук Windows жодного разу не запустив частину Onion Board для мікрофона на цьому ПК, навіть після кількох спроб, тож нова спроба рідко допомагає. Використайте натомість віртуальний кабель: виберіть його як мікрофон в іграх і голосовому чаті. Ваш голос теж іде через нього."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Звук Windows жодного разу не запустив частину Onion Board для мікрофона на цьому ПК, навіть після кількох спроб, тож нова спроба рідко допомагає. Використайте натомість віртуальний кабель: виберіть його як мікрофон в іграх і голосовому чаті. Ваш голос теж іде через нього.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Мікрофон, який ви підключаєте або вмикаєте у Windows, з'являється сам, а вимкнений зникає зі списку.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Нова гаряча клавіша зупиняє ваші звуки й очищає «Далі», а радіо та голоси залишає увімкненими.",
+  "Clearer set-up": "Зрозуміліше підключення",
+  "Speak in English": "Говорити англійською",
+  "Speak in English, and fewer set-up snags": "Говорити англійською і менше проблем із підключенням",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "«Говорити мовою» тепер перекладає те, що ви кажете французькою, іспанською чи іншою мовою, англійською для інших.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Вкладка «Підключення» повідомляє, коли мікрофонну сторону віртуального кабелю вимкнено у Windows, а Pocket TTS встановлюється, навіть якщо в імені користувача Windows є літери на кшталт é.",
+  "Your mic list keeps up": "Список мікрофонів завжди свіжий"
 }

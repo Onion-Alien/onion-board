@@ -6153,5 +6153,13 @@
   "The cable's mic side is off in Windows": "Mikrofonní strana kabelu je ve Windows vypnutá",
   "Cable off": "Kabel vypnutý",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Na {drive} není dost volného místa pro FFmpeg. Uvolni {mb} MB a zkus to znovu.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Zvuk Windows na tomto PC nikdy nespustil část Onion Board pro mikrofon, ani po několika pokusech, takže další pokus pomůže jen zřídka. Použij místo toho virtuální kabel: vyber ho jako mikrofon ve hrách a hlasovém chatu. Tvůj hlas jde přes něj taky."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Zvuk Windows na tomto PC nikdy nespustil část Onion Board pro mikrofon, ani po několika pokusech, takže další pokus pomůže jen zřídka. Použij místo toho virtuální kabel: vyber ho jako mikrofon ve hrách a hlasovém chatu. Tvůj hlas jde přes něj taky.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Mikrofon, který připojíš nebo zapneš ve Windows, se objeví sám, a ten, který vypneš, ze seznamu zmizí.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Nová zkratka zastaví tvoje zvuky a vyprázdní Další na řadě, ale rádio a hlasy nechá běžet.",
+  "Clearer set-up": "Jasnější nastavení",
+  "Speak in English": "Mluvit v angličtině",
+  "Speak in English, and fewer set-up snags": "Mluvit v angličtině a méně zádrhelů při nastavení",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "„Mluvit v“ teď umí převést, co říkáš francouzsky, španělsky nebo jiným jazykem, do angličtiny pro ostatní.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Karta Zapojení řekne, když je mikrofonní strana virtuálního kabelu ve Windows vypnutá, a Pocket TTS se nainstaluje, i když má tvoje jméno ve Windows písmena jako é.",
+  "Your mic list keeps up": "Seznam mikrofonů drží krok"
 }

@@ -6036,5 +6036,13 @@
   "The cable's mic side is off in Windows": "De microfoonkant van de kabel staat uit in Windows",
   "Cable off": "Kabel uit",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Niet genoeg vrije ruimte op {drive} om FFmpeg te downloaden. Maak {mb} MB vrij en probeer het opnieuw.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Het geluid van Windows heeft het mic-deel van Onion Board op deze pc nog nooit gestart, ook niet na meerdere pogingen, dus opnieuw proberen helpt zelden. Gebruik in plaats daarvan de virtuele kabel: kies hem als mic in je games en voicechat. Je stem gaat er ook doorheen."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Het geluid van Windows heeft het mic-deel van Onion Board op deze pc nog nooit gestart, ook niet na meerdere pogingen, dus opnieuw proberen helpt zelden. Gebruik in plaats daarvan de virtuele kabel: kies hem als mic in je games en voicechat. Je stem gaat er ook doorheen.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Een mic die je in Windows aansluit of aanzet, verschijnt vanzelf, en een mic die je uitzet, verdwijnt uit de lijst.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Een nieuwe sneltoets stopt je geluiden en maakt Hierna leeg, maar laat de radio en je stemmen aan.",
+  "Clearer set-up": "Duidelijkere setup",
+  "Speak in English": "Spreken in het Engels",
+  "Speak in English, and fewer set-up snags": "Spreken in het Engels, en minder gedoe bij de setup",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“Spreken in” kan nu wat je in het Frans, Spaans of een andere taal zegt omzetten naar Engels voor de anderen.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Het tabblad Setup laat zien wanneer de microfoonkant van de virtuele kabel uit staat in Windows, en Pocket TTS installeert nu ook als je Windows-naam letters als é bevat.",
+  "Your mic list keeps up": "Je mic-lijst blijft bij"
 }

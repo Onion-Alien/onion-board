@@ -6153,5 +6153,13 @@
   "The cable's mic side is off in Windows": "Partea de microfon a cablului e oprită în Windows",
   "Cable off": "Cablu oprit",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Nu e destul spațiu liber pe {drive} pentru FFmpeg. Eliberează {mb} MB și încearcă din nou.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Sunetul Windows n-a pornit niciodată partea de microfon a Onion Board pe acest PC, nici după mai multe încercări, așa că o nouă încercare ajută rar. Folosește în schimb cablul virtual: alege-l ca microfon în jocuri și în chatul vocal. Și vocea ta trece prin el."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Sunetul Windows n-a pornit niciodată partea de microfon a Onion Board pe acest PC, nici după mai multe încercări, așa că o nouă încercare ajută rar. Folosește în schimb cablul virtual: alege-l ca microfon în jocuri și în chatul vocal. Și vocea ta trece prin el.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Un micro pe care îl conectezi sau îl pornești în Windows apare singur, iar unul pe care îl oprești dispare din listă.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "O tastă rapidă nouă îți oprește sunetele și golește Urmează, dar lasă pornite radioul și vocile tale.",
+  "Clearer set-up": "Configurare mai clară",
+  "Speak in English": "Vorbește în engleză",
+  "Speak in English, and fewer set-up snags": "Vorbește în engleză și mai puține probleme la configurare",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "„Vorbește în” poate acum să transforme ce spui în franceză, spaniolă sau altă limbă în engleză pentru ceilalți.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Fila Configurare îți spune când partea de microfon a cablului virtual e oprită în Windows, iar Pocket TTS se instalează și când numele tău din Windows are litere ca é.",
+  "Your mic list keeps up": "Lista de micro e mereu la zi"
 }

@@ -5919,5 +5919,13 @@
   "The cable's mic side is off in Windows": "Sisi mikrofon kabel dimatikan di Windows",
   "Cable off": "Kabel mati",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Ruang kosong di {drive} tidak cukup untuk mengambil FFmpeg. Kosongkan {mb} MB lalu coba lagi.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Suara Windows belum pernah menjalankan bagian mic Onion Board di PC ini, bahkan setelah beberapa kali coba, jadi mencoba lagi jarang membantu. Pakai kabel virtual saja: pilih sebagai mic di game dan obrolan suara. Suaramu juga lewat situ."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Suara Windows belum pernah menjalankan bagian mic Onion Board di PC ini, bahkan setelah beberapa kali coba, jadi mencoba lagi jarang membantu. Pakai kabel virtual saja: pilih sebagai mic di game dan obrolan suara. Suaramu juga lewat situ.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Mikrofon yang kamu colok atau nyalakan di Windows muncul sendiri, dan yang kamu matikan hilang dari daftar.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Hotkey baru menghentikan suaramu dan mengosongkan Berikutnya, tapi radio dan vokalmu tetap jalan.",
+  "Clearer set-up": "Penyiapan lebih jelas",
+  "Speak in English": "Bicara dalam bahasa Inggris",
+  "Speak in English, and fewer set-up snags": "Bicara dalam bahasa Inggris, dan penyiapan lebih lancar",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“Bicara dalam” kini bisa mengubah ucapanmu dalam bahasa Prancis, Spanyol, atau bahasa lain menjadi bahasa Inggris untuk yang lain.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Tab Penyiapan kini memberi tahu saat sisi mikrofon kabel virtual dimatikan di Windows, dan Pocket TTS tetap bisa terpasang meski nama Windows-mu memakai huruf seperti é.",
+  "Your mic list keeps up": "Daftar mikrofonmu selalu terbaru"
 }
