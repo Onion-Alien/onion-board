@@ -590,6 +590,8 @@ class MicControl(Controller):
             if mw._attach_release is None:   # released by _update_flow once it works
                 mw._attach_release = busy.hold(mw.btn_install, _("Setting up…"))
             if mw._show_bun:
+                if mw.setup_show.failing:   # tried again during the last one's sad end
+                    mw.setup_show.cancel()
                 mw.setup_show.start()
         mw.statusctl._update_flow()
         log.info("attaching the mic effect to %s%s", mic, " (by itself)" if auto else "")

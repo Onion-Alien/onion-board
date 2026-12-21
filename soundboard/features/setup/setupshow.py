@@ -93,6 +93,12 @@ class SetupShow(BunnyWidget):
     def on(self) -> bool:
         return self._t >= 0
 
+    @property
+    def failing(self) -> bool:
+        """On, but only to play out a failed set-up (the answer's in): nothing waits on
+        it, so the buttons for trying again needn't wait for it either."""
+        return self.on and (self._result is False or (self._end_at >= 0 and not self._ok))
+
     def start(self, expect_s: float = EXPECT_S):
         """Start the show (harmless while it's on). `expect_s`: about how long the job
         takes, for the progress bar's pace."""

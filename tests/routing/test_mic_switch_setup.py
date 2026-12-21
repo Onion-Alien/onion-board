@@ -151,3 +151,24 @@ def test_a_new_pick_ends_the_wait_for_the_mic_before(win, world):  # noqa: F811
     assert "Starting" not in win.mic_line.text() and "another mic" in win.mic_line.text()
     assert not busy.is_busy(win.btn_install) and not world.pending
     assert not win.setup_show.on and not win.btn_install.isHidden()
+
+
+def test_a_failed_set_up_offers_its_button_again_at_once(win, world):  # noqa: F811
+    """A failed set-up said "Try again any time from the Setup tab", but the button was
+    gone for ~8 s while Bun played his sad ending (nothing waits on it)."""
+    win.show()
+    win.tabs.setCurrentWidget(win.setup_page)
+    QApplication.processEvents()
+    pick(win, "USB Mic")
+    win.btn_install.click()
+    assert win.setup_show.on and win.btn_install.isHidden()   # Bun builds it meanwhile
+    world.finish("Installing failed (code 1).")
+    assert win.setup_show.on                    # his sad ending still plays...
+    assert not win.btn_install.isHidden()       # ...with the button back already
+    assert not busy.is_busy(win.btn_install) and win.btn_install.isEnabled()
+    assert not win.btn_mic_cable.isHidden()     # and the way that needs no set-up
+    win.btn_install.click()                     # trying again right away works
+    assert world.pending == ["USB Mic"] and win._attaching
+    assert win.setup_show.on and not win.setup_show.failing   # a fresh show
+    world.finish()
+    win.hide()
