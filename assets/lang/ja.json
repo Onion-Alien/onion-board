@@ -5911,5 +5911,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "マイク設定でマイクの音を5秒録音し、変更の前と後を聞き比べられます。",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小さなMP3に短い無音のすき間が入らなくなりました。「マイクのノイズ除去」のクラッシュと、固まるファイルウィンドウも直しました。",
   "Song info goes inside the file": "曲の情報をファイルの中に保存",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "すべてのサウンドを停止し、「次に再生」を空にします。ラジオ、プログラム、ボイスはそのまま続きます。"
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "すべてのサウンドを停止し、「次に再生」を空にします。ラジオ、プログラム、ボイスはそのまま続きます。",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "ウイルス対策ソフトか別のセキュリティ アプリが、Onion Board のマイク部分の設定を止めました。そのアプリで Onion Board を許可してからもう一度試すか、代わりにケーブルを使ってください。"
 }

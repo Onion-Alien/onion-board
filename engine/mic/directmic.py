@@ -337,6 +337,25 @@ def mic_silent() -> str:
              "Turn it on or unmute it. Still nothing? Restart your PC, then try again.")
 
 
+def security_app_blocks() -> str:
+    """What install returns when the admin step was refused writing the mic part's file
+    into Windows' list of programs (exit code 1 at "register", denied): admin can, so an
+    antivirus or another security app blocked it, on every try."""
+    return _("Your antivirus or another security app stopped Onion Board's mic part from "
+             "being set up. Allow Onion Board in that app, then try again, or use the "
+             "cable instead.")
+
+
+_last_raised: tuple[str, str, str] | None = None   # set by _install_on (exit code 1)
+
+
+def last_raised() -> tuple[str, str, str] | None:
+    """raised_why() of the last set-up that ended in exit code 1, once; None if it didn't."""
+    global _last_raised
+    why, _last_raised = _last_raised, None
+    return why
+
+
 def no_helper() -> str:
     """What install returns when the mic helper couldn't do it and Windows wasn't asked."""
     return _("Onion Board's mic helper didn't answer.")
@@ -591,7 +610,17 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         # no admin prompt and no audio restarts for a set-up that won't work there
         # (unless they chose Try anyway: `force`)
         return Failure(app_mic(app), "virtual-mic")
+    global _last_raised
+    _last_raised = None
     code = _elevated(["reinstall" if clean else "install", guid], ask_windows=ask_windows)
+    if code == 1:
+        # where it raised, read once here (it's counted as it's read): the mic card
+        # counts it too (last_raised)
+        _last_raised = raised_why()
+        if _last_raised[:2] == ("register", "denied"):
+            # every try the same: the admin step made its own key, but writing the
+            # effect's file into it was refused. Admin can, so a security app said no
+            return Failure(security_app_blocks() + " (code 1)", "code-1")
     if code is None:
         return Failure(declined(), "said-no") if ask_windows else \
             Failure(no_helper(), "no-helper")

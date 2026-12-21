@@ -6028,5 +6028,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "As definições do microfone podem gravar 5 segundos do teu microfone e reproduzi-los antes e depois das alterações.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Os MP3 pequenos já não têm pequenos intervalos de silêncio, e foram corrigidas uma falha do Microfone limpo e uma janela de ficheiros que bloqueava.",
   "Song info goes inside the file": "As informações da música ficam no ficheiro",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Para todos os sons e esvazia A seguir. O rádio, os teus programas e as tuas vozes continuam."
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Para todos os sons e esvazia A seguir. O rádio, os teus programas e as tuas vozes continuam.",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "O teu antivírus ou outra app de segurança impediu a configuração da parte do microfone do Onion Board. Permite o Onion Board nessa app e tenta de novo, ou usa antes o cabo."
 }

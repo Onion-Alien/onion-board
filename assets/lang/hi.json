@@ -6028,5 +6028,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "माइक सेटिंग्स आपके माइक के 5 सेकंड रिकॉर्ड करके उसे बदलावों से पहले और बाद में चला सकती हैं।",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "छोटी MP3 में अब छोटे-छोटे ख़ामोश गैप नहीं आते, और साफ़ माइक का क्रैश और अटकने वाली फ़ाइल विंडो ठीक कर दी गई है।",
   "Song info goes inside the file": "गाने की जानकारी फ़ाइल के अंदर",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "हर साउंड रोक देता है और अगला की सूची खाली कर देता है। रेडियो, आपके प्रोग्राम और आपकी आवाज़ें चलती रहती हैं।"
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "हर साउंड रोक देता है और अगला की सूची खाली कर देता है। रेडियो, आपके प्रोग्राम और आपकी आवाज़ें चलती रहती हैं।",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "आपके एंटीवायरस या किसी दूसरे सुरक्षा ऐप ने Onion Board के माइक वाले हिस्से को सेट होने से रोक दिया। उस ऐप में Onion Board को अनुमति दें, फिर दोबारा कोशिश करें, या इसके बजाय केबल इस्तेमाल करें।"
 }

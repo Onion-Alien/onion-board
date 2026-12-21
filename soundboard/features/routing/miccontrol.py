@@ -628,7 +628,7 @@ class MicControl(Controller):
                 self._blocked = app, directmic.real_mics(n for n in names if n != mic)
         # the admin step raised: where, what and Windows' error number; or the audio
         # wouldn't stop: which service. From its log (read here, off the UI thread)
-        self._raised = directmic.raised_why() if self._mic_fail_kind == "code-1" else None
+        self._raised = directmic.last_raised() if self._mic_fail_kind == "code-1" else None
         self._stuck = directmic.stuck_why() if self._mic_fail_kind == "code-6" else ""
         self._unstarted = directmic.unstarted_why() if self._mic_fail_kind == "code-8" else ""
         self._unstarted_on = directmic.mic_kind(mic) if self._mic_fail_kind == "code-8" else ""
