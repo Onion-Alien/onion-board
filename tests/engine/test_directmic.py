@@ -4806,6 +4806,41 @@ def test_a_set_up_that_raised_counts_where_and_offers_the_cable(window, monkeypa
     assert all(name in usage.FEATURES for name in usage._used)
 
 
+
+def test_a_security_app_refusing_the_registration_says_so(window, monkeypatch):  # noqa: F811
+    """Exit code 1 at "register", denied: the elevated step made the effect's own key but
+    writing its file into it was refused (every report, every version: an antivirus
+    guarding Windows' list of programs). The card says a security app blocked it, with
+    the cable one click away, not "Installing failed (code 1)"; still counted once."""
+    from soundboard.core.reports import usage
+    w = window
+    _routes(w, monkeypatch, "missing")
+    monkeypatch.setattr(usage, "enabled", lambda: True)
+    monkeypatch.setattr(usage, "_used", set())
+    told = []
+    monkeypatch.setattr(w, "tell", lambda *a, **k: told.append((a, k)))
+    monkeypatch.setattr(dm, "endpoint_for", lambda name: GUID)
+    monkeypatch.setattr(dm, "bundled_dll", lambda: Path(dm.__file__))   # (any file)
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: 1)
+    reads = []
+    monkeypatch.setattr(dm, "raised_why", lambda: reads.append(1) or ("register", "denied",
+                                                                      "err-5"))
+    w.micctl._mic_attached(*w.micctl._attach_mic_work("My mic"))
+    ((args, kw),) = told
+    assert args[1].startswith(dm.security_app_blocks())
+    assert "Installing failed" not in args[1]
+    assert kw["action"][0] == "Use the cable"
+    assert {"mic-effect-failed-code-1", "mic-effect-code-1-at-register",
+            "mic-effect-code-1-denied", "mic-effect-code-1-err-5"} <= usage._used
+    assert reads == [1]   # read (and counted) once
+    assert dm.last_raised() is None   # used once
+    # raised anywhere else: the plain "Installing failed" as before
+    told.clear()
+    monkeypatch.setattr(dm, "raised_why", lambda: ("register", "in-use", "err-32"))
+    w.micctl._mic_attached(*w.micctl._attach_mic_work("My mic"))
+    ((args, kw),) = told
+    assert "(code 1)" in args[1] and dm.security_app_blocks() not in args[1]
+
 def _fake_shell(monkeypatch, started: bool, error: int = 0, wait: int = 0, code: int = 0):
     """run_elevated's Windows calls: ShellExecuteExW `started` (else failing with
     `error`), WaitForSingleObject giving `wait`, the exit code `code`."""

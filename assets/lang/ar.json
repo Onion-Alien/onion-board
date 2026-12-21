@@ -6496,5 +6496,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "يمكن لإعدادات الميكروفون تسجيل 5 ثوانٍ من ميكروفونك وتشغيلها قبل التغييرات وبعدها.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "لم تعد ملفات MP3 الصغيرة تحتوي على فجوات صمت قصيرة، وأُصلح تعطل في الميكروفون النظيف وتجمّد نافذة الملفات.",
   "Song info goes inside the file": "معلومات الأغنية داخل الملف",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "يوقف كل صوت ويفرغ قائمة «التالي». يستمر الراديو وبرامجك وأصواتك المغيّرة."
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "يوقف كل صوت ويفرغ قائمة «التالي». يستمر الراديو وبرامجك وأصواتك المغيّرة.",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "منع برنامج مكافحة الفيروسات أو تطبيق أمان آخر إعداد جزء الميكروفون من Onion Board. اسمح لـ Onion Board في ذلك التطبيق، ثم حاول مرة أخرى، أو استخدم الكابل بدلًا من ذلك."
 }

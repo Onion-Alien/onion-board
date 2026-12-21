@@ -6145,5 +6145,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Nastavení mikrofonu umí nahrát 5 sekund z tvého mikrofonu a přehrát je před změnami a po nich.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Malé MP3 už nemají krátké tiché mezery a opravili jsme pád čistého mikrofonu i zamrzající okno se soubory.",
   "Song info goes inside the file": "Informace o skladbě jsou přímo v souboru",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Zastaví všechny zvuky a vyprázdní Další na řadě. Rádio, tvoje programy a hlasy běží dál."
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Zastaví všechny zvuky a vyprázdní Další na řadě. Rádio, tvoje programy a hlasy běží dál.",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Tvůj antivirus nebo jiná bezpečnostní aplikace zabránila nastavení části Onion Board pro mikrofon. Povol Onion Board v té aplikaci a zkus to znovu, nebo místo toho použij kabel."
 }

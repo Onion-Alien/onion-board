@@ -6028,5 +6028,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Mikrofon ayarları mikrofonundan 5 saniye kaydedip değişikliklerden önceki ve sonraki hâlini çalabilir.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Küçük MP3'lerde artık kısa sessiz boşluklar olmuyor. Temiz mikrofon çökmesi ve donan dosya penceresi de düzeltildi.",
   "Song info goes inside the file": "Şarkı bilgisi dosyanın içinde",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Tüm sesleri durdurur ve Sıradaki listesini boşaltır. Radyo, programların ve ses filtrelerin devam eder."
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Tüm sesleri durdurur ve Sıradaki listesini boşaltır. Radyo, programların ve ses filtrelerin devam eder.",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Antivirüsün veya başka bir güvenlik uygulaması Onion Board'un mikrofon parçasının kurulmasını engelledi. O uygulamada Onion Board'a izin ver, sonra tekrar dene ya da bunun yerine kabloyu kullan."
 }

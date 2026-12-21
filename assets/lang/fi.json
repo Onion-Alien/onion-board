@@ -6028,5 +6028,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Mikin asetukset voivat nauhoittaa 5 sekuntia mikistäsi ja toistaa sen ennen muutoksia ja niiden jälkeen.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Pieniin MP3-tiedostoihin ei tule enää lyhyitä hiljaisia katkoja, ja puhtaan mikin kaatuminen sekä jumittuva tiedostoikkuna on korjattu.",
   "Song info goes inside the file": "Kappaleen tiedot ovat tiedoston sisällä",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Pysäyttää kaikki äänet ja tyhjentää Seuraavana-jonon. Radio, ohjelmasi ja puheäänesi jatkuvat."
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Pysäyttää kaikki äänet ja tyhjentää Seuraavana-jonon. Radio, ohjelmasi ja puheäänesi jatkuvat.",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Virustorjuntasi tai muu tietoturvasovellus esti Onion Boardin mikkiosan käyttöönoton. Salli Onion Board siinä sovelluksessa ja yritä sitten uudelleen, tai käytä sen sijaan kaapelia."
 }

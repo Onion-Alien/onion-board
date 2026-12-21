@@ -6028,5 +6028,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Mikrofoninställningar kan spela in 5 sekunder från din mikrofon och spela upp dem före och efter ändringarna.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Små MP3-filer får inte längre korta tysta glapp, och en krasch i Ren mikrofon och ett filfönster som frös är fixade.",
   "Song info goes inside the file": "Låtinfo ligger i filen",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Stoppar alla ljud och tömmer Härnäst. Radion, dina program och dina röster fortsätter."
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Stoppar alla ljud och tömmer Härnäst. Radion, dina program och dina röster fortsätter.",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "Ditt antivirusprogram eller en annan säkerhetsapp hindrade Onion Boards mikrofondel från att ställas in. Tillåt Onion Board i den appen och försök igen, eller använd kabeln i stället."
 }

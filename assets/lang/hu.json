@@ -6028,5 +6028,6 @@
   "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "A Mikrofonbeállítások fel tud venni 5 másodpercet a mikrofonodból, és lejátssza a változtatások előtt és után.",
   "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "A kis MP3-akban már nincsenek apró néma szünetek, és javítottuk a Tiszta mikrofon egy összeomlását és a lefagyó fájlablakot.",
   "Song info goes inside the file": "A dal adatai a fájlban vannak",
-  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Minden hangot leállít, és kiüríti a Következik listát. A rádió, a programjaid és a hangváltóid mennek tovább."
+  "Stops every sound and empties Up next. The radio, your programs and your voices carry on.": "Minden hangot leállít, és kiüríti a Következik listát. A rádió, a programjaid és a hangváltóid mennek tovább.",
+  "Your antivirus or another security app stopped Onion Board's mic part from being set up. Allow Onion Board in that app, then try again, or use the cable instead.": "A víruskeresőd vagy egy másik biztonsági alkalmazás megakadályozta az Onion Board mikrofonos részének beállítását. Engedélyezd az Onion Boardot abban az alkalmazásban, aztán próbáld újra, vagy használd inkább a kábelt."
 }
