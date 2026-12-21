@@ -6036,5 +6036,13 @@
   "The cable's mic side is off in Windows": "Kabelns mikrofonsida är av i Windows",
   "Cable off": "Kabel av",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Det finns inte tillräckligt med ledigt utrymme på {drive} för att hämta FFmpeg. Frigör {mb} MB och försök igen.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows ljud har aldrig startat Onion Boards mikrofondel på den här datorn, inte ens efter flera försök, så det hjälper sällan att försöka igen. Använd den virtuella kabeln i stället: välj den som mikrofon i dina spel och din röstchatt. Din röst går också genom den."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows ljud har aldrig startat Onion Boards mikrofondel på den här datorn, inte ens efter flera försök, så det hjälper sällan att försöka igen. Använd den virtuella kabeln i stället: välj den som mikrofon i dina spel och din röstchatt. Din röst går också genom den.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "En mikrofon du kopplar in eller slår på i Windows dyker upp av sig själv, och en du stänger av försvinner från listan.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "En ny snabbtangent stoppar dina ljud och tömmer ”Härnäst”, men låter radion och dina röster vara på.",
+  "Clearer set-up": "Tydligare konfiguration",
+  "Speak in English": "Tala på engelska",
+  "Speak in English, and fewer set-up snags": "Tala på engelska, och mindre krångel vid konfigurationen",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "”Tala på” kan nu göra om det du säger på franska, spanska eller ett annat språk till engelska åt de andra.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Fliken Konfiguration säger till när den virtuella kabelns mikrofonsida är av i Windows, och Pocket TTS installeras även när ditt Windows-namn har bokstäver som é.",
+  "Your mic list keeps up": "Mikrofonlistan hänger med"
 }

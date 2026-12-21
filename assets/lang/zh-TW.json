@@ -5919,5 +5919,13 @@
   "The cable's mic side is off in Windows": "線材的麥克風端在 Windows 中已關閉",
   "Cable off": "音源線已關閉",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} 的可用空間不足，無法取得 FFmpeg。請騰出 {mb} MB 後再試一次。",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "即使試了好幾次，Windows 音效也從未在這台電腦上啟動過 Onion Board 的麥克風部分，所以再試一次很少有用。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。"
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "即使試了好幾次，Windows 音效也從未在這台電腦上啟動過 Onion Board 的麥克風部分，所以再試一次很少有用。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "你在 Windows 中插上或啟用的麥克風會自動出現，關掉的則會從清單中消失。",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "新的快速鍵可以停止你的音效並清空「下一首」，同時保留電台和語音。",
+  "Clearer set-up": "設置更清楚",
+  "Speak in English": "用英語說話",
+  "Speak in English, and fewer set-up snags": "用英語說話，設定少出狀況",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "「說話語言」現在可以把你用法語、西班牙語或其他語言說的話翻成英語，讓其他人聽懂。",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "虛擬音源線的麥克風端在 Windows 中被關閉時，「設置」分頁會告訴你；Windows 使用者名稱含有 é 這類字母時，Pocket TTS 也能安裝了。",
+  "Your mic list keeps up": "麥克風清單即時更新"
 }

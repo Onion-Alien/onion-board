@@ -6036,5 +6036,13 @@
   "The cable's mic side is off in Windows": "Η πλευρά μικροφώνου του καλωδίου είναι κλειστή στα Windows",
   "Cable off": "Καλώδιο κλειστό",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Δεν υπάρχει αρκετός ελεύθερος χώρος στο {drive} για το FFmpeg. Ελευθέρωσε {mb} MB και δοκίμασε ξανά.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Ο ήχος των Windows δεν έχει ξεκινήσει ποτέ το κομμάτι του μικροφώνου του Onion Board σε αυτόν τον υπολογιστή, ούτε μετά από αρκετές προσπάθειες, οπότε μια νέα προσπάθεια σπάνια βοηθά. Χρησιμοποίησε αντί γι' αυτό το εικονικό καλώδιο: διάλεξέ το ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία. Η φωνή σου περνάει κι αυτή από εκεί."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Ο ήχος των Windows δεν έχει ξεκινήσει ποτέ το κομμάτι του μικροφώνου του Onion Board σε αυτόν τον υπολογιστή, ούτε μετά από αρκετές προσπάθειες, οπότε μια νέα προσπάθεια σπάνια βοηθά. Χρησιμοποίησε αντί γι' αυτό το εικονικό καλώδιο: διάλεξέ το ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία. Η φωνή σου περνάει κι αυτή από εκεί.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Ένα μικρόφωνο που συνδέεις ή ενεργοποιείς στα Windows εμφανίζεται μόνο του, κι ένα που απενεργοποιείς φεύγει από τη λίστα.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Μια νέα συντόμευση σταματά τους ήχους σου και αδειάζει το Επόμενο, ενώ το ραδιόφωνο και οι φωνές σου συνεχίζουν.",
+  "Clearer set-up": "Πιο ξεκάθαρη ρύθμιση",
+  "Speak in English": "Μίλα στα αγγλικά",
+  "Speak in English, and fewer set-up snags": "Μίλα στα αγγλικά και λιγότερα εμπόδια στη ρύθμιση",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "Το «Μίλα σε» μπορεί τώρα να κάνει ό,τι λες στα γαλλικά, στα ισπανικά ή σε άλλη γλώσσα αγγλικά για τους άλλους.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Η καρτέλα Διαμόρφωση σου λέει πότε η πλευρά μικροφώνου του εικονικού καλωδίου είναι κλειστή στα Windows, και το Pocket TTS εγκαθίσταται όταν το όνομά σου στα Windows έχει γράμματα όπως το é.",
+  "Your mic list keeps up": "Η λίστα μικροφώνων ενημερώνεται μόνη της"
 }

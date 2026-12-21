@@ -6036,5 +6036,13 @@
   "The cable's mic side is off in Windows": "केबल का माइक वाला हिस्सा Windows में बंद है",
   "Cable off": "केबल बंद है",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "FFmpeg लाने के लिए {drive} पर पर्याप्त खाली जगह नहीं है। {mb} MB खाली करें और फिर से कोशिश करें।",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows की आवाज़ ने इस पीसी पर Onion Board का माइक वाला हिस्सा कभी शुरू नहीं किया, कई बार कोशिश करने के बाद भी, इसलिए फिर से कोशिश करने से शायद ही कोई फ़र्क पड़ता है। इसकी जगह वर्चुअल केबल इस्तेमाल करें: इसे अपने गेम और वॉइस चैट में माइक के रूप में चुनें। आपकी आवाज़ भी इसी से जाती है।"
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows की आवाज़ ने इस पीसी पर Onion Board का माइक वाला हिस्सा कभी शुरू नहीं किया, कई बार कोशिश करने के बाद भी, इसलिए फिर से कोशिश करने से शायद ही कोई फ़र्क पड़ता है। इसकी जगह वर्चुअल केबल इस्तेमाल करें: इसे अपने गेम और वॉइस चैट में माइक के रूप में चुनें। आपकी आवाज़ भी इसी से जाती है।",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Windows में जो माइक आप लगाते या चालू करते हैं, वह अपने-आप दिखता है, और जिसे बंद करते हैं, वह लिस्ट से हट जाता है।",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "एक नई हॉटकी आपके साउंड रोकती है और अगला की सूची खाली करती है, पर रेडियो और आपकी आवाज़ें चालू रहती हैं।",
+  "Clearer set-up": "ज़्यादा साफ़ सेटअप",
+  "Speak in English": "अंग्रेज़ी में बोलें",
+  "Speak in English, and fewer set-up snags": "अंग्रेज़ी में बोलें, और सेटअप में कम दिक्कतें",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“इस भाषा में बोलें” अब फ़्रेंच, स्पैनिश या किसी दूसरी भाषा में कही आपकी बात को दूसरों के लिए अंग्रेज़ी में बदल सकता है।",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "सेटअप टैब बताता है जब वर्चुअल केबल का माइक वाला हिस्सा Windows में बंद हो, और Pocket TTS अब तब भी इंस्टॉल होता है जब आपके Windows नाम में é जैसे अक्षर हों।",
+  "Your mic list keeps up": "आपकी माइक लिस्ट अपडेट रहती है"
 }

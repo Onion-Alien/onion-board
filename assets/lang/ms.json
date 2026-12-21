@@ -5919,5 +5919,13 @@
   "The cable's mic side is off in Windows": "Bahagian mikrofon kabel dimatikan dalam Windows",
   "Cable off": "Kabel dimatikan",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Ruang kosong pada {drive} tidak cukup untuk mendapatkan FFmpeg. Kosongkan {mb} MB dan cuba lagi.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Bunyi Windows tidak pernah memulakan bahagian mikrofon Onion Board pada PC ini, walaupun selepas beberapa cubaan, jadi mencuba lagi jarang membantu. Gunakan kabel maya sebagai ganti: pilihnya sebagai mikrofon dalam permainan dan sembang suara. Suara anda juga melaluinya."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Bunyi Windows tidak pernah memulakan bahagian mikrofon Onion Board pada PC ini, walaupun selepas beberapa cubaan, jadi mencuba lagi jarang membantu. Gunakan kabel maya sebagai ganti: pilihnya sebagai mikrofon dalam permainan dan sembang suara. Suara anda juga melaluinya.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Mik yang anda pasang atau hidupkan dalam Windows muncul dengan sendirinya, dan mik yang anda matikan hilang dari senarai.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Hotkey baharu menghentikan bunyi anda dan mengosongkan Seterusnya, tetapi radio dan suara anda kekal hidup.",
+  "Clearer set-up": "Persediaan lebih jelas",
+  "Speak in English": "Bercakap dalam bahasa Inggeris",
+  "Speak in English, and fewer set-up snags": "Bercakap dalam bahasa Inggeris, dan kurang masalah persediaan",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“Bercakap dalam” kini boleh menukar apa yang anda katakan dalam bahasa Perancis, Sepanyol atau bahasa lain kepada bahasa Inggeris untuk orang lain.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Tab Persediaan memberitahu apabila bahagian mik kabel maya dimatikan dalam Windows, dan Pocket TTS kini boleh dipasang walaupun nama Windows anda ada huruf seperti é.",
+  "Your mic list keeps up": "Senarai mik anda sentiasa terkini"
 }

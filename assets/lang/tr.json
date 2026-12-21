@@ -6036,5 +6036,13 @@
   "The cable's mic side is off in Windows": "Kablonun mikrofon tarafı Windows'ta kapalı",
   "Cable off": "Kablo kapalı",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} üzerinde FFmpeg'i indirmek için yeterli boş alan yok. {mb} MB yer aç ve tekrar dene.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows'un sesi bu bilgisayarda Onion Board'un mikrofon parçasını birkaç denemeden sonra bile hiç başlatmadı, bu yüzden tekrar denemek nadiren işe yarar. Bunun yerine sanal kabloyu kullan: oyunlarında ve sesli sohbette onu mikrofon olarak seç. Sesin de onun üzerinden gider."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows'un sesi bu bilgisayarda Onion Board'un mikrofon parçasını birkaç denemeden sonra bile hiç başlatmadı, bu yüzden tekrar denemek nadiren işe yarar. Bunun yerine sanal kabloyu kullan: oyunlarında ve sesli sohbette onu mikrofon olarak seç. Sesin de onun üzerinden gider.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Windows'ta taktığınız veya açtığınız mikrofon kendiliğinden görünür, kapattığınız ise listeden çıkar.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Yeni bir kısayol tuşu seslerinizi durdurur ve “Sıradaki” listesini boşaltır; radyo ve ses filtreleriniz açık kalır.",
+  "Clearer set-up": "Daha net kurulum",
+  "Speak in English": "İngilizce konuşma",
+  "Speak in English, and fewer set-up snags": "İngilizce konuşma ve daha az kurulum sorunu",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“Konuşma dili” artık Fransızca, İspanyolca veya başka bir dilde söylediklerinizi diğerleri için İngilizceye çevirebiliyor.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Kurulum sekmesi, sanal kablonun mikrofon tarafı Windows'ta kapalıyken bunu söyler ve Windows adınızda é gibi harfler olsa da Pocket TTS kurulur.",
+  "Your mic list keeps up": "Mikrofon listeniz hep güncel"
 }

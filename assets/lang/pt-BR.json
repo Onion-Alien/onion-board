@@ -6036,5 +6036,13 @@
   "The cable's mic side is off in Windows": "O lado de microfone do cabo está desativado no Windows",
   "Cable off": "Cabo desligado",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Não há espaço livre suficiente em {drive} para baixar o FFmpeg. Libere {mb} MB e tente de novo.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "O som do Windows nunca iniciou a parte do microfone do Onion Board neste PC, nem depois de várias tentativas, então tentar de novo raramente ajuda. Use o cabo virtual em vez disso: escolha-o como microfone nos jogos e no chat de voz. Sua voz também passa por ele."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "O som do Windows nunca iniciou a parte do microfone do Onion Board neste PC, nem depois de várias tentativas, então tentar de novo raramente ajuda. Use o cabo virtual em vez disso: escolha-o como microfone nos jogos e no chat de voz. Sua voz também passa por ele.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Um mic que você conecta ou ativa no Windows aparece sozinho, e um que você desativa sai da lista.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Um novo atalho interrompe seus sons e esvazia o A seguir, mas deixa o rádio e suas vozes ligados.",
+  "Clearer set-up": "Configuração mais clara",
+  "Speak in English": "Falar em inglês",
+  "Speak in English, and fewer set-up snags": "Falar em inglês e menos problemas na configuração",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "O “Falar em” agora transforma o que você diz em francês, espanhol ou outro idioma em inglês para os outros.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "A aba Configurar avisa quando o lado de microfone do cabo virtual está desativado no Windows, e o Pocket TTS instala mesmo quando seu nome no Windows tem letras como é.",
+  "Your mic list keeps up": "Sua lista de mics sempre em dia"
 }

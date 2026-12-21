@@ -5919,5 +5919,13 @@
   "The cable's mic side is off in Windows": "ケーブルのマイク側が Windows でオフになっています",
   "Cable off": "ケーブルオフ",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} の空き容量が足りないため FFmpeg を取得できません。{mb} MB 空けてからもう一度お試しください。",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "この PC では、何度試しても Windows のサウンドが Onion Board のマイク部分を一度も起動していないため、もう一度試してもほとんど変わりません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。"
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "この PC では、何度試しても Windows のサウンドが Onion Board のマイク部分を一度も起動していないため、もう一度試してもほとんど変わりません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Windows で接続またはオンにしたマイクは自動で表示され、オフにしたマイクは一覧から消えます。",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "新しいホットキーで、サウンドを停止して「次に再生」を空にできます。ラジオとボイスはそのまま続きます。",
+  "Clearer set-up": "わかりやすいセットアップ",
+  "Speak in English": "英語で話す",
+  "Speak in English, and fewer set-up snags": "英語で話せるように、セットアップのつまずきも減りました",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "「話す言語」で、フランス語やスペイン語などほかの言語で話した内容を、相手向けに英語に変換できるようになりました。",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "仮想ケーブルのマイク側が Windows でオフになっていると、セットアップタブに表示されます。また、Windows のユーザー名に é などの文字があっても Pocket TTS をインストールできます。",
+  "Your mic list keeps up": "マイク一覧がすぐ反映"
 }

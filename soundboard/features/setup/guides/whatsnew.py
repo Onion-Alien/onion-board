@@ -36,6 +36,20 @@ def recent() -> tuple[Note, ...]:
     release (tests/core/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.15.1", _("Speak in English, and fewer set-up snags"), (
+            ("voice", _("Speak in English"),
+             _("Speak in can now turn what you say in French, Spanish or another language into "
+               "English for the others.")),
+            ("play", _("Stop all sounds"),
+             _("A new hotkey stops your sounds and empties Up next, and leaves the radio and "
+               "your voices on.")),
+            ("voice", _("Your mic list keeps up"),
+             _("A mic you plug in or switch on in Windows shows up by itself, and one you "
+               "switch off leaves the list.")),
+            ("check", _("Clearer set-up"),
+             _("The Setup tab says when the virtual cable's mic side is off in Windows, and "
+               "Pocket TTS installs when your Windows name has letters like é.")),
+        )),
         Note("2.15.0", _("Autoplay, and new ways to edit sounds"), (
             ("play", _("Autoplay"),
              _("Let your sounds play by themselves: shuffled, on a schedule or after an event. "

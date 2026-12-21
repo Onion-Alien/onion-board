@@ -6036,5 +6036,13 @@
   "The cable's mic side is off in Windows": "Kaapelin mikrofonipuoli on pois päältä Windowsissa",
   "Cable off": "Kaapeli pois",
   "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Asemalla {drive} ei ole tarpeeksi tilaa FFmpegille. Vapauta {mb} Mt ja yritä uudelleen.",
-  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windowsin ääni ei ole koskaan käynnistänyt Onion Boardin mikkiosaa tällä PC:llä, ei edes usean yrityksen jälkeen, joten uusi yritys auttaa harvoin. Käytä sen sijaan virtuaalikaapelia: valitse se mikiksi peleissä ja puhechatissa. Äänesi kulkee myös sen kautta."
+  "Windows' sound has never started Onion Board's mic part on this PC, even after several tries, so trying again rarely helps. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windowsin ääni ei ole koskaan käynnistänyt Onion Boardin mikkiosaa tällä PC:llä, ei edes usean yrityksen jälkeen, joten uusi yritys auttaa harvoin. Käytä sen sijaan virtuaalikaapelia: valitse se mikiksi peleissä ja puhechatissa. Äänesi kulkee myös sen kautta.",
+  "A mic you plug in or switch on in Windows shows up by itself, and one you switch off leaves the list.": "Mikki, jonka kytket tai otat käyttöön Windowsissa, tulee listaan itsestään, ja pois päältä kytketty poistuu listalta.",
+  "A new hotkey stops your sounds and empties Up next, and leaves the radio and your voices on.": "Uusi pikanäppäin pysäyttää äänesi ja tyhjentää Seuraavana-jonon, mutta radio ja puheäänesi jatkuvat.",
+  "Clearer set-up": "Selkeämpi käyttöönotto",
+  "Speak in English": "Puhu englanniksi",
+  "Speak in English, and fewer set-up snags": "Puhu englanniksi, ja vähemmän käyttöönoton kompastuksia",
+  "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“Puhu kielellä” voi nyt kääntää muille englanniksi sen, mitä sanot ranskaksi, espanjaksi tai muulla kielellä.",
+  "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Käyttöönotto-välilehti kertoo, kun virtuaalikaapelin mikrofonipuoli on pois päältä Windowsissa, ja Pocket TTS asentuu, vaikka Windows-nimessäsi olisi kirjaimia kuten é.",
+  "Your mic list keeps up": "Mikkilista pysyy ajan tasalla"
 }
