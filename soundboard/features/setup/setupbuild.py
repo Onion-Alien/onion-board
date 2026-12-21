@@ -429,6 +429,13 @@ class SetupPageBuild:
         mw.btn_rescan.clicked.connect(lambda: mw.devctl.rescan_with_feedback(mw.btn_rescan))
         icons.set_icon(mw.btn_rescan, "reload")
         mw.mic_ways.addWidget(mw.btn_rescan)   # with the other ways, not a row of its own
+        # the cable's mic end switched off in Windows: where to switch it back on
+        mw.btn_cablemic = QPushButton(_("Open Sound settings"))
+        mw.btn_cablemic.setObjectName("primary")
+        icons.set_icon(mw.btn_cablemic, "settings", "on_accent")
+        mw.btn_cablemic.clicked.connect(mw.micctl.open_recording_tab)
+        mw.btn_cablemic.hide()
+        mw.mic_ways.addWidget(mw.btn_cablemic)
         # what's being sent and any trouble with it (a cable on the wrong rate, a device
         # that won't open), with the cable's one fix
         mw.setup_hint = hint_label("")

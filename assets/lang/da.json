@@ -6030,5 +6030,8 @@
   "Everything (sounds + settings)…": "Alt (lyde + indstillinger)…",
   "From another soundboard": "Fra en anden soundboard",
   "This category…": "Denne kategori…",
-  "“{name}” is on. Click it again to stop translating.": "\"{name}\" er slået til. Klik igen for at stoppe med at oversætte."
+  "“{name}” is on. Click it again to stop translating.": "\"{name}\" er slået til. Klik igen for at stoppe med at oversætte.",
+  "Open Sound settings": "Åbn Lydindstillinger",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "De andre hører ingenting: <b>{device}</b>, mikrofonen du valgte i Discord eller dit spil, er slået fra. Klik på <b>Åbn Lydindstillinger</b>, og højreklik den så på fanen <b>Optagelse</b> → <b>Aktivér</b>.",
+  "The cable's mic side is off in Windows": "Kablets mikrofonside er slået fra i Windows"
 }

@@ -5913,5 +5913,8 @@
   "Everything (sounds + settings)…": "Semua (bunyi + tetapan)…",
   "From another soundboard": "Dari soundboard lain",
   "This category…": "Kategori ini…",
-  "“{name}” is on. Click it again to stop translating.": "“{name}” sedang hidup. Klik sekali lagi untuk berhenti menterjemah."
+  "“{name}” is on. Click it again to stop translating.": "“{name}” sedang hidup. Klik sekali lagi untuk berhenti menterjemah.",
+  "Open Sound settings": "Buka Sound settings",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Orang lain tidak mendengar apa-apa: <b>{device}</b>, mikrofon yang anda pilih dalam Discord atau permainan, dimatikan. Klik <b>Buka Sound settings</b>, kemudian dalam tab <b>Recording</b> klik kanan padanya → <b>Enable</b>.",
+  "The cable's mic side is off in Windows": "Bahagian mikrofon kabel dimatikan dalam Windows"
 }

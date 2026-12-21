@@ -6498,5 +6498,8 @@
   "Everything (sounds + settings)…": "كل شيء (الأصوات + الإعدادات)…",
   "From another soundboard": "من لوحة أصوات أخرى",
   "This category…": "هذه الفئة…",
-  "“{name}” is on. Click it again to stop translating.": "«{name}» مُشغّلة. انقر عليها مرة أخرى لإيقاف الترجمة."
+  "“{name}” is on. Click it again to stop translating.": "«{name}» مُشغّلة. انقر عليها مرة أخرى لإيقاف الترجمة.",
+  "Open Sound settings": "افتح إعدادات الصوت",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "لا يسمعك أحد: <b>{device}</b>، الميكروفون الذي اخترته في Discord أو لعبتك، متوقف. انقر <b>افتح إعدادات الصوت</b>، ثم في تبويب <b>Recording</b> انقر عليه بالزر الأيمن → <b>Enable</b>.",
+  "The cable's mic side is off in Windows": "جانب الميكروفون في الكابل متوقف في Windows"
 }

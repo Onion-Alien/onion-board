@@ -6147,5 +6147,8 @@
   "Everything (sounds + settings)…": "Wszystko (dźwięki + ustawienia)…",
   "From another soundboard": "Z innego soundboardu",
   "This category…": "Tę kategorię…",
-  "“{name}” is on. Click it again to stop translating.": "„{name}” jest włączony. Kliknij ponownie, aby wyłączyć tłumaczenie."
+  "“{name}” is on. Click it again to stop translating.": "„{name}” jest włączony. Kliknij ponownie, aby wyłączyć tłumaczenie.",
+  "Open Sound settings": "Otwórz ustawienia dźwięku",
+  "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Inni nic nie słyszą: <b>{device}</b>, mikrofon wybrany w Discordzie lub grze, jest wyłączony. Kliknij <b>Otwórz ustawienia dźwięku</b>, potem na karcie <b>Nagrywanie</b> prawy klik na nim → <b>Włącz</b>.",
+  "The cable's mic side is off in Windows": "Strona mikrofonu kabla jest wyłączona w Windows"
 }

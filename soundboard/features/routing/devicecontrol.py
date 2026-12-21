@@ -80,6 +80,11 @@ class DeviceControl(Controller):
         self._gone_n = 0   # checks in a row that found the failing device unplugged
         self._cable_fixing = False   # Windows is being moved off the cable (_fix_cable_default)
         self._cable_gave_up = False   # ...and it didn't work: not tried again this run
+        # on the cable: (the device sent to, its mic end's name while Windows has that end
+        # switched off, else None), as _cable_mic_tick last found
+        self._cable_mic: tuple[str, str | None] | None = None
+        self._cable_mic_at = 0.0   # when it was last asked
+        self._cable_mic_asking = False
 
     def refresh_devices(self) -> str:
         """Re-scan the sound devices and reopen the streams. Returns a short result
@@ -440,6 +445,52 @@ class DeviceControl(Controller):
         self._default_at = now
         self._default_asking = True
         self._default_poll.run(self._ask_default)
+
+    def cable_mic_off(self, dev: str | None) -> str | None:
+        """The mic end of the cable `dev` (the one picked in Discord) while Windows has it
+        switched off, as the last _cable_mic_tick found; None when it's on or not known."""
+        found = self._cable_mic
+        return found[1] if found is not None and dev and found[0] == dev else None
+
+    def _cable_mic_tick(self):
+        """On the default output's timer: sending into a virtual cable, is its mic end
+        switched off in Windows? Then the call hears nothing while the sounds go in fine,
+        and nothing else notices (the engine's list is read once, and the cable's playing
+        end keeps working). Asked on the default output's thread, at its pace; a change
+        redraws the status."""
+        mw = self.mw
+        dev = mw.routectl._main_name() if mw.cfg.route == "cable" else None
+        if not dev or not eng.is_virtual(dev):
+            if self._cable_mic is not None:
+                self._cable_mic = None
+                mw.statusctl._update_status()
+            return
+        now = time.monotonic()
+        if self._cable_mic_asking or (not mw._ui_live
+                                      and now - self._cable_mic_at < DEFAULT_POLL_IDLE_S):
+            return
+        self._cable_mic_at = now
+        self._cable_mic_asking = True
+
+        def ask():
+            try:
+                off = directmic.cable_mic_off(dev)
+            except Exception:  # noqa: BLE001 - only a hint: never let the poll's thread die
+                log.debug("asking Windows about the cable's mic end failed", exc_info=True)
+                off = None
+            busy.emit(mw.device_step, lambda: self._cable_mic_found(dev, off))
+        self._default_poll.run(ask)
+
+    def _cable_mic_found(self, dev: str, off: str | None):
+        """_cable_mic_tick's answer (UI thread)."""
+        mw = self.mw
+        self._cable_mic_asking = False
+        was = self.cable_mic_off(dev)
+        self._cable_mic = (dev, off)
+        if off != was:
+            if off:
+                log.info("the cable's mic end %r is switched off in Windows", off)
+            mw.statusctl._update_status()
 
     def _ask_default(self):
         mw = self.mw
