@@ -137,3 +137,81 @@ def test_snappy_round_trip():
     # literal "abcd" then a copy of 8 bytes at offset 4 (overlapping): "abcdabcdabcd"
     packed = bytes([12, 3 << 2]) + b"abcd" + bytes([((8 - 4) << 2) | 1, 4])
     assert dc.unsnappy(packed) == b"abcdabcdabcd"
+
+
+def _old_unsnappy(b: bytes) -> bytes:
+    """The plain copy-by-copy reader, to check the one-buffer one against."""
+    n, i = dc._varint(b, 0)
+    out = bytearray()
+    while i < len(b):
+        tag, i = b[i], i + 1
+        if tag & 3 == 0:
+            ln = tag >> 2
+            if ln >= 60:
+                ln, i = int.from_bytes(b[i:i + ln - 59], "little"), i + ln - 59
+            out += b[i:i + ln + 1]
+            i += ln + 1
+            continue
+        if tag & 3 == 1:
+            ln, off, i = ((tag >> 2) & 7) + 4, ((tag >> 5) << 8) | b[i], i + 1
+        else:
+            ln, off, i = (tag >> 2) + 1, int.from_bytes(b[i:i + 2], "little"), i + 2
+        for _ in range(ln):
+            out.append(out[-off])
+    assert len(out) == n
+    return bytes(out)
+
+
+def _varint_bytes(n: int) -> bytes:
+    out = bytearray()
+    while n >= 0x80:
+        out.append(n & 0x7F | 0x80)
+        n >>= 7
+    return bytes(out + bytes([n]))
+
+
+def test_snappy_copies_of_every_kind_match_byte_by_byte():
+    """Long literals (a length in the next bytes), copies far back and overlapping
+    ones of every stride: what a real table block holds."""
+    import random
+    rnd = random.Random(7)
+    body, size = bytearray(), 0
+    for _ in range(400):
+        if size < 70 or rnd.random() < 0.3:
+            lit = bytes(rnd.randrange(256) for _ in range(rnd.choice((3, 59, 61, 300))))
+            ln = len(lit) - 1
+            head = bytes([ln << 2]) if ln < 60 else bytes([61 << 2]) + ln.to_bytes(2, "little")
+            body += head + lit
+            size += len(lit)
+        else:
+            ln, off = rnd.randrange(1, 65), rnd.choice((1, 2, 3, 7, 64, rnd.randrange(1, size)))
+            body += bytes([(ln - 1) << 2 | 2]) + off.to_bytes(2, "little")
+            size += ln
+    packed = _varint_bytes(size) + bytes(body)
+    assert dc.unsnappy(packed) == _old_unsnappy(packed)
+
+
+def test_broken_snappy_is_refused_not_grown():
+    import pytest
+    with pytest.raises(ValueError):   # a length no data this short can hold
+        dc.unsnappy(_varint_bytes(1 << 40) + b"\x00a")
+    with pytest.raises(ValueError):   # a literal running past the end
+        dc.unsnappy(bytes([12, 9 << 2]) + b"abcd")
+    with pytest.raises(ValueError):   # a copy from before the start
+        dc.unsnappy(bytes([12, 0]) + b"a" + bytes([((8 - 4) << 2) | 1, 4]))
+
+
+def test_a_table_read_once_is_not_read_again(monkeypatch):
+    """Each check read every table again, only to find it parsed before: a few MB
+    each time, on a PC that was already short of memory."""
+    f = folder() / "000005.ldb"
+    f.write_bytes(b"not a table" * 1000)
+    reads = []
+    real = type(f).read_bytes
+
+    def counted(self):
+        reads.append(self.name)
+        return real(self)
+    monkeypatch.setattr(type(f), "read_bytes", counted)
+    assert dc.read() == [] and dc.read() == []
+    assert reads == ["000005.ldb"]

@@ -747,3 +747,42 @@ def test_a_hang_event_without_its_time_or_kind_still_counts():
     assert exitwatch.hang_attrs({"alive": 100.0}, ev) == {}
     assert exitwatch.hang_attrs({}, [{**ev[0], "at": 50.0}]) == {}
     assert exitwatch.hang_attrs({"alive": 100.0}, []) == {}
+
+
+def test_a_hang_logged_while_closing_says_how_long_the_quit_ran_and_who_asked(
+        app_dir, monkeypatch):
+    """Every 2.15.0 not-responding exit was mid-quit, a second or so after the last
+    check-in: Windows ended the quit. How long the quit had run, and whether Task
+    Manager's End task asked for it, tell a slow quit from a hung one."""
+    events = exitwatch.parse_events(
+        _hang_event("Top level window is idle", "2026-01-02T03:04:05.1234567Z"), 0x1F40)
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: events)
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    w = exitwatch.start(app_dir)
+    exitwatch.task_manager()
+    exitwatch.quitting()
+    state, native = exitwatch.read_last(app_dir)
+    w._stop.set()
+    event_at = 1767323045.0
+    state.update(pid=0x1F40, started=event_at - 400, alive=event_at - 1,
+                 quit_at=event_at - 3)
+    event, path = exitwatch.check_last(app_dir, state, native, {"name": "unclean_exit"})
+    attrs = event["attrs"]
+    assert attrs["why"] == "not-responding" and attrs["closing"] == "yes"
+    assert attrs["closed_by"] == "task-manager"
+    assert attrs["closing_s"] == 3 and attrs["silent_s"] == 1
+    assert "Task Manager" in path.read_text(encoding="utf-8")
+
+
+def test_a_hang_logged_after_windows_asked_the_app_to_close_is_windows_ending_it(
+        app_dir, monkeypatch):
+    """A log-off, restart or installer asks first (the window answered, so it wasn't
+    hung), then ends a quit that runs past its wait, which Windows can log as an
+    Application Hang: like the same end with no hang logged, not the app's problem."""
+    events = [{"kind": "not-responding", "code": "", "module": "", "offset": "",
+               "hang_type": "top-level-window-is-idle", "at": 200.0}]
+    state = {"quitting": True, "closed_by_windows": True, "alive": 199, "quit_at": 197}
+    assert exitwatch.diagnose(state, "", events, 0) == ("windows-closed", "")
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: events)
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    assert exitwatch.check_last(app_dir, state, "", {"name": "unclean_exit"}) == (None, None)
