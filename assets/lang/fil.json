@@ -6034,5 +6034,6 @@
   "Open Sound settings": "Buksan ang Sound settings",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Walang naririnig ang iba: naka-off ang <b>{device}</b>, ang mic na pinili mo sa Discord o sa game mo. I-click ang <b>Buksan ang Sound settings</b>, tapos sa <b>Recording</b> tab i-right-click ito → <b>Enable</b>.",
   "The cable's mic side is off in Windows": "Naka-off sa Windows ang mic side ng cable",
-  "Cable off": "Naka-off ang cable"
+  "Cable off": "Naka-off ang cable",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Kulang ang libreng space sa {drive} para makuha ang FFmpeg. Magbakante ng {mb} MB at subukan ulit."
 }

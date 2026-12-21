@@ -6034,5 +6034,6 @@
   "Open Sound settings": "Apri impostazioni Audio",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Gli altri non sentono niente: <b>{device}</b>, il microfono scelto in Discord o nel gioco, è disattivato. Clicca <b>Apri impostazioni Audio</b>, poi nella scheda <b>Registrazione</b> clic destro su di esso → <b>Attiva</b>.",
   "The cable's mic side is off in Windows": "Il lato microfono del cavo è disattivato in Windows",
-  "Cable off": "Cavo spento"
+  "Cable off": "Cavo spento",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Non c'è abbastanza spazio libero su {drive} per scaricare FFmpeg. Libera {mb} MB e riprova."
 }

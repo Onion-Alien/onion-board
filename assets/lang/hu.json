@@ -6034,5 +6034,6 @@
   "Open Sound settings": "Hangbeállítások megnyitása",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "A többiek semmit sem hallanak: a <b>{device}</b>, amit a Discordban vagy a játékban választottál mikrofonnak, ki van kapcsolva. Kattints a <b>Hangbeállítások megnyitása</b> gombra, aztán a <b>Felvétel</b> fülön jobb klikk rajta → <b>Engedélyezés</b>.",
   "The cable's mic side is off in Windows": "A kábel mikrofonoldala ki van kapcsolva a Windowsban",
-  "Cable off": "Kábel kikapcsolva"
+  "Cable off": "Kábel kikapcsolva",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Nincs elég szabad hely a(z) {drive} meghajtón az FFmpeg letöltéséhez. Szabadíts fel {mb} MB-ot, és próbáld újra."
 }

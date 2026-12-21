@@ -6034,5 +6034,6 @@
   "Open Sound settings": "Sound-Einstellungen öffnen",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Die anderen hören nichts: <b>{device}</b>, das Mikro, das du in Discord oder im Spiel gewählt hast, ist aus. Klick auf <b>Sound-Einstellungen öffnen</b>, dann im Tab <b>Aufnahme</b> Rechtsklick darauf → <b>Aktivieren</b>.",
   "The cable's mic side is off in Windows": "Die Mikro-Seite des Kabels ist in Windows aus",
-  "Cable off": "Kabel aus"
+  "Cable off": "Kabel aus",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Nicht genug freier Speicher auf {drive}, um FFmpeg zu holen. Mach {mb} MB frei und versuch es noch mal."
 }

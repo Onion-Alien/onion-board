@@ -5917,5 +5917,6 @@
   "Open Sound settings": "サウンド設定を開く",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "相手には何も聞こえていません: Discord やゲームで選んだマイク <b>{device}</b> がオフです。<b>サウンド設定を開く</b> をクリックし、<b>録音</b> タブでそれを右クリック → <b>有効</b>。",
   "The cable's mic side is off in Windows": "ケーブルのマイク側が Windows でオフになっています",
-  "Cable off": "ケーブルオフ"
+  "Cable off": "ケーブルオフ",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} の空き容量が足りないため FFmpeg を取得できません。{mb} MB 空けてからもう一度お試しください。"
 }

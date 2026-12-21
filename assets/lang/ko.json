@@ -5917,5 +5917,6 @@
   "Open Sound settings": "소리 설정 열기",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "다른 사람에게 아무것도 안 들립니다: Discord나 게임에서 고른 마이크 <b>{device}</b>가 꺼져 있습니다. <b>소리 설정 열기</b>를 누르고 <b>녹음</b> 탭에서 우클릭 → <b>사용</b>.",
   "The cable's mic side is off in Windows": "케이블의 마이크 쪽이 Windows에서 꺼져 있습니다",
-  "Cable off": "케이블 꺼짐"
+  "Cable off": "케이블 꺼짐",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive}에 FFmpeg를 받을 공간이 부족해요. {mb}MB를 비우고 다시 시도하세요."
 }

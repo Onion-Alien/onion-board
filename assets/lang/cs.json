@@ -6151,5 +6151,6 @@
   "Open Sound settings": "Otevřít nastavení zvuku",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Ostatní nic neslyší: <b>{device}</b>, mikrofon, který máš v Discordu nebo ve hře, je vypnutý. Klikni na <b>Otevřít nastavení zvuku</b>, pak na kartě <b>Záznam</b> na něj klikni pravým → <b>Povolit</b>.",
   "The cable's mic side is off in Windows": "Mikrofonní strana kabelu je ve Windows vypnutá",
-  "Cable off": "Kabel vypnutý"
+  "Cable off": "Kabel vypnutý",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Na {drive} není dost volného místa pro FFmpeg. Uvolni {mb} MB a zkus to znovu."
 }

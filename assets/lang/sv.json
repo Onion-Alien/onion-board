@@ -6034,5 +6034,6 @@
   "Open Sound settings": "Öppna Ljudinställningar",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "De andra hör ingenting: <b>{device}</b>, mikrofonen du valde i Discord eller spelet, är av. Klicka på <b>Öppna Ljudinställningar</b> och högerklicka på den på fliken <b>Inspelning</b> → <b>Aktivera</b>.",
   "The cable's mic side is off in Windows": "Kabelns mikrofonsida är av i Windows",
-  "Cable off": "Kabel av"
+  "Cable off": "Kabel av",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "Det finns inte tillräckligt med ledigt utrymme på {drive} för att hämta FFmpeg. Frigör {mb} MB och försök igen."
 }

@@ -5917,5 +5917,6 @@
   "Open Sound settings": "打开声音设置",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "别人什么也听不到：你在 Discord 或游戏里选的麦克风 <b>{device}</b> 已关闭。点击 <b>打开声音设置</b>，然后在 <b>录制</b> 选项卡里右键它 → <b>启用</b>。",
   "The cable's mic side is off in Windows": "线缆的麦克风端在 Windows 里被关闭了",
-  "Cable off": "音频线已关"
+  "Cable off": "音频线已关",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "{drive} 的可用空间不足，无法获取 FFmpeg。请腾出 {mb} MB 后重试。"
 }

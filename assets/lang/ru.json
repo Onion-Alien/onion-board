@@ -6151,5 +6151,6 @@
   "Open Sound settings": "Открыть настройки звука",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Тебя никто не слышит: <b>{device}</b>, микрофон, выбранный в Discord или игре, выключен. Нажми <b>Открыть настройки звука</b>, затем на вкладке <b>Запись</b> ПКМ по нему → <b>Включить</b>.",
   "The cable's mic side is off in Windows": "Микрофонная сторона кабеля выключена в Windows",
-  "Cable off": "Кабель выкл."
+  "Cable off": "Кабель выкл.",
+  "Not enough free space on {drive} to get FFmpeg. Free up {mb} MB and try again.": "На {drive} не хватает места, чтобы скачать FFmpeg. Освободи {mb} МБ и попробуй снова."
 }
