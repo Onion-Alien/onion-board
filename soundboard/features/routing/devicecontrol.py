@@ -86,7 +86,7 @@ class DeviceControl(Controller):
         # on the cable: (the device sent to, its mic end's name while Windows has that end
         # switched off, else None), as _cable_mic_tick last found
         self._cable_mic: tuple[str, str | None] | None = None
-        self._cable_mic_at = 0.0   # when it was last asked
+        self._cable_mic_stale = False   # Windows' recording devices changed since
         self._cable_mic_asking = False
         self._inputs_watch = None   # Windows' recording devices (appaudio.EndpointWatch)
         self._inputs_due = 0.0   # ...written: looked at from then (0: nothing to look at)
@@ -466,6 +466,7 @@ class DeviceControl(Controller):
         now = time.monotonic()
         if self._inputs_watch.changed():
             self._inputs_due = now + INPUTS_SETTLE_S
+            self._cable_mic_stale = True   # (one switched off or on: _cable_mic_tick)
         if not self._inputs_due or now < self._inputs_due:
             return
         if not mw.engine.devices.claim():
@@ -517,8 +518,10 @@ class DeviceControl(Controller):
         """On the default output's timer: sending into a virtual cable, is its mic end
         switched off in Windows? Then the call hears nothing while the sounds go in fine,
         and nothing else notices (the engine's list is read once, and the cable's playing
-        end keeps working). Asked on the default output's thread, at its pace; a change
-        redraws the status."""
+        end keeps working). Asked once for each cable picked, then again only when
+        Windows' recording devices change (_inputs_tick's watch says so: nothing is asked
+        while nothing changes), on the default output's thread; a change redraws the
+        status."""
         mw = self.mw
         dev = mw.routectl._main_name() if mw.cfg.route == "cable" else None
         if not dev or not eng.is_virtual(dev):
@@ -526,11 +529,10 @@ class DeviceControl(Controller):
                 self._cable_mic = None
                 mw.statusctl._update_status()
             return
-        now = time.monotonic()
-        if self._cable_mic_asking or (not mw._ui_live
-                                      and now - self._cable_mic_at < DEFAULT_POLL_IDLE_S):
+        known = self._cable_mic is not None and self._cable_mic[0] == dev
+        if self._cable_mic_asking or (known and not self._cable_mic_stale):
             return
-        self._cable_mic_at = now
+        self._cable_mic_stale = False
         self._cable_mic_asking = True
 
         def ask():
