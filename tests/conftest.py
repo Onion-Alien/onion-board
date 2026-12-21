@@ -447,6 +447,10 @@ def _no_connection_failure_left_over():
     netconfig = sys.modules.get("soundboard.online.network.netconfig")
     if netconfig is not None:
         netconfig._last_failure = (0.0, "")
+    # ...and YouTube's robot check, remembered for a while (ytsites.robot_passed)
+    ytsites = sys.modules.get("soundboard.online.youtube.ytsites")
+    if ytsites is not None:
+        ytsites.robot_forget()
 
 
 @pytest.fixture(autouse=True)
