@@ -514,6 +514,27 @@ def test_opening_one_output_leaves_the_other_playing(monkeypatch):
     assert queued() == 4800                      # the other output is still untouched
 
 
+def test_an_output_whose_lane_wont_play_isnt_logged_as_opened(monkeypatch, caplog):
+    """A device switched off in Windows' sound settings while in use: PortAudio's old
+    list still has it, so only its native lane fails. Each retry said "opened main
+    output" although nothing played; now only an open that worked says it."""
+    import logging
+    fake_devices(monkeypatch, rate=SR)
+    e = Engine()
+    plays = [False]
+    monkeypatch.setattr(e, "native_follow", lambda key, name: plays[0])
+    caplog.set_level(logging.INFO, logger="engine.playback")
+    opened = lambda: [r for r in caplog.records  # noqa: E731
+                      if r.getMessage().startswith("opened main output")]
+    for _ in range(3):                           # the first try and two retries
+        e.set_main_device("CABLE In 16ch (VB-Audio Virtual Cable)")
+    assert e.main_stream is None and "main" in e.errors
+    assert not opened()
+    plays[0] = True                              # switched on again
+    e.set_main_device("CABLE In 16ch (VB-Audio Virtual Cable)")
+    assert e.main_stream is not None and len(opened()) == 1
+
+
 def test_reopened_output_resumes_sounds_still_playing_on_the_other(monkeypatch):
     e = engine_with("main", "mon")
     v = e.play("a", tone(1.0), 1.0, loop=True)

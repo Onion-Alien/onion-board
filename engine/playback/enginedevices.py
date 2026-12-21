@@ -136,14 +136,15 @@ class EngineDevices:
         if chans < CH:
             raise RuntimeError(_("mono output devices aren't supported"))
         self._out_opened(key, rate)
-        log.info("opened %s output: %s @ %d Hz", key, name, rate)
         # its native lane plays it, on the device itself (enginenative): without it nothing
         # would, so it's shown and retried as a device that won't open, not left silent
+        # (and "opened" only once it did: a retry of a switched-off device said it every try)
         if self.native is not None and not self.native_follow(
                 key, str(sd.query_devices(idx)["name"])):
             raise RuntimeError(_(
                 "That audio device isn't available (unplugged, or another app has it to "
                 "itself)."))
+        log.info("opened %s output: %s @ %d Hz", key, name, rate)
         return LaneOut()
 
     def _new_direct(self, callback, **kw) -> directmic.DirectMicStream:
