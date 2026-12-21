@@ -6033,5 +6033,6 @@
   "“{name}” is on. Click it again to stop translating.": "“{name}” staat aan. Klik nog eens om te stoppen met vertalen.",
   "Open Sound settings": "Geluidsinstellingen openen",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "De anderen horen niets: <b>{device}</b>, de microfoon die je in Discord of je game koos, staat uit. Klik op <b>Geluidsinstellingen openen</b> en klik op het tabblad <b>Opnemen</b> met rechts erop → <b>Inschakelen</b>.",
-  "The cable's mic side is off in Windows": "De microfoonkant van de kabel staat uit in Windows"
+  "The cable's mic side is off in Windows": "De microfoonkant van de kabel staat uit in Windows",
+  "Cable off": "Kabel uit"
 }

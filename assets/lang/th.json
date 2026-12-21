@@ -5916,5 +5916,6 @@
   "“{name}” is on. Click it again to stop translating.": "“{name}” เปิดอยู่ คลิกอีกครั้งเพื่อหยุดแปล",
   "Open Sound settings": "เปิดการตั้งค่าเสียง",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "คนอื่นไม่ได้ยินอะไรเลย: <b>{device}</b> ไมค์ที่คุณเลือกใน Discord หรือเกมปิดอยู่ คลิก <b>เปิดการตั้งค่าเสียง</b> แล้วในแท็บ <b>Recording</b> คลิกขวาที่มัน → <b>Enable</b>",
-  "The cable's mic side is off in Windows": "ฝั่งไมค์ของสายเคเบิลถูกปิดใน Windows"
+  "The cable's mic side is off in Windows": "ฝั่งไมค์ของสายเคเบิลถูกปิดใน Windows",
+  "Cable off": "สายปิดอยู่"
 }

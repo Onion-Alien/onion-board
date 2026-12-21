@@ -6150,5 +6150,6 @@
   "“{name}” is on. Click it again to stop translating.": "„{name}” e pornită. Dă clic din nou ca să oprești traducerea.",
   "Open Sound settings": "Deschide Setările de sunet",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Ceilalți nu aud nimic: <b>{device}</b>, microfonul ales în Discord sau în joc, e oprit. Apasă <b>Deschide Setările de sunet</b>, apoi în fila <b>Înregistrare</b> clic dreapta pe el → <b>Activare</b>.",
-  "The cable's mic side is off in Windows": "Partea de microfon a cablului e oprită în Windows"
+  "The cable's mic side is off in Windows": "Partea de microfon a cablului e oprită în Windows",
+  "Cable off": "Cablu oprit"
 }

@@ -6033,5 +6033,6 @@
   "“{name}” is on. Click it again to stop translating.": "“{name}” açık. Çeviriyi durdurmak için yeniden tıklayın.",
   "Open Sound settings": "Ses ayarlarını aç",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "Diğerleri hiçbir şey duymuyor: Discord'da veya oyunda seçtiğiniz mikrofon <b>{device}</b> kapalı. <b>Ses ayarlarını aç</b>'a tıklayın, sonra <b>Kayıt</b> sekmesinde ona sağ tıklayın → <b>Etkinleştir</b>.",
-  "The cable's mic side is off in Windows": "Kablonun mikrofon tarafı Windows'ta kapalı"
+  "The cable's mic side is off in Windows": "Kablonun mikrofon tarafı Windows'ta kapalı",
+  "Cable off": "Kablo kapalı"
 }

@@ -6033,5 +6033,6 @@
   "“{name}” is on. Click it again to stop translating.": "A(z) „{name}” be van kapcsolva. Kattints rá újra a fordítás leállításához.",
   "Open Sound settings": "Hangbeállítások megnyitása",
   "Others hear nothing: <b>{device}</b>, the mic you picked in Discord or your game, is off. Click <b>Open Sound settings</b>, then on the <b>Recording</b> tab right-click it → <b>Enable</b>.": "A többiek semmit sem hallanak: a <b>{device}</b>, amit a Discordban vagy a játékban választottál mikrofonnak, ki van kapcsolva. Kattints a <b>Hangbeállítások megnyitása</b> gombra, aztán a <b>Felvétel</b> fülön jobb klikk rajta → <b>Engedélyezés</b>.",
-  "The cable's mic side is off in Windows": "A kábel mikrofonoldala ki van kapcsolva a Windowsban"
+  "The cable's mic side is off in Windows": "A kábel mikrofonoldala ki van kapcsolva a Windowsban",
+  "Cable off": "Kábel kikapcsolva"
 }
