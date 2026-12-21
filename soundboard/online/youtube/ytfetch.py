@@ -30,7 +30,9 @@ from soundboard.i18n import _
 from soundboard.online.youtube.ytsites import (BROWSER_HEADERS, Cancelled, DownloadError, FEATURE,
                                                FetchError, IMAGE_EXTS, MAX_BYTES, MYINSTANTS,
                                                PROGRESS_EVERY_S, RETRY_CHECK_AFTER, RETRY_CLIENTS,
-                                               RETRY_PAUSE_S, Result, SwitchedOff, TorBlocked,
+                                               RETRY_PAUSE_S, ROBOT_CHECK, Result, SwitchedOff,
+                                               TorBlocked, robot_forget, robot_passed,
+                                               robot_players,
                                                UPDATE_FEATURE, VIDEO_EXTS, VIDEO_MAX_BYTES,
                                                _TRY_AGAIN, _gate, _lock, _over_tor, _site_name,
                                                temp_folder)
@@ -129,30 +131,39 @@ def download_audio(url: str, dest: Path | None = None,
             return _download_direct(url, dest, progress, direct=True)
         return _over_tor(lambda: _download_direct(url, dest, progress), url)
 
-    extra: dict[str, bool] = {"video": True} if video else {}
+    extra: dict[str, Any] = {"video": True} if video else {}
     if not thumbnail:
         extra["thumbnail"] = False
 
-    def fetch(again: bool = False):
-        more = dict(extra, again=True) if again else extra
+    def fetch(again: tuple[str, ...] = ()):
+        more = dict(extra, again=again) if again else extra
         if direct:
             return _download(url, dest, progress, feature, direct=True, **more)
         return _over_tor(lambda: _download(url, dest, progress, feature, **more), url)
+    # YouTube's robot check was got past lately: straight to the player that did it
+    # (the usual first try would only fail again, seconds later)
+    remembered = _robot_players(feature)
     try:
-        return fetch()
+        return fetch(remembered)
     except FetchError as first:
         e = first
+    if remembered and _worth_another_try(e):
+        robot_forget()   # that player stopped working: the usual second try below
     if _worth_another_try(e):
         # most of these pass by themselves: try once more, YouTube with other players,
         # before the user sees an error (and gives up on the app)
         log.info("%s failed (%s); trying once more", _site_name(url), e)
-        time.sleep(RETRY_PAUSE_S)
+        robot = bool(ROBOT_CHECK.search(f"{getattr(e, 'raw', '')} {e}"))
+        if not robot:   # a pause doesn't get past the robot check: other players do
+            time.sleep(RETRY_PAUSE_S)
         try:
-            done = fetch(again=True)
+            done = fetch(RETRY_CLIENTS)
         except FetchError as second:
             e = second
         else:
             _count_used("dl-retried-ok")
+            if robot and feature == f"{FEATURE}.youtube" and _reusable(direct):
+                robot_passed(_won_with())
             return done
     if (isinstance(e, TorBlocked) or not auto_update or not due(RETRY_CHECK_AFTER)
             or not net.allowed(UPDATE_FEATURE)):
@@ -175,6 +186,29 @@ def _worth_another_try(e: FetchError) -> bool:
     if isinstance(e, TorBlocked) or getattr(e, "proxy", False) or net.mode() == net.TOR:
         return False
     return bool(_TRY_AGAIN.search(f"{getattr(e, 'raw', '')} {e}"))
+
+
+def _robot_players(feature: str) -> tuple[str, ...]:
+    """robot_players() for a YouTube download or look-up, not over Tor (each try there
+    leaves from another address: _over_tor)."""
+    if feature != f"{FEATURE}.youtube" or net.mode() == net.TOR:
+        return ()
+    return robot_players()
+
+
+_won = threading.local()   # the stream the last download on this thread got (_run_once)
+# YouTube's stream addresses name the player that asked for them (`c=`); the players in
+# RETRY_CLIENTS each name is (yt-dlp's INNERTUBE_CLIENTS clientName)
+_PLAYER_NAMES = {"WEB_EMBEDDED_PLAYER": ("web_embedded",), "TVHTML5": ("tv", "tv_downgraded"),
+                 "WEB": ("web_safari",)}
+_PLAYER_IN_URL = re.compile(r"[?&]c=([A-Z0-9_]+)")
+
+
+def _won_with() -> tuple[str, ...]:
+    """The players that just got a download past YouTube's robot check, read from its
+    stream's address; all of RETRY_CLIENTS when it doesn't say (an HLS playlist's)."""
+    m = _PLAYER_IN_URL.search(getattr(_won, "url", ""))
+    return _PLAYER_NAMES.get(m.group(1), RETRY_CLIENTS) if m else RETRY_CLIENTS
 
 
 def _count_used(name: str) -> None:
@@ -203,7 +237,8 @@ def lookup(url: str, direct: bool = False) -> Result:
                       source="link", link=url)
 
     def look():
-        return _check(_extract(url, _opts(feature=feature, direct=direct)))
+        return _check(_extract(url, _opts(feature=feature, direct=direct,
+                                          again=_robot_players(feature))))
     return _as_result(url, look() if direct else _over_tor(look, url))
 
 
@@ -222,7 +257,8 @@ def lookup_all(url: str, direct: bool = False) -> Result | Playlist:
     feature = _gate(url)
     if url.startswith(MYINSTANTS + "/media/sounds/"):
         return lookup(url, direct)
-    opts: dict[str, object] = dict(_opts(feature=feature, direct=direct), playlistend=MAX_LINKS,
+    opts: dict[str, object] = dict(_opts(feature=feature, direct=direct,
+                                         again=_robot_players(feature)), playlistend=MAX_LINKS,
                                    ignoreerrors=True)   # a private or deleted one: left out
     if feature == f"{FEATURE}.youtube":   # YouTube lists each video's name and length;
         opts["extract_flat"] = "in_playlist"   # other sites (SoundCloud) only the link
@@ -407,7 +443,7 @@ def _ydl():
 
 def _download(url, dest, progress, feature: str = FEATURE,
               direct: bool = False, video: bool = False,
-              thumbnail: bool = True, again: bool = False) -> tuple[Path, str]:
+              thumbnail: bool = True, again: tuple[str, ...] = ()) -> tuple[Path, str]:
     with _ydl() as yt_dlp:
         if dest:
             return _run(yt_dlp, url, Path(dest), progress, feature, direct, video, thumbnail,
@@ -691,7 +727,9 @@ def _readable(e: Exception) -> FetchError:
 
 def _opts(dest: Path | None = None, progress=None, thumbnail: bool = False,
           feature: str = FEATURE, direct: bool = False, video: bool = False,
-          again: bool = False) -> dict:
+          again: tuple[str, ...] = ()) -> dict:
+    """yt-dlp's options. `again`: YouTube's players to ask (download_audio's second
+    try, or the ones that got past its robot check lately)."""
     last = [-1.0]
     stalled = ytworker.stall_guard(cap=VIDEO_MAX_BYTES if video else MAX_BYTES)
 
@@ -729,8 +767,14 @@ def _opts(dest: Path | None = None, progress=None, thumbnail: bool = False,
     opts["proxy"] = net.ytdlp_proxy(feature, direct=direct)
     if _windows_certs:
         opts.update(WINDOWS_CERTS)
-    if again:   # download_audio's second try: YouTube's other players
-        opts["extractor_args"] = {"youtube": {"player_client": list(RETRY_CLIENTS)}}
+    if again:   # YouTube's other players (download_audio's second try)
+        opts["extractor_args"] = {"youtube": {"player_client": list(again)}}
+        # the one that gets past YouTube's robot check (web_embedded) has no audio-only
+        # streams, and "best" was its 720p60 video: ~90 MB for a 3.5-minute song, in
+        # 39 pieces one after another (45 s on a home line). A 360p one has the same
+        # sound (AAC) in an eighth of that: one file (18), else HLS (93) in 4 at once
+        opts["format"] = _small_video_fallback(opts["format"])
+        opts["concurrent_fragment_downloads"] = RETRY_FRAGMENTS_AT_ONCE
     if video:
         ff = library._ffmpeg()
         fmt = quality.current.video_format()
@@ -745,6 +789,22 @@ def _opts(dest: Path | None = None, progress=None, thumbnail: bool = False,
         fmt += "/" + quality.current.audio_format()
         opts.update(format=fmt, max_filesize=VIDEO_MAX_BYTES)
     return opts
+
+
+RETRY_FRAGMENTS_AT_ONCE = 4   # an HLS stream's pieces fetched at once (yt-dlp's -N)
+
+
+def _small_video_fallback(fmt: str) -> str:
+    """An audio format choice ("bestaudio/best") whose last resort, a site's best video,
+    is a 360p video (or smaller) first when there is one: the sound is all that's kept.
+    `?`: a stream that doesn't say its height (audio, other sites) still counts."""
+    head, sep, last = fmt.rpartition("/")
+    if not sep or last != "best":
+        return fmt
+    return f"{head}/best[height<=?{SMALL_VIDEO_HEIGHT}]/best"
+
+
+SMALL_VIDEO_HEIGHT = 360
 
 
 def save_video(path: Path, title: str) -> Path | None:
@@ -767,7 +827,7 @@ def save_video(path: Path, title: str) -> Path | None:
 
 def _run(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
          direct: bool = False, video: bool = False, thumbnail: bool = True,
-         again: bool = False) -> tuple[Path, str]:
+         again: tuple[str, ...] = ()) -> tuple[Path, str]:
     args = (yt_dlp, url, dest, progress, feature, direct, video, thumbnail, again)
     try:
         return _run_once(*args)
@@ -779,17 +839,20 @@ def _run(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
 
 def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
               direct: bool = False, video: bool = False, thumbnail: bool = True,
-              again: bool = False) -> tuple[Path, str]:
+              again: tuple[str, ...] = ()) -> tuple[Path, str]:
+    _won.url = ""
     try:
         opts = _opts(dest, progress, thumbnail=thumbnail, feature=feature, direct=direct,
                      video=video, again=again)
         # a playlist's entries left unresolved: one private or deleted video in it
         # must not hide that it's a playlist (_check says so). A video isn't affected.
         opts["extract_flat"] = "in_playlist"
-        kept = None if again else _kept_info(url, direct)   # its card's look-up
+        # its card's look-up; not on the second try (it may be what failed)
+        kept = None if tuple(again) == RETRY_CLIENTS else _kept_info(url, direct)
         done = _run_helper(url, opts, progress, kept) if ytworker.enabled else None
         if done is not None:
             info, path = done
+            _won.url = str(info.get("url") or "")
             return _found(url, dest, path, info)
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = _check(kept or ydl.extract_info(url, download=False))
@@ -799,6 +862,7 @@ def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
             ytworker.guard_requests(ydl)
             info = ytworker.fetch(yt_dlp, ydl, url, info, kept is not None)
             path = Path(ydl.prepare_filename(info))
+            _won.url = str(info.get("url") or "")
     except DownloadError:
         raise
     except ytworker.Stalled as e:

@@ -19,7 +19,7 @@ import soundfile as sf
 
 from conftest import process_events
 from soundboard.online.network import net
-from soundboard.online.youtube import ytdl
+from soundboard.online.youtube import ytdl, ytfetch, ytsites
 from engine.playback.engine import SR
 from soundboard.sounds.library import Config
 from PySide6.QtWidgets import QLabel, QPushButton
@@ -465,6 +465,79 @@ def test_a_youtube_refusal_is_tried_once_more_with_other_players(monkeypatch, tm
         with pytest.raises(ytdl.FetchError):
             ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)
         assert seen == [None] and counted == []
+
+
+def test_after_youtubes_robot_check_downloads_go_straight_to_the_player_that_passed(
+        monkeypatch, tmp_path):
+    """On an address YouTube robot-checks, its usual players fail every time and only
+    web_embedded gets through, with video streams only: each Add took ~2 minutes (a
+    failed try, a pause, four players asked in turn, then a 90 MB 720p60 video for the
+    sound). The second try asks for a small video, and for a while after it the next
+    downloads and look-ups ask that one player straight away, with no failed try first."""
+    monkeypatch.setattr(ytdl, "RETRY_PAUSE_S", 5)
+    slept = []   # (their own clocks: the rest of the app keeps the real ones)
+    monkeypatch.setattr(ytfetch, "time", types.SimpleNamespace(
+        **{k: getattr(time, k) for k in dir(time) if not k.startswith("_")}
+        | {"sleep": slept.append}))
+    now = [1000.0]
+    monkeypatch.setattr(ytsites, "time", types.SimpleNamespace(monotonic=lambda: now[0]))
+    asked = []
+
+    class YDL:
+        def __init__(self, opts):
+            self.opts = opts
+            asked.append(((opts.get("extractor_args") or {}).get("youtube", {})
+                          .get("player_client"), opts["format"]))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def extract_info(self, url, download=False):
+            players = (self.opts.get("extractor_args") or {}).get("youtube", {})
+            if "web_embedded" not in players.get("player_client", ()):
+                raise Exception("ERROR: [youtube] abc: Sign in to confirm you\u2019re not a bot")
+            return {"title": "Boom", "duration": 3, "id": "abc", "ext": "mp4"}
+
+        def process_ie_result(self, info, download=True):
+            (tmp_path / "abc.mp4").write_bytes(b"audio")
+            return dict(info, format_id="18", url="https://rr1---sn-x.googlevideo.com/"
+                        "videoplayback?expire=1&c=WEB_EMBEDDED_PLAYER&itag=18")
+
+        def prepare_filename(self, info):
+            return str(tmp_path / "abc.mp4")
+
+    monkeypatch.setitem(sys.modules, "yt_dlp", types.SimpleNamespace(YoutubeDL=YDL))
+    small = "bestaudio/best[height<=?360]/best"
+
+    assert ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)[1] == "Boom"
+    assert asked == [(None, "bestaudio/best"), (list(ytdl.RETRY_CLIENTS), small)]
+    assert ytdl.RETRY_CLIENTS[0] == "web_embedded"   # the one that passes, asked first
+    assert slept == []                                # no pause: it doesn't pass by waiting
+
+    asked.clear()                                     # the next Add: one try, that player
+    assert ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)[1] == "Boom"
+    assert asked == [(["web_embedded"], small)]
+    asked.clear()                                     # a pasted link's card too
+    assert ytdl.lookup("https://youtu.be/abc").title == "Boom"
+    assert asked == [(["web_embedded"], small)]
+
+    now[0] += ytsites.ROBOT_REMEMBER_S + 1            # long after: the usual way again
+    asked.clear()
+    ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)
+    assert [a[0] for a in asked] == [None, list(ytdl.RETRY_CLIENTS)]
+
+
+@pytest.mark.parametrize("fmt, out", [
+    ("bestaudio/best", "bestaudio/best[height<=?360]/best"),
+    ("bestaudio[abr<=80]/worstaudio/bestaudio/best",
+     "bestaudio[abr<=80]/worstaudio/bestaudio/best[height<=?360]/best"),
+    ("bestaudio", "bestaudio"),
+])
+def test_the_second_try_asks_for_a_small_video_when_theres_no_audio_alone(fmt, out):
+    assert ytfetch._small_video_fallback(fmt) == out
 
 
 def test_no_second_try_over_tor(monkeypatch, tmp_path):

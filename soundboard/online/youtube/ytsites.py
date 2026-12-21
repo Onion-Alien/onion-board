@@ -10,6 +10,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -39,9 +40,38 @@ def temp_folder(prefix: str = TEMP_PREFIX) -> Path:
 RETRY_CHECK_AFTER = 3600         # a failed download checks again if the last check is older
 RETRY_PAUSE_S = 2.0              # before a failed download's one automatic second try
 # YouTube's players for that second try: a refusal (403, "not a bot", no formats) is
-# often for the ones yt-dlp asks first (visionos, web) only. These need no PO token
-# (yt-dlp's INNERTUBE_CLIENTS); web_safari last, as its HLS has the sound too
-RETRY_CLIENTS = ("tv", "tv_downgraded", "web_embedded", "web_safari")
+# often for the ones yt-dlp asks first (tv, visionos) only. These need no PO token
+# (yt-dlp's INNERTUBE_CLIENTS). yt-dlp asks every one in turn (most of a second each),
+# so the one that got past YouTube's robot check in tests goes first: web_embedded.
+# Its streams are video with sound only (no audio-only ones): _opts asks for a small one
+RETRY_CLIENTS = ("web_embedded", "tv", "tv_downgraded", "web_safari")
+# After YouTube's robot check ("Sign in to confirm you're not a bot"), its usual players
+# keep failing for that internet address for a long while: for ROBOT_REMEMBER_S,
+# YouTube downloads and look-ups go straight to the player that got past it
+# (robot_players), instead of paying the failed first try and the pause each time
+ROBOT_REMEMBER_S = 45 * 60
+ROBOT_CHECK = re.compile(r"not a bot|confirm you.?re not", re.I)
+_robot: tuple[float, tuple[str, ...]] = (0.0, ())   # (until, players), monotonic
+
+
+def robot_passed(players: tuple[str, ...]) -> None:
+    """YouTube's robot check was just got past with `players`: use them for a while."""
+    global _robot
+    _robot = (time.monotonic() + ROBOT_REMEMBER_S, tuple(players))
+    log.info("YouTube asked for its robot check: using %s for %d min",
+             ", ".join(players), ROBOT_REMEMBER_S // 60)
+
+
+def robot_players() -> tuple[str, ...]:
+    """The players that got past YouTube's robot check lately, or () (none, or too long
+    ago)."""
+    until, players = _robot
+    return players if time.monotonic() < until else ()
+
+
+def robot_forget() -> None:
+    global _robot
+    _robot = (0.0, ())
 # failures a second try can get past: refused, cut off, stuck or slow. Not a private,
 # removed, age- or country-locked video, which no second try changes
 _TRY_AGAIN = re.compile(
