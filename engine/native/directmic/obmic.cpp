@@ -1280,6 +1280,8 @@ private:
         m_owe = 0;
         m_okBlocks = 0;
         m_lead = m_leadBase;
+        m_extraMin = 1e300;
+        m_extraSpan = 0;
     }
 
     struct ProcessCall { OnionMicAPO *self; APO_CONNECTION_PROPERTY *o; };
@@ -1469,6 +1471,26 @@ private:
         m_late = late;
         if (late || !board) m_okBlocks = 0;
         else if (m_okBlocks < 0x7fffffff) m_okBlocks++;
+        // Reading further behind than the lead says, for a whole second: after a stall
+        // the board sends what it owes in a burst, and a resync part way through it left
+        // the rest (up to 0.1 s, under the jump above) as extra delay for good. Counted
+        // into the lead, the shrink below takes it back where it's quiet.
+        if (ahead && !fresh && m_owe <= 0.5) {
+            double extra = avail - m_lead;
+            if (extra < m_extraMin) m_extraMin = extra;
+            m_extraSpan += frames * step;
+            if (m_extraSpan >= m_boardRate) {
+                if (m_extraMin > LEAD_STEP_S * m_boardRate) {
+                    m_lead += floor(m_extraMin);
+                    if (m_lead > LEAD_MAX_S * m_boardRate) m_lead = LEAD_MAX_S * m_boardRate;
+                }
+                m_extraMin = 1e300;
+                m_extraSpan = 0;
+            }
+        } else {
+            m_extraMin = 1e300;
+            m_extraSpan = 0;
+        }
         float wTarget = board && replaceMode && (ahead || fill) ? 1.0f : 0.0f;
         float bTarget = ahead || !fill ? 1.0f : 0.0f;   // 1 = the board, 0 = the mic from then
         // The mic's level while it's heard: the board's (MODE_ADD; and in MODE_REPLACE
@@ -1615,6 +1637,8 @@ private:
     float m_mg = 1.0f;   // the mic's level (MODE_ADD; MODE_REPLACE: while it stands in)
     float m_b = 1.0f;    // filling in: 1 = the board's audio, 0 = the mic from then
     double m_owe = 0;    // ring frames the lead grew by that still need stepping back
+    double m_extraMin = 1e300;   // the least it read past the lead this stretch (ring frames)
+    double m_extraSpan = 0;      // ...and how long the stretch is so far (ring frames)
     double m_micStep = 1.0;   // clean-mic frames per ring frame
     bool m_syncOk = false;    // the board's sync pair (readSync)
     uint64_t m_syncWp = 0;
