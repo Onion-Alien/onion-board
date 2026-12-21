@@ -66,8 +66,10 @@ class Engine:
         self.bos = None
         if self.meta.get("insert_bos_before_voice") and self.meta.get("bos_before_voice_file"):
             self.bos = np.load(model / self.meta["bos_before_voice_file"]).astype(np.float32)
-        self.tok = spm.SentencePieceProcessor()
-        self.tok.Load(str(model / self.meta["tokenizer_file"]))
+        # read here, not by sentencepiece: on Windows it can't open a path with a letter
+        # outside ASCII (a user name like "José"), and said NOT_FOUND
+        self.tok = spm.SentencePieceProcessor(
+            model_proto=(model / self.meta["tokenizer_file"]).read_bytes())
         self.text_cond = self._session("text_conditioner.onnx")
         self.main = self._session("flow_lm_main_int8.onnx")
         self.flow = self._session("flow_lm_flow_int8.onnx")

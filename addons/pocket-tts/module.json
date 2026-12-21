@@ -1,7 +1,7 @@
 {
   "id": "pocket-tts",
   "name": "Pocket TTS",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "kind": "service",
   "description": "Computer voices that sound like a short clip you give it, on your own PC's CPU. The clip never leaves your PC.",
   "command": ["{python}", "{dir}/engine.py"],

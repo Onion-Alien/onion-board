@@ -35,6 +35,7 @@ import sys
 import threading
 import time
 from collections import deque
+from pathlib import Path
 
 import numpy as np
 
@@ -284,7 +285,10 @@ class Translator:
     def __init__(self, folder: str, device: str):
         import ctranslate2
         import sentencepiece
-        self.sp = sentencepiece.SentencePieceProcessor(model_file=f"{folder}/sentencepiece.model")
+        # read here, not by sentencepiece: on Windows it can't open a path with a letter
+        # outside ASCII (a user name like "José")
+        self.sp = sentencepiece.SentencePieceProcessor(
+            model_proto=Path(folder, "sentencepiece.model").read_bytes())
         self.model = ctranslate2.Translator(f"{folder}/model", device=device,
                                             compute_type="int8" if device == "cpu" else "auto")
         # the app's Use less CPU: one guess per word instead of two
