@@ -24,7 +24,9 @@ def run_with_windows_fonts(request) -> bool:
     fonts = Path(os.environ["SystemRoot"]) / "Fonts"
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-n0", "-p", "no:cacheprovider",
-         request.node.nodeid],
+         # its own temp folder: two of these ending at once on the shared one failed with
+         # "Access is denied: pytest-current"
+         f"--basetemp={request.getfixturevalue('tmp_path') / 'child'}", request.node.nodeid],
         cwd=request.config.rootpath, env={**os.environ, "QT_QPA_FONTDIR": str(fonts)},
         capture_output=True, text=True, timeout=90)
     assert result.returncode == 0, result.stdout + result.stderr

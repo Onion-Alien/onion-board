@@ -205,7 +205,7 @@ def test_open_it_floats_over_the_pads_and_moves_nothing(window):  # noqa: F811
 
 
 @pytest.mark.windows
-def test_no_scroll_bar_at_common_laptop_sizes():
+def test_no_scroll_bar_at_common_laptop_sizes(tmp_path):
     """At 1366x768, 1280x720 and 1000x760 everything fits without a scroll bar (one
     turned up for the last few pixels); only a window too small for it scrolls.
     Measured with Windows' own fonts, as people see it: CI's tests run without them
@@ -219,6 +219,7 @@ def test_no_scroll_bar_at_common_laptop_sizes():
         pytest.skip("needs Windows' own fonts")
     env = {**os.environ, "QT_QPA_FONTDIR": str(fonts), "OB_LIVEDOCK_FIT": "1"}
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-n0", "-p", "no:cacheprovider",
+                        f"--basetemp={tmp_path / 'child'}",   # see uicheck.py
                         f"{__file__}::test_fits_with_windows_fonts"],
                        env=env, capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout[-4000:]
