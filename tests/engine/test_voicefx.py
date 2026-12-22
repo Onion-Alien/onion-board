@@ -1267,6 +1267,31 @@ def test_release_ram_lets_go_of_only_the_calls_no_live_voice_plays(monkeypatch):
     assert critters.release_unused() == 1 and not critters._calls
 
 
+def test_release_ram_keeps_the_calls_of_a_voice_on_before_the_mic_starts(monkeypatch):
+    """A chain makes its effects at the mic's first block. Cat picked with the mic not
+    running yet, then Release RAM: its recordings went, nothing read them again, and it
+    meowed the made-up call until it was picked again."""
+    import gc
+    import weakref
+    from engine.dsp.voicefx import critters
+    monkeypatch.setattr(critters, "_users", weakref.WeakSet())
+    monkeypatch.setattr(critters, "_chains", weakref.WeakSet())
+    monkeypatch.setattr(critters, "fetch", lambda kind: None)
+    for kind in ("cat", "dog"):
+        _calls(monkeypatch, kind)
+    chain = VoiceChain()
+    chain.configure(spec_for(**voicefx.PRESETS["Cat"]))
+    assert critters.release_unused() == 1 and set(critters._calls) == {"cat"}
+    chain.process(np.zeros((480, 2), np.float32), RATE)   # the mic starts
+    cat = next(e for e in chain._effects if e.type == "cat")
+    assert cat._recordings() is not None
+    del cat
+    chain.configure({})   # the voice off: let go of
+    chain.process(np.zeros((480, 2), np.float32), RATE)
+    gc.collect()
+    assert critters.release_unused() == 1 and not critters._calls
+
+
 def test_calls_let_go_of_are_read_again_when_the_voice_is_picked(monkeypatch):
     from engine.dsp.voicefx import critters
     asked = []
