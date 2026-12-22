@@ -3699,7 +3699,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch가 이 채널에 일부 이벤트를 보내지 않습니다: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: 채널 포인트, 채팅, 알림",
   "{name} (not found)": "{name} (찾을 수 없음)",
-  "✓ Asked Twitch": "✓ Twitch에 요청함",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Twitch 연결을 누른 뒤에만(설정 > 원격): 내 채널의 채널 포인트, 알림, 채팅 명령어. 끔: Twitch에 전혀 연결하지 않습니다.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>다른 버튼과 도구</b>(Touch Portal, Loupedeck, 플러그인 없는 Stream Deck): 링크를 쓰세요. 아래에서 사운드를 고르고 <b>복사</b>를 누른 다음, 도구의 <i>웹사이트</i> 또는 <i>웹 요청</i> 동작에 붙여넣으세요. Stream Deck에서는 <b>System → Website</b>이고, 브라우저 창이 열리지 않도록 <b>GET request in background</b>를 체크하세요.",
   "Play it, as its pad would": "패드를 누른 것처럼 재생",
@@ -6092,5 +6091,6 @@
   "The keys work once remote control is on.": "키는 원격 제어를 켜면 작동합니다.",
   "Turn on remote control": "원격 제어 켜기",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "YouTube와 Kick 채팅, Touch Portal, 매크로 패드, AutoHotkey, 직접 만든 스크립트: 버튼마다 링크 하나일 뿐입니다. 스트리머 가이드에서 방법을 단계별로 볼 수 있습니다. 또는 ChatGPT나 Claude와 함께 설정하세요. AI 프롬프트가 링크를 설명하고 사운드 목록을 담고 있습니다.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Stream Deck 키에 내 사운드를 넣으세요. 재생 중에는 불이 켜집니다. 목소리, 라디오, 음소거 키, 다이얼도 있습니다. 무료 플러그인을 받아 파일을 더블클릭한 다음, Onion Board 키를 Stream Deck으로 끌어다 놓으세요."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Stream Deck 키에 내 사운드를 넣으세요. 재생 중에는 불이 켜집니다. 목소리, 라디오, 음소거 키, 다이얼도 있습니다. 무료 플러그인을 받아 파일을 더블클릭한 다음, Onion Board 키를 Stream Deck으로 끌어다 놓으세요.",
+  "The last chat reply wasn't posted: {reason}": "마지막 채팅 답장이 올라가지 않았어요: {reason}"
 }

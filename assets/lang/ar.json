@@ -4059,7 +4059,6 @@
   "Twitch won't send some events to this channel: {events}.": "لا يرسل Twitch بعض الأحداث إلى هذه القناة: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: نقاط القناة والدردشة والتنبيهات",
   "{name} (not found)": "{name} (غير موجود)",
-  "✓ Asked Twitch": "✓ تم سؤال Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "فقط بعد أن تنقر «ربط Twitch» (الإعدادات > التحكم عن بُعد): نقاط القناة والتنبيهات وأوامر الدردشة من قناتك. متوقف: لا يتصل بـ Twitch أبدًا.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>أزرار وأدوات أخرى</b> (Touch Portal أو Loupedeck أو Stream Deck بدون الإضافة): استخدم رابطًا. اختر صوتًا أدناه، وانقر <b>نسخ</b> والصقه في إجراء <i>موقع الويب</i> أو <i>طلب الويب</i> في الأداة. في Stream Deck هذا هو <b>System → Website</b>، مع تحديد <b>GET request in background</b> حتى لا تُفتح نافذة متصفح.",
   "Play it, as its pad would": "شغّله كما يفعل زرّه",
@@ -6677,5 +6676,6 @@
   "The keys work once remote control is on.": "تعمل الأزرار بمجرد تفعيل التحكم عن بُعد.",
   "Turn on remote control": "شغّل التحكم عن بُعد",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "دردشة YouTube وKick، أو Touch Portal، أو لوحة ماكرو، أو AutoHotkey، أو سكربت خاص بك: كل زر مجرد رابط. دليل البث يشرح الطريقة خطوة بخطوة، أو دع ChatGPT أو Claude يضبطه معك: رسالة الذكاء الاصطناعي تشرح الروابط وتسرد أصواتك.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "أصواتك على أزراره، تضيء أثناء تشغيلها. ومعها نبرات الصوت والراديو وزر كتم وأقراص دوّارة أيضًا. نزّل الإضافة المجانية، وانقر على الملف نقرًا مزدوجًا، ثم اسحب زر Onion Board إلى Stream Deck."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "أصواتك على أزراره، تضيء أثناء تشغيلها. ومعها نبرات الصوت والراديو وزر كتم وأقراص دوّارة أيضًا. نزّل الإضافة المجانية، وانقر على الملف نقرًا مزدوجًا، ثم اسحب زر Onion Board إلى Stream Deck.",
+  "The last chat reply wasn't posted: {reason}": "لم يُنشر آخر رد في الدردشة: {reason}"
 }

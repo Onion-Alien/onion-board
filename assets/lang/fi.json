@@ -3762,7 +3762,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch ei lähetä tälle kanavalle joitakin tapahtumia: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: kanavapisteet, chat ja hälytykset",
   "{name} (not found)": "{name} (ei löytynyt)",
-  "✓ Asked Twitch": "✓ Kysytty Twitchiltä",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Vasta kun painat Yhdistä Twitch (Asetukset > Etäohjaus): kanavapisteet, hälytykset ja chat-komennot kanavaltasi. Pois: ei koskaan ota yhteyttä Twitchiin.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Muut näppäimet ja työkalut</b> (Touch Portal, Loupedeck, Stream Deck ilman laajennusta): käytä linkkiä. Valitse alta ääni, klikkaa <b>Kopioi</b> ja liitä se työkalun <i>website</i>- tai <i>web request</i> -toimintoon. Stream Deckissä se on <b>System → Website</b>, ja ruksaa <b>GET request in background</b>, ettei selainikkunaa aukea.",
   "Play it, as its pad would": "Soita se, kuten sen nappi tekisi",
@@ -6209,5 +6208,6 @@
   "The keys work once remote control is on.": "Näppäimet toimivat, kun etäohjaus on päällä.",
   "Turn on remote control": "Laita etäohjaus päälle",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "YouTube- ja Kick-chat, Touch Portal, makronäppäimistö, AutoHotkey tai oma skriptisi: jokainen painike on vain linkki. Streamaajan opas näyttää vaihe vaiheelta, miten se tehdään, tai anna ChatGPT:n tai Clauden säätää se kanssasi: tekoälykehote selittää linkit ja listaa äänesi.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Äänesi sen näppäimissä, valaistuina kun ne soivat. Myös puheäänet, radio, mykistysnäppäin ja säätimet. Hae ilmainen laajennus, tuplaklikkaa tiedostoa ja vedä sitten Onion Board -näppäin Stream Deckiisi."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Äänesi sen näppäimissä, valaistuina kun ne soivat. Myös puheäänet, radio, mykistysnäppäin ja säätimet. Hae ilmainen laajennus, tuplaklikkaa tiedostoa ja vedä sitten Onion Board -näppäin Stream Deckiisi.",
+  "The last chat reply wasn't posted: {reason}": "Viimeisintä chat-vastausta ei julkaistu: {reason}"
 }

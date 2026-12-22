@@ -3834,7 +3834,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch не присылает этому каналу некоторые события: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: баллы канала, чат и оповещения",
   "{name} (not found)": "{name} (не найден)",
-  "✓ Asked Twitch": "✓ Запрошено у Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Только после того, как нажмёшь «Подключить Twitch» (Настройки > Пульт): баллы канала, оповещения и команды из чата твоего канала. Выкл.: никогда не связывается с Twitch.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Другие кнопки и программы</b> (Touch Portal, Loupedeck, Stream Deck без плагина): используй ссылку. Выбери звук ниже, нажми <b>Копировать</b> и вставь её в действие <i>website</i> или <i>web request</i> программы. В Stream Deck это <b>System → Website</b>, с галочкой <b>GET request in background</b>, чтобы не открывалось окно браузера.",
   "Play it, as its pad would": "Включить, как это сделала бы его кнопка",
@@ -6326,5 +6325,6 @@
   "The keys work once remote control is on.": "Клавиши заработают, когда пульт будет включён.",
   "Turn on remote control": "Включить пульт",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "Чат YouTube и Kick, Touch Portal, макропад, AutoHotkey или свой скрипт: каждая кнопка просто ссылка. Гайд для стримеров покажет, как это сделать, шаг за шагом, или настрой всё вместе с ChatGPT или Claude: запрос для ИИ объясняет ссылки и перечисляет твои звуки.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Твои звуки на его клавишах, и они светятся, пока звук играет. Ещё есть голоса, радио, клавиша глушения и крутилки. Скачай бесплатный плагин, дважды щёлкни по файлу и перетащи клавишу Onion Board на свой Stream Deck."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Твои звуки на его клавишах, и они светятся, пока звук играет. Ещё есть голоса, радио, клавиша глушения и крутилки. Скачай бесплатный плагин, дважды щёлкни по файлу и перетащи клавишу Onion Board на свой Stream Deck.",
+  "The last chat reply wasn't posted: {reason}": "Последний ответ в чате не отправлен: {reason}"
 }

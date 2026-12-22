@@ -3739,7 +3739,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch stuurt sommige gebeurtenissen niet naar dit kanaal: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: kanaalpunten, chat en meldingen",
   "{name} (not found)": "{name} (niet gevonden)",
-  "✓ Asked Twitch": "✓ Twitch gevraagd",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Pas als je op Twitch koppelen klikt (Instellingen > Afstandsbediening): kanaalpunten, meldingen en chatcommando's van je kanaal. Uit: benadert Twitch nooit.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Andere knoppen en tools</b> (Touch Portal, Loupedeck, een Stream Deck zonder de plug-in): gebruik een link. Kies hieronder een geluid, klik op <b>Kopiëren</b> en plak hem in de <i>website</i>- of <i>web request</i>-actie van de tool. In Stream Deck is dat <b>System → Website</b>, met <b>GET request in background</b> aangevinkt zodat er geen browservenster opengaat.",
   "Play it, as its pad would": "Afspelen, zoals de pad het zou doen",
@@ -6209,5 +6208,6 @@
   "The keys work once remote control is on.": "De toetsen werken zodra de afstandsbediening aanstaat.",
   "Turn on remote control": "Afstandsbediening aanzetten",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "YouTube- en Kick-chat, Touch Portal, een macropad, AutoHotkey of je eigen script: elke knop is gewoon een link. De streamerhandleiding laat stap voor stap zien hoe het moet, of laat ChatGPT of Claude het samen met jou instellen: de AI-prompt legt de links uit en somt je geluiden op.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Je geluiden op de toetsen, verlicht zolang ze spelen. Ook stemmen, de radio, een demptoets en draaiknoppen. Haal de gratis plug-in op, dubbelklik op het bestand en sleep dan een Onion Board-toets naar je Stream Deck."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Je geluiden op de toetsen, verlicht zolang ze spelen. Ook stemmen, de radio, een demptoets en draaiknoppen. Haal de gratis plug-in op, dubbelklik op het bestand en sleep dan een Onion Board-toets naar je Stream Deck.",
+  "The last chat reply wasn't posted: {reason}": "Het laatste chatantwoord is niet geplaatst: {reason}"
 }

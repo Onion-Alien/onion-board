@@ -3762,7 +3762,6 @@
   "Twitch won't send some events to this channel: {events}.": "A Twitch néhány eseményt nem küld ennek a csatornának: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: csatornapontok, chat és értesítések",
   "{name} (not found)": "{name} (nem található)",
-  "✓ Asked Twitch": "✓ Megkérdeztem a Twitcht",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Csak ha a Twitch csatlakoztatása gombra kattintasz (Beállítások > Távirányítás): csatornapontok, értesítések és chatparancsok a csatornádról. Ki: soha nem lép kapcsolatba a Twitchcsel.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Más gombok és eszközök</b> (Touch Portal, Loupedeck, Stream Deck bővítmény nélkül): használj linket. Válassz lent egy hangot, kattints a <b>Másolás</b> gombra, és illeszd be az eszköz <i>website</i> vagy <i>web request</i> műveletébe. A Stream Deckben ez a <b>System → Website</b>, bepipált <b>GET request in background</b> opcióval, hogy ne nyíljon böngészőablak.",
   "Play it, as its pad would": "Lejátszás úgy, ahogy a gombja tenné",
@@ -6209,5 +6208,6 @@
   "The keys work once remote control is on.": "A gombok akkor működnek, ha a távirányítás be van kapcsolva.",
   "Turn on remote control": "Távirányítás bekapcsolása",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "YouTube- és Kick-chat, Touch Portal, makrópad, AutoHotkey vagy a saját szkripted: mindegyik gomb csak egy link. A streamer-útmutató lépésről lépésre megmutatja, hogyan kell, vagy állítsd be a ChatGPT-vel vagy a Claude-dal együtt: az AI-prompt elmagyarázza a linkeket és felsorolja a hangjaidat.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "A hangjaid a gombjain, amelyek világítanak, amíg a hang szól. Beszédhangok, a rádió, egy némító gomb és tárcsák is. Töltsd le az ingyenes bővítményt, kattints duplán a fájlra, aztán húzz egy Onion Board gombot a Stream Deckedre."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "A hangjaid a gombjain, amelyek világítanak, amíg a hang szól. Beszédhangok, a rádió, egy némító gomb és tárcsák is. Töltsd le az ingyenes bővítményt, kattints duplán a fájlra, aztán húzz egy Onion Board gombot a Stream Deckedre.",
+  "The last chat reply wasn't posted: {reason}": "A legutóbbi chatválasz nem ment ki: {reason}"
 }

@@ -3,33 +3,44 @@
 import { PLAY, RANDOM, STOP, NOTHING } from "../common.js";
 import { soundImage, keyTitle } from "../onionboard.js";
 
+// how a key plays its sound. In a Multi Action nobody holds the key (Stream Deck lets go of
+// it at once), so Hold to play just plays there.
+export function pressModeOf(settings, payload) {
+  return settings.pressMode === "hold" && payload?.isInMultiAction ? "default" : settings.pressMode;
+}
+
 // play a sound the way the key is set to: default, toggle, queue, solo or hold
 export async function playSound(p, context, soundId, fallbackName, pressMode = "default") {
   if (!soundId) return NOTHING;
   const isPlaying = Boolean(p.status?.playing?.includes(soundId));
   if (pressMode === "toggle" && isPlaying) return p.board.call("stop", { id: soundId });
   if (pressMode === "queue") return p.board.call("queue", { id: soundId });
-  if (pressMode === "solo") await p.board.call("stop");
+  if (pressMode === "solo") {   // the sounds only: the radio, programs and voices carry on
+    const stopped = await p.board.call("stop_sounds");
+    if (stopped.status === 404) await p.board.call("stop");   // an older Onion Board
+  }
+  const key = pressMode === "hold" ? p.keys.get(context) : null;
+  const hold = { id: null, released: false };   // id: once Onion Board has answered
+  if (key) key.hold = hold;
   let res = await p.board.call("play", { id: soundId });
   if (!res.ok && res.status === 404 && fallbackName) {
     res = await p.board.call("play", { name: fallbackName });
   }
-  if (pressMode === "hold" && res.ok) {
-    const key = p.keys.get(context);
-    if (key) key.heldSound = soundId;
-  }
+  hold.id = res.body?.playing || soundId;
+  if (hold.released) await p.board.call("stop", { id: hold.id });   // let go before the answer
   return res;
 }
 
 // a "hold" key let go: stop the sound it started
-export async function releaseHeld(p, context, settings) {
+export async function releaseHeld(p, context) {
   const key = p.keys.get(context);
-  if (!key?.heldSound) return;
-  const id = key.heldSound;
-  key.heldSound = null;
-  if (settings.pressMode !== "hold") return;
+  const hold = key?.hold;
+  if (!hold) return;
+  key.hold = null;
+  hold.released = true;
   p.bumpFast();
-  await p.board.call("stop", { id });
+  if (hold.id === null) return;   // still being started: playSound stops it
+  await p.board.call("stop", { id: hold.id });
   await p.tick();
 }
 
@@ -51,9 +62,9 @@ export async function soundLook(p, sound, fallbackName = "") {
 export default [
   {
     action: PLAY,
-    async press(p, context, settings) {
+    async press(p, context, settings, payload) {
       if (!settings.sound) return p.alert(context);
-      const res = await playSound(p, context, settings.sound, settings.name, settings.pressMode);
+      const res = await playSound(p, context, settings.sound, settings.name, pressModeOf(settings, payload));
       return { res, showOk: settings.pressMode === "queue" };
     },
     release: releaseHeld,

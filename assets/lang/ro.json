@@ -3834,7 +3834,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch nu trimite unele evenimente către acest canal: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: puncte de canal, chat și alerte",
   "{name} (not found)": "{name} (negăsit)",
-  "✓ Asked Twitch": "✓ Am întrebat Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Doar după ce apeși Conectează Twitch (Setări > Telecomandă): puncte de canal, alerte și comenzi din chatul canalului tău. Oprit: nu contactează niciodată Twitch.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Alte butoane și unelte</b> (Touch Portal, Loupedeck, un Stream Deck fără plugin): folosește un link. Alege un sunet mai jos, dă clic pe <b>Copiază</b> și lipește-l în acțiunea <i>website</i> sau <i>web request</i> a uneltei. În Stream Deck e <b>System → Website</b>, cu <b>GET request in background</b> bifat ca să nu se deschidă nicio fereastră de browser.",
   "Play it, as its pad would": "Redă-l cum l-ar reda butonul lui",
@@ -6326,5 +6325,6 @@
   "The keys work once remote control is on.": "Tastele merg după ce telecomanda e pornită.",
   "Turn on remote control": "Pornește telecomanda",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "Chatul de pe YouTube și Kick, Touch Portal, un macro pad, AutoHotkey sau propriul tău script: fiecare buton e doar un link. Ghidul pentru streameri îți arată cum, pas cu pas, sau lasă ChatGPT ori Claude să configureze totul împreună cu tine: promptul AI explică linkurile și îți listează sunetele.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Sunetele tale pe tastele lui, aprinse cât timp se aud. Ai și voci, radioul, o tastă de mut și butoane rotative. Ia pluginul gratuit, dă dublu clic pe fișier, apoi trage o tastă Onion Board pe Stream Deck-ul tău."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Sunetele tale pe tastele lui, aprinse cât timp se aud. Ai și voci, radioul, o tastă de mut și butoane rotative. Ia pluginul gratuit, dă dublu clic pe fișier, apoi trage o tastă Onion Board pe Stream Deck-ul tău.",
+  "The last chat reply wasn't posted: {reason}": "Ultimul răspuns din chat nu a fost postat: {reason}"
 }

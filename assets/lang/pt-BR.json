@@ -3739,7 +3739,6 @@
   "Twitch won't send some events to this channel: {events}.": "A Twitch não envia alguns eventos para este canal: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: pontos do canal, chat e alertas",
   "{name} (not found)": "{name} (não encontrado)",
-  "✓ Asked Twitch": "✓ Pedido à Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Só depois que você clica em Conectar Twitch (Configurações > Controle remoto): pontos do canal, alertas e comandos do chat do seu canal. Desligado: nunca fala com a Twitch.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Outros botões e ferramentas</b> (Touch Portal, Loupedeck, um Stream Deck sem o plugin): use um link. Escolha um som abaixo, clique em <b>Copiar</b> e cole na ação <i>website</i> ou <i>web request</i> da ferramenta. No Stream Deck é <b>System → Website</b>, com <b>GET request in background</b> marcado para nenhuma janela do navegador abrir.",
   "Play it, as its pad would": "Tocar como o botão dele tocaria",
@@ -6209,5 +6208,6 @@
   "The keys work once remote control is on.": "As teclas funcionam quando o controle remoto está ligado.",
   "Turn on remote control": "Ligar o controle remoto",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "Chat do YouTube e do Kick, Touch Portal, um macro pad, AutoHotkey ou seu próprio script: cada botão é só um link. O guia para streamers mostra como, passo a passo, ou deixe o ChatGPT ou o Claude configurar com você: o prompt de IA explica os links e lista seus sons.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Seus sons nas teclas dele, acesas enquanto eles tocam. Também tem vozes, o rádio, uma tecla de mudo e botões giratórios. Baixe o plugin grátis, clique duas vezes no arquivo e arraste uma tecla do Onion Board para o seu Stream Deck."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Seus sons nas teclas dele, acesas enquanto eles tocam. Também tem vozes, o rádio, uma tecla de mudo e botões giratórios. Baixe o plugin grátis, clique duas vezes no arquivo e arraste uma tecla do Onion Board para o seu Stream Deck.",
+  "The last chat reply wasn't posted: {reason}": "A última resposta no chat não foi postada: {reason}"
 }

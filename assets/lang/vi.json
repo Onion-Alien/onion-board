@@ -3699,7 +3699,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch không gửi một số sự kiện đến kênh này: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: điểm kênh, chat và cảnh báo",
   "{name} (not found)": "{name} (không tìm thấy)",
-  "✓ Asked Twitch": "✓ Đã hỏi Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Chỉ sau khi bạn bấm Kết nối Twitch (Cài đặt > Từ xa): điểm kênh, cảnh báo và lệnh chat từ kênh của bạn. Tắt: không bao giờ liên lạc với Twitch.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Nút và công cụ khác</b> (Touch Portal, Loupedeck, Stream Deck không có plugin): dùng một liên kết. Chọn âm thanh bên dưới, nhấp <b>Sao chép</b> rồi dán vào hành động <i>website</i> hoặc <i>web request</i> của công cụ. Trong Stream Deck đó là <b>System → Website</b>, nhớ đánh dấu <b>GET request in background</b> để không mở cửa sổ trình duyệt.",
   "Play it, as its pad would": "Phát như nút của nó sẽ phát",
@@ -6092,5 +6091,6 @@
   "The keys work once remote control is on.": "Các phím sẽ hoạt động khi điều khiển từ xa được bật.",
   "Turn on remote control": "Bật điều khiển từ xa",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "Chat YouTube và Kick, Touch Portal, bàn phím macro, AutoHotkey hoặc script của riêng bạn: mỗi nút chỉ là một liên kết. Hướng dẫn cho streamer chỉ cách làm từng bước, hoặc để ChatGPT hay Claude cùng bạn thiết lập: lời nhắc AI giải thích các liên kết và liệt kê âm thanh của bạn.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Âm thanh của bạn trên các phím Stream Deck, sáng lên khi đang phát. Có cả các giọng, radio, phím tắt tiếng và núm xoay. Tải plugin miễn phí, nhấp đúp vào tệp, rồi kéo một phím Onion Board vào Stream Deck của bạn."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Âm thanh của bạn trên các phím Stream Deck, sáng lên khi đang phát. Có cả các giọng, radio, phím tắt tiếng và núm xoay. Tải plugin miễn phí, nhấp đúp vào tệp, rồi kéo một phím Onion Board vào Stream Deck của bạn.",
+  "The last chat reply wasn't posted: {reason}": "Câu trả lời chat gần nhất chưa được đăng: {reason}"
 }

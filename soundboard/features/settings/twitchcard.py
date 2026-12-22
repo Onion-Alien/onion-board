@@ -190,6 +190,7 @@ class TwitchCard(QObject):
         self.link.changed.connect(self.refresh)
         self.link.code_ready.connect(self._code)
         self.link.login_done.connect(self._done)
+        self.link.rewards_loaded.connect(self._reloaded)
         self.signing_in = False
         self.refresh()
 
@@ -322,6 +323,9 @@ class TwitchCard(QObject):
             if link.refused:
                 text += " " + _("Twitch won't send some events to this channel: {events}.",
                                 events=", ".join(link.refused))
+            if link.reply_problem:
+                text += " " + _("The last chat reply wasn't posted: {reason}",
+                                reason=link.reply_problem)
             self.status.setText(text)
             theme.set_tone(self.status, "warn" if link.state == twitchlink.PROBLEM else "")
             self._rewards()
@@ -341,7 +345,10 @@ class TwitchCard(QObject):
             self.share.setChecked(bool(cfg.twitch_share))
             self.share.blockSignals(False)
         elif not self.signing_in:
-            self.status.setText("")
+            # signed out by Twitch: say so here, there's no sign-in left to show it with
+            lost = link.message if link.state == twitchlink.PROBLEM else ""
+            self.status.setText(lost)
+            theme.set_tone(self.status, "warn" if lost else "")
         self.status.setVisible(bool(self.status.text()))
 
     # ------------------------------------------------------------------ signing in
@@ -384,8 +391,15 @@ class TwitchCard(QObject):
             self.status.setVisible(True)
 
     def _reload(self):
+        busy.set_busy(self.btn_reload, True)
         self.link.refresh_rewards()
-        busy.flash(self.btn_reload, _("✓ Asked Twitch"))
+
+    def _reloaded(self, problem: str):
+        busy.set_busy(self.btn_reload, False)
+        if problem:
+            busy.toast(self.page.dlg, html.escape(problem), "error")
+        else:
+            busy.flash(self.btn_reload, _("✓ Done"))
 
     def _disconnect(self):
         name = self.mw.cfg.twitch_login

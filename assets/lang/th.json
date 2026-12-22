@@ -3699,7 +3699,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch ไม่ส่งบางเหตุการณ์มาที่ช่องนี้: {events}",
   "Twitch: channel points, chat and alerts": "Twitch: แต้มช่อง แชท และการแจ้งเตือน",
   "{name} (not found)": "{name} (ไม่พบ)",
-  "✓ Asked Twitch": "✓ ถาม Twitch แล้ว",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "เฉพาะเมื่อคุณกด เชื่อมต่อ Twitch (การตั้งค่า > ระยะไกล): แต้มช่อง การแจ้งเตือน และคำสั่งแชทจากช่องของคุณ ปิด: ไม่ติดต่อ Twitch เลย",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>ปุ่มและเครื่องมืออื่น</b> (Touch Portal, Loupedeck, Stream Deck ที่ไม่มีปลั๊กอิน): ใช้ลิงก์ เลือกเสียงด้านล่าง คลิก <b>คัดลอก</b> แล้ววางลงในแอ็กชัน <i>website</i> หรือ <i>web request</i> ของเครื่องมือนั้น ใน Stream Deck คือ <b>System → Website</b> โดยติ๊ก <b>GET request in background</b> ไว้ เพื่อไม่ให้หน้าต่างเบราว์เซอร์เปิดขึ้น",
   "Play it, as its pad would": "เล่นเหมือนกดแพดของมัน",
@@ -6092,5 +6091,6 @@
   "The keys work once remote control is on.": "ปุ่มจะใช้งานได้เมื่อเปิดการควบคุมระยะไกลแล้ว",
   "Turn on remote control": "เปิดการควบคุมระยะไกล",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "แชท YouTube และ Kick, Touch Portal, แป้นมาโคร, AutoHotkey หรือสคริปต์ของคุณเอง: แต่ละปุ่มเป็นแค่ลิงก์ คู่มือสตรีมเมอร์จะแสดงวิธีทำทีละขั้น หรือให้ ChatGPT หรือ Claude ช่วยคุณตั้งค่า: พรอมต์ AI อธิบายลิงก์และแสดงรายการเสียงของคุณ",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "เสียงของคุณบนปุ่มของ Stream Deck สว่างขึ้นตอนที่เล่น มีเสียงจากตัวเปลี่ยนเสียง วิทยุ ปุ่มปิดเสียง และปุ่มหมุนด้วย โหลดปลั๊กอินฟรี ดับเบิลคลิกไฟล์ แล้วลากปุ่ม Onion Board ไปวางบน Stream Deck ของคุณ"
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "เสียงของคุณบนปุ่มของ Stream Deck สว่างขึ้นตอนที่เล่น มีเสียงจากตัวเปลี่ยนเสียง วิทยุ ปุ่มปิดเสียง และปุ่มหมุนด้วย โหลดปลั๊กอินฟรี ดับเบิลคลิกไฟล์ แล้วลากปุ่ม Onion Board ไปวางบน Stream Deck ของคุณ",
+  "The last chat reply wasn't posted: {reason}": "คำตอบล่าสุดในแชตไม่ได้ถูกโพสต์: {reason}"
 }

@@ -3699,7 +3699,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch はこのチャンネルに一部のイベントを送りません: {events}。",
   "Twitch: channel points, chat and alerts": "Twitch: チャンネルポイント、チャット、アラート",
   "{name} (not found)": "{name}（見つかりません）",
-  "✓ Asked Twitch": "✓ Twitch に確認しました",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Twitch に接続 をクリックしたときだけ（設定 > リモート）: あなたのチャンネルのチャンネルポイント、アラート、チャットコマンド。オフ: Twitch には一切接続しません。",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>ほかのボタンやツール</b>（Touch Portal、Loupedeck、プラグインなしの Stream Deck）：リンクを使います。下でサウンドを選び、<b>コピー</b>をクリックして、ツールの<i>ウェブサイト</i>または<i>ウェブリクエスト</i>のアクションに貼り付けます。Stream Deck では <b>System → Website</b> で、ブラウザのウィンドウが開かないよう <b>GET request in background</b> にチェックを入れます。",
   "Play it, as its pad would": "ボタンと同じように再生",
@@ -6092,5 +6091,6 @@
   "The keys work once remote control is on.": "キーはリモート操作がオンになると使えます。",
   "Turn on remote control": "リモート操作をオンにする",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "YouTube と Kick のチャット、Touch Portal、マクロパッド、AutoHotkey、自作のスクリプト: どのボタンもただのリンクです。やり方は配信者ガイドで順を追って説明しています。ChatGPT や Claude と一緒に設定することもできます: AI プロンプトにリンクの説明とサウンドの一覧が入っています。",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "サウンドを Stream Deck のキーに。再生中は光ります。ボイス、ラジオ、ミュートキー、ダイヤルもあります。無料のプラグインを入手してファイルをダブルクリックし、Onion Board のキーを Stream Deck にドラッグしてください。"
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "サウンドを Stream Deck のキーに。再生中は光ります。ボイス、ラジオ、ミュートキー、ダイヤルもあります。無料のプラグインを入手してファイルをダブルクリックし、Onion Board のキーを Stream Deck にドラッグしてください。",
+  "The last chat reply wasn't posted: {reason}": "最後のチャット返信を投稿できませんでした: {reason}"
 }

@@ -3699,7 +3699,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch 不會傳送部分事件到這個頻道：{events}。",
   "Twitch: channel points, chat and alerts": "Twitch：頻道點數、聊天和通知",
   "{name} (not found)": "{name}（找不到）",
-  "✓ Asked Twitch": "✓ 已向 Twitch 要求",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "只有在你點了「連接 Twitch」之後（設定 > 遠端）：來自你頻道的頻道點數、通知和聊天指令。關閉時：絕不連線到 Twitch。",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>其他按鍵和工具</b>（Touch Portal、Loupedeck、沒裝外掛的 Stream Deck）：用連結。在下方選一個音效，按<b>複製</b>，貼到工具的<i>網站</i>或<i>網頁請求</i>動作裡。在 Stream Deck 裡就是 <b>System → Website</b>，記得勾選 <b>GET request in background</b>，這樣就不會開啟瀏覽器視窗。",
   "Play it, as its pad would": "像按它的按鈕一樣播放",
@@ -6092,5 +6091,6 @@
   "The keys work once remote control is on.": "開啟遠端控制後，這些按鍵才能用。",
   "Turn on remote control": "開啟遠端控制",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "YouTube 和 Kick 聊天室、Touch Portal、巨集鍵盤、AutoHotkey 或你自己的腳本：每個按鈕都只是一個連結。實況主教學會一步一步告訴你怎麼做，或者讓 ChatGPT 或 Claude 和你一起設定：AI 提示詞會說明這些連結並列出你的音效。",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "把你的音效放到 Stream Deck 的按鍵上，播放時會亮起。還有變聲、電台、靜音鍵和旋鈕。下載免費外掛，按兩下這個檔案，然後把一個 Onion Board 按鍵拖到你的 Stream Deck 上。"
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "把你的音效放到 Stream Deck 的按鍵上，播放時會亮起。還有變聲、電台、靜音鍵和旋鈕。下載免費外掛，按兩下這個檔案，然後把一個 Onion Board 按鍵拖到你的 Stream Deck 上。",
+  "The last chat reply wasn't posted: {reason}": "上一則聊天回覆沒有發出：{reason}"
 }

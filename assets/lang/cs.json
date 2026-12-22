@@ -3834,7 +3834,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch tomuto kanálu některé události neposílá: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: body kanálu, chat a upozornění",
   "{name} (not found)": "{name} (nenalezeno)",
-  "✓ Asked Twitch": "✓ Zeptáno Twitche",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Až když klikneš na Připojit Twitch (Nastavení > Dálkové ovládání): body kanálu, upozornění a příkazy z chatu tvého kanálu. Vypnuto: Twitch nikdy nekontaktuje.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Další tlačítka a nástroje</b> (Touch Portal, Loupedeck, Stream Deck bez pluginu): použij odkaz. Níže vyber zvuk, klikni na <b>Kopírovat</b> a vlož ho do akce <i>website</i> nebo <i>web request</i> v nástroji. Ve Stream Decku je to <b>System → Website</b> se zaškrtnutým <b>GET request in background</b>, ať se neotevírá okno prohlížeče.",
   "Play it, as its pad would": "Přehrát, jako by to udělal jeho pad",
@@ -6326,5 +6325,6 @@
   "The keys work once remote control is on.": "Klávesy fungují, jakmile je vzdálené ovládání zapnuté.",
   "Turn on remote control": "Zapnout vzdálené ovládání",
   "YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or your own script: each button is just a link. The streamer guide shows how, step by step, or let ChatGPT or Claude set it up with you: the AI prompt explains the links and lists your sounds.": "Chat na YouTube a Kicku, Touch Portal, makro klávesnice, AutoHotkey nebo tvůj vlastní skript: každé tlačítko je jen odkaz. Průvodce pro streamery krok za krokem ukáže, jak na to, nebo ať to s tebou nastaví ChatGPT nebo Claude: prompt pro AI vysvětlí odkazy a vypíše tvoje zvuky.",
-  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Tvoje zvuky na jeho klávesách, které svítí, dokud zvuky hrají. K tomu hlasy, rádio, klávesa pro ztlumení a otočné ovladače. Stáhni plugin zdarma, dvakrát klikni na soubor a pak přetáhni klávesu Onion Board na svůj Stream Deck."
+  "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and dials too. Get the free plugin, double-click the file, then drag an Onion Board key onto your Stream Deck.": "Tvoje zvuky na jeho klávesách, které svítí, dokud zvuky hrají. K tomu hlasy, rádio, klávesa pro ztlumení a otočné ovladače. Stáhni plugin zdarma, dvakrát klikni na soubor a pak přetáhni klávesu Onion Board na svůj Stream Deck.",
+  "The last chat reply wasn't posted: {reason}": "Poslední odpověď v chatu se neodeslala: {reason}"
 }

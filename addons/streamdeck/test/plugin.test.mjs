@@ -39,6 +39,7 @@ function fakeApp(state = {}) {
               stations: [{ id: "st1", name: "Lofi Girl", fav: true, playing: false }],
               calls: [], down: false, ...state };
   s.fetch = async (url, opts) => {
+    if (s.delay) await new Promise((done) => { setTimeout(done, s.delay); });
     if (s.down) throw new TypeError("fetch failed");
     const u = new URL(url);
     const action = u.pathname.replace("/api/", "");
@@ -107,8 +108,10 @@ function fakeApp(state = {}) {
     }
     if (action === "stop") {
       s.playing = p.id ? s.playing.filter((x) => x !== p.id) : [];
+      if (!p.id) { s.radio.on = false; s.voice = false; }   // a plain stop: the radio and voices too
       return reply(200, { stopped: p.id || "all" });
     }
+    if (action === "stop_sounds") { s.playing = []; s.queue = []; return reply(200, { stopped: "sounds" }); }
     if (action === "queue") {
       if (p.clear) s.queue = [];
       else if (p.id) s.queue.push({ id: p.id, name: p.id });
@@ -144,6 +147,11 @@ function fakeApp(state = {}) {
     }
     if (action === "radio_random") { s.radio.on = true; return reply(200, s.radio); }
     if (action === "radio_star") return reply(200, { fav: true });
+    if (action === "radio_live" || action === "radio_hear") {
+      const k = action.slice(6);
+      s.radio[k] = p.on === "toggle" ? !s.radio[k] : p.on === "1";
+      return reply(200, s.radio);
+    }
     if (action === "radio_volume") { s.radio.volume = Number(p.set ?? s.radio.volume); return reply(200, s.radio); }
     if (action === "alerts") { s.alerts_on = p.on === "toggle" ? !s.alerts_on : p.on === "1"; return reply(200, { on: s.alerts_on }); }
     if (action === "chat_rules") { s.chat_on = p.on === "1"; return reply(200, { rules: { on: s.chat_on } }); }
@@ -636,6 +644,250 @@ test("Stream Deck+ dials adjust volume, speed/pitch/FX, and browse voices/catego
     app.down = true;
     await plugin.tick();
     assert.equal(plugin.nextPollMs(), IDLE_POLL_MS);
+  } finally {
+    conf.done();
+  }
+});
+
+// Onion Board takes a moment to answer; events keep coming meanwhile
+const slowApp = (state = {}) => fakeApp({ delay: 30, ...state });
+const down = (action, context, settings = {}, more = {}) =>
+  ({ event: "keyDown", action, context, payload: { settings, ...more } });
+const up = (action, context, settings = {}, more = {}) =>
+  ({ event: "keyUp", action, context, payload: { settings, ...more } });
+const turn = (action, context, settings, ticks) =>
+  ({ event: "dialRotate", action, context, payload: { settings, ticks } });
+const ran = (app, action) => app.calls.filter(([a]) => a === action).map(([, p]) => p);
+
+test("a Hold key let go before Onion Board has answered still stops its sound", async () => {
+  const app = slowApp();
+  const { plugin, conf } = setup(undefined, app);
+  const settings = { sound: "s1", pressMode: "hold" };
+  try {
+    await plugin.handle(appear(PLAY, "k", settings));
+    await Promise.all([plugin.handle(down(PLAY, "k", settings)), plugin.handle(up(PLAY, "k", settings))]);
+    assert.deepEqual(ran(app, "stop"), [{ id: "s1" }]);
+    assert.deepEqual(app.playing, []);
+
+    // tapped twice quickly: the second one is stopped too
+    await Promise.all([down, up, down, up].map((f) => plugin.handle(f(PLAY, "k", settings))));
+    assert.deepEqual(app.playing, []);
+
+    // held on: it plays until it's let go
+    await plugin.handle(down(PLAY, "k", settings));
+    assert.deepEqual(app.playing, ["s1"]);
+    await plugin.handle(up(PLAY, "k", settings));
+    assert.deepEqual(app.playing, []);
+
+    // a Dynamic slot too
+    const slot = { slot: 1, scope: "", pressMode: "hold" };
+    await plugin.handle(appear(SLOT, "sl", slot));
+    await plugin.tick();
+    await Promise.all([plugin.handle(down(SLOT, "sl", slot)), plugin.handle(up(SLOT, "sl", slot))]);
+    assert.equal(ran(app, "stop").at(-1).id, "s0");
+    assert.deepEqual(app.playing, []);
+  } finally {
+    conf.done();
+  }
+});
+
+test("Hold to play in a Multi Action plays the sound: nobody holds it there", async () => {
+  const app = slowApp();
+  const { plugin, conf } = setup(undefined, app);
+  const settings = { sound: "s1", pressMode: "hold" };
+  try {
+    await plugin.handle(appear(PLAY, "m", settings));
+    await Promise.all([down, up].map((f) => plugin.handle(f(PLAY, "m", settings, { isInMultiAction: true }))));
+    assert.deepEqual(app.playing, ["s1"]);
+  } finally {
+    conf.done();
+  }
+});
+
+test("fast turns of a dial all count", async () => {
+  const app = slowApp();
+  const { plugin, sent, conf } = setup(undefined, app);
+  const spin = (action, context, settings, turns) =>
+    Promise.all(turns.map((n) => plugin.handle(turn(action, context, settings, n))));
+  const dials = [
+    [DIAL_VOLUME, { target: "sounds", step: 5 }, () => app.volume, 120, "120%"],
+    [DIAL_VOLUME, { target: "radio", step: 5 }, () => app.radio.volume, 120, "Muted (120%)"],
+    [DIAL_VOLUME, { target: "app", app: "Spotify.exe", step: 5 }, () => app.apps[0].volume, 100, "Muted (100%)"],
+    [DIAL_FX, { param: "speed" }, () => app.speed, 1.2, "1.20x"],
+    [DIAL_FX, { param: "pitch" }, () => app.pitch, 4, "+4 st"],
+    [DIAL_FX, { param: "bass" }, () => app.effects.bass, 4, "+4 dB"],
+  ];
+  try {
+    for (const [i, [action, settings]] of dials.entries()) await plugin.handle(appear(action, `d${i}`, settings));
+    await plugin.tick();
+    for (const [i, [action, settings, now, want, shown]] of dials.entries()) {
+      await spin(action, `d${i}`, settings, [1, 1, 1, 1]);
+      assert.equal(now(), want, JSON.stringify(settings));
+      assert.equal(of(sent, "setFeedback", `d${i}`).at(-1).payload.value, shown);
+    }
+    // the dial shows it at once, not when Onion Board answers
+    const turning = plugin.handle(turn(DIAL_VOLUME, "d0", dials[0][1], 2));
+    assert.equal(of(sent, "setFeedback", "d0").at(-1).payload.value, "130%");
+    await turning;
+    // one request at a time, with the newest level: not one per click
+    app.calls.length = 0;
+    await spin(DIAL_VOLUME, "d0", dials[0][1], Array(12).fill(-1));
+    assert.equal(app.volume, 70);
+    assert.ok(ran(app, "volume").length <= 3, `${ran(app, "volume").length} requests`);
+    // changed in the app afterwards: the dial goes on from there
+    app.volume = 40;
+    await plugin.tick();
+    await spin(DIAL_VOLUME, "d0", dials[0][1], [1]);
+    assert.equal(app.volume, 45);
+    // a turn, then a tap on the screen at once: the tap wins
+    await Promise.all([
+      plugin.handle(turn(DIAL_VOLUME, "d0", dials[0][1], 3)),
+      plugin.handle({ event: "touchTap", action: DIAL_VOLUME, context: "d0", payload: { settings: dials[0][1] } }),
+    ]);
+    assert.equal(app.volume, 100);
+    // it couldn't be sent: the dial doesn't go on from a level that was never set
+    app.down = true;
+    await spin(DIAL_VOLUME, "d0", dials[0][1], [1, 1]);
+    app.down = false;
+    await plugin.tick();
+    assert.equal(of(sent, "setFeedback", "d0").at(-1).payload.value, "100%");
+  } finally {
+    conf.done();
+  }
+});
+
+test("a dial never pulls a higher level down", async () => {
+  const app = fakeApp({ volume: 300, speed: 3 });
+  const { plugin, conf } = setup(undefined, app);
+  const vol = { target: "sounds", step: 5 };
+  try {
+    await plugin.handle(appear(DIAL_VOLUME, "v", vol));
+    await plugin.handle(appear(DIAL_FX, "s", { param: "speed" }));
+    await plugin.tick();
+    await plugin.handle(turn(DIAL_VOLUME, "v", vol, 1));
+    assert.equal(app.volume, 300);
+    await plugin.handle(turn(DIAL_VOLUME, "v", vol, -1));
+    assert.equal(app.volume, 295);
+    app.volume = 195;
+    await plugin.tick();
+    await plugin.handle(turn(DIAL_VOLUME, "v", vol, 4));
+    assert.equal(app.volume, 200);   // turning up still ends at 200 %
+    await plugin.handle(turn(DIAL_FX, "s", { param: "speed" }, 1));
+    assert.equal(app.speed, 3);
+  } finally {
+    conf.done();
+  }
+});
+
+test("Stop preview and Solo stop sounds, not the radio or a voice", async () => {
+  const app = fakeApp({ voice: true, voice_name: "Robot" });
+  app.radio.on = true;
+  const { plugin, conf } = setup(undefined, app);
+  const panel = (payload) => plugin.handle({ event: "sendToPlugin", action: PLAY, context: "k", payload });
+  try {
+    await panel({ preview: "s1" });
+    app.playing = ["s0", "s1"];
+    await panel({ stopPreview: true });
+    assert.deepEqual(app.playing, ["s0"]);   // only the one previewed
+    assert.ok(app.radio.on && app.voice);
+
+    await plugin.handle(down(PLAY, "k", { sound: "s1", pressMode: "solo" }));
+    assert.deepEqual(app.playing, ["s1"]);
+    assert.equal(ran(app, "stop_sounds").length, 1);
+    assert.ok(app.radio.on && app.voice);
+  } finally {
+    conf.done();
+  }
+});
+
+test("On or Off picked for a Switch in a Multi Action is what it does", async () => {
+  const app = fakeApp();
+  const { plugin, sent, conf } = setup(undefined, app);
+  const multi = (what, state) => plugin.handle(
+    down(TOGGLE, "m", { what }, { isInMultiAction: true, userDesiredState: state }));
+  const read = { live: () => app.live, voice: () => app.voice, mic: () => app.mic, hotkeys: () => app.hotkeys,
+                 hear: () => app.hear, mic_gate: () => app.mic_gate, pause: () => app.paused,
+                 radio: () => app.radio.on, radio_live: () => app.radio.live, radio_hear: () => app.radio.hear,
+                 alerts: () => app.alerts_on, chat: () => app.chat_on };
+  try {
+    for (const [what, now] of Object.entries(read)) {
+      for (const [state, want] of [[0, true], [0, true], [1, false], [1, false]]) {
+        await multi(what, state);
+        assert.equal(now(), want, `${what} ${want ? "on" : "off"}`);
+      }
+    }
+    // on a key of its own it still flips
+    await plugin.handle(down(TOGGLE, "t", { what: "live" }, { isInMultiAction: false }));
+    assert.equal(app.live, true);
+    assert.equal(of(sent, "showAlert", "m").length, 0);
+  } finally {
+    conf.done();
+  }
+});
+
+test("a press or an opened panel during a poll shows what's true after it", async () => {
+  const app = slowApp({ keys: "t1" });
+  const { plugin, sent, conf } = setup(undefined, app);
+  try {
+    // a panel opened while the first poll is on its way
+    await plugin.handle(appear(STOP, "s"));
+    const first = plugin.tick();
+    await plugin.handle({ event: "propertyInspectorDidAppear", action: STOP, context: "s" });
+    const pi = of(sent, "sendToPropertyInspector", "s")[0].payload;
+    assert.equal(pi.connected, true);
+    assert.equal(pi.voices.length, 2);
+    await first;
+
+    // a press while a poll is on its way: the key is right as soon as the press is done
+    app.playing = ["s0"];
+    await plugin.tick();
+    assert.match(of(sent, "setImage", "s").at(-1).payload.image, /stop-t1-1$/);
+    const poll = plugin.tick();
+    await plugin.handle(down(STOP, "s"));
+    assert.match(of(sent, "setImage", "s").at(-1).payload.image, /stop-t1-0$/);
+    await poll;
+  } finally {
+    conf.done();
+  }
+});
+
+test("a dial turned before its level is known asks for it first", async () => {
+  const app = fakeApp({ delay: 5 });
+  app.radio = { available: false };   // the Radio tab hasn't been opened yet
+  const { fetch } = app;
+  app.fetch = (url, opts) => {        // its station list opens it, at its saved 60 %
+    if (url.includes("/api/stations") && !app.radio.available) app.radio = { available: true, on: false, volume: 60 };
+    return fetch(url, opts);
+  };
+  const { plugin, sent, conf } = setup(undefined, app);
+  const settings = { target: "radio", step: 5 };
+  try {
+    await plugin.handle(appear(DIAL_VOLUME, "r", settings));
+    await plugin.tick();
+    assert.equal(of(sent, "setFeedback", "r").at(-1).payload.value, "–");
+    await Promise.all([1, 1].map((n) => plugin.handle(turn(DIAL_VOLUME, "r", settings, n))));
+    assert.equal(app.radio.volume, 70);
+
+    // a program that isn't there: nothing is sent
+    const gone = { target: "app", app: "nope.exe" };
+    await plugin.handle(appear(DIAL_VOLUME, "a", gone));
+    await plugin.handle(turn(DIAL_VOLUME, "a", gone, 1));
+    assert.equal(ran(app, "app").length, 0);
+  } finally {
+    conf.done();
+  }
+});
+
+test("Solo still stops the others in an older Onion Board without stop_sounds", async () => {
+  const app = fakeApp({ playing: ["s0"] });
+  const { fetch } = app;
+  app.fetch = async (url, opts) => (url.includes("/api/stop_sounds")
+    ? { status: 404, ok: false, json: async () => ({ error: "unknown" }) } : fetch(url, opts));
+  const { plugin, conf } = setup(undefined, app);
+  try {
+    await plugin.handle(down(PLAY, "k", { sound: "s1", pressMode: "solo" }));
+    assert.deepEqual(ran(app, "stop"), [{}]);
+    assert.deepEqual(app.playing, ["s1"]);
   } finally {
     conf.done();
   }
