@@ -22,6 +22,7 @@ from PySide6.QtCore import QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from shiboken6 import isValid as qt_valid
 
+from soundboard.core.community import achievements
 from soundboard.ui.window.taboff import require_voice
 from engine.playback.engine import SR
 from soundboard.core.diagnostics import errors
@@ -1248,6 +1249,7 @@ class EditControl(Controller):
                 self._not_swapped(swap)
                 return
             log.info("save over %s: done", sid)
+            achievements.bump("saved_over")
             swap.finish(swap.m)   # (removed meanwhile: Undo brings it back with the new file)
             now = mw.meta(sid)
             if now is None:

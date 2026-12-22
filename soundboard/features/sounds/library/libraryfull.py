@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QLabel, QProgressBar, QPushButton, QSizePolicy, Q
                                QWidget)
 from shiboken6 import isValid
 
+from soundboard.core.community import achievements
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.storage import space
 from soundboard.sounds.config import SoundMeta
@@ -68,6 +69,7 @@ def after_add(mw, new: list[SoundMeta], sources: dict[str, str]) -> None:
     if old is not None and isValid(old) and old.isVisible():
         old.add(new, sources)   # a second add while it's open: one pop-up
         return
+    achievements.bump("over_limit")
     log.info("library over its %d GB limit after %d new sound(s): asking how to fit them",
              cfg.library_cap_gb, len(new))
     dlg = LibraryFullDialog(mw, new, sources)

@@ -39,6 +39,8 @@ class ThemeControl(Controller):
         # of a half-styled window, and it fades to the new theme (themecover.py)
         mw = self.mw
         achievements.add("themes", name)
+        if name == "Bubblegum":
+            achievements.at_least("bubblegum", 1)
         if name != mw.cfg.theme:
             achievements.theme_switched()
         with themecover.covered(mw, name) as covers:

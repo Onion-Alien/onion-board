@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from engine.playback.shuffle import ShuffleBag
 from soundboard.core import tips
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.features.autoplay.model import Autoplay
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
@@ -153,6 +154,16 @@ class Runner(QObject):
         a.until = time.monotonic() + LOAD_S
         self._play(a)
 
+    def _count_silent(self, a: Autoplay):
+        """Silent Treatment: it played with its volume at 0. Never stops a play."""
+        meta = getattr(self.mw, "meta", None)
+        m = meta(a.now) if meta else None
+        if m is None:
+            return
+        if (getattr(m, "volume", 1) * a.rules.get("volume", 100) == 0
+                or getattr(self.mw.cfg, "sound_vol", 1) == 0):
+            achievements.at_least("autoplay_silent", 1)
+
     def _play(self, a: Autoplay):
         """Plays a.now, or keeps it for the next tick while it's being read in."""
         got = self.mw.playctl.play_auto(a.now, ears="ears" in a.rules,
@@ -160,6 +171,9 @@ class Runner(QObject):
         if got == "playing":
             a.heard, a.failed = True, 0
             usage.used("autoplay-played")
+            if a.when == "event":   # a rule that reacts played (Reflexes)
+                achievements.bump("autoplay_reacted")
+            self._count_silent(a)
         elif got == "making":
             a.until = time.monotonic() + MAKE_S
             a.heard = None

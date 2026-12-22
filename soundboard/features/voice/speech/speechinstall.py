@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout
 
+from soundboard.core.community import achievements
 from soundboard.core.diagnostics import applog
 from soundboard.addons import addonmarks, modules as mods
 from soundboard.core import langnames
@@ -359,6 +360,8 @@ class SpeechInstalls(QObject):
                 log.warning("translation: %s download failed: %s", m.language, err)
             else:
                 log.info("translation: %s download %s", m.language, err or "done")
+                if not err:
+                    achievements.add("languages", m.language)
         if err == "cancelled" and m is not None:
             busy.toast(p, html.escape(_("Download cancelled.")))
         elif err and m is not None:

@@ -11,6 +11,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QProgressBar,
                                QPushButton, QTableWidget, QTableWidgetItem, QWidget)
 
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.sounds.storage import movejobs, relocate
@@ -130,6 +131,8 @@ class MoveControl(Controller):
 
     def _on_changed(self, job: movejobs.Job) -> None:
         self.changed.emit()
+        if job.state == movejobs.DONE and not job.undo_of:
+            achievements.bump("moved")
         timer = getattr(self.mw.impctl, "_loose_timer", None)
         if timer is not None and not self.busy():
             timer.start()   # (files put in the folder meanwhile: looked at now)

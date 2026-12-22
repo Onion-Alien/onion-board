@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QWidget
 from engine.dsp import voicefx
 from engine.dsp.voicefx import critters
 from engine.dsp.voicefx.layers import KEY as LAYERS
+from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _
@@ -433,6 +434,7 @@ class VoiceFxTiles(_Base):
         if on:
             usage.used("voice-favorite")   # the name only (usage.py)
             self._favs.append(name)
+            achievements.at_least("favorites", len(self._favs))
         else:
             self._favs.remove(name)
         b = self._tile.get(name)

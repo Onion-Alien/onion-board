@@ -209,6 +209,8 @@ class SearchControl(Controller):
             mw.playctl.play(pad)
             return
         kind = "play" if play else "add"
+        if not play and r.url and getattr(mw.linkbar, "previewing", None) == r.url:
+            achievements.at_least("preview_add", 1)   # heard in your headphones first
         mw.linkbar.open(r.url, r.title, r.seconds)
         mw.ytresults.mark(r.url, kind)   # its button greys out until the link bar's done
         if not (mw.linkbar.play_once() if play else mw.linkbar.add()):

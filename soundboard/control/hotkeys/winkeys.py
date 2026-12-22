@@ -26,6 +26,7 @@ import threading
 from PySide6.QtCore import QEvent, QObject, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QKeyEvent
 
+from soundboard.core.community import achievements
 from soundboard.control.hotkeys import midi
 from soundboard.i18n import _
 
@@ -510,6 +511,8 @@ class Hotkeys(QObject):
     def _midi_pressed(self, combo: str):
         act = self._midi_map.get(combo)
         if act:
+            if not act.startswith("__"):   # a sound, not Stop all and the like
+                achievements.bump("midi_plays")
             self.fired.emit(act)
 
     def _midi_released(self, combo: str):
