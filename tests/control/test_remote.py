@@ -593,6 +593,29 @@ def test_status_says_the_language_the_app_shows(served):
         i18n.set_language(before)
 
 
+def test_the_stream_deck_plugin_has_words_for_the_language_status_says(qapp, window):
+    # its keys: status says the language, bin/lang/<language>.json has the label, and
+    # key_image draws it
+    from pathlib import Path
+
+    from soundboard import i18n
+    words = (Path(__file__).parents[2] / "addons/streamdeck"
+             / "com.onionalien.onionboard.sdPlugin/bin/lang")
+    d = lambda action, **p: remote.dispatch(window, action, p)[1]   # noqa: E731
+    before, labels = i18n.current(), {}
+    try:
+        for shipped in i18n.codes()[1:]:   # (English needs no file)
+            i18n.set_language(shipped)
+            said = d("status")["language"]
+            label = json.loads((words / f"{said}.json").read_text("utf-8"))["Speed"]
+            assert d("key_image", control="speed_up", label=label, sub="1.00x")["image"]
+            labels[said] = label
+    finally:
+        i18n.set_language(before)
+    assert labels["de"] == "Tempo" and labels["es-419"] == "Velocidad"
+    assert {"zh-CN", "zh-TW", "pt-BR"} <= set(labels)
+
+
 def test_the_real_window_answers_over_http(qapp, window):
     w = window
     w.cfg.api_enabled, w.cfg.api_port = True, 0
