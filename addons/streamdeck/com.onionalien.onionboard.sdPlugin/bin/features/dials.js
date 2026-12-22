@@ -2,60 +2,49 @@
 // (voices, categories or favourite stations). Turn = change, press = on/off, touch = reset.
 import { DIAL_BROWSE, DIAL_FX, DIAL_VOLUME, clamp } from "../common.js";
 import { FX_KNOBS } from "../onionboard.js";
-import { findApp, rememberApp } from "./apps.js";
+import { fxLevel, levelNow, setLevel, turnLevel, volumeLevel } from "../levels.js";
+import { findApp } from "./apps.js";
 import { onAir } from "./radio.js";
 import { voiceOn } from "./voice.js";
 
 // ------------------------------------------------------------------ Volume
 
-// what a volume dial controls: its name, level (0-200 %) and whether it's muted
+// what a volume dial controls: its name, and whether it's muted
 function volumeOf(p, settings) {
   const target = settings.target || "sounds";
-  if (target === "radio") {
-    const r = p.status?.radio;
-    return { title: "Radio", value: Number(r?.volume ?? 100), muted: !r?.on };
-  }
+  if (target === "radio") return { title: "Radio", muted: !p.status?.radio?.on };
   if (target === "app") {
     const app = findApp(p, settings.app);
-    return { title: app?.name || settings.app || "App", value: Number(app?.volume ?? 100), muted: !app?.sending };
+    return { title: app?.name || settings.app || "App", muted: !app?.sending };
   }
-  return { title: "Sounds", value: Number(p.status?.volume ?? 100), muted: p.status?.live === false };
-}
-
-// a dial's turn says so: the app counts it for its Dial It In achievement (nothing else)
-const DIAL = "dial";
-
-async function setVolume(p, settings, value) {
-  const target = settings.target || "sounds";
-  if (target === "radio") return p.board.call("radio_volume", { set: value, from: DIAL });
-  if (target === "app" && settings.app) {
-    const res = await p.board.call("app", { name: settings.app, volume: value, from: DIAL });
-    if (res.ok) rememberApp(p, res.body);
-    return res;
-  }
-  return p.board.call("volume", { set: value, from: DIAL });
+  return { title: "Sounds", muted: p.status?.live === false };
 }
 
 const volume = {
   action: DIAL_VOLUME,
   extras: (settings) => settings.target === "app",   // the app list comes with the extras
-  rotate(p, context, settings, ticks) {
+  async rotate(p, context, settings, ticks) {
     const step = clamp(Number(settings.step) || 5, 1, 25);
-    return setVolume(p, settings, clamp(volumeOf(p, settings).value + ticks * step, 0, 200));
+    await turnLevel(p, volumeLevel(settings), ticks * step);
   },
-  push(p, context, settings, isTouch) {
-    if (isTouch) return setVolume(p, settings, 100);
+  async push(p, context, settings, isTouch) {
+    if (isTouch) {
+      await setLevel(p, volumeLevel(settings), 100);
+      return undefined;   // levels.js has polled already
+    }
     const target = settings.target || "sounds";
     if (target === "radio") return p.board.call("radio", { on: "toggle" });
     if (target === "app" && settings.app) return p.board.call("app", { name: settings.app, send: "toggle" });
     return p.board.call("live", { on: "toggle" });
   },
   feedback(p, key) {
-    const { title, value, muted } = volumeOf(p, key.settings);
+    const { title, muted } = volumeOf(p, key.settings);
+    const value = levelNow(p, volumeLevel(key.settings));
+    const shown = value === null ? "–" : `${value}%`;   // – : not known yet
     return {
       title,
-      value: muted ? `Muted (${value}%)` : `${value}%`,
-      indicator: { value: clamp(Math.round((value / 200) * 100), 0, 100), bar_fill_c: muted ? "#ff5c5c" : "#7c5cff" },
+      value: muted && value !== null ? `Muted (${shown})` : shown,
+      indicator: { value: clamp(Math.round(((value ?? 0) / 200) * 100), 0, 100), bar_fill_c: muted ? "#ff5c5c" : "#7c5cff" },
     };
   },
 };
@@ -64,37 +53,24 @@ const volume = {
 
 const knobOf = (settings) => (FX_KNOBS[settings.param] ? settings.param : "speed");
 
-function fxValue(p, param) {
-  if (param === "speed") return Number(p.status?.speed ?? 1.0);
-  if (param === "pitch") return Number(p.status?.pitch ?? 0);
-  return Number(p.status?.effects?.[param] ?? FX_KNOBS[param]?.def ?? 0);
-}
-
-function setFx(p, param, value) {
-  if (param === "speed") return p.board.call("speed", { set: value, from: DIAL });
-  if (param === "pitch") return p.board.call("pitch", { set: Math.round(value), from: DIAL });
-  return p.board.call("effects", { [param]: value, from: DIAL });
-}
-
 const fx = {
   action: DIAL_FX,
-  rotate(p, context, settings, ticks) {
+  async rotate(p, context, settings, ticks) {
     const param = knobOf(settings);
-    const spec = FX_KNOBS[param];
-    const next = clamp(fxValue(p, param) + ticks * spec.step, spec.lo, spec.hi);
-    return setFx(p, param, Math.round(next * 100) / 100);
+    await turnLevel(p, fxLevel(param), ticks * FX_KNOBS[param].step);
   },
-  push(p, context, settings, isTouch) {
+  async push(p, context, settings, isTouch) {
     const param = knobOf(settings);
     if (param === "speed" && !isTouch && settings.pressKeepPitch) {
       return p.board.call("speed", { keep: "toggle" });
     }
-    return setFx(p, param, FX_KNOBS[param].def);
+    await setLevel(p, fxLevel(param), FX_KNOBS[param].def);
+    return undefined;
   },
   feedback(p, key) {
     const param = knobOf(key.settings);
     const spec = FX_KNOBS[param];
-    const val = fxValue(p, param);
+    const val = levelNow(p, fxLevel(param)) ?? spec.def;
     const changed = Math.abs(val - spec.def) > 0.001;
     return {
       title: spec.label,

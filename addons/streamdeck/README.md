@@ -9,7 +9,7 @@ A plugin for Elgato's Stream Deck and Stream Deck+ that gives you full hardware 
 | **Play sound** | Keypad | Plays, toggles, holds (`keyDown`/`keyUp`), solos, or queues one of your sounds. Shows its pad card in your Onion Board theme and lights up with live playback progress. |
 | **Stop all sounds** | Keypad | Stops every playing sound (and optionally clears the queue). Lights up crimson with an active count badge while sounds play. |
 | **Random sound** | Keypad | Plays a random sound from any category, the category showing, or a specific category. |
-| **Switch** | Keypad | Toggles **Live / Muted**, **Voice changer**, **My mic**, **Hear what they hear**, **Mic gate**, **Hotkeys**, **Pause / Resume**, **Radio**, **Radio live**, **Hear radio**, **Stream alerts**, or **Chat commands**, with live synced state. |
+| **Switch** | Keypad | Toggles **Live / Muted**, **Voice changer**, **My mic**, **Hear what they hear**, **Mic gate**, **Hotkeys**, **Pause / Resume**, **Radio**, **Radio live**, **Hear radio**, **Stream alerts**, or **Chat commands**, with live synced state. In a Multi Action, *On* or *Off* does just that instead of toggling. |
 | **Voice changer** | Keypad | Picks a specific voice or a random voice, with optional timed duration and toggle-off. |
 | **Say (TTS)** | Keypad | Speaks a preset line, reads your clipboard, repeats the last line, or stops TTS. |
 | **Board control** | Keypad | Play last sound, save instant replay, switch category (specific / next / prev), switch sound mode, queue a category, or clear the queue. |
@@ -41,6 +41,7 @@ no build step.
 - `bin/plugin.js`: Stream Deck starts this; it connects and hands every event to…
 - `bin/actions.js`: the core: Stream Deck's events, adaptive polling (250 ms while playing or interacting, 1 s idle, 3 s disconnected), drawing only what changed, and the picture cache.
 - `bin/features/`: one file per feature, with what its keys do when pressed and how they look: `sounds.js` (Play, Stop all, Random), `pages.js` (Dynamic slot and page), `switches.js`, `voice.js` (Voice changer, Say), `control.js` (Board control), `fx.js`, `radio.js`, `apps.js`, `dials.js` (the Stream Deck+ dials).
+- `bin/levels.js`: the volumes, speed, pitch and effects a dial turns: fast turns add up, and one request at a time sends the newest level.
 - `bin/common.js`: the action ids and small shared helpers.
 - `bin/onionboard.js`: finding the API, requests, switch/knob definitions, and fallback SVG drawing.
 - `layouts/`: custom Stream Deck+ touch strip layouts (`bar.json`, `browse.json`).

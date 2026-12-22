@@ -1,7 +1,7 @@
 // A dynamic board: Dynamic sound slot keys show the sounds of a category, a page at a
 // time, and Dynamic page keys flip through the pages.
 import { PAGE, SLOT, clamp } from "../common.js";
-import { playSound, releaseHeld, soundLook } from "./sounds.js";
+import { playSound, pressModeOf, releaseHeld, soundLook } from "./sounds.js";
 
 // the sounds a scope shows: "" every sound, "*" the active category's, else that category's
 function scopedSounds(p, scope = "*") {
@@ -45,10 +45,10 @@ export default [
   {
     action: SLOT,
     dynamic: true,
-    async press(p, context, settings) {
+    async press(p, context, settings, payload) {
       const sound = slotSound(p, settings);
       if (!sound) return;   // an empty slot does nothing (no angry alert)
-      const res = await playSound(p, context, sound.id, sound.name, settings.pressMode);
+      const res = await playSound(p, context, sound.id, sound.name, pressModeOf(settings, payload));
       return { res, showOk: settings.pressMode === "queue" };
     },
     release: releaseHeld,

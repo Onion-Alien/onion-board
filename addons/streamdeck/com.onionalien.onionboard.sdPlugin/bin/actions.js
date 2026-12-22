@@ -34,7 +34,7 @@ export class Plugin {
     this.send = send;
     this.board = board;
     this.timers = timers;
-    this.keys = new Map();        // context → { action, settings, userTitle, heldSound, browseIdx }
+    this.keys = new Map();        // context → { action, settings, userTitle, hold, browseIdx }
     this.shown = new Map();       // context → last drawn state (so nothing is sent twice)
     this.sounds = new Map();      // id → { id, name, color, categories, look, duration }
     this.soundList = [];          // sounds in Onion Board's order (for Dynamic slots)
@@ -57,7 +57,11 @@ export class Plugin {
     this.status = null;
     this.problem = null;
     this.timer = null;
-    this.busy = false;
+    this.polling = null;          // the poll on its way, and the one right after it
+    this.pollNext = null;
+    this.pollExtras = false;      // …and whether a settings panel waits for it
+    this.turning = new Map();     // level → where it's being changed to (levels.js)
+    this.previewed = new Set();   // sounds the settings panel's ▶ started
   }
 
   // ------------------------------------------------------------------ Stream Deck's events
@@ -104,10 +108,10 @@ export class Plugin {
         break;
       case "keyDown":
         this.bumpFast();
-        await this.press(context, action, payload?.settings || {});
+        await this.press(context, action, payload?.settings || {}, payload);
         break;
       case "keyUp":
-        await this.release(context, action, payload?.settings || {});
+        await this.release(context, action);
         break;
       case "dialRotate":
         this.bumpFast();
@@ -129,11 +133,14 @@ export class Plugin {
         }
         if (event === "sendToPlugin" && payload?.preview) {
           this.bumpFast();
+          this.previewed.add(payload.preview);
           await this.board.call("play", { id: payload.preview });
           break;
         }
         if (event === "sendToPlugin" && payload?.stopPreview) {
-          await this.board.call("stop");
+          const ids = [...this.previewed];
+          this.previewed.clear();
+          await Promise.all(ids.map((id) => this.board.call("stop", { id })));
           break;
         }
         this.soundsAt = 0;
@@ -172,8 +179,8 @@ export class Plugin {
 
   // ------------------------------------------------------------------ keys and dials used
 
-  async press(context, action, settings) {
-    const out = await FEATURES.get(action)?.press?.(this, context, settings);
+  async press(context, action, settings, payload) {
+    const out = await FEATURES.get(action)?.press?.(this, context, settings, payload);
     if (!out?.res) return;   // nothing sent: a no-op, or it showed its own alert
     this.noteResult(out.res);
     if (!out.res.ok) this.alert(context);
@@ -181,8 +188,8 @@ export class Plugin {
     await this.tick();
   }
 
-  async release(context, action, settings) {
-    await FEATURES.get(action)?.release?.(this, context, settings);
+  async release(context, action) {
+    await FEATURES.get(action)?.release?.(this, context);
   }
 
   async rotate(context, action, settings, ticks) {
@@ -235,43 +242,53 @@ export class Plugin {
     return false;
   }
 
-  // Ask Onion Board what's going on, then redraw the keys that changed.
-  async tick(forInspector = false) {
-    if (this.busy) return;
-    this.busy = true;
-    try {
-      const res = await this.board.call("status");
-      this.problem = res.ok ? null : res.problem || "error";
-      this.status = res.ok ? res.body : null;
-      if (res.ok) {
-        if (this.lastCategory !== undefined && this.status?.category !== this.lastCategory) {
-          this.pages.set("*", 0);   // active category changed: snap auto-board back to page 1
-        }
-        this.lastCategory = this.status?.category;
-      }
-      if (res.ok && Date.now() - this.soundsAt > SOUNDS_MS) {
-        const list = await this.board.call("sounds");
-        const cats = await this.board.call("categories");
-        if (list.ok && Array.isArray(list.body)) {
-          this.soundList = list.body;
-          this.sounds = new Map(list.body.map((s) => [s.id, s]));
-          this.soundsAt = Date.now();
-          const current = new Set(list.body.map((s) => `${s.id}|${s.look}|`));
-          for (const k of [...this.cards.keys()]) {
-            if (k.startsWith("control|")) continue;
-            const parts = k.split("|");
-            if (!current.has(`${parts[0]}|${parts[1]}|`)) this.cards.delete(k);
-          }
-        }
-        if (cats.ok && Array.isArray(cats.body)) this.categories = cats.body;
-      }
-      if (res.ok && (forInspector || this.needsExtras()) && Date.now() - this.extrasAt > SOUNDS_MS) {
-        await this.refreshExtras();
-      }
-      for (const context of this.keys.keys()) await this.draw(context);
-    } finally {
-      this.busy = false;
+  // Ask Onion Board what's going on, then redraw the keys that changed. Asked during a poll
+  // (a key was pressed, a panel opened): that one may be from before it, so another follows.
+  tick(forInspector = false) {
+    if (this.polling) {
+      const again = () => {
+        this.pollNext = null;
+        return this.tick(this.pollExtras);
+      };
+      this.pollExtras ||= forInspector;
+      this.pollNext ??= this.polling.then(again, again);
+      return this.pollNext;
     }
+    this.pollExtras = false;
+    this.polling = this.poll(forInspector).finally(() => { this.polling = null; });
+    return this.polling;
+  }
+
+  async poll(forInspector) {
+    const res = await this.board.call("status");
+    this.problem = res.ok ? null : res.problem || "error";
+    this.status = res.ok ? res.body : null;
+    if (res.ok) {
+      if (this.lastCategory !== undefined && this.status?.category !== this.lastCategory) {
+        this.pages.set("*", 0);   // active category changed: snap auto-board back to page 1
+      }
+      this.lastCategory = this.status?.category;
+    }
+    if (res.ok && Date.now() - this.soundsAt > SOUNDS_MS) {
+      const list = await this.board.call("sounds");
+      const cats = await this.board.call("categories");
+      if (list.ok && Array.isArray(list.body)) {
+        this.soundList = list.body;
+        this.sounds = new Map(list.body.map((s) => [s.id, s]));
+        this.soundsAt = Date.now();
+        const current = new Set(list.body.map((s) => `${s.id}|${s.look}|`));
+        for (const k of [...this.cards.keys()]) {
+          if (k.startsWith("control|")) continue;
+          const parts = k.split("|");
+          if (!current.has(`${parts[0]}|${parts[1]}|`)) this.cards.delete(k);
+        }
+      }
+      if (cats.ok && Array.isArray(cats.body)) this.categories = cats.body;
+    }
+    if (res.ok && (forInspector || this.needsExtras()) && Date.now() - this.extrasAt > SOUNDS_MS) {
+      await this.refreshExtras();
+    }
+    for (const context of this.keys.keys()) await this.draw(context);
   }
 
   async refreshExtras() {
@@ -336,6 +353,14 @@ export class Plugin {
       this.send({ event: "setTitle", context, payload: { title: look.title, target: 0 } });
     }
     this.shown.set(context, look);
+  }
+
+  // the dials, as soon as one is turned (nothing to ask Onion Board for)
+  drawLevels() {
+    for (const [context, key] of this.keys) {
+      const feature = FEATURES.get(key.action);
+      if (feature?.feedback) this.drawDial(context, key, feature);
+    }
   }
 
   drawDial(context, key, feature) {
