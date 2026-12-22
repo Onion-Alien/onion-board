@@ -79,7 +79,8 @@ export default [
       const total = totalPages(p, scope, settings.pageSize);
       const cur = currentPage(p, scope, total);
       const dir = settings.dir || "next";
-      const label = dir === "prev" ? "Prev page" : dir === "set" ? `Page ${settings.page || 1}` : "Next page";
+      const label = dir === "prev" ? p.t("Previous page")
+        : dir === "set" ? p.t("Page {n}", { n: settings.page || 1 }) : p.t("Next page");
       const sub = `${cur + 1} / ${total}`;
       const out = await p.controlLook("page", false, label, sub);
       if (out.title) out.title = `${label}\n${sub}`;

@@ -11,7 +11,16 @@ from __future__ import annotations
 import hashlib
 import re
 
-from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPoint, QPointF, QRectF, Qt
+from PySide6.QtCore import (
+    QBuffer,
+    QByteArray,
+    QIODevice,
+    QPoint,
+    QPointF,
+    QRectF,
+    Qt,
+    QTextBoundaryFinder,
+)
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QWidget
 
@@ -25,6 +34,8 @@ MIN_SIZE, MAX_SIZE = 72, 288
 FLASH = 0.4     # playing: how much of its colour washes over the key (0..1)
 EDGE = 2        # a pad card leaves this much round itself (for its glow): cut off on a key
 KEY_RADIUS = 14  # a Stream Deck key's own rounded corners, on the CARD scale (~14 %)
+LEVELS = ("volume", "speed", "pitch")   # keys that turn one of these up, down or set it
+LEVEL_GROW = 1.4  # their footer (the level) is what you look at: this much bigger
 FOOT_GROW = 1.4  # the most a small key's footer text grows (it fills the footer then)
 
 # the keys that aren't a pad: what they say (on, off) and their icon
@@ -54,9 +65,15 @@ CONTROLS = {
     "queue": ("queue", lambda on: _("Up next")),
     "app": ("app", lambda on: _("Apps")),
     "page": ("page", lambda on: _("Category")),
+    # one up, one down, or set to a level (lit while it's there)
+    **{f"{k}{end}": (f"{k}{sign}", say)
+       for k, say in (("volume", lambda on: _("Volume")), ("speed", lambda on: _("Speed")),
+                      ("pitch", lambda on: _("Pitch")))
+       for end, sign in (("_up", "+"), ("_down", "-"), ("_set", ""))},
     "empty": ("empty", lambda on: ""),
 }
-_LIT_ICONS = {"switch", "pause", "radio", "voice", "folder", "mode", "fx", "app"}
+_LIT_ICONS = {"switch", "pause", "radio", "voice", "folder", "mode", "fx", "app",
+              *LEVELS}
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -76,14 +93,22 @@ def controls_look(theme: str, language: str) -> str:
 def two_lines(name: str, fm: QFontMetrics, width: int) -> str:
     """The name over at most two lines `width` wide, the second cut short with "…": a
     key is narrower than a card, and one line left "Sad Trom…"."""
-    words = name.split()
-    first, i = "", 0
-    while i < len(words) and fm.horizontalAdvance(f"{first} {words[i]}".strip()) <= width:
-        first = f"{first} {words[i]}".strip()
-        i += 1
+    name = " ".join(name.split())
+    # where a line may end: after a space, or between two characters in Japanese or Chinese
+    finder = QTextBoundaryFinder(QTextBoundaryFinder.BoundaryType.Line, name)
+    units = name.encode("utf-16-le")   # Qt counts in these: an emoji is two
+    first = ""
+    while (end := finder.toNextBoundary()) > 0:
+        part = units[:2 * end].decode("utf-16-le")
+        if "가" <= part[-1] <= "힣" and end * 2 < len(units):
+            continue   # Korean has spaces: not in the middle of a word
+        part = part.rstrip()
+        if fm.horizontalAdvance(part) > width:
+            break
+        first = part
     if not first:   # one word wider than the key
         return fm.elidedText(name, Qt.TextElideMode.ElideRight, width)
-    rest = " ".join(words[i:])
+    rest = name[len(first):].lstrip()
     return first + ("\n" + fm.elidedText(rest, Qt.TextElideMode.ElideRight, width) if rest else "")
 
 
@@ -123,18 +148,21 @@ def control_png(kind: str, on: bool, size: int = SIZE, label: str = "",
     else:
         foot = ""
     lit = bool(on) and (icon in _LIT_ICONS or (icon == "stop" and bool(sub)))
-    pm, name = _card(meta, lit, size, foot)
+    pm, name, below = _card(meta, lit, size, foot,
+                            grow=LEVEL_GROW if icon.rstrip("+-") in LEVELS else 1.0)
     if icon != "empty":
         p = QPainter(pm)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        _icon(p, icon, on, C, two=("\n" in name))
+        _icon(p, icon, on, C, two=("\n" in name), below=below)
         p.end()
     return _encode(pm)
 
 
 def _card(meta: SoundMeta, lit: bool, size: int,
-          foot: str | None = None, progress: float = 0.0) -> tuple[QPixmap, str]:
-    """The card as a pixmap, and its name as drawn (on two lines: a newline in it)."""
+          foot: str | None = None, progress: float = 0.0,
+          grow: float = 1.0) -> tuple[QPixmap, str, float]:
+    """The card as a pixmap, its name as drawn (on two lines: a newline in it), and where
+    the name ends (on the CARD scale)."""
     from soundboard.control.hotkeys import midi
     from soundboard.ui.kit import pad as padkit
     from soundboard.ui.kit import widgets
@@ -147,6 +175,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
         def _fit_name(self, room: QRectF):
             f, flags, _n = super()._fit_name(room)
             self.shown = two_lines(self.meta.name, QFontMetrics(f), room.toRect().width())
+            self.below = QFontMetrics(f).boundingRect(room.toRect(), flags, self.shown).bottom() - EDGE
             return f, flags, self.shown
 
         def _footer(self, room: QRectF, name_font):
@@ -158,6 +187,9 @@ def _card(meta: SoundMeta, lit: bool, size: int,
                 f.setPointSizeF(f.pointSizeF() * min(FOOT_GROW, max(1.0, SIZE * 0.7 / size)))
                 badge = None
             if foot is not None:
+                if grow > 1 and size >= SIZE:   # (a small key's has grown already)
+                    f = QFont(f)
+                    f.setPointSizeF(f.pointSizeF() * grow)
                 return f, foot, None
             if badge is None and self.meta.hotkey:
                 # the board drops a badge wider than 68 % of the footer, and a key is
@@ -178,7 +210,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
             return f, right, badge
 
     pad = KeyPad(meta, CARD)
-    pad.shown = meta.name
+    pad.shown, pad.below = meta.name, 0.0
     radius = padkit.PAD_RADIUS   # pad.py draws with it (widgets only has a copy)
     try:
         pad.setFixedSize(CARD + 2 * EDGE, CARD + 2 * EDGE)
@@ -198,7 +230,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
     finally:
         padkit.PAD_RADIUS = radius
         pad.deleteLater()
-    return pm, pad.shown
+    return pm, pad.shown, pad.below
 
 
 def _pen(ink: QColor, width: float) -> QPen:
@@ -207,16 +239,18 @@ def _pen(ink: QColor, width: float) -> QPen:
                 Qt.PenJoinStyle.RoundJoin)
 
 
-def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = False):
+def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = False,
+          below: float = 0.0):
     """The control's icon between the name and the footer (logical CARD x CARD); lower
-    and a little smaller under a name on two lines."""
+    and a little smaller under a name on two lines, clear of where it ends (`below`: a
+    script with taller letters goes further down)."""
     if icon == "stop":   # red: the theme's own (its Stop all's pink read as purple-ish)
         ink = QColor(C["error_text"])
     elif icon in _LIT_ICONS:
         ink = QColor(C["accent"] if on else C["muted"])
     else:
         ink = QColor(C["accent"])
-    cx, cy = CARD / 2, (61 if two else 55)
+    cx, cy = CARD / 2, (min(66, max(61, below + 15)) if two else 55)
     p.translate(cx, cy)
     p.scale(0.8 if two else 0.92, 0.8 if two else 0.92)
     cx = cy = 0
@@ -330,6 +364,8 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
         p.drawLine(QPointF(-14, 0), QPointF(-6, 10))
         p.drawLine(QPointF(6, -10), QPointF(14, 0))
         p.drawLine(QPointF(14, 0), QPointF(6, 10))
+    elif icon.rstrip("+-") in LEVELS:
+        _level_icon(p, icon.rstrip("+-"), icon[-1], ink)
     else:   # a switch, as the board's own: filled with the knob right when on
         track = QRectF(cx - 20, cy - 11, 40, 22)
         if on:
@@ -344,6 +380,40 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(ink)
             p.drawEllipse(QRectF(track.left() + 4, track.top() + 4, 14, 14))
+
+
+def _level_icon(p: QPainter, what: str, sign: str, ink: QColor):
+    """A speaker (volume), a gauge (speed) or a note (pitch), with a + or - beside it on
+    a key that turns it up or down."""
+    steps = sign in ("+", "-")
+    if steps:
+        p.setPen(_pen(ink, 3.4))
+        p.drawLine(QPointF(13, 0), QPointF(24, 0))
+        if sign == "+":
+            p.drawLine(QPointF(18.5, -5.5), QPointF(18.5, 5.5))
+        p.translate(-7 if what == "volume" else -9, 0)
+    p.setPen(_pen(ink, 2.8))
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    if what == "volume":
+        p.setBrush(ink)
+        p.drawPolygon(QPolygonF([QPointF(-14, -4), QPointF(-9, -4), QPointF(-2, -10),
+                                 QPointF(-2, 10), QPointF(-9, 4), QPointF(-14, 4)]))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        for r in ((7,) if steps else (7, 13)):
+            p.drawArc(QRectF(-r, -r, 2 * r, 2 * r), -45 * 16, 90 * 16)
+    elif what == "speed":
+        p.drawArc(QRectF(-14, -11, 28, 28), -20 * 16, 220 * 16)
+        p.drawLine(QPointF(0, 3), QPointF(6, -4))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(ink)
+        p.drawEllipse(QRectF(-3, 0, 6, 6))
+    else:
+        p.drawPolyline(QPolygonF([QPointF(-5, 9), QPointF(-5, -12), QPointF(9, -15),
+                                  QPointF(9, 6)]))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(ink)
+        p.drawEllipse(QRectF(-13, 5, 9.5, 8))
+        p.drawEllipse(QRectF(1, 2, 9.5, 8))
 
 
 def _encode(pm: QPixmap) -> bytes:

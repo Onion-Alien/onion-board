@@ -82,8 +82,8 @@ export default [
     },
     async look(p) {
       const n = p.status?.playing?.length || 0;
-      const image = await p.controlCard("stop", n > 0, "", n > 0 ? `${n} playing` : "");
-      return image ? { image } : { image, title: n > 0 ? `Stop\n(${n})` : "" };
+      const image = await p.controlCard("stop", n > 0, "", n > 0 ? p.t("{n} playing", { n }) : "");
+      return image ? { image } : { image, title: n > 0 ? `${p.t("Stop")}\n(${n})` : "" };
     },
   },
   {

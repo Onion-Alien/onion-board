@@ -1,0 +1,97 @@
+{
+  "Name": "Onion Board",
+  "Description": "Stream Deck과 Stream Deck+로 Onion Board를 모두 제어하세요: 진행 상황이 보이는 사운드 재생과 대기열, 동적 페이지, 보이스 체인저와 컴퓨터 음성, 라이브 효과, 라디오, 앱 소리, 스위치, 볼륨·속도·피치 키와 다이얼. Onion Board에서 설정 → 원격 → 원격 제어를 켜야 합니다.",
+  "com.onionalien.onionboard.play": {
+    "Name": "사운드 재생",
+    "Tooltip": "사운드를 재생, 전환, 누르는 동안 재생, 단독 재생하거나 대기열에 넣습니다. 패드를 보여 주고 재생 중에는 진행 상황과 함께 켜집니다."
+  },
+  "com.onionalien.onionboard.stop": {
+    "Name": "모든 사운드 정지",
+    "Tooltip": "재생 중인 사운드를 모두 멈춥니다(원하면 대기열도 비움). 재생 중인 개수를 보여 줍니다."
+  },
+  "com.onionalien.onionboard.random": {
+    "Name": "랜덤 사운드",
+    "Tooltip": "사운드를 무작위로 재생합니다: 전체, 표시 중인 카테고리 또는 고른 카테고리에서."
+  },
+  "com.onionalien.onionboard.toggle": {
+    "Name": "스위치",
+    "Tooltip": "라이브 / 음소거, 보이스 체인저, 마이크, 마이크 듣기, 마이크 게이트, 단축키, 일시정지, 라디오, 채팅 명령어, 방송 알림을 켜고 끕니다.",
+    "States": [
+      {
+        "Name": "켬"
+      },
+      {
+        "Name": "끔"
+      }
+    ]
+  },
+  "com.onionalien.onionboard.voice": {
+    "Name": "보이스 체인저",
+    "Tooltip": "특정 음성이나 랜덤 음성을 고릅니다. 시간과 끄기도 정할 수 있습니다."
+  },
+  "com.onionalien.onionboard.say": {
+    "Name": "말하기(컴퓨터 음성)",
+    "Tooltip": "정해 둔 문장을 말하거나 클립보드를 읽고, 마지막 문장을 반복하거나 말하기를 멈춥니다."
+  },
+  "com.onionalien.onionboard.control": {
+    "Name": "보드 제어",
+    "Tooltip": "마지막 사운드 재생, 인스턴트 리플레이 저장, 카테고리나 사운드 모드 바꾸기, 대기열 관리."
+  },
+  "com.onionalien.onionboard.fx": {
+    "Name": "라이브 효과와 콤보",
+    "Tooltip": "효과 프리셋이나 저장한 음성 콤보를 적용하거나 속도, 피치, 효과를 초기화합니다."
+  },
+  "com.onionalien.onionboard.level": {
+    "Name": "볼륨, 속도, 피치",
+    "Tooltip": "볼륨(사운드, 라디오, 프로그램), 속도, 피치를 올리거나 내리거나 정한 값으로 맞춥니다. 키에 현재 값이 나옵니다."
+  },
+  "com.onionalien.onionboard.radio": {
+    "Name": "라디오",
+    "Tooltip": "즐겨찾는 방송국이나 랜덤 방송국을 재생하거나 재생 중인 방송국을 즐겨찾기에 넣습니다."
+  },
+  "com.onionalien.onionboard.app": {
+    "Name": "앱 소리",
+    "Tooltip": "프로그램 소리(예: Spotify, Chrome)를 다른 사람에게 보내거나 멈춥니다."
+  },
+  "com.onionalien.onionboard.slot": {
+    "Name": "동적 사운드 슬롯",
+    "Tooltip": "현재(또는 고른) 카테고리와 페이지의 패드가 자동으로 채워져 Onion Board와 똑같이 보입니다."
+  },
+  "com.onionalien.onionboard.page": {
+    "Name": "동적 페이지",
+    "Tooltip": "동적 사운드 슬롯의 페이지를 넘기고 현재 페이지 번호를 보여 줍니다."
+  },
+  "com.onionalien.onionboard.dial-volume": {
+    "Name": "볼륨 다이얼",
+    "Tooltip": "사운드, 라디오, 프로그램 볼륨용 Stream Deck+ 다이얼. 누르면 음소거, 화면을 탭하면 초기화.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "볼륨 조절",
+        "Push": "음소거 / 해제",
+        "Touch": "100%로 되돌리기"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-fx": {
+    "Name": "속도 / 피치 / 효과 다이얼",
+    "Tooltip": "속도, 피치, 저음, 고음, 먹먹함, 리버브, 에코, 크런치용 Stream Deck+ 다이얼. 누르거나 탭하면 초기화.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "값 조절",
+        "Push": "초기화",
+        "Touch": "초기화"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-browse": {
+    "Name": "둘러보기 다이얼",
+    "Tooltip": "음성, 카테고리, 즐겨찾는 방송국을 넘겨 보는 Stream Deck+ 다이얼. 누르면 선택.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "넘겨 보기",
+        "Push": "켬 / 끔",
+        "Touch": "켬 / 끔"
+      }
+    }
+  }
+}

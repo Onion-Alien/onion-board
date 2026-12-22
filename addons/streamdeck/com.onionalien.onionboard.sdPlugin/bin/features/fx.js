@@ -1,6 +1,8 @@
 // Live FX & combos keys: an FX preset, a voice combo (setup), or reset the FX.
 import { FX, sameName } from "../common.js";
 
+const TABS = { radio: "Radio", apps: "Apps" };   // where a combo goes, when it isn't the sounds
+
 export default [
   {
     action: FX,
@@ -23,14 +25,14 @@ export default [
     },
     look(p, settings) {
       const mode = settings.mode || "preset";
-      if (mode === "reset") return p.controlLook("reset", false, "Reset FX");
+      if (mode === "reset") return p.controlLook("reset", false, p.t("Reset FX"));
       if (mode === "setup") {
         const tab = settings.tab || "sounds";
         const active = Boolean(settings.setup && p.setupsOn?.[tab] === settings.setup);
-        return p.controlLook("fx", active, settings.setup || "Voice combo", tab !== "sounds" ? tab : "");
+        return p.controlLook("fx", active, settings.setup || p.t("Voice combo"), TABS[tab] ? p.t(TABS[tab]) : "");
       }
       const active = Boolean(settings.preset) && sameName(p.status?.preset, settings.preset);
-      return p.controlLook("fx", active, settings.preset || "FX preset");
+      return p.controlLook("fx", active, settings.preset || p.t("FX preset"));
     },
   },
 ];

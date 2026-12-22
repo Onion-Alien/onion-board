@@ -12,12 +12,12 @@ import { voiceOn } from "./voice.js";
 // what a volume dial controls: its name, and whether it's muted
 function volumeOf(p, settings) {
   const target = settings.target || "sounds";
-  if (target === "radio") return { title: "Radio", muted: !p.status?.radio?.on };
+  if (target === "radio") return { title: p.t("Radio"), muted: !p.status?.radio?.on };
   if (target === "app") {
     const app = findApp(p, settings.app);
-    return { title: app?.name || settings.app || "App", muted: !app?.sending };
+    return { title: app?.name || settings.app || p.t("App"), muted: !app?.sending };
   }
-  return { title: "Sounds", muted: p.status?.live === false };
+  return { title: p.t("Sounds"), muted: p.status?.live === false };
 }
 
 const volume = {
@@ -43,7 +43,7 @@ const volume = {
     const shown = value === null ? "–" : `${value}%`;   // – : not known yet
     return {
       title,
-      value: muted && value !== null ? `Muted (${shown})` : shown,
+      value: muted && value !== null ? `${p.t("Muted")} (${shown})` : shown,
       indicator: { value: clamp(Math.round(((value ?? 0) / 200) * 100), 0, 100), bar_fill_c: muted ? "#ff5c5c" : "#7c5cff" },
     };
   },
@@ -73,7 +73,7 @@ const fx = {
     const val = levelNow(p, fxLevel(param)) ?? spec.def;
     const changed = Math.abs(val - spec.def) > 0.001;
     return {
-      title: spec.label,
+      title: p.t(spec.label),
       value: spec.fmt(val),
       indicator: {
         value: clamp(Math.round(((val - spec.lo) / (spec.hi - spec.lo)) * 100), 0, 100),
@@ -94,7 +94,7 @@ const BROWSE = {
   },
   categories: {
     title: "Category",
-    items: (p) => [{ id: "", label: "All sounds" }, ...p.categories.map((c) => ({ id: c, label: c }))],
+    items: (p) => [{ id: "", label: p.t("All sounds") }, ...p.categories.map((c) => ({ id: c, label: c }))],
     on: (p, id) => (p.status?.category || "") === id,
     pick: (p, id) => p.board.call("category", { name: id }),
   },
@@ -133,8 +133,8 @@ const browse = {
     const item = items[idx];
     const active = Boolean(item && kind.on(p, item.id));
     return {
-      title: `${kind.title} ${items.length ? `${idx + 1}/${items.length}` : ""}`.trim(),
-      value: item ? `${active ? "● " : ""}${item.label}` : "None",
+      title: `${p.t(kind.title)} ${items.length ? `${idx + 1}/${items.length}` : ""}`.trim(),
+      value: item ? `${active ? "● " : ""}${item.label}` : "–",
     };
   },
 };

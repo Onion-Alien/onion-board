@@ -4,8 +4,8 @@
 function fillScopeSelect(sel, current) {
   const now = current ?? "*";
   sel.replaceChildren(
-    option("*", "Active category", now === "*"),
-    option("", "All sounds", now === ""),
+    option("*", t("Active category"), now === "*"),
+    option("", t("All sounds"), now === ""),
   );
   for (const c of state.categories) sel.append(option(c, c, c === now));
 }
@@ -28,11 +28,11 @@ PANELS.push({
   },
 });
 
-saves("slot-num", (t) => ({ slot: Math.max(1, Math.min(32, Number(t.value) || 1)) }));
-saves("slot-scope", (t) => ({ scope: t.value }));
-saves("slot-mode", (t) => ({ pressMode: t.value }));
-saves("slot-pagesize", (t) => ({ pageSize: Number(t.value) || 0 }));
-saves("page-dir", (t) => ({ dir: t.value }));
-saves("page-num", (t) => ({ page: Math.max(1, Number(t.value) || 1) }));
-saves("page-scope", (t) => ({ scope: t.value }));
-saves("page-pagesize", (t) => ({ pageSize: Number(t.value) || 0 }));
+saves("slot-num", (el) => ({ slot: Math.max(1, Math.min(32, Number(el.value) || 1)) }));
+saves("slot-scope", (el) => ({ scope: el.value }));
+saves("slot-mode", (el) => ({ pressMode: el.value }));
+saves("slot-pagesize", (el) => ({ pageSize: Number(el.value) || 0 }));
+saves("page-dir", (el) => ({ dir: el.value }));
+saves("page-num", (el) => ({ page: Math.max(1, Number(el.value) || 1) }));
+saves("page-scope", (el) => ({ scope: el.value }));
+saves("page-pagesize", (el) => ({ pageSize: Number(el.value) || 0 }));

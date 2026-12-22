@@ -1,0 +1,97 @@
+{
+  "Name": "Onion Board",
+  "Description": "用 Stream Deck 和 Stream Deck+ 全面控制 Onion Board：播放或排队音效并显示进度、动态页面、变声器和电脑语音、实时效果、电台、程序声音、开关，以及音量、速度、音调的按键和旋钮。需要在 Onion Board 中打开 设置 → 远程 → 远程控制。",
+  "com.onionalien.onionboard.play": {
+    "Name": "播放音效",
+    "Tooltip": "播放、切换、按住播放、独奏或排队你的音效。显示它的卡片，播放时亮起并显示进度。"
+  },
+  "com.onionalien.onionboard.stop": {
+    "Name": "停止所有音效",
+    "Tooltip": "停止所有正在播放的音效（也可清空队列）。显示正在播放的数量。"
+  },
+  "com.onionalien.onionboard.random": {
+    "Name": "随机音效",
+    "Tooltip": "随机播放一个音效：来自任意分类、当前分类或你选的分类。"
+  },
+  "com.onionalien.onionboard.toggle": {
+    "Name": "开关",
+    "Tooltip": "切换开麦 / 静音、变声器、麦克风、听麦克风、麦克风门限、快捷键、暂停、电台、聊天命令或直播提醒。",
+    "States": [
+      {
+        "Name": "开"
+      },
+      {
+        "Name": "关"
+      }
+    ]
+  },
+  "com.onionalien.onionboard.voice": {
+    "Name": "变声器",
+    "Tooltip": "选择指定或随机的声音，可设时长和再按关闭。"
+  },
+  "com.onionalien.onionboard.say": {
+    "Name": "朗读（电脑语音）",
+    "Tooltip": "朗读预设文字或剪贴板，重复上一句，或停止说话。"
+  },
+  "com.onionalien.onionboard.control": {
+    "Name": "面板控制",
+    "Tooltip": "播放上一个音效、保存即时回放、切换分类或声音模式，或管理播放队列。"
+  },
+  "com.onionalien.onionboard.fx": {
+    "Name": "实时效果和组合",
+    "Tooltip": "应用效果预设或你的变声组合，或重置速度、音调和效果。"
+  },
+  "com.onionalien.onionboard.level": {
+    "Name": "音量、速度和音调",
+    "Tooltip": "调高、调低或设定音量（音效、电台或程序）、速度或音调。按键上显示当前数值。"
+  },
+  "com.onionalien.onionboard.radio": {
+    "Name": "电台",
+    "Tooltip": "播放收藏电台或随机电台，或收藏正在播放的电台。"
+  },
+  "com.onionalien.onionboard.app": {
+    "Name": "程序声音",
+    "Tooltip": "开关把程序的声音（如 Spotify、Chrome）发送给别人。"
+  },
+  "com.onionalien.onionboard.slot": {
+    "Name": "动态音效位置",
+    "Tooltip": "自动显示当前（或所选）分类和页面里的音效，和你的 Onion Board 一致。"
+  },
+  "com.onionalien.onionboard.page": {
+    "Name": "动态页面",
+    "Tooltip": "翻动动态音效位置的页面，并显示当前页码。"
+  },
+  "com.onionalien.onionboard.dial-volume": {
+    "Name": "音量旋钮",
+    "Tooltip": "用于音效、电台或程序音量的 Stream Deck+ 旋钮。按下静音，点屏幕重置。",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "调节音量",
+        "Push": "静音 / 取消静音",
+        "Touch": "恢复到 100%"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-fx": {
+    "Name": "速度 / 音调 / 效果旋钮",
+    "Tooltip": "用于速度、音调、低音、高音、闷声、混响、回声或破碎感的 Stream Deck+ 旋钮。按下或点触重置。",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "调节数值",
+        "Push": "重置",
+        "Touch": "重置"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-browse": {
+    "Name": "浏览旋钮",
+    "Tooltip": "用于浏览声音、分类或收藏电台的 Stream Deck+ 旋钮。按下启用。",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "浏览",
+        "Push": "启用 / 关闭",
+        "Touch": "启用 / 关闭"
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ export function voiceOn(p, name) {
   return Boolean(p.status?.voice) && sameName(p.status?.voice_name, name);
 }
 
-const SAY_LABELS = { clipboard: "Say clipboard", again: "Say again", stop: "Stop TTS" };
+const SAY_LABELS = { clipboard: "Say clipboard", again: "Say again", stop: "Stop speaking" };
 
 export default [
   {
@@ -21,9 +21,9 @@ export default [
     },
     look(p, settings) {
       const isRandom = settings.mode === "random";
-      const label = isRandom ? "Random voice" : (settings.voice || "Voice");
+      const label = isRandom ? p.t("Random voice") : (settings.voice || p.t("Voice"));
       const active = !isRandom && voiceOn(p, settings.voice);
-      const sub = Number(settings.seconds) > 0 ? `${settings.seconds}s` : (active ? "Active" : "");
+      const sub = Number(settings.seconds) > 0 ? `${settings.seconds}s` : (active ? p.t("On") : "");
       return p.controlLook("voice_pick", active, label, sub);
     },
   },
@@ -38,7 +38,7 @@ export default [
     },
     look(p, settings) {
       const mode = settings.mode || "text";
-      const label = (Object.hasOwn(SAY_LABELS, mode) && SAY_LABELS[mode]) || settings.label || settings.text || "Say";
+      const label = (Object.hasOwn(SAY_LABELS, mode) && p.t(SAY_LABELS[mode])) || settings.label || settings.text || p.t("Say");
       return p.controlLook("say", false, label, mode === "text" ? "TTS" : "");
     },
   },

@@ -11,7 +11,7 @@ function fmtDur(s) {
 function fillSoundCatFilter() {
   const sel = $("sound-cat");
   const prev = sel.value;
-  sel.replaceChildren(option("", "All categories", prev === ""));
+  sel.replaceChildren(option("", t("All categories"), prev === ""));
   for (const c of state.categories) sel.append(option(c, c, c === prev));
 }
 
@@ -28,7 +28,7 @@ function fillSounds() {
   });
 
   if (settings.sound && !state.sounds.some((s) => s.id === settings.sound) && !q && !cat) {
-    const gone = { id: settings.sound, name: `${settings.name || "?"} (not found)`, color: "#666", duration: 0 };
+    const gone = { id: settings.sound, name: `${settings.name || "?"} (${t("not found")})`, color: "#666", duration: 0 };
     list.append(makeSoundRow(gone, true, true));
   }
   for (const s of shown) list.append(makeSoundRow(s, s.id === settings.sound, false));
@@ -60,7 +60,7 @@ function makeSoundRow(s, selected, missing) {
     play.type = "button";
     play.className = "play-btn";
     play.textContent = "▶";
-    play.title = "Preview sound";
+    play.title = t("Preview sound");
     play.addEventListener("click", (e) => {
       e.stopPropagation();
       send("sendToPlugin", { preview: s.id });
@@ -81,8 +81,8 @@ function fillRandomCategories() {
   const sel = $("category");
   const now = settings.category ?? "*";
   sel.replaceChildren(
-    option("*", "The category showing", now === "*"),
-    option("", "Any sound", now === ""),
+    option("*", t("The category showing"), now === "*"),
+    option("", t("Any sound"), now === ""),
   );
   for (const c of state.categories) sel.append(option(c, c, c === now));
 }
@@ -102,6 +102,6 @@ PANELS.push({
 $("search").addEventListener("input", fillSounds);
 $("sound-cat").addEventListener("change", fillSounds);
 $("stop-preview").addEventListener("click", () => send("sendToPlugin", { stopPreview: true }));
-saves("play-mode", (t) => ({ pressMode: t.value }));
-saves("stop-clear-queue", (t) => ({ clearQueue: t.checked }));
-saves("category", (t) => ({ category: t.value }));
+saves("play-mode", (el) => ({ pressMode: el.value }));
+saves("stop-clear-queue", (el) => ({ clearQueue: el.checked }));
+saves("category", (el) => ({ category: el.value }));

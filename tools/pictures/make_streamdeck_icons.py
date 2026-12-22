@@ -51,6 +51,10 @@ FX = ('<path d="M5 3.5v13M10 3.5v13M15 3.5v13" stroke="{c}" stroke-width="1.6" '
       'stroke-linecap="round"/>'
       '<circle cx="5" cy="7" r="2.2"/><circle cx="10" cy="13" r="2.2"/><circle cx="15" cy="9" '
       'r="2.2"/>')
+LEVEL = ('<path d="M2.5 8v4h2.7l4 3.6V4.4L5.2 8z" stroke="{c}" stroke-width="1.2" '
+         'stroke-linejoin="round"/>'
+         '<path d="M12.2 7h5.6M15 4.2v5.6M12.2 14h5.6" stroke="{c}" stroke-width="1.8" '
+         'stroke-linecap="round"/>')
 RADIO = ('<circle cx="10" cy="10" r="2"/>'
          '<path d="M6.5 6.5a5 5 0 0 0 0 7M13.5 6.5a5 5 0 0 1 0 7" fill="none" stroke="{c}" '
          'stroke-width="1.6" stroke-linecap="round"/>'
@@ -105,6 +109,7 @@ SVGS = {
     "say": list_icon(SAY),
     "control": list_icon(CONTROL),
     "fx": list_icon(FX),
+    "level": list_icon(LEVEL),
     "radio": list_icon(RADIO),
     "app": list_icon(APP),
     "slot": list_icon(SLOT),
@@ -121,6 +126,7 @@ SVGS = {
     "say-key": key(SAY, "#2f4f6e", top=True),
     "control-key": key(CONTROL, "#383848", top=True),
     "fx-key": key(FX, "#4b2d73", top=True),
+    "level-key": key(LEVEL, "#3d2f80", top=True),
     "radio-key": key(RADIO, "#2a5454", top=True),
     "app-key": key(APP, "#344260", top=True),
     "page-key": key(PAGE, "#383848", top=True),

@@ -30,8 +30,8 @@ export default [
     look(p, settings) {
       const app = findApp(p, settings.app);
       const active = Boolean(app?.sending);
-      const sub = app ? (app.running ? (active ? `${app.volume}%` : "Off") : "Closed") : "";
-      return p.controlLook("app", active, app?.name || settings.app || "App audio", sub);
+      const sub = app ? (app.running ? (active ? `${app.volume}%` : p.t("Off")) : p.t("Closed")) : "";
+      return p.controlLook("app", active, app?.name || settings.app || p.t("App audio"), sub);
     },
   },
 ];

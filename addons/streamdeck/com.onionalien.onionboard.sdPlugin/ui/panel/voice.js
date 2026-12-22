@@ -4,7 +4,7 @@
 PANELS.push({
   fill() {
     const voices = state.voices.map((v) => ({ value: v.name, label: v.shown || v.name }));
-    fillPick($("voice-name"), "— Pick a voice —", voices, settings.voice || "");
+    fillPick($("voice-name"), t("— Pick a voice —"), voices, settings.voice || "");
   },
   values() {
     $("voice-mode").value = settings.mode || "pick";
@@ -20,10 +20,10 @@ PANELS.push({
   },
 });
 
-saves("voice-mode", (t) => ({ mode: t.value }));
-saves("voice-name", (t) => ({ voice: t.value }));
-saves("voice-toggle-off", (t) => ({ toggleOff: t.checked }));
-saves("voice-seconds", (t) => ({ seconds: Number(t.value) || 0 }));
-saves("say-mode", (t) => ({ mode: t.value }));
-saves("say-text", (t) => ({ text: t.value }));
-saves("say-label", (t) => ({ label: t.value }));
+saves("voice-mode", (el) => ({ mode: el.value }));
+saves("voice-name", (el) => ({ voice: el.value }));
+saves("voice-toggle-off", (el) => ({ toggleOff: el.checked }));
+saves("voice-seconds", (el) => ({ seconds: Number(el.value) || 0 }));
+saves("say-mode", (el) => ({ mode: el.value }));
+saves("say-text", (el) => ({ text: el.value }));
+saves("say-label", (el) => ({ label: el.value }));

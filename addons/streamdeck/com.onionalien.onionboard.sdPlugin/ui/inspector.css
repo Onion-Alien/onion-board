@@ -94,6 +94,9 @@ textarea {
   transition: border-color 0.12s;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+.unit-box { display: flex; align-items: center; gap: 7px; }
+.unit-box > span { color: var(--muted); flex: none; }
+select { text-overflow: ellipsis; }
 textarea { resize: vertical; min-height: 54px; }
 
 .check-row {
@@ -110,7 +113,7 @@ textarea { resize: vertical; min-height: 54px; }
 /* Visual Sound Picker */
 .picker-bar {
   display: grid;
-  grid-template-columns: 1fr 112px auto;
+  grid-template-columns: 1fr 124px auto;
   gap: 5px;
   margin-bottom: 6px;
 }
@@ -177,6 +180,7 @@ body[data-action="voice"] .for[data-for="voice"],
 body[data-action="say"] .for[data-for="say"],
 body[data-action="control"] .for[data-for="control"],
 body[data-action="fx"] .for[data-for="fx"],
+body[data-action="level"] .for[data-for="level"],
 body[data-action="radio"] .for[data-for="radio"],
 body[data-action="app"] .for[data-for="app"],
 body[data-action="slot"] .for[data-for="slot"],
