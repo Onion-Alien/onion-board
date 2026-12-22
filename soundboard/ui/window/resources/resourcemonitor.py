@@ -294,6 +294,10 @@ class ResourceControl(Controller):
         QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         uigc.collect_all()
         QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        # the animal and drum recordings no voice plays now (once its effects are gone):
+        # read again from the cache on disk when one is picked
+        if (calls := sys.modules.get("engine.dsp.voicefx.critters")) is not None:
+            calls.release_unused()
         before = self._before_ram
         after = hangwatch.private_working_set()
         if after is not None:   # (only the ones still loaded: the others' pages are gone)

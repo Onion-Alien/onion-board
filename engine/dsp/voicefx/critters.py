@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import weakref
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -276,6 +277,7 @@ _busy: set[str] = set()
 _failed: dict[str, str] = {}   # kind -> why its last fetch got no calls at all
 _done: dict[str, int] = {}     # kind -> files finished (read or failed) while it fetches
 _lock = threading.Lock()
+_users: weakref.WeakSet = weakref.WeakSet()   # live effects that play calls (use)
 # the calls made longer or shorter: one length a kind (the last one asked for, so a
 # dragged slider never piles copies up): {kind: (length, calls)}
 _stretched: dict[str, tuple[float, tuple[np.ndarray, ...]]] = {}
@@ -300,6 +302,28 @@ def calls(kind: str, length: float = 1.0) -> tuple[np.ndarray, ...] | None:
         if got is not None and got[0] == t:
             return got[1]
     return _calls.get(kind)
+
+
+def use(effect) -> None:
+    """`effect` plays calls (its type's `downloads`): release_unused keeps them while it's
+    alive."""
+    _users.add(effect)
+
+
+def release_unused() -> int:
+    """Let go of the calls no live effect plays (Release RAM): read again from the cache on
+    disk when a voice that plays them is made (its `prepare` fetches them). How many kinds
+    were let go."""
+    keep: set[str] = set()
+    for e in list(_users):
+        keep.update(type(e).downloads(e.p))
+    with _lock:
+        drop = [k for k in _calls if k not in keep and k not in _busy and k not in _stretching]
+        for k in drop:
+            del _calls[k]
+            _stretched.pop(k, None)
+            _done.pop(k, None)
+    return len(drop)
 
 
 def stretch_later(kind: str, length: float):
