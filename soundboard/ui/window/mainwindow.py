@@ -676,7 +676,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     QUICK_HOTKEYS = {"stop_hotkey": "stop_all", "stop_sounds_hotkey": "stop",
                      "pause_hotkey": "pause", "skip_hotkey": "next",
                      "random_hotkey": "shuffle", "last_hotkey": "history",
-                     "mic_hotkey": "mic", "hotkeys_off_hotkey": "live_off",
+                     "mic_hotkey": "mic", "clean_hotkey": "wave",
+                     "hotkeys_off_hotkey": "live_off",
                      "overlay_hotkey": "gamepad"}
 
     # ------------------------------------------------------------------ FFmpeg
