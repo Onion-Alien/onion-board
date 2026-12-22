@@ -2939,7 +2939,6 @@
   "Show clips": "Показать клипы",
   "+ Subcategory": "+ Подкатегория",
   "Add subcategory…": "Добавить подкатегорию…",
-  "All {n}": "Все {n}",
   "Delete subcategory": "Удалить подкатегорию",
   "Delete subcategory (keeps the sounds)": "Удалить подкатегорию (звуки останутся)",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

@@ -2826,7 +2826,6 @@
   "Show clips": "Xem clip",
   "+ Subcategory": "+ Danh mục con",
   "Add subcategory…": "Thêm danh mục con…",
-  "All {n}": "Tất cả {n}",
   "Delete subcategory": "Xóa danh mục con",
   "Delete subcategory (keeps the sounds)": "Xóa danh mục con (giữ âm thanh)",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

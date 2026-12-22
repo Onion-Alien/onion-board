@@ -2860,7 +2860,6 @@
   "Show clips": "Clips anzeigen",
   "+ Subcategory": "+ Unterkategorie",
   "Add subcategory…": "Unterkategorie hinzufügen…",
-  "All {n}": "Alle {n}",
   "Delete subcategory": "Unterkategorie löschen",
   "Delete subcategory (keeps the sounds)": "Unterkategorie löschen (Sounds bleiben)",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

@@ -2859,7 +2859,6 @@
   "Show clips": "Visa klipp",
   "+ Subcategory": "+ Underkategori",
   "Add subcategory…": "Lägg till underkategori…",
-  "All {n}": "Alla {n}",
   "Delete subcategory": "Ta bort underkategori",
   "Delete subcategory (keeps the sounds)": "Ta bort underkategori (behåller ljuden)",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

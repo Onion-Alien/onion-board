@@ -2859,7 +2859,6 @@
   "Show clips": "Voir les clips",
   "+ Subcategory": "+ Sous-catégorie",
   "Add subcategory…": "Ajouter une sous-catégorie…",
-  "All {n}": "Tous ({n})",
   "Delete subcategory": "Supprimer la sous-catégorie",
   "Delete subcategory (keeps the sounds)": "Supprimer la sous-catégorie (garde les sons)",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

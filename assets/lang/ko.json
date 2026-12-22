@@ -2826,7 +2826,6 @@
   "Show clips": "클립 보기",
   "+ Subcategory": "+ 하위 카테고리",
   "Add subcategory…": "하위 카테고리 추가…",
-  "All {n}": "전체 {n}",
   "Delete subcategory": "하위 카테고리 삭제",
   "Delete subcategory (keeps the sounds)": "하위 카테고리 삭제(사운드는 유지)",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

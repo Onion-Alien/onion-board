@@ -68,7 +68,7 @@ class CategoryControl(Controller):
         sv = QVBoxLayout(self._sub_row)   # Flow ignores margins: this one holds them
         sv.setContentsMargins(0, 6, 0, 0)   # the left one: _fit_toolbar
         chips = self._sub_chips = QWidget()
-        self._sub_flow = Flow(chips, 6)
+        self._sub_flow = Flow(chips, 4)
         sv.addWidget(chips)
         self._sub_row.hide()
         ov.addWidget(self._sub_row)
@@ -120,7 +120,7 @@ class CategoryControl(Controller):
 
     def _fill_subcategories(self):
         """The chips under the tabs: All, then each subcategory of the category showing,
-        then a dashed "+ Subcategory". Only a category that has some shows the row: an
+        then a "+ Subcategory". Only a category that has some shows the row: an
         empty row held open on All or a category without any is a hole above the pads."""
         mw = self.mw
         cfg = mw.cfg
@@ -144,8 +144,8 @@ class CategoryControl(Controller):
         if getattr(mw, "_toolbar_hold", None) is not None:
             mw.fitctl._fit_toolbar()   # its margins, before the first resize does
 
-        def chip(text: str, tip: str):
-            b = SubChip(text.replace("&", "&&"))
+        def chip(name: str, n: int, tip: str):
+            b = SubChip(name, n)
             b.setObjectName("subchip")
             b.setCheckable(True)
             b.setToolTip(tip)
@@ -155,22 +155,22 @@ class CategoryControl(Controller):
             return b
 
         total = sum(1 for m in cfg.sounds if cat in m.tags)
-        b = chip(_("All {n}", n=total), "")
+        b = chip(ALL, total, "")
         b.setAcceptDrops(False)   # dropping on All would mean nothing new
         b.setChecked(not cfg.subcategory)
         b.clicked.connect(lambda: self.set_subcategory(""))
         for sub in subs:
             n = sum(1 for m in cfg.sounds if library.sub_tag(cat, sub) in m.tags)
-            b = chip(f"{sub} {n}", ngettext("{n} sound", "{n} sounds", n))
+            b = chip(sub, n, ngettext("{n} sound", "{n} sounds", n))
             b.setChecked(sub == cfg.subcategory)
             b.clicked.connect(lambda __=False, sub=sub: self.set_subcategory(sub))
             b.pad_dropped.connect(lambda sid, sub=sub: self.move_to_subcategory([sid], sub))
             b.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             b.customContextMenuRequested.connect(
                 lambda pos, sub=sub, b=b: self._subcategory_menu(sub, b.mapToGlobal(pos)))
-        add = QPushButton(_("+ Subcategory"))
+        add = QPushButton(_("+ Subcategory").lstrip("+ "))
         add.setObjectName("subchip")
-        add.setProperty("add", True)
+        icons.set_icon(add, "plus", "muted", size=12)
         add.setCursor(Qt.CursorShape.PointingHandCursor)
         # the name is typed where the new chip will show
         box = self.sub_name_box = InlineNameBox(add, _("New subcategory"), width=None)
