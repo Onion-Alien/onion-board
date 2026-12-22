@@ -246,8 +246,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (however it was installed) `updated/<from>-to-<to>`, so an update that didn't finish
   can be told apart.
 - A new install's first steps, once each, when they happen: `step/added-sound`,
-  `step/played-sound`, `step/sent-to-others` (a copy counted before these existed never
-  sends them), and switching on a tab a new install starts without:
+  `step/played-sound`, `step/sent-to-others` (one played while something carries your
+  sounds to others: the mic effect, a cable or a device; a copy counted before these
+  existed never sends them), and switching on a tab a new install starts without:
   `step/added-radio-tab`, `step/added-apps-tab`, `step/added-triggers-tab`.
 - Events that couldn't be sent yet wait in `config.json` (`stats_events`) for the next
   send.
