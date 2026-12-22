@@ -38,7 +38,8 @@ def rules():
     return {"busy": _("If a sound is playing"), "count": _("Sound limit"),
             "time": _("Time limit"), "hours": _("Active hours"),
             "game": _("Only with a full-screen app"), "talking": _("Pause while I talk"),
-            "ears": _("Headphones only"), "volume": _("Volume")}
+            "ears": _("Headphones only"), "volume": _("Volume"),
+            "quiet": _("Only after quiet for")}
 
 
 def weekdays():
@@ -68,6 +69,8 @@ def state(a: model.Autoplay) -> str:
         return _("Playing") if a.heard else _("Waiting")
     if a.held == "game":
         return _("Waiting for a full-screen app")
+    if a.held == "quiet":
+        return _("Waiting for quiet")
     if a.held == "hours" and "hours" in a.rules:
         return _("Waiting until {time}", time=a.rules["hours"][0])
     if a.held or a.when == "nonstop":

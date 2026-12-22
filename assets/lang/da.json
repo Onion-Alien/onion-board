@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "Tal på engelsk og færre bump i opsætningen",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "”Tal på” kan nu lave det, du siger på fransk, spansk eller et andet sprog, om til engelsk for de andre.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Fanen Opsætning siger til, når det virtuelle kabels mikrofonside er slået fra i Windows, og Pocket TTS installeres, når dit Windows-navn har bogstaver som é.",
-  "Your mic list keeps up": "Din mikrofonliste følger med"
+  "Your mic list keeps up": "Din mikrofonliste følger med",
+  "Only after quiet for": "Kun efter stilhed i",
+  "Waiting for quiet": "Venter på stilhed"
 }

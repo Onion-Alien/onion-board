@@ -5927,5 +5927,7 @@
   "Speak in English, and fewer set-up snags": "英語で話せるように、セットアップのつまずきも減りました",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "「話す言語」で、フランス語やスペイン語などほかの言語で話した内容を、相手向けに英語に変換できるようになりました。",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "仮想ケーブルのマイク側が Windows でオフになっていると、セットアップタブに表示されます。また、Windows のユーザー名に é などの文字があっても Pocket TTS をインストールできます。",
-  "Your mic list keeps up": "マイク一覧がすぐ反映"
+  "Your mic list keeps up": "マイク一覧がすぐ反映",
+  "Only after quiet for": "必要な無音時間",
+  "Waiting for quiet": "無音になるのを待機中"
 }

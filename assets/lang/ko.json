@@ -5927,5 +5927,7 @@
   "Speak in English, and fewer set-up snags": "영어로 말하기와 더 쉬워진 셋업",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "이제 ‘말할 언어’가 프랑스어, 스페인어 등 다른 언어로 한 말을 다른 사람들을 위해 영어로 바꿔 줍니다.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "셋업 탭에서 가상 케이블의 마이크 쪽이 Windows에서 꺼져 있으면 알려 주고, Windows 이름에 é 같은 글자가 있어도 Pocket TTS가 설치됩니다.",
-  "Your mic list keeps up": "마이크 목록 자동 업데이트"
+  "Your mic list keeps up": "마이크 목록 자동 업데이트",
+  "Only after quiet for": "필요한 조용한 시간",
+  "Waiting for quiet": "조용해지길 기다리는 중"
 }

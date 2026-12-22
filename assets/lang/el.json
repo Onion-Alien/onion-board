@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "Μίλα στα αγγλικά και λιγότερα εμπόδια στη ρύθμιση",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "Το «Μίλα σε» μπορεί τώρα να κάνει ό,τι λες στα γαλλικά, στα ισπανικά ή σε άλλη γλώσσα αγγλικά για τους άλλους.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Η καρτέλα Διαμόρφωση σου λέει πότε η πλευρά μικροφώνου του εικονικού καλωδίου είναι κλειστή στα Windows, και το Pocket TTS εγκαθίσταται όταν το όνομά σου στα Windows έχει γράμματα όπως το é.",
-  "Your mic list keeps up": "Η λίστα μικροφώνων ενημερώνεται μόνη της"
+  "Your mic list keeps up": "Η λίστα μικροφώνων ενημερώνεται μόνη της",
+  "Only after quiet for": "Μόνο μετά από ησυχία",
+  "Waiting for quiet": "Αναμονή για ησυχία"
 }

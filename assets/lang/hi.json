@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "अंग्रेज़ी में बोलें, और सेटअप में कम दिक्कतें",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“इस भाषा में बोलें” अब फ़्रेंच, स्पैनिश या किसी दूसरी भाषा में कही आपकी बात को दूसरों के लिए अंग्रेज़ी में बदल सकता है।",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "सेटअप टैब बताता है जब वर्चुअल केबल का माइक वाला हिस्सा Windows में बंद हो, और Pocket TTS अब तब भी इंस्टॉल होता है जब आपके Windows नाम में é जैसे अक्षर हों।",
-  "Your mic list keeps up": "आपकी माइक लिस्ट अपडेट रहती है"
+  "Your mic list keeps up": "आपकी माइक लिस्ट अपडेट रहती है",
+  "Only after quiet for": "पहले इतनी देर शांति",
+  "Waiting for quiet": "शांति का इंतज़ार है"
 }

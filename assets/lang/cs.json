@@ -6161,5 +6161,7 @@
   "Speak in English, and fewer set-up snags": "Mluvit v angličtině a méně zádrhelů při nastavení",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "„Mluvit v“ teď umí převést, co říkáš francouzsky, španělsky nebo jiným jazykem, do angličtiny pro ostatní.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Karta Zapojení řekne, když je mikrofonní strana virtuálního kabelu ve Windows vypnutá, a Pocket TTS se nainstaluje, i když má tvoje jméno ve Windows písmena jako é.",
-  "Your mic list keeps up": "Seznam mikrofonů drží krok"
+  "Your mic list keeps up": "Seznam mikrofonů drží krok",
+  "Only after quiet for": "Jen po tichu trvajícím",
+  "Waiting for quiet": "Čekám na ticho"
 }

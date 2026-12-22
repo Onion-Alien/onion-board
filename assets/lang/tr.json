@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "İngilizce konuşma ve daha az kurulum sorunu",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“Konuşma dili” artık Fransızca, İspanyolca veya başka bir dilde söylediklerinizi diğerleri için İngilizceye çevirebiliyor.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Kurulum sekmesi, sanal kablonun mikrofon tarafı Windows'ta kapalıyken bunu söyler ve Windows adınızda é gibi harfler olsa da Pocket TTS kurulur.",
-  "Your mic list keeps up": "Mikrofon listeniz hep güncel"
+  "Your mic list keeps up": "Mikrofon listeniz hep güncel",
+  "Only after quiet for": "Gereken sessizlik",
+  "Waiting for quiet": "Sessizlik bekleniyor"
 }

@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "Magsalita sa English, at mas kaunting aberya sa setup",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "Kaya na ng “Magsalita sa” na gawing English para sa iba ang sinasabi mo sa French, Spanish o ibang wika.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Sinasabi na ng Setup tab kapag naka-off sa Windows ang mic side ng virtual cable, at nai-install na ang Pocket TTS kahit may letrang tulad ng é ang pangalan mo sa Windows.",
-  "Your mic list keeps up": "Sumasabay na ang listahan ng mic mo"
+  "Your mic list keeps up": "Sumasabay na ang listahan ng mic mo",
+  "Only after quiet for": "Pagkatapos lang ng katahimikang",
+  "Waiting for quiet": "Naghihintay ng katahimikan"
 }

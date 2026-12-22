@@ -6512,5 +6512,7 @@
   "Speak in English, and fewer set-up snags": "التحدث بالإنجليزية، ومشاكل إعداد أقل",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "صار بإمكان «التحدث بـ» تحويل ما تقوله بالفرنسية أو الإسبانية أو أي لغة أخرى إلى الإنجليزية للآخرين.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "تبويب التهيئة يخبرك عندما يكون جانب الميكروفون في الكابل الافتراضي متوقفًا في Windows، ويُثبَّت Pocket TTS عندما يحتوي اسمك في Windows على أحرف مثل é.",
-  "Your mic list keeps up": "قائمة الميكروفونات محدّثة دائمًا"
+  "Your mic list keeps up": "قائمة الميكروفونات محدّثة دائمًا",
+  "Only after quiet for": "فقط بعد هدوء لمدة",
+  "Waiting for quiet": "بانتظار الهدوء"
 }

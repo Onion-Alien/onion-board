@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "Говори на английски и по-малко спънки при настройката",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "„Говори на“ вече може да превръща казаното от теб на френски, испански или друг език в английски за другите.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Разделът Свързване казва, когато микрофонната страна на виртуалния кабел е изключена в Windows, а Pocket TTS се инсталира, когато името ти в Windows има букви като é.",
-  "Your mic list keeps up": "Списъкът с микрофони е в крак"
+  "Your mic list keeps up": "Списъкът с микрофони е в крак",
+  "Only after quiet for": "Само след тишина от",
+  "Waiting for quiet": "Изчакване на тишина"
 }

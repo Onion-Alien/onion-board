@@ -6161,5 +6161,7 @@
   "Speak in English, and fewer set-up snags": "Говорить на английском и меньше проблем с подключением",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "«Говорить на» теперь переводит то, что ты говоришь по-французски, по-испански или на другом языке, на английский для остальных.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Вкладка «Подключение» сообщает, когда микрофонная сторона виртуального кабеля выключена в Windows, а Pocket TTS ставится, даже если в имени пользователя Windows есть буквы вроде é.",
-  "Your mic list keeps up": "Список микрофонов всегда свежий"
+  "Your mic list keeps up": "Список микрофонов всегда свежий",
+  "Only after quiet for": "Только после тишины",
+  "Waiting for quiet": "Ждём тишины"
 }
