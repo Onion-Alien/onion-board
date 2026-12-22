@@ -11,9 +11,10 @@ ever taking focus, for games that give you a mouse cursor.
 Pages are the Sounds tab's pads in order, nine at a time, so dragging pads around
 there rearranges the overlay too. It shows the category the Sounds tab shows;
 switching category here switches it there too. That's "Follow Sounds". A preset
-(Settings → Overlay) shows its own nine sounds instead, one per number key; Q / E
-then go through the presets (and Follow Sounds), and P does in either. The name of what's
-showing is at the top, with an arrow either side to click through them.
+(Settings → Overlay) shows its own nine sounds instead, one per number key. It
+has one page, so Q / E are left to the game. P goes through the presets (and Follow
+Sounds); the name of what's showing is at the top, with an arrow either side to click
+through them.
 
 It opens on the game's monitor, or on a monitor picked in Settings, at one of nine
 spots or wherever it was last dragged to: drag it by any empty part (the title, the
@@ -262,9 +263,10 @@ class Overlay:
             return {}
         ks = self.keyset
         keys = {k: f"{self.PREFIX}slot:{i}" for i, (__, k) in enumerate(self.cells()) if k}
-        keys.update({ks["prev"]: f"{self.PREFIX}prev", ks["next"]: f"{self.PREFIX}next",
-                     ks["stop"]: f"{self.PREFIX}stop", ks["pause"]: f"{self.PREFIX}pause",
+        keys.update({ks["stop"]: f"{self.PREFIX}stop", ks["pause"]: f"{self.PREFIX}pause",
                      "esc": f"{self.PREFIX}close"})
+        if self.preset() is None:   # (a preset has one page)
+            keys.update({ks["prev"]: f"{self.PREFIX}prev", ks["next"]: f"{self.PREFIX}next"})
         # only claimed when there's something to switch to
         if self.host.cfg.categories and self.preset() is None:
             keys[ks["cat"]] = f"{self.PREFIX}cat"
@@ -296,11 +298,8 @@ class Overlay:
         if what.startswith("slot:"):
             self.pick(int(what[5:]))
         elif what in ("prev", "next"):
-            step = -1 if what == "prev" else 1
-            if self.preset() is not None:   # a preset has one page: Q / E go to the next one
-                self.cycle_preset(step)
-            else:
-                self.flip(step)
+            if self.preset() is None:   # (never out of a preset: that's P and the arrows)
+                self.flip(-1 if what == "prev" else 1)
         elif what in ("preset", "preset-back"):   # (back: only the arrow by its name)
             self.cycle_preset(1 if what == "preset" else -1)
         elif what == "cat":
