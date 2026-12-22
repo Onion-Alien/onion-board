@@ -124,6 +124,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._lane_down: dict[str, float] = {}    # since when its native lane has stopped
         self._fresh: set[str] = set()   # outputs opened that haven't called back yet
         self._gaps_noted = time.monotonic()          # ...since then
+        self._misses_noted = 0   # reads of songs that found silence, already logged
         self._direct_seen = 0.0    # check_direct last ran (monotonic)
         self._direct_grace = 0.0   # ...and the feed's stall clock starts no earlier than this
         self._stall_dumps = 0      # thread dumps written at stalls (STALL_DUMP_MAX)

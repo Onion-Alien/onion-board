@@ -52,6 +52,7 @@ AHEAD_PIECES = 8           # kept decoded ahead of where a stream plays...
 BACK_PIECES = 10           # ...and behind it (a short jump back, the dancing mascot)
 PRE_S = 0.05               # a resampler restarted mid-way runs this long before it's used
 EQ_PRE_S = 0.5             # the EQ's filters, likewise (their memory is longer)
+INDEX_STEP_S = 10         # an MP3's seek index is built this much of the song at a time
 REST_S = 0.002             # the decoder's rest after each piece: never a burst of work
 IDLE_S = 10.0              # nothing read or wanted this long: its pieces and file let go
 WARM_KEEP_S = 2.0          # a press's or seek's spot is kept decoded this long, played or not
@@ -224,10 +225,12 @@ class _Reader:
         self.plan = plan
         self._f: SoundReader | None = None
         self.indexed = False   # (index: its MP3 read through once)
+        self._index_at = 0     # ...so far, in the file's frames
         self.shut = False      # (shut_file: the file is being changed, never open it again)
 
     def close(self):
         self.indexed = False
+        self._index_at = 0
         f, self._f = self._f, None
         if f is not None:
             with contextlib.suppress(Exception):
@@ -241,20 +244,30 @@ class _Reader:
         return self._f
 
     def index(self) -> None:
-        """An open MP3 read through to its end once (headers only, the GIL let go), so every
-        later seek in it is instant, and back to where it was: the decoder does this once
-        it's ahead, so a seek far into a long song doesn't wait for it then."""
+        """The next INDEX_STEP_S of an open MP3 read through (headers only, the GIL let go),
+        and back to where it was. Once it's all been read (`indexed`) every seek in it is
+        instant: the decoder does this while it's ahead, so a seek far into a long song
+        doesn't wait for it then. A step at a time: read in one go, a busy drive took
+        longer over the whole file than the seconds decoded ahead lasted, and the song
+        went silent."""
         f = self._f
         if f is None or self.indexed:
             return
-        self.indexed = True
         if f.format != "MP3" or f.frames < 2:
+            self.indexed = True
             return
         at = f.tell()
+        # (what's played so far has been read already)
+        to = min(max(self._index_at, at) + INDEX_STEP_S * f.samplerate, f.frames - 1)
         try:
-            f.seek(f.frames - 1)
+            f.seek(to)
+        except Exception:
+            self.indexed = True   # (only a speed-up: not tried again)
+            raise
         finally:
             f.seek(at)
+        self._index_at = to
+        self.indexed = to >= f.frames - 1
 
     def _src(self, k: int) -> Generator[np.ndarray, None, None]:
         """The file at SR from frame k to its end (plan.src_n frames in all)."""
@@ -603,7 +616,8 @@ class _Core:
             self._end_read()
 
     def index(self) -> None:
-        """Nothing to decode for now: the playing file's seek index built (_Reader.index)."""
+        """Nothing to decode for now: a step of the playing file's seek index
+        (_Reader.index)."""
         if self._play.indexed or self._play._f is None:
             return
         with self._play_lock:
@@ -611,6 +625,10 @@ class _Core:
                 self._play.index()
             except Exception:  # noqa: BLE001 - only a speed-up: seeks still work without it
                 log.debug("couldn't index %s", self.name, exc_info=True)
+
+    @property
+    def to_index(self) -> bool:
+        return self._play._f is not None and not self._play.indexed
 
     @property
     def busy(self) -> bool:
@@ -734,11 +752,17 @@ class _Decoder:
                     if job is not None and (best is None or job[0] < best[0]):
                         best = (job[0], c, job[1])
                 if best is None:   # every stream is ahead: time to index their files
-                    for c in cores:
-                        if c.want or c.read_at >= 0:
-                            c.index()
-                    c = None
-                    break
+                    todo = [c for c in cores if (c.want or c.read_at >= 0) and c.to_index]
+                    for c in todo[:1]:
+                        c.index()
+                    more = bool(todo)
+                    c = cores = todo = None
+                    if not more or time.monotonic() - last_tidy > 0.5:
+                        if more:
+                            self._ev.set()   # (tidied first, then on with it)
+                        break
+                    time.sleep(REST_S)
+                    continue   # one step, then whatever has to be decoded by now
                 try:
                     best[1].decode(best[2])
                 except Exception:  # noqa: BLE001 - never let the thread die
