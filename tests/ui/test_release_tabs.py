@@ -242,10 +242,11 @@ def test_release_drops_an_idle_voice_tab_and_keeps_one_in_use(window, monkeypatc
     w.tabs.setCurrentIndex(TAB_INDEX["voice"])
     w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
     voice = w.voice
-    monkeypatch.setattr(voice, "is_active", lambda: True)   # the voice changer on
+    on = [True]
+    monkeypatch.setattr(voice, "is_active", lambda: on[0])   # the voice changer on
     assert "voice" not in w.tabctl.drop_idle_tabs()
     assert w.voice is voice
-    monkeypatch.undo()
+    on[0] = False
     assert "voice" in w.tabctl.drop_idle_tabs()
     assert isinstance(w.voice, taboff.VoiceLoading)
     w.tabs.setCurrentIndex(TAB_INDEX["voice"])
