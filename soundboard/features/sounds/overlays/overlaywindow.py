@@ -16,11 +16,13 @@ from PySide6.QtCore import (
     QRect,
     QRectF,
     QSize,
+    QSizeF,
     QTimer,
     Qt,
 )
 from PySide6.QtGui import (
     QColor,
+    QCursor,
     QFont,
     QFontMetrics,
     QGuiApplication,
@@ -44,9 +46,9 @@ from soundboard.ui.kit import lite
 from soundboard.sounds.boards import thumbs
 from soundboard.features.sounds.overlays.overlaysettings import (
     DRAG_START_PX,
+    MONITOR_CURSOR,
     MONITOR_GAME,
     MONITOR_PRIMARY,
-    SLOTS,
     SWITCH_KEYS,
     find_screen,
     key_label,
@@ -84,7 +86,8 @@ class OverlayWindow(QWidget):
     """The HUD itself: frameless, see-through, always on top and never focused. It
     takes clicks (a tile plays, the footer buttons pause / stop), but clicking it
     never activates it, so the game keeps the keyboard."""
-    TILE_W, TILE_H, GAP, PAD, HEAD, FOOT = 138, 70, 8, 14, 30, 64
+    TILE, GAP, PAD, HEAD, FOOT = 120, 8, 14, 30, 64   # square tiles, like the pictures
+    SWITCH_W = 104        # the switches under the footer buttons
     BTN_W, BTN_H = 100, 22
     MARGIN = 36   # from the screen edge
 
@@ -109,33 +112,49 @@ class OverlayWindow(QWidget):
         self._placed_on = None                # the screen present() put it on
         self._cache_key: tuple | None = None  # what the cached layers were drawn from
         self._layers: tuple[QPixmap, QPixmap] | None = None
+        self._fit = 1.0      # < 1 when the monitor is too narrow for the size picked
 
     # ------------------------------------------------------------------ geometry
     def _k(self) -> float:
-        return self.ov.s.scale / 100
+        return self.ov.scale() / 100 * self._fit
+
+    def _span(self, n: int) -> float:
+        return n * self.TILE + (n - 1) * self.GAP
+
+    def _inner_w(self) -> float:
+        """The width inside the padding: the tiles', and never narrower than 3 × 3 (the
+        footer's buttons need that much; a smaller grid sits in the middle)."""
+        return max(self._span(self.ov.grid()[0]), self._span(3))
+
+    def _natural(self) -> QSizeF:
+        """The size in painted units (before the scale) for the grid showing."""
+        rows = self.ov.grid()[1]
+        return QSizeF(2 * self.PAD + self._inner_w(),
+                      2 * self.PAD + self.HEAD + self._span(rows) + self.FOOT)
 
     def sizeHint(self):
-        k = self._k()
-        w = 2 * self.PAD + 3 * self.TILE_W + 2 * self.GAP
-        h = 2 * self.PAD + self.HEAD + 3 * self.TILE_H + 2 * self.GAP + self.FOOT
-        return QSize(round(w * k), round(h * k))
+        k, n = self._k(), self._natural()
+        return QSize(round(n.width() * k), round(n.height() * k))
 
     def _tile_rect(self, i: int) -> QRectF:
-        return QRectF(self.PAD + (i % 3) * (self.TILE_W + self.GAP),
-                      self.PAD + self.HEAD + (i // 3) * (self.TILE_H + self.GAP),
-                      self.TILE_W, self.TILE_H)
+        """Tile `i`, in reading order (top left first)."""
+        cols = self.ov.grid()[0]
+        left = self.PAD + (self._inner_w() - self._span(cols)) / 2
+        step = self.TILE + self.GAP
+        return QRectF(left + (i % cols) * step, self.PAD + self.HEAD + (i // cols) * step,
+                      self.TILE, self.TILE)
 
     def _buttons(self) -> dict[str, QRectF]:
         """The footer buttons, in the unscaled coordinates everything is painted in."""
         top = self.sizeHint().height() / self._k() - self.PAD - self.FOOT + 8
         out = {"pause": QRectF(self.PAD, top, self.BTN_W, self.BTN_H),
                "stop": QRectF(self.PAD + self.BTN_W + 6, top, self.BTN_W, self.BTN_H)}
-        if not self.ov.sounds():   # (the words are there instead)
+        if not self.ov.has_sounds():   # (the words are there instead)
             out = {}
         # the switches under them, in the tiles' columns
         for i, name in enumerate(self.ov.switches()):
-            out[name] = QRectF(self._tile_rect(i).left(), top + self.BTN_H + 8, self.TILE_W,
-                               self.BTN_H)
+            out[name] = QRectF(self.PAD + i * (self.SWITCH_W + self.GAP), top + self.BTN_H + 8,
+                               self.SWITCH_W, self.BTN_H)
         return out
 
     def _hit(self, pos) -> str | None:
@@ -144,8 +163,8 @@ class OverlayWindow(QWidget):
         for name, r in self._buttons().items():
             if r.contains(pt):
                 return name
-        for i in range(len(self.ov.page_sounds())):
-            if self._tile_rect(i).contains(pt):
+        for i, meta in enumerate(self.ov.tiles()):
+            if meta is not None and self._tile_rect(i).contains(pt):
                 return f"slot:{i}"
         return None
 
@@ -220,6 +239,8 @@ class OverlayWindow(QWidget):
                 if sc is not None:
                     return sc
             return fit.screen_of(self) if self.isVisible() else QGuiApplication.primaryScreen()
+        if monitor == MONITOR_CURSOR:
+            return QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
         if monitor != MONITOR_PRIMARY:
             sc = find_screen(QGuiApplication.screens(), monitor)
             if sc is not None:
@@ -227,13 +248,22 @@ class OverlayWindow(QWidget):
         return QGuiApplication.primaryScreen()   # also when that monitor is unplugged
 
     def _place(self, follow_game: bool):
+        sc = self._screen(follow_game)
+        # too big for the monitor (a wide row, a tall grid or a big size on a small
+        # screen): smaller tiles, never off the edge
+        self._fit = 1.0
+        if sc is not None:
+            k, n, room = self._k(), self._natural(), sc.availableGeometry()
+            # Margins shrink with the tiles, even at high DPI on a short screen.
+            self._fit = min(1.0, room.width() / ((n.width() + 2 * self.MARGIN) * k),
+                            room.height() / ((n.height() + 2 * self.MARGIN) * k))
         size = self.sizeHint()
         self.resize(size)
-        sc = self._screen(follow_game)
         if sc is None:
             return
         self._placed_on = sc
-        self.move(place(sc.geometry(), size, self.ov.s, round(self.MARGIN * self._k())))
+        self.move(place(sc.geometry(), size, self.ov.s, round(self.MARGIN * self._k()),
+                        QCursor.pos()))
 
     # ------------------------------------------------------------------ show / hide
     def present(self, follow_game: bool = True):
@@ -282,8 +312,10 @@ class OverlayWindow(QWidget):
         if self.ov.flash or self._static_key() != self._cache_key:
             self.update()   # a pick's flash, the footer, a page flip, a sound loaded …
             return
-        px = self.TILE_W * self._k()
-        for i, meta in enumerate(self.ov.page_sounds()[:SLOTS]):
+        px = self.TILE * self._k()
+        for i, meta in enumerate(self.ov.tiles()):
+            if meta is None:
+                continue
             was, now = old.get(meta.id), self.playing.get(meta.id)
             if was == now:
                 continue
@@ -315,13 +347,14 @@ class OverlayWindow(QWidget):
         ov = self.ov
         cfg, T = ov.host.cfg, theme.T
         return (self.width(), self.height(), self.devicePixelRatioF(), self.font().key(),
-                ov.s.scale, ov.s.opacity, ov.s.mode, ov.s.keys, ov.page, ov.pages(),
+                ov.scale(), ov.s.opacity, ov.s.mode, ov.s.keys, ov.page, ov.pages(),
                 cfg.category, cfg.category_colors.get(cfg.category), bool(cfg.categories),
-                bool(ov.sounds()), tuple(ov.switches().items()), self._mic_only(),
+                ov.s.preset, (p := ov.preset()) and p["name"], len(ov.s.presets), ov.grid(),
+                ov.has_sounds(), tuple(ov.switches().items()), self._mic_only(),
                 tuple(T.get(t) for t in self.THEMED),
-                tuple((m.id, m.name, m.color, m.id in ov.host.audio, m.image,
-                       thumbs.ready(m.image) if m.image else False)
-                      for m in ov.page_sounds()),
+                tuple(m and (m.id, m.name, m.color, m.id in ov.host.audio, m.image,
+                             thumbs.ready(m.image) if m.image else False)
+                      for m in ov.tiles()),
                 self._hover, self._flash(), bool(self.playing), self._all_paused())
 
     def _layer(self, draw) -> QPixmap:
@@ -350,7 +383,7 @@ class OverlayWindow(QWidget):
         assert self._layers is not None   # made above on the first paint (no key yet)
         under, over = self._layers
         dirty = e.rect()
-        tiles = [(i, self._tile_rect(i), m) for i, m in enumerate(ov.page_sounds()[:SLOTS])]
+        tiles = [(i, self._tile_rect(i), m) for i, m in enumerate(ov.tiles()) if m is not None]
         tiles = [t for t in tiles if dirty.intersects(self._scaled(t[1]))]
         p = QPainter(self)
         snap_to_pixels(p)
@@ -383,18 +416,23 @@ class OverlayWindow(QWidget):
         f.setPointSizeF(10)
         f.setBold(True)
         ks = ov.keyset
-        sounds = ov.page_sounds()
+        tiles = ov.tiles()
         n = ov.pages()
+        preset = ov.preset()
 
-        # header: page, and how to flip
+        # header: page (or the preset's name), and how to flip
         head = QRectF(self.PAD + 2, self.PAD - 2, W - 2 * self.PAD - 4, self.HEAD - 6)
         p.setFont(f)
         p.setPen(QColor(T["text_hi"]))
-        cat = ov.host.cfg.category
-        title = _("Page {value} of {n}", value=ov.page + 1, n=n) if n > 1 else _("Sounds")
+        cat = ov.host.cfg.category if preset is None else ""
+        if preset is not None:
+            title = preset["name"]
+        else:
+            title = _("Page {value} of {n}", value=ov.page + 1, n=n) if n > 1 else _("Sounds")
         if cat:
             title = f"{cat}  ·  {title}" if n > 1 else cat
-        hint = f"{key_label(ks['prev'])}  ‹  ›  {key_label(ks['next'])}" if n > 1 else ""
+        flips = n > 1 if preset is None else bool(ov.s.presets)
+        hint = f"{key_label(ks['prev'])}  ‹  ›  {key_label(ks['next'])}" if flips else ""
         small = QFont(f)
         small.setBold(False)
         small.setPointSizeF(8.5)
@@ -420,9 +458,8 @@ class OverlayWindow(QWidget):
             p.drawText(head, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, hint)
 
         # tiles: an empty slot whole, a sound's card (the bar and the rest go on top)
-        for i in range(SLOTS):
-            self._tile_under(p, f, self._tile_rect(i), i,
-                             sounds[i] if i < len(sounds) else None, flash == i)
+        for i in range(len(tiles)):
+            self._tile_under(p, f, self._tile_rect(i), i, tiles[i], flash == i)
 
         # footer: the other keys
         foot = QRectF(self.PAD + 2, H - self.PAD - self.FOOT + 6, W - 2 * self.PAD - 4, 28)
@@ -431,11 +468,19 @@ class OverlayWindow(QWidget):
         p.setFont(f)
         p.setPen(QColor(T["muted"]))
         cat_key = ("     " + _("{key}  category", key=key_label(ks["cat"]))
-                   if ov.host.cfg.categories else "")
-        if not ov.sounds():
+                   if ov.host.cfg.categories and preset is None else "")
+        if ov.s.presets:
+            cat_key += "     " + _("{key}  presets", key=key_label(ks["preset"]))
+        if not ov.has_sounds():
+            if preset is not None:
+                empty = _("This preset is empty: fill it in Settings → Overlay")
+            elif cat:
+                empty = _("Nothing in this category")
+            else:
+                empty = _("No sounds yet: add some in the Sounds tab")
             p.drawText(foot, Qt.AlignmentFlag.AlignCenter,
-                       _("Nothing in this category") + cat_key if cat
-                       else _("No sounds yet: add some in the Sounds tab"))
+                       p.fontMetrics().elidedText(empty + cat_key, Qt.TextElideMode.ElideRight,
+                                                  int(foot.width())))
         else:
             btns, paused, live = self._buttons(), self._all_paused(), bool(self.playing)
             self._button(p, f, "pause", "play" if paused else "pause",
@@ -449,14 +494,18 @@ class OverlayWindow(QWidget):
             left = btns["stop"].right() + 10
             rest = QRectF(left, btns["stop"].top(), W - self.PAD - 2 - left, self.BTN_H)
             close = _("let go to close") if ov.s.mode == "hold" else _("Esc  close")
+            # the other keys, cut with "…" before the close words rather than over them
+            room = rest.width() - p.fontMetrics().horizontalAdvance(close) - 12
             p.drawText(rest, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                       cat_key.strip())
+                       p.fontMetrics().elidedText(cat_key.strip(), Qt.TextElideMode.ElideRight,
+                                                  max(0, int(room))))
             p.drawText(rest, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, close)
 
     def _paint_over(self, p: QPainter):
         f = QFont(self.font())
-        for i, meta in enumerate(self.ov.page_sounds()[:SLOTS]):
-            self._tile_over(p, f, self._tile_rect(i), i, meta)
+        for i, meta in enumerate(self.ov.tiles()):
+            if meta is not None:
+                self._tile_over(p, f, self._tile_rect(i), i, meta)
 
     def _switches(self, p: QPainter, f: QFont):
         """Live, the mic and the voices: lit while on, struck through on red while others
@@ -548,9 +597,10 @@ class OverlayWindow(QWidget):
             f.setBold(False)
             f.setPointSizeF(8.5)
             p.setFont(f)
-            p.drawText(r.adjusted(10, 6, -8, -6), Qt.AlignmentFlag.AlignLeft
-                       | Qt.AlignmentFlag.AlignTop,
-                       key_label(self.ov.keyset["slots"][i]))
+            raw = self.ov.tile_key(i)
+            if raw:
+                p.drawText(r.adjusted(10, 6, -8, -6), Qt.AlignmentFlag.AlignLeft
+                           | Qt.AlignmentFlag.AlignTop, key_label(raw))
             return
         card = QColor(T["card_hi"] if flash else T["card"])
         card.setAlpha(240)
@@ -564,8 +614,7 @@ class OverlayWindow(QWidget):
         pixels, darkened like a pad's so the name reads on it; None for no picture, a
         missing file, or while it's being read (thumbs repaints the window then, and
         _static_key sees it's in). Cached by thumbs.fitted, so a paint is a copy."""
-        sounds = self.ov.page_sounds()
-        meta = sounds[i] if i < len(sounds) else None
+        meta = self.ov.tiles()[i]
         if meta is None or not meta.image:
             return None
         scale = self._k() * self.devicePixelRatioF()
@@ -603,23 +652,26 @@ class OverlayWindow(QWidget):
         p.setClipPath(self._path(r))
         p.fillRect(QRectF(r.left(), r.top(), 4, r.height()), QColor(meta.color))
         p.restore()
-        # key badge
-        key = key_label(self.ov.keyset["slots"][i])
+        # key badge (a big preset's tiles past nine have none: a click plays them)
+        raw = self.ov.tile_key(i)
         f.setBold(True)
-        f.setPointSizeF(8.5)
-        p.setFont(f)
-        badge = QRectF(r.left() + 11, r.top() + 7, max(18, p.fontMetrics().horizontalAdvance(key)
-                                                       + 10), 17)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(T["badge"]))
-        p.drawRoundedRect(badge, 5, 5)
-        p.setPen(QColor(T["badge_text"]))
-        p.drawText(badge, Qt.AlignmentFlag.AlignCenter, key)
-        # name: white with a shadow on a picture, which can be any colour
+        if raw:
+            key = key_label(raw)
+            f.setPointSizeF(8.5)
+            p.setFont(f)
+            badge = QRectF(r.left() + 11, r.top() + 7,
+                           max(18, p.fontMetrics().horizontalAdvance(key) + 10), 17)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(T["badge"]))
+            p.drawRoundedRect(badge, 5, 5)
+            p.setPen(QColor(T["badge_text"]))
+            p.drawText(badge, Qt.AlignmentFlag.AlignCenter, key)
+        # name, along the bottom (the picture shows above it): white with a shadow on a
+        # picture, which can be any colour
         ready = meta.id in self.ov.host.audio
         f.setPointSizeF(9.5)
         p.setFont(f)
-        box = r.adjusted(11, 27, -8, -5)
+        box = r.adjusted(11, 28, -8, -8)
         name = meta.name if ready else _("{name} (loading)", name=meta.name)
         if self._on_pic(meta):
             p.setPen(_SHADOW)
@@ -631,8 +683,8 @@ class OverlayWindow(QWidget):
 
     @staticmethod
     def _name(p: QPainter, box: QRectF, text: str):
-        """As many whole lines as fit, the last one cut with "…" (a third line showed
-        only its top half)."""
+        """As many whole lines as fit (two at most), the last one cut with "…" (a third
+        line showed only its top half), sitting on the bottom of `box`."""
         fm = QFontMetrics(p.font())
         raw = text.encode("utf-16-le", "replace")   # Qt counts in UTF-16 (an emoji is two)
         lay = QTextLayout(text, p.font())
@@ -645,14 +697,15 @@ class OverlayWindow(QWidget):
             line.setLineWidth(box.width())
             starts.append(line.textStart())
         lay.endLayout()
-        rows = max(1, int(box.height() // fm.lineSpacing()))
+        rows = max(1, min(2, int(box.height() // fm.lineSpacing())))
+        top = box.bottom() - min(rows, len(starts)) * fm.lineSpacing()
         for i, at in enumerate(starts[:rows]):
             last = i == rows - 1 and len(starts) > rows
             end = starts[i + 1] if i + 1 < len(starts) and not last else len(raw) // 2
             words = raw[at * 2:end * 2].decode("utf-16-le", "replace").rstrip()
             if last:
                 words = fm.elidedText(words, Qt.TextElideMode.ElideRight, int(box.width()))
-            p.drawText(QRectF(box.left(), box.top() + i * fm.lineSpacing(), box.width(),
+            p.drawText(QRectF(box.left(), top + i * fm.lineSpacing(), box.width(),
                               fm.lineSpacing()),
                        Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop, words)
 

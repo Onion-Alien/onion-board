@@ -203,6 +203,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "mini-mic-mute", "setup-guide-opened", "bun-mode",
             # The in-game overlay and its own switches.
             "overlay-opened", "overlay-blind", "overlay-live", "overlay-mic", "overlay-voice",
+            "overlay-preset-switched",
             # the side rail: Ctrl+1-9 / Ctrl+Tab, a tab given its own key, the version
             # clicked for What's new, kept shut (features_now)
             "tab-keys", "tab-key-set", "whats-new", "rail-shut",

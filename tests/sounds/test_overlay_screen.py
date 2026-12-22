@@ -87,9 +87,10 @@ def test_a_saved_monitor_is_found_by_key_then_by_a_unique_name():
 
 def test_monitor_choices_list_every_screen_and_mark_the_main_one():
     choices = monitor_choices(TWO, PRIMARY)
-    assert [v for v, _ in choices] == ["game", "primary", "MainPanel@0,0", "SidePanel@-1920,0"]
-    assert "2560×1440" in choices[2][1] and "(main)" in choices[2][1]   # native pixels
-    assert "1920×1080" in choices[3][1] and "(main)" not in choices[3][1]
+    assert [v for v, _ in choices] == ["game", "primary", "cursor", "MainPanel@0,0",
+                                       "SidePanel@-1920,0"]
+    assert "2560×1440" in choices[3][1] and "(main)" in choices[3][1]   # native pixels
+    assert "1920×1080" in choices[4][1] and "(main)" not in choices[4][1]
 
 
 def test_every_position_lands_inside_the_monitor():

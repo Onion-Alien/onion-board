@@ -134,8 +134,15 @@ The full list. The [README](../README.md) has the short version and how to get s
     them, L / M / V switch
     Live, your mic and your voice, and the game keeps your mouse
     and keyboard. Settings → Overlay: tap to open or hold to show, number row or
-    numpad, hide after picking or after a while, which monitor and where (or drag
-    it), its size and background, and *Show preview*.
+    numpad, hide after picking or after a while, which monitor (or the one the mouse
+    is on) and where (or next to the mouse, or drag it), its size (up to 300%) and
+    background, and *Show preview*. **Presets:** your own sets of sounds from any
+    category, in any grid from 1 × 1 to 10 × 10. Pick a common shape with **Grid** or
+    enter columns and rows. **Fill empty slots** adds sounds in selection order without
+    replacing assigned tiles. **Size** follows the global slider unless you choose a
+    percentage for this preset. The first 9 tiles play with the
+    number keys, the rest you click. In a game Q / E or P switch between them and
+    *Follow Sounds* (the Sounds tab's pads, as before).
   - **Instant replay:** set its key and the last 30 seconds of everything your PC
     plays (a friend in Discord, the game, a video; not Onion Board's own sounds)
     are kept in memory. Press it after something funny and it becomes a pad.
