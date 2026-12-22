@@ -2,6 +2,7 @@
 driven over HTTP while the Qt event loop answers."""
 import http.client
 import json
+import re
 import socket
 import threading
 import time
@@ -391,6 +392,164 @@ def test_setup_prompts_random_link_names_only_a_real_category(window):
     assert "/api/random?category=&token=" in p and "category=Memes" not in p
     cfg.categories = ["Game sounds"]
     assert "/api/random?category=Game%20sounds&token=" in remote.setup_prompt(cfg, 7474)
+
+
+@pytest.fixture
+def served(qapp, window):
+    """The real window with its control API on: get(path) -> (status, body) over HTTP."""
+    w = window
+    w.cfg.api_enabled, w.cfg.api_port = True, 0
+    assert w.remctl.apply_remote() == ""
+    auth = {"X-Token": w.cfg.api_token}
+    yield lambda path: call(qapp, w.remote, path, auth)
+    w.cfg.api_enabled = False
+    w.remctl.apply_remote()
+
+
+def _clean_mic_there(w, monkeypatch):
+    """As if RNNoise were in this copy."""
+    monkeypatch.setattr(w.clean_mic, "ok", True)
+    monkeypatch.setattr(w.clean_mic.chain, "set_clean",
+                        lambda on, strength="normal", opts=None: None)
+
+
+def _links(prompt: str, base: str) -> list[str]:
+    """Every link with a query in the AI prompt, as a path."""
+    return [m.rstrip(".,;)") for m in re.findall(re.escape(base) + r"(/api/[^\s]+)", prompt)]
+
+
+def test_every_link_in_the_ai_prompt_works_when_opened(qapp, window, served, monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
+    from soundboard.features.radio.radio import Station
+    w = window
+    w.cfg.categories = ["Game sounds"]
+    w.cfg.sounds[0].tags = ["Game sounds"]
+    for m in w.cfg.sounds:
+        w.audio[m.id] = np.zeros((480, 2), np.float32)
+    said = []
+    monkeypatch.setattr(w.voice.speech.ctl, "say", said.append)
+    QApplication.clipboard().setText("copied words")
+    r = w.tabctl.load_tab("radio")
+    monkeypatch.setattr(r, "play", lambda s: None)
+    r.cfg.radio["last"] = Station("u1", "Jazz FM", "http://radio.example.com/x").to_saved()
+    _clean_mic_there(w, monkeypatch)
+    prompt = remote.setup_prompt(w.cfg, w.remote.port, w.cfg.api_token,
+                                 remote.voice_names(w))
+    links = _links(prompt, f"http://127.0.0.1:{w.remote.port}")
+    assert len(links) >= 20
+    for path in links:
+        status, body = served(path)
+        assert status == 200, (path, body)
+        assert "warning" not in body and not body.get("problems"), (path, body)
+
+
+def test_a_bot_set_up_from_the_ai_prompt_knows_a_mod(qapp, window, served, monkeypatch):
+    """The chat link had its roles after message=, where they're never believed: every
+    mod counted as a viewer."""
+    prompt = remote.setup_prompt(window.cfg, window.remote.port, window.cfg.api_token)
+    chat = [p for p in _links(prompt, f"http://127.0.0.1:{window.remote.port}")
+            if p.startswith("/api/chat?")]
+    assert chat
+    for path in chat:
+        path = re.sub(r"mod=[^&]*", "mod=True", path)   # as Streamer.bot fills it in
+        path = re.sub(r"message=[^&]*", "message=!stop", path)
+        status, body = served(path)
+        assert status == 200 and body["handled"] and "warning" not in body, (path, body)
+
+
+def test_the_prompt_and_help_put_a_viewers_words_last_and_encoded(window):
+    prompt = remote.setup_prompt(window.cfg, 7474)
+    assert "%rawInput%" not in prompt and "%rawInputUrlEncoded%" in prompt
+    for text in (prompt, remote.ENDPOINTS["chat"]):
+        for line in re.findall(r"\?[^\s]*message=[^\s]*", text):
+            assert not re.search(r"message=.*&(mod|sub|vip|broadcaster|badges|role)=", line), line
+    assert remote.ENDPOINTS["chat"].index("mod=") < remote.ENDPOINTS["chat"].index("user=")
+
+
+def test_the_prompt_offers_the_plugin_and_connect_twitch_first(window):
+    p = remote.setup_prompt(window.cfg, 7474)
+    assert remote.STREAM_DECK_PLUGIN in p and "Connect Twitch" in p
+    assert p.index(remote.STREAM_DECK_PLUGIN) < p.index("System → Website")
+    assert p.index("Connect Twitch") < p.index("- Streamer.bot")
+
+
+def test_skip_repeat_volumes_and_the_mic_switches_over_http(qapp, window, served, monkeypatch):
+    """What a hotkey or an always-visible control does, from a button."""
+    w = window
+    assert served("/api/skip") == (404, {"error": "nothing is playing or waiting"})
+    nexts = []
+    monkeypatch.setattr(w.playctl, "skip_next", lambda: nexts.append(1))
+    w.playctl._queue.append("s1")
+    status, body = served("/api/skip")
+    assert status == 200 and body["queue"][0]["name"] == "Airhorn" and nexts == [1]
+    w.playctl._queue.clear()
+
+    for action, box in (("mic_volume", w.vol_mic), ("headphones_volume", w.vol_mon)):
+        assert served(f"/api/{action}?set=40") == (200, {action: 40})
+        assert served(f"/api/{action}?step=up") == (200, {action: 50})
+        assert box.spin.value() == 50 and served("/api/status")[1][action] == 50
+        assert served(f"/api/{action}")[0] == 400
+        assert f"0-{box.spin.maximum()}" in remote.ENDPOINTS[action]
+    assert w.cfg.mic_vol == w.cfg.mon_vol == 0.5 and w.vol_sound.spin.value() != 50
+
+    _clean_mic_there(w, monkeypatch)
+    monkeypatch.setattr(w.clean_mic, "ask_off", lambda *a: pytest.fail("a button can't answer"))
+    for action, now in (("repeat", lambda: w.btn_repeat.isChecked()),
+                        ("hear_sounds", lambda: w.chk_monitor.isChecked()),
+                        ("clean_mic", w.clean_mic.is_on)):
+        was = now()
+        for on in ("1", "0", "1"):
+            assert served(f"/api/{action}?on={on}") == (200, {action: on == "1"})
+            assert now() is (on == "1") and served("/api/status")[1][action] is (on == "1")
+        assert served(f"/api/{action}") == (200, {action: False})     # no on=: toggle
+        assert served(f"/api/{action}?on=maybe")[0] == 400
+        served(f"/api/{action}?on={int(was)}")
+    monkeypatch.setattr(w.clean_mic, "ok", False)   # a copy without it says so
+    assert served("/api/clean_mic?on=1")[0] == 409
+
+
+def test_all_voices_off_and_the_same_ones_back(qapp, window, served):
+    w = window
+    voice = remote.voice_names(w)[0]
+    from urllib.parse import quote
+    assert served(f"/api/voice?name={quote(voice)}")[0] == 200
+    off = {"all_voices": False, "voices_on": []}
+    on = {"all_voices": True, "voices_on": ["fx"]}
+    assert served("/api/all_voices?on=0") == (200, off)
+    assert served("/api/all_voices?on=0") == (200, off)       # already off: still remembered
+    assert served("/api/all_voices") == (200, on) and w.voice.fx.preset == voice
+    assert served("/api/all_voices?on=x")[0] == 400
+    served("/api/voice?on=0")
+
+
+def test_an_ai_voice_by_name(qapp, window, served, monkeypatch):
+    w = window
+    ai = w.tabctl.load_tab("voice").ai
+    monkeypatch.setattr(ai, "ready", lambda: False)          # the add-on isn't in
+    assert served("/api/ai_voice") == (200, {"ai_voice": "", "voices": []})
+    assert served("/api/ai_voice?on=1")[0] == 409
+    monkeypatch.setattr(ai, "voices", [{"id": "nova", "name": "Nova"},
+                                       {"id": "bear", "name": "Bear"}])
+    monkeypatch.setattr(ai, "ready", lambda: True)
+    now = {"on": False, "id": "nova"}
+    monkeypatch.setattr(ai, "is_on", lambda: now["on"])
+    monkeypatch.setattr(ai, "current_voice", lambda: now["id"])
+    monkeypatch.setattr(ai, "use", lambda v: now.update(on=True, id=v))
+    monkeypatch.setattr(ai, "stop", lambda: now.update(on=False))
+    assert served("/api/ai_voice?name=bear") == (200, {"ai_voice": "Bear"})
+    assert served("/api/ai_voice") == (200, {"ai_voice": "Bear", "voices": ["Nova", "Bear"]})
+    status, body = served("/api/ai_voice?name=Bare")
+    assert status == 404 and body["did_you_mean"] == ["Bear"]
+    assert served("/api/ai_voice?on=toggle") == (200, {"ai_voice": ""})
+    assert served("/api/ai_voice?on=1") == (200, {"ai_voice": "Bear"})
+    assert served("/api/ai_voice?on=maybe")[0] == 400
+
+
+def test_the_new_actions_are_answered_only_with_the_key(qapp, window, served):
+    for a in ("skip", "repeat", "mic_volume", "headphones_volume", "hear_sounds", "clean_mic",
+              "all_voices", "ai_voice"):
+        assert call(qapp, window.remote, f"/api/{a}?on=1&set=1")[0] == 401
 
 
 def test_streamer_guide_turns_it_on_and_copies_working_links(qapp, window):

@@ -352,8 +352,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   ready-made "play a random sound" link). Besides playing and stopping sounds it can
   mute you (a panic button), switch the voice changer on or straight to a voice,
   say a typed line in the computer voice, queue sounds or play a whole category in
-  a row, turn the mic and *Hear what they hear* on or off, change the volume and
-  category, save the instant replay, change the live speed, pitch and effects,
+  a row, skip to the next one, repeat, turn the mic, *Clean mic* and *Hear what they
+  hear* on or off, turn every voice off and back on, pick an AI voice, change the
+  volumes (sounds, mic, headphones) and category, save the instant replay, change the live speed, pitch and effects,
   switch who's listening, run the radio, send a program from the Apps tab, put on one
   of *My voice combos*, switch every hotkey off while you type, and take **chat commands**
   (`!sound`, `!random`, `!say`… with cooldowns and who may use each) and **alerts and
