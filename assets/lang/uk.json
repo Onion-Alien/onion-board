@@ -3840,7 +3840,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch не надсилає цьому каналу деякі події: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: бали каналу, чат і сповіщення",
   "{name} (not found)": "{name} (не знайдено)",
-  "✓ Asked Twitch": "✓ Запитано в Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Лише після того, як ви натиснете «Під'єднати Twitch» (Налаштування > Пульт): бали каналу, сповіщення й команди з чату вашого каналу. Вимк.: ніколи не звертається до Twitch.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>Клавіша Stream Deck.</b> Завантажте <a href='{url}'>плагін Onion Board для Stream Deck</a> і двічі клацніть файл: Stream Deck його встановить. Потім перетягніть <b>Onion Board → Play sound</b> на клавішу й виберіть звук зі списку. Нічого копіювати не треба: клавіша бере колір звуку й світиться, поки він грає. Там є й <b>Stop all sounds</b>, <b>Random sound</b> і <b>Switch</b> (В ефірі / Заглушено, зміна голосу…).",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Інші кнопки й програми</b> (Touch Portal, Loupedeck, Stream Deck без плагіна): використайте посилання. Виберіть звук нижче, натисніть <b>Копіювати</b> і вставте його в дію <i>website</i> чи <i>web request</i> програми. У Stream Deck це <b>System → Website</b>, з галочкою <b>GET request in background</b>, щоб не відкривалося вікно браузера.",
@@ -6318,5 +6317,6 @@
   "Clean mic on / off": "Чистий мікрофон увімк. / вимк.",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Вимкни його, поки граєш на інструменті або співаєш у мікрофон, щоб музика не прибиралася як шум, а потім увімкни знову. Звуки з Onion Board ніколи не очищаються.",
   "Get a key": "Отримати ключ",
-  "No key yet? Google Gemini has free ones.": "Ще немає ключа? Google Gemini має безкоштовні."
+  "No key yet? Google Gemini has free ones.": "Ще немає ключа? Google Gemini має безкоштовні.",
+  "The last chat reply wasn't posted: {reason}": "Останню відповідь у чаті не надіслано: {reason}"
 }

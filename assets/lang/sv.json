@@ -3745,7 +3745,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch skickar inte vissa händelser till den här kanalen: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: kanalpoäng, chatt och aviseringar",
   "{name} (not found)": "{name} (hittades inte)",
-  "✓ Asked Twitch": "✓ Frågade Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Först när du klickar på Anslut Twitch (Inställningar > Fjärrstyrning): kanalpoäng, aviseringar och chattkommandon från din kanal. Av: kontaktar aldrig Twitch.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>En Stream Deck-knapp.</b> Hämta <a href='{url}'>Onion Boards plugin för Stream Deck</a> och dubbelklicka på filen: Stream Deck installerar det. Dra sedan <b>Onion Board → Play sound</b> till en knapp och välj ett ljud i listan. Inget att kopiera: knappen får ljudets färg och lyser medan det spelas. <b>Stop all sounds</b>, <b>Random sound</b> och <b>Switch</b> (Live / Tystad, röstförvrängaren…) finns också.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Andra knappar och verktyg</b> (Touch Portal, Loupedeck, ett Stream Deck utan pluginet): använd en länk. Välj ett ljud nedan, klicka <b>Kopiera</b> och klistra in den i verktygets <i>website</i>- eller <i>web request</i>-åtgärd. I Stream Deck är det <b>System → Website</b>, med <b>GET request in background</b> ikryssat så att inget webbläsarfönster öppnas.",
@@ -6201,5 +6200,6 @@
   "Clean mic on / off": "Ren mikrofon på / av",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Stäng av den medan du spelar ett instrument eller sjunger i mikrofonen, så att musiken inte tas bort som brus, och slå sedan på den igen. Ljud från Onion Board rensas aldrig.",
   "Get a key": "Skaffa en nyckel",
-  "No key yet? Google Gemini has free ones.": "Ingen nyckel än? Google Gemini har gratis nycklar."
+  "No key yet? Google Gemini has free ones.": "Ingen nyckel än? Google Gemini har gratis nycklar.",
+  "The last chat reply wasn't posted: {reason}": "Det senaste chattsvaret skickades inte: {reason}"
 }

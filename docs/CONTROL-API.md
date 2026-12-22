@@ -88,6 +88,8 @@ Change the rules with `/api/chat_rules` (alone: what they are now):
 - `prefix=!`, `voice_seconds=30`, `reply_list=`, `reply_missing=`, `on=0` (all off),
   `reset=1`
 
+`on=` and `links=` take `toggle` too.
+
 ## Alerts and donations: `/api/event`
 
 Send each follow, sub, gift sub, cheer, raid, donation, channel-point redemption or
@@ -116,7 +118,7 @@ What each type does is set once with `/api/alerts`:
 (`{user}`, `{amount}`, `{currency}`, `{message}`, `{reward}`, `{months}`, `{count}`,
 `{tier}`), `voice=` turns a voice on for `voice_seconds`. With `min=` the rule only
 counts from that amount up; the highest one reached is used. `clear=1` removes a rule,
-`on=0` switches every alert off. `/api/alerts` alone lists every rule; `?type=raid` alone
+`on=0` switches every alert off, `?type=raid&on=0` (or `toggle`) that one rule. `/api/alerts` alone lists every rule; `?type=raid` alone
 lists that type's rules (an empty list when it has none). A request can also say it all itself
 (`/api/event?type=raid&sound=Airhorn`), which needs nothing set: put its `sound=`, `category=`,
 `say=` or `voice=` before `user=` and `message=`. After them they're not used, as a viewer's
@@ -130,6 +132,9 @@ A POST to `/api/event` may carry what these send, as it is: **Twitch EventSub**
 notifications, **StreamElements** (widget and socket events), **Streamlabs** socket
 events and **Ko-fi** webhooks (its `data=` form). Those services send to the internet,
 not to your PC, so let Streamer.bot or Firebot receive them and forward them here.
+Twitch sends a `channel.subscribe` for everyone who is given a sub, on top of the gift:
+those (`is_gift`) do nothing, so a gift is one `gift_sub` alert with its size in
+`{count}`.
 
 ### Where each tool sends a request
 

@@ -61,6 +61,10 @@ class TwitchError(Exception):
         self.code = code
 
 
+class SignedOut(TwitchError):
+    """Twitch no longer takes the sign-in at all: neither the token nor a refresh."""
+
+
 @dataclass
 class DeviceCode:
     device_code: str
@@ -184,7 +188,8 @@ def rewards(token: str, user_id: str) -> list[str]:
 def subscribe(token: str, user_id: str, session_id: str) -> list[str]:
     """Listen for every event in SUBSCRIPTIONS on the EventSub socket `session_id`.
     Returns the types Twitch refused (a channel without channel points can't have
-    redemptions); raises only when it refused the token itself."""
+    redemptions); raises only when it refused the token itself. Asking again for one
+    already listened to is fine (a token refreshed half-way through the list)."""
     refused = []
     for kind, version, keys in SUBSCRIPTIONS:
         try:
@@ -195,11 +200,23 @@ def subscribe(token: str, user_id: str, session_id: str) -> list[str]:
         except TwitchError as e:
             if e.status == 401:
                 raise
+            if e.status == 409:   # listened to already
+                continue
             log.info("Twitch refused %s: %s", kind, e)
             refused.append(kind)
     return refused
 
 
-def send_chat(token: str, user_id: str, message: str) -> None:
-    _call("POST", f"{HELIX}/chat/messages", token=token, body={
+def send_chat(token: str, user_id: str, message: str) -> str:
+    """Post `message` in the streamer's chat, as them. Its message id; TwitchError when
+    it wasn't posted, also when Twitch took it (200) but dropped it (its reason)."""
+    d = _call("POST", f"{HELIX}/chat/messages", token=token, body={
         "broadcaster_id": user_id, "sender_id": user_id, "message": message[:500]})
+    data = d.get("data")
+    sent = data[0] if isinstance(data, list) and data and isinstance(data[0], dict) else {}
+    if sent.get("is_sent") is False:
+        why = sent.get("drop_reason")
+        why = why if isinstance(why, dict) else {}
+        code = str(why.get("code") or "")
+        raise TwitchError(str(why.get("message") or code or "?"), 200, code)
+    return str(sent.get("message_id") or "")

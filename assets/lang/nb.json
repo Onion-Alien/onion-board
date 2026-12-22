@@ -3745,7 +3745,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch sender ikke noen hendelser til denne kanalen: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: kanalpoeng, chat og varsler",
   "{name} (not found)": "{name} (ikke funnet)",
-  "✓ Asked Twitch": "✓ Spurte Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Først når du klikker Koble til Twitch (Innstillinger > Fjernstyring): kanalpoeng, varsler og chattekommandoer fra kanalen din. Av: kontakter aldri Twitch.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>En Stream Deck-tast.</b> Hent <a href='{url}'>Onion Board-pluginen for Stream Deck</a> og dobbeltklikk filen: Stream Deck installerer den. Dra så <b>Onion Board → Play sound</b> til en tast og velg en lyd fra listen. Ingenting å kopiere: tasten får fargen til lyden og lyser mens den spilles. <b>Stop all sounds</b>, <b>Random sound</b> og <b>Switch</b> (Live / Muted, stemmeforvrengeren…) finnes også.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Andre knapper og verktøy</b> (Touch Portal, Loupedeck, en Stream Deck uten pluginen): bruk en lenke. Velg en lyd nedenfor, klikk <b>Kopier</b> og lim den inn i verktøyets <i>website</i>- eller <i>web request</i>-handling. I Stream Deck er det <b>System → Website</b>, med <b>GET request in background</b> huket av så ingen nettleser åpnes.",
@@ -6201,5 +6200,6 @@
   "Clean mic on / off": "Ren mikrofon på / av",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Slå den av mens du spiller et instrument eller synger i mikrofonen, så musikken ikke fjernes som støy, og slå den på igjen etterpå. Lyder fra Onion Board blir aldri renset.",
   "Get a key": "Få en nøkkel",
-  "No key yet? Google Gemini has free ones.": "Ingen nøkkel ennå? Google Gemini har gratis nøkler."
+  "No key yet? Google Gemini has free ones.": "Ingen nøkkel ennå? Google Gemini har gratis nøkler.",
+  "The last chat reply wasn't posted: {reason}": "Det siste chatsvaret ble ikke sendt: {reason}"
 }

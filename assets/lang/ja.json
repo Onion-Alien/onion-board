@@ -3705,7 +3705,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch はこのチャンネルに一部のイベントを送りません: {events}。",
   "Twitch: channel points, chat and alerts": "Twitch: チャンネルポイント、チャット、アラート",
   "{name} (not found)": "{name}（見つかりません）",
-  "✓ Asked Twitch": "✓ Twitch に確認しました",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Twitch に接続 をクリックしたときだけ（設定 > リモート）: あなたのチャンネルのチャンネルポイント、アラート、チャットコマンド。オフ: Twitch には一切接続しません。",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>Stream Deck のキー。</b><a href='{url}'>Stream Deck 用の Onion Board プラグイン</a>を入手して、ファイルをダブルクリックします。Stream Deck がインストールします。次に <b>Onion Board → Play sound</b> をキーにドラッグし、リストからサウンドを選びます。コピーは不要です。キーはサウンドの色になり、再生中は光ります。<b>Stop all sounds</b>、<b>Random sound</b>、<b>Switch</b>（ライブ / ミュート、ボイスチェンジャーなど）もあります。",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>ほかのボタンやツール</b>（Touch Portal、Loupedeck、プラグインなしの Stream Deck）：リンクを使います。下でサウンドを選び、<b>コピー</b>をクリックして、ツールの<i>ウェブサイト</i>または<i>ウェブリクエスト</i>のアクションに貼り付けます。Stream Deck では <b>System → Website</b> で、ブラウザのウィンドウが開かないよう <b>GET request in background</b> にチェックを入れます。",
@@ -6084,5 +6083,6 @@
   "Clean mic on / off": "マイクのノイズ除去 オン / オフ",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "マイクで楽器を演奏したり歌ったりする間はオフにすると、音楽がノイズとして消されません。終わったらオンに戻してください。Onion Board のサウンドにノイズ除去がかかることはありません。",
   "Get a key": "キーを取得",
-  "No key yet? Google Gemini has free ones.": "まだキーがありませんか？Google Geminiなら無料で取得できます。"
+  "No key yet? Google Gemini has free ones.": "まだキーがありませんか？Google Geminiなら無料で取得できます。",
+  "The last chat reply wasn't posted: {reason}": "最後のチャット返信を投稿できませんでした: {reason}"
 }
