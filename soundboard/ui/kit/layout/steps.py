@@ -10,6 +10,9 @@ import time
 from collections.abc import Generator
 from typing import Any
 
+from PySide6.QtWidgets import QWidget
+from shiboken6 import isValid as qt_valid
+
 
 WAITING = object()
 
@@ -46,3 +49,16 @@ def finish_making(gen: Generator) -> None:
                 return
         except StopIteration:
             return
+
+
+def polish_steps(top: QWidget) -> Generator[None]:
+    """Style `top` and everything in it now, one widget a piece, the innermost first (Qt
+    does it all in one go the first time it's shown). The app runs on between pieces:
+    a widget freed meanwhile (a list on the page filled again drops its old rows) is
+    passed over, it needs no styling; touching it raised "already deleted". One added
+    meanwhile is styled when it's shown."""
+    for w in reversed(top.findChildren(QWidget)):
+        if qt_valid(w):
+            w.ensurePolished()
+        yield
+    top.ensurePolished()

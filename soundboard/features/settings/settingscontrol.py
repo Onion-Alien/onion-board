@@ -17,7 +17,7 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.control.api import remote
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.kit.layout.steps import finish, run_for
+from soundboard.ui.kit.layout.steps import finish, polish_steps, run_for
 from soundboard.ui.window.taboff import LAZY_WAIT_MS, MIN_LOADING_S, STEP_S, TabLoading
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog as _free_dialog, rehome_crash_reports
 from soundboard.features.setup.cardhome import give_back
@@ -197,10 +197,7 @@ class SettingsControl(Controller):
             raise
         del dlg.build_steps
         dlg.finished.connect(lambda _r: self._settings_closed(dlg))
-        for w in reversed(dlg.findChildren(QWidget)):   # (the innermost first)
-            w.ensurePolished()
-            yield
-        dlg.ensurePolished()
+        yield from polish_steps(dlg)
         self._settings_kept, self._settings_kept_print = dlg, shows
 
     def _step(self):

@@ -3,7 +3,8 @@ goes round while it's made a piece at a time, and open_settings still gives it a
 import time
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import QApplication, QLabel
 
 from soundboard.features.settings import settingscontrol
 from soundboard.features.settings.settings import SettingsDialog
@@ -138,3 +139,24 @@ def test_settings_built_again_after_a_search(win, monkeypatch):
     _wait(lambda: sc._settings_kept is not None)
     assert sc._settings_kept is not dlg
     assert len(sc._settings_kept._unbuilt) == len(sc._settings_kept._builders) - 1
+
+
+def test_a_list_filled_again_while_settings_is_made(win):
+    """Between pieces the app runs on: a list on the page being made that's filled again
+    (General's apps, when one is set up or told not to ask) frees its old rows, the
+    "No apps set up yet." line too. Its styling, still to come, raised "already deleted"
+    and Settings never opened."""
+    sc = win.setctl
+    gen = sc._make_steps("general")
+    freed = None
+    for _piece in gen:
+        dlg = next(iter(win.findChildren(SettingsDialog)), None)
+        if freed is None and dlg is not None and not hasattr(dlg, "build_steps"):
+            freed = [w for w in dlg.findChildren(QLabel)
+                     if w.text() == "No apps set up yet."]
+            assert freed   # (on the page, waiting for its styling)
+            win.app_setup_changed.emit()
+            QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert freed is not None and sc._settings_kept is not None
+    dlg = sc.open_settings("general")
+    assert sc.settings_open() and sc._settings_dlg is dlg

@@ -3,7 +3,8 @@ a circle going round stands in until then, and a board that never opens them nev
 builds them."""
 import time
 
-from PySide6.QtWidgets import QApplication
+import shiboken6
+from PySide6.QtWidgets import QApplication, QLabel
 
 from soundboard.ui.window import taboff
 from soundboard.ui.rail.tabinfo import TAB_INDEX
@@ -315,3 +316,26 @@ def test_remote_radio_and_apps_requests_make_their_tab(window):  # noqa: F811
 
     w.tabctl.set_tab_on("radio", False)
     assert remote.dispatch(w, "radio_random", {}) == (409, remote.RADIO_OFF)
+
+
+def test_a_widget_freed_while_a_tab_is_styled(window, monkeypatch):  # noqa: F811
+    """A tab is styled a widget at a time after it's made, with the app running in
+    between: one of its widgets freed meanwhile is passed over, not touched (it raised
+    "already deleted" and the tab never came in)."""
+    w, made = window, {}
+    real = w._new_tab
+
+    def spy(key):
+        tab = yield from real(key)
+        made["tab"] = tab
+        return tab
+    monkeypatch.setattr(w, "_new_tab", spy)
+    after = 0
+    for _piece in w.tabctl._make_steps("apps"):
+        if "tab" in made:
+            after += 1
+            if after == 2:   # (its widgets listed, the first one styled)
+                labels = made["tab"].findChildren(QLabel)
+                assert labels
+                shiboken6.delete(labels[0])   # (styled last: innermost first)
+    assert after > 2 and w.tabctl.made.get("apps") is made["tab"]
