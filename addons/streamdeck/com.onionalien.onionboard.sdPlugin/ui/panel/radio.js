@@ -5,7 +5,7 @@ PANELS.push({
   fill() {
     const stations = state.stations.map((st) => ({ value: st.id, label: st.name }));
     const cur = settings.station || "";
-    fillPick($("radio-station"), "— Pick a favorite station —", stations, cur, settings.stationName || cur);
+    fillPick($("radio-station"), t("— Pick a favorite station —"), stations, cur, settings.stationName || cur);
   },
   values() {
     $("radio-mode").value = settings.mode || "station";
@@ -19,10 +19,10 @@ PANELS.push({
   },
 });
 
-saves("radio-mode", (t) => ({ mode: t.value }));
-saves("radio-station", (t) => {
-  const st = state.stations.find((x) => x.id === t.value);
+saves("radio-mode", (el) => ({ mode: el.value }));
+saves("radio-station", (el) => {
+  const st = state.stations.find((x) => x.id === el.value);
   return { station: t.value, stationName: st?.name || "" };
 });
-saves("radio-list", (t) => ({ list: t.value }));
-saves("radio-toggle-off", (t) => ({ toggleOff: t.checked }));
+saves("radio-list", (el) => ({ list: el.value }));
+saves("radio-toggle-off", (el) => ({ toggleOff: el.checked }));

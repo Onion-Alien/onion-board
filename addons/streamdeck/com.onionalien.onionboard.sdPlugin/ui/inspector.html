@@ -130,6 +130,38 @@
     </div>
   </div>
 
+  <!-- Volume, speed & pitch -->
+  <div class="for" data-for="level">
+    <label class="row"><span>Control</span>
+      <select id="level-what">
+        <option value="sounds">Sounds volume</option>
+        <option value="radio">Radio volume</option>
+        <option value="app">Program volume</option>
+        <option value="speed">Speed</option>
+        <option value="pitch">Pitch</option>
+      </select>
+    </label>
+    <div id="level-app-row" hidden>
+      <label class="row"><span>Program</span><select id="level-app"></select></label>
+    </div>
+    <label class="row"><span>Press</span>
+      <select id="level-press">
+        <option value="up">Turn up</option>
+        <option value="down">Turn down</option>
+        <option value="set">Set to a level</option>
+      </select>
+    </label>
+    <div id="level-step-row">
+      <label class="row"><span>Step</span><select id="level-step"></select></label>
+    </div>
+    <div id="level-value-row" hidden>
+      <label class="row"><span>Level</span>
+        <span class="unit-box"><input type="number" id="level-value"><span id="level-unit"></span></span>
+      </label>
+    </div>
+    <p class="help" id="level-up-help">Turning up stops at 200%. Set to a level goes up to 1000%.</p>
+  </div>
+
   <!-- Radio -->
   <div class="for" data-for="radio">
     <label class="row"><span>Action</span>
@@ -253,6 +285,7 @@
   <script src="panel/voice.js"></script>
   <script src="panel/control.js"></script>
   <script src="panel/fx.js"></script>
+  <script src="panel/levelkeys.js"></script>
   <script src="panel/radio.js"></script>
   <script src="panel/apps.js"></script>
   <script src="panel/dials.js"></script>

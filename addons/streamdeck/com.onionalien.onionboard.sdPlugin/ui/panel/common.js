@@ -16,6 +16,47 @@ let state = {
   setups: [], apps: [], stations: [], simples: [], modes: [], fxKnobs: {},
 };
 
+// ---- the panel's words, in Stream Deck's language: ui/lang/<language>.js sets WORDS
+// (scripts, as a page opened from a file can't fetch one). English when there's none.
+var WORDS = {};
+
+function t(text) {
+  return Object.hasOwn(WORDS, text) ? WORDS[text] : text;
+}
+
+// the page's own texts, noted before any list of the user's things is filled in
+const STATIC = [];
+{
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode;
+    const text = n.data.replace(/\s+/g, " ").trim();
+    if (text && n.parentElement.tagName !== "SCRIPT") {
+      STATIC.push(() => { n.data = n.data.replace(/^(\s*)[^]*?(\s*)$/, (_, a, b) => a + t(text) + b); });
+    }
+  }
+  for (const el of document.querySelectorAll("[placeholder], [title], [aria-label]")) {
+    for (const name of ["placeholder", "title", "aria-label"]) {
+      const text = el.getAttribute(name);
+      if (text) STATIC.push(() => el.setAttribute(name, t(text)));
+    }
+  }
+}
+
+function useLanguage(code, done) {
+  if (!/^[a-zA-Z_]{2,5}$/.test(code || "") || code === "en") return done();
+  const s = document.createElement("script");
+  s.src = `lang/${code}.js`;
+  s.onload = () => {
+    document.documentElement.lang = code.replace("_", "-");
+    for (const put of STATIC) put();
+    done();
+  };
+  s.onerror = done;   // a language the plugin doesn't have: English
+  document.head.append(s);
+  return undefined;
+}
+
 // each feature's part of the panel:
 //   fill()       the lists to pick from (sounds, voices, stations, ...), from `state`
 //   values()     the key's settings into the form

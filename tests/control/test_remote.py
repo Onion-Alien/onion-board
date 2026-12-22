@@ -606,6 +606,17 @@ def test_streamer_guide_says_what_the_app_really_does(qapp, window):
         g.close()
 
 
+def test_status_says_the_language_the_app_shows(served):
+    from soundboard import i18n
+    before = i18n.current()
+    try:
+        for lang in ("en", "de", "zh-CN"):     # what's showing, not a saved choice
+            i18n.set_language(lang)
+            assert served("/api/status")[1]["language"] == lang
+    finally:
+        i18n.set_language(before)
+
+
 def test_the_real_window_answers_over_http(qapp, window):
     w = window
     w.cfg.api_enabled, w.cfg.api_port = True, 0
@@ -841,6 +852,11 @@ def test_key_names_wrap_onto_two_lines(qapp):
     long = two_lines("one two three four five six seven", fm, fm.horizontalAdvance("one two"))
     assert long.startswith("one two\n") and long.endswith("…") and long.count("\n") == 1
     assert "\n" not in two_lines("Supercalifragilistic", fm, 20)
+    wide = fm.horizontalAdvance
+    assert two_lines("🎺🎺🎺 Sad Trom", fm, wide("🎺🎺🎺 Sad") + 1) == "🎺🎺🎺 Sad\nTrom"
+    # Japanese and Chinese have no spaces: a line may end between two characters
+    assert two_lines("前のカテゴリ", fm, wide("前のカテ") + 1) == "前のカテ\nゴリ"
+    assert two_lines("이전 카테고리", fm, wide("이전 카테") + 1).startswith("이전\n")
 
 
 def test_key_image_draws_stop_random_and_the_switches_as_cards_too(qapp, window):
@@ -863,6 +879,9 @@ def test_key_image_draws_stop_random_and_the_switches_as_cards_too(qapp, window)
     assert labelled["image"] != plain
     assert d("key_image", control="queue", on="0", color="#12ab34")[1]["image"] != plain
     assert d("key_image", control="queue", on="0", color="red;x")[1]["image"] == plain  # ignored
+    ways = {d("key_image", control=f"{k}_{way}", on="0", label="Level", sub="50%")[1]["image"]
+            for k in keyimage.LEVELS for way in ("up", "down", "set")}
+    assert len(ways) == 9                              # a volume, speed or pitch key says which
     sid = d("sounds")[1][0]["id"]
     half = d("key_image", id=sid, playing="1", progress="0.5")[1]["image"]
     assert half != d("key_image", id=sid, playing="1")[1]["image"]

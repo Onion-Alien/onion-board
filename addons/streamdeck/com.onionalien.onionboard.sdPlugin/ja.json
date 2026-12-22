@@ -1,0 +1,97 @@
+{
+  "Name": "Onion Board",
+  "Description": "Stream Deck と Stream Deck+ で Onion Board をまるごと操作: 進み具合が見えるサウンド再生と待機列、動的ページ、ボイスチェンジャーと読み上げ、ライブエフェクト、ラジオ、アプリの音、スイッチ、音量・速度・ピッチのキーとダイヤル。Onion Board の 設定 → リモート → リモート操作 をオンにしてください。",
+  "com.onionalien.onionboard.play": {
+    "Name": "サウンドを再生",
+    "Tooltip": "サウンドを再生、切り替え、押している間だけ再生、ソロ、待機列に追加。パッドを表示し、再生中は進み具合とともに光ります。"
+  },
+  "com.onionalien.onionboard.stop": {
+    "Name": "すべてのサウンドを停止",
+    "Tooltip": "再生中のサウンドをすべて停止します（待機列を空にもできます）。再生中の数を表示します。"
+  },
+  "com.onionalien.onionboard.random": {
+    "Name": "ランダムサウンド",
+    "Tooltip": "ランダムにサウンドを再生: すべて、表示中のカテゴリ、または選んだカテゴリから。"
+  },
+  "com.onionalien.onionboard.toggle": {
+    "Name": "スイッチ",
+    "Tooltip": "ライブ / ミュート、ボイスチェンジャー、マイク、マイクを聞く、マイクゲート、ホットキー、一時停止、ラジオ、チャットコマンド、配信アラートを切り替えます。",
+    "States": [
+      {
+        "Name": "オン"
+      },
+      {
+        "Name": "オフ"
+      }
+    ]
+  },
+  "com.onionalien.onionboard.voice": {
+    "Name": "ボイスチェンジャー",
+    "Tooltip": "決めた声またはランダムな声を選びます。時間とオフの切り替えも設定できます。"
+  },
+  "com.onionalien.onionboard.say": {
+    "Name": "読み上げ",
+    "Tooltip": "決めた文やクリップボードを読み上げます。最後の文をもう一度読む、読み上げを止めることもできます。"
+  },
+  "com.onionalien.onionboard.control": {
+    "Name": "ボード操作",
+    "Tooltip": "最後のサウンドの再生、インスタントリプレイの保存、カテゴリやサウンドモードの切り替え、待機列の操作。"
+  },
+  "com.onionalien.onionboard.fx": {
+    "Name": "ライブエフェクトとコンボ",
+    "Tooltip": "エフェクトのプリセットやボイスコンボを適用、または速度・ピッチ・エフェクトをリセットします。"
+  },
+  "com.onionalien.onionboard.level": {
+    "Name": "音量・速度・ピッチ",
+    "Tooltip": "音量（サウンド、ラジオ、プログラム）、速度、ピッチを上げる、下げる、決めた値にする。今の値をキーに表示します。"
+  },
+  "com.onionalien.onionboard.radio": {
+    "Name": "ラジオ",
+    "Tooltip": "お気に入りの局やランダムな局を再生、または再生中の局をお気に入りに追加します。"
+  },
+  "com.onionalien.onionboard.app": {
+    "Name": "アプリの音",
+    "Tooltip": "プログラムの音（Spotify、Chrome など）を相手に送る / 送らないを切り替えます。"
+  },
+  "com.onionalien.onionboard.slot": {
+    "Name": "動的サウンドスロット",
+    "Tooltip": "表示中（または選んだ）カテゴリとページのパッドを自動で表示し、Onion Board と同じ並びになります。"
+  },
+  "com.onionalien.onionboard.page": {
+    "Name": "動的ページ",
+    "Tooltip": "動的サウンドスロットのページをめくり、今のページ番号を表示します。"
+  },
+  "com.onionalien.onionboard.dial-volume": {
+    "Name": "音量ダイヤル",
+    "Tooltip": "サウンド、ラジオ、プログラムの音量用 Stream Deck+ ダイヤル。押してミュート、画面をタップでリセット。",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "音量を調整",
+        "Push": "ミュート / 解除",
+        "Touch": "100% に戻す"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-fx": {
+    "Name": "速度 / ピッチ / エフェクトダイヤル",
+    "Tooltip": "速度、ピッチ、低音、高音、こもり、リバーブ、エコー、クランチ用の Stream Deck+ ダイヤル。押すかタップでリセット。",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "値を調整",
+        "Push": "リセット",
+        "Touch": "リセット"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-browse": {
+    "Name": "選択ダイヤル",
+    "Tooltip": "声、カテゴリ、お気に入りの局を選ぶ Stream Deck+ ダイヤル。押すと決定。",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "選ぶ",
+        "Push": "オン / オフ",
+        "Touch": "オン / オフ"
+      }
+    }
+  }
+}

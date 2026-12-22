@@ -9,6 +9,7 @@ export const VOICE = `${UUID}.voice`;
 export const SAY = `${UUID}.say`;
 export const CONTROL = `${UUID}.control`;
 export const FX = `${UUID}.fx`;
+export const LEVEL = `${UUID}.level`;
 export const RADIO = `${UUID}.radio`;
 export const APP = `${UUID}.app`;
 export const SLOT = `${UUID}.slot`;

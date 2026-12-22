@@ -1,0 +1,97 @@
+{
+  "Name": "Onion Board",
+  "Description": "Volle Steuerung von Onion Board mit Stream Deck und Stream Deck+: Sounds spielen oder einreihen mit Live-Fortschritt, dynamische Seiten, Stimmverzerrer und Computerstimme, Live-Effekte, Radio, Programm-Sound, Schalter, Tasten und Regler für Lautstärke, Tempo und Tonhöhe. Dafür muss in Onion Board Einstellungen → Fernsteuerung → Fernsteuerung an sein.",
+  "com.onionalien.onionboard.play": {
+    "Name": "Sound spielen",
+    "Tooltip": "Spielt einen deiner Sounds, schaltet ihn um, hält ihn, spielt ihn solo oder reiht ihn ein. Zeigt sein Pad und leuchtet mit Fortschritt, solange er spielt."
+  },
+  "com.onionalien.onionboard.stop": {
+    "Name": "Alle Sounds stoppen",
+    "Tooltip": "Stoppt alle laufenden Sounds (und leert auf Wunsch die Warteschlange). Zeigt, wie viele spielen."
+  },
+  "com.onionalien.onionboard.random": {
+    "Name": "Zufälliger Sound",
+    "Tooltip": "Spielt einen zufälligen Sound: aus allen, aus der angezeigten oder aus einer gewählten Kategorie."
+  },
+  "com.onionalien.onionboard.toggle": {
+    "Name": "Schalter",
+    "Tooltip": "Schaltet Live / Stumm, Stimmverzerrer, Mikro, Mithören, Mikro-Gate, Hotkeys, Pause, Radio, Chat-Befehle oder Stream-Alerts um.",
+    "States": [
+      {
+        "Name": "An"
+      },
+      {
+        "Name": "Aus"
+      }
+    ]
+  },
+  "com.onionalien.onionboard.voice": {
+    "Name": "Stimmverzerrer",
+    "Tooltip": "Wählt eine bestimmte oder eine zufällige Stimme, auf Wunsch mit Dauer und Ausschalten."
+  },
+  "com.onionalien.onionboard.say": {
+    "Name": "Sagen (Computerstimme)",
+    "Tooltip": "Spricht einen festen Text, liest die Zwischenablage vor, wiederholt den letzten Satz oder stoppt das Sprechen."
+  },
+  "com.onionalien.onionboard.control": {
+    "Name": "Board-Steuerung",
+    "Tooltip": "Letzten Sound spielen, Sofort-Replay speichern, Kategorie oder Sound-Modus wechseln oder die Warteschlange steuern."
+  },
+  "com.onionalien.onionboard.fx": {
+    "Name": "Live-Effekte & Kombis",
+    "Tooltip": "Legt eine Effekt-Vorlage oder eine deiner Stimmen-Kombis an oder setzt Tempo, Tonhöhe und Effekte zurück."
+  },
+  "com.onionalien.onionboard.level": {
+    "Name": "Lautstärke, Tempo & Tonhöhe",
+    "Tooltip": "Erhöht, verringert oder setzt eine Lautstärke (Sounds, Radio oder ein Programm), das Tempo oder die Tonhöhe. Zeigt den Wert auf der Taste."
+  },
+  "com.onionalien.onionboard.radio": {
+    "Name": "Radio",
+    "Tooltip": "Spielt einen Lieblingssender oder einen zufälligen Sender oder merkt sich den laufenden."
+  },
+  "com.onionalien.onionboard.app": {
+    "Name": "Programm-Sound",
+    "Tooltip": "Sendet den Sound eines Programms (z. B. Spotify, Chrome) an andere oder hört damit auf."
+  },
+  "com.onionalien.onionboard.slot": {
+    "Name": "Dynamischer Sound-Platz",
+    "Tooltip": "Zeigt von selbst ein Pad aus der aktiven (oder gewählten) Kategorie und Seite, wie auf deinem Onion Board."
+  },
+  "com.onionalien.onionboard.page": {
+    "Name": "Dynamische Seite",
+    "Tooltip": "Blättert durch die Seiten der dynamischen Sound-Plätze und zeigt die aktuelle Seite."
+  },
+  "com.onionalien.onionboard.dial-volume": {
+    "Name": "Lautstärkeregler",
+    "Tooltip": "Stream-Deck+-Regler für Sounds, Radio oder ein Programm. Drücken schaltet stumm, Tippen setzt zurück.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Lautstärke ändern",
+        "Push": "Stumm / laut",
+        "Touch": "Auf 100 % setzen"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-fx": {
+    "Name": "Tempo- / Tonhöhe- / Effektregler",
+    "Tooltip": "Stream-Deck+-Regler für Tempo, Tonhöhe, Bass, Höhen, Dumpf, Hall, Echo oder Knirschen. Drücken oder Tippen setzt zurück.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Wert ändern",
+        "Push": "Zurücksetzen",
+        "Touch": "Zurücksetzen"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-browse": {
+    "Name": "Auswahlregler",
+    "Tooltip": "Stream-Deck+-Regler zum Blättern durch Stimmen, Kategorien oder Lieblingssender. Drücken wählt aus.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Blättern",
+        "Push": "Ein / aus",
+        "Touch": "Ein / aus"
+      }
+    }
+  }
+}
