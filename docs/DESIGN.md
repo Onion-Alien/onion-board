@@ -14,7 +14,7 @@ font:                 # THE type scale: these 7 sizes only (see "Standard kit")
   section: 10pt 600     # QLabel#section: card and group headings
   large: 11pt 600-700   # tile / pack / tab-card names; body text of full-page guides
   title: 13pt 700       # a dialog's one question, #helptitle, the wordmark
-  display: 17pt 800     # a full-page guide's step title (wizardkit TITLE_CSS)
+  display: 17pt 800     # a whole page's title (#pagetitle), a guide's step title (wizardkit TITLE_CSS)
   number: 28pt 600      # one big live number (the recording timer)
   digits: same-width (tabular); live numbers via panel.steady_number()
 button:               # THE button kinds and sizes (see "Standard kit")
@@ -89,7 +89,7 @@ Older code still has off-scale sizes (7pt, 9pt, 9.5pt, 10.5pt, 12pt, 15pt, 19pt 
 | Section | 10pt, weight 600 | `panel.section_label(text)` (`QLabel#section`) | card and group headings |
 | Large | 11pt, weight 600-700 | the tile's object name (`#tabcardtitle`) | a tile's or pack's name; body text of a full-page guide |
 | Title | 13pt, weight 700 | `QLabel#helptitle` | a dialog's one question; at most one per dialog page |
-| Display | 17pt, weight 800 | `setupwizard.TITLE_CSS` | the step title of a full-page guide (setup, reset, chat guide) only |
+| Display | 17pt, weight 800 | `QLabel#pagetitle`; a guide: `wizardkit.TITLE_CSS` | the title of a whole page (Free sound packs) or a full-page guide's step (setup, reset, chat guide) only |
 | Number | 28pt, weight 600 | the recording timer's style | one big live number per screen, with `steady_number()` |
 
 - Hierarchy comes from **weight and colour first, size second**: a heading is body

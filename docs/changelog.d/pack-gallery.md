@@ -1,2 +1,2 @@
-- Free sound packs now has larger artwork, more room for descriptions and a search box
-  beside the title on wide screens.
+- Free sound packs has a new look: bigger pictures on a coloured banner, more room for
+  each pack's description, and the search box beside the title when the window is wide.
