@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer, Signal
 
+from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
 from soundboard.core.userdata import trash
 from soundboard.core.reports import usage
@@ -194,6 +195,7 @@ class SoundsControl(Controller):
         def run():
             meta, data = combine.combine(parts, name, color)
             mw.engine.prepare(meta.id, data)
+            achievements.combined(meta.id, [m.id for m in metas])
             return meta, data, "", after
         worker.run(run, self.combined, "combine", owner=mw,
                    error=lambda e: (None, None, errors.plain(e), after))

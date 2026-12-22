@@ -404,6 +404,7 @@ class HotkeyControl(Controller):
             mw.playctl.stop_all()
         elif action == "__stopsounds__":
             mw.playctl.stop_sounds()
+            achievements.bump("stop_sounds_key")
         elif action == "__last__":
             mw.playctl.play_last()
         elif action in ("__nextcat__", "__prevcat__"):

@@ -372,6 +372,10 @@ class WindowLife(WindowParts):
     def tick_usage(self):   # every usage.OPEN_TICK_S: how long the app has been open
         usage.open_tick(self.cfg)
         cfg = self.cfg
+        try:
+            self._tick_achievements()
+        except Exception:   # a check's bug never stops the usage tick
+            log.exception("achievements tick")
         if achievements.tick(tor=net.mode() == net.TOR, offline=net.offline(),
                              hotkeys=sum(1 for m in cfg.sounds if m.hotkey),
                              sounds=len(cfg.sounds),
@@ -382,6 +386,36 @@ class WindowLife(WindowParts):
                              looping=[s for s in self.engine.playing()
                                       if s in {m.id for m in cfg.sounds if m.loop}]):
             self._save_later()
+
+    def _tick_achievements(self):
+        """What the usage tick checks for achievements: Autoplay's longest run, Clean
+        mic and voices in use (timed between ticks), pictured sounds, kept themes."""
+        run = getattr(getattr(self, "autoplay", None), "run", None)
+        if run is not None:
+            achievements.at_least("autoplay_run_s",
+                                  max((a.ran for a in run.running()), default=0))
+        mic = bool(self.engine.mic_live())
+        clean = getattr(self, "clean_mic", None)
+        achievements.timed("clean_s", mic and clean is not None and clean._cleaning())
+        voice = getattr(self, "voice", None)
+        fx = getattr(voice, "fx", None)
+        talking = mic and voice is not None and hasattr(voice, "is_active") and voice.is_active()
+        achievements.timed("hear_self_s", talking and bool(self.engine.mic_check))
+        on = fx.preset if talking and fx is not None and fx.btn_power.isChecked() else ""
+        for name, stat in achievements.VOICE_TIME.items():
+            achievements.timed(stat, on == name)
+        speech = getattr(voice, "speech", None)
+        lang = speech.translating() if mic and speech is not None else None
+        achievements.timed("english_s", lang is not None and lang.language == "en")
+        achievements.at_least("pictured", sum(1 for m in self.cfg.sounds if m.image))
+        if any(n in theme.kept and not theme.on_offer(n) for n in theme.LIMITED):
+            achievements.at_least("limited_kept", 1)
+        if not getattr(self, "_sized_library", False) and not achievements.got("gigabyte_club"):
+            self._sized_library = True   # once a run, off the window's thread
+            import threading
+            from soundboard.sounds.storage import space
+            threading.Thread(target=lambda: achievements.at_least("library_bytes", space.used()),
+                             name="achievements-size", daemon=True).start()
 
     def _mark_stopped(self):
         usage.mark_stopped(library.APP_DIR)

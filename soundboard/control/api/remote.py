@@ -643,6 +643,8 @@ class RemoteControl(QObject):
                     usage.used(f"phone-{part}")
                 if self.lan and job.action == "play":
                     achievements.played_by("phone")
+                if job.params.get("from") == "dial":   # a Stream Deck+ dial turned
+                    achievements.at_least("deck_dial", 1)
                 if job.action == "key_image":   # only the Stream Deck plugin asks for these
                     usage.used_once("remote-stream-deck")
         except Exception:  # noqa: BLE001 - a bad request must never take the app down

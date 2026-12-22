@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QG
                                QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
+from soundboard.core.community import achievements
 from soundboard.ui.kit.visuals.art import ART_DIR
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
@@ -29,6 +30,9 @@ log = logging.getLogger("soundboard.features.store.storetab")
 def error_text(e: BaseException) -> str:
     """A failed store call in words: the store's own message, else the error made plain."""
     return str(e) if isinstance(e, store.StoreError) else errors.plain(e)
+
+
+MASCOT_COVERS = range(1, 19)   # the covers with Bun or Hoot on them (Mascot)
 
 
 class ShareDialog(QDialog):
@@ -248,6 +252,7 @@ class ShareDialog(QDialog):
         release = busy.hold(self.btn_send, _("Sharing…"))
         self._release = release
         cover, cat = self.covers.checkedId(), self.category.currentData()
+        self._cover = cover
         path, name, tags, install = self.path, self.name.text(), self.tags.text(), self.install
         link = self.link.text().strip() if self.mode == "link" else ""
 
@@ -271,6 +276,8 @@ class ShareDialog(QDialog):
             self._show_error(err)
             return
         usage.used("store-shared")
+        if getattr(self, "_cover", 0) in MASCOT_COVERS:
+            achievements.at_least("mascot_cover", 1)
         self.sent = True
         self.frame.heading.setText(_("Thanks for sharing!"))
         self.frame.subtitle.setText(_("It shows in the store once it's been checked, "

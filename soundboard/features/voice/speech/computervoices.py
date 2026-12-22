@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QHBoxLayout, QLabel,
                                QLineEdit, QMenu, QPushButton, QScrollArea, QVBoxLayout,
                                QWidget)
 
+from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
 from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
@@ -591,6 +592,7 @@ class ComputerVoices(QObject):
         if error:
             self.errors[key] = _("Couldn't download it: {error}", error=error)
         else:
+            achievements.add("cv_downloaded", key)
             busy.toast(self.window_ if self.window_ is not None and self.window_.isVisible()
                        else self.window(), _("✓ {voice} is downloaded. Its card is under Computer "
                                     "voices.", voice=v.name if v else key), "ok")

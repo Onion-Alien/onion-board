@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QDialog, QWidget
 
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.speech.ai import aivoicelist as avl
@@ -100,6 +101,7 @@ class AiVoiceMine(_Panel):
         code = storevoices.share_code(payload)
         QGuiApplication.clipboard().setText(code)
         usage.used("voice-code-shared")
+        achievements.bump("ai_code")
         busy.toast(self, html.escape(_("Copied “{name}” as a share code",
                                        name=vo["name"])), "ok")
         return code

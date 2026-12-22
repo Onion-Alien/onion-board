@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QWidgetAction,
 )
 
+from soundboard.core.community import achievements
 from soundboard.sounds import library
 from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.sounds.boards import thumbs
@@ -245,7 +246,10 @@ class PadControl(Controller):
                 icons.set_icon(button, "stop" if listening else "headphones", "on_accent")
 
         def toggle():
-            player.preview_pad(m.id, stop=player.previewing_pad(m.id))
+            stop = player.previewing_pad(m.id)
+            player.preview_pad(m.id, stop=stop)
+            if not stop:
+                achievements.bump("pad_preview")
             sync()
 
         button.clicked.connect(toggle)

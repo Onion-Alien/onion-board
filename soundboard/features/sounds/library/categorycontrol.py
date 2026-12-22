@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from soundboard.core.community import achievements
 from soundboard.sounds.boards import catswitch
 from soundboard.sounds import library
 from soundboard.core.reports import usage
@@ -220,6 +221,7 @@ class CategoryControl(Controller):
                 mw.toast(_("There's already a “{new}”.", new=html.escape(name)), "warn")
         else:
             subs.append(name)
+            achievements.bump("subcats")
         if sid and mw.meta(sid):
             self.toggle_tag(sid, library.sub_tag(cat, name), on=True)
         mw._save_now()

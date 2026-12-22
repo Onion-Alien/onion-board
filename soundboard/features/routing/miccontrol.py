@@ -18,6 +18,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QPushButton
 
 from engine.mic import directmic, michelper, micprobe, micring, sonarkeep
+from soundboard.core.community import achievements
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
@@ -366,6 +367,7 @@ class MicControl(Controller):
     def test_mic(self):
         """Play the setup guide's test sound into the mic (and headphones) so the user
         can check whether their sounds come through."""
+        achievements.bump("mic_tests")
         mw = self.mw
         e = mw.engine
         if e.main_stream is None:

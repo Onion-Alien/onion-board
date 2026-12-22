@@ -38,6 +38,7 @@ POINTS = {"common": 10, "uncommon": 25, "rare": 50, "legendary": 100, "super": 2
 log = logging.getLogger(__name__)
 
 HOUR = 3600
+GIB = 2 ** 30
 
 
 @dataclass(frozen=True)
@@ -192,10 +193,78 @@ ALL: tuple[Ach, ...] = (
     Ach("april_fool", "april_fool", 1, "uncommon", True, "laugh"),
     Ach("friday_13th", "friday13", 1, "rare", True, "ghost"),
     Ach("leap_of_faith", "leap_day", 1, "super", True, "star"),
+    # Autoplay
+    Ach("autopilot", "autoplay_on", 1, "common", False, "autoplay"),
+    Ach("hands_free", "autoplay_plays", 100, "uncommon", True, "autoplay"),
+    Ach("set_and_forget", "autoplay_run_s", 3 * HOUR, "rare", True, "clock"),
+    Ach("clockwork", "autoplay_times", 1, "common", True, "clock"),
+    Ach("reflexes", "autoplay_reacted", 1, "common", True, "flame"),
+    Ach("silent_treatment", "autoplay_silent", 1, "uncommon", True, "volume_off"),
+    # Edit sound and combining
+    Ach("surgeon", "cut_out", 1, "common", True, "scissors"),
+    Ach("second_thoughts", "cut_back", 1, "common", True, "reload"),
+    Ach("undo_the_undo", "recut", 1, "common", True, "scissors"),
+    Ach("frankensound", "combined", 1, "uncommon", False, "layers"),
+    Ach("mega_mix", "combined_most", 10, "rare", True, "layers"),
+    Ach("russian_doll", "russian_doll", 1, "rare", True, "layers"),
+    Ach("point_of_no_return", "saved_over", 1, "uncommon", True, "warn"),
+    # the player
+    Ach("pile_up", "overlap", 1, "common", True, "layers"),
+    Ach("stuck_in_my_head", "repeat_loops", 10, "uncommon", True, "repeat"),
+    Ach("changed_my_mind", "press_stop", 100, "uncommon", True, "stop"),
+    Ach("hush", "stop_sounds_key", 1, "common", True, "stop_all"),
+    Ach("sneak_peek", "pad_preview", 25, "common", True, "headphones"),
+    Ach("try_before_you_buy", "preview_add", 1, "common", False, "headphones"),
+    # Storage
+    Ach("landlord", "limit_set", 1, "common", True, "folder"),
+    Ach("moving_day", "moved", 1, "common", True, "folder"),
+    Ach("over_budget", "over_limit", 1, "uncommon", True, "warn"),
+    Ach("gigabyte_club", "library_bytes", GIB, "rare", True, "archive"),
+    # the mic and voices
+    Ach("clean_freak", "clean_s", 10 * HOUR, "uncommon", False, "shield"),
+    Ach("before_and_after", "clean_test", 1, "common", True, "ear"),
+    Ach("talking_to_myself", "hear_self_s", 10 * 60, "common", True, "ear"),
+    Ach("pitch_perfect", "pitch_voices", 6, "uncommon", True, "voice"),
+    Ach("low_battery", "steam_s", 10 * 60, "common", True, "voice"),
+    Ach("spin_the_wheel", "roulette_s", 30 * 60, "uncommon", True, "shuffle"),
+    Ach("squeaky_wheel", "squeak_s", 10 * 60, "uncommon", True, "voice"),
+    Ach("clone_wars", "trained", 1, "rare", True, "robot"),
+    Ach("copycat", "clip_voice", 1, "uncommon", True, "copy"),
+    Ach("ventriloquist", "clip_lines", 50, "uncommon", True, "chat"),
+    Ach("speechwriter", "typed_lines", 100, "uncommon", True, "chat"),
+    Ach("voice_collector", "cv_downloaded", 10, "uncommon", True, "download"),
+    Ach("linguist", "languages", 3, "uncommon", True, "speech"),
+    Ach("universal_translator", "english_s", HOUR, "rare", True, "speech"),
+    Ach("share_the_love", "ai_code", 1, "common", True, "link"),
+    Ach("imported_goods", "imported", 1, "uncommon", True, "download"),
+    Ach("fan_club", "favorites", 10, "common", True, "star"),
+    Ach("direct_line", "direct_mic", 1, "uncommon", True, "mic"),
+    Ach("testing_testing", "mic_tests", 10, "common", True, "volume"),
+    # knobs, Stream Deck, MIDI, the overlay, pictures
+    Ach("knob_twiddler", "knob_turns", 100, "common", True, "sliders"),
+    Ach("redline", "redline", 1, "common", True, "flame"),
+    Ach("dial_it_in", "deck_dial", 1, "uncommon", True, "sliders"),
+    Ach("maestro", "midi_plays", 1, "common", True, "music"),
+    Ach("virtuoso", "midi_plays", 500, "rare", True, "music"),
+    Ach("heads_up", "overlay", 10, "common", True, "tv"),
+    Ach("picture_perfect", "pictured", 25, "uncommon", True, "image"),
+    # Community
+    Ach("harsh_critic", "downvotes", 10, "common", True, "dislike"),
+    Ach("neighbourhood_watch", "reported", 1, "common", True, "flag"),
+    Ach("seal_of_approval", "approved", 1, "uncommon", False, "check"),
+    Ach("mascot", "mascot_cover", 1, "common", True, "bun"),
+    # the app
+    Ach("spring_cleaning", "ram_released", 1, "common", True, "reload"),
+    Ach("under_the_hood", "res_monitor", 1, "common", True, "settings"),
+    Ach("collectors_edition", "limited_kept", 1, "rare", True, "palette"),
+    Ach("nesting_doll", "subcats", 1, "common", True, "folder"),
+    Ach("bubble_trouble", "bubblegum", 1, "common", True, "palette"),
     # the hunt itself
     Ach("overachiever", "all_got", 50, "legendary", True, "trophy"),
     Ach("high_score", "score", 3000, "rare", True, "trophy"),
+    Ach("hall_of_famer", "score", 6000, "legendary", True, "trophy"),
     Ach("achievement_hunter", "hidden_got", 10, "rare", True, "trophy"),
+    Ach("trophy_cabinet", "hidden_got", 40, "legendary", True, "trophy"),
     Ach("completionist", "all_got", 1, "super", True, "trophy"),   # every other (_goals)
 )
 BY_ID = {a.id: a for a in ALL}
@@ -207,14 +276,18 @@ del _a
 # the stats kept as sets (their value is how many), and the most each needs to hold
 SETS = {"stations": 1000, "countries": 300, "upvotes": 100, "voices": 25, "themes": 64,
         "months": 12, "games": 4, "packs": 6, "rares": 3, "weekends": 10, "sites": 5,
-        "continents": 6}
+        "continents": 6, "pitch_voices": 6, "cv_downloaded": 200, "languages": 100,
+        "downvotes": 100, "combined_ids": 500}
 # the stats that keep the most seen, not a running total (at_least)
 BEST = {"hotkeys", "radio_run_s", "open_run_s", "sounds_added", "longest_s", "at_once",
         "hidden_got", "all_got", "top_plays", "tabs", "streak", "same_day", "loop_s",
         "station_s", "run_voices", "voice_run_s", "hr_streak", "night_s", "quiet_s",
         "bulk_links", "score", "speed_run", "deep_cut", "blink", "nice", "early", "leet",
         "april_fool", "friday13", "leap_day", "comeback", "big_ui", "lite_on", "speed_max",
-        "speed_min", "fresh_start"}
+        "speed_min", "fresh_start", "autoplay_run_s", "autoplay_silent", "recut",
+        "combined_most", "russian_doll", "repeat_loops", "preview_add", "library_bytes",
+        "favorites", "redline", "pictured", "approved", "mascot_cover", "limited_kept",
+        "bubblegum"}
 
 # usage.used() names that count (the rest add up for nothing here)
 EVENTS = {
@@ -229,6 +302,13 @@ EVENTS = {
     "dl-already-have": "dup",
     "egg-onion-poked": "onion_poked", "egg-onion-eaten": "onion_eaten",
     "egg-onion-please": "onion_please",
+    "autoplay-started": "autoplay_on", "autoplay-played": "autoplay_plays",
+    "autoplay-when-times": "autoplay_times", "overlap-sounds": "overlap",
+    "clean-mic-test": "clean_test", "voice-train-made": "trained",
+    "clip-voice-added": "clip_voice", "text-to-speech": "typed_lines",
+    "voice-import-done": "imported", "mic-effect-on": "direct_mic",
+    "overlay-opened": "overlay", "resource-ram-released": "ram_released",
+    "resource-monitor-opened": "res_monitor",
     **{f"splash-{k}": f"splash_{k}" for k in ("gold", "ice", "galaxy", "rainbow")},
 }
 # usage.used() prefixes whose rest goes in a set: egg-game-pong -> games {"pong"}
@@ -255,6 +335,12 @@ WHISPER = 0.05         # Whisper: played this quietly (the pad's volume x Sounds
 NICE = 69              # Nice: exactly this many sounds on the board
 SHORT_S = 1.0          # Blink: a sound shorter than this
 STATIONS_KEPT = 200    # radio stations whose listening time is kept (Station Loyalist)
+# Pitch Perfect: the six voices that move your pitch as you talk (voicefx presets' names)
+PITCH_VOICES = ("Pitch roulette", "Staircase", "Helium leak", "Running out of steam",
+                "Shouty squeak", "Rollercoaster")
+# the voices whose talking time counts on its own (timed() on the window's tick)
+VOICE_TIME = {"Running out of steam": "steam_s", "Pitch roulette": "roulette_s",
+              "Shouty squeak": "squeak_s"}
 META = ("hidden_got", "all_got", "score")   # the hunt's own: counted from what's earned
 
 on_unlock: list[Callable[[str], None]] = []
@@ -278,6 +364,7 @@ _loops: dict[str, float] = {}    # a looping sound playing -> when it was first 
 _station = ""                    # the radio station playing (Station Loyalist)
 _voices_run: set[str] = set()    # voices picked this run (Quick Change)
 _hr_run = 0                      # home runs in a row off Bun (Rock Solid)
+_timed: dict[str, float] = {}    # timed() stat -> when the window's tick last saw it on
 
 
 def attach(cfg, now: float | None = None, today: str | None = None,
@@ -314,6 +401,7 @@ def attach(cfg, now: float | None = None, today: str | None = None,
         _today.clear()
         _loops.clear()
         _voices_run.clear()
+        _timed.clear()
         global _last_play, _last_tick, _hr_run, _station
         _last_play, _last_tick, _hr_run, _station = 0.0, _started, 0, ""
         for stat in list(d["n"]):   # set while the window was closed (a reset's Fresh Start)
@@ -351,6 +439,7 @@ def detach() -> None:
         _cfg = None
         _live.clear()
         _on_since.clear()
+        _timed.clear()
 
 
 def set_goal(ach_id: str, goal: float) -> None:
@@ -555,6 +644,8 @@ def voice_picked(name: str) -> None:
             return
         _voices_run.add(name)
         at_least("run_voices", len(_voices_run))
+    if name in PITCH_VOICES:
+        add("pitch_voices", name)
 
 
 def game_point(game: str, who: str) -> None:
@@ -625,6 +716,36 @@ def voted(sound_id: str, mine: int) -> None:
     """A store vote went through; `mine` is this install's vote now (1 = up)."""
     if mine == 1:
         add("upvotes", str(sound_id)[:24])
+    elif mine == -1:
+        add("downvotes", str(sound_id)[:24])
+
+
+def timed(stat: str, on: bool, now: float | None = None) -> None:
+    """Something the window's usage tick checks (Clean mic running, a voice on): the
+    time between two ticks that both saw it on adds to `stat`."""
+    with _lock:
+        if _cfg is None:
+            return
+        now = time.monotonic() if now is None else now
+        if not on:
+            _timed.pop(stat, None)
+            return
+        before = _timed.get(stat)
+        _timed[stat] = now
+    if before is not None and now > before:
+        bump(stat, now - before)
+
+
+def combined(made: str, parts: list[str]) -> None:
+    """`parts` (sound ids) were combined into the new sound `made`: one with a part
+    that was itself made by combining is a Russian Doll."""
+    with _lock:
+        before = set(_sets.get("combined_ids", ()))
+    bump("combined")
+    at_least("combined_most", len(parts))
+    if any(p in before for p in parts):
+        at_least("russian_doll", 1)
+    add("combined_ids", made)
 
 
 def sounds_now(n: int) -> None:

@@ -15,6 +15,7 @@ from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QSlider
 
+from soundboard.core.community import achievements
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
@@ -73,6 +74,8 @@ class Knob(QSlider):
 
     def mouseReleaseEvent(self, e):
         if self._press is not None:
+            if self.value() != self._press[1]:   # turned by dragging (Knob Twiddler)
+                achievements.bump("knob_turns")
             self._press = None
             self.setSliderDown(False)
         e.accept()
@@ -92,6 +95,7 @@ class Knob(QSlider):
         notches = int(self._wheel / 120)
         if notches:
             self._wheel -= notches * 120
+            achievements.bump("knob_turns")
             if self.wheel_step is not None:
                 self.wheel_step(notches)
             else:

@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.core.userdata.trash import ago
 from soundboard.i18n import _
@@ -176,6 +177,8 @@ class Submissions(QDialog):
             return
         items, more = page
         self.offset += len(items)
+        if any(getattr(i, "status", "") == "live" for i in items):
+            achievements.at_least("approved", 1)   # a share passed review
         self.message.setVisible(not self.offset)
         self.message.setText(_("No submissions yet"))
         self.more.setText(_("Show more"))

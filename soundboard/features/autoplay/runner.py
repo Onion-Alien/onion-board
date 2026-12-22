@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from engine.playback.shuffle import ShuffleBag
 from soundboard.core import tips
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.features.autoplay.model import Autoplay
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
@@ -158,6 +159,12 @@ class Runner(QObject):
         if got == "playing":
             a.heard, a.failed = True, 0
             usage.used("autoplay-played")
+            if a.when == "event":   # a rule that reacts played (Reflexes)
+                achievements.bump("autoplay_reacted")
+            m = self.mw.meta(a.now)
+            if m is not None and (m.volume * a.rules.get("volume", 100) == 0
+                                  or self.mw.cfg.sound_vol == 0):
+                achievements.at_least("autoplay_silent", 1)
         elif got == "making":
             a.until = time.monotonic() + MAKE_S
             a.heard = None
