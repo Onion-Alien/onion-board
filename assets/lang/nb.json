@@ -6199,5 +6199,7 @@
   "Waiting for quiet": "Venter på stillhet",
   "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Oppdateringen lastes ned sakte, så den fortsetter i bakgrunnen. Den installeres neste gang du åpner Onion Board.",
   "Clean mic on / off": "Ren mikrofon på / av",
-  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Slå den av mens du spiller et instrument eller synger i mikrofonen, så musikken ikke fjernes som støy, og slå den på igjen etterpå. Lyder fra Onion Board blir aldri renset."
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Slå den av mens du spiller et instrument eller synger i mikrofonen, så musikken ikke fjernes som støy, og slå den på igjen etterpå. Lyder fra Onion Board blir aldri renset.",
+  "Get a key": "Få en nøkkel",
+  "No key yet? Google Gemini has free ones.": "Ingen nøkkel ennå? Google Gemini har gratis nøkler."
 }

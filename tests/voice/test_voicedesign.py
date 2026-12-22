@@ -133,6 +133,53 @@ def test_bad_keys_and_errors(monkeypatch):
     assert not sent
 
 
+def test_gemini_says_a_wrong_key_with_a_400(monkeypatch):
+    said = {"error": {"code": 400, "message": "API key not valid. Please pass a valid API key."}}
+    fake_service(monkeypatch, fail=400, fail_body=json.dumps(said).encode())
+    with pytest.raises(aichat.AskError, match="Check your API key") as err:
+        describe.make("pirate", "gemini", KEY)
+    assert err.value.kind == "auth"
+
+
+REST = "a" * 40
+
+
+@pytest.mark.parametrize("key, service", [
+    ("AIza" + REST, "gemini"), ("AQ." + REST, "gemini"), ("sk-proj-" + REST, "openai"),
+    ("sk-ant-api03-" + REST, "anthropic"), ("sk-or-v1-" + REST, "openrouter"),
+    ("sk-", ""), ("sk-ant", ""), (REST, "")])   # still typed, or no telling
+def test_a_key_says_which_service_it_is_for(key, service):
+    assert aichat.service_of(key) == service
+
+
+@pytest.mark.parametrize("pasted", ['"{}"', " {}\n", "Bearer {}", "\u200b{}", "'{}',"])
+def test_a_pasted_key_loses_what_came_with_it(pasted):
+    key = "sk-proj-" + REST
+    assert aichat.clean_key(pasted.format(key)) == key
+
+
+def test_pasting_a_key_picks_its_service(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """A key only works on its own service: one pasted while another is picked used to be
+    refused with nothing but "Check your API key."."""
+    from soundboard.ui.kit import busy
+    voice_panel, _engine = voice_panel_fixture
+    monkeypatch.setattr(aichat, "read_key", lambda s: "")
+    opened = []
+    monkeypatch.setattr(busy, "open_url", lambda url, *a, **k: opened.append(url))
+    dialog = VoiceDesignDialog(voice_panel)
+    assert dialog.service.currentData() == "gemini"   # nobody's key saved: the free one
+    for start, service in (("sk-ant-", "anthropic"), ("sk-or-", "openrouter"),
+                           ("sk-", "openai"), ("AIza", "gemini")):
+        dialog.key.setText(f' "{start}{REST}" ')
+        assert dialog.service.currentData() == service
+        assert dialog.key.text() == start + REST   # kept, tidied
+        dialog.get_key.click()
+        assert opened[-1] == aichat.BY_ID[service].keys
+    dialog.key.setText("my-own-kind-of-key-123456")   # no telling: the picked one stays
+    assert dialog.service.currentData() == "gemini"
+    dialog.reject()
+
+
 def test_errors_show_the_services_own_reason(monkeypatch):
     no_credit = {"error": {"message": "You have no credits remaining.\n Add credits.",
                            "type": "insufficient_quota"}}
