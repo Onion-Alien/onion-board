@@ -15,6 +15,7 @@ from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QRegion
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from engine.dsp import soundfx, volumeline
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
@@ -233,6 +234,9 @@ class Waveform(QWidget):
         self.splices, self.parts = got
         self.joined = True
         self._hover = None
+        achievements.bump("cut_out")
+        if getattr(self, "_put_back", False):   # a cut put back, then cut again
+            achievements.at_least("recut", 1)
         if self.selected is not None:
             self.pick(None, True)
         self.clear_range()
@@ -315,6 +319,8 @@ class Waveform(QWidget):
             keep = {k: v for k, v in self.parts[i].items()
                     if k not in self.FADE_KEYS or k == "volume"}
             self.parts[i:i + 2] = [keep]
+        achievements.bump("cut_back")
+        self._put_back = True
         self._gap_hover = self._hover = None
         if len(self.splices) == 1 and not self.has_own(0):
             self.start, self.end = a, b

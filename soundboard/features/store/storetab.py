@@ -1185,6 +1185,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                     storevoices.report(install, s.id, reason)
                 else:
                     store.report(install, s.id, reason)
+                achievements.bump("reported")
                 busy.emit(self._voted, row, (s.up, s.down, s.mine), "")
             except Exception as e:  # noqa: BLE001
                 busy.emit(self._voted, row, (s.up, s.down, s.mine), error_text(e))

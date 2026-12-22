@@ -22,15 +22,18 @@ function volumeOf(p, settings) {
   return { title: "Sounds", value: Number(p.status?.volume ?? 100), muted: p.status?.live === false };
 }
 
+// a dial's turn says so: the app counts it for its Dial It In achievement (nothing else)
+const DIAL = "dial";
+
 async function setVolume(p, settings, value) {
   const target = settings.target || "sounds";
-  if (target === "radio") return p.board.call("radio_volume", { set: value });
+  if (target === "radio") return p.board.call("radio_volume", { set: value, from: DIAL });
   if (target === "app" && settings.app) {
-    const res = await p.board.call("app", { name: settings.app, volume: value });
+    const res = await p.board.call("app", { name: settings.app, volume: value, from: DIAL });
     if (res.ok) rememberApp(p, res.body);
     return res;
   }
-  return p.board.call("volume", { set: value });
+  return p.board.call("volume", { set: value, from: DIAL });
 }
 
 const volume = {
@@ -68,9 +71,9 @@ function fxValue(p, param) {
 }
 
 function setFx(p, param, value) {
-  if (param === "speed") return p.board.call("speed", { set: value });
-  if (param === "pitch") return p.board.call("pitch", { set: Math.round(value) });
-  return p.board.call("effects", { [param]: value });
+  if (param === "speed") return p.board.call("speed", { set: value, from: DIAL });
+  if (param === "pitch") return p.board.call("pitch", { set: Math.round(value), from: DIAL });
+  return p.board.call("effects", { [param]: value, from: DIAL });
 }
 
 const fx = {

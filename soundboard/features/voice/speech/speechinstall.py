@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout
 
+from soundboard.core.community import achievements
 from soundboard.core.diagnostics import applog
 from soundboard.addons import addonmarks, modules as mods
 from soundboard.core import langnames
@@ -46,6 +47,7 @@ class SpeechInstalls(QObject):
     _dl_progress = Signal(int, int)
     _dl_done = Signal(str)          # "" when it worked, else what went wrong
     _voice_done = Signal(str, str)  # a Windows voice install: result, what went wrong
+    _removed = Signal(object, object)   # _remove's worker: all gone (None: a bug), release
 
     def __init__(self, panel: SpeechPanel):
         super().__init__(panel)
@@ -64,6 +66,7 @@ class SpeechInstalls(QObject):
         self._dl_progress.connect(self._on_dl_progress)
         self._dl_done.connect(self._on_dl_done)
         self._voice_done.connect(self._on_voice_installed)
+        self._removed.connect(self._on_removed)
         # a voice installed any way at all (here, in Settings, by a script) is noticed
         # by its registry token appearing, and the speech engine reloads to use it
         self._voice_timer = QTimer(self)
@@ -357,6 +360,8 @@ class SpeechInstalls(QObject):
                 log.warning("translation: %s download failed: %s", m.language, err)
             else:
                 log.info("translation: %s download %s", m.language, err or "done")
+                if not err:
+                    achievements.add("languages", m.language)
         if err == "cancelled" and m is not None:
             busy.toast(p, html.escape(_("Download cancelled.")))
         elif err and m is not None:
@@ -397,7 +402,8 @@ class SpeechInstalls(QObject):
 
     def _remove(self):
         p = self.p
-        if p.module is None or self._installing or self._dl_busy is not None:
+        if (p.module is None or self._installing or self._dl_busy is not None
+                or busy.is_busy(self.b_remove)):   # (already removing: not twice)
             return
         if p.ctl.live:   # (in use: the click did nothing and said nothing)
             busy.toast(p, _("Turn off Speak another language first."), "warn")
@@ -409,25 +415,39 @@ class SpeechInstalls(QObject):
             return
         m, langs = p.module, list(p.langs)
         log.info("speech recognition: removing it and %d language(s)", len(langs))
+        release = busy.hold(self.b_remove, _("Removing…"))
+        for b in (self.b_update, p.livevoice.b_live):   # (not while it's being deleted)
+            busy.set_busy(b, True)
 
-        def go():
+        def work():   # (gigabytes to delete: off the UI thread)
             try:
-                return live.remove_recognition(m, langs)
+                gone = live.remove_recognition(m, langs)
             except mods.ModuleError as e:   # a file in its environment is in use
                 log.warning("speech recognition: couldn't remove it all: %s", e)
-                return False
+                gone = False
+            except Exception:  # noqa: BLE001 - say so, and the buttons come back
+                log.exception("speech recognition: removing it failed")
+                gone = None
+            busy.emit(self._removed, gone, release, owner=p)
+        threading.Thread(target=work, name="speech-remove", daemon=True).start()
 
-        def said(gone: bool):
-            p._ready.clear()
-            p._fill_langs()
-            self._refresh_module()
-            p.downloaded.emit()
-            if gone:
-                busy.toast(p, _("Speech recognition is removed."), "ok")
-            else:
-                busy.toast(p, _("Couldn't delete all of it (a file is in use). Restart "
-                                "Onion Board and try again."), "warn")
-        busy.run_busy(self.b_remove, _("Removing…"), go, said)
+    def _on_removed(self, gone: bool | None, release):
+        p = self.p
+        for b in (self.b_update, p.livevoice.b_live):
+            busy.set_busy(b, False)
+        if gone is None:
+            release(_("Didn't work, try again"))
+            return
+        release()
+        p._ready.clear()
+        p._fill_langs()
+        self._refresh_module()
+        p.downloaded.emit()
+        if gone:
+            busy.toast(p, _("Speech recognition is removed."), "ok")
+        else:
+            busy.toast(p, _("Couldn't delete all of it (a file is in use). Restart "
+                            "Onion Board and try again."), "warn")
 
     def show_remove(self):
         """Remove speech recognition, only while it's installed: its button is the

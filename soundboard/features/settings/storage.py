@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout, 
                                QLabel, QProgressBar, QPushButton, QRadioButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.storage import space
@@ -497,6 +498,7 @@ class StoragePage(Page):
             return
         cfg = self.mw.cfg
         now = space.used()
+        achievements.at_least("library_bytes", now)
         cap = space.cap_bytes(cfg)
         over = space.over(cfg, now)
         d.storage_used.setText(size_words(now))
@@ -555,6 +557,8 @@ class StoragePage(Page):
         if self._syncing:
             return
         log.info("Storage: space limit set to %s", f"{gb} GB" if gb else "none")
+        if gb:
+            achievements.bump("limit_set")
         self.mw.set_option("library_cap_gb", gb)
         self.refresh()
 

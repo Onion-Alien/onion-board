@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QDialog, QToolButton, QWidget)
 
+from soundboard.core.community import achievements
 from soundboard.core import langnames
 from soundboard.core.reports import usage
 from soundboard.speech.voices import customvoices, tts
@@ -87,6 +88,9 @@ class SpeechSay(_Panel):
         loud is. A line said again from the history (`remember` False) is already
         in it, so it gets no second row."""
         usage.used("text-to-speech")   # the name only (usage.py)
+        if (self.translating() is None
+                and str(self.cb_voice.currentData() or "").startswith("pockettts:")):
+            achievements.bump("clip_lines")   # read in a clip's voice (Pocket TTS)
         if self.translating() is None or not self.ctl.say_translated(text):
             self.ctl.say(text)
         self._log_said(text)

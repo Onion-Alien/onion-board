@@ -592,8 +592,9 @@ class AutoplayCard(HoverCard):
                 box.currentIndexChanged.connect(lambda _i, box=box: put(box.currentData(), "busy"))
                 no_wheel(box)
                 parts.append(box)
-            elif key in ("count", "time", "volume"):
+            elif key in ("count", "time", "volume", "quiet"):
                 top, unit = {"count": (999, ""), "time": (999, " " + _("min")),
+                             "quiet": (999, " " + _("min")),
                              "volume": (200, "%")}[key]
                 parts.append(spin(value, top, unit, put))
             elif key == "hours":

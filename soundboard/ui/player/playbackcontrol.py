@@ -121,6 +121,7 @@ class PlaybackControl(Controller):
             self._cancel_waiting(sid)
             self._stop_sound(sid)
             self.mw.tickctl._wake()
+            achievements.bump("press_stop")
             return
         self.play(sid)
 
@@ -384,8 +385,20 @@ class PlaybackControl(Controller):
             return
         if sid in playing:
             self._repeat_seen = True
+            self._count_loop(sid, playing[sid][0])
         elif self._repeat_seen:
             self._repeat_sid, self._repeat_seen = None, False
+
+    def _count_loop(self, sid: str, pos: float):
+        """Repeat's song went from its end back to its start: one more time round
+        (Stuck in My Head counts the most rounds of one song)."""
+        was_sid, was_pos, rounds = getattr(self, "_loop_seen", (None, 0.0, 0))
+        if sid != was_sid:
+            rounds = 0
+        elif was_pos >= 0.8 and pos <= 0.2:
+            rounds += 1
+            achievements.at_least("repeat_loops", rounds)
+        self._loop_seen = (sid, pos, rounds)
 
     def _show_repeat(self):
         b = getattr(self.mw, "btn_repeat", None)

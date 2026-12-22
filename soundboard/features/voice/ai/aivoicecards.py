@@ -11,6 +11,7 @@ from PySide6.QtGui import QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QBoxLayout, QMenu, QPushButton, QToolButton,
                                QWidget)
 
+from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.speech.ai import aivoicelist as avl
@@ -256,6 +257,7 @@ class AiVoiceCards(_Panel):
         if on:
             usage.used("ai-voice-favorite")   # the name only (usage.py)
             self._favs.append(vid)
+            achievements.at_least("favorites", len(self._favs))
         else:
             self._favs.remove(vid)
         b = self._tile.get(vid)
