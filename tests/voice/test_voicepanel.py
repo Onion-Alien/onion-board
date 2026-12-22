@@ -677,7 +677,8 @@ def test_remove_speech_recognition_takes_it_back_off(panel, qapp, monkeypatch, t
     assert s.installs.b_install.isHidden() and not s.installs.b_remove.isHidden()
     modal_answers.add("confirm", True)
     s.installs.b_remove.click()                       # asks, then "Removing…"
-    process_events(qapp, lambda: not (mod.path / ".venv").exists() and not d.exists())
+    process_events(qapp, lambda: not (mod.path / ".venv").exists() and not d.exists()
+                   and not whisper.exists())          # (deleted on a worker)
     assert not whisper.exists() and other.exists()    # only our models leave the cache
     assert (mod.path / "helper.py").exists()          # the add-on itself stays
     process_events(qapp, lambda: not s.installs.b_install.isHidden())
@@ -2988,6 +2989,45 @@ def test_remove_speech_recognition_while_a_language_is_on_says_why(panel, monkey
     monkeypatch.setattr(type(s.ctl), "live", property(lambda self: False))
     s.installs._remove()
     assert len(modal_answers.seen) == 1               # off: it asks as before
+
+
+def test_remove_speech_recognition_deletes_off_the_ui_thread(panel, qapp, monkeypatch,
+                                                             modal_answers):
+    """Its environment and speech models are gigabytes: they're deleted on a worker,
+    the button saying "Removing…" (and Update / Speak another language held) meanwhile,
+    so the window doesn't freeze."""
+    import threading
+    from PySide6.QtCore import QTimer
+    from soundboard.features.voice.speech import speechinstall
+    p, _ = panel
+    s = p.speech
+    if s.module is None:
+        pytest.skip("no live-voice add-on in this copy")
+    release, ran, toasts = threading.Event(), [], []
+
+    def remove_recognition(m, langs):
+        ran.append(threading.current_thread())
+        release.wait(5)
+        return True
+    monkeypatch.setattr(speechinstall.live, "remove_recognition", remove_recognition)
+    monkeypatch.setattr(speechinstall.busy, "toast",
+                        lambda w, text, kind="", **k: toasts.append(text))
+    ins = s.installs
+    modal_answers.add("confirm", True)
+    ins._remove()
+    assert ins.b_remove.text() == "Removing…"
+    ticked = []
+    QTimer.singleShot(0, lambda: ticked.append(True))
+    assert process_events(qapp, lambda: ticked and ran, timeout=3)
+    assert not release.is_set() and ran[0] is not threading.main_thread()
+    assert all(speechinstall.busy.is_busy(b)
+               for b in (ins.b_remove, ins.b_update, s.livevoice.b_live))
+    ins._remove()                                     # a second click: nothing
+    assert len(ran) == 1 and len(modal_answers.seen) == 1
+    release.set()
+    assert process_events(qapp, lambda: toasts == ["Speech recognition is removed."])
+    assert not any(speechinstall.busy.is_busy(b)
+                   for b in (ins.b_remove, ins.b_update, s.livevoice.b_live))
 
 
 
