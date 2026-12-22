@@ -4641,12 +4641,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "اهزم Bun في «اضرب Bun» 10 مرات.",
   "Click or press Space to start": "انقر أو اضغط Space للبدء",
   "Dodgeball with Bun": "كرة المراوغة مع Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "أول من يصيب {n} مرات يفوز. تحرّك بالفأرة أو بمفاتيح الأسهم، وارمِ بالنقر أو بـ Space. لا يستطيع المراوغة وهو يستعد للرمي.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "أول من يصل إلى {n} يفوز. ضع مضربك على ارتفاع الكرة بالفأرة أو بمفاتيح الأسهم، واضرب بالنقر أو بـ Space عندما تصل إلى المربع. اترك الكرات خارج المربع تمر.",
   "Hit 3 home runs in a row off Bun.": "اضرب 3 ضربات خارج الملعب متتالية في كرات Bun.",
   "Home run with Bun": "ضربة خارج الملعب مع Bun",
   "Home run!": "خارج الملعب!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "اضرب {n} من Bun قبل أن يهرب {m}. انقر عليها أو اضغط رقمها في لوحة الأرقام. لا تضرب الجزر أبدًا، ولا تضرب في الفراغ.",
   "Whack-a-Bun": "اضرب Bun",
   "ball.": "كرة خارج المربع.",
   "chased it!": "لاحقتها!",
@@ -6718,5 +6715,10 @@
   "Limits": "الحدود",
   "Mods don't wait.": "المشرفون لا ينتظرون.",
   "Who can use what": "من يستخدم ماذا",
-  "No one": "لا أحد"
+  "No one": "لا أحد",
+  "Base hit!": "ضربة ناجحة!",
+  "Double!": "ضربة مزدوجة!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "أول من يصيب {n} مرات يفوز. تحرّك بالفأرة أو بمفاتيح الأسهم، وارمِ بالنقر أو بـ Space. مرّ فوق الكرات لالتقاطها. انقر لحظة وصول كرته إليك لتمسكها. إن استعجلت رمياتك أمسكها هو.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "سجّل {n} نقاط قبل {m} ضربات فائتة. ضع مضربك على ارتفاع الكرة بالفأرة أو بمفاتيح الأسهم، واضرب بالنقر أو بـ Space عندما تنغلق الحلقة عليها. اترك الكرات خارج المربع تمر.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "اضرب {n} من Bun قبل أن يهرب {m}. انقر عليها أو اضغط رقمها في لوحة الأرقام. أصحاب الخوذات يحتاجون ضربتين. لا تضرب الجزر أو القنابل أبدًا، ولا تضرب في الفراغ."
 }

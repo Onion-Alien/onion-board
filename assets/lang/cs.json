@@ -4395,12 +4395,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Poraz Buna v Plácni Buna 10krát.",
   "Click or press Space to start": "Klikni nebo stiskni Space pro start",
   "Dodgeball with Bun": "Vybíjená s Bunem",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Kdo první trefí {n}krát, vyhrává. Pohybuj se myší nebo šipkami, házej kliknutím nebo Space. Když se napřahuje, neuhne.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Kdo první dá {n}, vyhrává. Drž pálku ve výšce míčku myší nebo šipkami a odpal kliknutím nebo Space, když doletí do rámečku. Míčky mimo rámeček nech letět.",
   "Hit 3 home runs in a row off Bun.": "Odpal proti Bunovi 3 homeruny za sebou.",
   "Home run with Bun": "Homerun s Bunem",
   "Home run!": "Homerun!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Plácni {n} Bunů, než jich {m} uteče. Klikni na ně nebo stiskni jejich číslo na numerické klávesnici. Nikdy mrkve a nemáchej naprázdno.",
   "Whack-a-Bun": "Plácni Buna",
   "ball.": "míček.",
   "chased it!": "honil jsi ho!",
@@ -6367,5 +6364,10 @@
   "Limits": "Limity",
   "Mods don't wait.": "Modi nečekají.",
   "Who can use what": "Kdo co smí",
-  "No one": "Nikdo"
+  "No one": "Nikdo",
+  "Base hit!": "Odpal!",
+  "Double!": "Dvojmetový odpal!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Kdo první trefí {n}krát, vyhrává. Pohybuj se myší nebo šipkami, házej kliknutím nebo Space. Míčky sebereš tím, že přes ně přeběhneš. Klikni, právě když k tobě jeho míček doletí, a chytíš ho. Uspěchané hody ti chytí on.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Získej {n} bodů dřív než {m} striků. Drž pálku ve výšce míčku myší nebo šipkami a odpal kliknutím nebo Space, když se kolem něj stáhne kroužek. Míčky mimo rámeček nech letět.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Plácni {n} Bunů, než jich {m} uteče. Klikni na ně nebo stiskni jejich číslo na numerické klávesnici. Helmy chtějí dvě rány. Nikdy mrkve ani bomby a nemáchej naprázdno."
 }

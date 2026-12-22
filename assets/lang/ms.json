@@ -4241,12 +4241,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Kalahkan Bun dalam Ketuk Bun 10 kali.",
   "Click or press Space to start": "Klik atau tekan Space untuk mula",
   "Dodgeball with Bun": "Bola beracun dengan Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Yang pertama kena {n} kali menang. Bergerak dengan tetikus atau kekunci anak panah, baling dengan klik atau Space. Dia tidak boleh mengelak semasa bersedia membaling.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Yang pertama mencapai {n} menang. Pegang pemukul anda setinggi bola dengan tetikus atau kekunci anak panah, dan pukul dengan klik atau Space apabila ia sampai ke kotak. Biarkan bola di luar kotak berlalu.",
   "Hit 3 home runs in a row off Bun.": "Pukul 3 home run berturut-turut menentang Bun.",
   "Home run with Bun": "Home run dengan Bun",
   "Home run!": "Home run!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Ketuk {n} Bun sebelum {m} terlepas. Klik mereka, atau tekan nombor mereka pada pad nombor. Jangan sekali-kali lobak merah, dan jangan pukul tempat kosong.",
   "Whack-a-Bun": "Ketuk Bun",
   "ball.": "bola.",
   "chased it!": "dikejar!",
@@ -6133,5 +6130,10 @@
   "Limits": "Had",
   "Mods don't wait.": "Mod tak perlu tunggu.",
   "Who can use what": "Siapa boleh guna apa",
-  "No one": "Tiada sesiapa"
+  "No one": "Tiada sesiapa",
+  "Base hit!": "Pukulan kena!",
+  "Double!": "Double!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Yang pertama kena {n} kali menang. Bergerak dengan tetikus atau kekunci anak panah, baling dengan klik atau Space. Lalu di atas bola untuk mengutipnya. Klik tepat apabila bolanya sampai kepada anda untuk menangkapnya. Jika anda membaling terburu-buru, dia akan menangkapnya.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Dapatkan {n} larian sebelum {m} strike. Pegang pemukul anda setinggi bola dengan tetikus atau kekunci anak panah, dan pukul dengan klik atau Space apabila gelang menutup padanya. Biarkan bola di luar kotak berlalu.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Ketuk {n} Bun sebelum {m} terlepas. Klik mereka, atau tekan nombor mereka pada pad nombor. Yang bertopi keledar perlu dua ketukan. Jangan sekali-kali lobak merah atau bom, dan jangan pukul tempat kosong."
 }

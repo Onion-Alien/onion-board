@@ -4241,12 +4241,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "ชนะ Bun ในเกมทุบ Bun 10 ครั้ง",
   "Click or press Space to start": "คลิกหรือกด Space เพื่อเริ่ม",
   "Dodgeball with Bun": "ดอดจ์บอลกับ Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "ใครปาโดนครบ {n} ครั้งก่อนชนะ ขยับด้วยเมาส์หรือปุ่มลูกศร ปาด้วยการคลิกหรือ Space ตอนเขากำลังง้างอยู่จะหลบไม่ได้",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "ใครได้ {n} แต้มก่อนชนะ ถือไม้ให้อยู่ระดับเดียวกับลูกด้วยเมาส์หรือปุ่มลูกศร แล้วหวดด้วยการคลิกหรือ Space ตอนลูกถึงกรอบ ลูกที่อยู่นอกกรอบให้ปล่อยผ่านไป",
   "Hit 3 home runs in a row off Bun.": "ตีโฮมรันใส่ Bun 3 ครั้งติดกัน",
   "Home run with Bun": "โฮมรันกับ Bun",
   "Home run!": "โฮมรัน!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "ทุบ Bun ให้ได้ {n} ตัวก่อนจะหนีไป {m} ตัว คลิกที่ตัวมัน หรือกดเลขของมันบนแป้นตัวเลข ห้ามทุบแครอท และอย่าทุบลม",
   "Whack-a-Bun": "ทุบ Bun",
   "ball.": "บอล",
   "chased it!": "ไล่ตีซะงั้น!",
@@ -6133,5 +6130,10 @@
   "Limits": "ข้อจำกัด",
   "Mods don't wait.": "ม็อดไม่ต้องรอ",
   "Who can use what": "ใครใช้อะไรได้",
-  "No one": "ไม่มีใคร"
+  "No one": "ไม่มีใคร",
+  "Base hit!": "ตีโดน!",
+  "Double!": "ดับเบิล!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "ใครปาโดนครบ {n} ครั้งก่อนชนะ ขยับด้วยเมาส์หรือปุ่มลูกศร ปาด้วยการคลิกหรือ Space วิ่งทับลูกบอลเพื่อเก็บ คลิกจังหวะที่ลูกของเขามาถึงตัวเพื่อรับไว้ ถ้ารีบปาเกินไปเขาจะรับได้",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "ทำให้ได้ {n} แต้มก่อนโดน {m} สไตรก์ ถือไม้ให้อยู่ระดับเดียวกับลูกด้วยเมาส์หรือปุ่มลูกศร แล้วหวดด้วยการคลิกหรือ Space ตอนวงแหวนหุบเข้าหาลูก ลูกที่อยู่นอกกรอบให้ปล่อยผ่านไป",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "ทุบ Bun ให้ได้ {n} ตัวก่อนจะหนีไป {m} ตัว คลิกที่ตัวมัน หรือกดเลขของมันบนแป้นตัวเลข ตัวที่ใส่หมวกนิรภัยต้องทุบสองที ห้ามทุบแครอทหรือระเบิด และอย่าทุบลม"
 }

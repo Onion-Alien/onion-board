@@ -4315,12 +4315,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Νίκησε τον Bun στο Χτύπα τον Bun 10 φορές.",
   "Click or press Space to start": "Κάνε κλικ ή πάτα Space για να ξεκινήσεις",
   "Dodgeball with Bun": "Μήλα με τον Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Όποιος πετύχει πρώτος {n} φορές κερδίζει. Κινήσου με το ποντίκι ή τα βελάκια, ρίξε με κλικ ή Space. Όσο παίρνει φόρα, δεν μπορεί να αποφύγει.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Όποιος φτάσει πρώτος στους {n} κερδίζει. Κράτα το ρόπαλο στο ύψος της μπάλας με το ποντίκι ή τα βελάκια και χτύπα με κλικ ή Space όταν φτάσει στο κουτί. Άφησε όσες είναι έξω από το κουτί να περάσουν.",
   "Hit 3 home runs in a row off Bun.": "Χτύπα 3 home run στη σειρά απέναντι στον Bun.",
   "Home run with Bun": "Home run με τον Bun",
   "Home run!": "Home run!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Χτύπα {n} Bun πριν ξεφύγουν {m}. Κάνε κλικ πάνω τους ή πάτα τον αριθμό τους στο αριθμητικό πληκτρολόγιο. Ποτέ τα καρότα, και μη χτυπάς στο κενό.",
   "Whack-a-Bun": "Χτύπα τον Bun",
   "ball.": "μπάλα.",
   "chased it!": "την κυνήγησες!",
@@ -6250,5 +6247,10 @@
   "Limits": "Όρια",
   "Mods don't wait.": "Οι mods δεν περιμένουν.",
   "Who can use what": "Ποιος χρησιμοποιεί τι",
-  "No one": "Κανένας"
+  "No one": "Κανένας",
+  "Base hit!": "Καλό χτύπημα!",
+  "Double!": "Διπλό!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Όποιος πετύχει πρώτος {n} φορές κερδίζει. Κινήσου με το ποντίκι ή τα βελάκια, ρίξε με κλικ ή Space. Πέρνα πάνω από τις μπάλες για να τις μαζέψεις. Κάνε κλικ μόλις φτάσει σε σένα η μπάλα του για να την πιάσεις. Αν βιάζεσαι στις ρίψεις, τις πιάνει αυτός.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Πάρε {n} πόντους πριν από {m} strike. Κράτα το ρόπαλο στο ύψος της μπάλας με το ποντίκι ή τα βελάκια και χτύπα με κλικ ή Space όταν κλείσει ο κύκλος γύρω της. Άφησε όσες είναι έξω από το κουτί να περάσουν.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Χτύπα {n} Bun πριν ξεφύγουν {m}. Κάνε κλικ πάνω τους ή πάτα τον αριθμό τους στο αριθμητικό πληκτρολόγιο. Τα κράνη θέλουν δύο χτυπήματα. Ποτέ τα καρότα ή τις βόμβες, και μη χτυπάς στο κενό."
 }

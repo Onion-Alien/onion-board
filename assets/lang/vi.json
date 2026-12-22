@@ -4241,12 +4241,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Thắng Bun trong Đập Bun 10 lần.",
   "Click or press Space to start": "Nhấp hoặc nhấn Space để bắt đầu",
   "Dodgeball with Bun": "Bóng né với Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Ai ném trúng {n} lần trước sẽ thắng. Di chuyển bằng chuột hoặc phím mũi tên, ném bằng cú nhấp hoặc Space. Khi đang lấy đà, cậu ấy không né được.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Ai đạt {n} điểm trước sẽ thắng. Giữ gậy ngang tầm bóng bằng chuột hoặc phím mũi tên, và vung bằng cú nhấp hoặc Space khi bóng tới ô. Bỏ qua những quả ngoài ô.",
   "Hit 3 home runs in a row off Bun.": "Đánh 3 cú home run liên tiếp trước Bun.",
   "Home run with Bun": "Home run với Bun",
   "Home run!": "Home run!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Đập {n} Bun trước khi {m} con chạy mất. Nhấp vào chúng, hoặc nhấn số của chúng trên bàn phím số. Đừng bao giờ đập cà rốt, và đừng đập vào khoảng không.",
   "Whack-a-Bun": "Đập Bun",
   "ball.": "bóng hỏng.",
   "chased it!": "đuổi theo à!",
@@ -6133,5 +6130,10 @@
   "Limits": "Giới hạn",
   "Mods don't wait.": "Mod không phải chờ.",
   "Who can use what": "Ai được dùng gì",
-  "No one": "Không ai"
+  "No one": "Không ai",
+  "Base hit!": "Đánh trúng!",
+  "Double!": "Cú đúp!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Ai ném trúng {n} lần trước sẽ thắng. Di chuyển bằng chuột hoặc phím mũi tên, ném bằng cú nhấp hoặc Space. Chạy qua bóng để nhặt. Nhấp đúng lúc bóng của cậu ấy tới chỗ bạn để bắt lấy. Ném vội thì cậu ấy sẽ bắt được.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Ghi {n} điểm trước khi bị {m} strike. Giữ gậy ngang tầm bóng bằng chuột hoặc phím mũi tên, và vung bằng cú nhấp hoặc Space khi vòng tròn khép lại quanh bóng. Bỏ qua những quả ngoài ô.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Đập {n} Bun trước khi {m} con chạy mất. Nhấp vào chúng, hoặc nhấn số của chúng trên bàn phím số. Con đội mũ bảo hộ cần đập hai lần. Đừng bao giờ đập cà rốt hay bom, và đừng đập vào khoảng không."
 }

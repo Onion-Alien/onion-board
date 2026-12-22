@@ -4289,12 +4289,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Slå Bun i Slå Bun 10 gange.",
   "Click or press Space to start": "Klik eller tryk på Space for at starte",
   "Dodgeball with Bun": "Høvdingebold med Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Først til {n} træffere vinder. Flyt dig med musen eller piletasterne, kast med et klik eller Space. Han kan ikke undvige, mens han tager tilløb.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Først til {n} vinder. Hold dit bat i boldens højde med musen eller piletasterne, og sving med et klik eller Space, når den når boksen. Lad dem uden for boksen fare.",
   "Hit 3 home runs in a row off Bun.": "Slå 3 homeruns i træk mod Bun.",
   "Home run with Bun": "Homerun med Bun",
   "Home run!": "Homerun!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Slå {n} Bun'er, før {m} slipper væk. Klik på dem, eller tryk på deres tal på taltastaturet. Aldrig gulerødderne, og sving ikke i luften.",
   "Whack-a-Bun": "Slå Bun",
   "ball.": "bold.",
   "chased it!": "du jagtede den!",
@@ -6250,5 +6247,10 @@
   "Limits": "Grænser",
   "Mods don't wait.": "Mods venter ikke.",
   "Who can use what": "Hvem kan bruge hvad",
-  "No one": "Ingen"
+  "No one": "Ingen",
+  "Base hit!": "Basehit!",
+  "Double!": "Double!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Først til {n} træffere vinder. Flyt dig med musen eller piletasterne, kast med et klik eller Space. Løb hen over bolde for at samle dem op. Klik, lige når hans bold når dig, for at gribe den. Forhaster du dine kast, griber han dem.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Få {n} point før {m} strikes. Hold dit bat i boldens højde med musen eller piletasterne, og sving med et klik eller Space, når ringen lukker sig om den. Lad dem uden for boksen fare.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Slå {n} Bun'er, før {m} slipper væk. Klik på dem, eller tryk på deres tal på taltastaturet. Hjelme kræver to slag. Aldrig gulerødderne eller bomberne, og sving ikke i luften."
 }

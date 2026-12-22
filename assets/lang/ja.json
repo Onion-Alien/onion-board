@@ -4241,12 +4241,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Bun たたきで Bun に 10 回勝つ。",
   "Click or press Space to start": "クリックか Space でスタート",
   "Dodgeball with Bun": "Bun とドッジボール",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "先に {n} 回当てた方の勝ち。マウスか矢印キーで動き、クリックか Space で投げます。振りかぶっている間、Bun はよけられません。",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "先に {n} 点取った方の勝ち。マウスか矢印キーでバットをボールの高さに合わせ、ボールがボックスに来たらクリックか Space で振ります。ボックスの外の球は見送りましょう。",
   "Hit 3 home runs in a row off Bun.": "Bun から 3 本連続でホームランを打つ。",
   "Home run with Bun": "Bun とホームラン勝負",
   "Home run!": "ホームラン！",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "{m} 匹に逃げられる前に Bun を {n} 匹たたこう。クリックするか、テンキーの番号を押します。ニンジンはたたかない、空振りもしないこと。",
   "Whack-a-Bun": "Bun たたき",
   "ball.": "ボール。",
   "chased it!": "振っちゃった！",
@@ -6133,5 +6130,10 @@
   "Limits": "制限",
   "Mods don't wait.": "モデレーターは待ち時間なし。",
   "Who can use what": "誰が何を使えるか",
-  "No one": "誰も使えない"
+  "No one": "誰も使えない",
+  "Base hit!": "ヒット！",
+  "Double!": "ツーベース！",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "先に {n} 回当てた方の勝ち。マウスか矢印キーで動き、クリックか Space で投げます。ボールの上を通ると拾えます。Bun の球が届く瞬間にクリックするとキャッチ。あわてて投げると Bun に取られます。",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "{m} ストライクになる前に {n} 点取ろう。マウスか矢印キーでバットをボールの高さに合わせ、輪がボールに重なったらクリックか Space で振ります。ボックスの外の球は見送りましょう。",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "{m} 匹に逃げられる前に Bun を {n} 匹たたこう。クリックするか、テンキーの番号を押します。ヘルメットは 2 回たたこう。ニンジンと爆弾はたたかない、空振りもしないこと。"
 }

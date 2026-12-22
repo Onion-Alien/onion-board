@@ -6,7 +6,7 @@ import random
 import time
 
 import pytest
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 
@@ -527,7 +527,8 @@ def test_dodgeball_hit_him_while_he_winds_up_and_he_dodges_what_he_sees(qapp):
     assert _until(game, lambda: c.score["you"] == 1)
     assert _until(game, lambda: c.state == "play")
     # not winding up: he sees it coming and gets out of the way
-    c.next_throw, c.act = 99, "idle"
+    game.step(1.0)                                   # (in your own time, not rushed)
+    c.next_throw, c.act, c.reload, c.since = 99, "idle", 0.0, 9.0
     c.you[1] = c.aim[1] = c.bun_y
     c.spot = c.bun_y
     was = c.bun_y
@@ -554,11 +555,103 @@ def test_dodgeball_you_only_run_so_fast_and_stay_in_your_half(qapp):
     ran = (0.8 - c.you[0]) * g["w"], (0.5 - c.you[1]) * g["h"]
     assert math.hypot(*ran) <= c.YOU_SPEED * g["h"] * 0.1 + 1
     c.reload = 0
+    c.clicked = 9.0
     c.throw()
     c.throw()                                        # reloading: one ball, not two
     assert len([b for b in c.balls if b["who"] == "you"]) == 1
     game.finish()
     stack.close()
+
+
+def _dodge(**kw):
+    """Dodgeball under way, Bun idle and throwing nothing."""
+    stack, game = _play("dodge", **kw)
+    c = game.court
+    c.start()
+    c.next_throw = 99
+    return stack, game, c
+
+
+def test_dodgeball_three_balls_then_you_pick_his_misses_up(qapp):
+    stack, game, c = _dodge()
+    g = c.geo()
+    for _ in range(5):
+        c.reload = 0.0
+        c.throw()
+    assert c.held_balls == 0
+    assert len([b for b in c.balls if b["who"] == "you"]) == c.HOLD
+    c.balls.clear()
+    # his miss comes off the back wall and lies there till you run over it
+    c.balls.append({"x": 0.9, "y": 0.2, "vx": g["w"], "vy": 0.0, "who": "bun", "age": 0.0,
+                    "seen": 0.0})
+    c.aim = [0.8, 0.8]
+    game.step(0.05)
+    assert _until(game, lambda: len(c.floor) == 1, 1.0)
+    for _ in range(150):                             # it rolls to a stop
+        game.step(1 / 60)
+    assert c.held_balls == 0 and len(c.floor) == 1
+    c.aim = [c.floor[0]["x"], c.floor[0]["y"]]
+    assert _until(game, lambda: c.held_balls == 1 and not c.floor, 3.0)
+    game.finish()
+    stack.close()
+
+
+def test_dodgeball_a_rushed_throw_is_caught_and_comes_back(qapp):
+    stack, game, c = _dodge()
+    c.balls.append({"x": 0.3, "y": c.bun_y, "vx": -c.THROW * c.width(), "vy": 0.0, "who": "you",
+                    "age": 0.0, "hot": False, "rushed": True, "seen": 0.0})
+    assert _until(game, lambda: c.act == "windup", 1.0)
+    assert c.score == {"you": 0, "bun": 0} and c.counter
+    assert _until(game, lambda: any(b["who"] == "bun" for b in c.balls), 1.0)
+    # a second throw right after your first is one of those
+    c.balls.clear()
+    c.reload, c.since = 0.0, 9.0
+    c.throw()
+    c.reload = 0.0
+    c.throw()
+    assert [b["rushed"] for b in c.balls if b["who"] == "you"] == [False, True]
+    game.finish()
+    stack.close()
+
+
+@pytest.mark.parametrize("burst", [False, True])
+def test_dodgeball_one_good_click_catches_a_burst_never_does(qapp, burst):
+    stack, game, c = _dodge()
+    w = c.width()
+    reach = (c.geo()["r"] + c.geo()["you_r"]) / w
+    c.balls.append({"x": c.you[0] - reach - 0.05, "y": c.you[1], "vx": w * 0.85, "vy": 0.0,
+                    "who": "bun", "age": 0.3, "seen": 0.0})
+    c.held_balls, c.clicked = 1, 0.1 if burst else 9.0
+    c.throw()
+    assert c.hot is not burst and c.held_balls == (0 if burst else 2)
+    if not burst:                                    # and your next one's a hot one
+        c.reload = 0.0
+        c.throw()
+        assert c.balls[-1]["hot"] and c.balls[-1]["vx"] == pytest.approx(-c.THROW * c.HOT * w)
+    game.finish()
+    stack.close()
+
+
+def test_dodgeball_after_a_point_he_isnt_back_in_the_middle_for_a_free_one(qapp):
+    """Clicking away on him used to win every point after the first."""
+    wins = 0
+    for seed in range(4):
+        stack, game = _play("dodge", seed=seed)
+        c = game.court
+        c.sound = None
+        c.start()
+        seen = []
+        for _ in range(60 * 60):
+            seen = [*seen[-12:], c.bun_y]            # as late as people see him
+            c.aim = [0.62, seen[0]]
+            c.throw()
+            game.step(1 / 60)
+            if c.state == "over":
+                break
+        wins += c.winner == "you"
+        game.finish()
+        stack.close()
+    assert wins <= 1
 
 
 def _pitch(c, ty, kind="fast", bend=0.0, T=0.6):
@@ -600,8 +693,11 @@ def test_home_run_on_time_and_height_is_yours_a_miss_is_his(qapp):
     stack.close()
 
 
-@pytest.mark.parametrize("result, off, late", [("hr", 0.0, 0.0), ("foul", 0.07, 0.0),
-                                               ("foul", 0.0, 0.07)])
+@pytest.mark.parametrize("result, off, late", [("hr", 0.0, 0.0), ("double", 0.045, 0.0),
+                                               ("single", 0.075, 0.0),
+                                               ("single", -0.075, 0.0),
+                                               ("double", 0.0, 0.045), ("single", 0.0, 0.07),
+                                               ("foul", 0.0, 0.105)])
 def test_home_run_a_ball_you_hit_flies_away_from_you_never_behind(qapp, result, off, late):
     stack, game = _play("homerun")
     c = game.court
@@ -615,10 +711,33 @@ def test_home_run_a_ball_you_hit_flies_away_from_you_never_behind(qapp, result, 
     assert c.result == result
     x = c.fly[0]
     assert c.fly[2] < 0
-    for _ in range(20):
+    top = c.fly[1]
+    for _ in range(50):
         game.step(1 / 60)
         assert c.fly[0] < x                          # towards Bun, every step
-        x = c.fly[0]
+        x, top = c.fly[0], min(top, c.fly[1])
+    if result != "foul":                             # and a fair ball stays in the park
+        assert top > 0 and c.fly[1] < c.height()
+    game.finish()
+    stack.close()
+
+
+def test_home_run_hits_move_everyone_round_the_bases(qapp):
+    stack, game = _play("homerun")
+    c = game.court
+    c.start()
+    assert c._run(1) == 0 and c.bases == [True, False, False]
+    assert c._run(2) == 0 and c.bases == [False, True, True]   # a double: first to third
+    assert c._run(1) == 1 and c.bases == [True, False, True]
+    assert c._run(4) == 3 and c.bases == [False] * 3           # a home run clears them
+    c.score["you"] = c.YOU_GOAL - 1
+    c.bases = [True] * 3
+    zy = c.geo()["zone_y"] / c.geo()["h"]
+    _pitch(c, zy)
+    c.bat_y = zy
+    _at_plate(game, c)
+    c.swing_bat()
+    assert c.winner == "you" and c.score["you"] == c.YOU_GOAL  # four in, but never past it
     game.finish()
     stack.close()
 
@@ -672,17 +791,86 @@ def test_whack_a_bun_whack_them_never_the_carrots_or_nothing(qapp):
     stack.close()
 
 
-def test_whack_a_bun_is_twenty_for_you_five_for_him(qapp):
+def test_whack_a_bun_is_thirty_for_you_five_for_him(qapp):
     stack, game = _play("whack")
     c = game.court
     for _ in range(4):
         c._point("bun", quip=False)
-    for _ in range(19):
+    for _ in range(29):
         c._point("you", quip=False)
     assert c.state != "over"
-    c._point("you", quip=False)
+    c._point("you", quip=False, n=3)
     assert c.winner == "you" and not game.end.isHidden()
-    assert c.score_text("you") == "20/20" and c.score_text("bun") == "4/5"
+    assert c.score_text("you") == "30/30" and c.score_text("bun") == "4/5"
+    game.finish()
+    stack.close()
+
+
+def _whack(kind):
+    stack, game = _play("whack")
+    c = game.court
+    c.start()
+    c.next_pop = 99
+    c._put(4, kind)
+    game.step(0.1)
+    return stack, game, c
+
+
+def test_whack_a_bun_hard_hats_gold_ones_and_bombs(qapp):
+    stack, game, c = _whack("hat")
+    c.whack(4)                                       # off comes the hat
+    assert c.score["you"] == 0 and c.holes[4]["kind"] == "bun"
+    c.whack(4)
+    assert c.score["you"] == 1
+    game.step(0.5)
+    c._put(0, "gold")
+    game.step(0.1)
+    c.whack(0)
+    assert c.score["you"] == 1 + c.GOLD
+    c._put(1, "gold")                                # one that gets away costs nothing
+    _until(game, lambda: c.holes[1] is None, 3.0)
+    assert c.score["bun"] == 0
+    c._put(2, "bomb")
+    game.step(0.1)
+    c.whack(2)
+    assert c.score == {"you": c.GOLD, "bun": 0} and c.stuck > c.STUCK and c.run == 0
+    game.finish()
+    stack.close()
+
+
+def test_whack_a_bun_nothing_shows_through_the_ground(qapp):
+    """A Bun on his way up: bits of him used to show below his burrow."""
+    stack, game, c = _whack("bun")
+    c._burst = lambda *a, **k: None
+    cx, cy, hw = c.hole(c.geo(), 4)
+    spot = QRectF(cx - hw / 2, cy + hw * 0.2, hw, hw * 0.45).toRect()
+    c.holes[4] = None
+    empty = c.grab(spot).toImage()
+    for t in (0.005, 0.02, 0.05, 0.3):
+        c.holes[4] = {"kind": "bun", "t": t, "up": 1.0, "hit": False}
+        assert c.grab(spot).toImage() == empty, t
+    game.finish()
+    stack.close()
+
+
+def test_whack_a_bun_a_sneaky_one_ducks_and_comes_up_next_door(qapp):
+    stack, game, c = _whack("sneak")
+    assert _until(game, lambda: c.holes[4] is None, 2.0)
+    [(i, hl)] = [(i, hl) for i, hl in enumerate(c.holes) if hl]
+    assert i in (1, 3, 5, 7) and hl["kind"] == "bun" and c.score["bun"] == 0
+    game.finish()
+    stack.close()
+
+
+def test_whack_a_bun_every_fifth_in_a_row_is_worth_one_more(qapp):
+    stack, game, c = _whack("bun")
+    for i in range(5):
+        c._put(i, "bun")
+        game.step(0.1)
+        c.whack(i)
+    assert c.run == 5 and c.score["you"] == 6 and c._pace() < 1
+    c.whack(8)                                       # at nothing: the run's over
+    assert c.run == 0 and c._pace() == 1
     game.finish()
     stack.close()
 
@@ -695,7 +883,8 @@ def _whack_bot(c, react, rng):
             c.whack(rng.randrange(9))
         return
     for i, hl in enumerate(c.holes):
-        if hl and not hl["hit"] and hl["kind"] == "bun" and hl["t"] >= react:
+        if hl and not hl["hit"] and hl["kind"] not in ("carrot", "bomb") \
+                and hl["t"] >= react:
             c.whack(i)
             return
 

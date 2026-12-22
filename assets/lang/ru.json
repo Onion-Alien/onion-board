@@ -4395,12 +4395,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Обыграй Bun в «Бей Bun» 10 раз.",
   "Click or press Space to start": "Кликни или нажми пробел, чтобы начать",
   "Dodgeball with Bun": "Вышибалы с Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Кто первым попадёт {n} раз, тот победил. Двигайся мышью или стрелками, бросай кликом или пробелом. Пока он замахивается, увернуться не может.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Кто первым наберёт {n}, тот победил. Держи биту на высоте мяча мышью или стрелками и бей кликом или пробелом, когда мяч долетит до рамки. Мячи мимо рамки пропускай.",
   "Hit 3 home runs in a row off Bun.": "Выбей 3 хоумрана подряд против Bun.",
   "Home run with Bun": "Хоумран с Bun",
   "Home run!": "Хоумран!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Ударь {n} Bun, пока не сбежали {m}. Кликай по ним или жми их цифру на цифровой клавиатуре. Никогда по морковкам и не бей по пустоте.",
   "Whack-a-Bun": "Бей Bun",
   "ball.": "бол.",
   "chased it!": "погнался!",
@@ -6367,5 +6364,10 @@
   "Limits": "Ограничения",
   "Mods don't wait.": "Модеры не ждут.",
   "Who can use what": "Кому что можно",
-  "No one": "Никто"
+  "No one": "Никто",
+  "Base hit!": "Есть удар!",
+  "Double!": "Дабл!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Кто первым попадёт {n} раз, тот победил. Двигайся мышью или стрелками, бросай кликом или пробелом. Пробеги по мячам, чтобы их подобрать. Кликни ровно тогда, когда его мяч долетит до тебя, и поймаешь его. Поспешные броски ловит он.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Набери {n} очков раньше, чем {m} страйков. Держи биту на высоте мяча мышью или стрелками и бей кликом или пробелом, когда кольцо сомкнётся на мяче. Мячи мимо рамки пропускай.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Ударь {n} Bun, пока не сбежали {m}. Кликай по ним или жми их цифру на цифровой клавиатуре. По каскам бей дважды. Никогда по морковкам и бомбам и не бей по пустоте."
 }
