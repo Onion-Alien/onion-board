@@ -142,7 +142,8 @@ def test_a_seek_keeps_the_second_it_decoded_while_the_audio_thread_is_still_behi
     assert np.array_equal(s.frames(30 * SR, 30 * SR + 480), full[30 * SR:30 * SR + 480])
 
 
-def test_an_mp3_is_indexed_once_it_plays_so_a_seek_far_in_is_instant(tmp_path):
+def test_an_mp3_is_indexed_once_it_plays_so_a_seek_far_in_is_instant(tmp_path, monkeypatch):
+    monkeypatch.setattr(stream._decoder, "wake", lambda: None)   # (decoded and indexed here)
     p = song(tmp_path / "s.mp3", 40.0, fmt="MP3")
     s = stream.open_stream(meta_of(p))
     core = s._core
@@ -150,8 +151,12 @@ def test_an_mp3_is_indexed_once_it_plays_so_a_seek_far_in_is_instant(tmp_path):
     core.decode(1)
     assert core._play._f is not None and not core._play.indexed
     at = core._play._f.tell()
-    core.index()
-    assert core._play.indexed and core._play._f.tell() == at   # back where it was
+    steps = 0
+    while not core._play.indexed:
+        core.index()
+        steps += 1
+        assert core._play._f.tell() == at         # back where it was
+    assert steps > 1                              # never the whole file in one go
     core.decode(2)                                # and it goes on with the same samples
     ref = stream.open_stream(meta_of(p))
     ref.warm(0)
@@ -160,6 +165,38 @@ def test_an_mp3_is_indexed_once_it_plays_so_a_seek_far_in_is_instant(tmp_path):
     assert np.array_equal(core.pieces[2], ref._core.pieces[2])
     core.tidy(time.monotonic() + stream.IDLE_S + 1)   # idle: file closed, index gone
     assert not core._play.indexed
+
+
+def test_a_song_keeps_being_decoded_while_its_mp3_is_indexed(tmp_path, monkeypatch):
+    """On a busy drive the index took longer than the seconds decoded ahead lasted, and
+    the song went silent: what has to be decoded by now comes first, after each step."""
+    s = stream.open_stream(meta_of(song(tmp_path / "s.mp3", 60.0, fmt="MP3")))
+    core = s._core
+    did = []
+    index, decode = stream._Core.index, stream._Core.decode
+
+    def slow_index(self):      # the song plays on a second while each step is read
+        index(self)
+        did.append("index")
+        self.want["v"] = (self.want["v"][0] + SR, False)
+
+    def noted(self, k):
+        decode(self, k)
+        did.append(k)
+    monkeypatch.setattr(stream._Core, "index", slow_index)
+    monkeypatch.setattr(stream._Core, "decode", noted)
+    s.want("v", 0)
+    s.warm(0)
+    end = time.monotonic() + 20
+    while not core._play.indexed and time.monotonic() < end:
+        core.used = time.monotonic()
+        time.sleep(0.01)
+    assert core._play.indexed, did
+    steps = [i for i, d in enumerate(did) if d == "index"]
+    assert len(steps) > 2
+    for a, b in zip(steps, steps[1:]):
+        assert b > a + 1, did   # decoded on between every two steps
+    core.close()
 
 
 def test_the_decoder_keeps_ahead_of_where_it_plays_and_lets_go_behind(tmp_path, monkeypatch):
