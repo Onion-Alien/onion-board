@@ -170,6 +170,10 @@ class TickControl(Controller):
         if (LINK_ID not in playing and mw.linkbar.up_next()
                 and not mw.playctl._board_song_playing(playing) and mw.linkbar.play_next()):
             playing = e.playing()   # the web search song ended: the next one waiting
+        if LINK_ID not in playing and mw.current != LINK_ID and LINK_ID in mw.audio:
+            # a web song stopped by another sound (one at a time) and no longer the
+            # player's: its whole download stayed in RAM, Release RAM couldn't free it
+            mw.searchctl._drop_link()
         live = any((sid in mw._meta or sid == LINK_ID) and not paused   # a web search's
                    for sid, (_p, paused) in playing.items())                # Play too
         if live != self._sounds_live:   # the Sounds tab glows while a sound plays
