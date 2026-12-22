@@ -1,4 +1,4 @@
-"""Release RAM puts the built Store, Radio and Pocket tabs back to their circle when
+"""Release RAM puts the built Store, Radio, Pocket and Voice tabs back to their circle when
 they're out of sight and idle (TabControl.drop_idle_tabs): they're made again when next
 opened. The one open, a station playing and a Store add in progress are left alone."""
 import time
@@ -232,3 +232,25 @@ def test_unloaded_radio_is_collectible_with_retained_child(window):  # noqa: F81
     QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     uigc.collect_all()
     assert old() is None
+
+
+def test_release_drops_an_idle_voice_tab_and_keeps_one_in_use(window, monkeypatch):  # noqa: F811
+    """The Voice tab goes back to its circle when nothing in it is on; a voice changing
+    what others hear keeps it. Opened again, it's made again and works as before."""
+    w = window
+    _built(w, "voice")
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    voice = w.voice
+    on = [True]
+    monkeypatch.setattr(voice, "is_active", lambda: on[0])   # the voice changer on
+    assert "voice" not in w.tabctl.drop_idle_tabs()
+    assert w.voice is voice
+    on[0] = False
+    assert "voice" in w.tabctl.drop_idle_tabs()
+    assert isinstance(w.voice, taboff.VoiceLoading)
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    _wait(lambda: type(w.voice).__name__ == "VoicePanel", 15)
+    assert w.voice is not voice and not w.voice.is_active()
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    assert "voice" in w.tabctl.drop_idle_tabs()   # and again
