@@ -1,14 +1,15 @@
 """Settings → Remote's Twitch card: *Connect Twitch* (soundboard.control.api.twitchlink signs in
-with Twitch's device code), then what each channel point reward and each alert plays,
-and whether chat commands are on. The rules it sets are the control API's own
-(soundboard.control.api.streamapi), so a bot or /api/alerts sees the same ones."""
+with Twitch's device code), then what each channel point reward and each alert does (its
+rows and dialogs: soundboard.features.settings.twitchrules) and the chat commands. The
+rules it sets are the control API's own (soundboard.control.api.streamapi), so a bot or
+/api/alerts sees the same ones."""
 from __future__ import annotations
 
 import html
 
-from PySide6.QtCore import QObject, Qt, QUrl
+from PySide6.QtCore import QEvent, QObject, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGridLayout, QLabel,
+from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QLabel,
                                QPushButton, QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
@@ -19,49 +20,11 @@ from soundboard.online.services import twitch
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.layout.layouts import take_out, widgets_of
+from soundboard.ui.kit.controls.wrapbutton import WrapCheck
+from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.features.settings import _button_row
-
-RANDOM = "*"      # a picker's "A random sound"
-ELSEWHERE = None  # a rule set some other way (/api/alerts): left as it is
-
-
-def alert_names() -> list[tuple[str, str]]:
-    return [("follow", _("Follow")), ("sub", _("Sub")), ("gift_sub", _("Gift sub")),
-            ("cheer", _("Cheer (bits)")), ("raid", _("Raid"))]
-
-
-def rule_for(mw, kind: str, reward: str = "") -> dict | None:
-    """The plain rule (no minimum amount) for an alert type, or one reward."""
-    want = " ".join(reward.split()).casefold()
-    return next((r for r in streamapi.alert_rules(mw).get(kind, [])
-                 if float(r.get("min") or 0) == 0 and streamapi.reward_of(r) == want), None)
-
-
-def picked(rule: dict | None):
-    """What a picker shows for a rule: "" nothing, RANDOM, a sound's name, or ELSEWHERE."""
-    if rule is None:
-        return ""
-    if rule.get("say") or rule.get("voice") or (rule.get("category") not in ("", "*", None)):
-        return ELSEWHERE
-    if rule.get("sound"):
-        return str(rule["sound"])
-    return RANDOM if rule.get("category") == "*" else ""
-
-
-def set_rule(mw, kind: str, value: str, reward: str = "") -> None:
-    params = {"type": kind, "min": "0"}
-    if reward:
-        params["reward"] = reward
-    if value == "":
-        params["clear"] = "1"
-    elif value == RANDOM:
-        params.update(category="*", sound="")
-    else:
-        params.update(sound=value, category="")
-    streamapi.set_alerts(mw, params)
-
+from soundboard.features.settings.twitchrules import (
+    ChatDialog, ROW_MIN, RuleRows, alert_names, fit_rows, low_of)
 
 class TwitchCard(QObject):
     """The card's parts and its answers to the link (a QObject owned by the card, so
@@ -89,7 +52,7 @@ class TwitchCard(QObject):
         row = _button_row()
         self.btn_connect = QPushButton(_("Connect Twitch"))
         self.btn_connect.setObjectName("primary")
-        icons.set_icon(self.btn_connect, "twitch")
+        icons.set_icon(self.btn_connect, "twitch", "on_accent")
         row.addWidget(self.btn_connect)
         self._help_buttons(row)
         sv.addLayout(row)
@@ -122,6 +85,7 @@ class TwitchCard(QObject):
 
         # connected: what plays
         self.on = QWidget()
+        self.on.setMinimumWidth(ROW_MIN)   # (else what the rows have now is its least)
         ov = QVBoxLayout(self.on)
         ov.setContentsMargins(0, 4, 0, 0)
         ov.setSpacing(8)
@@ -129,9 +93,7 @@ class TwitchCard(QObject):
         head.setObjectName("section")
         ov.addWidget(head)
         self.rewards_box = QGridLayout()
-        self.rewards_box.setHorizontalSpacing(12)
-        self.rewards_box.setVerticalSpacing(6)
-        self.rewards_box.setColumnStretch(2, 1)
+        self.reward_rows = RuleRows(card, self.mw, self.rewards_box, self._rules)
         ov.addLayout(self.rewards_box)
         self.no_rewards = QLabel(_("No channel point rewards yet. Twitch gives channel points "
                                    "to affiliates and partners; make rewards on your Twitch "
@@ -142,23 +104,20 @@ class TwitchCard(QObject):
         head = QLabel(_("Alerts"))
         head.setObjectName("section")
         ov.addWidget(head)
-        alerts = self.alerts_box = QGridLayout()
-        alerts.setHorizontalSpacing(12)
-        alerts.setVerticalSpacing(6)
-        alerts.setColumnStretch(2, 1)
-        self.alert_pickers = {}
-        for i, (kind, name) in enumerate(alert_names()):
-            alerts.addWidget(QLabel(name), i, 0)
-            box = self._picker(name)
-            box.activated.connect(lambda _i, k=kind, b=box: self._chose(k, b))
-            alerts.addWidget(box, i, 1)
-            self.alert_pickers[kind] = box
-        ov.addLayout(alerts)
-        self.chat = QCheckBox(_("Chat commands: viewers can type !sound, !random and !sounds"))
-        self.chat.setToolTip(_("Cooldowns, who may use each command and blocked words: the "
-                               "streamer guide below shows how to change them"))
-        ov.addWidget(self.chat)
-        self.share = QCheckBox(_("Let the Onion Board developer see this channel's name"))
+        self.alerts_box = QGridLayout()
+        self.alert_rows = RuleRows(card, self.mw, self.alerts_box, self._rules)
+        ov.addLayout(self.alerts_box)
+        self.chat = WrapCheck(_("Chat commands: viewers can type !sound, !random and !sounds"))
+        self.btn_rules = QPushButton(_("Chat rules"))
+        icons.set_icon(self.btn_rules, "sliders")
+        self.btn_rules.setProperty("quiet", True)
+        self.btn_rules.setToolTip(_("Who may use each command, the waits, blocked words, "
+                                    "and chat read aloud"))
+        row = _button_row()
+        row.addWidget(self.chat)
+        row.addWidget(self.btn_rules)
+        ov.addLayout(row)
+        self.share = WrapCheck(_("Let the Onion Board developer see this channel's name"))
         self.share.setToolTip(_("Sent once a day with the usage count, only while you're "
                                 "connected and Count me in is on, so the developer can see "
                                 "who streams with Onion Board. Just the name. Untick to "
@@ -177,7 +136,8 @@ class TwitchCard(QObject):
         ov.addLayout(row)
         cv.addWidget(self.on)
 
-        self.reward_pickers: dict[str, QComboBox] = {}
+        self.chat_dialog: ChatDialog | None = None
+        self.btn_again: QPushButton | None = None   # the hype train row's Reconnect
         self._url = ""
         self.btn_connect.clicked.connect(self._connect)
         self.btn_open.clicked.connect(self._open)
@@ -186,6 +146,7 @@ class TwitchCard(QObject):
         self.btn_reload.clicked.connect(self._reload)
         self.btn_disconnect.clicked.connect(self._disconnect)
         self.chat.toggled.connect(self._chat)
+        self.btn_rules.clicked.connect(self._chat_rules)
         self.share.toggled.connect(self._share)
         self.link.changed.connect(self.refresh)
         self.link.code_ready.connect(self._code)
@@ -193,6 +154,7 @@ class TwitchCard(QObject):
         self.link.rewards_loaded.connect(self._reloaded)
         self.signing_in = False
         self.refresh()
+        self.on.installEventFilter(self)
 
     # ------------------------------------------------------------------ help
 
@@ -230,71 +192,73 @@ class TwitchCard(QObject):
             "Copied. Paste it into ChatGPT, Claude or any AI chat and say what you want "
             "your stream to do.")), "ok")
 
-    # ------------------------------------------------------------------ pickers
+    # ------------------------------------------------------------------ rows
 
-    def _picker(self, name: str) -> QComboBox:
-        box = QComboBox()
-        box.setAccessibleName(name)
-        box.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
-        box.setMaximumWidth(280)
-        no_wheel(box)
-        return box
+    @property
+    def reward_pickers(self) -> dict:
+        """{a reward's title: its picker} (its own row, for any amount)."""
+        return {key[1]: box for key, box in self.reward_rows.rows.items() if key[2] == 0}
 
-    def _fill(self, box: QComboBox, now) -> None:
-        box.blockSignals(True)
-        box.clear()
-        box.addItem(_("Nothing"), "")
-        box.addItem(_("A random sound"), RANDOM)
-        names = [m.name for m in self.mw.cfg.sounds]
-        if now is ELSEWHERE:
-            box.addItem(_("Something else (set with the control API)"), "elsewhere")
-        elif now and now != RANDOM and now.casefold() not in {n.casefold() for n in names}:
-            box.addItem(_("{name} (not found)", name=now), now)
-        for n in names:
-            box.addItem(n, n)
-        want = "elsewhere" if now is ELSEWHERE else now
-        i = next((i for i in range(box.count())
-                  if str(box.itemData(i)).casefold() == str(want).casefold()), 0)
-        box.setCurrentIndex(i)
-        box.blockSignals(False)
-        # as wide as its longest choice (up to the cap): its own size hint left
-        # "A random sound" cut off
-        fm = box.fontMetrics()
-        widest = max((fm.horizontalAdvance(box.itemText(j)) for j in range(box.count())),
-                     default=0)
-        box.setMinimumWidth(min(widest + 48, box.maximumWidth()))
+    @property
+    def alert_pickers(self) -> dict:
+        return {key[0]: box for key, box in self.alert_rows.rows.items() if key[2] == 0}
 
-    def _chose(self, kind: str, box: QComboBox, reward: str = ""):
-        value = box.currentData()
-        if value == "elsewhere":
-            return
-        set_rule(self.mw, kind, value or "", reward)
+    def _rules(self):
+        """The rows for every reward and alert, and for every rule set some other way."""
+        def bigger(kind, name, reward=""):
+            want = " ".join(reward.split()).casefold()
+            return [(kind, reward, low_of(r), _("{name}, from {amount}", name=name,
+                                                amount=f"{low_of(r):g}"))
+                    for r in rules.get(kind, []) if low_of(r) > 0
+                    and streamapi.reward_of(r) == want]
+        rules = streamapi.alert_rules(self.mw)
+        titles = list(self.link.rewards)
+        known = {" ".join(t.split()).casefold() for t in titles}
+        for r in rules.get("redeem", []):   # for one gone (or renamed) on Twitch, or any
+            if streamapi.reward_of(r) not in known:
+                known.add(streamapi.reward_of(r))
+                titles.append(str(r.get("reward") or ""))
+        rows = []
+        for t in titles:
+            name = t or _("Any other reward")
+            rows += [("redeem", t, 0.0, name), *bigger("redeem", name, t)]
+        self.reward_rows.show_rows(rows)
+        rows = []
+        for kind, name in alert_names():
+            rows += [(kind, "", 0.0, name), *bigger(kind, name)]
+        self.alert_rows.show_rows(rows, {} if self.link.hype_trains
+                                  else {"hype_train": self._ask_again()})
+        self._fit()
 
-    def _rewards(self):
-        if list(self.link.rewards) == list(self.reward_pickers):   # same rewards: just the picks
-            for title, box in self.reward_pickers.items():
-                self._fill(box, picked(rule_for(self.mw, "redeem", title)))
-            return
-        old = widgets_of(self.rewards_box)
-        while self.rewards_box.count():
-            take_out(self.rewards_box)
-        for gone in old:
-            if gone is not None:   # off the card now, not when the deletion comes round
-                gone.hide()
-                gone.setParent(None)
-                gone.deleteLater()
-        self.reward_pickers = {}
-        for i, title in enumerate(self.link.rewards):
-            label = QLabel(title)
-            label.setTextFormat(Qt.TextFormat.PlainText)   # the streamer's own text: no markup
-            label.setWordWrap(True)
-            self.rewards_box.addWidget(label, i, 0)
-            box = self._picker(title)
-            self._fill(box, picked(rule_for(self.mw, "redeem", title)))
-            box.activated.connect(lambda _i, t=title, b=box: self._chose("redeem", b, t))
-            self.rewards_box.addWidget(box, i, 1)
-            self.reward_pickers[title] = box
-        self.no_rewards.setVisible(not self.link.rewards)
+    def _fit(self):
+        fit_rows([self.reward_rows, self.alert_rows], self.on.width())
+
+    def eventFilter(self, w, e):
+        if w is self.on and e.type() == QEvent.Type.Resize:
+            self._fit()
+        return False
+
+    def _ask_again(self) -> QWidget:
+        """In place of the hype train's picker, for a sign-in from before it was asked for."""
+        w = QWidget()
+        w.setObjectName("modalrow")
+        h = QHBoxLayout(w)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(8)
+        self.btn_again = QPushButton(_("Reconnect"))
+        self.btn_again.clicked.connect(self._connect_again)
+        h.addWidget(self.btn_again)
+        h.addWidget(hint_label(_("New: say yes on Twitch once more to use it.")), 1)
+        return w
+
+    def _connect_again(self):
+        busy.set_busy(self.btn_again, True)
+        self.link.login()
+
+    def _chat_rules(self):
+        self.chat_dialog = ChatDialog(self.card, self.mw)
+        self.chat_dialog.finished.connect(self.chat_dialog.deleteLater)
+        self.chat_dialog.open()
 
     # ------------------------------------------------------------------ state
 
@@ -303,7 +267,7 @@ class TwitchCard(QObject):
         connected = link.connected
         self.start.setVisible(not connected and not self.signing_in)
         self.signin.setVisible(self.signing_in)
-        self.on.setVisible(connected)
+        self.on.setVisible(connected and not self.signing_in)
         tone, words = "", ""
         if self.signing_in:
             tone, words = "muted", _("Signing in")
@@ -316,7 +280,7 @@ class TwitchCard(QObject):
         self.pill.setVisible(bool(words))
         self.pill.setText(words)
         theme.set_tone(self.pill, tone)
-        if connected:
+        if connected and not self.signing_in:
             text = _("Signed in as {name}.", name=cfg.twitch_login or "?")
             if link.state == twitchlink.PROBLEM and link.message:
                 text += " " + link.message
@@ -328,16 +292,8 @@ class TwitchCard(QObject):
                                 reason=link.reply_problem)
             self.status.setText(text)
             theme.set_tone(self.status, "warn" if link.state == twitchlink.PROBLEM else "")
-            self._rewards()
-            for kind, box in self.alert_pickers.items():
-                self._fill(box, picked(rule_for(self.mw, kind)))
-            # both lists' pickers in one column
-            labels = [self.rewards_box, self.alerts_box]
-            cells = [g.itemAtPosition(r, 0) for g in labels for r in range(g.rowCount())]
-            shown = [c.widget() for c in cells if c is not None]
-            width = max((x.sizeHint().width() for x in shown if x is not None), default=0)
-            for g in labels:
-                g.setColumnMinimumWidth(0, min(width, 220))
+            self._rules()
+            self.no_rewards.setVisible(not self.reward_rows.rows)
             self.chat.blockSignals(True)
             self.chat.setChecked(bool(streamapi.chat_rules(self.mw)["on"]))
             self.chat.blockSignals(False)
@@ -357,8 +313,14 @@ class TwitchCard(QObject):
         busy.set_busy(self.btn_connect, True)
         self.link.login()
 
+    def _asked(self):
+        """Twitch answered: the button that asked works again."""
+        for b in (self.btn_connect, self.btn_again):
+            if b is not None and qt_valid(b):
+                busy.set_busy(b, False)
+
     def _code(self, code: str, url: str):
-        busy.set_busy(self.btn_connect, False)
+        self._asked()
         self.signing_in, self._url = True, url
         self.code.setText(code)
         self.status.setText("")
@@ -379,7 +341,7 @@ class TwitchCard(QObject):
         self.refresh()
 
     def _done(self, ok: bool, message: str):
-        busy.set_busy(self.btn_connect, False)
+        self._asked()
         self.signing_in = False
         self.refresh()
         if ok:

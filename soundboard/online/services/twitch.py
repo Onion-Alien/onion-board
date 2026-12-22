@@ -37,6 +37,7 @@ SCOPES = (
     "moderator:read:followers",     # follows
     "user:read:chat",               # chat lines, for chat commands
     "user:write:chat",              # replying to a chat command
+    "channel:read:hype_train",      # hype trains
 )
 # the events the link listens for: (type, version, condition keys set to the streamer's id)
 SUBSCRIPTIONS = (
@@ -48,7 +49,12 @@ SUBSCRIPTIONS = (
     ("channel.subscription.gift", "1", ("broadcaster_user_id",)),
     ("channel.raid", "1", ("to_broadcaster_user_id",)),
     ("channel.chat.message", "1", ("broadcaster_user_id", "user_id")),
+    ("channel.hype_train.begin", "2", ("broadcaster_user_id",)),
 )
+# asked for since a later version: a sign-in from before goes on without these events
+# until the streamer connects again
+HYPE_TRAIN = "channel:read:hype_train"
+LATER_SCOPES = {"channel.hype_train.begin": HYPE_TRAIN}
 
 
 class TwitchError(Exception):
@@ -185,13 +191,18 @@ def rewards(token: str, user_id: str) -> list[str]:
     return sorted({t for t in titles if t}, key=str.casefold)
 
 
-def subscribe(token: str, user_id: str, session_id: str) -> list[str]:
+def subscribe(token: str, user_id: str, session_id: str,
+              scopes: frozenset[str] | None = None) -> list[str]:
     """Listen for every event in SUBSCRIPTIONS on the EventSub socket `session_id`.
     Returns the types Twitch refused (a channel without channel points can't have
     redemptions); raises only when it refused the token itself. Asking again for one
-    already listened to is fine (a token refreshed half-way through the list)."""
+    already listened to is fine (a token refreshed half-way through the list). `scopes`:
+    what the sign-in allows; an event it's too old for isn't asked for, or refused."""
     refused = []
     for kind, version, keys in SUBSCRIPTIONS:
+        need = LATER_SCOPES.get(kind)
+        if need and scopes is not None and need not in scopes:
+            continue
         try:
             _call("POST", f"{HELIX}/eventsub/subscriptions", token=token, body={
                 "type": kind, "version": version,

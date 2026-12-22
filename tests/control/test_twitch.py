@@ -8,6 +8,7 @@ import urllib.error
 
 import numpy as np
 import pytest
+import uicheck
 
 from conftest import process_events
 from soundboard.control.api import streamapi, twitchlink
@@ -123,6 +124,7 @@ class Link:
         self.validate_status = 200
         self.dead = set()             # access tokens Twitch no longer takes (401)
         self.refresh_fails = None     # a TwitchError refresh() answers with
+        self.scopes = twitch.SCOPES   # what the sign-in allows
         self.sent = "msg"             # send_chat's message id, or a TwitchError
         link = self.link = w.twitch
         for name in ("start_login", "finish_login", "validate", "refresh", "rewards",
@@ -151,7 +153,7 @@ class Link:
         self._check(token)
         if self.validate_status == 401 and token == "tok":
             raise twitch.TwitchError("invalid", 401)
-        return {"login": "streamer", "user_id": "42"}
+        return {"login": "streamer", "user_id": "42", "scopes": list(self.scopes)}
 
     def refresh(self, token):
         self.calls.append(("refresh", token))
@@ -167,7 +169,8 @@ class Link:
         self._check(token)
         return ["Honk", "Hydrate"]
 
-    def subscribe(self, token, uid, sid):
+    def subscribe(self, token, uid, sid, scopes=None):
+        self.asked_scopes = scopes
         self.calls.append(("subscribe", token, uid, sid))
         return []
 
@@ -344,7 +347,7 @@ def test_the_socket_moving_and_going_quiet(qapp, window, monkeypatch):
 
 def test_the_settings_card(qapp, window, monkeypatch):
     from soundboard.ui.kit import busy
-    from soundboard.features.settings import twitchcard
+    from soundboard.features.settings import twitchcard, twitchrules
     w = window
     monkeypatch.setattr(busy, "toast", lambda *a, **k: None)
     monkeypatch.setattr(w.twitch, "apply", lambda: None)
@@ -358,14 +361,14 @@ def test_the_settings_card(qapp, window, monkeypatch):
     box = card.reward_pickers["Honk"]
     box.setCurrentIndex(box.findData("Airhorn"))
     box.activated.emit(box.currentIndex())
-    assert twitchcard.rule_for(w, "redeem", "honk")["sound"] == "Airhorn"
+    assert twitchrules.rule_for(w, "redeem", "honk")["sound"] == "Airhorn"
     raid = card.alert_pickers["raid"]
-    raid.setCurrentIndex(raid.findData(twitchcard.RANDOM))
+    raid.setCurrentIndex(raid.findData(twitchrules.RANDOM))
     raid.activated.emit(raid.currentIndex())
-    assert twitchcard.rule_for(w, "raid")["category"] == "*"
+    assert twitchrules.rule_for(w, "raid")["category"] == "*"
     raid.setCurrentIndex(0)   # Nothing
     raid.activated.emit(0)
-    assert twitchcard.rule_for(w, "raid") is None
+    assert twitchrules.rule_for(w, "raid") is None
     # a reward gone from Twitch: its row goes too, at once
     old = card.reward_pickers["Hydrate"]
     w.twitch.rewards = ["Honk"]
@@ -379,13 +382,21 @@ def test_the_settings_card(qapp, window, monkeypatch):
     label = card.rewards_box.itemAtPosition(0, 0).widget()
     assert label.text() == "<b>Bold</b> <img src=x>"
     assert label.textFormat() == Qt.TextFormat.PlainText
-    # set some other way (/api/alerts with a line to say): shown as such, never overwritten
+    # set some other way (/api/alerts with a line to say): shown, and a sound picked on
+    # top keeps the line; Nothing takes only the sound away
     streamapi.set_alerts(w, {"type": "follow", "say": "Thanks {user}"})
     w.twitch.changed.emit()
     follow = card.alert_pickers["follow"]
-    assert follow.currentData() == "elsewhere"
+    key = ("follow", "", 0.0)
+    assert follow.currentText() == "No sound"
+    assert card.alert_rows.words[key].text() == "Says “Thanks {user}”"
+    follow.setCurrentIndex(follow.findData("Boom"))
     follow.activated.emit(follow.currentIndex())
-    assert twitchcard.rule_for(w, "follow")["say"] == "Thanks {user}"
+    rule = twitchrules.rule_for(w, "follow")
+    assert (rule["say"], rule["sound"]) == ("Thanks {user}", "Boom")
+    follow.setCurrentIndex(0)
+    follow.activated.emit(0)
+    assert twitchrules.rule_for(w, "follow")["say"] == "Thanks {user}"
     card.chat.setChecked(False)
     assert streamapi.chat_rules(w)["on"] is False
     # the name for the developer: on the connected card only, off until ticked
@@ -410,7 +421,7 @@ def test_no_card_without_a_client_id(qapp, window, monkeypatch):
 def test_the_cards_guide_and_ai_prompt(qapp, window, monkeypatch):
     from PySide6.QtWidgets import QApplication, QPushButton
     from soundboard.ui.kit import busy
-    from soundboard.features.settings import twitchcard, twitchguide
+    from soundboard.features.settings import twitchcard, twitchguide, twitchrules
     w = window
     monkeypatch.setattr(busy, "toast", lambda *a, **k: None)
     monkeypatch.setattr(w.twitch, "apply", lambda: None)
@@ -418,8 +429,8 @@ def test_the_cards_guide_and_ai_prompt(qapp, window, monkeypatch):
     w.twitch.rewards = ["Honk", "Hydrate"]
     w.twitch.state = twitchlink.ON
     w.cfg.api_token = "secret-key-123"
-    twitchcard.set_rule(w, "redeem", "Airhorn", "Honk")
-    twitchcard.set_rule(w, "raid", twitchcard.RANDOM)
+    twitchrules.set_rule(w, "redeem", "Airhorn", "Honk")
+    twitchrules.set_rule(w, "raid", twitchrules.RANDOM)
     # what's set now goes in, the secrets never do
     p = twitchguide.twitch_prompt(w)
     assert "signed in as streamer" in p
@@ -670,3 +681,242 @@ def test_an_event_already_listened_to_isnt_refused(fake):
     """Asked again after a token refresh half-way: 409 means it's there already."""
     fake.answers[("POST", "/helix/eventsub/subscriptions")] = (409, {"message": "exists"})
     assert twitch.subscribe("tok", "42", "s") == []
+
+
+# --------------------------------------------------------------------------- the card's rows
+
+@pytest.fixture
+def card(qapp, window, monkeypatch):
+    """The connected card on Settings > Remote, with two rewards and two categories."""
+    from soundboard.features.settings import twitchcard
+    w = window
+    monkeypatch.setattr(w.twitch, "apply", lambda: None)
+    w.cfg.twitch_token, w.cfg.twitch_login, w.cfg.twitch_user_id = "tok", "streamer", "42"
+    w.cfg.categories = ["Memes", "Music"]
+    w.cfg.sounds[0].tags = ["Memes"]
+    w.said = []
+    w.voice.speech.ctl.say = w.said.append
+    w.twitch.rewards = ["Honk", "Hydrate"]
+    w.twitch.state = twitchlink.ON
+    w.setctl.open_settings("remote")
+    process_events(qapp, lambda: w.setctl._settings_dlg is not None)
+    return w.setctl._settings_dlg.findChildren(twitchcard.TwitchCard)[0]
+
+
+def pick(box, data):
+    box.setCurrentIndex(box.findData(data))
+    assert box.currentData() == data
+    box.activated.emit(box.currentIndex())
+
+
+def test_every_alert_twitch_sends_is_on_the_card(card, window):
+    from soundboard.features.settings import twitchrules
+    assert list(card.alert_pickers) == ["follow", "sub", "resub", "gift_sub", "cheer", "raid",
+                                        "hype_train"]
+    sent = {streamapi.canonical(kind) for kind, _v, _k in twitch.SUBSCRIPTIONS}
+    assert set(card.alert_pickers) <= sent
+    pick(card.alert_pickers["resub"], twitchrules.CATEGORY + "Memes")
+    assert twitchrules.rule_for(window, "resub")["category"] == "Memes"
+    window.twitch.handle(notification("channel.subscription.message", {
+        "user_name": "Ann", "cumulative_months": 9, "message": {"text": "hi"}}))
+    assert window.played == ["s0"]
+    pick(card.alert_pickers["hype_train"], "Airhorn")
+    window.twitch.handle(notification("channel.hype_train.begin", {
+        "id": "h1", "total": 500, "level": 1}))
+    assert window.played == ["s0", "s1"]
+
+
+def test_testing_an_alert(card, window, monkeypatch):
+    w, rows = window, card.alert_rows
+    key = ("raid", "", 0.0)
+    assert not rows.tests[key].isEnabled()                 # nothing set: nothing to test
+    pick(card.alert_pickers["raid"], "Airhorn")
+    assert rows.tests[key].isEnabled()
+    rows.tests[key].click()
+    assert w.played == ["s1"]
+    # a sound deleted since: it says why nothing played
+    told = []
+    from soundboard.features.settings import twitchrules
+    monkeypatch.setattr(twitchrules.busy, "toast", lambda _w, text, kind: told.append(kind))
+    streamapi.store_rule(w, "raid", {"min": 0, "sound": "Gone"}, {"min": 0})
+    w.twitch.changed.emit()
+    assert "not found" in rows.rows[key].currentText()
+    rows.tests[key].click()
+    assert told == ["error"] and w.played == ["s1"]
+
+
+def test_more_options_adds_a_line(card, window, monkeypatch):
+    from soundboard.features.settings import twitchrules
+    w, rows = window, card.reward_rows
+    key = ("redeem", "Honk", 0.0)
+    rows.more[key].click()
+    dlg = rows.dialog
+    assert dlg.windowTitle() == "Honk" and dlg.low is None and dlg.btn_remove is None
+    dlg.line.setText("  {user} honked  ")
+    assert dlg.btn_test.isEnabled()
+    dlg.btn_test.click()                                   # the draft, before it's saved
+    assert w.said == ["TestViewer honked"] and twitchrules.rule_for(w, "redeem", "Honk") is None
+    dlg.reject()
+    assert twitchrules.rule_for(w, "redeem", "Honk") is None
+    rows.more[key].click()
+    rows.dialog.line.setText("{user} honked")
+    rows.dialog.btn_save.click()
+    assert twitchrules.rule_for(w, "redeem", "honk") == {
+        "min": 0.0, "reward": "Honk", "say": "{user} honked"}
+    assert rows.words[key].text() == "Says “{user} honked”"
+    rows.more[key].click()
+    toasts = []
+    monkeypatch.setattr(twitchrules.busy, "toast",
+                        lambda _w, text, *_a, **kw: toasts.append((text, kw["action"])))
+    rows.dialog.btn_remove.click()
+    assert twitchrules.rule_for(w, "redeem", "Honk") is None and rows.words[key].text() == ""
+    [(text, (undo, put_back))] = toasts
+    assert (text, undo) == ("Removed “Honk”.", "Undo")
+    put_back()
+    assert rows.words[key].text() == "Says “{user} honked”"
+
+
+def test_the_rows_fit_a_narrow_card(card, window):
+    from soundboard.features.settings import twitchrules
+    streamapi.set_alerts(window, {"type": "cheer", "min": "500", "sound": "Boom", "say": "Wow!"})
+    card.refresh()
+    lists = [card.reward_rows, card.alert_rows]
+    boxes = [b for r in lists for b in r.rows.values()]
+    names = [n for r in lists for n in r.names]
+    words = card.alert_rows.words[("cheer", "", 500.0)]
+    for room in (900, 560, 390, 340, 280, 250):
+        twitchrules.fit_rows(lists, room)
+        [box_w] = {b.width() for b in boxes}               # both lists in the same columns
+        [name_w] = {n.width() for n in names}
+        icons = 3 if room >= 340 else 2                    # no Test: More options has it
+        assert name_w + box_w + icons * twitchrules.SMALL + (icons + 1) * twitchrules.GAP <= room
+        assert name_w >= twitchrules.NAME_MIN and box_w >= 80
+        assert {b.isHidden() for r in lists for b in r.tests.values()} == {icons == 2}
+        if room != 560:                                    # (there it depends on the font)
+            assert words.isHidden() == (room < 560)        # no "S…": it's in the tooltip
+    assert "Wow!" in card.alert_rows.more[("cheer", "", 500.0)].toolTip()
+    uicheck.assert_breathing_room(card.card)
+
+
+def test_bigger_cheers_get_their_own_row(card, window):
+    w, rows = window, card.alert_rows
+    pick(card.alert_pickers["cheer"], "Boom")
+    rows.add_cheer.click()
+    dlg = rows.dialog
+    assert dlg.low.value() == 100
+    dlg.low.setValue(0)                                    # taken by the first row
+    pick(dlg.box, "Airhorn")
+    dlg.btn_save.click()
+    assert not dlg.error.isHidden() and len(streamapi.alert_rules(w)["cheer"]) == 1
+    dlg.low.setValue(500)
+    dlg.btn_save.click()
+    big = ("cheer", "", 500.0)
+    assert rows.rows[big].currentData() == "Airhorn"
+    for bits in (499, 500):
+        w.twitch.handle(notification("channel.cheer", {"user_name": "Ann", "bits": bits}))
+    assert w.played == ["s0", "s1"]
+    rows.edit(big, "Cheer")
+    rows.dialog.low.setValue(1000)                         # moved, not copied
+    rows.dialog.btn_save.click()
+    assert [r["min"] for r in streamapi.alert_rules(w)["cheer"]] == [0, 1000]
+    pick(rows.rows[("cheer", "", 1000.0)], "")
+    assert ("cheer", "", 1000.0) not in rows.rows
+
+
+def test_rules_set_with_the_api_show_and_survive_an_edit(card, window, monkeypatch):
+    from soundboard.features.settings import twitchrules
+    w = window
+    w.tabctl.tab_on = lambda name: True
+    streamapi.set_alerts(w, {"type": "raid", "min": "50", "voice": "Robot",
+                             "voice_seconds": "12.5", "say": "Hi", "on": "0"})
+    streamapi.set_alerts(w, {"type": "redeem", "sound": "Boom"})                 # any reward
+    streamapi.set_alerts(w, {"type": "redeem", "reward": "Old one", "sound": "Boom"})
+    w.twitch.changed.emit()
+    assert list(card.reward_pickers) == ["Honk", "Hydrate", "", "Old one"]
+    rows, key = card.alert_rows, ("raid", "", 50.0)
+    assert rows.words[key].text() == "Off · Says “Hi” · Voice: Robot"
+    before = dict(twitchrules.rule_for(w, "raid", low=50))
+    rows.edit(key, "Raid")
+    assert rows.dialog.voice.isChecked() and not rows.dialog.on.isChecked()
+    rows.dialog.btn_save.click()                           # nothing touched: nothing changed
+    assert twitchrules.rule_for(w, "raid", low=50) == {
+        k: v for k, v in before.items() if v != ""}
+    rows.edit(key, "Raid")
+    rows.dialog.voice.setChecked(False)
+    rows.dialog.on.setChecked(True)
+    rows.dialog.btn_save.click()
+    assert twitchrules.rule_for(w, "raid", low=50) == {"min": 50.0, "say": "Hi"}
+
+
+def test_the_chat_rules_dialog(card, window):
+    w = window
+    streamapi.set_chat_rules(w, {"cooldown": "2.5", "prefix": "?", "reply_list": "Mine: {list}"})
+    card.btn_rules.click()
+    dlg = card.chat_dialog
+    dlg.btn_save.click()
+    assert w.cfg.api_stream["chat"] == {"cooldown": 2.5, "prefix": "?",
+                                        "reply_list": "Mine: {list}"}   # nothing touched
+    card.btn_rules.click()
+    dlg = card.chat_dialog
+    dlg.roles["say"].setCurrentIndex(dlg.roles["say"].findData("subs"))
+    dlg.roles["tts"].setCurrentIndex(dlg.roles["tts"].findData("mods"))
+    dlg.each.setValue(60)
+    dlg.category.setCurrentIndex(dlg.category.findData("Memes"))
+    dlg.blocked.setText("Bad, worse thing ,")
+    dlg.btn_save.click()
+    rules = streamapi.chat_rules(w)
+    assert (rules["say"], rules["tts"], rules["user_cooldown"], rules["cooldown"]) == (
+        "subs", "mods", 60, 2.5)
+    assert rules["category"] == "Memes" and rules["blocked"] == ["bad", "worse thing"]
+    assert rules["prefix"] == "?" and rules["reply_list"] == "Mine: {list}"
+    # chat's category deleted since: shown as such, and it doesn't stop a save
+    w.cfg.categories = ["Music"]
+    card.btn_rules.click()
+    dlg = card.chat_dialog
+    assert "not found" in dlg.category.currentText()
+    dlg.all.setValue(9)
+    dlg.btn_save.click()
+    assert streamapi.chat_rules(w)["cooldown"] == 9
+
+
+def test_signed_in_before_hype_trains_goes_on_and_can_reconnect(qapp, window, monkeypatch):
+    """The sign-in people have doesn't allow hype trains: nothing breaks, the row offers to
+    connect again, and the new sign-in replaces the old one's socket."""
+    from soundboard.features.settings import twitchcard
+    w = window
+    monkeypatch.setattr(twitchcard.QDesktopServices, "openUrl", lambda url: True)
+    t = Link(w, monkeypatch)
+    t.scopes = tuple(s for s in twitch.SCOPES if s != twitch.HYPE_TRAIN)
+    w.cfg.twitch_token, w.cfg.twitch_refresh, w.cfg.twitch_user_id = "old", "ref", "42"
+    w.cfg.twitch_login = "streamer"
+    t.link.apply()
+    assert process_events(qapp, lambda: t.opened)
+    t.welcome()
+    assert process_events(qapp, lambda: t.link.state == twitchlink.ON and t.link.rewards)
+    assert not t.link.hype_trains and not t.link.refused and not t.link.message
+    w.setctl.open_settings("remote")
+    process_events(qapp, lambda: w.setctl._settings_dlg is not None)
+    card = w.setctl._settings_dlg.findChildren(twitchcard.TwitchCard)[0]
+    assert card.pill.text() == "Connected" and "hype_train" not in card.alert_pickers
+    old = t.link._sock
+    t.scopes = twitch.SCOPES
+    card.btn_again.click()
+    assert process_events(qapp, lambda: card.signing_in)
+    assert card.signin.isVisibleTo(card.card) and not card.on.isVisibleTo(card.card)
+    assert process_events(qapp, lambda: len(t.opened) == 2)
+    assert ("drop", old) in t.calls and w.cfg.twitch_token == "tok"
+    t.welcome("sess-2")
+    assert process_events(qapp, lambda: t.link.state == twitchlink.ON)
+    assert twitch.HYPE_TRAIN in t.asked_scopes and "hype_train" in card.alert_pickers
+
+
+def test_hype_trains_are_only_asked_for_when_the_sign_in_allows_them(fake):
+    old = frozenset(s for s in twitch.SCOPES if s != twitch.HYPE_TRAIN)
+    assert twitch.subscribe("tok", "42", "s", old) == []
+    asked_for = [json.loads(c[2]) for c in fake.calls]
+    assert "channel.hype_train.begin" not in [b["type"] for b in asked_for]
+    fake.calls.clear()
+    twitch.subscribe("tok", "42", "s", frozenset(twitch.SCOPES))
+    hype = next(b for b in (json.loads(c[2]) for c in fake.calls)
+                if b["type"] == "channel.hype_train.begin")
+    assert hype["version"] == "2" and hype["condition"] == {"broadcaster_user_id": "42"}
