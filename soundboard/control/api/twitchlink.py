@@ -78,6 +78,8 @@ class TwitchLink(QObject):
         self._next = None               # the one Twitch moved us to (session_reconnect)
         self._tries = 0
         self._seen: collections.OrderedDict = collections.OrderedDict()
+        self.scopes: frozenset[str] | None = None   # what the sign-in allows (None: not known)
+        self._signin = 0                # bumped by each sign-in: an older one's refresh is dropped
         self.reply_problem = ""         # why the last chat reply wasn't posted
         self._own: collections.OrderedDict = collections.OrderedDict()   # our replies' ids
         self._sending: list[str] = []   # replies on their way, their ids not known yet
@@ -109,6 +111,12 @@ class TwitchLink(QObject):
     def connected(self) -> bool:
         """Signed in (whether or not the socket is up right now)."""
         return bool(self.mw.cfg.twitch_token)
+
+    @property
+    def hype_trains(self) -> bool:
+        """False: signed in before Onion Board asked for hype trains. Connecting again
+        (login()) adds them; everything else goes on working."""
+        return self.scopes is None or twitch.HYPE_TRAIN in self.scopes
 
     def _run(self, work: Callable[[], object], then: Callable[[object], None]) -> None:
         """work() on the Twitch thread, then(result) back here (an exception is the result)."""
@@ -143,7 +151,7 @@ class TwitchLink(QObject):
     def _with_token(self, call: Callable[[str], object]):
         """(Twitch thread.) Its jobs run one at a time and each reads the tokens when it
         starts, so there's never a second refresh with one that was used already."""
-        cfg = self.mw.cfg
+        cfg, signin = self.mw.cfg, self._signin
         # the ones not saved yet first: _keep_tokens saves them before it clears this
         now = self._rotated or twitch.Tokens(cfg.twitch_token, cfg.twitch_refresh)
         if not now.access:
@@ -161,8 +169,9 @@ class TwitchLink(QObject):
             if e.status in (400, 401):
                 raise twitch.SignedOut(str(e), e.status) from None
             raise
-        self._rotated = new
-        self._refreshed.emit(new)
+        if signin == self._signin:   # (not if they connected again meanwhile)
+            self._rotated = new
+            self._refreshed.emit(new)
         return call(new.access)
 
     def _on_refreshed(self, tokens):
@@ -243,6 +252,8 @@ class TwitchLink(QObject):
             self.login_done.emit(False, _("Couldn't reach Twitch: {error}", error=str(out)))
             return
         tokens, who = out
+        self.stop()   # connected again: the socket of the sign-in before goes
+        self._signin += 1
         cfg = self.mw.cfg
         cfg.twitch_token, cfg.twitch_refresh = tokens.access, tokens.refresh
         self._rotated = None
@@ -261,6 +272,8 @@ class TwitchLink(QObject):
         cfg.twitch_share = False
         self._rotated = None
         self.rewards, self.refused, self.reply_problem = [], [], ""
+        self.scopes = None
+        self._signin += 1
         # once config.json is written without them (a save rotates the one before into
         # config.json.1): the older copies too, off the UI thread
         self.mw._save_now(lambda _ok: self._worker.run(
@@ -310,6 +323,11 @@ class TwitchLink(QObject):
         if isinstance(out, Exception):
             self._later(_("Couldn't reach Twitch: {error}", error=str(out)))
             return
+        given = _d(out).get("scopes")
+        scopes = frozenset(map(str, given)) if isinstance(given, list) else None
+        if scopes != self.scopes:
+            self.scopes = scopes
+            self.changed.emit()
         self._hourly.start()
         self._fetch_rewards()
         self._open(twitch.EVENTSUB_WS)
@@ -459,7 +477,7 @@ class TwitchLink(QObject):
         self._alive.start(int((self._keepalive_s + KEEPALIVE_GRACE_S) * 1000))
 
     def _subscribe(self, session_id: str):
-        uid = self.mw.cfg.twitch_user_id
+        uid, scopes = self.mw.cfg.twitch_user_id, self.scopes
 
         def done(out):
             if isinstance(out, Exception):
@@ -468,7 +486,8 @@ class TwitchLink(QObject):
             self.refused = out
             self._tries = 0
             self._set(ON)
-        self._signed_in_call(lambda token: twitch.subscribe(token, uid, session_id), done)
+        self._signed_in_call(lambda token: twitch.subscribe(token, uid, session_id, scopes),
+                             done)
 
     def handle(self, payload: dict, meta: dict | None = None) -> tuple[int, object]:
         """One event from Twitch: a chat line to the chat commands (the reply posted back),
