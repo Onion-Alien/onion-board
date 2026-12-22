@@ -322,6 +322,7 @@ class VoiceChain:
         self.pump_meter: Callable[[], tuple[float, float, float]] | None = None
         # ...and why Strong stopped there (deepfilter.error_text's code, 0: it hasn't)
         self.pump_strong_err: Callable[[], int] | None = None
+        critters.use_chain(self)   # (its voice's calls stay in memory before the mic starts)
 
     # ------------------------------------------------------------ UI thread
     def configure(self, spec: dict):
@@ -338,6 +339,10 @@ class VoiceChain:
                 except Exception as ex:  # noqa: BLE001 - it runs without what it fetches
                     log.warning("voice effect %r couldn't get ready: %s", etype, ex)
         self._bump()
+
+    def calls_wanted(self) -> list[str]:
+        """The voicefx.critters kinds the voice it's set to plays (none while it's off)."""
+        return downloads(self._spec.get("effects") or {}) if self.enabled else []
 
     def _bump(self):
         """(Settings thread.) The effects for the current spec made ahead, then the
@@ -859,6 +864,7 @@ class VoiceChain:
         return m
 
 
+from engine.dsp.voicefx import critters  # noqa: E402
 from engine.dsp.voicefx import native  # noqa: E402  (before the built-ins: they use it)
 from engine.dsp.voicefx import builtin  # noqa: E402,F401  (registers the built-ins)
 from engine.dsp.voicefx import layers  # noqa: E402

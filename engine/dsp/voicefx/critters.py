@@ -278,6 +278,7 @@ _failed: dict[str, str] = {}   # kind -> why its last fetch got no calls at all
 _done: dict[str, int] = {}     # kind -> files finished (read or failed) while it fetches
 _lock = threading.Lock()
 _users: weakref.WeakSet = weakref.WeakSet()   # live effects that play calls (use)
+_chains: weakref.WeakSet = weakref.WeakSet()   # the voice chains (use_chain)
 # the calls made longer or shorter: one length a kind (the last one asked for, so a
 # dragged slider never piles copies up): {kind: (length, calls)}
 _stretched: dict[str, tuple[float, tuple[np.ndarray, ...]]] = {}
@@ -310,13 +311,22 @@ def use(effect) -> None:
     _users.add(effect)
 
 
+def use_chain(chain) -> None:
+    """`chain` (a VoiceChain) may have a voice on whose effects aren't made yet: they are
+    at the mic's first block, on the audio thread, which can't read files. release_unused
+    keeps the calls of the voice it's set to (its `calls_wanted`)."""
+    _chains.add(chain)
+
+
 def release_unused() -> int:
-    """Let go of the calls no live effect plays (Release RAM): read again from the cache on
+    """Let go of the calls no voice that's on plays (Release RAM): read again from the cache on
     disk when a voice that plays them is made (its `prepare` fetches them). How many kinds
     were let go."""
     keep: set[str] = set()
     for e in list(_users):
         keep.update(type(e).downloads(e.p))
+    for c in list(_chains):
+        keep.update(c.calls_wanted())
     with _lock:
         drop = [k for k in _calls if k not in keep and k not in _busy and k not in _stretching]
         for k in drop:
