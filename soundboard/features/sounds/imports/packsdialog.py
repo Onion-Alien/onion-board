@@ -42,7 +42,7 @@ from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-CARD_GAP = 12
+CARD_GAP = 16
 SEARCH_MAX_W = 480
 # The page is filled a piece at a time (a pack's card, one sample's tile) with this
 # long a rest between pieces. Built in one go it was ~80 ms of back-to-back Qt work,
@@ -122,7 +122,8 @@ class PacksDialog(QDialog):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(18, 18, 18, 18)
         lay.setSpacing(12)
-        head = QHBoxLayout()
+        self._page = lay
+        self._head = head = QHBoxLayout()
         head.setSpacing(12)
         # back to the board: the way out, first thing on the page (Escape does it too)
         self.btn_done = QPushButton(_("Back to my sounds"))
@@ -135,6 +136,8 @@ class PacksDialog(QDialog):
         head.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
         title = QLabel(_("Free sound packs"))
         title.setObjectName("helptitle")
+        title.setStyleSheet("font-size:17pt; font-weight:800;")
+        title.setWordWrap(True)
         head.addWidget(title, 1, Qt.AlignmentFlag.AlignVCenter)
         self.btn_share = QPushButton(_("Share a pack"))
         self.btn_share.setProperty("quiet", True)
@@ -155,6 +158,7 @@ class PacksDialog(QDialog):
                               QLineEdit.ActionPosition.LeadingPosition)
         self.search.setMaximumWidth(SEARCH_MAX_W)
         self.search.textChanged.connect(lambda _t: self._apply_filter())
+        self.search.setMinimumHeight(36)
         lay.addWidget(self.search)
         self.chips_box = QWidget()
         self.chips = Flow(self.chips_box, gap=8)
@@ -176,7 +180,7 @@ class PacksDialog(QDialog):
         bv.setContentsMargins(0, 0, 0, 0)
         bv.setSpacing(0)
         self.grid_box = QWidget()
-        self.list = CardGrid(self.grid_box, min_w=CARD_MIN_W, gap=CARD_GAP)
+        self.list = CardGrid(self.grid_box, min_w=CARD_MIN_W, gap=CARD_GAP, max_cols=4)
         bv.addWidget(self.grid_box)
         bv.addStretch(1)
         self.scroll_area.setWidget(self.body)
@@ -218,6 +222,19 @@ class PacksDialog(QDialog):
             threading.Thread(target=self._read_list, daemon=True, name="pack-list").start()
         elif fetch_list:
             self._say(net.off_message(packs.FEATURE))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # Keep search on its own row when the navigation needs the space.
+        inline = self.width() >= 1100
+        if inline == (self._head.indexOf(self.search) >= 0):
+            return
+        if inline:
+            self._page.removeWidget(self.search)
+            self._head.insertWidget(self._head.indexOf(self.btn_share), self.search, 2)
+        else:
+            self._head.removeWidget(self.search)
+            self._page.insertWidget(1, self.search)
 
     def _tall(self) -> int:
         screen = fit.screen_of(self.parentWidget() or self)

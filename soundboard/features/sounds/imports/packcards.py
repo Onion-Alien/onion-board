@@ -3,14 +3,16 @@ grid, its Add / Remove button in words, and its Preview (a few of its sounds as 
 from __future__ import annotations
 
 import logging
+from math import sin
 
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QFont, QIcon, QPainter, QPainterPath, QPixmap
+from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.core.userdata import backup
 from soundboard.sounds.boards import packs
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
@@ -23,10 +25,10 @@ log = logging.getLogger(__name__)
 
 PIC = 32          # px: a sample's picture on its button
 SAMPLE_COLS = 3   # sample buttons a row
-ART = 44          # px: a pack's emoji tile on its card (the pack's own view: ART_BIG)
+ART = 64          # px: a pack's emoji tile on its card (the pack's own view: ART_BIG)
 ART_BIG = 64
 PAD_H = 56        # px: a preview's pads
-CARD_MIN_W = 250  # the cards: as many a row as fit at this width
+CARD_MIN_W = 316  # the cards: as many a row as fit at this width
 # what a pack's Add button offers (add_state)
 NEW, RETRY, ADDED = "new", "retry", "added"
 
@@ -286,16 +288,17 @@ class PackCard(HoverCard):
         self.setAccessibleName(pack.name)
         self.setToolTip(plain_tip(_("See what's in {name}", name=pack.name)))
         v = QVBoxLayout(self)
-        v.setContentsMargins(14, 12, 14, 14)
+        v.setContentsMargins(16, 4, 16, 16)
         v.setSpacing(8)
         top = QHBoxLayout()
         top.setSpacing(12)
-        top.addWidget(art_label(pack.emoji, ART), 0, Qt.AlignmentFlag.AlignTop)
         names = QVBoxLayout()
+        names.addStretch(1)
         names.setSpacing(2)
         self.name = QLabel(pack.name)
         self.name.setObjectName("tabcardtitle")
         self.name.setTextFormat(Qt.TextFormat.PlainText)
+        self.name.setWordWrap(True)
         names.addWidget(self.name)
         self.meta = QLabel(meta_line(pack, licence=False))
         self.meta.setObjectName("hint")
@@ -304,15 +307,24 @@ class PackCard(HoverCard):
         names.addWidget(self.meta)
         names.addStretch(1)
         top.addLayout(names, 1)
+        self.art = QLabel()
+        self.art.setFixedSize(ART, ART)
+        self.art.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # Centre the colour glyph optically within the banner.
+        art = emoji_art(pack.emoji, ART, self.devicePixelRatioF())
+        offset = round(6 * art.devicePixelRatio())
+        self.art.setPixmap(art.copy(0, offset, art.width(), art.height()))
+        top.addWidget(self.art)
+        self._phase = sum(map(ord, pack.id))
         v.addLayout(top)
-        self.about = ClampedLabel(pack.description or "")
+        self.about = ClampedLabel(pack.description or "", lines=3)
         v.addWidget(self.about)
         v.addStretch(1)
         foot = QHBoxLayout()   # (its kinds are the chips over the grid: not here too)
         foot.setSpacing(8)
         self.btn_preview = QPushButton(_("Preview"))
         self.btn_preview.setProperty("quiet", True)
-        icons.set_icon(self.btn_preview, "play")
+        icons.set_icon(self.btn_preview, "play", "accent_text")
         self.btn_preview.setToolTip(_("Hear a few of its sounds first (only you hear them)"))
         self.btn_preview.clicked.connect(lambda: self.opened.emit(self))
         self.btn = _add_button(False)   # (a grid of accent buttons shouts: the preview's is)
@@ -322,6 +334,40 @@ class PackCard(HoverCard):
             foot.addWidget(b, 1)
         v.addLayout(foot)
         self.show_idle()
+
+    def paintEvent(self, event):
+        """A decorative waveform behind the artwork, clear of both lines of text."""
+        super().paintEvent(event)
+        if not theme.polished():
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        try:
+            center = self.art.geometry().center()
+            tint = QColor(theme.T["accent"])
+            edge = QColor(theme.T["accent2"])
+            if self._phase % 2:
+                tint, edge = edge, tint
+            wash = QLinearGradient(0, 0, self.width(), 0)
+            tint.setAlpha(24)
+            edge.setAlpha(88 if self.property("hovered") else 62)
+            wash.setColorAt(0, tint)
+            wash.setColorAt(1, edge)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(wash)
+            painter.drawRoundedRect(QRectF(4, 4, self.width() - 8, self.about.y() - 12), 9, 9)
+            start = max(label.x() + label.fontMetrics().horizontalAdvance(label.text())
+                        for label in (self.name, self.meta)) + 12
+            end = self.art.x()
+            start = max(start, end - 150)
+            for i, x in enumerate(range(end, start, -5)):
+                wave = sin(i * 0.31 + self._phase) * sin(i * 1.7)
+                height = 4 + 40 * abs(wave)
+                edge.setAlpha(round(180 * (x - start) / (end - start)))
+                painter.setBrush(edge)
+                painter.drawRoundedRect(QRectF(x, center.y() - height / 2, 3, height), 1.5, 1.5)
+        finally:
+            painter.end()
 
     def show_idle(self):
         state, came, total = show_add(self.btn, self.pack, short=True)

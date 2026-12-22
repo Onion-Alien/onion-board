@@ -1810,6 +1810,24 @@ def test_the_pack_cards_keep_clear_of_the_scroll_bar(qapp):
         dlg.close()
 
 
+def test_pack_search_survives_resizing_the_gallery(qapp):
+    dlg = packsdialog.PacksDialog(lambda p: None, fetch_list=False)
+    try:
+        dlg.show()
+        assert process_events(qapp, lambda: len(dlg.cards) == 11, 5)
+        dlg.search.setText("gaming")
+        for width in (1500, 600, 1100, 780):
+            dlg.resize(width, 680)
+            qapp.processEvents()
+            assert dlg.search.isVisible() and dlg.search.text() == "gaming"
+            assert not dlg.btn_done.geometry().intersects(dlg.search.geometry())
+            shown = [c for c in dlg.cards if c.isVisible()]
+            assert any(c.pack.id == "gaming" for c in shown)
+            assert all(c.geometry().right() < dlg.scroll_area.viewport().width() for c in shown)
+    finally:
+        dlg.close()
+
+
 def test_a_cards_buttons_split_its_row_evenly(qapp):
     dlg = packsdialog.PacksDialog(lambda p: None, fetch_list=False)
     try:
