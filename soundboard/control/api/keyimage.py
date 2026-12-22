@@ -169,6 +169,8 @@ def _card(meta: SoundMeta, lit: bool, size: int,
     from soundboard.ui.kit.controls.hotkeypick import pretty_key
 
     class KeyPad(widgets.Pad):
+        below: float = 0.0   # where the name ends
+
         def devicePixelRatioF(self):   # its picture is fitted at the key's pixels, not
             return size / CARD         # the screen's: scaled up after, it was blocky
 
@@ -211,7 +213,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
             return f, right, badge
 
     pad = KeyPad(meta, CARD)
-    pad.shown, pad.below = meta.name, 0.0
+    pad.shown = meta.name
     radius = padkit.PAD_RADIUS   # pad.py draws with it (widgets only has a copy)
     try:
         pad.setFixedSize(CARD + 2 * EDGE, CARD + 2 * EDGE)
