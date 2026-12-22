@@ -579,3 +579,47 @@ def test_exclusive_fullscreen_is_told_from_the_shells_answer(monkeypatch):
     for hr, value, want in ((0, 3, True), (0, 5, False), (1, 3, False)):
         monkeypatch.setattr(winkeys.ctypes, "windll", answer(hr, value))
         assert winkeys.exclusive_fullscreen() is want
+
+
+def _red_picture(tmp_path):
+    from PySide6.QtGui import QImage, QColor
+    img = QImage(64, 64, QImage.Format.Format_RGB32)
+    img.fill(QColor("#ff0000"))
+    path = str(tmp_path / "red.png")
+    assert img.save(path)
+    return path
+
+
+def test_a_tile_shows_its_sounds_picture_and_the_name_stays_on_it(make, tmp_path):
+    ov = make()
+    ov.host.cfg.sounds[0].image = _red_picture(tmp_path)
+    ov.open()
+    w = ov.window
+    shot = w.grab().toImage()
+    k = w._k() * shot.devicePixelRatio()
+    with_pic, plain = w._tile_rect(0), w._tile_rect(1)
+    # the bottom right of a tile: neither the key badge nor the name is there
+    at = lambda r: shot.pixelColor(round((r.right() - 6) * k), round((r.bottom() - 6) * k))
+    red = at(with_pic)
+    assert red.red() > 40 and red.red() > 2 * red.green() and red.red() > 2 * red.blue()
+    other = at(plain)
+    assert not (other.red() > 2 * other.green() and other.red() > 40)   # no picture there
+
+
+def test_a_picture_that_comes_in_later_is_drawn(make, tmp_path, monkeypatch):
+    from soundboard.sounds.boards import thumbs
+    path = _red_picture(tmp_path)
+    ov = make()
+    ov.host.cfg.sounds[0].image = path
+    ov.open()
+    w = ov.window
+    is_in = [False]   # still being read
+    real_ready, real_fitted = thumbs.ready, thumbs.fitted
+    monkeypatch.setattr(thumbs, "ready", lambda p: is_in[0] and real_ready(p))
+    monkeypatch.setattr(thumbs, "fitted", lambda *a, **kw: real_fitted(*a, **kw)
+                        if is_in[0] else None)
+    w.grab()
+    before = w._cache_key
+    is_in[0] = True   # it's in now
+    thumbs.pixmap(path)
+    assert w._static_key() != before   # so the cached layers are drawn again, with it
