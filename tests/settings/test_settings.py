@@ -1723,12 +1723,12 @@ def test_remote_page_gets_the_stream_deck_plugin_and_turns_remote_control_on(
         assert on.isVisibleTo(card) and "once remote control is on" in _labels(card)
         # a port another program has: the card says so too
         window.cfg.api_enabled = True
-        monkeypatch.setattr(type(window.remote), "running", property(lambda s: False))
-        window.remote.error = "port 47800 is in use"
-        d.addons._deck_refresh()
-        assert "port 47800 is in use" in _labels(card)
+        with monkeypatch.context() as m:
+            m.setattr(type(window.remote), "running", property(lambda s: False))
+            window.remote.error = "port 47800 is in use"
+            d.addons._deck_refresh()
+            assert "port 47800 is in use" in _labels(card)
     finally:
-        monkeypatch.undo()
         d.close()
         window.cfg.api_enabled = False
         window.remctl.apply_remote()
