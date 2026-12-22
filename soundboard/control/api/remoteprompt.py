@@ -2,10 +2,15 @@
 up a Stream Deck, Streamer.bot, Touch Portal… (`remote` re-exports it)."""
 from __future__ import annotations
 
+from soundboard.core.upkeep.updates import REPO
+
 
 # --------------------------------------------------------------------------- AI setup prompt
 
 KEY_PLACEHOLDER = "YOUR-KEY"
+# tools/build.ps1 packs addons/streamdeck/ into this, and every release carries it (DEVELOPING.md)
+STREAM_DECK_PLUGIN = (f"https://github.com/{REPO}/releases/latest/download/"
+                      "com.onionalien.onionboard.streamDeckPlugin")
 PROMPT_SOUNDS = 120     # a big library: list this many names, the AI can ask for the rest
 
 
@@ -40,6 +45,13 @@ def setup_prompt(cfg, port: int, token: str = "", voices: list[str] | None = Non
                    "- Voice changer: the Voice tab is switched off in Settings → Tabs, so "
                    "/api/voice, /api/voices and /api/say answer 409 until it's back on")
     thanks = quote("Thanks {user} for {amount}!")
+    # a viewer's own words go last, URL-encoded: a role after them is never believed
+    chat = (f"{base}/api/chat?mod=0&sub=0&vip=0&broadcaster=0&token={key}"
+            "&user=NAME&message=MESSAGE")
+    bot_chat = (f"{base}/api/chat?mod=%isModerator%&sub=%isSubscriber%&vip=%isVip%"
+                f"&token={key}&user=%user%&message=%rawInputUrlEncoded%")
+    tiktok = (f"{base}/api/event?type=gift&token={key}"
+              "&user={nickname}&reward={giftname}&count={repeatcount}")
     endpoints = "\n".join(f"- /api/{a} — {d}" for a, d in ENDPOINTS.items())
     key_note = ("" if token else
                 f"\nMy key isn't in this message: write {KEY_PLACEHOLDER} wherever it goes "
@@ -54,13 +66,29 @@ pad…) and what I want the buttons / triggers to do, then give me exact click-b
 steps for each one, with the full URLs ready to copy. If I'm not sure what I want, \
 suggest a few ideas from the list below.
 
+TWO THINGS NEED NO LINKS AT ALL: suggest them first
+- Elgato Stream Deck: Onion Board has its own free plugin. I download \
+{STREAM_DECK_PLUGIN} and double-click it, and Stream Deck installs it. Its keys (Play \
+sound, Stop all sounds, Random sound, Switch, Voice changer, Say, Radio…) are picked from \
+lists and light up while they're on; it finds the port and key by itself once "Enable \
+remote control" is on in Settings → Remote.
+- Twitch: Onion Board connects to Twitch by itself, with no bot. Settings → Remote → \
+Connect Twitch, then I pick what each channel point reward, follow, sub, gift sub, cheer \
+and raid plays, and tick chat commands (!sound, !random, !sounds). A bot is only needed for \
+YouTube, Kick, TikTok, donations, or something Connect Twitch can't do. Don't set up both \
+for the same alerts or chat: everything would play twice.
+
 WHAT ONION BOARD CAN DO FROM A BUTTON
 - Sounds: play one, a random one (from a category), the last one again, queue one up \
-after the one playing, or play a whole category in a row; stop one or all; pause.
+after the one playing, or play a whole category in a row; skip to the next one; stop one \
+or all; pause; repeat.
 - Live speed, pitch and effects (bass, echo, reverb, muffle, crunch…) on every sound.
 - A panic button: the Live / Muted switch (Muted: nobody hears my sounds; my plain \
 mic still goes out unless the voice changer is on or Send my mic is off).
-- The voice changer: on / off, or straight to a named voice (Chipmunk, Robot…).
+- The voice changer: on / off, or straight to a named voice (Chipmunk, Robot…); an AI \
+voice, if I have that add-on; or every voice off and back on at once.
+- My mic: on / off, Clean mic (noise removal) on / off, and its volume. My headphones: \
+their volume, and whether I hear my own sounds.
 - Text to speech: a typed line spoken for others in the computer voice (through the \
 voice changer if it's on).
 - "Hear what they hear": I hear my own mic the way others do, to check my voice.
@@ -124,32 +152,42 @@ EXAMPLES
 lists the knobs and presets)
 - Sound mode for a game: {base}/api/mode?simple=game&token={key}
 - Radio on / off: {base}/api/radio?on=toggle&token={key}
+- Clean mic on / off (off while I play an instrument): \
+{base}/api/clean_mic?on=toggle&token={key}
+- Every voice off, and back on: {base}/api/all_voices?on=toggle&token={key}
+- My headphones 10 % quieter: {base}/api/headphones_volume?step=down&token={key}
 - Chat commands (a bot sends every chat line): \
-{base}/api/chat?user=NAME&message=MESSAGE&mod=0&sub=0&token={key} — post the answer's \
-"reply" back in chat when it isn't empty
+{chat} \
+(keep this order: message= last and URL-encoded. A mod=, sub=, vip= or broadcaster= after it \
+is ignored, because a viewer could have typed it) — post the answer's "reply" back in chat \
+when it isn't empty
 - Let subs use !say, with a 60-second cooldown per viewer: \
 {base}/api/chat_rules?say=subs&user_cooldown=60&token={key}
 - Set what a donation does: \
 {base}/api/alerts?type=donation&sound={quote(example)}&say={thanks}&token={key} \
 (&min=10: only from 10 up)
-- Send an alert: {base}/api/event?type=follow&user=NAME&token={key} (&test=1 to try one)
+- Send an alert: {base}/api/event?type=follow&token={key}&user=NAME (add test=1 to try \
+one). Anything a viewer typed (user=, message=) goes last here too, URL-encoded
 - A channel-point reward that changes my voice for 30 s: \
 {base}/api/voice?name={quote(voice)}&seconds=30&token={key}
 
 WHERE EACH TOOL SENDS A REQUEST (as far as I know — correct me if a tool has changed)
-- Elgato Stream Deck app: System → Website action, paste the URL, tick "GET request in \
-background" so no browser opens. (Or a free "API Request" plugin from the Marketplace.)
-- Streamer.bot: an Action with the sub-action Core → Network → Fetch URL; triggers such \
-as Twitch → Channel Reward → Reward Redemption, chat commands, cheers / bits, raids, \
-follows. Fetch URL runs in the background. Its variables go in the URL too (URL-encode \
+- Elgato Stream Deck: the Onion Board plugin above. Only if I can't install it: the \
+System → Website action, paste the URL, tick "GET request in background" so no browser opens.
+- Streamer.bot (YouTube, Kick, or more than Connect Twitch does): an Action with the \
+sub-action Core → Network → Fetch URL; triggers such as Twitch → Channel Reward → Reward \
+Redemption, chat commands, cheers / bits, raids, follows. Fetch URL runs in the background. \
+Its variables go in the URL too (URL-encode \
 anything a viewer typed), e.g. a !say command or a "say something" reward. For chat \
-commands: a Twitch → Chat Message trigger whose Fetch URL calls /api/chat with \
-user=%user%&message=%rawInput% and the isModerator / isSubscriber / isVip flags; for \
-alerts, each event's trigger calls /api/event?type=… with its %user% / %bits% / \
-%amount% / %message% variables.
+commands: a Chat Message trigger whose Fetch URL calls \
+{bot_chat} \
+(what a viewer typed is %rawInputUrlEncoded%, never the plain raw input: an & or a # in it \
+would break the link); for alerts, each event's trigger calls /api/event?type=… with its \
+%user% / %bits% / %amount% variables, the viewer's words last.
 - Firebot: an "HTTP Request" effect (GET or POST) on its events and commands.
-- TikFinity (TikTok LIVE): Actions → "Call webhook" pointed at /api/event with \
-type=gift&user={{nickname}}&reward={{giftname}}&count={{repeatcount}}, or a sound per gift.
+- TikFinity (TikTok LIVE): Actions → "Call webhook" pointed at \
+{tiktok} \
+(or a sound per gift).
 - StreamElements / Streamlabs / Ko-fi send their alerts to the internet, not to this \
 PC: let Streamer.bot or Firebot receive them and pass them on to /api/event.
 - Touch Portal: the "HTTP Get" action (or a web-request plugin).

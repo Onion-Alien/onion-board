@@ -11,7 +11,8 @@ from soundboard.control.api.remoteparams import (BAD_ON, find_category, find_sou
 from soundboard.control.api.remotetabs import (APP_ACTIONS, LIVE_ACTIONS, RADIO_ACTIONS,
                                                VOICE_ACTIONS, dispatch_apps, dispatch_live,
                                                dispatch_mode, dispatch_radio, dispatch_setups,
-                                               dispatch_voice, live_state, mode_state, radio_state,
+                                               dispatch_voice, ai_state, live_state, mode_state,
+                                               radio_state,
                                                set_mic_gate)
 
 if TYPE_CHECKING:
@@ -69,6 +70,10 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
                      "hotkeys": bool(mw.hkctl.hotkeys_on),
                      "keys": keyimage.controls_look(cfg.theme, cfg.language),
                      "mic_gate": bool(cfg.mic_gate),
+                     "clean_mic": mw.clean_mic.is_on(),
+                     "hear_sounds": bool(cfg.monitor_sounds),
+                     "repeat": mw.playctl.repeat,
+                     **ai_state(mw),
                      "alerts_on": streamapi.alerts_on(mw),
                      "chat_on": bool(streamapi.chat_rules(mw).get("on", True)),
                      **queue_state(mw),
@@ -78,6 +83,8 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
                                         if paused and sid in mw.pads]}
                         if params.get("pads") == "1" else {}),
                      "volume": mw.vol_sound.spin.value(),
+                     "mic_volume": mw.vol_mic.spin.value(),
+                     "headphones_volume": mw.vol_mon.spin.value(),
                      **live_state(mw), **mode_state(mw, full=False),
                      "radio": radio_state(mw)}
     if action == "sounds":
@@ -172,8 +179,22 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
     if action == "volume":
         err = set_volume(mw.vol_sound.spin, params)   # -> set_option("sound_vol")
         return err or (200, {"volume": mw.vol_sound.spin.value()})
+    if action in ("mic_volume", "headphones_volume"):
+        spin = (mw.vol_mic if action == "mic_volume" else mw.vol_mon).spin
+        return set_volume(spin, params) or (200, {action: spin.value()})
     if action == "queue":
         return dispatch_queue(mw, params)
+    if action == "skip":
+        if not (mw.playctl._queue or mw.linkbar.up_next() or mw.current in playing):
+            return 404, {"error": "nothing is playing or waiting"}
+        mw.playctl.skip_next()
+        return 200, {"skipped": True, **queue_state(mw)}
+    if action == "repeat":
+        on = on_value(params, mw.playctl.repeat)
+        if on is None:
+            return 400, BAD_ON
+        mw.playctl.set_repeat(on)
+        return 200, {"repeat": mw.playctl.repeat}
     if action in VOICE_ACTIONS:
         return dispatch_voice(mw, action, params)
     if action in LIVE_ACTIONS:
@@ -218,6 +239,20 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
             return 400, BAD_ON
         mw.btn_check.setChecked(on)   # -> on_mic_check
         return 200, {"hear": bool(mw.engine.mic_check)}
+    if action == "hear_sounds":
+        on = on_value(params, bool(cfg.monitor_sounds))
+        if on is None:
+            return 400, BAD_ON
+        mw.chk_monitor.setChecked(on)   # -> set_option("monitor_sounds")
+        return 200, {"hear_sounds": bool(cfg.monitor_sounds)}
+    if action == "clean_mic":
+        if not mw.clean_mic.ok:
+            return 409, {"error": "Clean mic isn't in this copy of Onion Board"}
+        on = on_value(params, mw.clean_mic.is_on())
+        if on is None:
+            return 400, BAD_ON
+        mw.clean_mic.set_on(on)   # (as its hotkey: no question asked)
+        return 200, {"clean_mic": mw.clean_mic.is_on()}
     if action == "replay":
         from engine.playback.engine import SR
         if len(mw.replay.clip()) < int(0.2 * SR):

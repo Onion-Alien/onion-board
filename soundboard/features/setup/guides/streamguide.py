@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QHBoxLayout, QL
                                QPushButton)
 
 from soundboard.control.api import remote
+from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
@@ -21,12 +22,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.features.setup.wizard.wizardkit import (
     GUIDE_W, actions, aligned, framed, indent, rich,
                                            scrolled_steps)
-from soundboard.core.upkeep.updates import REPO
 from soundboard.i18n import _
-
-# tools/build.ps1 packs addons/streamdeck/ into this, and every release carries it (DEVELOPING.md)
-STREAM_DECK_PLUGIN = (f"https://github.com/{REPO}/releases/latest/download/"
-                      "com.onionalien.onionboard.streamDeckPlugin")
 
 
 def link(cfg, action: str, query: str = "") -> str:

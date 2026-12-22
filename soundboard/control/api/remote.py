@@ -30,12 +30,19 @@ Every endpoint takes GET or POST and answers JSON (ENDPOINTS below is the list;
     /api/queue?name=… / ?category=…[&shuffle=1] / ?clear=1
                                  play a sound after the ones playing now, or a whole
                                  category one after another; alone: what's up next
+    /api/skip                    the player's ⏭: the next sound in Up next, now
+    /api/repeat[?on=1|0|toggle]  the player's Repeat: the song playing loops
     /api/category?name=… / ?step=next|prev   show a category (name= blank: All)
     /api/volume?set=0-1000 / ?step=up|down   the sounds' volume (100: normal)
+    /api/mic_volume, /api/headphones_volume   the same for My mic / My headphones
+    /api/hear_sounds[?on=1|0|toggle]   whether you hear your own sounds
+    /api/clean_mic[?on=1|0|toggle]     Clean mic: noise taken out of your mic
     /api/live, /api/voice, /api/mic [?on=1|0|toggle]
                                  the Live / Muted switch, the voice changer, "others
                                  hear my mic" (no on=: toggle)
     /api/voice?name=Robot / ?random=1   pick a voice (and turn the voice changer on)
+    /api/all_voices[?on=1|0|toggle]   every voice off (remembered) / back on
+    /api/ai_voice[?name=…|?on=1|0|toggle]   an AI voice (the AI voices add-on)
     /api/voices                  the voice changer's voices, and which one is on
     /api/say?text=… / ?clipboard=1 / ?again=1 / ?stop=1
                                  speak a typed line in the computer voice (a POST's
@@ -184,7 +191,9 @@ ENDPOINTS = {
               "queued, the category showing, live / "
               "voice (and which voice) / voices_on (what's changing your mic: fx, ai, lang) / "
               "setup_ok (false: others can't hear your sounds yet) / mic / hear / hotkeys / "
-              "mic_gate / alerts_on / chat_on / volume, the live speed and effects, the "
+              "mic_gate / clean_mic / hear_sounds / repeat / alerts_on / chat_on / volume / "
+              "mic_volume / headphones_volume, ai_voice (the one on, or blank), the live "
+              "speed and effects, the "
               "sound mode, the radio",
     "sounds": "every sound: [{id, name, hotkey, categories, color, playing, volume (%), "
               "loop, press (what pressing does), plays, duration (s), effects, look (changes "
@@ -212,9 +221,20 @@ ENDPOINTS = {
              "?category=Chill plays every sound in it one after another (&shuffle=1: "
              "in a random order); ?clear=1 empties the queue; alone: what's up next. "
              "?edit=play/up/down/remove with index, id and revision edits one entry",
+    "skip": "the player's next button: the next sound in Up next starts now (with nothing "
+            "waiting, the one playing stops)",
+    "repeat": "the player's Repeat: the song playing starts again each time it ends, and so "
+              "does each one after it: ?on=1 / 0 / toggle",
     "category": "show a category: ?name=Memes (name= blank: All) or ?step=next / prev",
     "volume": "the sounds' volume in %: ?set=0-1000 (100: normal) or ?step=up / down "
           "(10 % a step)",
+    "mic_volume": "how loud your mic is for others, in %: ?set=0-1000 (100: normal) or "
+                  "?step=up / down (10 % a step)",
+    "headphones_volume": "how loud you hear everything yourself, in %: ?set=0-1000 (100: "
+                         "normal) or ?step=up / down (10 % a step)",
+    "hear_sounds": "whether you hear your own sounds (others still do): ?on=1 / 0 / toggle",
+    "clean_mic": "Clean mic, which takes background noise out of your mic (off while you "
+                 "play an instrument or sing): ?on=1 / 0 / toggle",
     "live": "the Live / Muted switch (Muted: others hear none of your sounds; your plain "
             "mic still goes out unless a voice changer is on or Send my mic is off): "
             "?on=1 / 0 / toggle",
@@ -222,6 +242,11 @@ ENDPOINTS = {
              "voice and turns the changer on (/api/voices lists them); ?random=1 a random "
              "one (never the one on); &seconds=30 with name= or random=: only for that "
              "long, then back to what was on",
+    "all_voices": "every voice off at once (the voice changer, an AI voice, a language), and "
+                  "the same ones back on: ?on=1 / 0 / toggle",
+    "ai_voice": "an AI voice, if the AI voices add-on is in: ?name=… picks one and turns it "
+                "on, ?on=1 / 0 / toggle the one picked last; alone: the voices there are and "
+                "which one is on",
     "voices": "the voice changer's voices (the built-in ones and your saved ones), and "
               "which one is on",
     "say": "speak a typed line for others to hear, in the Voice tab's computer voice "
@@ -266,8 +291,10 @@ ENDPOINTS = {
                "?on=1 / 0 / toggle",
     "mic_gate": "mute my mic while a sound plays (others hear only the sound): "
                 "?on=1 / 0 / toggle",
-    "chat": "one chat line from a bot: ?user=…&message=… (&mod=1 / &sub=1 / &vip=1 / "
-            "&broadcaster=1, or &badges= as Twitch sends them). Lines starting with ! are "
+    "chat": "one chat line from a bot: ?mod=0&sub=0&vip=0&broadcaster=0&user=…&message=… "
+            "(or badges= as Twitch sends them), in this order: message= last and URL-encoded, "
+            "because a role after it is ignored (a viewer could have typed it). "
+            "Lines starting with ! are "
             "commands: !sound <name>, !sounds, !random [category], !say <text>, "
             "!voice <name>, !stop; anything else is read out when tts is on. Answers "
             "handled, why not (reason, wait) and reply: a line to post back in chat",
@@ -281,7 +308,9 @@ ENDPOINTS = {
              "donation / redeem / gift / like / share / hype_train (or a name of your own) "
              "&user= &amount= &message= &reward= &currency= &id= (one id plays once). Does "
              "what /api/alerts set for the type, or &sound= / &category= / &say= / &voice= "
-             "(&voice_seconds=) given here; &test=1 fills in a test viewer (a follow "
+             "(&voice_seconds=) given here, before "
+             "user= and message= (after them they're ignored); "
+             "&test=1 fills in a test viewer (a follow "
              "without type=). A POST may send Twitch EventSub, StreamElements, Streamlabs or "
              "Ko-fi JSON as it is",
     "alerts": "what each alert does: ?type=donation&sound=Airhorn (or &category=Chill, "
@@ -299,12 +328,14 @@ ACTIONS = tuple(ENDPOINTS)
 # (without, they read what's on now). An action in neither only reads, and isn't counted
 _PRESSED = {"play": "pads", "stop": "pads", "stop_sounds": "pads", "pause": "pads",
             "random": "pads", "last": "pads", "seek": "pads", "queue": "queue",
-            "replay": "replay", "reset": "sound", "say": "voice",
+            "skip": "pads", "replay": "replay", "reset": "sound", "say": "voice",
             "radio": "radio", "radio_random": "radio", "radio_star": "radio",
             "app": "apps", "setup": "setups"}
 _SET = {"category": "pads", "volume": "pads", "live": "pads", "speed": "sound", "pitch": "sound",
         "effects": "sound", "mode": "sound", "voice": "voice", "mic": "voice", "hear": "voice",
-        "mic_gate": "voice", "radio_live": "radio", "radio_hear": "radio",
+        "mic_gate": "voice", "clean_mic": "voice", "mic_volume": "voice",
+        "all_voices": "voice", "ai_voice": "voice", "repeat": "pads", "hear_sounds": "pads",
+        "headphones_volume": "pads", "radio_live": "radio", "radio_hear": "radio",
         "radio_volume": "radio", "hotkeys": "hotkeys"}
 
 
@@ -912,11 +943,14 @@ from soundboard.control.api.remotedispatch import (RING, dispatch, dispatch_queu
                                                    pad_of, queue_state)
 from soundboard.control.api.remoteparams import (BAD_ON, find_category, find_sound, no_sound,  # noqa: E402,F401
                                                  number, on_value, set_volume)
-from soundboard.control.api.remoteprompt import KEY_PLACEHOLDER, PROMPT_SOUNDS, setup_prompt  # noqa: E402,F401
-from soundboard.control.api.remotetabs import (APP_ACTIONS, APPS_OFF, LIVE_ACTIONS, RADIO_ACTIONS,  # noqa: E402,F401
+from soundboard.control.api.remoteprompt import (KEY_PLACEHOLDER, PROMPT_SOUNDS,  # noqa: E402,F401
+                                                 STREAM_DECK_PLUGIN, setup_prompt)
+from soundboard.control.api.remotetabs import (AI_OFF, APP_ACTIONS, APPS_OFF, LIVE_ACTIONS,  # noqa: E402,F401
+                                               RADIO_ACTIONS,
                                                RADIO_LISTS, RADIO_OFF, SAY_MAX, SETUP_TABS,
                                                STATIONS_MAX, VOICE_ACTIONS, VOICE_OFF, _apps_tab,
-                                               _radio_tab, _voice_tab, app_dict, dispatch_apps,
+                                               _radio_tab, _voice_tab, ai_state, app_dict,
+                                               dispatch_apps,
                                                dispatch_live, dispatch_mode, dispatch_radio,
                                                dispatch_setups, dispatch_voice, live_state,
                                                mode_state, radio_state, set_mic_gate, setups_state,

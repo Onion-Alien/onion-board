@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 # --------------------------------------------------------------------------- the Voice tab
 
-VOICE_ACTIONS = ("voice", "voices", "say")
+VOICE_ACTIONS = ("voice", "voices", "say", "all_voices", "ai_voice")
 SAY_MAX = 2000          # characters in one ?text= (or a request's body)
 
 
@@ -47,11 +47,60 @@ def voice_state(mw: MainWindow) -> dict:
     return {"voice": fx.btn_power.isChecked(), "voice_name": fx.preset}
 
 
+def ai_state(mw: MainWindow) -> dict:
+    """The AI voice on now ("" none). Reads what's there: never builds the Voice tab."""
+    ai = getattr(mw.voice, "ai", None)
+    now = ai.current_voice() if ai is not None and ai.is_on() else ""
+    return {"ai_voice": next((str(v.get("name") or now) for v in ai.voices
+                              if v["id"] == now), now) if ai is not None and now else ""}
+
+
+def dispatch_ai_voice(mw: MainWindow, params: dict) -> tuple[int, object]:
+    """An AI voice, as its own hotkey turns it on."""
+    ai = _voice_tab(mw).ai
+    names = [str(v.get("name") or v["id"]) for v in ai.voices]
+    if not params:
+        return 200, {**ai_state(mw), "voices": names if ai.ready() else []}
+    on: bool | None = True
+    if "name" not in params:
+        on = on_value(params, ai.is_on())
+        if on is None:
+            return 400, BAD_ON
+    if not on:
+        ai.stop()
+        return 200, ai_state(mw)
+    if not ai.ready():
+        return 409, AI_OFF
+    vid = ai.current_voice()
+    if "name" in params:
+        want = params["name"].strip().casefold()
+        vid = next((v["id"] for v, n in zip(ai.voices, names, strict=True)
+                    if want in (v["id"].casefold(), n.casefold())), None)
+        if vid is None:
+            body = {"error": f"no AI voice called {params['name']!r}", "voices": names}
+            close = difflib.get_close_matches(params["name"].strip(), names, 3, 0.5)
+            if close:
+                body["did_you_mean"] = close
+            return 404, body
+    ai.use(vid)
+    return (200, ai_state(mw)) if ai.is_on() else (409, {"error": "that AI voice didn't start"})
+
+
 def dispatch_voice(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
     from soundboard.control.api import streamapi
     from engine.dsp import voicefx
     if not mw.tabctl.tab_on("voice"):
         return 409, VOICE_OFF
+    if action == "ai_voice":
+        return dispatch_ai_voice(mw, params)
+    if action == "all_voices":
+        tab = _voice_tab(mw)
+        on = on_value(params, tab.voices_on())
+        if on is None:
+            return 400, BAD_ON
+        if on != tab.voices_on():
+            tab.set_voices(on)
+        return 200, {"all_voices": tab.voices_on(), "voices_on": tab.on_keys()}
     fx = _voice_tab(mw).fx
     if action == "voices":
         saved = fx.store.voices
@@ -368,6 +417,7 @@ STATIONS_MAX = 100      # stations in one answer
 RADIO_LISTS = ("popular", "favorites", "favourites", "recent")
 RADIO_OFF = {"error": "the radio is switched off in Onion Board's Settings (Privacy & "
                       "security, or Tabs)"}
+AI_OFF = {"error": "the AI voices add-on isn't in yet: get it on Onion Board's Voice tab"}
 VOICE_OFF = {"error": "the Voice tab is switched off in Onion Board's Settings > Tabs"}
 
 
