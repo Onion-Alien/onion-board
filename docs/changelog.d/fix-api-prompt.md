@@ -4,4 +4,5 @@
   need no links.
 - Control API: new `/api/skip`, `/api/repeat`, `/api/mic_volume`, `/api/headphones_volume`,
   `/api/hear_sounds`, `/api/clean_mic`, `/api/all_voices` and `/api/ai_voice`, for the hotkeys
-  and controls a button couldn't reach yet. `/api/status` says how each one is set.
+  and controls a button couldn't reach yet. `/api/status` says how each one is set,
+  and which `language` the app shows.

@@ -31,7 +31,7 @@ Twitch**.
 
 | Endpoint | Does |
 |---|---|
-| `/api/status` | what's playing (`playing_progress`: how far each is, 0-1) and queued, the category, live / voice / mic / hear, `alerts_on`, `chat_on`, `voices_on` (what's changing your mic: `fx`, `ai`, `lang`), `ai_voice`, `clean_mic`, `hear_sounds`, `repeat`, `setup_ok` (false: others can't hear your sounds yet), `volume`, `mic_volume`, `headphones_volume`, live speed and effects, sound mode, radio |
+| `/api/status` | what's playing (`playing_progress`: how far each is, 0-1) and queued, the category, live / voice / mic / hear, `alerts_on`, `chat_on`, `voices_on` (what's changing your mic: `fx`, `ai`, `lang`), `ai_voice`, `clean_mic`, `hear_sounds`, `repeat`, `setup_ok` (false: others can't hear your sounds yet), `volume`, `mic_volume`, `headphones_volume`, live speed and effects, sound mode, radio, `language` (the one the app shows: `en`, `de`, `zh-CN`, …) |
 | `/api/sounds[?q=&category=]` | every sound with its hotkey, categories, colour, volume, loop, press mode, plays, length, effects, look |
 | `/api/key_image?id=…[&playing=1&progress=0.5&size=144]` | the sound's pad drawn as on the board (theme, picture, name), as a PNG `data:` URL for a Stream Deck key; `look` in `/api/sounds` changes when it would. `?control=stop`, `random`, `live`, `voice`, `mic`, `hotkeys`, … (a wrong name lists them all) `[&on=1\|0&label=…&sub=…&color=#rrggbb]` draws that key as the same card (`keys` in `/api/status` changes when those would) |
 | `/api/play?name=` / `?id=` | play a sound, as pressing its pad does (with *Press a sound again to stop it* on, a second one stops it) |

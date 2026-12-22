@@ -6,6 +6,7 @@ from __future__ import annotations
 import base64
 from typing import TYPE_CHECKING
 
+from soundboard import i18n
 from soundboard.control.api.remoteparams import (BAD_ON, find_category, find_sound, no_sound,
                                                  on_value, set_volume)
 from soundboard.control.api.remotetabs import (APP_ACTIONS, LIVE_ACTIONS, RADIO_ACTIONS,
@@ -69,6 +70,7 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
                      "hear": bool(mw.engine.mic_check),
                      "hotkeys": bool(mw.hkctl.hotkeys_on),
                      "keys": keyimage.controls_look(cfg.theme, cfg.language),
+                     "language": i18n.current(),   # the one showing (cfg's needs a restart)
                      "mic_gate": bool(cfg.mic_gate),
                      "clean_mic": mw.clean_mic.is_on(),
                      "hear_sounds": bool(cfg.monitor_sounds),

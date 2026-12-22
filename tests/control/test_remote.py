@@ -582,6 +582,17 @@ def test_streamer_guide_turns_it_on_and_copies_working_links(qapp, window):
         w.remctl.apply_remote()
 
 
+def test_status_says_the_language_the_app_shows(served):
+    from soundboard import i18n
+    before = i18n.current()
+    try:
+        for lang in ("en", "de", "zh-CN"):     # what's showing, not a saved choice
+            i18n.set_language(lang)
+            assert served("/api/status")[1]["language"] == lang
+    finally:
+        i18n.set_language(before)
+
+
 def test_the_real_window_answers_over_http(qapp, window):
     w = window
     w.cfg.api_enabled, w.cfg.api_port = True, 0
