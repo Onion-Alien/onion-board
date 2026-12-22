@@ -101,6 +101,29 @@ def test_the_set_up_opens_the_box_and_the_repair_by_itself_doesnt(window, mics, 
     assert len(opened) == 1
 
 
+def test_the_box_is_no_failed_set_up(window, mics, monkeypatch):  # noqa: F811
+    """The box comes before anything is tried: counted as itself, never as a failed set-up
+    (a third of those were only this box), and with no log to send."""
+    from soundboard.core.reports import usage
+    from soundboard.online.services import micreport
+    used, sent = [], []
+    monkeypatch.setattr(usage, "used", lambda name, *a: used.append(name))
+    monkeypatch.setattr(micreport, "send", lambda cfg, kind, mic, **k: sent.append(kind) or True)
+    _failed(window)
+    assert "virtual-mic-warning" in used and not sent
+    assert not [n for n in used if "failed" in n] and window.micctl.fail_code == ""
+    # Try anyway, and it didn't work: that one is
+    used.clear()
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: dm.EFFECT_NOT_STARTED)
+    _failed(window, force=True)
+    assert "mic-effect-failed-code-8" in used and sent == ["code-8"]
+
+
+def test_virtual_desktops_mic_is_warned_about(mics):
+    mics.append(_endpoint("d", "Mic (Virtual Desktop Audio)", "ROOT"))
+    assert dm.blocking_app("d") == "Virtual Desktop"
+
+
 def test_again_with_the_apps_mic_gone_sets_up_windows_default(window, mics,  # noqa: F811
                                                                monkeypatch):
     """They turned the app off and its mic went with it: no dead end about a mic that's off."""

@@ -156,6 +156,14 @@ def mic_lookup(name: str | None) -> tuple[str | None, str]:
     same = [e for e in active if _unnumbered(e["name"]) == _unnumbered(name)]
     if len(same) == 1:
         return same[0]["guid"], ""
+    # saved while Windows had no first part for it yet (" (2- USB HEADSET)"): only the
+    # device in the brackets can tell. "Microphone (USB HEADSET)" never matched it, and
+    # the set-up said the mic was gone while it was in use
+    if name.lstrip().startswith("("):
+        same = [e for e in active if e.get("device")
+                and _unnumbered(f"({e['device']})") == _unnumbered(name)]
+        if len(same) == 1:
+            return same[0]["guid"], ""
     # Windows itself, asked now: the registry's copy of a mic's name or state can
     # disagree with what Windows (and so the app's mic list) says. New users' first
     # set-up said it didn't know the mic they had just picked (no-mic-gone)
@@ -312,6 +320,7 @@ _status_lock = threading.Lock()
 _unplugged: dict = {}   # mic name -> unplugged at the last status() check
 _sound_only_on: dict = {}   # mic name -> its Bluetooth headset, on for sound only (or None)
 _clownfish_on: dict = {}   # mic name -> Clownfish Voice Changer is on it too
+_clarity_on: dict = {}   # mic name -> Windows' Voice Clarity is on, so the effect can't run
 STATUS_S = 2.0
 
 
@@ -321,6 +330,7 @@ def forget_status():
         _unplugged.clear()
         _sound_only_on.clear()
         _clownfish_on.clear()
+        _clarity_on.clear()
         _status_gen[0] += 1
 
 
@@ -402,6 +412,13 @@ def clownfish(mic_name: str | None) -> bool:
     return bool(mic_name) and _clownfish_on.get(mic_name, False)
 
 
+def clarity_blocks(mic_name: str | None) -> bool:
+    """This effect is on the mic called `mic_name`, and so is Windows' Voice Clarity
+    (switched on in Sound settings since the set-up), which keeps it from running (as the
+    last status() for it found: no I/O). The set-up, so a repair too, switches it off."""
+    return bool(mic_name) and _clarity_on.get(mic_name, False)
+
+
 def _status(mic_name: str | None) -> str:
     on = installed_on()
     if mic_name is None:
@@ -410,6 +427,7 @@ def _status(mic_name: str | None) -> str:
     gone = _unplugged[mic_name] = guid is None and _not_here(mic_name)
     _sound_only_on[mic_name] = _sound_only(mic_name) if gone else None
     _clownfish_on[mic_name] = guid is not None and guid in on and clownfish_in(guid)
+    _clarity_on[mic_name] = guid is not None and guid in on and voice_clarity_on(guid)
     if not on:
         return "missing"
     return _state(guid, on)

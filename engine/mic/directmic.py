@@ -346,6 +346,32 @@ def security_app_blocks() -> str:
              "cable instead.")
 
 
+SECURITY_360 = "360 Total Security"
+
+
+def _has_360() -> bool:
+    """360 Total Security is on this PC: it's known to refuse this. From the admin step's
+    own report, or asked now (seconds: on the set-up's worker). Never fails."""
+    from engine.mic import micdiag
+    try:
+        report = micdiag.report_path().read_text("utf-8", "replace")
+    except OSError:
+        report = ""
+    if SECURITY_360 in report:
+        return True
+    try:
+        return any(SECURITY_360 in line for line in micdiag.protection_lines())
+    except Exception:  # noqa: BLE001 - only names the app
+        log.info("couldn't look for security apps", exc_info=True)
+        return False
+
+
+def app_blocks_set_up(app: str) -> str:
+    """security_app_blocks() when it's known which app does it."""
+    return _("{app} stopped Onion Board's mic part from being set up. Allow Onion Board in "
+             "{app}, then try again, or use the cable instead.", app=app)
+
+
 _last_raised: tuple[str, str, str] | None = None   # set by _install_on (exit code 1)
 
 
@@ -620,7 +646,8 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         if _last_raised[:2] == ("register", "denied"):
             # every try the same: the admin step made its own key, but writing the
             # effect's file into it was refused. Admin can, so a security app said no
-            return Failure(security_app_blocks() + " (code 1)", "code-1")
+            text = app_blocks_set_up(SECURITY_360) if _has_360() else security_app_blocks()
+            return Failure(text + " (code 1)", "code-1")
     if code is None:
         return Failure(declined(), "said-no") if ask_windows else \
             Failure(no_helper(), "no-helper")
@@ -712,7 +739,8 @@ NO_EFFECT_MICS = {"nvidia broadcast": "NVIDIA Broadcast", "voicemod": "Voicemod"
                   "audiorelay": "AudioRelay", "krisp": "Krisp", "easeus": "EaseUS",
                   "steam streaming microphone": "Steam", "droidcam audio": "DroidCam",
                   "mixline record": "MIXLINE", "maono ai microphone": "Maono",
-                  "nvidia rtx voice": "NVIDIA RTX Voice", "ivcam": "iVCam"}
+                  "nvidia rtx voice": "NVIDIA RTX Voice", "ivcam": "iVCam",
+                  "virtual desktop audio": "Virtual Desktop"}
 # how Windows found a virtual mic: software (ROOT, SW, SWD), or Krisp's own bus
 VIRTUAL_ENUMS = ("ROOT", "SW", "SWD", "KRISPVUSB")
 

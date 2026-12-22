@@ -6135,5 +6135,8 @@
   "Double!": "二垒打！",
   "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "先砸中 {n} 次者获胜。用鼠标或方向键移动，点击或按空格键投掷。从球上跑过就能捡起来。他的球刚到你面前时点击，就能接住。扔得太急会被他接住。",
   "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "在累计 {m} 个好球之前拿到 {n} 分。用鼠标或方向键让球棒对准球的高度，圆环收到球上时点击或按空格键挥棒。框外的球就放过去。",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "在跑掉 {m} 只之前打中 {n} 只 Bun。点击它们，或按数字小键盘上对应的数字。戴安全帽的要打两下。千万别打胡萝卜和炸弹，也别打空。"
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "在跑掉 {m} 只之前打中 {n} 只 Bun。点击它们，或按数字小键盘上对应的数字。戴安全帽的要打两下。千万别打胡萝卜和炸弹，也别打空。",
+  "Voice Clarity blocks it": "Voice Clarity 阻止了它",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "这个麦克风开启了 Windows 的 <b>Voice Clarity</b>，Onion Board 无法与它同时运行。点 <b>修复</b> 关闭 Voice Clarity，让你的音效回到麦克风里。",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麦克风组件的设置。请在 {app} 中允许 Onion Board，然后重试，或改用音频线。"
 }
