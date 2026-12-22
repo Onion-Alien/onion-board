@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QGridLayout, QH
                                QLabel, QMenu, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout,
                                QWidget)
 
+from soundboard.core.diagnostics import hangwatch
 from soundboard.i18n import _
 from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit import busy
@@ -187,7 +188,8 @@ class SlotButton(QPushButton):
                                               Qt.AspectRatioMode.KeepAspectRatio,
                                               Qt.TransformationMode.SmoothTransformation))
             drag.setHotSpot(QPoint(self.width() // 4, self.height() // 4))
-            drag.exec(Qt.DropAction.MoveAction)
+            with hangwatch.dragging():   # a held drag isn't a freeze
+                drag.exec(Qt.DropAction.MoveAction)
             return
         super().mouseMoveEvent(e)
 

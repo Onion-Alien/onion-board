@@ -204,7 +204,8 @@ def test_the_theme_cover_does_not_fade(qapp):
 def test_overlay_shows_and_goes_at_once(qapp):
     from soundboard.features.sounds.overlays import overlaywindow
     from types import SimpleNamespace
-    win = overlaywindow.OverlayWindow(SimpleNamespace(s=SimpleNamespace(scale=100)))
+    win = overlaywindow.OverlayWindow(SimpleNamespace(s=SimpleNamespace(scale=100),
+                                                      scale=lambda: 100, grid=lambda: (3, 3)))
     lite.set_on(True)
     win.show()
     win._animate(1.0, 120)
