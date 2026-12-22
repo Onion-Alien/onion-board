@@ -6046,5 +6046,7 @@
   "Use the Stop all sounds hotkey.": "「すべてのサウンドを停止」のホットキーを使う。",
   "Ventriloquist": "腹話術師",
   "Virtuoso": "名人",
-  "Voice Collector": "ボイスコレクター"
+  "Voice Collector": "ボイスコレクター",
+  "Only after quiet for": "必要な無音時間",
+  "Waiting for quiet": "無音になるのを待機中"
 }

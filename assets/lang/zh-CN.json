@@ -6046,5 +6046,7 @@
   "Use the Stop all sounds hotkey.": "使用“停止所有音效”快捷键。",
   "Ventriloquist": "腹语大师",
   "Virtuoso": "演奏大师",
-  "Voice Collector": "声音收藏家"
+  "Voice Collector": "声音收藏家",
+  "Only after quiet for": "安静多久后才播放",
+  "Waiting for quiet": "等待安静"
 }

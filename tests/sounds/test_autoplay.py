@@ -746,3 +746,32 @@ def test_folding_keeps_headers_aligned_on_every_paint(board, qapp, width):  # no
         assert not bar.isVisible()
     first.removeEventFilter(observer)
     assert frames and set(frames) == {initial}
+
+
+def test_only_after_quiet(board, monkeypatch):  # noqa: F811
+    """With the quiet rule it waits until no other sound has played for its minutes."""
+    run, clock = board.autoplay.run, [1000.0]
+    monkeypatch.setattr(runner.time, "monotonic", lambda: clock[0])
+    a = add(board, everything=False, picks=["Music"])
+    a.rules.update(busy="over", quiet=2)
+    run.start(a)
+    press(board, "s0")
+    board.engine.stop("s0")
+    clock[0] += 60
+    a.due = True
+    run.tick()
+    assert a.held == "quiet" and not a.now
+    clock[0] += 61
+    sounds(board, a)
+    assert a.played == 1
+    loud = a.loud
+    run.tick()   # its own sound isn't noise: the next one can come right after
+    board.engine.stop(a.now)
+    run.tick()
+    assert a.loud == loud and not a.now
+    a.due = True
+    run.tick()
+    assert a.played == 2
+    back = Autoplay.from_raw(a.to_raw())
+    assert back.rules["quiet"] == 2 and Autoplay.from_raw(
+        {"name": "x", "rules": {"quiet": 0}}).rules.get("quiet") is None

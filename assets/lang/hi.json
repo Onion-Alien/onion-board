@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "सभी साउंड रोकें हॉटकी इस्तेमाल करें।",
   "Ventriloquist": "पेट से बोलने वाला",
   "Virtuoso": "महारथी",
-  "Voice Collector": "आवाज़ों का संग्रहकर्ता"
+  "Voice Collector": "आवाज़ों का संग्रहकर्ता",
+  "Only after quiet for": "पहले इतनी देर शांति",
+  "Waiting for quiet": "शांति का इंतज़ार है"
 }

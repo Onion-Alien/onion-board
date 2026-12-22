@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Tüm sesleri durdur kısayol tuşunu kullanın.",
   "Ventriloquist": "Vantrilok",
   "Virtuoso": "Virtüöz",
-  "Voice Collector": "Ses Koleksiyoncusu"
+  "Voice Collector": "Ses Koleksiyoncusu",
+  "Only after quiet for": "Gereken sessizlik",
+  "Waiting for quiet": "Sessizlik bekleniyor"
 }

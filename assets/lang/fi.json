@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Käytä Pysäytä kaikki äänet -pikanäppäintä.",
   "Ventriloquist": "Vatsastapuhuja",
   "Virtuoso": "Virtuoosi",
-  "Voice Collector": "Puheäänten keräilijä"
+  "Voice Collector": "Puheäänten keräilijä",
+  "Only after quiet for": "Vasta hiljaisuuden jälkeen",
+  "Waiting for quiet": "Odottaa hiljaisuutta"
 }

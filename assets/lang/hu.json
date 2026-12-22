@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Használd a Minden hang leállítása gyorsbillentyűt.",
   "Ventriloquist": "Hasbeszélő",
   "Virtuoso": "Virtuóz",
-  "Voice Collector": "Hanggyűjtő"
+  "Voice Collector": "Hanggyűjtő",
+  "Only after quiet for": "Csak ennyi csend után",
+  "Waiting for quiet": "Várakozás csendre"
 }

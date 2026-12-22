@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Gamitin ang hotkey ng Itigil lahat ng sound.",
   "Ventriloquist": "Ventriloquist",
   "Virtuoso": "Birtuoso",
-  "Voice Collector": "Kolektor ng Voice"
+  "Voice Collector": "Kolektor ng Voice",
+  "Only after quiet for": "Pagkatapos lang ng katahimikang",
+  "Waiting for quiet": "Naghihintay ng katahimikan"
 }

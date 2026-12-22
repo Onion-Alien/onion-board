@@ -6631,5 +6631,7 @@
   "Use the Stop all sounds hotkey.": "استخدم اختصار أوقف كل الأصوات.",
   "Ventriloquist": "متكلّم من بطنه",
   "Virtuoso": "عازف بارع",
-  "Voice Collector": "جامع الأصوات"
+  "Voice Collector": "جامع الأصوات",
+  "Only after quiet for": "فقط بعد هدوء لمدة",
+  "Waiting for quiet": "بانتظار الهدوء"
 }

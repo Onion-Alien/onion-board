@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Nutz den Hotkey für „Alle Sounds stoppen“.",
   "Ventriloquist": "Bauchredner",
   "Virtuoso": "Virtuose",
-  "Voice Collector": "Stimmensammler"
+  "Voice Collector": "Stimmensammler",
+  "Only after quiet for": "Erst nach Stille von",
+  "Waiting for quiet": "Wartet auf Stille"
 }

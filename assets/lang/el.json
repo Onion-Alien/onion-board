@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Χρησιμοποίησε τη συντόμευση για το «Σταμάτα όλους τους ήχους».",
   "Ventriloquist": "Εγγαστρίμυθος",
   "Virtuoso": "Βιρτουόζος",
-  "Voice Collector": "Συλλέκτης φωνών"
+  "Voice Collector": "Συλλέκτης φωνών",
+  "Only after quiet for": "Μόνο μετά από ησυχία",
+  "Waiting for quiet": "Αναμονή για ησυχία"
 }

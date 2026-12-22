@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Usa el atajo de Parar todos los sonidos.",
   "Ventriloquist": "Ventrílocuo",
   "Virtuoso": "Virtuoso",
-  "Voice Collector": "Coleccionista de voces"
+  "Voice Collector": "Coleccionista de voces",
+  "Only after quiet for": "Solo tras silencio de",
+  "Waiting for quiet": "Esperando silencio"
 }

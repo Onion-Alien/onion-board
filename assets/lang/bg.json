@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Използвай бързия клавиш за Спри всички звуци.",
   "Ventriloquist": "Вентрилоквист",
   "Virtuoso": "Виртуоз",
-  "Voice Collector": "Колекционер на гласове"
+  "Voice Collector": "Колекционер на гласове",
+  "Only after quiet for": "Само след тишина от",
+  "Waiting for quiet": "Изчакване на тишина"
 }

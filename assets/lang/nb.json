@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Bruk hurtigtasten Stopp alle lyder.",
   "Ventriloquist": "Buktaler",
   "Virtuoso": "Virtuos",
-  "Voice Collector": "Stemmesamler"
+  "Voice Collector": "Stemmesamler",
+  "Only after quiet for": "Bare etter stillhet i",
+  "Waiting for quiet": "Venter på stillhet"
 }

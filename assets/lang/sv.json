@@ -6163,5 +6163,7 @@
   "Use the Stop all sounds hotkey.": "Använd snabbtangenten för Stoppa alla ljud.",
   "Ventriloquist": "Buktalare",
   "Virtuoso": "Virtuos",
-  "Voice Collector": "Röstsamlare"
+  "Voice Collector": "Röstsamlare",
+  "Only after quiet for": "Bara efter tystnad i",
+  "Waiting for quiet": "Väntar på tystnad"
 }

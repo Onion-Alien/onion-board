@@ -6280,5 +6280,7 @@
   "Use the Stop all sounds hotkey.": "Скористайтеся гарячою клавішею «Зупинити всі звуки».",
   "Ventriloquist": "Черевомовець",
   "Virtuoso": "Віртуоз",
-  "Voice Collector": "Колекціонер голосів"
+  "Voice Collector": "Колекціонер голосів",
+  "Only after quiet for": "Лише після тиші",
+  "Waiting for quiet": "Чекаємо на тишу"
 }

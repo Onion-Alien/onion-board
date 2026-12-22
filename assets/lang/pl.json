@@ -6280,5 +6280,7 @@
   "Use the Stop all sounds hotkey.": "Użyj skrótu Zatrzymaj wszystkie dźwięki.",
   "Ventriloquist": "Brzuchomówca",
   "Virtuoso": "Wirtuoz",
-  "Voice Collector": "Kolekcjoner głosów"
+  "Voice Collector": "Kolekcjoner głosów",
+  "Only after quiet for": "Tylko po ciszy przez",
+  "Waiting for quiet": "Czekam na ciszę"
 }

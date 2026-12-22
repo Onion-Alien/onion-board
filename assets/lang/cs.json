@@ -6280,5 +6280,7 @@
   "Use the Stop all sounds hotkey.": "Použij zkratku Zastavit všechny zvuky.",
   "Ventriloquist": "Břichomluvec",
   "Virtuoso": "Virtuos",
-  "Voice Collector": "Sběratel hlasů"
+  "Voice Collector": "Sběratel hlasů",
+  "Only after quiet for": "Jen po tichu trvajícím",
+  "Waiting for quiet": "Čekám na ticho"
 }
