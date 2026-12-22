@@ -2,17 +2,24 @@
 import { TOGGLE } from "../common.js";
 import { TOGGLES } from "../onionboard.js";
 
+// On or Off, as picked for a Switch in a Multi Action (manifest.json's States: 0 On, 1 Off).
+// null: a key of its own, which flips.
+function wanted(payload) {
+  const state = payload?.isInMultiAction ? payload.userDesiredState : undefined;
+  return state === 0 || state === 1 ? state === 0 : null;
+}
+
 const which = (settings) => (TOGGLES[settings.what] ? settings.what : "live");
 
 export default [
   {
     action: TOGGLE,
-    async press(p, context, settings) {
+    async press(p, context, settings, payload) {
       const what = which(settings);
       const spec = TOGGLES[what];
-      const res = what === "chat"
-        ? await p.board.call("chat_rules", { on: spec.read(p.status) ? 0 : 1 })
-        : await p.board.call(spec.api, { on: "toggle" });
+      let on = wanted(payload);
+      if (on === null && what === "chat") on = !spec.read(p.status);   // chat_rules can't toggle
+      const res = await p.board.call(spec.api, { on: on === null ? "toggle" : Number(on) });
       // show the new state at once, before the next status comes in
       if (res.ok && res.body && typeof res.body[what] === "boolean") {
         p.status = { ...(p.status || {}), [what]: res.body[what] };
