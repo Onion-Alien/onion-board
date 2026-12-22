@@ -52,6 +52,10 @@ class _Critter(Effect):
     PAUSE_S = 0.4
     PHRASE_S = 4.0
 
+    def __init__(self, rate, values=None):
+        super().__init__(rate, values)
+        critters.use(self)   # (its calls stay in memory while it's alive)
+
     @classmethod
     def prepare(cls, cfg):
         critters.fetch(cls.type)

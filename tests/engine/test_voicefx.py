@@ -1245,6 +1245,39 @@ def test_call_length_is_made_off_the_audio_thread_and_handed_over(monkeypatch):
     assert e._recordings() is got
 
 
+def test_release_ram_lets_go_of_only_the_calls_no_live_voice_plays(monkeypatch):
+    """Every animal voice tried kept its recordings in memory for good (megabytes each):
+    Release RAM lets go of those no live effect plays, and a voice that plays them keeps
+    them (it would go quiet without them)."""
+    import gc
+    import weakref
+    from engine.dsp.voicefx import critters
+    monkeypatch.setattr(critters, "_users", weakref.WeakSet())
+    for kind in ("cat", "dog", "drum-kick"):
+        _calls(monkeypatch, kind)
+    cat = REGISTRY["cat"](RATE, {})
+    dog = REGISTRY["dog"](RATE, {})
+    del dog
+    gc.collect()
+    assert critters.release_unused() == 2
+    assert set(critters._calls) == {"cat"}
+    assert cat._recordings() is not None
+    del cat
+    gc.collect()
+    assert critters.release_unused() == 1 and not critters._calls
+
+
+def test_calls_let_go_of_are_read_again_when_the_voice_is_picked(monkeypatch):
+    from engine.dsp.voicefx import critters
+    asked = []
+    monkeypatch.setattr(critters, "fetch", asked.append)
+    _calls(monkeypatch, "cat")
+    critters.release_unused()
+    assert "cat" not in critters._calls
+    VoiceChain().configure(spec_for(**voicefx.PRESETS["Cat"]))
+    assert "cat" in asked
+
+
 def test_calls_are_cut_faded_and_levelled():
     from engine.dsp.voicefx import critters
     rng = np.random.default_rng(0)
