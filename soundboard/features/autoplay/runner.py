@@ -48,6 +48,7 @@ class Runner(QObject):
         self._mic_on = False
         self._talk_from = self._talk_to = self._voice_from = 0.0
         self._own_to = -OWN_S
+        self._pressed = -10.0 ** 9   # the last sound played by hand (monotonic)
         self.timer = QTimer(self)
         self.timer.setInterval(TICK_MS)
         self.timer.timeout.connect(self.tick)
@@ -75,6 +76,7 @@ class Runner(QObject):
             self._own_to = -OWN_S
             self._last = time.monotonic()
         a.running, a.played, a.failed, a.ran = True, 0, 0, 0.0
+        a.loud = self._pressed
         a.now = a.held = ""
         self._pause(a)
         self.timer.start()
@@ -226,6 +228,7 @@ class Runner(QObject):
     def pressed(self, sid: str):
         """A sound was played by hand (not an autoplay's own, made ready late)."""
         if all(a.now != sid for a in self.running()):
+            self._pressed = time.monotonic()
             self._event({"play"})
 
     def _event(self, events: set[str]):
@@ -246,7 +249,23 @@ class Runner(QObject):
                 or any(b.now for b in self.running() if b is not a)
                 or any(s == LINK_ID or s in self.mw._meta for s in playing)):
             return "sound"
+        if "quiet" in a.rules and self._noise(a):
+            return "quiet"
         return ""
+
+    def _noise(self, a: Autoplay) -> bool:
+        """Its quiet rule: has another sound played in the last few minutes?"""
+        since = time.monotonic() - max(a.loud, self._pressed)
+        return since * self.speed < a.rules["quiet"] * 60
+
+    def _listen(self, now: float, playing):
+        """Each one with the quiet rule notes when another sound last played (or was
+        being read in)."""
+        loading = self.mw.playctl.starting()
+        for a in self.running():
+            if "quiet" in a.rules and (any(s != a.now for s in playing)
+                                       or loading and not (a.now and not a.heard)):
+                a.loud = now
 
     def tick(self):
         if self.mw._shut_down:
@@ -256,6 +275,7 @@ class Runner(QObject):
         self._last = now
         self._event(self._look(now))
         playing, moved = self.mw.engine.playing(), False
+        self._listen(now, playing)
         for a in self.running():
             a.ran += dt
             if a.now:

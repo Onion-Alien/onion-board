@@ -5927,5 +5927,7 @@
   "Speak in English, and fewer set-up snags": "พูดเป็นภาษาอังกฤษ และเซ็ตอัปติดขัดน้อยลง",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“พูดเป็นภาษา” แปลสิ่งที่คุณพูดเป็นภาษาฝรั่งเศส สเปน หรือภาษาอื่น ให้เป็นภาษาอังกฤษสำหรับคนอื่นได้แล้ว",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "แท็บเซ็ตอัปจะบอกเมื่อฝั่งไมค์ของสายเสมือนถูกปิดใน Windows และ Pocket TTS ติดตั้งได้แม้ชื่อ Windows ของคุณจะมีตัวอักษรอย่าง é",
-  "Your mic list keeps up": "รายการไมค์อัปเดตเอง"
+  "Your mic list keeps up": "รายการไมค์อัปเดตเอง",
+  "Only after quiet for": "เฉพาะหลังเงียบนาน",
+  "Waiting for quiet": "รอให้เงียบ"
 }

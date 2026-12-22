@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "Beszéd angolul, és kevesebb gond a beüzemeléssel",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "A „Beszéd ezen a nyelven” mostantól angolra fordítja a többieknek, amit franciául, spanyolul vagy más nyelven mondasz.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "A Beüzemelés lap jelzi, ha a virtuális kábel mikrofonoldala ki van kapcsolva a Windowsban, és a Pocket TTS akkor is települ, ha a Windows-nevedben olyan betű van, mint az é.",
-  "Your mic list keeps up": "A mikrofonlistád naprakész marad"
+  "Your mic list keeps up": "A mikrofonlistád naprakész marad",
+  "Only after quiet for": "Csak ennyi csend után",
+  "Waiting for quiet": "Várakozás csendre"
 }

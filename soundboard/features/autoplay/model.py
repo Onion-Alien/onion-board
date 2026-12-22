@@ -30,6 +30,7 @@ RULES = {
     "hours": ("history", "Only between", ("18:00", "23:00")),
     "game": ("gamepad", "Only while a game is full screen", True),
     "talking": ("mic", "Not while I'm talking", True),
+    "quiet": ("volume_off", "Only after this long without a sound", 5),
     "ears": ("headphones", "Only in my headphones", True),
     "volume": ("volume", "Volume", 80),
 }
@@ -37,7 +38,7 @@ RULE_MENU = {"count": "Stop after a number of sounds", "time": "Stop after a whi
              "hours": "Only between two times", "volume": "Its own volume"}
 ICONS = ("shuffle", "ear", "clock", "star", "autoplay")
 RUNNING = ("running", "left", "total", "at", "due", "now", "heard", "until", "held", "played",
-           "failed", "ran", "id")
+           "failed", "ran", "loud", "id")
 _ids = itertools.count(1)
 
 
@@ -78,6 +79,7 @@ class Autoplay:
     played: int = 0
     failed: int = 0     # sounds in a row that couldn't play
     ran: float = 0.0
+    loud: float = 0.0   # the last time another sound played (monotonic)
 
     def duplicate(self) -> Autoplay:
         b = copy.deepcopy(self)
@@ -120,7 +122,7 @@ class Autoplay:
             elif k == "hours":
                 ok = (isinstance(v, (list, tuple)) and len(v) == 2
                       and None not in map(schedule.clock, v))
-            elif k in ("count", "time", "volume"):
+            elif k in ("count", "time", "volume", "quiet"):
                 ok = type(v) is int and 1 <= v <= (200 if k == "volume" else 999)
             else:
                 ok = k in RULES and v is True

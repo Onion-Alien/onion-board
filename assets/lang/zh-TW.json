@@ -5927,5 +5927,7 @@
   "Speak in English, and fewer set-up snags": "用英語說話，設定少出狀況",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "「說話語言」現在可以把你用法語、西班牙語或其他語言說的話翻成英語，讓其他人聽懂。",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "虛擬音源線的麥克風端在 Windows 中被關閉時，「設置」分頁會告訴你；Windows 使用者名稱含有 é 這類字母時，Pocket TTS 也能安裝了。",
-  "Your mic list keeps up": "麥克風清單即時更新"
+  "Your mic list keeps up": "麥克風清單即時更新",
+  "Only after quiet for": "安靜多久後才播放",
+  "Waiting for quiet": "等待安靜"
 }

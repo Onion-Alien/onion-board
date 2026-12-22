@@ -6044,5 +6044,7 @@
   "Speak in English, and fewer set-up snags": "Puhu englanniksi, ja vähemmän käyttöönoton kompastuksia",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "“Puhu kielellä” voi nyt kääntää muille englanniksi sen, mitä sanot ranskaksi, espanjaksi tai muulla kielellä.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Käyttöönotto-välilehti kertoo, kun virtuaalikaapelin mikrofonipuoli on pois päältä Windowsissa, ja Pocket TTS asentuu, vaikka Windows-nimessäsi olisi kirjaimia kuten é.",
-  "Your mic list keeps up": "Mikkilista pysyy ajan tasalla"
+  "Your mic list keeps up": "Mikkilista pysyy ajan tasalla",
+  "Only after quiet for": "Vasta hiljaisuuden jälkeen",
+  "Waiting for quiet": "Odottaa hiljaisuutta"
 }

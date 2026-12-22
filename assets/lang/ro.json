@@ -6161,5 +6161,7 @@
   "Speak in English, and fewer set-up snags": "Vorbește în engleză și mai puține probleme la configurare",
   "Speak in can now turn what you say in French, Spanish or another language into English for the others.": "„Vorbește în” poate acum să transforme ce spui în franceză, spaniolă sau altă limbă în engleză pentru ceilalți.",
   "The Setup tab says when the virtual cable's mic side is off in Windows, and Pocket TTS installs when your Windows name has letters like é.": "Fila Configurare îți spune când partea de microfon a cablului virtual e oprită în Windows, iar Pocket TTS se instalează și când numele tău din Windows are litere ca é.",
-  "Your mic list keeps up": "Lista de micro e mereu la zi"
+  "Your mic list keeps up": "Lista de micro e mereu la zi",
+  "Only after quiet for": "Doar după liniște de",
+  "Waiting for quiet": "Așteaptă liniștea"
 }
