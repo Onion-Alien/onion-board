@@ -6271,5 +6271,9 @@
   "Tile colour": "Kulay ng tile",
   "Tiles": "Mga tile",
   "White": "Puti",
-  "{n} didn't fit: a preset holds {limit} at most.": "Hindi nagkasya ang {n}: hanggang {limit} lang ang kasya sa isang preset."
+  "{n} didn't fit: a preset holds {limit} at most.": "Hindi nagkasya ang {n}: hanggang {limit} lang ang kasya sa isang preset.",
+  "Couldn't open {site}": "Hindi mabuksan ang {site}",
+  "Search {site}, then press Enter": "Maghanap sa {site}, tapos pindutin ang Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Ubos na ang mga paghahanap sa Freesound para sa araw na ito. Subukan ulit bukas, o pumili ng ibang site.",
+  "{site} is off": "Naka-off ang {site}"
 }

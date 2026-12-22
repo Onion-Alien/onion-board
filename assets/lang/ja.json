@@ -6153,5 +6153,9 @@
   "Tile colour": "タイルの色",
   "Tiles": "タイル",
   "White": "白",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} 個は入りませんでした。1 つのプリセットに入るのは {limit} 個までです。"
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} 個は入りませんでした。1 つのプリセットに入るのは {limit} 個までです。",
+  "Couldn't open {site}": "{site} を開けませんでした",
+  "Search {site}, then press Enter": "{site} を検索 (Enter で実行)",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "今日の Freesound の検索回数を使い切りました。明日もう一度試すか、別のサイトを選んでください。",
+  "{site} is off": "{site} はオフです"
 }

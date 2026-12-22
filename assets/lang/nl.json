@@ -6271,5 +6271,9 @@
   "Tile colour": "Tegelkleur",
   "Tiles": "Tegels",
   "White": "Wit",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} pasten er niet in: in een voorinstelling passen er hoogstens {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} pasten er niet in: in een voorinstelling passen er hoogstens {limit}.",
+  "Couldn't open {site}": "Kon {site} niet openen",
+  "Search {site}, then press Enter": "Zoek op {site} en druk op Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "De Freesound-zoekopdrachten voor vandaag zijn op. Probeer het morgen opnieuw of kies een andere site.",
+  "{site} is off": "{site} staat uit"
 }

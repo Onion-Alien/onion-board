@@ -6389,5 +6389,9 @@
   "Tile colour": "Culoarea pătratelor",
   "Tiles": "Pătrate",
   "White": "Alb",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} n-au încăput: într-o presetare încap cel mult {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} n-au încăput: într-o presetare încap cel mult {limit}.",
+  "Couldn't open {site}": "Nu am putut deschide {site}",
+  "Search {site}, then press Enter": "Caută pe {site}, apoi apasă Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Căutările pe Freesound s-au terminat pentru azi. Încearcă din nou mâine sau alege alt site.",
+  "{site} is off": "{site} e oprit"
 }

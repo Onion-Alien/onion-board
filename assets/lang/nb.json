@@ -6271,5 +6271,9 @@
   "Tile colour": "Rutefarge",
   "Tiles": "Ruter",
   "White": "Hvit",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} fikk ikke plass: et forhåndsvalg har plass til høyst {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} fikk ikke plass: et forhåndsvalg har plass til høyst {limit}.",
+  "Couldn't open {site}": "Fikk ikke åpnet {site}",
+  "Search {site}, then press Enter": "Søk på {site}, og trykk Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Dagens Freesound-søk er brukt opp. Prøv igjen i morgen, eller velg et annet nettsted.",
+  "{site} is off": "{site} er av"
 }

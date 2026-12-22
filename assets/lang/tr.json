@@ -6271,5 +6271,9 @@
   "Tile colour": "Kutu rengi",
   "Tiles": "Kutular",
   "White": "Beyaz",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} ses sığmadı: bir hazır ayar en fazla {limit} ses alır."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} ses sığmadı: bir hazır ayar en fazla {limit} ses alır.",
+  "Couldn't open {site}": "{site} açılamadı",
+  "Search {site}, then press Enter": "{site} içinde ara, sonra Enter'a bas",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Bugünkü Freesound aramaları bitti. Yarın tekrar deneyin veya başka bir site seçin.",
+  "{site} is off": "{site} kapalı"
 }

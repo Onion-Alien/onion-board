@@ -83,6 +83,9 @@ class Highlights(QFrame):
         # (as tall before its cards come as with them: the list below never moves)
         body = QWidget()
         body.setMinimumHeight(COVER + 22)   # (a card: its cover, margins and frame)
+        # (its cards go one by one as it narrows, _fit: their width never holds the list's,
+        # which was cut off on the right after a wide window was made narrow at once)
+        self.setMinimumWidth(1)
         self.cards = QHBoxLayout(body)
         self.cards.setContentsMargins(0, 0, 0, 0)
         box.addWidget(body)

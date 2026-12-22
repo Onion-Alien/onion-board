@@ -6271,5 +6271,9 @@
   "Tile colour": "Cor dos blocos",
   "Tiles": "Blocos",
   "White": "Branco",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} não couberam: uma predefinição comporta no máximo {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} não couberam: uma predefinição comporta no máximo {limit}.",
+  "Couldn't open {site}": "Não deu para abrir o {site}",
+  "Search {site}, then press Enter": "Busque no {site} e aperte Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "As buscas no Freesound de hoje acabaram. Tente de novo amanhã ou escolha outro site.",
+  "{site} is off": "{site} está desligado"
 }

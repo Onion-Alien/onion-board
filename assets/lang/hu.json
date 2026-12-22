@@ -6271,5 +6271,9 @@
   "Tile colour": "Mezők színe",
   "Tiles": "Mezők",
   "White": "Fehér",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} nem fért be: egy előbeállításba legfeljebb {limit} fér."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} nem fért be: egy előbeállításba legfeljebb {limit} fér.",
+  "Couldn't open {site}": "Nem sikerült megnyitni: {site}",
+  "Search {site}, then press Enter": "Keresés itt: {site}, majd Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "A mai Freesound-keresések elfogytak. Próbáld újra holnap, vagy válassz másik oldalt.",
+  "{site} is off": "{site} ki van kapcsolva"
 }

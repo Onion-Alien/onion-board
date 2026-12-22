@@ -6271,5 +6271,9 @@
   "Tile colour": "Χρώμα πλακιδίων",
   "Tiles": "Πλακίδια",
   "White": "Λευκό",
-  "{n} didn't fit: a preset holds {limit} at most.": "Δεν χώρεσαν {n}: μια προεπιλογή χωράει το πολύ {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "Δεν χώρεσαν {n}: μια προεπιλογή χωράει το πολύ {limit}.",
+  "Couldn't open {site}": "Δεν άνοιξε το {site}",
+  "Search {site}, then press Enter": "Αναζήτησε στο {site} και πάτα Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Οι σημερινές αναζητήσεις στο Freesound τελείωσαν. Δοκίμασε ξανά αύριο ή διάλεξε άλλον ιστότοπο.",
+  "{site} is off": "Το {site} είναι κλειστό"
 }

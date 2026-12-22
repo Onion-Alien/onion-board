@@ -6743,5 +6743,9 @@
   "Tile colour": "لون المربعات",
   "Tiles": "المربعات",
   "White": "أبيض",
-  "{n} didn't fit: a preset holds {limit} at most.": "لم يتسع المكان لـ {n}: الإعداد المسبق يتسع لـ {limit} كحد أقصى."
+  "{n} didn't fit: a preset holds {limit} at most.": "لم يتسع المكان لـ {n}: الإعداد المسبق يتسع لـ {limit} كحد أقصى.",
+  "Couldn't open {site}": "تعذّر فتح {site}",
+  "Search {site}, then press Enter": "ابحث في {site} ثم اضغط Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "انتهت عمليات البحث في Freesound لهذا اليوم. حاول مرة أخرى غدًا أو اختر موقعًا آخر.",
+  "{site} is off": "{site} متوقف"
 }

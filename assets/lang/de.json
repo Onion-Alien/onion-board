@@ -6271,5 +6271,9 @@
   "Tile colour": "Felderfarbe",
   "Tiles": "Felder",
   "White": "Weiß",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} passten nicht mehr: In eine Vorlage passen höchstens {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} passten nicht mehr: In eine Vorlage passen höchstens {limit}.",
+  "Couldn't open {site}": "{site} konnte nicht geöffnet werden",
+  "Search {site}, then press Enter": "{site} durchsuchen, dann Enter drücken",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Die Freesound-Suchen für heute sind aufgebraucht. Versuche es morgen noch mal oder wähl eine andere Seite.",
+  "{site} is off": "{site} ist aus"
 }

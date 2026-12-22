@@ -6271,5 +6271,9 @@
   "Tile colour": "Color de las casillas",
   "Tiles": "Casillas",
   "White": "Blanco",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} no han cabido: en un preajuste caben {limit} como máximo."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} no han cabido: en un preajuste caben {limit} como máximo.",
+  "Couldn't open {site}": "No se pudo abrir {site}",
+  "Search {site}, then press Enter": "Busca en {site} y pulsa Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Se acabaron las búsquedas de Freesound por hoy. Vuelve a intentarlo mañana o elige otro sitio.",
+  "{site} is off": "{site} está desactivado"
 }

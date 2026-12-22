@@ -6271,5 +6271,9 @@
   "Tile colour": "Rutfärg",
   "Tiles": "Rutor",
   "White": "Vit",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} fick inte plats: en förinställning rymmer högst {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} fick inte plats: en förinställning rymmer högst {limit}.",
+  "Couldn't open {site}": "Kunde inte öppna {site}",
+  "Search {site}, then press Enter": "Sök på {site} och tryck på Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Dagens Freesound-sökningar är slut. Försök igen i morgon eller välj en annan webbplats.",
+  "{site} is off": "{site} är avstängt"
 }

@@ -6389,5 +6389,9 @@
   "Tile colour": "Kolor kafelków",
   "Tiles": "Kafelki",
   "White": "Biały",
-  "{n} didn't fit: a preset holds {limit} at most.": "Nie zmieściło się: {n}. Preset mieści najwyżej {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "Nie zmieściło się: {n}. Preset mieści najwyżej {limit}.",
+  "Couldn't open {site}": "Nie udało się otworzyć {site}",
+  "Search {site}, then press Enter": "Szukaj w {site} i naciśnij Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Dzisiejsze wyszukiwania w Freesound się skończyły. Spróbuj jutro albo wybierz inną stronę.",
+  "{site} is off": "{site}: wyłączone"
 }

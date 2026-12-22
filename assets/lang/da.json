@@ -6271,5 +6271,9 @@
   "Tile colour": "Feltfarve",
   "Tiles": "Felter",
   "White": "Hvid",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} kunne ikke være der: en forudindstilling har plads til højst {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} kunne ikke være der: en forudindstilling har plads til højst {limit}.",
+  "Couldn't open {site}": "Kunne ikke åbne {site}",
+  "Search {site}, then press Enter": "Søg på {site}, og tryk på Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Dagens søgninger på Freesound er brugt op. Prøv igen i morgen, eller vælg et andet websted.",
+  "{site} is off": "{site} er slået fra"
 }

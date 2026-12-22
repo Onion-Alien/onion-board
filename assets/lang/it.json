@@ -6271,5 +6271,9 @@
   "Tile colour": "Colore delle caselle",
   "Tiles": "Caselle",
   "White": "Bianco",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} non ci stavano: un preset ne contiene al massimo {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} non ci stavano: un preset ne contiene al massimo {limit}.",
+  "Couldn't open {site}": "Impossibile aprire {site}",
+  "Search {site}, then press Enter": "Cerca su {site}, poi premi Invio",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Le ricerche su Freesound per oggi sono finite. Riprova domani o scegli un altro sito.",
+  "{site} is off": "{site} è disattivato"
 }
