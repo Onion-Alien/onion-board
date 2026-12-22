@@ -144,7 +144,7 @@ The full list. The [README](../README.md) has the short version and how to get s
     **Opacity** follow the global sliders unless you choose a percentage for this preset,
     and **Background** and **Tiles** give it its own colours (with *Follow Sounds*
     showing, the whole overlay's). The first 9 tiles play with the
-    number keys, the rest you click. In a game Q / E or P, or the arrows by the name at
+    number keys, the rest you click. In a game P, or the arrows by the name at
     the top, switch between them and *Follow Sounds* (the Sounds tab's pads, as before).
     The gamepad icon at the end of the Sounds tab's category row opens the overlay and
     switches its preset too.

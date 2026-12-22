@@ -677,15 +677,18 @@ def test_preset_keys_q_e_and_p(make):
     assert ov.page == 1 and ov.s.preset == ""
     ov.handle("__ov:preset")                         # P: the first preset
     assert ov.s.preset == "a" and ov.page == 0 and "r" not in ov.layer()
-    ov.handle("__ov:next")                           # in a preset: E is the next preset
+    for key in ("__ov:next", "__ov:prev"):           # one page: Q / E never leave it...
+        ov.handle(key)
+        assert ov.s.preset == "a" and ov.page == 0
+    assert not {"q", "e"} & set(ov.layer())          # ...and the game keeps them
+    ov.handle("__ov:preset")                         # P: the next one, then Follow Sounds
     assert ov.s.preset == "b"
-    ov.handle("__ov:next")                           # ... and round to Follow Sounds
-    assert ov.s.preset == ""
-    ov.handle("__ov:prev")                           # back in Follow Sounds, Q flips pages
-    assert ov.s.preset == ""
     ov.handle("__ov:preset")
-    ov.handle("__ov:prev")                           # in a preset, Q goes back a preset
-    assert ov.s.preset == ""
+    assert ov.s.preset == "" and {"q", "e"} <= set(ov.layer())
+    ov.handle("__ov:prev")                           # back in Follow Sounds, Q flips pages
+    assert ov.s.preset == "" and ov.page == 1
+    ov.handle("__ov:preset-back")                    # (the arrow by the name)
+    assert ov.s.preset == "b"
     ov.apply({**ov.s.to_dict(), "keys": "numpad"})
     assert ov.layer()["num /"] == "__ov:preset"
 

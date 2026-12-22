@@ -455,8 +455,7 @@ class OverlayWindow(QWidget):
             title = f"{cat}  ·  {page}" if n > 1 else cat
         else:
             title = page if n > 1 else "" if at else _("Sounds")
-        flips = n > 1 if preset is None else bool(ov.s.presets)
-        hint = f"{key_label(ks['prev'])}  ‹  ›  {key_label(ks['next'])}" if flips else ""
+        hint = f"{key_label(ks['prev'])}  ‹  ›  {key_label(ks['next'])}" if n > 1 else ""
         small = QFont(f)
         small.setBold(False)
         small.setPointSizeF(8.5)
