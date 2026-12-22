@@ -6198,5 +6198,7 @@
   "Voice Collector": "Hanggyűjtő",
   "Only after quiet for": "Csak ennyi csend után",
   "Waiting for quiet": "Várakozás csendre",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "A frissítés lassan töltődik le, ezért a háttérben folytatódik. Akkor települ, amikor legközelebb megnyitod az Onion Boardot."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "A frissítés lassan töltődik le, ezért a háttérben folytatódik. Akkor települ, amikor legközelebb megnyitod az Onion Boardot.",
+  "Clean mic on / off": "Tiszta mikrofon be / ki",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Kapcsold ki, amíg hangszeren játszol vagy énekelsz a mikrofonodba, hogy a zenét ne szűrje ki zajként, aztán kapcsold vissza. Az Onion Board hangjait soha nem tisztítja."
 }

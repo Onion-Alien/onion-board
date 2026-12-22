@@ -6198,5 +6198,7 @@
   "Voice Collector": "Stimmensammler",
   "Only after quiet for": "Erst nach Stille von",
   "Waiting for quiet": "Wartet auf Stille",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Das Update lädt langsam, deshalb läuft es im Hintergrund weiter. Es wird installiert, wenn du Onion Board das nächste Mal öffnest."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Das Update lädt langsam, deshalb läuft es im Hintergrund weiter. Es wird installiert, wenn du Onion Board das nächste Mal öffnest.",
+  "Clean mic on / off": "Mikro säubern an / aus",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Schalte es aus, während du ein Instrument spielst oder ins Mikro singst, damit die Musik nicht als Rauschen entfernt wird, und danach wieder an. Sounds aus Onion Board werden nie gesäubert."
 }

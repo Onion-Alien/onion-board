@@ -6198,5 +6198,7 @@
   "Voice Collector": "Συλλέκτης φωνών",
   "Only after quiet for": "Μόνο μετά από ησυχία",
   "Waiting for quiet": "Αναμονή για ησυχία",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Η ενημέρωση κατεβαίνει αργά, οπότε συνεχίζει στο παρασκήνιο. Θα εγκατασταθεί την επόμενη φορά που θα ανοίξεις το Onion Board."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Η ενημέρωση κατεβαίνει αργά, οπότε συνεχίζει στο παρασκήνιο. Θα εγκατασταθεί την επόμενη φορά που θα ανοίξεις το Onion Board.",
+  "Clean mic on / off": "Καθαρό μικρόφωνο ναι / όχι",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Κλείσ' το όσο παίζεις κάποιο όργανο ή τραγουδάς στο μικρόφωνό σου, για να μην αφαιρείται η μουσική σαν θόρυβος, και μετά άνοιξέ το ξανά. Οι ήχοι του Onion Board δεν καθαρίζονται ποτέ."
 }

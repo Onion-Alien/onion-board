@@ -6081,5 +6081,7 @@
   "Voice Collector": "声音收藏家",
   "Only after quiet for": "安静多久后才播放",
   "Waiting for quiet": "等待安静",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "更新下载较慢，会在后台继续。下次打开 Onion Board 时会安装。"
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "更新下载较慢，会在后台继续。下次打开 Onion Board 时会安装。",
+  "Clean mic on / off": "麦克风降噪 开 / 关",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "对着麦克风演奏乐器或唱歌时把它关掉，音乐就不会被当成噪音去除，之后再打开。Onion Board 的声音永远不会被降噪。"
 }

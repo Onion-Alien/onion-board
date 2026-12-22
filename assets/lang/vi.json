@@ -6081,5 +6081,7 @@
   "Voice Collector": "Nhà sưu tầm giọng",
   "Only after quiet for": "Chỉ sau khi yên lặng",
   "Waiting for quiet": "Chờ yên lặng",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Bản cập nhật đang tải về chậm nên sẽ tiếp tục chạy nền. Bản này sẽ được cài vào lần tới bạn mở Onion Board."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Bản cập nhật đang tải về chậm nên sẽ tiếp tục chạy nền. Bản này sẽ được cài vào lần tới bạn mở Onion Board.",
+  "Clean mic on / off": "Bật / tắt Mic sạch",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Tắt khi bạn chơi nhạc cụ hoặc hát vào mic, để nhạc không bị lọc mất như tiếng ồn, rồi bật lại. Âm thanh từ Onion Board không bao giờ bị lọc."
 }

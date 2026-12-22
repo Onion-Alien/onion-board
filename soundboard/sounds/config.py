@@ -623,6 +623,7 @@ class Config:
     vol_up_hotkey: str = ""           # sounds 10 % louder
     vol_down_hotkey: str = ""         # sounds 10 % quieter
     mic_hotkey: str = ""              # send my mic on / off
+    clean_hotkey: str = ""            # Clean mic on / off
     voice_hotkey: str = ""            # the voice changer on / off
     voices_hotkey: str = ""           # every voice off (remembered) / back on (Voice tab)
     voice_hold_hotkey: str = ""       # the voice changer on only while held

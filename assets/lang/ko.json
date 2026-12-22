@@ -6081,5 +6081,7 @@
   "Voice Collector": "음성 수집가",
   "Only after quiet for": "필요한 조용한 시간",
   "Waiting for quiet": "조용해지길 기다리는 중",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "업데이트를 내려받는 속도가 느려서 백그라운드에서 계속합니다. 다음에 Onion Board를 열 때 설치됩니다."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "업데이트를 내려받는 속도가 느려서 백그라운드에서 계속합니다. 다음에 Onion Board를 열 때 설치됩니다.",
+  "Clean mic on / off": "마이크 잡음 제거 켜기 / 끄기",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "마이크에 대고 악기를 연주하거나 노래할 때 끄면 음악이 잡음으로 지워지지 않아요. 끝나면 다시 켜세요. Onion Board의 소리에는 잡음 제거가 절대 적용되지 않아요."
 }

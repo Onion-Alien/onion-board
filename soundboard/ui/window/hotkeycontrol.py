@@ -414,6 +414,8 @@ class HotkeyControl(Controller):
         elif action == "__mic__":
             mw.chk_mic.setChecked(not mw.chk_mic.isChecked())   # -> on_mic_toggle
             mw.playctl.cue("start" if mw.cfg.mic_enabled else "stop")
+        elif action == "__clean__":
+            self.toggle_clean_mic()
         elif action == "__voice__":
             on = not require_voice(mw).fx.btn_power.isChecked()
             self._voice_was = None
@@ -447,6 +449,16 @@ class HotkeyControl(Controller):
         else:
             achievements.played_by("hotkey", hidden=not mw.isVisible() or mw.isMinimized())
             mw.playctl.press(action)
+
+    def toggle_clean_mic(self):
+        """The Clean mic hotkey: on / off, never asking (you may be in a game)."""
+        mw = self.mw
+        clean = mw.clean_mic
+        if not clean.ok:   # not in this copy
+            mw.playctl.cue("fail")
+            return
+        clean.set_on(not clean.is_on())
+        mw.playctl.cue("start" if clean.is_on() else "stop")
 
     def _voice_fx(self):
         """The Voice tab's voice grid, or None while the tab is switched off."""
