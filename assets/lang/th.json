@@ -6080,5 +6080,6 @@
   "Virtuoso": "ยอดฝีมือ",
   "Voice Collector": "นักสะสมเสียง",
   "Only after quiet for": "เฉพาะหลังเงียบนาน",
-  "Waiting for quiet": "รอให้เงียบ"
+  "Waiting for quiet": "รอให้เงียบ",
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "อัปเดตกำลังดาวน์โหลดช้า จึงจะดาวน์โหลดต่อในพื้นหลัง และจะติดตั้งในครั้งถัดไปที่คุณเปิด Onion Board"
 }

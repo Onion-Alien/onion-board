@@ -6197,5 +6197,6 @@
   "Virtuoso": "Virtuose",
   "Voice Collector": "Collectionneur de voix",
   "Only after quiet for": "Seulement après un silence de",
-  "Waiting for quiet": "En attente de silence"
+  "Waiting for quiet": "En attente de silence",
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "La mise à jour se télécharge lentement, alors elle continue en arrière-plan. Elle s'installera la prochaine fois que tu ouvriras Onion Board."
 }

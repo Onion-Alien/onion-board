@@ -389,7 +389,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   a new version (untick it in Settings → Updates). One found as it starts installs
   itself behind the loading screen (*Updating to X… 42%*): downloaded, checked against
   the file GitHub lists, installed, and the new version opens, keeping your sounds and
-  settings (untick *Install updates by themselves* to always be asked). Found later, *Update now* downloads it and *Restart now* installs it. An **important fix** (a release
+  settings (untick *Install updates by themselves* to always be asked). A download that
+  takes over 30 seconds doesn't keep you waiting: the app opens, it carries on in the
+  background, and it installs the next time you open Onion Board. Found later, *Update now* downloads it and *Restart now* installs it. An **important fix** (a release
   whose notes have an `Urgent: …` line, for Onion Board or Onion Watch) shows as a
   banner across the window with the reason and an *Update now* button; it can be
   hidden until the next start, but not skipped for good.

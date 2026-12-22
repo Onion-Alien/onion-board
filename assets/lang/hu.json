@@ -6197,5 +6197,6 @@
   "Virtuoso": "Virtuóz",
   "Voice Collector": "Hanggyűjtő",
   "Only after quiet for": "Csak ennyi csend után",
-  "Waiting for quiet": "Várakozás csendre"
+  "Waiting for quiet": "Várakozás csendre",
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "A frissítés lassan töltődik le, ezért a háttérben folytatódik. Akkor települ, amikor legközelebb megnyitod az Onion Boardot."
 }

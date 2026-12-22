@@ -6080,5 +6080,6 @@
   "Virtuoso": "거장",
   "Voice Collector": "음성 수집가",
   "Only after quiet for": "필요한 조용한 시간",
-  "Waiting for quiet": "조용해지길 기다리는 중"
+  "Waiting for quiet": "조용해지길 기다리는 중",
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "업데이트를 내려받는 속도가 느려서 백그라운드에서 계속합니다. 다음에 Onion Board를 열 때 설치됩니다."
 }

@@ -326,6 +326,63 @@ def test_a_failed_download_at_start_opens_the_app_with_the_card(window, qapp, mo
     assert installer.started == [] and window.btn_update.isVisible()
 
 
+def _slow_start(window, monkeypatch, second):
+    """The loading screen's download is too slow; `second` is the one behind the window."""
+    import time
+    from soundboard.ui.window import updatecontrol
+    calls = []
+
+    def download(rel, progress, cancelled):
+        calls.append(cancelled)
+        if len(calls) > 1:
+            return second(progress)
+        progress(4, 10)
+        end = time.monotonic() + 5
+        while not cancelled() and time.monotonic() < end:
+            time.sleep(0.01)
+        raise updates.UpdateError("cancelled", "cancelled")
+    monkeypatch.setattr(updates, "check", lambda cfg, force=False, launch=False: _rel())
+    monkeypatch.setattr(updates, "download", download)
+    monkeypatch.setattr(updatecontrol, "START_DOWNLOAD_S", 0.2)
+    t0 = time.monotonic()
+    assert window.updctl.update_at_start() is False   # the app opens
+    assert time.monotonic() - t0 < 3
+    return calls
+
+
+def test_a_slow_download_at_start_opens_the_app_and_installs_next_time(
+        window, boxes, qapp, monkeypatch, installer):
+    """Someone sat 6 minutes on the loading screen. It carries on behind the window, the
+    app never restarts by itself then, and the next start installs what came."""
+    import threading
+    go = threading.Event()
+    monkeypatch.setattr(updates, "cleanup_later", lambda: None)
+    calls = _slow_start(window, monkeypatch, lambda p: go.wait(5) and installer.setup)
+    ctl = window.updctl
+    assert window.btn_update.state == "downloading" and window.btn_update.pct == 40
+    ctl.after_update()
+    assert "carries on in the background" in toast.shown(window)[-1].text()
+    go.set()
+    assert process_events(qapp, lambda: ctl._update_file is not None)
+    process_events(qapp, lambda: False, timeout=0.2)
+    assert len(calls) == 2 and installer.started == [] and boxes.shown == []
+    assert window.btn_update.accessibleName() == "Restart to update"
+    assert window.cfg.update_failures == {} and window.cfg.update_auto_tried == ""
+    monkeypatch.setattr(updates, "download", lambda rel, p, c: installer.setup)
+    assert ctl.update_at_start() is True and installer.started == [installer.setup]
+
+
+def test_a_slow_download_that_then_fails_only_says_so_on_the_card(
+        window, boxes, qapp, monkeypatch, installer):
+    def drop(progress):
+        raise updates.UpdateError("dropped", "incomplete-download")
+    told = []
+    monkeypatch.setattr(window, "tell", lambda *a, **k: told.append(a))
+    _slow_start(window, monkeypatch, drop)
+    assert process_events(qapp, lambda: window.btn_update.state == "failed")
+    assert told == [] and boxes.shown == [] and installer.started == []
+
+
 def test_unticked_nothing_is_asked_at_start(window, monkeypatch, installer):
     asked = []
     monkeypatch.setattr(updates, "check", lambda *a, **k: asked.append(1))
@@ -488,7 +545,7 @@ def test_a_slow_installer_delete_never_holds_up_the_start(window, monkeypatch):
     import time
     from pathlib import Path
     updates.UPDATES_DIR.mkdir(parents=True, exist_ok=True)
-    setup = updates.UPDATES_DIR / "OnionBoardSetup-9.0.0.exe"
+    setup = updates.UPDATES_DIR / "OnionBoardSetup-1.0.0.exe"
     setup.write_bytes(b"x")
     release, real_unlink = threading.Event(), Path.unlink
 
