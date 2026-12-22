@@ -5927,7 +5927,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Mẫu này đang trống: thêm âm thanh trong Cài đặt → Lớp phủ",
   "Use sound": "Dùng âm thanh",
   "You have the most presets there can be ({n}): delete one first": "Bạn đã có số mẫu tối đa ({n}): hãy xóa một mẫu trước",
-  "{key}  presets": "{key}  mẫu",
   "{name} copy": "{name} bản sao",
   "How the overlay shows this preset in a game": "Cách lớp phủ hiển thị mẫu này trong game",
   "Columns": "Cột",
@@ -6137,5 +6136,22 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Đập {n} Bun trước khi {m} con chạy mất. Nhấp vào chúng, hoặc nhấn số của chúng trên bàn phím số. Con đội mũ bảo hộ cần đập hai lần. Đừng bao giờ đập cà rốt hay bom, và đừng đập vào khoảng không.",
   "Voice Clarity blocks it": "Voice Clarity đang chặn nó",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> của Windows đang bật cho mic này, và Onion Board không chạy được cùng với nó. Bấm <b>Sửa</b> để tắt Voice Clarity và đưa âm thanh của bạn trở lại mic.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} đã chặn việc cài đặt phần mic của Onion Board. Hãy cho phép Onion Board trong {app} rồi thử lại, hoặc dùng cáp thay vào đó."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} đã chặn việc cài đặt phần mic của Onion Board. Hãy cho phép Onion Board trong {app} rồi thử lại, hoặc dùng cáp thay vào đó.",
+  "Add category": "Thêm danh mục",
+  "Added {n} sound from {category}.": [
+    "Đã thêm {n} âm thanh từ {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Thêm mọi âm thanh trong một danh mục. Lưới sẽ lớn lên cho vừa.",
+  "Background colour": "Màu nền",
+  "Black": "Đen",
+  "Default": "Mặc định",
+  "Everything in {category} is already in this preset.": "Mọi thứ trong {category} đã có trong mẫu này.",
+  "In-game overlay": "Lớp phủ trong game",
+  "In-game overlay: open it or switch its preset": "Lớp phủ trong game: mở hoặc đổi mẫu",
+  "Or click the arrows at the top of the overlay.": "Hoặc bấm các mũi tên ở đầu lớp phủ.",
+  "Overlay settings": "Cài đặt lớp phủ",
+  "Tile colour": "Màu ô",
+  "Tiles": "Ô",
+  "White": "Trắng",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} âm thanh không vừa: một mẫu chứa tối đa {limit}."
 }

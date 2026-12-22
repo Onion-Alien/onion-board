@@ -6161,7 +6161,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Această presetare este goală: completeaz-o în Setări → Overlay",
   "Use sound": "Folosește sunetul",
   "You have the most presets there can be ({n}): delete one first": "Ai numărul maxim de presetări ({n}): șterge mai întâi una",
-  "{key}  presets": "{key}  presetări",
   "{name} copy": "{name} (copie)",
   "How the overlay shows this preset in a game": "Cum arată overlay-ul această presetare în joc",
   "Columns": "Coloane",
@@ -6371,5 +6370,24 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Lovește {n} Buni înainte să scape {m}. Dă clic pe ei sau apasă numărul lor pe tastatura numerică. Cei cu cască au nevoie de două lovituri. Niciodată morcovii sau bombele, și nu lovi în gol.",
   "Voice Clarity blocks it": "Voice Clarity îl blochează",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> din Windows e pornit pentru acest microfon, iar Onion Board nu poate rula cu el. Dă clic pe <b>Repară</b> ca să oprești Voice Clarity și să-ți readuci sunetele în microfon.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} a împiedicat configurarea părții de microfon a Onion Board. Permite Onion Board în {app}, apoi încearcă din nou, sau folosește în schimb cablul."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} a împiedicat configurarea părții de microfon a Onion Board. Permite Onion Board în {app}, apoi încearcă din nou, sau folosește în schimb cablul.",
+  "Add category": "Adaugă categorie",
+  "Added {n} sound from {category}.": [
+    "S-a adăugat {n} sunet din {category}.",
+    "S-au adăugat {n} sunete din {category}.",
+    "S-au adăugat {n} de sunete din {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Adaugă toate sunetele dintr-o categorie. Grila crește ca să încapă.",
+  "Background colour": "Culoarea fundalului",
+  "Black": "Negru",
+  "Default": "Implicit",
+  "Everything in {category} is already in this preset.": "Tot ce e în {category} este deja în această presetare.",
+  "In-game overlay": "Overlay în joc",
+  "In-game overlay: open it or switch its preset": "Overlay în joc: deschide-l sau schimbă-i presetarea",
+  "Or click the arrows at the top of the overlay.": "Sau dă clic pe săgețile din partea de sus a overlayului.",
+  "Overlay settings": "Setările overlayului",
+  "Tile colour": "Culoarea pătratelor",
+  "Tiles": "Pătrate",
+  "White": "Alb",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} n-au încăput: într-o presetare încap cel mult {limit}."
 }

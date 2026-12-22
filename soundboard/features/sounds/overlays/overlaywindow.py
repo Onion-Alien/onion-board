@@ -44,6 +44,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit import lite
 from soundboard.sounds.boards import thumbs
+from soundboard.features.sounds.overlays.overlaylook import look
 from soundboard.features.sounds.overlays.overlaysettings import (
     DRAG_START_PX,
     MONITOR_CURSOR,
@@ -89,6 +90,7 @@ class OverlayWindow(QWidget):
     TILE, GAP, PAD, HEAD, FOOT = 120, 8, 14, 30, 64   # square tiles, like the pictures
     SWITCH_W = 104        # the switches under the footer buttons
     BTN_W, BTN_H = 100, 22
+    NAME_W = 150, 280     # the preset's name between its arrows: at least, at most
     MARGIN = 36   # from the screen edge
 
     def __init__(self, ov: Overlay):
@@ -112,6 +114,7 @@ class OverlayWindow(QWidget):
         self._placed_on = None                # the screen present() put it on
         self._cache_key: tuple | None = None  # what the cached layers were drawn from
         self._layers: tuple[QPixmap, QPixmap] | None = None
+        self._look: dict[str, str] = {}       # overlaylook.look(), as they were drawn
         self._fit = 1.0      # < 1 when the monitor is too narrow for the size picked
 
     # ------------------------------------------------------------------ geometry
@@ -157,10 +160,23 @@ class OverlayWindow(QWidget):
                                self.SWITCH_W, self.BTN_H)
         return out
 
+    def _switcher(self) -> dict[str, QRectF]:
+        """‹ name › at the top left, once there are presets: the arrows go back and on
+        through them, the name goes on too. Its width doesn't follow the name's, so the
+        arrows stay under the mouse from one preset to the next."""
+        if not self.ov.s.presets:
+            return {}
+        top, side = self.PAD - 1, self.BTN_H
+        lo, hi = self.NAME_W
+        w = min(hi, max(lo, self._inner_w() * 0.4))
+        return {"preset-back": QRectF(self.PAD, top, side, side),
+                "preset-name": QRectF(self.PAD + side + 4, top, w, side),
+                "preset": QRectF(self.PAD + side + w + 8, top, side, side)}
+
     def _hit(self, pos) -> str | None:
         k = self._k()
         pt = QPointF(pos.x() / k, pos.y() / k)
-        for name, r in self._buttons().items():
+        for name, r in (self._switcher() | self._buttons()).items():
             if r.contains(pt):
                 return name
         for i, meta in enumerate(self.ov.tiles()):
@@ -225,7 +241,7 @@ class OverlayWindow(QWidget):
     def mousePressEvent(self, e):
         hit = self._hit(e.position()) if e.button() == Qt.MouseButton.LeftButton else None
         if hit:
-            self.ov.click(hit)
+            self.ov.click("preset" if hit == "preset-name" else hit)
             self.update()
         elif e.button() == Qt.MouseButton.LeftButton:     # anywhere else grabs it, to move it
             self._press = e.globalPosition().toPoint()
@@ -347,7 +363,7 @@ class OverlayWindow(QWidget):
         ov = self.ov
         cfg, T = ov.host.cfg, theme.T
         return (self.width(), self.height(), self.devicePixelRatioF(), self.font().key(),
-                ov.scale(), ov.s.opacity, ov.s.mode, ov.s.keys, ov.page, ov.pages(),
+                ov.scale(), ov.opacity(), ov.colours(), ov.s.mode, ov.s.keys, ov.page, ov.pages(),
                 cfg.category, cfg.category_colors.get(cfg.category), bool(cfg.categories),
                 ov.s.preset, (p := ov.preset()) and p["name"], len(ov.s.presets), ov.grid(),
                 ov.has_sounds(), tuple(ov.switches().items()), self._mic_only(),
@@ -379,7 +395,7 @@ class OverlayWindow(QWidget):
         if key != self._cache_key:
             self._layers = (self._layer(lambda p: self._paint_under(p, flash)),
                             self._layer(self._paint_over))
-            self._cache_key = key
+            self._cache_key, self._look = key, look(ov)
         assert self._layers is not None   # made above on the first paint (no key yet)
         under, over = self._layers
         dirty = e.rect()
@@ -402,14 +418,14 @@ class OverlayWindow(QWidget):
             QTimer.singleShot(int((ov.flash[1] - now) * 1000) + 20, self.update)
 
     def _paint_under(self, p: QPainter, flash: int | None):
-        ov, T = self.ov, theme.T
+        ov, L = self.ov, look(self.ov)
         W, H = self.width() / self._k(), self.height() / self._k()
         panel = QPainterPath()
         panel.addRoundedRect(QRectF(0.5, 0.5, W - 1, H - 1), 14, 14)
-        bg = QColor(T["bg"])
-        bg.setAlpha(round(255 * ov.s.opacity / 100))
+        bg = QColor(L["panel"])
+        bg.setAlpha(round(255 * ov.opacity() / 100))
         p.fillPath(panel, bg)
-        p.setPen(QPen(QColor(T["border"]), 1))
+        p.setPen(QPen(QColor(L["panel_edge"]), 1))
         p.drawPath(panel)
 
         f = QFont(self.font())
@@ -420,17 +436,25 @@ class OverlayWindow(QWidget):
         n = ov.pages()
         preset = ov.preset()
 
-        # header: page (or the preset's name), and how to flip
+        # header: which preset (or Follow Sounds), the page, and how to flip
         head = QRectF(self.PAD + 2, self.PAD - 2, W - 2 * self.PAD - 4, self.HEAD - 6)
+        at = self._switcher()
+        if at:
+            self._paint_switcher(p, f, at, _("Follow Sounds") if preset is None
+                                 else preset["name"])
+            head.setLeft(at["preset"].right() + 10)
         p.setFont(f)
-        p.setPen(QColor(T["text_hi"]))
+        p.setPen(QColor(L["panel_text"]))
         cat = ov.host.cfg.category if preset is None else ""
+        page, tail = _("Page {value} of {n}", value=ov.page + 1, n=n), ""
         if preset is not None:
-            title = preset["name"]
+            title = ""   # (its name is between the arrows)
+        elif cat and at:   # less room beside them: the page stays whole, the name is cut
+            title, tail = cat, f"  {ov.page + 1}/{n}" if n > 1 else ""
+        elif cat:
+            title = f"{cat}  ·  {page}" if n > 1 else cat
         else:
-            title = _("Page {value} of {n}", value=ov.page + 1, n=n) if n > 1 else _("Sounds")
-        if cat:
-            title = f"{cat}  ·  {title}" if n > 1 else cat
+            title = page if n > 1 else "" if at else _("Sounds")
         flips = n > 1 if preset is None else bool(ov.s.presets)
         hint = f"{key_label(ks['prev'])}  ‹  ›  {key_label(ks['next'])}" if flips else ""
         small = QFont(f)
@@ -447,30 +471,31 @@ class OverlayWindow(QWidget):
             p.restore()
             head = head.adjusted(16, 0, 0, 0)
             room -= 16
+        fm = p.fontMetrics()
+        if at and not cat and n > 1 and fm.horizontalAdvance(title) > room:
+            title = f"{ov.page + 1}/{n}"   # "Page 2 of 14" doesn't fit in every language
         p.drawText(head, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                   p.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight,
-                                              max(0, int(room))))
+                   fm.elidedText(title, Qt.TextElideMode.ElideRight,
+                                 max(0, int(room - fm.horizontalAdvance(tail)))) + tail)
         f.setBold(False)
         f.setPointSizeF(8.5)
         p.setFont(f)
-        p.setPen(QColor(T["muted"]))
+        p.setPen(QColor(L["panel_muted"]))
         if hint:
             p.drawText(head, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, hint)
 
         # tiles: an empty slot whole, a sound's card (the bar and the rest go on top)
         for i in range(len(tiles)):
-            self._tile_under(p, f, self._tile_rect(i), i, tiles[i], flash == i)
+            self._tile_under(p, f, self._tile_rect(i), i, tiles[i], flash == i, L)
 
         # footer: the other keys
         foot = QRectF(self.PAD + 2, H - self.PAD - self.FOOT + 6, W - 2 * self.PAD - 4, 28)
         self._switches(p, f)
         f.setPointSizeF(8.5)
         p.setFont(f)
-        p.setPen(QColor(T["muted"]))
+        p.setPen(QColor(L["panel_muted"]))
         cat_key = ("     " + _("{key}  category", key=key_label(ks["cat"]))
                    if ov.host.cfg.categories and preset is None else "")
-        if ov.s.presets:
-            cat_key += "     " + _("{key}  presets", key=key_label(ks["preset"]))
         if not ov.has_sounds():
             if preset is not None:
                 empty = _("This preset is empty: fill it in Settings → Overlay")
@@ -490,7 +515,7 @@ class OverlayWindow(QWidget):
             f.setBold(False)
             f.setPointSizeF(8.5)
             p.setFont(f)
-            p.setPen(QColor(T["muted"]))
+            p.setPen(QColor(L["panel_muted"]))
             left = btns["stop"].right() + 10
             rest = QRectF(left, btns["stop"].top(), W - self.PAD - 2 - left, self.BTN_H)
             close = _("let go to close") if ov.s.mode == "hold" else _("Esc  close")
@@ -501,11 +526,51 @@ class OverlayWindow(QWidget):
                                                   max(0, int(room))))
             p.drawText(rest, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, close)
 
+    def _paint_switcher(self, p: QPainter, f: QFont, at: dict[str, QRectF], name: str):
+        """‹ name ›: small buttons in the theme's colours, like the footer's."""
+        T = theme.T
+        for part, r in at.items():
+            hover = self._hover == part
+            path = QPainterPath()
+            path.addRoundedRect(r, 7, 7)
+            card = QColor(T["card_hi"] if hover else T["card"])
+            card.setAlpha(240)
+            p.fillPath(path, card)
+            p.setPen(QPen(QColor(T["accent"] if hover else T["border"]), 1))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawPath(path)
+            p.setPen(QPen(QColor(T["text_hi"]), 1.6))
+            if part == "preset-name":
+                small = QFont(f)
+                small.setBold(False)
+                small.setPointSizeF(8.5)
+                fm, key = QFontMetrics(small), key_label(self.ov.keyset["preset"])
+                w = fm.horizontalAdvance(key) + 10
+                cap = QRectF(r.right() - 5 - w, r.center().y() - fm.height() / 2 - 1, w,
+                             fm.height() + 2)
+                p.setFont(f)
+                room = r.adjusted(8, 0, -w - 10, 0)
+                p.drawText(room, Qt.AlignmentFlag.AlignCenter,
+                           p.fontMetrics().elidedText(name, Qt.TextElideMode.ElideRight,
+                                                      int(room.width())))
+                p.setPen(Qt.PenStyle.NoPen)   # its key, as on the footer's buttons
+                p.setBrush(QColor(T["badge"]))
+                p.drawRoundedRect(cap, 4, 4)
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.setFont(small)
+                p.setPen(QColor(T["badge_text"]))
+                p.drawText(cap, Qt.AlignmentFlag.AlignCenter, key)
+            else:   # a drawn chevron: every font's is a different size
+                c, d = r.center(), 2.2 if part == "preset" else -2.2
+                p.drawPolyline(QPolygonF([QPointF(c.x() - d, c.y() - 4.4),
+                                          QPointF(c.x() + d, c.y()),
+                                          QPointF(c.x() - d, c.y() + 4.4)]))
+
     def _paint_over(self, p: QPainter):
-        f = QFont(self.font())
+        f, L = QFont(self.font()), look(self.ov)
         for i, meta in enumerate(self.ov.tiles()):
             if meta is not None:
-                self._tile_over(p, f, self._tile_rect(i), i, meta)
+                self._tile_over(p, f, self._tile_rect(i), i, meta, L)
 
     def _switches(self, p: QPainter, f: QFont):
         """Live, the mic and the voices: lit while on, struck through on red while others
@@ -586,14 +651,14 @@ class OverlayWindow(QWidget):
         path.addRoundedRect(r, TILE_RADIUS, TILE_RADIUS)
         return path
 
-    def _tile_under(self, p: QPainter, f: QFont, r: QRectF, i: int, meta, flash: bool):
-        T = theme.T
+    def _tile_under(self, p: QPainter, f: QFont, r: QRectF, i: int, meta, flash: bool,
+                    L: dict[str, str]):
         path = self._path(r)
         if meta is None:
-            p.setPen(QPen(QColor(T["border"]), 1))
+            p.setPen(QPen(QColor(L["panel_edge"]), 1))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawPath(path)
-            p.setPen(QColor(T["muted"]))   # faint was unreadable (2.6:1) in some themes
+            p.setPen(QColor(L["panel_muted"]))   # faint was unreadable (2.6:1) in some themes
             f.setBold(False)
             f.setPointSizeF(8.5)
             p.setFont(f)
@@ -602,7 +667,7 @@ class OverlayWindow(QWidget):
                 p.drawText(r.adjusted(10, 6, -8, -6), Qt.AlignmentFlag.AlignLeft
                            | Qt.AlignmentFlag.AlignTop, key_label(raw))
             return
-        card = QColor(T["card_hi"] if flash else T["card"])
+        card = QColor(L["tile_hi"] if flash else L["tile"])
         card.setAlpha(240)
         p.fillPath(path, card)
         pic = self._picture(r, i, flash)
@@ -645,7 +710,8 @@ class OverlayWindow(QWidget):
         return bool(meta.image) and thumbs.ready(meta.image) \
             and thumbs.pixmap(meta.image) is not None
 
-    def _tile_over(self, p: QPainter, f: QFont, r: QRectF, i: int, meta):
+    def _tile_over(self, p: QPainter, f: QFont, r: QRectF, i: int, meta,
+                   L: dict[str, str]):
         T = theme.T
         # colour strip down the left edge
         p.save()
@@ -678,7 +744,7 @@ class OverlayWindow(QWidget):
             self._name(p, box.translated(1, 1), name)
             p.setPen(_WHITE if ready else _WHITE_DIM)
         else:
-            p.setPen(QColor(T["text_hi"] if ready else T["muted"]))
+            p.setPen(QColor(L["tile_text"] if ready else L["tile_muted"]))
         self._name(p, box, name)
 
     @staticmethod
@@ -722,6 +788,6 @@ class OverlayWindow(QWidget):
                 ink.setAlpha(110)
             p.setPen(QPen(ink, 2))
         else:
-            p.setPen(QPen(QColor(T["border"]), 1))
+            p.setPen(QPen(QColor(self._look["tile_edge"]), 1))
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawPath(self._path(r))

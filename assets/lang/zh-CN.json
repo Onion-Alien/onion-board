@@ -5927,7 +5927,6 @@
   "This preset is empty: fill it in Settings → Overlay": "这个预设是空的：到 设置 → 悬浮窗 里填写",
   "Use sound": "使用音效",
   "You have the most presets there can be ({n}): delete one first": "预设数量已达上限（{n}）：请先删除一个",
-  "{key}  presets": "{key}  预设",
   "{name} copy": "{name} 副本",
   "How the overlay shows this preset in a game": "悬浮窗在游戏里怎样显示这个预设",
   "Columns": "列",
@@ -6137,5 +6136,22 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "在跑掉 {m} 只之前打中 {n} 只 Bun。点击它们，或按数字小键盘上对应的数字。戴安全帽的要打两下。千万别打胡萝卜和炸弹，也别打空。",
   "Voice Clarity blocks it": "Voice Clarity 阻止了它",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "这个麦克风开启了 Windows 的 <b>Voice Clarity</b>，Onion Board 无法与它同时运行。点 <b>修复</b> 关闭 Voice Clarity，让你的音效回到麦克风里。",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麦克风组件的设置。请在 {app} 中允许 Onion Board，然后重试，或改用音频线。"
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麦克风组件的设置。请在 {app} 中允许 Onion Board，然后重试，或改用音频线。",
+  "Add category": "添加分类",
+  "Added {n} sound from {category}.": [
+    "已从“{category}”添加 {n} 个音效。"
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "添加一个分类里的所有音效。网格会变大，好放下它们。",
+  "Background colour": "背景颜色",
+  "Black": "黑色",
+  "Default": "默认",
+  "Everything in {category} is already in this preset.": "“{category}”里的音效都已经在这个预设里了。",
+  "In-game overlay": "游戏内悬浮窗",
+  "In-game overlay: open it or switch its preset": "游戏内悬浮窗：打开它或切换预设",
+  "Or click the arrows at the top of the overlay.": "也可以点悬浮窗顶部的箭头。",
+  "Overlay settings": "悬浮窗设置",
+  "Tile colour": "格子颜色",
+  "Tiles": "格子",
+  "White": "白色",
+  "{n} didn't fit: a preset holds {limit} at most.": "有 {n} 个放不下：一个预设最多放 {limit} 个。"
 }

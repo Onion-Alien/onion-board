@@ -6161,7 +6161,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Цей пресет порожній: заповніть його в Налаштування → Оверлей",
   "Use sound": "Вибрати звук",
   "You have the most presets there can be ({n}): delete one first": "У вас максимум пресетів ({n}): спершу видаліть один",
-  "{key}  presets": "{key}  пресети",
   "{name} copy": "{name} (копія)",
   "How the overlay shows this preset in a game": "Як оверлей показує цей пресет у грі",
   "Columns": "Стовпці",
@@ -6371,5 +6370,24 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Вдарте {n} Bun, поки не втекли {m}. Клацайте по них або натискайте їхню цифру на цифровій клавіатурі. По касках бийте двічі. Ніколи по морквинах і бомбах і не бийте в порожнечу.",
   "Voice Clarity blocks it": "Його блокує Voice Clarity",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Для цього мікрофона увімкнено функцію Windows <b>Voice Clarity</b>, і Onion Board не може з нею працювати. Натисніть <b>Полагодити</b>, щоб вимкнути Voice Clarity і повернути свої звуки в мікрофон.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} не дає налаштувати частину Onion Board для мікрофона. Дозвольте Onion Board у {app} й спробуйте знову або натомість використайте кабель."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} не дає налаштувати частину Onion Board для мікрофона. Дозвольте Onion Board у {app} й спробуйте знову або натомість використайте кабель.",
+  "Add category": "Додати категорію",
+  "Added {n} sound from {category}.": [
+    "Додано {n} звук з {category}.",
+    "Додано {n} звуки з {category}.",
+    "Додано {n} звуків з {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Додає всі звуки категорії. Сітка росте, щоб вони вмістилися.",
+  "Background colour": "Колір фону",
+  "Black": "Чорний",
+  "Default": "Типово",
+  "Everything in {category} is already in this preset.": "Усе з {category} вже є в цьому пресеті.",
+  "In-game overlay": "Оверлей у грі",
+  "In-game overlay: open it or switch its preset": "Оверлей у грі: відкрий його або зміни пресет",
+  "Or click the arrows at the top of the overlay.": "Або клацай стрілки вгорі оверлея.",
+  "Overlay settings": "Налаштування оверлея",
+  "Tile colour": "Колір плиток",
+  "Tiles": "Плитки",
+  "White": "Білий",
+  "{n} didn't fit: a preset holds {limit} at most.": "Не вмістилося: {n}. Пресет вміщує щонайбільше {limit}."
 }

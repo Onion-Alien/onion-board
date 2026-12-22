@@ -12,7 +12,8 @@ Pages are the Sounds tab's pads in order, nine at a time, so dragging pads aroun
 there rearranges the overlay too. It shows the category the Sounds tab shows;
 switching category here switches it there too. That's "Follow Sounds". A preset
 (Settings → Overlay) shows its own nine sounds instead, one per number key; Q / E
-then go through the presets (and Follow Sounds), and P does in either.
+then go through the presets (and Follow Sounds), and P does in either. The name of what's
+showing is at the top, with an arrow either side to click through them.
 
 It opens on the game's monitor, or on a monitor picked in Settings, at one of nine
 spots or wherever it was last dragged to: drag it by any empty part (the title, the
@@ -52,6 +53,7 @@ from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     MONITOR_GAME,
     MONITOR_CURSOR,
     MONITOR_PRIMARY,
+    OPACITY_MIN,
     OverlaySettings,
     pick_screen,
     place,
@@ -157,6 +159,16 @@ class Overlay:
     def scale(self) -> int:
         """Presets without a size override follow the global slider."""
         return (self.preset() or {}).get("scale", self.s.scale)
+
+    def opacity(self) -> int:
+        """The background's, %: the preset's own or the slider's."""
+        return (self.preset() or {}).get("opacity", self.s.opacity)
+
+    def colours(self) -> tuple[str, str]:
+        """(behind the tiles, the tiles) as "#rrggbb": the preset's own, else the ones
+        for the whole overlay, "" for the theme's."""
+        p = self.preset() or {}
+        return p.get("bg") or self.s.bg, p.get("tile") or self.s.tile
 
     def grid(self) -> tuple[int, int]:
         """(columns, rows) of tiles: the preset's, or 3 × 3 for the Sounds tab's pads."""
@@ -289,8 +301,8 @@ class Overlay:
                 self.cycle_preset(step)
             else:
                 self.flip(step)
-        elif what == "preset":
-            self.cycle_preset(1)
+        elif what in ("preset", "preset-back"):   # (back: only the arrow by its name)
+            self.cycle_preset(1 if what == "preset" else -1)
         elif what == "cat":
             if self.preset() is None:
                 self.next_category()
@@ -307,7 +319,8 @@ class Overlay:
         return True
 
     def click(self, what: str):
-        """A click on the window: "slot:N", "pause", "stop" or a switch. Same as its key."""
+        """A click on the window: "slot:N", "pause", "stop", a switch, or "preset" /
+        "preset-back" (the arrows by the preset's name). Same as its key."""
         self.handle(self.PREFIX + what)
 
     # ------------------------------------------------------------------ open / close

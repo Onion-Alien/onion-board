@@ -5927,7 +5927,6 @@
   "This preset is empty: fill it in Settings → Overlay": "このプリセットは空です。設定 → オーバーレイ で入れてください",
   "Use sound": "サウンドを使う",
   "You have the most presets there can be ({n}): delete one first": "プリセットは上限（{n} 個）です。先に1つ削除してください",
-  "{key}  presets": "{key}  プリセット",
   "{name} copy": "{name} のコピー",
   "How the overlay shows this preset in a game": "ゲーム中、オーバーレイでこのプリセットをどう表示するか",
   "Columns": "列",
@@ -6137,5 +6136,22 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "{m} 匹に逃げられる前に Bun を {n} 匹たたこう。クリックするか、テンキーの番号を押します。ヘルメットは 2 回たたこう。ニンジンと爆弾はたたかない、空振りもしないこと。",
   "Voice Clarity blocks it": "Voice Clarity がブロックしています",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "このマイクでは Windows の <b>Voice Clarity</b> がオンになっていて、Onion Board は一緒に動けません。<b>修復</b>をクリックすると、Voice Clarity がオフになり、サウンドがマイクに戻ります。",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} が Onion Board のマイク部分の設定を止めました。{app} で Onion Board を許可してからもう一度試すか、代わりにケーブルを使ってください。"
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} が Onion Board のマイク部分の設定を止めました。{app} で Onion Board を許可してからもう一度試すか、代わりにケーブルを使ってください。",
+  "Add category": "カテゴリを追加",
+  "Added {n} sound from {category}.": [
+    "{category} から {n} 個のサウンドを追加しました。"
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "カテゴリのサウンドをすべて追加します。入りきるようにグリッドが広がります。",
+  "Background colour": "背景の色",
+  "Black": "黒",
+  "Default": "デフォルト",
+  "Everything in {category} is already in this preset.": "{category} のサウンドはすべてこのプリセットに入っています。",
+  "In-game overlay": "ゲーム内オーバーレイ",
+  "In-game overlay: open it or switch its preset": "ゲーム内オーバーレイ：開く、またはプリセットを切り替える",
+  "Or click the arrows at the top of the overlay.": "オーバーレイの上にある矢印をクリックしても切り替えられます。",
+  "Overlay settings": "オーバーレイの設定",
+  "Tile colour": "タイルの色",
+  "Tiles": "タイル",
+  "White": "白",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} 個は入りませんでした。1 つのプリセットに入るのは {limit} 個までです。"
 }

@@ -946,3 +946,244 @@ def test_big_preset_fits_a_short_logical_screen(make, monkeypatch):
     monkeypatch.setattr(ov.window, "_screen", lambda follow: sc)
     ov.window._place(False)
     assert room.contains(ov.window.geometry())
+
+
+# ---------------------------------------------------------------- its look, and switching
+def test_colours_and_opacity_round_trip_and_junk_is_dropped():
+    s = OverlaySettings.from_dict({
+        "bg": "#AABBCC", "tile": "red",
+        "presets": [{"id": "a", "name": "A", "bg": "#112233", "tile": 5, "opacity": 10},
+                    {"id": "b", "name": "B", "bg": "nope", "opacity": 50}]})
+    assert (s.bg, s.tile) == ("#aabbcc", "")
+    assert s.presets[0]["bg"] == "#112233"
+    assert not {"tile", "opacity"} & set(s.presets[0]) and "bg" not in s.presets[1]
+    assert s.presets[1]["opacity"] == 50
+    assert OverlaySettings.from_dict(s.to_dict()) == s
+
+
+def test_a_presets_own_look_wins_and_the_words_read_on_any_colour(make):
+    from soundboard.features.sounds.overlays.overlaylook import look
+    from soundboard.ui.kit.appearance import theme
+    ov = make({"bg": "#ffffff", "opacity": 70})
+    _with_presets(ov)
+    ov.s.presets[0].update(bg="#102040", tile="#ffb020", opacity=40)
+    assert ov.colours() == ("#102040", "#ffb020") and ov.opacity() == 40
+    ov.open()
+    ov.window.grab()
+    key = ov.window._static_key()
+    ov.set_preset("b")
+    assert ov.colours() == ("#ffffff", "") and ov.opacity() == 70
+    assert ov.window._static_key() != key
+    for c in ("#000000", "#ffffff", "#ff0000", "#777777", "#13ce66", "#7c5cff", "#808000"):
+        ov.s.bg = ov.s.tile = c
+        L = look(ov)
+        for part in ("panel", "tile"):
+            for ink in ("text", "muted"):
+                assert theme._contrast(L[f"{part}_{ink}"], L[part]) >= 4.5, (c, part, ink)
+    ov.s.bg = ov.s.tile = ""
+    assert look(ov)["panel"] == theme.T["bg"]
+
+
+def test_the_arrows_by_the_name_switch_presets(make):
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtTest import QTest
+    ov = make()
+    assert ov.window._switcher() == {}          # no presets: nothing to switch
+    _with_presets(ov)
+    ov.open()
+    w = ov.window
+
+    def click(part):
+        c = w._switcher()[part].center() * w._k()
+        assert w._hit(QPointF(c)) == part
+        QTest.mouseClick(w, Qt.MouseButton.LeftButton, pos=c.toPoint())
+        return ov.s.preset
+    at = w._switcher()
+    assert [click("preset"), click("preset"), click("preset")] == ["b", "", "a"]
+    assert [click("preset-back"), click("preset-back")] == ["", "b"]
+    assert click("preset-name") == ""
+    assert w._switcher() == at                  # they stay under the mouse
+    assert ov.is_open and ov.host.played == []
+    w.grab()
+
+
+def _in_category(ov, n, cat="Memes"):
+    ov.host.cfg.categories = [cat]
+    for m in ov.host.cfg.sounds[:n]:
+        m.tags = [cat]
+
+
+def test_add_category_grows_the_grid_skips_whats_there_and_undoes(make, monkeypatch):
+    from soundboard.features.sounds.overlays import presetedit
+    said = []
+    monkeypatch.setattr(presetedit.busy, "toast", lambda w, text, *a, **k: said.append((text, k)))
+    ov = make(n=40)
+    _with_presets(ov)
+    _in_category(ov, 20)
+    before = dict(ov.preset())
+    card = presetedit.PresetsCard(ov, ov.apply)
+    menu = card.category_menu()
+    assert [a.text() for a in menu.actions()] == ["All sounds  (40)", "Memes  (20)"]
+    menu.actions()[1].trigger()
+    p = ov.preset()
+    assert (p["cols"], p["rows"]) == (5, 5)                # 20 and the deleted one's slot
+    shown = p["slots"][:25]
+    assert shown[0] == "s5" and shown[2] == "s9" and shown[4] == "s2"   # left where they were
+    assert {f"s{i}" for i in range(20)} <= set(shown)
+    assert len([s for s in shown if s]) == len({s for s in shown if s})    # none twice
+    assert said[-1][0].startswith("Added 17 sounds from Memes.")
+    said[-1][1]["action"][1]()
+    assert ov.preset() == before
+    card.add_category("Memes", "", "Memes")
+    card.add_category("Memes", "", "Memes")
+    assert said[-1][0] == "Everything in Memes is already in this preset."
+    card.deleteLater()
+
+
+def test_add_category_stops_at_the_biggest_grid(make, monkeypatch):
+    from soundboard.features.sounds.overlays import presetedit
+    said = []
+    monkeypatch.setattr(presetedit.busy, "toast", lambda w, text, *a, **k: said.append(text))
+    ov = make(n=130)
+    _with_presets(ov, active="b")
+    card = presetedit.PresetsCard(ov, ov.apply)
+    card.add_category("", "", "All sounds")
+    p = ov.preset()
+    assert (p["cols"], p["rows"]) == (10, 10)
+    assert p["slots"] == [f"s{i}" for i in range(100)]
+    assert "30 didn't fit" in said[-1]
+    card.deleteLater()
+
+
+def test_colour_menu_sets_the_preset_or_the_whole_overlay(make):
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard
+    ov = make()
+    _with_presets(ov)
+    card = PresetsCard(ov, ov.apply)
+
+    def pick(key, text):
+        next(a for a in card.colour_menu(key).actions() if a.text() == text).trigger()
+    pick("bg", "Black")
+    pick("tile", "Purple")
+    assert ov.colours() == ("#000000", "#7c5cff") and ov.s.bg == ""
+    pick("bg", "Default")
+    assert "bg" not in ov.preset()
+    card.pick.setCurrentIndex(0)                 # Follow Sounds: the whole overlay's
+    pick("bg", "White")
+    assert ov.s.bg == "#ffffff" and ov.colours() == ("#ffffff", "")
+    ov.set_preset("b")
+    assert ov.colours()[0] == "#ffffff"          # and presets without one of their own
+    card.deleteLater()
+
+
+def test_controls_hold_their_words_and_never_move(window):  # noqa: F811
+    """"Default (100%)" was cut to "Default (10" after a restart (its width was worked out
+    before the theme's font), and picking a size moved what was after it."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QPushButton
+    preset = {"id": "a", "name": "A", "cols": 4, "rows": 4, "slots": [None] * 16}
+    window.cfg.overlay = {"presets": [preset, {**preset, "id": "b", "name": "B" * 40}],
+                          "preset": "a"}       # as saved by the last run
+    window.overlay.apply(window.cfg.overlay)
+    window.resize(1000, 760)
+    window.show()
+    window.setctl.open_settings("overlay")
+    QTest.qWait(100)
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard, SlotButton
+    card = window.findChild(PresetsCard)
+
+    def places():
+        QTest.qWait(20)
+        return {id(w): (w.mapTo(card, QPoint(0, 0)).toTuple(), w.size().toTuple())
+                for w in (card.pick, card.new, card.shape, card.cols, card.rows, card.size_pick,
+                          card.opacity_pick, *card.colours.values(), card.fill, card.whole,
+                          card.detail, card.slots[1], card.slots[16])}
+    at = places()
+    for box in (card.size_pick, card.opacity_pick):
+        for i in range(box.count()):
+            need = box.fontMetrics().horizontalAdvance(box.itemText(i)) + 10 + 6 + 26
+            assert box.width() >= need, (box.itemText(i), box.width(), need)
+    for b in card.findChildren(QPushButton):
+        if b.isVisible() and b.text() and not isinstance(b, SlotButton):
+            assert b.width() >= b.sizeHint().width(), b.text()
+    card.set_look("scale", 60)
+    card.set_look("opacity", 100)
+    card.set_look("bg", "#ffffff")
+    assert places() == at
+    card.describe(card.slots[1])
+    assert places() == at
+    card.set_slot(1, window.cfg.sounds[0].id)
+    assert places() == at
+    window.overlay.set_preset("b")
+    assert places() == at
+
+
+def test_sounds_tab_icon_opens_the_overlay_and_switches_presets(window, monkeypatch):  # noqa: F811
+    from PySide6.QtTest import QTest
+    ov = window.overlay
+    _with_presets(ov, active="")
+    window.tabs.setCurrentWidget(window.sounds_page)
+    window.show()
+    QTest.qWait(50)
+    btn, menu = window.btn_overlay, window._overlay_menu
+    assert btn.isVisible() and btn.width() == window.btn_keys.width()
+    btn.click()
+    try:
+        texts = [a.text() for a in menu.actions() if not a.isSeparator()]
+        assert texts[0].startswith("Open overlay\t")
+        assert texts[1:] == ["Follow Sounds", "Game night", "Quiet", "Overlay settings"]
+        assert [a.text() for a in menu.actions() if a.isChecked()] == ["Follow Sounds"]
+    finally:
+        menu.close()
+    menu.actions()[3].trigger()
+    assert ov.s.preset == "a" and window.cfg.overlay["preset"] == "a"
+    pages = []
+    monkeypatch.setattr(window.setctl, "show_settings", pages.append)
+    menu.actions()[-1].trigger()
+    assert pages == ["overlay"]
+    monkeypatch.setattr(winkeys, "exclusive_fullscreen", lambda: False)
+    menu.actions()[0].trigger()
+    assert ov.is_open
+    ov.close()
+
+
+@pytest.mark.parametrize("width", [900, 460, 360])
+def test_every_control_stays_inside_the_card(make, width):
+    """On a narrow window New preset ran out past the card's edge, cut off."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QComboBox, QPushButton
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard
+    ov = make()
+    _with_presets(ov)
+    ov.s.presets[0].update(name="A very long name for a preset, longer", cols=10, rows=10,
+                           slots=[None] * 100)
+    card = PresetsCard(ov, ov.apply)
+    card.resize(width, 900)
+    card.show()
+    QTest.qWait(50)
+    for w in card.findChildren(QPushButton) + card.findChildren(QComboBox):
+        if w.isVisible():
+            left = w.mapTo(card, QPoint(0, 0)).x()
+            assert left >= 0 and left + w.width() <= width, (type(w).__name__, left, w.width())
+    card.deleteLater()
+
+
+def test_dropping_a_tile_on_another_swaps_them(make):
+    from PySide6.QtCore import QMimeData, QPointF, Qt
+    from PySide6.QtGui import QDragEnterEvent, QDropEvent
+    from soundboard.features.sounds.overlays.presetedit import MIME, PresetsCard
+    ov = make()
+    _with_presets(ov)
+    card = PresetsCard(ov, ov.apply)
+    mime = QMimeData()
+    mime.setData(MIME, b"1")
+    how = (Qt.DropAction.MoveAction, mime, Qt.MouseButton.LeftButton,
+           Qt.KeyboardModifier.NoModifier)
+    over = QDragEnterEvent(QPointF(5, 5).toPoint(), *how)
+    card.slots[2].dragEnterEvent(over)
+    assert over.isAccepted()
+    card.slots[2].dropEvent(QDropEvent(QPointF(5, 5), *how))
+    assert ov.preset()["slots"][:3] == [None, "s5", "s9"]
+    card.deleteLater()

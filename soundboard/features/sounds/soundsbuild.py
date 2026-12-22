@@ -43,6 +43,7 @@ from soundboard.ui.kit.panels.panel import (
 )
 from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
 from soundboard.ui.kit.controls.playbutton import PlayButton
+from soundboard.features.sounds.overlays import overlaymenu
 from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow, TabCut
 from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
@@ -236,6 +237,17 @@ class SoundsPageBuild:
         icons.set_icon(mw.btn_folder, "folder", size=18)
         mw.btn_folder.clicked.connect(mw.impctl.open_sounds_folder)
         mw.rmctl._label_bin()
+        # the in-game overlay: open it, switch its preset, its settings
+        mw.btn_overlay = QPushButton()
+        mw.btn_overlay.setObjectName("iconbutton")
+        mw.btn_overlay.setProperty("tight", True)
+        mw.btn_overlay.setFixedSize(28, 28)
+        mw.btn_overlay.setAccessibleName(_("In-game overlay"))
+        mw.btn_overlay.setToolTip(_("In-game overlay: open it or switch its preset"))
+        icons.set_icon(mw.btn_overlay, "gamepad", "muted", size=18, gap=False)
+        om = mw._overlay_menu = EndMenu(mw.btn_overlay)
+        om.aboutToShow.connect(lambda: overlaymenu.fill(om, mw))
+        mw.btn_overlay.clicked.connect(om.pop)
         # the most-used app-wide hotkeys in one click; the full list is in Settings. At
         # the end of the categories' row, once that's built
         mw.btn_keys = QPushButton()
@@ -330,7 +342,7 @@ class SoundsPageBuild:
         gap()
         _WideGaps(mw.sounds_toolbar, gaps)   # the toolbar owns it
         # Creation actions have their own surfaces; library tools stay quiet.
-        for b in (mw.btn_folder, more, mw.btn_bin, mw.btn_keys,
+        for b in (mw.btn_folder, more, mw.btn_bin, mw.btn_overlay, mw.btn_keys,
                   mw.btn_yt, mw.btn_view):
             b.setProperty("quiet", True)
         size = QSlider(Qt.Orientation.Horizontal)
@@ -378,7 +390,8 @@ class SoundsPageBuild:
         hl.addWidget(mw.sounds_toolbar)
         left.addWidget(hold)
         mw.cat_bar = mw.catctl._build_categories()
-        mw.catctl.add_keys_button(mw.btn_keys)
+        mw.catctl.add_end_button(mw.btn_overlay, mw.catctl.btn_cat_add)
+        mw.catctl.add_end_button(mw.btn_keys, mw.btn_overlay)
         left.addWidget(mw.cat_bar)
         mw.linkbar = LinkBar(
             mw.engine, c, lambda: PAD_COLORS[len(mw.cfg.sounds) % len(PAD_COLORS)],

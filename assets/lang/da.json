@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Denne forudindstilling er tom: Udfyld den under Indstillinger → Overlay",
   "Use sound": "Brug lyd",
   "You have the most presets there can be ({n}): delete one first": "Du har det maksimale antal forudindstillinger ({n}): Slet en først",
-  "{key}  presets": "{key}  forudindstillinger",
   "{name} copy": "{name} kopi",
   "How the overlay shows this preset in a game": "Sådan viser overlayet denne forudindstilling i et spil",
   "Columns": "Kolonner",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Slå {n} Bun'er, før {m} slipper væk. Klik på dem, eller tryk på deres tal på taltastaturet. Hjelme kræver to slag. Aldrig gulerødderne eller bomberne, og sving ikke i luften.",
   "Voice Clarity blocks it": "Voice Clarity blokerer det",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Windows' <b>Voice Clarity</b> er slået til for denne mikrofon, og Onion Board kan ikke køre sammen med den. Klik <b>Reparér</b> for at slå Voice Clarity fra og få dine lyde tilbage i din mikrofon.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} forhindrede, at Onion Boards mikrofondel blev sat op. Tillad Onion Board i {app}, og prøv så igen, eller brug kablet i stedet."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} forhindrede, at Onion Boards mikrofondel blev sat op. Tillad Onion Board i {app}, og prøv så igen, eller brug kablet i stedet.",
+  "Add category": "Tilføj kategori",
+  "Added {n} sound from {category}.": [
+    "Tilføjede {n} lyd fra {category}.",
+    "Tilføjede {n} lyde fra {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Tilføjer alle lyde i en kategori. Gitteret vokser, så de kan være der.",
+  "Background colour": "Baggrundsfarve",
+  "Black": "Sort",
+  "Default": "Standard",
+  "Everything in {category} is already in this preset.": "Alt i {category} er allerede i denne forudindstilling.",
+  "In-game overlay": "Overlay i spillet",
+  "In-game overlay: open it or switch its preset": "Overlay i spillet: åbn det, eller skift dets forudindstilling",
+  "Or click the arrows at the top of the overlay.": "Eller klik på pilene øverst i overlayet.",
+  "Overlay settings": "Overlay-indstillinger",
+  "Tile colour": "Feltfarve",
+  "Tiles": "Felter",
+  "White": "Hvid",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} kunne ikke være der: en forudindstilling har plads til højst {limit}."
 }

@@ -106,17 +106,18 @@ class CategoryControl(Controller):
         self._fill_categories()
         return outer
 
-    def add_keys_button(self, btn: QPushButton):
-        """The quick hotkeys icon at the row's far end, over the last pad's edge
-        (_fit_toolbar): room no tab uses, so nothing moves for it. In a box of its own
-        size: lots of tabs squeezed the button itself to its style's minimum."""
+    def add_end_button(self, btn: QPushButton, after: QPushButton):
+        """An icon (the overlay, quick hotkeys) at the row's far end, the last one over
+        the last pad's edge (_fit_toolbar): room no tab uses, so nothing moves for it. In
+        a box of its own size: lots of tabs squeezed the button itself to its style's
+        minimum."""
         box = QWidget()
         box.setFixedSize(btn.size())
         lay = QHBoxLayout(box)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(btn)
         self._cat_lay.addWidget(box, 0, Qt.AlignmentFlag.AlignVCenter)
-        QWidget.setTabOrder(self.btn_cat_add, btn)
+        QWidget.setTabOrder(after, btn)
 
     def _fill_subcategories(self):
         """The chips under the tabs: All, then each subcategory of the category showing,

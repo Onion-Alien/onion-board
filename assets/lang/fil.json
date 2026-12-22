@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Walang laman ang preset na ito: punuin ito sa Settings → Overlay",
   "Use sound": "Gamitin ang sound",
   "You have the most presets there can be ({n}): delete one first": "Nasa pinakamaraming preset ka na ({n}): magbura muna ng isa",
-  "{key}  presets": "{key}  mga preset",
   "{name} copy": "Kopya ng {name}",
   "How the overlay shows this preset in a game": "Paano ipapakita ng overlay ang preset na ito sa laro",
   "Columns": "Mga column",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Hampasin ang {n} Bun bago makatakas ang {m}. I-click sila, o pindutin ang numero nila sa number pad. Dalawang hampas ang mga naka-helmet. Huwag ang mga carrot o bomba, at huwag pumalo sa wala.",
   "Voice Clarity blocks it": "Bina-block ito ng Voice Clarity",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Naka-on ang <b>Voice Clarity</b> ng Windows para sa mic na ito, at hindi gagana ang Onion Board kasabay nito. I-click ang <b>I-repair</b> para i-off ang Voice Clarity at maibalik ang mga sound mo sa mic mo.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Hinarang ng {app} ang pag-set up ng mic part ng Onion Board. Payagan ang Onion Board sa {app}, tapos subukan ulit, o gamitin na lang ang cable."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Hinarang ng {app} ang pag-set up ng mic part ng Onion Board. Payagan ang Onion Board sa {app}, tapos subukan ulit, o gamitin na lang ang cable.",
+  "Add category": "Magdagdag ng kategorya",
+  "Added {n} sound from {category}.": [
+    "Naidagdag ang {n} sound mula sa {category}.",
+    "Naidagdag ang {n} sound mula sa {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Idinadagdag ang lahat ng sound sa isang kategorya. Lumalaki ang grid para magkasya sila.",
+  "Background colour": "Kulay ng background",
+  "Black": "Itim",
+  "Default": "Default",
+  "Everything in {category} is already in this preset.": "Nasa preset na ito na ang lahat ng nasa {category}.",
+  "In-game overlay": "Overlay sa laro",
+  "In-game overlay: open it or switch its preset": "Overlay sa laro: buksan ito o palitan ang preset nito",
+  "Or click the arrows at the top of the overlay.": "O i-click ang mga arrow sa itaas ng overlay.",
+  "Overlay settings": "Settings ng overlay",
+  "Tile colour": "Kulay ng tile",
+  "Tiles": "Mga tile",
+  "White": "Puti",
+  "{n} didn't fit: a preset holds {limit} at most.": "Hindi nagkasya ang {n}: hanggang {limit} lang ang kasya sa isang preset."
 }
