@@ -194,7 +194,7 @@ ENDPOINTS = {
               "mic_gate / clean_mic / hear_sounds / repeat / alerts_on / chat_on / volume / "
               "mic_volume / headphones_volume, ai_voice (the one on, or blank), the live "
               "speed and effects, the "
-              "sound mode, the radio",
+              "sound mode, the radio, language (the one the app shows: en, de, zh-CN)",
     "sounds": "every sound: [{id, name, hotkey, categories, color, playing, volume (%), "
               "loop, press (what pressing does), plays, duration (s), effects, look (changes "
               "when its key_image would)}]; "
