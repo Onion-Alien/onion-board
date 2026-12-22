@@ -25,6 +25,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import a11y
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus, release_on_delete
+from soundboard.ui.kit.layout.layouts import delete_strays
 from soundboard.ui.kit.layout.steps import WAITING, finish_making, polish_steps, run_for
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
@@ -601,6 +602,7 @@ class TabControl(Controller):
             tab = self.made.pop(key, None)
             if tab is not None:
                 tab.shutdown()
+                delete_strays(tab)
                 tab.deleteLater()
 
     def _swap_tab(self, key: str, now: bool = False):
@@ -627,6 +629,7 @@ class TabControl(Controller):
             mw.tabs.setCurrentIndex(cur)
         mw.rail.sync()
         icons.set_tab_icon(mw.tabs, i, key)
+        delete_strays(old)
         old.deleteLater()
         self._tab_live(key, False)
         if key == "triggers":

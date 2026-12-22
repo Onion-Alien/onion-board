@@ -1,9 +1,10 @@
 """Layout helpers: take an item out of a layout, or read its widgets, without leaving
-Qt items or PySide wrappers behind."""
+Qt items or PySide wrappers behind; and the widgets a closed panel made but never put
+anywhere (delete_strays)."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget
+from PySide6.QtCore import QObject, Qt
+from PySide6.QtWidgets import QDialog, QMainWindow, QWidget
 from shiboken6 import delete as qt_delete
 from shiboken6 import invalidate as qt_invalidate
 
@@ -66,3 +67,46 @@ def widget_at(layout, i: int):
     if not 0 <= i < layout.count():
         return None
     return widgets_of(layout)[i]
+
+
+def _held(owner) -> list:
+    """The widgets `owner` keeps in its attributes, one level into a dict, list,
+    tuple or set."""
+    out = []
+    for v in getattr(owner, "__dict__", {}).values():
+        if isinstance(v, QWidget):
+            out.append(v)
+        elif isinstance(v, (dict, list, tuple, set)):
+            out += [w for w in (v.values() if isinstance(v, dict) else v)
+                    if isinstance(w, QWidget)]
+    return out
+
+
+def delete_strays(root: QWidget) -> int:
+    """Delete the hidden widgets with no parent that `root` (a panel going away) or
+    anything in it still holds, and return how many.
+
+    A card or heading made without a parent gets one only when it's put in a layout.
+    One a filter never placed (a voice not offered offline, a heading with nothing
+    under it) isn't deleted with the panel, and its signal hookups keep it, and the
+    panel's code they call, alive for good: a tab that Release RAM closed and you
+    opened again left a few MB behind every time. Windows, dialogs and anything shown
+    are left alone."""
+    keep = root.window()
+    seen: set[int] = set()
+    gone = 0
+    for owner in (root, *root.findChildren(QObject)):
+        for w in _held(owner):
+            if id(w) in seen:
+                continue
+            seen.add(id(w))
+            try:
+                stray = (w.parent() is None and w is not keep and not w.isVisible()
+                         and w.windowType() == Qt.WindowType.Window
+                         and not isinstance(w, (QDialog, QMainWindow)))
+            except RuntimeError:   # its C++ side already gone
+                continue
+            if stray:
+                w.deleteLater()
+                gone += 1
+    return gone
