@@ -6198,5 +6198,7 @@
   "Voice Collector": "Röstsamlare",
   "Only after quiet for": "Bara efter tystnad i",
   "Waiting for quiet": "Väntar på tystnad",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Uppdateringen hämtas långsamt, så den fortsätter i bakgrunden. Den installeras nästa gång du öppnar Onion Board."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Uppdateringen hämtas långsamt, så den fortsätter i bakgrunden. Den installeras nästa gång du öppnar Onion Board.",
+  "Clean mic on / off": "Ren mikrofon på / av",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Stäng av den medan du spelar ett instrument eller sjunger i mikrofonen, så att musiken inte tas bort som brus, och slå sedan på den igen. Ljud från Onion Board rensas aldrig."
 }

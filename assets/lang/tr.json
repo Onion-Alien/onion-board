@@ -6198,5 +6198,7 @@
   "Voice Collector": "Ses Koleksiyoncusu",
   "Only after quiet for": "Gereken sessizlik",
   "Waiting for quiet": "Sessizlik bekleniyor",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Güncelleme yavaş iniyor, bu yüzden arka planda devam ediyor. Onion Board'u bir sonraki açışında kurulacak."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Güncelleme yavaş iniyor, bu yüzden arka planda devam ediyor. Onion Board'u bir sonraki açışında kurulacak.",
+  "Clean mic on / off": "Temiz mikrofon açık / kapalı",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Mikrofonuna enstrüman çalarken veya şarkı söylerken kapat, böylece müzik gürültü sanılıp silinmez; sonra yeniden aç. Onion Board'un sesleri asla temizlenmez."
 }

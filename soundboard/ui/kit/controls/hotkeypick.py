@@ -48,6 +48,10 @@ HOTKEY_GROUPS = [
     (_("Mic and voice"), [
         ("mic_hotkey", "__mic__", _("Send my mic on / off"),
          _("Others hear your voice with the sounds, or only the sounds.")),
+        ("clean_hotkey", "__clean__", _("Clean mic on / off"),
+         _("Turn it off while you play an instrument or sing into your mic, so the music "
+           "isn't taken out as noise, then back on. Sounds from Onion Board are never "
+           "cleaned.")),
         ("voice_hotkey", "__voice__", _("Voice changer on / off"),
          _("Turns the voice changer on with the voice picked on the Voice tab, or off.")),
         ("voices_hotkey", "__voices__", _("All voices on / off"),

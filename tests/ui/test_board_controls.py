@@ -129,6 +129,30 @@ def test_all_voices_key_pauses_and_brings_back_the_same_voice(window, monkeypatc
     assert cues == ["stop", "start"]
 
 
+def test_clean_mic_key_switches_it_without_asking(window, monkeypatch):
+    """Off for music played into the mic, back on after: pressed in a game, so no question."""
+    from soundboard.ui.kit.dialogs import modalframe
+    w, clean = window, window.clean_mic
+    registered, cues, wanted = [], [], []
+    monkeypatch.setattr(w.hotkeys, "register", lambda m: registered.append(dict(m)))
+    monkeypatch.setattr(w.playctl, "cue", cues.append)
+    monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: pytest.fail("it asked"))
+    monkeypatch.setattr(clean, "ok", True)   # as if RNNoise were there
+    monkeypatch.setattr(clean.chain, "set_clean",
+                        lambda on, strength="normal", opts=None: wanted.append(on))
+    clean.set_on(True)
+    w.hkctl.set_global_hotkey("clean_hotkey", "f9")
+    assert registered[-1]["f9"] == "__clean__"
+    w.hkctl.on_hotkey("__clean__")
+    assert not clean.is_on() and w.cfg.speech["clean"]["on"] is False and wanted[-1] is False
+    w.hkctl.on_hotkey("__clean__")
+    assert clean.is_on() and w.cfg.speech["clean"]["on"] is True and wanted[-1] is True
+    assert cues == ["stop", "start"]
+    monkeypatch.setattr(clean, "ok", False)   # a copy without it: says so, changes nothing
+    w.hkctl.on_hotkey("__clean__")
+    assert cues[-1] == "fail" and len(wanted) >= 2 and wanted[-1] is True
+
+
 def test_all_hotkeys_off_leaves_only_its_own_key(window, monkeypatch, calls):
     w = window
     registered = []
