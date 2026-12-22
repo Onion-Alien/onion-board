@@ -52,9 +52,11 @@ LAZY = ("radio", "apps", "store", "pocket", "voice")
 WAIT_MS = 16
 READY_MAX_S = 10.0
 # Release RAM puts these back to their circle when they're built but out of sight and
-# idle (drop_idle_tabs): ~10-30 MB each that nothing else gives back. Made again, the
-# way they were first made, when next opened.
-DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab"}
+# idle (drop_idle_tabs): ~10-50 MB each that nothing else gives back. Made again, the
+# way they were first made, when next opened. Voice only while nothing in it is on,
+# speaking or downloading (VoicePanel.can_unload).
+DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab",
+             "voice": "VoicePanel"}
 # ...an automatic release only drops one left at least this long ago (a manual one,
 # any): one used now and then isn't made again every few minutes. The idle release
 # (ResourceControl.idle_release) runs this long after a tab is left or the window hidden
@@ -470,13 +472,16 @@ class TabControl(Controller):
         if key == "radio":
             recorder = getattr(tab, "recorder", None)
             return not (tab.is_active() or (recorder is not None and recorder.recording))
+        if key == "voice":
+            return tab.can_unload()
         return not getattr(tab, "_busy", None)   # Community adds and votes
 
     def drop_idle_tabs(self, left_for: float = 0.0, *, only: str | None = None) -> list[str]:
-        """Release RAM: each built Store, Radio and Pocket tab that isn't the one open
-        and isn't doing anything (a station playing or recording, a sound being added
-        or voted on), left at least `left_for` seconds ago, goes back to its circle
-        (taboff.TabLoading) and is made again when next opened. Their widgets, the
+        """Release RAM: each built Store, Radio, Pocket and Voice tab that isn't the one
+        open and isn't doing anything (a station playing or recording, a sound being
+        added or voted on, a voice on or speaking), left at least `left_for` seconds
+        ago, goes back to its circle (taboff.TabLoading) and is made again when next
+        opened. Their widgets, the
         Radio map's pictures and the lists they hold were kept until the app closed."""
         now, dropped = time.monotonic(), []
         focused = QApplication.focusWidget()

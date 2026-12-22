@@ -14,8 +14,8 @@ import threading
 from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton,
-                               QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel,
+                               QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
 from soundboard.addons import modules as mods
 from soundboard.core.reports import usage
@@ -576,6 +576,15 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         outer = self.layout()
         assert isinstance(outer, QVBoxLayout)
         outer.insertWidget(outer.indexOf(self.bar), shelf)
+
+    def can_unload(self) -> bool:
+        """Release RAM may put this tab back to its circle: nothing here changes what
+        others hear, speaks, runs a live voice, downloads, or has a window open."""
+        if self.is_active() or self.controller.live or self.controller.speaker.busy:
+            return False
+        if self.ai_controller.running or self.speech.installs._dl_busy is not None:
+            return False
+        return not any(d.isVisible() for d in self.findChildren(QDialog))
 
     def shutdown(self):
         """Closing the app, or the tab switched off in Settings > Tabs. A download or
