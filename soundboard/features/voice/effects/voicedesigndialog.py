@@ -3,7 +3,8 @@ voice changer's effects for it (soundboard.features.voice.effects.describe)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QComboBox, QDialog, QFormLayout, QLineEdit, QVBoxLayout
+from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLineEdit,
+                               QPushButton, QVBoxLayout)
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _
@@ -11,7 +12,7 @@ from soundboard.online.services import aichat
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.dialogs import modals
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.kit import worker
+from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -59,7 +60,19 @@ class VoiceDesignDialog(QDialog):
         self.key = QLineEdit()
         self.key.setEchoMode(QLineEdit.EchoMode.Password)
         self.key.setMaxLength(512)
-        form.addRow(_("API key"), self.key)
+        self.get_key = QPushButton(_("Get a key"))
+        self.get_key.setAutoDefault(False)   # (Enter makes the voice)
+        self.get_key.clicked.connect(lambda: busy.open_url(
+            aichat.BY_ID[self._service()].keys, self.get_key, self))
+        key_row = QHBoxLayout()
+        key_row.setSpacing(8)
+        key_row.addWidget(self.key, 1)
+        key_row.addWidget(self.get_key)
+        key_box = QVBoxLayout()
+        key_box.setSpacing(4)
+        key_box.addLayout(key_row)
+        key_box.addWidget(hint_label(_("No key yet? Google Gemini has free ones.")))
+        form.addRow(_("API key"), key_box)
         self.description = QLineEdit()
         self.description.setMaxLength(describe.LIMIT)
         self.description.setPlaceholderText(_("A raspy old pirate"))
@@ -81,7 +94,7 @@ class VoiceDesignDialog(QDialog):
                 break
         self.key.setText(_saved_key(self._service()))
         self.service.currentIndexChanged.connect(self._service_changed)
-        self.key.textChanged.connect(self._sync)
+        self.key.textChanged.connect(self._key_changed)
         self.description.textChanged.connect(self._sync)
         self.description.returnPressed.connect(self._make)
         self.resize(500, 1)
@@ -95,6 +108,20 @@ class VoiceDesignDialog(QDialog):
     def _service_changed(self):
         self.key.setText(_saved_key(self._service()))
         self._status()
+
+    def _key_changed(self, text: str):
+        """A key pasted for another service picks that service: each only takes its own."""
+        key = aichat.clean_key(text)
+        if key != text:
+            self.key.setText(key)   # (comes back here)
+            return
+        service = aichat.service_of(key)
+        if service and service != self._service():
+            self.service.blockSignals(True)   # (picking one by hand fills in its saved key)
+            self.service.setCurrentIndex(self.service.findData(service))
+            self.service.blockSignals(False)
+            self._status()
+        self._sync()
 
     def _status(self, text="", tone=""):
         self.status.setText(text)

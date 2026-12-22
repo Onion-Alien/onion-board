@@ -6316,5 +6316,7 @@
   "Waiting for quiet": "Чекаємо на тишу",
   "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Оновлення завантажується повільно, тому продовжиться у фоні. Воно встановиться, коли ви наступного разу відкриєте Onion Board.",
   "Clean mic on / off": "Чистий мікрофон увімк. / вимк.",
-  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Вимкни його, поки граєш на інструменті або співаєш у мікрофон, щоб музика не прибиралася як шум, а потім увімкни знову. Звуки з Onion Board ніколи не очищаються."
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Вимкни його, поки граєш на інструменті або співаєш у мікрофон, щоб музика не прибиралася як шум, а потім увімкни знову. Звуки з Onion Board ніколи не очищаються.",
+  "Get a key": "Отримати ключ",
+  "No key yet? Google Gemini has free ones.": "Ще немає ключа? Google Gemini має безкоштовні."
 }

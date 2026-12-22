@@ -6199,5 +6199,7 @@
   "Waiting for quiet": "Esperando silencio",
   "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "La actualización se está descargando lento, así que sigue en segundo plano. Se instala la próxima vez que abras Onion Board.",
   "Clean mic on / off": "Micrófono limpio sí / no",
-  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Desactívalo mientras tocas un instrumento o cantas en tu micrófono, para que la música no se quite como si fuera ruido, y luego vuelve a activarlo. Los sonidos de Onion Board nunca se limpian."
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Desactívalo mientras tocas un instrumento o cantas en tu micrófono, para que la música no se quite como si fuera ruido, y luego vuelve a activarlo. Los sonidos de Onion Board nunca se limpian.",
+  "Get a key": "Obtener una clave",
+  "No key yet? Google Gemini has free ones.": "¿Aún no tienes clave? Google Gemini las da gratis."
 }

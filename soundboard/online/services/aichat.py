@@ -43,6 +43,8 @@ class Service:
     headers: Callable[[str], dict]     # the key -> the headers that carry it
     body: Callable[[str, str, dict], dict]   # (system, question, schema) -> request
     answer: Callable[[Any], str]       # the reply's JSON -> the answer's text
+    keys: str                          # the service's page where you make a key
+    starts: tuple[str, ...]            # what its keys begin with
 
 
 def _chat_body(model: str) -> Callable[[str, str, dict], dict]:
@@ -92,22 +94,42 @@ def _no_extras(schema):
     return schema
 
 
+# Gemini first: the one with free keys, so it's what somebody without any key starts on
 SERVICES: tuple[Service, ...] = (
-    Service("openai", "OpenAI", "https://api.openai.com/v1/chat/completions",
-            lambda key: {"Authorization": f"Bearer {key}"},
-            _chat_body("gpt-5-mini"), _chat_answer),
-    Service("anthropic", "Anthropic (Claude)", "https://api.anthropic.com/v1/messages",
-            lambda key: {"x-api-key": key, "anthropic-version": "2023-06-01"},
-            _claude_body, _claude_answer),
     Service("gemini", "Google Gemini",
             "https://generativelanguage.googleapis.com/v1beta/models/"
-            "gemini-2.5-flash:generateContent",
-            lambda key: {"x-goog-api-key": key}, _gemini_body, _gemini_answer),
+            "gemini-3.8-flash:generateContent",
+            lambda key: {"x-goog-api-key": key}, _gemini_body, _gemini_answer,
+            "https://aistudio.google.com/apikey", ("AIza", "AQ.")),
+    Service("openai", "OpenAI", "https://api.openai.com/v1/chat/completions",
+            lambda key: {"Authorization": f"Bearer {key}"},
+            _chat_body("gpt-6.1-terra"), _chat_answer,
+            "https://platform.openai.com/api-keys", ("sk-",)),
+    Service("anthropic", "Anthropic (Claude)", "https://api.anthropic.com/v1/messages",
+            lambda key: {"x-api-key": key, "anthropic-version": "2023-06-01"},
+            _claude_body, _claude_answer,
+            "https://platform.claude.com/keys/api-keys", ("sk-ant-",)),
     Service("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/chat/completions",
             lambda key: {"Authorization": f"Bearer {key}"},
-            _chat_body("openrouter/auto"), _chat_answer),
+            _chat_body("openrouter/auto"), _chat_answer,
+            "https://openrouter.ai/settings/keys", ("sk-or-",)),
 )
 BY_ID = {s.id: s for s in SERVICES}
+WHOLE_KEY = 20   # characters: shorter is one still being typed ("sk-" may become "sk-ant-")
+
+
+def clean_key(text: str) -> str:
+    """A pasted key without what gets copied along with it: spaces, quotes, "Bearer"."""
+    text = "".join(c for c in text if c.isprintable()).strip(" \t\"'`“”‘’,;")
+    return re.sub(r"^bearer\s+", "", text, flags=re.IGNORECASE)
+
+
+def service_of(key: str) -> str:
+    """The id of the service `key` is for, by how it starts ("" when that doesn't say)."""
+    if len(key) < WHOLE_KEY:
+        return ""
+    fits = [(len(start), s.id) for s in SERVICES for start in s.starts if key.startswith(start)]
+    return max(fits)[1] if fits else ""   # the longest: "sk-ant-…" is also an "sk-…"
 
 
 MAX_REASON = 300   # characters of the service's own error text shown to the user
@@ -151,7 +173,8 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
         raise AskError(str(exc), kind="offline") from None
     except urllib.error.HTTPError as exc:
         reason = _service_reason(exc, key)
-        if exc.code in (401, 403):
+        # (Gemini answers a key it doesn't know with a 400)
+        if exc.code in (401, 403) or (exc.code == 400 and "api key" in reason.lower()):
             text = _("Check your API key.")
             raise AskError(f"{text} {s.name}: {reason}" if reason else text,
                            kind="auth") from None
