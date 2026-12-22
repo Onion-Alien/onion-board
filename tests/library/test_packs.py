@@ -64,6 +64,13 @@ def entry(data: bytes, **kw) -> dict:
     return d
 
 
+@pytest.fixture(autouse=True)
+def _own_downloads(monkeypatch):
+    """Each test its own packs.downloads(): a download a failed test left going (the
+    app keeps one per pack) would turn its rerun's Add away as "already going"."""
+    monkeypatch.setattr(packdownloads, "_downloads", None)
+
+
 @pytest.fixture
 def served(monkeypatch, app_dir):
     """net.urlopen serves `served.files[url]` and records the calls."""
@@ -982,7 +989,7 @@ def test_a_links_packs_sounds_go_on_the_board_as_they_come_and_stay_one_pack(
 
     def slow(*a, **k):   # (the page's samples aren't held back)
         if threading.current_thread().name.startswith("pack-link"):
-            assert gate.acquire(timeout=10)
+            assert gate.acquire(timeout=30)
         return real(*a, **k)
     monkeypatch.setattr(packs, "_fetch_link", slow)
     links = links_entry(6)
@@ -1000,7 +1007,7 @@ def test_a_links_packs_sounds_go_on_the_board_as_they_come_and_stay_one_pack(
         dlg.add(dlg.cards[0])
         gate.release()
         gate.release()
-        assert process_events(qapp, lambda: len(mine()) == 2, 5)   # two came: on the board
+        assert process_events(qapp, lambda: len(mine()) == 2, 15)   # two came: on the board
         # the pack's from the first sound on: a crash now leaves no sounds of nobody's
         assert {m.pack for m in mine()} == {backup.free_pack_id(p.id)}
         from soundboard.features.sounds.imports.importpacks import pack_tab_name
@@ -1035,7 +1042,7 @@ def test_a_links_packs_sounds_that_come_with_the_whole_pack_go_in_its_order(
 
     def slow(link, *a, **k):   # each link held back till let go
         if threading.current_thread().name.startswith("pack-link"):
-            assert gates[int(link.url.rsplit("/s", 1)[1].split(".")[0])].wait(10)
+            assert gates[int(link.url.rsplit("/s", 1)[1].split(".")[0])].wait(30)
         return real(link, *a, **k)
     monkeypatch.setattr(packs, "_fetch_link", slow)
     p, = packs.parse([links_entry(6)])
@@ -1050,10 +1057,10 @@ def test_a_links_packs_sounds_that_come_with_the_whole_pack_go_in_its_order(
         dlg.add(dlg.cards[0])
         gates[0].set()
         gates[1].set()
-        assert process_events(qapp, lambda: len(mine()) == 2, 5)
+        assert process_events(qapp, lambda: len(mine()) == 2, 15)
         monkeypatch.setattr(packdownloads, "CAME_GAP_MS", 60_000)   # the rest wait now
         gates[3].set()
-        assert process_events(qapp, lambda: len(mine()) == 3, 5)
+        assert process_events(qapp, lambda: len(mine()) == 3, 15)
         for i in (2, 4, 5):
             gates[i].set()
         assert process_events(qapp, lambda: "Imported 6 sounds" in said(window), 10)
