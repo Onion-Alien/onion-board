@@ -294,7 +294,8 @@ problem reports can identify each source file without including its parent path.
 | file | what it does |
 |---|---|
 | `soundboard/features/settings/settingscontrol.py` | the Settings page of the main window (`MainWindow.setctl`): opening it on a page in the window's place, growing the mini player for it, closing and keeping it, building it (and a spare Edit sound) ahead of time |
-| `soundboard/features/settings/twitchcard.py` | Settings → Remote's *Twitch* card: connect (the code), what each channel point reward and alert plays (the alerts' own rules), chat commands on / off, disconnect, the guide and AI prompt buttons |
+| `soundboard/features/settings/twitchcard.py` | Settings → Remote's *Twitch* card: connect (the code), the rewards' and alerts' rows, chat commands on / off, disconnect, the guide and AI prompt buttons |
+| `soundboard/features/settings/twitchrules.py` | The Twitch card's rules: a row per channel point reward and alert (what it plays, *Test*, *More options*), the dialog for a line to say and from how many bits, and the *Chat rules* dialog |
 | `soundboard/features/settings/twitchguide.py` | The Twitch card's *Twitch guide* (step by step) and *Copy AI prompt* (the card, the rewards and alerts set now, the chat rules, the sounds, and the control API calls for the extras) |
 | `soundboard/features/settings/remoteaccess.py` | remote control in the main window (`MainWindow.remctl`): the control API started / stopped to match the settings, and the phone-remote add-ons (Onion Pocket): starting, updating in place, removing, stopping them at quit |
 | `soundboard/features/settings/remotehost.py` | Onion Board as the host of a "remote" add-on such as Onion Pocket: its settings (never in a backup), a lan server offering a list of actions, and the look of its card (on the Pocket tab) |

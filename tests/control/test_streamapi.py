@@ -490,6 +490,12 @@ def test_amounts_as_people_write_them(text, amount):
     assert streamapi._amount(text) == amount
 
 
+@pytest.mark.parametrize("amount, words", [(5.0, "5"), (1234567.0, "1234567"), (12.5, "12.5"),
+                                           (1234.56, "1234.56"), (100.0, "100")])
+def test_a_big_amount_is_said_in_full(amount, words):
+    assert streamapi.fill("{amount}", {"amount": amount}) == words
+
+
 def test_every_switch_takes_toggle(qapp, window):
     w = window
     assert d(w, "chat_rules", on="toggle")[1]["rules"]["on"] is False

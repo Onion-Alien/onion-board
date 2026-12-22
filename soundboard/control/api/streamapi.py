@@ -300,13 +300,44 @@ def set_alerts(mw: MainWindow, params: dict) -> tuple[int, object]:
     err = _rule_from(mw, params, rule)
     if err:
         return err
-    if not any(rule.get(k) for k in ("sound", "category", "say", "voice")):
+    if not does_something(rule):
         return 400, {"error": "say what it does: &sound=… / &category=… / &say=… / &voice=…"}
     rules[kind] = sorted([r for r in have if not same(r)] + [rule],
                          key=lambda r: float(r.get("min") or 0))
     _stream(mw)["alerts"] = rules
     mw._save_later()
     return 200, alerts_answer(mw)
+
+
+def does_something(rule: dict) -> bool:
+    return any(rule.get(k) for k in ("sound", "category", "say", "voice"))
+
+
+def store_rule(mw: MainWindow, kind: str, rule: dict | None, was: dict | None = None) -> None:
+    """Settings' own way to save a rule (its values picked there, not typed into a link):
+    `rule` in place of `was`. None, or one that does nothing: `was` just goes."""
+    rules = alert_rules(mw)
+
+    def key(r):
+        return float(r.get("min") or 0), reward_of(r)
+    gone = {key(r) for r in (was, rule) if r is not None}
+    kept = [r for r in rules.get(kind, []) if key(r) not in gone]
+    if rule is not None and does_something(rule):
+        kept.append(rule)
+    rules[kind] = sorted(kept, key=lambda r: float(r.get("min") or 0))
+    if not kept:
+        rules.pop(kind)
+    _stream(mw)["alerts"] = rules
+    mw._save_later()
+
+
+def test_rule(mw: MainWindow, kind: str, rule: dict) -> dict:
+    """Do what `rule` says for a made-up viewer (Settings' Test), switched off or not."""
+    ev = {**TEST_EVENT, "type": kind, "platform": "", "id": "",
+          "reward": rule.get("reward") or TEST_EVENT["reward"],
+          "amount": float(rule.get("min") or 0) or 100.0}
+    did = _run_rule(mw, rule, ev)[1]
+    return did if isinstance(did, dict) else {}
 
 
 def _rule_from(mw: MainWindow, params: dict, rule: dict) -> tuple[int, object] | None:
@@ -405,8 +436,8 @@ def fill(template: str, values: dict) -> str:
         v = values.get(m.group(1))
         if v is None:
             return "" if m.group(1) in values else m.group(0)
-        if isinstance(v, float):
-            return f"{v:g}"
+        if isinstance(v, float):   # (:g says 1e+06 for a million)
+            return f"{v:.2f}".rstrip("0").rstrip(".")
         return str(v)
     return _FIELD.sub(one, template)
 
