@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "यह प्रीसेट ख़ाली है: इसे सेटिंग्स → ओवरले में भरें",
   "Use sound": "साउंड इस्तेमाल करें",
   "You have the most presets there can be ({n}): delete one first": "प्रीसेट की सबसे ज़्यादा संख्या ({n}) हो चुकी है: पहले कोई एक डिलीट करें",
-  "{key}  presets": "{key}  प्रीसेट",
   "{name} copy": "{name} कॉपी",
   "How the overlay shows this preset in a game": "गेम में ओवरले यह प्रीसेट कैसे दिखाए",
   "Columns": "कॉलम",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "{m} के भागने से पहले {n} Bun को मारें। उन पर क्लिक करें, या नंबर पैड पर उनका नंबर दबाएँ। हेलमेट वालों को दो बार मारना पड़ता है। गाजर या बम कभी नहीं, और खाली जगह पर न मारें।",
   "Voice Clarity blocks it": "Voice Clarity इसे रोक रहा है",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "इस माइक के लिए Windows का <b>Voice Clarity</b> चालू है, और Onion Board उसके साथ नहीं चल सकता। Voice Clarity बंद करने और अपने साउंड वापस अपने माइक में लाने के लिए <b>ठीक करें</b> पर क्लिक करें।",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ने Onion Board के माइक वाले हिस्से को सेट होने से रोक दिया। {app} में Onion Board को अनुमति दें, फिर दोबारा कोशिश करें, या इसके बजाय केबल इस्तेमाल करें।"
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ने Onion Board के माइक वाले हिस्से को सेट होने से रोक दिया। {app} में Onion Board को अनुमति दें, फिर दोबारा कोशिश करें, या इसके बजाय केबल इस्तेमाल करें।",
+  "Add category": "कैटेगरी जोड़ें",
+  "Added {n} sound from {category}.": [
+    "{category} से {n} साउंड जोड़ा गया।",
+    "{category} से {n} साउंड जोड़े गए।"
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "कैटेगरी के सभी साउंड जोड़ता है। उन्हें समाने के लिए ग्रिड बड़ा हो जाता है।",
+  "Background colour": "बैकग्राउंड का रंग",
+  "Black": "काला",
+  "Default": "डिफ़ॉल्ट",
+  "Everything in {category} is already in this preset.": "{category} का सब कुछ इस प्रीसेट में पहले से है।",
+  "In-game overlay": "गेम में ओवरले",
+  "In-game overlay: open it or switch its preset": "गेम में ओवरले: इसे खोलें या इसका प्रीसेट बदलें",
+  "Or click the arrows at the top of the overlay.": "या ओवरले में सबसे ऊपर दिए तीरों पर क्लिक करें।",
+  "Overlay settings": "ओवरले सेटिंग्स",
+  "Tile colour": "टाइल का रंग",
+  "Tiles": "टाइलें",
+  "White": "सफ़ेद",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} नहीं समाए: एक प्रीसेट में ज़्यादा से ज़्यादा {limit} आते हैं।"
 }

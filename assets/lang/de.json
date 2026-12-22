@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Diese Vorlage ist leer: Füll sie unter Einstellungen → Overlay",
   "Use sound": "Sound verwenden",
   "You have the most presets there can be ({n}): delete one first": "Mehr Vorlagen gehen nicht ({n}): Lösch zuerst eine",
-  "{key}  presets": "{key}  Vorlagen",
   "{name} copy": "{name} Kopie",
   "How the overlay shows this preset in a game": "Wie das Overlay diese Vorlage im Spiel zeigt",
   "Columns": "Spalten",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Hau {n} Buns, bevor {m} entwischen. Klick sie an oder drück ihre Zahl auf dem Ziffernblock. Schutzhelme brauchen zwei Schläge. Nie die Karotten oder die Bomben, und schlag nicht ins Leere.",
   "Voice Clarity blocks it": "Voice Clarity blockiert es",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> von Windows ist für dieses Mikro an, und damit kann Onion Board nicht laufen. Klick <b>Reparieren</b>, um Voice Clarity auszuschalten und deine Sounds wieder in dein Mikro zu bringen.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hat verhindert, dass der Mikro-Teil von Onion Board eingerichtet wird. Erlaube Onion Board in {app} und versuch es dann noch mal, oder nutze stattdessen das Kabel."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hat verhindert, dass der Mikro-Teil von Onion Board eingerichtet wird. Erlaube Onion Board in {app} und versuch es dann noch mal, oder nutze stattdessen das Kabel.",
+  "Add category": "Kategorie hinzufügen",
+  "Added {n} sound from {category}.": [
+    "{n} Sound aus {category} hinzugefügt.",
+    "{n} Sounds aus {category} hinzugefügt."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Fügt alle Sounds einer Kategorie hinzu. Das Raster wächst, bis alle passen.",
+  "Background colour": "Hintergrundfarbe",
+  "Black": "Schwarz",
+  "Default": "Standard",
+  "Everything in {category} is already in this preset.": "Alles aus {category} ist schon in dieser Vorlage.",
+  "In-game overlay": "Overlay im Spiel",
+  "In-game overlay: open it or switch its preset": "Overlay im Spiel: öffnen oder Vorlage wechseln",
+  "Or click the arrows at the top of the overlay.": "Oder klick auf die Pfeile oben im Overlay.",
+  "Overlay settings": "Overlay-Einstellungen",
+  "Tile colour": "Felderfarbe",
+  "Tiles": "Felder",
+  "White": "Weiß",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} passten nicht mehr: In eine Vorlage passen höchstens {limit}."
 }

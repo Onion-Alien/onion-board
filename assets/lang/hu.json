@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Ez az előbeállítás üres: töltsd fel a Beállítások → Overlay részben",
   "Use sound": "Hang használata",
   "You have the most presets there can be ({n}): delete one first": "Elérted az előbeállítások maximumát ({n}): előbb törölj egyet",
-  "{key}  presets": "{key}  előbeállítások",
   "{name} copy": "{name} másolata",
   "How the overlay shows this preset in a game": "Hogyan mutatja az Overlay ezt az előbeállítást játékban",
   "Columns": "Oszlopok",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Csapj le {n} Bunt, mielőtt {m} elszökik. Kattints rájuk, vagy nyomd meg a számukat a numerikus billentyűzeten. A sisakosokhoz két ütés kell. Soha a répát vagy a bombát, és ne csapj a semmibe.",
   "Voice Clarity blocks it": "A Voice Clarity letiltja",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "A Windows <b>Voice Clarity</b> funkciója be van kapcsolva ennél a mikrofonnál, és az Onion Board nem tud vele futni. Kattints a <b>Javítás</b> gombra, hogy a Voice Clarity kikapcsoljon, és a hangjaid visszakerüljenek a mikrofonodba.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "A(z) {app} megakadályozta az Onion Board mikrofonos részének beállítását. Engedélyezd az Onion Boardot itt: {app}, aztán próbáld újra, vagy használd inkább a kábelt."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "A(z) {app} megakadályozta az Onion Board mikrofonos részének beállítását. Engedélyezd az Onion Boardot itt: {app}, aztán próbáld újra, vagy használd inkább a kábelt.",
+  "Add category": "Kategória hozzáadása",
+  "Added {n} sound from {category}.": [
+    "{n} hang hozzáadva innen: {category}.",
+    "{n} hang hozzáadva innen: {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Egy kategória összes hangját hozzáadja. A rács megnő, hogy elférjenek.",
+  "Background colour": "Háttérszín",
+  "Black": "Fekete",
+  "Default": "Alapértelmezett",
+  "Everything in {category} is already in this preset.": "Innen már minden benne van ebben az előbeállításban: {category}.",
+  "In-game overlay": "Overlay a játékban",
+  "In-game overlay: open it or switch its preset": "Overlay a játékban: nyisd meg, vagy válts előbeállítást",
+  "Or click the arrows at the top of the overlay.": "Vagy kattints a nyilakra az Overlay tetején.",
+  "Overlay settings": "Overlay beállításai",
+  "Tile colour": "Mezők színe",
+  "Tiles": "Mezők",
+  "White": "Fehér",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} nem fért be: egy előbeállításba legfeljebb {limit} fér."
 }

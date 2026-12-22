@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Deze voorinstelling is leeg: vul hem in bij Instellingen → Overlay",
   "Use sound": "Geluid gebruiken",
   "You have the most presets there can be ({n}): delete one first": "Je hebt het maximale aantal voorinstellingen ({n}): verwijder er eerst een",
-  "{key}  presets": "{key}  voorinstellingen",
   "{name} copy": "Kopie van {name}",
   "How the overlay shows this preset in a game": "Hoe de overlay deze voorinstelling in een game toont",
   "Columns": "Kolommen",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Mep {n} Buns voordat er {m} ontsnappen. Klik ze aan, of druk op hun cijfer op het numerieke toetsenbord. Helmen hebben twee meppen nodig. Nooit de wortels of de bommen, en sla niet in het niets.",
   "Voice Clarity blocks it": "Voice Clarity blokkeert het",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> van Windows staat aan voor deze mic, en daarmee kan Onion Board niet werken. Klik op <b>Repareren</b> om Voice Clarity uit te zetten en je geluiden weer in je mic te krijgen.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hield tegen dat het mic-deel van Onion Board werd ingesteld. Sta Onion Board toe in {app} en probeer het opnieuw, of gebruik in plaats daarvan de kabel."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hield tegen dat het mic-deel van Onion Board werd ingesteld. Sta Onion Board toe in {app} en probeer het opnieuw, of gebruik in plaats daarvan de kabel.",
+  "Add category": "Categorie toevoegen",
+  "Added {n} sound from {category}.": [
+    "{n} geluid uit {category} toegevoegd.",
+    "{n} geluiden uit {category} toegevoegd."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Voegt alle geluiden van een categorie toe. Het raster groeit tot ze passen.",
+  "Background colour": "Achtergrondkleur",
+  "Black": "Zwart",
+  "Default": "Standaard",
+  "Everything in {category} is already in this preset.": "Alles uit {category} staat al in deze voorinstelling.",
+  "In-game overlay": "Overlay in de game",
+  "In-game overlay: open it or switch its preset": "Overlay in de game: open hem of wissel van voorinstelling",
+  "Or click the arrows at the top of the overlay.": "Of klik op de pijlen bovenaan de overlay.",
+  "Overlay settings": "Overlay-instellingen",
+  "Tile colour": "Tegelkleur",
+  "Tiles": "Tegels",
+  "White": "Wit",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} pasten er niet in: in een voorinstelling passen er hoogstens {limit}."
 }

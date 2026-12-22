@@ -438,6 +438,8 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/overlays/overlay.py` | the in-game overlay: a panel of pads that never takes focus, driven by number keys or clicks, on a chosen monitor and spot (or wherever it was dragged) |
 | `soundboard/features/sounds/overlays/overlaysettings.py` | the overlay's settings and where it goes: its keys, modes and positions, picking the monitor and placing it (`overlay` re-exports them) |
 | `soundboard/features/sounds/overlays/overlaywindow.py` | the overlay's window: the tiles and buttons, dragging, fading, following the game's monitor, painting in cached layers |
+| `soundboard/features/sounds/overlays/overlaylook.py` | the overlay's colours: the theme's or picked ones (a preset's own, or the whole overlay's), with words that read on them |
+| `soundboard/features/sounds/overlays/overlaymenu.py` | the Sounds tab's overlay icon's menu: open it, switch preset, its settings |
 | `soundboard/features/sounds/overlays/presetedit.py` | Settings → Overlay → Presets: making, filling, swapping and switching the overlay's own sets of nine sounds, and the one-sound picker |
 
 ### Store

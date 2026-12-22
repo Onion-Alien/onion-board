@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Αυτή η προεπιλογή είναι κενή: γέμισέ την στις Ρυθμίσεις → Επικάλυψη",
   "Use sound": "Χρήση ήχου",
   "You have the most presets there can be ({n}): delete one first": "Έχεις τον μέγιστο αριθμό προεπιλογών ({n}): διάγραψε πρώτα μία",
-  "{key}  presets": "{key}  προεπιλογές",
   "{name} copy": "{name} αντίγραφο",
   "How the overlay shows this preset in a game": "Πώς δείχνει η επικάλυψη αυτή την προεπιλογή στο παιχνίδι",
   "Columns": "Στήλες",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Χτύπα {n} Bun πριν ξεφύγουν {m}. Κάνε κλικ πάνω τους ή πάτα τον αριθμό τους στο αριθμητικό πληκτρολόγιο. Τα κράνη θέλουν δύο χτυπήματα. Ποτέ τα καρότα ή τις βόμβες, και μη χτυπάς στο κενό.",
   "Voice Clarity blocks it": "Το μπλοκάρει το Voice Clarity",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Το <b>Voice Clarity</b> των Windows είναι ενεργό για αυτό το μικρόφωνο και το Onion Board δεν μπορεί να λειτουργήσει μαζί του. Κάνε κλικ στο <b>Επισκευή</b> για να απενεργοποιηθεί το Voice Clarity και να επιστρέψουν οι ήχοι σου στο μικρόφωνό σου.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Το {app} εμπόδισε τη ρύθμιση του κομματιού του μικροφώνου του Onion Board. Επίτρεψε το Onion Board στο {app} και δοκίμασε ξανά, ή χρησιμοποίησε αντί γι' αυτό το καλώδιο."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Το {app} εμπόδισε τη ρύθμιση του κομματιού του μικροφώνου του Onion Board. Επίτρεψε το Onion Board στο {app} και δοκίμασε ξανά, ή χρησιμοποίησε αντί γι' αυτό το καλώδιο.",
+  "Add category": "Προσθήκη κατηγορίας",
+  "Added {n} sound from {category}.": [
+    "Προστέθηκε {n} ήχος από: {category}.",
+    "Προστέθηκαν {n} ήχοι από: {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Προσθέτει όλους τους ήχους μιας κατηγορίας. Το πλέγμα μεγαλώνει για να χωρέσουν.",
+  "Background colour": "Χρώμα φόντου",
+  "Black": "Μαύρο",
+  "Default": "Προεπιλογή",
+  "Everything in {category} is already in this preset.": "Όλα από «{category}» υπάρχουν ήδη σε αυτή την προεπιλογή.",
+  "In-game overlay": "Επικάλυψη στο παιχνίδι",
+  "In-game overlay: open it or switch its preset": "Επικάλυψη στο παιχνίδι: άνοιξέ την ή άλλαξε την προεπιλογή της",
+  "Or click the arrows at the top of the overlay.": "Ή κάνε κλικ στα βέλη στο πάνω μέρος της επικάλυψης.",
+  "Overlay settings": "Ρυθμίσεις επικάλυψης",
+  "Tile colour": "Χρώμα πλακιδίων",
+  "Tiles": "Πλακίδια",
+  "White": "Λευκό",
+  "{n} didn't fit: a preset holds {limit} at most.": "Δεν χώρεσαν {n}: μια προεπιλογή χωράει το πολύ {limit}."
 }

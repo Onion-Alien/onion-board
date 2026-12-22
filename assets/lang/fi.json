@@ -6044,7 +6044,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Tämä esiasetus on tyhjä: täytä se kohdassa Asetukset → Overlay",
   "Use sound": "Käytä ääntä",
   "You have the most presets there can be ({n}): delete one first": "Sinulla on suurin mahdollinen määrä esiasetuksia ({n}): poista ensin yksi",
-  "{key}  presets": "{key}  esiasetukset",
   "{name} copy": "{name} kopio",
   "How the overlay shows this preset in a game": "Miten overlay näyttää tämän esiasetuksen pelissä",
   "Columns": "Sarakkeet",
@@ -6254,5 +6253,23 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Läimi {n} Buniä ennen kuin {m} pääsee karkuun. Klikkaa niitä tai paina niiden numeroa numeronäppäimistöltä. Kypäräpäät vaativat kaksi iskua. Ei koskaan porkkanoita tai pommeja, äläkä lyö tyhjää.",
   "Voice Clarity blocks it": "Voice Clarity estää sen",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Windowsin <b>Voice Clarity</b> on päällä tässä mikissä, eikä Onion Board voi toimia sen kanssa. Klikkaa <b>Korjaa</b>, niin Voice Clarity menee pois päältä ja äänesi palaavat mikkiisi.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} esti Onion Boardin mikkiosan käyttöönoton. Salli Onion Board sovelluksessa {app} ja yritä sitten uudelleen, tai käytä sen sijaan kaapelia."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} esti Onion Boardin mikkiosan käyttöönoton. Salli Onion Board sovelluksessa {app} ja yritä sitten uudelleen, tai käytä sen sijaan kaapelia.",
+  "Add category": "Lisää kategoria",
+  "Added {n} sound from {category}.": [
+    "Lisättiin {n} ääni kategoriasta {category}.",
+    "Lisättiin {n} ääntä kategoriasta {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Lisää kaikki kategorian äänet. Ruudukko kasvaa, jotta ne mahtuvat.",
+  "Background colour": "Taustaväri",
+  "Black": "Musta",
+  "Default": "Oletus",
+  "Everything in {category} is already in this preset.": "Kaikki kategoriasta {category} on jo tässä esiasetuksessa.",
+  "In-game overlay": "Pelin overlay",
+  "In-game overlay: open it or switch its preset": "Pelin overlay: avaa se tai vaihda sen esiasetusta",
+  "Or click the arrows at the top of the overlay.": "Tai klikkaa nuolia overlayn yläreunassa.",
+  "Overlay settings": "Overlayn asetukset",
+  "Tile colour": "Ruutujen väri",
+  "Tiles": "Ruudut",
+  "White": "Valkoinen",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} ei mahtunut: esiasetukseen mahtuu enintään {limit}."
 }

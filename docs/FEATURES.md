@@ -139,10 +139,15 @@ The full list. The [README](../README.md) has the short version and how to get s
     background, and *Show preview*. **Presets:** your own sets of sounds from any
     category, in any grid from 1 × 1 to 10 × 10. Pick a common shape with **Grid** or
     enter columns and rows. **Fill empty slots** adds sounds in selection order without
-    replacing assigned tiles. **Size** follows the global slider unless you choose a
-    percentage for this preset. The first 9 tiles play with the
-    number keys, the rest you click. In a game Q / E or P switch between them and
-    *Follow Sounds* (the Sounds tab's pads, as before).
+    replacing assigned tiles; **Add category** adds every sound in a category and grows
+    the grid to fit them (up to 100). Drag a tile onto another to swap them. **Size** and
+    **Opacity** follow the global sliders unless you choose a percentage for this preset,
+    and **Background** and **Tiles** give it its own colours (with *Follow Sounds*
+    showing, the whole overlay's). The first 9 tiles play with the
+    number keys, the rest you click. In a game Q / E or P, or the arrows by the name at
+    the top, switch between them and *Follow Sounds* (the Sounds tab's pads, as before).
+    The gamepad icon at the end of the Sounds tab's category row opens the overlay and
+    switches its preset too.
   - **Instant replay:** set its key and the last 30 seconds of everything your PC
     plays (a friend in Discord, the game, a video; not Onion Board's own sounds)
     are kept in memory. Press it after something funny and it becomes a pad.

@@ -5927,7 +5927,6 @@
   "This preset is empty: fill it in Settings → Overlay": "這個預設集是空的：到 設定 → 覆蓋畫面 裡填寫",
   "Use sound": "使用音效",
   "You have the most presets there can be ({n}): delete one first": "預設集數量已達上限（{n}）：請先刪除一個",
-  "{key}  presets": "{key}  預設集",
   "{name} copy": "{name} 副本",
   "How the overlay shows this preset in a game": "覆蓋畫面在遊戲裡怎樣顯示這個預設集",
   "Columns": "欄",
@@ -6137,5 +6136,22 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "在跑掉 {m} 隻之前打中 {n} 隻 Bun。點擊牠們，或按數字鍵盤上對應的數字。戴安全帽的要打兩下。千萬別打紅蘿蔔和炸彈，也別揮空。",
   "Voice Clarity blocks it": "Voice Clarity 封鎖了它",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "這個麥克風開啟了 Windows 的 <b>Voice Clarity</b>，Onion Board 無法和它同時運作。按<b>修復</b>關閉 Voice Clarity，讓你的音效回到麥克風裡。",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麥克風部分的設定。請在 {app} 中允許 Onion Board，然後再試一次，或改用音源線。"
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麥克風部分的設定。請在 {app} 中允許 Onion Board，然後再試一次，或改用音源線。",
+  "Add category": "新增分類",
+  "Added {n} sound from {category}.": [
+    "已從「{category}」新增 {n} 個音效。"
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "新增一個分類裡的所有音效。格線會變大，好放下它們。",
+  "Background colour": "背景顏色",
+  "Black": "黑色",
+  "Default": "預設",
+  "Everything in {category} is already in this preset.": "「{category}」裡的音效都已經在這個預設集裡了。",
+  "In-game overlay": "遊戲內覆蓋畫面",
+  "In-game overlay: open it or switch its preset": "遊戲內覆蓋畫面：開啟它或切換預設集",
+  "Or click the arrows at the top of the overlay.": "也可以點覆蓋畫面頂端的箭頭。",
+  "Overlay settings": "覆蓋畫面設定",
+  "Tile colour": "格子顏色",
+  "Tiles": "格子",
+  "White": "白色",
+  "{n} didn't fit: a preset holds {limit} at most.": "有 {n} 個放不下：一個預設集最多放 {limit} 個。"
 }

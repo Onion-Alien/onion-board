@@ -5927,7 +5927,6 @@
   "This preset is empty: fill it in Settings → Overlay": "พรีเซ็ตนี้ว่างเปล่า: ไปเติมได้ที่ การตั้งค่า → โอเวอร์เลย์",
   "Use sound": "ใช้เสียง",
   "You have the most presets there can be ({n}): delete one first": "คุณมีพรีเซ็ตครบจำนวนสูงสุดแล้ว ({n}): ลบอันหนึ่งก่อน",
-  "{key}  presets": "{key}  พรีเซ็ต",
   "{name} copy": "{name} สำเนา",
   "How the overlay shows this preset in a game": "โอเวอร์เลย์จะแสดงพรีเซ็ตนี้ในเกมแบบไหน",
   "Columns": "คอลัมน์",
@@ -6137,5 +6136,22 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "ทุบ Bun ให้ได้ {n} ตัวก่อนจะหนีไป {m} ตัว คลิกที่ตัวมัน หรือกดเลขของมันบนแป้นตัวเลข ตัวที่ใส่หมวกนิรภัยต้องทุบสองที ห้ามทุบแครอทหรือระเบิด และอย่าทุบลม",
   "Voice Clarity blocks it": "Voice Clarity บล็อกอยู่",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> ของ Windows เปิดอยู่สำหรับไมค์นี้ และ Onion Board ทำงานร่วมกับมันไม่ได้ คลิก <b>ซ่อม</b> เพื่อปิด Voice Clarity และให้เสียงของคุณกลับเข้าไมค์",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ขัดขวางการตั้งค่าส่วนไมค์ของ Onion Board อนุญาต Onion Board ใน {app} แล้วลองอีกครั้ง หรือใช้สายแทน"
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ขัดขวางการตั้งค่าส่วนไมค์ของ Onion Board อนุญาต Onion Board ใน {app} แล้วลองอีกครั้ง หรือใช้สายแทน",
+  "Add category": "เพิ่มหมวดหมู่",
+  "Added {n} sound from {category}.": [
+    "เพิ่ม {n} เสียงจาก {category} แล้ว"
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "เพิ่มทุกเสียงในหมวดหมู่ ตารางจะขยายให้พอดี",
+  "Background colour": "สีพื้นหลัง",
+  "Black": "ดำ",
+  "Default": "ค่าเริ่มต้น",
+  "Everything in {category} is already in this preset.": "ทุกเสียงใน {category} อยู่ในพรีเซ็ตนี้แล้ว",
+  "In-game overlay": "โอเวอร์เลย์ในเกม",
+  "In-game overlay: open it or switch its preset": "โอเวอร์เลย์ในเกม: เปิดหรือสลับพรีเซ็ต",
+  "Or click the arrows at the top of the overlay.": "หรือคลิกลูกศรที่ด้านบนของโอเวอร์เลย์",
+  "Overlay settings": "การตั้งค่าโอเวอร์เลย์",
+  "Tile colour": "สีช่อง",
+  "Tiles": "ช่อง",
+  "White": "ขาว",
+  "{n} didn't fit: a preset holds {limit} at most.": "ใส่ไม่พอ {n} เสียง: พรีเซ็ตหนึ่งใส่ได้สูงสุด {limit}"
 }

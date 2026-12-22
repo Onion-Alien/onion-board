@@ -53,6 +53,7 @@ class WindowParts(_Window):
     _act_export_cat: Any
     _add_menu: DropdownMenu
     _keys_menu: EndMenu
+    _overlay_menu: EndMenu
     _add_link: QAction
     _packs_act: QAction
     also_rows: Any
@@ -82,6 +83,7 @@ class WindowParts(_Window):
     btn_guide: Any
     btn_install: QPushButton
     btn_keys: QPushButton
+    btn_overlay: QPushButton
     btn_meeting: QPushButton
     btn_michange: QPushButton
     btn_micoff: QPushButton

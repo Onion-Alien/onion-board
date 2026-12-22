@@ -5,6 +5,7 @@ placing it on that screen. `overlay` re-exports it all."""
 from __future__ import annotations
 
 import math
+import re
 import uuid
 from dataclasses import asdict, dataclass, field
 
@@ -48,8 +49,10 @@ HOLD_POLL_MS = 30
 # instead of the Sounds tab's category ("Follow Sounds", the default)
 MAX_PRESETS = 30
 PRESET_NAME_MAX = 40
+COLOURS = ("bg", "tile")   # what can have its own colour: behind the tiles, the tiles
 MAX_SIDE = 10           # a preset's grid: 1 to 10 columns, 1 to 10 rows
 SCALE_MAX = 300         # the Size slider's top, %
+OPACITY_MIN = 30        # the background never goes fainter than this, %
 
 
 def tile_digit(keyset: dict, tile: int) -> int:
@@ -110,9 +113,19 @@ def clean_presets(raw) -> list[dict]:
         scale = p.get("scale")
         if isinstance(scale, int) and 60 <= scale <= SCALE_MAX:
             out[-1]["scale"] = scale
+        # its own look, when it has one (left out: the overlay's own)
+        opacity = p.get("opacity")
+        if isinstance(opacity, int) and OPACITY_MIN <= opacity <= 100:
+            out[-1]["opacity"] = opacity
+        out[-1].update({k: c for k in COLOURS if (c := clean_colour(p.get(k)))})
         if len(out) >= MAX_PRESETS:
             break
     return out
+
+
+def clean_colour(v) -> str:
+    """`v` as "#rrggbb", or "" (the theme's colour) for anything else."""
+    return v.lower() if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v) else ""
 
 
 def _side(v) -> int:
@@ -223,6 +236,8 @@ class OverlaySettings:
     y: float = 0.0                  # monitor has around the window (0 = left / top)
     scale: int = 100                # tile size, %
     opacity: int = 85               # background, %
+    bg: str = ""                    # colour behind the tiles, "#rrggbb"; "" = the theme's
+    tile: str = ""                  # the tiles' colour, the same way
     presets: list = field(default_factory=list)   # [{id, name, cols, rows, slots: id|None}]
     preset: str = ""                # the preset showing; "" = follow the Sounds tab
 
@@ -243,10 +258,12 @@ class OverlaySettings:
             v = d.get(name)
             if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
                 setattr(s, name, min(max(float(v), 0.0), 1.0))
-        for name, lo, hi in (("autohide", 0, 60), ("scale", 60, SCALE_MAX), ("opacity", 30, 100)):
+        for name, lo, hi in (("autohide", 0, 60), ("scale", 60, SCALE_MAX),
+                             ("opacity", OPACITY_MIN, 100)):
             v = d.get(name)
             if isinstance(v, (int, float)) and not isinstance(v, bool):
                 setattr(s, name, int(min(max(v, lo), hi)))
+        s.bg, s.tile = (clean_colour(d.get(k)) for k in COLOURS)
         s.presets = clean_presets(d.get("presets"))
         if isinstance(d.get("preset"), str) and d["preset"] in {p["id"] for p in s.presets}:
             s.preset = d["preset"]

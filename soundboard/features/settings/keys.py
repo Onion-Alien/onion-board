@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QComboBox, QGridLayout,
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QGridLayout,
                                QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout,
                                QWidget)
 from shiboken6 import isValid as qt_valid
@@ -18,6 +18,7 @@ from soundboard.ui.kit.controls.hotkeypick import (
     HOTKEY_ACTIONS, HOTKEY_GROUP_ICONS, HOTKEY_GROUPS,
                                           HotkeyDialog, pretty_key)
 from soundboard.features.settings import Page, _button_row
+from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.wheelguard import no_wheel
 
 log = logging.getLogger(__name__)
@@ -206,7 +207,8 @@ class KeysPage(Page):
         grid.addWidget(QLabel(_("Size")), 2, 0)
         grid.addLayout(self._ov_slider("scale", 60, ovl.SCALE_MAX, s.scale, _("Size")), 2, 1)
         grid.addWidget(QLabel(_("Background")), 3, 0)
-        grid.addLayout(self._ov_slider("opacity", 30, 100, s.opacity, _("Background")), 3, 1)
+        grid.addLayout(self._ov_slider("opacity", ovl.OPACITY_MIN, 100, s.opacity,
+                                       _("Background")), 3, 1)
         grid.setColumnStretch(1, 1)
         cv.addLayout(grid)
         # a drag on the overlay changes monitor / position: show it here
@@ -237,7 +239,8 @@ class KeysPage(Page):
         return w
 
     def _ov_combo(self, key, choices, current, name):
-        cb = QComboBox()
+        cb = CutCombo(whole_names=True)
+        cb.setMinimumWidth(120)   # (a narrow window: cut with "…", not at the card's edge)
         cb.setAccessibleName(name)   # what its card or label says, for a screen reader
         for value, label in choices:
             cb.addItem(label, value)

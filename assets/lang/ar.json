@@ -6512,7 +6512,6 @@
   "This preset is empty: fill it in Settings → Overlay": "هذا الإعداد المسبق فارغ: املأه من الإعدادات → التراكب",
   "Use sound": "استخدم الصوت",
   "You have the most presets there can be ({n}): delete one first": "لديك أقصى عدد من الإعدادات المسبقة ({n}): احذف واحدًا أولًا",
-  "{key}  presets": "{key}  الإعدادات المسبقة",
   "{name} copy": "{name} نسخة",
   "How the overlay shows this preset in a game": "كيف يعرض التراكب هذا الإعداد أثناء اللعب",
   "Columns": "الأعمدة",
@@ -6722,5 +6721,27 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "اضرب {n} من Bun قبل أن يهرب {m}. انقر عليها أو اضغط رقمها في لوحة الأرقام. أصحاب الخوذات يحتاجون ضربتين. لا تضرب الجزر أو القنابل أبدًا، ولا تضرب في الفراغ.",
   "Voice Clarity blocks it": "Voice Clarity يحظره",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "ميزة <b>Voice Clarity</b> في Windows مفعّلة لهذا الميكروفون، ولا يمكن لـ Onion Board العمل معها. انقر <b>إصلاح</b> لإيقاف Voice Clarity وإعادة أصواتك إلى ميكروفونك.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "منع {app} إعداد جزء الميكروفون من Onion Board. اسمح لـ Onion Board في {app}، ثم حاول مرة أخرى، أو استخدم الكابل بدلًا من ذلك."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "منع {app} إعداد جزء الميكروفون من Onion Board. اسمح لـ Onion Board في {app}، ثم حاول مرة أخرى، أو استخدم الكابل بدلًا من ذلك.",
+  "Add category": "إضافة فئة",
+  "Added {n} sound from {category}.": [
+    "أُضيف {n} صوت من {category}.",
+    "أُضيف {n} صوت من {category}.",
+    "أُضيف {n} صوتان من {category}.",
+    "أُضيفت {n} أصوات من {category}.",
+    "أُضيف {n} صوتًا من {category}.",
+    "أُضيف {n} صوت من {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "يضيف كل أصوات الفئة. تكبر الشبكة لتتسع لها.",
+  "Background colour": "لون الخلفية",
+  "Black": "أسود",
+  "Default": "افتراضي",
+  "Everything in {category} is already in this preset.": "كل ما في {category} موجود بالفعل في هذا الإعداد المسبق.",
+  "In-game overlay": "التراكب داخل اللعبة",
+  "In-game overlay: open it or switch its preset": "التراكب داخل اللعبة: افتحه أو بدّل إعداده المسبق",
+  "Or click the arrows at the top of the overlay.": "أو انقر على الأسهم أعلى التراكب.",
+  "Overlay settings": "إعدادات التراكب",
+  "Tile colour": "لون المربعات",
+  "Tiles": "المربعات",
+  "White": "أبيض",
+  "{n} didn't fit: a preset holds {limit} at most.": "لم يتسع المكان لـ {n}: الإعداد المسبق يتسع لـ {limit} كحد أقصى."
 }

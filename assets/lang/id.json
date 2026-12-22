@@ -5927,7 +5927,6 @@
   "This preset is empty: fill it in Settings → Overlay": "Preset ini kosong: isi di Pengaturan → Overlay",
   "Use sound": "Pakai suara",
   "You have the most presets there can be ({n}): delete one first": "Jumlah preset sudah mencapai batas ({n}): hapus satu dulu",
-  "{key}  presets": "{key}  preset",
   "{name} copy": "Salinan {name}",
   "How the overlay shows this preset in a game": "Cara overlay menampilkan preset ini di dalam game",
   "Columns": "Kolom",
@@ -6137,5 +6136,22 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Pukul {n} Bun sebelum {m} kabur. Klik mereka, atau tekan nomornya di number pad. Yang berhelm butuh dua pukulan. Jangan pernah wortel atau bomnya, dan jangan memukul tempat kosong.",
   "Voice Clarity blocks it": "Voice Clarity memblokirnya",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> dari Windows aktif untuk mic ini, dan Onion Board tidak bisa berjalan dengannya. Klik <b>Perbaiki</b> untuk mematikan Voice Clarity dan mengembalikan suara Anda ke mic Anda.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} menghalangi pemasangan bagian mic Onion Board. Izinkan Onion Board di {app}, lalu coba lagi, atau pakai kabel saja."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} menghalangi pemasangan bagian mic Onion Board. Izinkan Onion Board di {app}, lalu coba lagi, atau pakai kabel saja.",
+  "Add category": "Tambah kategori",
+  "Added {n} sound from {category}.": [
+    "Menambahkan {n} suara dari {category}."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "Menambahkan semua suara dalam satu kategori. Kisi membesar agar semuanya muat.",
+  "Background colour": "Warna latar belakang",
+  "Black": "Hitam",
+  "Default": "Bawaan",
+  "Everything in {category} is already in this preset.": "Semua yang ada di {category} sudah ada di preset ini.",
+  "In-game overlay": "Overlay dalam game",
+  "In-game overlay: open it or switch its preset": "Overlay dalam game: buka atau ganti presetnya",
+  "Or click the arrows at the top of the overlay.": "Atau klik panah di bagian atas overlay.",
+  "Overlay settings": "Pengaturan overlay",
+  "Tile colour": "Warna kotak",
+  "Tiles": "Kotak",
+  "White": "Putih",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} tidak muat: satu preset paling banyak berisi {limit}."
 }

@@ -5927,7 +5927,6 @@
   "This preset is empty: fill it in Settings → Overlay": "이 프리셋은 비어 있어요. 설정 → 오버레이에서 채우세요",
   "Use sound": "사운드 사용",
   "You have the most presets there can be ({n}): delete one first": "프리셋이 최대 개수({n}개)예요. 먼저 하나를 삭제하세요",
-  "{key}  presets": "{key}  프리셋",
   "{name} copy": "{name} 복사본",
   "How the overlay shows this preset in a game": "게임 중 오버레이에서 이 프리셋을 보여 주는 방식",
   "Columns": "열",
@@ -6137,5 +6136,22 @@
   "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "{m}마리가 도망가기 전에 Bun {n}마리를 때리세요. 클릭하거나 숫자 키패드의 번호를 누르세요. 안전모는 두 번 때려야 합니다. 당근과 폭탄은 절대 안 되고, 빈 곳도 치지 마세요.",
   "Voice Clarity blocks it": "Voice Clarity가 막고 있어요",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "이 마이크에 Windows의 <b>Voice Clarity</b>가 켜져 있어서 Onion Board가 작동할 수 없어요. <b>복구</b>를 클릭하면 Voice Clarity가 꺼지고 사운드가 다시 마이크로 들어가요.",
-  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 앱이 Onion Board의 마이크 부분 설정을 막았어요. {app} 앱에서 Onion Board를 허용한 다음 다시 시도하거나, 대신 케이블을 쓰세요."
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 앱이 Onion Board의 마이크 부분 설정을 막았어요. {app} 앱에서 Onion Board를 허용한 다음 다시 시도하거나, 대신 케이블을 쓰세요.",
+  "Add category": "카테고리 추가",
+  "Added {n} sound from {category}.": [
+    "{category}에서 사운드 {n}개를 추가했어요."
+  ],
+  "Adds every sound in a category. The grid grows to fit them.": "카테고리의 모든 사운드를 추가해요. 다 들어가도록 그리드가 커져요.",
+  "Background colour": "배경 색",
+  "Black": "검은색",
+  "Default": "기본값",
+  "Everything in {category} is already in this preset.": "{category}의 사운드가 이미 모두 이 프리셋에 있어요.",
+  "In-game overlay": "게임 내 오버레이",
+  "In-game overlay: open it or switch its preset": "게임 내 오버레이: 열거나 프리셋을 바꿔요",
+  "Or click the arrows at the top of the overlay.": "또는 오버레이 위쪽의 화살표를 클릭하세요.",
+  "Overlay settings": "오버레이 설정",
+  "Tile colour": "타일 색",
+  "Tiles": "타일",
+  "White": "흰색",
+  "{n} didn't fit: a preset holds {limit} at most.": "{n}개는 들어가지 못했어요. 프리셋에는 최대 {limit}개까지 들어가요."
 }
