@@ -201,9 +201,9 @@ def set_chat_rules(mw: MainWindow, params: dict) -> tuple[int, object]:
                 return 400, {"error": f"{k}= takes one of {', '.join(ROLES)}"}
             new[k] = role
         elif isinstance(want, bool):
-            b = _truthy(v)
+            b = remote.on_value({"on": v}, bool(chat_rules(mw)[k]))
             if b is None:
-                return 400, {"error": f"{k}= takes 1 or 0"}
+                return 400, {"error": f"{k}= takes 1, 0 or toggle"}
             new[k] = b
         elif k in NUMBERS:
             n = _number(v, *NUMBERS[k])
@@ -347,7 +347,7 @@ def _rule_from(mw: MainWindow, params: dict, rule: dict) -> tuple[int, object] |
             return 400, {"error": f"voice_seconds= takes a number, 0 to {VOICE_S_MAX}"}
         rule["voice_seconds"] = n
     if "on" in params and "type" in params:
-        b = _truthy(params["on"])
+        b = remote.on_value(params, rule.get("on", True) is not False)
         if b is None:
             return 400, remote.BAD_ON
         rule["on"] = b
@@ -739,13 +739,17 @@ def canonical(kind: str) -> str:
 
 
 def _amount(v) -> float | None:
+    """A number as people write it: "$5.00", "1,234.56", "1.234,56"."""
     if isinstance(v, bool) or v is None:
         return None
     if isinstance(v, (int, float)):
         return float(v) if v == v else None
     s = re.sub(r"[^\d.,-]", "", str(v))
-    if "," in s and "." in s:
-        s = s.replace(",", "")
+    if "," in s and "." in s:   # the last of the two is the decimal one
+        point = max(",", ".", key=s.rfind)
+        s = s.replace("," if point == "." else ".", "").replace(point, ".")
+    elif s.count(".") > 1:      # 1.234.567
+        s = s.replace(".", "")
     elif "," in s:
         s = s.replace(",", ".") if len(s.rsplit(",", 1)[1]) != 3 else s.replace(",", "")
     try:
@@ -799,6 +803,8 @@ def normalize(params: dict) -> dict:
               "id": e.get("id") or _meta_id(body)}
         if ev["type"] == "channel.raid":
             ev["count"] = e.get("viewers")
+        elif ev["type"] == "channel.subscription.gift":
+            ev["count"] = e.get("total")
     elif isinstance(body.get("listener"), str) and e:   # StreamElements widget
         ev = {"type": str(body["listener"]).split("-")[0], "platform": "streamelements",
               "user": _first(e, "name", "displayName", "username"),
@@ -879,6 +885,10 @@ def event(mw: MainWindow, params: dict) -> tuple[int, object]:
     if not ev["type"]:
         return 400, {"error": "say what happened: ?type=follow / sub / cheer / raid / "
                               "donation / redeem / gift …", "types": list(TYPES)}
+    if ev["type"] == "sub" and _d(_d(params.get("_body")).get("event")).get("is_gift") is True:
+        # Twitch sends one of these for everyone given a sub, besides the gift itself
+        return 200, {"handled": False, "reason": "a gifted sub: the gift_sub alert is for it",
+                     "event": ev}
     if test:
         ev = {**ev, **{k: v for k, v in TEST_EVENT.items() if not ev.get(k)}, "id": ""}
     st = state(mw)

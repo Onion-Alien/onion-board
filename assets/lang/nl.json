@@ -3745,7 +3745,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch stuurt sommige gebeurtenissen niet naar dit kanaal: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: kanaalpunten, chat en meldingen",
   "{name} (not found)": "{name} (niet gevonden)",
-  "✓ Asked Twitch": "✓ Twitch gevraagd",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Pas als je op Twitch koppelen klikt (Instellingen > Afstandsbediening): kanaalpunten, meldingen en chatcommando's van je kanaal. Uit: benadert Twitch nooit.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>Een Stream Deck-toets.</b> Haal de <a href='{url}'>Onion Board-plug-in voor Stream Deck</a> op en dubbelklik op het bestand: Stream Deck installeert hem. Sleep dan <b>Onion Board → Play sound</b> naar een toets en kies een geluid uit de lijst. Niets te kopiëren: de toets krijgt de kleur van het geluid en licht op zolang het speelt. <b>Stop all sounds</b>, <b>Random sound</b> en <b>Switch</b> (Live / Gedempt, de stemvervormer…) zitten er ook in.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Andere knoppen en tools</b> (Touch Portal, Loupedeck, een Stream Deck zonder de plug-in): gebruik een link. Kies hieronder een geluid, klik op <b>Kopiëren</b> en plak hem in de <i>website</i>- of <i>web request</i>-actie van de tool. In Stream Deck is dat <b>System → Website</b>, met <b>GET request in background</b> aangevinkt zodat er geen browservenster opengaat.",
@@ -6201,5 +6200,6 @@
   "Clean mic on / off": "Schone mic aan / uit",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Zet het uit terwijl je een instrument speelt of in je mic zingt, zodat de muziek niet als ruis wordt weggehaald, en daarna weer aan. Geluiden van Onion Board worden nooit schoongemaakt.",
   "Get a key": "Sleutel ophalen",
-  "No key yet? Google Gemini has free ones.": "Nog geen sleutel? Google Gemini heeft gratis sleutels."
+  "No key yet? Google Gemini has free ones.": "Nog geen sleutel? Google Gemini heeft gratis sleutels.",
+  "The last chat reply wasn't posted: {reason}": "Het laatste chatantwoord is niet geplaatst: {reason}"
 }

@@ -3705,7 +3705,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch 不会向这个频道发送部分事件：{events}。",
   "Twitch: channel points, chat and alerts": "Twitch：频道积分、聊天和提醒",
   "{name} (not found)": "{name}（未找到）",
-  "✓ Asked Twitch": "✓ 已向 Twitch 请求",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "仅在你点击“连接 Twitch”后（设置 > 远程）：来自你频道的频道积分、提醒和聊天命令。关闭：从不联系 Twitch。",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>Stream Deck 按键。</b>下载<a href='{url}'>适用于 Stream Deck 的 Onion Board 插件</a>，双击这个文件，Stream Deck 就会安装它。然后把 <b>Onion Board → Play sound</b> 拖到一个按键上，从列表里选一个音效。不用复制任何东西：按键会变成音效的颜色，播放时会亮起。还有 <b>Stop all sounds</b>、<b>Random sound</b> 和 <b>Switch</b>（开麦 / 已静音、变声器…）。",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>其他按键和工具</b>（Touch Portal、Loupedeck、没装插件的 Stream Deck）：用链接。在下面选一个音效，点 <b>复制</b>，粘贴到工具的<i>网站</i>或<i>网页请求</i>动作里。在 Stream Deck 里就是 <b>System → Website</b>，记得勾选 <b>GET request in background</b>，这样就不会打开浏览器窗口。",
@@ -6084,5 +6083,6 @@
   "Clean mic on / off": "麦克风降噪 开 / 关",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "对着麦克风演奏乐器或唱歌时把它关掉，音乐就不会被当成噪音去除，之后再打开。Onion Board 的声音永远不会被降噪。",
   "Get a key": "获取密钥",
-  "No key yet? Google Gemini has free ones.": "还没有密钥？Google Gemini 有免费的。"
+  "No key yet? Google Gemini has free ones.": "还没有密钥？Google Gemini 有免费的。",
+  "The last chat reply wasn't posted: {reason}": "上一条聊天回复没有发出：{reason}"
 }

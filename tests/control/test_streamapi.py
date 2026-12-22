@@ -453,3 +453,51 @@ def test_an_alert_does_only_what_came_before_the_viewer_text(qapp, window):
     assert body["handled"] and w.played == ["s1"]
     st, body = d(w, "event", type="raid", sound="Airhorn", _encoded=[("type", "sound")])
     assert body["handled"] and w.played == ["s1", "s1"]
+
+
+# --------------------------------------------------------------------------- Twitch's own events
+
+def eventsub(kind, **event):
+    return {"subscription": {"type": kind}, "event": event}
+
+
+def test_a_gifted_sub_only_sets_off_the_gift_alert(qapp, window):
+    """Twitch sends channel.subscribe for everyone who was given a sub, on top of the
+    gift itself: 50 gifted subs were 50 Sub alerts after the Gift sub one."""
+    w = window
+    d(w, "alerts", type="sub", sound="boom")
+    d(w, "alerts", type="gift_sub", sound="airhorn", say="{user} gave {count} subs")
+    st, body = d(w, "event", _body=eventsub("channel.subscription.gift", user_name="Ann",
+                                            total=50, tier="1000", cumulative_total=80))
+    assert body["handled"] and w.said == ["Ann gave 50 subs"]
+    for n in range(3):
+        st, body = d(w, "event", _body=eventsub("channel.subscribe", user_name=f"V{n}",
+                                                tier="1000", is_gift=True))
+        assert st == 200 and not body["handled"] and "gift" in body["reason"]
+    assert w.played == ["s1"]
+    # someone who subscribed themselves still counts
+    assert d(w, "event", _body=eventsub("channel.subscribe", user_name="Bo", tier="1000",
+                                        is_gift=False))[1]["handled"]
+    assert w.played == ["s1", "s0"]
+
+
+@pytest.mark.parametrize("text, amount", [
+    ("1.234,56", 1234.56), ("1,234.56", 1234.56), ("1.234.567,89", 1234567.89),
+    ("1,234,567.89", 1234567.89), ("1.234.567", 1234567), ("1,234,567", 1234567),
+    ("€ 1.234,56", 1234.56), ("5,50", 5.5), ("1,234", 1234), ("12.50", 12.5),
+    ("$5.00", 5), ("-3", -3), ("", None), ("lots", None)])
+def test_amounts_as_people_write_them(text, amount):
+    assert streamapi._amount(text) == amount
+
+
+def test_every_switch_takes_toggle(qapp, window):
+    w = window
+    assert d(w, "chat_rules", on="toggle")[1]["rules"]["on"] is False
+    assert d(w, "chat_rules", on="toggle")[1]["rules"]["on"] is True
+    assert d(w, "chat_rules", links="toggle")[1]["rules"]["links"] is True
+    d(w, "alerts", type="raid", sound="boom")
+    assert d(w, "alerts", type="raid", on="toggle")[1]["alerts"]["raid"][0]["on"] is False
+    assert not d(w, "event", type="raid", user="Ann")[1]["handled"]
+    assert d(w, "alerts", type="raid", on="toggle")[1]["alerts"]["raid"][0]["on"] is True
+    assert d(w, "chat_rules", on="maybe")[0] == 400
+    assert d(w, "alerts", type="raid", on="maybe")[0] == 400

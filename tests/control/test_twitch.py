@@ -3,6 +3,7 @@ servers) and the live link (soundboard.control.api.twitchlink) turning its event
 alerts and chat commands."""
 import io
 import json
+import types
 import urllib.error
 
 import numpy as np
@@ -120,6 +121,9 @@ class Link:
         self.calls = []
         self.opened = []
         self.validate_status = 200
+        self.dead = set()             # access tokens Twitch no longer takes (401)
+        self.refresh_fails = None     # a TwitchError refresh() answers with
+        self.sent = "msg"             # send_chat's message id, or a TwitchError
         link = self.link = w.twitch
         for name in ("start_login", "finish_login", "validate", "refresh", "rewards",
                      "subscribe", "send_chat", "revoke"):
@@ -138,17 +142,29 @@ class Link:
         n = sum(c[0] == "finish_login" for c in self.calls)
         return None if n < 2 else twitch.Tokens("tok", "ref")
 
+    def _check(self, token):
+        if token in self.dead:
+            raise twitch.TwitchError("Invalid OAuth token", 401)
+
     def validate(self, token):
         self.calls.append(("validate", token))
+        self._check(token)
         if self.validate_status == 401 and token == "tok":
             raise twitch.TwitchError("invalid", 401)
         return {"login": "streamer", "user_id": "42"}
 
     def refresh(self, token):
         self.calls.append(("refresh", token))
+        if self.refresh_fails:
+            raise self.refresh_fails
+        # each works once, as Twitch's do
+        if sum(c == ("refresh", token) for c in self.calls) > 1:
+            raise twitch.TwitchError("Invalid refresh token", 400)
         return twitch.Tokens("tok2", "ref2")
 
     def rewards(self, token, uid):
+        self.calls.append(("rewards", token))
+        self._check(token)
         return ["Honk", "Hydrate"]
 
     def subscribe(self, token, uid, sid):
@@ -157,6 +173,10 @@ class Link:
 
     def send_chat(self, token, uid, msg):
         self.calls.append(("send_chat", msg))
+        self._check(token)
+        if isinstance(self.sent, Exception):
+            raise self.sent
+        return self.sent
 
     def revoke(self, token):
         self.calls.append(("revoke", token))
@@ -172,6 +192,28 @@ class Link:
 
 def notification(kind, event):
     return {"subscription": {"type": kind}, "event": event}
+
+
+def chat_line(text, user="Viewer", uid="7", badges=(), **more):
+    return notification("channel.chat.message", {
+        "broadcaster_user_id": "42", "chatter_user_id": uid, "chatter_user_name": user,
+        "message": {"text": text}, "badges": [{"set_id": b} for b in badges], **more})
+
+
+def connected(qapp, w, monkeypatch):
+    """The link signed in and listening."""
+    t = Link(w, monkeypatch)
+    w.cfg.twitch_token, w.cfg.twitch_refresh, w.cfg.twitch_user_id = "tok", "ref", "42"
+    w.cfg.twitch_login = "streamer"
+    t.link.apply()
+    assert process_events(qapp, lambda: t.opened)
+    t.welcome()
+    assert process_events(qapp, lambda: t.link.state == twitchlink.ON and t.link.rewards)
+    return t
+
+
+def asked(t, what):
+    return [c for c in t.calls if c[0] == what]
 
 
 def test_connect_signs_in_then_listens(qapp, window, monkeypatch):
@@ -439,3 +481,192 @@ def test_disconnect_clears_the_older_copies_of_the_settings(qapp, window, monkey
     assert process_events(qapp, cleared)
     assert any("Neon" in f.read_text("utf-8")
                for f in library.CONFIG_PATH.parent.glob("config.json.*"))   # the rest kept
+
+
+# --------------------------------------------------------------------------- while it's on
+
+def test_a_token_that_runs_out_mid_stream_is_refreshed_and_the_reply_still_goes(
+        qapp, window, monkeypatch):
+    """Twitch's tokens last about 4 hours: from then on every chat reply got a 401 that
+    was only logged. Several calls at once refresh it once (a refresh token works once)."""
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    t.dead.add("tok")
+    n = len(asked(t, "rewards"))
+    t.link.handle(chat_line("!sounds", badges=("moderator",)))
+    t.link.handle(chat_line("!sounds", badges=("moderator",)))
+    t.link.refresh_rewards()
+    assert process_events(qapp, lambda: len(asked(t, "rewards")) >= n + 1
+                          and w.cfg.twitch_token == "tok2")
+    process_events(qapp, lambda: False, timeout=0.2)
+    assert asked(t, "refresh") == [("refresh", "ref")]
+    assert len(asked(t, "send_chat")) == 3                  # refused, again, the second one
+    assert (w.cfg.twitch_token, w.cfg.twitch_refresh) == ("tok2", "ref2")
+    assert t.link.state == twitchlink.ON and not t.link.reply_problem
+
+
+def test_a_refresh_twitch_refuses_mid_stream_says_signed_out(qapp, window, monkeypatch):
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    t.dead.add("tok")
+    t.refresh_fails = twitch.TwitchError("Invalid refresh token", 400)
+    told = []   # Settings is shut: the window says it, or the tray when it's hidden there
+    monkeypatch.setattr(twitchlink.busy, "toast", lambda mw, text, kind: told.append(text))
+    with monkeypatch.context() as m:   # (closing the window needs the real one back)
+        m.setattr(w, "tray", types.SimpleNamespace(
+            showMessage=lambda title, text: told.append(text)))
+        t.link.handle(chat_line("!sounds", badges=("moderator",)))
+        assert process_events(qapp, lambda: t.link.state == twitchlink.PROBLEM)
+    assert told == [t.link.message]
+    assert w.cfg.twitch_token == "" and "signed you out" in t.link.message
+    assert t.link._sock is None and not t.link._retry.isActive()
+
+
+def test_no_internet_while_refreshing_never_signs_out(qapp, window, monkeypatch):
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    t.dead.add("tok")
+    t.refresh_fails = twitch.TwitchError("no connection")
+    t.link.handle(chat_line("!sounds", badges=("moderator",)))
+    assert process_events(qapp, lambda: t.link.reply_problem)
+    assert (w.cfg.twitch_token, w.cfg.twitch_refresh) == ("tok", "ref")
+    assert t.link.state == twitchlink.ON
+
+
+def test_the_token_is_checked_every_hour(qapp, window, monkeypatch):
+    """Twitch asks every app that stays signed in to validate its token hourly."""
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    assert t.link._hourly.isActive() and t.link._hourly.interval() == 3600 * 1000
+    n = len(asked(t, "validate"))
+    t.dead.add("tok")
+    t.link._hourly.timeout.emit()
+    assert process_events(qapp, lambda: w.cfg.twitch_token == "tok2")
+    assert len(asked(t, "validate")) > n and len(t.opened) == 1    # the socket stays
+    assert process_events(qapp, lambda: t.link._hourly.isActive())
+    t.link.stop()
+    assert not t.link._hourly.isActive()
+
+
+def test_reload_rewards_says_when_twitch_didnt_answer(qapp, window, monkeypatch):
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    answers = []
+    t.link.rewards_loaded.connect(answers.append)
+    t.link.refresh_rewards()
+    assert process_events(qapp, lambda: answers) and answers == [""]
+
+    def down(token, uid):
+        raise twitch.TwitchError("no connection")
+    monkeypatch.setattr(twitch, "rewards", down)
+    t.link.refresh_rewards()
+    assert process_events(qapp, lambda: len(answers) == 2) and "no connection" in answers[1]
+    assert t.link.rewards == ["Honk", "Hydrate"]            # the ones it had stay
+
+
+def test_twitch_taking_the_permission_back_is_shown(qapp, window, monkeypatch):
+    """A revocation was only logged: the card kept saying Connected."""
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    t.message("revocation", {"subscription": {"type": "channel.follow",
+                                              "status": "version_removed"}}, mid="v1")
+    assert t.link.refused == ["channel.follow"] and t.link.state == twitchlink.ON
+    t.dead.add("tok")
+    t.refresh_fails = twitch.TwitchError("Invalid refresh token", 400)
+    t.message("revocation", {"subscription": {"type": "channel.cheer",
+                                              "status": "authorization_revoked"}}, mid="v2")
+    assert process_events(qapp, lambda: t.link.state == twitchlink.PROBLEM)
+    assert "signed you out" in t.link.message and not t.link.connected
+
+
+def test_signed_out_by_twitch_shows_on_the_card(qapp, window, monkeypatch):
+    from soundboard.features.settings import twitchcard
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    w.setctl.open_settings("remote")
+    process_events(qapp, lambda: w.setctl._settings_dlg is not None)
+    card = w.setctl._settings_dlg.findChildren(twitchcard.TwitchCard)[0]
+    assert card.pill.text() == "Connected"
+    t.link._signed_out()
+    assert card.start.isVisibleTo(card.card) and not card.on.isVisibleTo(card.card)
+    assert card.status.isVisibleTo(card.card) and "signed you out" in card.status.text()
+
+
+def test_its_own_replies_are_never_read_out(qapp, window, monkeypatch):
+    """With chat read aloud, the reply posted as the streamer comes back as a line from
+    the streamer. It's skipped by its id, even when it comes before Twitch's answer to
+    the post; what the streamer types is read as before."""
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    said = []
+    monkeypatch.setattr(streamapi, "_say", lambda mw, text: (said.append(text) or 200, {}))
+    streamapi.set_chat_rules(w, {"tts": "everyone", "cooldown": "0", "user_cooldown": "0"})
+    me = {"user": "streamer", "uid": "42", "badges": ("broadcaster",)}
+    t.sent = "own-1"
+    reply = t.link.handle(chat_line("!sounds"))[1]["reply"]
+    assert reply
+    # back before the post was answered: kept until its id is known
+    t.link.handle(chat_line(reply, message_id="own-1", **me))
+    t.link.handle(chat_line("hello all", message_id="typed-1", **me))
+    assert process_events(qapp, lambda: said)
+    assert said == ["streamer says hello all"]
+    t.link.handle(chat_line(reply, message_id="own-1", **me))          # and after it
+    assert len(said) == 1
+    t.link.handle(chat_line(reply, message_id="typed-2", **me))        # typed by hand
+    assert len(said) == 2
+
+
+def test_the_streamers_commands_never_wait_for_a_reply(qapp, window, monkeypatch):
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    t.link.handle(chat_line("!sounds"))
+    body = t.link.handle(chat_line("!stop", user="streamer", uid="42",
+                                   badges=("broadcaster",), message_id="typed-1"))[1]
+    assert body["handled"]
+
+
+def test_a_reply_twitch_drops_is_told_apart_from_a_sent_one(fake):
+    fake.answers[("POST", "/helix/chat/messages")] = (200, {"data": [
+        {"message_id": "abc", "is_sent": True, "drop_reason": None}]})
+    assert twitch.send_chat("tok", "42", "hi") == "abc"
+    fake.answers[("POST", "/helix/chat/messages")] = (200, {"data": [
+        {"message_id": "", "is_sent": False,
+         "drop_reason": {"code": "msg_duplicate", "message": "Sent twice in 30 seconds"}}]})
+    with pytest.raises(twitch.TwitchError) as e:
+        twitch.send_chat("tok", "42", "hi")
+    assert e.value.code == "msg_duplicate" and "twice" in str(e.value)
+
+
+def test_a_dropped_reply_shows_until_one_goes_through(qapp, window, monkeypatch):
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    t.sent = twitch.TwitchError("Held for review", 200, "automod_held")
+    t.link.handle(chat_line("!sounds", badges=("moderator",)))
+    assert process_events(qapp, lambda: t.link.reply_problem == "Held for review")
+    assert t.link.state == twitchlink.ON
+    t.sent = "msg-2"
+    t.link.handle(chat_line("!sounds", badges=("moderator",)))
+    assert process_events(qapp, lambda: not t.link.reply_problem)
+
+
+def test_shared_chat_lines_from_another_channel_do_nothing(qapp, window, monkeypatch):
+    """In a Shared Chat Twitch copies the other channels' lines here, badges and all:
+    their viewers and mods don't run this board."""
+    w = window
+    t = connected(qapp, w, monkeypatch)
+    for cid, user in (("99", "Them"), ("99", "Theirmod")):
+        status, body = t.link.handle(chat_line(
+            "!sound airhorn", user=user, badges=("moderator",), source_broadcaster_user_id=cid))
+        assert status == 200 and not body["handled"]
+    assert w.played == [] and not asked(t, "send_chat")
+    # this channel's own lines, in a shared chat or not
+    assert t.link.handle(chat_line("!sound airhorn", badges=("moderator",),
+                                   source_broadcaster_user_id=None))[1]["handled"]
+    assert t.link.handle(chat_line("!sound airhorn", badges=("moderator",),
+                                   source_broadcaster_user_id="42"))[1]["handled"]
+
+
+def test_an_event_already_listened_to_isnt_refused(fake):
+    """Asked again after a token refresh half-way: 409 means it's there already."""
+    fake.answers[("POST", "/helix/eventsub/subscriptions")] = (409, {"message": "exists"})
+    assert twitch.subscribe("tok", "42", "s") == []

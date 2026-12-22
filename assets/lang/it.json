@@ -3745,7 +3745,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch non invia alcuni eventi a questo canale: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: punti canale, chat e avvisi",
   "{name} (not found)": "{name} (non trovato)",
-  "✓ Asked Twitch": "✓ Chiesto a Twitch",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Solo quando clicchi Collega Twitch (Impostazioni > Remoto): punti canale, avvisi e comandi in chat del tuo canale. Disattivato: non contatta mai Twitch.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>Un tasto dello Stream Deck.</b> Scarica il <a href='{url}'>plugin di Onion Board per Stream Deck</a> e fai doppio clic sul file: Stream Deck lo installa. Poi trascina <b>Onion Board → Play sound</b> su un tasto e scegli un suono dall'elenco. Niente da copiare: il tasto prende il colore del suono e si illumina mentre suona. Ci sono anche <b>Stop all sounds</b>, <b>Random sound</b> e <b>Switch</b> (In onda / Muto, il modificatore di voce…).",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>Altri tasti e strumenti</b> (Touch Portal, Loupedeck, uno Stream Deck senza il plugin): usa un link. Scegli un suono qui sotto, clicca <b>Copia</b> e incollalo nell'azione <i>sito web</i> o <i>richiesta web</i> dello strumento. Nello Stream Deck è <b>Sistema → Sito web</b>, con <b>Richiesta GET in background</b> spuntato così non si apre nessuna finestra del browser.",
@@ -6201,5 +6200,6 @@
   "Clean mic on / off": "Microfono pulito attivo / spento",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Spegnilo mentre suoni uno strumento o canti nel microfono, così la musica non viene tolta come rumore, poi riaccendilo. I suoni di Onion Board non vengono mai puliti.",
   "Get a key": "Ottieni una chiave",
-  "No key yet? Google Gemini has free ones.": "Non hai ancora una chiave? Google Gemini ne offre di gratuite."
+  "No key yet? Google Gemini has free ones.": "Non hai ancora una chiave? Google Gemini ne offre di gratuite.",
+  "The last chat reply wasn't posted: {reason}": "L'ultima risposta in chat non è stata pubblicata: {reason}"
 }

@@ -3705,7 +3705,6 @@
   "Twitch won't send some events to this channel: {events}.": "Twitch가 이 채널에 일부 이벤트를 보내지 않습니다: {events}.",
   "Twitch: channel points, chat and alerts": "Twitch: 채널 포인트, 채팅, 알림",
   "{name} (not found)": "{name} (찾을 수 없음)",
-  "✓ Asked Twitch": "✓ Twitch에 요청함",
   "Only once you click Connect Twitch (Settings > Remote): channel points, alerts and chat commands from your channel. Off: never contacts Twitch.": "Twitch 연결을 누른 뒤에만(설정 > 원격): 내 채널의 채널 포인트, 알림, 채팅 명령어. 끔: Twitch에 전혀 연결하지 않습니다.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / Muted, the voice changer…) are there too.": "<b>Stream Deck 키.</b> <a href='{url}'>Stream Deck용 Onion Board 플러그인</a>을 받아 파일을 더블클릭하세요. Stream Deck이 설치해 줍니다. 그다음 <b>Onion Board → Play sound</b>를 키로 끌어다 놓고 목록에서 사운드를 고르세요. 복사할 것은 없습니다. 키가 사운드의 색을 띠고 재생 중에는 불이 켜집니다. <b>Stop all sounds</b>, <b>Random sound</b>, <b>Switch</b>(라이브 / 음소거, 보이스 체인저…)도 있습니다.",
   "<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck that's <b>System → Website</b>, with <b>GET request in background</b> ticked so no browser window opens.": "<b>다른 버튼과 도구</b>(Touch Portal, Loupedeck, 플러그인 없는 Stream Deck): 링크를 쓰세요. 아래에서 사운드를 고르고 <b>복사</b>를 누른 다음, 도구의 <i>웹사이트</i> 또는 <i>웹 요청</i> 동작에 붙여넣으세요. Stream Deck에서는 <b>System → Website</b>이고, 브라우저 창이 열리지 않도록 <b>GET request in background</b>를 체크하세요.",
@@ -6084,5 +6083,6 @@
   "Clean mic on / off": "마이크 잡음 제거 켜기 / 끄기",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "마이크에 대고 악기를 연주하거나 노래할 때 끄면 음악이 잡음으로 지워지지 않아요. 끝나면 다시 켜세요. Onion Board의 소리에는 잡음 제거가 절대 적용되지 않아요.",
   "Get a key": "키 받기",
-  "No key yet? Google Gemini has free ones.": "아직 키가 없나요? Google Gemini에서 무료로 받을 수 있어요."
+  "No key yet? Google Gemini has free ones.": "아직 키가 없나요? Google Gemini에서 무료로 받을 수 있어요.",
+  "The last chat reply wasn't posted: {reason}": "마지막 채팅 답장이 올라가지 않았어요: {reason}"
 }

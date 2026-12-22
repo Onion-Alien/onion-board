@@ -11,6 +11,7 @@ through ``_answer``. Nothing runs unless the streamer connected, Twitch is offer
 from __future__ import annotations
 
 import collections
+import html
 import json
 import logging
 import time
@@ -26,6 +27,7 @@ from soundboard.i18n import _
 from soundboard.online.network import net
 from soundboard.online.services import twitch
 from soundboard.sounds import library
+from soundboard.ui.kit import busy
 
 # what Disconnect forgets, in config.json and its older copies
 TWITCH_FIELDS = ("twitch_token", "twitch_refresh", "twitch_login", "twitch_user_id",
@@ -40,17 +42,27 @@ OFF, CONNECTING, ON, PROBLEM = "off", "connecting", "on", "problem"
 RETRY_S = (5, 15, 30, 60, 120)   # waits before connecting again after the socket drops
 KEEPALIVE_GRACE_S = 10           # on top of Twitch's keepalive before it counts as gone
 SEEN_MAX = 500                   # message ids remembered (Twitch may send one twice)
+VALIDATE_MS = 3600 * 1000        # Twitch wants a token that's kept in use checked hourly
+GONE = ("authorization_revoked", "user_removed")   # revocations that end the sign-in
 
 
 def _d(v) -> dict:
     return v if isinstance(v, dict) else {}
 
 
+def _remember(ids: collections.OrderedDict, mid: str) -> None:
+    ids[mid] = True
+    while len(ids) > SEEN_MAX:
+        ids.popitem(last=False)
+
+
 class TwitchLink(QObject):
     changed = Signal()                  # state / message / the rewards changed
     code_ready = Signal(str, str)       # signing in: (the code, where to type it)
     login_done = Signal(bool, str)      # signed in (or not, and why)
+    rewards_loaded = Signal(str)        # refresh_rewards() is done ("", or what went wrong)
     _answer = Signal(object, object)    # (then, result) from the worker thread
+    _refreshed = Signal(object)         # new Tokens, from the worker thread
 
     def __init__(self, mw: MainWindow):
         super().__init__()
@@ -61,10 +73,15 @@ class TwitchLink(QObject):
         self.refused: list[str] = []    # event types Twitch wouldn't send (no channel points…)
         self._worker = PollThread("twitch")
         self._answer.connect(self._on_answer)
+        self._refreshed.connect(self._on_refreshed)
         self._sock = None               # the EventSub socket listened to
         self._next = None               # the one Twitch moved us to (session_reconnect)
         self._tries = 0
         self._seen: collections.OrderedDict = collections.OrderedDict()
+        self.reply_problem = ""         # why the last chat reply wasn't posted
+        self._own: collections.OrderedDict = collections.OrderedDict()   # our replies' ids
+        self._sending: list[str] = []   # replies on their way, their ids not known yet
+        self._held: list[tuple[dict, dict | None]] = []   # the streamer's lines meanwhile
         self._login = None              # the device code being waited on
         self._login_until = 0.0
         self._gen = 0                   # bumped by stop(): answers for an older run are dropped
@@ -75,6 +92,8 @@ class TwitchLink(QObject):
         self._retry = self._timer(self.apply)
         self._alive = self._timer(self._went_quiet)
         self._poll = self._timer(self._poll_login)
+        self._hourly = self._timer(self._validate)
+        self._hourly.setInterval(VALIDATE_MS)
         self._keepalive_s = 30.0
         net.on_change(self._net_changed)
 
@@ -106,10 +125,53 @@ class TwitchLink(QObject):
     def _on_answer(self, key, out):
         gen, then = key
         if gen != self._gen:   # stopped (disconnected, quit) since it was asked
-            if isinstance(out, twitch.Tokens) and self.connected:   # still kept: see _rotated
-                self._keep_tokens(out)
             return
         then(out)
+
+    def _signed_in_call(self, call: Callable[[str], object],
+                        then: Callable[[object], None]) -> None:
+        """call(token) on the Twitch thread, then(result) back here. A token that ran out
+        is refreshed and the call made once more. A sign-in Twitch no longer takes is
+        shown, and then() isn't called."""
+        def back(out):
+            if isinstance(out, twitch.SignedOut):
+                self._signed_out()
+            else:
+                then(out)
+        self._run(lambda: self._with_token(call), back)
+
+    def _with_token(self, call: Callable[[str], object]):
+        """(Twitch thread.) Its jobs run one at a time and each reads the tokens when it
+        starts, so there's never a second refresh with one that was used already."""
+        cfg = self.mw.cfg
+        # the ones not saved yet first: _keep_tokens saves them before it clears this
+        now = self._rotated or twitch.Tokens(cfg.twitch_token, cfg.twitch_refresh)
+        if not now.access:
+            raise twitch.TwitchError("not signed in")
+        try:
+            return call(now.access)
+        except twitch.TwitchError as e:
+            if e.status != 401:
+                raise
+            if not now.refresh:
+                raise twitch.SignedOut(str(e), e.status) from None
+        try:
+            new = twitch.refresh(now.refresh)
+        except twitch.TwitchError as e:
+            if e.status in (400, 401):
+                raise twitch.SignedOut(str(e), e.status) from None
+            raise
+        self._rotated = new
+        self._refreshed.emit(new)
+        return call(new.access)
+
+    def _on_refreshed(self, tokens):
+        if tokens is not self._rotated:   # signed in again since
+            return
+        if self.connected:   # kept even when the link restarted meanwhile: see _rotated
+            self._keep_tokens(tokens)
+        else:
+            self._rotated = None
 
     def _set(self, state: str, message: str = ""):
         if (state, message) != (self.state, self.message):
@@ -198,7 +260,7 @@ class TwitchLink(QObject):
         cfg.twitch_token = cfg.twitch_refresh = cfg.twitch_login = cfg.twitch_user_id = ""
         cfg.twitch_share = False
         self._rotated = None
-        self.rewards, self.refused = [], []
+        self.rewards, self.refused, self.reply_problem = [], [], ""
         # once config.json is written without them (a save rotates the one before into
         # config.json.1): the older copies too, off the UI thread
         self.mw._save_now(lambda _ok: self._worker.run(
@@ -222,53 +284,60 @@ class TwitchLink(QObject):
         if self._sock is not None:
             return
         self._set(CONNECTING)
-        token, refresh = self.mw.cfg.twitch_token, self.mw.cfg.twitch_refresh
-        self._run(lambda: self._checked_token(token, refresh), self._token_ok)
+        self._signed_in_call(twitch.validate, self._token_ok)
 
-    def _checked_token(self, token: str, refresh: str):
-        """The token, or new Tokens if Twitch no longer took it (worker thread)."""
-        rotated = self._rotated
-        if rotated is not None:   # an earlier refresh's, not saved yet
-            token, refresh = rotated.access, rotated.refresh
-        try:
-            twitch.validate(token)
-            return token if rotated is None else rotated
-        except twitch.TwitchError as e:
-            if e.status != 401 or not refresh:
-                raise
-        self._rotated = out = twitch.refresh(refresh)
-        return out   # a Tokens: saved back on the UI thread
+    def _signed_out(self):
+        """Twitch ended the sign-in: only connecting again helps."""
+        self.stop()
+        cfg = self.mw.cfg
+        cfg.twitch_token = cfg.twitch_refresh = ""
+        self._rotated = None
+        # as Disconnect: signing in again (maybe as another account) asks again
+        cfg.twitch_share = False
+        self._save()
+        self._set(PROBLEM, _("Twitch signed you out. Connect again."))
+        # mid-stream, with Settings shut, nothing else would say why it went quiet
+        tray = getattr(self.mw, "tray", None)
+        if self.mw.isVisible() or tray is None:
+            busy.toast(self.mw, html.escape(self.message), "warn")
+        else:
+            tray.showMessage("Onion Board", self.message)
 
     def _token_ok(self, out):
         if isinstance(out, twitch.TwitchError) and out.status in (400, 401):
-            self.mw.cfg.twitch_token = self.mw.cfg.twitch_refresh = ""
-            self._rotated = None
-            # as Disconnect: signing in again (maybe as another account) asks again
-            self.mw.cfg.twitch_share = False
-            self._save()
-            self._set(PROBLEM, _("Twitch signed you out. Connect again."))
+            self._signed_out()
             return
         if isinstance(out, Exception):
             self._later(_("Couldn't reach Twitch: {error}", error=str(out)))
             return
-        if isinstance(out, twitch.Tokens):
-            self._keep_tokens(out)
+        self._hourly.start()
         self._fetch_rewards()
         self._open(twitch.EVENTSUB_WS)
 
-    def _fetch_rewards(self):
-        cfg = self.mw.cfg
-        token, uid = cfg.twitch_token, cfg.twitch_user_id
+    def _validate(self):
+        """The hourly check. Twitch not answering isn't a no: the next one asks again."""
+        self._signed_in_call(twitch.validate, lambda _out: self._hourly.start())
+
+    def _fetch_rewards(self, done: Callable[[str], None] | None = None):
+        uid = self.mw.cfg.twitch_user_id
 
         def got(out):
             if isinstance(out, list) and out != self.rewards:
                 self.rewards = out
                 self.changed.emit()
-        self._run(lambda: twitch.rewards(token, uid), got)
+            if isinstance(out, Exception):
+                log.info("couldn't load the channel point rewards: %s", out)
+            if done is not None:
+                done(_("Couldn't reach Twitch: {error}", error=str(out))
+                     if isinstance(out, Exception) else "")
+        self._signed_in_call(lambda token: twitch.rewards(token, uid), got)
 
     def refresh_rewards(self):
+        """Ask Twitch for the rewards again; rewards_loaded says how it went."""
         if self.state == ON:
-            self._fetch_rewards()
+            self._fetch_rewards(self.rewards_loaded.emit)
+        else:
+            self.rewards_loaded.emit(self.message or _("Connecting"))
 
     def _open(self, url: str, moving: bool = False):
         from PySide6.QtWebSockets import QWebSocket
@@ -296,7 +365,10 @@ class TwitchLink(QObject):
         self._gen += 1
         self._retry.stop()
         self._alive.stop()
+        self._hourly.stop()
         self.cancel_login()
+        # the answers that would have cleared these are dropped (_gen)
+        self._sending, self._held = [], []
         for s in (self._sock, self._next):
             self._drop(s)
         self._sock = self._next = None
@@ -361,13 +433,25 @@ class TwitchLink(QObject):
             if mid:
                 if mid in self._seen:
                     return
-                self._seen[mid] = True
-                while len(self._seen) > SEEN_MAX:
-                    self._seen.popitem(last=False)
+                _remember(self._seen, mid)
             self.handle(payload, meta)
         elif kind == "revocation":
-            sub = _d(payload.get("subscription"))
-            log.info("Twitch stopped sending %s (%s)", sub.get("type"), sub.get("status"))
+            self._revoked(_d(payload.get("subscription")))
+
+    def _revoked(self, sub: dict):
+        """Twitch stopped sending something for good."""
+        kind, why = str(sub.get("type") or ""), sub.get("status")
+        log.info("Twitch stopped sending %s (%s)", kind, why)
+        if why in GONE:
+            # Onion Board was taken off the channel's connections (or the account is
+            # gone): one comes for every event. Connecting again finds the token dead
+            # and says so, or listens afresh if they've said yes again
+            self.stop()
+            self.apply()
+            return
+        if kind and kind not in self.refused:
+            self.refused = [*self.refused, kind]
+            self.changed.emit()
 
     def _keepalive(self, seconds=None):
         if seconds:
@@ -375,21 +459,16 @@ class TwitchLink(QObject):
         self._alive.start(int((self._keepalive_s + KEEPALIVE_GRACE_S) * 1000))
 
     def _subscribe(self, session_id: str):
-        cfg = self.mw.cfg
-        token, uid = cfg.twitch_token, cfg.twitch_user_id
+        uid = self.mw.cfg.twitch_user_id
 
         def done(out):
-            if isinstance(out, twitch.TwitchError) and out.status == 401:
-                self.stop()
-                self.apply()   # refreshes the token first
-                return
             if isinstance(out, Exception):
                 self._later(_("Couldn't reach Twitch: {error}", error=str(out)))
                 return
             self.refused = out
             self._tries = 0
             self._set(ON)
-        self._run(lambda: twitch.subscribe(token, uid, session_id), done)
+        self._signed_in_call(lambda token: twitch.subscribe(token, uid, session_id), done)
 
     def handle(self, payload: dict, meta: dict | None = None) -> tuple[int, object]:
         """One event from Twitch: a chat line to the chat commands (the reply posted back),
@@ -400,6 +479,13 @@ class TwitchLink(QObject):
         chat = sub.get("type") == "channel.chat.message"
         usage.used("twitch-chat" if chat else "twitch-event")   # the kind only (usage.py)
         if chat:
+            home = str(event.get("source_broadcaster_user_id") or "")
+            if home and home != mw.cfg.twitch_user_id:
+                # Shared Chat: a copy of a line from another channel's chat, with the
+                # badges it has there. Only this channel's viewers run this board
+                return 200, {"handled": False, "reason": "another channel's chat", "reply": ""}
+            if self._is_own(payload, event, meta):
+                return 200, {"handled": False, "reason": "Onion Board's own reply", "reply": ""}
             badges = {b.get("set_id") for b in event.get("badges") or [] if isinstance(b, dict)}
             message = _d(event.get("message"))
             params = {"user": str(event.get("chatter_user_name") or ""),
@@ -411,13 +497,48 @@ class TwitchLink(QObject):
             status, body = streamapi.chat(mw, params)
             reply = body.get("reply") if isinstance(body, dict) else ""
             if reply:
-                cfg = mw.cfg
-                token, uid = cfg.twitch_token, cfg.twitch_user_id
-                self._run(lambda: twitch.send_chat(token, uid, reply), self._sent)
+                self._reply(str(reply))
             return status, body
         return streamapi.event(mw, {"_body": {"subscription": sub, "event": event,
                                                "metadata": meta or {}}})
 
-    def _sent(self, out):
+    # ------------------------------------------------------------------ our own replies
+
+    def _reply(self, text: str):
+        uid = self.mw.cfg.twitch_user_id
+        self._sending.append(text)
+        self._signed_in_call(lambda token: twitch.send_chat(token, uid, text),
+                             lambda out: self._sent(text, out))
+
+    def _is_own(self, payload: dict, event: dict, meta: dict | None) -> bool:
+        """A reply is posted as the streamer, so it comes back as a line of theirs: known
+        by the id Twitch gave it. One that's here before that id is kept back until the
+        id is known (True: not now); a command they type never waits."""
+        if str(event.get("message_id") or "") in self._own:
+            return True
+        if not self._sending or str(event.get("chatter_user_id") or "") \
+                != self.mw.cfg.twitch_user_id:
+            return False
+        text = " ".join(str(_d(event.get("message")).get("text") or "").split())
+        ours = any(text == " ".join(s.split()) for s in self._sending)
+        if text.startswith(str(streamapi.chat_rules(self.mw)["prefix"])) and not ours:
+            return False
+        self._held.append((payload, meta))
+        return True
+
+    def _sent(self, text: str, out):
+        if text in self._sending:
+            self._sending.remove(text)
+        problem = ""
         if isinstance(out, Exception):
             log.info("couldn't post the reply in chat: %s", out)
+            problem = str(out)
+        elif out:
+            _remember(self._own, str(out))
+        if problem != self.reply_problem:
+            self.reply_problem = problem
+            self.changed.emit()
+        if not self._sending:   # every id is known: the lines kept back meanwhile
+            held, self._held = self._held, []
+            for payload, meta in held:
+                self.handle(payload, meta)
