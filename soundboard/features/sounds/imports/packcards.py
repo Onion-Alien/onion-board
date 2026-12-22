@@ -3,14 +3,16 @@ grid, its Add / Remove button in words, and its Preview (a few of its sounds as 
 from __future__ import annotations
 
 import logging
+from math import sin
 
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QFont, QIcon, QPainter, QPainterPath, QPixmap
+from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.core.userdata import backup
 from soundboard.sounds.boards import packs
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
@@ -23,10 +25,13 @@ log = logging.getLogger(__name__)
 
 PIC = 32          # px: a sample's picture on its button
 SAMPLE_COLS = 3   # sample buttons a row
-ART = 44          # px: a pack's emoji tile on its card (the pack's own view: ART_BIG)
-ART_BIG = 64
+ART = 64          # px: a pack's emoji, on its card and in its preview
 PAD_H = 56        # px: a preview's pads
-CARD_MIN_W = 250  # the cards: as many a row as fit at this width
+CARD_MIN_W = 316  # the cards: as many a row as fit at this width
+PAD = 16          # px: a card's sides and bottom
+TOP_GAP = 8       # px: between a card's rows
+BANNER_INSET = 4  # px: the coloured top row, in from the card's edge
+WAVE_W = 150      # px: the longest a banner's waveform gets
 # what a pack's Add button offers (add_state)
 NEW, RETRY, ADDED = "new", "retry", "added"
 
@@ -60,17 +65,20 @@ def emoji_art(emoji: str, size: int, dpr: float = 1.0) -> QPixmap:
     f = QFont("Segoe UI Emoji")
     f.setPixelSize(round(size * 0.62))
     p.setFont(f)
-    p.drawText(QRectF(0, 0, size, size), Qt.AlignmentFlag.AlignCenter, emoji)
+    # (the font leaves more room over its pictures than under: up by that to centre it)
+    p.drawText(QRectF(0, -size * 0.045, size, size), Qt.AlignmentFlag.AlignCenter, emoji)
     p.end()
     return pm
 
 
-def art_label(emoji: str, size: int) -> QLabel:
+def art_label(emoji: str, tile: bool = True) -> QLabel:
+    """A pack's emoji, ART px square, on a soft accent tile unless `tile` is off."""
     lbl = QLabel()
-    lbl.setObjectName("packart")   # a soft accent tile (themesheet.py)
-    lbl.setFixedSize(size, size)
+    if tile:
+        lbl.setObjectName("packart")   # (themesheet.py)
+    lbl.setFixedSize(ART, ART)
     lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    lbl.setPixmap(emoji_art(emoji, size, lbl.devicePixelRatioF()))
+    lbl.setPixmap(emoji_art(emoji, ART, lbl.devicePixelRatioF()))
     lbl.setAccessibleName("")
     return lbl
 
@@ -111,7 +119,7 @@ class ClampedLabel(QLabel):
     def _clamp(self):
         fm = self.fontMetrics()
         self.setFixedHeight(fm.lineSpacing() * self._lines + 2)
-        w = self.width() if self.isVisible() else CARD_MIN_W - 28
+        w = self.width() if self.isVisible() else CARD_MIN_W - 2 * PAD
         if w <= 0:
             return
         flags = int(Qt.TextFlag.TextWordWrap)
@@ -286,33 +294,41 @@ class PackCard(HoverCard):
         self.setAccessibleName(pack.name)
         self.setToolTip(plain_tip(_("See what's in {name}", name=pack.name)))
         v = QVBoxLayout(self)
-        v.setContentsMargins(14, 12, 14, 14)
-        v.setSpacing(8)
+        v.setContentsMargins(PAD, BANNER_INSET, PAD, PAD)
+        v.setSpacing(TOP_GAP)
         top = QHBoxLayout()
         top.setSpacing(12)
-        top.addWidget(art_label(pack.emoji, ART), 0, Qt.AlignmentFlag.AlignTop)
         names = QVBoxLayout()
         names.setSpacing(2)
+        names.addStretch(1)
         self.name = QLabel(pack.name)
         self.name.setObjectName("tabcardtitle")
         self.name.setTextFormat(Qt.TextFormat.PlainText)
+        self.name.setWordWrap(True)
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            # (Qt puts an English name on the left there, over the waveform)
+            self.name.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
+                                   | Qt.AlignmentFlag.AlignVCenter)
         names.addWidget(self.name)
         self.meta = QLabel(meta_line(pack, licence=False))
-        self.meta.setObjectName("hint")
+        self.meta.setObjectName("packmeta")   # (a hint, readable on the banner)
         self.meta.setTextFormat(Qt.TextFormat.PlainText)
         self.meta.setWordWrap(True)
         names.addWidget(self.meta)
         names.addStretch(1)
         top.addLayout(names, 1)
+        self.art = art_label(pack.emoji, tile=False)   # (the banner is its tile)
+        top.addWidget(self.art)
+        self._seed = sum(map(ord, pack.id))   # its banner's look, the same every time
         v.addLayout(top)
-        self.about = ClampedLabel(pack.description or "")
+        self.about = ClampedLabel(pack.description or "", lines=3)
         v.addWidget(self.about)
         v.addStretch(1)
         foot = QHBoxLayout()   # (its kinds are the chips over the grid: not here too)
         foot.setSpacing(8)
         self.btn_preview = QPushButton(_("Preview"))
         self.btn_preview.setProperty("quiet", True)
-        icons.set_icon(self.btn_preview, "play")
+        icons.set_icon(self.btn_preview, "play", "accent_text")
         self.btn_preview.setToolTip(_("Hear a few of its sounds first (only you hear them)"))
         self.btn_preview.clicked.connect(lambda: self.opened.emit(self))
         self.btn = _add_button(False)   # (a grid of accent buttons shouts: the preview's is)
@@ -323,6 +339,54 @@ class PackCard(HoverCard):
         v.addLayout(foot)
         self.show_idle()
 
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        # plain: High Contrast's cards, and one whose red words must stay readable
+        if not theme.polished() or self.meta.property("tone"):
+            return
+        p = QPainter(self)
+        try:
+            self._paint_banner(p)
+        except Exception:  # noqa: BLE001 - never raise from a Qt override
+            log.debug("couldn't draw a pack's banner", exc_info=True)
+        finally:
+            p.end()
+
+    def _paint_banner(self, p: QPainter):
+        """The colour behind the card's top row, and a made-up waveform (each pack its
+        own) between the words and the picture. Drawn left to right; a right-to-left
+        language gets the mirror image, as its layout is one."""
+        w = self.width()
+        words, art = (self.name, self.meta), self.art.geometry()
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            p.translate(w, 0)
+            p.scale(-1, 1)
+            art.moveLeft(w - art.x() - art.width())
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        soft, strong = QColor(theme.T["accent"]), QColor(theme.T["accent2"])
+        if self._seed % 2:   # neighbours differ
+            soft, strong = strong, soft
+        soft.setAlpha(24)
+        strong.setAlpha(88 if self.property("hovered") else 62)
+        wash = QLinearGradient(0, 0, w, 0)
+        wash.setColorAt(0, soft)
+        wash.setColorAt(1, strong)
+        p.setBrush(wash)
+        bottom = self.about.y() - TOP_GAP
+        p.drawRoundedRect(QRectF(BANNER_INSET, BANNER_INSET, w - 2 * BANNER_INSET,
+                                 bottom - BANNER_INSET), 9, 9)
+        # the bars, fading out towards the words (long words: no room, no bars)
+        end = art.x()
+        text_end = PAD + max(x.fontMetrics().horizontalAdvance(x.text()) for x in words)
+        start = max(text_end + 12, end - WAVE_W)
+        mid = art.y() + art.height() / 2
+        for i, x in enumerate(range(end, start, -5)):
+            tall = 4 + 40 * abs(sin(i * 0.31 + self._seed) * sin(i * 1.7))
+            strong.setAlpha(round(180 * (x - start) / (end - start)))
+            p.setBrush(strong)
+            p.drawRoundedRect(QRectF(x, mid - tall / 2, 3, tall), 1.5, 1.5)
+
     def show_idle(self):
         state, came, total = show_add(self.btn, self.pack, short=True)
         failed = state == RETRY
@@ -332,6 +396,7 @@ class PackCard(HoverCard):
             self.meta.setProperty("tone", "error" if failed else None)
             self.meta.style().unpolish(self.meta)
             self.meta.style().polish(self.meta)
+            self.update()   # the banner goes, or comes back
 
     def mouseReleaseEvent(self, e):
         super().mouseReleaseEvent(e)
@@ -357,7 +422,7 @@ class PreviewDialog(QDialog):
         self.setMinimumWidth(560)   # three pads a row with room for a meme's name
         # the shared frame, with the pack's emoji tile where the mascot would be
         self.frame = ModalFrame(p.name, meta_line(p), mascot="bun", close=False)
-        art = art_label(p.emoji, ART_BIG)
+        art = art_label(p.emoji)
         head, old = self.frame.layout(), self.frame.mascot   # (its picture in Bun's place)
         assert head is not None and old is not None
         head.replaceWidget(old, art)

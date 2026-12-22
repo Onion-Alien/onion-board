@@ -30,7 +30,7 @@ from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.panels.panel import hint_label, section_label
+from soundboard.ui.kit.panels.panel import CONTROL_H, hint_label, section_label
 from soundboard.ui.kit.panels.panellayouts import CardGrid, Flow
 from soundboard.ui.kit.layout.layouts import take_out
 from soundboard.ui.kit.plaintext import plain_tip
@@ -42,8 +42,10 @@ from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-CARD_GAP = 12
+CARD_GAP = 16
+MAX_COLS = 4
 SEARCH_MAX_W = 480
+SEARCH_BESIDE_W = 1100   # a page this wide has room for the search box beside the title
 # The page is filled a piece at a time (a pack's card, one sample's tile) with this
 # long a rest between pieces. Built in one go it was ~80 ms of back-to-back Qt work,
 # and the audio threads wait on the UI thread through all of it: with a few sounds
@@ -122,7 +124,8 @@ class PacksDialog(QDialog):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(18, 18, 18, 18)
         lay.setSpacing(12)
-        head = QHBoxLayout()
+        self._page = lay
+        self._head = head = QHBoxLayout()
         head.setSpacing(12)
         # back to the board: the way out, first thing on the page (Escape does it too)
         self.btn_done = QPushButton(_("Back to my sounds"))
@@ -134,7 +137,8 @@ class PacksDialog(QDialog):
         self.bun = bunacts.ActBunny(bunacts.RUN if self._busy else bunacts.PAT)
         head.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
         title = QLabel(_("Free sound packs"))
-        title.setObjectName("helptitle")
+        title.setObjectName("pagetitle")
+        title.setWordWrap(True)
         head.addWidget(title, 1, Qt.AlignmentFlag.AlignVCenter)
         self.btn_share = QPushButton(_("Share a pack"))
         self.btn_share.setProperty("quiet", True)
@@ -154,6 +158,7 @@ class PacksDialog(QDialog):
         self.search.addAction(icons.icon("search", "muted"),
                               QLineEdit.ActionPosition.LeadingPosition)
         self.search.setMaximumWidth(SEARCH_MAX_W)
+        self.search.setMinimumHeight(CONTROL_H)
         self.search.textChanged.connect(lambda _t: self._apply_filter())
         lay.addWidget(self.search)
         self.chips_box = QWidget()
@@ -176,7 +181,7 @@ class PacksDialog(QDialog):
         bv.setContentsMargins(0, 0, 0, 0)
         bv.setSpacing(0)
         self.grid_box = QWidget()
-        self.list = CardGrid(self.grid_box, min_w=CARD_MIN_W, gap=CARD_GAP)
+        self.list = CardGrid(self.grid_box, min_w=CARD_MIN_W, gap=CARD_GAP, max_cols=MAX_COLS)
         bv.addWidget(self.grid_box)
         bv.addStretch(1)
         self.scroll_area.setWidget(self.body)
@@ -218,6 +223,23 @@ class PacksDialog(QDialog):
             threading.Thread(target=self._read_list, daemon=True, name="pack-list").start()
         elif fetch_list:
             self._say(net.off_message(packs.FEATURE))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._place_search(self.width() >= SEARCH_BESIDE_W)
+
+    def _place_search(self, beside: bool):
+        """The search box beside the title, or on its own row under it."""
+        if beside == (self._head.indexOf(self.search) >= 0):
+            return
+        if beside:
+            self._page.removeWidget(self.search)
+            self._head.insertWidget(self._head.indexOf(self.btn_share), self.search, 2)
+            QWidget.setTabOrder(self.btn_done, self.search)   # Tab goes as it reads
+        else:
+            self._head.removeWidget(self.search)
+            self._page.insertWidget(1, self.search)
+            QWidget.setTabOrder(self.btn_share, self.search)
 
     def _tall(self) -> int:
         screen = fit.screen_of(self.parentWidget() or self)

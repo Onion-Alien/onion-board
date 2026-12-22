@@ -1810,6 +1810,73 @@ def test_the_pack_cards_keep_clear_of_the_scroll_bar(qapp):
         dlg.close()
 
 
+def test_pack_search_moves_beside_the_title_on_a_wide_page(qapp):
+    dlg = packsdialog.PacksDialog(lambda p: None, fetch_list=False)
+    try:
+        dlg.show()
+        assert process_events(qapp, lambda: len(dlg.cards) == 11, 5)
+        dlg.search.setText("gaming")
+        for width in (1500, 600, packsdialog.SEARCH_BESIDE_W, 780):
+            dlg.resize(width, 680)
+            qapp.processEvents()
+            search, back = dlg.search.geometry(), dlg.btn_done.geometry()
+            assert dlg.search.isVisible() and dlg.search.text() == "gaming"
+            if width >= packsdialog.SEARCH_BESIDE_W:   # Tab goes as it reads, too
+                assert back.right() < search.left() < dlg.btn_share.x()
+                assert dlg.btn_done.nextInFocusChain() is dlg.search
+            else:
+                assert search.top() > back.bottom()
+                assert dlg.btn_share.nextInFocusChain() is dlg.search
+            shown = [c for c in dlg.cards if c.isVisible()]
+            assert any(c.pack.id == "gaming" for c in shown)
+            assert all(c.geometry().right() < dlg.scroll_area.viewport().width() for c in shown)
+    finally:
+        dlg.close()
+
+
+def test_a_pack_cards_banner_is_mirrored_right_to_left(qapp):
+    """The banner's strong end is behind the picture, never behind the words."""
+    from PySide6.QtCore import Qt
+    pack = next(p for p in packs.built_in() if p.id == "gaming")
+    shots = []
+    for way in (Qt.LayoutDirection.LeftToRight, Qt.LayoutDirection.RightToLeft):
+        card = packcards.PackCard(pack)
+        card.setLayoutDirection(way)
+        card.resize(380, 180)
+        card.show()
+        qapp.processEvents()
+        for w in (card.meta, card.art):   # just the banner
+            w.clear()
+        card.name.setText(pack.name)
+        card.name.setStyleSheet("color:transparent;")
+        shots.append(card.grab().toImage())
+        card.close()
+    ltr, rtl = shots
+    w = ltr.width()
+    for x in (w // 8, w // 2, w * 7 // 8):
+        for y in (12, 20):
+            a, b = ltr.pixelColor(x, y), rtl.pixelColor(w - 1 - x, y)
+            assert all(abs(m - n) <= 12 for m, n in zip(a.getRgb(), b.getRgb(), strict=True))
+    assert ltr.pixelColor(w // 8, 12) != ltr.pixelColor(w * 7 // 8, 12)
+
+
+def test_a_failed_packs_card_has_no_banner_behind_its_red_words(qapp, monkeypatch):
+    card = packcards.PackCard(packs.built_in()[0])
+    drawn = []
+    monkeypatch.setattr(card, "_paint_banner", lambda p: drawn.append(1))
+    try:
+        card.resize(380, 180)
+        card.grab()
+        assert drawn
+        monkeypatch.setattr(packcards, "add_state", lambda p: (packcards.RETRY, 4, 6))
+        card.show_idle()
+        drawn.clear()
+        card.grab()
+        assert not drawn
+    finally:
+        card.close()
+
+
 def test_a_cards_buttons_split_its_row_evenly(qapp):
     dlg = packsdialog.PacksDialog(lambda p: None, fetch_list=False)
     try:
