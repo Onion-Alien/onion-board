@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · {progs} が前面にあると自動で表示",
   " · {hk} plays a random one": " · {hk} でランダムに1つ再生",
   ", try Settings → Audio → Audio buffering: Safer": "、設定 → オーディオ → オーディオバッファ: 安全 を試してください",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>{keys} はほかのプログラムが使用中です。別のホットキーを選んでください。</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>オーディオデバイスの問題：{problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>「{name}」を再生できません{why}。ファイルを移動・削除した場合は、パッドを削除してサウンドを追加し直してください。</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>デバイスを再スキャンできませんでした。新しいデバイスを読み込むにはアプリを再起動してください。</span>",

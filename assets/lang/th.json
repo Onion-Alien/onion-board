@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · แสดงเองเมื่อ {progs} อยู่ด้านหน้า",
   " · {hk} plays a random one": " · {hk} เล่นเสียงสุ่ม",
   ", try Settings → Audio → Audio buffering: Safer": ", ลอง การตั้งค่า → เสียง → การบัฟเฟอร์เสียง: ปลอดภัยกว่า",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>มีโปรแกรมอื่นใช้ {keys} อยู่แล้ว, เลือกปุ่มลัดอื่น</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>อุปกรณ์เสียงมีปัญหา: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>เล่น “{name}” ไม่ได้{why} ถ้าไฟล์ถูกย้ายหรือลบ ให้ลบแพดแล้วเพิ่มเสียงใหม่</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>สแกนอุปกรณ์ใหม่ไม่ได้, รีสตาร์ทแอปเพื่อหาอุปกรณ์ใหม่</span>",

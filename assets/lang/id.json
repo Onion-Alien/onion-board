@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · muncul sendiri saat {progs} di depan",
   " · {hk} plays a random one": " · {hk} memutar salah satu secara acak",
   ", try Settings → Audio → Audio buffering: Safer": ", coba Pengaturan → Audio → Buffer audio: Lebih aman",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Program lain sudah memakai {keys}, pilih hotkey lain.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Masalah perangkat audio: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Tidak bisa memutar “{name}”{why}. Kalau file-nya dipindah atau dihapus, hapus pad-nya lalu tambahkan suaranya lagi.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Gagal memindai ulang perangkat, restart aplikasi untuk mendeteksi yang baru.</span>",

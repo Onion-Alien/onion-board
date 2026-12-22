@@ -59,7 +59,7 @@ class HotkeyControl(Controller):
         self._voice_was: bool | None = None   # voice changer state before a held key
         self._admin: adminfront.Watcher | None = None   # looks for games run as admin
         self._admin_started.connect(self._admin_answer)
-        self._failed_logged: list[str] = []   # the last "couldn't be claimed" logged
+        self._failed_said: dict[str, str] = {}   # hotkeys said not to work, and why
 
     def _fit_overlay_key(self):
         """The default overlay key is the one left of 1 on a US keyboard, where it types
@@ -281,19 +281,24 @@ class HotkeyControl(Controller):
         mw.soundctl.on_clip(data, _("Replay {time}", time=time.strftime("%H.%M.%S")))
         mw.playctl.cue("saved")
 
-    def on_hotkeys_failed(self, failed: list[str]):
-        mw = self.mw
-        if not failed:
-            self._failed_logged = []
+    def on_hotkeys_failed(self, results: dict[str, str]):
+        """Every hotkey just registered: "" for one that works, else why it can't (a word
+        from winkeys). Each one that can't is said once with its reason, not again at every
+        register (a category shown, the overlay opened...); again once it has worked in
+        between or is set anew (_valid_hotkey)."""
+        new: dict[str, str] = {}
+        for combo, why in results.items():
+            if not why:
+                self._failed_said.pop(combo, None)
+            elif self._failed_said.get(combo) != why:
+                new[combo] = self._failed_said[combo] = why
+        if not new:
             return
-        if failed != self._failed_logged:   # every register says it again: log it once
-            self._failed_logged = list(failed)
-            log.warning("hotkeys that couldn't be claimed: %s", failed)
-        mw.say(_("<span style='color:{status}'>Another program is already "
-                   "using {keys}, pick a different hotkey.</span>",
-                   status=theme.status('warn'),
-                   keys=html.escape(", ".join(pretty_key(c) for c in failed))), "warn",
-               key="hotkey")   # (in place of the "✓ … plays" just said for a key set now)
+        for why in sorted(set(new.values())):   # `why`: the word the usage count sends
+            log.warning("hotkeys that don't work (%s): %s", why,
+                        [c for c, w in new.items() if w == why], extra={"why": why})
+        self.mw.say("<br>".join(winkeys.check(c)[1] for c in new), "warn",
+                    key="hotkey")   # (in place of the "✓ … plays" just said for a key set now)
 
     def on_hotkeys_broken(self):
         """The hotkey thread ended and couldn't be started again (winkeys.Hotkeys)."""
@@ -306,6 +311,7 @@ class HotkeyControl(Controller):
         if not combo:
             return combo
         good, why = winkeys.check(combo)
+        self._failed_said.pop(good, None)   # set again: said again if it can't work
         if why:
             log.info("refused hotkey %r: %s", combo[:80], why)
             usage.used("hotkey-refused")   # never which key

@@ -62,7 +62,6 @@
   "<span style='color:{colour}'>{n} audio drop-out since start{tip}</span>": [
     "<span style='color:{colour}'>{n} keciciran audio sejak mula{tip}</span>"
   ],
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Program lain sudah menggunakan {keys}, pilih hotkey lain.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Masalah peranti audio: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Tidak dapat memainkan “{name}”{why}. Jika fail telah dialih atau dipadam, buang pad dan tambah bunyi itu semula.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Tidak dapat mengimbas semula peranti, mulakan semula aplikasi untuk mengesan yang baharu.</span>",

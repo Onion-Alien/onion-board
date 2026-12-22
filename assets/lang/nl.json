@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · verschijnt vanzelf als {progs} vooraan staat",
   " · {hk} plays a random one": " · {hk} speelt een willekeurig geluid",
   ", try Settings → Audio → Audio buffering: Safer": ", probeer Instellingen → Audio → Audiobuffer: Veiliger",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Een ander programma gebruikt {keys} al, kies een andere sneltoets.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Probleem met audioapparaat: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Kan “{name}” niet afspelen{why}. Is het bestand verplaatst of verwijderd? Verwijder dan de pad en voeg het geluid opnieuw toe.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Kon apparaten niet opnieuw zoeken, herstart de app om nieuwe te vinden.</span>",

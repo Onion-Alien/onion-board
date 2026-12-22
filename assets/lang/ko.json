@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · {progs}이(가) 앞에 있으면 자동으로 표시",
   " · {hk} plays a random one": " · {hk}: 랜덤 사운드 재생",
   ", try Settings → Audio → Audio buffering: Safer": ", 설정 → 오디오 → 오디오 버퍼링에서 더 안전함을 골라 보세요",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>다른 프로그램이 이미 {keys}을(를) 쓰고 있습니다, 다른 단축키를 골라 주세요.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>오디오 장치 문제: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>“{name}”을(를) 재생할 수 없어요{why}. 파일을 옮기거나 지웠다면 패드를 삭제하고 사운드를 다시 추가하세요.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>장치를 다시 검색하지 못했습니다, 새 장치를 인식하려면 앱을 다시 시작하세요.</span>",

@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · {progs} öndeyken kendiliğinden görünür",
   " · {hk} plays a random one": " · {hk} rastgele birini çalar",
   ", try Settings → Audio → Audio buffering: Safer": ", Ayarlar → Ses → Ses tamponu: Daha güvenli seçeneğini deneyin",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>{keys} zaten başka bir program tarafından kullanılıyor, başka bir kısayol tuşu seçin.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Ses cihazı sorunu: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>“{name}” çalınamıyor{why}. Dosya taşındıysa ya da silindiyse pad'i kaldırın ve sesi yeniden ekleyin.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Cihazlar yeniden taranamadı, yenilerini görmek için uygulamayı yeniden başlatın.</span>",

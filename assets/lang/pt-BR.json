@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · aparece sozinha quando {progs} está na frente",
   " · {hk} plays a random one": " · {hk} toca um aleatório",
   ", try Settings → Audio → Audio buffering: Safer": ", tente Configurações → Áudio → Buffer de áudio: Mais seguro",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Outro programa já usa {keys}, escolha outro atalho.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Problema no dispositivo de áudio: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Não dá para tocar “{name}”{why}. Se o arquivo foi movido ou excluído, remova o botão e adicione o som de novo.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Não deu para procurar dispositivos de novo, reinicie o app para achar os novos.</span>",

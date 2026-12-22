@@ -63,7 +63,6 @@
     "<span style='color:{colour}'>{n} lydutfall siden start{tip}</span>",
     "<span style='color:{colour}'>{n} lydutfall siden start{tip}</span>"
   ],
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Et annet program bruker allerede {keys}, velg en annen hurtigtast.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Problem med lydenhet: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Kan ikke spille «{name}»{why}. Hvis filen er flyttet eller slettet, fjern paden og legg til lyden på nytt.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Fikk ikke søkt etter enheter på nytt, start appen på nytt for å finne nye.</span>",

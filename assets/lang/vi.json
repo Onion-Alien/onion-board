@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · tự hiện khi {progs} ở phía trước",
   " · {hk} plays a random one": " · {hk} phát ngẫu nhiên một âm thanh",
   ", try Settings → Audio → Audio buffering: Safer": ", thử Cài đặt → Âm thanh → Bộ đệm âm thanh: An toàn hơn",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Chương trình khác đang dùng {keys}, hãy chọn phím tắt khác.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Lỗi thiết bị âm thanh: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Không phát được “{name}”{why}. Nếu file đã bị chuyển hoặc xóa, hãy gỡ nút và thêm lại âm thanh.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Không quét lại được thiết bị, khởi động lại ứng dụng để nhận thiết bị mới.</span>",

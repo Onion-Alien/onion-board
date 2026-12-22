@@ -350,3 +350,13 @@ def test_run_ready_says_how_long_each_part_took(counting):
     usage.ready(False, True, update_s=30.0)
     [e] = noted("run.ready")
     assert e["attrs"]["update"] is True and "tray" not in e["attrs"]
+
+
+def test_a_line_can_add_one_of_our_own_words_and_nothing_else(counting):
+    for word in ("windows", SECRET_NAME, "ctrl+f8", None):
+        r = record(msg="keys: %s", args=(SECRET_NAME,))
+        r.why = word
+        counting.emit(r)
+    whys = [e["attrs"].get("why") for e in counting.waiting.values()]
+    assert whys == ["windows", None] and SECRET_NAME not in json.dumps(whys)
+    assert SECRET_NAME not in str(list(counting.waiting.values()))

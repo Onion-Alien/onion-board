@@ -63,7 +63,6 @@
     "<span style='color:{colour}'>{n} falha de áudio desde o início{tip}</span>",
     "<span style='color:{colour}'>{n} falhas de áudio desde o início{tip}</span>"
   ],
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Outro programa já está a usar {keys}, escolhe outro atalho.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Problema no dispositivo de áudio: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Não é possível tocar “{name}”{why}. Se o ficheiro foi movido ou eliminado, remove o botão e adiciona o som outra vez.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Não foi possível voltar a procurar dispositivos, reinicia a app para apanhar os novos.</span>",

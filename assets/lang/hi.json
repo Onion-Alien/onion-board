@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · {progs} सामने होने पर अपने आप दिखती है",
   " · {hk} plays a random one": " · {hk} कोई भी एक रैंडम चलाता है",
   ", try Settings → Audio → Audio buffering: Safer": ", सेटिंग्स → ऑडियो → ऑडियो बफ़रिंग: सुरक्षित आज़माएँ",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>{keys} पहले से कोई और प्रोग्राम इस्तेमाल कर रहा है, कोई दूसरी हॉटकी चुनें।</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>ऑडियो डिवाइस में दिक्कत: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>“{name}” नहीं चल सकता{why}। अगर फ़ाइल हटाई या डिलीट की गई है, तो पैड हटाकर साउंड फिर से जोड़ें।</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>डिवाइस दोबारा स्कैन नहीं हो सके, नए डिवाइस के लिए ऐप रीस्टार्ट करें।</span>",

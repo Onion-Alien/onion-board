@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · pokazuje się sama, gdy {progs} jest na wierzchu",
   " · {hk} plays a random one": " · {hk} gra losowy",
   ", try Settings → Audio → Audio buffering: Safer": ", spróbuj Ustawienia → Audio → Buforowanie audio: Bezpieczniej",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Inny program już używa {keys}, wybierz inny skrót.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Problem z urządzeniem audio: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Nie można odtworzyć „{name}”{why}. Jeśli plik przeniesiono lub usunięto, usuń pad i dodaj dźwięk ponownie.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Nie udało się ponownie wykryć urządzeń, uruchom aplikację jeszcze raz, by zobaczyć nowe.</span>",

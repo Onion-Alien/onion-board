@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · з'являється сама, коли {progs} на передньому плані",
   " · {hk} plays a random one": " · {hk} грає випадковий",
   ", try Settings → Audio → Audio buffering: Safer": ", спробуйте Налаштування → Аудіо → Буферизація аудіо: Надійніше",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Інша програма вже використовує {keys}: виберіть іншу гарячу клавішу.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Проблема з аудіопристроєм: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Не вдається відтворити «{name}»{why}. Якщо файл перемістили чи видалили, приберіть кнопку й додайте звук знову.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Не вдалося перешукати пристрої: перезапустіть програму, щоб побачити нові.</span>",
