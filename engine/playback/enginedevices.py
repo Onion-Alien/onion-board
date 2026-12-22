@@ -84,6 +84,7 @@ class EngineDevices:
         _stall_mark: dict[str, float]
         _lane_down: dict[str, float]
         _gaps_noted: float
+        _misses_noted: int
         _direct_seen: float
         _direct_grace: float
         _stall_dumps: int
@@ -561,6 +562,12 @@ class EngineDevices:
         if long:
             log.info("longest wait for a callback in the last minute: %s",
                      ", ".join(f"{k} {g * 1000:.0f} ms" for k, g in long.items()))
+        if self.native is not None:
+            missed = self.native.page_misses()
+            if missed > self._misses_noted:
+                log.info("songs played as silence in the last minute, their next second "
+                         "not decoded in time: %d reads", missed - self._misses_noted)
+            self._misses_noted = missed
 
     def _dump_threads(self, key: str, waited: float):
         """A stall found: what every thread is doing right now, into stream-stall.txt
