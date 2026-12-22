@@ -939,7 +939,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/control/api/twitchlink.py` | the live Twitch link (`MainWindow.twitch`): the sign-in's steps, then the EventSub socket (`QWebSocket` through the relay), its keepalive, moves and reconnects; events go to `streamapi` (chat lines to the chat commands with the reply posted back, the rest to the alerts) |
 | `soundboard/control/api/streamapi.py` | the control API's streamer endpoints: chat commands (`/api/chat`, with who may, cooldowns and blocked words), alerts and donations (`/api/event`: reads Twitch EventSub, StreamElements, Streamlabs and Ko-fi JSON too; what each type does is set with `/api/alerts`, a channel point rule may name its reward) and the feed of what they did; never connects anywhere itself (`twitchlink` brings Twitch's events) |
 | `soundboard/control/hotkeys/adminfront.py` | games run as admin: notices a full-screen admin window in front (Windows keeps its keys from the board) so the hotkeys can say why they're quiet and offer *Restart as admin* (`ui/window/hotkeycontrol.py`); starts the board again through Windows' admin prompt |
-| `soundboard/control/hotkeys/winkeys.py` | global hotkeys (`RegisterHotKey`, and when each is let go, for hold-to-play) and key presses (`SendInput`), no hooks |
+| `soundboard/control/hotkeys/winkeys.py` | global hotkeys (`RegisterHotKey`, raw input, or watching the key when another program has it; and when each is let go, for hold-to-play) and key presses (`SendInput`), no hooks |
 | `soundboard/control/hotkeys/midi.py` | MIDI pad controllers as hotkeys (`midi:note 36:LPD8`): Windows' winmm over ctypes, a device opened only while a hotkey uses it, busy / unplugged devices retried |
 
 ### Application services

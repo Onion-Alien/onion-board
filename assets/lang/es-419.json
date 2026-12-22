@@ -63,7 +63,6 @@
     "<span style='color:{colour}'>{n} corte de audio desde el inicio{tip}</span>",
     "<span style='color:{colour}'>{n} cortes de audio desde el inicio{tip}</span>"
   ],
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Otro programa ya usa {keys}: elige otro atajo.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Problema con el dispositivo de audio: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>No se puede reproducir “{name}”{why}. Si el archivo se movió o se eliminó, quita el pad y vuelve a agregar el sonido.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>No se pudieron volver a buscar dispositivos: reinicia la app para que detecte los nuevos.</span>",

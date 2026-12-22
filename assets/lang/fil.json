@@ -63,7 +63,6 @@
     "<span style='color:{colour}'>{n} audio drop-out mula sa simula{tip}</span>",
     "<span style='color:{colour}'>{n} audio drop-out mula sa simula{tip}</span>"
   ],
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>May ibang program na gumagamit na ng {keys}, pumili ng ibang hotkey.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Problema sa audio device: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Hindi ma-play ang “{name}”{why}. Kung nailipat o nabura ang file, alisin ang pad at idagdag ulit ang sound.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Hindi ma-scan ulit ang mga device, i-restart ang app para makuha ang mga bago.</span>",

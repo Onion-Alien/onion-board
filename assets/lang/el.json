@@ -63,7 +63,6 @@
     "<span style='color:{colour}'>{n} διακοπή ήχου από την εκκίνηση{tip}</span>",
     "<span style='color:{colour}'>{n} διακοπές ήχου από την εκκίνηση{tip}</span>"
   ],
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Άλλο πρόγραμμα χρησιμοποιεί ήδη το {keys}, διάλεξε άλλη συντόμευση.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Πρόβλημα συσκευής ήχου: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Δεν παίζει το «{name}»{why}. Αν το αρχείο μετακινήθηκε ή διαγράφηκε, αφαίρεσε το κουμπί και πρόσθεσε ξανά τον ήχο.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Δεν έγινε νέα σάρωση συσκευών, κάνε επανεκκίνηση της εφαρμογής για να βρει τις νέες.</span>",

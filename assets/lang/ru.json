@@ -2514,7 +2514,6 @@
   "Where your sounds go, click for setup and testing": "Куда идут твои звуки, нажми для настройки и проверки",
   "Done: Discord and games hear your sounds through your mic now.": "Готово: теперь Discord и игры слышат твои звуки через микрофон.",
   "Sending through the virtual cable. Pick it as the mic in Discord and games (Setup tab).": "Отправка через виртуальный кабель. Выбери его как микрофон в Discord и играх (вкладка «Подключение»).",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>{keys} уже занято другой программой, выбери другую горячую клавишу.</span>",
   "{hotkey} is {what} now, it was the key for {lost}": "{hotkey} теперь {what}, раньше это была клавиша для {lost}",
   "<span style='color:{status}'>Hotkeys are off: {key} turns them back on.</span>": "<span style='color:{status}'>Горячие клавиши выключены: {key} включит их обратно.</span>",
   "Muted: others hear nothing": "Заглушено: другие ничего не слышат",

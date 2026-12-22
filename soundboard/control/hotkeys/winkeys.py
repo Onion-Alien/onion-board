@@ -13,6 +13,9 @@ So by default (`Hotkeys.share`) keys are read from Windows' raw input instead: a
 of every key press is posted to our thread after the fact, so the game still gets the
 key and, as with RegisterHotKey, nobody ever waits on us. Keys that must not reach the
 game (the overlay's number keys while it's open) are still taken with RegisterHotKey.
+A combo another program already took that way is shown to nobody else, raw input
+included. Windows still says whether its key is down, so it's watched instead (a check of
+that one key every POLL_MS): the hotkey works, and the other program gets it too.
 """
 from __future__ import annotations
 
@@ -80,13 +83,16 @@ def reserved(combo: str) -> bool:
     return parse(combo) == (0, 0x7B)
 
 
-POLL_MS = 20   # how often a watched (reserved) key is checked while one is set
+POLL_MS = 20   # how often a watched key (reserved, or another program's) is checked
 PROBE_ID = 0xBFFF   # hotkey id for _probe, far above the ids register hands out
+# why a hotkey can't work (Hotkeys.failed_changed): no key on a keyboard sends it, or
+# Windows keeps it for itself
+UNREADABLE, WINDOWS = "unreadable", "windows"
 
 
 def _probe(mods: int, vk: int) -> bool:
-    """False if another program owns this combo (RegisterHotKey says no). A shared key
-    is only read, never registered, so nothing else would tell us; it's let go at once."""
+    """False if another program owns this combo (RegisterHotKey says no): then raw input
+    never shows it, and it has to be watched. It's let go at once."""
     if not user32.RegisterHotKey(None, PROBE_ID, mods | MOD_NOREPEAT, vk):
         return False
     user32.UnregisterHotKey(None, PROBE_ID)
@@ -198,6 +204,18 @@ def windows_only(mods: int, vk: int) -> bool:
     if vk == 0x4C and mods == MOD_WIN:
         return True
     return vk == 0x2E and bool(mods & MOD_CONTROL) and bool(mods & MOD_ALT)
+
+
+def never_fires(combo: str) -> str:
+    """Why `combo` could never fire, whatever else runs (UNREADABLE or WINDOWS), or "".
+    New hotkeys go through check(); this is for one an older version saved."""
+    parsed = parse(combo)
+    if parsed is None:
+        return UNREADABLE
+    mods, vk = parsed
+    if not 0 < vk < 0xFF or vk in MODIFIER_VKS or vk in MOUSE_VKS:
+        return UNREADABLE
+    return WINDOWS if windows_only(mods, vk) else ""
 
 
 # keys every app already uses: they fire as our hotkey, but then they stop doing their own
@@ -344,15 +362,16 @@ class Hotkeys(QObject):
 
     Combos starting `midi:` are MIDI pads (soundboard.control.hotkeys.midi), handled by `self.midi`.
 
-    `failed_changed(list)` is emitted (on the Qt thread) after every `register`
-    with the combos another program already owns.
+    `failed_changed(dict)` is emitted (on the Qt thread) after every `register` with
+    every combo in it: "" for one that works, else why it can't (UNREADABLE, WINDOWS).
+    One another program owns works too: it's watched.
 
     The hotkey thread starts again by itself if it ever ends while the app runs (up to
     `RESTARTS` times a run, with the last keys put back); `broken` is emitted once if
     it can't be, so the user hears hotkeys are gone instead of them just not firing."""
     fired = Signal(str)
     released = Signal(str)
-    failed_changed = Signal(list)
+    failed_changed = Signal(object)
     broken = Signal()
     _died = Signal(str)   # from the hotkey thread as it ends: why (see _loop)
     RESTARTS = 3
@@ -361,7 +380,6 @@ class Hotkeys(QObject):
 
     def __init__(self, midi_in: midi.MidiIn | None = None):
         super().__init__()
-        self.failed: list[str] = []      # combos another app already owns (last register)
         self.midi = midi_in or midi.MidiIn()
         self._midi_map: dict[str, str] = {}
         self.midi.pressed.connect(self._midi_pressed)
@@ -524,9 +542,9 @@ class Hotkeys(QObject):
         actions: dict[int, tuple[str, int]] = {}   # hotkey id -> (action, vk)
         self._held: dict[int, str] = {}            # vk -> action, until let go
         self._timer = 0
-        self._watched: dict[int, str] = {}         # reserved vk -> action (see reserved)
+        self._watched: dict[tuple[int, int], str] = {}   # (mods, vk) -> action (_poll_watched)
         self._watch_seen: set[int] = set()         # watched keys down at the last check
-        self._watch_down: set[int] = set()         # ... of those, the ones that fired
+        self._watch_down: dict[int, str] = {}      # ... of those, the ones that fired
         self._watch_timer = 0
         self._shared: dict[tuple[int, int], str] = {}   # (mods, vk) -> action, raw input
         self._raw_hwnd = 0                         # the raw input's message-only window
@@ -619,15 +637,18 @@ class Hotkeys(QObject):
         act = self._shared.get((mods, vk))
         if act is None:
             return
-        # typing in one of the board's text boxes (search, rename): a bare letter types,
-        # it doesn't play. Anywhere else in the board (a pad, a tab) it plays
-        if (is_typing_key(vk) and not mods & (MOD_CONTROL | MOD_ALT | MOD_WIN)
-                and self.text_focus and own_window_in_front()):
+        if self._types_here(mods, vk):
             return
         self.fired.emit(act)
         self._held[vk] = act
         if not self._timer:
             self._timer = user32.SetTimer(None, 0, HELD_POLL_MS, None)
+
+    def _types_here(self, mods: int, vk: int) -> bool:
+        """Typing in one of the board's text boxes (search, rename): a bare letter types,
+        it doesn't play. Anywhere else in the board (a pad, a tab) it plays."""
+        return (is_typing_key(vk) and not mods & (MOD_CONTROL | MOD_ALT | MOD_WIN)
+                and self.text_focus and own_window_in_front())
 
     def _handle(self, msg, actions: dict[int, tuple[str, int]]):
         if msg.message == WM_INPUT:
@@ -661,9 +682,8 @@ class Hotkeys(QObject):
             for hid in actions:
                 user32.UnregisterHotKey(None, hid)
             actions.clear()
-            for vk in self._watch_down:   # a watched key held through the change
-                if vk in self._watched:
-                    self.released.emit(self._watched[vk])
+            for act in self._watch_down.values():   # a watched key held through the change
+                self.released.emit(act)
             self._watched.clear()
             self._watch_down.clear()
             self._watch_seen.clear()
@@ -672,7 +692,7 @@ class Hotkeys(QObject):
             share = bool(shared) and self._set_raw(True)
             if not share:
                 self._set_raw(False)
-            failed = []
+            results: dict[str, str] = {}   # combo -> why it can't work, "" if it does
             # keys this thread takes below. Two spellings of one key ("shift+ctrl+a",
             # "Ctrl+Shift+A") are one key: the second RegisterHotKey fails because WE
             # hold it, and that's not "another program". The first one keeps it (as the
@@ -683,51 +703,50 @@ class Hotkeys(QObject):
             for i, (combo, act) in enumerate(mapping.items(), start=1):
                 if not combo:
                     continue
+                results[combo] = never_fires(combo)
                 parsed = parse(combo)
-                if not parsed:
-                    failed.append(combo)   # shown as not working, not silently dropped
-                    continue
+                if results[combo] or parsed is None:
+                    continue   # said to be not working, not silently dropped
                 mods, vk = parsed
                 if share and combo in shared:
-                    self._shared.setdefault(parsed, act)
-                    # still read, but say so if another program owns it: it fires there too
-                    if (not reserved(combo) and parsed not in grabbed
-                            and not _probe(mods, vk)):
-                        failed.append(combo)
+                    if reserved(combo) or parsed in grabbed or _probe(mods, vk):
+                        self._shared.setdefault(parsed, act)
+                    else:
+                        self._watched.setdefault(parsed, act)
                 elif reserved(combo):
-                    self._watched.setdefault(vk, act)
+                    self._watched.setdefault(parsed, act)
                 elif parsed in taken:
                     log.debug("hotkey %s is already ours under another spelling", combo)
                 elif user32.RegisterHotKey(None, i, mods | MOD_NOREPEAT, vk):
                     actions[i] = (act, vk)
                     taken.add(parsed)
-                else:
-                    failed.append(combo)
+                else:   # another program's (the game doesn't get it from that one either)
+                    self._watched.setdefault(parsed, act)
             # a key already down now (just picked in the hotkey box) isn't a press
-            self._watch_seen = {vk for vk in self._watched if is_down(vk)}
+            self._watch_seen = {vk for _m, vk in self._watched if is_down(vk)}
             if self._watched and not self._watch_timer:
                 self._watch_timer = user32.SetTimer(None, 0, POLL_MS, None)
             elif not self._watched and self._watch_timer:
                 user32.KillTimer(None, self._watch_timer)
                 self._watch_timer = 0
-            self.failed = failed
-            self.failed_changed.emit(list(failed))
+            self.failed_changed.emit(results)
 
     def _poll_watched(self):
-        """A watched key went down (alone: Ctrl+F12 is its own hotkey) or back up.
-        Unlike RegisterHotKey, the press still reaches the game too."""
-        for vk, act in self._watched.items():
+        """A watched key went down (with exactly its modifiers: Ctrl+F12 is its own hotkey)
+        or back up. A key nobody took (F12) still reaches the game too."""
+        for vk in {vk for _m, vk in self._watched}:
             down = is_down(vk)
             if down and vk not in self._watch_seen:
                 self._watch_seen.add(vk)
-                if not any(is_down(m) for m in (0x10, 0x11, 0x12, 0x5B, 0x5C)):
-                    self._watch_down.add(vk)
+                mods = held_mods()
+                act = self._watched.get((mods, vk))
+                if act is not None and not self._types_here(mods, vk):
+                    self._watch_down[vk] = act
                     self.fired.emit(act)
             elif not down and vk in self._watch_seen:
                 self._watch_seen.discard(vk)
                 if vk in self._watch_down:
-                    self._watch_down.discard(vk)
-                    self.released.emit(act)
+                    self.released.emit(self._watch_down.pop(vk))
 
 
 # ---------------------------------------------------------------- key presses (PTT)
@@ -946,10 +965,24 @@ def front_window() -> int:
     return int(user32.GetForegroundWindow() or 0)
 
 
+WM_NULL, SMTO_ABORTIFHUNG = 0x0, 0x2
+ANSWER_MS = 200
+user32.SendMessageTimeoutW.argtypes = (wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM, wt.UINT,
+                                       wt.UINT, ctypes.c_void_p)
+user32.SendMessageTimeoutW.restype = ctypes.c_ssize_t
+
+
+def _answers(hwnd: int) -> bool:
+    """Does the window's program take messages now? ANSWER_MS at most."""
+    return bool(user32.SendMessageTimeoutW(wt.HWND(hwnd), WM_NULL, 0, 0, SMTO_ABORTIFHUNG,
+                                           ANSWER_MS, None))
+
+
 def to_front(hwnd: int) -> bool:
     """Bring the window to the front with the keyboard. Windows only lets the app the
     user is in hand over focus, so a window coming back from Bun mode (whose own
-    window never takes focus) joins that app's input for a moment while it asks.
+    window never takes focus) joins that app's input for a moment while it asks. Never
+    one that isn't answering: joined to it, we'd wait for as long as it hangs.
     True when it's in front."""
     h = wt.HWND(hwnd)
     if user32.GetForegroundWindow() == hwnd:
@@ -957,9 +990,11 @@ def to_front(hwnd: int) -> bool:
     if user32.SetForegroundWindow(h):
         return True
     k32 = ctypes.WinDLL("kernel32")
-    other = user32.GetWindowThreadProcessId(wt.HWND(user32.GetForegroundWindow()), None)
+    front = user32.GetForegroundWindow()
+    other = user32.GetWindowThreadProcessId(wt.HWND(front), None)
     mine = k32.GetCurrentThreadId()
-    joined = bool(other) and other != mine and user32.AttachThreadInput(mine, other, True)
+    joined = (bool(other) and other != mine and _answers(front)
+              and user32.AttachThreadInput(mine, other, True))
     try:
         user32.BringWindowToTop(h)
         return bool(user32.SetForegroundWindow(h))

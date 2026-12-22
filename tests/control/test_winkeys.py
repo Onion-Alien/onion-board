@@ -1,3 +1,4 @@
+import types
 import pytest
 
 from soundboard.control.hotkeys import winkeys as wk
@@ -61,35 +62,67 @@ def test_key_input_record_flags():
 
 # ---------------------------------------------------------------- live registration
 
-@pytest.mark.windows   # RegisterHotKey
-def test_register_reports_combos_another_thread_owns(qapp):
+def _registered(qapp, hk, mapping) -> dict:
+    """Register `mapping` and wait for what the hotkey thread says of each combo."""
     from conftest import process_events
-    combo = "ctrl+alt+shift+f24"                          # nothing on a PC uses this
-    a, b = wk.Hotkeys(), wk.Hotkeys()
-    assert a.alive and b.alive
-    got = {"a": None, "b": None}
-    a.failed_changed.connect(lambda f: got.__setitem__("a", f))
-    b.failed_changed.connect(lambda f: got.__setitem__("b", f))
+    got = []
+    hk.failed_changed.connect(got.append)
+    hk.register(mapping)
+    assert process_events(qapp, lambda: got, 3)
+    hk.failed_changed.disconnect(got.append)
+    return got[-1]
+
+
+@pytest.mark.windows   # RegisterHotKey
+@pytest.mark.parametrize("share, grab, key", [(False, False, 18), (True, False, 19),
+                                              (True, True, 20)])   # side by side: a key each
+def test_a_hotkey_another_program_holds_is_watched_and_works(qapp, monkeypatch, share, grab,
+                                                             key):
+    """Windows shows a combo another program registered to nobody else, not even as raw
+    input: the hotkey was dead. Whether its key is down can still be asked, so it's
+    watched, in every mode, and goes back to normal once the other program lets go."""
+    from conftest import process_events
+    combo, vk = f"ctrl+alt+shift+f{key}", 0x6F + key      # nothing on a PC uses these
+    down: set[int] = set()
+    monkeypatch.setattr(wk, "is_down", lambda vk: vk in down)
+    other, hk = wk.Hotkeys(), wk.Hotkeys()                # one thread can't take another's
+    fired, released = [], []
+    hk.fired.connect(fired.append)
+    hk.released.connect(released.append)
     try:
-        a.register({combo: "x"})
-        assert process_events(qapp, lambda: got["a"] is not None, 3)
-        assert got["a"] == []                             # a owns it now
-        b.register({combo: "y"})
-        assert process_events(qapp, lambda: got["b"] is not None, 3)
-        assert got["b"] == [combo]                        # ...so b can't
-        got["a"] = None
-        a.register({})
-        assert process_events(qapp, lambda: got["a"] is not None, 3)   # a has let go...
-        got["b"] = None
-        b.register({combo: "y"})
-        assert process_events(qapp, lambda: got["b"] is not None, 3)
-        assert got["b"] == []                             # released: b gets it
+        assert _registered(qapp, other, {combo: "x"}) == {combo: ""}
+        hk.share, hk.grab = share, {combo} if grab else set()
+        assert _registered(qapp, hk, {combo: "y"}) == {combo: ""}   # it works: nothing to say
+        assert hk._watched == {(7, vk): "y"} and not hk._shared
+        down.update({0x11, 0x12, 0x10, vk})
+        assert process_events(qapp, lambda: fired, 3) and fired == ["y"]
+        down.clear()
+        assert process_events(qapp, lambda: released, 3) and released == ["y"]
+        _registered(qapp, other, {})                      # the other program lets go
+        assert _registered(qapp, hk, {combo: "y"}) == {combo: ""}
+        assert not hk._watched and not hk._watch_timer
     finally:
-        a.register({})
-        b.register({})
-        process_events(qapp, lambda: False, 0.2)
-        a.stop()
-        b.stop()
+        for h in (other, hk):
+            _registered(qapp, h, {})
+            h.stop()
+
+
+@pytest.mark.windows   # RegisterHotKey
+@pytest.mark.parametrize("share", [False, True])
+def test_hotkeys_that_can_never_work_say_the_true_reason(qapp, share):
+    """No other program is to blame for a key no keyboard has, or one Windows keeps."""
+    hk = wk.Hotkeys()
+    hk.share = share
+    try:
+        got = _registered(qapp, hk, {"foo": "a", "vk999": "b", "vk01": "c", "windows+l": "d",
+                                     "ctrl+alt+delete": "e", "ctrl+alt+shift+f23": "f"})
+        assert got == {"foo": "unreadable", "vk999": "unreadable", "vk01": "unreadable",
+                       "windows+l": "windows", "ctrl+alt+delete": "windows",
+                       "ctrl+alt+shift+f23": ""}
+        assert all(wk.check(c)[1] for c, why in got.items() if why)   # words to show for each
+    finally:
+        _registered(qapp, hk, {})
+        hk.stop()
 
 
 def test_hotkey_thread_survives_a_failing_message_and_reports_its_end(qapp, monkeypatch):
@@ -133,7 +166,7 @@ def test_hotkey_thread_that_ends_by_itself_starts_again_with_its_keys(qapp):
         old = h._tid
         wk.user32.PostThreadMessageW(old, 0x0012, 0, 0)   # WM_QUIT, not from stop()
         assert process_events(qapp, lambda: h.alive and h._tid != old and len(got) >= 2, 3)
-        assert got[-1] == [] and not broken                # back, and it has the key again
+        assert got[-1] == {combo: ""} and not broken   # back, and it has the key again
         assert not wk._probe(*wk.parse(combo))              # ...really: nobody else can take it
     finally:
         h.stop()
@@ -168,7 +201,7 @@ def test_two_spellings_of_one_key_are_not_another_program(qapp):
     try:
         h.register({"ctrl+shift+f22": "a", "Shift+Ctrl+F22": "b"})
         assert process_events(qapp, lambda: got, 3)
-        assert got[-1] == []
+        assert not any(got[-1].values()) and not h._watched
     finally:
         h.stop()
 
@@ -211,7 +244,8 @@ def test_bare_f12_is_watched_not_refused(qapp):
     try:
         hk.register({"f12": "sound:a", "f11": "sound:b"})
         assert process_events(qapp, lambda: got)
-        assert got[-1] == [] and hk._watched == {0x7B: "sound:a"} and hk._watch_timer
+        assert not any(got[-1].values()) and hk._watched == {(0, 0x7B): "sound:a"}
+        assert hk._watch_timer
         hk.register({"f11": "sound:b"})
         assert process_events(qapp, lambda: len(got) > 1)
         assert not hk._watched and not hk._watch_timer
@@ -223,7 +257,7 @@ def test_a_watched_key_fires_alone_and_releases(qapp, monkeypatch):
     from PySide6.QtCore import QObject
     hk = wk.Hotkeys.__new__(wk.Hotkeys)
     QObject.__init__(hk)
-    hk._watched, hk._watch_seen, hk._watch_down = {0x7B: "sound:a"}, set(), set()
+    hk._watched, hk._watch_seen, hk._watch_down = {(0, 0x7B): "sound:a"}, set(), {}
     down: set[int] = set()
     monkeypatch.setattr(wk, "is_down", lambda vk: vk in down)
     fired, released = [], []
@@ -241,6 +275,20 @@ def test_a_watched_key_fires_alone_and_releases(qapp, monkeypatch):
     down.clear()
     hk._poll_watched()
     assert fired == ["sound:a"] and released == ["sound:a"]
+
+
+def test_a_watched_letter_types_in_the_boards_text_boxes(monkeypatch):
+    hk, held, fired = _shared(monkeypatch, {}, own_front=True, text_focus=True)
+    hk._watched, hk._watch_seen, hk._watch_down = {(0, 0x57): "sound:a"}, set(), {}
+    held.add(0x57)
+    hk._poll_watched()
+    assert fired == []
+    held.clear()
+    hk._poll_watched()
+    hk.text_focus = False
+    held.add(0x57)
+    hk._poll_watched()
+    assert fired == ["sound:a"]
 
 
 # ---------------------------------------------------------------- shared keys (raw input)
@@ -336,14 +384,14 @@ def test_shared_keys_are_read_not_registered_and_grabbed_ones_still_taken(qapp):
         a.share, a.grab = True, {grabbed}
         a.register({shared: "x", grabbed: "y"})
         assert process_events(qapp, lambda: got["a"] is not None, 3)
-        assert got["a"] == [] and a._raw_on and set(a._shared.values()) == {"x"}
+        assert not any(got["a"].values()) and a._raw_on and set(a._shared.values()) == {"x"}
         b.register({shared: "z", grabbed: "w"})   # b takes keys the old way
         assert process_events(qapp, lambda: got["b"] is not None, 3)
-        assert got["b"] == [grabbed]              # a still holds the grabbed one, not the other
+        assert set(b._watched.values()) == {"w"}  # a still holds the grabbed one, not the other
         got["a"] = None
-        a.register({shared: "x"})   # b owns it now: still read, but said so
+        a.register({shared: "x"})   # b owns it now: watched
         assert process_events(qapp, lambda: got["a"] is not None, 3)
-        assert got["a"] == [shared] and set(a._shared.values()) == {"x"}
+        assert set(a._watched.values()) == {"x"} and not a._shared
         got["a"] = None
         a.share = False
         a.register({})
@@ -458,3 +506,21 @@ def test_the_hotkeys_filter_is_on_the_focused_text_box_only(qapp, monkeypatch):
     finally:
         hk.stop()
         win.deleteLater()
+
+
+# ---------------------------------------------------------------- a window to the front
+
+@pytest.mark.windows
+@pytest.mark.parametrize("answers", [True, False])
+def test_to_front_never_joins_a_program_that_isnt_answering(monkeypatch, answers):
+    """Joined to the input of a hung game, BringWindowToTop waited for as long as the game
+    hung, and the board's window with it."""
+    joined, asked = [], []
+    monkeypatch.setattr(wk, "user32", types.SimpleNamespace(
+        GetForegroundWindow=lambda: 77, SetForegroundWindow=lambda h: False,
+        GetWindowThreadProcessId=lambda h, p: 4242, BringWindowToTop=lambda h: True,
+        SendMessageTimeoutW=lambda *a: asked.append(a) or int(answers),
+        AttachThreadInput=lambda mine, other, on: joined.append(on) or True))
+    wk.to_front(5)
+    assert joined == ([True, False] if answers else [])
+    assert len(asked) == 1 and asked[0][5] <= 500   # and asking can't hang either

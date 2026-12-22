@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · تظهر تلقائيًا عندما يكون {progs} في المقدمة",
   " · {hk} plays a random one": " · {hk} يشغّل صوتًا عشوائيًا",
   ", try Settings → Audio → Audio buffering: Safer": "، جرّب الإعدادات → الصوت → التخزين المؤقت للصوت: أكثر أمانًا",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>برنامج آخر يستخدم {keys} بالفعل، اختر اختصارًا مختلفًا.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>مشكلة في جهاز الصوت: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>تعذّر تشغيل “{name}”{why}. إذا نُقل الملف أو حُذف، فأزل الزر وأضف الصوت من جديد.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>تعذّرت إعادة البحث عن الأجهزة، أعد تشغيل التطبيق لاكتشاف الأجهزة الجديدة.</span>",

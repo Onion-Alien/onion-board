@@ -10,7 +10,6 @@
   " · shows by itself when {progs} is in front": " · {progs} 在前台时自动显示",
   " · {hk} plays a random one": " · {hk} 随机播放一个",
   ", try Settings → Audio → Audio buffering: Safer": "，试试 设置 → 音频 → 音频缓冲：更稳",
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>{keys} 已被其他程序占用，换一个快捷键吧。</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>音频设备出问题了：{problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>无法播放“{name}”{why}。如果文件被移动或删除了，请删除这个按钮并重新添加音效。</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>无法重新扫描设备，重启应用以识别新设备。</span>",

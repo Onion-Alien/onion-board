@@ -541,7 +541,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
 - `log.warning` and `log.error`: a line the app wrote to its own log as a warning or an
   error, as the logger's name and, for Onion Board's own code, the file, line and function,
   plus the error's type, our own lines and the whole stack (as for a crash above) when it
-  carried one. Every line also says the thread it was written on. Anything else that logs
+  carried one. The line about hotkeys that don't work adds why, as one word (`unreadable`
+  or `windows`), never which keys. Every line also says the thread it was
+  written on. Anything else that logs
   (Qt, add-ons, libraries) is its logger's name and thread only. Never the line's text. The same place
   again is one event with a count, at most 20 different ones a run. Only `log.error` makes
   a send of its own; `log.warning` waits for the next one.
@@ -910,7 +912,7 @@ use is plain Windows APIs that any desktop app can call:
 | Feature | What it does | Touches the game? |
 | --- | --- | --- |
 | *Straight into my mic* | an audio effect DLL that Windows loads into its own audio engine (`audiodg.exe`), not into the game ([details](#what-straight-into-my-mic-changes-on-your-pc)). It isn't code-signed | no |
-| Hotkeys | `RegisterHotKey`: Windows tells the app when one of its own key combos is pressed. No keyboard or mouse hook. With *Games get the key too* (Settings → Keys in games, on by default) the app also gets a copy of every key press through Windows' Raw Input (`RIDEV_INPUTSINK`), to spot its own combos without taking them from the game; key presses are never logged, stored or sent, only matched against your hotkeys. Untick it and only `RegisterHotKey` is used | no |
+| Hotkeys | `RegisterHotKey`: Windows tells the app when one of its own key combos is pressed. No keyboard or mouse hook. With *Games get the key too* (Settings → Keys in games, on by default) the app also gets a copy of every key press through Windows' Raw Input (`RIDEV_INPUTSINK`), to spot its own combos without taking them from the game; key presses are never logged, stored or sent, only matched against your hotkeys. Untick it and only `RegisterHotKey` is used. A hotkey another program already took, or plain F12 (Windows keeps it for debuggers), is watched instead: 50 times a second the app asks Windows whether that one key is down (`GetAsyncKeyState`) | no |
 | Auto push-to-talk | `SendInput` holds the push-to-talk key you set, only while a sound is going out | sends that one key, like a keyboard would |
 | MIDI pads | reads the controller through Windows' MIDI API | no |
 | Overlay | a separate always-on-top window that never takes focus, drawn by the app itself | no (drawn on top, not inside) |

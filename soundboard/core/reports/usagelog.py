@@ -5,7 +5,8 @@ A log line's text never leaves this PC: not its message, not the message's argum
 (they can hold paths, sound names, device names). An event says which logger, and for our
 own code the file, line and function, plus the error's type, its whole stack (usagetrace.py:
 library frames as module and function, never a path) and the exceptions that led to it when
-it carried one. Every line says the thread it came from. Anything else logged (Qt, add-ons,
+it carried one. A line can add one word of ours saying why (`extra={"why": word}`, one of
+WHYS). Every line says the thread it came from. Anything else logged (Qt, add-ons,
 libraries) is its logger's name and thread.
 
 The same place again only adds to a count, so a loop is one line, and a run counts at most
@@ -26,6 +27,8 @@ from soundboard.core.reports.usagetags import open_bucket
 
 MAX_PLACES = 20   # different places per run: fewer than a send's MAX_PROBLEMS, so reports fit
 OUR_LOGGERS = ("crash",)   # ours besides soundboard.* and engine.*; `qt` says only that Qt spoke
+# the words a line may give as its `why`: a hotkey that doesn't work (winkeys)
+WHYS = frozenset(("unreadable", "windows"))
 _LOGGER = re.compile(r"[A-Za-z_][\w.\-]{0,60}", re.ASCII)
 _WORD = re.compile(r"[A-Za-z_<][\w<>.]{0,60}", re.ASCII)
 
@@ -55,6 +58,9 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
     found = _OUR_FILE.search(record.pathname.replace(chr(92), "/"))
     if found:
         attrs.update(file=found.group(0), line=record.lineno, func=_word(record.funcName))
+    why = getattr(record, "why", None)
+    if isinstance(why, str) and why in WHYS:
+        attrs["why"] = why
     exc = record.exc_info
     if not (exc and exc[0]):
         return attrs, None

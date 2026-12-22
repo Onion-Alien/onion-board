@@ -182,3 +182,23 @@ def test_narrow_hotkey_rows_put_the_key_under_the_words(window, qapp):  # noqa: 
         row = b.parentWidget()
         words = row.layout().itemAt(0).layout().itemAt(0).widget()
         assert (b.y() > words.y() + words.height() - 1) == under, width
+
+
+def test_a_dead_hotkey_is_said_once_with_its_true_reason(window, monkeypatch, caplog):  # noqa: F811
+    """It was said again at every register (each category, the overlay opening), and blamed
+    another program whatever the reason. The key is never in the word that's counted."""
+    said = []
+    monkeypatch.setattr(window, "say", lambda text, *a, **k: said.append(text))
+    results = {"windows+l": "windows", "f8": ""}
+    window.hkctl.on_hotkeys_failed(results)
+    window.hkctl.on_hotkeys_failed({})          # paused while a key is picked
+    window.hkctl.on_hotkeys_failed(results)
+    assert len(said) == 1 and "Windows keeps Windows+L for itself" in said[0]
+    assert "nother program" not in said[0]
+    warned = [r for r in caplog.records if r.funcName == "on_hotkeys_failed"]
+    assert [r.why for r in warned] == ["windows"]
+    window.hkctl.on_hotkeys_failed({**results, "foo": "unreadable"})   # only the new one
+    assert len(said) == 2 and "foo" in said[1] and "Windows+L" not in said[1]
+    window.hkctl.on_hotkeys_failed({"foo": ""})                        # works, then not again
+    window.hkctl.on_hotkeys_failed({"foo": "unreadable"})
+    assert len(said) == 3

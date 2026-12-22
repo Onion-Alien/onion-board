@@ -64,7 +64,6 @@
     "<span style='color:{colour}'>{n} întreruperi audio de la pornire{tip}</span>",
     "<span style='color:{colour}'>{n} de întreruperi audio de la pornire{tip}</span>"
   ],
-  "<span style='color:{status}'>Another program is already using {keys}, pick a different hotkey.</span>": "<span style='color:{status}'>Alt program folosește deja {keys}, alege altă tastă rapidă.</span>",
   "<span style='color:{status}'>Audio device problem: {problems}</span>": "<span style='color:{status}'>Problemă cu dispozitivul audio: {problems}</span>",
   "<span style='color:{status}'>Can't play “{name}”{why}. If the file was moved or deleted, remove the pad and add the sound again.</span>": "<span style='color:{status}'>Nu se poate reda „{name}”{why}. Dacă fișierul a fost mutat sau șters, scoate pad-ul și adaugă sunetul din nou.</span>",
   "<span style='color:{status}'>Couldn't re-scan devices, restart the app to pick up new ones.</span>": "<span style='color:{status}'>Nu s-au putut rescana dispozitivele, repornește aplicația ca să le vezi pe cele noi.</span>",
