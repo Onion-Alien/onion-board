@@ -137,7 +137,7 @@ class PacksDialog(QDialog):
         self.bun = bunacts.ActBunny(bunacts.RUN if self._busy else bunacts.PAT)
         head.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
         title = QLabel(_("Free sound packs"))
-        title.setObjectName("pagetitle")
+        title.setObjectName("bigtitle")
         title.setWordWrap(True)
         head.addWidget(title, 1, Qt.AlignmentFlag.AlignVCenter)
         self.btn_share = QPushButton(_("Share a pack"))

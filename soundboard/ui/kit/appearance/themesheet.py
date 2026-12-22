@@ -57,7 +57,7 @@ QWidget#modeswitch QPushButton#seg:hover { color:$text_hi; background:$btn_hover
 QWidget#modeswitch QPushButton#seg:checked { background:$accent; color:$on_accent; }
 QFrame#partbar QLabel { background:transparent; }
 QLabel#helptitle { font-size:13pt; font-weight:700; color:$text_hi; }
-QLabel#pagetitle { font-size:17pt; font-weight:800; color:$text_hi; }
+QLabel#bigtitle { font-size:17pt; font-weight:800; color:$text_hi; qproperty-indent:0; }
 QLabel#helpbody { color:$text; }
 QLabel#hint { font-size:8.5pt; }
 QLabel#packmeta { font-size:8.5pt; color:$text; }

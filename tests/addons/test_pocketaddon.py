@@ -81,9 +81,11 @@ def test_without_it_the_tab_offers_it_and_a_broken_one_says_why(qapp, window, tm
     tab.show()
     assert tab.stack.currentWidget() is tab.get_page and tab.btn_get.isVisibleTo(tab)
     assert "boom" in tab.error.text() and tab.error.isVisibleTo(tab)
-    d = SettingsDialog(window, "remote")   # Remote has no card for it now: it's the tab's
-    assert not any("Onion Pocket" in lb.text()
-                   for lb in d.tabs.currentWidget().widget().findChildren(QLabel))
+    # Remote has no card of the add-on's own (that's the tab's), only the way to the tab
+    d = SettingsDialog(window, "remote")
+    page = d.tabs.currentWidget().widget()
+    assert not any("Onion Pocket" in lb.text() for lb in page.findChildren(QLabel, "section"))
+    assert not any("boom" in lb.text() for lb in page.findChildren(QLabel))
     d.close()
     window.remctl.remote_addons = []
 
