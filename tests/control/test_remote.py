@@ -582,6 +582,30 @@ def test_streamer_guide_turns_it_on_and_copies_working_links(qapp, window):
         w.remctl.apply_remote()
 
 
+def test_streamer_guide_says_what_the_app_really_does(qapp, window):
+    from PySide6.QtWidgets import QLabel
+
+    from soundboard.features.setup.guides import streamguide
+    g = streamguide.StreamerGuide(window, window)
+    try:
+        steps = [lbl.text() for lbl in g.findChildren(QLabel)]
+        # Twitch needs no bot: Connect Twitch does it. YouTube and Kick still do.
+        twitch = next(t for t in steps if "Connect Twitch" in t)
+        assert "Streamer.bot" not in twitch and "No bot" in twitch
+        bot = next(t for t in steps if "Streamer.bot" in t)
+        assert "YouTube" in bot and "Kick" in bot and "Twitch" not in bot
+        # muted, the plain mic still goes out (engine.mic_only)
+        panic = next(t for t in steps if "A panic button" in t)
+        assert "nobody hears anything" not in panic
+        assert "mic still goes out" in panic and "voice changer" in panic
+        deck = next(t for t in steps if "A Stream Deck key" in t)
+        for kind in ("stop all", "random", "switches", "voice", "spoken line", "effects",
+                     "radio", "program's sound", "pages", "dials"):
+            assert kind in deck, kind
+    finally:
+        g.close()
+
+
 def test_the_real_window_answers_over_http(qapp, window):
     w = window
     w.cfg.api_enabled, w.cfg.api_port = True, 0
