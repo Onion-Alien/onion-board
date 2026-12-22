@@ -535,7 +535,8 @@ def _has_midi_hotkeys(cfg) -> bool:
     for attr in ("stop_hotkey", "stop_sounds_hotkey", "pause_hotkey", "skip_hotkey",
                  "overlay_hotkey",
                  "random_hotkey", "last_hotkey", "next_cat_hotkey", "prev_cat_hotkey",
-                 "vol_up_hotkey", "vol_down_hotkey", "mic_hotkey", "voice_hotkey",
+                 "vol_up_hotkey", "vol_down_hotkey", "mic_hotkey", "clean_hotkey",
+                 "voice_hotkey",
                  "voices_hotkey", "voice_hold_hotkey", "voice_random_hotkey",
                  "say_clip_hotkey", "say_box_hotkey", "hotkeys_off_hotkey", "replay_hotkey"):
         if midi.is_midi(getattr(cfg, attr, "") or ""):

@@ -6198,5 +6198,7 @@
   "Voice Collector": "आवाज़ों का संग्रहकर्ता",
   "Only after quiet for": "पहले इतनी देर शांति",
   "Waiting for quiet": "शांति का इंतज़ार है",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "अपडेट धीरे डाउनलोड हो रहा है, इसलिए यह बैकग्राउंड में चलता रहेगा। अगली बार Onion Board खोलने पर यह इंस्टॉल हो जाएगा।"
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "अपडेट धीरे डाउनलोड हो रहा है, इसलिए यह बैकग्राउंड में चलता रहेगा। अगली बार Onion Board खोलने पर यह इंस्टॉल हो जाएगा।",
+  "Clean mic on / off": "साफ़ माइक चालू / बंद",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "जब आप माइक में कोई वाद्य बजाएँ या गाएँ तो इसे बंद करें, ताकि संगीत शोर समझकर हटाया न जाए, फिर वापस चालू करें। Onion Board की आवाज़ें कभी साफ़ नहीं की जातीं।"
 }

@@ -6198,5 +6198,7 @@
   "Voice Collector": "Колекционер на гласове",
   "Only after quiet for": "Само след тишина от",
   "Waiting for quiet": "Изчакване на тишина",
-  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Актуализацията се изтегля бавно, затова продължава на заден план. Ще се инсталира следващия път, когато отвориш Onion Board."
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Актуализацията се изтегля бавно, затова продължава на заден план. Ще се инсталира следващия път, когато отвориш Onion Board.",
+  "Clean mic on / off": "Чист микрофон вкл. / изкл.",
+  "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Изключи го, докато свириш на инструмент или пееш в микрофона си, за да не се маха музиката като шум, после го включи пак. Звуците от Onion Board никога не се чистят."
 }
