@@ -2826,7 +2826,6 @@
   "Show clips": "クリップを表示",
   "+ Subcategory": "+ サブカテゴリ",
   "Add subcategory…": "サブカテゴリを追加…",
-  "All {n}": "すべて {n}",
   "Delete subcategory": "サブカテゴリを削除",
   "Delete subcategory (keeps the sounds)": "サブカテゴリを削除（サウンドは残ります）",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

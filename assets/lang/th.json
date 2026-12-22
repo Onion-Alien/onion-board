@@ -2826,7 +2826,6 @@
   "Show clips": "แสดงคลิป",
   "+ Subcategory": "+ หมวดหมู่ย่อย",
   "Add subcategory…": "เพิ่มหมวดหมู่ย่อย…",
-  "All {n}": "ทั้งหมด {n}",
   "Delete subcategory": "ลบหมวดหมู่ย่อย",
   "Delete subcategory (keeps the sounds)": "ลบหมวดหมู่ย่อย (เก็บเสียงไว้)",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

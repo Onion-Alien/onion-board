@@ -217,3 +217,23 @@ def test_dropping_a_pad_on_a_subcategory_chip_files_it_there(window):
     drop_on_chip(chips["b"], QDropEvent)
     assert window.meta("s0").tags == ["test", "test / b"]
     assert sub_chips(window)["b"].text() == "b 1"
+
+
+def test_the_picked_subcategory_reads_in_every_theme():
+    """Its soft fill shows on the window, and the words on it keep 4.5:1."""
+    from soundboard.ui.kit.appearance import theme
+    for name in theme.THEMES:
+        tk = theme.tokens(name)
+        colour, alpha = theme._tint_on(tk["bg"], tk, 30)
+        fill = theme._mix(tk["bg"], colour, alpha)
+        assert theme._contrast(fill, tk["bg"]) >= 1.25, name
+        assert theme._contrast(tk["text_hi"], fill) >= 4.5, name
+
+
+def test_a_subcategory_chip_shows_its_name_and_count_apart(window):
+    window.cfg.subcategories = {"test": ["Vine & TikTok 2"]}
+    window.catctl.set_category("test")
+    chip = sub_chips(window)["Vine && TikTok 2"]
+    assert (chip.name, chip.count) == ("Vine & TikTok 2", "0")
+    name, count = chip._widths()
+    assert chip.sizeHint().width() == name + count + 2 * chip.PAD + chip.GAP

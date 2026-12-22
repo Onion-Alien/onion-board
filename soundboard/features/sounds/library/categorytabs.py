@@ -2,9 +2,16 @@
 categorycontrol.py fills. A pad can be dragged onto either to go into that category."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRectF, QSize, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QPushButton, QTabBar, QToolButton, QWidget
+from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PySide6.QtWidgets import (
+    QPushButton,
+    QStyle,
+    QStyleOptionButton,
+    QTabBar,
+    QToolButton,
+    QWidget,
+)
 
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.pad import PAD_MIME
@@ -108,14 +115,38 @@ class SnugTabBar(QTabBar):
 
 class SubChip(QPushButton):
     """A subcategory's chip under the tabs. A pad dragged onto it (in "My order", where
-    pads drag) goes into that subcategory; the chip showing takes nothing."""
+    pads drag) goes into that subcategory; the chip showing takes nothing.
+
+    Its name, then how many sounds it has, smaller and lighter. text() is both, for
+    screen readers."""
 
     pad_dropped = Signal(str)   # sound id
+    PAD, GAP = 11, 7            # beside the words; between the name and the count
 
-    def __init__(self, text: str):
-        super().__init__(text)
+    def __init__(self, name: str, count: int):
+        super().__init__(f"{name} {count}".replace("&", "&&"))
+        self.name, self.count = name, str(count)
         self._over = False
         self.setAcceptDrops(True)
+
+    def _fonts(self) -> tuple[QFont, QFont]:
+        small = QFont(self.font())
+        small.setPointSizeF(8.0)
+        small.setWeight(QFont.Weight.Normal)
+        return self.font(), small
+
+    def _widths(self) -> tuple[int, int]:
+        name, small = self._fonts()
+        return (QFontMetrics(name).horizontalAdvance(self.name),
+                QFontMetrics(small).horizontalAdvance(self.count))
+
+    def sizeHint(self) -> QSize:
+        self.ensurePolished()
+        a, b = self._widths()
+        return QSize(2 * self.PAD + a + self.GAP + b, super().sizeHint().height())
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
 
     def _takes(self, e) -> bool:
         return e.mimeData().hasFormat(PAD_MIME) and not self.isChecked()
@@ -147,9 +178,13 @@ class SubChip(QPushButton):
             e.acceptProposedAction()
 
     def paintEvent(self, e):
-        super().paintEvent(e)
+        p = QPainter(self)
+        opt = QStyleOptionButton()
+        self.initStyleOption(opt)
+        opt.text = ""   # the style sheet's fill and focus ring; the words are drawn here
+        self.style().drawControl(QStyle.ControlElement.CE_PushButton, opt, p, self)
+        self._paint_words(p, bool(opt.state & QStyle.StateFlag.State_MouseOver))
         if self._over:   # the same mark a category tab shows under a dragged pad
-            p = QPainter(self)
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
             col = QColor(theme.T["accent"])
             fill = QColor(col)
@@ -157,4 +192,21 @@ class SubChip(QPushButton):
             p.setBrush(fill)
             p.setPen(QPen(col, 1.5))
             r = QRectF(self.rect()).adjusted(0.75, 0.75, -0.75, -0.75)
-            p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
+            p.drawRoundedRect(r, 8, 8)
+        p.end()
+
+    def _paint_words(self, p: QPainter, hover: bool):
+        on = self.isChecked()
+        name, small = self._fonts()
+        a, b = self._widths()
+        fm = QFontMetrics(name)
+        base = (self.height() + fm.ascent() - fm.descent() + 1) // 2   # one line for both
+        side = self.layoutDirection()
+        for x, w, font, text, colour in (
+                (self.PAD, a, name, self.name,
+                 "text_hi" if on else "text" if hover or self._over else "muted"),
+                (self.PAD + a + self.GAP, b, small, self.count, "text_hi" if on else "muted")):
+            at = QStyle.visualRect(side, self.rect(), QRect(x, 0, w, self.height()))
+            p.setFont(font)
+            p.setPen(QColor(theme.T[colour]))
+            p.drawText(at.x(), base, text)

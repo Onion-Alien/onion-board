@@ -277,12 +277,16 @@ def rail_tint() -> tuple[str, float]:
     """The rail's current tab's fill: the accent at a soft 16% where that shows, more
     where it would vanish, and the darker accent_text where even that can't (Flashbang's
     yellow on white was 1.07:1). (colour, alpha)"""
-    base = rail_bg(T, current_name in OUTLINED)
+    return _tint_on(rail_bg(T, current_name in OUTLINED), T, 16)
+
+
+def _tint_on(base: str, tk: dict[str, str], least: int) -> tuple[str, float]:
+    """The accent at `least` % or more, so it shows on `base`. (colour, alpha)"""
     for key in ("accent", "accent_text"):
-        for a in range(16, 52, 2):
-            if _contrast(_mix(base, T[key], a / 100), base) >= 1.3:
-                return T[key], a / 100
-    return T["accent_text"], 0.5
+        for a in range(least, 52, 2):
+            if _contrast(_mix(base, tk[key], a / 100), base) >= 1.3:
+                return tk[key], a / 100
+    return tk["accent_text"], 0.5
 
 
 def stylesheet(name: str | None = None) -> str:
@@ -309,6 +313,9 @@ def stylesheet(name: str | None = None) -> str:
     flat = _contrast(tk["card"], tk["panel"]) < 1.03
     tk["tile_bg"] = tk["card_hi"] if flat else tk["card"]
     tk["tile_edge"] = tk["border"] if flat else "transparent"
+    # the picked subcategory: the rail's soft fill, a little stronger as the window's own
+    # glow of the accent is behind it
+    tk["sub_sel"] = _rgba(*_tint_on(tk["bg"], tk, 30))
     tk["accent_tint"] = _rgba(tk["accent"], 0.30)
     tk["accent_tint_hi"] = _rgba(tk["accent"], 0.42)
     # an icon's soft square (kit/modalframe.py): light enough that the accent icon on it

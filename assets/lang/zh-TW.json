@@ -2826,7 +2826,6 @@
   "Show clips": "顯示片段",
   "+ Subcategory": "+ 子分類",
   "Add subcategory…": "新增子分類…",
-  "All {n}": "全部 {n}",
   "Delete subcategory": "刪除子分類",
   "Delete subcategory (keeps the sounds)": "刪除子分類（保留音效）",
   "Delete the “{name}” subcategory? Its {n} sound stay in {cat}.": [

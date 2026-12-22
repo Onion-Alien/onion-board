@@ -604,12 +604,15 @@ QLabel#pill[tone="ok"] { color:$live_text; border-color:$live_border; }
 QLabel#pill[tone="warn"] { color:$warn_text; border-color:$warn_text; }
 QLabel#pill[tone="error"] { color:$error_text; border-color:$error_text; }
 QLabel#pill[tone="beta"] { color:$bg; background:$ok_text; border-color:$ok_text; border-radius:7px; padding:1px 8px; font-weight:700; }   /* panel.beta_tag */
-QPushButton#subchip { border-radius:11px; padding:2px 11px; min-height:18px; font-size:8.5pt;
-    background:transparent; border:1px solid $border; color:$muted; }
-QPushButton#subchip:hover { color:$text; background:$btn_hover; }
+/* subcategories: plain words under the tabs, the picked one filled like the rail's page
+   (categorytabs.py SubChip draws its words) */
+QPushButton#subchip { border-radius:8px; padding:3px 10px; min-height:20px; font-size:8.5pt; font-weight:600;
+    background:transparent; border:1px solid transparent; color:$muted; }
+QPushButton#subchip:hover { color:$text; background:$box_hover; }
+QPushButton#subchip:focus { border-color:$accent; }
 QLineEdit#inlinename { padding:0px 8px; font-size:8pt; }   /* kit/widgets.py InlineNameBox: the size of its button */
-QLineEdit#inlinename[chip="true"] { padding:0px 11px; font-size:8.5pt; border-radius:11px; }
-QPushButton#subchip:checked { background:$accent; border-color:$accent; color:$on_accent; }
+QLineEdit#inlinename[chip="true"] { padding:0px 10px; font-size:8.5pt; border-radius:8px; }
+QPushButton#subchip:checked, QPushButton#subchip:checked:hover { background:$sub_sel; }
 QPushButton#fold { background:transparent; border:none; color:$muted; padding:3px 6px; font-size:8.5pt; font-weight:600; }
 QPushButton#fold:hover, QPushButton#fold:checked { color:$text; background:transparent; }
 QFrame#card QPushButton#fold, QFrame#card QPushButton#fold:checked { background:transparent; }
@@ -789,15 +792,13 @@ QFrame#viewtoggle QPushButton#viewbtn:checked,
 QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:checked,
 QPushButton#chipplay[playing="true"], QPushButton#voicetile:checked,
 QFrame#card QToolButton#voicetile:checked, QWidget#setupsbar QPushButton#voicecat:checked,
-QFrame#card QPushButton#voicecat:checked, QPushButton#voicetab:checked,
-QPushButton#subchip:checked {
+QFrame#card QPushButton#voicecat:checked, QPushButton#voicetab:checked {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,
         stop:1 $accent_end); }
 QPushButton:checked:hover, QPushButton#voicetile:checked:hover,
 QFrame#card QToolButton#voicetile:checked:hover,
 QWidget#setupsbar QPushButton#voicecat:checked:hover,
-QFrame#card QPushButton#voicecat:checked:hover, QPushButton#voicetab:checked:hover,
-QPushButton#subchip:checked:hover {
+QFrame#card QPushButton#voicecat:checked:hover, QPushButton#voicetab:checked:hover {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top_hi,
         stop:0.3 $accent_hover, stop:1 $accent_end_hi); }
 QPushButton#onair:checked, QPushButton#power:checked, QFrame#card QPushButton#power:checked,
