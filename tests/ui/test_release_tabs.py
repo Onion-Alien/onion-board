@@ -3,7 +3,7 @@ they're out of sight and idle (TabControl.drop_idle_tabs): they're made again wh
 opened. The one open, a station playing and a Store add in progress are left alone."""
 import time
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
@@ -254,3 +254,20 @@ def test_release_drops_an_idle_voice_tab_and_keeps_one_in_use(window, monkeypatc
     assert w.voice is not voice and not w.voice.is_active()
     w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
     assert "voice" in w.tabctl.drop_idle_tabs()   # and again
+
+
+def test_a_dropped_voice_tab_leaves_no_widgets_behind(window):  # noqa: F811
+    """Made and dropped three times: the later rounds leave no more widgets than the
+    first (its cards a filter never placed went with it)."""
+    w = window
+    _built(w, "voice")
+
+    def cycle() -> int:
+        w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+        _wait(lambda: type(w.voice).__name__ == "VoicePanel", 15)
+        w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+        assert "voice" in w.tabctl.drop_idle_tabs()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        return len(QApplication.allWidgets())
+    first = cycle()
+    assert cycle() <= first and cycle() <= first

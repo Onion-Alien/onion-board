@@ -1,9 +1,13 @@
-"""ui/kit/layout/layouts.py: reading a layout's widgets leaves no item wrappers behind."""
+"""ui/kit/layout/layouts.py: reading a layout's widgets leaves no item wrappers behind;
+a closed panel's never-placed widgets are deleted with it."""
 import gc
 
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtCore import QCoreApplication, QEvent
+from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QVBoxLayout,
+                               QWidget)
+from shiboken6 import isValid
 
-from soundboard.ui.kit.layout.layouts import widget_at, widgets_of
+from soundboard.ui.kit.layout.layouts import delete_strays, widget_at, widgets_of
 from soundboard.ui.kit.panels.panellayouts import Flow
 
 
@@ -75,3 +79,23 @@ def test_our_own_layouts_are_read_as_they_are(qapp):
         flow.addWidget(lbl)
     assert widgets_of(flow) == labels
     assert widget_at(flow, 2) is labels[2]
+
+
+def test_delete_strays_takes_the_never_placed_widgets_and_nothing_else(qapp):
+    class Part(QWidget):
+        pass
+    panel = QWidget()
+    part = Part(panel)                       # a panel inside it, holding cards
+    placed, stray, head = QLabel("placed"), QLabel("left out"), QLabel("heading")
+    QVBoxLayout(part).addWidget(placed)     # put in a layout: gets a parent
+    part.cards = {"a": placed, "b": stray}
+    part.heads = [head]
+    shown = QWidget()                        # a window it points at, on screen
+    shown.show()
+    dialog = QDialog()                       # a dialog kept for later
+    part.links = (shown, dialog)
+    assert delete_strays(panel) == 2
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert not isValid(stray) and not isValid(head)
+    assert isValid(placed) and isValid(shown) and isValid(dialog)
+    shown.close()
