@@ -38,8 +38,8 @@ if TYPE_CHECKING:
     from soundboard.features.setup.setupshow import SetupShow
     from soundboard.ui.rail.sidebar import SideTabs
     from soundboard.features.effects.speedpitch import SpeedPitchButton
-    from soundboard.ui.kit.widgets import (DropdownMenu, EdgeMatch, NameAndSeek, PadGrid,
-                                           SeekSlider, WindowRoot)
+    from soundboard.ui.kit.widgets import (DropdownMenu, EdgeMatch, EndMenu, NameAndSeek,
+                                           PadGrid, SeekSlider, WindowRoot)
     from soundboard.features.sounds.youtube.ytsearch import SearchResults
 
 # WindowParts is a plain, empty class at run time
@@ -52,6 +52,7 @@ class WindowParts(_Window):
     about_menu: DropdownMenu
     _act_export_cat: Any
     _add_menu: DropdownMenu
+    _keys_menu: EndMenu
     _add_link: QAction
     _packs_act: QAction
     also_rows: Any

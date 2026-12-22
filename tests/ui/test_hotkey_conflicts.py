@@ -116,6 +116,55 @@ def test_the_sounds_tab_quick_hotkeys_menu(window, monkeypatch):  # noqa: F811
     assert pages == ["hotkeys"]
 
 
+def test_the_hotkeys_icon_ends_the_categories_row_and_opens_the_menu(window, qapp):  # noqa: F811
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from soundboard.ui.kit.wheelguard import DROP_GAP
+    btn, menu, hold = window.btn_keys, window._keys_menu, window._toolbar_hold
+    window.tabs.setCurrentWidget(window.sounds_page)
+    window.show()
+
+    def left_of(w):
+        return w.mapTo(window, QPoint(0, 0)).x()
+    for width, cats in ((1280, 3), (560, 3), (560, 14)):   # 14: more than fit beside it
+        window.cfg.categories = [f"Category {i}" for i in range(cats)]
+        window.catctl._fill_categories()
+        window.resize(width, 800)
+        QTest.qWait(50)
+        assert btn.isVisible() and (btn.width(), btn.height()) == (28, 28)
+        add = window.catctl.btn_cat_add
+        assert left_of(add) + add.width() <= left_of(btn)
+        bar = window.sounds_toolbar
+        assert left_of(btn) + btn.width() == left_of(bar) + bar.width(), "off the toolbar's edge"
+    assert hold.isVisible()
+    QTest.mouseClick(btn, Qt.MouseButton.LeftButton)
+    try:
+        assert menu.isVisible() and menu.actions()[-1].text() == "All hotkeys"
+        end = btn.mapToGlobal(QPoint(btn.width(), btn.height()))
+        # back over the page, not past it (wider than the room: from the screen's edge)
+        assert menu.x() == max(btn.screen().availableGeometry().left(), end.x() - menu.width())
+        assert menu.y() == end.y() + DROP_GAP
+        assert btn.isDown()
+    finally:
+        menu.close()
+    assert not btn.isDown()
+    window.themectl._apply_theme("Light")   # the first open after a switch sat on the icon
+    btn.click()
+    try:
+        assert menu.y() == btn.mapToGlobal(QPoint(0, btn.height())).y() + DROP_GAP
+    finally:
+        menu.close()
+
+
+def test_tab_goes_from_the_categories_to_the_hotkeys_icon_to_the_pads(window):  # noqa: F811
+    from soundboard.ui.kit.layout import focuschain
+    w, seen = window.catctl.btn_cat_add, []
+    for _i in range(12):
+        w = focuschain.next_in_focus(w)
+        seen.append(w)
+    assert seen.index(window.btn_keys) < seen.index(window.grid.pads[0])
+
+
 def test_tab_explanations_are_in_each_tabs_right_click_menu(window, monkeypatch):  # noqa: F811
     shown = []
     monkeypatch.setattr(TabHelpPopup, "exec", lambda box: shown.append(box.windowTitle()))
