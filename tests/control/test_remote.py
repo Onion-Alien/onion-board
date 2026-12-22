@@ -658,10 +658,11 @@ def test_key_names_wrap_onto_two_lines(qapp):
     long = two_lines("one two three four five six seven", fm, fm.horizontalAdvance("one two"))
     assert long.startswith("one two\n") and long.endswith("…") and long.count("\n") == 1
     assert "\n" not in two_lines("Supercalifragilistic", fm, 20)
-    assert two_lines("🎺🎺🎺 Sad Trom", fm, fm.horizontalAdvance("🎺🎺🎺 Sad") + 1) == "🎺🎺🎺 Sad\nTrom"
+    wide = fm.horizontalAdvance
+    assert two_lines("🎺🎺🎺 Sad Trom", fm, wide("🎺🎺🎺 Sad") + 1) == "🎺🎺🎺 Sad\nTrom"
     # Japanese and Chinese have no spaces: a line may end between two characters
-    assert two_lines("前のカテゴリ", fm, fm.horizontalAdvance("前のカテ") + 1) == "前のカテ\nゴリ"
-    assert two_lines("이전 카테고리", fm, fm.horizontalAdvance("이전 카테") + 1).startswith("이전\n")
+    assert two_lines("前のカテゴリ", fm, wide("前のカテ") + 1) == "前のカテ\nゴリ"
+    assert two_lines("이전 카테고리", fm, wide("이전 카테") + 1).startswith("이전\n")
 
 
 def test_key_image_draws_stop_random_and_the_switches_as_cards_too(qapp, window):

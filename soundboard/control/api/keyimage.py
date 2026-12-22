@@ -175,7 +175,8 @@ def _card(meta: SoundMeta, lit: bool, size: int,
         def _fit_name(self, room: QRectF):
             f, flags, _n = super()._fit_name(room)
             self.shown = two_lines(self.meta.name, QFontMetrics(f), room.toRect().width())
-            self.below = QFontMetrics(f).boundingRect(room.toRect(), flags, self.shown).bottom() - EDGE
+            drawn = QFontMetrics(f).boundingRect(room.toRect(), flags, self.shown)
+            self.below = drawn.bottom() - EDGE
             return f, flags, self.shown
 
         def _footer(self, room: QRectF, name_font):
