@@ -4241,12 +4241,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "在打地鼠 Bun 中赢 Bun 10 次。",
   "Click or press Space to start": "点击或按空格键开始",
   "Dodgeball with Bun": "和 Bun 玩躲避球",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "先砸中 {n} 次者获胜。用鼠标或方向键移动，点击或按空格键投掷。他蓄力时躲不开。",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "先得 {n} 分者获胜。用鼠标或方向键让球棒对准球的高度，球到框里时点击或按空格键挥棒。框外的球就放过去。",
   "Hit 3 home runs in a row off Bun.": "对 Bun 连续打出 3 支全垒打。",
   "Home run with Bun": "和 Bun 比全垒打",
   "Home run!": "全垒打！",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "在跑掉 {m} 只之前打中 {n} 只 Bun。点击它们，或按数字小键盘上对应的数字。千万别打胡萝卜，也别打空。",
   "Whack-a-Bun": "打地鼠 Bun",
   "ball.": "坏球。",
   "chased it!": "追着打！",
@@ -6133,5 +6130,10 @@
   "Limits": "限制",
   "Mods don't wait.": "房管无需等待。",
   "Who can use what": "谁能用什么",
-  "No one": "无人"
+  "No one": "无人",
+  "Base hit!": "安打！",
+  "Double!": "二垒打！",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "先砸中 {n} 次者获胜。用鼠标或方向键移动，点击或按空格键投掷。从球上跑过就能捡起来。他的球刚到你面前时点击，就能接住。扔得太急会被他接住。",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "在累计 {m} 个好球之前拿到 {n} 分。用鼠标或方向键让球棒对准球的高度，圆环收到球上时点击或按空格键挥棒。框外的球就放过去。",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "在跑掉 {m} 只之前打中 {n} 只 Bun。点击它们，或按数字小键盘上对应的数字。戴安全帽的要打两下。千万别打胡萝卜和炸弹，也别打空。"
 }

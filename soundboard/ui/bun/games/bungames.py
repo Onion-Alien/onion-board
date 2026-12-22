@@ -4,19 +4,20 @@ Bun on the left, mouse or keys.
 
 They're meant to be hard: Bun plays well and gets quicker as the points go in, so
 winning takes real play, never luck or clicking everywhere. Each has a way in for a
-good player (Dodgeball: hit him while he winds up, or box him in at an edge; Home
-run: let the ones outside the box go by; Whack-a-Bun: never swing at nothing)."""
+good player (Dodgeball: hit him while he winds up, or catch his throw and send it back;
+Home run: let the ones outside the box go by; Whack-a-Bun: never swing at nothing)."""
 from __future__ import annotations
 
 import math
 import time
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import (QColor, QCursor, QLinearGradient, QPainter, QPainterPath, QPen,
+from PySide6.QtGui import (QColor, QCursor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap,
                            QRadialGradient)
 
+from soundboard.core.community import achievements
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.bun.draw.bunny import INK, W, draw_bunny, sparkle
+from soundboard.ui.bun.draw.bunny import H, INK, W, draw_bunny, sparkle
 from soundboard.i18n import _
 from soundboard.ui.bun.games.bunpong import BALL, BUN_PINK, GO_KEYS, SERVE_PAUSE, Game, _alpha, _mix
 
@@ -29,6 +30,8 @@ MOVE_KEYS = {**{k: (-1, 0) for k in LEFT}, **{k: (1, 0) for k in RIGHT},
 BUN_PAN, YOU_PAN = -0.6, 0.6   # where each side's sounds come from
 CARROT = QColor("#ff9a3c")
 LEAF = QColor("#4cc26a")
+HARD_HAT = QColor("#ffc21f")
+GOLD_FUR = QColor("#ffcf40")
 
 
 def _ink_pen(width: float) -> QPen:
@@ -36,6 +39,11 @@ def _ink_pen(width: float) -> QPen:
     pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     return pen
+
+
+def _shout() -> QColor:
+    """The theme's colour, lifted enough to read as words on the court."""
+    return _mix(QColor(theme.T["accent"]), QColor(theme.T["text_hi"]), 0.4)
 
 
 def _player(p: QPainter, x: float, y: float, rr: float):
@@ -110,23 +118,35 @@ class Dodgeball(_Aimed):
     """Both throw, both dodge. You run about your half of the court (the mouse or the
     arrow keys, only so fast) and throw straight across at Bun (click / Space); he bats
     balls at you, aiming where you're heading. Hit him to score; get hit and the point
-    is his. He dodges what he sees coming, but not while he winds up a throw (the pink
-    ring at his bat), and the top and bottom of the court box him in. From the third
-    point he can send two at once, from the sixth three."""
+    is his. You hold three balls at most: his misses roll about your half, so run over
+    one to pick it up. Click just as his ball reaches you and you catch it: your next
+    throw is a hot one, too quick for him. He dodges what he sees coming, but not while
+    he winds up a throw (the pink ring at his bat). A throw rushed out right after your
+    last (it's drawn grey) he catches, and sends back quicker. From the third point he
+    can send two at once, from the sixth three."""
 
     ach = "dodge"
     YOU_SPEED = 1.2     # how fast you run, court heights a second
     YOU_R = 0.045       # your size (radius), of the court height
     BALL_R = 0.024      # a ball's, too
     THROW = 1.5         # your throws, court widths a second
+    HOT = 1.7           # a hot one (after a catch) is this many times as fast
     RELOAD = 0.45       # seconds between your throws
+    HOLD = 3            # the balls you can hold
+    FLOOR = 4           # the most lying about your half
+    RUSH = 0.85         # a throw this soon after your last is rushed: he catches it
+    CATCH = 0.17        # click this long before his ball gets to you: caught, seconds
+    CALM = 0.3          # ... if it's one good click, not one of a burst: this long apart
+    WHIFF = 0.55        # a click with no ball to throw or catch costs you this long
     HALF = 0.6          # your half starts this far across, of the width
-    BUN_DODGE = 1.15    # how fast he gets out of the way, court heights a second
+    BUN_DODGE = 1.7     # how fast he gets out of the way, court heights a second
     BUN_DRIFT = 0.6     # ... and how fast he moves about otherwise
     KEEP = 0.2          # he keeps at least this far off your line, of the height
-    REACT = 0.17        # seconds before he sees a throw coming
-    MISREAD = (0.1, 0.42)   # now and then (chance) he's this slow to see it
-    WINDUP = (0.38, 0.3)    # his wind-up, seconds: at first, at the end; he's still for it
+    REACT = 0.13        # seconds before he sees a throw coming
+    MISREAD = (0.06, 0.3)   # now and then (chance) he's this slow to see it
+    WINDUP = (0.4, 0.3)     # his wind-up, seconds: at first, at the end; he's still for it
+    COUNTER = 0.26          # ... after catching a rushed one
+    COUNTER_SPEED = 1.3     # and that throw is this many times as fast
     GAP = (1.05, 0.55)      # seconds between his throws: at first, at the end
     SPEED = (0.85, 1.25)    # his throws, court widths a second: at first, at the end
 
@@ -136,7 +156,9 @@ class Dodgeball(_Aimed):
 
     def how(self) -> str:
         return _("First to {n} hits wins. Move with the mouse or the arrow keys, throw "
-                 "with a click or Space. He can't dodge while he winds up.", n=self.win_at)
+                 "with a click or Space. Run over balls to pick them up. Click just as his "
+                 "ball reaches you to catch it. Rush your throws and he catches them.",
+                 n=self.win_at)
 
     def reset(self):
         super().reset()
@@ -146,6 +168,14 @@ class Dodgeball(_Aimed):
         self.bun_y = 0.5                # where his bat is, 0..1 of the height
         self.spot = 0.3                 # where he's heading when nothing's coming
         self.balls: list[dict] = []     # x, y (0..1), vx, vy (px a second), who, age, seen
+        self.floor: list[dict] = []     # x, y (0..1), vx, vy (px a second): to pick up
+        self.held_balls = self.HOLD     # how many you hold
+        self.hot = False                # you caught one: your next throw is a hot one
+        self.counter = False            # he caught one: his next throw is a quick one
+        self.since = 9.0                # seconds since your last throw
+        self.clicked = 9.0              # ... since your last click
+        self.empty = 9.0                # ... since you clicked with nothing to throw
+        self.caught: list | None = None   # x, y (px), age: a catch, yours or his
         self.reload = 0.0               # seconds till you can throw again
         self.act, self.act_t = "idle", 0.0   # Bun: "idle" or "windup", and for how long
         self.next_throw = 1.2           # seconds till his next wind-up
@@ -163,7 +193,7 @@ class Dodgeball(_Aimed):
     def geo(self) -> dict:
         g = super().geo()
         s, h = g["s"], g["h"]
-        g.update({"bun_min": (72 * s + 6) / h, "bun_max": 1 - (g["bh"] - 72 * s + 6) / h,
+        g.update({"bun_min": (72 * s + 14) / h, "bun_max": 1 - (g["bh"] - 72 * s + 6) / h,
                   "r": max(4.0, h * self.BALL_R), "you_r": max(9.0, h * self.YOU_R)})
         return g
 
@@ -187,37 +217,77 @@ class Dodgeball(_Aimed):
     def _area(self, g: dict) -> tuple[float, float, float, float]:
         """Your half: the most left, right, up and down you can be, 0..1."""
         rx, ry = g["you_r"] * 1.4 / g["w"], g["you_r"] * 1.4 / g["h"]   # the ring too
-        return self.HALF + rx, 1 - rx - 12 / g["w"], ry + 12 / g["h"], 1 - ry - 12 / g["h"]
+        back = g["you_r"] * 2.35 / g["w"]                # ... and the balls behind you
+        return self.HALF + rx, 1 - back - 12 / g["w"], ry + 12 / g["h"], 1 - ry - 12 / g["h"]
 
     # ------------------------------------------------------------------ play
     def start(self):
+        first = self.state == "ready"
         self.balls.clear()
-        self.reload = 0.0
+        self.held_balls = max(1, self.held_balls)   # never a point with nothing to throw
+        self.reload = 0.0 if first else 0.35
+        self.since = 9.0
         self.act, self.act_t = "idle", 0.0
-        self.next_throw = self.rng.uniform(0.7, 1.1)
+        self.counter = False
+        # he can be first off the mark: no free throws while he gets up
+        self.next_throw = self.rng.uniform(0.7, 1.1) if first else self.rng.uniform(0.1, 0.6)
         self._go("play")
         self._play("serve")
 
     def throw(self):
-        """Your click / Space: a ball straight across at Bun."""
+        """Your click / Space: catch his ball if it's just about to reach you, or else
+        throw one straight across at him."""
         if self.state == "ready":
             self.start()
             return
-        if self.state != "play" or self.reload > 0:
+        calm, self.clicked = self.clicked >= self.CALM, 0.0
+        if self.state != "play" or self.reload > 0 or (calm and self._catch()):
+            return
+        if self.held_balls <= 0:
+            self.reload, self.empty = self.WHIFF, 0.0
+            self._play("wall", pan=YOU_PAN)
             return
         self.reload = self.RELOAD
+        self.held_balls -= 1
         g = self.geo()
         slow = self.rng.random() < self.MISREAD[0]
+        hot, self.hot = self.hot, False
         self.balls.append({"x": self.you[0] - g["you_r"] / g["w"], "y": self.you[1],
-                           "vx": -self.THROW * g["w"], "vy": 0.0, "who": "you", "age": 0.0,
+                           "vx": -self.THROW * (self.HOT if hot else 1) * g["w"], "vy": 0.0,
+                           "who": "you", "age": 0.0, "hot": hot,
+                           "rushed": self.since < self.RUSH and not hot,
                            "seen": self.MISREAD[1] if slow else self.REACT})
-        self._play("you", pan=YOU_PAN)
+        self.since = 0.0
+        self._play("you", pan=YOU_PAN, heat=1.0 if hot else 0.0, rally=5 if hot else 0)
+
+    def _catch(self) -> bool:
+        """Catch the ball of his that's about to hit you, if there is one."""
+        g = self.geo()
+        w, h, reach = g["w"], g["h"], g["r"] + g["you_r"]
+        for b in self.balls:
+            if b["who"] != "bun":
+                continue
+            dx, dy = self.you[0] * w - b["x"] * w, self.you[1] * h - b["y"] * h
+            speed = math.hypot(b["vx"], b["vy"])
+            along = (dx * b["vx"] + dy * b["vy"]) / speed    # how far on it's nearest you
+            aside = abs(dx * b["vy"] - dy * b["vx"]) / speed   # ... and how near that is
+            if along > 0 and aside <= reach * 1.25 and along - reach <= self.CATCH * speed:
+                self.balls.remove(b)
+                self.held_balls = min(self.HOLD, self.held_balls + 1)
+                self.hot, self.since, self.reload = True, 9.0, 0.12
+                x, y = self.you[0] * w - g["you_r"], self.you[1] * h
+                self.caught = [x, y, 0.0]
+                self._burst(x, y, BALL, 12, 0.8)
+                self._play("milestone", level=1)
+                return True
+        return False
 
     def _bun_throw(self, g: dict):
         """He bats one (or two or three) at where he thinks you'll be."""
         w, h = g["w"], g["h"]
         x0, y0 = (g["bun_x"] + 8) / w, self.bun_y
-        speed = self._lerp(self.SPEED) * w
+        speed = self._lerp(self.SPEED) * w * (self.COUNTER_SPEED if self.counter else 1)
+        self.counter = False
         dx = self.you[0] * w - x0 * w
         t = dx / speed
         lead = self.rng.uniform(0.4, 1.0)   # how much he trusts where you're heading
@@ -245,6 +315,14 @@ class Dodgeball(_Aimed):
         if self.hit_at is not None:
             x, y, age = self.hit_at
             self.hit_at = (x, y, age + dt) if age < 0.5 else None
+        if self.caught is not None:
+            self.caught[2] += dt
+            if self.caught[2] > 0.45:
+                self.caught = None
+        self.since += dt
+        self.clicked += dt
+        self.empty += dt
+        self._floor_step(dt, g)
         if self.state == "point" and self.st >= SERVE_PAUSE:
             self.start()
         if self.state != "play":
@@ -255,7 +333,8 @@ class Dodgeball(_Aimed):
         self.act_t += dt
         if self.act == "idle":
             self.next_throw -= dt
-            if self.next_throw <= 0:
+            # (never with one of yours on its way: a blind throw mustn't find him planted)
+            if self.next_throw <= 0 and not any(b["who"] == "you" for b in self.balls):
                 self.act, self.act_t = "windup", 0.0
                 self.windup = self._lerp(self.WINDUP)
         elif self.act == "windup" and self.act_t >= self.windup:
@@ -270,6 +349,22 @@ class Dodgeball(_Aimed):
             if self._move(dt / n, g):
                 return
         self.balls = [b for b in self.balls if -0.05 < b["x"] < 1.05 and -0.1 < b["y"] < 1.1]
+
+    def _floor_step(self, dt: float, g: dict):
+        """The balls on your floor roll to a stop, and you pick up the ones you run over."""
+        w, h = g["w"], g["h"]
+        left, right, lo, hi = self._area(g)   # where you can get to them
+        reach = g["you_r"] + g["r"] * 1.4
+        for b in list(self.floor):
+            b["x"] = min(right, max(left, b["x"] + b["vx"] * dt / w))
+            b["y"] = min(hi, max(lo, b["y"] + b["vy"] * dt / h))
+            b["vx"] *= max(0.0, 1 - 3 * dt)
+            b["vy"] *= max(0.0, 1 - 3 * dt)
+            near = math.hypot((b["x"] - self.you[0]) * w, (b["y"] - self.you[1]) * h) <= reach
+            if near and self.held_balls < self.HOLD:
+                self.floor.remove(b)
+                self.held_balls += 1
+                self._play("hover", pan=YOU_PAN)
 
     def _steer(self, dt: float, g: dict):
         m = self._mouse()
@@ -297,7 +392,7 @@ class Dodgeball(_Aimed):
         r = g["r"]
         best = None
         for b in self.balls:
-            if b["who"] != "you" or b["age"] < b["seen"]:
+            if b["who"] != "you" or b["age"] < b["seen"] or b["rushed"]:
                 continue
             y = b["y"] * g["h"]
             if box.top() - r - 6 <= y <= box.bottom() + r + 6:
@@ -325,9 +420,7 @@ class Dodgeball(_Aimed):
             else:   # boxed in at an edge: away from it, as far as he can
                 target, speed = (lo if down > hi else hi), self.BUN_DODGE
         else:
-            if self.state != "play":
-                self.spot = 0.5
-            elif abs(self.spot - self.you[1]) < self.KEEP:   # you've lined up on him
+            if abs(self.spot - self.you[1]) < self.KEEP:   # you've lined up on him
                 self.spot = self._new_spot(lo, hi)
             target, speed = self.spot, self.BUN_DRIFT
         target = min(hi, max(lo, target))
@@ -346,13 +439,29 @@ class Dodgeball(_Aimed):
         w, h, r = g["w"], g["h"], g["r"]
         box = self.bun_box(g).adjusted(-r, -r, r, r)
         yx, yy = self.you[0] * w, self.you[1] * h
-        for b in self.balls:
+        for b in list(self.balls):
             b["age"] += dt
             b["x"] += b["vx"] * dt / w
             b["y"] += b["vy"] * dt / h
             x, y = b["x"] * w, b["y"] * h
             if b["who"] == "you" and box.contains(QPointF(x, y)):
-                return self._hit("you", x, y)
+                if not b["rushed"]:
+                    return self._hit("you", x, y)
+                self.balls.remove(b)   # caught: and back it comes, quicker
+                self.caught = [x, y, 0.0]
+                if self.act != "windup":
+                    self.act, self.act_t, self.windup = "windup", 0.0, self.COUNTER
+                self.counter = True
+                self._say(self.fx.choice((_("ha!"), _("too slow!"))), 0.8)
+                self._play("score_pop")
+                continue
+            if b["who"] == "bun" and x >= w - 12 - r:   # off the back wall, onto the floor
+                self.balls.remove(b)
+                if len(self.floor) < self.FLOOR:
+                    self.floor.append({"x": b["x"], "y": b["y"], "vx": -b["vx"] * 0.55,
+                                       "vy": b["vy"] * 0.5})
+                self._play("wall", pan=YOU_PAN)
+                continue
             if b["who"] == "bun" and math.hypot(x - yx, y - yy) <= r + g["you_r"]:
                 return self._hit("bun", x, y)
         return False
@@ -363,6 +472,9 @@ class Dodgeball(_Aimed):
         self._play("bang", pan=YOU_PAN if who == "bun" else BUN_PAN)
         self.balls.clear()
         self.act = "idle"
+        g = self.geo()
+        # up again somewhere else, never back in the middle for a free one
+        self.spot = self._new_spot(g["bun_min"], g["bun_max"])
         if not self._point(who):
             self._go("point")
         return True
@@ -409,8 +521,19 @@ class Dodgeball(_Aimed):
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(_alpha(BUN_PINK, 0.35 + 0.5 * k), 2.5))
             p.drawEllipse(QPointF(cx, cy), rr, rr)
+        for b in self.floor:   # yours to pick up: lying still, with a shadow and a ring
+            x, y = b["x"] * w, b["y"] * h
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(_alpha("black", 0.22))
+            p.drawEllipse(QPointF(x, y + r * 0.95), r * 1.05, r * 0.35)
+            _ball(p, x, y, r * 0.92, acc)
+            k = (self.st * 1.2) % 1.0
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(_alpha(theme.T["text_hi"], 0.6 * (1 - k)), 1.8))
+            p.drawEllipse(QPointF(x, y), r * (1.2 + 0.9 * k), r * (1.2 + 0.9 * k))
         for b in self.balls:
-            col = acc if b["who"] == "you" else BUN_PINK
+            col = (BUN_PINK if b["who"] == "bun" else BALL if b["hot"]
+                   else _mix(acc, QColor("grey"), 0.75) if b["rushed"] else acc)
             x, y = b["x"] * w, b["y"] * h
             p.setPen(Qt.PenStyle.NoPen)
             for i in range(1, 5):   # a short trail behind it
@@ -425,6 +548,13 @@ class Dodgeball(_Aimed):
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(_alpha(BALL, 0.8 * (1 - k)), 3))
             p.drawEllipse(QPointF(x, y), r * (1.5 + 4 * k), r * (1.5 + 4 * k))
+        if self.caught is not None:   # a catch: a ring closing on the ball
+            x, y, age = self.caught
+            k = age / 0.45
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(_alpha(BALL, 0.95 * (1 - k)), 3.5))
+            rr = r * (5 - 3.5 * min(1.0, k * 2))
+            p.drawEllipse(QPointF(x, y), rr, rr)
         self._paint_you(p, g)
         if self.state == "ready":
             self._prompt(p, _("Click or press Space to start"),
@@ -432,11 +562,27 @@ class Dodgeball(_Aimed):
                          h * 0.045)
 
     def _paint_you(self, p: QPainter, g: dict):
-        """You, the ring round you filling up as your next throw gets ready."""
+        """You, the ring round you filling up as your next throw gets ready, and the
+        balls you hold behind you."""
         x, y, rr = self.you[0] * g["w"], self.you[1] * g["h"], g["you_r"]
-        _player(p, x, y, rr)
         acc = QColor(theme.T["accent"])
-        ready = 1 - self.reload / self.RELOAD
+        if self.hot:   # a hot one ready to go
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(_alpha(BALL, 0.3 + 0.12 * math.sin(self.st * 14)))
+            p.drawEllipse(QPointF(x, y), rr * 1.75, rr * 1.75)
+        _player(p, x, y, rr)
+        red = max(0.0, 1 - self.empty / 0.5)   # clicked with none: they flash
+        for i in range(self.HOLD):
+            a = math.radians((i - 1) * 38)
+            at = QPointF(x + math.cos(a) * rr * 1.95, y + math.sin(a) * rr * 1.95)
+            if i < self.held_balls:
+                _ball(p, at.x(), at.y(), rr * 0.3, BALL if self.hot else acc)
+            else:
+                p.setPen(QPen(_mix(QColor(theme.T["text_hi"]), QColor("#ff4d5e"), red,
+                                   0.35 + 0.6 * red), 1.5))
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawEllipse(at, rr * 0.26, rr * 0.26)
+        ready = max(0.0, 1 - self.reload / self.RELOAD)
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(QPen(_alpha(theme.T["text_hi"], 0.15), 3))
         ring = QRectF(x - rr * 1.3, y - rr * 1.3, rr * 2.6, rr * 2.6)
@@ -450,46 +596,70 @@ class Dodgeball(_Aimed):
 # ====================================================================== home run
 class HomeRun(_Aimed):
     """Bun pitches, you bat. Put your bat at the ball's height (the mouse or the arrow
-    keys) and swing (click / Space) just as it reaches the box: on time and on height
-    is a home run, your point. A miss, a strike you let go by, or a swing at one outside
-    the box is a strike, his point. Close but not quite is a foul: nobody's point. He
-    mixes fast ones, slow ones and curves that break late, and throws harder as the
-    game goes on."""
+    keys) and swing (click / Space) as it reaches the box: the ring round the ball closes
+    on it as it gets there. The nearer you are on time and height, the further it goes: a
+    base hit, a double, or a home run that brings everyone home. Hit the top of it and it
+    rolls, get under it and it loops up. Only a really late or early one is a foul. A
+    miss, a strike you let go by, or a swing at one outside the box is a strike: that's
+    his point. He mixes fast ones, slow ones and curves that break late, and throws
+    harder as the game goes on."""
 
     ach = "homerun"
-    HR_TIME = (0.03, 0.02)     # a home run: this close to on time, seconds (at first, end)
-    FOUL_TIME = 0.085          # a foul: this close
-    HR_HEIGHT = 0.035          # a home run: bat this close to the ball, of the court height
-    FOUL_HEIGHT = 0.1          # a foul: this close
-    FLIGHT = (0.78, 0.52)      # a fast one's flight, seconds (at first, at the end)
-    SLOW = 1.5                 # a slow one takes this many times as long
+    faint = 0.45     # small and out of the way: plain to read
+    YOU_GOAL, BUN_GOAL = 10, 5   # your runs, his strikes
+    # how a swing comes out: on time within (seconds), and on height within (of the
+    # court height), best first
+    HITS = (("hr", 0.034, 0.036), ("double", 0.055, 0.058), ("single", 0.088, 0.09),
+            ("foul", 0.12, 0.12))
+    BASES = {"hr": 4, "double": 2, "single": 1}
+    FLIGHT = (1.1, 0.68)       # a fast one's flight, seconds (at first, at the end)
+    SLOW = 1.4                 # a slow one takes this many times as long
     CURVE = 1.15               # a curve this many, and bends this much at most:
-    BEND = (0.1, 0.2)          # of the court height
-    IN_BOX = 0.68              # how many of his pitches are in the box
+    BEND = (0.07, 0.18)        # of the court height (at first, at the end)
+    IN_BOX = 0.72              # how many of his pitches are in the box
     BAT_SPEED = 1.3            # your bat on the keys, court heights a second
     SWING = 0.2                # the swing, seconds
+    GROUND = 0.9               # where a hit ball bounces, of the court height
 
     @staticmethod
     def title() -> str:
         return _("Home run with Bun")
 
     def how(self) -> str:
-        return _("First to {n} wins. Hold your bat at the ball's height with the mouse or "
-                 "the arrow keys, and swing with a click or Space as it reaches the box. "
-                 "Let the ones outside the box go by.", n=self.win_at)
+        return _("Get {n} runs before {m} strikes. Hold your bat at the ball's height with "
+                 "the mouse or the arrow keys, and swing with a click or Space as the ring "
+                 "closes on it. Let the ones outside the box go by.",
+                 n=self.YOU_GOAL, m=self.BUN_GOAL)
+
+    def goal(self, who: str) -> int:
+        return self.YOU_GOAL if who == "you" else self.BUN_GOAL
+
+    def score_text(self, side: str) -> str:
+        return f"{self.score[side]}/{self.goal(side)}"
+
+    def score_boxes(self, w: float, h: float) -> tuple[QRectF, QRectF]:
+        bun = QRectF(18, h * 0.05, h * 0.19, h * 0.11)   # smaller, to fit "5/8" twice
+        return bun, bun.translated(h * 0.29, 0)
+
+    def _count_point(self, who: str):
+        """The achievements count home runs, not runs: see _call."""
 
     def reset(self):
         super().reset()
         self.bat_y = 0.56              # your bat's height, 0..1
         self.pitch: dict = {}          # the pitch in the air ({}: none yet)
         self.swung: float | None = None   # seconds since you swung (None: not yet)
-        self.result = ""               # "hr", "foul", "strike", "ball": what this pitch was
-        self.fly: list[float] | None = None   # x, y, vx, vy (px): the ball after a hit
+        self.result = ""     # "hr", "double", "single", "foul", "strike", "ball": this pitch
+        self.fly: list[float] | None = None   # x, y, vx, vy, gravity (px): a hit ball
+        self.bases = [False] * 3       # who's on first, second and third
+        self.ran = 9.0                 # seconds since anyone ran
+        self.runs = 0                  # the runs this hit brought in
         self.windup = 0.0
         self._stepped = time.monotonic()   # when the last step ran
 
     def _d(self) -> float:
-        return min(1.0, (self.score["you"] + self.score["bun"]) / (2 * self.win_at - 2))
+        return min(1.0, (self.score["you"] + self.score["bun"])
+                   / (self.YOU_GOAL + self.BUN_GOAL - 2))
 
     def _lerp(self, pair: tuple[float, float]) -> float:
         return pair[0] + (pair[1] - pair[0]) * self._d()
@@ -542,7 +712,7 @@ class HomeRun(_Aimed):
             ty = zy + self.rng.choice((-1, 1)) * self.rng.uniform(1.3, 1.9) * zh
         bend = 0.0
         if kind == "curve":
-            bend = self.rng.choice((-1, 1)) * self.rng.uniform(*self.BEND)
+            bend = self.rng.choice((-1, 1)) * self._lerp(self.BEND) * self.rng.uniform(0.7, 1.0)
         self.pitch = {"kind": kind, "T": T, "ty": ty, "bend": bend, "t": 0.0}
         self._go("pitch")
         self._play("serve")
@@ -559,43 +729,63 @@ class HomeRun(_Aimed):
         pt = self.pitch
         # a click lands between two frames: count the time since the last one too, so
         # the timing is as fine as the click, not the frame rate
-        early = pt["t"] + min(0.03, time.monotonic() - self._stepped) - pt["T"]
-        bx, by = self._ball_at(g, pt["T"])   # where it crosses the plate
-        off = abs(by - self.bat_y * g["h"]) / g["h"]
+        late = pt["t"] + min(0.03, time.monotonic() - self._stepped) - pt["T"]
+        _bx, by = self._ball_at(g, pt["T"])   # where it crosses the plate
+        off = by / g["h"] - self.bat_y        # above 0: the ball's under your bat
         if not self.in_box(g, by / g["h"]):
             self._call("strike", _("chased it!"))
-        elif abs(early) <= self._lerp(self.HR_TIME) and off <= self.HR_HEIGHT:
-            self._call("hr")
-        elif abs(early) <= self.FOUL_TIME and off <= self.FOUL_HEIGHT:
-            self._call("foul")
-        else:
-            self._call("strike", _("swing and a miss!"))
+            return
+        for name, on_time, on_height in self.HITS:
+            if abs(late) <= on_time and abs(off) <= on_height:
+                self._call(name, off=off)
+                return
+        self._call("strike", _("swing and a miss!"))
 
-    def _call(self, result: str, say: str = ""):
-        """How this pitch went: a home run (yours), a strike (his), a foul or a ball."""
-        self.result = result
+    def _run(self, n: int) -> int:
+        """Everyone runs `n` bases, you too. The runs that brings in."""
+        on = [i + n for i, there in enumerate(self.bases) if there] + [n - 1]
+        self.bases = [i in on for i in range(3)]
+        self.ran = 0.0
+        return sum(i >= 3 for i in on)
+
+    def _call(self, result: str, say: str = "", off: float = 0.0):
+        """How this pitch went: a hit (`off`: how far the ball was under your bat, of the
+        court height), a foul, a strike (his point) or a ball."""
+        self.result, self.runs = result, 0
         g = self.geo()
+        w, h = g["w"], g["h"]
         x, y = self._ball_at(g, self.pitch["t"])
-        if result == "hr":
-            self.fly = [x, y, -1.5 * g["w"], -1.25 * g["h"]]
-            self._burst(x, y, QColor(theme.T["accent"]), 26, 1.5)
-            self._play("bang", pan=YOU_PAN)
-            self._play("you", rally=4, pan=YOU_PAN, heat=1.0)
-            if not self._point("you", quip=False):
+        if result in self.BASES:
+            hr = result == "hr"
+            achievements.game_point("homerun", "you" if hr else "bun")
+            self.fly = [x, y, *{"hr": (-0.5 * w, -0.85 * h, 0.8 * h),        # up and away
+                                "double": (-0.95 * w, -0.45 * h, 0.7 * h),   # a line drive
+                                "single": (-0.5 * w, 0.5 * h, 1.6 * h) if off >= 0   # rolls
+                                else (-0.42 * w, -0.75 * h, 1.7 * h)}[result]]       # loops
+            self._burst(x, y, QColor(theme.T["accent"]), 26 if hr else 12, 1.5 if hr else 1.0)
+            if hr:
+                self._play("bang", pan=YOU_PAN)
+            self._play("you", rally={"hr": 6, "double": 4, "single": 2}[result], pan=YOU_PAN,
+                       heat=1.0 if hr else 0.4)
+            self.runs = self._run(self.BASES[result])
+            if self.runs and self._point("you", quip=False, n=self.runs):
+                return
+            if hr:
                 self._say(self.fx.choice((_("no way!"), _("that's gone!"), _("my ball!"))))
-                self._go("after")
+            else:
+                self._say(self.fx.choice((_("hey!"), _("lucky!"))), 0.9)
         elif result == "foul":
-            self.fly = [x, y, -0.6 * g["w"], -2.0 * g["h"]]   # up and out, over the plate
+            self.fly = [x, y, -0.25 * w, -1.5 * h, 1.2 * h]   # up and out, over the plate
             self._play("wall", pan=YOU_PAN)
             self._say(_("foul!"), 0.9)
-            self._go("after")
         elif result == "strike":
-            if not self._point("bun", quip=False):
-                self._say(say or _("strike!"))
-                self._go("after")
+            achievements.game_point("homerun", "bun")
+            if self._point("bun", quip=False):
+                return
+            self._say(say or _("strike!"))
         else:
             self._say(_("ball."), 0.8)
-            self._go("after")
+        self._go("after")
 
     def step(self, dt: float):
         super().step(dt)
@@ -607,7 +797,11 @@ class HomeRun(_Aimed):
         if self.fly is not None:
             self.fly[0] += self.fly[2] * dt
             self.fly[1] += self.fly[3] * dt
-            self.fly[3] += 2.2 * g["h"] * dt
+            self.fly[3] += self.fly[4] * dt
+            floor = self.GROUND * g["h"]
+            if self.fly[1] > floor and self.fly[3] > 0 and self.result != "hr":
+                self.fly[1], self.fly[3] = floor, -0.45 * self.fly[3]   # a bounce
+        self.ran += dt
         if self.state == "windup" and self.st >= self.windup:
             self._release(g)
         elif self.state == "pitch":
@@ -622,7 +816,7 @@ class HomeRun(_Aimed):
         elif self.state == "after":
             if self.pitch and self.fly is None:
                 self.pitch["t"] += dt
-            if self.st >= 1.1:
+            if self.st >= (1.35 if self.result == "hr" else 1.1):
                 self.start()
 
     def _steer(self, dt: float, g: dict):
@@ -660,8 +854,8 @@ class HomeRun(_Aimed):
         pose["prop"] = None
         if self.state == "windup":   # the arm going round
             pose["wave"] = math.sin(self.st * 9)
-        elif self.state == "after" and self.result == "hr":
-            pose["sad"], pose["angry"] = 0.6, 0.0
+        elif self.state == "after" and self.result in self.BASES:
+            pose["sad"], pose["angry"] = (0.6, 0.0) if self.result == "hr" else (0.0, 0.8)
         elif self.state == "after" and self.result == "strike":
             pose["smug"] = True
         return pose
@@ -680,6 +874,29 @@ class HomeRun(_Aimed):
         for k in (1 / 3, 2 / 3):
             yy = box.top() + box.height() * k
             p.drawLine(QPointF(box.left(), yy), QPointF(box.right(), yy))
+        self._paint_bases(p, g)
+
+    def _paint_bases(self, p: QPainter, g: dict):
+        """The bases, small at the top: lit where someone's on."""
+        h = g["h"]
+        acc, hi = QColor(theme.T["accent"]), QColor(theme.T["text_hi"])
+        cx, cy, d = (g["x0"] + g["x1"]) / 2, h * 0.14, h * 0.065
+        at = (QPointF(cx + d, cy), QPointF(cx, cy - d), QPointF(cx - d, cy),
+              QPointF(cx, cy + d))   # first, second, third, home
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.setPen(QPen(_alpha(hi, 0.3), 1.5))
+        p.drawPolygon(at)
+        pop = max(0.0, 1 - self.ran / 0.35)
+        for i, pt in enumerate(at):
+            on = self.bases[i] if i < 3 else self.runs > 0 and self.ran < 0.8
+            s = d * (0.34 + (0.14 * pop if on else 0.0))
+            p.save()
+            p.translate(pt)
+            p.rotate(45)
+            p.setPen(_ink_pen(1.4) if on else QPen(_alpha(hi, 0.45), 1.5))
+            p.setBrush(acc if on else QColor(theme.T.get("inset", theme.T["bg"])))
+            p.drawRect(QRectF(-s, -s, 2 * s, 2 * s))
+            p.restore()
 
     def paint_game(self, p: QPainter, g: dict):
         w, h, r = g["w"], g["h"], g["r"]
@@ -697,17 +914,35 @@ class HomeRun(_Aimed):
                 p.setBrush(Qt.BrushStyle.NoBrush)
                 p.drawArc(QRectF(x - rr * 1.4, y - rr * 0.8, rr * 1.4, rr * 1.6), -50 * 16,
                           100 * 16)
+                if self.state == "pitch":   # when to swing: a ring closing on the ball
+                    left = self.pitch["T"] - self.pitch["t"]
+                    now = abs(left) <= self.HITS[1][1]
+                    ring = rr * (1.35 + 3.2 * max(0.0, left / self.pitch["T"]))
+                    p.setPen(QPen(_alpha(theme.T["accent"], 1.0) if now
+                                  else _alpha(theme.T["text_hi"], 0.4), 3.5 if now else 2))
+                    p.drawEllipse(QPointF(x, y), ring, ring)
         if self.fly is not None:
-            _ball(p, self.fly[0], self.fly[1], r, QColor("#f4f1e8"))
+            far = 1 - 0.55 * min(1.0, self.st) if self.result == "hr" else 1.0
+            for i in range(1, 5):   # a trail behind it
+                t = i * 0.018
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(_alpha(theme.T["accent"], 0.3 - i * 0.06))
+                p.drawEllipse(QPointF(self.fly[0] - self.fly[2] * t, self.fly[1] - self.fly[3] * t),
+                              r * far * (1 - i * 0.12), r * far * (1 - i * 0.12))
+            _ball(p, self.fly[0], self.fly[1], r * far, QColor("#f4f1e8"))
         self._paint_bat(p, g)
         if self.state == "ready":
             self._prompt(p, _("Click or press Space to start"),
                          QRectF(g["x0"], h * 0.84, g["x1"] - g["x0"], h * 0.1), h * 0.045)
-        elif self.state == "after" and self.result == "hr":
+        elif self.state == "after" and self.result in self.BASES:
+            text = {"hr": _("Home run!"), "double": _("Double!"),
+                    "single": _("Base hit!")}[self.result]
+            if self.runs:
+                text += f"  +{self.runs}"
             k = min(1.0, self.st / 0.15)
-            self._prompt(p, _("Home run!"), QRectF(g["x0"], h * 0.08, g["x1"] - g["x0"],
-                                                   h * 0.16),
-                         h * (0.06 + 0.03 * k), QColor(theme.T["accent"]))
+            big = 0.03 if self.result == "hr" else 0.0
+            self._prompt(p, text, QRectF(g["x0"], h * 0.22, g["x1"] - g["x0"], h * 0.14),
+                         h * (0.055 + (0.01 + big) * k), _shout())
 
     REST, FOLLOW = 100.0, -70.0   # the bat's angle held ready and after the swing:
     # 0 points it flat at Bun (over the plate), 90 straight up
@@ -767,17 +1002,29 @@ class WhackABun(Game):
     """Little Buns pop up out of nine burrows; whack each one (click it, or its key, laid
     out as on the number pad) before it ducks back down. One that gets away is Bun's
     point, and so is whacking a carrot. Swinging at an empty burrow sticks your mallet
-    for a moment, so clicking everywhere loses. You need 15, he needs 5. They come
-    quicker, two at a time and with more carrots as you go."""
+    for a moment, so clicking everywhere loses. More kinds turn up as you go: a Bun in a
+    hard hat (two whacks), a golden one (quick, worth three, no harm if it gets away), a
+    sneaky one in shades (ducks, and pops up next door), and a bomb (never: it costs you a
+    point and jams your mallet). Every fifth whack in a row is worth one more, but the
+    longer your run, the quicker they come."""
 
     ach = "whack"
-    YOU_GOAL, BUN_GOAL = 20, 5
-    UP_FOR = (1.1, 0.66)      # how long one stays up, seconds: at first, at the end
+    faint = 0.45     # small and out of the way: plain to read
+    YOU_GOAL, BUN_GOAL = 30, 5
+    UP_FOR = (1.1, 0.62)      # how long one stays up, seconds: at first, at the end
     GAP = (0.85, 0.42)        # seconds between them
     TWO = (0.06, 0.3)         # the chance two come at once
-    DECOY = (0.12, 0.28)      # the chance it's a carrot
-    CARROT_UP = 1.25          # a carrot stays up this long
+    DECOY = (0.12, 0.2)       # the chance it's a carrot
+    # the other kinds: from how many points of yours, and the chance of one
+    KINDS = {"hat": (4, 0.16), "gold": (8, 0.07), "sneak": (12, 0.15), "bomb": (17, 0.1)}
+    CARROT_UP = 1.25          # a carrot or a bomb stays up this long
+    HAT_UP = 0.45             # a hard hat stays up this much longer
+    PEEK = 0.4                # a sneaky one ducks after this long
+    GOLD = 3                  # a golden one's points
+    RUN = 5                   # every this many in a row is worth one more
+    FASTER = (0.03, 10)       # each one in a row: this much quicker, up to so many
     STUCK = 0.42              # a swing at nothing sticks the mallet this long
+    JAM = 0.9                 # ... and a bomb this long
     RISE, SINK = 0.09, 0.12   # popping up and ducking down, seconds
 
     @staticmethod
@@ -786,7 +1033,8 @@ class WhackABun(Game):
 
     def how(self) -> str:
         return _("Whack {n} Buns before {m} get away. Click them, or press their number "
-                 "on the number pad. Never the carrots, and don't swing at nothing.",
+                 "on the number pad. Hard hats take two. Never the carrots or the bombs, "
+                 "and don't swing at nothing.",
                  n=self.YOU_GOAL, m=self.BUN_GOAL)
 
     def goal(self, who: str) -> int:
@@ -797,7 +1045,7 @@ class WhackABun(Game):
 
     def score_boxes(self, w: float, h: float) -> tuple[QRectF, QRectF]:
         bun = QRectF(16, h * 0.05, h * 0.19, h * 0.085)   # smaller, to fit "12/20" twice
-        return bun, bun.translated(h * 0.21, 0)
+        return bun, bun.translated(h * 0.26, 0)
 
     def reset(self):
         super().reset()
@@ -806,6 +1054,8 @@ class WhackABun(Game):
         self.stuck = 0.0             # seconds your mallet's stuck for
         self.mallet = QPointF(-100, -100)   # where it is, px
         self.whack_t = 9.0           # seconds since you swung it
+        self.run = 0                 # whacks in a row
+        self.floats: list[list] = []   # x, y (px), age, text: what a whack was worth
 
     def _d(self) -> float:
         return min(1.0, self.score["you"] / (self.YOU_GOAL - 1))
@@ -848,15 +1098,46 @@ class WhackABun(Game):
         self._go("play")
         self._play("serve")
 
+    def _pace(self) -> float:
+        """How long things take on this run of yours, 1 down."""
+        per, most = self.FASTER
+        return 1 - per * min(self.run, most)
+
+    def _kind(self) -> str:
+        """What comes up next."""
+        if self.rng.random() < self._lerp(self.DECOY):
+            return "carrot"
+        dice = self.rng.random()
+        for kind, (since, chance) in self.KINDS.items():
+            if self.score["you"] >= since:
+                if dice < chance:
+                    return kind
+                dice -= chance
+        return "bun"
+
+    def _put(self, i: int, kind: str):
+        up = self._lerp(self.UP_FOR) * self.rng.uniform(0.88, 1.1) * self._pace()
+        if kind in ("carrot", "bomb"):
+            up = self.CARROT_UP
+        elif kind == "hat":
+            up += self.HAT_UP
+        elif kind == "sneak":
+            up = self.PEEK
+        self.holes[i] = {"kind": kind, "t": 0.0, "up": up, "hit": False}
+
     def _pop(self):
         free = [i for i, hl in enumerate(self.holes) if hl is None]
         n = 2 if self.rng.random() < self._lerp(self.TWO) else 1
         for i in self.rng.sample(free, min(n, len(free))):
-            carrot = self.rng.random() < self._lerp(self.DECOY)
-            up = self.CARROT_UP if carrot else self._lerp(self.UP_FOR) * self.rng.uniform(0.85, 1.1)
-            self.holes[i] = {"kind": "carrot" if carrot else "bun", "t": 0.0, "up": up,
-                             "hit": False}
+            self._put(i, self._kind())
         self._play("hover")
+
+    def _next_door(self, i: int) -> int:
+        """A free burrow beside burrow i (or i itself, if there's none)."""
+        r, c = divmod(i, 3)
+        near = [rr * 3 + cc for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1))
+                if 0 <= rr < 3 and 0 <= cc < 3]
+        return self.rng.choice([j for j in near if self.holes[j] is None] or [i])
 
     def whack(self, i: int | None):
         """Your swing at burrow i (None: not at a burrow)."""
@@ -873,23 +1154,49 @@ class WhackABun(Game):
             self.mallet = QPointF(cx, cy - g["cell_h"] * 0.35)
         if i is None or hl is None or hl["hit"] or not self._showing(hl):
             self.stuck = self.STUCK   # nothing there
+            self.run = 0
             self._play("wall")
+            return
+        cx, cy, hw = self.hole(g, i)
+        kind = hl["kind"]
+        if kind == "hat":   # off comes the hat: one more
+            hl["kind"], hl["t"] = "bun", self.RISE
+            hl["up"] = max(0.55, hl["up"] - self.HAT_UP)
+            self._play("bun", pan=(i % 3 - 1) * 0.5)
+            self._burst(cx, cy - hw * 0.8, HARD_HAT, 12, 0.9)
             return
         hl["hit"] = True
         hl["t"] = max(hl["t"], hl["up"])   # down it goes
-        cx, cy, hw = self.hole(g, i)
-        if hl["kind"] == "carrot":
+        if kind == "carrot":
+            self.run = 0
             self._play("early")
             self._burst(cx, cy - hw * 0.3, CARROT, 14)
             self._point("bun", quip=False)
             if self.state != "over":
                 self._say(self.fx.choice((_("my carrot!"), _("hey, that's mine!"))))
+        elif kind == "bomb":
+            self.run, self.stuck, self.shake = 0, self.JAM, 0.28
+            self._play("bang", pan=(i % 3 - 1) * 0.5)
+            self._burst(cx, cy - hw * 0.4, CARROT, 34, 1.8)
+            if self.score["you"]:
+                self.score["you"] -= 1
+                self._float(cx, cy - hw * 0.9, "-1")
+            self._say(self.fx.choice((_("ha!"), _("bonk!"))))
         else:
-            self._play("you", rally=min(8, self.score["you"] // 2), pan=(i % 3 - 1) * 0.5)
-            self._burst(cx, cy - hw * 0.4, QColor(theme.T["accent"]), 16, 1.1)
-            self._point("you", quip=False)
+            self.run += 1
+            n = (self.GOLD if kind == "gold" else 1) + (self.run % self.RUN == 0)
+            self._play("you", rally=min(12, self.run), pan=(i % 3 - 1) * 0.5)
+            if n > 1:
+                self._play("milestone", level=min(4, n))
+            self._burst(cx, cy - hw * 0.4, GOLD_FUR if kind == "gold"
+                        else QColor(theme.T["accent"]), 16 * min(n, 2), 1.1)
+            self._float(cx, cy - hw * 0.9, f"+{n}")
+            self._point("you", quip=False, n=n)
             if self.state != "over" and self.fx.random() < 0.3:
                 self._say(self.fx.choice((_("ow!"), _("hey!"), _("lucky!"))), 0.9)
+
+    def _float(self, x: float, y: float, text: str):
+        self.floats.append([x, max(y, 40.0), 0.0, text])   # never off the top
 
     def _showing(self, hl: dict) -> bool:
         """Up far enough to whack: from a little way out until it's nearly down."""
@@ -899,6 +1206,9 @@ class WhackABun(Game):
         super().step(dt)
         self.whack_t += dt
         self.stuck = max(0.0, self.stuck - dt)
+        for f in self.floats:
+            f[2] += dt
+        self.floats = [f for f in self.floats if f[2] < 0.7]
         if self.state != "play":
             return
         for i, hl in enumerate(self.holes):
@@ -907,14 +1217,18 @@ class WhackABun(Game):
             hl["t"] += dt
             if hl["t"] >= hl["up"] + self.SINK:
                 self.holes[i] = None
-                if hl["kind"] == "bun" and not hl["hit"]:   # got away
+                if hl["kind"] == "sneak" and not hl["hit"]:   # ducked: up it comes next door
+                    self._put(self._next_door(i), "bun")
+                    self._play("hover")
+                elif hl["kind"] in ("bun", "hat") and not hl["hit"]:   # got away
+                    self.run = 0
                     if self._point("bun", quip=False):
                         return
                     self._say(self.fx.choice((_("too slow!"), _("ha!"), _("missed one!"))))
         self.next_pop -= dt
         if self.next_pop <= 0:
             self._pop()
-            self.next_pop = self._lerp(self.GAP) * self.rng.uniform(0.7, 1.3)
+            self.next_pop = self._lerp(self.GAP) * self.rng.uniform(0.7, 1.3) * self._pace()
 
     # ------------------------------------------------------------------ input
     def key(self, k) -> bool:
@@ -954,6 +1268,18 @@ class WhackABun(Game):
         for i in range(9):
             self._paint_hole(p, g, i)
         self._paint_mallet(p, g)
+        for x, y, age, text in self.floats:
+            k = age / 0.7
+            col = QColor("#ff4d5e") if text[0] == "-" else QColor(theme.T["text_hi"])
+            col = GOLD_FUR if text not in ("+1", "-1") and not theme.is_light() else col
+            self._prompt(p, text, QRectF(x - 40, y - 16 - 18 * k, 80, 32),
+                         g["h"] * (0.05 if text[1:] == "1" else 0.075), _alpha(col, 1 - k ** 3))
+        if self.playing and self.run >= 3:   # your run, under the score
+            k = max(0.0, 1 - self.whack_t / 0.25)
+            box = self.score_boxes(g["w"], g["h"])
+            self._prompt(p, f"{self.run}×", QRectF(box[0].left(), g["h"] * 0.215,
+                                                   box[1].right() - box[0].left(), g["h"] * 0.1),
+                         g["h"] * (0.062 + 0.02 * k), _shout())
         if self.state == "ready":
             self._prompt(p, _("Click or press Space to start"),
                          QRectF(g["x0"], g["h"] * 0.02, g["x1"] - g["x0"], g["h"] * 0.09),
@@ -1009,20 +1335,82 @@ class WhackABun(Game):
         if hl["kind"] == "carrot":
             size = hw * 0.55   # its leaves first, then most of it out of the ground
             self._paint_carrot(p, cx, cy + size * 0.2 - size * 1.05 * out, size)
+        elif hl["kind"] == "bomb":
+            if not hl["hit"]:
+                self._paint_bomb(p, cx, cy + hw * 0.46 - hw * 0.66 * out, hw * 0.3)
         else:
             bw = hw * 0.78
             bh = bw * 1.2
             rect = QRectF(cx - bw / 2, cy - bh * 0.78 * out + bh * 0.12, bw, bh)
             dizzy = hl["hit"]
-            draw_bunny(p, rect, None, blink=1.0 if dizzy else 0.0, sad=0.7 if dizzy else 0.0,
+            kind = hl["kind"]
+            look: dict = {"gold": {"kit": {"fur": GOLD_FUR}, "outfit": ("crown",)},
+                          "sneak": {"outfit": ("shades",)},
+                          "hat": {"outfit": ()}}.get(kind, {})
+            # on a picture of his own first: draw_bunny sets clips that would undo ours,
+            # and bits of him showed through the ground
+            room = QRectF(rect.adjusted(-bw * 0.4, -bh * 0.3, bw * 0.4, bh * 0.1).toAlignedRect())
+            dpr = p.device().devicePixelRatioF()
+            layer = QPixmap(math.ceil(room.width() * dpr), math.ceil(room.height() * dpr))
+            layer.setDevicePixelRatio(dpr)
+            layer.fill(Qt.GlobalColor.transparent)
+            lp = QPainter(layer)
+            lp.setRenderHint(QPainter.RenderHint.Antialiasing)
+            lp.translate(-room.topLeft())
+            draw_bunny(lp, rect, None, blink=1.0 if dizzy else 0.0, sad=0.7 if dizzy else 0.0,
                        angry=0.0 if dizzy else 0.5, smug=not dizzy and t > up * 0.6,
-                       ears=30 if dizzy else 0)
+                       ears=30 if dizzy or kind == "hat" else 0, **look)
+            if kind == "hat":
+                self._paint_hat(lp, rect)
+            lp.end()
+            p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            p.drawPixmap(room.topLeft(), layer)
             if dizzy:
                 for k in range(3):
                     a = self.st * 7 + k * math.tau / 3
                     sparkle(p, cx + math.cos(a) * bw * 0.4, rect.top() + bh * 0.2
                             + math.sin(a) * bw * 0.1, 3.5, QColor("#ffcf40"))
         p.restore()
+
+    @staticmethod
+    def _paint_hat(p: QPainter, rect: QRectF):
+        """A yellow hard hat on the Bun drawn in `rect`, his ears out at its sides."""
+        s = min(rect.width() / W, rect.height() / H)
+        p.save()
+        p.translate(rect.center().x() - W * s / 2, rect.center().y() - H * s / 2)
+        p.scale(s, s)
+        dome = QPainterPath()
+        dome.moveTo(23, 49)
+        dome.cubicTo(23, 16, 77, 16, 77, 49)
+        dome.closeSubpath()
+        grad = QLinearGradient(0, 24, 0, 50)
+        grad.setColorAt(0, _mix(HARD_HAT, QColor("white"), 0.45))
+        grad.setColorAt(1, HARD_HAT)
+        p.setPen(_ink_pen(2.6))
+        p.setBrush(grad)
+        p.drawPath(dome)
+        p.drawRoundedRect(QRectF(44, 21, 12, 27), 5, 5)      # its ridge
+        p.drawRoundedRect(QRectF(15, 45, 70, 8), 4, 4)       # its brim
+        p.restore()
+
+    def _paint_bomb(self, p: QPainter, cx: float, cy: float, r: float):
+        """A round bomb, its fuse spitting sparks."""
+        body = QRadialGradient(QPointF(cx - r * 0.35, cy - r * 0.4), r * 1.5)
+        body.setColorAt(0, QColor("#8a86a8"))
+        body.setColorAt(0.5, QColor("#3d3856"))
+        body.setColorAt(1, QColor("#1d1830"))
+        fuse = QPainterPath(QPointF(cx + r * 0.35, cy - r * 0.95))
+        tip = QPointF(cx + r * 0.95, cy - r * 1.55)
+        fuse.quadTo(QPointF(cx + r * 0.4, cy - r * 1.6), tip)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.setPen(QPen(QColor("#c9935a"), max(2.0, r * 0.16), Qt.PenStyle.SolidLine,
+                      Qt.PenCapStyle.RoundCap))
+        p.drawPath(fuse)
+        p.setPen(QPen(QColor("#ff4d5e"), max(1.8, r * 0.12)))   # a red rim: keep off
+        p.setBrush(body)
+        p.drawEllipse(QPointF(cx, cy), r, r)
+        sparkle(p, tip.x(), tip.y(), r * (0.42 + 0.14 * math.sin(self.st * 30)),
+                QColor("#ffcf40"))
 
     @staticmethod
     def _paint_carrot(p: QPainter, cx: float, top: float, size: float):

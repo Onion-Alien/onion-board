@@ -124,6 +124,7 @@ class Game(QWidget):
 
     win_at = WIN_AT
     net = False   # the court's middle line and circle (Pong's)
+    faint = 0.12  # how plain the score is behind the play
     ach = ""      # its name for the achievements that count it ("homerun", "whack")
 
     def __init__(self, rng: random.Random | None = None, parent=None):
@@ -178,10 +179,14 @@ class Game(QWidget):
     def _say(self, text: str, secs: float = 1.2):
         self.say, self.say_until = text, time.monotonic() + secs
 
-    def _point(self, who: str, quip: bool = True) -> bool:
-        """`who` ("you" / "bun") scores. True if that ends the game."""
-        self.score[who] += 1
+    def _count_point(self, who: str):
+        """Tell the achievements about a point."""
         achievements.game_point(self.ach, who)
+
+    def _point(self, who: str, quip: bool = True, n: int = 1) -> bool:
+        """`who` ("you" / "bun") scores `n`. True if that ends the game."""
+        self.score[who] = min(self.goal(who), self.score[who] + n)
+        self._count_point(who)
         self.pop[who] = 0.0
         self.goal_flash = ["bun" if who == "you" else "you", 0.0]
         self.shake = 0.28
@@ -365,7 +370,7 @@ class Game(QWidget):
             k = self.pop[side]
             bump = 1 + 0.35 * max(0.0, 1 - k / 0.35) ** 2
             col = QColor(theme.T["text_hi"])
-            col.setAlphaF(0.12 + 0.5 * max(0.0, 1 - k / 0.6))
+            col.setAlphaF(self.faint + 0.5 * max(0.0, 1 - k / 0.6))
             f.setPixelSize(round(box.height() * 0.86 * bump))
             f.setBold(True)
             p.setFont(f)

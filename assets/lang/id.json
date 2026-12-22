@@ -4241,12 +4241,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Kalahkan Bun di Pukul Bun 10 kali.",
   "Click or press Space to start": "Klik atau tekan Spasi untuk mulai",
   "Dodgeball with Bun": "Dodgeball dengan Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Yang pertama mengenai {n} kali menang. Bergerak dengan mouse atau tombol panah, lempar dengan klik atau Spasi. Dia tidak bisa menghindar saat ancang-ancang.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Yang pertama mencapai {n} menang. Tahan pemukul Anda setinggi bola dengan mouse atau tombol panah, lalu pukul dengan klik atau Spasi saat bola sampai di kotak. Biarkan bola di luar kotak lewat.",
   "Hit 3 home runs in a row off Bun.": "Pukul 3 home run berturut-turut melawan Bun.",
   "Home run with Bun": "Home run dengan Bun",
   "Home run!": "Home run!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Pukul {n} Bun sebelum {m} kabur. Klik mereka, atau tekan nomornya di number pad. Jangan pernah wortelnya, dan jangan memukul tempat kosong.",
   "Whack-a-Bun": "Pukul Bun",
   "ball.": "bola.",
   "chased it!": "dikejar!",
@@ -6133,5 +6130,10 @@
   "Limits": "Batas",
   "Mods don't wait.": "Mod tidak perlu menunggu.",
   "Who can use what": "Siapa boleh pakai apa",
-  "No one": "Tidak seorang pun"
+  "No one": "Tidak seorang pun",
+  "Base hit!": "Pukulan bagus!",
+  "Double!": "Double!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Yang pertama mengenai {n} kali menang. Bergerak dengan mouse atau tombol panah, lempar dengan klik atau Spasi. Lewati bola untuk memungutnya. Klik tepat saat bolanya sampai ke Anda untuk menangkapnya. Kalau lemparan Anda terburu-buru, dia menangkapnya.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Raih {n} run sebelum {m} strike. Tahan pemukul Anda setinggi bola dengan mouse atau tombol panah, lalu pukul dengan klik atau Spasi saat cincin menutup di bola. Biarkan bola di luar kotak lewat.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Pukul {n} Bun sebelum {m} kabur. Klik mereka, atau tekan nomornya di number pad. Yang berhelm butuh dua pukulan. Jangan pernah wortel atau bomnya, dan jangan memukul tempat kosong."
 }

@@ -4315,12 +4315,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Voita Bun Läimi Buniä -pelissä 10 kertaa.",
   "Click or press Space to start": "Aloita klikkaamalla tai painamalla välilyöntiä",
   "Dodgeball with Bun": "Polttopallo Bunin kanssa",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Ensimmäinen {n} osumaan voittaa. Liiku hiirellä tai nuolinäppäimillä, heitä klikkauksella tai välilyönnillä. Hän ei voi väistää ottaessaan vauhtia.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Ensimmäinen {n} pisteeseen voittaa. Pidä mailasi pallon korkeudella hiirellä tai nuolinäppäimillä ja lyö klikkauksella tai välilyönnillä, kun pallo saapuu laatikkoon. Anna laatikon ulkopuolisten mennä.",
   "Hit 3 home runs in a row off Bun.": "Lyö 3 kunnaria peräkkäin Buniä vastaan.",
   "Home run with Bun": "Kunnari Bunin kanssa",
   "Home run!": "Kunnari!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Läimi {n} Buniä ennen kuin {m} pääsee karkuun. Klikkaa niitä tai paina niiden numeroa numeronäppäimistöltä. Ei koskaan porkkanoita, äläkä lyö tyhjää.",
   "Whack-a-Bun": "Läimi Buniä",
   "ball.": "pallo.",
   "chased it!": "jahtasit sitä!",
@@ -6250,5 +6247,10 @@
   "Limits": "Rajat",
   "Mods don't wait.": "Modit eivät odota.",
   "Who can use what": "Kuka saa käyttää mitä",
-  "No one": "Ei kukaan"
+  "No one": "Ei kukaan",
+  "Base hit!": "Osuma!",
+  "Double!": "Kakkoslyönti!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Ensimmäinen {n} osumaan voittaa. Liiku hiirellä tai nuolinäppäimillä, heitä klikkauksella tai välilyönnillä. Poimi palloja juoksemalla niiden yli. Klikkaa juuri kun hänen pallonsa saavuttaa sinut, niin nappaat sen. Hätiköidyt heitot hän nappaa.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Hanki {n} juoksua ennen {m} hutia. Pidä mailasi pallon korkeudella hiirellä tai nuolinäppäimillä ja lyö klikkauksella tai välilyönnillä, kun rengas sulkeutuu pallon ympärille. Anna laatikon ulkopuolisten mennä.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Läimi {n} Buniä ennen kuin {m} pääsee karkuun. Klikkaa niitä tai paina niiden numeroa numeronäppäimistöltä. Kypäräpäät vaativat kaksi iskua. Ei koskaan porkkanoita tai pommeja, äläkä lyö tyhjää."
 }

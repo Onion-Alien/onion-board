@@ -4290,12 +4290,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Schlag Bun 10-mal bei Hau den Bun.",
   "Click or press Space to start": "Klick oder drück die Leertaste zum Starten",
   "Dodgeball with Bun": "Völkerball mit Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Wer zuerst {n}-mal trifft, gewinnt. Beweg dich mit der Maus oder den Pfeiltasten, wirf per Klick oder Leertaste. Beim Ausholen kann er nicht ausweichen.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Wer zuerst {n} hat, gewinnt. Halt deinen Schläger mit der Maus oder den Pfeiltasten auf Ballhöhe und schlag per Klick oder Leertaste, wenn er das Feld erreicht. Lass die außerhalb des Felds vorbei.",
   "Hit 3 home runs in a row off Bun.": "Schlag 3 Homeruns hintereinander gegen Bun.",
   "Home run with Bun": "Homerun mit Bun",
   "Home run!": "Homerun!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Hau {n} Buns, bevor {m} entwischen. Klick sie an oder drück ihre Zahl auf dem Ziffernblock. Nie die Karotten, und schlag nicht ins Leere.",
   "Whack-a-Bun": "Hau den Bun",
   "ball.": "Ball.",
   "chased it!": "hinterhergejagt!",
@@ -6250,5 +6247,10 @@
   "Limits": "Grenzen",
   "Mods don't wait.": "Mods warten nicht.",
   "Who can use what": "Wer darf was",
-  "No one": "Niemand"
+  "No one": "Niemand",
+  "Base hit!": "Treffer!",
+  "Double!": "Double!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Wer zuerst {n}-mal trifft, gewinnt. Beweg dich mit der Maus oder den Pfeiltasten, wirf per Klick oder Leertaste. Lauf über Bälle, um sie aufzuheben. Klick genau dann, wenn sein Ball bei dir ankommt, um ihn zu fangen. Überhastete Würfe fängt er.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Hol {n} Punkte vor {m} Strikes. Halt deinen Schläger mit der Maus oder den Pfeiltasten auf Ballhöhe und schlag per Klick oder Leertaste, wenn sich der Ring um ihn schließt. Lass die außerhalb des Felds vorbei.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Hau {n} Buns, bevor {m} entwischen. Klick sie an oder drück ihre Zahl auf dem Ziffernblock. Schutzhelme brauchen zwei Schläge. Nie die Karotten oder die Bomben, und schlag nicht ins Leere."
 }

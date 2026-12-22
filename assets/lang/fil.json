@@ -4321,12 +4321,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Talunin si Bun sa Hampasin si Bun nang 10 beses.",
   "Click or press Space to start": "Mag-click o pindutin ang Space para magsimula",
   "Dodgeball with Bun": "Dodgeball kasama si Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Panalo ang unang makatama ng {n}. Gumalaw gamit ang mouse o arrow keys, bumato gamit ang click o Space. Hindi siya makakailag habang umaamba.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Panalo ang unang makakuha ng {n}. Itapat ang bat mo sa taas ng bola gamit ang mouse o arrow keys, at pumalo gamit ang click o Space pagdating nito sa kahon. Hayaang lumampas ang mga nasa labas ng kahon.",
   "Hit 3 home runs in a row off Bun.": "Pumalo ng 3 home run nang sunod-sunod kay Bun.",
   "Home run with Bun": "Home run kasama si Bun",
   "Home run!": "Home run!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Hampasin ang {n} Bun bago makatakas ang {m}. I-click sila, o pindutin ang numero nila sa number pad. Huwag ang mga carrot, at huwag pumalo sa wala.",
   "Whack-a-Bun": "Hampasin si Bun",
   "ball.": "ball.",
   "chased it!": "hinabol mo!",
@@ -6250,5 +6247,10 @@
   "Limits": "Mga limit",
   "Mods don't wait.": "Hindi naghihintay ang mods.",
   "Who can use what": "Sino ang puwede sa alin",
-  "No one": "Walang tao"
+  "No one": "Walang tao",
+  "Base hit!": "Base hit!",
+  "Double!": "Double!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Panalo ang unang makatama ng {n}. Gumalaw gamit ang mouse o arrow keys, bumato gamit ang click o Space. Daanan ang mga bola para pulutin. Mag-click pagdating mismo ng bola niya sa iyo para masalo ito. Kapag minadali mo ang bato, sasaluhin niya.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Kumuha ng {n} run bago ang {m} strike. Itapat ang bat mo sa taas ng bola gamit ang mouse o arrow keys, at pumalo gamit ang click o Space pagsara ng singsing dito. Hayaang lumampas ang mga nasa labas ng kahon.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Hampasin ang {n} Bun bago makatakas ang {m}. I-click sila, o pindutin ang numero nila sa number pad. Dalawang hampas ang mga naka-helmet. Huwag ang mga carrot o bomba, at huwag pumalo sa wala."
 }

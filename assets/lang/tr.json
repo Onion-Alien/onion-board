@@ -4315,12 +4315,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Bun'ı Bun'a Vur'da 10 kez yenin.",
   "Click or press Space to start": "Başlamak için tıklayın ya da Boşluk'a basın",
   "Dodgeball with Bun": "Bun ile yakan top",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "{n} isabete ilk ulaşan kazanır. Fareyle ya da ok tuşlarıyla hareket edin, tıklayarak ya da Boşluk ile atın. Atmaya hazırlanırken kaçamaz.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "{n} sayıya ilk ulaşan kazanır. Sopanızı fareyle ya da ok tuşlarıyla topun hizasında tutun ve top kutuya geldiğinde tıklayarak ya da Boşluk ile vurun. Kutunun dışındakileri geçirin.",
   "Hit 3 home runs in a row off Bun.": "Bun'a karşı arka arkaya 3 home run vurun.",
   "Home run with Bun": "Bun ile home run",
   "Home run!": "Home run!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "{m} tanesi kaçmadan {n} Bun'a vurun. Üzerlerine tıklayın ya da sayısal tuş takımında numaralarına basın. Asla havuçlara değil, boşa da vurmayın.",
   "Whack-a-Bun": "Bun'a Vur",
   "ball.": "top.",
   "chased it!": "peşinden gittin!",
@@ -6250,5 +6247,10 @@
   "Limits": "Sınırlar",
   "Mods don't wait.": "Modlar beklemez.",
   "Who can use what": "Kim neyi kullanabilir",
-  "No one": "Hiç kimse"
+  "No one": "Hiç kimse",
+  "Base hit!": "İsabet!",
+  "Double!": "Double!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "{n} isabete ilk ulaşan kazanır. Fareyle ya da ok tuşlarıyla hareket edin, tıklayarak ya da Boşluk ile atın. Topları almak için üzerlerinden geçin. Onun topu size ulaştığı anda tıklayıp yakalayın. Aceleyle atarsanız o yakalar.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "{m} strike olmadan {n} sayı yapın. Sopanızı fareyle ya da ok tuşlarıyla topun hizasında tutun ve halka topun üzerine kapandığında tıklayarak ya da Boşluk ile vurun. Kutunun dışındakileri geçirin.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "{m} tanesi kaçmadan {n} Bun'a vurun. Üzerlerine tıklayın ya da sayısal tuş takımında numaralarına basın. Baretliler iki vuruş ister. Asla havuçlara ya da bombalara değil, boşa da vurmayın."
 }

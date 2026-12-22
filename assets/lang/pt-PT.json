@@ -4289,12 +4289,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Vence o Bun no Acerta no Bun 10 vezes.",
   "Click or press Space to start": "Clica ou carrega em Espaço para começar",
   "Dodgeball with Bun": "Mata com o Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Ganha quem acertar primeiro {n} vezes. Mexe-te com o rato ou com as setas, atira com um clique ou Espaço. Enquanto ganha balanço, ele não consegue desviar-se.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Ganha quem chegar primeiro a {n}. Põe o taco à altura da bola com o rato ou com as setas, e bate com um clique ou Espaço quando ela chegar à caixa. Deixa passar as que vêm fora da caixa.",
   "Hit 3 home runs in a row off Bun.": "Bate 3 home runs seguidos contra o Bun.",
   "Home run with Bun": "Home run com o Bun",
   "Home run!": "Home run!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Acerta em {n} Buns antes que {m} fujam. Clica neles ou carrega no número deles no teclado numérico. Nunca nas cenouras, e não batas no vazio.",
   "Whack-a-Bun": "Acerta no Bun",
   "ball.": "bola.",
   "chased it!": "foste atrás dela!",
@@ -6250,5 +6247,10 @@
   "Limits": "Limites",
   "Mods don't wait.": "Os mods não esperam.",
   "Who can use what": "Quem pode usar o quê",
-  "No one": "Ninguém"
+  "No one": "Ninguém",
+  "Base hit!": "Boa batida!",
+  "Double!": "Dupla!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Ganha quem acertar primeiro {n} vezes. Mexe-te com o rato ou com as setas, atira com um clique ou Espaço. Passa por cima das bolas para as apanhares. Clica mesmo quando a bola dele chegar a ti para a agarrares. Se atirares à pressa, ele agarra-as.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Faz {n} corridas antes de {m} strikes. Põe o taco à altura da bola com o rato ou com as setas, e bate com um clique ou Espaço quando o anel se fechar nela. Deixa passar as que vêm fora da caixa.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Acerta em {n} Buns antes que {m} fujam. Clica neles ou carrega no número deles no teclado numérico. Os de capacete precisam de duas pancadas. Nunca nas cenouras nem nas bombas, e não batas no vazio."
 }

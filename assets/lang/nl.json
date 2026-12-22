@@ -4289,12 +4289,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Versla Bun 10 keer bij Mep de Bun.",
   "Click or press Space to start": "Klik of druk op Spatie om te beginnen",
   "Dodgeball with Bun": "Trefbal met Bun",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "Wie het eerst {n} keer raak gooit, wint. Beweeg met de muis of de pijltjestoetsen, gooi met een klik of Spatie. Terwijl hij uithaalt, kan hij niet ontwijken.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "Wie het eerst {n} heeft, wint. Houd je knuppel op de hoogte van de bal met de muis of de pijltjestoetsen, en sla met een klik of Spatie als hij bij het vak is. Laat de ballen buiten het vak gaan.",
   "Hit 3 home runs in a row off Bun.": "Sla 3 homeruns op rij tegen Bun.",
   "Home run with Bun": "Homerun met Bun",
   "Home run!": "Homerun!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "Mep {n} Buns voordat er {m} ontsnappen. Klik ze aan, of druk op hun cijfer op het numerieke toetsenbord. Nooit de wortels, en sla niet in het niets.",
   "Whack-a-Bun": "Mep de Bun",
   "ball.": "wijd.",
   "chased it!": "erachteraan!",
@@ -6250,5 +6247,10 @@
   "Limits": "Limieten",
   "Mods don't wait.": "Mods wachten niet.",
   "Who can use what": "Wie wat mag",
-  "No one": "Niemand"
+  "No one": "Niemand",
+  "Base hit!": "Honkslag!",
+  "Double!": "Tweehonkslag!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "Wie het eerst {n} keer raak gooit, wint. Beweeg met de muis of de pijltjestoetsen, gooi met een klik of Spatie. Loop over ballen heen om ze op te rapen. Klik precies als zijn bal bij je is om hem te vangen. Gooi je te gehaast, dan vangt hij ze.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "Haal {n} punten vóór {m} strikes. Houd je knuppel op de hoogte van de bal met de muis of de pijltjestoetsen, en sla met een klik of Spatie als de ring zich om de bal sluit. Laat de ballen buiten het vak gaan.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "Mep {n} Buns voordat er {m} ontsnappen. Klik ze aan, of druk op hun cijfer op het numerieke toetsenbord. Helmen hebben twee meppen nodig. Nooit de wortels of de bommen, en sla niet in het niets."
 }

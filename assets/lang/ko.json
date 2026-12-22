@@ -4241,12 +4241,9 @@
   "Beat Bun at Whack-a-Bun 10 times.": "Bun 두더지 잡기에서 Bun을 10번 이기기.",
   "Click or press Space to start": "클릭하거나 Space를 눌러 시작",
   "Dodgeball with Bun": "Bun과 피구",
-  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. He can't dodge while he winds up.": "먼저 {n}번 맞히면 이깁니다. 마우스나 화살표 키로 움직이고, 클릭이나 Space로 던지세요. 던질 준비를 하는 동안에는 피하지 못합니다.",
-  "First to {n} wins. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as it reaches the box. Let the ones outside the box go by.": "{n}점을 먼저 내면 이깁니다. 마우스나 화살표 키로 배트를 공 높이에 맞추고, 공이 박스에 닿을 때 클릭이나 Space로 휘두르세요. 박스 밖으로 오는 공은 그냥 보내세요.",
   "Hit 3 home runs in a row off Bun.": "Bun을 상대로 홈런 3개 연속 치기.",
   "Home run with Bun": "Bun과 홈런 대결",
   "Home run!": "홈런!",
-  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Never the carrots, and don't swing at nothing.": "{m}마리가 도망가기 전에 Bun {n}마리를 때리세요. 클릭하거나 숫자 키패드의 번호를 누르세요. 당근은 절대 안 되고, 빈 곳도 치지 마세요.",
   "Whack-a-Bun": "Bun 두더지 잡기",
   "ball.": "볼.",
   "chased it!": "쫓아갔네!",
@@ -6133,5 +6130,10 @@
   "Limits": "제한",
   "Mods don't wait.": "매니저는 대기 없음.",
   "Who can use what": "누가 무엇을 쓸 수 있나",
-  "No one": "아무도 없음"
+  "No one": "아무도 없음",
+  "Base hit!": "안타!",
+  "Double!": "2루타!",
+  "First to {n} hits wins. Move with the mouse or the arrow keys, throw with a click or Space. Run over balls to pick them up. Click just as his ball reaches you to catch it. Rush your throws and he catches them.": "먼저 {n}번 맞히면 이깁니다. 마우스나 화살표 키로 움직이고, 클릭이나 Space로 던지세요. 공 위를 지나가면 주울 수 있습니다. Bun의 공이 닿는 순간 클릭하면 잡습니다. 서둘러 던지면 Bun이 잡아 버립니다.",
+  "Get {n} runs before {m} strikes. Hold your bat at the ball's height with the mouse or the arrow keys, and swing with a click or Space as the ring closes on it. Let the ones outside the box go by.": "스트라이크 {m}개를 당하기 전에 {n}점을 내세요. 마우스나 화살표 키로 배트를 공 높이에 맞추고, 고리가 공에 겹칠 때 클릭이나 Space로 휘두르세요. 박스 밖으로 오는 공은 그냥 보내세요.",
+  "Whack {n} Buns before {m} get away. Click them, or press their number on the number pad. Hard hats take two. Never the carrots or the bombs, and don't swing at nothing.": "{m}마리가 도망가기 전에 Bun {n}마리를 때리세요. 클릭하거나 숫자 키패드의 번호를 누르세요. 안전모는 두 번 때려야 합니다. 당근과 폭탄은 절대 안 되고, 빈 곳도 치지 마세요."
 }
