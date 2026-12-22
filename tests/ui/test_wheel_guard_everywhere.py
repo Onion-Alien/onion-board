@@ -56,6 +56,7 @@ def test_wheel_never_changes_a_dropdown_or_tab_anywhere(window):  # noqa: F811
     bars = [b for b in window.findChildren(QTabBar) if b.count() > 1]
     assert combos and bars
     for w in combos + bars:
+        w.ensurePolished()   # (as showing it does: one still hidden has no guard yet)
         w.setCurrentIndex(0)
         for dy in (-120, 120):
             QApplication.sendEvent(w, QWheelEvent(

@@ -171,7 +171,7 @@ def test_a_narrow_short_store_card_never_squeezes_its_words(request, qapp, monke
     w.store._problem("Couldn't open the store",
                      "Couldn't reach the sound store. Check your internet and try again.")
     card = w.store.oops
-    for height, bun in ((640, True), (470, False)):
+    for height, bun in ((700, True), (470, False)):   # (its filters take two rows this narrow)
         w.resize(440, height)
         process_events(qapp, lambda: False, 0.3)
         assert w.store.stack.currentWidget() is w.store.oops_page
