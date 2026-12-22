@@ -17,7 +17,8 @@ a newer release settling. "Check now" always offers the newest.
 
 Found as the app starts (and *Install updates by themselves* is ticked, the default),
 a newer version installs itself: behind the loading screen, which shows the download's
-percentage, before the window opens (UpdateControl.update_at_start); if that check
+percentage, before the window opens (UpdateControl.update_at_start). A download too slow
+to wait for carries on behind the window and installs at the next start. If that check
 was too slow, in the window a few seconds later, unless a sound is playing or the
 window is in the tray (then it waits for *Restart to update*).
 Found later, it's only announced, and nothing is downloaded until the user presses
@@ -731,7 +732,7 @@ def cleanup_later() -> None:
     """cleanup() at start, without holding up the window: deleting a big installer
     can wait 10-30 s on a virus scanner. The files are listed now, so an update
     downloaded later in this run is never caught by it."""
-    found = [p for p in _leftovers() if not _resumable(p)]
+    found = [p for p in _leftovers() if not (_resumable(p) or _waiting(p))]
     if found:
         threading.Thread(target=_remove, args=(found,), daemon=True,
                          name="update-cleanup").start()
@@ -741,6 +742,16 @@ def _resumable(p: Path) -> bool:
     """A half download from the last week: the next try carries on from it."""
     try:
         return p.suffix == ".part" and time.time() - p.stat().st_mtime < _PART_MAX_AGE
+    except OSError:
+        return False
+
+
+def _waiting(p: Path) -> bool:
+    """A newer version's installer from the last week that isn't installed yet: it's for
+    the next start, which may not have GitHub's answer in time (never fetched twice)."""
+    try:
+        return (p.suffix == ".exe" and newer(p.stem.removeprefix("OnionBoardSetup-"))
+                and time.time() - p.stat().st_mtime < _PART_MAX_AGE)
     except OSError:
         return False
 

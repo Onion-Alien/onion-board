@@ -6165,5 +6165,6 @@
   "Virtuoso": "Virtuos",
   "Voice Collector": "Stemmesamler",
   "Only after quiet for": "Bare etter stillhet i",
-  "Waiting for quiet": "Venter på stillhet"
+  "Waiting for quiet": "Venter på stillhet",
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Oppdateringen lastes ned sakte, så den fortsetter i bakgrunnen. Den installeres neste gang du åpner Onion Board."
 }

@@ -411,7 +411,7 @@ def test_cleanup_removes_downloaded_installers_only():
 def test_cleanup_later_leaves_an_installer_downloaded_after_it_started(monkeypatch):
     import threading
     updates.UPDATES_DIR.mkdir(parents=True)
-    old = updates.UPDATES_DIR / "OnionBoardSetup-9.0.0.exe"
+    old = updates.UPDATES_DIR / "OnionBoardSetup-1.0.0.exe"
     old.write_bytes(b"x")
     started = []
     monkeypatch.setattr(threading.Thread, "start", lambda self: started.append(self))
@@ -421,6 +421,24 @@ def test_cleanup_later_leaves_an_installer_downloaded_after_it_started(monkeypat
     assert len(started) == 1 and old.exists()   # nothing deleted on the caller's thread
     started[0].run()
     assert not old.exists() and new.exists()
+
+
+def test_cleanup_later_keeps_a_newer_installer_for_the_next_start(monkeypatch):
+    """A slow download's installer waits for the next start: one that opened without
+    GitHub's answer in time used to delete it, and it was all fetched again."""
+    import os
+    import threading
+    import time
+    updates.UPDATES_DIR.mkdir(parents=True)
+    waiting, stale, done = (updates.UPDATES_DIR / f"OnionBoardSetup-{v}.exe"
+                            for v in ("99.0.0", "98.0.0", updates.__version__))
+    for p in (waiting, stale, done):
+        p.write_bytes(b"x")
+    week_ago = time.time() - 8 * 86400
+    os.utime(stale, (week_ago, week_ago))
+    monkeypatch.setattr(threading.Thread, "start", lambda self: self.run())
+    updates.cleanup_later()
+    assert [p.name for p in updates.UPDATES_DIR.iterdir()] == [waiting.name]
 
 
 def test_cleanup_later_with_nothing_to_remove_starts_no_thread(monkeypatch):

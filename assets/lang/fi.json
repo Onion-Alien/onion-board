@@ -6165,5 +6165,6 @@
   "Virtuoso": "Virtuoosi",
   "Voice Collector": "Puheäänten keräilijä",
   "Only after quiet for": "Vasta hiljaisuuden jälkeen",
-  "Waiting for quiet": "Odottaa hiljaisuutta"
+  "Waiting for quiet": "Odottaa hiljaisuutta",
+  "The update is downloading slowly, so it carries on in the background. It installs the next time you open Onion Board.": "Päivitys latautuu hitaasti, joten se jatkuu taustalla. Se asennetaan, kun avaat Onion Boardin seuraavan kerran."
 }
