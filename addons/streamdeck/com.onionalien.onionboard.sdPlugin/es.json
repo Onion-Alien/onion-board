@@ -1,0 +1,97 @@
+{
+  "Name": "Onion Board",
+  "Description": "Control completo de Onion Board con Stream Deck y Stream Deck+: reproduce o pon en cola sonidos con progreso en directo, páginas dinámicas, cambiador de voz y voz de ordenador, efectos en directo, radio, audio de programas, interruptores, y teclas y diales de volumen, velocidad y tono. Necesita Onion Board con Ajustes → Remoto → Control remoto activado.",
+  "com.onionalien.onionboard.play": {
+    "Name": "Reproducir sonido",
+    "Tooltip": "Reproduce, alterna, mantiene, pone en solitario o en cola uno de tus sonidos. Muestra su pad y se ilumina con el progreso mientras suena."
+  },
+  "com.onionalien.onionboard.stop": {
+    "Name": "Parar todos los sonidos",
+    "Tooltip": "Para todos los sonidos que suenan (y, si quieres, vacía la cola). Muestra cuántos suenan."
+  },
+  "com.onionalien.onionboard.random": {
+    "Name": "Sonido al azar",
+    "Tooltip": "Reproduce un sonido al azar: de cualquier categoría, de la que se ve o de la que elijas."
+  },
+  "com.onionalien.onionboard.toggle": {
+    "Name": "Interruptor",
+    "Tooltip": "Alterna En directo / Silenciado, cambiador de voz, mi micro, oír el micro, puerta de micro, atajos, pausa, radio, comandos del chat o alertas del stream.",
+    "States": [
+      {
+        "Name": "Activado"
+      },
+      {
+        "Name": "Desactivado"
+      }
+    ]
+  },
+  "com.onionalien.onionboard.voice": {
+    "Name": "Cambiador de voz",
+    "Tooltip": "Elige una voz concreta o al azar, con duración y apagado opcionales."
+  },
+  "com.onionalien.onionboard.say": {
+    "Name": "Decir (voz de ordenador)",
+    "Tooltip": "Dice un texto fijo, lee el portapapeles, repite la última frase o para la voz."
+  },
+  "com.onionalien.onionboard.control": {
+    "Name": "Control del board",
+    "Tooltip": "Repite el último sonido, guarda la repetición instantánea, cambia de categoría o de modo de sonido, o gestiona la cola."
+  },
+  "com.onionalien.onionboard.fx": {
+    "Name": "Efectos y combos en directo",
+    "Tooltip": "Aplica un preajuste de efectos o uno de tus combos de voz, o restablece velocidad, tono y efectos."
+  },
+  "com.onionalien.onionboard.level": {
+    "Name": "Volumen, velocidad y tono",
+    "Tooltip": "Sube, baja o fija un volumen (sonidos, radio o un programa), la velocidad o el tono. Muestra el nivel en la tecla."
+  },
+  "com.onionalien.onionboard.radio": {
+    "Name": "Radio",
+    "Tooltip": "Pone una emisora favorita o al azar, o marca como favorita la que suena."
+  },
+  "com.onionalien.onionboard.app": {
+    "Name": "Audio de programa",
+    "Tooltip": "Envía o deja de enviar a los demás el sonido de un programa (p. ej. Spotify, Chrome)."
+  },
+  "com.onionalien.onionboard.slot": {
+    "Name": "Hueco de sonido dinámico",
+    "Tooltip": "Se llena solo con un pad de la categoría activa (o elegida) y su página, como en tu Onion Board."
+  },
+  "com.onionalien.onionboard.page": {
+    "Name": "Página dinámica",
+    "Tooltip": "Pasa las páginas de los huecos dinámicos y muestra el número de página."
+  },
+  "com.onionalien.onionboard.dial-volume": {
+    "Name": "Dial de volumen",
+    "Tooltip": "Dial de Stream Deck+ para el volumen de los sonidos, la radio o un programa. Pulsa para silenciar, toca la pantalla para restablecer.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Ajustar el volumen",
+        "Push": "Silenciar / activar",
+        "Touch": "Volver al 100 %"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-fx": {
+    "Name": "Dial de velocidad / tono / efectos",
+    "Tooltip": "Dial de Stream Deck+ para velocidad, tono, graves, agudos, apagado, reverberación, eco o crujido. Pulsa o toca para restablecer.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Ajustar el valor",
+        "Push": "Restablecer",
+        "Touch": "Restablecer"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-browse": {
+    "Name": "Dial de selección",
+    "Tooltip": "Dial de Stream Deck+ para recorrer voces, categorías o emisoras favoritas. Pulsa para activar.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Recorrer",
+        "Push": "Activar / desactivar",
+        "Touch": "Activar / desactivar"
+      }
+    }
+  }
+}

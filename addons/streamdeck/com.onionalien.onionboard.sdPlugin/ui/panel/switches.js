@@ -6,8 +6,8 @@ PANELS.push({
     const sel = $("what");
     const now = settings.what || "live";
     sel.replaceChildren();
-    for (const [k, label] of Object.entries(state.toggles)) sel.append(option(k, label, k === now));
+    for (const [k, label] of Object.entries(state.toggles)) sel.append(option(k, t(label), k === now));
   },
 });
 
-saves("what", (t) => ({ what: t.value }));
+saves("what", (el) => ({ what: el.value }));

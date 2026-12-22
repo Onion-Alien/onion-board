@@ -29,13 +29,13 @@ async function press(p, context, settings) {
 function look(p, settings) {
   const kind = settings.kind || "last";
   const ok = p.problem === null;
-  if (kind === "replay") return p.controlLook("replay", false, "Instant replay");
+  if (kind === "replay") return p.controlLook("replay", false, p.t("Instant replay"));
   if (kind === "category") {
     const target = settings.category ?? "next";
-    if (target === "next") return p.controlLook("category", false, "Next category");
-    if (target === "prev") return p.controlLook("category", false, "Prev category");
+    if (target === "next") return p.controlLook("category", false, p.t("Next category"));
+    if (target === "prev") return p.controlLook("category", false, p.t("Previous category"));
     const active = ok && (p.status?.category || "") === target;
-    return p.controlLook("category", active, target || "All sounds");
+    return p.controlLook("category", active, target || p.t("All sounds"));
   }
   if (kind === "mode") {
     const m = settings.mode || "game";
@@ -44,14 +44,14 @@ function look(p, settings) {
     return p.controlLook("mode", active, found?.label || m);
   }
   if (kind === "queue_cat") {
-    const label = settings.category ? `Queue ${settings.category}` : "Queue category";
-    return p.controlLook("queue", false, label, settings.shuffle ? "Shuffle" : "");
+    const label = settings.category ? p.t("Queue {name}", { name: settings.category }) : p.t("Queue category");
+    return p.controlLook("queue", false, label, settings.shuffle ? p.t("Shuffle") : "");
   }
   if (kind === "queue_clear") {
     const n = p.status?.queue?.length || 0;
-    return p.controlLook("queue", n > 0, "Clear queue", n > 0 ? `${n} queued` : "");
+    return p.controlLook("queue", n > 0, p.t("Clear queue"), n > 0 ? p.t("{n} queued", { n }) : "");
   }
-  return p.controlLook("last", false, "Play last");
+  return p.controlLook("last", false, p.t("Play last"));
 }
 
 export default [

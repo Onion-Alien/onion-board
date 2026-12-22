@@ -30,8 +30,10 @@ export default [
       const what = which(settings);
       const spec = TOGGLES[what];
       const on = spec.read(p.status);
-      const image = await p.controlCard(what, on, spec.cardLabel || "");
-      return { state: on ? 0 : 1, image, title: image ? "" : spec[on ? "on" : "off"] };
+      const image = await p.controlCard(what, on, spec.cardLabel ? p.t(spec.cardLabel) : "");
+      // without a card: "Muted", or the switch's name with On / Off under it
+      const word = p.t(spec[on ? "on" : "off"] || (on ? "On" : "Off"));
+      return { state: on ? 0 : 1, image, title: image ? "" : (spec.name ? `${p.t(spec.name)}\n${word}` : word) };
     },
   },
 ];

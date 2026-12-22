@@ -1,45 +1,46 @@
-// The levels a dial turns: the volumes, the live speed, pitch and effects. Turns come
+// The levels a dial or a key turns: the volumes, the live speed, pitch and effects. Turns come
 // faster than Onion Board answers, so they add up here, and one request at a time sends
 // the newest level.
 import { NOTHING, clamp } from "./common.js";
 import { FX_KNOBS } from "./onionboard.js";
 import { findApp, rememberApp } from "./features/apps.js";
 
-// a dial's turn says so: the app counts it for its Dial It In achievement (nothing else)
+// a dial's turn says so: the app counts it for its Dial It In achievement (nothing else).
+// A key passes null.
 const DIAL = "dial";
 const num = (v) => (v === undefined || v === null ? null : Number(v));
 
 // A level: `get` reads it (null: not known yet), `set` sends it. Turning up ends at `hi`,
 // but a level that's higher already stays; `max` is the most Onion Board takes.
-export function volumeLevel(settings) {
+export function volumeLevel(settings, from = DIAL) {
   const target = settings.target || "sounds";
   const range = { lo: 0, hi: 200, max: 1000 };
   if (target === "radio") {
     return { ...range, id: "radio", get: (p) => num(p.status?.radio?.volume),
-             set: (p, value) => p.board.call("radio_volume", { set: value, from: DIAL }) };
+             set: (p, value) => p.board.call("radio_volume", { set: value, from }) };
   }
   if (target === "app") {
     return { ...range, id: `app|${settings.app || ""}`,
              get: (p) => num(findApp(p, settings.app)?.volume),
              set: async (p, value) => {
-               const res = await p.board.call("app", { name: settings.app, volume: value, from: DIAL });
+               const res = await p.board.call("app", { name: settings.app, volume: value, from });
                if (res.ok) rememberApp(p, res.body);
                return res;
              } };
   }
   return { ...range, id: "sounds", get: (p) => num(p.status?.volume),
-           set: (p, value) => p.board.call("volume", { set: value, from: DIAL }) };
+           set: (p, value) => p.board.call("volume", { set: value, from }) };
 }
 
-export function fxLevel(param) {
+export function fxLevel(param, from = DIAL) {
   const { lo, hi, def } = FX_KNOBS[param];
   const range = { lo, hi, max: hi, id: `fx|${param}` };
   if (param === "speed" || param === "pitch") {
     return { ...range, get: (p) => num(p.status?.[param]),
-             set: (p, value) => p.board.call(param, { set: value, from: DIAL }) };
+             set: (p, value) => p.board.call(param, { set: value, from }) };
   }
   return { ...range, get: (p) => (p.status ? Number(p.status.effects?.[param] ?? def) : null),
-           set: (p, value) => p.board.call("effects", { [param]: value, from: DIAL }) };
+           set: (p, value) => p.board.call("effects", { [param]: value, from }) };
 }
 
 // the level now: where it's being turned to, or what Onion Board last said (null: unknown)

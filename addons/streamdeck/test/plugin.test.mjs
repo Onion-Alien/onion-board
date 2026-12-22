@@ -1,18 +1,19 @@
 // Run: node --test addons/streamdeck/test/   (Node 24, like Stream Deck's own)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync, utimesSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, readFileSync, readdirSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OnionBoard, keyTitle, readConnection, soundImage, configPath } from
+import { FX_KNOBS, OnionBoard, PROBLEMS, TOGGLES, keyTitle, readConnection, soundImage, configPath } from
   "../com.onionalien.onionboard.sdPlugin/bin/onionboard.js";
 import {
-  Plugin, PLAY, STOP, RANDOM, TOGGLE, VOICE, SAY, CONTROL, FX, RADIO, APP,
+  Plugin, PLAY, STOP, RANDOM, TOGGLE, VOICE, SAY, CONTROL, FX, LEVEL, RADIO, APP,
   SLOT, PAGE, DIAL_VOLUME, DIAL_FX, DIAL_BROWSE,
   FAST_POLL_MS, POLL_MS, IDLE_POLL_MS,
 } from "../com.onionalien.onionboard.sdPlugin/bin/actions.js";
 
 const TOKEN = "k".repeat(32);
+const ROOT = new URL("../com.onionalien.onionboard.sdPlugin/", import.meta.url);
 
 function tempConfig(cfg) {
   const dir = mkdtempSync(join(tmpdir(), "ob-sd-"));
@@ -56,6 +57,7 @@ function fakeApp(state = {}) {
         volume: s.volume, speed: s.speed, pitch: s.pitch, keep_pitch: s.keep_pitch,
         effects: s.effects, preset: s.preset, simple: s.simple, mode: s.mode,
         queue: s.queue, radio: s.radio, ...(s.keys ? { keys: s.keys } : {}),
+        ...(s.language ? { language: s.language } : {}),
       });
     }
     if (action === "sounds") return reply(200, s.sounds);
@@ -291,12 +293,12 @@ test("Stop, Random and a switch do what they say", async () => {
     await plugin.handle(appear(TOGGLE, "t", { what: "voice" }));
     await plugin.tick();
     assert.deepEqual(of(sent, "setState", "t").at(-1).payload, { state: 1 });   // off
-    assert.equal(of(sent, "setTitle", "t").at(-1).payload.title, "Voice\noff");
+    assert.equal(of(sent, "setTitle", "t").at(-1).payload.title, "Voice\nOff");
     await plugin.handle({ event: "keyDown", action: TOGGLE, context: "t",
                           payload: { settings: { what: "voice" } } });
     assert.equal(app.voice, true);
     assert.deepEqual(of(sent, "setState", "t").at(-1).payload, { state: 0 });
-    assert.equal(of(sent, "setTitle", "t").at(-1).payload.title, "Voice\non");
+    assert.equal(of(sent, "setTitle", "t").at(-1).payload.title, "Voice\nOn");
 
     // changed in the app (or by its own hotkey): the key follows
     app.hotkeys = false;
@@ -383,22 +385,21 @@ test("names wrap to fit a key", () => {
 });
 
 test("the manifest's pictures, layouts and files exist", () => {
-  const root = new URL("../com.onionalien.onionboard.sdPlugin/", import.meta.url);
-  const m = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"));
+  const m = JSON.parse(readFileSync(new URL("manifest.json", ROOT), "utf8"));
   const exists = (p, exts) => exts.some((e) => {
-    try { readFileSync(new URL(p + e, root)); return true; } catch { return false; }
+    try { readFileSync(new URL(p + e, ROOT)); return true; } catch { return false; }
   });
   const pics = [m.Icon, m.CategoryIcon, ...m.Actions.flatMap((a) => [a.Icon, ...a.States.map((s) => s.Image)])];
   for (const p of pics) assert.ok(exists(p, [".svg", ".png"]), p);
   for (const a of m.Actions) {
     if (a.Encoder?.layout) {
-      const layout = JSON.parse(readFileSync(new URL(a.Encoder.layout, root), "utf8"));
+      const layout = JSON.parse(readFileSync(new URL(a.Encoder.layout, ROOT), "utf8"));
       assert.ok(Array.isArray(layout.items) && layout.items.length > 0, a.Encoder.layout);
     }
   }
   assert.ok(exists(m.CodePath, [""]) && exists(m.PropertyInspectorPath, [""]));
   assert.deepEqual(m.Actions.map((a) => a.UUID), [
-    PLAY, STOP, RANDOM, TOGGLE, VOICE, SAY, CONTROL, FX, RADIO, APP,
+    PLAY, STOP, RANDOM, TOGGLE, VOICE, SAY, CONTROL, FX, LEVEL, RADIO, APP,
     SLOT, PAGE, DIAL_VOLUME, DIAL_FX, DIAL_BROWSE,
   ]);
 });
@@ -463,7 +464,7 @@ test("Stop, Random and switch keys are cards Onion Board draws, kept until the t
     await plugin.tick();
     assert.deepEqual(of(sent, "setImage", "s").at(-1).payload, { target: 0 });
     assert.deepEqual(of(sent, "setImage", "v").at(-1).payload, { target: 0 });
-    assert.equal(of(sent, "setTitle", "v").at(-1).payload.title, "Voice\noff");
+    assert.equal(of(sent, "setTitle", "v").at(-1).payload.title, "Voice\nOff");
   } finally {
     conf.done();
   }
@@ -890,5 +891,161 @@ test("Solo still stops the others in an older Onion Board without stop_sounds", 
     assert.deepEqual(app.playing, ["s1"]);
   } finally {
     conf.done();
+  }
+});
+
+test("a volume, speed or pitch key goes up, down or to a level, and shows where it is", async () => {
+  const app = fakeApp({ volume: 95, speed: 1, pitch: 11 });
+  const { plugin, sent, conf } = setup(undefined, app);
+  const press = (settings) => plugin.handle(down(LEVEL, "k", settings));
+  try {
+    const up = { what: "sounds", press: "up", step: 10 };
+    await plugin.handle(appear(LEVEL, "k", up));
+    await plugin.tick();
+    assert.equal(of(sent, "setTitle", "k").at(-1).payload.title, "Sounds\n95%");
+    await press(up);
+    assert.equal(app.volume, 105);
+    assert.equal(of(sent, "setTitle", "k").at(-1).payload.title, "Sounds\n105%");
+    await press({ ...up, press: "down", step: 50 });
+    assert.equal(app.volume, 55);
+    await press({ ...up, press: "set", value: 30 });
+    assert.equal(app.volume, 30);
+    await press({ ...up, press: "set", value: 400 });   // as the app's own box takes
+    assert.equal(app.volume, 400);
+    await press(up);                                     // up never pulls it down
+    assert.equal(app.volume, 400);
+    await press({ ...up, press: "set", value: 0 });
+    await press({ ...up, press: "down" });
+    assert.equal(app.volume, 0);
+
+    await press({ what: "radio", press: "down", step: 25 });
+    assert.equal(app.radio.volume, 75);
+    await press({ what: "app", app: "Spotify.exe", press: "up", step: 5 });
+    assert.equal(app.apps[0].volume, 85);
+    await press({ what: "speed", press: "up", step: 0.25 });
+    assert.equal(app.speed, 1.25);
+    await press({ what: "speed", press: "set", value: 0.5 });
+    assert.equal(app.speed, 0.5);
+    await press({ what: "pitch", press: "up", step: 5 });
+    assert.equal(app.pitch, 12);
+    await press({ what: "pitch", press: "set", value: -3 });
+    assert.equal(app.pitch, -3);
+    assert.equal(of(sent, "showAlert", "k").length, 0);
+
+    // no program picked: a "!" and nothing sent
+    const n = ran(app, "app").length;
+    await press({ what: "app", press: "up" });
+    assert.equal(ran(app, "app").length, n);
+    assert.equal(of(sent, "showAlert", "k").length, 1);
+  } finally {
+    conf.done();
+  }
+});
+
+test("quick presses of a level key all count, and a set key is lit while it's there", async () => {
+  const app = slowApp({ keys: "t1", volume: 50 });
+  const { plugin, sent, conf } = setup(undefined, app);
+  try {
+    const up = { what: "sounds", press: "up", step: 10 };
+    const set = { what: "sounds", press: "set", value: 80 };
+    await plugin.handle(appear(LEVEL, "u", up));
+    await plugin.handle(appear(LEVEL, "s", set));
+    await plugin.tick();
+    assert.match(of(sent, "setImage", "s").at(-1).payload.image, /volume_set-t1-0$/);
+    await Promise.all([1, 2, 3].map(() => plugin.handle(down(LEVEL, "u", up))));
+    assert.equal(app.volume, 80);
+    await plugin.tick();
+    assert.match(of(sent, "setImage", "s").at(-1).payload.image, /volume_set-t1-1$/);
+    assert.match(of(sent, "setImage", "u").at(-1).payload.image, /volume_up-t1-0$/);
+    const asked = app.calls.filter((c) => c[1].control === "volume_set").at(-1)[1];
+    assert.equal(asked.label, "Sounds 80%");
+    assert.equal(asked.sub, "80%");
+  } finally {
+    conf.done();
+  }
+});
+
+test("keys and dials speak Onion Board's language, English when it's unknown", async () => {
+  const app = fakeApp({ keys: "t1" });
+  const { plugin, sent, conf } = setup(undefined, app);
+  const labels = () => app.calls.filter((c) => c[0] === "key_image").map((c) => c[1].label);
+  const de = JSON.parse(readFileSync(new URL("bin/lang/de.json", ROOT), "utf8"));
+  try {
+    await plugin.handle(appear(LEVEL, "k", { what: "speed", press: "up" }));
+    await plugin.handle(appear(DIAL_VOLUME, "d", { target: "sounds" }));
+    await plugin.tick();                       // an older Onion Board doesn't say
+    assert.equal(labels().at(-1), "Speed");
+    app.language = "de";                       // changed while Stream Deck runs
+    app.keys = "t2";
+    await plugin.tick();
+    assert.equal(labels().at(-1), de.Speed);
+    assert.notEqual(de.Speed, "Speed");
+    assert.equal(of(sent, "setFeedback", "d").at(-1).payload.title, de["Sounds volume"] ?? de.Sounds);
+    app.language = "../../manifest";           // never a path
+    app.keys = "t3";
+    await plugin.tick();
+    assert.equal(labels().at(-1), "Speed");
+  } finally {
+    conf.done();
+  }
+});
+
+// ---- the translation files: nothing missing, nothing left over
+
+const json = (path) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
+const names = (path) => readdirSync(new URL(path, ROOT)).map((f) => f.split(".")[0]).sort();
+const STREAM_DECK = ["de", "es", "fr", "ja", "ko", "zh_CN", "zh_TW"];   // its languages, besides English
+const slots = (text) => (text.match(/\{\w+\}/g) || []).sort();
+
+function sameTexts(got, want, where) {
+  assert.deepEqual(Object.keys(got).sort(), [...want].sort(), where);
+  for (const [en, said] of Object.entries(got)) {
+    assert.ok(said.trim(), `${where}: ${en}`);
+    assert.deepEqual(slots(said), slots(en), `${where}: ${en}`);
+  }
+}
+
+test("the key words are there in every language Onion Board has", () => {
+  const app = readdirSync(new URL("../../../assets/lang/", ROOT))
+    .filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+  assert.deepEqual(names("bin/lang/"), app);
+  const src = [...readdirSync(new URL("bin/features/", ROOT)).map((f) => `bin/features/${f}`), "bin/actions.js"]
+    .map((f) => readFileSync(new URL(f, ROOT), "utf8")).join("\n");
+  const de = json("bin/lang/de.json");
+  for (const [, text] of src.matchAll(/\.t\("([^"]+)"/g)) assert.ok(Object.hasOwn(de, text), text);
+  for (const code of app) sameTexts(json(`bin/lang/${code}.json`), Object.keys(de), code);
+});
+
+test("the settings panel's texts are there in every language Stream Deck has", () => {
+  assert.deepEqual(names("ui/lang/"), STREAM_DECK);
+  const words = (code) => new Function(
+    `let WORDS; ${readFileSync(new URL(`ui/lang/${code}.js`, ROOT), "utf8")}; return WORDS;`)();
+  const html = readFileSync(new URL("ui/inspector.html", ROOT), "utf8")
+    .replace(/<!--[^]*?-->/g, "").replace(/<head>[^]*?<\/head>/, "").replace(/<script[^]*?<\/script>/g, "");
+  const shown = [
+    ...[...html.matchAll(/>([^<]+)</g)].map((m) => m[1].replace(/\s+/g, " ").trim().replaceAll("&amp;", "&")),
+    ...[...html.matchAll(/(?:placeholder|title|aria-label)="([^"]+)"/g)].map((m) => m[1]),
+    ...readdirSync(new URL("ui/panel/", ROOT)).flatMap((f) =>
+      [...readFileSync(new URL(`ui/panel/${f}`, ROOT), "utf8").matchAll(/\bt\("([^"]+)"/g)].map((m) => m[1])),
+    ...Object.values(PROBLEMS), ...Object.values(TOGGLES).map((x) => x.label),
+    ...Object.values(FX_KNOBS).map((x) => x.label),
+  ].filter((x) => /[A-Za-z]{2}/.test(x));
+  const de = words("de");
+  for (const text of shown) assert.ok(Object.hasOwn(de, text) || ["Onion Board", "MIDI"].includes(text), text);
+  for (const code of STREAM_DECK) sameTexts(words(code), Object.keys(de), code);
+});
+
+test("every action's name and tooltip is there in every language Stream Deck has", () => {
+  const m = json("manifest.json");
+  for (const code of STREAM_DECK) {
+    const l = json(`${code}.json`);
+    assert.deepEqual(Object.keys(l), ["Name", "Description", ...m.Actions.map((a) => a.UUID)], code);
+    for (const a of m.Actions) {
+      const said = l[a.UUID];
+      assert.ok(said.Name && said.Tooltip, `${code} ${a.Name}`);
+      if (a.States.length > 1) assert.equal(said.States.filter((x) => x.Name).length, a.States.length);
+      assert.deepEqual(Object.keys(said.Encoder?.TriggerDescription ?? {}),
+                       Object.keys(a.Encoder?.TriggerDescription ?? {}), `${code} ${a.Name}`);
+    }
   }
 });

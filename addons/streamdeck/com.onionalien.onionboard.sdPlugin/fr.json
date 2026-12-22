@@ -1,0 +1,97 @@
+{
+  "Name": "Onion Board",
+  "Description": "Contrôle complet d'Onion Board avec Stream Deck et Stream Deck+ : joue ou mets en file des sons avec leur progression, pages dynamiques, changeur de voix et voix d'ordinateur, effets en direct, radio, son des programmes, interrupteurs, touches et molettes de volume, vitesse et hauteur. Il faut activer Paramètres → Télécommande → Télécommande dans Onion Board.",
+  "com.onionalien.onionboard.play": {
+    "Name": "Jouer un son",
+    "Tooltip": "Joue, bascule, maintient, isole ou met en file un de tes sons. Affiche son pad et s'allume avec la progression pendant la lecture."
+  },
+  "com.onionalien.onionboard.stop": {
+    "Name": "Arrêter tous les sons",
+    "Tooltip": "Arrête tous les sons en cours (et vide la file si tu veux). Affiche combien jouent."
+  },
+  "com.onionalien.onionboard.random": {
+    "Name": "Son au hasard",
+    "Tooltip": "Joue un son au hasard : de toutes les catégories, de celle affichée ou d'une que tu choisis."
+  },
+  "com.onionalien.onionboard.toggle": {
+    "Name": "Interrupteur",
+    "Tooltip": "Bascule En direct / Muet, changeur de voix, micro, écoute du micro, porte de micro, raccourcis, pause, radio, commandes du chat ou alertes de stream.",
+    "States": [
+      {
+        "Name": "Activé"
+      },
+      {
+        "Name": "Désactivé"
+      }
+    ]
+  },
+  "com.onionalien.onionboard.voice": {
+    "Name": "Changeur de voix",
+    "Tooltip": "Choisit une voix précise ou au hasard, avec durée et arrêt en option."
+  },
+  "com.onionalien.onionboard.say": {
+    "Name": "Dire (voix d'ordinateur)",
+    "Tooltip": "Dit un texte prévu, lit le presse-papiers, répète la dernière phrase ou arrête la voix."
+  },
+  "com.onionalien.onionboard.control": {
+    "Name": "Contrôle du board",
+    "Tooltip": "Rejoue le dernier son, enregistre la rediffusion, change de catégorie ou de mode, ou gère la file d'attente."
+  },
+  "com.onionalien.onionboard.fx": {
+    "Name": "Effets et combos en direct",
+    "Tooltip": "Applique un préréglage d'effets ou un de tes combos vocaux, ou réinitialise vitesse, hauteur et effets."
+  },
+  "com.onionalien.onionboard.level": {
+    "Name": "Volume, vitesse et hauteur",
+    "Tooltip": "Augmente, baisse ou règle un volume (sons, radio ou un programme), la vitesse ou la hauteur. Affiche le niveau sur la touche."
+  },
+  "com.onionalien.onionboard.radio": {
+    "Name": "Radio",
+    "Tooltip": "Joue une station préférée ou au hasard, ou ajoute aux favoris celle en cours."
+  },
+  "com.onionalien.onionboard.app": {
+    "Name": "Son d'un programme",
+    "Tooltip": "Envoie ou non aux autres le son d'un programme (Spotify, Chrome…)."
+  },
+  "com.onionalien.onionboard.slot": {
+    "Name": "Case de son dynamique",
+    "Tooltip": "Se remplit tout seul avec un pad de la catégorie active (ou choisie) et de la page, comme dans Onion Board."
+  },
+  "com.onionalien.onionboard.page": {
+    "Name": "Page dynamique",
+    "Tooltip": "Fait défiler les pages des cases dynamiques et affiche le numéro de page."
+  },
+  "com.onionalien.onionboard.dial-volume": {
+    "Name": "Molette de volume",
+    "Tooltip": "Molette Stream Deck+ pour le volume des sons, de la radio ou d'un programme. Appuie pour couper, touche l'écran pour réinitialiser.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Régler le volume",
+        "Push": "Couper / remettre",
+        "Touch": "Revenir à 100 %"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-fx": {
+    "Name": "Molette vitesse / hauteur / effets",
+    "Tooltip": "Molette Stream Deck+ pour vitesse, hauteur, graves, aigus, étouffé, réverb, écho ou crunch. Appuie ou touche pour réinitialiser.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Régler la valeur",
+        "Push": "Réinitialiser",
+        "Touch": "Réinitialiser"
+      }
+    }
+  },
+  "com.onionalien.onionboard.dial-browse": {
+    "Name": "Molette de sélection",
+    "Tooltip": "Molette Stream Deck+ pour parcourir voix, catégories ou stations préférées. Appuie pour activer.",
+    "Encoder": {
+      "TriggerDescription": {
+        "Rotate": "Parcourir",
+        "Push": "Activer / désactiver",
+        "Touch": "Activer / désactiver"
+      }
+    }
+  }
+}

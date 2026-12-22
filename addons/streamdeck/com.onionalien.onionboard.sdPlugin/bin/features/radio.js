@@ -1,6 +1,8 @@
 // Radio keys: a favourite station, a random station, or star the one playing.
 import { RADIO } from "../common.js";
 
+const LISTS = { favorites: "Favorites", popular: "Popular", recent: "Recent" };
+
 // this station is on air
 export function onAir(p, id) {
   const radio = p.status?.radio;
@@ -23,13 +25,13 @@ export default [
     },
     look(p, settings) {
       const mode = settings.mode || "station";
-      if (mode === "random") return p.controlLook("radio", false, "Random radio", settings.list || "");
+      if (mode === "random") return p.controlLook("radio", false, p.t("Random station"), LISTS[settings.list] ? p.t(LISTS[settings.list]) : "");
       if (mode === "star") {
         const starred = Boolean(p.status?.radio?.station?.fav);
-        return p.controlLook("radio", starred, "Star station", starred ? "Starred" : "");
+        return p.controlLook("radio", starred, p.t("Star station"), starred ? p.t("Starred") : "");
       }
       const active = onAir(p, settings.station);
-      return p.controlLook("radio", active, settings.stationName || "Radio station", active ? "Playing" : "");
+      return p.controlLook("radio", active, settings.stationName || p.t("Radio station"), active ? p.t("Playing") : "");
     },
   },
 ];

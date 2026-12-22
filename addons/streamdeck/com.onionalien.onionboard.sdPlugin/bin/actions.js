@@ -7,12 +7,14 @@ import { FX_KNOBS, OnionBoard, PROBLEMS, SITE, TOGGLES, controlImage, keyTitle }
 import apps from "./features/apps.js";
 import control from "./features/control.js";
 import dials from "./features/dials.js";
+import levelkeys from "./features/levelkeys.js";
 import fx from "./features/fx.js";
 import pages from "./features/pages.js";
 import radio from "./features/radio.js";
 import sounds from "./features/sounds.js";
 import switches from "./features/switches.js";
 import voice from "./features/voice.js";
+import { say, wordsFor } from "./words.js";
 
 export * from "./common.js";
 
@@ -26,7 +28,7 @@ const CARD_CACHE_MAX = 400;
 // for a dial; `extras: true` (or a test of its settings) if it needs the voices, presets,
 // apps, stations and modes; `dynamic` if it redraws when the page changes
 const FEATURES = new Map(
-  [sounds, pages, switches, voice, control, fx, radio, apps, dials].flat().map((f) => [f.action, f]),
+  [sounds, pages, switches, voice, control, fx, levelkeys, radio, apps, dials].flat().map((f) => [f.action, f]),
 );
 
 export class Plugin {
@@ -56,6 +58,7 @@ export class Plugin {
     this.fastUntil = 0;
     this.status = null;
     this.problem = null;
+    this.words = {};              // the keys' words in Onion Board's language (words.js)
     this.timer = null;
     this.polling = null;          // the poll on its way, and the one right after it
     this.pollNext = null;
@@ -168,6 +171,11 @@ export class Plugin {
     }
   }
 
+  // a text for a key or a dial, in Onion Board's language
+  t(text, values) {
+    return say(this.words, text, values);
+  }
+
   // remember whether Onion Board answered (an "error" answer still means it's there)
   noteResult(res) {
     this.problem = res.ok || res.problem === "error" ? null : res.problem;
@@ -264,6 +272,7 @@ export class Plugin {
     this.problem = res.ok ? null : res.problem || "error";
     this.status = res.ok ? res.body : null;
     if (res.ok) {
+      this.words = wordsFor(this.status?.language);
       if (this.lastCategory !== undefined && this.status?.category !== this.lastCategory) {
         this.pages.set("*", 0);   // active category changed: snap auto-board back to page 1
       }
@@ -365,7 +374,7 @@ export class Plugin {
 
   drawDial(context, key, feature) {
     const feedback = this.problem
-      ? { title: "Onion Board", value: "Offline", indicator: { value: 0, bar_fill_c: "#5a5a66" } }
+      ? { title: "Onion Board", value: this.t("Offline"), indicator: { value: 0, bar_fill_c: "#5a5a66" } }
       : feature.feedback(this, key);
     const sig = JSON.stringify(feedback);
     if (this.shown.get(context)?.feedback !== sig) {

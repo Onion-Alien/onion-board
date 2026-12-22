@@ -159,6 +159,22 @@
       ]
     },
     {
+      "UUID": "com.onionalien.onionboard.level",
+      "Name": "Volume, speed & pitch",
+      "Tooltip": "Turns a volume (sounds, radio or a program), the speed or the pitch up or down, or sets it. Shows the level on the key.",
+      "Icon": "imgs/level",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/level-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
       "UUID": "com.onionalien.onionboard.radio",
       "Name": "Radio",
       "Tooltip": "Plays a favorite or recent radio station, picks a random station, or stars the one playing.",

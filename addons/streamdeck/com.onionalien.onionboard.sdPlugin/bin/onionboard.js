@@ -201,20 +201,21 @@ export function controlImage({ color = "#7c5cff", active = false, problem = null
     + `<rect width="144" height="144" rx="26" fill="${fill}"/>${ring}${badge}</svg>`);
 }
 
-// the switches a Toggle key can be, how /api/status reports each, and how to toggle it
+// the switches a Toggle key can be, how /api/status reports each, and how to toggle it.
+// Without a card a key says `name` and On / Off, or `on` / `off`
 export const TOGGLES = {
   live:       { label: "Live / Muted",          on: "Live",       off: "Muted",        api: "live",       read: (s) => Boolean(s?.live) },
-  voice:      { label: "Voice changer",         on: "Voice\non",  off: "Voice\noff",   api: "voice",      read: (s) => Boolean(s?.voice) },
-  mic:        { label: "Others hear my mic",    on: "Mic\non",    off: "Mic\noff",     api: "mic",        read: (s) => Boolean(s?.mic) },
-  hotkeys:    { label: "Hotkeys",               on: "Hotkeys\non", off: "Hotkeys\noff", api: "hotkeys",   read: (s) => Boolean(s?.hotkeys) },
-  hear:       { label: "Hear what they hear",   on: "Hear\non",   off: "Hear\noff",    api: "hear",       read: (s) => Boolean(s?.hear) },
-  mic_gate:   { label: "Mic gate (mute while playing)", on: "Mic gate\non", off: "Mic gate\noff", api: "mic_gate", cardLabel: "Mic gate", read: (s) => Boolean(s?.mic_gate) },
+  voice:      { label: "Voice changer",         name: "Voice", api: "voice",      read: (s) => Boolean(s?.voice) },
+  mic:        { label: "Others hear my mic",    name: "Mic", api: "mic",        read: (s) => Boolean(s?.mic) },
+  hotkeys:    { label: "Hotkeys",               name: "Hotkeys", api: "hotkeys",   read: (s) => Boolean(s?.hotkeys) },
+  hear:       { label: "Hear what they hear",   name: "Hear mic", api: "hear",       read: (s) => Boolean(s?.hear) },
+  mic_gate:   { label: "Mic gate (mute while playing)", name: "Mic gate", api: "mic_gate", cardLabel: "Mic gate", read: (s) => Boolean(s?.mic_gate) },
   pause:      { label: "Pause / Resume sounds", on: "Paused",     off: "Pause",        api: "pause",      read: (s) => Boolean(s?.paused) },
-  radio:      { label: "Radio on / off",        on: "Radio\non",  off: "Radio\noff",   api: "radio",      read: (s) => Boolean(s?.radio?.on) },
-  radio_live: { label: "Radio live (others hear)", on: "Radio\nlive", off: "Radio\nmuted", api: "radio_live", cardLabel: "Radio live", read: (s) => Boolean(s?.radio?.live) },
-  radio_hear: { label: "Hear radio myself",     on: "Hear\nradio", off: "Radio\nsilent", api: "radio_hear", cardLabel: "Hear radio", read: (s) => Boolean(s?.radio?.hear) },
-  alerts:     { label: "Stream alerts",         on: "Alerts\non", off: "Alerts\noff",  api: "alerts",     read: (s) => s?.alerts_on !== false },
-  chat:       { label: "Chat commands",         on: "Chat\non",   off: "Chat\noff",    api: "chat_rules", read: (s) => s?.chat_on !== false },
+  radio:      { label: "Radio on / off",        name: "Radio", api: "radio",      read: (s) => Boolean(s?.radio?.on) },
+  radio_live: { label: "Radio live (others hear)", name: "Radio live", api: "radio_live", cardLabel: "Radio live", read: (s) => Boolean(s?.radio?.live) },
+  radio_hear: { label: "Hear radio myself",     name: "Hear radio", api: "radio_hear", cardLabel: "Hear radio", read: (s) => Boolean(s?.radio?.hear) },
+  alerts:     { label: "Stream alerts",         name: "Alerts", api: "alerts",     read: (s) => s?.alerts_on !== false },
+  chat:       { label: "Chat commands",         name: "Chat", api: "chat_rules", read: (s) => s?.chat_on !== false },
 };
 
 // Stream Deck+ dial targets for Speed / Pitch / Live FX

@@ -7,7 +7,7 @@ PANELS.push({
     const sel = $("dial-fx-param");
     const cur = settings.param || "speed";
     sel.replaceChildren();
-    for (const [k, label] of Object.entries(state.fxKnobs || {})) sel.append(option(k, label, k === cur));
+    for (const [k, label] of Object.entries(state.fxKnobs || {})) sel.append(option(k, t(label), k === cur));
   },
   values() {
     $("dial-vol-target").value = settings.target || "sounds";
@@ -21,9 +21,9 @@ PANELS.push({
   },
 });
 
-saves("dial-vol-target", (t) => ({ target: t.value }));
-saves("dial-vol-app", (t) => ({ app: t.value }));
-saves("dial-vol-step", (t) => ({ step: Number(t.value) || 5 }));
-saves("dial-fx-param", (t) => ({ param: t.value }));
-saves("dial-fx-keep", (t) => ({ pressKeepPitch: t.checked }));
-saves("dial-browse-target", (t) => ({ target: t.value }));
+saves("dial-vol-target", (el) => ({ target: el.value }));
+saves("dial-vol-app", (el) => ({ app: el.value }));
+saves("dial-vol-step", (el) => ({ step: Number(el.value) || 5 }));
+saves("dial-fx-param", (el) => ({ param: el.value }));
+saves("dial-fx-keep", (el) => ({ pressKeepPitch: el.checked }));
+saves("dial-browse-target", (el) => ({ target: el.value }));

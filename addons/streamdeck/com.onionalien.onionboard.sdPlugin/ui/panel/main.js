@@ -7,10 +7,10 @@ function showStatus(p) {
   box.classList.toggle("ok", Boolean(p.connected));
   box.classList.toggle("bad", !p.connected);
   $("status-text").textContent = p.connected
-    ? `Connected • Onion Board${p.version ? ` ${p.version}` : ""}`
-    : "Not connected";
+    ? `${t("Connected")} • Onion Board${p.version ? ` ${p.version}` : ""}`
+    : t("Not connected");
   $("problem").hidden = !p.message;
-  $("problem").textContent = p.message || "";
+  $("problem").textContent = p.message ? t(p.message) : "";
   $("get").hidden = p.problem !== "no_app";
 }
 
@@ -51,6 +51,16 @@ function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, action
   actionUUID = a.action;
   settings = a.payload?.settings || {};
   document.body.dataset.action = actionUUID.split(".").pop();   // shows that key's rows
+  let language = "en";
+  try {
+    language = JSON.parse(info).application.language;
+  } catch {
+    // no info: English
+  }
+  useLanguage(language, () => connect(port, registerEvent));
+}
+
+function connect(port, registerEvent) {
   syncFormValues();
 
   ws = new WebSocket(`ws://127.0.0.1:${port}`);
