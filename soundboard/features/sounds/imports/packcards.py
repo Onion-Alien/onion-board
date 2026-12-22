@@ -66,7 +66,7 @@ def emoji_art(emoji: str, size: int, dpr: float = 1.0) -> QPixmap:
     f.setPixelSize(round(size * 0.62))
     p.setFont(f)
     # (the font leaves more room over its pictures than under: up by that to centre it)
-    p.drawText(QRectF(0, -size * 0.09, size, size), Qt.AlignmentFlag.AlignCenter, emoji)
+    p.drawText(QRectF(0, -size * 0.045, size, size), Qt.AlignmentFlag.AlignCenter, emoji)
     p.end()
     return pm
 
