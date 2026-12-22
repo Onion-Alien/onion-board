@@ -6153,5 +6153,9 @@
   "Tile colour": "타일 색",
   "Tiles": "타일",
   "White": "흰색",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n}개는 들어가지 못했어요. 프리셋에는 최대 {limit}개까지 들어가요."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n}개는 들어가지 못했어요. 프리셋에는 최대 {limit}개까지 들어가요.",
+  "Couldn't open {site}": "{site}을(를) 열지 못했습니다",
+  "Search {site}, then press Enter": "{site} 검색 후 Enter 누르기",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "오늘 Freesound 검색 횟수를 모두 썼습니다. 내일 다시 시도하거나 다른 사이트를 선택하세요.",
+  "{site} is off": "{site}이(가) 꺼져 있습니다"
 }

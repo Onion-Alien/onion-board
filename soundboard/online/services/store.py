@@ -136,6 +136,8 @@ class Sound:
     source: str = ""   # "myinstants": brought in from that site by the server; "" shared here
     cover: int = 0
     secs: float = 0.0  # how long it plays; 0 = the server doesn't know
+    site: str = ""     # listed from another site (sites.NAMES), not from the store
+    licence: str = ""  # ...and what that site says it's under: "CC0"
 
     @property
     def is_link(self) -> bool:

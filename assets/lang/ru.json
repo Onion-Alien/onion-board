@@ -6389,5 +6389,9 @@
   "Tile colour": "Цвет плиток",
   "Tiles": "Плитки",
   "White": "Белый",
-  "{n} didn't fit: a preset holds {limit} at most.": "Не поместилось: {n}. В пресет входит не больше {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "Не поместилось: {n}. В пресет входит не больше {limit}.",
+  "Couldn't open {site}": "Не удалось открыть {site}",
+  "Search {site}, then press Enter": "Поиск на {site}: нажми Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Поиски на Freesound на сегодня закончились. Попробуй завтра или выбери другой сайт.",
+  "{site} is off": "{site} отключён"
 }

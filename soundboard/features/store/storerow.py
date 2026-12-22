@@ -40,7 +40,12 @@ def meta_line(s: store.Sound) -> str:
     """"by Onion Board · tavern, music", "Shared by a player", for a shared link
     "YouTube link · Shared by a player", and for one the server brought in
     "From Myinstants"."""
+    from soundboard.online.services import sites
     from soundboard.sounds.soundfiles import sourceinfo
+    if s.site:
+        return " · ".join(filter(None, (_("From {site}", site=sites.NAMES[s.site]),
+                                        _("by {name}", name=s.author) if s.author else "",
+                                        s.licence)))
     site = sourceinfo.site_of(s.link) if s.is_link else None
     if s.source and site:
         return _("From {site}", site=site[1])
@@ -168,7 +173,14 @@ class SoundRow(HoverCard):
             if b in (self.btn_report, self.btn_queue):
                 b.setFixedWidth(ICON_W)
             actions.addWidget(b)
-        box.addLayout(actions)
+        if not self.sound.site:
+            box.addLayout(actions)
+            return
+        # another site's sound: the store has no votes or reports for it, so what's left
+        # fits beside its name
+        for b in (self.btn_up, self.btn_down, self.btn_report):
+            b.hide()
+        top.addLayout(actions)
 
     def _lay_card(self):
         """A voice's card: its picture, name and votes, where it's from and when it came,

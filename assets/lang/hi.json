@@ -6271,5 +6271,9 @@
   "Tile colour": "टाइल का रंग",
   "Tiles": "टाइलें",
   "White": "सफ़ेद",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} नहीं समाए: एक प्रीसेट में ज़्यादा से ज़्यादा {limit} आते हैं।"
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} नहीं समाए: एक प्रीसेट में ज़्यादा से ज़्यादा {limit} आते हैं।",
+  "Couldn't open {site}": "{site} नहीं खुल पाया",
+  "Search {site}, then press Enter": "{site} में ढूँढें, फिर Enter दबाएँ",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "आज के लिए Freesound की सारी खोजें खत्म हो गईं। कल फिर कोशिश करें, या कोई और साइट चुनें।",
+  "{site} is off": "{site} बंद है"
 }

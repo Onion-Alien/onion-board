@@ -6153,5 +6153,9 @@
   "Tile colour": "Warna kotak",
   "Tiles": "Kotak",
   "White": "Putih",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} tidak muat: satu preset paling banyak berisi {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} tidak muat: satu preset paling banyak berisi {limit}.",
+  "Couldn't open {site}": "Tidak bisa membuka {site}",
+  "Search {site}, then press Enter": "Cari di {site}, lalu tekan Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Jatah pencarian Freesound hari ini sudah habis. Coba lagi besok, atau pilih situs lain.",
+  "{site} is off": "{site} dimatikan"
 }

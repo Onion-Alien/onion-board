@@ -1,6 +1,7 @@
 """The Store tab: free sounds anyone can add to their board (soundboard.online.services.store),
 the best voted first, in categories, and a way to share your own. Sounds the server
 brings in from Myinstants are links like any shared one: played and added from that site.
+Myinstants, Freesound and SoundBible have lists of their own here too (services.sites).
 
 Nothing goes online until the tab is first opened. Every call runs on a worker thread
 and comes back through busy.emit, so a closed tab or window never gets a late answer.
@@ -17,7 +18,7 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QLocale, QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QProgressBar, QPushButton,
                                QScrollArea, QStackedWidget, QStyle, QStyleOptionComboBox,
@@ -27,7 +28,7 @@ from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.ui.kit import wheelguard
 from soundboard.online.network import net
-from soundboard.online.services import store
+from soundboard.online.services import sites, store
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
@@ -69,6 +70,13 @@ class _NewCards:
     made: list = field(default_factory=list)
     need: tuple[int, int] = (0, 0)   # (StoreFit._card_need), the widest so far
     began: float = field(default_factory=time.monotonic)
+
+
+def _country(code: str) -> tuple[str, str]:
+    """(its name in its own language, `code`) for a country's two letters."""
+    land = QLocale.codeToTerritory(code.upper())
+    return (QLocale(QLocale.Language.AnyLanguage, land).nativeTerritoryName()
+            or QLocale.territoryToString(land), code)
 
 
 class _CatCombo(CutCombo):
@@ -127,6 +135,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._loaded = False
         self._off = False   # showing "The store is off"
         self._offset = 0
+        self._pages: dict[tuple, int] = {}   # another site's lists: the page each is on
         self._rows: list[SoundRow] = []
         self._new_cards: _NewCards | None = None   # (_make_cards)
         self._need: tuple[int, int] | None = None   # (_card_needs)
@@ -236,7 +245,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.search.setMinimumWidth(120)
         self._search_wait = QTimer(self, singleShot=True, interval=SEARCH_WAIT_MS)
         self._search_wait.timeout.connect(self.reload)
-        self.search.textChanged.connect(lambda _t: self._search_wait.start())
+        self.search.textChanged.connect(self._typed)
+        self.search.returnPressed.connect(self._search_now)
         yield
         # the sounds' categories (or the voices' kinds), each with how many
         self.cat_pick = _CatCombo()
@@ -270,13 +280,20 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         yield
         self.filters = QWidget()
         self.filters.setMinimumWidth(1)
-        filters = self._filter_row = QHBoxLayout(self.filters)
-        filters.setContentsMargins(0, 0, 0, 0)
-        filters.setSpacing(8)
+        rows = QVBoxLayout(self.filters)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(8)
+        filters = self._filter_row = QHBoxLayout()
+        self._under_row = QHBoxLayout()   # the order, in a narrow tab (_fit_sources)
+        self._under_row.addStretch()
+        for row in (filters, self._under_row):
+            row.setSpacing(8)
+            rows.addLayout(row)
         self.sources: dict[str, QPushButton] = {}
         for key, label, icon in (("", _("All sounds"), storelook.ALL_ICON),
                                  ("members", _("Community uploads"), "upload"),
-                                 ("links", _("Links"), "link")):
+                                 ("links", _("Links"), "link"),
+                                 *((k, sites.NAMES[k], sites.ICONS[k]) for k in sites.NAMES)):
             btn = QPushButton(label)
             # (small round chips, so this row never reads as a second Sounds / Voices)
             btn.setObjectName("filterchip")
@@ -302,12 +319,26 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         icons.set_item_icons(self.sort_pick, ["flame", "like", "history"])
         wheelguard.snug_combo(self.sort_pick)
         self.sort_pick.activated.connect(self._sort_picked)
+        keep = self.sort_pick.sizePolicy()   # (no order on another site: its room kept)
+        keep.setRetainSizeWhenHidden(True)
+        self.sort_pick.setSizePolicy(keep)
         filters.addWidget(self.sort_pick)
+        # Myinstants' charts, in the order's place
+        self.country_pick = CutCombo(whole_names=True)
+        self.country_pick.setAccessibleName(_("Country"))
+        for code in sites.REGIONS:
+            self.country_pick.addItem(*_country(code))
+        here = QLocale.system().name()[-2:].lower()
+        self.country_pick.setCurrentIndex(max(0, self.country_pick.findData(here)))
+        wheelguard.snug_combo(self.country_pick)
+        self.country_pick.activated.connect(lambda _i: self.reload())
+        self.country_pick.hide()
+        filters.addWidget(self.country_pick)
         hv.addWidget(self.filters)
         yield
         # one height for every control, so the rows and their ends line up
         for w in (self.history, self.btn_share, *self.mode_btns.values(), self.search,
-                  self.cat_pick, self.sort_pick):
+                  self.cat_pick, self.sort_pick, self.country_pick):
             w.setFixedHeight(CONTROL_H)
         self.btn_reload.setFixedSize(CONTROL_H, CONTROL_H)
         self._lay_toolbar(False)
@@ -454,7 +485,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         super().showEvent(e)
         # nothing goes online until the tab is first opened; switched back on in
         # Settings meanwhile, the list comes when it's shown again
-        if not self._loaded or (self._off and net.allowed(store.FEATURE)):
+        if not self._loaded or (self._off and net.allowed(self._feature())):
             self._loaded = True
             QTimer.singleShot(0, self, self.reload)
         elif self._loaded:
@@ -470,7 +501,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         on, the list comes again if the tab is showing."""
         if self._closed or not self._loaded:
             return
-        on = net.allowed(store.FEATURE)
+        on = net.allowed(self._feature())
         if not on and not self._off or on and self._off and self.isVisible():
             back = on and self._off
             self.reload()
@@ -566,22 +597,44 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         words = max((cb.fontMetrics().horizontalAdvance(cb.itemText(i))
                      for i in range(cb.count())), default=0)
         cb.setMinimumWidth(words + cb.iconSize().width() + 4 + frame + SORT_SPARE)
+        # (the countries in the same room: the chips stay put on Myinstants)
+        self.country_pick.setFixedWidth(max(cb.minimumWidth(), cb.sizeHint().width()))
         view = cb.view()
         view.setMinimumWidth(view.sizeHintForColumn(0) + 40 + SORT_SPARE)
 
     def _fit_sources(self):
         self._fit_sort()
         room = self.width() - 28
-        space = self.sort_pick.sizeHint().width() + 32
+        space = self.sort_pick.sizeHint().width() + 8 * (len(self.sources) + 1)
         if self._one_row:   # (the category is on this row too)
             space += self.cat_pick.sizeHint().width() + 8
         for button in self.sources.values():
             button.setText(button.toolTip())
-        for key in ("links", "members"):   # (All keeps its words: the shortest, and the default)
-            if sum(b.sizeHint().width() for b in self.sources.values()) + space <= room:
+        # another site has no categories: the box goes, but beside the search it's only
+        # greyed out (the search would grow and shrink on every click)
+        self.cat_pick.setVisible(not self._one_row or not self._site())
+        # the sites keep their names: no room for those beside the order, it goes under them
+        words = [self.sources[k] for k in ("links", "members")]
+        for button in words:
+            button.setText("")
+        under = not self._one_row and self._chips_w() + space > room
+        for button in words:
+            button.setText(button.toolTip())
+        row = self._under_row if under else self._filter_row
+        if row.indexOf(self.sort_pick) < 0:
+            for box in (self.sort_pick, self.country_pick):
+                (self._filter_row if under else self._under_row).removeWidget(box)
+                row.addWidget(box)
+        if under:
+            space = 8 * len(self.sources)
+        for key in ("links", "members", "", *sites.NAMES):
+            if self._chips_w() + space <= room:
                 break
             self.sources[key].setText("")
         self.history.setText(self.history.toolTip() if self.width() >= 720 else "")
+
+    def _chips_w(self) -> int:
+        return sum(b.sizeHint().width() for b in self.sources.values())
 
     def _show_history(self):
         if not net.allowed(store.FEATURE):
@@ -661,8 +714,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         for chip in self.sources.values():
             chip.setVisible(not voices)
         self.history.setVisible(not voices)
-        self.search.setPlaceholderText(_("Search the voices") if voices
-                                       else _("Search sounds"))
         self._show_cats()
         self.reload()
 
@@ -810,6 +861,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._search_wait.stop()
         self._offset = 0
         if fresh:
+            self._pages.clear()
             self._kept.clear()
             self._kept_cats = None
             # (their counts too; failed, they'd come from the catalog kept on disk and
@@ -821,9 +873,46 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._update_highlights(fresh)
         self._fetch_list(replace=True, fresh=fresh)
 
+    def _site(self) -> str:
+        """The other site listed (sites.NAMES), or "" for the store's own lists."""
+        return self._source if self._mode == "sounds" and self._source in sites.NAMES else ""
+
+    def _feature(self) -> str:
+        """The Privacy switch what's listed is under."""
+        site = self._site()
+        return sites.feature(site) if site else store.FEATURE
+
+    def _typed(self, text: str):
+        """The store is searched as you type. Another site waits for Enter: it's never sent
+        half a word, and Freesound only takes a few searches a day."""
+        if not self._site() or not text.strip():
+            self._search_wait.start()
+
+    def _search_now(self):
+        if self._search_wait.isActive() or self._site():
+            self.reload()
+
+    def _show_filters(self):
+        """The search's hint, and the filters what's listed has: Myinstants a country
+        instead of an order, and no other site has the store's categories."""
+        site = self._site()
+        self.search.setPlaceholderText(
+            _("Search the voices") if self._mode == "voices"
+            else _("Search {site}, then press Enter", site=sites.NAMES[site]) if site
+            else _("Search sounds"))
+        instants = site == "myinstants"
+        keep = self.sort_pick.sizePolicy()
+        keep.setRetainSizeWhenHidden(not instants)
+        self.sort_pick.setSizePolicy(keep)
+        self.sort_pick.setVisible(not site)
+        self.country_pick.setVisible(instants)
+        self.country_pick.setEnabled(not self.search.text().strip())   # (a search is worldwide)
+        self.cat_pick.setEnabled(not site)   # (or gone: _fit_sources)
+        self._fit_sources()
+
     def _list_key(self) -> tuple:
         return (self._mode, self._sort_key(), self.search.text().strip(),
-                self._cat, self._kind, self._source)
+                self._cat, self._kind, self._source, self.country_pick.currentData())
 
     def more(self):
         self._fetch_list(replace=False)
@@ -831,12 +920,15 @@ class StoreTab(StoreFit, StorePlay, QWidget):
     def _fetch_list(self, replace: bool, fresh: bool = False):
         if self._closed:
             return
-        self._off = not net.allowed(store.FEATURE)
+        self._show_filters()
+        site, feature = self._site(), self._feature()
+        self._off = not net.allowed(feature)
         if self._off:
             self._serial += 1   # a list still on its way would say "Couldn't open" over this
             busy.set_busy(self.btn_more, False)
             self._clear()
-            self._say("offline", _("The store is off"), net.off_message(store.FEATURE),
+            self._say("offline", _("{site} is off", site=sites.NAMES[site]) if site
+                      else _("The store is off"), net.off_message(feature),
                       _("Privacy && security settings"), self._open_privacy)
             return
         key = self._list_key()
@@ -855,7 +947,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._serial += 1
         serial, sort, query, offset, cat = (self._serial, self._sort_key(), self.search.text(),
                                             0 if replace else self._offset, self._cat)
-        source = self._source
+        source, country = self._source, self.country_pick.currentData()
+        page = 0 if replace else self._pages.get(key, 0) + 1
         install, voices, kind = self.install(), self._mode == "voices", self._kind
         if replace:
             # the cards shown stay as they are until the new ones take their place: the
@@ -873,13 +966,16 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                 if voices:
                     from soundboard.online.services import storevoices
                     found, more = storevoices.browse(install, kind, sort, query, offset)
+                elif site:
+                    found, more = sites.browse(site, query, page, country)
                 else:
                     found, more = store.browse(install, sort, query, offset, cat, source)
                 busy.emit(self._listed, serial, (replace, found, False, key), more, "")
             except Exception as e:  # noqa: BLE001 - offline, switched off, the server…
                 log.info("couldn't read the store: %s", e)
                 busy.emit(self._listed, serial,
-                          (replace, None, e if isinstance(e, store.StoreDown) else None, None),
+                          (replace, None, e if isinstance(e, (store.StoreDown, sites.Limit))
+                           else None, None),
                           False,
                           error_text(e))
         threading.Thread(target=run, daemon=True, name="store-list").start()
@@ -892,17 +988,23 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._share_look()
         if found is None:
             busy.set_busy(self.btn_more, False)
-            if replace and down:
+            if replace and isinstance(down, sites.Limit):   # (nothing's broken: no red card)
+                self._clear()
+                self._say("clock", sites.NAMES["freesound"], str(down))
+            elif replace and down:
                 usage.used("store-maintenance" if down.back else "store-down")
                 self._clear()
                 self._problem(*store.down_words(down.back), fixable=False)
             elif replace:
                 self._clear()
-                self._problem(_("Couldn't open the store"), err)
+                site = self._site()
+                self._problem(_("Couldn't open {site}", site=sites.NAMES[site]) if site
+                              else _("Couldn't open the store"), err)
             else:
                 busy.toast(self.window(), html.escape(err), "error")
             return
         if key is not None:   # (None: shown from _kept)
+            self._pages[key] = 0 if replace else self._pages.get(key, 0) + 1
             now = time.monotonic()
             self._kept = {k: v for k, v in self._kept.items() if now - v[0] < KEEP_S}
             had = None if replace else self._kept.get(key)
@@ -1056,7 +1158,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
 
         def run():
             try:
-                busy.emit(self._fetched, row, (what, str(store.fetch(s))), "")
+                fetch = sites.fetch if s.site else store.fetch
+                busy.emit(self._fetched, row, (what, str(fetch(s))), "")
             except Exception as e:  # noqa: BLE001 - never a crash
                 log.info("couldn't fetch store sound %s: %s", s.id, e)
                 busy.emit(self._fetched, row, (what, ""), error_text(e))

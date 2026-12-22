@@ -6271,5 +6271,9 @@
   "Tile colour": "Цвят на плочките",
   "Tiles": "Плочки",
   "White": "Бяло",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} не се побраха: една настройка побира най-много {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} не се побраха: една настройка побира най-много {limit}.",
+  "Couldn't open {site}": "{site} не можа да се отвори",
+  "Search {site}, then press Enter": "Търси в {site} и натисни Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Търсенията във Freesound за днес свършиха. Опитай пак утре или избери друг сайт.",
+  "{site} is off": "{site} е изключен"
 }

@@ -6153,5 +6153,9 @@
   "Tile colour": "格子颜色",
   "Tiles": "格子",
   "White": "白色",
-  "{n} didn't fit: a preset holds {limit} at most.": "有 {n} 个放不下：一个预设最多放 {limit} 个。"
+  "{n} didn't fit: a preset holds {limit} at most.": "有 {n} 个放不下：一个预设最多放 {limit} 个。",
+  "Couldn't open {site}": "无法打开 {site}",
+  "Search {site}, then press Enter": "搜索 {site}，然后按 Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "今天的 Freesound 搜索次数已用完。明天再试，或选择其他网站。",
+  "{site} is off": "{site} 已关闭"
 }

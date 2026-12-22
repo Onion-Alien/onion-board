@@ -167,7 +167,8 @@ class StoreFit(_Base):
         first.addWidget(self.modes_box)
         if one:
             self._top_row.addWidget(self.btn_share)
-            self._filter_row.insertWidget(self._filter_row.count() - 1, self.cat_pick)
+            at = self._filter_row.indexOf(self.sort_pick)   # (before it, else last: it's under)
+            self._filter_row.insertWidget(at, self.cat_pick)
         else:
             first.addStretch(1)
             first.addWidget(self.btn_share)

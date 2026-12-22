@@ -6153,5 +6153,9 @@
   "Tile colour": "Màu ô",
   "Tiles": "Ô",
   "White": "Trắng",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} âm thanh không vừa: một mẫu chứa tối đa {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} âm thanh không vừa: một mẫu chứa tối đa {limit}.",
+  "Couldn't open {site}": "Không mở được {site}",
+  "Search {site}, then press Enter": "Tìm trên {site}, rồi nhấn Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Đã hết lượt tìm trên Freesound hôm nay. Thử lại vào ngày mai hoặc chọn trang khác.",
+  "{site} is off": "{site} đang tắt"
 }

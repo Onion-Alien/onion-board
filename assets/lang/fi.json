@@ -6271,5 +6271,9 @@
   "Tile colour": "Ruutujen väri",
   "Tiles": "Ruudut",
   "White": "Valkoinen",
-  "{n} didn't fit: a preset holds {limit} at most.": "{n} ei mahtunut: esiasetukseen mahtuu enintään {limit}."
+  "{n} didn't fit: a preset holds {limit} at most.": "{n} ei mahtunut: esiasetukseen mahtuu enintään {limit}.",
+  "Couldn't open {site}": "Sivustoa {site} ei saatu auki",
+  "Search {site}, then press Enter": "Hae: {site}, paina sitten Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Tämän päivän Freesound-haut on käytetty. Yritä huomenna uudelleen tai valitse toinen sivusto.",
+  "{site} is off": "{site} on pois päältä"
 }

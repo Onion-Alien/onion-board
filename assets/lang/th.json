@@ -6153,5 +6153,9 @@
   "Tile colour": "สีช่อง",
   "Tiles": "ช่อง",
   "White": "ขาว",
-  "{n} didn't fit: a preset holds {limit} at most.": "ใส่ไม่พอ {n} เสียง: พรีเซ็ตหนึ่งใส่ได้สูงสุด {limit}"
+  "{n} didn't fit: a preset holds {limit} at most.": "ใส่ไม่พอ {n} เสียง: พรีเซ็ตหนึ่งใส่ได้สูงสุด {limit}",
+  "Couldn't open {site}": "เปิด {site} ไม่ได้",
+  "Search {site}, then press Enter": "ค้นหาใน {site} แล้วกด Enter",
+  "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "วันนี้ใช้การค้นหาใน Freesound ครบแล้ว ลองอีกครั้งพรุ่งนี้ หรือเลือกเว็บอื่น",
+  "{site} is off": "{site} ปิดอยู่"
 }
