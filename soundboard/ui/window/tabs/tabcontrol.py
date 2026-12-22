@@ -25,7 +25,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import a11y
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus, release_on_delete
-from soundboard.ui.kit.layout.steps import WAITING, finish_making, run_for
+from soundboard.ui.kit.layout.steps import WAITING, finish_making, polish_steps, run_for
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
@@ -544,10 +544,7 @@ class TabControl(Controller):
         mw = self.mw
         tab = yield from mw._new_tab(key)   # (on its own: nothing reaches it half-made)
         yield
-        for w in reversed(tab.findChildren(QWidget)):   # the innermost first: each
-            w.ensurePolished()                          # call styles just one widget
-            yield
-        tab.ensurePolished()
+        yield from polish_steps(tab)
         self.made[key] = tab   # (wanted at once from here on: load_tab puts it in as it is)
         prepare = getattr(tab, "prepare", None)
         if prepare is not None:   # Radio: its stations and map, behind the circle too

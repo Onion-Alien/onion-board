@@ -786,3 +786,35 @@ def test_a_hang_logged_after_windows_asked_the_app_to_close_is_windows_ending_it
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: events)
     monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
     assert exitwatch.check_last(app_dir, state, "", {"name": "unclean_exit"}) == (None, None)
+
+
+def test_a_quit_step_is_on_disk_at_once_not_at_the_next_check_in(app_dir, monkeypatch):
+    """Task Manager's End task ends the app about half a second after it asks: the
+    step the quit is on must be saved by then, not at the next check-in (QUITTING_BEAT_S
+    later), or the report can't say where the quit was. Saved by the check-in's own
+    thread, still: no disk on the window's thread."""
+    monkeypatch.setattr(exitwatch, "QUITTING_BEAT_S", 30.0)
+    w = exitwatch.start(app_dir)
+    exitwatch.task_manager()
+    exitwatch.quitting()
+    for step in ("cfg.save", "Engine.shutdown"):
+        exitwatch.quitting_step(step)
+        seen, deadline = "", time.time() + 2
+        while seen != step and time.time() < deadline:
+            seen = exitwatch.read_last(app_dir)[0].get("quit_step", "")
+            time.sleep(0.01)
+        assert seen == step
+    w.stopped()
+
+
+def test_a_quit_windows_ended_as_not_responding_says_which_step_it_was_on():
+    """A hang Windows logs mid-quit names the quit's step (the window's hang watch is
+    off by then, so there's never a stuck line); a stuck line still comes first."""
+    events = [{"kind": "not-responding", "code": "", "module": "", "offset": ""}]
+    state = {"quitting": True, "quit_step": "Engine.shutdown"}
+    assert exitwatch.diagnose(state, "", events, 0) == ("not-responding", "Engine.shutdown")
+    state["stuck_where"] = "soundboard/core/app.py:12"
+    assert exitwatch.diagnose(state, "", events, 0) == (
+        "not-responding", "soundboard/core/app.py:12")
+    assert exitwatch.diagnose({"quit_step": "Engine.shutdown"}, "", events, 0) == (
+        "not-responding", "")   # (a step from a quit that wasn't on: not trusted)

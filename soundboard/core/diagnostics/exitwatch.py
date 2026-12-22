@@ -214,7 +214,11 @@ class ExitWatch:
             self._wake.clear()
             if self._stop.is_set():
                 break
-            if woke:
+            if woke:   # a new quit step: saved now (End task ends the app in ~0.5 s)
+                if self.state.get("quitting") and self._quit_step:
+                    self.state["quit_step"] = self._quit_step
+                    self.state["alive"] = time.time()   # (the wait began again: checked in)
+                    self._write()
                 continue
             try:
                 self.state["stuck_s"] = round(float(self.ui_stuck()), 1)
@@ -237,10 +241,13 @@ class ExitWatch:
         self._wake.set()
 
     def quitting_step(self, name: str):
-        """Record the shutdown step currently running in memory (no UI-thread disk I/O);
-        the heartbeat thread persists it if shutdown takes longer than QUITTING_BEAT_S."""
+        """Record the shutdown step currently running in memory (no UI-thread disk I/O)
+        and wake the heartbeat thread to save it: Task Manager's End task ends the app
+        about half a second after it asks, before the next check-in (QUITTING_BEAT_S)."""
         if _QUIT_STEP.fullmatch(name):
             self._quit_step = name
+            if self.state.get("quitting"):
+                self._wake.set()
 
     def note_stuck(self, where: str, stuck_s: float):
         """Called from hangwatch's background thread when the UI thread freezes, so a
@@ -697,7 +704,12 @@ def diagnose(state: dict, native: str, events: list[dict], booted: float) -> tup
     if state.get("closed_by_windows"):
         return "windows-closed", ""
     if any(ev["kind"] == "not-responding" for ev in events):
-        return "not-responding", _safe_stuck_where(state)
+        # mid-quit the window's hang watch is off (MainWindow.shutdown): the quit's step
+        # is where it was
+        where = _safe_stuck_where(state)
+        if not where and state.get("quitting"):
+            where = _safe_quit_step(state)
+        return "not-responding", where
     if state.get("quitting"):
         return "while-closing", _safe_quit_step(state)
     if float(state.get("stuck_s") or 0) >= FROZEN_S:
