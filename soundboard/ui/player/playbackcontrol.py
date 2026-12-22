@@ -248,8 +248,8 @@ class PlaybackControl(Controller):
             achievements.at_once(sum(1 for s in mw.engine.playing() if s in mw._meta))
         if v is not None:   # a new install's first steps (usage.py; once each, if counted)
             usage.step(mw.cfg, "played-sound")
-            if mw.cfg.route != "off":
-                usage.step(mw.cfg, "sent-to-others")
+            if mw.routectl._main_name() is not None:   # (a new user's route is the mic
+                usage.step(mw.cfg, "sent-to-others")   # before anything is set up on it)
         if v is None and not mw.engine.active_outputs():
             mw.say(_("<span style='color:{status}'>No audio device is open, pick "
                        "one in Setup.</span>", status=theme.status('warn')), "warn")
