@@ -10,7 +10,9 @@ ever taking focus, for games that give you a mouse cursor.
 
 Pages are the Sounds tab's pads in order, nine at a time, so dragging pads around
 there rearranges the overlay too. It shows the category the Sounds tab shows;
-switching category here switches it there too.
+switching category here switches it there too. That's "Follow Sounds". A preset
+(Settings → Overlay) shows its own nine sounds instead, one per number key; Q / E
+then go through the presets (and Follow Sounds), and P does in either.
 
 It opens on the game's monitor, or on a monitor picked in Settings, at one of nine
 spots or wherever it was last dragged to: drag it by any empty part (the title, the
@@ -48,14 +50,18 @@ from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     MODES,
     monitor_choices,
     MONITOR_GAME,
+    MONITOR_CURSOR,
     MONITOR_PRIMARY,
     OverlaySettings,
     pick_screen,
     place,
     POSITIONS,
+    preset_cells,
+    SCALE_MAX,
     screen_key,
     SLOTS,
     SWITCH_KEYS,
+    tile_digit,
 )
 
 if TYPE_CHECKING:
@@ -101,7 +107,8 @@ class Overlay:
         self._preview_end.timeout.connect(self._end_preview)
         self._previewing = False
         self._preview_watch = _AnyInput(self._end_preview)
-        self.listeners: list = []     # called (no args) after a drag changed the settings
+        self.listeners: list = []     # called (no args) after a drag or a preset switch
+        self._tiles: tuple | None = None   # (key, tiles()) cached
 
     @property
     def keyset(self) -> dict:
@@ -131,13 +138,109 @@ class Overlay:
     def sounds_changed(self):
         """A sound was added, removed, moved or put in / out of a category."""
         self._sounds = None
+        self._tiles = None
 
     def pages(self) -> int:
+        if self.preset() is not None:
+            return 1
         return max(1, math.ceil(len(self.sounds()) / SLOTS))
 
     def page_sounds(self) -> list:
         self.page = min(self.page, self.pages() - 1)
         return self.sounds()[self.page * SLOTS:(self.page + 1) * SLOTS]
+
+    # ------------------------------------------------------------------ presets
+    def preset(self) -> dict | None:
+        """The preset showing, or None when it follows the Sounds tab."""
+        return next((p for p in self.s.presets if p["id"] == self.s.preset), None)
+
+    def scale(self) -> int:
+        """Presets without a size override follow the global slider."""
+        return (self.preset() or {}).get("scale", self.s.scale)
+
+    def grid(self) -> tuple[int, int]:
+        """(columns, rows) of tiles: the preset's, or 3 × 3 for the Sounds tab's pads."""
+        p = self.preset()
+        return (3, 3) if p is None else (p["cols"], p["rows"])
+
+    def cells(self) -> list[tuple[int, str | None]]:
+        """Each tile in reading order: (its slot, the key that plays it or None)."""
+        p = self.preset()
+        if p is None:
+            return list(enumerate(self.keyset["slots"]))
+        return preset_cells(p, self.keyset)
+
+    def tile_key(self, tile: int) -> str | None:
+        """The key on tile `tile`, or None (a big preset's tiles past nine: click only)."""
+        cells = self.cells()
+        return cells[tile][1] if 0 <= tile < len(cells) else None
+
+    def tiles(self) -> list:
+        """What's on each tile, in reading order: a sound, or None for an empty one
+        (past the last sound of a page, a preset's empty slot, or a sound since deleted).
+        Kept until the sound list, the page or the preset changes (a paint asks often)."""
+        cfg, p = self.host.cfg, self.preset()
+        if p is None:
+            key = ("page", id(self.sounds()), self.page, self.pages())
+        else:
+            key = ("preset", id(cfg.sounds), len(cfg.sounds), tuple(p["slots"]), p["cols"],
+                   p["rows"], self.s.keys)
+        if self._tiles is None or self._tiles[0] != key:
+            if p is None:
+                out = list(self.page_sounds())
+                out += [None] * (SLOTS - len(out))
+            else:
+                by_id = {m.id: m for m in cfg.sounds}
+                slots = p["slots"]
+                out = [by_id.get((slots[si] if si < len(slots) else None) or "")
+                       for si, __ in self.cells()]
+            self._tiles = (key, out)
+        return self._tiles[1]
+
+    def has_sounds(self) -> bool:
+        """Anything to pick at all (any page, or any slot of the preset)?"""
+        if self.preset() is None:
+            return bool(self.sounds())
+        return any(self.tiles())
+
+    def set_preset(self, pid: str, save: bool = True):
+        """Show preset `pid` ("" = follow the Sounds tab) and remember it."""
+        if pid and pid not in {p["id"] for p in self.s.presets}:
+            pid = ""
+        if pid == self.s.preset:
+            return
+        was = self.grid(), self.scale()
+        self.s.preset = pid
+        self.page = 0
+        self.flash = None
+        self._tiles = None
+        if self.is_open:
+            self.host.hkctl.register_hotkeys()   # Q / E and R mean other things now
+        if save:
+            setter = getattr(self.host, "set_option", None)
+            if setter is not None:
+                setter("overlay", self.s.to_dict())
+        for cb in list(self.listeners):
+            cb()
+        if self._window is not None:
+            if (self.grid(), self.scale()) != was and self._window.isVisible():
+                self._window.present()   # another shape: another size
+            self._window.update()
+
+    def cycle_preset(self, step: int):
+        """Follow Sounds → the first preset → … → the last → Follow Sounds."""
+        views = ["", *(p["id"] for p in self.s.presets)]
+        if len(views) < 2:
+            self._touch()
+            return
+        i = views.index(self.s.preset) if self.s.preset in views else 0
+        i = (i + step) % len(views)
+        self.set_preset(views[i])
+        usage.used("overlay-preset-switched")
+        if self.blind:   # 1 low beep for Follow Sounds, 2 for the first preset, …
+            beeps = min(i + 1, 6)
+            self.host.playctl.cue(tuple(f for __ in range(beeps) for f in (880, 0)))
+        self._touch()
 
     # ------------------------------------------------------------------ keys
     def layer(self) -> dict[str, str]:
@@ -146,12 +249,15 @@ class Overlay:
         if not self.is_open:
             return {}
         ks = self.keyset
-        keys = {k: f"{self.PREFIX}slot:{i}" for i, k in enumerate(ks["slots"])}
+        keys = {k: f"{self.PREFIX}slot:{i}" for i, (__, k) in enumerate(self.cells()) if k}
         keys.update({ks["prev"]: f"{self.PREFIX}prev", ks["next"]: f"{self.PREFIX}next",
                      ks["stop"]: f"{self.PREFIX}stop", ks["pause"]: f"{self.PREFIX}pause",
                      "esc": f"{self.PREFIX}close"})
-        if self.host.cfg.categories:   # only claimed when there's something to switch to
+        # only claimed when there's something to switch to
+        if self.host.cfg.categories and self.preset() is None:
             keys[ks["cat"]] = f"{self.PREFIX}cat"
+        if self.s.presets:
+            keys[ks["preset"]] = f"{self.PREFIX}preset"
         keys.update({SWITCH_KEYS[name]: f"{self.PREFIX}{name}" for name in self.switches()})
         out = dict(keys)
         if self.s.mode == "hold":
@@ -178,9 +284,16 @@ class Overlay:
         if what.startswith("slot:"):
             self.pick(int(what[5:]))
         elif what in ("prev", "next"):
-            self.flip(-1 if what == "prev" else 1)
+            step = -1 if what == "prev" else 1
+            if self.preset() is not None:   # a preset has one page: Q / E go to the next one
+                self.cycle_preset(step)
+            else:
+                self.flip(step)
+        elif what == "preset":
+            self.cycle_preset(1)
         elif what == "cat":
-            self.next_category()
+            if self.preset() is None:
+                self.next_category()
         elif what == "stop":
             self.host.hkctl.on_hotkey("__stop__")
             self._touch()
@@ -270,11 +383,11 @@ class Overlay:
 
     # ------------------------------------------------------------------ actions
     def pick(self, tile: int):
-        sounds = self.page_sounds()
-        if not 0 <= tile < len(sounds):
+        tiles = self.tiles()
+        if not 0 <= tile < len(tiles) or tiles[tile] is None:
             self._touch()
             return
-        self.host.playctl.press(sounds[tile].id)
+        self.host.playctl.press(tiles[tile].id)
         self.flash = (tile, time.monotonic() + FLASH_S)
         if self._window is not None:
             self._window.update()
@@ -340,6 +453,7 @@ class Overlay:
     def apply(self, settings: dict):
         """New settings from the Settings window."""
         self.s = OverlaySettings.from_dict(settings)
+        self._tiles = None
         if self.is_open:
             self.host.hkctl.register_hotkeys()
         if self._window is not None and self._window.isVisible():

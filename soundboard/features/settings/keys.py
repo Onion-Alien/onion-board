@@ -175,6 +175,16 @@ class KeysPage(Page):
         self.dlg.ov_toggle_only = (after, toggle_only)
         w.pair(v, open_card, card)
 
+        card, cv = self._card(_("Presets"),
+                              _("How the overlay shows this preset in a game")
+                              + " (1 × 1 – 10 × 10)",
+                              icon="apps",
+                              details=True)
+        from soundboard.features.sounds.overlays.presetedit import PresetsCard
+        self.dlg.ov_presets = PresetsCard(self.mw.overlay, self._ov_save)
+        cv.addWidget(self.dlg.ov_presets)
+        v.addWidget(card)
+
         card, cv = self._card(_("Where and how it looks"),
                               _("Or just drag it: grab any empty part of the overlay (its title, "
                                 "its edges) and drop it anywhere, on any monitor. It opens there "
@@ -194,7 +204,7 @@ class KeysPage(Page):
                                               _("Position"))
         grid.addWidget(self.dlg.ov_position, 1, 1)
         grid.addWidget(QLabel(_("Size")), 2, 0)
-        grid.addLayout(self._ov_slider("scale", 60, 160, s.scale, _("Size")), 2, 1)
+        grid.addLayout(self._ov_slider("scale", 60, ovl.SCALE_MAX, s.scale, _("Size")), 2, 1)
         grid.addWidget(QLabel(_("Background")), 3, 0)
         grid.addLayout(self._ov_slider("opacity", 30, 100, s.opacity, _("Background")), 3, 1)
         grid.setColumnStretch(1, 1)
@@ -255,6 +265,9 @@ class KeysPage(Page):
     def _ov_set(self, key, value):
         d = self.mw.overlay.s.to_dict()
         d[key] = value
+        self._ov_save(d)
+
+    def _ov_save(self, d: dict):
         self.mw.overlay.apply(d)
         self.mw.set_option("overlay", self.mw.overlay.s.to_dict())
         self._ov_sync()
@@ -267,9 +280,12 @@ class KeysPage(Page):
         return choices
 
     def _ov_dragged(self):
-        """The overlay was dragged somewhere: show its new monitor and position."""
+        """The overlay was dragged somewhere, or switched preset in a game: show its new
+        monitor, position and preset."""
         if not qt_valid(self.dlg):
             return
+        if (presets := getattr(self.dlg, "ov_presets", None)) is not None and qt_valid(presets):
+            presets.refresh()
         s = self.mw.overlay.s
         for cb, value, choices in ((self.dlg.ov_monitor, s.monitor,
                                     self._monitor_choices(s.monitor)),
@@ -290,6 +306,9 @@ class KeysPage(Page):
     def _ov_sync(self):
         for wdg in getattr(self.dlg, "ov_toggle_only", ()):
             wdg.setEnabled(self.mw.overlay.s.mode == "toggle")   # hold mode: letting go hides
+        presets = getattr(self.dlg, "ov_presets", None)
+        if presets is not None and qt_valid(presets):
+            presets.refresh()   # (number row or numpad: its slots' layout and keys)
 
 
 class _HotkeyRow(QWidget):

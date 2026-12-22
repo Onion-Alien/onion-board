@@ -75,7 +75,7 @@ def test_settings_round_trip_and_reject_junk():
     s = OverlaySettings.from_dict({"mode": "hold", "keys": "numpad", "scale": 500,
                                    "opacity": "lots", "position": "moon", "autohide": True,
                                    "close_after_play": 1})
-    assert (s.mode, s.keys, s.scale) == ("hold", "numpad", 160)
+    assert (s.mode, s.keys, s.scale) == ("hold", "numpad", 300)
     assert s.opacity == 85 and s.position == "top" and s.autohide == 4
     assert s.close_after_play is True                    # 1 isn't a bool: default kept
     assert OverlaySettings.from_dict(s.to_dict()) == s
@@ -623,3 +623,326 @@ def test_a_picture_that_comes_in_later_is_drawn(make, tmp_path, monkeypatch):
     is_in[0] = True   # it's in now
     thumbs.pixmap(path)
     assert w._static_key() != before   # so the cached layers are drawn again, with it
+
+
+# ---------------------------------------------------------------------------- presets
+def _with_presets(ov, active="a"):
+    ov.s.presets = [{"id": "a", "name": "Game night", "cols": 3, "rows": 3,
+                     "slots": ["s5", None, "s9", None, "s2", None, None, None, "gone"]},
+                    {"id": "b", "name": "Quiet", "cols": 3, "rows": 3, "slots": [None] * 9}]
+    ov.s.preset = active
+    ov.sounds_changed()
+
+
+def test_presets_round_trip_and_junk_is_dropped():
+    s = OverlaySettings.from_dict({
+        "presets": [{"id": "a", "name": " Game night ", "slots": ["s1", 5, None]},
+                    {"id": "a", "name": "twin"}, {"name": "no id"}, "junk",
+                    {"id": "b", "name": "x" * 99, "slots": "nope"}],
+        "preset": "a"})
+    assert [p["id"] for p in s.presets] == ["a", "b"]
+    assert s.presets[0]["name"] == "Game night"
+    assert s.presets[0]["slots"] == ["s1"] + [None] * 8
+    assert s.presets[1]["slots"] == [None] * 9 and len(s.presets[1]["name"]) == 40
+    assert OverlaySettings.from_dict(s.to_dict()) == s
+    assert OverlaySettings.from_dict({"presets": [], "preset": "a"}).preset == ""
+    assert OverlaySettings.from_dict({}).presets == []   # old settings: Follow Sounds
+
+
+def test_a_preset_puts_each_sound_on_its_number(make):
+    ov = make()
+    _with_presets(ov)
+    ids = [m and m.id for m in ov.tiles()]
+    assert ids == ["s5", None, "s9", None, "s2", None, None, None, None]   # "gone": empty
+    ov.apply({**ov.s.to_dict(), "keys": "numpad"})   # numpad 7 sits top left
+    ids = [m and m.id for m in ov.tiles()]
+    assert ids == [None, None, None, None, "s2", None, "s5", None, "s9"]
+    ov.open()
+    ov.handle("__ov:slot:6")                         # numpad 1
+    assert ov.host.played == ["s5"]
+    ov.open()
+    ov.handle("__ov:slot:1")                         # an empty slot does nothing
+    assert ov.host.played == ["s5"]
+
+
+def test_preset_keys_q_e_and_p(make):
+    ov = make()
+    ov.open()
+    assert "p" not in ov.layer()                     # no presets: P stays the game's
+    _with_presets(ov, active="")
+    ov.host.cfg.categories = ["Memes"]
+    layer = ov.layer()
+    assert layer["p"] == "__ov:preset" and layer["r"] == "__ov:cat"
+    ov.handle("__ov:next")                           # Follow Sounds: E flips the page
+    assert ov.page == 1 and ov.s.preset == ""
+    ov.handle("__ov:preset")                         # P: the first preset
+    assert ov.s.preset == "a" and ov.page == 0 and "r" not in ov.layer()
+    ov.handle("__ov:next")                           # in a preset: E is the next preset
+    assert ov.s.preset == "b"
+    ov.handle("__ov:next")                           # ... and round to Follow Sounds
+    assert ov.s.preset == ""
+    ov.handle("__ov:prev")                           # back in Follow Sounds, Q flips pages
+    assert ov.s.preset == ""
+    ov.handle("__ov:preset")
+    ov.handle("__ov:prev")                           # in a preset, Q goes back a preset
+    assert ov.s.preset == ""
+    ov.apply({**ov.s.to_dict(), "keys": "numpad"})
+    assert ov.layer()["num /"] == "__ov:preset"
+
+
+def test_switching_preset_saves_and_tells_settings(make):
+    ov = make()
+    _with_presets(ov, active="")
+    saved, told = [], []
+    ov.host.set_option = lambda k, v: saved.append((k, v["preset"]))
+    ov.listeners.append(lambda: told.append(ov.s.preset))
+    ov.open()
+    ov.handle("__ov:preset")
+    assert saved == [("overlay", "a")] and told == ["a"]
+
+
+def test_preset_switch_beeps_when_blind(make, monkeypatch):
+    monkeypatch.setattr(winkeys, "exclusive_fullscreen", lambda: True)
+    ov = make()
+    _with_presets(ov, active="")
+    ov.open()
+    ov.handle("__ov:preset")                          # the first preset: 2 beeps
+    assert ov.host.cues[-1] == (880, 0, 880, 0)
+
+
+def test_window_draws_a_preset(make, tmp_path):
+    ov = make()
+    _with_presets(ov)
+    ov.open()
+    w = ov.window
+    w.grab()
+    assert "Game night" in w._static_key()
+    assert w._hit(QPointF_center(w, 0)) == "slot:0" and w._hit(QPointF_center(w, 1)) is None
+    ov.s.presets[0]["slots"] = [None] * 9             # an empty preset still paints
+    ov.sounds_changed()
+    w.update()
+    w.grab()
+    assert not ov.has_sounds()
+
+
+def QPointF_center(w, i):
+    from PySide6.QtCore import QPoint
+    r = w._tile_rect(i)
+    k = w._k()
+    return QPoint(round(r.center().x() * k), round(r.center().y() * k))
+
+
+def test_settings_presets_card_makes_fills_swaps_and_deletes(window, monkeypatch):  # noqa: F811
+    from soundboard.features.settings.settings import SettingsDialog
+    from soundboard.features.sounds.overlays import presetedit
+    from soundboard.ui.kit import busy
+    from soundboard.ui.kit.dialogs import modalframe
+    monkeypatch.setattr(modalframe, "ask_text", lambda *a, **k: "Game night")
+    d = SettingsDialog(window, "overlay")
+    try:
+        card = d.ov_presets
+        assert card.pick.currentData() == "" and card.grid_box.isHidden()
+        card.add()
+        ov = window.overlay
+        assert [p["name"] for p in ov.s.presets] == ["Game night"]
+        assert ov.s.preset == ov.s.presets[0]["id"] == card.pick.currentData()
+        assert window.cfg.overlay["preset"] == ov.s.preset          # saved
+        sid0, sid1 = window.cfg.sounds[0].id, window.cfg.sounds[1].id
+        picks = iter([(True, sid0), (True, sid1)])
+        monkeypatch.setattr(presetedit, "pick_sound", lambda *a, **k: next(picks))
+        card.choose(1)
+        card.choose(5)
+        assert ov.s.presets[0]["slots"][:5] == [sid0, None, None, None, sid1]
+        assert card.slots[1].meta.id == sid0 and card.slots[2].meta is None
+        card.swap(1, 5)
+        assert ov.s.presets[0]["slots"][0] == sid1 and ov.s.presets[0]["slots"][4] == sid0
+        card.duplicate()
+        assert [p["name"] for p in ov.s.presets] == ["Game night", "Game night copy"]
+        undo = []
+        monkeypatch.setattr(busy, "toast", lambda *a, **k: undo.append(k["action"][1]))
+        card.delete()
+        assert len(ov.s.presets) == 1 and ov.s.preset == ""
+        assert len(window.cfg.sounds) >= 2                       # no sound was deleted
+        undo[0]()
+        assert len(ov.s.presets) == 2 and ov.s.presets[1]["name"] == "Game night copy"
+        ov.set_preset("")                                        # switched in a game
+        assert card.pick.currentData() == ""
+    finally:
+        d.accept()
+
+
+def test_sound_pick_ticks_one_and_clears(window):  # noqa: F811
+    from soundboard.features.sounds.overlays.presetedit import SoundPick
+    sounds = window.cfg.sounds[:3]
+    dlg = SoundPick(window, sounds, sounds[0].id, "1")
+    try:
+        rows = dlg.ticks.rows()
+        rows[1].setCheckState(rows[1].checkState().Checked)
+        assert dlg.ticks.ids() == [rows[1].data(0x0100)]          # just the one
+        dlg._clear()
+        assert dlg.picked() is None
+    finally:
+        dlg.deleteLater()
+
+
+def test_any_grid_size_lays_tiles_in_number_order(make):
+    ov = make()
+    _with_presets(ov)
+    s = OverlaySettings.from_dict({"presets": [
+        {"id": "a", "name": "x"}, {"id": "b", "name": "y", "cols": 4, "rows": 11},
+        {"id": "c", "name": "z", "cols": 2, "rows": 2, "slots": ["s1"] * 130}]})
+    assert [(p["cols"], p["rows"]) for p in s.presets] == [(3, 3), (4, 3), (2, 2)]
+    assert len(s.presets[1]["slots"]) == 12 and len(s.presets[2]["slots"]) == 100  # kept
+    ov.s.presets[0].update(cols=9, rows=1)                    # one row of nine
+    ov.apply({**ov.s.to_dict(), "keys": "numpad"})
+    ov.open()
+    w = ov.window
+    assert len({w._tile_rect(i).top() for i in range(9)}) == 1
+    assert [w._tile_rect(i).left() for i in range(9)] == sorted(w._tile_rect(i).left()
+                                                                 for i in range(9))
+    assert ov.layer()["num 1"] == "__ov:slot:0"               # numpad 1: the first tile
+    ov.handle("__ov:slot:0")
+    assert ov.host.played == ["s5"]
+    hint = w.sizeHint()
+    assert hint.width() > 2.5 * hint.height()
+    for i in range(9):                                        # square tiles
+        r = w._tile_rect(i)
+        assert r.width() == r.height()
+
+
+def test_a_big_grid_has_click_only_tiles_past_nine(make):
+    ov = make()
+    _with_presets(ov)
+    p = ov.s.presets[0]
+    p.update(cols=4, rows=4, slots=p["slots"] + [None] * 6 + ["s11"])
+    ov.apply(ov.s.to_dict())
+    ov.open()
+    assert len(ov.tiles()) == 16 and ov.tiles()[15].id == "s11"
+    assert ov.tile_key(8) == "9" and ov.tile_key(9) is None
+    assert "__ov:slot:9" not in ov.layer().values()
+    ov.click("slot:15")
+    assert ov.host.played == ["s11"]
+
+
+def test_switching_grid_sizes_resizes_and_fits_the_screen(make):
+    ov = make()
+    _with_presets(ov, active="")
+    ov.s.presets[0].update(cols=10, rows=10, slots=[None] * 100)
+    ov.apply({**ov.s.to_dict(), "scale": 300})
+    ov.open()
+    w = ov.window
+    grid = w.size()
+    ov.set_preset("a")
+    room = w._placed_on.availableGeometry()
+    assert w.size() != grid and w.size() == w.sizeHint()
+    assert w.width() <= room.width() and w.height() <= room.height()   # shrunk to fit
+
+
+def test_overlay_can_follow_the_mouse(make, monkeypatch):
+    from PySide6.QtCore import QPoint, QRect, QSize
+    from soundboard.features.sounds.overlays import overlaysettings as ovs
+    s = OverlaySettings.from_dict({"monitor": "cursor", "position": "cursor"})
+    assert (s.monitor, s.position) == ("cursor", "cursor")
+    geo = QRect(0, 0, 1920, 1080)
+    at = ovs.place(geo, QSize(400, 300), s, 20, QPoint(1000, 500))
+    assert (at.x(), at.y()) == (800, 350)                     # centred on the mouse
+    at = ovs.place(geo, QSize(400, 300), s, 20, QPoint(1910, 5))
+    assert (at.x(), at.y()) == (1500, 20)                     # kept on the screen
+    assert "cursor" in dict(ovs.monitor_choices([], None))
+
+
+def test_settings_grid_size_choice(window, monkeypatch):  # noqa: F811
+    from soundboard.features.settings.settings import SettingsDialog
+    from soundboard.ui.kit.dialogs import modalframe
+    monkeypatch.setattr(modalframe, "ask_text", lambda *a, **k: "Big one")
+    d = SettingsDialog(window, "overlay")
+    try:
+        card = d.ov_presets
+        card.add()
+        ov = window.overlay
+        assert ov.grid() == (3, 3) and len(card.slots) == 9
+        card.set_slot(9, window.cfg.sounds[0].id)
+        card.cols.setValue(5)
+        card.rows.setValue(2)
+        assert ov.grid() == (5, 2) and len(card.slots) == 10
+        assert window.cfg.overlay["presets"][0]["cols"] == 5                # saved
+        assert card.slots[10].key == "" and card.slots[9].key == "9"
+        b = card.slots[1]
+        assert b.width() == b.height()                                    # square
+        card.rows.setValue(1)                                             # 5 x 1
+        assert len(card.slots) == 5
+        card.rows.setValue(2)                                             # slot 9 is back
+        assert ov.preset()["slots"][8] == window.cfg.sounds[0].id
+        card.duplicate()
+        assert ov.grid() == (5, 2)
+    finally:
+        d.accept()
+
+
+def test_preset_size_override_switch_and_reset(make):
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard
+    ov = make()
+    _with_presets(ov)
+    ov.s.presets[1]["scale"] = 999
+    ov.apply({**ov.s.to_dict(), "scale": 90})
+    card = PresetsCard(ov, ov.apply)
+    card.size_pick.activated.emit(card.size_pick.findData(60))
+    assert ov.scale() == 60
+    ov.open()
+    small = ov.window.size()
+    ov.set_preset("b")
+    assert ov.scale() == 90 and ov.window.width() > small.width()
+    ov.set_preset("a")
+    assert ov.window.size() == small
+    card.duplicate()
+    assert ov.scale() == 60
+    card.size_pick.activated.emit(0)
+    assert ov.scale() == 90 and ov.s.presets[0]["scale"] == 60
+    card.deleteLater()
+
+
+def test_bulk_fill_in_selection_order_and_undo_keeps_later_edits(make, monkeypatch):
+    from PySide6.QtCore import Qt
+    from soundboard.features.sounds.overlays import presetedit
+    ov = make()
+    _with_presets(ov)
+    card = presetedit.PresetsCard(ov, ov.apply)
+    card.set_grid(2, 2)
+
+    def choose(dlg):
+        assert dlg.limit == 2 and not dlg.add.isEnabled()
+        rows = dlg.ticks.rows()
+        for i in (4, 3, 1):
+            rows[i].setCheckState(Qt.CheckState.Checked)
+        assert not dlg.add.isEnabled()
+        rows[3].setCheckState(Qt.CheckState.Unchecked)
+        assert dlg.add.isEnabled()
+        return dlg.DialogCode.Accepted
+
+    monkeypatch.setattr(presetedit.FillSlots, "exec", choose)
+    card.fill.click()
+    assert ov.preset()["slots"][:5] == ["s5", "s4", "s9", "s1", "s2"]
+    assert not card.fill.isEnabled()
+    undo = []
+    monkeypatch.setattr(presetedit.busy, "toast", lambda *a, **kw: undo.append(kw["action"][1]))
+    card.delete()
+    ov.set_preset("b")
+    card.refresh()
+    card.set_slot(1, "s3")
+    undo[0]()
+    assert ov.s.presets[1]["slots"][0] == "s3"
+    assert ov.s.preset == "a"
+    card.deleteLater()
+
+
+def test_big_preset_fits_a_short_logical_screen(make, monkeypatch):
+    from types import SimpleNamespace
+    from PySide6.QtCore import QRect
+    ov = make()
+    _with_presets(ov)
+    ov.s.presets[0].update(cols=10, rows=10, slots=[None] * 100, scale=300)
+    room = QRect(0, 0, 960, 540)
+    sc = SimpleNamespace(geometry=lambda: room, availableGeometry=lambda: room)
+    monkeypatch.setattr(ov.window, "_screen", lambda follow: sc)
+    ov.window._place(False)
+    assert room.contains(ov.window.geometry())
