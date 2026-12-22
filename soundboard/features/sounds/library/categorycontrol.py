@@ -73,8 +73,8 @@ class CategoryControl(Controller):
         self._sub_row.hide()
         ov.addWidget(self._sub_row)
         ov.addStretch(1)   # tabs stay at the top: never a gap above them while it resizes
-        h = QHBoxLayout(w)
-        h.setContentsMargins(0, 0, 0, 0)   # the left one: _fit_toolbar
+        h = self._cat_lay = QHBoxLayout(w)
+        h.setContentsMargins(0, 0, 0, 0)   # the side ones: _fit_toolbar
         h.setSpacing(4)
         self.cat_tabs = SnugTabBar()
         self.cat_tabs.setAccessibleName(_("Categories"))   # a Tab stop: arrows pick one
@@ -105,6 +105,18 @@ class CategoryControl(Controller):
         self.btn_cat_add = add
         self._fill_categories()
         return outer
+
+    def add_keys_button(self, btn: QPushButton):
+        """The quick hotkeys icon at the row's far end, over the last pad's edge
+        (_fit_toolbar): room no tab uses, so nothing moves for it. In a box of its own
+        size: lots of tabs squeezed the button itself to its style's minimum."""
+        box = QWidget()
+        box.setFixedSize(btn.size())
+        lay = QHBoxLayout(box)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(btn)
+        self._cat_lay.addWidget(box, 0, Qt.AlignmentFlag.AlignVCenter)
+        QWidget.setTabOrder(self.btn_cat_add, btn)
 
     def _fill_subcategories(self):
         """The chips under the tabs: All, then each subcategory of the category showing,

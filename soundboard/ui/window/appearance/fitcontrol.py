@@ -788,7 +788,8 @@ class FitControl(Controller):
     def _fit_toolbar(self):
         """The toolbar spans the pads: in by the grid's margin on both sides, and by the
         scroll bar even when hidden (and the odd pixels a row can't split). The
-        category tabs start on the same line as the toolbar and the first card."""
+        category tabs start on the same line as the toolbar and the first card, and
+        the hotkeys icon after them ends on the toolbar's."""
         mw = self.mw
         if getattr(mw, "grid", None) is None or getattr(mw, "_pad_scroll", None) is None:
             return   # the category bar is built before the pads; they fit it once they exist
@@ -800,7 +801,7 @@ class FitControl(Controller):
         if hold is None or row is None:
             return
         hold.setContentsMargins(m.left(), 0, right, 0)
-        row.setContentsMargins(m.left(), 0, 0, 0)
+        row.setContentsMargins(m.left(), 0, right, 0)
         if sub := mw.catctl._sub_row.layout():
             sub.setContentsMargins(m.left(), 6, right, 0)
 

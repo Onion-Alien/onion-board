@@ -377,15 +377,15 @@ class HotkeyControl(Controller):
         mw = self.mw
         menu.clear()
         labels = {attr: label for attr, _a, label, _d in HOTKEY_ACTIONS}
-        for attr in mw.QUICK_HOTKEYS:
+        for attr, icon in mw.QUICK_HOTKEYS.items():
             combo = getattr(mw.cfg, attr)
             key = pretty_key(combo) or _("not set")
             icons.set_icon(menu.addAction(f"{labels[attr]}	{key}",
-                                          lambda a=attr: self._quick_set_hotkey(a)), "keyboard")
+                                          lambda a=attr: self._quick_set_hotkey(a)), icon)
         menu.addSeparator()
         icons.set_icon(menu.addAction(_("All hotkeys"),
                                       lambda: mw.setctl.show_settings("hotkeys")),
-                       "settings")
+                       "keyboard")
 
     def _quick_set_hotkey(self, attr: str):
         mw = self.mw

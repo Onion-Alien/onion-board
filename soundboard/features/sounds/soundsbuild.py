@@ -47,6 +47,7 @@ from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, Pi
 from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
+    EndMenu,
     NameAndSeek,
     PadGrid,
     SeekSlider,
@@ -191,7 +192,8 @@ class SoundsPageBuild:
                           "sound pack"))
         icons.set_icon(more, "archive", size=18)
         # short on purpose: the free packs, Import ▸ and Export ▸, then the bin and the
-        # folder. The app-wide bits (resources, hotkeys) live in Bun's menu and Settings.
+        # folder. The app-wide bits live elsewhere: resources in Bun's menu, hotkeys
+        # behind the keyboard icon on the categories' row (btn_keys).
         mm = DropdownMenu(more)
         mw._packs_act = mm.addAction(_("Free sound packs"), mw.impctl.show_packs)
         icons.set_icon(mw._packs_act, "store")
@@ -234,18 +236,20 @@ class SoundsPageBuild:
         icons.set_icon(mw.btn_folder, "folder", size=18)
         mw.btn_folder.clicked.connect(mw.impctl.open_sounds_folder)
         mw.rmctl._label_bin()
-        # the most-used app-wide hotkeys in one click; the full list is in Settings
+        # the most-used app-wide hotkeys in one click; the full list is in Settings. At
+        # the end of the categories' row, once that's built
         mw.btn_keys = QPushButton()
+        mw.btn_keys.setObjectName("iconbutton")
+        mw.btn_keys.setProperty("tight", True)
+        mw.btn_keys.setFixedSize(28, 28)
+        mw.btn_keys.setAccessibleName(_("Quick hotkeys"))
         mw.btn_keys.setToolTip(_("Quick hotkeys: set the ones people use most, or open every "
                                    "hotkey in Settings"))
-        icons.set_icon(mw.btn_keys, "keyboard", size=18)
-        km = DropdownMenu(mw.btn_keys)
+        icons.set_icon(mw.btn_keys, "keyboard", "muted", size=18, gap=False)
+        km = mw._keys_menu = EndMenu(mw.btn_keys)
         km.aboutToShow.connect(lambda: mw.hkctl._fill_quick_hotkeys(km))
-        mw.btn_keys.setMenu(km)
-        mw.btn_keys.setProperty("toolbarMenu", True)
-        km.setTitle(_("Quick hotkeys"))
-        icons.set_icon(km.menuAction(), "keyboard")
-        for utility in (mw.btn_folder, mw.btn_keys, mw.btn_bin):
+        mw.btn_keys.clicked.connect(km.pop)
+        for utility in (mw.btn_folder, mw.btn_bin):
             utility.setParent(page)
             utility.hide()
         # make things, find things, then the library's tools
@@ -364,8 +368,7 @@ class SoundsPageBuild:
         mw._size_tight = False   # the window too narrow for either (_init_fit)
         mw.padctl._label_rows()
         mw.padctl._show_size_picker()
-        for b in (add, mw.btn_yt, mw.btn_folder, more, mw.btn_keys,
-                  mw.btn_bin, mw.btn_view, mw.search):
+        for b in (add, mw.btn_yt, mw.btn_folder, more, mw.btn_bin, mw.btn_view, mw.search):
             b.setFixedHeight(CONTROL_H)
         # held in a row whose margins make the toolbar span exactly the pads below it
         # (_fit_toolbar): its edges line up with the first and last card
@@ -375,6 +378,7 @@ class SoundsPageBuild:
         hl.addWidget(mw.sounds_toolbar)
         left.addWidget(hold)
         mw.cat_bar = mw.catctl._build_categories()
+        mw.catctl.add_keys_button(mw.btn_keys)
         left.addWidget(mw.cat_bar)
         mw.linkbar = LinkBar(
             mw.engine, c, lambda: PAD_COLORS[len(mw.cfg.sounds) % len(PAD_COLORS)],
@@ -407,7 +411,7 @@ class SoundsPageBuild:
         mw.grid.listed = c.pad_view == "list"
         mw.grid.row_size = c.list_rows
         mw.grid._spacing()
-        mw.grid.tab_after = mw.catctl.btn_cat_add   # Tab: categories, pads, player bar
+        mw.grid.tab_after = mw.btn_keys   # Tab: categories, + and hotkeys, pads, player bar
         mw.grid.reorder.connect(mw.soundctl.on_reorder)
         # queued: the import (and any question it asks) runs after the drop returns,
         # so Explorer isn't frozen until a dialog is answered

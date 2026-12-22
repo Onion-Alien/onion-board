@@ -4,7 +4,7 @@ ones from: the meters (meters.py), the seek row (seek.py), a sound's pad (pad.py
 board's grid (padgrid.py) and the layout helpers (layouts.py) all come through here."""
 from __future__ import annotations
 
-from PySide6.QtCore import (QEvent, QObject, QPointF, Qt, Signal)
+from PySide6.QtCore import (QEvent, QObject, QPoint, QPointF, Qt, Signal)
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (QAbstractButton, QAbstractSlider, QApplication, QComboBox, QLineEdit,
                                QMenu, QTabBar, QStackedWidget, QStyle, QStyleOptionFrame,
@@ -14,6 +14,8 @@ from shiboken6 import isValid as qt_valid
 from soundboard.sounds import library
 from soundboard.style import textures
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.wheelguard import drop_gap
 from soundboard.ui.kit.layout.layouts import (take_out, widget_at)  # noqa: F401
 from soundboard.ui.kit.visuals.meters import (EqCurve, LoadingBar, Meter,  # noqa: F401
                                       paint_now_playing)
@@ -142,6 +144,37 @@ class InlineNameBox(QLineEdit):
 class DropdownMenu(QMenu):
     """A button's dropdown menu. Like every dropdown it opens a short gap from its
     button, not stuck to it: the app style does that (wheelguard.drop_gap)."""
+
+
+class EndMenu(DropdownMenu):
+    """The dropdown of a small icon button at the far end of a row: it ends on the
+    button's outer edge and opens back over the page, not out past the window. The
+    button opens it with `pop` on a click: given as its menu, Qt drew a drop-down arrow
+    over the icon. The button looks pressed while it's open, as one with a menu does."""
+
+    def pop(self):
+        btn = self.parentWidget()
+        assert btn is not None   # made on its button
+        self.popup(btn.mapToGlobal(QPoint(0, btn.height())))   # (placed on show)
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        btn = self.parentWidget()
+        if btn is None:
+            return
+        left = btn.mapToGlobal(QPoint(0, 0)).x()
+        drop_gap(self, btn)   # (the app style misses the first open after a theme switch)
+        x = left if btn.isRightToLeft() else left + btn.width() - self.width()
+        room = fit.screen_room(btn)
+        self.move(max(room.left(), min(x, room.right() + 1 - self.width())), self.y())
+        if isinstance(btn, QAbstractButton):
+            btn.setDown(True)
+
+    def hideEvent(self, ev):
+        super().hideEvent(ev)
+        btn = self.parentWidget()
+        if isinstance(btn, QAbstractButton):
+            btn.setDown(False)
 
 
 class WindowRoot(QWidget):
