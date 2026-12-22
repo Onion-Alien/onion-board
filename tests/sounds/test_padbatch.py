@@ -301,7 +301,8 @@ def test_keyboard_plays_picks_and_moves_focus(window):
 def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qapp):
     """Every pad was its own Tab stop, and the pads sat at the end of the Tab order (after
     the player bar): with 40 sounds, 40 Tabs to reach Stop all or Settings. Now Tab goes
-    categories, one pad, the player bar; the arrows move between the pads."""
+    categories, the hotkeys icon, one pad, the player bar; the arrows move between the
+    pads."""
     from PySide6.QtTest import QTest
     w = window
     add_sounds(w, *(f"Pad {i}" for i in range(12)))
@@ -314,6 +315,8 @@ def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qa
     new_cat = w.catctl.btn_cat_add
     new_cat.setFocus(Qt.TabFocusReason)
     QTest.keyClick(new_cat, Qt.Key_Tab)
+    assert QApplication.focusWidget() is w.btn_keys   # the end of the categories' row
+    QTest.keyClick(w.btn_keys, Qt.Key_Tab)
     assert QApplication.focusWidget() is shown[0]
     QTest.keyClick(shown[0], Qt.Key_Tab)
     after = QApplication.focusWidget()
@@ -326,6 +329,8 @@ def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qa
         QTest.keyClick(w.live_dock.header, Qt.Key_Backtab)
     assert QApplication.focusWidget() is shown[-1]   # back into the pads: the last one
     QTest.keyClick(shown[-1], Qt.Key_Backtab)
+    assert QApplication.focusWidget() is w.btn_keys
+    QTest.keyClick(w.btn_keys, Qt.Key_Backtab)
     assert QApplication.focusWidget() is new_cat
 
 

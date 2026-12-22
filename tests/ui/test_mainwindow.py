@@ -1306,7 +1306,7 @@ def test_sounds_toolbar_dropdown_menus_open_with_gap(window, qapp):
     w.show()
     for _ in range(4):   # laid out first, as before any real click
         qapp.processEvents()
-    for btn in (w.btn_more, w.btn_keys, w.btn_view):
+    for btn in (w.btn_more, w.btn_view):   # (btn_keys: tests/ui/test_hotkey_conflicts.py)
         menu = btn.menu()
         assert isinstance(menu, DropdownMenu)
         btn.showMenu()
