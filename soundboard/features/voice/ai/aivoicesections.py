@@ -11,9 +11,10 @@ AiVoicePanel puts them on its tabs, one kind of voice a tab (two sections on som
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable
 
-from PySide6.QtCore import QPoint, QSize, Qt, QTimer
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
 
@@ -145,8 +146,11 @@ class SourceSection(QWidget):
     """One source of voices on the AI voices card: `body` takes its voices and controls.
     `end`: more parts at the far end of the heading, before its pill and ⋯ menu."""
 
+    _removed = Signal(bool, object, object)   # removing()'s worker: ok, done, after
+
     def __init__(self, title: str, icon: str, words: str, end=()):
         super().__init__()
+        self._removed.connect(self._after_removing)
         self.pill = _Pill()
         self.pill.setObjectName("pill")
         # (as tall as its 10 px corners need: Qt draws a shorter one square)
@@ -220,25 +224,30 @@ class SourceSection(QWidget):
 
     def removing(self, go: Callable[[], object], done: Callable[[], object],
                  after: Callable[[], object]):
-        """Remove the add-on (`go`, on the UI thread like before): the pill says so
-        meanwhile, then `done` (the toast, the rescan) if it worked, `after` either way
-        (the section's own pill and buttons again)."""
+        """Remove the add-on (`go`, on a worker thread: deleting its Python environment
+        can take minutes): the pill says so meanwhile, then, back on the UI thread,
+        `done` (the toast, the rescan) if it worked, `after` either way (the section's
+        own pill and buttons again)."""
         if not self.more.isEnabled():
             return   # already removing: a second pick mustn't start it twice
         self.set_status(_("Removing…"), "muted")
         self.more.setEnabled(False)
 
-        def run():
+        def work():
             ok = False
             try:
                 go()
                 ok = True
             except Exception:  # noqa: BLE001 - say so, and the menu comes back
                 log.exception("removing an add-on failed")
-                busy.toast(self, _("Didn't work, try again"), "error")
-            finally:
-                self.more.setEnabled(True)
-            if ok:
-                done()
-            after()
-        QTimer.singleShot(0, run)
+            busy.emit(self._removed, ok, done, after, owner=self)
+        threading.Thread(target=work, name="addon-remove", daemon=True).start()
+
+    def _after_removing(self, ok: bool, done: Callable[[], object],
+                        after: Callable[[], object]):
+        self.more.setEnabled(True)
+        if ok:
+            done()
+        else:
+            busy.toast(self, _("Didn't work, try again"), "error")
+        after()
