@@ -6250,5 +6250,8 @@
   "Limits": "Sınırlar",
   "Mods don't wait.": "Modlar beklemez.",
   "Who can use what": "Kim neyi kullanabilir",
-  "No one": "Hiç kimse"
+  "No one": "Hiç kimse",
+  "Voice Clarity blocks it": "Voice Clarity engelliyor",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Bu mikrofonda Windows'un <b>Voice Clarity</b> özelliği açık ve Onion Board onunla çalışamıyor. Voice Clarity'yi kapatıp seslerinizi mikrofonunuza geri getirmek için <b>Onar</b>'a tıklayın.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app}, Onion Board'un mikrofon parçasının kurulmasını engelledi. {app} içinde Onion Board'a izin ver, sonra tekrar dene ya da bunun yerine kabloyu kullan."
 }

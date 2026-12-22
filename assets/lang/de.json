@@ -6250,5 +6250,8 @@
   "Limits": "Grenzen",
   "Mods don't wait.": "Mods warten nicht.",
   "Who can use what": "Wer darf was",
-  "No one": "Niemand"
+  "No one": "Niemand",
+  "Voice Clarity blocks it": "Voice Clarity blockiert es",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> von Windows ist für dieses Mikro an, und damit kann Onion Board nicht laufen. Klick <b>Reparieren</b>, um Voice Clarity auszuschalten und deine Sounds wieder in dein Mikro zu bringen.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hat verhindert, dass der Mikro-Teil von Onion Board eingerichtet wird. Erlaube Onion Board in {app} und versuch es dann noch mal, oder nutze stattdessen das Kabel."
 }

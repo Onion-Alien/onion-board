@@ -6367,5 +6367,8 @@
   "Limits": "Обмеження",
   "Mods don't wait.": "Модератори не чекають.",
   "Who can use what": "Хто чим може користуватися",
-  "No one": "Ніхто"
+  "No one": "Ніхто",
+  "Voice Clarity blocks it": "Його блокує Voice Clarity",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Для цього мікрофона увімкнено функцію Windows <b>Voice Clarity</b>, і Onion Board не може з нею працювати. Натисніть <b>Полагодити</b>, щоб вимкнути Voice Clarity і повернути свої звуки в мікрофон.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} не дає налаштувати частину Onion Board для мікрофона. Дозвольте Onion Board у {app} й спробуйте знову або натомість використайте кабель."
 }

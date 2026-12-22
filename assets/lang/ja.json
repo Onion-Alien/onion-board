@@ -6133,5 +6133,8 @@
   "Limits": "制限",
   "Mods don't wait.": "モデレーターは待ち時間なし。",
   "Who can use what": "誰が何を使えるか",
-  "No one": "誰も使えない"
+  "No one": "誰も使えない",
+  "Voice Clarity blocks it": "Voice Clarity がブロックしています",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "このマイクでは Windows の <b>Voice Clarity</b> がオンになっていて、Onion Board は一緒に動けません。<b>修復</b>をクリックすると、Voice Clarity がオフになり、サウンドがマイクに戻ります。",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} が Onion Board のマイク部分の設定を止めました。{app} で Onion Board を許可してからもう一度試すか、代わりにケーブルを使ってください。"
 }

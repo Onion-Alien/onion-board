@@ -6250,5 +6250,8 @@
   "Limits": "Rajat",
   "Mods don't wait.": "Modit eivät odota.",
   "Who can use what": "Kuka saa käyttää mitä",
-  "No one": "Ei kukaan"
+  "No one": "Ei kukaan",
+  "Voice Clarity blocks it": "Voice Clarity estää sen",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Windowsin <b>Voice Clarity</b> on päällä tässä mikissä, eikä Onion Board voi toimia sen kanssa. Klikkaa <b>Korjaa</b>, niin Voice Clarity menee pois päältä ja äänesi palaavat mikkiisi.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} esti Onion Boardin mikkiosan käyttöönoton. Salli Onion Board sovelluksessa {app} ja yritä sitten uudelleen, tai käytä sen sijaan kaapelia."
 }

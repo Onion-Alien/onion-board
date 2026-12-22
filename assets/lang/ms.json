@@ -6133,5 +6133,8 @@
   "Limits": "Had",
   "Mods don't wait.": "Mod tak perlu tunggu.",
   "Who can use what": "Siapa boleh guna apa",
-  "No one": "Tiada sesiapa"
+  "No one": "Tiada sesiapa",
+  "Voice Clarity blocks it": "Voice Clarity menyekatnya",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> Windows dihidupkan untuk mikrofon ini, dan Onion Board tidak boleh berjalan dengannya. Klik <b>Baiki</b> untuk mematikan Voice Clarity dan mengembalikan bunyi anda ke dalam mikrofon anda.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} menghalang bahagian mikrofon Onion Board daripada dipasang. Benarkan Onion Board dalam {app}, kemudian cuba lagi, atau gunakan kabel sebaliknya."
 }

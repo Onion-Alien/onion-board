@@ -106,3 +106,20 @@ def test_clownfish_is_found_on_the_mic(monkeypatch, slots, original, there):
     micstate.status("My mic")
     assert not micstate.clownfish("My mic")
     micstate.forget_status()
+
+
+def test_voice_clarity_on_the_effects_mic_is_noted(monkeypatch):
+    """Windows' Voice Clarity on a mic this effect is on: noted with its status, like
+    Clownfish. Not on a mic the effect isn't on (the set-up switches it off anyway)."""
+    monkeypatch.setattr(micstate, "clownfish_in", lambda guid: False)
+    monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: "ready")
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: guid == NEW)
+    for on in ([NEW], [OLD], []):
+        monkeypatch.setattr(micstate, "installed_on", lambda on=on: on)
+        micstate.forget_status()
+        assert not micstate.clarity_blocks("My mic")
+        micstate.status("My mic")
+        assert micstate.clarity_blocks("My mic") is (on == [NEW])
+        assert not micstate.clarity_blocks(None)
+    micstate.forget_status()

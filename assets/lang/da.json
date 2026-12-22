@@ -6250,5 +6250,8 @@
   "Limits": "Grænser",
   "Mods don't wait.": "Mods venter ikke.",
   "Who can use what": "Hvem kan bruge hvad",
-  "No one": "Ingen"
+  "No one": "Ingen",
+  "Voice Clarity blocks it": "Voice Clarity blokerer det",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Windows' <b>Voice Clarity</b> er slået til for denne mikrofon, og Onion Board kan ikke køre sammen med den. Klik <b>Reparér</b> for at slå Voice Clarity fra og få dine lyde tilbage i din mikrofon.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} forhindrede, at Onion Boards mikrofondel blev sat op. Tillad Onion Board i {app}, og prøv så igen, eller brug kablet i stedet."
 }

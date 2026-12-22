@@ -6133,5 +6133,8 @@
   "Limits": "限制",
   "Mods don't wait.": "版主不用等。",
   "Who can use what": "誰能用什麼",
-  "No one": "無人"
+  "No one": "無人",
+  "Voice Clarity blocks it": "Voice Clarity 封鎖了它",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "這個麥克風開啟了 Windows 的 <b>Voice Clarity</b>，Onion Board 無法和它同時運作。按<b>修復</b>關閉 Voice Clarity，讓你的音效回到麥克風裡。",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麥克風部分的設定。請在 {app} 中允許 Onion Board，然後再試一次，或改用音源線。"
 }

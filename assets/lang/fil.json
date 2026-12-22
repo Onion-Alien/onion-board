@@ -6250,5 +6250,8 @@
   "Limits": "Mga limit",
   "Mods don't wait.": "Hindi naghihintay ang mods.",
   "Who can use what": "Sino ang puwede sa alin",
-  "No one": "Walang tao"
+  "No one": "Walang tao",
+  "Voice Clarity blocks it": "Bina-block ito ng Voice Clarity",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Naka-on ang <b>Voice Clarity</b> ng Windows para sa mic na ito, at hindi gagana ang Onion Board kasabay nito. I-click ang <b>I-repair</b> para i-off ang Voice Clarity at maibalik ang mga sound mo sa mic mo.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Hinarang ng {app} ang pag-set up ng mic part ng Onion Board. Payagan ang Onion Board sa {app}, tapos subukan ulit, o gamitin na lang ang cable."
 }

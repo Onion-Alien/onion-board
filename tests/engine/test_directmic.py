@@ -4894,6 +4894,7 @@ def test_a_security_app_refusing_the_registration_says_so(window, monkeypatch): 
     reads = []
     monkeypatch.setattr(dm, "raised_why", lambda: reads.append(1) or ("register", "denied",
                                                                       "err-5"))
+    monkeypatch.setattr(dm, "_has_360", lambda: False)
     w.micctl._mic_attached(*w.micctl._attach_mic_work("My mic"))
     ((args, kw),) = told
     assert args[1].startswith(dm.security_app_blocks())
@@ -4909,6 +4910,32 @@ def test_a_security_app_refusing_the_registration_says_so(window, monkeypatch): 
     w.micctl._mic_attached(*w.micctl._attach_mic_work("My mic"))
     ((args, kw),) = told
     assert "(code 1)" in args[1] and dm.security_app_blocks() not in args[1]
+
+
+def test_360_total_security_is_named_when_it_blocks_the_set_up(monkeypatch, tmp_path):
+    """Every PC refused at "register" that listed its security apps had 360 Total Security,
+    often beside another antivirus: the message names the one to look in."""
+    from engine.mic import micdiag
+    monkeypatch.setattr(dm, "endpoint_for", lambda name: GUID)
+    monkeypatch.setattr(dm, "bundled_dll", lambda: Path(dm.__file__))   # (any file)
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: 1)
+    monkeypatch.setattr(dm, "raised_why", lambda: ("register", "denied", "err-5"))
+    report = tmp_path / "step.log"
+    monkeypatch.setattr(micdiag, "report_path", lambda: report)
+    asked = []
+    monkeypatch.setattr(micdiag, "protection_lines", lambda: asked.append(1) or live)
+    live = ["antivirus: Windows Defender state 1"]
+    assert dm.install("My mic").startswith(dm.security_app_blocks())   # no report yet
+    report.write_text("+ 1.00s antivirus list: TimeoutExpired", "utf-8")
+    live = ["antivirus: Norton 360 for Gamers state 1"]                # (not that one)
+    assert dm.install("My mic").startswith(dm.security_app_blocks())
+    live = ["antivirus: Kaspersky state 1", "antivirus: 360 Total Security state 1"]
+    err = dm.install("My mic")
+    assert err.startswith("360 Total Security stopped") and err.kind == "code-1"
+    asked.clear()
+    report.write_text("+ 1.00s antivirus: 360 Total Security state 1", "utf-8")
+    assert dm.install("My mic") == err and not asked   # the step's own report was enough
+
 
 def _fake_shell(monkeypatch, started: bool, error: int = 0, wait: int = 0, code: int = 0):
     """run_elevated's Windows calls: ShellExecuteExW `started` (else failing with
@@ -6069,6 +6096,32 @@ def test_the_card_names_clownfish_while_its_on_the_mic_too(window, monkeypatch):
     assert w.mic_reason.text() == ""
 
 
+def test_voice_clarity_switched_on_later_is_named_on_the_card(window, monkeypatch):  # noqa: F811
+    """Windows' Voice Clarity switched on after the set-up keeps the effect from running.
+    The card only said "Not running", so people left it: now it names it, and its Repair
+    (which switches it off) stays the button."""
+    w = window
+    _routes(w, monkeypatch, "ready")
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(w.engine, "main_stream", object())
+    dead, there = [True], [False]
+    monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: dead[0])
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: False)
+    monkeypatch.setattr(dm, "clarity_blocks", lambda name: there[0])
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Not running"
+    there[0] = True
+    assert w.micctl._direct_health() != w._direct_shown   # (so the next tick redraws it)
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Voice Clarity blocks it"
+    assert "Voice Clarity" in w.mic_reason.text()
+    assert not w.btn_install.isHidden() and w.btn_install.text() == "Repair (one click)"
+    dead[0] = False   # it runs: nothing to say, whatever that setting reads
+    monkeypatch.setattr(type(w.engine), "effect_alive", lambda self: True)
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Your sounds go into your mic" and w.btn_install.isHidden()
+
+
 def test_the_fix_never_asks_windows_by_itself(monkeypatch):
     """The app's own fix goes through the helper only: no helper answer, no prompt."""
     monkeypatch.setattr(dm, "endpoint_for", lambda name: "{G}")
@@ -6526,6 +6579,24 @@ def test_a_mic_the_registry_names_differently_is_found_by_asking_windows(monkeyp
     monkeypatch.setattr(dm, "_windows_mics", lambda: [
         ("{b}", "Headset Mic (Arctis Nova)"), ("{c}", "Headset Mic (Arctis Nova)")])
     assert dm.mic_lookup("Headset Mic (Arctis Nova)") == (None, "gone")
+
+
+def test_a_mic_saved_without_its_first_part_is_found_by_its_device(monkeypatch):
+    # a USB headset's mic was saved as " (2- onn. USB HEADSET)" (Windows had no first part
+    # for it then): in use, with the effect running on it, and the set-up said "gone"
+    mics = [{"guid": "{a}", "name": "Microphone (Realtek Audio)", "active": True,
+             "device": "Realtek Audio"},
+            {"guid": "{b}", "name": "Microphone (onn. USB HEADSET)", "active": True,
+             "device": "onn. USB HEADSET"}]
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: mics)
+    monkeypatch.setattr(dm, "_engine_name", lambda name: name)   # (its list has it so too)
+    monkeypatch.setattr(dm, "_windows_mics", lambda: [(e["guid"], e["name"]) for e in mics])
+    assert dm.mic_lookup(" (2- onn. USB HEADSET)") == ("{b}", "")
+    assert dm.mic_lookup(" (onn. USB HEADSET)") == ("{b}", "")
+    assert dm.mic_lookup(" (Other Headset)") == (None, "gone")
+    mics.append({**mics[1], "guid": "{c}", "name": "Line (3- onn. USB HEADSET)",
+                 "device": "3- onn. USB HEADSET"})   # two of them: either could be it
+    assert dm.mic_lookup(" (2- onn. USB HEADSET)") == (None, "gone")
 
 
 def test_why_the_admin_step_raised_is_read_from_its_log(tmp_path):

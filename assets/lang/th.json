@@ -6133,5 +6133,8 @@
   "Limits": "ข้อจำกัด",
   "Mods don't wait.": "ม็อดไม่ต้องรอ",
   "Who can use what": "ใครใช้อะไรได้",
-  "No one": "ไม่มีใคร"
+  "No one": "ไม่มีใคร",
+  "Voice Clarity blocks it": "Voice Clarity บล็อกอยู่",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> ของ Windows เปิดอยู่สำหรับไมค์นี้ และ Onion Board ทำงานร่วมกับมันไม่ได้ คลิก <b>ซ่อม</b> เพื่อปิด Voice Clarity และให้เสียงของคุณกลับเข้าไมค์",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ขัดขวางการตั้งค่าส่วนไมค์ของ Onion Board อนุญาต Onion Board ใน {app} แล้วลองอีกครั้ง หรือใช้สายแทน"
 }

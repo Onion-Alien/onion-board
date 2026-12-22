@@ -6250,5 +6250,8 @@
   "Limits": "Limieten",
   "Mods don't wait.": "Mods wachten niet.",
   "Who can use what": "Wie wat mag",
-  "No one": "Niemand"
+  "No one": "Niemand",
+  "Voice Clarity blocks it": "Voice Clarity blokkeert het",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> van Windows staat aan voor deze mic, en daarmee kan Onion Board niet werken. Klik op <b>Repareren</b> om Voice Clarity uit te zetten en je geluiden weer in je mic te krijgen.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hield tegen dat het mic-deel van Onion Board werd ingesteld. Sta Onion Board toe in {app} en probeer het opnieuw, of gebruik in plaats daarvan de kabel."
 }

@@ -6367,5 +6367,8 @@
   "Limits": "Limity",
   "Mods don't wait.": "Modi nečekají.",
   "Who can use what": "Kdo co smí",
-  "No one": "Nikdo"
+  "No one": "Nikdo",
+  "Voice Clarity blocks it": "Blokuje to Voice Clarity",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Pro tento mikrofon je zapnutá funkce Windows <b>Voice Clarity</b> a Onion Board s ní nemůže běžet. Klikni na <b>Opravit</b>: Voice Clarity se vypne a tvoje zvuky budou zpátky v mikrofonu.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Aplikace {app} zabránila nastavení části Onion Board pro mikrofon. Povol Onion Board v aplikaci {app} a zkus to znovu, nebo místo toho použij kabel."
 }

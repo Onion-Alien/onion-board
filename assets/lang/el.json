@@ -6250,5 +6250,8 @@
   "Limits": "Όρια",
   "Mods don't wait.": "Οι mods δεν περιμένουν.",
   "Who can use what": "Ποιος χρησιμοποιεί τι",
-  "No one": "Κανένας"
+  "No one": "Κανένας",
+  "Voice Clarity blocks it": "Το μπλοκάρει το Voice Clarity",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Το <b>Voice Clarity</b> των Windows είναι ενεργό για αυτό το μικρόφωνο και το Onion Board δεν μπορεί να λειτουργήσει μαζί του. Κάνε κλικ στο <b>Επισκευή</b> για να απενεργοποιηθεί το Voice Clarity και να επιστρέψουν οι ήχοι σου στο μικρόφωνό σου.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Το {app} εμπόδισε τη ρύθμιση του κομματιού του μικροφώνου του Onion Board. Επίτρεψε το Onion Board στο {app} και δοκίμασε ξανά, ή χρησιμοποίησε αντί γι' αυτό το καλώδιο."
 }

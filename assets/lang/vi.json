@@ -6133,5 +6133,8 @@
   "Limits": "Giới hạn",
   "Mods don't wait.": "Mod không phải chờ.",
   "Who can use what": "Ai được dùng gì",
-  "No one": "Không ai"
+  "No one": "Không ai",
+  "Voice Clarity blocks it": "Voice Clarity đang chặn nó",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> của Windows đang bật cho mic này, và Onion Board không chạy được cùng với nó. Bấm <b>Sửa</b> để tắt Voice Clarity và đưa âm thanh của bạn trở lại mic.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} đã chặn việc cài đặt phần mic của Onion Board. Hãy cho phép Onion Board trong {app} rồi thử lại, hoặc dùng cáp thay vào đó."
 }

@@ -318,12 +318,21 @@ class MicControl(Controller):
             said = "mic-sac-blocked"
             look = ("error", "warn", _("Smart App Control blocks it"), _("Not working"),
                     needed(directmic.smart_app_blocks()), _("Use the cable"))
+        elif (state == "unrouted" and e.main_stream is not None
+              and directmic.clarity_blocks(mw.cfg.mic_device)):
+            # switched on in Windows' Sound settings since the set-up: a repair undoes it
+            said = "mic-voice-clarity"
+            look = ("error", "warn", _("Voice Clarity blocks it"), _("Not working"), needed(_(
+                "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run "
+                "with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds "
+                "back in your mic.")), _("Repair (one click)"))
         else:   # set up, but Windows isn't running it or it won't open: the step says why
             look = ("error", "warn",
                     _("Not running") if state == "unrouted" and e.main_stream is not None
                     else _("Can't reach it"), _("Not working"), needed(step),
                     _("Repair (one click)"))
-        for k in ("mic-unplugged", "mic-silent", "mic-clownfish", "mic-sac-blocked"):
+        for k in ("mic-unplugged", "mic-silent", "mic-clownfish", "mic-sac-blocked",
+                  "mic-voice-clarity"):
             usage.shown(k, said == k)
         tone, icon, headline, pill, reason, button = look
         self._set_status(tone, icon, headline)
@@ -673,15 +682,20 @@ class MicControl(Controller):
             # an older mic part can still be working (the optional update failed): the
             # status then reads fine, but this attempt didn't work, so Bun mustn't cheer
             mw.setup_show.finish(False)
-            usage.used("mic-effect-fix-failed" if auto else
-                       "mic-effect-said-no" if err == directmic.declined() else
-                       "mic-effect-failed")
             kind, self._mic_fail_kind = self._mic_fail_kind or "code-other", ""
+            # another app's mic, and the box asks which way on: nothing was tried, so it's
+            # no failed set-up and has no log to send (the box counts itself)
+            asked = self._blocked is not None
+            if not asked:
+                usage.used("mic-effect-fix-failed" if auto else
+                           "mic-effect-said-no" if err == directmic.declined() else
+                           "mic-effect-failed")
             if updating:
                 from soundboard.core.upkeep import updates
                 reason = "elevation-declined" if err == directmic.declined() else kind
                 updates.report_failure("mic-helper", "", "apply", reason)
-            if auto or err != directmic.declined():   # why, as a fixed word (never err)
+            if not asked and (auto or err != directmic.declined()):
+                # why, as a fixed word (never err)
                 usage.used(f"mic-effect-{'fix-' if auto else ''}failed-{kind}")
                 self.fail_code = f"attach-{kind}"   # (a No isn't the app failing)
             raised, self._raised = self._raised, None
@@ -700,7 +714,7 @@ class MicControl(Controller):
                 usage.used(f"mic-effect-code-8-{unstarted}")
             if kind == "code-8" and unstarted_on:
                 usage.used(f"mic-effect-code-8-on-{unstarted_on}")
-            if auto or err != directmic.declined():
+            if not asked and (auto or err != directmic.declined()):
                 self._log_sent = micreport.send(mw.cfg, kind, mic) or self._log_sent
             if auto:
                 # the card turns into its one button with the reason (_mic_view)
@@ -823,7 +837,8 @@ class MicControl(Controller):
              time.monotonic() < mw._settle_until and e.effect_alive(),   # "starting…" ends
              self._mic_sends_nothing(), self.mic_unplugged(), self.mic_no_sound(),
              directmic.sound_only(mw.cfg.mic_device),
-             directmic.clownfish(mw.cfg.mic_device))
+             directmic.clownfish(mw.cfg.mic_device),
+             directmic.clarity_blocks(mw.cfg.mic_device))
         return h
 
     def mic_unplugged(self) -> bool:

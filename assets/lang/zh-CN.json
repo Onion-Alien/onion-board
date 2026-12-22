@@ -6133,5 +6133,8 @@
   "Limits": "限制",
   "Mods don't wait.": "房管无需等待。",
   "Who can use what": "谁能用什么",
-  "No one": "无人"
+  "No one": "无人",
+  "Voice Clarity blocks it": "Voice Clarity 阻止了它",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "这个麦克风开启了 Windows 的 <b>Voice Clarity</b>，Onion Board 无法与它同时运行。点 <b>修复</b> 关闭 Voice Clarity，让你的音效回到麦克风里。",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麦克风组件的设置。请在 {app} 中允许 Onion Board，然后重试，或改用音频线。"
 }

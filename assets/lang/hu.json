@@ -6250,5 +6250,8 @@
   "Limits": "Korlátok",
   "Mods don't wait.": "A modoknak nem kell várniuk.",
   "Who can use what": "Ki mit használhat",
-  "No one": "Senki"
+  "No one": "Senki",
+  "Voice Clarity blocks it": "A Voice Clarity letiltja",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "A Windows <b>Voice Clarity</b> funkciója be van kapcsolva ennél a mikrofonnál, és az Onion Board nem tud vele futni. Kattints a <b>Javítás</b> gombra, hogy a Voice Clarity kikapcsoljon, és a hangjaid visszakerüljenek a mikrofonodba.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "A(z) {app} megakadályozta az Onion Board mikrofonos részének beállítását. Engedélyezd az Onion Boardot itt: {app}, aztán próbáld újra, vagy használd inkább a kábelt."
 }

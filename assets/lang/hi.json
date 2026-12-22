@@ -6250,5 +6250,8 @@
   "Limits": "सीमाएं",
   "Mods don't wait.": "मॉड इंतज़ार नहीं करते।",
   "Who can use what": "कौन क्या इस्तेमाल करे",
-  "No one": "कोई नहीं"
+  "No one": "कोई नहीं",
+  "Voice Clarity blocks it": "Voice Clarity इसे रोक रहा है",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "इस माइक के लिए Windows का <b>Voice Clarity</b> चालू है, और Onion Board उसके साथ नहीं चल सकता। Voice Clarity बंद करने और अपने साउंड वापस अपने माइक में लाने के लिए <b>ठीक करें</b> पर क्लिक करें।",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ने Onion Board के माइक वाले हिस्से को सेट होने से रोक दिया। {app} में Onion Board को अनुमति दें, फिर दोबारा कोशिश करें, या इसके बजाय केबल इस्तेमाल करें।"
 }

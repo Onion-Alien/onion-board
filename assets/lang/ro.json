@@ -6367,5 +6367,8 @@
   "Limits": "Limite",
   "Mods don't wait.": "Modii nu așteaptă.",
   "Who can use what": "Cine ce poate folosi",
-  "No one": "Nimeni"
+  "No one": "Nimeni",
+  "Voice Clarity blocks it": "Voice Clarity îl blochează",
+  "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> din Windows e pornit pentru acest microfon, iar Onion Board nu poate rula cu el. Dă clic pe <b>Repară</b> ca să oprești Voice Clarity și să-ți readuci sunetele în microfon.",
+  "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} a împiedicat configurarea părții de microfon a Onion Board. Permite Onion Board în {app}, apoi încearcă din nou, sau folosește în schimb cablul."
 }
