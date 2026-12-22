@@ -389,6 +389,12 @@ def loading(path: str) -> bool:
     return path in _waiting
 
 
+def ready(path: str) -> bool:
+    """Has `path` been read (or found missing)? A widget that keeps what it drew in a
+    cache of its own redraws that once this flips."""
+    return path in _pixmaps
+
+
 def pixmap(path: str, waiter=None) -> QPixmap | None:
     """The picture as a QPixmap (cached; UI thread only). None if it's missing, or
     while it's still being read (then `waiter`, a widget, is repainted once it's in)."""

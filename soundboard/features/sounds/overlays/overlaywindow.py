@@ -41,6 +41,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit import lite
+from soundboard.sounds.boards import thumbs
 from soundboard.features.sounds.overlays.overlaysettings import (
     DRAG_START_PX,
     MONITOR_GAME,
@@ -55,6 +56,15 @@ from soundboard.features.sounds.overlays.overlaysettings import (
 
 if TYPE_CHECKING:
     from soundboard.features.sounds.overlays.overlay import Overlay
+
+# a sound's name and its "(loading)" on its picture: white with a soft shadow, as on a pad
+_SHADOW, _WHITE, _WHITE_DIM = QColor(0, 0, 0, 200), QColor("#ffffff"), QColor(255, 255, 255, 170)
+TILE_RADIUS = 9
+# a picture is darkened (where 0..1 down the tile, black's alpha) a bit more than a pad's:
+# the name sits in the middle of a short tile and is read at a glance over a game. White
+# text stays at 4.5:1 or more even on an all-white picture; a little lighter under the mouse.
+PIC_SHADE = ((0.0, 125), (0.55, 170), (1.0, 210))
+PIC_SHADE_HOVER = ((0.0, 100), (0.55, 150), (1.0, 205))
 
 
 class _AnyInput(QObject):
@@ -309,7 +319,8 @@ class OverlayWindow(QWidget):
                 cfg.category, cfg.category_colors.get(cfg.category), bool(cfg.categories),
                 bool(ov.sounds()), tuple(ov.switches().items()), self._mic_only(),
                 tuple(T.get(t) for t in self.THEMED),
-                tuple((m.id, m.name, m.color, m.id in ov.host.audio)
+                tuple((m.id, m.name, m.color, m.id in ov.host.audio, m.image,
+                       thumbs.ready(m.image) if m.image else False)
                       for m in ov.page_sounds()),
                 self._hover, self._flash(), bool(self.playing), self._all_paused())
 
@@ -523,7 +534,7 @@ class OverlayWindow(QWidget):
     @staticmethod
     def _path(r: QRectF) -> QPainterPath:
         path = QPainterPath()
-        path.addRoundedRect(r, 9, 9)
+        path.addRoundedRect(r, TILE_RADIUS, TILE_RADIUS)
         return path
 
     def _tile_under(self, p: QPainter, f: QFont, r: QRectF, i: int, meta, flash: bool):
@@ -544,6 +555,24 @@ class OverlayWindow(QWidget):
         card = QColor(T["card_hi"] if flash else T["card"])
         card.setAlpha(240)
         p.fillPath(path, card)
+        pic = self._picture(r, i, flash)
+        if pic is not None:   # already the tile's size, shade and corners: a plain copy
+            p.drawPixmap(r, pic, QRectF(pic.rect()))
+
+    def _picture(self, r: QRectF, i: int, lit: bool) -> QPixmap | None:
+        """The sound's picture cropped to fill tile `i` (rect `r`, painted units) in real
+        pixels, darkened like a pad's so the name reads on it; None for no picture, a
+        missing file, or while it's being read (thumbs repaints the window then, and
+        _static_key sees it's in). Cached by thumbs.fitted, so a paint is a copy."""
+        sounds = self.ov.page_sounds()
+        meta = sounds[i] if i < len(sounds) else None
+        if meta is None or not meta.image:
+            return None
+        scale = self._k() * self.devicePixelRatioF()
+        lit = lit or self._hover == f"slot:{i}"
+        return thumbs.fitted(meta.image, round(r.width() * scale), round(r.height() * scale),
+                             self.devicePixelRatioF(), PIC_SHADE_HOVER if lit else PIC_SHADE,
+                             TILE_RADIUS * self._k(), waiter=self)
 
     def _tile_bar(self, p: QPainter, r: QRectF, meta):
         """How far the sound has got, over the card and under its name."""
@@ -555,7 +584,17 @@ class OverlayWindow(QWidget):
         p.save()
         p.setClipPath(self._path(r))
         p.fillRect(QRectF(r.left(), r.top(), r.width() * max(prog, 0.02), r.height()), fill)
+        if self._on_pic(meta):   # the wash is hard to see on a picture: a line along the bottom
+            line = QColor(meta.color)
+            line.setAlpha(140 if paused else 255)
+            p.fillRect(QRectF(r.left(), r.bottom() - 3, r.width() * max(prog, 0.02), 3), line)
         p.restore()
+
+    @staticmethod
+    def _on_pic(meta) -> bool:
+        """Is the tile of `meta` drawn on its picture (it has one, and it's been read)?"""
+        return bool(meta.image) and thumbs.ready(meta.image) \
+            and thumbs.pixmap(meta.image) is not None
 
     def _tile_over(self, p: QPainter, f: QFont, r: QRectF, i: int, meta):
         T = theme.T
@@ -576,13 +615,19 @@ class OverlayWindow(QWidget):
         p.drawRoundedRect(badge, 5, 5)
         p.setPen(QColor(T["badge_text"]))
         p.drawText(badge, Qt.AlignmentFlag.AlignCenter, key)
-        # name
+        # name: white with a shadow on a picture, which can be any colour
         ready = meta.id in self.ov.host.audio
         f.setPointSizeF(9.5)
         p.setFont(f)
-        p.setPen(QColor(T["text_hi"] if ready else T["muted"]))
-        self._name(p, r.adjusted(11, 27, -8, -5),
-                   meta.name if ready else _("{name} (loading)", name=meta.name))
+        box = r.adjusted(11, 27, -8, -5)
+        name = meta.name if ready else _("{name} (loading)", name=meta.name)
+        if self._on_pic(meta):
+            p.setPen(_SHADOW)
+            self._name(p, box.translated(1, 1), name)
+            p.setPen(_WHITE if ready else _WHITE_DIM)
+        else:
+            p.setPen(QColor(T["text_hi"] if ready else T["muted"]))
+        self._name(p, box, name)
 
     @staticmethod
     def _name(p: QPainter, box: QRectF, text: str):
