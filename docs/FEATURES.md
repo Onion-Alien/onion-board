@@ -361,8 +361,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   donations** (follows, subs, bits, raids, tips, channel points, TikTok gifts) from
   Streamer.bot, Firebot, TikFinity and the like; `/api/help` lists it all and
   [CONTROL-API.md](CONTROL-API.md) explains it. New to it? The
-  **Streamer guide** there walks through Stream Deck keys, channel points and chat
-  commands (Streamer.bot), and **Copy AI prompt** gives ChatGPT / Claude everything
+  **Streamer guide** there walks through Stream Deck keys, Twitch (*Connect Twitch*) and
+  YouTube or Kick chat (Streamer.bot), and **Copy AI prompt** gives ChatGPT / Claude everything
   it needs (the links, your sounds) to set up whatever tools you use with you.
 - **Your pads on your phone (Onion Pocket add-on, optional, off by default):**
   the Pocket tab (under **+ More tabs**) → *Get Onion Pocket* downloads and installs it

@@ -58,7 +58,8 @@ class StreamerGuide(QDialog):
         rich(f, _(
             "Remote control lets your other stream tools press Onion Board's buttons for "
             "you: a <b>Stream Deck</b> key, a <b>channel point</b> reward, a <b>!command</b> "
-            "in chat. Each one is just a link. Everything stays on this PC."))
+            "in chat. Stream Deck and Twitch need no links; for anything else, each button is "
+            "just a link."))
 
         ok = theme.status("ok")
         items = [
@@ -73,22 +74,28 @@ class StreamerGuide(QDialog):
               "Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag "
               "<b>Onion Board → Play sound</b> onto a key and pick a sound from its list. "
               "Nothing to copy: the key takes the sound's colour and lights up while it "
-              "plays. <b>Stop all sounds</b>, <b>Random sound</b> and <b>Switch</b> (Live / "
-              "Muted, the voice changer…) are there too.", url=STREAM_DECK_PLUGIN),
+              "plays. There are keys for much more: stop all, a random sound, switches (Live / "
+              "Muted, your mic, the voice changer…), one voice, a spoken line, effects, the "
+              "radio, a program's sound, pages that fill up with your pads by themselves, and "
+              "dials on a Stream Deck +.", url=STREAM_DECK_PLUGIN),
+            _("<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, "
+              "click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound "
+              "for each reward, follow, sub, cheer and raid, and tick chat commands for "
+              "<b>!sound</b>. No bot needed."),
             _("<b>Other buttons and tools</b> (Touch Portal, Loupedeck, a Stream Deck without "
               "the plugin): use a link. Pick a sound below, click <b>Copy</b> and paste it "
               "into the tool's <i>website</i> or <i>web request</i> action. In Stream Deck "
               "that's <b>System → Website</b>, with <b>GET request in background</b> ticked "
               "so no browser window opens."),
-            _("<b>Channel points and chat commands</b> (Twitch, YouTube, Kick). Get the free "
-              "<b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → "
-              "<b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick "
-              "what sets it off, e.g. <b>Twitch → Channel Reward → Reward Redemption</b> and "
-              "your reward, or a chat command. Touch Portal, SAMMI and Mix It Up work the "
-              "same way: look for their <i>HTTP / web request</i> action."),
-            _("<b>A panic button.</b> Make a key with the <b>Panic mute</b> link: one press "
-              "and nobody hears anything (your sounds or your mic); press it again to go "
-              "live. <b>Stop all</b> just stops the sounds."),
+            _("<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under "
+              "<b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch "
+              "URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a "
+              "chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / "
+              "web request</i> action."),
+            _("<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream "
+              "Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your "
+              "sounds; press it again to go live. Your plain mic still goes out, unless a voice "
+              "changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds."),
             _("<b>More than sounds.</b> A link can also switch your voice changer straight "
               "to a voice, say a typed line in the computer voice (a channel point reward "
               "that reads out what the viewer wrote), play a whole category in a row, "

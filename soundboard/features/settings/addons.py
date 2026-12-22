@@ -419,12 +419,66 @@ class AddonsPage(Page):
         twitch = twitch_card(self)
         if twitch is not None:
             v.addWidget(self.dlg.privacy._offline_card(twitch))   # Offline: can't reach Twitch
-        v.addWidget(self._remote_card())
+        # what people come here for first; the port, key and endpoints they all use last
+        v.addWidget(self._deck_card())
+        v.addWidget(self.dlg.privacy._offline_card(
+            self._phone_card(), lambda: self.mw.tabctl.needs_online("pocket")))
         for card in self._remote_addon_cards():
             v.addWidget(card)
         v.addWidget(self._remote_easy_card())
+        v.addWidget(self._remote_card())
         v.addStretch(1)
         return w
+
+    def _deck_card(self):
+        """Stream Deck: the plugin, and remote control on, which its keys need."""
+        from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN
+        mw, cfg = self.mw, self.mw.cfg
+        card, cv = self._card("Stream Deck", _(
+            "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and "
+            "dials too. Get the free plugin, double-click the file, then drag an Onion Board "
+            "key onto your Stream Deck."), icon="sounds")
+        btns = _button_row()
+        get = QPushButton(_("Get the plugin"))
+        get.setObjectName("primary")
+        icons.set_icon(get, "download", "on_accent")
+        btns.addWidget(get)
+        on = QPushButton(_("Turn on remote control"))
+        icons.set_icon(on, "cable")
+        btns.addWidget(on)
+        cv.addLayout(btns)
+        state = QLabel()
+        state.setObjectName("hint")
+        state.setWordWrap(True)
+        cv.addWidget(state)
+
+        def refresh():
+            on.setVisible(not cfg.api_enabled)
+            if not cfg.api_enabled:
+                state.setText(_("The keys work once remote control is on."))
+            elif not mw.remote.running:
+                state.setText(_("Couldn't start: {error}", error=mw.remote.error))
+            else:
+                state.setText(_("Remote control is on: the plugin finds Onion Board by itself."))
+
+        get.clicked.connect(lambda: busy.open_url(
+            STREAM_DECK_PLUGIN, get, opened=_("✓ Opened in your browser"),
+            failed=_("Couldn't open your browser. The page is")))
+        on.clicked.connect(lambda: self.dlg.remote_on.setChecked(True))
+        self._deck_refresh = refresh   # the remote control card's switch, port and key
+        refresh()
+        return card
+
+    def _phone_card(self):
+        """Onion Pocket has a tab of its own: this is the way there."""
+        card, cv = self._card(_("Phone"), _(
+            "Tap your pads on your phone to play them here (Onion Pocket)."), icon="phone")
+        btns = _button_row()
+        go = QPushButton(_("Open the Pocket tab"))
+        btns.addWidget(go)
+        cv.addLayout(btns)
+        go.clicked.connect(lambda: self.mw.tabctl._add_tab("pocket"))
+        return card
 
     # ------------------------------------------------------------------ remote control
     def _remote_card(self):
@@ -434,10 +488,10 @@ class AddonsPage(Page):
         from soundboard.control.api import remote
         mw, cfg = self.mw, self.mw.cfg
         card, cv = self._card(_("Remote control (Stream Deck, scripts)"),
-                              _("Lets programs on this PC play your sounds: a Stream Deck (its "
-                                "API-request or website buttons, Bitfocus Companion, Touch "
-                                "Portal), AutoHotkey or a script. Only this PC can connect, and "
-                                "only with the key below, treat it like a password."), icon="cable")
+                              _("Lets programs on this PC play your sounds: a Stream Deck, Touch "
+                                "Portal, Bitfocus Companion, AutoHotkey or a script. Only this "
+                                "PC can connect, and only with the key below, treat it like a "
+                                "password."), icon="cable")
         on = QCheckBox(_("Enable remote control"))
         on.setChecked(cfg.api_enabled)
         cv.addWidget(on)
@@ -506,6 +560,7 @@ class AddonsPage(Page):
             else:
                 state.setText(_("On: listening on {host}:{port}.",
                                 host=remote.HOST, port=mw.remote.port))
+            self._deck_refresh()
 
         # saved on the saver's thread (mw._save_now: its _on_saved says when it fails),
         # never cfg.save() here: the whole config written on the UI thread
@@ -617,21 +672,21 @@ class AddonsPage(Page):
             return None
 
     def _remote_easy_card(self):
-        """The easy way in: the streamer guide, and a prompt for an AI assistant."""
+        """Any other tool: the streamer guide, and a prompt for an AI assistant."""
         from soundboard.ui.kit.dialogs.crashdialog import free_dialog
         from soundboard.features.setup.guides.streamguide import StreamerGuide, copy_prompt
         mw = self.mw
-        card, cv = self._card(_("Set it up the easy way"),
-                              _("New to this? The streamer guide shows how to put your sounds on "
-                                "Stream Deck keys, channel points and chat commands, step by "
-                                "step. Or copy a ready-made message for ChatGPT, Claude or any "
-                                "AI chat: it explains Onion Board's links and lists your sounds, "
-                                "so the AI can set up whatever tools you use with you."),
-                              icon="link", details=True)
+        card, cv = self._card(_("Other tools and scripts"),
+                              _("YouTube and Kick chat, Touch Portal, a macro pad, AutoHotkey or "
+                                "your own script: each button is just a link. The streamer guide "
+                                "shows how, step by step, or let ChatGPT or Claude set it up "
+                                "with you: the AI prompt explains the links and lists your "
+                                "sounds."), icon="link")
         # side by side, wrapping (not widening the window) when Settings is narrow
         btns = _button_row()
         guide = QPushButton(_("Streamer guide"))
         guide.setObjectName("primary")
+        icons.set_icon(guide, "question", "on_accent")
         btns.addWidget(guide)
         ai = QPushButton(_("Copy AI prompt"))
         icons.set_icon(ai, "copy")
@@ -646,6 +701,7 @@ class AddonsPage(Page):
         state = QLabel()
         state.setObjectName("hint")
         state.setWordWrap(True)
+        state.hide()   # (nothing to say yet: no gap for it)
         cv.addWidget(state)
 
         def open_guide():
@@ -658,6 +714,7 @@ class AddonsPage(Page):
 
         def copy_ai():
             state.setText(copy_prompt(mw, with_key.isChecked()))
+            state.show()
             busy.flash(ai, _("✓ Copied"))
 
         guide.clicked.connect(open_guide)

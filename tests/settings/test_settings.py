@@ -107,7 +107,8 @@ def test_each_page_opens_by_name_and_holds_its_cards(window):  # noqa: F811
              "help": ("Add-ons",),
              "about": ("Onion Board", "Get in touch", "The boring bit"),
              "updates": ("App updates", "Helper programs"),
-             "remote": ("Remote control (Stream Deck, scripts)", "Set it up the easy way")}
+             "remote": ("Stream Deck", "Phone", "Other tools and scripts",
+                        "Remote control (Stream Deck, scripts)")}
     for page, titles in where.items():
         d = SettingsDialog(window, page)
         shown = {lb.text() for lb in d.tabs.currentWidget().widget().findChildren(QLabel)}
@@ -1669,5 +1670,76 @@ def test_cards_side_by_side_line_up(window, qapp, page):  # noqa: F811
                          if not lay.itemAt(i).isEmpty()]
                 gaps = [n.top() - p.bottom() - 1 for p, n in zip(shown, shown[1:])]
                 assert all(g <= lay.spacing() for g in gaps), (page, gaps)
+    finally:
+        d.close()
+
+
+def _labels(card):
+    return " ".join(lb.text() for lb in card.findChildren(QLabel))
+
+
+def _button(where, text):
+    return next(b for b in where.findChildren(QPushButton) if b.text() == text)
+
+
+def test_remote_page_puts_the_tasks_before_the_port_and_key(qapp, window):  # noqa: F811
+    d = SettingsDialog(window, "remote")
+    try:
+        page = d.tabs.currentWidget().widget()
+        lay = page.layout()
+        cards = [lay.itemAt(i).widget() for i in range(lay.count()) if lay.itemAt(i).widget()]
+        heads = [next(lb.text() for lb in c.findChildren(QLabel) if lb.objectName() == "section")
+                 for c in cards]
+        assert "Twitch" in heads[0]
+        order = [heads.index(h) for h in ("Stream Deck", "Phone", "Other tools and scripts",
+                                          "Remote control (Stream Deck, scripts)")]
+        assert order == sorted(order) and order[-1] == len(heads) - 1
+    finally:
+        d.close()
+
+
+def test_remote_page_gets_the_stream_deck_plugin_and_turns_remote_control_on(
+        qapp, window, monkeypatch):  # noqa: F811
+    from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN
+    from soundboard.ui.kit import busy
+    from soundboard.ui.kit.visuals import icons
+    opened = []
+    monkeypatch.setattr(busy, "open_url", lambda url, *a, **k: opened.append(url))
+    window.cfg.api_enabled, window.cfg.api_port = False, 0
+    d = SettingsDialog(window, "remote")
+    try:
+        get = _button(d, "Get the plugin")
+        card = get.parentWidget()
+        # its icon in the words' colour: the plain text colour is lost on some accents
+        assert icons._applied[get][1] == "on_accent"
+        get.click()
+        assert opened == [STREAM_DECK_PLUGIN]
+        on = _button(d, "Turn on remote control")
+        assert on.isVisibleTo(card) and "once remote control is on" in _labels(card)
+        on.click()
+        assert window.cfg.api_enabled and d.remote_on.isChecked() and window.remote.running
+        assert not on.isVisibleTo(card) and "finds Onion Board by itself" in _labels(card)
+        d.remote_on.setChecked(False)      # the switch further down: the card follows
+        assert on.isVisibleTo(card) and "once remote control is on" in _labels(card)
+        # a port another program has: the card says so too
+        window.cfg.api_enabled = True
+        with monkeypatch.context() as m:
+            m.setattr(type(window.remote), "running", property(lambda s: False))
+            window.remote.error = "port 47800 is in use"
+            d.addons._deck_refresh()
+            assert "port 47800 is in use" in _labels(card)
+    finally:
+        d.close()
+        window.cfg.api_enabled = False
+        window.remctl.apply_remote()
+
+
+def test_remote_page_opens_the_pocket_tab(window, monkeypatch):  # noqa: F811
+    went = []
+    monkeypatch.setattr(window.tabctl, "_add_tab", went.append)
+    d = SettingsDialog(window, "remote")
+    try:
+        _button(d, "Open the Pocket tab").click()
+        assert went == ["pocket"]
     finally:
         d.close()
