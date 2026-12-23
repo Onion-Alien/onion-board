@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QActionGroup, QColor, QIcon, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QButtonGroup, QColorDialog, QGridLayout, QHBoxLayout,
                                QLabel, QMenu, QPushButton, QSlider, QSpinBox, QVBoxLayout,
                                QWidget)
 
@@ -16,6 +16,7 @@ from soundboard.features.sounds.overlays.overlaysettings import (
 from soundboard.i18n import _
 from soundboard.sounds.config import PAD_COLORS
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.controls.wrapbutton import WrapCheck
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.visuals import icons
@@ -148,7 +149,7 @@ class Starters(QWidget):
         self.dimensions.hide()
         self.custom.toggled.connect(self.dimensions.setVisible)
         v.addWidget(self.dimensions)
-        self.populate = QCheckBox(_("Copy sounds from this category"))
+        self.populate = WrapCheck(_("Copy sounds from this category"))
         self.populate.setChecked(has_sounds)
         self.create_btn = QPushButton(_("Create"))
         self.create_btn.setObjectName("primary")
