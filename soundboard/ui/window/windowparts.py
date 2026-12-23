@@ -329,6 +329,7 @@ class WindowParts(_Window):
         _quiet_save: QTimer
         _save_again: QTimer
         _save_fails: int
+        _quitting: bool
         _shut_down: bool
         _pill_long: str
         _pill_good: bool
