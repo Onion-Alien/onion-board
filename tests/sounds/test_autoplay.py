@@ -304,7 +304,7 @@ def test_hiding_autoplay_stops_and_keeps_settings(board):  # noqa: F811
 
 def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QComboBox, QPushButton
+    from PySide6.QtWidgets import QPushButton
 
     import uicheck
 
@@ -336,14 +336,10 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     QTimer.singleShot(0, choose)
     click("Categories")
     click("More options")
-    # (labels too wide for the three buttons, as in some fonts, make it a drop-down)
-    combo = next((c for c in card.findChildren(QComboBox)
-                  if c.isVisible() and c.findData("order") >= 0), None)
-    if combo is None:
-        click("In order")
-    else:
-        combo.setCurrentIndex(combo.findData("order"))
-        QTest.qWait(40)
+    click("In order")
+    click("Play over it")
+    click("Sound limit")
+    assert card.a.rules == {"busy": "over", "count": 20}
     click("Fewer options")
     assert card.a.order == "order" and card.a.picks == ["Memes"]
     assert card.a.simple and card.error.isHidden()
@@ -364,6 +360,214 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
             break
         QTest.qWait(10)
     assert card.height() >= card.heightForWidth(card.width())
+
+
+def test_saved_choices_and_new_picker(board, qapp):  # noqa: F811
+    from soundboard.features.autoplay.parts import Options
+
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    saved = Autoplay.from_raw({"name": "Mix", "everything": True, "order": "random",
+                               "when": "event", "event": "talk", "rules": {"busy": "over"}})
+    before = saved.to_raw()
+    card = tab.add(saved)
+    qapp.processEvents()
+    groups = card.findChildren(Options)
+    assert [next(k for k, b in g.buttons.items() if b.isChecked()) for g in groups] == [
+        "random", "event", "talk", "over"]
+    tab.new.click()
+    assert tab.empty.isVisible()
+    tab.new.click()
+    assert not tab.empty.isVisible() and saved.to_raw() == before
+    groups[2].buttons["mic"].click()
+    groups[3].buttons["wait"].click()
+    restored = Autoplay.from_raw(saved.to_raw())
+    assert restored.event == "mic" and restored.rules == {"busy": "wait"}
+    assert restored.order == "random" and restored.when == "event"
+
+
+def test_picking_the_same_event_again_keeps_it_waiting(board, qapp):  # noqa: F811
+    from soundboard.features.autoplay.parts import Options
+
+    a = add(board, when="event", event="talk", simple=False)
+    card, = board.autoplay.cards
+    card.go.click()
+    a.due = True   # (its moment came: it's held up by a rule)
+    events = next(g for g in card.findChildren(Options) if "talk" in g.buttons)
+    events.buttons["talk"].click()
+    assert a.due
+    events.buttons["mic"].click()
+    assert a.event == "mic" and not a.due
+
+
+def test_arrow_keys_walk_through_the_schedules(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    board.activateWindow()
+    a = add(board, when="random", simple=False)
+    card, = tab.cards
+    qapp.processEvents()
+    card.modes.buttons["random"].setFocus()
+    for key in ("same", "times"):   # (each pick makes the card's settings again)
+        QTest.keyClick(qapp.focusWidget(), Qt.Key.Key_Right)
+        QTest.qWait(40)
+        assert a.when == key and card.modes.buttons[key].hasFocus()
+
+
+def test_picker_shuts_with_escape_and_with_the_last_card(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    a = add(board)
+    qapp.processEvents()
+    tab.new.click()
+    QTest.keyClick(tab.tiles[0], Qt.Key.Key_Escape)
+    assert tab.empty.isHidden() and tab.new.text() == "New autoplay"
+    tab.new.click()
+    tab.delete(a)
+    assert not tab.empty.isHidden()   # (nothing left: the presets are the page)
+    tab.undo.undo()
+    assert tab.empty.isHidden() and tab.new.text() == "New autoplay"
+
+
+def test_bar_lines_up_with_the_cards(board, qapp):  # noqa: F811
+    from PySide6.QtCore import QPoint
+
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    add(board)
+    for width in (1100, 1700):
+        board.resize(width, 760)
+        QTest.qWait(60)
+        ends = [(w.mapTo(tab, QPoint(0, 0)).x(), w.mapTo(tab, QPoint(w.width(), 0)).x())
+                for w in (tab.top, tab.cards[0])]
+        assert ends[0] == ends[1]
+
+
+def test_a_wide_window_is_filled(board, qapp):  # noqa: F811
+    """No empty sides: the bar and cards take the width, Rules moves beside the rest."""
+    import uicheck
+    from PySide6.QtCore import QPoint
+
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    add(board)
+    card = tab.cards[0]
+    where = lambda w: w.mapTo(card, QPoint(0, 0))
+    for width, beside in ((1200, False), (1920, True), (1200, False)):
+        board.resize(width, 900)
+        QTest.qWait(60)
+        assert tab.width() - card.width() < 40 and tab.width() - tab.top.width() < 40
+        sounds, schedule, rules = card.blocks
+        assert where(schedule).x() == where(sounds).x()
+        assert (where(rules).x() > where(sounds).x()) == beside
+        assert (where(rules).y() == where(sounds).y()) == beside
+        if beside:   # its settings together at the top, not spread over the height
+            assert rules.body.geometry().height() <= rules.body.sizeHint().height() + 2
+        uicheck.assert_breathing_room(card)
+
+
+def test_narrow_banner_keeps_its_name(board, qapp):  # noqa: F811
+    tab = board.autoplay
+    add(board)
+    add(board)
+    tab.resize(480, 700)
+    tab.refresh()
+    assert not tab.heading.isHidden() and tab.bun.isHidden() and tab.stop_btn.isHidden()
+    for c in tab.cards:
+        c.go.click()
+    assert tab.heading.isHidden() and not tab.stop_btn.isHidden()
+    assert tab.top.minimumSizeHint().width() <= 480
+    tab.run.stop_all()
+    assert not tab.heading.isHidden()
+
+
+def test_choices_are_one_size_with_their_words_in_the_middle(qapp):
+    from soundboard.features.autoplay.parts import OPTION_H, Options
+
+    long = "Play each sound once before repeating, then start all over again."
+    box = Options([("a", "play", "Shuffle", long), ("b", "play", "Random", "Allow repeats."),
+                   ("c", "play", "In order", "Follow board order.")], "a", lambda key: None)
+    for width in (330, 480, 1000):
+        box.resize(width, 400)
+        box.show()
+        QTest.qWait(20)
+        assert len({b.height() for b in box.buttons.values()}) == 1
+        for b in box.buttons.values():
+            assert b.height() >= OPTION_H
+            above, below = b.label.y(), b.height() - b.detail.geometry().bottom() - 1
+            assert above >= 9 and abs(above - below) <= 4
+    box.close()
+
+
+def test_long_choices_take_fewer_columns(qapp):
+    from PySide6.QtCore import Qt
+
+    from soundboard.features.autoplay.parts import Options
+
+    box = Options([(str(i), "play", "Benachrichtigungseinstellungen", "") for i in range(5)],
+                  "0", lambda key: None)
+    first, *_rest, last = box.buttons.values()
+    box.show()
+    seen = []
+    word = first.body.minimumSize().width()   # (as wide as this PC's font makes it)
+    widths = [n * (word + 8) for n in (5, 3, 2, 1)]
+    for width in widths + widths[-2::-1]:
+        box.resize(width, 400)
+        qapp.processEvents()
+        assert box.width() == width   # (its choices never hold it wider)
+        assert all(b.width() >= b.body.minimumSize().width() for b in box.buttons.values())
+        seen.append(len({b.x() for b in box.buttons.values()}))
+    assert seen == [5, 3, 2, 1, 2, 3, 5]
+    assert first.x() < last.x()
+    box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    box.resize(widths[0] + 10, 400)
+    qapp.processEvents()
+    assert first.x() > last.x()
+
+
+def test_new_settings_never_show_squashed_choices(board, qapp):  # noqa: F811
+    """Picking a preset flashed its choices as thin strips, one under the other."""
+    from PySide6.QtCore import QEvent, QObject
+
+    from soundboard.features.autoplay.parts import Option
+
+    class Watch(QObject):
+        squashed = painted = 0
+
+        def eventFilter(self, w, ev):
+            if ev.type() == QEvent.Type.Paint and type(w) is Option:
+                self.painted += 1
+                self.squashed += w.height() < w.heightForWidth(w.width())
+            return False
+
+    tab = board.autoplay
+    board.resize(1180, 1000)
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    add(board, simple=False)
+    QTest.qWait(100)
+    watch = Watch()
+    qapp.installEventFilter(watch)
+    try:
+        tab.new.click()
+        QTest.qWait(60)
+        tab.add_preset("all")
+        board.grab()   # (a paint before the next event loop pass)
+        QTest.qWait(100)
+        tab.cards[0].put("when", "event")
+        QTest.qWait(100)
+    finally:
+        qapp.removeEventFilter(watch)
+    assert watch.painted and not watch.squashed
 
 
 def test_schedule_rebuild_leaves_no_blank_frame(board, qapp):  # noqa: F811

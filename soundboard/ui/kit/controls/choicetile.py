@@ -45,6 +45,14 @@ def wrap(text: str, fm: QFontMetrics, width: int, max_lines: int) -> list[str]:
     return lines
 
 
+def edge(t: dict) -> QColor:
+    """An outlined tile's edge: 3:1 on its card in every theme (border_hi isn't)."""
+    fill, ink = QColor(t["panel"]), QColor(t["muted"])
+    return QColor.fromRgbF(*(EDGE * i + (1 - EDGE) * f for i, f in (
+        (ink.redF(), fill.redF()), (ink.greenF(), fill.greenF()),
+        (ink.blueF(), fill.blueF()))))
+
+
 class ChoiceTile(QRadioButton):
     def __init__(self, text: str, icon: str, width: int, height: int,
                  stacked: bool = True, parent=None, *, title: str = "", sub: str = "",
@@ -159,13 +167,9 @@ class ChoiceTile(QRadioButton):
         lit = (hover or self._ring()) and not on
         p.setBrush(QColor(t["card_hi"] if lit else t["panel"]))
         p.drawRoundedRect(r, RADIUS, RADIUS)
-        if self.outlined and not on:   # 3:1 on its card in every theme (border_hi isn't)
-            fill, ink = QColor(t["panel"]), QColor(t["muted"])
-            edge = QColor.fromRgbF(*(EDGE * i + (1 - EDGE) * f for i, f in (
-                (ink.redF(), fill.redF()), (ink.greenF(), fill.greenF()),
-                (ink.blueF(), fill.blueF()))))
+        if self.outlined and not on:
             p.setBrush(Qt.BrushStyle.NoBrush)
-            p.setPen(QPen(edge, 1))
+            p.setPen(QPen(edge(t), 1))
             p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), RADIUS, RADIUS)
             p.setPen(Qt.PenStyle.NoPen)
         if on:   # the accent tint and ring

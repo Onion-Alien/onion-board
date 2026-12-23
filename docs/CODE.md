@@ -444,9 +444,11 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/overlays/overlaypieces.py` | the list beside it: every piece, to add or take off |
 | `soundboard/features/sounds/overlays/overlaystage.py` | the editor's Position tab: the overlay on a picture of your monitor, to drag to its spot |
 | `soundboard/features/sounds/overlays/overlayeditor.py` | the overlay editor, a page over the whole window: its Layout, Sounds and Position tabs, and the views with their hotkeys |
+| `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view* |
 | `soundboard/features/sounds/overlays/overlaylook.py` | the overlay's colours: the theme's or picked ones (a preset's own, or the whole overlay's), with words that read on them |
-| `soundboard/features/sounds/overlays/overlaymenu.py` | the Sounds tab's overlay icon's menu: open it, switch preset, its settings |
-| `soundboard/features/sounds/overlays/presetedit.py` | the editor's Sounds tab, the presets: making, filling, swapping and switching the overlay's own sets of nine sounds, and the one-sound picker |
+| `soundboard/features/sounds/overlays/overlaymenu.py` | the Sounds tab's overlay icon's menu: open it, its editor, the Overlay builder, switch preset |
+| `soundboard/features/sounds/overlays/presetparts.py` | the Overlay builder's starter grids for a new preset, and its Appearance panel (size, opacity, colours) |
+| `soundboard/features/sounds/overlays/presetedit.py` | Settings → Overlay → Overlay builder, and the editor's Sounds tab: making, filling, swapping and switching the overlay's own sets of nine sounds, and the one-sound picker |
 
 ### Store
 

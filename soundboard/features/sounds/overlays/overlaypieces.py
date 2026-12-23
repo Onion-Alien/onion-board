@@ -4,7 +4,7 @@ tick to take it off again."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QColor, QCursor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QScrollArea, QSizePolicy,
                                QVBoxLayout, QWidget)
 
@@ -117,7 +117,8 @@ class Piece(QCheckBox):
             wash.setAlpha(46)
             p.setBrush(wash)
             p.drawRoundedRect(r, 7, 7)
-        elif self.underMouse():
+        # (Qt can go on saying a row is under the mouse once the list has moved)
+        elif self.underMouse() and self.rect().contains(self.mapFromGlobal(QCursor.pos())):
             p.setBrush(QColor(T["btn_hover"]))
             p.drawRoundedRect(r, 7, 7)
         rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft

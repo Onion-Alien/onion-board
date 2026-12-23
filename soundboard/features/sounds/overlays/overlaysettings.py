@@ -227,6 +227,12 @@ def screen_choices(current: str) -> list[tuple[str, str]]:
     return out
 
 
+def place_name(s: Look) -> str:
+    """Where a view opens, in words."""
+    return (_("Always the same spot") if s.position == "custom" and s.spot
+            else dict(POSITIONS)[s.position])
+
+
 def spot_of(geo: QRect, rect: QRect) -> list:
     """Where `rect` is on the monitor at `geo`, held by its corner nearest a corner of the
     monitor: [that corner, its distance from the monitor's two edges there, as fractions of

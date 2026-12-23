@@ -421,7 +421,8 @@ class Canvas(QWidget):
     # ------------------------------------------------------------------ a piece from the list
     def bring(self, piece: str, at: QPointF):
         """A piece dragged in from the list, held by its middle."""
-        w, h = lay.size_of(piece)
+        w, h = self._new_size(piece)
+        self._make_room(piece)
         mid = (at - self._zero) / self.face.zoom
         self._rects[piece] = QRectF(mid.x() - w / 2, mid.y() - h / 2, w, h)
         self.piece = piece
@@ -430,12 +431,24 @@ class Canvas(QWidget):
 
     def place(self, piece: str) -> list[dict]:
         """The layout with `piece` added where there's room."""
-        was, self.piece = self.piece, piece
-        rects = [r for part, r in self._rects.items() if part != piece]
-        tiles = self._rects.get(TILES) or lay.around(rects)
-        out = self._layout_with(lay.free_spot(rects, tiles, *lay.size_of(piece)))
-        self.piece = was
+        was, self.piece = (self.piece, self._rects), piece
+        self._make_room(piece)
+        self._rects = lay.with_button({p: r for p, r in self._rects.items() if p != piece},
+                                      piece, self._new_size(piece), self._tile()[0])
+        out = self._layout_with(self._rects[piece])
+        self.piece, self._rects = was
         return out
+
+    def _new_size(self, piece: str) -> tuple[float, float]:
+        """A button that's added is a tile wide."""
+        w, h = lay.size_of(piece)
+        tile = self._tile()[0]
+        return (min(tile, lay.biggest(piece)[0]) if tile >= lay.NARROW else w, h)
+
+    def _make_room(self, piece: str):
+        """The first button added to an overlay nobody has laid out: its own line up with it."""
+        if piece in lay.EXTRAS and self.ov.look(self.face.view).layout is None:
+            self._rects = lay.on_columns(self._rects)
 
     # ------------------------------------------------------------------ the canvas itself
     def paintEvent(self, e):  # noqa: N802 - Qt

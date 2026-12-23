@@ -399,18 +399,20 @@ def test_settings_overlay_tab_shows_a_drag(window):  # noqa: F811
     from soundboard.features.settings.settings import SettingsDialog
     d = SettingsDialog(window, "overlay")
     try:
-        assert d.ov_monitor.findData("game") >= 0 and d.ov_monitor.findData("primary") >= 0
-        d.ov_monitor.setCurrentIndex(d.ov_monitor.findData("primary"))
-        assert window.overlay.s.monitor == "primary" and window.cfg.overlay["monitor"] == "primary"
+        d.keys._ov_set("monitor", "primary")
+        assert window.cfg.overlay["monitor"] == "primary"
+        assert dict(ovl.POSITIONS)[window.overlay.s.position] in d.ov_place.text()
         window.overlay.s.position, window.overlay.s.monitor = "custom", "Gone@9999,0"
         for cb in window.overlay.listeners:
             cb()
-        assert d.ov_position.currentData() == "custom"
-        assert d.ov_monitor.currentData() == "Gone@9999,0"
-        assert "not connected" in d.ov_monitor.currentText()
+        assert dict(ovl.POSITIONS)["custom"] in d.ov_place.text()
+        assert "not connected" in d.ov_monitor.text()
+        window.overlay.s.spot = [0, 0, 0.1, 0.1]
+        d.keys._ov_changed()
+        assert "Always the same spot" in d.ov_place.text()
     finally:
         d.accept()                                       # Done
-    assert d.keys._ov_dragged not in window.overlay.listeners
+    assert d.keys._ov_changed not in window.overlay.listeners
 
 
 def test_sounds_are_kept_until_the_list_or_category_changes(make):
@@ -746,6 +748,7 @@ def test_settings_presets_card_makes_fills_swaps_and_deletes(window, monkeypatch
     try:
         card = open_editor(window, "sounds").presets
         assert card.pick.currentData() == "" and card.grid_box.isHidden()
+        card.starters.populate.setChecked(False)
         card.add()
         ov = window.overlay
         assert [p["name"] for p in ov.s.presets] == ["Game night"]
@@ -861,7 +864,8 @@ def test_settings_grid_size_choice(window, monkeypatch):  # noqa: F811
     monkeypatch.setattr(modalframe, "ask_text", lambda *a, **k: "Big one")
     d = SettingsDialog(window, "overlay")
     try:
-        card = open_editor(window, "sounds").presets
+        card = d.ov_presets
+        card.starters.populate.setChecked(False)
         card.add()
         ov = window.overlay
         assert ov.grid() == (3, 3) and len(card.slots) == 9
@@ -890,7 +894,8 @@ def test_preset_size_override_switch_and_reset(make):
     ov.s.presets[1]["scale"] = 999
     ov.apply({**ov.s.to_dict(), "scale": 90})
     card = PresetsCard(ov, ov.apply)
-    card.size_pick.activated.emit(card.size_pick.findData(60))
+    card.appearance.click()
+    card.looks.sliders["scale"].setValue(60)
     assert ov.scale() == 60
     ov.open()
     small = ov.window.size()
@@ -900,7 +905,7 @@ def test_preset_size_override_switch_and_reset(make):
     assert ov.window.size() == small
     card.duplicate()
     assert ov.scale() == 60
-    card.size_pick.activated.emit(0)
+    card.looks.resets["scale"].click()
     assert ov.scale() == 90 and ov.s.presets[0]["scale"] == 60
     card.deleteLater()
 
@@ -1066,7 +1071,7 @@ def test_colour_menu_sets_the_preset_or_the_whole_overlay(make):
     card = PresetsCard(ov, ov.apply)
 
     def pick(key, text):
-        next(a for a in card.colour_menu(key).actions() if a.text() == text).trigger()
+        next(a for a in card.looks.colour_menu(key).actions() if a.text() == text).trigger()
     pick("bg", "Black")
     pick("tile", "Purple")
     assert ov.colours() == ("#000000", "#7c5cff") and ov.s.bg == ""
@@ -1081,8 +1086,7 @@ def test_colour_menu_sets_the_preset_or_the_whole_overlay(make):
 
 
 def test_controls_hold_their_words_and_never_move(window):  # noqa: F811
-    """"Default (100%)" was cut to "Default (10" after a restart (its width was worked out
-    before the theme's font), and picking a size moved what was after it."""
+    """Changing the active preset or its appearance keeps the controls in place."""
     from PySide6.QtCore import QPoint
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QPushButton
@@ -1096,18 +1100,19 @@ def test_controls_hold_their_words_and_never_move(window):  # noqa: F811
     QTest.qWait(100)
     from soundboard.features.sounds.overlays.presetedit import PresetsCard, SlotButton
     card = window.findChild(PresetsCard)
+    card.appearance.click()
 
     def places():
         QTest.qWait(20)
         return {id(w): (w.mapTo(card, QPoint(0, 0)).toTuple(), w.size().toTuple())
-                for w in (card.pick, card.new, card.shape, card.cols, card.rows, card.size_pick,
-                          card.opacity_pick, *card.colours.values(), card.fill, card.whole,
+                for w in (card.pick, card.new, card.shape, card.cols, card.rows,
+                          *card.looks.sliders.values(), *card.looks.values.values(),
+                          *card.looks.colours.values(),
+                          card.fill, card.whole,
                           card.detail, card.slots[1], card.slots[16])}
     at = places()
-    for box in (card.size_pick, card.opacity_pick):
-        for i in range(box.count()):
-            need = box.fontMetrics().horizontalAdvance(box.itemText(i)) + 10 + 6 + 26
-            assert box.width() >= need, (box.itemText(i), box.width(), need)
+    for value in card.looks.values.values():
+        assert value.width() >= value.fontMetrics().horizontalAdvance("300%")
     for b in card.findChildren(QPushButton):
         if b.isVisible() and b.text() and not isinstance(b, SlotButton):
             assert b.width() >= b.sizeHint().width(), b.text()
@@ -1131,21 +1136,21 @@ def test_sounds_tab_icon_opens_the_overlay_and_switches_presets(window, monkeypa
     window.show()
     QTest.qWait(50)
     btn, menu = window.btn_overlay, window._overlay_menu
-    assert btn.isVisible() and btn.width() == window.btn_keys.width()
+    assert btn.isVisible() and btn.text() == "Overlay"
     btn.click()
     try:
         texts = [a.text() for a in menu.actions() if not a.isSeparator()]
         assert texts[0].startswith("Open overlay\t")
-        assert texts[1:] == ["Overlay editor", "Follow Sounds", "Game night", "Quiet",
-                             "Overlay settings"]
+        assert texts[1:] == ["Edit overlay", "Overlay builder", "Follow Sounds", "Game night",
+                             "Quiet"]
         assert [a.text() for a in menu.actions() if a.isChecked()] == ["Follow Sounds"]
     finally:
         menu.close()
-    menu.actions()[4].trigger()
+    menu.actions()[5].trigger()
     assert ov.s.preset == "a" and window.cfg.overlay["preset"] == "a"
     pages = []
     monkeypatch.setattr(window.setctl, "show_settings", pages.append)
-    menu.actions()[-1].trigger()
+    menu.actions()[2].trigger()
     assert pages == ["overlay"]
     monkeypatch.setattr(winkeys, "exclusive_fullscreen", lambda: False)
     menu.actions()[0].trigger()
@@ -1192,3 +1197,149 @@ def test_dropping_a_tile_on_another_swaps_them(make):
     card.slots[2].dropEvent(QDropEvent(QPointF(5, 5), *how))
     assert ov.preset()["slots"][:3] == [None, "s5", "s9"]
     card.deleteLater()
+
+
+def test_starters_copy_visible_sounds_and_custom_can_start_blank(make, monkeypatch):
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard
+    from soundboard.features.sounds.overlays.presetparts import GridSample
+    ov = make({"keys": "numpad"})
+    card = PresetsCard(ov, ov.apply)
+    names = iter([None, "First", "Second", "Blank"])
+    monkeypatch.setattr(card, "_name", lambda *a: next(names))
+    card.starters.create_btn.click()
+    assert not ov.s.presets
+    card.starters.create_btn.click()
+    first = ov.preset()
+    assert first["slots"] == ["s6", "s7", "s8", "s3", "s4", "s5", "s0", "s1", "s2"]
+    assert card.starters.isHidden()
+    card.new.click()
+    assert not card.starters.isHidden()
+    strip = next(b for b in card.findChildren(GridSample) if b.rows == 1)
+    strip.click()
+    assert ov.preset() == first
+    card.starters.create_btn.click()
+    assert ov.grid() == (6, 1)
+    assert ov.preset()["slots"][:6] == [f"s{i}" for i in range(6)]
+    card.new.click()
+    card.starters.custom.click()
+    card.starters.cols.setValue(7)
+    card.starters.rows.setValue(3)
+    card.starters.populate.setChecked(False)
+    card.starters.create_btn.click()
+    assert ov.grid() == (7, 3) and ov.preset()["slots"] == [None] * 21
+    card.set_slot(1, "s2")
+    assert ov.s.presets[0] == first
+    card.deleteLater()
+
+
+def test_overlay_shared_settings_and_preset_overrides(window):  # noqa: F811
+    from PySide6.QtWidgets import QComboBox
+    from soundboard.features.settings.settings import SettingsDialog
+    d = SettingsDialog(window, "overlay")
+    try:
+        card, ov = d.ov_presets, window.overlay
+        card.appearance.click()
+        card.looks.sliders["opacity"].setValue(73)
+        assert ov.s.opacity == 73
+        card._name = lambda *args: "Solo"
+        card.starters.create_btn.click()
+        assert not card.looks.resets["opacity"].isEnabled()
+        assert "Q / E" not in card.hint.text()
+        assert d.keys.key_choice.currentText() == "Number row 1–9"
+        card.looks.sliders["opacity"].setValue(92)
+        assert ov.s.opacity == 73 and ov.opacity() == 92
+        card.pick.setCurrentIndex(0)
+        assert "flip pages" in d.keys.key_choice.currentText()
+        assert card.looks.sliders["opacity"].value() == 73
+        card.looks.sliders["opacity"].setValue(65)
+        card.pick.setCurrentIndex(1)
+        assert card.looks.sliders["opacity"].value() == 92
+        card.looks.resets["opacity"].click()
+        assert ov.opacity() == 65 and "opacity" not in window.cfg.overlay["presets"][0]
+        mode = next(c for c in d.tabs.currentWidget().findChildren(QComboBox)
+                    if c.findData("hold") >= 0)
+        mode.setCurrentIndex(mode.findData("hold"))
+        assert all(w.isHidden() for w in d.ov_toggle_only)
+        mode.setCurrentIndex(mode.findData("toggle"))
+        assert all(not w.isHidden() for w in d.ov_toggle_only)
+    finally:
+        d.close()
+
+
+def test_switching_in_a_game_never_changes_another_preset(make, monkeypatch):
+    """A rename or a colour picked in Settings stays with the preset it was for, when a key
+    switched presets while its box was open."""
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard
+    ov = make()
+    _with_presets(ov)
+    card = PresetsCard(ov, ov.apply)
+    ids = [p["id"] for p in ov.s.presets]
+    ov.set_preset(ids[0])
+    black = next(a for a in card.looks.colour_menu("bg").actions() if a.text() == "Black")
+    ov.set_preset(ids[1])
+    black.trigger()
+    assert all("bg" not in p for p in ov.s.presets)
+
+    def name(*args):
+        ov.set_preset(ids[0])
+        return "Renamed"
+    monkeypatch.setattr(card, "_name", name)
+    card.rename()
+    assert ov.s.presets[1]["name"] == "Renamed" and ov.s.preset == ids[0]
+    card.deleteLater()
+
+
+def test_one_change_in_settings_refreshes_the_builder_once(window, monkeypatch):  # noqa: F811
+    from soundboard.features.settings.settings import SettingsDialog
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard
+    seen = []
+    real = PresetsCard.refresh
+    monkeypatch.setattr(PresetsCard, "refresh", lambda c: (seen.append(1), real(c))[1])
+    d = SettingsDialog(window, "overlay")
+    try:
+        card = d.ov_presets
+        for change in (lambda: card.looks.sliders["opacity"].setValue(61),
+                       lambda: card.set_look("bg", "#000000")):
+            seen.clear()
+            change()
+            assert len(seen) == 1
+        assert window.overlay.s.opacity == 61
+    finally:
+        d.close()
+
+
+def test_reset_and_create_keep_the_keyboard_in_the_builder(window, monkeypatch):  # noqa: F811
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+    from soundboard.features.sounds.overlays.presetedit import PresetsCard
+    window.show()
+    window.setctl.open_settings("overlay")
+    window.activateWindow()
+    QTest.qWait(100)
+    card = window.findChild(PresetsCard)
+    monkeypatch.setattr(card, "_name", lambda *a: "Solo")
+    card.starters.create_btn.setFocus()
+    card.starters.create_btn.click()
+    assert QApplication.focusWidget() is card.slots[1]
+    card.appearance.click()
+    card.looks.sliders["scale"].setValue(130)
+    card.looks.resets["scale"].setFocus()
+    card.looks.resets["scale"].click()
+    assert QApplication.focusWidget() is card.looks.sliders["scale"]
+    card.appearance.click()
+    assert QApplication.focusWidget() is card.appearance
+    card.slots[2].setFocus()
+    card.new.click()
+    assert QApplication.focusWidget() is card.new
+    card.new.click()
+    card.slots[2].setFocus()
+    window.overlay.set_preset("")          # as its key in a game does
+    assert QApplication.focusWidget() is card.pick
+
+
+@pytest.mark.parametrize("switches", (("live", "mic"),))
+def test_footer_buttons_line_up(make, switches):
+    ov = make()
+    b = ov.window._buttons()
+    for up, low in zip(("pause", "stop"), switches):
+        assert (b[up].left(), b[up].right()) == (b[low].left(), b[low].right())

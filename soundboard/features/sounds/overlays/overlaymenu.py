@@ -17,7 +17,9 @@ def fill(menu: QMenu, mw):
     menu.clear()
     key = pretty_key(mw.cfg.overlay_hotkey) or _("not set")
     icons.set_icon(menu.addAction(f"{_('Open overlay')}\t{key}", ov.open_by_click), "gamepad")
-    icons.set_icon(menu.addAction(_("Overlay editor"), lambda: open_editor(mw)), "edit")
+    icons.set_icon(menu.addAction(_("Edit overlay"), lambda: open_editor(mw)), "edit")
+    icons.set_icon(menu.addAction(_("Overlay builder"),
+                                  lambda: mw.setctl.show_settings("overlay")), "apps")
     menu.addSeparator()
     group = QActionGroup(menu)
     for pid, name in (("", _("Follow Sounds")), *((p["id"], p["name"]) for p in ov.s.presets)):
@@ -25,6 +27,3 @@ def fill(menu: QMenu, mw):
         a.setCheckable(True)
         a.setChecked(pid == ov.s.preset)
         group.addAction(a)
-    menu.addSeparator()
-    icons.set_icon(menu.addAction(_("Overlay settings"),
-                                  lambda: mw.setctl.show_settings("overlay")), "settings")

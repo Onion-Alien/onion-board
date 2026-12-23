@@ -7,24 +7,23 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import (QBoxLayout, QComboBox, QDialog, QFrame, QHBoxLayout, QLineEdit,
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QDialog, QFrame, QHBoxLayout, QLineEdit,
                                QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
 from soundboard.features.autoplay import model, picture
 from soundboard.features.autoplay.model import RULES
-from soundboard.features.autoplay.parts import (chip_button, clear, filter_chip, flow, line,
-                                                spin, time_box, words)
+from soundboard.features.autoplay.parts import (Options, chip_button, clear, filter_chip, flow,
+                                                line, spin, time_box, words)
 from soundboard.features.autoplay.soundpick import CategoryPicker, pick_sounds
 from soundboard.features.autoplay.wording import (events, orders, pace, rules, schedules, state,
                                                   weekdays)
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.kit.panels.panel import (Flow, HoverCard, ViewToggle, hint_label, icon_button,
+from soundboard.ui.kit.panels.panel import (Flow, HoverCard, hint_label, icon_button,
                                             icon_label, steady_number)
 from soundboard.ui.kit.panels.panellabels import wraps
 from soundboard.ui.kit.appearance.restyled import measured
-from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.widgets import DropdownMenu
 
 if TYPE_CHECKING:
@@ -32,6 +31,7 @@ if TYPE_CHECKING:
 
 Align = Qt.AlignmentFlag
 Dir = QBoxLayout.Direction
+WIDE = 1600   # a page this wide has the settings in two columns, each with room for all its choices
 CHIPS = 12   # this many sounds picked one by one show as chips, then "+3"
 
 
@@ -132,7 +132,10 @@ class Block(QFrame):
         self.row.addWidget(self.head)
         self.body = QVBoxLayout()
         self.body.setSpacing(10)
-        self.row.addLayout(self.body, 1)
+        rest = QVBoxLayout()   # (taller than its settings: they stay together at the top)
+        rest.addLayout(self.body)
+        rest.addStretch(1)
+        self.row.addLayout(rest, 1)
         self.narrow(False)
 
     def narrow(self, on: bool):
@@ -180,6 +183,8 @@ class AutoplayCard(HoverCard):
             names.addWidget(w)
         names.addStretch(1)
         for label in (self.name, self.said, self.under):
+            if self.isRightToLeft():   # (an English name too, not off at the far side)
+                label.setAlignment(Align.AlignRight | Align.AlignAbsolute | Align.AlignVCenter)
             label.setCursor(Qt.CursorShape.PointingHandCursor)
         h.addLayout(names, 1)
         self.status = steady_number(words("", "pill"), _("Next in {time}", time="00:00"))
@@ -216,7 +221,9 @@ class AutoplayCard(HoverCard):
         self.parts.setSpacing(8)
         v.addWidget(self.body)
         self.blocks: list[Block] = []
-        self._narrow = self._slim = False
+        self.modes: Options | None = None   # its When choices
+        self._narrow = self._slim = self._wide = False
+        self.columns: QBoxLayout | None = None
         self._look = None
         self.opened = False
         self.open(opened)
@@ -337,11 +344,10 @@ class AutoplayCard(HoverCard):
     def fit(self, width: int):
         """Shaped for a page `width` wide (not its own width: its parts side by side
         wouldn't let it get narrow enough to notice)."""
-        on = width < 640
-        if on != self._narrow:
-            self._narrow = on
-            for b in self.blocks:
-                b.narrow(on)
+        shape = width < 640, width >= WIDE
+        if shape != (self._narrow, self._wide):
+            self._narrow, self._wide = shape
+            self._shape()
         slim = width < 660
         if slim != self._slim:   # its countdown under its name, Start without its word
             self._slim = slim
@@ -349,6 +355,12 @@ class AutoplayCard(HoverCard):
             self._size_go()
             self._look = None
             self.refresh()
+
+    def _shape(self):
+        if self.columns is not None:
+            self.columns.setDirection(Dir.LeftToRight if self._wide else Dir.TopToBottom)
+        for b in self.blocks:
+            b.narrow(self._narrow or self._wide)
 
     # ---- its settings
     def changed(self, again: bool = True, wait: bool = False):
@@ -364,32 +376,51 @@ class AutoplayCard(HoverCard):
         self.changed(again, key in ("when", "event"))
 
     def fill(self):
+        at = QApplication.focusWidget()
+        old = self.modes
+        choosing = at is not None and old is not None and old.isAncestorOf(at)
         clear(self.parts)
         self.blocks = [self._what(), self._when()]
         if not self.a.simple:
             self.blocks.append(self._rules())
+        # one under the other, or (wide) the last one beside the rest
+        box, left = QWidget(), QWidget()
+        self.columns = QBoxLayout(Dir.TopToBottom, box)
+        first = QVBoxLayout(left)
+        for lay in (self.columns, first):
+            lay.setContentsMargins(0, 0, 0, 0)
+            lay.setSpacing(8)
+        for block in self.blocks[:-1]:
+            first.addWidget(block)
+        self.columns.addWidget(left, 1)
+        self.columns.addWidget(self.blocks[-1], 1)
+        self._shape()
         # Adding to a visible layout queues show() for later. A pending repaint
         # can otherwise draw an empty card before the new sections appear.
-        for block in self.blocks:
-            block.narrow(self._narrow)
-            self.parts.addWidget(block)
-            block.show()
+        self.parts.addWidget(box)
+        box.show()
         more = QPushButton(_("More options") if self.a.simple else _("Fewer options"))
         more.setObjectName("fold")
         icons.set_icon(more, "fold" if self.a.simple else "fold_open", "muted", "text", size=12)
         more.clicked.connect(lambda: self.put("simple", not self.a.simple))
         self.parts.addWidget(more, 0, Align.AlignLeft)
         more.show()
+        if choosing and self.modes is not None:   # (the keyboard stays on the choice it just made)
+            self.modes.buttons[self.a.when].setFocus()
 
     def _when(self) -> Block:
         a = self.a
-        b = Block("clock", _("Schedule"), schedules()[a.when])
-        w, f = flow()
+        b = Block("clock", _("Schedule"), "")
         labels = schedules()
-        for key, icon, _label in model.WHEN:
-            f.addWidget(filter_chip(labels[key], a.when == key,
-                                    lambda _on, k=key: self.put("when", k), icon))
-        b.body.addWidget(w)
+        details = {"random": _("Every {lo}–{hi} min", lo=a.lo, hi=a.hi),
+                   "same": _("Every {n} min", n=a.gap),
+                   "times": _("Choose times and days of the week."),
+                   "nonstop": _("Play back to back."),
+                   "event": events()[a.event]}
+        modes = Options([(k, icon, labels[k], details[k]) for k, icon, _name in model.WHEN],
+                        a.when, lambda k: self.put("when", k))
+        self.modes = modes
+        b.body.addWidget(modes)
         unit = " " + _("min")
         if a.when == "random":
             hour = Hour(a)
@@ -398,6 +429,7 @@ class AutoplayCard(HoverCard):
                 a.lo = v
                 if a.hi < v:
                     hi_box.setValue(v)
+                modes.buttons[a.when].set_detail(pace(a))
                 hour.update()
                 self.changed(False, True)
 
@@ -405,6 +437,7 @@ class AutoplayCard(HoverCard):
                 a.hi = v
                 if a.lo > v:
                     lo_box.setValue(v)
+                modes.buttons[a.when].set_detail(pace(a))
                 hour.update()
                 self.changed(False, True)
             lo_box, hi_box = spin(a.lo, 600, unit, lo), spin(a.hi, 600, unit, hi)
@@ -415,6 +448,7 @@ class AutoplayCard(HoverCard):
 
             def gap(v):
                 a.gap = v
+                modes.buttons[a.when].set_detail(pace(a))
                 hour.update()
                 self.changed(False, True)
             b.body.addWidget(line(spin(a.gap, 600, unit, gap)))
@@ -424,14 +458,13 @@ class AutoplayCard(HoverCard):
         elif a.when == "times":
             self._times(b)
         else:
-            box = QComboBox()
-            for key, text in events().items():
-                box.addItem(text, key)
-            box.setCurrentIndex(box.findData(a.event))
-            box.currentIndexChanged.connect(
-                lambda _i: self.put("event", box.currentData(), False))
-            no_wheel(box)
-            b.body.addWidget(line(box))
+            def trigger(key):
+                self.put("event", key, False)
+                modes.buttons["event"].set_detail(pace(a))
+
+            symbols = {"game": "gamepad", "mic": "mic", "talk": "speech", "play": "play"}
+            b.body.addWidget(Options([(k, symbols[k], text, "") for k, text in events().items()],
+                                     a.event, trigger))
             if self.run.mw.tabctl.tab_shown("triggers"):
                 go = QPushButton(_("Open Triggers"))
                 icons.set_icon(go, "triggers", size=16)
@@ -478,7 +511,7 @@ class AutoplayCard(HoverCard):
     def _what(self) -> Block:
         a = self.a
         one = len(a.pool(self.run.mw.cfg.sounds)) == 1   # (nothing to put in order)
-        b = Block("sounds", _("Sounds"), "" if one else orders()[a.order][1])
+        b = Block("sounds", _("Sounds"), orders()[a.order][1] if a.simple and not one else "")
         w, f = flow()
 
         def every(on):
@@ -530,27 +563,9 @@ class AutoplayCard(HoverCard):
             self._singles(f, single, choose_sounds)
             b.body.addWidget(w)
         if not a.simple and not one:
-            choices = tuple((k, "", word, tip) for k, (word, tip) in orders().items())
-            order = ViewToggle(a.order, _("Sounds"), choices)
-            order.setFixedHeight(34)
-            for button in order.buttons.values():
-                measured(button, lambda b=button: b.setFixedWidth(b.sizeHint().width()))
-
-            def pick(key):
-                b.hint.setText(orders()[key][1])
-                self.put("order", key, False)
-            order.changed.connect(pick)
-            if order.full_width() <= 320:
-                b.body.addWidget(order, 0, Align.AlignLeft)
-            else:
-                # Languages with long labels need a control that fits one choice.
-                combo = QComboBox()
-                for k, _icon, word, _tip in choices:
-                    combo.addItem(word, k)
-                combo.setCurrentIndex(combo.findData(a.order))
-                combo.currentIndexChanged.connect(lambda _i: pick(combo.currentData()))
-                no_wheel(combo)
-                b.body.addWidget(combo, 0, Align.AlignLeft)
+            symbols = {"shuffle": "shuffle", "random": "repeat", "order": "list"}
+            choices = [(k, symbols[k], *pair) for k, pair in orders().items()]
+            b.body.addWidget(Options(choices, a.order, lambda k: self.put("order", k, False)))
         b.body.addStretch(1)
         return b
 
@@ -584,14 +599,13 @@ class AutoplayCard(HoverCard):
                 self.changed(False)
             parts: list = [text]
             if key == "busy":
-                box = QComboBox()
-                for k, text in (("wait", _("Wait")), ("skip", _("Skip")),
-                                ("over", _("Play over it"))):
-                    box.addItem(text, k)
-                box.setCurrentIndex(box.findData(value))
-                box.currentIndexChanged.connect(lambda _i, box=box: put(box.currentData(), "busy"))
-                no_wheel(box)
-                parts.append(box)
+                row.addWidget(hint_label(text), 1)
+                b.body.addLayout(row)
+                choices = [("wait", "pause", _("Wait"), _("Play when it ends.")),
+                           ("skip", "next", _("Skip"), _("Miss this turn.")),
+                           ("over", "layers", _("Play over it"), _("Play both together."))]
+                b.body.addWidget(Options(choices, value, put))
+                continue
             elif key in ("count", "time", "volume", "quiet"):
                 top, unit = {"count": (999, ""), "time": (999, " " + _("min")),
                              "quiet": (999, " " + _("min")),
@@ -602,9 +616,6 @@ class AutoplayCard(HoverCard):
                           "–",
                           time_box(value[1], lambda v: put([a.rules["hours"][0], v], "hours"))]
             row.addWidget(line(*parts), 1)
-            if key == "busy":   # (always there: it always has an answer)
-                b.body.addLayout(row)
-                continue
             x = icon_button("close", _("Remove rule"), size=12)
             x.setProperty("tight", True)
             x.setFixedSize(28, 28)
@@ -612,22 +623,16 @@ class AutoplayCard(HoverCard):
             row.addWidget(x)
             b.body.addLayout(row)
         if len(a.rules) < len(RULES):
-            add = QPushButton(_("Add rule"))
-            icons.set_icon(add, "plus", size=14)
-            add.setFixedHeight(32)
-            add.clicked.connect(lambda: self.rule_menu().popup(
-                add.mapToGlobal(add.rect().bottomLeft())))
-            b.body.addWidget(add, 0, Align.AlignLeft)
+            w, f = flow(8)
+            for key, (icon, _text, _start) in RULES.items():
+                if key not in a.rules:
+                    add = chip_button(rules()[key], icon)
+                    add.setAccessibleDescription(_("Add rule"))
+                    add.clicked.connect(lambda checked=False, k=key: self.add_rule(k))
+                    f.addWidget(add)
+            b.body.addWidget(hint_label(_("Add rule")))
+            b.body.addWidget(w)
         return b
-
-    def rule_menu(self) -> DropdownMenu:
-        m = DropdownMenu(self)
-        for key, (icon, _text, start) in RULES.items():
-            if key not in self.a.rules:
-                act = m.addAction(rules()[key])
-                icons.set_icon(act, icon)
-                act.triggered.connect(lambda checked=False, k=key, s=start: self.add_rule(k, s))
-        return m
 
     def add_rule(self, key, start=None):
         self.a.rules[key] = RULES[key][2] if start is None else start

@@ -41,6 +41,7 @@ PLACED = ("switcher", *WORDS, *BUTTONS)                 # the overlay's own, bes
 SIZES = {"switcher": (206, 22), "page": (170, 24), "flip": (96, 22), "category": (110, 22),
          "close": (76, 22), "pause": (104, 22), "stop": (104, 22), TILES: (120, 120)}
 BUTTON = 120, 22        # a button that's added: a tile wide
+NARROW = 90             # tiles this small are no width for a button's words
 FAR = 4000              # no piece goes further than this from the first
 
 
@@ -145,14 +146,59 @@ def around(rects) -> QRectF:
     return out
 
 
-def free_spot(rects: list[QRectF], tiles: QRectF, w: float, h: float) -> QRectF:
-    """Room for a new piece: beside what's under the tiles, else on a new row under it all."""
+def on_columns(rects: dict[str, QRectF]) -> dict[str, QRectF]:
+    """The pieces of an overlay that laid itself out, ready for buttons to be added: the ones
+    under the tiles get as wide as a tile, on the tiles' columns, and the words beside them go
+    on a line of their own under them, out of the new ones' way."""
+    out = {part: QRectF(r) for part, r in rects.items()}
+    low = [part for part in BUTTONS if part in out]
+    if not low:
+        return out
+    left, w = min(out[p].left() for p in low), BUTTON[0]
+    for top in {out[p].top() for p in low}:
+        row = sorted((p for p in low if out[p].top() == top), key=lambda p: out[p].left())
+        for i, p in enumerate(row):
+            out[p] = QRectF(left + i * (w + GAP), top, w, out[p].height())
+    under = max(out[p].bottom() for p in low) + GAP
+    for p in ("category", "close"):
+        if p in out:
+            out[p].moveTop(under)
+    if "close" in out:   # (it's written against the right edge)
+        out["close"].moveRight(max(left + 3 * w + 2 * GAP,
+                                   out[TILES].right() if TILES in out else 0))
+    return out
+
+
+def with_button(rects: dict[str, QRectF], part: str, size: tuple[float, float],
+                tile: float) -> dict[str, QRectF]:
+    """`rects` with a new `part` where there's room, on one of the tiles' columns if it can.
+    A line of only words at the very bottom makes way for a new row of buttons."""
+    out = {p: QRectF(r) for p, r in rects.items()}
+    tiles = out.get(TILES) or around(out.values())
+    others = [r for p, r in out.items() if p not in WORDS]
+    last = max((r.bottom() for r in others), default=tiles.bottom())
+    words = [p for p in WORDS if p in out and out[p].top() >= last]
+    n = max(3, round((tiles.width() + GAP) / (tile + GAP)))
+    first = min([tiles.left(), *(out[p].left() for p in BUTTONS if p in out)])
+    spot = free_spot([r for p, r in out.items() if p not in words], tiles, *size,
+                     columns=[first + i * (tile + GAP) for i in range(n)])
+    if words and spot.bottom() + GAP > (top := min(out[p].top() for p in words)):
+        for p in words:
+            out[p].translate(0, spot.bottom() + GAP - top)
+    out[part] = spot
+    return out
+
+
+def free_spot(rects: list[QRectF], tiles: QRectF, w: float, h: float,
+              columns: list[float] | None = None) -> QRectF:
+    """Room for a new piece: beside what's under the tiles, else on a new row under it all.
+    `columns`: where it would rather start."""
     box = around(rects)
     if box.isEmpty():
         return QRectF(tiles.x(), tiles.y(), w, h)
     low = max((r.bottom() for r in rects), default=box.bottom())
     ys = sorted({tiles.bottom() + GAP, low + GAP, *(r.top() for r in rects)})
-    xs = sorted({box.left(), *(r.right() + GAP for r in rects)})
+    xs = [*(columns or ()), *sorted({box.left(), *(r.right() + GAP for r in rects)})]
     for y in ys:
         if y < tiles.bottom():
             continue

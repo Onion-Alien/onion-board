@@ -52,8 +52,7 @@ class OverlayFace(QWidget):
     TILE, GAP, PAD, HEAD, FOOT = 120, 8, 14, 30, 64   # square tiles, like the pictures
     EDGE = 2              # instead of PAD with no background: the tiles' outlines need it
     ROW = 30              # one of the footer's two rows, gone when nothing in it shows
-    SWITCH_W = 104        # the switches under the footer buttons, as wide as those
-    BTN_W, BTN_H = SWITCH_W, 22
+    BTN_W, BTN_H = 104, 22   # a footer button: both rows, so they line up
     NAME_W = 150, 280     # the preset's name between its arrows: at least, at most
     MARGIN = 36   # from the screen edge
     view = ""
@@ -169,12 +168,14 @@ class OverlayFace(QWidget):
             out["switcher"] = at["preset-back"].united(at["preset"])
         f = self._title_font()
         head, title, title_w, hint, small = self._header_at(f)
-        if title.strip():
-            dot = 16 if self._dot() else 0
-            out["page"] = QRectF(head.left() - dot, head.top(), title_w + dot + 2, head.height())
+        w = QFontMetrics(small).horizontalAdvance(hint) + 4 if hint else 0
         if hint:
-            w = QFontMetrics(small).horizontalAdvance(hint) + 4
             out["flip"] = QRectF(head.right() - w, head.top(), w, head.height())
+        if title.strip():   # all the room there is: the next category's name may be longer
+            dot = 16 if self._dot() else 0
+            end = max(head.right() - (w + self.GAP if w else 0), head.left() + title_w + 2)
+            out["page"] = QRectF(head.left() - dot, head.top(), end - head.left() + dot,
+                                 head.height())
         out |= self._buttons()
         for part, (r, side, text) in self._footer_words(small).items():
             w = min(r.width(), QFontMetrics(small).horizontalAdvance(text) + 4)
@@ -322,7 +323,7 @@ class OverlayFace(QWidget):
             top += self.ROW
         # the switches under them, in line with them
         for i, name in enumerate(self._switches_on()):
-            out[name] = QRectF(pad + i * (self.SWITCH_W + self.GAP), top, self.SWITCH_W,
+            out[name] = QRectF(pad + i * (self.BTN_W + self.GAP), top, self.BTN_W,
                                self.BTN_H)
         return out
 

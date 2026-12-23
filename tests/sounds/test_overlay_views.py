@@ -1,5 +1,5 @@
-"""The overlay's views: hiding parts of it, its fixed spot, a hotkey per view, and the card
-in Settings → Overlay that sets them up. Offscreen, with test_overlay's fake host."""
+"""The overlay's views: hiding parts of it, its fixed spot, a hotkey per view, the editor
+that sets them up and their rows in Settings → Overlay. Offscreen, with test_overlay's fake host."""
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QImage, QMouseEvent
@@ -9,13 +9,14 @@ from shiboken6 import isValid as qt_valid
 import uicheck
 from soundboard.control.hotkeys import winkeys
 from soundboard.features.sounds.overlays import overlaypieces
-from soundboard.features.sounds.overlays.overlayeditor import open_editor
+from soundboard.features.sounds.overlays.overlayeditor import OverlayEditor, open_editor
 from soundboard.features.sounds.overlays.overlaylayout import (
     EXTRAS, clean_layout, shown, snap_move, snap_resize)
 from soundboard.features.sounds.overlays.overlaysettings import (
     CORNERS, MAX_VIEWS, ONLY_TILES, PARTS, Look, OverlaySettings, place, spot_of)
 from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit.visuals.iconshapes import SHAPES
+from soundboard.sounds.library import SoundMeta
 from test_mainwindow import window  # noqa: F401
 
 from test_overlay import make  # noqa: F401
@@ -491,8 +492,14 @@ def test_size_and_background_are_each_views_own(card, window):  # noqa: F811
     card.scale.setValue(150)
     assert window.overlay.scale("v") == 150 and window.overlay.scale() == 100
     assert not card.back.isEnabled()   # its background is hidden
+    # the first view's are changed in one place: the builder's Appearance, in Settings
+    assert not card.own_look[0].isHidden() and card.looks.isHidden()
     card.pick("")
-    assert card.scale.value() == 100 and card.back.isEnabled()
+    assert card.own_look[0].isHidden() and not card.looks.isHidden()
+    card.looks.click()
+    d = window.setctl.open_settings("overlay")
+    assert window._overlay_editor is None and d.ov_presets.appearance.isChecked()
+    assert not d.ov_presets.looks.isHidden()
 
 
 @pytest.mark.parametrize("width", [1700, 1000, 700, 460])
@@ -537,22 +544,109 @@ def test_settings_and_the_sounds_tab_open_the_editor(window, qapp):  # noqa: F81
     window.resize(1200, 900)
     window.show()
     d = window.setctl.open_settings("overlay")
-    d.ov_edit.click()
+    d.ov_presets.edit.click()
     page = window._overlay_editor
     assert page.isVisible() and page.geometry() == window.centralWidget().geometry()
-    page.scale.setValue(140)
+    assert page.tabs.view() == "layout"
     QTest.keyClick(page.canvas.glass, Qt.Key.Key_Escape)
     assert window._overlay_editor is None and not page.isVisible()
-    assert d.keys._ov_sliders["scale"][0].value() == 140   # Settings follows
+    d.ov_move.click()
+    page = window._overlay_editor
+    assert page.tabs.view() == "place"
+    page.position.setCurrentIndex(page.position.findData("top"))
+    assert d.ov_place.text().startswith(page.position.currentText())   # Settings follows
+    page.leave.click()
     assert page._changed_outside not in window.overlay.listeners
     menu = QMenu()
     overlaymenu.fill(menu, window)
-    next(a for a in menu.actions() if a.text() == "Overlay editor").trigger()
+    next(a for a in menu.actions() if a.text() == "Edit overlay").trigger()
     again = window._overlay_editor
     assert again.isVisible() and open_editor(window, "sounds") is again
     assert again.tabs.view() == "sounds"
     again.leave.click()
     assert window._overlay_editor is None
+
+
+def test_settings_has_a_hotkey_row_for_each_view(window, monkeypatch):  # noqa: F811
+    from soundboard.features.sounds.overlays import viewkeys
+    window.resize(1200, 900)
+    window.show()
+    d = window.setctl.open_settings("overlay")
+    views, main = d.ov_views, d.keys.main_key
+    assert not views.keys and main[0].text() == "Overlay hotkey"
+    monkeypatch.setattr(OverlayEditor, "_ask", lambda *a: None)   # Cancel
+    views.new.click()
+    assert window._overlay_editor is None and not window.overlay.s.views
+    monkeypatch.setattr(OverlayEditor, "_ask", lambda *a: "Just tiles")
+    views.new.click()
+    page = window._overlay_editor
+    assert page.view and page.which.text().startswith("Just tiles")
+    page.leave.click()
+    (vid, key), = views.keys.items()
+    assert main[0].text() == "Main view" and key.text() == "Click to set"
+    assert key.accessibleName() == "Just tiles hotkey"
+
+    class Pick:
+        result_combo = "ctrl+f7"
+
+        def __init__(self, *a):
+            pass
+
+        def exec(self):
+            return True
+    monkeypatch.setattr(viewkeys, "HotkeyDialog", Pick)
+    key.click()
+    assert window.overlay.view_key(vid) == "ctrl+f7" and views.keys[vid].text() == "Ctrl+F7"
+    # its key given to something else: the row says so
+    window.hkctl.set_global_hotkey("overlay_hotkey", "ctrl+f7")
+    d.keys._refresh_hk()
+    assert views.keys[vid].text() == "Click to set"
+    window.overlay.apply({**window.overlay.s.to_dict(), "views": []})
+    d.keys._ov_changed()
+    assert not views.keys and main[0].text() == "Overlay hotkey"
+
+
+def test_added_buttons_sit_on_the_tiles_columns(card, window):  # noqa: F811
+    """A third button beside Pause and Stop all stuck out past the tiles."""
+    rects = card.canvas._rects
+    tiles, step = rects["tiles"], card.canvas._tile()[0] + 8
+    assert tiles.width() < step * 3   # (this preset's grid is smaller than 3 × 3)
+    before = {p: r.width() for p, r in rects.items()}
+    assert before["pause"] == before["stop"] == 104   # nothing added: as it always was
+    for part in ("do:random", "do:skip", "do:louder", "do:quieter"):
+        card.pieces.rows[part].click()
+    rects = card.canvas._rects
+    left = rects["pause"].left()
+    for part in ("pause", "stop", "live", "mic", "do:random", "do:skip", "do:louder",
+                 "do:quieter"):
+        r = rects[part]
+        assert abs(r.width() - 120) <= 1, part
+        column = (r.left() - left) / 128
+        assert abs(column - round(column)) < 0.02 and 0 <= round(column) <= 2, part
+    placed = list(rects.items())
+    for i, (p, r) in enumerate(placed):
+        for q, s in placed[i + 1:]:
+            assert not r.adjusted(1, 1, -1, -1).intersects(s), (p, q)
+
+
+def test_the_title_keeps_room_for_a_longer_one(window):  # noqa: F811
+    """With a button added, the title was cut: "Page 1 o…"."""
+    window.cfg.sounds[:] = [SoundMeta(id=f"p{i}", name=f"S{i}", file="t.wav")
+                            for i in range(12)]
+    page = open_editor(window)
+    page.pieces.rows["do:random"].click()
+    at = page.canvas._rects
+    assert abs(at["flip"].left() - at["page"].right() - 8) <= 2
+    assert at["page"].width() > 200
+    page.close_editor()
+
+
+def test_a_layout_made_by_hand_keeps_its_buttons(card, window):  # noqa: F811
+    _drag(card, _at(card, "pause").center(), (30, 40), Qt.KeyboardModifier.ControlModifier)
+    was = {d["id"]: (d["w"], d["h"]) for d in window.cfg.overlay["layout"]}
+    card.pieces.rows["do:random"].click()
+    now = {d["id"]: (d["w"], d["h"]) for d in window.cfg.overlay["layout"]}
+    assert all(now[p] == size for p, size in was.items())
 
 
 def test_the_keyboard_stays_on_the_editor(card, window):  # noqa: F811

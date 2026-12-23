@@ -112,7 +112,7 @@ QPushButton#primary[split="right"] { border-top-left-radius:0; border-bottom-lef
 QPushButton#primary[split="right"]:focus { border:1px solid $text_hi; }
 /* the store's down: grey, one edge colour all round (the accent's lit top edge on grey
    looked cut off) */
-QWidget#storebar QPushButton#primary:disabled { background:$btn; color:$muted;
+QWidget#storebar QPushButton#primary:disabled, QWidget#overlaybuilder QPushButton#primary:disabled { background:$btn; color:$muted;
     border-color:$border; }
 QFrame#soundstoolbar { background:$panel; background-image:none; border:none;
     border-radius:12px; }

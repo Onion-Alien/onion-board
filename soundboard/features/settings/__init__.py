@@ -113,10 +113,12 @@ class Built:
     netlog_keep_box: Any
     offline_box: Any
     _offline_cards: Any
+    ov_place: Any
     ov_monitor: Any
-    ov_position: Any
+    ov_move: Any
+    ov_presets: Any
+    ov_views: Any
     ov_toggle_only: Any
-    ov_edit: Any
     playing_background_check: Any
     playing_background_opacity: Any
     plays_box: Any

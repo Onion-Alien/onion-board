@@ -136,25 +136,31 @@ The full list. The [README](../README.md) has the short version and how to get s
     and keyboard. Settings → Overlay: tap to open or hold to show, number row or
     numpad, hide after picking or after a while, which monitor (or the one the mouse
     is on) and where (or next to the mouse, or drag it), its size (up to 300%) and
-    background. **Overlay editor:** *Open overlay editor* there, or the
-    gamepad icon on the Sounds tab. Under *Layout*, drag the overlay's pieces to move or
-    resize them; they snap level with each other. Add more buttons from the list beside it
-    (random sound, skip, louder, page keys and more), or take pieces off (*Only tiles* leaves
-    just the sounds); a button's key still works without it. Under *Position*, drag it to
-    where it should always open. **Views**, at the top: more looks for the same sounds, each
-    with its own parts, size, spot and hotkey; pressing another view's key while it's open
-    switches to it. Under *Sounds* are the **presets:** your own sets of sounds from any
-    category, in any grid from 1 × 1 to 10 × 10. Pick a common shape with **Grid** or
+    background, and *Preview*. **Edit overlay** there (or in the **Overlay** button's menu on
+    the Sounds tab) opens the overlay editor. Under *Layout*, drag the overlay's pieces to
+    move or resize them; they snap level with each other. Add more buttons from the list
+    beside it (random sound, skip, louder, page keys and more), or take pieces off (*Only
+    tiles* leaves just the sounds); a button's key still works without it. Under *Position*,
+    drag it to the spot where it should always open. **Views**, at the top (or *New view*
+    under Hotkeys): more looks for the same sounds, each with its own parts, size, spot and
+    hotkey; pressing another view's key while it's open switches to it.
+    **Overlay builder:** choose a starter grid or
+    **Custom** (1 × 1 to 10 × 10). Name it to create your own editable preset.
+    It copies as many sounds as fit from the current Sounds category in display order.
+    Uncheck **Copy sounds from this category** to start empty. Use **New preset**
+    to make another without changing the first. Pick a common shape with **Grid** or
     enter columns and rows. **Fill empty slots** adds sounds in selection order without
     replacing assigned tiles; **Add category** adds every sound in a category and grows
-    the grid to fit them (up to 100). Drag a tile onto another to swap them. **Size** and
-    **Opacity** follow the global sliders unless you choose a percentage for this preset,
-    and **Background** and **Tiles** give it its own colours (with *Follow Sounds*
-    showing, the whole overlay's). The first 9 tiles play with the
+    the grid to fit them (up to 100). Drag a tile onto another to swap them.
+    **Appearance** sets size, opacity and colours for the selected preset. Select
+    **Follow Sounds** to change the defaults. Use the reset arrows beside the sliders
+    or **Default** in a colour menu to inherit those settings again. **Hotkeys** and
+    **Position** apply to every preset. **Preview** shows it briefly without taking over the keys.
+    The first 9 tiles play with the
     number keys, the rest you click. In a game P, or the arrows by the name at
     the top, switch between them and *Follow Sounds* (the Sounds tab's pads, as before).
-    The gamepad icon at the end of the Sounds tab's category row opens the overlay or its
-    editor, and switches its preset.
+    The **Overlay** button on the Sounds tab lets you open the overlay, go straight
+    to its editor or the builder, or switch presets.
   - **Instant replay:** set its key and the last 30 seconds of everything your PC
     plays (a friend in Discord, the game, a video; not Onion Board's own sounds)
     are kept in memory. Press it after something funny and it becomes a pad.

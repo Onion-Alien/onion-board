@@ -28,6 +28,7 @@ from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.panels.panel import ViewToggle, icon_button
+from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.widgets import WindowRoot
@@ -47,6 +48,7 @@ SPOT = "spot"   # Position's "always the same spot": "custom", held by a corner
 ON_TILES = ("bars", "badges", "names", "pictures", "empty")   # on each tile
 SIDE_W, SIDE_H = 296, 236     # the panel beside the picture, or under it
 BESIDE = 620                  # from this wide it's beside it
+FIELD_W = 236                 # a control of the Position tab's, under its name
 ONE_ROW = 760                 # from this wide the top bar is one row
 UNDO_STEPS = 50
 NAME_MAX = 24   # a view's name at the top, cut after this many letters
@@ -65,10 +67,9 @@ def _row(*widgets, gap: int = 8) -> QWidget:
 class Split(QWidget):
     """A picture with its panel beside it, or under it in a narrow window."""
 
-    def __init__(self, main: QWidget, side: QWidget, sized=None):
-        """`sized(height)`: told how tall the picture's part is."""
+    def __init__(self, main: QWidget, side: QWidget):
         super().__init__()
-        self.main, self.side, self._sized = main, side, sized
+        self.main, self.side = main, side
         main.setParent(self)
         side.setParent(self)
 
@@ -86,8 +87,54 @@ class Split(QWidget):
             low = min(SIDE_H, h // 2)
             self.main.setGeometry(0, 0, w, h - low - 12)
             self.side.setGeometry(0, h - low, w, low)
-        if self._sized is not None:
-            self._sized(self.main.height())
+
+
+class Stack(QWidget):
+    """A picture as big as the room there is, over a strip with its controls that's only as
+    tall as they need."""
+
+    def __init__(self, main: QWidget, side: QFrame, most, sized=None):
+        """`most(width)`: how tall the picture gets any use of (0: nothing to show).
+        `sized(height)`: told how tall it is."""
+        super().__init__()
+        self.main, self.side, self._most, self._sized = main, side, most, sized
+        area = side.findChild(QScrollArea)
+        page = area.widget() if area is not None else None
+        around, inside = side.layout(), page.layout() if page is not None else None
+        assert page is not None and around is not None and inside is not None
+        self._around, self._inside = around, inside
+        page.installEventFilter(self)   # another view: more or fewer controls
+        main.setParent(self)
+        side.setParent(self)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 - Qt
+        return QSize(200, 260)
+
+    def eventFilter(self, obj, ev):  # noqa: N802 - Qt
+        if ev.type() == QEvent.Type.LayoutRequest:
+            self.lay()
+        return False
+
+    def resizeEvent(self, e):  # noqa: N802 - Qt
+        super().resizeEvent(e)
+        self.lay()
+
+    def lay(self):
+        w, h = self.width(), self.height()
+        box = self._around.contentsMargins()
+        low = self._inside.totalHeightForWidth(w - box.left() - box.right())
+        low += box.top() + box.bottom() + 2
+        most = self._most(w)
+        self.main.setVisible(bool(most))
+        if most:
+            low = min(low, round(h * 0.55))
+            tall = min(most, h - low - 12)
+            self.main.setGeometry(0, 0, w, tall)
+            self.side.setGeometry(0, tall + 12, w, low)
+            if self._sized is not None:
+                self._sized(tall)
+        else:
+            self.side.setGeometry(0, 0, w, min(low, h))
 
 
 class OverlayEditor(WindowRoot):
@@ -224,6 +271,7 @@ class OverlayEditor(WindowRoot):
         board = QWidget()
         v = QVBoxLayout(board)
         v.setContentsMargins(16, 16, 8, 16)
+        v.addStretch(1)
         v.addWidget(self.presets.board)
         v.addStretch(1)
         main = QFrame()
@@ -231,11 +279,12 @@ class OverlayEditor(WindowRoot):
         box = QVBoxLayout(main)
         box.setContentsMargins(0, 0, 8, 0)
         box.addWidget(self._scroll(board))
-        return Split(main, self._panel(self.presets.controls),
+        return Stack(main, self._panel(self.presets.controls),
+                     lambda w: w * 9 if self.ov.preset() is not None else 0,
                      lambda h: self.presets.fill_height(h - 100))   # (its two lines of words)
 
     def _panel(self, *inside: QWidget) -> QFrame:
-        """The panel beside the picture, scrolled where it's too low for what's in it."""
+        """The panel under the picture, scrolled where it's too low for what's in it."""
         page = QWidget()
         v = QVBoxLayout(page)
         v.setContentsMargins(0, 0, 8, 0)
@@ -273,20 +322,39 @@ class OverlayEditor(WindowRoot):
         self.real.setToolTip(_("Shows the overlay for a few seconds, to see how it looks; any "
                                "click or key closes it"))
         self.real.clicked.connect(lambda: self.ov.preview(6, self.view))
-        inside = QWidget()
+        # the first view's are the builder's in Settings (a preset can have its own)
+        self.looks = QPushButton(_("Appearance"))
+        self.looks.setToolTip(_("Size, opacity and colours, in Settings → Overlay"))
+        icons.set_icon(self.looks, "palette", size=16)
+        self.looks.clicked.connect(self._to_looks)
+        inside, fields = QWidget(), Flow(gap=12)
         v = QVBoxLayout(inside)
         v.setContentsMargins(0, 0, 0, 0)
-        v.setSpacing(4)
+        v.setSpacing(12)
         self.say = self._hint()
         v.addWidget(self.say)
-        v.addSpacing(12)
-        for name, field in ((_("Monitor"), self.monitor), (_("Position"), self.position),
-                            (_("Size"), size_row), (_("Background"), back_row)):
-            v.addWidget(QLabel(name))
-            v.addWidget(field)
-            v.addSpacing(10)
-        v.addWidget(self.real)
-        return Split(self.stage, self._panel(inside))
+        v.addLayout(fields)
+        self.own_look = [self._field(_("Size"), size_row), self._field(_("Background"), back_row)]
+        for box in (self._field(_("Monitor"), self.monitor),
+                    self._field(_("Position"), self.position), *self.own_look):
+            fields.addWidget(box)
+        buttons = Flow(gap=8)
+        buttons.addWidget(self.real)
+        buttons.addWidget(self.looks)
+        v.addLayout(buttons)
+        return Stack(self.stage, self._panel(inside), lambda w: round(w * self.stage._tall()))
+
+    @staticmethod
+    def _field(name: str, widget: QWidget) -> QWidget:
+        """A control under its name."""
+        box = QWidget()
+        v = QVBoxLayout(box)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(4)
+        v.addWidget(QLabel(name))
+        v.addWidget(widget)
+        box.setFixedWidth(FIELD_W)
+        return box
 
     def _combo(self, name: str) -> CutCombo:
         cb = CutCombo(whole_names=True)
@@ -359,6 +427,11 @@ class OverlayEditor(WindowRoot):
             sl.blockSignals(False)
             self._percent[sl].setText(_("{percent}%", percent=value))
         self.back.setEnabled("background" not in look.hidden)
+        for val in self._percent.values():   # as tall as the lists, so the names are level
+            val.setFixedHeight(self.position.sizeHint().height())
+        for box in self.own_look:
+            box.setVisible(bool(self.view))
+        self.looks.setVisible(not self.view)
         self.stage.show_view(self.view)
         self.say.setText(_("It opens next to the mouse. Drag it to keep it in one spot instead.")
                          if look.position == "cursor" else
@@ -604,16 +677,14 @@ class OverlayEditor(WindowRoot):
             self._show_pieces()
 
     def _slid(self, key: str, value: int):
-        """Size or Background: what's in the picture follows it, so with a preset that has
-        its own, the first view's slider sets the preset's."""
-        p = self.ov.preset()
-        if not self.view and p is not None and key in p:
-            d = self.ov.s.to_dict()
-            next(q for q in d["presets"] if q["id"] == p["id"])[key] = value
-            self.save(d)
-            self.refresh()
-        else:
+        """Size or Background of a view that isn't the first."""
+        if self.view:
             self._change(**{key: value})
+
+    def _to_looks(self):
+        """The first view's size and colours: the builder's Appearance, in Settings."""
+        self.close_editor()
+        self.mw.setctl.open_settings("overlay").ov_presets.appearance.setChecked(True)
 
     def _pick_position(self, i: int):
         value = self.position.itemData(i)
@@ -644,19 +715,20 @@ class OverlayEditor(WindowRoot):
         return modalframe.ask_text(self, title, _("Name"), text, verb=verb,
                                    max_len=PRESET_NAME_MAX)
 
-    def add(self):
-        """Another view that starts as the one showing, ready to edit."""
+    def add(self) -> bool:
+        """Another view that starts as the one showing, ready to edit. False: it wasn't named."""
         views = self.ov.s.views
         if len(views) >= MAX_VIEWS:
-            return
+            return False
         name = self._ask(_("New view"), _("Create"), _("View {n}", n=len(views) + 2))
         if not name:
-            return
+            return False
         look = {**self.ov.look(self.view).look_dict(), "scale": self.ov.scale(self.view),
                 "opacity": self.ov.opacity(self.view)}
         v = View(id=new_id(self.ov.view_ids()), name=name, **look)
         self.tabs.set_view("layout")
         self._views([*self.ov.s.views, v], v.id)
+        return True
 
     def rename(self):
         look = self.ov.look(self.view)

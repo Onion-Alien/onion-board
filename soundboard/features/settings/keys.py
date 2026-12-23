@@ -3,16 +3,17 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (QBoxLayout, QCheckBox, QGridLayout,
-                               QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout,
+                               QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
                                QWidget)
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.sounds.overlays import overlay as ovl
-from soundboard.features.sounds.overlays.overlaysettings import screen_choices
+from soundboard.features.sounds.overlays.overlaysettings import (place_name,
+                                                                      screen_choices)
 # the actions, how a combo reads and the key picker live in ui/kit/controls/hotkeypick.py (pads and
 # menus use them without loading Settings); here for the page and older imports
 from soundboard.ui.kit.controls.hotkeypick import (
@@ -26,6 +27,16 @@ log = logging.getLogger(__name__)
 
 __all__ = ["HOTKEY_ACTIONS", "HOTKEY_GROUP_ICONS", "HOTKEY_GROUPS", "HotkeyDialog", "KeysPage",
            "pretty_key"]
+
+
+class _SteadyCombo(CutCombo):
+    """Keeps the room its longest words asked for when they're swapped for shorter ones."""
+    _wide = 0
+
+    def sizeHint(self):  # noqa: N802 - Qt
+        hint = super().sizeHint()
+        self._wide = max(self._wide, hint.width())
+        return QSize(self._wide, hint.height())
 
 
 class KeysPage(Page):
@@ -85,13 +96,24 @@ class KeysPage(Page):
         self._refresh_hk()
         return w
 
-    def _hk_row(self, lay, attr, label, desc):
+    def _hk_row(self, lay, attr, label, desc) -> tuple[QLabel, QPushButton]:
+        """An app-wide hotkey's row: its label and the button with its key."""
+        holder, t, b = self._key_row(label, desc, lambda: self._capture(attr),
+                                     lambda: self._set_hk(attr, ""))
+        lay.addWidget(holder)
+        self.dlg.hk_buttons.setdefault(attr, []).append(b)
+        return t, b
+
+    @staticmethod
+    def _key_row(label, desc, capture, clear) -> tuple[QWidget, QLabel, QPushButton]:
         holder = _HotkeyRow()
         row = holder.row
         text = QVBoxLayout()
         text.setSpacing(0)
         t = QLabel(label)
+        t.setTextFormat(Qt.TextFormat.PlainText)   # (a view's name is typed by hand)
         t.setStyleSheet("font-weight:600;")
+        t.setWordWrap(True)
         text.addWidget(t)
         if desc:
             d = QLabel(desc)
@@ -101,7 +123,7 @@ class KeysPage(Page):
         row.addLayout(text, 1)
         b = QPushButton()
         b.setObjectName("hkbtn")
-        b.clicked.connect(lambda __=False, a=attr: self._capture(a))
+        b.clicked.connect(lambda: capture())
         # each row's buttons say which hotkey they're for (a screen reader read every
         # row as "Click to set" and "Clear")
         b.setAccessibleName(_("{label} hotkey", label=label))
@@ -112,18 +134,20 @@ class KeysPage(Page):
         x.setObjectName("small")
         icons.close_button(x, 24)
         x.setAccessibleName(_("Clear the {label} hotkey", label=label))
-        x.clicked.connect(lambda __=False, a=attr: self._set_hk(a, ""))
+        x.clicked.connect(lambda: clear())
         keys.addWidget(x)
         keys.setAlignment(Qt.AlignmentFlag.AlignLeft)
         row.addLayout(keys)
-        lay.addWidget(holder)
-        self.dlg.hk_buttons.setdefault(attr, []).append(b)
+        return holder, t, b
 
     def _refresh_hk(self):
         for attr, buttons in self.dlg.hk_buttons.items():
             combo = getattr(self.mw.cfg, attr)
             for b in buttons:
                 b.setText(pretty_key(combo) or _("Click to set"))
+        views = getattr(self.dlg, "ov_views", None)   # (it can have been one of theirs)
+        if views is not None and qt_valid(views):
+            views.refresh()
 
     def _capture(self, attr):
         d = HotkeyDialog(self.mw.hotkeys, self.dlg)
@@ -140,101 +164,88 @@ class KeysPage(Page):
         """The in-game overlay: how it opens, which keys pick, how it looks."""
         w, v = self._page()
         s = self.mw.overlay.s
-        self._ov_sliders: dict[str, tuple[QSlider, QLabel]] = {}
-        card, cv = self._card(_("Overlay editor"), icon="palette")
-        words = QLabel(_("Pick its buttons and sounds, drag them where you want, and save "
-                         "different looks on their own hotkeys."))
-        words.setWordWrap(True)
-        cv.addWidget(words)
-        edit = self.dlg.ov_edit = QPushButton(_("Open overlay editor"))
-        edit.setObjectName("primary")
-        icons.set_icon(edit, "edit", "on_accent")
-        edit.clicked.connect(self._edit_overlay)
-        row = _button_row()
-        row.addWidget(edit)
-        cv.addLayout(row)
+        card, cv = self._card(_("Overlay builder"),
+                              _("How the overlay shows this preset in a game")
+                              + " (1 × 1 – 10 × 10)",
+                              icon="apps",
+                              details=True)
+        from soundboard.features.sounds.overlays.presetedit import PresetsCard
+        self.dlg.ov_presets = PresetsCard(self.mw.overlay, self._ov_save,
+                                          edit=self._edit_overlay)
+        cv.addWidget(self.dlg.ov_presets)
         v.addWidget(card)
 
-        card, cv = self._card(_("Open it"),
+        card, cv = self._card(_("Hotkeys"),
                               _("Press the hotkey in a game and your sounds appear on top of it. "
                                 "The game keeps your keyboard and mouse, and the overlay's keys "
                                 "go back to the game the moment it closes."), icon="keyboard",
                               details=True)
-        self._hk_row(cv, "overlay_hotkey", _("Overlay hotkey"), "")
-        test = QPushButton(_("Open overlay"))
-        test.setToolTip(_("Opens it now, the same as the hotkey: pick a sound with its keys or a "
-                          "click. Esc, this button or the hotkey closes it"))
-        test.clicked.connect(lambda: self.mw.overlay.open_by_click())
-        row = _button_row()   # beside how the key works: two lines, not three
-        row.addWidget(self._ov_combo("mode", ovl.MODES, s.mode, _("Open it")))
-        row.addWidget(test)   # as wide as its words (it ran to the card's edge)
-        cv.addLayout(row)
-        open_card = card
+        self.main_key = self._hk_row(cv, "overlay_hotkey", _("Overlay hotkey"), "")
 
-        card, cv = self._card(_("Pick sounds"),
-                              _("Nine tiles a page, in the same order as your pads. Drag pads "
-                                "in the Sounds tab to rearrange them."), icon="sounds")
-        cv.addWidget(self._ov_combo("keys", ovl.KEY_CHOICES, s.keys, _("Pick sounds")))
+        def view_row(name, capture, clear):
+            holder, __, button = self._key_row(name, "", capture, clear)
+            return holder, button
+        from soundboard.features.sounds.overlays.viewkeys import ViewKeys
+        self.dlg.ov_views = ViewKeys(self.mw, self.dlg, view_row, self._refresh_hk)
+        cv.addWidget(self.dlg.ov_views)
+        controls = QGridLayout()
+        controls.setHorizontalSpacing(12)
+        controls.addWidget(QLabel(_("Open it")), 0, 0)
+        controls.addWidget(self._ov_combo("mode", ovl.MODES, s.mode, _("Open it")), 0, 1)
+        controls.addWidget(QLabel(_("Pick sounds")), 1, 0)
+        self.key_choice = self._ov_combo("keys", ovl.KEY_CHOICES, s.keys, _("Pick sounds"),
+                                         _SteadyCombo)
+        controls.addWidget(self.key_choice, 1, 1)
+        label = QLabel(_("Auto-hide after"))
+        auto = self._ov_combo("autohide", ovl.AUTOHIDE, s.autohide, label.text())
+        auto.setMinimumWidth(0)
+        controls.addWidget(label, 2, 0)
+        controls.addWidget(auto, 2, 1, Qt.AlignmentFlag.AlignLeft)
+        controls.setColumnStretch(2, 1)
+        cv.addLayout(controls)
         after = QCheckBox(_("Hide after picking a sound"))
         after.setChecked(s.close_after_play)
         after.toggled.connect(lambda b: self._ov_set("close_after_play", b))
         cv.addWidget(after)
-        row = QHBoxLayout()
-        row.setSpacing(12)
-        row.addWidget(QLabel(_("Auto-hide after")))
-        row.addWidget(self._ov_combo("autohide", ovl.AUTOHIDE, s.autohide,
-                                      _("Auto-hide after")))
-        row.addStretch(1)   # the choice right after its label, not at the card's far edge
-        cv.addLayout(row)
-        from soundboard.ui.kit.widgets import widget_at  # (it imports this module)
-        toggle_only = widget_at(row, 1)
-        assert toggle_only is not None
-        self.dlg.ov_toggle_only = (after, toggle_only)
-        w.pair(v, open_card, card)
+        self.dlg.ov_toggle_only = (after, auto, label)
+        keys_card = card
 
-        card, cv = self._card(_("Where and how it looks"),
-                              _("Or just drag it: grab any empty part of the overlay (its title, "
-                                "its edges) and drop it anywhere, on any monitor. It opens there "
-                                "from then on. Show preview only shows how it looks: open the "
-                                "overlay with its hotkey to try it or move it."), icon="eye",
-                              details=True)
+        test = QPushButton(_("Open overlay"))
+        test.setToolTip(_("Opens it now, the same as the hotkey: pick a sound with its keys or a "
+                          "click. Esc, this button or the hotkey closes it"))
+        icons.set_icon(test, "gamepad", size=16)
+        test.clicked.connect(lambda: self.mw.overlay.open_by_click())
+        card, cv = self._card(_("Position"), icon="apps")
+        self.dlg.ov_place, self.dlg.ov_monitor = QLabel(), QLabel()   # where it opens now
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
-        grid.addWidget(QLabel(_("Monitor")), 0, 0)
-        self.dlg.ov_monitor = self._ov_combo("monitor", screen_choices(s.monitor), s.monitor,
-                                             _("Monitor"))
-        self.dlg.ov_monitor.setToolTip(_("With more than one monitor: put the overlay on the one "
-                                         "you're gaming on, or keep it on a second one"))
-        grid.addWidget(self.dlg.ov_monitor, 0, 1)
-        grid.addWidget(QLabel(_("Position")), 1, 0)
-        self.dlg.ov_position = self._ov_combo("position", ovl.POSITIONS, s.position,
-                                              _("Position"))
-        grid.addWidget(self.dlg.ov_position, 1, 1)
-        grid.addWidget(QLabel(_("Size")), 2, 0)
-        grid.addLayout(self._ov_slider("scale", 60, ovl.SCALE_MAX, s.scale, _("Size")), 2, 1)
-        grid.addWidget(QLabel(_("Background")), 3, 0)
-        grid.addLayout(self._ov_slider("opacity", ovl.OPACITY_MIN, 100, s.opacity,
-                                       _("Background")), 3, 1)
+        for i, (name, says) in enumerate(((_("Monitor"), self.dlg.ov_monitor),
+                                          (_("Position"), self.dlg.ov_place))):
+            grid.addWidget(QLabel(name), i, 0, Qt.AlignmentFlag.AlignTop)
+            says.setWordWrap(True)
+            says.setTextFormat(Qt.TextFormat.PlainText)
+            says.setStyleSheet("font-weight:600;")
+            grid.addWidget(says, i, 1)
         grid.setColumnStretch(1, 1)
         cv.addLayout(grid)
-        # a drag on the overlay changes monitor / position: show it here
-        self.mw.overlay.listeners.append(self._ov_dragged)
+        drag = QLabel(_("Drag the overlay to where it should open. It stays exactly there."))
+        drag.setWordWrap(True)
+        drag.setObjectName("hint")
+        cv.addWidget(drag)
+        move = self.dlg.ov_move = QPushButton(_("Change position"))
+        icons.set_icon(move, "expand", size=16)
+        move.clicked.connect(lambda: self._edit_overlay("place"))
+        row = _button_row()
+        row.addWidget(move)
+        row.addWidget(test)
+        cv.addLayout(row)
+        # a drag in a game, or the editor, changes what this page says
+        self.mw.overlay.listeners.append(self._ov_changed)
         self.dlg.destroyed.connect(lambda *__: self._ov_forget())
         self.dlg.finished.connect(lambda *__: self._ov_forget())
-        prev = QPushButton(_("Show preview"))
-        prev.setToolTip(_("Shows the overlay for a few seconds, to see how it looks; any click "
-                          "or key closes it"))
-        prev.clicked.connect(lambda: self.mw.overlay.preview(6))
-        row = _button_row()
-        row.addWidget(prev)
-        cv.addLayout(row)
-        v.addWidget(card)
+        w.pair(v, keys_card, card)
 
-        note = QLabel(_("Games in true exclusive fullscreen can't have anything drawn over them: "
-                        "there the keys still work and you hear beeps instead (turn on hotkey "
-                        "beeps above). Borderless / windowed fullscreen shows the overlay. Some "
-                        "games also see the number keys you press. If picking a sound switches "
-                        "your weapon, use the numpad."))
+        note = QLabel(_("Use borderless or windowed mode to see the overlay in games."))
         note.setObjectName("hint")
         note.setWordWrap(True)
         note.setContentsMargins(14, 0, 14, 0)   # in line with the cards' text
@@ -244,12 +255,12 @@ class KeysPage(Page):
         self._refresh_hk()   # its hotkey button's text (this page is built after Hotkeys)
         return w
 
-    def _edit_overlay(self):
+    def _edit_overlay(self, tab: str = "layout"):
         from soundboard.features.sounds.overlays.overlayeditor import open_editor
-        open_editor(self.mw)
+        open_editor(self.mw, tab)
 
-    def _ov_combo(self, key, choices, current, name):
-        cb = CutCombo(whole_names=True)
+    def _ov_combo(self, key, choices, current, name, kind=CutCombo):
+        cb = kind(whole_names=True)
         cb.setMinimumWidth(120)   # (a narrow window: cut with "…", not at the card's edge)
         cb.setAccessibleName(name)   # what its card or label says, for a screen reader
         for value, label in choices:
@@ -258,23 +269,6 @@ class KeysPage(Page):
         cb.currentIndexChanged.connect(lambda i: self._ov_set(key, cb.itemData(i)))
         no_wheel(cb)
         return cb
-
-    def _ov_slider(self, key, lo, hi, value, name):
-        row = QHBoxLayout()
-        sl = QSlider(Qt.Orientation.Horizontal)
-        sl.setAccessibleName(name)
-        sl.setRange(lo, hi)
-        sl.setValue(value)
-        val = QLabel(_("{percent}%", percent=value))
-        val.setFixedWidth(48)
-        val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        sl.valueChanged.connect(lambda x: (val.setText(_("{percent}%", percent=x)),
-                                           self._ov_set(key, x)))
-        no_wheel(sl)
-        self._ov_sliders[key] = sl, val
-        row.addWidget(sl, 1)
-        row.addWidget(val)
-        return row
 
     def _ov_set(self, key, value):
         d = self.mw.overlay.s.to_dict()
@@ -286,36 +280,38 @@ class KeysPage(Page):
         self.mw.set_option("overlay", self.mw.overlay.s.to_dict())
         self._ov_sync()
 
-    def _ov_dragged(self):
-        """The overlay was dragged somewhere, or changed in its editor: show its new
-        monitor, position, size and background."""
-        if not qt_valid(self.dlg):
-            return
-        s = self.mw.overlay.s
-        for cb, value, choices in ((self.dlg.ov_monitor, s.monitor,
-                                    screen_choices(s.monitor)),
-                                   (self.dlg.ov_position, s.position, ovl.POSITIONS)):
-            cb.blockSignals(True)
-            cb.clear()
-            for v, label in choices:
-                cb.addItem(label, v)
-            cb.setCurrentIndex(max(0, cb.findData(value)))
-            cb.blockSignals(False)
-        for key, (sl, val) in self._ov_sliders.items():
-            sl.blockSignals(True)
-            sl.setValue(getattr(s, key))
-            sl.blockSignals(False)
-            val.setText(_("{percent}%", percent=sl.value()))
+    def _ov_changed(self):
+        """The overlay was dragged, switched preset in a game, or changed in its editor."""
+        if qt_valid(self.dlg):
+            self._ov_sync()
+            self._refresh_hk()
 
     def _ov_forget(self):
         try:
-            self.mw.overlay.listeners.remove(self._ov_dragged)
+            self.mw.overlay.listeners.remove(self._ov_changed)
         except ValueError:
             pass
 
     def _ov_sync(self):
+        s = self.mw.overlay.s
         for wdg in getattr(self.dlg, "ov_toggle_only", ()):
-            wdg.setEnabled(self.mw.overlay.s.mode == "toggle")   # hold mode: letting go hides
+            wdg.setVisible(s.mode == "toggle")   # hold mode: letting go hides
+        presets = getattr(self.dlg, "ov_presets", None)
+        if presets is not None and qt_valid(presets):
+            # Paging and category shortcuts only exist while following Sounds.
+            names = ([_("Number row 1–9"), _("Numpad")] if self.mw.overlay.preset()
+                     else [label for key, label in ovl.KEY_CHOICES])
+            for i, name in enumerate(names):
+                if self.key_choice.itemText(i) != name:
+                    self.key_choice.setItemText(i, name)
+            presets.refresh()
+            self.dlg.ov_views.refresh()
+            label, button = self.main_key   # one of several, once there are more
+            name = _("Main view") if s.views else _("Overlay hotkey")
+            label.setText(name)
+            button.setAccessibleName(_("{label} hotkey", label=name))
+            self.dlg.ov_place.setText(place_name(s))
+            self.dlg.ov_monitor.setText(dict(screen_choices(s.monitor))[s.monitor])
 
 
 class _HotkeyRow(QWidget):
