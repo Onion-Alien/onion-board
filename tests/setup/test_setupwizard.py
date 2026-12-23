@@ -70,6 +70,12 @@ def resume(monkeypatch):
     return calls
 
 
+def saved_config(w):
+    """config.json as it is once the saver's thread has written what it was given."""
+    assert w._saver.flush(30)
+    return library.Config.load()
+
+
 @pytest.fixture
 def wizard(qapp, app_dir, devices):
     w = main.MainWindow()
@@ -113,7 +119,7 @@ def test_cable_present_routes_output_and_finishes(wizard, devices):
     wiz.go(wiz.discord_index)
     assert "CABLE Output (VB-Audio Virtual Cable)" in wiz.discord_text.text()
     wiz.next_clicked()
-    assert library.Config.load().setup_done
+    assert saved_config(w).setup_done
 
 
 def test_a_working_cable_offers_the_mic_as_a_plain_option(wizard, monkeypatch):
@@ -167,7 +173,7 @@ def test_missing_cable_offers_install_and_finish_is_done(wizard, devices):
     assert not wiz.next_why.isHidden() and "only you" in wiz.next_why.text()
     wiz.go(wiz.discord_index)
     wiz.next_clicked()
-    assert library.Config.load().setup_done   # Finish: not shown again by itself
+    assert saved_config(w).setup_done   # Finish: not shown again by itself
 
 
 def test_closing_the_guide_stops_it_opening_every_launch(wizard, devices):
@@ -176,7 +182,7 @@ def test_closing_the_guide_stops_it_opening_every_launch(wizard, devices):
     w, wiz = wizard
     wiz.go(1)
     wiz.reject()
-    assert library.Config.load().setup_done
+    assert saved_config(w).setup_done
 
 
 def test_steam_guide_names_the_cable_mic(wizard, monkeypatch, tmp_path):
@@ -203,7 +209,7 @@ def test_finish_keeps_the_send_my_voice_choice(wizard, devices):
     wiz.chk_send.setChecked(False)
     wiz.go(wiz.discord_index)
     wiz.next_clicked()
-    assert library.Config.load().mic_enabled is False
+    assert saved_config(w).mic_enabled is False
     assert not w.chk_mic.isChecked() and w.engine.mic_enabled is False
 
 
@@ -506,7 +512,7 @@ def test_cancelling_the_guide_keeps_an_unplugged_device(qapp, app_dir, devices):
     try:
         assert devices["picked"]["set_mic_device"] == "Headset Mic (USB)"   # stand-in
         wiz.reject()
-        saved = library.Config.load()
+        saved = saved_config(w)
         assert (saved.mic_device, saved.mon_device) == ("Unplugged Mic",
                                                         "Unplugged Headphones")
         from conftest import devices_done
@@ -523,7 +529,7 @@ def test_cancelling_keeps_a_device_they_did_pick(qapp, app_dir, devices):
     try:
         wiz.mic_group.buttons()[1].click()
         wiz.reject()
-        assert library.Config.load().mic_device == "Desk Mic"
+        assert saved_config(w).mic_device == "Desk Mic"
     finally:
         _close(qapp, w, wiz)
 
@@ -1420,12 +1426,28 @@ def test_picks_open_the_device_off_the_ui_thread(wizard, devices, monkeypatch, q
     assert devices["picked"] == {"set_mic_device": "Desk Mic", "set_mon_device": "Speakers"}
 
 
+def _settings_writers(monkeypatch) -> list:
+    """The thread of every settings write from here on."""
+    import threading
+
+    from soundboard.sounds import saving
+    real, threads = saving._write, []
+
+    def write(snap):
+        threads.append(threading.current_thread())
+        return real(snap)
+    monkeypatch.setattr(saving, "_write", write)
+    return threads
+
+
 def test_the_cable_page_and_closing_never_wait_on_the_ui_thread(wizard, devices, monkeypatch,
                                                                  qapp):
     """The cable page opened the cable, and closing the guide reopened every device,
-    on the UI thread: a recovery holding the devices froze the window."""
+    on the UI thread: a recovery holding the devices froze the window. Closing also
+    wrote the settings there, which took seconds on a slow disk. No clock here (a busy
+    PC is slow without waiting on anything): the devices are still held when both calls
+    are back, and the settings were written on another thread."""
     import threading
-    import time
 
     from conftest import devices_done
     w, wiz = wizard
@@ -1440,27 +1462,40 @@ def test_the_cable_page_and_closing_never_wait_on_the_ui_thread(wizard, devices,
         monkeypatch.setattr(engine.Engine, key, opener(key))
     w.cfg.route = "cable"
     devices["picked"].clear()
-    go, held = threading.Event(), threading.Event()
+    writers = _settings_writers(monkeypatch)
+    go, held, let_go = threading.Event(), threading.Event(), threading.Event()
 
     def hold():
         with engine.DEVICES:
             held.set()
-            go.wait(10)
+            go.wait(20)   # (a call waiting for the devices only gets on once this ends)
+            let_go.set()
     t = threading.Thread(target=hold, daemon=True)
     t.start()
     try:
-        assert held.wait(5)
-        t0 = time.monotonic()
+        assert held.wait(20)
         wiz.recheck_cable(rescan=False)
         wiz.reject()
-        assert time.monotonic() - t0 < 0.5
+        assert not let_go.is_set(), "waited for the devices on the UI thread"
         assert devices["picked"] == {}
     finally:
         go.set()
-        t.join(5)
+        t.join(20)
     devices_done(w)
     assert engine.is_virtual(devices["picked"]["set_main_device"])
     assert "set_mic_device" in devices["picked"]   # every device reopened on close
+    assert saved_config(w).setup_done
+    assert writers and threading.main_thread() not in writers
+
+
+def test_finishing_the_guide_never_writes_settings_on_the_ui_thread(wizard, monkeypatch):
+    # as closing it: a slow disk held the window on the last click of the set-up
+    import threading
+    w, wiz = wizard
+    writers = _settings_writers(monkeypatch)
+    wiz.finish()
+    assert saved_config(w).setup_done
+    assert writers and threading.main_thread() not in writers
 
 
 def test_closing_the_guide_while_a_hint_flashes(wizard, qapp):
@@ -2200,12 +2235,12 @@ def test_input_queued_while_frozen_doesnt_close_or_skip_the_guide(qapp, wizard, 
     clicks = [e for _ in range(3) for e in _click(wiz.btn_next)]   # fresh ones each time
     _frozen_then(qapp, [(wiz, _esc())] if what == "esc" else clicks)
     assert wiz.isVisible() and wiz.stack.currentIndex() == start
-    assert not library.Config.load().setup_done
+    assert not saved_config(w).setup_done
     # once it's running again, its X is theirs again
     for _target, ev in _click(wiz.btn_close):
         ev.setTimestamp(_now_ms())
         QApplication.sendEvent(wiz.btn_close, ev)
-    assert library.Config.load().setup_done
+    assert saved_config(w).setup_done
 
 
 def test_esc_never_closes_the_guide(qapp, wizard, devices):
@@ -2219,9 +2254,9 @@ def test_esc_never_closes_the_guide(qapp, wizard, devices):
     QTest.keyClick(wiz, Qt.Key.Key_Escape)
     QTest.keyClick(wiz.btn_next, Qt.Key.Key_Escape)   # with a button focused too
     assert wiz.isVisible() and wiz.stack.currentIndex() == start
-    assert not library.Config.load().setup_done
+    assert not saved_config(w).setup_done
     wiz.btn_close.click()
-    assert library.Config.load().setup_done
+    assert saved_config(w).setup_done
 
 
 def test_library_steps_choose_myself_has_the_space_limit(wizard):
