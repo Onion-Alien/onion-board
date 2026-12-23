@@ -237,14 +237,15 @@ class SoundsPageBuild:
         icons.set_icon(mw.btn_folder, "folder", size=18)
         mw.btn_folder.clicked.connect(mw.impctl.open_sounds_folder)
         mw.rmctl._label_bin()
-        # the in-game overlay: open it, switch its preset, its settings
-        mw.btn_overlay = QPushButton()
-        mw.btn_overlay.setObjectName("iconbutton")
-        mw.btn_overlay.setProperty("tight", True)
-        mw.btn_overlay.setFixedSize(28, 28)
+        # the in-game overlay: open it, its builder, switch its preset
+        mw.btn_overlay = QPushButton(_("Overlay"))
+        mw.btn_overlay.setObjectName("small")
         mw.btn_overlay.setAccessibleName(_("In-game overlay"))
-        mw.btn_overlay.setToolTip(_("In-game overlay: open it or switch its preset"))
-        icons.set_icon(mw.btn_overlay, "gamepad", "muted", size=18, gap=False)
+        mw.btn_overlay.setToolTip(_("In-game overlay: open it or switch its preset")
+                                  + "\n" + _("Overlay builder"))
+        icons.set_icon(mw.btn_overlay, "gamepad", "accent_text", size=16)
+        mw.btn_overlay.setFixedHeight(28)   # as wide as its word in the theme's font
+        mw.btn_overlay.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         om = mw._overlay_menu = EndMenu(mw.btn_overlay)
         om.aboutToShow.connect(lambda: overlaymenu.fill(om, mw))
         mw.btn_overlay.clicked.connect(om.pop)
