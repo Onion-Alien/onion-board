@@ -21,6 +21,7 @@ from soundboard.i18n import _
 from soundboard.voices import savedvoices
 from soundboard.speech.ai import aivoicelist as avl
 from soundboard.ui.kit import busy
+from soundboard.ui.kit.controls.seek import EDIT_SLIDER_MAX_W, capped
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.effects.effectrow import EffectRow
 from soundboard.features.voice.effects.voicefxpanel import DLG_ART, VoiceFxPanel
@@ -92,7 +93,7 @@ class AiVoiceFx(VoiceFxPanel):
         head.addWidget(title)
         head.addStretch(1)
         bv.addLayout(head)
-        bv.addWidget(pitch_box)
+        bv.addLayout(capped(pitch_box, EDIT_SLIDER_MAX_W))
         pitch_box.show()
         self.advanced_editor.set_base(box)   # above the library, in both modes
 

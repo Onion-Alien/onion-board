@@ -14,6 +14,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.features.settings import Page, _button_row
+from soundboard.ui.kit.controls.seek import SLIDER_MAX_W
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.appearance.themecards import ThemeCard, ThemeGrid, limited_tip
 
@@ -274,8 +275,10 @@ class AppearancePage(Page):
             value.setText(f"{n}%"), self.mw.set_option("playing_background_opacity", n)))
         opacity.setEnabled(enabled.isChecked())
         enabled.toggled.connect(opacity.setEnabled)
+        opacity.setMaximumWidth(SLIDER_MAX_W)
         row.addWidget(opacity, 1)
         row.addWidget(value)
+        row.addStretch(0)
         cv.addLayout(row)
         self.dlg.playing_background_check, self.dlg.playing_background_opacity = enabled, opacity
         return card
@@ -369,7 +372,9 @@ class AppearancePage(Page):
         hue.setToolTip(_("Drag along the rainbow to pick the highlight colour"))
         no_wheel(hue)
         row.addWidget(swatch)
+        hue.setMaximumWidth(SLIDER_MAX_W)
         row.addWidget(hue, 1)
+        row.addStretch(0)
         cv.addLayout(row)
         btns = _button_row()   # (one under the other in a narrow window: no clipping)
         more = QPushButton(_("More colours"))

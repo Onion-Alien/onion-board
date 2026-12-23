@@ -440,10 +440,14 @@ These are the current reference points. Copy their structure before inventing a 
 
 - **Narrow by default.** Every control is as wide as its content: buttons as wide as
   their words, dropdowns as wide as their longest choice (capped at 360 px), then
-  `addStretch(1)`. Only a control that holds long free text (search, a path, a slider,
-  a text line) may stretch. On a full-screen window only the search box is capped
-  (`SEARCH_MAX_W`, 480 px); the seek bar, the meter and the drop box keep following the
-  window on purpose (a longer seek bar seeks finer). Don't cap them.
+  `addStretch(1)`. Only a control that holds long free text (search, a path, a text
+  line) may stretch, and the search box stops at `SEARCH_MAX_W` (480 px).
+- **A slider fills a narrow window and stops growing in a wide one**: `SLIDER_MAX_W`
+  (360 px) for one that sets a value, `EDIT_SLIDER_MAX_W` (520 px) in an editor,
+  `PLAYER_MAX_W` / `METER_MAX_W` for the player's seek bar and *What others hear*
+  (`ui/kit/controls/seek.py`). Follow it with `addStretch(0)`, or use `capped()`, so the
+  spare room is after its value and not between the two. Only the drop box and a
+  waveform keep following the window.
 - **Dialogs**: see *Dialog anatomy* above. A multi-step dialog shrinks to the
   current page (see feedbackdialog).
 - **Grids** use few columns of fixed-size tiles and scroll down; never spread tiles

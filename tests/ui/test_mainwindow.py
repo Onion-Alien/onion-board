@@ -1586,9 +1586,10 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
 test_the_search_box_never_grows_as_the_window_narrows.lazy_tabs = True  # type: ignore[attr-defined]
 
 
-def test_full_screen_caps_only_the_search_box(window, qapp):
+def test_full_screen_caps_the_search_box_not_the_drop_box(window, qapp):
     """At 1920x1080 the search box stops at SEARCH_MAX_W (the library tools stay at
-    the right); the seek bar and the drop box still follow the window."""
+    the right); the drop box still follows the window (the player's bars have a cap of
+    their own: test_slider_width.py)."""
     from PySide6.QtTest import QTest
     window.show()
     window.tabs.setCurrentIndex(0)
@@ -1598,16 +1599,6 @@ def test_full_screen_caps_only_the_search_box(window, qapp):
     last = window._pad_size[1]   # Pad size: the toolbar's last control
     right = last.mapTo(window.sounds_toolbar, last.rect().topRight()).x()
     assert window.sounds_toolbar.width() - right < 40
-    # its old cap was 720 px: it follows the window now (a set width would read the
-    # player bar's buttons and the font as much as the cap)
-    ns = window._name_seek
-    assert ns.maximumWidth() > 1920
-    full = ns.width()
-    window.resize(1820, 1080)
-    QTest.qWait(150)
-    assert full - ns.width() >= 90
-    window.resize(1920, 1080)
-    QTest.qWait(150)
     margins = window.grid.grid.contentsMargins()
     assert window.grid.drop_area().width() == (
         window.grid.width() - margins.left() - margins.right() - 4)

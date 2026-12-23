@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QSlider, QWidget
 from soundboard.i18n import _
 from soundboard.sounds.storage import space
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.controls.seek import SLIDER_MAX_W
 from soundboard.ui.kit.wheelguard import no_wheel
 
 
@@ -105,8 +106,10 @@ class LimitSlider(QWidget):
         widest = max((limit_words(gb) for gb in space.STEPS_GB),
                      key=lambda s: self.value.fontMetrics().horizontalAdvance(s))
         self.value.setMinimumWidth(self.value.fontMetrics().horizontalAdvance(widest) + 8)
+        self.slider.setMaximumWidth(SLIDER_MAX_W)
         row.addWidget(self.slider, 1)
         row.addWidget(self.value)
+        row.addStretch(0)
         self.slider.valueChanged.connect(self._moved)
         self.set_gb(gb)
 

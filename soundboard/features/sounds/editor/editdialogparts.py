@@ -40,6 +40,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.panels.panel import light_reset, steady_number
+from soundboard.ui.kit.controls.seek import EDIT_SLIDER_MAX_W, capped
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.sounds import sourcedialog
 
@@ -139,7 +140,9 @@ class EditDialogParts(_Base):
     def _fade_cell(grid: QGridLayout, r: int, col: int, label: str, value: float, tip: str,
                    top: float = MAX_FADE_S) -> QSlider:
         """A 0..top slider in tenths of a second, its name and value above it."""
-        v = QVBoxLayout()
+        cell = QWidget()
+        v = QVBoxLayout(cell)
+        v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(4)
         head = QHBoxLayout()
         name = QLabel(label)
@@ -164,7 +167,7 @@ class EditDialogParts(_Base):
         show(sl.value())
         v.addLayout(head)
         v.addWidget(sl)
-        grid.addLayout(v, r, col)
+        grid.addLayout(capped(cell, EDIT_SLIDER_MAX_W), r, col)
         return sl
 
     def render_shown(self) -> bool:

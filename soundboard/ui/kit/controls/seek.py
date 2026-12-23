@@ -6,7 +6,7 @@ import math
 
 from PySide6.QtCore import (QEvent, QObject, QPoint, QRectF, QSize, Qt, QTimer)
 from PySide6.QtGui import (QColor, QFontMetricsF, QPainter, QPen)
-from PySide6.QtWidgets import (QLabel, QSlider, QStyle, QStyleOptionSlider, QWidget)
+from PySide6.QtWidgets import (QHBoxLayout, QLabel, QSlider, QStyle, QStyleOptionSlider, QWidget)
 from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.appearance import theme
@@ -111,6 +111,29 @@ class SeekSlider(CrispSlider):
             self.setValue(QStyle.sliderValueFromPosition(
                 self.minimum(), self.maximum(), int(e.position().x()), self.width()))
         super().mousePressEvent(e)
+
+
+# the longest a slider that sets a value gets: across a full-screen window it was a line
+# with a dot lost on it, its number far from the hand
+SLIDER_MAX_W = 360
+# one in an editor, dragged more finely, its name and value over or beside it
+EDIT_SLIDER_MAX_W = 520
+# the player's name and seek slider together, and the meter under them (it starts further
+# in, so both end about in line and EdgeMatch does the rest): long enough to seek finely
+PLAYER_MAX_W = 900
+METER_MAX_W = 476
+
+
+def capped(w: QWidget, most: int) -> QHBoxLayout:
+    """`w` filling its row up to `most` px, then staying at the row's start (a widget with
+    a maximum width alone in a column is centred by Qt)."""
+    w.setMaximumWidth(most)
+    row = QHBoxLayout()
+    row.setContentsMargins(0, 0, 0, 0)
+    row.setSpacing(0)
+    row.addWidget(w, 1)
+    row.addStretch(0)
+    return row
 
 
 class EdgeMatch(QObject):
