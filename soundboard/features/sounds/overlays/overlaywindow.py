@@ -204,6 +204,9 @@ class OverlayWindow(OverlayFace):
         if self._fade.endValue() == 0.0:
             self.hide()
 
+    def _by_pad(self) -> bool:
+        return self.ov.pad.active
+
     def set_playing(self, playing: dict):
         """Called ~30x/s while open. Repaints only what changed: a tile whose bar moved
         a pixel or more, or that started, stopped or was paused, and the footer when

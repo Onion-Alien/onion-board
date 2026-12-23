@@ -748,8 +748,9 @@ class OverlayEditor(WindowRoot):
         def undo():
             views = list(self.ov.s.views)
             if len(views) < MAX_VIEWS and gone.id not in self.ov.view_ids():
-                if gone.key and self.mw.hkctl.key_taken(gone.key):   # given to something since
-                    gone.key = ""
+                for slot in ("key", "pad"):
+                    if (combo := getattr(gone, slot)) and self.mw.hkctl.key_taken(combo):
+                        setattr(gone, slot, "")   # given to something since
                 views.insert(at, gone)
                 self._views(views, gone.id)
         busy.toast(self.mw, _("Deleted the view {name}.", name=html.escape(gone.name)),

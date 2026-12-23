@@ -15,3 +15,6 @@
   the tiles on another, say. Each has its own layout, size, background and spot, and they all
   show the same sounds. Press another view's key while it's open to switch to it. Their hotkeys
   are listed in Settings → Overlay, with *New view* under them.
+- **Each view can have a gamepad button too** (Settings → Overlay → Gamepad). The outline goes to
+  the buttons you added and skips what you took off, and *Only tiles* leaves out the gamepad's
+  words as well.

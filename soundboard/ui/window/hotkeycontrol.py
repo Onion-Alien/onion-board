@@ -97,8 +97,9 @@ class HotkeyControl(Controller):
             if combo:
                 mapping.setdefault(combo, action)
         for v in mw.overlay.s.views:
-            if v.key:
-                mapping.setdefault(v.key, mw.overlay.view_action(v.id))
+            for combo in (v.key, v.pad):
+                if combo:
+                    mapping.setdefault(combo, mw.overlay.view_action(v.id))
         for m in mw.cfg.sounds:
             if m.hotkey and self._hotkey_live(m):
                 mapping.setdefault(m.hotkey, m.id)
@@ -109,6 +110,10 @@ class HotkeyControl(Controller):
         layer = mw.overlay.layer()   # its keys, only while it's open
         mapping.update(layer)
         mw.hotkeys.grab = set(layer)   # ...and they never reach the game
+        mw.hotkeys.pads_fast = mw.overlay.pad.active
+        mw.hotkeys.holds = {"__voicehold__", *(m.id for m in mw.cfg.sounds if m.hold),
+                            *([ov.view_action(v) for v in ov.view_ids()]
+                              if (ov := mw.overlay).s.mode == "hold" else [])}
         mw.hotkeys.register(mapping)
         # instant replay listens only while its hotkey is set
         mw.replay.set_enabled(bool(mw.cfg.replay_hotkey), mw.cfg.replay_seconds)
@@ -235,7 +240,7 @@ class HotkeyControl(Controller):
         return ([getattr(mw.cfg, a) for a, *__ in HOTKEY_ACTIONS if getattr(mw.cfg, a)]
                 + [c for c in (*mw.cfg.category_hotkeys.values(),
                                *mw.cfg.voice_hotkeys.values(),
-                               *(v.key for v in mw.overlay.s.views)) if c])
+                               *(c for v in mw.overlay.s.views for c in (v.key, v.pad))) if c])
 
     def key_taken(self, combo: str) -> bool:
         """Does anything have this combo?"""
@@ -247,6 +252,7 @@ class HotkeyControl(Controller):
         in hold mode opened by a MIDI pad closes (a key's release it watches itself)."""
         log.debug("hotkey let go: %s", action)
         mw = self.mw
+        mw.overlay.released(action)
         m = mw._meta.get(action)
         if action == "__voicehold__":
             if self._voice_was is not None:
@@ -373,8 +379,8 @@ class HotkeyControl(Controller):
         self.everyday_note(combo)
 
     def _take_everywhere(self, combo: str, keep: str = "") -> list[str]:
-        """Take a combo off everything that has it (not `keep`: an app-wide hotkey's name or
-        an overlay view's id). Returns what lost it."""
+        """Take a combo off everything that has it (not `keep`: an app-wide
+        hotkey's name). Returns what lost it."""
         if not combo:
             return []
         lost = self._take_actions(combo, keep=keep) + self._take_sounds(combo)
@@ -388,16 +394,19 @@ class HotkeyControl(Controller):
                             hotkey=html.escape(pretty_key(combo)), what=html.escape(what),
                             lost=html.escape(_(" and ").join(lost))), "warn")
 
-    def set_view_hotkey(self, view: str, combo: str):
-        """The hotkey that opens one of the overlay's other views ("" clears it)."""
+    def set_view_hotkey(self, view: str, combo: str, pad: bool = False):
+        """The hotkey that opens one of the overlay's other views, or (`pad`) the gamepad
+        button that does as well ("" clears it)."""
         mw = self.mw
         good = self._valid_hotkey(combo)
         v = next((v for v in mw.overlay.s.views if v.id == view), None)
         if v is None or good is None or self.keeps_stop_key(good):
             self.register_hotkeys()   # the capture paused them
             return
-        lost = self._take_everywhere(good, keep=view)
-        v.key = good
+        slot = "pad" if pad else "key"
+        setattr(v, slot, "")
+        lost = self._take_everywhere(good)
+        setattr(v, slot, good)
         mw.cfg.overlay = mw.overlay.s.to_dict()
         mw._save_now()
         self.register_hotkeys()
@@ -422,7 +431,7 @@ class HotkeyControl(Controller):
 
     def _quick_set_hotkey(self, attr: str):
         mw = self.mw
-        d = HotkeyDialog(mw.hotkeys, mw)
+        d = HotkeyDialog(mw.hotkeys, mw, gamepad_only=attr == "overlay_pad_hotkey")
         if d.exec() and d.result_combo:
             self.set_global_hotkey(attr, d.result_combo)
         else:
@@ -755,7 +764,7 @@ class HotkeyControl(Controller):
 
     def _take_actions(self, combo: str, keep: str = "") -> list[str]:
         """A combo does one thing: take it off the app-wide hotkeys and the overlay's views
-        (not `keep`'s: a hotkey's name or a view's id).
+        (not `keep`'s: a hotkey's name).
         Returns their labels."""
         mw = self.mw
         lost = []
@@ -764,8 +773,10 @@ class HotkeyControl(Controller):
                 setattr(mw.cfg, attr, "")
                 lost.append(label)
         for v in mw.overlay.s.views:
-            if v.key == combo and v.id != keep:
-                v.key = ""
+            for slot in ("key", "pad"):
+                if getattr(v, slot) != combo:
+                    continue
+                setattr(v, slot, "")
                 mw.cfg.overlay = mw.overlay.s.to_dict()
                 lost.append(_("the overlay view “{name}”", name=v.name))
         return lost

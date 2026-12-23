@@ -35,6 +35,7 @@ from soundboard.features.settings.help import HelpPage
 from soundboard.features.settings.audio import AudioPage
 from soundboard.features.settings.appearance import AppearancePage
 from soundboard.ui.kit.appearance.themecards import ThemeCard, ThemeGrid as ThemeGrid
+from soundboard.features.sounds.overlays.overlaypad import PadWatch
 from soundboard.features.settings.keys import (KeysPage, HOTKEY_ACTIONS as HOTKEY_ACTIONS,
                                          HotkeyDialog as HotkeyDialog, pretty_key as pretty_key)
 from soundboard.features.settings.general import GeneralPage
@@ -183,6 +184,8 @@ class SettingsDialog(QDialog, Built):
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         self.hk_buttons: dict[str, list[QPushButton]] = {}
+        self.pad_resets: dict[str, QPushButton] = {}
+        self.padwatch = PadWatch(self, mw)
         # what most people change first; the rest waits behind Show advanced
         pages = (("audio", _("Audio"), "volume", self.audio._audio),
                  ("appearance", _("Appearance"), "palette", self.appearance._appearance),
@@ -561,6 +564,7 @@ class SettingsDialog(QDialog, Built):
         """Hide every card without the words, and every page without a card left;
         land on the first page that has one. Empty: everything back."""
         words = text.lower().split()
+        self.padwatch.search(words)
         if words:
             self._searching = True
             try:

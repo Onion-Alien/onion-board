@@ -17,7 +17,7 @@ from soundboard.core.diagnostics import hangwatch
 from soundboard.sounds import library
 from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit.appearance import theme
-from soundboard.control.hotkeys import midi
+from soundboard.control.hotkeys import midi, pads
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.controls.hotkeypick import pretty_key
 from soundboard.ui.kit.visuals import icons
@@ -153,6 +153,8 @@ def _hover_mix(lo: QColor, hi: QColor, k: float) -> QColor:
 
 def _badge_text(hotkey: str) -> str:
     """A hotkey as its badge shows it ("" for none)."""
+    if pads.is_pad(hotkey):
+        return pads.short(hotkey)
     return hotkey and (midi.short(hotkey) if midi.is_midi(hotkey) else pretty_key(hotkey))
 
 

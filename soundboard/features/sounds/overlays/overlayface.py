@@ -22,6 +22,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QWidget
 
+from soundboard.control.hotkeys import pads
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
@@ -92,9 +93,21 @@ class OverlayFace(QWidget):
     def _switches_on(self) -> dict[str, bool]:
         return {name: on for name, on in self.ov.switches().items() if self._on(name)}
 
+    def _by_pad(self) -> bool:
+        """Opened with a gamepad: its buttons are the ones to say, and there's an outline."""
+        return False
+
+    def _pad_key(self, i: int) -> str:
+        """Tile `i`'s own gamepad button, as it's written ("" = none)."""
+        return pads.short(self.ov.pad.tile_button(i)) if self._on("badges") else ""
+
+    def _category_there(self) -> bool:
+        return bool(self.ov.host.cfg.categories and self.ov.preset() is None
+                    and self._on("category"))
+
     def _category_hint(self) -> str:
         ov = self.ov
-        if not (ov.host.cfg.categories and ov.preset() is None and self._on("category")):
+        if not self._category_there() or self._by_pad():   # (no button does it)
             return ""
         return _("{key}  category", key=key_label(ov.keyset["cat"]))
 
@@ -103,7 +116,9 @@ class OverlayFace(QWidget):
         flip pages), "" for what's hidden or not there."""
         ov, n = self.ov, self.ov.pages()
         ks, page = ov.keyset, _("Page {value} of {n}", value=ov.page + 1, n=n)
-        hint = (f"{key_label(ks['prev'])}  ‹  ›  {key_label(ks['next'])}"
+        flip = ((pads.name("lb"), pads.name("rb")) if self._by_pad() else
+                (key_label(ks["prev"]), key_label(ks["next"])))
+        hint = (f"{flip[0]}  ‹  ›  {flip[1]}"
                 if n > 1 and self._on("flip") else "")
         if ov.preset() is not None or not self._on("page"):   # (its name is by the arrows)
             return "", "", "", hint
@@ -128,7 +143,7 @@ class OverlayFace(QWidget):
         if part in ("flip", "do:prevpage", "do:nextpage"):
             return ov.pages() > 1
         if part == "category":
-            return bool(self._category_hint())
+            return self._category_there()
         return part not in ("live", "mic", "voice") or part in self.ov.switches()
 
     def _placed(self) -> dict[str, QRectF] | None:
@@ -211,7 +226,7 @@ class OverlayFace(QWidget):
         """Which of the footer's rows show: pause, stop and the keys (or why there's
         nothing to play), then the switches."""
         first = (not self._has_sounds() or self._on("pause") or self._on("stop")
-                 or self._on("close") or bool(self._category_hint()))
+                 or self._on("close") or self._category_there())
         return first, bool(self._switches_on())
 
     def _foot(self) -> float:
@@ -400,6 +415,8 @@ class OverlayFace(QWidget):
                 tuple(m and (m.id, m.name, m.color, self._ready(m), m.image,
                              thumbs.ready(m.image) if m.image else False)
                       for m in self._tiles()),
+                self._by_pad(), tuple(map(self._pad_key, range(len(self._tiles())))),
+                (ov.s.pad_play, ov.s.pad_close, pads.playstation),
                 self._hover, self._flash(), bool(self.playing), self._all_paused())
 
     def _layer(self, draw) -> QPixmap:
@@ -445,6 +462,8 @@ class OverlayFace(QWidget):
         p.scale(k, k)
         for i, r, meta in tiles if not free else ():
             self._tile_edge(p, r, i, meta, flash == i)
+        if self._by_pad():
+            ov.pad.paint(p)
         p.end()
         if flash is not None and ov.flash is not None:   # (flash is read from it)
             QTimer.singleShot(int((ov.flash[1] - now) * 1000) + 20, self.update)
@@ -564,7 +583,7 @@ class OverlayFace(QWidget):
                       self.BTN_H)
         close = ""
         if self._on("close"):
-            close = self._close_words()
+            close = self._close_words(rest.width(), fm)
             out["close"] = rest, Qt.AlignmentFlag.AlignRight, close
         # the other key, cut with "…" before the close words rather than over them
         if hint := self._category_hint():
@@ -680,11 +699,13 @@ class OverlayFace(QWidget):
         s = min(max(r.height() / self.BTN_H, 0.7), 3.0)
         cat, title, tail, hint = self._header()
         text = {"page": title + tail, "flip": hint, "category": self._category_hint(),
-                "close": self._close_words()}[part]
+                "close": ""}[part]
         f = self._title_font()
         if part != "page":
             f.setBold(False)
             f.setPointSizeF(8.5)
+        if part == "close":
+            text = self._close_words(r.width() / s, QFontMetrics(f))
         p.save()
         p.translate(r.topLeft())
         p.scale(s, s)
@@ -703,7 +724,13 @@ class OverlayFace(QWidget):
                     L["panel_text"] if part == "page" else L["panel_muted"])
         p.restore()
 
-    def _close_words(self) -> str:
+    def _close_words(self, room: float, fm: QFontMetrics) -> str:
+        """How to close it; with a gamepad how to play too, if there's room."""
+        if self._by_pad():
+            s = self.ov.s
+            close = _("{button}  close", button=pads.short(s.pad_close))
+            both = _("{button}  play", button=pads.short(s.pad_play)) + "     " + close
+            return both if fm.horizontalAdvance(both) <= room else close
         return _("let go to close") if self.ov.s.mode == "hold" else _("Esc  close")
 
     def _pause_stop(self, p: QPainter, f: QFont):
@@ -964,6 +991,20 @@ class OverlayFace(QWidget):
             p.drawRoundedRect(badge, 5, 5)
             p.setPen(QColor(T["badge_text"]))
             p.drawText(badge, Qt.AlignmentFlag.AlignCenter, key)
+        if button := self._pad_key(i):   # its gamepad button, top right
+            f.setPointSizeF(8.5)
+            p.setFont(f)
+            left = self._badge(r, key_label(raw), f).right() + 4 if raw else r.left() + 7
+            button = p.fontMetrics().elidedText(button, Qt.TextElideMode.ElideRight,
+                                                max(0, int(r.right() - 17 - left)))
+            if button and button != "…":
+                wide = p.fontMetrics().horizontalAdvance(button) + 10
+                badge = QRectF(r.right() - 7 - wide, r.top() + 7, wide, 17)
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(T["badge"]))
+                p.drawRoundedRect(badge, 5, 5)
+                p.setPen(QColor(T["badge_text"]))
+                p.drawText(badge, Qt.AlignmentFlag.AlignCenter, button)
         if not self._on("names"):
             return
         # name, along the bottom (the picture shows above it): white with a shadow on a

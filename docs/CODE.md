@@ -444,7 +444,8 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/overlays/overlaypieces.py` | the list beside it: every piece, to add or take off |
 | `soundboard/features/sounds/overlays/overlaystage.py` | the editor's Position tab: the overlay on a picture of your monitor, to drag to its spot |
 | `soundboard/features/sounds/overlays/overlayeditor.py` | the overlay editor, a page over the whole window: its Layout, Sounds and Position tabs, and the views with their hotkeys |
-| `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view* |
+| `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view*; and → Gamepad: a row for each with its button |
+| `soundboard/features/sounds/overlays/overlaypad.py` | the overlay driven with a gamepad: the outline, where each direction goes, play and close, a tile's own button; and when Settings shows its gamepad parts (`PadWatch`) |
 | `soundboard/features/sounds/overlays/overlaylook.py` | the overlay's colours: the theme's or picked ones (a preset's own, or the whole overlay's), with words that read on them |
 | `soundboard/features/sounds/overlays/overlaymenu.py` | the Sounds tab's overlay icon's menu: open it, its editor, the Overlay builder, switch preset |
 | `soundboard/features/sounds/overlays/presetparts.py` | the Overlay builder's starter grids for a new preset, and its Appearance panel (size, opacity, colours) |
@@ -952,6 +953,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/control/api/streamapi.py` | the control API's streamer endpoints: chat commands (`/api/chat`, with who may, cooldowns and blocked words), alerts and donations (`/api/event`: reads Twitch EventSub, StreamElements, Streamlabs and Ko-fi JSON too; what each type does is set with `/api/alerts`, a channel point rule may name its reward) and the feed of what they did; never connects anywhere itself (`twitchlink` brings Twitch's events) |
 | `soundboard/control/hotkeys/adminfront.py` | games run as admin: notices a full-screen admin window in front (Windows keeps its keys from the board) so the hotkeys can say why they're quiet and offer *Restart as admin* (`ui/window/hotkeycontrol.py`); starts the board again through Windows' admin prompt |
 | `soundboard/control/hotkeys/winkeys.py` | global hotkeys (`RegisterHotKey`, raw input, or watching the key when another program has it; and when each is let go, for hold-to-play) and key presses (`SendInput`), no hooks |
+| `soundboard/control/hotkeys/pads.py` | gamepads as hotkeys (`pad:view+rb`): XInput, and winmm for the rest, read on a thread that only runs while one is wanted; names, pairs, plugging in and out |
 | `soundboard/control/hotkeys/midi.py` | MIDI pad controllers as hotkeys (`midi:note 36:LPD8`): Windows' winmm over ctypes, a device opened only while a hotkey uses it, busy / unplugged devices retried |
 
 ### Application services

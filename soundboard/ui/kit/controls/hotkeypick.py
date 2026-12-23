@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from soundboard.control.hotkeys import midi, winkeys
+from soundboard.control.hotkeys import midi, pads as gamepads, winkeys
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
 from soundboard.control.hotkeys.winkeys import Hotkeys
@@ -87,6 +87,8 @@ HOTKEY_GROUPS = [
     (_("Overlay"), [
         ("overlay_hotkey", "__overlay__", _("Open the in-game overlay"),
          _("Sound tiles over your game; pick one with the number keys. See the Overlay tab.")),
+        ("overlay_pad_hotkey", "__overlay__", _("Open the overlay with a gamepad"),
+         _("A button on a controller, so your keyboard hotkey still works too.")),
     ]),
 ]
 
@@ -102,6 +104,8 @@ def pretty_key(combo: str) -> str:
         return ""
     if midi.is_midi(combo):
         return midi.pretty(combo)
+    if gamepads.is_pad(combo):
+        return gamepads.pretty(combo)
 
     def part(p: str) -> str:
         if len(p) > 1:
@@ -131,22 +135,30 @@ def _make_dialog():
 
     class HotkeyDialog(ModalDialog):
         """Asks for a key combo, or (with `pads`) a hit on a MIDI pad controller.
+        A gamepad's button counts as it's let go, so one held while another is pressed
+        makes a pair; `gamepad_only`: nothing but those.
         `in_app`: a key only this window reads (a tab's), said as the hint; any key will
         do, it takes nothing from games."""
 
-        def __init__(self, hotkeys: Hotkeys, parent=None, pads: bool = True, in_app: str = ""):
-            super().__init__(parent, _("Press the key or combo you want…"), icon="keyboard",
-                             width=480)
+        def __init__(self, hotkeys: Hotkeys, parent=None, pads: bool = True, in_app: str = "",
+                     gamepad_only: bool = False):
+            super().__init__(parent, _("Press a gamepad button…") if gamepad_only else
+                             _("Press the key or combo you want…"),
+                             icon="gamepad" if gamepad_only else "keyboard", width=480)
             self.setWindowTitle(_("Set hotkey"))
             self.result_combo = None
-            self._midi = hotkeys.midi if pads else None
+            self._midi = hotkeys.midi if pads and not gamepad_only else None
+            self._pads = hotkeys.pads if pads else None
+            self._pad_only = gamepad_only
+            self._pad_down: list[str] = []   # the gamepad's buttons held, in order
             # the hint and the pads' note in one box: a hidden row of its own in the card's
             # body made the card measure itself short and squash its button
             words = QWidget(self.frame)   # (with its parent: never a window of its own)
             col = QVBoxLayout(words)
             col.setContentsMargins(0, 0, 0, 0)
             col.setSpacing(8)
-            hint = in_app or _("Works globally, even while in-game.  Esc = cancel.")
+            hint = in_app or (_("To use two, hold one and press the other.") if gamepad_only
+                              else _("Works globally, even while in-game.  Esc = cancel."))
             self.hint = QLabel(hint, parent=words)
             self.hint.setObjectName("helpbody")
             self.pads_note = QLabel(parent=words)
@@ -176,14 +188,17 @@ def _make_dialog():
                 self._midi.busy_changed.connect(self._show_pads)
                 self._midi.capture(True)
                 self.finished.connect(self._stop_pads)
+            if self._pads is not None:
+                self._pads.pressed.connect(self._on_button)
+                self._pads.released.connect(self._on_button_up)
+                self._pads.pads_changed.connect(self._show_pads)
+                self._pads.capture(True)
+                self.finished.connect(self._stop_gamepads)
             self._show_pads()
 
         def _show_pads(self, *__):
-            if self._midi is None:
-                self.pads_note.hide()
-                return
-            found = self._midi.devices()
-            busy = set(self._midi.busy)
+            found = self._midi.devices() if self._midi is not None else []
+            busy = set(self._midi.busy) if self._midi is not None else set()
             free = [d for d in found if d not in busy]
             lines = []
             if free:
@@ -194,6 +209,15 @@ def _make_dialog():
                                "(a music app?), so its pads can't be used here. Close that "
                                "program and it's picked up in a few seconds.</span>",
                                warn=warn, devices=", ".join(sorted(busy))))
+            if self._pad_down:
+                lines.append(_("<b>{buttons}</b>: let go to use it.",
+                               buttons=gamepads.short(self._pad_combo())))
+            elif self._pads is not None and self._pads.count:
+                if not self._pad_only:
+                    lines.append(_("…or press a button on your gamepad."))
+            elif self._pad_only:
+                lines.append(_("No gamepad found yet. Connect one, or press a button to "
+                               "wake it."))
             self.pads_note.setText("<br>".join(lines))
             self.pads_note.setVisible(bool(lines))
 
@@ -201,6 +225,32 @@ def _make_dialog():
             if self.result_combo is None and self.isVisible():
                 self.result_combo = combo
                 self.accept()
+
+        def _pad_combo(self) -> str:
+            """One button, or the first held and the last pressed."""
+            down = self._pad_down
+            return gamepads.make(down[-1], down[0] if len(down) > 1 else "")
+
+        def _on_button(self, button: str):
+            if button not in gamepads.STICK and self.result_combo is None:
+                self._pad_down.append(button)
+                self._show_pads()
+
+        def _on_button_up(self, button: str):
+            if button in self._pad_down and self.result_combo is None and self.isVisible():
+                self.result_combo = self._pad_combo()
+                self.accept()
+
+        def _stop_gamepads(self):
+            pads = self._pads
+            assert pads is not None   # only connected with one
+            try:
+                pads.pressed.disconnect(self._on_button)
+                pads.released.disconnect(self._on_button_up)
+                pads.pads_changed.disconnect(self._show_pads)
+            except (RuntimeError, TypeError):
+                pass
+            pads.capture(False)
 
         def _stop_pads(self):
             midi = self._midi
@@ -217,7 +267,7 @@ def _make_dialog():
             if vk == 0x1B:            # Esc
                 self.reject()
                 return
-            if vk in winkeys.MODIFIER_VKS or not vk:
+            if self._pad_only or vk in winkeys.MODIFIER_VKS or not vk:
                 return                # wait for the real key
             m = e.modifiers()
             mods = ((winkeys.MOD_CONTROL if m & Qt.KeyboardModifier.ControlModifier else 0)

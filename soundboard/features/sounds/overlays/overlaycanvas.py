@@ -74,6 +74,9 @@ class CanvasFace(OverlayFace):
     def _key(self, i: int) -> str | None:
         return super()._key(self._crop()[i])
 
+    def _pad_key(self, i: int) -> str:
+        return super()._pad_key(self._crop()[i])
+
     def _sounds(self) -> list:
         tiles = super()._sounds()
         out = [tiles[i] for i in self._crop()]

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QGridLayout,
                                QLabel, QMenu, QPushButton, QSizePolicy, QSpinBox,
                                QVBoxLayout, QWidget)
 
+from soundboard.control.hotkeys import pads
 from soundboard.core.diagnostics import hangwatch
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.boards import tags, thumbs
@@ -31,6 +32,7 @@ from soundboard.ui.kit.dialogs import modalframe, modals
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.features.sounds.overlays import overlaypad
 from soundboard.features.sounds.overlays.overlaylook import look
 from soundboard.features.sounds.overlays.overlayface import (
     PIC_SHADE, PIC_SHADE_HOVER, _SHADOW, _WHITE, OverlayFace)
@@ -177,6 +179,7 @@ class SlotButton(QPushButton):
         self.sid: str | None = None
         self.meta = None
         self.key = ""
+        self.button = ""   # its gamepad button
         self._press: QPoint | None = None
         self._drop_hover = False
         self.setFixedSize(SLOT_MAX, SLOT_MAX)
@@ -186,12 +189,14 @@ class SlotButton(QPushButton):
         self.customContextMenuRequested.connect(self._menu)
         self.clicked.connect(lambda: card.choose(self.digit))
 
-    def show_slot(self, key: str, sid: str | None, meta):
-        """`key`: the key's label, or "" for a tile with none."""
-        self.key, self.sid, self.meta = key, sid, meta
+    def show_slot(self, key: str, sid: str | None, meta, button: str = ""):
+        """`key`: the key's label, or "" for a tile with none. `button`: its gamepad one."""
+        self.key, self.sid, self.meta, self.button = key, sid, meta, button
         what = meta.name if meta is not None else (_("Deleted sound") if sid else _("Empty"))
         self.setAccessibleName(_("Key {key}: {sound}", key=key, sound=what) if key else
                                _("Tile {n}: {sound}", n=self.digit, sound=what))
+        if button:
+            self.setAccessibleName(self.accessibleName() + " · " + pads.pretty(button))
         self.setToolTip(self.accessibleName() + "\n" +
                         _("Click to pick a sound. Drag onto another key to swap them."))
         self.update()
@@ -261,6 +266,13 @@ class SlotButton(QPushButton):
         m.addAction(_("Pick a sound…"), lambda: self.card.choose(self.digit))
         clear = m.addAction(_("Clear slot"), lambda: self.card.set_slot(self.digit, None))
         clear.setEnabled(bool(self.sid))
+        if self.card.pad_in_use():
+            m.addSeparator()
+            icons.set_icon(m.addAction(_("Gamepad button…"),
+                                       lambda: self.card.ask_button(self.digit)), "gamepad")
+        if self.button:
+            m.addAction(_("Remove {button}", button=pads.pretty(self.button)),
+                        lambda: self.card.set_button(self.digit, ""))
         m.exec(self.mapToGlobal(pos))
 
     # -------------------------------------------------------------- paint
@@ -329,6 +341,19 @@ class SlotButton(QPushButton):
             p.drawRoundedRect(badge, 5, 5)
             p.setPen(QColor(T["badge_text"]))
             p.drawText(badge, Qt.AlignmentFlag.AlignCenter, self.key)
+        if self.button:   # its gamepad button, top right as on the overlay
+            p.setFont(small)
+            taken = max(18, fm.horizontalAdvance(self.key) + 10) + 4 if self.key else 0
+            text = fm.elidedText(pads.short(self.button), Qt.TextElideMode.ElideRight,
+                                 max(0, int(r.width() - 26 - taken)))
+            if text and text != "…":
+                wide = fm.horizontalAdvance(text) + 10
+                badge = QRectF(r.right() - 8 - wide, r.top() + 7, wide, fm.height() + 3)
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(T["badge"]))
+                p.drawRoundedRect(badge, 5, 5)
+                p.setPen(QColor(T["badge_text"]))
+                p.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
         # name, or what's missing, along the bottom (as on the overlay's tile)
         f.setBold(meta is not None)
         if r.width() < 80:
@@ -621,7 +646,8 @@ class PresetsCard(QWidget):
             for si, key in cells:
                 sid = p["slots"][si] if si < len(p["slots"]) else None
                 self.slots[si + 1].show_slot(key_label(key) if key else "", sid,
-                                             by_id.get(sid or ""))
+                                             by_id.get(sid or ""),
+                                             p.get("pads", {}).get(str(si), ""))
             active = next((b for b in self.slots.values() if b.underMouse() or b.hasFocus()), None)
             self.describe(active)
             self._fit_slots()
@@ -629,7 +655,9 @@ class PresetsCard(QWidget):
             self.hint.setText(_("In a game, {key} switches presets.", key=keys)
                               + " " + _("Or click the arrows at the top of the overlay.")
                               + (" " + _("Tiles past 9 have no key: click them in the overlay.")
-                                 if len(cells) > 9 else ""))
+                                 if len(cells) > 9 else "")
+                              + (" " + _("Right-click a tile to give it a gamepad button.")
+                                 if self.pad_in_use() else ""))
         else:
             self.follow.setText(_("Nine tiles a page, in the same order as your pads. Drag pads "
                                 "in the Sounds tab to rearrange them.")
@@ -925,6 +953,41 @@ class PresetsCard(QWidget):
         if ok:
             self.set_slot(digit, sid)
         self.slots[digit].setFocus()
+
+    def pad_in_use(self) -> bool:
+        """Is there a gamepad to speak of? Everyone else isn't told about its buttons."""
+        host = self.ov.host
+        return hasattr(host, "hotkeys") and overlaypad.in_use(host)
+
+    def ask_button(self, digit: int):
+        """Ask for the gamepad button that plays this tile while the overlay is open."""
+        from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog
+        host, p = self.ov.host, self._preset()
+        dlg = HotkeyDialog(host.hotkeys, self, gamepad_only=True)
+        combo = dlg.result_combo if dlg.exec() and dlg.result_combo else ""
+        dlg.deleteLater()
+        host.hkctl.register_hotkeys()   # the capture paused them
+        if combo and self._preset() == p and digit in self.slots:
+            self.set_button(digit, combo)
+            self.slots[digit].setFocus()
+
+    def set_button(self, digit: int, combo: str):
+        """Tile `digit`'s gamepad button ("" = none). It comes off any other tile."""
+        p = self._preset()
+        if p is None:
+            return
+        if self.ov.pad.reserved(combo):
+            busy.toast(self.window(), _("{button} already does something else in the overlay. "
+                                        "Pick another, or hold one button and press a second.",
+                                        button=html.escape(pads.pretty(combo))), "warn")
+            return
+        presets = copy.deepcopy(self.ov.s.presets)
+        q = next(q for q in presets if q["id"] == p["id"])
+        q["pads"] = {s: c for s, c in q.get("pads", {}).items()
+                     if c != combo and s != str(digit - 1)}
+        if combo:
+            q["pads"][str(digit - 1)] = combo
+        self._commit(presets, p["id"])
 
     def swap(self, a: int, b: int):
         p = self._preset()
