@@ -28,6 +28,8 @@ stays readable and new keys can be added without a migration:
                           then follow it for older versions); {} =
                           as it is. Used when they're joined (join), before the rest
                           of the sound's settings; older versions leave them out
+     "names": ["Drop"],   what the splices are called, in their order ("" = just its
+                          number); [] = none has a name. Changes nothing that plays
      "effects": {type: {"on": bool, param: value, ...}},   any voicefx effect,
                                                             modules' included
      "voice": {"name": str,                     a voice laid over the sound, before
@@ -86,7 +88,7 @@ BLOCK = 2048          # effects run in blocks like they do on the mic
 def neutral() -> dict:
     return {"speed": 1.0, "pitch": 0.0, "tape": False, "eq": [0.0] * len(eq.BANDS),
             "gain_db": 0.0, "reverse": False, "start": 0.0, "end": 0.0, "splices": [],
-            "joined": False, "parts": [], "effects": {}, "voice": {}, "live": []}
+            "joined": False, "parts": [], "names": [], "effects": {}, "voice": {}, "live": []}
 
 
 MAX_LIVE = 4   # Live controls stages on one sound (a copy of a copy of a copy…)
@@ -188,6 +190,16 @@ def clean_parts(raw, n: int) -> list[dict]:
     return out if any(out) else []
 
 
+MAX_SPLICE_NAME = 40
+
+
+def clean_names(raw, n: int) -> list[str]:
+    """`n` splices' names (one each, "" where there's none); [] when none has one."""
+    got = raw if isinstance(raw, list) else []
+    out = [_line(got[i], MAX_SPLICE_NAME) if i < len(got) else "" for i in range(n)]
+    return out if any(out) else []
+
+
 def splice_alone(fx: dict | None, i: int) -> dict:
     """The sound's settings for just splice `i`, with its own settings and fades: how it
     plays on its own (and as a pad of its own)."""
@@ -196,7 +208,8 @@ def splice_alone(fx: dict | None, i: int) -> dict:
         return f
     a, b = f["splices"][i]
     part = f["parts"][i] if i < len(f["parts"]) else {}
-    return clean(dict(f, start=a, end=b, splices=[[a, b]], parts=[part], joined=True))
+    return clean(dict(f, start=a, end=b, splices=[[a, b]], parts=[part], joined=True,
+                      names=f["names"][i:i + 1]))
 
 
 def clean(fx: dict | None) -> dict:
@@ -223,6 +236,8 @@ def clean(fx: dict | None) -> dict:
     out["joined"] = bool(fx.get("joined", False)) and bool(out["splices"])
     if out["splices"] and fx.get("parts"):
         out["parts"] = clean_parts(fx.get("parts"), len(out["splices"]))
+    if out["splices"] and fx.get("names"):
+        out["names"] = clean_names(fx.get("names"), len(out["splices"]))
     out["tape"] = bool(fx.get("tape", False))
     out["reverse"] = bool(fx.get("reverse", False))
     g = fx.get("eq")
@@ -383,6 +398,7 @@ def key(fx: dict | None) -> str:
     f = clean(fx)
     if not f["joined"] and not any(f["parts"]):   # only marked, they change nothing that plays
         f["splices"], f["parts"] = [], []
+    del f["names"]   # (a name changes nothing that plays)
     for k in ("start", "end", "splices", "joined", "parts", "voice", "live"):   # sounds without
         if not f[k]:                         # these keep the keys (and caches) they had
             del f[k]
@@ -631,7 +647,8 @@ def preview_part(x: np.ndarray, fx: dict | None, seconds: float,
         part = part[min(int(len(part) * at), max(len(part) - 1, 0)):]
     n = max(1, int(seconds * f["speed"] * SR))
     part = part[-n:] if f["reverse"] else part[:n]
-    return part, dict(f, start=0.0, end=0.0, splices=[], parts=[], joined=False)
+    return part, dict(f, start=0.0, end=0.0, splices=[], parts=[], names=[],
+                      joined=False)
 
 
 # --------------------------------------------------------------------------- streaming

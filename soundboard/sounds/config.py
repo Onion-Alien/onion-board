@@ -404,6 +404,7 @@ class SoundMeta:
     source: dict = field(default_factory=dict)   # the video it came from (sourceinfo)
     headphone_volume: float = 1.0  # 0..2, independent of the send volume
     origin: str = ""          # the library folder it came from ("YouTube"): movejobs.origin_of
+    edit_locked: bool = False   # Edit sound's Lock: nothing in it changes until it's unlocked
 
 
 @dataclass
@@ -459,6 +460,7 @@ class Config:
     pause_hotkey: str = ""
     skip_hotkey: str = ""             # the player's ⏭: the next sound in Up next
     overlay_hotkey: str = "`"         # in-game overlay (see ui.overlay)
+    overlay_pad_hotkey: str = ""      # a gamepad's button that opens it as well
     overlay_key_checked: bool = False   # "`" looked at against the keyboard layout once
     cue_sounds: bool = True           # beep in the headphones when a hotkey records / saves
     hotkeys_share: bool = True        # the game still gets a hotkey's key (winkeys.Hotkeys.share)

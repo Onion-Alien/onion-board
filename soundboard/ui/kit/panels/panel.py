@@ -530,3 +530,18 @@ def reset_button(tip: str, *, hover: bool = True) -> QPushButton:
     else:
         b.setAccessibleName(tip)
     return b
+
+
+def light_reset(btn: QPushButton, on: bool):
+    """A Reset button in the theme's accent while there's something to put back, quiet
+    again once there isn't: the same everywhere, so it's found at a glance."""
+    if bool(btn.property("nudge")) == on:
+        return
+    if btn.property("restIcon") is None:   # the icon's colour while quiet
+        btn.setProperty("restIcon", icons.color_of(btn) or "")
+    btn.setProperty("nudge", on)
+    fill = btn.objectName() != "reset"     # a slim link has no fill: its icon is the accent
+    icons.recolor(btn, ("text_hi" if fill else "accent") if on
+                  else btn.property("restIcon") or None)
+    btn.style().unpolish(btn)
+    btn.style().polish(btn)

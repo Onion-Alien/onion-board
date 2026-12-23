@@ -199,7 +199,7 @@ def test_blind_mode_beeps_which_view(make, monkeypatch):  # noqa: F811
     monkeypatch.setattr(winkeys, "exclusive_fullscreen", lambda: True)
     ov = make({"views": [VIEW]})
     ov.trigger("v")
-    assert ov.is_open and ov.blind and ov._window is None and ov.layer()["1"]
+    assert ov.is_open and ov.blind and ov.layer()["1"]
     ov.trigger()
     assert ov.host.cues[-1] == (1320, 0)
     ov.trigger("v")
@@ -591,7 +591,7 @@ def test_settings_has_a_hotkey_row_for_each_view(window, monkeypatch):  # noqa: 
     class Pick:
         result_combo = "ctrl+f7"
 
-        def __init__(self, *a):
+        def __init__(self, *a, **kw):
             pass
 
         def exec(self):

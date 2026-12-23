@@ -25,7 +25,7 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import InfoCard
 from soundboard.features.voice.backdroprow import _row_slider, frame_padding, shadow_room
-from soundboard.ui.kit.panels.panel import Flow, hint_label
+from soundboard.ui.kit.panels.panel import Flow, hint_label, light_reset
 from engine.dsp.voicefx import Param, backdrop
 
 if TYPE_CHECKING:
@@ -116,6 +116,7 @@ class EffectsPopup(InfoCard):
         icons.set_icon(self.btn_reset, "reload", size=14)
         self.btn_reset.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_reset.clicked.connect(self._reset)
+        light_reset(self.btn_reset, True)   # (shown only while something's on)
         # (a Flow: in some languages the two don't fit side by side)
         v.addSpacing(4)
         self.foot = QWidget()

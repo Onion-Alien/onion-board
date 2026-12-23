@@ -146,6 +146,7 @@ class TitleRename:
         e.textChanged.connect(self._show_count)
         r = self.reset = icon_button("reload", _("Back to “{name}”", name=self.default),
                                      size=14)
+        icons.recolor(r, "accent")   # (shown only while the name is your own)
         r.setFixedSize(24, 24)
         r.setFocusPolicy(Qt.FocusPolicy.NoFocus)   # a click keeps the box's focus
         r.clicked.connect(lambda: self.finish(""))

@@ -401,6 +401,7 @@ class EditControl(Controller):
                        advanced=bool(getattr(mw.cfg, "edit_advanced", False)))
         d.hotkeys_changed.connect(mw.hkctl.register_hotkeys)
         d.advanced_changed.connect(lambda on: mw.set_option("edit_advanced", on))
+        d.lock_changed.connect(lambda on, d=d: self._lock(d.meta.id, on))
         d.source_forgotten.connect(lambda was, d=d: mw.srcctl.forget(d.meta, was))
         d.finished.connect(lambda ok, d=d: self._edit_done(d.meta.id, d, ok))
         d.effects.changed.connect(lambda d=d: self._fx_edited(d))
@@ -419,6 +420,13 @@ class EditControl(Controller):
         mw.chk_monitor.toggled.connect(p.set_monitor)
         d.set_player(p)
         return d
+
+    def _lock(self, sid: str, on: bool):
+        """Edit sound's Lock / Unlock: kept at once, whatever becomes of the draft."""
+        m = self.mw.meta(sid)
+        if m is not None:
+            m.edit_locked = on
+            self.mw._save_now()
 
     def players(self) -> list[EditPlayer]:
         """The players of the Edit sound windows open now (the board's player sets

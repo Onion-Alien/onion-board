@@ -118,6 +118,7 @@ kinds below.
 | Icon | `b.setObjectName("iconbutton")`, `quiet`, `icons.set_icon(b, "name")`, `setToolTip` + `setAccessibleName` | any action a picture says (section 4) |
 | Toggle | `b.setCheckable(True)` (fills with the accent when on) | a feature's on/off (`#power`); a mode in an exclusive `QButtonGroup` |
 | Nudge | `b.setProperty("nudge", True)` + repolish, icon in `"accent"` (accent edge, wash and words) | an off switch people miss while what it controls is running (the radio's *Send to others* while a station plays to only you); drop it the moment it's on or nothing runs |
+| Reset | `panel.reset_button(tip)` beside the part it puts back (or a plain button with the `reload` icon in a row of buttons), then `panel.light_reset(b, changed)` each time that part changes | putting a part back to how it starts: in the accent while there's something to put back, quiet when there isn't |
 | Page tab | `#voicetab`: checkable, icon + name, in a `Flow`, an exclusive `QButtonGroup` (semi-bold always, so picking one never changes its width; `live` property: that page is on) | a tab's own pages, one card shown at a time (the Voice tab) |
 
 Sizes (the theme gives them; don't override):

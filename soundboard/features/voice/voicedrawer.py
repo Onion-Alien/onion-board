@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScroll
 
 from engine.dsp import voicefx
 from soundboard.i18n import _
+from soundboard.ui.kit.panels.panel import light_reset
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.effects.fxcontrols import param_text
@@ -91,7 +92,8 @@ class VoiceDrawer(QScrollArea):
             slider.setAccessibleName(words)
             knob = self.knobs[kind] = _Knob(slider, q, value)
             slider.setRange(round(q.lo * knob.scale), round(q.hi * knob.scale))
-            slider.valueChanged.connect(lambda _n, k=knob: self._show_value(k))
+            slider.valueChanged.connect(lambda _n, k=knob: (self._show_value(k),
+                                                            self._light_reset()))
             no_wheel(slider)
             layout.addWidget(slider)
 
@@ -105,7 +107,7 @@ class VoiceDrawer(QScrollArea):
         self.apply.clicked.connect(self.commit_draft)
         actions.addWidget(self.apply)
         layout.addLayout(actions)
-        reset = QPushButton(_("Reset"))
+        reset = self.btn_reset = QPushButton(_("Reset"))
         reset.clicked.connect(self.reset)
         layout.addWidget(reset)
         layout.addStretch()
@@ -121,6 +123,10 @@ class VoiceDrawer(QScrollArea):
     @staticmethod
     def _show_value(knob: _Knob):
         knob.value.setText(param_text(knob.param, knob.slider.value() / knob.scale))
+
+    def _light_reset(self):
+        light_reset(self.btn_reset, any(k.slider.value() != self.initial.get(kind, 0)
+                                        for kind, k in self.knobs.items()))
 
     def reveal(self, key: str, ai: bool):
         """Open on voice `key` (an AI voice's id when `ai`), its sliders where it is now."""
@@ -147,6 +153,7 @@ class VoiceDrawer(QScrollArea):
         for kind, knob in self.knobs.items():
             knob.slider.setValue(self.initial[kind])
             self._show_value(knob)   # (no valueChanged when it was there already)
+        self._light_reset()
 
     def draft(self) -> dict:
         """The voice's effects with the sliders' changes in (only the ones moved)."""

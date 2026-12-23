@@ -386,7 +386,8 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/editor/editplayer.py` | the player in Edit sound: the board's player bar again (play / pause, stop, skip, name and seek line, time, Sounds for others, Hear it myself), the Now playing chips and Stop all; the board's player sets it as it sets its own |
 | `soundboard/features/sounds/editor/editsummary.py` | the top of Edit sound's Simple view: the sound's length and a chip with an × for everything on it |
 | `soundboard/features/sounds/editor/effectspanel.py` | shared waveform, trim, effects and presets for both edit views |
-| `soundboard/features/sounds/editor/splicepanel.py` | Edit sound Advanced's splices: the Splices section and context menu (each splice's times, play, remove, Combine splices) |
+| `soundboard/features/sounds/editor/splicepanel.py` | Edit sound Advanced's splices: the Splices section and context menu (each splice's name, times, play, remove, Combine splices) |
+| `soundboard/features/sounds/editor/historydialog.py` | Edit sound's History: every saved change to the sound in words, newest first, and Restore, which loads one into the editor as a draft |
 | `soundboard/features/sounds/editor/trim.py` | the Effects tab's trim control: the waveform with exact-time boxes, Keep all, and the buttons that make, cut out and join splices |
 | `soundboard/features/sounds/editor/voicepicker.py` | Edit sound → Effects → Voice: picture cards of the voice changer's voices, the AI voices and your setups, to lay a voice over a sound |
 | `soundboard/features/sounds/editor/waveform.py` | the waveform in the trim control: start / end handles; big in the Advanced view (time ruler that seeks, zoom, fades drawn, the volume line, splices: parts created from a dragged selection, numbered) |
@@ -445,7 +446,8 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/overlays/overlaycamp.py` | the picture behind it on the Position tab: Bun, Hoot and the Onion Alien camping at night |
 | `soundboard/features/sounds/overlays/overlaystage.py` | the editor's Position tab: the overlay on a picture of your monitor, to drag to its spot |
 | `soundboard/features/sounds/overlays/overlayeditor.py` | the overlay editor, a page over the whole window: its Layout, Sounds and Position tabs, and the views with their hotkeys |
-| `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view* |
+| `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view*; and → Gamepad: a row for each with its button |
+| `soundboard/features/sounds/overlays/overlaypad.py` | the overlay driven with a gamepad: the outline, where each direction goes, play and close, a tile's own button; and when Settings shows its gamepad parts (`PadWatch`) |
 | `soundboard/features/sounds/overlays/overlaylook.py` | the overlay's colours: the theme's or picked ones (a preset's own, or the whole overlay's), with words that read on them |
 | `soundboard/features/sounds/overlays/overlaymenu.py` | the Sounds tab's overlay icon's menu: open it, its editor, the Overlay builder, switch preset |
 | `soundboard/features/sounds/overlays/presetparts.py` | the Overlay builder's starter grids for a new preset, and its Appearance panel (size, opacity, colours) |
@@ -893,6 +895,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/sounds/storage/relocate.py` | Settings > Storage > Sounds folder > Move to another folder…: which folders the library may move to, and the switch-over in one step (`library-folder.txt` names the folder, the sounds name their new files, the settings are saved); a failed save changes nothing |
 | `soundboard/sounds/storage/movejobs.py` | moving the sounds' files on a thread, one job at a time: to another folder (renamed on the same drive, copied then switched over and tidied on another) or into the folders the Sounds folder choices give; every job is written down first in `move-jobs.json`, so one the app was closed in carries on, and each can be cancelled or undone |
 | `soundboard/sounds/storage/shrink.py` | Shrink sounds I already have: finds the library's own files that the picked Sound quality would save clearly smaller (and the room that frees), re-saves them on a background thread with progress and Cancel, checks each new file plays whole before swapping it in, and sends the old one to the Recycle Bin; at the picked Sound quality, or another MP3 quality given (the full pop-up's small MP3) |
+| `soundboard/sounds/storage/edithistory.py` | the log of every saved change to each sound (`%APPDATA%\OnionBoard\edit-history\`), written by the thread that saves the settings: 50 MB for all sounds together, the oldest changes dropped first, only ever on this PC |
 | `soundboard/sounds/storage/space.py` | the sound library's space limit (`Config.library_cap_gb`: 1 to 50 GB or none, the default), how much room the library's own files take, and the smallest limit a size fits in |
 | `soundboard/sounds/storage/cachefiles.py` | the int16 decoded-audio cache (plus each sound's rendered effects version, `render_cached`), and pruning what no sound uses |
 | `soundboard/sounds/storage/cachelimit.py` | which sounds count as long (30 s and up), the 2 GB cap on long sounds' renders, the least lately used to drop, the cache's size |
@@ -953,6 +956,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/control/api/streamapi.py` | the control API's streamer endpoints: chat commands (`/api/chat`, with who may, cooldowns and blocked words), alerts and donations (`/api/event`: reads Twitch EventSub, StreamElements, Streamlabs and Ko-fi JSON too; what each type does is set with `/api/alerts`, a channel point rule may name its reward) and the feed of what they did; never connects anywhere itself (`twitchlink` brings Twitch's events) |
 | `soundboard/control/hotkeys/adminfront.py` | games run as admin: notices a full-screen admin window in front (Windows keeps its keys from the board) so the hotkeys can say why they're quiet and offer *Restart as admin* (`ui/window/hotkeycontrol.py`); starts the board again through Windows' admin prompt |
 | `soundboard/control/hotkeys/winkeys.py` | global hotkeys (`RegisterHotKey`, raw input, or watching the key when another program has it; and when each is let go, for hold-to-play) and key presses (`SendInput`), no hooks |
+| `soundboard/control/hotkeys/pads.py` | gamepads as hotkeys (`pad:view+rb`): XInput, and winmm for the rest, read on a thread that only runs while one is wanted; names, pairs, plugging in and out |
 | `soundboard/control/hotkeys/midi.py` | MIDI pad controllers as hotkeys (`midi:note 36:LPD8`): Windows' winmm over ctypes, a device opened only while a hotkey uses it, busy / unplugged devices retried |
 
 ### Application services

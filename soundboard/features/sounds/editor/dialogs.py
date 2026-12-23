@@ -42,6 +42,7 @@ from soundboard.online.network import net
 from soundboard.features.sounds.editor.editdialogparts import PIC_H, PIC_W, THUMB  # noqa: F401
 from soundboard.features.sounds.editor.editdialogparts import EditDialogParts
 from soundboard.features.sounds.editor.effectspanel import EffectsPanel
+from soundboard.features.sounds.editor.historydialog import HistoryDialog
 
 log = logging.getLogger(__name__)
 HISTORY_MS = 400      # changes this close together are one Undo step (a drag)
@@ -74,6 +75,7 @@ class EditDialog(EditDialogParts, QDialog):
     advanced_changed = Signal(bool)   # the Simple | Advanced switch was clicked
     splice_saved = Signal(object, str)   # a splice's menu: (its effects, name) as a new pad
     volume_line_changed = Signal()   # its volume line (set_volume_line)
+    lock_changed = Signal(bool)      # Lock / Unlock clicked: kept at once, Save or Cancel
 
     def __init__(self, meta: SoundMeta, hotkeys: Hotkeys, preview_cb, parent=None,
                  tab: str = "sound", others=None, pick_voice=None, save_hook=None,
@@ -94,6 +96,7 @@ class EditDialog(EditDialogParts, QDialog):
         self.hotkey = meta.hotkey
         self.color = meta.color
         self.as_copy = False
+        self.locked = False   # nothing here changes till it's unlocked (set_locked)
         lay = self._lay = QVBoxLayout(self)
         # Simple: one page that scrolls, no tabs (the few controls people use; the
         # rest is in Advanced, and the summary at its top shows whatever is on)
@@ -118,8 +121,11 @@ class EditDialog(EditDialogParts, QDialog):
         self._head.setSpacing(8)
         page.addLayout(self._head)
 
+        self._cards: list[QWidget] = []   # greyed while it's locked (not the trim's)
+
         def card(title: str = "") -> QVBoxLayout:
             c = QFrame()
+            self._cards.append(c)
             c.setProperty("soundEditor", True)
             c.setObjectName("setcard")   # (its buttons and boxes keep their fill)
             v = QVBoxLayout(c)
@@ -246,6 +252,7 @@ class EditDialog(EditDialogParts, QDialog):
 
         # ---- the trim, right under its name: the part of the sound that plays
         self.simple_trim = card(_("Trim"))
+        self._cards.pop()   # (it still plays and seeks: TrimPanel.set_locked)
 
         # ---- how it plays: the hotkey is what most people open this for
         play = card(_("Playback"))
@@ -359,6 +366,7 @@ class EditDialog(EditDialogParts, QDialog):
         fx_card = QFrame()
         fx_card.setObjectName("setcard")
         fx_card.setProperty("soundEditor", True)
+        self._cards.append(fx_card)
         self.simple_fx = QVBoxLayout(fx_card)
         self.simple_fx.setContentsMargins(14, 12, 14, 14)
         self.simple_fx.setSpacing(8)
@@ -420,6 +428,9 @@ class EditDialog(EditDialogParts, QDialog):
         # Undo / Redo (the system's keys: Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y) for the trim,
         # the effects and the fades; a drag is one step. A text box keeps its own.
         self._history: list[tuple[str, int, int, str, str]] = []
+        # beside each step, the pad's own settings when a version was taken back there:
+        # (before, after), put back as Undo or Redo crosses it (None: it changed none)
+        self._hpads: list[tuple[dict, dict] | None] = []
         self._hpos = 0
         self._restoring = False
         self._htimer = QTimer(self)
@@ -540,6 +551,19 @@ class EditDialog(EditDialogParts, QDialog):
         brow = QHBoxLayout()
         brow.setSpacing(8)
         brow.addWidget(prev)
+        # every saved change to this sound, and its lock (words in Advanced, where there's
+        # room; their icons alone in Simple)
+        self.btn_history = QPushButton()
+        icons.set_icon(self.btn_history, "history")
+        self.btn_history.setToolTip(_("History: every saved change to this sound, to take "
+                                      "it back to any of them"))
+        self.btn_history.setAccessibleName(_("History"))
+        self.btn_history.clicked.connect(self.show_history)
+        brow.addWidget(self.btn_history)
+        self.btn_lock = QPushButton()
+        self.btn_lock.clicked.connect(lambda: self._lock_clicked())
+        brow.addWidget(self.btn_lock)
+        self.history: HistoryDialog | None = None
         brow.addStretch(1)
         brow.addWidget(foot)
         self._brow = brow
@@ -592,12 +616,124 @@ class EditDialog(EditDialogParts, QDialog):
         self.fade_out.valueChanged.connect(lambda: self._slid("out"))
         self._hook_wave()
         self.effects.trim_replaced.connect(self._hook_wave)
+        self.set_locked(meta.edit_locked)
         QShortcut(QKeySequence.StandardKey.Undo, self, self.undo)
         QShortcut(QKeySequence.StandardKey.Redo, self, self.redo)
         self._remember()
         if advanced:
             self.set_advanced(True)
 
+    # ------------------------------------------------------------------ lock
+    def _lock_clicked(self):
+        self.set_locked(not self.locked)
+        self.lock_changed.emit(self.locked)
+
+    def set_locked(self, on: bool):
+        """Locked: nothing that changes the sound can be clicked, dragged or undone by
+        accident, in either view. It still plays, seeks, zooms, copies and saves."""
+        self.locked = on
+        eff = self.effects
+        for w in (*self._cards, self.summary, eff.trim_page, eff.fx_page, eff.eq_page):
+            w.setEnabled(not on)
+        eff.trim.set_locked(on)
+        if self.adv is not None:
+            self.adv.set_locked(on)
+        self._light_reset()
+        self._foot_words()
+        self._history_moved()
+        self._fx_note()
+
+    def _foot_words(self):
+        """History and Lock in the footer: with words in Advanced, icons in Simple."""
+        words = self.advanced()
+        self.btn_history.setText(_("History") if words else "")
+        b, name = self.btn_lock, _("Unlock") if self.locked else _("Lock")
+        icons.set_icon(b, "lock" if self.locked else "lock_open",
+                       "accent_text" if self.locked else None)
+        b.setText(name if words else "")
+        b.setAccessibleName(name)
+        b.setToolTip(_("Unlock this sound, so it can be edited again") if self.locked else
+                     _("Lock this sound, so nothing here changes by accident"))
+
+    def _refused(self):
+        """A press on the locked waveform that would have changed something."""
+        busy.toast(self, self.locked_words(), "info")
+
+    # ------------------------------------------------------------------ history
+    def show_history(self):
+        """Every saved change to this sound; one of them can be taken back."""
+        if self.history is not None:
+            return
+        busy.set_busy(self.btn_history, True)
+        dlg = self.history = HistoryDialog(self.meta, self)
+
+        def show():
+            busy.set_busy(self.btn_history, False)
+            if self.isVisible() and dlg.meta is self.meta:
+                dlg.open()
+            else:   # (closed, or on another sound, while its log was read)
+                dlg.reject()
+
+        def gone(_code):
+            if self.history is dlg:
+                self.history = None
+            dlg.deleteLater()
+        dlg.ready.connect(show)
+        dlg.picked.connect(self.take_back)
+        dlg.finished.connect(gone)
+
+    def pad_state(self) -> dict:
+        """The pad's own settings here now (not its effects and fades), as edithistory
+        has them."""
+        return {"name": self.name.text().strip() or self.meta.name,
+                "volume": self.vol.value() / 100, "hotkey": self.hotkey,
+                "mode": self.mode.currentData(), "loop": self.loop.isChecked(),
+                "color": self.color, "hold": self.hold.isChecked(),
+                "only_them": self.only_them.isChecked(),
+                "delay": self.delay.value() / 10, "cooldown": self.cooldown.value() / 10}
+
+    def _put_pad(self, s: dict):
+        """The pad's own settings as in `s` (pad_state's). A hotkey another sound has by
+        now stays with that one."""
+        self._restoring = True   # (the volume's slider says changed: not a step of its own)
+        try:
+            self._put_controls(s)
+        finally:
+            self._restoring = False
+        key = s["hotkey"]
+        if key != self.hotkey and not (key and self.others is not None and any(
+                m.id != self.meta.id and m.hotkey == key for m in self.others())):
+            self._set_hk(key)
+
+    def _put_controls(self, s: dict):
+        self.name.setText(s["name"])
+        self.name.setCursorPosition(0)
+        self.vol.setValue(round(s["volume"] * 100))
+        self.mode.setCurrentIndex(max(0, self.mode.findData(s["mode"])))
+        self.loop.setChecked(s["loop"])
+        self.hold.setChecked(s["hold"])
+        self.only_them.setChecked(s["only_them"])
+        for sl, value in ((self.delay, s["delay"]), (self.cooldown, s["cooldown"])):
+            sl.setValue(int(round(min(max(value, 0.0), sl.maximum() / 10) * 10)))
+        if s["color"] != self.color:
+            self._set_color(s["color"])
+
+    def take_back(self, when: str, state: dict):
+        """The sound here as it was in `state` (an edithistory version, from `when`): one
+        Undo step, kept only once it's saved."""
+        if self.locked:
+            return
+        self._flush()
+        self.effects.trim.wave.pick(None)
+        before = self.pad_state()
+        self._put_pad(state)
+        line = json.dumps(volumeline.clean(state["volume_line"]))
+        self._restore((json.dumps(soundfx.clean(state["fx"])), round(state["fade_in"] * 10),
+                       round(state["fade_out"] * 10), line,
+                       json.dumps(self.effects.live_layer(), sort_keys=True)))
+        after = self.pad_state()
+        self._step(self._snap(), (before, after) if before != after else None)
+        self._say(_("Back to {when}. Press Save to keep it.", when=when), 6000)
 
     def _update_title(self):
         name = self.name.text().strip() or self.meta.name
@@ -651,6 +787,7 @@ class EditDialog(EditDialogParts, QDialog):
         self._set_color(meta.color)
         self.effects.set_sound(meta)
         self.summary.set_sound(meta)
+        self.set_locked(meta.edit_locked)
         self.show_render(None)   # (EditControl.edit shows this sound's, if it has one)
         self.live_bar.hide()
         self._light_reset()   # (set_sound loads without the changed signal)
@@ -828,6 +965,7 @@ class EditDialog(EditDialogParts, QDialog):
             self.resize(self._simple_size or QSize(max(SIMPLE_W, self.minimumWidth()),
                                                    SIMPLE_H))
         self._move_bun(on)
+        self.set_locked(self.locked)   # (this view's own controls too, and the footer's words)
         if not on:   # (Bun is back on Simple's top line: its width counts too)
             self.setMinimumSize(self._simple_min_w(), 0)
         self.switch.set_advanced(on)
@@ -910,6 +1048,7 @@ class EditDialog(EditDialogParts, QDialog):
         """Start the history afresh (a sound opened): how it is now is the first step."""
         self._htimer.stop()
         self._history, self._hpos = [self._snap()], 0
+        self._hpads = [None]
         self._history_moved()
 
     def _note_change(self, *_a):
@@ -919,11 +1058,16 @@ class EditDialog(EditDialogParts, QDialog):
 
     def _record(self):
         snap = self._snap()
-        if snap == self._history[self._hpos]:
-            return
-        del self._history[self._hpos + 1:]
+        if snap != self._history[self._hpos]:
+            self._step(snap)
+
+    def _step(self, snap: tuple[str, int, int, str, str],
+              pad: tuple[dict, dict] | None = None):
+        """One more step in the history, after the one it's on (what was undone goes)."""
+        del self._history[self._hpos + 1:], self._hpads[self._hpos + 1:]
         self._history.append(snap)
-        del self._history[:-HISTORY_STEPS]
+        self._hpads.append(pad)
+        del self._history[:-HISTORY_STEPS], self._hpads[:-HISTORY_STEPS]
         self._hpos = len(self._history) - 1
         self._history_moved()
 
@@ -933,18 +1077,26 @@ class EditDialog(EditDialogParts, QDialog):
             self._record()
 
     def undo(self):
+        if self.locked:
+            return
         self._flush()
         if self._hpos > 0:
             usage.used("edit-undo")
+            if (pad := self._hpads[self._hpos]) is not None:
+                self._put_pad(pad[0])
             self._hpos -= 1
             self._restore(self._history[self._hpos])
         self._history_moved()
 
     def redo(self):
+        if self.locked:
+            return
         self._flush()
         if self._hpos < len(self._history) - 1:
             usage.used("edit-redo")
             self._hpos += 1
+            if (pad := self._hpads[self._hpos]) is not None:
+                self._put_pad(pad[1])
             self._restore(self._history[self._hpos])
         self._history_moved()
 
@@ -953,6 +1105,9 @@ class EditDialog(EditDialogParts, QDialog):
         (a change still settling counts as one to undo)."""
         adv = getattr(self, "adv", None)   # (made later than the history starts)
         if adv is not None:
+            if self.locked:
+                adv.show_undo(False, False)
+                return
             settling = self._htimer.isActive()
             adv.show_undo(self._hpos > 0 or settling,
                                not settling and self._hpos < len(self._history) - 1)
@@ -1026,6 +1181,8 @@ class EditDialog(EditDialogParts, QDialog):
         set_sound makes a new trim)."""
         self.effects.trim.wave.lined.connect(
             lambda line, fi, fo: self.set_volume_line(line, (fi, fo)))
+        self.effects.trim.wave.refused.connect(self._refused)
+        self.effects.trim.set_locked(self.locked)
         self._show_line()
 
     def _show_line(self):

@@ -75,8 +75,12 @@ The full list. The [README](../README.md) has the short version and how to get s
   radio, Reversed. *Preview* plays it to you only; **Save** changes that pad,
   **Save ▾ → Save a copy** keeps the original and adds the edited version as its own
   pad. *Advanced* keeps the waveform on top and shows one section at a time under it
-  (Speed & loudness, Fades, Effects, Equalizer, Splices). Pads with effects show **FX**; *Reset* goes back to the original. The
-  original file is never changed.
+  (Speed & loudness, Fades, Effects, Equalizer, Splices). Splices can be named. Pads with
+  effects show **FX**; *Reset* goes back to the original. The original file is never
+  changed.
+- **History and Lock in Edit sound:** *History* lists every saved change to a sound, and
+  *Restore* takes it back to any of them (Save keeps it). The log stays on your PC, up to
+  50 MB for all sounds together. *Lock* stops anything in the editor changing by accident.
 - **Your mic on or off:** send your voice with the sounds, or sounds only.
 - **Where your sounds go** (Setup → Your mic → *How your sounds get in*, also in
   Settings → Audio): **straight into your mic** (the default: one click and one
@@ -161,6 +165,16 @@ The full list. The [README](../README.md) has the short version and how to get s
     the top, switch between them and *Follow Sounds* (the Sounds tab's pads, as before).
     The **Overlay** button on the Sounds tab lets you open the overlay, go straight
     to its editor or the builder, or switch presets.
+  - **The overlay with a gamepad:** in **⚙ Settings → Overlay → Gamepad**, pick a button
+    (or two: hold one, press the other) that opens it. The D-pad or left stick moves an
+    outline over the tiles, buttons and preset arrows, A plays, B closes; both can be
+    changed. Right-click a tile in the Overlay builder to give it its own button, which
+    plays it whenever the overlay is open. All of this shows up in Settings once a gamepad
+    is plugged in or a gamepad button is set (or search Settings for "gamepad"). The game
+    gets the same presses: Onion Board never hides input from a game.
+  - **A game in exclusive full screen** can cover the overlay. Opening it there gives a
+    low falling beep and a note in Onion Board that says to switch the game to borderless
+    or windowed if you can't see it; the overlay's keys and tile buttons play either way.
   - **Instant replay:** set its key and the last 30 seconds of everything your PC
     plays (a friend in Discord, the game, a video; not Onion Board's own sounds)
     are kept in memory. Press it after something funny and it becomes a pad.
@@ -361,6 +375,12 @@ The full list. The [README](../README.md) has the short version and how to get s
   device at a time: if one is busy, Onion Board says so and picks it up once it's
   free. A cheap USB macro keypad works too: set its keys to F13–F24 (keys nothing
   else uses) and use those as hotkeys.
+- **Gamepads:** any hotkey can be a gamepad button, or two together, with the overlay
+  closed too. Xbox-type controllers and the others Windows lists as a game controller
+  (PlayStation, Switch, button boxes), by cable or Bluetooth. Ones it doesn't know show
+  numbered buttons ("Button 5"). Pads are only read while a hotkey or the overlay uses
+  one. A Bluetooth button box that types keys or acts as a MIDI pad works as those do; one
+  that only talks to its maker's own app doesn't.
 - **Stream Deck and scripts (optional, off by default):** Settings → Remote →
   *Remote control* lets programs on this PC play your sounds: a Stream Deck (with
   the [Onion Board plugin](https://github.com/Onion-Alien/onion-board/releases/latest/download/com.onionalien.onionboard.streamDeckPlugin), a *Play sound* key per sound
