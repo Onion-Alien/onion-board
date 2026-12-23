@@ -14,6 +14,7 @@ from PySide6.QtCore import QCoreApplication, QEvent, QObject, QSize, QTimer
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget, QWidgetItem
 
 from soundboard.core.community import achievements
+from soundboard.ui.kit.controls.seek import METER_MAX_W
 from soundboard.ui.kit.layout import responsive
 from soundboard.ui.kit.layout.responsive import (
     BODY_SIDE, BODY_SIDE_TIGHT, SEARCH_MAX_W, SEARCH_MIN_W, SEARCH_TIGHT_W,
@@ -821,7 +822,7 @@ class FitControl(Controller):
         # meter is useful at a glance; it doesn't need the whole strip's width.
         side = mw._body_lay.contentsMargins()
         room = mw._pages.width() - mw.rail.minimumWidth() - side.left() - side.right()
-        mw.out_meter.setMaximumWidth(max(60, room // 4) if tight else 16777215)
+        mw.out_meter.setMaximumWidth(max(60, room // 4) if tight else METER_MAX_W)
         pair = (0, 1) if mw._mixer_focus != 2 else (1, 2)
         stages = [lambda: self._mixer_groups((0, 1, 2), titles=False),
                   lambda: percents(False),

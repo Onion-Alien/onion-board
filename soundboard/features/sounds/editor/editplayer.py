@@ -28,7 +28,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import CONTROL_H, Flow, VolumeControl, vsep
 from soundboard.ui.kit.controls.playbutton import PlayButton
 from soundboard.ui.kit.panels.panellabels import steady_number
-from soundboard.ui.kit.controls.seek import TIME_WIDEST
+from soundboard.ui.kit.controls.seek import PLAYER_MAX_W, TIME_WIDEST
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.widgets import NameAndSeek, SeekSlider
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
@@ -132,12 +132,14 @@ class EditPlayer(QFrame):
         self.seek.valueChanged.connect(playctl._seek_preview)
         no_wheel(self.seek)
         self._name_seek = _NameAndSeek(self.name, self.seek, 190)
+        self._name_seek.setMaximumWidth(PLAYER_MAX_W)
         lh.addWidget(self._name_seek, 1)
         self.time = QLabel()
         steady_number(self.time, TIME_WIDEST)   # (in the theme's font, as the board's)
         self.time.setObjectName("muted")
         self.time.hide()   # until there is a time to show (set_time)
         lh.addWidget(self.time)
+        lh.addStretch(0)
         self._rows.addWidget(left, 1)
 
         right = self._right = QWidget()

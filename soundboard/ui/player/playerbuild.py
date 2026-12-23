@@ -46,7 +46,7 @@ from soundboard.ui.kit.widgets import (
     SeekSlider,
     widget_at,
 )
-from soundboard.ui.kit.controls.seek import TIME_WIDEST
+from soundboard.ui.kit.controls.seek import METER_MAX_W, TIME_WIDEST
 from soundboard.ui.kit.wheelguard import no_wheel
 
 if TYPE_CHECKING:
@@ -368,6 +368,7 @@ class PlayerBuild:
                                 "OBS…): your mic plus whatever is live"))
         mw.out_meter = Meter()
         mw.out_meter.setMinimumWidth(60)
+        mw.out_meter.setMaximumWidth(METER_MAX_W)
         mw.out_meter.setToolTip(_("Level of what others receive (Discord, the game, OBS…)"))
         row.addWidget(mw.out_meter, 1)
         # straight into the mic, not in it yet: the meter moves with your voice, but the
@@ -396,6 +397,7 @@ class PlayerBuild:
         mw.btn_check.toggled.connect(mw.on_mic_check)
         icons.set_icon(mw.btn_check, "ear", checked_color="#ffffff")
         row.addWidget(mw.btn_check)
+        row.addStretch(0)   # a wide window's spare room, once the meter is at its most
         mw.btn_check.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         h.setStretchFactor(mw._decks[1][-1], 1)   # the "what others hear" group takes the room
 

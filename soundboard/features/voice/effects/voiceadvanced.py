@@ -21,6 +21,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.choicetile import FoldPill
 from soundboard.ui.kit.panels.panel import Flow, card, hint_label, light_reset, section_label
+from soundboard.ui.kit.controls.seek import EDIT_SLIDER_MAX_W, capped
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.effects.effectrow import (ADDON_GROUP, CALLERS, FX_ICONS, GROUPS, HERO,
                                                     EffectRow)
@@ -959,7 +960,9 @@ class VoiceAdvanced(QWidget):
             else:
                 number.setParent(control)
                 number.hide()
-        into.addWidget(control)
+        holder = QWidget()
+        holder.setLayout(capped(control, EDIT_SLIDER_MAX_W))
+        into.addWidget(holder)
         self.controls[q.key] = (control, number)
 
     def _actions(self) -> Flow:

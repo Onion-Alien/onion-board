@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QSlider, QStyle, 
 
 from soundboard.ui.kit.appearance import theme
 from engine.dsp import voicefx
+from soundboard.ui.kit.controls.seek import EDIT_SLIDER_MAX_W
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
@@ -264,8 +265,10 @@ class ParamSlider(QWidget):
             self.val.setFixedWidth(64)
             self.val.setObjectName("eqlabel")
             h.addWidget(self.name)
+            self.slider.setMaximumWidth(EDIT_SLIDER_MAX_W)
             h.addWidget(self.slider, 1)
             h.addWidget(self.val)
+            h.addStretch(0)
             no_wheel(self.slider)
             self.set_value(value)
             self.slider.valueChanged.connect(self._moved)
