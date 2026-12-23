@@ -2,6 +2,290 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.16.0 — 2026-12-23
+
+- The word over the mic switch in the closed sidebar is no longer cut off (Greek "On", "Muted"
+  in many languages, "Only your mic" in all of them), and the switch no longer moves when
+  you flip it.
+- Settings > Overlay fits a narrow window in every language. In Greek, Danish, Norwegian and
+  others its right edge was cut off.
+- Settings > Overlay: the "Overlay shows" choice is no longer cut off. Opened in a narrow
+  window, it stayed that narrow after the window was made wider.
+- Settings > Overlay: *Copy sounds from this category* goes onto two lines in a narrow window
+  instead of being cut off.
+- Community no longer has an empty strip in its top card in a narrow window: the filters
+  and the order share one row at every size.
+- Settings > Overlay: the *Pick sounds* choice is no longer cut off. The keys that flip pages and
+  switch category are on their own line under it.
+- Settings > Overlay: "Auto-hide after" shows its whole choice in every language. In
+  German, Greek, Spanish and others it was cut off ("4 Sekund…").
+- Changing several pads at once, saying what you hear calls on, setting up Discord, turning
+  on remote control in the streamer guide and a failed update no longer hold the window for
+  a moment on a PC with a slow or busy disk.
+- Closing or finishing the setup guide no longer holds the window for a moment on a PC
+  with a slow or busy disk.
+- The window no longer opens a little wider at every start on a second monitor with
+  another Windows scaling than the main one.
+- *App size* changes the window in one go: no doubled picture, black hole or leftover strips
+  on the way, and nothing in it moves or pops in afterwards. The mini player's *Full board*
+  button too.
+- The app's log and the anonymous usage count (*Count me in*) now cover the newer features:
+  the overlay's editor and presets, Edit sound's cuts, lock and History, combining sounds,
+  Community's other sites, the Twitch card and App size. Only fixed names, never your
+  sounds, searches or keys. SECURITY.md lists them.
+- On Sounds, Library sits beside Add. Use the sliders button beside the grid and list
+  switch to change card or row size, even in a narrow window.
+- **Send feedback** and **Report a problem** are typed and sent right in the app now, no
+  website and no account needed. A report can bring the app's log if you want it to, and
+  you can read that log first.
+- After sending a report you get its number, and can open a GitHub issue too if you like.
+- The setup guide ends with an invite to our Discord.
+- Left alone for a while, the app now gives back a few more MB of RAM by itself: things it
+  only let go when you pressed Release RAM.
+- Bun's menu at the bottom left is split into Community, Performance and Window.
+- New *App size* in Bun's menu: Full size, Normal, Small, Mini or Phone. The window's top
+  left corner stays where it was.
+- "Couldn't save your settings" no longer shows when another program has the settings file open
+  for a few seconds: the app keeps trying until the save works, and the log names the program.
+- Unload in the Resource monitor also lets go of the pictures the tab had read.
+- Community: *New from members* (shared sounds) no longer shows over the Voices list.
+- Sharing a voice lets you pick its picture, from the same ones a shared sound can have.
+- On a big screen, sliders no longer stretch across the whole window: the ones
+  in Settings, Edit sound and Edit voice stop at a length that is easy to drag.
+- Website: the voice chat guides match the app again. They no longer mention auto
+  push-to-talk (hold your own key while a sound plays), say where Clean mic is now, and
+  have new pictures.
+- The setup guide now tells you when no sound at all comes from your mic, and asks if it's
+  muted or switched off, instead of only waiting to hear you.
+- **Settings has the important things first.** The overlay's hotkey (and its gamepad button) is at
+  the top of Hotkeys, and Overlay is a page of its own near the top of the list instead of under
+  *Show advanced*. Closing to the tray and starting with Windows, the sounds folder and the
+  interface size moved up on their pages too.
+- How long saved clips are kept is in Settings → Storage now, and Settings → Tabs lists your tabs
+  in the order you have them.
+- Cut out parts in Edit sound now collapse out of both the Simple and Advanced
+  waveforms (and the Advanced time ruler reflects the shortened duration), with a
+  clickable removal tag above each cut seam. Clicking a tag lets you restore that cut
+  or permanently delete only that span from the audio file (keeping other cuts and
+  unsaved effects as drafts).
+- Mic set-up no longer reports that the mic driver has never run when the log was removed during a repair or reinstall while the ring file shows it previously ran.
+- When Windows has Audio enhancements turned off for the mic, the set-up error and the Setup card now say so plainly and point to turning them back on or repairing instead of only saying the driver isn't running or to restart the PC.
+- Mic diagnostics now check whether the ring file's timestamp actually moved during the open-mic check instead of treating an older block from the last two minutes as proof it loaded.
+- Onion Board now remembers its window size, position and monitor across restarts,
+  including multi-monitor horizontal and vertical layouts. If a monitor is disconnected
+  or resized, the window opens back on an available screen instead of off-screen.
+- **Name your splices:** give a splice a name in Edit sound's Splices section, or
+  right-click it on the waveform and pick Rename. The name shows on the waveform.
+- **Lock a sound:** Lock at the bottom of Edit sound stops anything in the editor changing
+  by accident. You can still play it, zoom in and save. Each sound remembers its lock.
+- **History:** every change you save to a sound is now logged. Open History in Edit sound,
+  see what changed and when, and press Restore to take the sound back to that version.
+  Undo works on it too. The log stays on your PC and holds up to 50 MB.
+- **Reset** buttons light up in your theme's colour whenever there's something to put
+  back (Live controls, the Voice tab, effects, overlay presets), so they're easy to find.
+- **Bun, Hoot and the Onion Alien go camping** in the overlay editor: they sit round a fire under
+  the stars behind the overlay in the *Position* tab, dressed for your theme. Hold the mouse over
+  the overlay there and it gets less see-through.
+- **Hold the overlay's hotkey to show it, let go to hide it:** the choice is now right under the
+  hotkeys in Settings → Overlay, not in a dropdown further down.
+- Use a gamepad with the in-game overlay: pick a button (or two together) that opens it in
+  Settings → Overlay → Gamepad, move with the D-pad or left stick, play with A and close with
+  B. Xbox, PlayStation, Switch and most other controllers, by cable or Bluetooth. The
+  settings show up once a gamepad is plugged in.
+- Give a tile its own gamepad button: right-click it in the Overlay builder.
+- Any hotkey can be a gamepad button, or two pressed together.
+- The overlay now also opens over games in exclusive full screen, where some let it show. If
+  yours covers it, a beep and a note say how to fix it.
+- **An editor for the in-game overlay:** *Edit overlay* in Settings → Overlay, or in the
+  **Overlay** button's menu on the Sounds tab.
+- **Lay out the overlay yourself.** Drag any piece to move it and its handles to resize it, the
+  sound tiles too. Lines show when it's level with another piece or evenly spaced, and it snaps
+  onto them (hold Ctrl to move freely). There's undo and redo, and *Start over* puts everything
+  back.
+- **More buttons for the overlay.** A list beside it has everything it can show: click one to
+  add it, or drag it in. New ones: random sound, play again, skip, louder, quieter, page and
+  category keys, clean mic, random voice, type to speak and more. They line up under the tiles
+  by themselves. Take off what you don't want; *Only tiles* clears everything but the sounds in
+  one click. The key of a button you take off still works.
+- **It can always open in the same spot:** drag it there in the editor's *Position* tab, or
+  in a game. The spot holds when the overlay changes size.
+- **Several views of the overlay, each with its own hotkey:** the full one on one key and only
+  the tiles on another, say. Each has its own layout, size, background and spot, and they all
+  show the same sounds. Press another view's key while it's open to switch to it. Their hotkeys
+  are listed in Settings → Overlay, with *New view* under them.
+- **Each view can have a gamepad button too** (Settings → Overlay → Gamepad). The outline goes to
+  the buttons you added and skips what you took off, and *Only tiles* leaves out the gamepad's
+  words as well.
+- **Settings → Overlay:** the **Hotkeys** and **Position** cards line up again, and
+  **Open overlay** sits under the hint about dragging it.
+- Open **Overlay → Overlay builder** on the Sounds tab to start with one of five
+  layouts or choose your own grid size. Copy sounds from the current category or
+  start empty, then move tiles and change colours to suit your game.
+- Adjust size, opacity and colours together under **Appearance**. Follow Sounds
+  sets the defaults. Each preset can override them or go back to the defaults.
+  Hold mode hides the timer and close options that only apply in tap mode.
+- The overlay's **Pause** and **Stop all** line up with **Live** and **Mic on**.
+- The voice trainer tells you when your NVIDIA driver is too old, before you download it.
+  It used to download 3 GB and then say you needed an NVIDIA graphics card.
+- Autoplay now shows preset cards, playback choices and schedules with explanations.
+  Pick events and add rules right on the card. Existing autoplays keep their settings.
+- Autoplay fills a maximised window, under a header like Community's.
+- **Import a model** and the **voice trainer** start on a new Windows PC again. They said
+  they were installed, then couldn't start because two Microsoft files were missing. Onion
+  Board now brings them, also for ones you installed before.
+- Community has more sites to pick sounds from: Myinstants (the top sounds in 11
+  countries), Freesound and SoundBible, each with its own button. The search looks
+  through the site you picked, and each card says where its sound is from, who made it
+  and its licence.
+- Community's list is no longer cut off on the right after the window is made
+  narrow in one go.
+- Overlay presets have their own look: background colour, tile colour and opacity, next to
+  their size. With *Follow Sounds* showing, the colours are the whole overlay's.
+- The overlay shows which preset is on at the top, with arrows to click through them.
+- A gamepad icon on the Sounds tab, by the hotkeys one, opens the overlay, switches its
+  preset or goes to its settings.
+- **Add category** puts every sound of a category in a preset, and grows the grid to fit.
+- Fixed: the preset's Size box could cut its words ("Default (10"), and the controls moved
+  about when you changed them.
+- The subcategories under the Sounds tabs have a calmer look: plain words with a small
+  count, and the picked one lights up softly like the page you're on in the side menu.
+- Free sound packs has a new look: bigger pictures on a coloured banner, more room for
+  each pack's description, and the search box beside the title when the window is wide.
+- A song no longer goes silent for several seconds shortly after it starts when your drive is
+  busy. Onion Board read the whole MP3 in one go then, and the song had to wait for it.
+- **Straight into my mic: clearer when something blocks it.** Windows' Voice Clarity switched on
+  after the set-up now shows by name on the mic card, with the one click that turns it off
+  (it only said "Not running"). A set-up that 360 Total Security blocks says so.
+- A USB headset's mic that Windows once listed without its first name is found again, instead
+  of "Windows doesn't know that mic any more".
+- Virtual Desktop's mic gets the same heads-up as other apps' virtual mics before a set-up that
+  won't work.
+- Bun's games: Home run actually works now. A good swing stays in play as a base hit, a
+  double or a home run, with runners on the bases, and only a really early or late one is a
+  foul. A ring closing on the ball shows you when to swing. Get 10 runs before 5 strikes.
+- Dodgeball with Bun can't be won by clicking as fast as you can any more. You hold three
+  balls and pick up his misses, he catches rushed throws and sends them back, and a click
+  just as his ball reaches you catches it for an extra quick throw.
+- Whack-a-Bun has new Buns: hard hats that take two whacks, a quick golden one worth three
+  and a sneaky one in shades that ducks and pops up next door. Look out for the bombs. Every
+  fifth whack in a row scores one more, and you need 30 now.
+- Whack-a-Bun: bits of Bun no longer show through the ground as he pops up.
+- The anonymous usage count's "sent a sound to others" step now needs something that
+  carries your sounds to others (the mic driver, a cable or a device). It used to count
+  sounds only you could hear.
+- The Twitch card does it all now, no hand-made links needed: each alert and channel point
+  reward can play a sound or a random one from a category, and say a line. Every one has a
+  Test button.
+- *Resub* and *Hype train* alerts. Already connected? Everything keeps working; press
+  *Reconnect* beside *Hype train* if you want that one.
+- Bigger cheers can get their own alert, from as many bits as you pick.
+- *Chat rules* on the Twitch card: who can use each command, how long viewers wait, what chat
+  can play, blocked words, and reading chat aloud.
+- Settings → Remote starts with what you came for: a **Stream Deck** card gets the free
+  plugin and turns remote control on in one click, a **Phone** card opens the Pocket tab, and
+  the port, key and link list moved to the bottom.
+- The Streamer guide no longer sends you to Streamer.bot for Twitch: **Connect Twitch** does
+  channel points, alerts and chat commands by itself (YouTube and Kick still need a bot). It
+  also says what **Panic mute** really does (your plain mic still goes out unless a voice
+  changer is on or Send my mic is off) and what else the Stream Deck plugin can do.
+- Control API: `/api/status` says which `language` the app shows, so a Stream Deck key can use it too.
+- Stream Deck: a new *Volume, speed & pitch* key for decks without dials: turn the sounds,
+  the radio, one program, the speed or the pitch up, down or to a set level, with the level
+  on the key.
+- Stream Deck: keys and dials follow Onion Board's language, and the action list and
+  settings follow the Stream Deck app's (German, Spanish, French, Japanese, Korean and
+  Chinese).
+- Connect Twitch keeps working on long streams: when Twitch's sign-in runs out (after about
+  4 hours) it's renewed by itself. Before, chat replies just stopped.
+- If Twitch signs you out, or takes Onion Board's permission back, the app says so. The
+  Twitch card used to keep saying *Connected*.
+- Gifted subs set off one *Gift sub* alert, not a *Sub* alert for everyone who got one too,
+  and `{count}` in a gift sub's line is how many were gifted.
+- With chat read aloud, Onion Board's own replies in your chat aren't read out any more.
+- In a Twitch Shared Chat, only your own channel's viewers can use your chat commands.
+- The Twitch card says when a chat reply couldn't be posted, and why. *Reload rewards* says
+  when Twitch didn't answer.
+- Alerts read amounts like `1.234,56` right.
+- Control API: `on=toggle` works for the chat rules and for a single alert too.
+- Copy AI prompt: a chat bot set up from it now knows your mods and subs. Its chat link had
+  the roles after the viewer's message, where they're ignored for safety, so mods counted as
+  normal viewers. It also suggests the Stream Deck plugin and Connect Twitch first now, which
+  need no links.
+- Control API: new `/api/skip`, `/api/repeat`, `/api/mic_volume`, `/api/headphones_volume`,
+  `/api/hear_sounds`, `/api/clean_mic`, `/api/all_voices` and `/api/ai_voice`, for the hotkeys
+  and controls a button couldn't reach yet. `/api/status` says how each one is set.
+- Stream Deck: a quick tap on a *Hold to play* key no longer leaves its sound playing.
+- Stream Deck+: every click of a fast-turned dial counts (volume, speed, pitch and effects),
+  and turning up a volume that's already over 200 % no longer drops it to 200 %.
+- Stream Deck: *Stop preview* and *Solo* stop sounds only: the radio, programs and voices
+  carry on.
+- Stream Deck: *On* or *Off* picked for a Switch in a Multi Action does just that instead
+  of flipping it.
+- Stream Deck: a key pressed, or its settings opened, while the plugin was asking Onion
+  Board what's playing shows the right state at once.
+- An animal or drum voice picked before your mic was running plays its real recordings
+  after Release RAM. It played the made-up sound instead until you picked it again.
+- A web search song cut off by a sound from your board no longer stays in RAM: its whole
+  download (tens of MB for a few minutes of song) was kept until you closed the app, and
+  Release RAM couldn't free it.
+- **Describe a voice** asks OpenAI and Google Gemini for models they still have: OpenAI had
+  retired the one it used.
+- Paste any service's key into Describe a voice and it picks the right service by itself,
+  and drops quotes or spaces copied along with the key. **Get a key** opens the service's
+  own page for one (Google Gemini has free ones).
+- A hotkey another program already uses now works in Onion Board too, instead of doing
+  nothing and asking you to pick a different one.
+- A hotkey that can never work says why, once: it's a key Windows keeps for itself or one no
+  keyboard has. It used to blame another program, and say so again at every category change.
+- The Quick-type box's hotkey no longer freezes Onion Board when the game in front has
+  stopped answering.
+- Release RAM now also lets go of the animal and drum recordings no voice is using
+  (Cat, Dog, Farm, the drums and others keep theirs while they're on): every animal
+  voice you'd tried kept its calls in memory until you closed the app. They're read
+  again from the cache on disk when you pick that voice.
+- Sounds tab: a small keyboard icon at the end of the category row opens your quick
+  hotkeys again. It shows the most-used ones with their keys; click one to set it, or
+  open All hotkeys for the rest.
+- New hotkey, Clean mic on / off (Settings > Hotkeys > Mic and voice): switch it off while you
+  play an instrument or sing into your mic, and back on after, without leaving your game.
+- Release RAM no longer leaves a few MB behind each time it closes the Voice tab: the
+  voice cards and headings it wasn't showing (a voice not offered, a heading with nothing
+  under it) now go with it.
+- A slow update download no longer keeps you on the loading screen: after 30 seconds
+  Onion Board opens, the download carries on in the background, and it installs the next
+  time you open the app (or when you click *Restart to update*).
+- The in-game overlay has presets: your own sets of sounds from any category, in any grid
+  from 1 × 1 to 10 × 10 (pick columns and rows). Make and fill them in Settings → Overlay →
+  Presets. Fill several empty tiles at once, click a tile to pick its sound or drag to
+  swap. Each preset can use its own size or follow the global slider. The first 9
+  tiles play with the number keys; the rest you click. In a game, P (numpad /) goes to
+  the next preset; *Follow Sounds* shows the Sounds tab's pads as before. Tiles are
+  square now, so sound pictures show whole.
+- The overlay can open on the monitor the mouse is on, or right next to the mouse, and
+  its Size goes up to 300%. A grid too big for the screen shrinks to fit.
+- 60 more achievements, 191 in all, most of them secret until you earn them: for
+  Autoplay, cutting and combining sounds in Edit sound, Overlap and Repeat, Storage,
+  Clean mic, the pitch voices, AI and clip voices, typed lines, MIDI, Stream Deck+
+  dials, the overlay, Community and more. Two new ones for the hunt: score 6,000, and
+  earn 40 secret ones.
+- Autoplay has a new rule, Only after quiet for: it waits until no other sound has played
+  for that many minutes, so it only breaks a real silence.
+- The in-game overlay now shows each sound's picture on its tile, cropped like the
+  Sounds tab's pads, with the name kept readable on top. Sounds without a picture look
+  as before.
+- Release RAM now also unloads the Voice tab while nothing in it is on, speaking or
+  downloading: it held its RAM until the app closed. It comes back when you open it.
+- Settings no longer fails to open when a list on the page being made changes meanwhile
+  (an app set up while it's opened); tabs made behind their loading circle were fixed
+  the same way.
+- When Task Manager ends Onion Board while it's closing, the next report now says which
+  closing step it was on.
+- Adding a song from YouTube is fast again when YouTube asks for its robot check: the
+  backup try downloads a small file with the same sound instead of the 720p video (about
+  11 MB instead of 90 MB for a 3.5-minute song), and for the next 45 minutes downloads go
+  straight to the player that worked, with no failed first try. About 10 s per song, was
+  up to 2 minutes.
+
 ## 2.15.1 — 2026-12-21
 
 - Straight into my mic: when Windows has never started the mic part on your PC at all, the

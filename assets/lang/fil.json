@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "{ref} ang numero ng report mo. Sabihin ito sa Discord namin kung gusto mong pag-usapan.\n\nMay GitHub account ka? Puwede ka ring magbukas ng public issue para masundan ang pag-aayos. Mga salita mo ang laman nito, hindi kailanman ang log.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Hindi sakop nito: mga link na binubuksan mo sa sarili mong browser (Support, Discord, GitHub, release pages) at mga sariling download ng installer.",
   "Q / E flip pages, R category": "Q / E para lumipat ng page, R kategorya",
-  "− / + flip pages, * category": "− / + para lumipat ng page, * kategorya"
+  "− / + flip pages, * category": "− / + para lumipat ng page, * kategorya",
+  "Build your own overlay": "Gumawa ng sarili mong overlay",
+  "Build your own overlay, and more for Twitch": "Gumawa ng sarili mong overlay, at higit pa para sa Twitch",
+  "Connect Twitch does more": "Mas marami nang kaya ang Ikonekta ang Twitch",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Sa I-edit ang overlay, puwede mong ilipat, palitan ang laki at kulayan ang lahat sa overlay sa laro, at piliin kung aling mga sound ang ipapakita. Gumagana rin ang gamepad.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Itinatago na ng I-edit ang sound ang bawat pagbabagong sine-save mo. Buksan ang History para ibalik ang isa.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Puwedeng magpatugtog ng sound o magsabi ng linya ang mga follow, sub, cheer at channel points, at may Test button ang bawat isa.",
+  "Go back to an older version": "Bumalik sa mas lumang bersyon",
+  "More sites in Community": "Mas maraming site sa Community",
+  "Open Overlay": "Buksan ang Overlay",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Maghanap sa Myinstants, Freesound at SoundBible sa mismong app, at idagdag ang gusto mo.",
+  "Smoother when your PC is busy": "Mas maayos kapag abala ang PC mo",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Hindi na tumatahimik ang mga kanta kapag abala ang drive mo, at mas bihira nang mag-hang ang window."
 }

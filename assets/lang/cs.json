@@ -6518,5 +6518,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Číslo tvého hlášení je {ref}. Napiš ho na našem Discordu, pokud to chceš probrat.\n\nMáš účet na GitHubu? Můžeš taky otevřít veřejné issue a sledovat opravu. Dostane tvoje slova, nikdy záznam.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Na tohle se nevztahuje: odkazy, které otevřeš ve vlastním prohlížeči (Podpora, Discord, GitHub, stránky verzí), a vlastní stahování instalátoru.",
   "Q / E flip pages, R category": "Q / E listují stránky, R kategorie",
-  "− / + flip pages, * category": "− / + listují stránky, * kategorie"
+  "− / + flip pages, * category": "− / + listují stránky, * kategorie",
+  "Build your own overlay": "Postav si vlastní překryv",
+  "Build your own overlay, and more for Twitch": "Vlastní překryv a víc pro Twitch",
+  "Connect Twitch does more": "Připojit Twitch umí víc",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "V Upravit překryv můžeš v překryvu ve hře všechno posouvat, zvětšovat a barvit a vybrat, které zvuky ukáže. Funguje i s gamepadem.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Upravit zvuk si teď pamatuje každou uloženou změnu zvuku. Otevři Historii a některou vrať.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Sledování, suby, cheery a body kanálu můžou přehrát zvuk nebo říct větu a každé má tlačítko na vyzkoušení.",
+  "Go back to an older version": "Vrať se ke starší verzi",
+  "More sites in Community": "Víc webů v Komunitě",
+  "Open Overlay": "Otevřít Překryv",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Hledej na Myinstants, Freesound a SoundBible přímo v aplikaci a přidej si, co se ti líbí.",
+  "Smoother when your PC is busy": "Plynulejší, když má PC moc práce",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Skladby už neztichnou, když je disk vytížený, a okno se zasekává méně."
 }

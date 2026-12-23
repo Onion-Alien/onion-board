@@ -6282,5 +6282,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Số báo cáo của bạn là {ref}. Hãy nói số này trên Discord của chúng tôi nếu bạn muốn trao đổi.\n\nCó tài khoản GitHub? Bạn cũng có thể mở một issue công khai để theo dõi việc sửa lỗi. Trong đó có lời của bạn, không bao giờ có nhật ký.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Những mục này không áp dụng cho: các liên kết bạn mở trong trình duyệt của mình (Ủng hộ, Discord, GitHub, trang phát hành) và các lượt tải của chính trình cài đặt.",
   "Q / E flip pages, R category": "Q / E lật trang, R danh mục",
-  "− / + flip pages, * category": "− / + lật trang, * danh mục"
+  "− / + flip pages, * category": "− / + lật trang, * danh mục",
+  "Build your own overlay": "Tự tạo lớp phủ của bạn",
+  "Build your own overlay, and more for Twitch": "Tự tạo lớp phủ của bạn, và nhiều hơn cho Twitch",
+  "Connect Twitch does more": "Kết nối Twitch làm được nhiều hơn",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Sửa lớp phủ cho bạn di chuyển, đổi kích thước và tô màu mọi thứ trong lớp phủ trong game, và chọn âm thanh nào hiện ra. Dùng tay cầm cũng được.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Sửa âm thanh giờ giữ lại mọi thay đổi bạn lưu. Mở Lịch sử để hoàn tác một thay đổi.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Lượt theo dõi, sub, cheer và điểm kênh có thể phát âm thanh hoặc nói một câu, và mỗi mục đều có nút thử.",
+  "Go back to an older version": "Quay lại phiên bản cũ hơn",
+  "More sites in Community": "Thêm trang trong Cộng đồng",
+  "Open Overlay": "Mở Lớp phủ",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Tìm trên Myinstants, Freesound và SoundBible ngay trong ứng dụng, rồi thêm thứ bạn thích.",
+  "Smoother when your PC is busy": "Mượt hơn khi PC đang bận",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Bài hát không còn bị im tiếng khi ổ đĩa bận, và cửa sổ ít bị treo hơn."
 }

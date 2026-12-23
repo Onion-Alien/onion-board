@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "आपकी रिपोर्ट का नंबर {ref} है। इस पर बात करनी हो तो इसे हमारे Discord पर बताएँ।\n\nGitHub अकाउंट है? सुधार पर नज़र रखने के लिए आप एक सार्वजनिक issue भी खोल सकते हैं। उसमें आपके शब्द जाते हैं, लॉग कभी नहीं।",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "इनमें शामिल नहीं: आपके अपने ब्राउज़र में खोले गए लिंक (सपोर्ट, Discord, GitHub, रिलीज़ पेज) और इंस्टॉलर के अपने डाउनलोड।",
   "Q / E flip pages, R category": "Q / E पेज पलटें, R कैटेगरी",
-  "− / + flip pages, * category": "− / + पेज पलटें, * कैटेगरी"
+  "− / + flip pages, * category": "− / + पेज पलटें, * कैटेगरी",
+  "Build your own overlay": "अपना ओवरले बनाएँ",
+  "Build your own overlay, and more for Twitch": "अपना ओवरले बनाएँ, और Twitch के लिए और भी बहुत कुछ",
+  "Connect Twitch does more": "Twitch जोड़ें अब और ज़्यादा करता है",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "ओवरले एडिट करें से आप गेम में ओवरले की हर चीज़ को खिसका सकते हैं, उसका साइज़ और रंग बदल सकते हैं, और चुन सकते हैं कि कौन से साउंड दिखें। गेमपैड भी चलता है।",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "साउंड एडिट करें अब आपके सेव किए हर बदलाव को याद रखता है। किसी बदलाव को वापस लेने के लिए हिस्ट्री खोलें।",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "फ़ॉलो, सब, चीयर और चैनल पॉइंट साउंड चला सकते हैं या कोई लाइन बोल सकते हैं, और हर एक का टेस्ट बटन है।",
+  "Go back to an older version": "पुराने वर्शन पर वापस जाएँ",
+  "More sites in Community": "कम्युनिटी में और साइटें",
+  "Open Overlay": "ओवरले खोलें",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ऐप में ही Myinstants, Freesound और SoundBible पर खोजें, और जो पसंद आए उसे जोड़ें।",
+  "Smoother when your PC is busy": "PC व्यस्त होने पर भी बेहतर",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "ड्राइव व्यस्त होने पर गाने अब चुप नहीं होते, और विंडो कम अटकती है।"
 }

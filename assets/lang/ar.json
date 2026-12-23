@@ -6872,5 +6872,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "رقم بلاغك هو {ref}. اذكره على Discord إن أردت التحدث عنه.\n\nلديك حساب على GitHub؟ يمكنك أيضًا فتح مشكلة عامة لمتابعة الإصلاح. تتضمن كلماتك فقط، وليس السجل أبدًا.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "لا تشمل هذه: الروابط التي تفتحها في متصفحك (الدعم، Discord, GitHub، صفحات الإصدارات) وتنزيلات المثبّت نفسه.",
   "Q / E flip pages, R category": "Q / E لتقليب الصفحات، R للفئة",
-  "− / + flip pages, * category": "− / + لتقليب الصفحات، * للفئة"
+  "− / + flip pages, * category": "− / + لتقليب الصفحات، * للفئة",
+  "Build your own overlay": "صمّم التراكب بنفسك",
+  "Build your own overlay, and more for Twitch": "صمّم التراكب بنفسك، والمزيد لـ Twitch",
+  "Connect Twitch does more": "ربط Twitch يفعل المزيد",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "يتيح لك «تعديل التراكب» تحريك كل ما في التراكب داخل اللعبة وتغيير حجمه ولونه، واختيار الأصوات التي يعرضها. ويمكنك استخدام يد التحكم أيضاً.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "يحتفظ «تعديل الصوت» الآن بكل تغيير تحفظه على الصوت. افتح «السجل» للتراجع عن أحدها.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "يمكن للمتابعات والاشتراكات والـ cheers ونقاط القناة تشغيل صوت أو نطق جملة، ولكل منها زر اختبار.",
+  "Go back to an older version": "ارجع إلى نسخة أقدم",
+  "More sites in Community": "مواقع أكثر في المجتمع",
+  "Open Overlay": "افتح التراكب",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ابحث في Myinstants وFreesound وSoundBible من داخل التطبيق، وأضف ما يعجبك.",
+  "Smoother when your PC is busy": "أكثر سلاسة عندما يكون جهازك مشغولاً",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "لم تعد الأغاني تنقطع عندما يكون القرص مشغولاً، وتتوقف النافذة عن الاستجابة أقل من قبل."
 }

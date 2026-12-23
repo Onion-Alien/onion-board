@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Je meldingsnummer is {ref}. Noem het op onze Discord als je erover wilt praten.\n\nHeb je een GitHub-account? Je kunt ook een openbaar issue openen om de oplossing te volgen. Daarin staan jouw woorden, nooit de log.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Hier niet onder: links die je in je eigen browser opent (Steunen, Discord, GitHub, releasepagina's) en de eigen downloads van het installatieprogramma.",
   "Q / E flip pages, R category": "Q / E bladeren, R categorie",
-  "− / + flip pages, * category": "− / + bladeren, * categorie"
+  "− / + flip pages, * category": "− / + bladeren, * categorie",
+  "Build your own overlay": "Bouw je eigen overlay",
+  "Build your own overlay, and more for Twitch": "Bouw je eigen overlay, en meer voor Twitch",
+  "Connect Twitch does more": "Twitch koppelen kan meer",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Met Overlay bewerken verplaats, vergroot en kleur je alles in de overlay in de game, en kies je welke geluiden hij toont. Een gamepad werkt ook.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Geluid bewerken bewaart nu elke wijziging die je opslaat. Open Geschiedenis om er een terug te draaien.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Follows, subs, cheers en kanaalpunten kunnen een geluid afspelen of een zin zeggen, en elk heeft een testknop.",
+  "Go back to an older version": "Terug naar een oudere versie",
+  "More sites in Community": "Meer sites in Community",
+  "Open Overlay": "Overlay openen",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Zoek in de app zelf op Myinstants, Freesound en SoundBible, en voeg toe wat je leuk vindt.",
+  "Smoother when your PC is busy": "Soepeler als je pc het druk heeft",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Nummers vallen niet meer stil als je schijf het druk heeft, en het venster hapert minder."
 }

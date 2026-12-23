@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Deine Berichtsnummer ist {ref}. Nenn sie auf unserem Discord, wenn du darüber reden willst.\n\nHast du ein GitHub-Konto? Du kannst auch ein öffentliches Issue öffnen und die Lösung verfolgen. Darin stehen deine Worte, nie das Protokoll.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Nicht davon abgedeckt: Links, die du in deinem eigenen Browser öffnest (Unterstützen, Discord, GitHub, Release-Seiten), und die eigenen Downloads des Installers.",
   "Q / E flip pages, R category": "Q / E blättern, R Kategorie",
-  "− / + flip pages, * category": "− / + blättern, * Kategorie"
+  "− / + flip pages, * category": "− / + blättern, * Kategorie",
+  "Build your own overlay": "Bau dein eigenes Overlay",
+  "Build your own overlay, and more for Twitch": "Bau dein eigenes Overlay, und mehr für Twitch",
+  "Connect Twitch does more": "„Twitch verbinden“ kann mehr",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Mit „Overlay bearbeiten“ verschiebst, vergrößerst und färbst du alles im Overlay im Spiel und wählst, welche Sounds es zeigt. Ein Gamepad geht auch.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "„Sound bearbeiten“ merkt sich jetzt jede gespeicherte Änderung an einem Sound. Öffne „Verlauf“, um eine zurückzunehmen.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Follows, Subs, Cheers und Kanalpunkte können einen Sound abspielen oder einen Satz sagen, und alles hat einen Testknopf.",
+  "Go back to an older version": "Zurück zu einer älteren Version",
+  "More sites in Community": "Mehr Seiten in Community",
+  "Open Overlay": "Overlay öffnen",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Such direkt in der App bei Myinstants, Freesound und SoundBible und füg hinzu, was dir gefällt.",
+  "Smoother when your PC is busy": "Flüssiger, wenn dein PC viel zu tun hat",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Songs verstummen nicht mehr, wenn dein Laufwerk beschäftigt ist, und das Fenster hängt seltener."
 }

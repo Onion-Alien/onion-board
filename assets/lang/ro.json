@@ -6518,5 +6518,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Numărul raportului tău este {ref}. Spune-l pe Discordul nostru dacă vrei să vorbim despre el.\n\nAi cont GitHub? Poți deschide și un issue public ca să urmărești reparația. Conține cuvintele tale, niciodată jurnalul.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Nu sunt incluse aici: linkurile pe care le deschizi în browserul tău (Susține, Discord, GitHub, pagini de versiuni) și descărcările proprii ale programului de instalare.",
   "Q / E flip pages, R category": "Q / E schimbă pagina, R categoria",
-  "− / + flip pages, * category": "− / + schimbă pagina, * categoria"
+  "− / + flip pages, * category": "− / + schimbă pagina, * categoria",
+  "Build your own overlay": "Fă-ți propriul overlay",
+  "Build your own overlay, and more for Twitch": "Fă-ți propriul overlay și mai mult pentru Twitch",
+  "Connect Twitch does more": "Conectează Twitch face mai multe",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Cu Editează overlay-ul poți muta, redimensiona și colora tot ce e în overlay-ul din joc și poți alege ce sunete arată. Merge și cu un gamepad.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Editează sunetul păstrează acum fiecare schimbare pe care o salvezi. Deschide Istoric ca să anulezi una.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Follow-urile, suburile, cheer-urile și punctele canalului pot reda un sunet sau spune o replică, iar fiecare are un buton de test.",
+  "Go back to an older version": "Revino la o versiune mai veche",
+  "More sites in Community": "Mai multe site-uri în Comunitate",
+  "Open Overlay": "Deschide Overlay",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Caută pe Myinstants, Freesound și SoundBible direct în aplicație și adaugă ce-ți place.",
+  "Smoother when your PC is busy": "Mai fluid când PC-ul e ocupat",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Melodiile nu mai amuțesc când discul e ocupat, iar fereastra se blochează mai rar."
 }

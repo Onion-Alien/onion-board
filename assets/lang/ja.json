@@ -6282,5 +6282,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "レポート番号は {ref} です。相談したいときはDiscordで伝えてください。\n\nGitHubアカウントをお持ちなら、公開のissueを開いて修正を追うこともできます。載るのは書いた内容だけで、ログは載りません。",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "対象外: 自分のブラウザで開くリンク（サポート、Discord, GitHub、リリースページ）と、インストーラー自体のダウンロード。",
   "Q / E flip pages, R category": "Q / E でページ切替、R でカテゴリ",
-  "− / + flip pages, * category": "− / + でページ切替、* でカテゴリ"
+  "− / + flip pages, * category": "− / + でページ切替、* でカテゴリ",
+  "Build your own overlay": "自分だけのオーバーレイを作ろう",
+  "Build your own overlay, and more for Twitch": "自分だけのオーバーレイと、Twitch の新機能",
+  "Connect Twitch does more": "「Twitch に接続」がパワーアップ",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "「オーバーレイを編集」で、ゲーム内オーバーレイのすべてを動かしたり、大きさや色を変えたり、表示するサウンドを選んだりできます。ゲームパッドも使えます。",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "「サウンドを編集」が、保存した変更をすべて記録するようになりました。「履歴」を開くと元に戻せます。",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "フォロー、サブスク、チア、チャンネルポイントでサウンドを鳴らしたりセリフを読ませたりできます。それぞれにテストボタンがあります。",
+  "Go back to an older version": "前のバージョンに戻せます",
+  "More sites in Community": "コミュニティのサイトが増えました",
+  "Open Overlay": "オーバーレイを開く",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "アプリの中で Myinstants、Freesound、SoundBible を検索して、気に入ったものを追加できます。",
+  "Smoother when your PC is busy": "PC が忙しいときもスムーズに",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "ドライブが忙しいときに曲が無音にならなくなり、ウィンドウも固まりにくくなりました。"
 }

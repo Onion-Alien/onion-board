@@ -44,7 +44,7 @@ def shown(monkeypatch):
 def test_an_upgraded_config_sees_it_once_and_its_button_opens_the_newest_page(window, shown,
                                                                               monkeypatch):
     opened = []
-    monkeypatch.setattr(window.setctl, "open_settings", lambda page="privacy": opened.append(page))
+    monkeypatch.setattr(window.setctl, "show_settings", lambda page="privacy": opened.append(page))
     window.cfg.whats_new_seen = ""   # as loaded from an older version's config
     newest = whatsnew.unseen("")[0]   # (a next release's note waits)
     shown.press = newest.page   # a note without a Settings page has only Close

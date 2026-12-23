@@ -6282,5 +6282,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "신고 번호는 {ref}입니다. 이야기하고 싶으면 Discord에서 알려 주세요.\n\nGitHub 계정이 있나요? 공개 이슈를 열어 수정 과정을 볼 수도 있습니다. 작성한 글만 들어가고 로그는 절대 들어가지 않습니다.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "여기에 해당하지 않는 것: 내 브라우저에서 여는 링크(후원, Discord, GitHub, 릴리스 페이지)와 설치 프로그램 자체의 다운로드.",
   "Q / E flip pages, R category": "Q / E 페이지 넘기기, R 카테고리",
-  "− / + flip pages, * category": "− / + 페이지 넘기기, * 카테고리"
+  "− / + flip pages, * category": "− / + 페이지 넘기기, * 카테고리",
+  "Build your own overlay": "나만의 오버레이 만들기",
+  "Build your own overlay, and more for Twitch": "나만의 오버레이, 그리고 더 좋아진 Twitch",
+  "Connect Twitch does more": "Twitch 연결이 더 많은 일을 해요",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "오버레이 편집에서 게임 내 오버레이의 모든 것을 옮기고, 크기와 색을 바꾸고, 보여 줄 사운드를 고를 수 있어요. 게임패드도 돼요.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "이제 사운드 편집이 저장한 변경을 모두 기억해요. 기록을 열어 되돌리세요.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "팔로우, 구독, 응원, 채널 포인트로 사운드를 재생하거나 대사를 말하게 할 수 있고, 각각 테스트 버튼이 있어요.",
+  "Go back to an older version": "이전 버전으로 되돌리기",
+  "More sites in Community": "커뮤니티에 사이트가 늘었어요",
+  "Open Overlay": "오버레이 열기",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "앱에서 바로 Myinstants, Freesound, SoundBible을 검색하고 마음에 드는 걸 추가하세요.",
+  "Smoother when your PC is busy": "PC가 바빠도 더 매끄럽게",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "드라이브가 바쁠 때 노래가 끊겨 조용해지지 않고, 창도 덜 멈춰요."
 }
