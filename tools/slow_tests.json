@@ -1868,7 +1868,7 @@
 "tests/ui/test_mainwindow.py::test_drop_target_keeps_the_full_board_width": 5.2,
 "tests/ui/test_mainwindow.py::test_every_tab_has_its_own_label": 3.4,
 "tests/ui/test_mainwindow.py::test_every_tab_stays_the_whole_window_down_to_the_mini_size": 43.0,
-"tests/ui/test_mainwindow.py::test_full_screen_caps_only_the_search_box": 6.1,
+"tests/ui/test_mainwindow.py::test_full_screen_caps_the_search_box_not_the_drop_box": 6.1,
 "tests/ui/test_mainwindow.py::test_idle_player_refreshes_when_selected_audio_arrives": 4.5,
 "tests/ui/test_mainwindow.py::test_live_effects_drive_the_engine": 3.8,
 "tests/ui/test_mainwindow.py::test_long_download_list_folds_before_the_mini_player": 2.6,
