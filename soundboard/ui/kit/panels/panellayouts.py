@@ -187,12 +187,14 @@ class CardGrid(QLayout):
     """Lays its widgets out as a grid of equal-width cards, as many across as fit
     at `min_w` each (at most `max_cols`), stretched to fill the row. Each row is as
     tall as its tallest card; the cards in it too, unless `even` is off (the Apps
-    tab: one card's open clip editor mustn't stretch its neighbours)."""
+    tab: one card's open clip editor mustn't stretch its neighbours). `same`: every
+    row as tall as the tallest one, so all the cards are one size."""
 
     def __init__(self, parent=None, min_w: int = 240, gap: int = 10, max_cols: int = 0,
-                 even: bool = True):
+                 even: bool = True, same: bool = False):
         super().__init__(parent)
         self._items, self._gap = [], gap
+        self.same = same
         self.min_w, self.max_cols = min_w, max_cols
         self.even = even   # False: each card keeps its own height, top-aligned in its row
         self.setContentsMargins(0, 0, 0, 0)
@@ -239,15 +241,18 @@ class CardGrid(QLayout):
             return 0
         cols = self.columns(rect.width())
         cw = max(1, (rect.width() - self._gap * (cols - 1)) // cols)
+        owner = self.parentWidget()
+        way = owner.layoutDirection() if owner is not None else Qt.LayoutDirection.LeftToRight
         y = rect.y()
+        tall = [max(it.heightForWidth(cw) if it.hasHeightForWidth() else it.sizeHint().height(),
+                    it.minimumSize().height()) for it in shown]
         for i in range(0, len(shown), cols):
-            line = shown[i:i + cols]
-            hs = [max(it.heightForWidth(cw) if it.hasHeightForWidth() else it.sizeHint().height(),
-                      it.minimumSize().height()) for it in line]
-            h = max(hs)
+            line, hs = shown[i:i + cols], tall[i:i + cols]
+            h = max(tall if self.same else hs)
             if move:
                 for j, it in enumerate(line):
-                    it.setGeometry(QRect(rect.x() + j * (cw + self._gap), y, cw,
-                                         h if self.even else hs[j]))
+                    r = QRect(rect.x() + j * (cw + self._gap), y, cw,
+                              h if self.even else hs[j])
+                    it.setGeometry(QStyle.visualRect(way, rect, r))   # (Arabic: from the right)
             y += h + self._gap
         return y - self._gap - rect.y()
