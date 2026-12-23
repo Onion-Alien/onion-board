@@ -113,7 +113,7 @@
   function start(p, offset) {
     var a = site.audio && site.audio();
     if (!a) return;
-    did("pad");
+    if (!auto.own) { did("pad"); apHeard(); }
     if (!S.overlap && playing.length) stopAll();   // Overlap off (the app's default): the new one takes over
     if (S.repeat && S.last && S.last !== p) setRepeat(false);   // Repeat goes off once another song takes over
     var buf = p.buf || (site.clip && site.clip(p.sfx)), item = { pad: p, t0: performance.now() };
@@ -1564,6 +1564,420 @@
     return body;
   }
 
+  // ------------------------------------------------------------------ Autoplay
+  // The app's Autoplay tab (features/autoplay): presets, cards that open in place with
+  // Sounds, Schedule and Rules, and a runner that plays the demo's own pads on time.
+  // What needs Windows (a full-screen app, your mic, talking) points to the download.
+  var AP_PRESETS = [["silence", "ear", "Break the silence", "Play a sound after a random pause."], ["all", "shuffle", "Shuffle everything", "Play your whole board without repeats."],
+    ["times", "clock", "At set times", "Choose times and days of the week."], ["event", "star", "On an event", "React to a full-screen app, your mic or a sound."]];
+  var AP_WHEN = [["random", "shuffle", "Random pause"], ["same", "repeat", "Fixed pause"], ["times", "clock", "At set times"], ["nonstop", "play", "Non-stop"], ["event", "star", "On an event"]];
+  var AP_EVENTS = [["game", "gamepad", "A full-screen app opens"], ["mic", "mic", "I turn on my mic in Onion Board"], ["talk", "speech", "I stop talking"], ["play", "play", "I play a sound"]];
+  var AP_ORDER = [["shuffle", "shuffle", "Shuffle", "Play each sound once before repeating."], ["random", "repeat", "Random", "Allow repeats."], ["order", "list", "In order", "Follow board order."]];
+  var AP_BUSY = [["wait", "pause", "Wait", "Play when it ends."], ["skip", "next", "Skip", "Miss this turn."], ["over", "layers", "Play over it", "Play both together."]];
+  // key: icon, words, what it starts with, the box's top and unit (or what the app does that a page can't)
+  var AP_RULES = { count: ["stop", "Sound limit", 20, 999, ""], time: ["clock", "Time limit", 60, 999, " min"], hours: ["history", "Active hours", ["18:00", "23:00"]],
+    game: ["gamepad", "Only with a full-screen app", null, "Playing only while a game is full screen"], talking: ["mic", "Pause while I talk", null, "Pausing while you talk"],
+    quiet: ["volume_off", "Only after quiet for", 5, 999, " min"], ears: ["headphones", "Headphones only", null, "Playing only in your headphones"], volume: ["volume", "Volume", 80, 200, "%"] };
+  var AP_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var auto = { items: [], open: null, choosing: false, timer: 0, own: false, quiet: 0 };
+  function apNamed(key, m) { return m.filter(function (x) { return x[0] === key; })[0]; }
+  function apPool(a) {
+    return PADS.filter(function (p) { return a.everything || a.ids.indexOf(p.id) >= 0 || a.picks.some(function (c) { return p.tabs.indexOf(c) >= 0; }); });
+  }
+  function apSingles(a) { return PADS.filter(function (p) { return a.ids.indexOf(p.id) >= 0; }); }
+  function apPace(a) {
+    if (a.when === "random") return "Every " + a.lo + "–" + a.hi + " min";
+    if (a.when === "same") return "Every " + a.gap + " min";
+    if (a.when === "event") return apNamed(a.event, AP_EVENTS)[2];
+    if (a.when === "nonstop") return "Non-stop";
+    var d = a.days.slice().sort().join("");
+    return (d === "0123456" ? "Every day" : d === "01234" ? "Weekdays" : d === "56" ? "Weekends" : a.days.slice().sort().map(function (i) { return AP_DAYS[i]; }).join(", ") || "Pick a day.") +
+      " · " + (a.times.slice().sort().join(", ") || "Add a time.");
+  }
+  function apSaid(a) {
+    var names = a.picks.concat(apSingles(a).map(function (p) { return p.name; }));
+    var said = [a.everything ? "All sounds" : names.length ? names.slice(0, 3).join(", ") + (names.length > 3 ? " +" + (names.length - 3) : "") : "No selection", apPace(a)];
+    if (apPool(a).length !== 1) said.push(apNamed(a.order, AP_ORDER)[2]);
+    return said.join("  ·  ");
+  }
+  function apFmt(s) {
+    s = Math.max(0, Math.ceil(s));
+    var hr = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), two = function (n) { return (n < 10 ? "0" : "") + n; };
+    return hr ? hr + ":" + two(m) + ":" + two(s % 60) : m + ":" + two(s % 60);
+  }
+  function apState(a) {
+    if (a.now) return "Playing";
+    if (a.held === "hours") return "Waiting until " + a.rules.hours[0];
+    if (a.held === "quiet") return "Waiting for quiet";
+    if (a.held || a.when === "nonstop") return "Waiting";
+    return a.when === "event" ? "Listening" : "Next in " + apFmt((a.at - Date.now()) / 1000);
+  }
+  function apTimed(a) { return a.when !== "event" && a.when !== "nonstop"; }
+  function apRunning() { return auto.items.filter(function (a) { return a.running; }); }
+  function apNextTime(a) {        // its next set time, in the days picked
+    var best = 0, now = new Date();
+    for (var d = 0; d < 8; d++) a.times.forEach(function (t) {
+      var at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, +t.slice(0, 2), +t.slice(3));
+      if (at > now && a.days.indexOf((at.getDay() + 6) % 7) >= 0 && (!best || +at < best)) best = +at;
+    });
+    return best;
+  }
+  function apArm(a) {             // when it plays next
+    a.due = a.when === "nonstop"; a.held = "";
+    a.from = Date.now();
+    a.at = a.when === "times" ? apNextTime(a) : a.from + 60000 * (a.when === "same" ? a.gap : a.lo + Math.random() * (a.hi - a.lo));
+  }
+  function apWrong(a) {
+    if (!a.everything && !a.picks.length && !a.ids.length) return "Pick a category or sound.";
+    if (!apPool(a).length) return "No sounds in this selection.";
+    if (a.when === "times" && !a.times.length) return "Add a time.";
+    if (a.when === "times" && !a.days.length) return "Pick a day.";
+    return "";
+  }
+  function apStart(a) {
+    a.running = true; a.played = 0; a.began = Date.now(); a.left = []; a.last = null; a.now = null;
+    apArm(a);
+    did("autoplay");
+    if (!auto.timer) auto.timer = setInterval(apTick, 250);
+    apTick();
+  }
+  function apStop(a) {
+    var it = a.now;
+    a.running = false; a.now = null; a.held = "";
+    if (it && playing.indexOf(it) >= 0) {
+      if (it.src) { it.src.onended = null; try { it.src.stop(); } catch (e) { /* done */ } }
+      end(it);
+    }
+    apShow();
+  }
+  function apPlay(a) {
+    var pool = apPool(a), p;
+    if (!pool.length) { apStop(a); return toast("“" + a.name + "” stopped", "No sounds available."); }
+    if (a.order === "random") p = pool[Math.floor(Math.random() * pool.length)];
+    else if (a.order === "order") p = pool[(pool.indexOf(a.last) + 1) % pool.length];
+    else {
+      a.left = a.left.filter(function (x) { return pool.indexOf(x) >= 0; });
+      if (!a.left.length) a.left = pool.filter(function (x) { return x !== a.last || pool.length === 1; });
+      p = a.left.splice(Math.floor(Math.random() * a.left.length), 1)[0];
+    }
+    var was = S.overlap, n = playing.length;
+    auto.own = true; S.overlap = true;   // (its own rule says what happens to a sound playing)
+    start(p);
+    auto.own = false; S.overlap = was;
+    a.last = p; a.due = false; a.held = "";
+    if (playing.length === n) return apArm(a);   // no sound in this browser
+    a.now = playing[playing.length - 1];
+    if (a.rules.volume && a.now.g) a.now.g.gain.value *= a.rules.volume / 100;
+    a.played++;
+  }
+  function apInHours(r) {
+    var d = new Date(), t = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    return r[0] <= r[1] ? t >= r[0] && t < r[1] : t >= r[0] || t < r[1];
+  }
+  function apTick() {
+    if (playing.length) auto.quiet = Date.now();
+    apRunning().forEach(function (a) {
+      if (a.now) {
+        if (playing.indexOf(a.now) >= 0) return;
+        a.now = null;
+        if (a.rules.count && a.played >= a.rules.count) return apStop(a);
+        apArm(a);
+      }
+      if (a.rules.time && Date.now() - a.began > a.rules.time * 60000) return apStop(a);
+      if (apTimed(a) && Date.now() >= a.at) a.due = true;
+      if (!a.due) return;
+      if (a.rules.hours && !apInHours(a.rules.hours)) { a.held = "hours"; return; }
+      if (a.rules.quiet && Date.now() - auto.quiet < a.rules.quiet * 60000) { a.held = "quiet"; return; }
+      if (playing.length && a.busy === "wait") { a.held = "sound"; return; }
+      if (playing.length && a.busy === "skip") return a.when === "nonstop" ? void (a.held = "sound") : apArm(a);
+      apPlay(a);
+    });
+    if (!apRunning().length) { clearInterval(auto.timer); auto.timer = 0; }
+    apShow();
+  }
+  function apHeard() {            // you played a sound yourself
+    apRunning().forEach(function (a) { if (a.when === "event" && a.event === "play" && !a.now) a.due = true; });
+  }
+  function apStopAll() { apRunning().forEach(apStop); }
+  function apShow() {
+    var tab = R.nav && R.nav.querySelector('[data-p="autoplay"]');
+    if (tab) tab.classList.toggle("ob-livetab", apRunning().length > 0);
+    if (S.page === "autoplay" && R.autoTick) R.autoTick();
+  }
+  function apPreset(key) {
+    var p = apNamed(key, AP_PRESETS);
+    return { key: key, name: p ? p[2] : "New autoplay", icon: p ? p[1] : "autoplay", when: { all: "nonstop", times: "times", event: "event" }[key] || "random", lo: 5, hi: 20, gap: 10,
+      times: ["18:00"], days: [0, 1, 2, 3, 4], event: "game", everything: key === "all", picks: [], ids: [], order: "shuffle", busy: "wait", rules: {}, simple: key === "silence", error: "" };
+  }
+  // the ticks to pick categories or sounds from (features/autoplay/soundpick.py)
+  function apPicker(title, rows, on, done) {
+    var picked = on.slice(), list = h("div", { class: "ob-aptl" }), n = h("span", { class: "hint" });
+    var find = h("input", { type: "search", placeholder: "Search", "aria-label": "Search" });
+    function draw() {
+      var q = find.value.trim().toLowerCase();
+      list.replaceChildren();
+      rows.forEach(function (r) {
+        if (q && r[1].toLowerCase().indexOf(q) < 0) return;
+        var c = h("input", { type: "checkbox", checked: picked.indexOf(r[0]) >= 0, onchange: function () {
+          if (c.checked) picked.push(r[0]); else picked.splice(picked.indexOf(r[0]), 1);
+          n.textContent = "Picked: " + picked.length;
+        } });
+        list.appendChild(h("label", { class: "chk" }, [c, h("span", { text: r[1] })]));
+      });
+      if (!list.children.length) list.appendChild(h("div", { class: "ob-none", text: "Nothing matches. Try other words." }));
+      n.textContent = "Picked: " + picked.length;
+    }
+    find.addEventListener("input", draw);
+    draw();
+    dialog(title, [h("label", { class: "field" }, [icon("search", "s"), find]), list, n],
+      [{ t: "Cancel", fn: function () {} }, { t: "Done", acc: true, fn: function () { done(picked); } }]);
+    find.focus({ preventScroll: true });
+  }
+  function autoplayPage() {
+    var page = h("div", { class: "ob-page ob-appg" });
+    var ticks = [];
+    R.autoTick = function () { ticks.forEach(function (f) { f(); }); };
+    function add(a, at) {
+      auto.items.splice(at || 0, 0, a);
+      auto.open = a; auto.choosing = false;
+      draw(true);
+    }
+    function named() { return h("div", { class: "ob-apname" }, [h("b", { text: "Autoplay" }), h("span", { class: "ob-beta", text: "Beta", title: "Autoplay is new and still changing." })]); }
+    function presets() {
+      return h("div", { class: "ob-appre" + (auto.items.length ? "" : " alone") }, [h("span", { class: "hint", text: "Choose a preset to customize." }),
+        h("div", { class: "ob-aptiles" }, AP_PRESETS.map(function (p) {
+          return h("button", { type: "button", class: "ob-aptile", onclick: function () { add(apPreset(p[0])); } },
+            [h("span", { class: "ob-apart" }, [icon(p[1], "l")]), h("span", { class: "tx" }, [h("b", { text: p[2] }), h("small", { text: p[3] })]), icon("fold", "s")]);
+        })),
+        btn("ob-ap36", "Start from scratch", "plus", function () { add(apPreset("scratch")); })]);
+    }
+    function wave() {             // Bun between two fading waveforms (presettiles.py SoundWave)
+      var bars = [6, 12, 20, 10, 7, 18, 30, 42, 24, 14, 20, 10, 5, 10, 16, 22, 12, 8, 13, 6, 4];
+      function side(cls) { return h("span", { class: "ob-apwave " + cls, "aria-hidden": "true" }, bars.map(function (b, i) { return h("i", { style: "height:" + b + "px;opacity:" + (0.85 - i * 0.038).toFixed(2) }); })); }
+      return h("div", { class: "ob-aphero" }, [side("l"), bunPic(), side("r")]);
+    }
+    // a whole clickable card for each choice (parts.py Option)
+    function options(cols, rows, on, pick) {
+      return h("div", { class: "ob-apopts c" + cols, role: "group" }, rows.map(function (r) {
+        return h("button", { type: "button", class: "ob-apopt", "aria-pressed": r[0] === on ? "true" : "false", onclick: function () { if (r[0] !== on) pick(r[0]); } },
+          [h("span", { class: "ln" }, [icon(r[1]), h("b", { text: r[2] }), h("i")]), r[3] ? h("small", { text: r[3] }) : null]);
+      }));
+    }
+    function spin(v, lo, hi, unit, label, fn) {
+      var box = h("input", { type: "text", inputmode: "numeric", value: v + unit, "aria-label": label });
+      function put(n) { v = Math.max(lo, Math.min(hi, n)); box.value = v + unit; fn(v); }
+      box.addEventListener("change", function () { var n = parseInt(box.value, 10); put(isNaN(n) ? v : n); });
+      box.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); put(v + (e.key === "ArrowUp" ? 1 : -1)); }
+      });
+      var el = h("span", { class: "ob-apspin" }, [box, h("span", { class: "ud" }, [
+        h("button", { type: "button", tabindex: "-1", "aria-label": "More", onclick: function () { put(v + 1); } }, [icon("fold_up")]),
+        h("button", { type: "button", tabindex: "-1", "aria-label": "Less", onclick: function () { put(v - 1); } }, [icon("fold_open")])])]);
+      el.put = put;
+      return el;
+    }
+    function timeBox(v, fn) {
+      var t = h("input", { type: "text", class: "ob-aptime", value: v, maxlength: "5", "aria-label": "Time" });
+      t.addEventListener("change", function () {
+        var m = /^(\d{1,2}):?(\d{2})$/.exec(t.value.trim());
+        if (m && +m[1] < 24 && +m[2] < 60) { v = ("0" + m[1]).slice(-2) + ":" + m[2]; fn(v); }
+        t.value = v;
+      });
+      return t;
+    }
+    function chip(text, ic, on, fn, tip) { return h("button", { type: "button", class: "chip", "aria-pressed": on === null ? null : on ? "true" : "false", title: tip, onclick: fn }, [ic ? icon(ic, "s") : null, h("span", { text: text })]); }
+    function xBtn(label, fn) { return btn("flat ob-x", null, "close", fn, { "aria-label": label, title: label }); }
+    // what the next hour could look like: a dot for each sound (card.py Hour)
+    function hour(a) {
+      var el = h("div", { class: "ob-aphour" });
+      el.draw = function () {
+        var rnd = a.when === "random", many = Math.floor(60 / (rnd ? (a.lo + a.hi) / 2 : a.gap)), spots = [];
+        for (var tries = 0; tries < 60; tries++) {
+          var t = 0; spots = [];
+          while (spots.length < 400) {
+            // (the same dots each time for the same pause: no jumping about)
+            var r = Math.sin((tries + 1) * 91.7 + spots.length * 47.3 + a.lo * 3.1 + a.hi) * 9973; r -= Math.floor(r);
+            t += rnd ? a.lo + r * (a.hi - a.lo) : a.gap;
+            if (t > 60) break;
+            spots.push(t / 60);
+          }
+          if (spots.length === many) break;
+        }
+        var line = h("div", { class: "ln" });
+        for (var m = 0; m <= 60; m += 5) line.appendChild(h("i", { class: m % 15 ? "" : "q", style: "left:" + (m / 60 * 100) + "%" }));
+        spots.forEach(function (x) { line.appendChild(h("u", { style: "left:" + (x * 100).toFixed(2) + "%" })); });
+        el.replaceChildren(line, h("div", { class: "w" }, [h("span", { text: "Now" }), h("span", { text: "Sounds per hour: ~" + (many || "<1") }), h("span", { text: "In 1 hour" })]));
+      };
+      el.draw();
+      return el;
+    }
+    function block(ic, title, hint, kids) {
+      return h("div", { class: "ob-apblock" }, [h("div", { class: "hd" }, [h("div", { class: "t" }, [icon(ic), h("b", { text: title })]), hint ? h("span", { class: "hint", text: hint }) : null]), h("div", { class: "bd" }, kids)]);
+    }
+    function settings(a) {
+      function put(k, v) { a[k] = v; changed(k === "when" || k === "event"); }
+      function changed(again) { a.error = ""; if (again && a.running) { a.now = null; apArm(a); } draw(); }
+      function soft(again) { a.error = ""; if (again && a.running && !a.now) apArm(a); R.autoTick(); }
+      function needsApp() { if (!a.running || a.when !== "event" || a.event === "play") return false; apStop(a); return true; }
+      var one = apPool(a).length === 1, singles = apSingles(a);
+      function cats() {
+        apPicker("Categories", S.tabs.slice(1).map(function (c) { return [c, c + "  ·  " + PADS.filter(function (p) { return p.tabs.indexOf(c) >= 0; }).length]; }), a.picks,
+          function (ids) { a.picks = ids; if (ids.length) a.everything = false; changed(); });
+      }
+      function sounds() {
+        apPicker("Pick sounds", PADS.map(function (p) { return [p.id, p.name]; }), a.ids, function (ids) { a.ids = ids; if (ids.length) a.everything = false; changed(); });
+      }
+      var what = [h("div", { class: "chips" }, [
+        chip("All sounds  " + PADS.length, "sounds", a.everything, function () { a.everything = !a.everything; a.picks = []; a.ids = []; changed(); }),
+        chip("Categories" + (a.picks.length ? "  " + a.picks.length : ""), "folder", null, cats), chip("Pick sounds", "plus", null, sounds)])];
+      if (a.picks.length || singles.length) what.push(h("div", { class: "chips" },
+        a.picks.map(function (c) { return chip(c, "close", true, function () { put("picks", a.picks.filter(function (x) { return x !== c; })); }, "Remove from this autoplay"); })
+          .concat(singles.map(function (p) { return chip(p.name, "close", true, function () { put("ids", a.ids.filter(function (x) { return x !== p.id; })); }, "Remove from this autoplay"); }))));
+      if (!a.simple && !one) what.push(options(3, AP_ORDER, a.order, function (k) { put("order", k); }));
+
+      var said = { random: "Every " + a.lo + "–" + a.hi + " min", same: "Every " + a.gap + " min", times: "Choose times and days of the week.", nonstop: "Play back to back.", event: apNamed(a.event, AP_EVENTS)[2] };
+      var modes = options(5, AP_WHEN.map(function (w) { return w.concat(said[w[0]]); }), a.when, function (k) { a.when = k; needsApp(); changed(true); });
+      var when = [modes];
+      if (a.when === "random" || a.when === "same") {
+        var hr = hour(a), paced = function () { modes.querySelector('[aria-pressed="true"] small').textContent = apPace(a); hr.draw(); soft(true); };
+        if (a.when === "random") {
+          var lo = spin(a.lo, 1, 600, " min", "Shortest pause", function (v) { a.lo = v; if (a.hi < v) hi.put(v); paced(); });
+          var hi = spin(a.hi, 1, 600, " min", "Longest pause", function (v) { a.hi = v; if (a.lo > v) lo.put(v); paced(); });
+          when.push(h("div", { class: "ln" }, [lo, h("span", { text: "–" }), hi]), hr);
+        } else when.push(h("div", { class: "ln" }, [spin(a.gap, 1, 600, " min", "Pause", function (v) { a.gap = v; paced(); })]), hr);
+      } else if (a.when === "times") {
+        when.push(h("div", { class: "ln" }, a.times.map(function (t, i) {
+          return h("span", { class: "ob-apt" }, [timeBox(t, function (v) { a.times[i] = v; soft(true); }), xBtn("Remove time", function () { a.times.splice(i, 1); if (!a.times.length && a.running) apStop(a); changed(true); })]);
+        }).concat([btn("", "Add time", "plus", function () { a.times.push("21:00"); changed(true); })])),
+        h("div", { class: "chips" }, AP_DAYS.map(function (d, i) {
+          return chip(d, null, a.days.indexOf(i) >= 0, function () {
+            var at = a.days.indexOf(i);
+            if (at >= 0) a.days.splice(at, 1); else a.days.push(i);
+            if (!a.days.length && a.running) apStop(a);
+            changed(true);
+          });
+        })));
+      } else if (a.when === "event") {
+        when.push(options(4, AP_EVENTS, a.event, function (k) { a.event = k; needsApp(); changed(true); }),
+          h("span", { class: "hint", text: "Use Triggers for events on your screen." }), btn("ob-apself", "Open Triggers", "triggers", function () { go("triggers"); }));
+      }
+      var out = [block("sounds", "Sounds", a.simple && !one ? apNamed(a.order, AP_ORDER)[3] : "", what), block("clock", "Schedule", "", when)];
+      if (!a.simple) {
+        var rules = [h("div", { class: "ob-aprule" }, [icon("layers"), h("span", { class: "hint", text: "If a sound is playing" })]), options(3, AP_BUSY, a.busy, function (k) { put("busy", k); })];
+        Object.keys(a.rules).forEach(function (k) {
+          var r = AP_RULES[k], v = a.rules[k];
+          rules.push(h("div", { class: "ob-aprule" }, [icon(r[0]), h("span", { text: r[1] })].concat(k === "hours" ?
+            [timeBox(v[0], function (t) { v[0] = t; soft(); }), h("span", { text: "–" }), timeBox(v[1], function (t) { v[1] = t; soft(); })] :
+            [spin(v, 1, r[3], r[4], r[1], function (n) { a.rules[k] = n; soft(); })], [h("span", { class: "sp" }), xBtn("Remove rule", function () { delete a.rules[k]; changed(); })])));
+        });
+        rules.push(h("span", { class: "hint", text: "Add rule" }), h("div", { class: "chips" }, Object.keys(AP_RULES).filter(function (k) { return !(k in a.rules); }).map(function (k) {
+          var r = AP_RULES[k];
+          return chip(r[1], r[0], null, function () { if (r[2] === null) return tryIt(r[3]); a.rules[k] = Array.isArray(r[2]) ? r[2].slice() : r[2]; changed(); });
+        })));
+        out.push(block("sliders", "Rules", "", rules));
+      }
+      out.push(h("button", { type: "button", class: "ob-apmore", onclick: function () { put("simple", !a.simple); } }, [icon(a.simple ? "fold" : "fold_open"), h("span", { text: a.simple ? "More options" : "Fewer options" })]));
+      return h("div", { class: "ob-apbody" }, out);
+    }
+    function card(a) {
+      var open = auto.open === a;
+      var fold = function () { auto.open = open ? null : a; draw(); };
+      var name = h("b", { text: a.name }), said = h("small"), under = h("small", { class: "under" }), status = h("span", { class: "ob-appill" });
+      var tx = h("div", { class: "tx", onclick: function (e) { if (e.target.tagName !== "INPUT") fold(); } }, [name, under, said]);
+      var skip = btn("flat icon", null, "next", function () { if (a.now) { var it = a.now; a.now = null; if (it.src) { it.src.onended = null; try { it.src.stop(); } catch (e) { /* done */ } } end(it); } apPlay(a); apShow(); }, { "aria-label": "Play next now", title: "Play next now" });
+      var act = h("button", { type: "button", class: "btn ob-apgo", onclick: function () {
+        if (a.running) { apStop(a); return draw(); }
+        a.error = apWrong(a);
+        if (a.error) { auto.open = a; return draw(); }
+        if (a.when === "event" && a.event !== "play") return tryIt("Playing a sound when " + { game: "a full-screen app opens", mic: "you turn on your mic", talk: "you stop talking" }[a.event]);
+        apStart(a); draw();
+      } });
+      function rename() {
+        var i = h("input", { type: "text", class: "ob-apren", value: a.name, maxlength: "40", "aria-label": "Rename" }), over = false;
+        function done(keep) { if (over) return; over = true; if (keep) a.name = i.value.trim() || a.name; draw(); }
+        i.addEventListener("blur", function () { done(true); });
+        i.addEventListener("keydown", function (e) { if (e.key === "Enter") done(true); else if (e.key === "Escape") { e.stopPropagation(); done(false); } });
+        name.replaceWith(i); i.focus({ preventScroll: true }); i.select();
+      }
+      function remove() {
+        var at = auto.items.indexOf(a);
+        if (a.running) apStop(a);
+        auto.items.splice(at, 1);
+        if (!auto.items.length) auto.choosing = false;
+        draw();
+        if (R.undo) R.undo.remove();
+        clearTimeout(R.undoT);
+        var u = R.undo = h("div", { class: "ob-undo", role: "status" }, [h("span", { text: "Deleted “" + a.name + "”" }),
+          btn("small", "Undo", null, function () { u.remove(); auto.items.splice(at, 0, a); auto.open = null; if (S.page === "autoplay") go("autoplay"); })]);
+        root.appendChild(u);
+        R.undoT = setTimeout(function () { u.remove(); }, 6000);
+      }
+      function copy() {
+        var b = JSON.parse(JSON.stringify(Object.assign({}, a, { now: null, left: [], last: null })));
+        b.running = false; b.held = ""; b.name = a.name.slice(0, 38) + " 2";
+        add(b, auto.items.indexOf(a) + 1);
+      }
+      var picture = function () { tryIt("Giving an autoplay its own picture"); };
+      var more = btn("flat icon", null, "more", function () {
+        menuAt(more, [{ t: "Rename", icon: "rename", fn: rename }, { t: "Change picture", icon: "image", fn: picture }, { t: "Duplicate", icon: "copy", fn: copy }, { t: "Delete", icon: "trash", fn: remove }]);
+      }, { "aria-label": "More options", title: "More options" });
+      var foldB = btn("flat icon ob-apfold", null, open ? "fold_open" : "fold", fold, { "aria-label": open ? "Hide settings" : "Show settings", "aria-expanded": open ? "true" : "false", title: open ? "Hide settings" : "Show settings" });
+      var bar = h("div", { class: "ob-apbar" }, [h("i")]);
+      var el = h("div", { class: "ob-apcard" }, [h("div", { class: "hd" }, [foldB, h("button", { type: "button", class: "ob-apart", "aria-label": "Change picture", title: "Change picture", onclick: picture }, [icon(a.icon, "l")]), tx, status, skip, act, more]),
+        bar, a.error ? h("div", { class: "err", role: "alert", text: a.error }) : null, open ? settings(a) : null]);
+      var was = null;
+      function tick() {
+        said.textContent = apSaid(a);
+        if (was !== a.running) {
+          was = a.running;
+          el.classList.toggle("run", !!a.running);
+          act.className = "btn ob-apgo" + (a.running ? " stop" : open ? " acc" : "");
+          act.setAttribute("aria-label", a.running ? "Stop" : "Start");
+          act.replaceChildren(icon(a.running ? "stop" : "play", "s"), h("span", { class: "t", text: a.running ? "Stop" : "Start" }));
+          status.hidden = under.hidden = skip.hidden = !a.running;
+        }
+        bar.hidden = !a.running || !apTimed(a);
+        if (!a.running) return;
+        status.textContent = under.textContent = apState(a);
+        bar.firstChild.style.width = (a.now ? 0 : Math.min(1, Math.max(0, (Date.now() - a.from) / (a.at - a.from))) * 100) + "%";
+      }
+      tick();
+      ticks.push(tick);
+      return el;
+    }
+    var scroll;
+    // a redraw keeps the keyboard where it was
+    function draw(top) {
+      var all = function () { return Array.prototype.slice.call(page.querySelectorAll("button, input")); };
+      var at = all().indexOf(document.activeElement), was = at >= 0 ? document.activeElement.className : "";
+      paint(top);
+      var to = top && auto.choosing ? page.querySelector(".ob-aptile") : at >= 0 ? all()[at] : null;
+      if (to && (to.className === was || top)) to.focus({ preventScroll: true });
+    }
+    function paint(top) {
+      var y = scroll && !top ? scroll.scrollTop : 0, none = !auto.items.length;
+      ticks = [];
+      scroll = h("div", { class: "ob-scroll ob-aplist" + (none ? " none" : "") });
+      if (none) {
+        scroll.append(wave(), named(), presets());
+        page.replaceChildren(scroll);
+        return;
+      }
+      var n = h("span", { class: "ob-apcount" });
+      var stop = btn("danger ob-ap36", "Stop all", "stop", function () { apStopAll(); draw(); });
+      ticks.push(function () { var r = apRunning().length; n.textContent = r ? "Running: " + r : "Nothing running"; stop.hidden = r < 2; });
+      ticks[0]();
+      if (auto.choosing) scroll.appendChild(presets());
+      auto.items.forEach(function (a) { scroll.appendChild(card(a)); });
+      page.replaceChildren(h("div", { class: "ob-shero ob-aptop" }, [bunPic(), h("div", { class: "tt" }, [named(), h("span", { class: "hint", text: "Play sounds on a schedule or after an event." })]), n, stop,
+        btn((auto.choosing ? "" : "acc ") + "ob-ap36", auto.choosing ? "Cancel" : "New autoplay", auto.choosing ? "close" : "plus", function () { auto.choosing = !auto.choosing; draw(true); })]), scroll);
+      scroll.scrollTop = y;
+    }
+    page.addEventListener("keydown", function (e) { if (e.key === "Escape" && auto.choosing) { auto.choosing = false; draw(); page.querySelector(".ob-aptop .acc").focus({ preventScroll: true }); e.stopPropagation(); } });
+    draw();
+    return page;
+  }
+
   // ------------------------------------------------------------------ Triggers
   // The Triggers tab is Onion Watch inside the board (onionwatch/board.py): its own
   // Triggers / Log / Settings tabs, the trigger cards on the left and the one picked in
@@ -2937,14 +3351,14 @@
   // ------------------------------------------------------------------ frame and pages
   function go(page) {
     closeMenu(); closeLive();
-    R.repaint = null;
+    R.repaint = R.autoTick = null;
     S.page = page;
     did("page-" + page);
     if (page === "store") {   // (tabcontrol.py mark_store_new) its "New" pill goes once it's opened
       var nw = R.nav && R.nav.querySelector(".ob-new");
       if (nw) nw.remove();
     }
-    var p = page === "sounds" ? soundsPage() : page === "voice" ? voicePage() : page === "settings" ? settingsPage() : page === "radio" ? radioPage() : page === "apps" ? appsPage() :
+    var p = page === "sounds" ? soundsPage() : page === "voice" ? voicePage() : page === "settings" ? settingsPage() : page === "radio" ? radioPage() : page === "apps" ? appsPage() : page === "autoplay" ? autoplayPage() :
             page === "triggers" ? triggersPage() : page === "store" ? storePage() : page === "pocket" ? pocketPage() : setupPage();
     R.page.replaceWith(p);
     R.page = p;
@@ -2962,12 +3376,12 @@
       if (site.play) site.play("squeak");
     } }, [logoMark(), h("div", null, [h("b", { text: "Onion Board" }), h("small", { text: "by Onion Alien · v" + version })])]);
     R.nav = h("nav", { class: "ob-nav" });
-    [["sounds", "Sounds"], ["radio", "Radio"], ["apps", "Apps"], ["triggers", "Triggers"], ["voice", "Voice"], ["store", "Community"], ["pocket", "Pocket"], ["setup", "Setup"]].forEach(function (n) {
+    [["sounds", "Sounds"], ["radio", "Radio"], ["apps", "Apps"], ["autoplay", "Autoplay"], ["triggers", "Triggers"], ["voice", "Voice"], ["store", "Community"], ["pocket", "Pocket"], ["setup", "Setup"]].forEach(function (n) {
       R.nav.appendChild(h("button", { type: "button", "data-p": n[0], title: n[1], "aria-current": n[0] === "sounds" ? "page" : "false", onclick: function () { go(n[0]); } },
         [icon(n[0] === "pocket" ? "phone" : n[0]), h("span", { class: "t", text: n[1] }), n[0] === "store" ? h("span", { class: "ob-new", text: "New" }) : null]));
     });
     R.live = h("button", { type: "button", class: "ob-live", title: "Others hear your sounds and mic: click to mute both", "aria-label": "Others hear me", onclick: function () { setLive(!S.live); } }, [icon("live"), h("span", { class: "t", text: "On" }), h("span", { class: "ob-odot" }), h("span", { class: "ob-osw" })]);
-    var stopB = h("button", { type: "button", class: "ob-stopall", title: "Stop all sounds", "aria-label": "Stop all sounds", onclick: stopAll }, [h("span", { class: "sq" }), h("span", { class: "t", text: "Stop all" })]);
+    var stopB = h("button", { type: "button", class: "ob-stopall", title: "Stop all sounds", "aria-label": "Stop all sounds", onclick: function () { apStopAll(); stopAll(); if (S.page === "autoplay") go("autoplay"); } }, [h("span", { class: "sq" }), h("span", { class: "t", text: "Stop all" })]);
     R.setBtn = h("button", { type: "button", title: "Settings", "aria-label": "Settings", "aria-pressed": "false", onclick: function () { go(S.page === "settings" ? "sounds" : "settings"); } }, [icon("settings")]);
     var fold = h("button", { type: "button", title: "Fold the sidebar", "aria-label": "Fold the sidebar", onclick: function () {
       S.rail = !S.rail; root.classList.toggle("rail", S.rail);
