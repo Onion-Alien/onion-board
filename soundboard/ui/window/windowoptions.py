@@ -13,6 +13,8 @@ from soundboard.ui.window.windowparts import WindowParts
 log = logging.getLogger("soundboard.ui.window.mainwindow")
 
 QUIET_SAVE_MS = 10_000   # _save_quietly: where you were, saved at most this late
+SAVE_AGAIN_MS = 5_000    # a save that failed is tried again this much later (_on_saved)
+SAVE_TRIES = 3           # ...and shown once this many in a row failed
 # set_option's log line: a slider sends many (debug run only); a proxy can hold a
 # password and bridges are private: only that it changed
 _SLIDERS = frozenset({"sound_vol", "mic_vol", "mon_vol", "obs_vol", "playing_background_opacity"})
@@ -113,16 +115,23 @@ class WindowOptions(WindowParts):
         self._saver.save(then)
 
     def _on_saved(self, ok: bool):
-        """A failure (disk full, antivirus lock) is logged by the writer; here it's
-        shown once so the user knows settings aren't sticking."""
+        """A failure (disk full, another program has the file open) is logged by the
+        writer. It's saved again every SAVE_AGAIN_MS until it works: nothing else would
+        until the next change. Shown once, if SAVE_TRIES in a row failed: a file held for
+        a few seconds sorts itself out."""
         for then, was_ok in self._saver.finished():   # _save_now(then)s now on disk (or not)
             try:
                 then(was_ok)
             except Exception:  # noqa: BLE001 - one mustn't stop the report
                 log.exception("after saving settings")
         if ok:
-            self._save_failed_shown = False
-        elif not self._save_failed_shown:
+            self._save_failed_shown, self._save_fails = False, 0
+            self._save_again.stop()
+            return
+        self._save_fails += 1
+        if not self.cfg.read_only and not self._quitting:
+            self._save_again.start()
+        if (self._save_fails >= SAVE_TRIES or self.cfg.read_only) and not self._save_failed_shown:
             self._save_failed_shown = True
             self.toast(_("Couldn't save your settings, see the log in %APPDATA%\\OnionBoard."),
                        "error")

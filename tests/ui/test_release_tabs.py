@@ -197,6 +197,20 @@ def test_monitor_unloads_only_selected_idle_tab(window, monkeypatch):  # noqa: F
     _wait(lambda: w.tabctl.loaded("radio"), 15)
 
 
+def test_unload_lets_go_of_the_pictures_the_tab_read(window, monkeypatch):  # noqa: F811
+    from soundboard.ui.window.resources import resourcemonitor
+    let_go = []
+    monkeypatch.setattr(resourcemonitor.art, "release", lambda: let_go.append(1))
+    _built(window, "store")
+    window.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    window.resourcectl.show_monitor(window.btn_resources)
+    monitor = window.resourcectl._monitor
+    assert not let_go   # opening the monitor frees nothing by itself
+    monitor._unload("store")
+    assert let_go and not window.tabctl.loaded("store")
+    monitor.close()
+
+
 def test_idle_retry_after_busy_tab_without_navigation(window):  # noqa: F811
     w = window
     _built(w, "store")

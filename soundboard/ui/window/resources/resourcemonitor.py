@@ -478,6 +478,9 @@ class ResourceMonitor(QWidget):
         if self._control.mw.tabctl.drop_idle_tabs(only=key):
             usage.used("resource-tab-unloaded")
             self._last_unload = time.monotonic()
+            art.release()   # the pictures it read, kept for a tab that's gone
+            QPixmapCache.clear()
+            linecache.clearcache()   # (see release_ram)
             self._control._collect.start()
         self._sample()
 

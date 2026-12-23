@@ -82,7 +82,7 @@ from soundboard.features.sounds.imports.importcontrol import ImportControl
 from soundboard.ui.window.updatecontrol import UpdateControl
 from soundboard.ui.window.hearcheck import HearCheck
 from soundboard.ui.window.windowlife import WindowLife, closing, from_task_manager
-from soundboard.ui.window.windowoptions import QUIET_SAVE_MS, WindowOptions
+from soundboard.ui.window.windowoptions import QUIET_SAVE_MS, SAVE_AGAIN_MS, WindowOptions
 from soundboard.ui.window.tabs.windowtabs import WindowTabs
 from soundboard.ui.window.notices.windowtoasts import (TOAST_EXPAND, _TONE_SPAN,  # noqa: F401  (moved)
                                               WindowToasts)
@@ -387,7 +387,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._radio_paused = None   # the station Pause stopped, for Play to turn back on
         self.replay.state_changed.connect(self.hkctl.on_replay_state)
         self.overlay = Overlay(self, self.cfg.overlay)
-        self._save_failed_shown = False
+        self._save_failed_shown, self._save_fails = False, 0
         self.bridge = Bridge()
         self.bridge.loaded.connect(self.soundctl.on_loaded)
         self.bridge.loaded.connect(self.editctl._on_loaded)   # after: the pad is ready
@@ -438,6 +438,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._save_timer.timeout.connect(self._save_now)
         self._quiet_save = QTimer(self, singleShot=True, interval=QUIET_SAVE_MS)
         self._quiet_save.timeout.connect(self._save_now)
+        self._save_again = QTimer(self, singleShot=True, interval=SAVE_AGAIN_MS)
+        self._save_again.timeout.connect(self._save_now)   # after one that failed
         # written on a background thread: a slow disk froze the window for seconds
         self._saver = library.Saver(self.cfg, done=self.config_saved.emit)
         self.config_saved.connect(self._on_saved)
