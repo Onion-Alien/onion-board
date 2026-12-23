@@ -1401,7 +1401,7 @@ class EditControl(Controller):
                     d._say(_("✓ Removed {length} from the file", length=removed), 4000)
                 mw.toast(_("Removed {length} from “{name}”. The old file is in the "
                            "Recycle Bin.", length=html.escape(removed),
-                           name=html.escape(swap.new.name)), "ok")
+                           name=html.escape(now.name)), "ok")
             else:
                 mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",
                            name=html.escape(swap.new.name)), "ok")

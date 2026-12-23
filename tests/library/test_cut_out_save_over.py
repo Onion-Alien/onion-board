@@ -105,8 +105,10 @@ def test_every_cut_put_back_leaves_the_file_alone(song_window, qapp):
 
 
 def test_permanently_deleting_one_cut_keeps_the_other_and_draft_effects(
-        song_window, qapp, modal_answers):
+        song_window, qapp, modal_answers, monkeypatch):
     w = song_window
+    toasts: list[str] = []
+    monkeypatch.setattr(w, "toast", lambda msg, *a, **kw: toasts.append(msg))
     source = Path(w.meta("s0").file)
     d = w.editctl.edit("s0", "trim")
     trim = d.effects.trim
@@ -137,6 +139,7 @@ def test_permanently_deleting_one_cut_keeps_the_other_and_draft_effects(
     assert len(d.effects.trim.wave._cut_tags()) == 1
     assert d.effects.fx()["speed"] == pytest.approx(1.25)
     assert w.meta("s0").fx == {}   # unsaved draft speed was not baked into the file
+    assert any("Removed 0:01.0 from “Song”." in t for t in toasts), toasts
 
 
 def test_shared_file_disables_permanent_cut_delete(song_window, qapp):
