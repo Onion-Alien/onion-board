@@ -406,8 +406,6 @@ class ViewToggle(QFrame):
             if words:
                 b.setProperty("words", True)
                 b.setFixedHeight(26)
-                b.ensurePolished()   # (its padding, for the width its words need)
-                b.setFixedWidth(b.sizeHint().width())
             else:
                 b.setFixedSize(26, 26)
                 icons.set_icon(b, icon, "muted", "on_accent", size=16)
@@ -417,7 +415,21 @@ class ViewToggle(QFrame):
             b.clicked.connect(lambda __=False, k=key: self._pick(k))
             h.addWidget(b)
             self.buttons[key] = b
+        self._fit_words()
         self.set_view(view)
+
+    def _fit_words(self):
+        for b in self.buttons.values():
+            if b.text():
+                b.ensurePolished()   # (its padding, for the width its words need)
+                if b.maximumWidth() != (want := b.sizeHint().width()):
+                    b.setFixedWidth(want)
+
+    def event(self, e):
+        out = super().event(e)
+        if e.type() == QEvent.Type.LayoutRequest and self.buttons:
+            self._fit_words()    # another theme: its font can be wider
+        return out
 
     def view(self) -> str:
         return next((k for k, b in self.buttons.items() if b.isChecked()),
@@ -518,3 +530,18 @@ def reset_button(tip: str, *, hover: bool = True) -> QPushButton:
     else:
         b.setAccessibleName(tip)
     return b
+
+
+def light_reset(btn: QPushButton, on: bool):
+    """A Reset button in the theme's accent while there's something to put back, quiet
+    again once there isn't: the same everywhere, so it's found at a glance."""
+    if bool(btn.property("nudge")) == on:
+        return
+    if btn.property("restIcon") is None:   # the icon's colour while quiet
+        btn.setProperty("restIcon", icons.color_of(btn) or "")
+    btn.setProperty("nudge", on)
+    fill = btn.objectName() != "reset"     # a slim link has no fill: its icon is the accent
+    icons.recolor(btn, ("text_hi" if fill else "accent") if on
+                  else btn.property("restIcon") or None)
+    btn.style().unpolish(btn)
+    btn.style().polish(btn)

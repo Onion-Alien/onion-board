@@ -4,7 +4,7 @@ import pytest
 from conftest import process_events
 from soundboard.control.hotkeys.pads import PadIn
 from soundboard.features.settings import keys as keyspage
-from soundboard.features.sounds.overlays import presetedit
+from soundboard.features.sounds.overlays import presetedit, viewkeys
 from soundboard.ui.kit.controls import hotkeypick
 from tests.control.test_pads import FakePads
 from test_mainwindow import window  # noqa: F401 - the fixture
@@ -40,6 +40,7 @@ def answer(monkeypatch):
                 pass
         monkeypatch.setattr(hotkeypick, "HotkeyDialog", Fake)
         monkeypatch.setattr(keyspage, "HotkeyDialog", Fake)
+        monkeypatch.setattr(viewkeys, "HotkeyDialog", Fake)
     set_to.asked = asked
     return set_to
 
@@ -54,6 +55,24 @@ def test_the_card_sets_shows_and_clears_the_opening_button(window, dlg, answer):
     answer("")
     b.click()
     assert window.cfg.overlay_pad_hotkey == "pad:view+rb"   # cancelled
+
+
+def test_each_view_has_a_row_for_its_button(window, dlg, answer):  # noqa: F811
+    assert dlg.pad_views.isHidden()                     # only the main view so far
+    view = {"id": "v", "name": "Tiles", "key": "f6"}
+    dlg.keys._ov_save({**window.overlay.s.to_dict(), "views": [view]})
+    b = dlg.pad_views.keys["v"]
+    assert not dlg.pad_views.isHidden() and dlg.pad_views.new.isHidden()
+    assert dlg.keys.main_pad[0].text() == "Main view" and b.text() == "Click to set"
+    answer("pad:rt")
+    b.click()
+    v = window.overlay.s.views[0]
+    assert (v.key, v.pad, b.text()) == ("f6", "pad:rt", "RT")
+    assert dlg.ov_views.keys["v"].text() == "F6"
+    assert window.cfg.overlay["views"][0]["pad"] == "pad:rt"
+    dlg.hk_buttons["overlay_pad_hotkey"][0].click()     # given to the main view instead
+    assert window.cfg.overlay_pad_hotkey == "pad:rt" and not window.overlay.s.views[0].pad
+    assert b.text() == "Click to set"
 
 
 def test_play_and_close_swap_and_go_back_to_their_defaults(window, dlg, answer):  # noqa: F811

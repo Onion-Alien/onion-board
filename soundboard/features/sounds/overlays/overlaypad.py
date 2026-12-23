@@ -30,11 +30,14 @@ UNKNOWN = {PLAY: "pad:b2", CLOSE: "pad:b3"}
 WAYS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 
 
-def step(targets: dict[str, QRectF], at: str, way: str) -> str:
+def step(targets: dict[str, QRectF], at: str, way: str, free: bool = False) -> str:
     """The target next to `at` going `way`: the nearest one that way, one in line with it
-    before one that's off to the side. `at` itself at the edge."""
+    before one that's off to the side. `at` itself at the edge. `free`: they were put there
+    by hand, so with nothing left in the row, left and right go to the nearest outside it
+    (else some couldn't be reached)."""
     here, (dx, dy) = targets[at], WAYS[way]
     best, best_cost = at, 0.0
+    beside, beside_cost = at, 0.0
     for name, r in targets.items():
         d = r.center() - here.center()
         ahead = d.x() * dx + d.y() * dy
@@ -42,7 +45,10 @@ def step(targets: dict[str, QRectF], at: str, way: str) -> str:
             continue
         # how far apart they are sideways: 0 while they overlap
         if dx:
-            if r.top() >= here.bottom() or r.bottom() <= here.top():
+            if (gap := max(r.top() - here.bottom(), here.top() - r.bottom())) >= 0:
+                cost = ahead + 3 * gap
+                if free and (beside == at or cost < beside_cost):
+                    beside, beside_cost = name, cost
                 continue   # (left and right stay in the row)
             aside, off = 0.0, abs(d.y())
         else:
@@ -51,13 +57,14 @@ def step(targets: dict[str, QRectF], at: str, way: str) -> str:
         cost = ahead + 3 * aside + off / 10
         if best == at or cost < best_cost:
             best, best_cost = name, cost
-    return best
+    return best if best != at else beside
 
 
 def in_use(host) -> bool:
     """Is a gamepad plugged in (as far as it's been looked), or a button of one set?"""
     cfg, s = host.cfg, host.overlay.s
     return bool(host.hotkeys.pads.count or cfg.overlay_pad_hotkey
+                or any(v.pad or pads.is_pad(v.key) for v in s.views)
                 or (s.pad_play, s.pad_close) != (PLAY, CLOSE)
                 or any(p.get("pads") for p in s.presets)
                 or any(pads.is_pad(m.hotkey or "") for m in cfg.sounds)
@@ -138,11 +145,13 @@ class PadControl:
 
     # ------------------------------------------------------------------ open / close
     def opening(self, by_click: bool):
-        """The overlay is about to open: was that a gamepad's button?"""
+        """The overlay is about to open, or to show another view: was that a gamepad's
+        button?"""
+        self._stop()
         hotkeys = getattr(self.ov.host, "hotkeys", None)
         from_pad = bool(getattr(hotkeys, "from_pad", False))
         self.held = from_pad and not self.ov.toggling
-        self.active = from_pad or (by_click and bool(self._opener()))
+        self.active = from_pad or (by_click and any(map(pads.is_pad, self._openers())))
 
     def closing(self):
         self.active = self.held = False
@@ -153,8 +162,10 @@ class PadControl:
         if self.held and self.ov.is_open:
             self.ov.close()
 
-    def _opener(self) -> str:
-        return self.ov.host.cfg.overlay_pad_hotkey
+    def _openers(self) -> set[str]:
+        """Every view's hotkey and button: they close the overlay again, or switch."""
+        ov = self.ov
+        return {c for v in ov.view_ids() for c in (ov.view_key(v), ov.view_pad(v)) if c}
 
     # ------------------------------------------------------------------ buttons
     @property
@@ -177,8 +188,8 @@ class PadControl:
         for i in range(len(ov.cells())):
             if combo := self.tile_button(i):
                 out[combo] = f"{ov.PREFIX}slot:{i}"
-        for opener in (ov.host.cfg.overlay_hotkey, self._opener()):
-            out.pop(opener, None)   # it closes the overlay again
+        for opener in self._openers():
+            out.pop(opener, None)
         return out
 
     def tile_button(self, tile: int) -> str:
@@ -191,7 +202,7 @@ class PadControl:
 
     def reserved(self, combo: str) -> bool:
         """Does `combo` already do something in the open overlay?"""
-        taken = {self.ov.s.pad_play, self.ov.s.pad_close, self._opener(),
+        taken = {self.ov.s.pad_play, self.ov.s.pad_close, *self._openers(),
                  *(pads.make(w) for w in WAYS)}
         return bool(combo) and combo in taken
 
@@ -228,11 +239,11 @@ class PadControl:
     # ------------------------------------------------------------------ the outline
     def targets(self) -> dict[str, QRectF]:
         """What the outline can be on: the tiles with a sound, the arrows by the preset's
-        name and the buttons along the bottom, where the window paints them."""
+        name and the buttons, the ones the view shows, where the window paints them."""
         w, out = self.ov.window, {}
-        for i, meta in enumerate(self.ov.tiles()):
+        for i, (meta, r) in enumerate(zip(w._tiles(), w._tile_rects())):
             if meta is not None:
-                out[f"slot:{i}"] = w._tile_rect(i)
+                out[f"slot:{i}"] = r
         out.update({k: r for k, r in w._switcher().items() if k != "preset-name"})
         out.update(w._buttons())
         return out
@@ -247,7 +258,8 @@ class PadControl:
     def _move(self):
         at = self.where()
         if at is not None and self._way is not None:
-            self.at = step(self.targets(), at, self._way)
+            self.at = step(self.targets(), at, self._way,
+                           self.ov.look(self.ov.view).layout is not None)
         self._show()
 
     def _show(self):
@@ -265,7 +277,10 @@ class PadControl:
         """The outline, with a dark edge so it stands out over any game."""
         if not self.drives or (at := self.where()) is None:
             return
-        r = self.targets()[at].adjusted(-2.5, -2.5, 2.5, 2.5)
+        # (with no background the tiles reach the window's edge: it stays inside)
+        size = self.ov.window._drawn()
+        r = self.targets()[at].adjusted(-2.5, -2.5, 2.5, 2.5).intersected(
+            QRectF(3, 3, size.width() - 6, size.height() - 6))
         p.setBrush(Qt.BrushStyle.NoBrush)
         radius = 11 if at.startswith("slot:") else 9
         for colour, width in ((QColor(0, 0, 0, 170), 6.0), (QColor(self.ring()), 3.5)):

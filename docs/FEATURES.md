@@ -75,8 +75,12 @@ The full list. The [README](../README.md) has the short version and how to get s
   radio, Reversed. *Preview* plays it to you only; **Save** changes that pad,
   **Save ▾ → Save a copy** keeps the original and adds the edited version as its own
   pad. *Advanced* keeps the waveform on top and shows one section at a time under it
-  (Speed & loudness, Fades, Effects, Equalizer, Splices). Pads with effects show **FX**; *Reset* goes back to the original. The
-  original file is never changed.
+  (Speed & loudness, Fades, Effects, Equalizer, Splices). Splices can be named. Pads with
+  effects show **FX**; *Reset* goes back to the original. The original file is never
+  changed.
+- **History and Lock in Edit sound:** *History* lists every saved change to a sound, and
+  *Restore* takes it back to any of them (Save keeps it). The log stays on your PC, up to
+  50 MB for all sounds together. *Lock* stops anything in the editor changing by accident.
 - **Your mic on or off:** send your voice with the sounds, or sounds only.
 - **Where your sounds go** (Setup → Your mic → *How your sounds get in*, also in
   Settings → Audio): **straight into your mic** (the default: one click and one
@@ -136,7 +140,15 @@ The full list. The [README](../README.md) has the short version and how to get s
     and keyboard. Settings → Overlay: tap to open or hold to show, number row or
     numpad, hide after picking or after a while, which monitor (or the one the mouse
     is on) and where (or next to the mouse, or drag it), its size (up to 300%) and
-    background, and *Preview*. **Overlay builder:** choose a starter grid or
+    background, and *Preview*. **Edit overlay** there (or in the **Overlay** button's menu on
+    the Sounds tab) opens the overlay editor. Under *Layout*, drag the overlay's pieces to
+    move or resize them; they snap level with each other. Add more buttons from the list
+    beside it (random sound, skip, louder, page keys and more), or take pieces off (*Only
+    tiles* leaves just the sounds); a button's key still works without it. Under *Position*,
+    drag it to the spot where it should always open. **Views**, at the top (or *New view*
+    under Hotkeys): more looks for the same sounds, each with its own parts, size, spot and
+    hotkey; pressing another view's key while it's open switches to it.
+    **Overlay builder:** choose a starter grid or
     **Custom** (1 × 1 to 10 × 10). Name it to create your own editable preset.
     It copies as many sounds as fit from the current Sounds category in display order.
     Uncheck **Copy sounds from this category** to start empty. Use **New preset**
@@ -147,13 +159,12 @@ The full list. The [README](../README.md) has the short version and how to get s
     **Appearance** sets size, opacity and colours for the selected preset. Select
     **Follow Sounds** to change the defaults. Use the reset arrows beside the sliders
     or **Default** in a colour menu to inherit those settings again. **Hotkeys** and
-    **Position** apply to every layout. **Open overlay** lets you drag the title to
-    reposition it. **Preview** shows it briefly without taking over the keys.
+    **Position** apply to every preset. **Preview** shows it briefly without taking over the keys.
     The first 9 tiles play with the
     number keys, the rest you click. In a game P, or the arrows by the name at
     the top, switch between them and *Follow Sounds* (the Sounds tab's pads, as before).
     The **Overlay** button on the Sounds tab lets you open the overlay, go straight
-    to the builder or switch presets.
+    to its editor or the builder, or switch presets.
   - **The overlay with a gamepad:** in **⚙ Settings → Overlay → Gamepad**, pick a button
     (or two: hold one, press the other) that opens it. The D-pad or left stick moves an
     outline over the tiles, buttons and preset arrows, A plays, B closes; both can be

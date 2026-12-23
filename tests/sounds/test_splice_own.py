@@ -393,8 +393,8 @@ def test_the_right_click_menu(window, monkeypatch, tmp_path, modal_answers):  # 
     menu = bar._menu
     assert menu is not None
     names = [a.text() for a in menu.actions() if a.text()]
-    assert names == ["Play now", "Edit its effects", "Save as new pad…", "Copy to clipboard",
-                     "Remove splice 1"]
+    assert names == ["Play now", "Edit its effects", "Rename", "Save as new pad…",
+                     "Copy to clipboard", "Remove splice 1"]
     menu.close()
     menu.actions()[0].trigger()                     # Play now: with its own pitch
     assert soundfx.clean(played[-1])["parts"] == [{"pitch": -4.0}]

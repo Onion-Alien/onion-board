@@ -308,6 +308,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.enjoyctl = EnjoyControl(self)   # *Enjoying Onion Board?* (enjoycontrol.py)
         self.themectl = ThemeControl(self)
         self.setctl = SettingsControl(self)
+        self._overlay_editor = None   # its page, while it's open (overlayeditor.py)
         self.tabctl = TabControl(self)
         self.statusctl = StatusControl(self)
         self.micctl = MicControl(self)
