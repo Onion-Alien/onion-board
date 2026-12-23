@@ -2,8 +2,9 @@
 that sets them up and their rows in Settings → Overlay. Offscreen, with test_overlay's fake host."""
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QImage, QMouseEvent
+from PySide6.QtGui import QColor, QImage, QMouseEvent, QRegion
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QWidget
 from shiboken6 import isValid as qt_valid
 
 import uicheck
@@ -488,6 +489,7 @@ def test_new_rename_delete_and_undo(card, window, monkeypatch):  # noqa: F811
 
 def test_size_and_background_are_each_views_own(card, window):  # noqa: F811
     card.tabs.set_view("place")
+    card.refresh()
     card.pick("v")
     card.scale.setValue(150)
     assert window.overlay.scale("v") == 150 and window.overlay.scale() == 100
@@ -750,3 +752,59 @@ def test_a_layout_shows_the_same_whatever_is_hidden_and_any_size(make, qapp):  #
     ov.window.grab()
     ov.window.set_playing({"s0": (0.5, False)})
     ov.window.set_playing({"s0": (0.9, False)})
+
+
+def test_the_position_tabs_scene_is_drawn_once_while_the_overlay_is_dragged(card, window):  # noqa: F811
+    card.tabs.set_view("place")
+    card.refresh()
+    QTest.qWait(200)
+    stage = card.stage
+    stage.grab()
+    kept = stage._scene[1]
+    for x in range(0, 200, 20):
+        stage.drag_to(QPoint(x, 40))
+        stage.grab()
+    assert stage._scene[1] is kept
+    window.themectl.apply_theme("Ocean")   # (the mascots' outfits are the theme's)
+    QTest.qWait(400)
+    stage.grab()
+    assert stage._scene[1] is not kept
+
+
+def test_the_scene_is_stretched_while_the_window_is_resized_then_sharp(card, window):  # noqa: F811
+    card.tabs.set_view("place")
+    card.refresh()
+    QTest.qWait(200)
+    stage = card.stage
+    stage.grab()
+    kept, was = stage._scene[1], stage.screen_at.size()
+    window.resize(window.width() - 60, window.height() - 60)
+    stage.grab()
+    assert stage.screen_at.size() != was and stage._scene[1] is kept
+    QTest.qWait(200)
+    stage.grab()
+    assert stage._scene[0][0] == stage.screen_at.size() and stage._scene[1] is not kept
+
+
+@pytest.mark.parametrize("hidden", [[], ["background"]])
+def test_the_preview_is_less_see_through_under_the_mouse(card, window, hidden):  # noqa: F811
+    window.overlay.apply({"opacity": 40, "hidden": hidden})
+    card.tabs.set_view("place")
+    card.refresh()
+    QTest.qWait(50)
+    face = card.stage.face
+
+    def picture():
+        im = QImage(face.size(), QImage.Format.Format_ARGB32_Premultiplied)
+        im.fill(Qt.GlobalColor.transparent)
+        face.render(im, QPoint(), QRegion(), QWidget.RenderFlag(0))
+        return im
+
+    def see():   # the background between the tiles and the edge
+        return picture().pixelColor(4, face.height() // 2).alpha()
+    before, plain = picture(), see()
+    face._fade_to(1.0)
+    assert (see() > plain + 80) != bool(hidden)
+    face._fade_to(0.0)
+    assert see() == plain and picture() == before
+    assert window.overlay.opacity("") == 40   # only the picture: nothing is changed

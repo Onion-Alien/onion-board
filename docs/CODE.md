@@ -442,6 +442,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/overlays/overlaylayout.py` | a layout made by hand: where each piece goes, the buttons that can be added, and the lines pieces snap to |
 | `soundboard/features/sounds/overlays/overlaycanvas.py` | the editor's Layout tab: the overlay up close, to move and resize its pieces |
 | `soundboard/features/sounds/overlays/overlaypieces.py` | the list beside it: every piece, to add or take off |
+| `soundboard/features/sounds/overlays/overlaycamp.py` | the picture behind it on the Position tab: Bun, Hoot and the Onion Alien camping at night |
 | `soundboard/features/sounds/overlays/overlaystage.py` | the editor's Position tab: the overlay on a picture of your monitor, to drag to its spot |
 | `soundboard/features/sounds/overlays/overlayeditor.py` | the overlay editor, a page over the whole window: its Layout, Sounds and Position tabs, and the views with their hotkeys |
 | `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view* |

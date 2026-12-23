@@ -5,20 +5,24 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import (QColor, QGuiApplication, QLinearGradient, QPainter, QPainterPath,
-                           QPen, QPixmap, QRadialGradient)
+from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer,
+                            QVariantAnimation, Signal)
+from PySide6.QtGui import QColor, QGuiApplication, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from soundboard.i18n import _
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.toast import animations_on
+from soundboard.features.sounds.overlays.overlaycamp import draw_camp
 from soundboard.features.sounds.overlays.overlayface import OverlayFace
+from soundboard.features.sounds.overlays.overlaylook import look
 from soundboard.features.sounds.overlays.overlaysettings import find_screen
 
 log = logging.getLogger(__name__)
 
 STEP, BIG_STEP = 10, 50   # an arrow key moves the overlay this far on the monitor (+ Shift)
 SNAP = 7             # how near (px in the picture) it's pulled onto a line
+SOLID, FADE_MS = 0.85, 180   # under the mouse: this much of what shows through is gone
 
 
 class StageFace(OverlayFace):
@@ -29,6 +33,11 @@ class StageFace(OverlayFace):
         self.stage = stage
         self.zoom = 1.0
         self._grab: QPoint | None = None
+        self._solid = 0.0              # 0..1: how far it has faded in under the mouse
+        self._fade = QVariantAnimation(self)
+        self._fade.setDuration(FADE_MS)
+        self._fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._fade.valueChanged.connect(self._set_solid)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self.setAccessibleName(_("Overlay"))
@@ -36,6 +45,43 @@ class StageFace(OverlayFace):
 
     def _k(self) -> float:
         return super()._k() * self.zoom
+
+    # ---- its background is less see-through while the mouse is on it
+    def enterEvent(self, e):  # noqa: N802 - Qt
+        super().enterEvent(e)
+        self._fade_to(1.0)
+
+    def leaveEvent(self, e):  # noqa: N802 - Qt
+        super().leaveEvent(e)
+        self._fade_to(0.0)
+
+    def _fade_to(self, to: float):
+        self._fade.stop()
+        if not animations_on():
+            self._set_solid(to)
+            return
+        self._fade.setStartValue(self._solid)
+        self._fade.setEndValue(to)
+        self._fade.start()
+
+    def _set_solid(self, k):
+        self._solid = float(k)
+        self.update()
+
+    def _paint_solid(self):
+        """More of the background, under the overlay's own (its kept layers stay as they are)."""
+        if not self._solid or not self._on("background"):
+            return
+        k = self._k()
+        colour = QColor(look(self.ov)["panel"])
+        colour.setAlphaF(SOLID * self._solid)   # (shows through: what both let through)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.scale(k, k)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(colour)
+        p.drawRoundedRect(QRectF(0.5, 0.5, self.width() / k - 1, self.height() / k - 1), 14, 14)
+        p.end()
 
     # ---- dragged (or moved with the arrow keys) to where it should open
     def mousePressEvent(self, e):  # noqa: N802 - Qt
@@ -64,6 +110,7 @@ class StageFace(OverlayFace):
         self.stage.nudge(way[0] * step, way[1] * step)
 
     def paintEvent(self, e):  # noqa: N802 - Qt
+        self._paint_solid()
         super().paintEvent(e)
         if self.hasFocus() or self._grab is not None:
             p = QPainter(self)
@@ -84,6 +131,9 @@ class Stage(QWidget):
         self.ov = ov
         self.screen_at = QRect()       # the monitor on the stage
         self._scene: tuple | None = None   # (what it was drawn for, the pixmap)
+        self._last = QSize()           # the size last painted
+        self._sharp = QTimer(self, singleShot=True, interval=120)   # (see `_picture`)
+        self._sharp.timeout.connect(self.update)
         self._lines: list[tuple[bool, int, str]] = []   # (upright, where, its place's name)
         self.face = StageFace(self)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -190,8 +240,8 @@ class Stage(QWidget):
 
     # ------------------------------------------------------------------ paint
     def _draw_scene(self, size: QSize) -> QPixmap:
-        """A stand-in game behind the overlay, in the theme's colours, to judge how well it
-        reads, how see-through it is and what it would cover."""
+        """A stand-in game behind the overlay (overlaycamp.py), to judge how well it reads,
+        how see-through it is and what it would cover."""
         dpr, T = self.devicePixelRatioF(), theme.T
         pm = QPixmap(round(size.width() * dpr), round(size.height() * dpr))
         pm.setDevicePixelRatio(dpr)
@@ -202,43 +252,7 @@ class Stage(QWidget):
         clip = QPainterPath()
         clip.addRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), 10, 10)
         p.setClipPath(clip)
-        tint = theme.mix(T["accent"], "#5a6b8c", 0.55)   # (a loud accent stays a quiet sky)
-        night, dusk = theme.mix(tint, "#000000", 0.8), theme.mix(tint, "#ffffff", 0.35)
-        sky = QLinearGradient(0, 0, 0, h * 0.75)
-        sky.setColorAt(0, QColor(night))
-        sky.setColorAt(0.55, QColor(theme.mix(night, dusk, 0.38)))
-        sky.setColorAt(1, QColor(theme.mix(night, dusk, 0.8)))
-        p.fillRect(QRectF(0, 0, w, h), sky)
-        p.setPen(Qt.PenStyle.NoPen)
-        sun = QPointF(w * 0.71, h * 0.47)
-        glow = QRadialGradient(sun, h * 0.62)
-        for at, alpha in ((0, 190), (0.12, 105), (1, 0)):
-            c = QColor(theme.mix(tint, "#ffffff", 0.75))
-            c.setAlpha(alpha)
-            glow.setColorAt(at, c)
-        p.setBrush(glow)
-        p.drawEllipse(sun, h * 0.62, h * 0.62)
-        p.setBrush(QColor(theme.mix(tint, "#ffffff", 0.85)))
-        p.drawEllipse(sun, h * 0.045, h * 0.045)
-        for i in range(26):   # stars, always the same ones
-            p.setBrush(QColor(255, 255, 255, 40 + i * 37 % 90))
-            p.drawEllipse(QPointF(w * (i * 0.381 % 1), h * 0.36 * (i * 0.617 % 1)), 0.8, 0.8)
-        # hills, the far ones in the haze
-        ridges = ((0.62, (0.60, 0.50, 0.57, 0.46, 0.56, 0.52, 0.58, 0.49)),
-                  (0.32, (0.68, 0.72, 0.60, 0.70, 0.66, 0.73, 0.62, 0.69)),
-                  (0.08, (0.80, 0.76, 0.84, 0.79, 0.87, 0.80, 0.76, 0.82)))
-        for haze, tops in ridges:
-            step, hill = w / (len(tops) - 1), QPainterPath(QPointF(0, h))
-            hill.lineTo(0, h * tops[0])
-            for i, (a, b) in enumerate(zip(tops, tops[1:])):
-                hill.cubicTo(QPointF((i + 0.5) * step, h * a), QPointF((i + 0.5) * step, h * b),
-                             QPointF((i + 1) * step, h * b))
-            hill.lineTo(w, h)
-            shade = QLinearGradient(0, h * min(tops), 0, h)
-            shade.setColorAt(0, QColor(theme.mix(night, dusk, haze)))
-            shade.setColorAt(1, QColor(theme.mix(night, dusk, haze * 0.5)))
-            p.setBrush(shade)
-            p.drawPath(hill)
+        draw_camp(p, w, h)
         self._draw_hud(p, w, h)
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(QPen(QColor(T["border"]), 1))
@@ -257,7 +271,7 @@ class Stage(QWidget):
         p.drawLine(QPointF(w - 14 * u, 11.5 * u), QPointF(w - 14 * u, 16.5 * u))
         p.drawLine(QPointF(w - 16.5 * u, 14 * u), QPointF(w - 11.5 * u, 14 * u))
         for i in range(6):
-            p.drawRoundedRect(QRectF(w / 2 + (i - 3) * 8 * u + 0.6 * u, h - 11 * u, 6.8 * u,
+            p.drawRoundedRect(QRectF(w / 2 + (i - 3) * 8 * u + 0.6 * u, h - 9.5 * u, 6.8 * u,
                                      6.8 * u), u, u)
         for i, full in enumerate((0.8, 0.55)):
             bar = QRectF(5 * u, h - (12 - i * 4) * u, 34 * u, 2.4 * u)
@@ -267,13 +281,30 @@ class Stage(QWidget):
             p.drawLine(QPointF(w / 2 + dx * 1.2 * u, h / 2 + dy * 1.2 * u),
                        QPointF(w / 2 + dx * 3 * u, h / 2 + dy * 3 * u))
 
-    def paintEvent(self, e):  # noqa: N802 - Qt
+    def _picture(self) -> QPixmap:
+        """The scene, kept. While the window's edge is dragged the last one is stretched a
+        little, and drawn again once it stops: it's too much to draw at every step."""
         size = self.screen_at.size()
-        key = (size, self.devicePixelRatioF(), theme.T["accent"], theme.T["border"])
+        key = (size, self.devicePixelRatioF(), theme.current_name, theme.T["accent"],
+               theme.T["accent2"], theme.T["border"])
+        if self._scene is not None and self._scene[0] != key:
+            (was, *rest), wide = self._scene[0], size.width()
+            if (rest == list(key[1:]) and abs(wide - was.width()) < wide / 5
+                    and abs(was.height() * wide / was.width() - size.height()) < 3
+                    and (self._sharp.isActive() or self._last != size)):
+                if self._last != size:
+                    self._sharp.start()
+                self._last = size
+                return self._scene[1]
         if self._scene is None or self._scene[0] != key:
             self._scene = key, self._draw_scene(size)
+        self._last = size
+        return self._scene[1]
+
+    def paintEvent(self, e):  # noqa: N802 - Qt
         p = QPainter(self)
-        p.drawPixmap(self.screen_at.topLeft(), self._scene[1])
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.drawPixmap(self.screen_at, self._picture())
         for upright, at, __ in self._lines:
             r = self.screen_at
             line = ((at, r.top(), at, r.bottom()) if upright else (r.left(), at, r.right(), at))
