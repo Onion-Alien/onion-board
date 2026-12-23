@@ -17,7 +17,7 @@ from soundboard.features.sounds.overlays import overlay as ovl
 from soundboard.ui.kit.controls.hotkeypick import (
     HOTKEY_ACTIONS, HOTKEY_GROUP_ICONS, HOTKEY_GROUPS,
                                           HotkeyDialog, pretty_key)
-from soundboard.features.settings import Page
+from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.wheelguard import no_wheel
 
@@ -192,7 +192,7 @@ class KeysPage(Page):
                           "click. Esc, this button or the hotkey closes it"))
         icons.set_icon(test, "gamepad", size=16)
         test.clicked.connect(lambda: self.mw.overlay.open_by_click())
-        card, cv = self._card(_("Position"), icon="apps", end=(test,))
+        card, cv = self._card(_("Position"), icon="apps")
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.addWidget(QLabel(_("Monitor")), 0, 0)
@@ -215,6 +215,9 @@ class KeysPage(Page):
         drag.setWordWrap(True)
         drag.setObjectName("hint")
         cv.addWidget(drag)
+        row = _button_row()
+        row.addWidget(test)
+        cv.addLayout(row)
         w.pair(v, keys_card, card)
 
         note = QLabel(_("Use borderless or windowed mode to see the overlay in games."))
