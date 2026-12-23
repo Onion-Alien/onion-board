@@ -6268,5 +6268,12 @@
   "Audio enhancements are off": "音频增强已关闭",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows 已关闭这个麦克风的音频增强，Onion Board 无法在它上面运行。请打开 Windows 声音设置，选择这个麦克风，重新打开音频增强（设备默认效果），然后再试一次。如果它总是被关闭，请改用虚拟音频线。",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows 关闭了这个麦克风的<b>音频增强</b>，没有它 Onion Board 无法运行。点 <b>修复</b> 把它重新打开，让你的音效回到麦克风里。",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>这个麦克风完全没有声音。</span>它是静音了还是关着？如果都不是，换一个麦克风。"
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>这个麦克风完全没有声音。</span>它是静音了还是关着？如果都不是，换一个麦克风。",
+  "App size": "应用大小",
+  "Full size": "全尺寸",
+  "Performance": "性能",
+  "Mini size": "迷你尺寸",
+  "Normal size": "标准尺寸",
+  "Phone size": "手机尺寸",
+  "Small size": "小尺寸"
 }

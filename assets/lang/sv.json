@@ -6386,5 +6386,12 @@
   "Audio enhancements are off": "Ljudförbättringar är avstängda",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows har ljudförbättringar avstängda för den här mikrofonen, så Onion Board kan inte köras på den. Öppna Windows ljudinställningar, välj den här mikrofonen, slå på Ljudförbättringar igen (Enhetens standardeffekter) och försök igen. Om de fortsätter att stängas av, använd den virtuella kabeln i stället.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows stängde av <b>Ljudförbättringar</b> för den här mikrofonen, och Onion Board kan inte köras utan dem. Klicka på <b>Reparera</b> för att slå på dem igen och få tillbaka dina ljud i mikrofonen.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Det kommer inget ljud alls från den här mikrofonen.</span> Är den tystad eller avstängd? Om inte, välj en annan mikrofon."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Det kommer inget ljud alls från den här mikrofonen.</span> Är den tystad eller avstängd? Om inte, välj en annan mikrofon.",
+  "App size": "Appens storlek",
+  "Full size": "Full storlek",
+  "Performance": "Prestanda",
+  "Mini size": "Ministorlek",
+  "Normal size": "Normal storlek",
+  "Phone size": "Mobilstorlek",
+  "Small size": "Liten storlek"
 }

@@ -6386,5 +6386,12 @@
   "Audio enhancements are off": "Οι βελτιώσεις ήχου είναι κλειστές",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Τα Windows έχουν κλείσει τις βελτιώσεις ήχου για αυτό το μικρόφωνο, οπότε το Onion Board δεν μπορεί να τρέξει σε αυτό. Άνοιξε τις ρυθμίσεις ήχου των Windows, διάλεξε αυτό το μικρόφωνο, άνοιξε ξανά τις Βελτιώσεις ήχου (Προεπιλεγμένα εφέ συσκευής) και ξαναδοκίμασε. Αν ξανακλείνουν, χρησιμοποίησε το εικονικό καλώδιο.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Τα Windows έκλεισαν τις <b>Βελτιώσεις ήχου</b> για αυτό το μικρόφωνο και το Onion Board δεν μπορεί να τρέξει χωρίς αυτές. Πάτα <b>Επιδιόρθωση</b> για να τις ξανανοίξεις και να γυρίσουν οι ήχοι σου στο μικρόφωνο.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Δεν έρχεται κανένας ήχος από αυτό το μικρόφωνο.</span> Είναι σε σίγαση ή κλειστό; Αν όχι, διάλεξε άλλο μικρόφωνο."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Δεν έρχεται κανένας ήχος από αυτό το μικρόφωνο.</span> Είναι σε σίγαση ή κλειστό; Αν όχι, διάλεξε άλλο μικρόφωνο.",
+  "App size": "Μέγεθος εφαρμογής",
+  "Full size": "Πλήρες μέγεθος",
+  "Performance": "Απόδοση",
+  "Mini size": "Μίνι μέγεθος",
+  "Normal size": "Κανονικό μέγεθος",
+  "Phone size": "Μέγεθος κινητού",
+  "Small size": "Μικρό μέγεθος"
 }

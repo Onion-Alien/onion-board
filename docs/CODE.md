@@ -559,7 +559,7 @@ problem reports can identify each source file without including its parent path.
 
 | file | what it does |
 |---|---|
-| `soundboard/ui/window/aboutcontrol.py` | the main window's About menu (`MainWindow.aboutctl`): the version, Join the Discord, Send feedback, the website |
+| `soundboard/ui/window/aboutcontrol.py` | the main window's About menu (`MainWindow.aboutctl`), in groups: Community, Performance, Window (App size, Turn into Bun) |
 | `soundboard/ui/window/buncontrol.py` | Bun mode in the main window (`MainWindow.bunctl`): the window goes and the floating Bun takes its place, Back / Open the full board, Bun saying the toasts, starting as Bun |
 | `soundboard/ui/window/controller.py` | the base of the main window's feature controllers: a QObject the window owns, so timers and signals aimed at a controller stop with the window |
 | `soundboard/ui/window/dropveil.py` | the veil over the window while files are dragged in: "Drop to add 4 files" |
@@ -594,6 +594,7 @@ problem reports can identify each source file without including its parent path.
 | file | what it does |
 |---|---|
 | `soundboard/ui/window/appearance/fitcontrol.py` | the main window fitting its size (`MainWindow.fitctl`): what gives way as it gets smaller (the rail, the mixer, the category bar, the Setup page's columns, the toolbar), the mini player, laying it all out again |
+| `soundboard/ui/window/appearance/windowsizes.py` | *App size* in Bun's menu: the window's ready-made sizes (Full, Normal, Small, Mini, Phone), its top left corner staying put |
 | `soundboard/ui/window/appearance/languagecontrol.py` | the main window's language (`MainWindow.langctl`): offering Windows' language once, turning it down, switching |
 | `soundboard/ui/window/appearance/livesize.py` | the window's edge being dragged (Windows' WM_ENTERSIZEMOVE / WM_EXITSIZEMOVE, WM_SIZING): a still picture of the window while the edge moves, a new size at most every 16 ms, laid out once when the edge rests or is let go (letting go measures it all fresh) |
 | `soundboard/ui/window/appearance/themecontrol.py` | the main window's look (`MainWindow.themectl`): applying a theme, the Live colour, the background texture, the live tab's tint, the onion logo |

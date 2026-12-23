@@ -6504,5 +6504,12 @@
   "Audio enhancements are off": "Îmbunătățirile audio sunt oprite",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows are îmbunătățirile audio oprite pentru acest microfon, așa că Onion Board nu poate rula pe el. Deschide setările de sunet Windows, alege acest microfon, pornește din nou Îmbunătățirile audio (Efectele implicite ale dispozitivului), apoi încearcă din nou. Dacă se opresc mereu, folosește cablul virtual.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows a oprit <b>Îmbunătățirile audio</b> pentru acest microfon, iar Onion Board nu poate rula fără ele. Apasă <b>Repară</b> ca să le pornești din nou și să îți aduci sunetele înapoi în microfon.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Nu vine niciun sunet de la acest microfon.</span> Este pe mut sau oprit? Dacă nu, alege alt microfon."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Nu vine niciun sunet de la acest microfon.</span> Este pe mut sau oprit? Dacă nu, alege alt microfon.",
+  "App size": "Dimensiunea aplicației",
+  "Full size": "Dimensiune completă",
+  "Performance": "Performanță",
+  "Mini size": "Dimensiune mini",
+  "Normal size": "Dimensiune normală",
+  "Phone size": "Dimensiune de telefon",
+  "Small size": "Dimensiune mică"
 }

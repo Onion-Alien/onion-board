@@ -6504,5 +6504,12 @@
   "Audio enhancements are off": "Vylepšení zvuku jsou vypnutá",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows má pro tento mikrofon vypnutá vylepšení zvuku, takže na něm Onion Board nemůže běžet. Otevři nastavení zvuku Windows, vyber tento mikrofon, znovu zapni Vylepšení zvuku (Výchozí efekty zařízení) a zkus to znovu. Pokud se pořád vypínají, použij místo toho virtuální kabel.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows vypnul <b>Vylepšení zvuku</b> pro tento mikrofon a Onion Board bez nich nemůže běžet. Klikni na <b>Opravit</b>, tím je znovu zapneš a tvoje zvuky budou zpátky v mikrofonu.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Z tohoto mikrofonu nejde vůbec žádný zvuk.</span> Není ztlumený nebo vypnutý? Pokud ne, vyber jiný mikrofon."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Z tohoto mikrofonu nejde vůbec žádný zvuk.</span> Není ztlumený nebo vypnutý? Pokud ne, vyber jiný mikrofon.",
+  "App size": "Velikost aplikace",
+  "Full size": "Plná velikost",
+  "Performance": "Výkon",
+  "Mini size": "Mini velikost",
+  "Normal size": "Normální velikost",
+  "Phone size": "Velikost telefonu",
+  "Small size": "Malá velikost"
 }

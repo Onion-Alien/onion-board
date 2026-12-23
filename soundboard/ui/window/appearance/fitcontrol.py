@@ -675,6 +675,8 @@ class FitControl(Controller):
         """The mini player's Full board button: the window grows, on its screen, to the
         board's size (Bun's "Open the full board" size, or what the board needs)."""
         mw = self.mw
+        sizes = mw.aboutctl.sizes
+        at = sizes.point()
         if mw.isMaximized() or mw.isFullScreen():
             mw.showNormal()
         from soundboard.ui.kit.layout import fit
@@ -689,6 +691,7 @@ class FitControl(Controller):
         x = min(max(g.x(), room.left()), room.right() - mw.frameGeometry().width())
         y = min(max(g.y(), room.top()), room.bottom() - mw.frameGeometry().height())
         mw.move(max(x, room.left()), max(y, room.top()))
+        sizes.keep_point(at)
         self._refit()
 
     def is_mini(self) -> bool:
