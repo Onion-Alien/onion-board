@@ -1032,6 +1032,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 
 | file | what it does |
 |---|---|
+| `soundboard/win/filelock.py` | which programs have a file open (Windows' Restart Manager), for the log when `config.json` can't be replaced |
 | `soundboard/win/shellicon.py` | the app icon in the theme's colours outside its windows: writes `%APPDATA%\OnionBoard\icons\onionboard-<hash>.ico`, puts it on the main window's relaunch properties (taskbar right-click menu, a pin) and on this copy's own *Onion Board* Desktop / Start menu / taskbar-pin shortcuts |
 | `soundboard/win/thumbbar.py` | the buttons in the taskbar's hover preview of the main window (play last, pause, stop all, random, Live / Muted), through `ITaskbarList3`; the window's `nativeEvent` hands it the clicks |
 | `soundboard/win/screenkeep.py` | keeps Qt's screens while Windows lists no monitor (Qt would drop them all, and the next window made would end the app): holds back the messages that make Qt count the monitors, and answers Qt's own count (its plugin's `EnumDisplayMonitors`) with Windows' "WinDisc" stand-in when there are none; `status()`: its counts for crash reports (on or not, spells held, spells stood in for, monitors listed, seconds since the last display change) |

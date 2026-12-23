@@ -327,6 +327,8 @@ class WindowParts(_Window):
         _saver: library.Saver
         _save_timer: QTimer
         _quiet_save: QTimer
+        _save_again: QTimer
+        _save_fails: int
         _shut_down: bool
         _pill_long: str
         _pill_good: bool

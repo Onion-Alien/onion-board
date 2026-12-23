@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from soundboard.sounds import paths
 from soundboard.sounds.storage import edithistory
+from soundboard.win import filelock
 
 if TYPE_CHECKING:
     from soundboard.sounds.config import Config
@@ -163,7 +164,10 @@ def _write(snap: tuple[int, dict, str]) -> bool:
                     except OSError:   # a backup locked for a moment mustn't block the save
                         log.warning("couldn't rotate the config backups", exc_info=True)
                 _replace(tmp, paths.CONFIG_PATH, CONFIG_LOCK_WAIT_S)
-            except BaseException:
+            except BaseException as e:
+                if isinstance(e, PermissionError):   # (asked now, while it's still open)
+                    log.warning("config.json is in use by: %s",
+                                ", ".join(filelock.holders(paths.CONFIG_PATH)) or "unknown")
                 _unlink_quiet(tmp)
                 raise
             _written_seq = seq
