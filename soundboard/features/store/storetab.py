@@ -51,6 +51,9 @@ log = logging.getLogger(__name__)
 PREVIEW = "__store_preview"   # the store's "hear it first" voice (headphones only)
 SEARCH_WAIT_MS = 400          # typing pauses this long before the store is searched
 LINK_TICK_MS = 250            # how often the cards look at what the player is doing
+CHIP_W, CHIP_MIN = 44, 28     # a filter chip with only its icon: usual, narrowest
+CHIP_GAP = 6                  # between those at their narrowest
+QWIDGETSIZE_MAX = 16777215    # (Qt's "no maximum")
 SORT_SPARE = 12               # the order box's room past its longest word (fonts differ by PC)
 KEEP_S = 300                  # a list (and the categories) shown again this long without asking
 # a list's cards are made a few at a time, the window answering between them: 50 at once held
@@ -280,15 +283,11 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         yield
         self.filters = QWidget()
         self.filters.setMinimumWidth(1)
-        rows = QVBoxLayout(self.filters)
-        rows.setContentsMargins(0, 0, 0, 0)
-        rows.setSpacing(8)
-        filters = self._filter_row = QHBoxLayout()
-        self._under_row = QHBoxLayout()   # the order, in a narrow tab (_fit_sources)
-        self._under_row.addStretch()
-        for row in (filters, self._under_row):
-            row.setSpacing(8)
-            rows.addLayout(row)
+        # (one row at every width: with the order under the chips, Voices and the other
+        # sites hid one of the two and its room stayed as an empty band)
+        filters = self._filter_row = QHBoxLayout(self.filters)
+        filters.setContentsMargins(0, 0, 0, 0)
+        filters.setSpacing(8)
         self.sources: dict[str, QPushButton] = {}
         for key, label, icon in (("", _("All sounds"), storelook.ALL_ICON),
                                  ("members", _("Community uploads"), "upload"),
@@ -606,38 +605,43 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         view.setMinimumWidth(view.sizeHintForColumn(0) + 40 + SORT_SPARE)
 
     def _fit_sources(self):
+        """The chips and the order on one row: the names go one by one as the tab gets
+        narrower (their tooltips say them), then the chips left with only an icon shrink."""
         self._fit_sort()
-        room = self.width() - 28
-        space = self.sort_pick.sizeHint().width() + 8 * (len(self.sources) + 1)
+        room = self.width() - 30   # (the banner's side margins and border)
+        order = max(self.sort_pick.minimumWidth(), self.sort_pick.sizeHint().width())
+        chips = self.sources
+        rest = order
         if self._one_row:   # (the category is on this row too)
-            space += self.cat_pick.sizeHint().width() + 8
-        for button in self.sources.values():
+            rest += self.cat_pick.sizeHint().width() + 8
+        for button in chips.values():
             button.setText(button.toolTip())
         # another site has no categories: the box goes, but beside the search it's only
         # greyed out (the search would grow and shrink on every click)
         self.cat_pick.setVisible(not self._one_row or not self._site())
-        # the sites keep their names: no room for those beside the order, it goes under them
-        words = [self.sources[k] for k in ("links", "members")]
-        for button in words:
-            button.setText("")
-        under = not self._one_row and self._chips_w() + space > room
-        for button in words:
-            button.setText(button.toolTip())
-        row = self._under_row if under else self._filter_row
-        if row.indexOf(self.sort_pick) < 0:
-            for box in (self.sort_pick, self.country_pick):
-                (self._filter_row if under else self._under_row).removeWidget(box)
-                row.addWidget(box)
-        if under:
-            space = 8 * len(self.sources)
+        wide = {key: button.sizeHint().width() for key, button in chips.items()}
+        bare: list[str] = []   # the chips with only their icon
         for key in ("links", "members", "", *sites.NAMES):
-            if self._chips_w() + space <= room:
+            if sum(wide.values()) + 8 * len(chips) + rest <= room:
                 break
-            self.sources[key].setText("")
+            chips[key].setText("")
+            wide[key] = CHIP_W
+            bare.append(key)
+        gap = 8
+        if sum(wide.values()) + 8 * len(chips) + rest > room:   # (every name is off)
+            gap = CHIP_GAP
+            each = (room - rest) // len(chips) - gap
+            wide = dict.fromkeys(chips, max(CHIP_MIN, min(CHIP_W, each)))
+        self._filter_row.setSpacing(gap)
+        for key, button in chips.items():
+            button.setMinimumWidth(wide[key] if key in bare else 0)
+            button.setMaximumWidth(wide[key] if key in bare else QWIDGETSIZE_MAX)
+        # a language with a long order in the smallest window: it ends in "…"
+        left = room - sum(wide.values()) - gap * len(chips) - (rest - order)
+        if left < order:
+            self.sort_pick.setMinimumWidth(left)
+            self.country_pick.setFixedWidth(left)
         self.history.setText(self.history.toolTip() if self.width() >= 720 else "")
-
-    def _chips_w(self) -> int:
-        return sum(b.sizeHint().width() for b in self.sources.values())
 
     def _show_history(self):
         if not net.allowed(store.FEATURE):
