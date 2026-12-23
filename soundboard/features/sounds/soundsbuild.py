@@ -56,7 +56,7 @@ from soundboard.ui.kit.widgets import (
     fit_placeholder,
 )
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.controls.seek import PLAYER_MAX_W, TIME_WIDEST
+from soundboard.ui.kit.controls.seek import TIME_WIDEST
 from soundboard.ui.kit.panels.panellabels import steady_number
 
 if TYPE_CHECKING:
@@ -508,7 +508,6 @@ class SoundsPageBuild:
         th.addWidget(mw.btn_st)
         th.addWidget(mw.btn_skip)
         mw._name_seek = NameAndSeek(mw.np_name, mw.seek, 190)
-        mw._name_seek.setMaximumWidth(PLAYER_MAX_W)
         th.addWidget(mw._name_seek, 1)
         th.addWidget(mw.np_time)
         # only for a pad made from a video (soundboard.sounds.boards.videos): shows it in step
@@ -573,7 +572,6 @@ class SoundsPageBuild:
         mw.btn_overlap.toggled.connect(mw.playctl.set_overlap)
         pair.addWidget(mw.btn_overlap)
         th.addLayout(pair)
-        th.addStretch(0)   # a wide window's spare room, once the seek slider is at its most
         sep = vsep()
         th.addWidget(sep)
         # what it changes said where it shows: people took it for their headphones' volume

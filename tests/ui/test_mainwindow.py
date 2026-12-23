@@ -1588,8 +1588,8 @@ test_the_search_box_never_grows_as_the_window_narrows.lazy_tabs = True  # type: 
 
 def test_full_screen_caps_the_search_box_not_the_drop_box(window, qapp):
     """At 1920x1080 the search box stops at SEARCH_MAX_W (the library tools stay at
-    the right); the drop box still follows the window (the player's bars have a cap of
-    their own: test_slider_width.py)."""
+    the right); the drop box still follows the window (so do the player's bars:
+    test_slider_width.py)."""
     from PySide6.QtTest import QTest
     window.show()
     window.tabs.setCurrentIndex(0)
