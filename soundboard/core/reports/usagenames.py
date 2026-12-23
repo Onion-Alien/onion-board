@@ -126,6 +126,14 @@ VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad
 AUTOPLAY_PRESETS = ("silence", "all", "times", "event", "scratch")
 AUTOPLAY_WHEN = ("random", "same", "times", "nonstop", "event")
 AUTOPLAY_EVENTS = ("game", "mic", "talk", "play")
+# the overlay's added buttons (features/sounds/overlays/overlaylayout.py EXTRAS, without "do:")
+OVERLAY_BUTTONS = ("random", "last", "skip", "louder", "quieter", "prevpage", "nextpage",
+                   "prevcat", "nextcat", "clean", "randomvoice", "saybox", "sayclip", "replay",
+                   "shut")
+# App size in Bun's menu (ui/window/appearance/windowsizes.py names())
+WINDOW_SIZES = ("full", "normal", "small", "mini", "phone")
+# the Community tab's other sites (online/services/sites.py NAMES)
+STORE_SITES = ("myinstants", "freesound", "soundbible")
 # Voice trainer failure kinds (features/voice/ai/trainvoicesection.py)
 VOICE_TRAIN_FAILS = ("memory", "gpu", "trainer", "numbers", "start", "export", "other")
 # Voice model import kinds (speech/ai/aivoiceimport.py Found.kind)
@@ -516,7 +524,42 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # Recently deleted: opened, items restored, items deleted for good
             "deleted-opened", "deleted-restored", "deleted-purged",
             # Pop-out video window opened; Community My submissions opened
-            "video-window-opened", "store-submissions-opened")
+            "video-window-opened", "store-submissions-opened",
+            # The overlay's editor: opened, the layout changed (once a run), a view added or
+            # deleted; a preset made, copied, deleted or given a whole category; opened by a
+            # gamepad; an added button used (OVERLAY_BUTTONS). Set up (features_now): presets,
+            # more views, a layout of its own, hold to show, a hotkey on a gamepad
+            "overlay-editor-opened", "overlay-laid-out", "overlay-view-added",
+            "overlay-view-deleted", "overlay-preset-added", "overlay-preset-duplicated",
+            "overlay-preset-deleted", "overlay-preset-category", "overlay-gamepad",
+            *(f"overlay-do-{k}" for k in OVERLAY_BUTTONS),
+            "overlay-has-presets", "overlay-has-views", "overlay-has-layout", "overlay-hold",
+            "gamepad-hotkeys",
+            # Edit sound: a part cut out, put back, or deleted from the file (or that
+            # failing); Lock / Unlock; History opened, a version put back; a splice named
+            "edit-cut-out", "edit-cut-back", "edit-cut-deleted", "edit-cut-delete-failed",
+            "edit-locked", "edit-unlocked", "edit-history-opened", "edit-history-restored",
+            "edit-splice-named",
+            # Combine with another sound: made, failed
+            "combine-sounds", "combine-failed",
+            # a key set from the Sounds tab's hotkeys button; Clean mic's hotkey pressed
+            "hotkey-quick-set", "clean-mic-hotkey",
+            # App size picked in Bun's menu
+            *(f"window-size-{k}" for k in WINDOW_SIZES),
+            # Community: another site picked, one that wouldn't open, the store's own list
+            # or a sound's file that didn't come
+            *(f"store-site-{k}" for k in STORE_SITES),
+            *(f"store-site-failed-{k}" for k in STORE_SITES),
+            "store-list-failed", "store-get-failed",
+            # the Twitch card: an alert or reward's rule saved, removed or tested, Chat rules
+            # saved, Disconnect; the Stream Deck card's Get the plugin
+            "twitch-rule-saved", "twitch-rule-removed", "twitch-rule-tested",
+            "twitch-chat-rules-saved", "twitch-disconnected", "remote-get-stream-deck",
+            # an autoplay's own picture set, or it couldn't be used
+            "autoplay-picture", "autoplay-picture-failed",
+            # the setup guide's Join the Discord; feedback or a report that didn't send (one
+            # that did is never counted: it isn't linked to this PC)
+            "setup-discord-join", "message-send-failed")
 STEPS = ("added-sound", "played-sound", "sent-to-others",
          # a tab a new user starts without (+ More tabs, Settings > Tabs)
          "added-radio-tab", "added-apps-tab", "added-triggers-tab", "added-pocket-tab",

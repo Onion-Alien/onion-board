@@ -372,6 +372,7 @@ class HotkeyControl(Controller):
         if attr == "replay_hotkey" and combo and not mw.cfg.replay_hotkey:
             mw.toast(REPLAY_NOTE)   # instant replay just went on
         setattr(mw.cfg, attr, combo)
+        log.info("%s %s", attr, "set" if combo else "cleared")
         mw._save_now()
         self.register_hotkeys()
         self._say_taken(combo, next((label for a, _ac, label, _d in HOTKEY_ACTIONS
@@ -407,6 +408,7 @@ class HotkeyControl(Controller):
         setattr(v, slot, "")
         lost = self._take_everywhere(good)
         setattr(v, slot, good)
+        log.info("overlay view %s: its %s %s", v.id, slot, "set" if good else "cleared")
         mw.cfg.overlay = mw.overlay.s.to_dict()
         mw._save_now()
         self.register_hotkeys()
@@ -433,6 +435,7 @@ class HotkeyControl(Controller):
         mw = self.mw
         d = HotkeyDialog(mw.hotkeys, mw, gamepad_only=attr == "overlay_pad_hotkey")
         if d.exec() and d.result_combo:
+            usage.used("hotkey-quick-set")   # never which key
             self.set_global_hotkey(attr, d.result_combo)
         else:
             self.register_hotkeys()   # the capture paused them
@@ -506,6 +509,7 @@ class HotkeyControl(Controller):
             mw.playctl.cue("fail")
             return
         clean.set_on(not clean.is_on())
+        usage.used("clean-mic-hotkey")
         mw.playctl.cue("start" if clean.is_on() else "stop")
 
     def _voice_fx(self):

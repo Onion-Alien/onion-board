@@ -206,8 +206,12 @@ class SoundsControl(Controller):
     def _combined(self, meta: SoundMeta | None, data, err: str, after: str):
         mw = self.mw
         if meta is None:
+            log.warning("couldn't combine sounds: %s", err)
+            usage.used("combine-failed")
             mw.tell(_("Couldn't combine the sounds"), err, "error")
             return
+        log.info("combined sounds into %s", meta.id)
+        usage.used("combine-sounds")
         mw.audio[meta.id] = data
         self.add_to_board(meta, after=mw.meta(after))
         self._added_toast(meta)

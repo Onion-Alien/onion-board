@@ -8,6 +8,7 @@ has no control for (a voice's seconds, the reply texts) stays as it was set."""
 from __future__ import annotations
 
 import html
+import logging
 from collections.abc import Callable
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -16,6 +17,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QHBoxLayout, Q
 from shiboken6 import isValid as qt_valid
 
 from soundboard.control.api import streamapi
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.appearance import theme
@@ -25,6 +27,8 @@ from soundboard.ui.kit.dialogs import modalframe, modals
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 from soundboard.ui.kit.panels.panel import hint_label, icon_button
 from soundboard.ui.kit.wheelguard import no_wheel
+
+log = logging.getLogger(__name__)
 
 RANDOM = "*"             # a picker's "A random sound"
 CATEGORY = "\ncategory:"  # …and "Random from …": this, then the category's name
@@ -163,7 +167,9 @@ def fill_sounds(box: QComboBox, mw, rule: dict | None) -> None:
 def test_alert(mw, parent, kind: str, rule: dict) -> None:
     """Do what a rule says, with a made-up viewer. Says why when it can't."""
     did = streamapi.test_rule(mw, kind, rule)
+    usage.used("twitch-rule-tested")
     if did.get("problems"):
+        log.info("a %s rule's test had %d problems", kind, len(did["problems"]))
         if (rule.get("say") or rule.get("voice")) and not mw.tabctl.tab_on("voice"):
             why = _("The Voice tab is switched off (Settings > Tabs).")
         else:
@@ -286,6 +292,8 @@ class RuleRows(QObject):
     def _chose(self, key):
         kind, reward, low = key
         set_rule(self.mw, kind, self.rows[key].currentData() or "", reward, low)
+        log.info("twitch: %s rule changed", kind)
+        usage.used("twitch-rule-saved")
         self.changed()
 
     def _test(self, key):
@@ -478,6 +486,8 @@ class AlertDialog(modalframe.ModalDialog):
 
     def _remove(self):
         streamapi.store_rule(self.mw, self.kind, None, self.was)
+        log.info("twitch: %s rule removed", self.kind)
+        usage.used("twitch-rule-removed")
         self.accept()
         self.removed.emit()
 
@@ -490,6 +500,8 @@ class AlertDialog(modalframe.ModalDialog):
             self.error.show()
             return
         streamapi.store_rule(self.mw, self.kind, new, self.was)
+        log.info("twitch: %s rule saved", self.kind)
+        usage.used("twitch-rule-saved")
         self.accept()
 
 
@@ -572,4 +584,6 @@ class ChatDialog(modalframe.ModalDialog):
             new["blocked"] = self.blocked.text()
         if new:
             streamapi.set_chat_rules(self.mw, new)
+            log.info("twitch: chat rules changed (%s)", ", ".join(sorted(new)))
+            usage.used("twitch-chat-rules-saved")
         self.accept()

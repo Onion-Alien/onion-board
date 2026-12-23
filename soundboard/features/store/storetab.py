@@ -569,6 +569,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if key == self._source:
             self.sources[key].setChecked(True)
             return
+        if key in sites.NAMES:
+            usage.used(f"store-site-{key}")   # never what was searched there
         self.set_source(key)
 
     def _mode_clicked(self, mode: str):
@@ -1008,6 +1010,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             elif replace:
                 self._clear()
                 site = self._site()
+                usage.used(f"store-site-failed-{site}" if site else "store-list-failed")
                 self._problem(_("Couldn't open {site}", site=sites.NAMES[site]) if site
                               else _("Couldn't open the store"), err)
             else:
@@ -1188,6 +1191,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if what == "add":
             busy.set_busy(row.btn_add, False)
         if not path:
+            usage.used("store-get-failed")
             self._follow_links()
             busy.toast(self.window(), html.escape(_("Couldn't get “{name}”: {error}",
                                                     name=row.sound.name, error=err)), "error")

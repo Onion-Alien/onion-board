@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.core.community import feedback
+from soundboard.core.reports import usage
 from soundboard.features.setup.wizard.wizardkit import (BUN_H, BUN_PAD, HEADER_GAP, TITLE_CSS,
                                                         WizardStep, _card, _header, _label)
 from soundboard.i18n import _
@@ -55,5 +56,6 @@ class CommunityStep(WizardStep):
     def join_discord(self):
         if busy.open_url(feedback.DISCORD_URL, window=self,
                          failed=_("Couldn't open your browser. The page is")):
+            usage.used("setup-discord-join")
             self.joined = True
             self._update_next()

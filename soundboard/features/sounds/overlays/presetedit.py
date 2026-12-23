@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import html
+import logging
 import math
 from typing import TYPE_CHECKING
 
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QGridLayout,
 
 from soundboard.control.hotkeys import pads
 from soundboard.core.diagnostics import hangwatch
+from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.boards import tags, thumbs
 from soundboard.ui.kit import busy
@@ -43,6 +45,8 @@ from soundboard.features.sounds.overlays.presetparts import (
 
 if TYPE_CHECKING:
     from soundboard.features.sounds.overlays.overlay import Overlay
+
+log = logging.getLogger(__name__)
 
 MIME = "application/x-onionboard-overlay-slot"
 SLOT_MIN, SLOT_MAX = 20, 104   # a slot button's side (px): square, sized to fit the card
@@ -828,6 +832,9 @@ class PresetsCard(QWidget):
             text += " " + _("{n} didn't fit: a preset holds {limit} at most.", n=left,
                             limit=MAX_SIDE * MAX_SIDE)
         self._commit(presets, p["id"])
+        log.info("overlay preset %s: a category's %d sounds added, %d didn't fit", p["id"], added,
+                 left)
+        usage.used("overlay-preset-category")
 
         def undo():
             now = [before if x["id"] == before["id"] else x for x in self.ov.s.presets]
@@ -892,6 +899,9 @@ class PresetsCard(QWidget):
         self.new.setChecked(False)
         presets.append(p)
         self._commit(presets, p["id"])
+        log.info("overlay preset %s made: %d x %d, %d sounds", p["id"], cols, rows,
+                 sum(1 for s in p["slots"] if s))
+        usage.used("overlay-preset-added")
         self.slots[1].setFocus()   # Create is hidden now: on to the first tile
 
     def rename(self):
@@ -914,6 +924,8 @@ class PresetsCard(QWidget):
         twin = {**copy.deepcopy(p), "id": twin["id"], "name": twin["name"]}
         presets.insert(presets.index(next(q for q in presets if q["id"] == p["id"])) + 1, twin)
         self._commit(presets, twin["id"])
+        log.info("overlay preset %s copied to %s", p["id"], twin["id"])
+        usage.used("overlay-preset-duplicated")
 
     def delete(self):
         p = self._preset()
@@ -922,6 +934,8 @@ class PresetsCard(QWidget):
         before = self.ov.s.presets
         at = before.index(p)
         self._commit([q for q in before if q["id"] != p["id"]], "")
+        log.info("overlay preset %s deleted", p["id"])
+        usage.used("overlay-preset-deleted")
 
         def undo():
             current = list(self.ov.s.presets)

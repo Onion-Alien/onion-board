@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QLabel, QLineEdit, QPlainTextEdit, QSizePolicy, Q
 import shiboken6
 
 from soundboard.core.community import feedback
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.services import messages
 from soundboard.ui.kit import busy
@@ -104,6 +105,8 @@ class MessageDialog(ModalDialog):
             self.sent = True
             self._thanks()
             return
+        # only a failure: a message that went is never tied to this PC's count (usage.py)
+        usage.used("message-send-failed")
         from soundboard.core.diagnostics import errors
         from soundboard.ui.kit.appearance import theme
         self.failed.setText(_("That didn't send, and what you typed is still here. {why}",

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QLabel
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.network import net
 from soundboard.sounds import library
@@ -210,6 +211,7 @@ class PictureTile(QLabel):
                 elif not art.write_square(img, path(pic)):
                     err = _("Couldn't save that picture.")
             except (thumbs.LinkError, net.FeatureOff) as e:
+                log.info("an autoplay's picture wasn't fetched: %s", type(e).__name__)
                 err = str(e)
             except Exception as e:  # noqa: BLE001 - never leave it saying "Getting…"
                 log.exception("autoplay picture")
@@ -222,6 +224,7 @@ class PictureTile(QLabel):
             drop(pic)
             return
         self.setToolTip(_("Change picture"))
+        usage.used("autoplay-picture-failed" if err else "autoplay-picture")
         if err:
             busy.toast(self.window(), toast.titled(_("Couldn't use that picture"), err), "warn")
         else:

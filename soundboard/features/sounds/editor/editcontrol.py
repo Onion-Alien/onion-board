@@ -542,6 +542,7 @@ class EditControl(Controller):
             self._put_over(sid, Path(file), Path(path), key, cut=cut)
             return
         log.warning("couldn't remove cut from %s: %s", sid, error)
+        usage.used("edit-cut-delete-failed")
         self.mw.lockctl.unlock([sid] if sid else [])
         self._not_saved(error)
         d = cut.dialog
@@ -1391,6 +1392,7 @@ class EditControl(Controller):
             mw._save_now()
             self._rerender(now)
             if swap.cut is not None:
+                usage.used("edit-cut-deleted")
                 removed = soundfx.fmt_s(swap.cut.span[1] - swap.cut.span[0])
                 d = swap.cut.dialog
                 if d is not None and qt_valid(d) and self._editors.get(sid) is d:
