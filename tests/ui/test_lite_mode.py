@@ -12,6 +12,7 @@ from soundboard.ui.kit import lite
 from soundboard.ui.kit import toast
 from test_bunnywidget import _Clock
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
+from test_overlay import make  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -201,11 +202,8 @@ def test_the_theme_cover_does_not_fade(qapp):
     assert cover.animate()
 
 
-def test_overlay_shows_and_goes_at_once(qapp):
-    from soundboard.features.sounds.overlays import overlaywindow
-    from types import SimpleNamespace
-    win = overlaywindow.OverlayWindow(SimpleNamespace(s=SimpleNamespace(scale=100),
-                                                      scale=lambda: 100, grid=lambda: (3, 3)))
+def test_overlay_shows_and_goes_at_once(make):  # noqa: F811
+    win = make().window
     lite.set_on(True)
     win.show()
     win._animate(1.0, 120)
@@ -214,7 +212,6 @@ def test_overlay_shows_and_goes_at_once(qapp):
     win._animate(0.0, 140)
     assert not win.isVisible()
     assert win._fade.state() != QAbstractAnimation.State.Running
-    win.deleteLater()
 
 
 def test_switching_skips_a_bun_qt_already_freed(qapp):
