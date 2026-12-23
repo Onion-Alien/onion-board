@@ -76,20 +76,24 @@ def test_the_word_is_whole_and_the_switch_stays_put(window, qapp, theme_name,  #
 
 
 def test_the_shut_word_is_the_longest_that_fits(qapp):
+    """(Widths from the font itself: CI has none, and draws wide boxes.)"""
     from soundboard.ui.rail.onaircard import _ShutWord
     theme.apply(qapp, "Dark")
     word = _ShutWord(34)
-    word.set_words((("On",), ("i" * 60, "Off")), 1)
-    assert word.text() == "Off" and not word.styleSheet()
+    word.ensurePolished()
     big, small = QFont(word.font()), QFont(word.font())
     small.setPointSizeF(big.pointSizeF() * word.MIN_SCALE)
-    long = next(t for t in ("i" * n for n in range(1, 99))
-                if QFontMetrics(big).horizontalAdvance(t) > word.width())
-    assert QFontMetrics(small).horizontalAdvance(long) <= word.width()
-    word.set_words(((long,), ("Off",)), 0)   # a little too long: smaller letters
+    long = "iiiiiiii"
+    word.setFixedWidth(max(QFontMetrics(small).horizontalAdvance(long),
+                           QFontMetrics(small).boundingRect(long).width()))
+    assert QFontMetrics(big).horizontalAdvance(long) > word.width()
+    word.set_words((("i",), (long, "ii")), 1)   # a shorter word before smaller letters
+    assert word.text() == "ii" and not word.styleSheet()
+    word.set_words(((long,), ("i",)), 0)   # no shorter one: smaller letters
     assert word.text() == long and word.styleSheet()
-    size = word.styleSheet()
-    word.set_words(((long,), ("Off",)), 1)
-    assert word.text() == "Off" and word.styleSheet() == size   # the same in both states
-    word.set_words((("On",), ("W" * 20,)), 0)   # hopeless: no word in either
+    size, high = word.styleSheet(), word.height()
+    word.set_words(((long,), ("i",)), 1)
+    assert word.text() == "i"   # the same size and height in both states
+    assert (word.styleSheet(), word.height()) == (size, high)
+    word.set_words((("i",), (long * 3,)), 0)   # hopeless: no word in either
     assert word.text() == ""
