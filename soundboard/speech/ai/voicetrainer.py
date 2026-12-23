@@ -59,6 +59,7 @@ STEPS = 10000             # training steps: the trainer's own default
 PIECE_S = 15.0            # cleaned speech is written in pieces up to this long
 MIN_VRAM_GB = 6.0         # below this the trainer runs out of graphics memory
 MIN_CAPABILITY = 7.5      # CUDA 13.0 builds start at Turing
+MIN_DRIVER = 580          # CUDA 13's oldest driver: with an older one PyTorch sees no card
 FRAME_S = 0.02
 PAD_S = 0.2               # kept either side of speech, so words aren't clipped
 MIN_RUN_S = 0.4           # a burst shorter than this is a click or a bump, not speech
@@ -73,6 +74,7 @@ class Gpu:
     name: str
     vram_gb: float
     capability: float = 0.0   # CUDA compute capability; 0: the driver didn't say
+    driver: int = 0           # the driver's main version (580 of 580.88); 0: unknown
 
 
 def nvidia(run=subprocess.run) -> Gpu | None:
@@ -80,7 +82,8 @@ def nvidia(run=subprocess.run) -> Gpu | None:
     none), or it didn't answer. Blocking (well under a second): call off the UI thread."""
     exe = shutil.which("nvidia-smi") or os.path.join(
         os.environ.get("SystemRoot", r"C:\Windows"), "System32", "nvidia-smi.exe")
-    for fields in ("name,memory.total,compute_cap", "name,memory.total"):
+    for fields in ("name,memory.total,driver_version,compute_cap",
+                   "name,memory.total,driver_version"):
         try:
             r = run([exe, f"--query-gpu={fields}", "--format=csv,noheader,nounits"],
                     capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL,
@@ -92,7 +95,8 @@ def nvidia(run=subprocess.run) -> Gpu | None:
         parts = [p.strip() for p in r.stdout.strip().splitlines()[0].split(",")]
         try:
             return Gpu(parts[0], round(float(parts[1]) / 1024, 1),
-                       float(parts[2]) if len(parts) > 2 else 0.0)
+                       float(parts[3]) if len(parts) > 3 else 0.0,
+                       int(parts[2].split(".")[0]))
         except (IndexError, ValueError):
             return None
     return None
@@ -111,6 +115,10 @@ def gpu_problem(gpu: Gpu | None) -> str:
         return _("Your {card} has {gb} GB of graphics memory; training needs 6 GB or "
                  "more. You can train it for free on Google Colab instead.",
                  card=gpu.name, gb=f"{gpu.vram_gb:g}")
+    if gpu.driver and gpu.driver < MIN_DRIVER:
+        return _("Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA "
+                 "app or on nvidia.com, then restart Onion Board. You can also train it for "
+                 "free on Google Colab instead.")
     return ""
 
 

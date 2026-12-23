@@ -6393,5 +6393,6 @@
   "Couldn't open {site}": "Nu am putut deschide {site}",
   "Search {site}, then press Enter": "Caută pe {site}, apoi apasă Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Căutările pe Freesound s-au terminat pentru azi. Încearcă din nou mâine sau alege alt site.",
-  "{site} is off": "{site} e oprit"
+  "{site} is off": "{site} e oprit",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Driverul tău NVIDIA e prea vechi ca să antreneze o voce. Actualizează-l în aplicația NVIDIA sau pe nvidia.com, apoi repornește Onion Board. O poți antrena și gratuit pe Google Colab."
 }

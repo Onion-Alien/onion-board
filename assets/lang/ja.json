@@ -6157,5 +6157,6 @@
   "Couldn't open {site}": "{site} を開けませんでした",
   "Search {site}, then press Enter": "{site} を検索 (Enter で実行)",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "今日の Freesound の検索回数を使い切りました。明日もう一度試すか、別のサイトを選んでください。",
-  "{site} is off": "{site} はオフです"
+  "{site} is off": "{site} はオフです",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "お使いの NVIDIA ドライバーは古すぎてボイスを学習できません。NVIDIA アプリまたは nvidia.com で更新してから、Onion Board を再起動してください。代わりに Google Colab で無料で学習することもできます。"
 }

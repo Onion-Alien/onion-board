@@ -6275,5 +6275,6 @@
   "Couldn't open {site}": "Sivustoa {site} ei saatu auki",
   "Search {site}, then press Enter": "Hae: {site}, paina sitten Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Tämän päivän Freesound-haut on käytetty. Yritä huomenna uudelleen tai valitse toinen sivusto.",
-  "{site} is off": "{site} on pois päältä"
+  "{site} is off": "{site} on pois päältä",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "NVIDIA-ajurisi on liian vanha puheäänen kouluttamiseen. Päivitä se NVIDIA-sovelluksessa tai osoitteessa nvidia.com ja käynnistä sitten Onion Board uudelleen. Voit myös kouluttaa sen ilmaiseksi Google Colabissa."
 }

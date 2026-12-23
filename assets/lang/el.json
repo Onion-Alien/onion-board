@@ -6275,5 +6275,6 @@
   "Couldn't open {site}": "Δεν άνοιξε το {site}",
   "Search {site}, then press Enter": "Αναζήτησε στο {site} και πάτα Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Οι σημερινές αναζητήσεις στο Freesound τελείωσαν. Δοκίμασε ξανά αύριο ή διάλεξε άλλον ιστότοπο.",
-  "{site} is off": "Το {site} είναι κλειστό"
+  "{site} is off": "Το {site} είναι κλειστό",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Το πρόγραμμα οδήγησης NVIDIA σου είναι πολύ παλιό για να εκπαιδεύσει φωνή. Ενημέρωσέ το στην εφαρμογή NVIDIA ή στο nvidia.com και μετά κάνε επανεκκίνηση του Onion Board. Μπορείς επίσης να εκπαιδεύσεις δωρεάν στο Google Colab."
 }
