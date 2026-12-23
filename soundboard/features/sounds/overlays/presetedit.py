@@ -1,4 +1,4 @@
-"""Settings → Overlay → Presets: make your own sets of sounds for the in-game overlay,
+"""Settings → Overlay → Overlay builder: make your own sets of sounds for the in-game overlay,
 in a grid of any size (1 to 10 columns and rows; the first nine tiles on the number keys),
 and pick which one it shows ("Follow Sounds" shows the Sounds tab's category, nine pads a
 page, as before).
@@ -13,32 +13,31 @@ import html
 import math
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QMimeData, QPoint, QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import (QActionGroup, QColor, QDrag, QFont, QFontMetrics, QIcon, QPainter,
-                           QPainterPath, QPen, QPixmap)
-from PySide6.QtWidgets import (QApplication, QColorDialog, QComboBox, QDialog, QGridLayout,
-                               QHBoxLayout, QLabel, QMenu, QPushButton, QSizePolicy, QSpinBox,
-                               QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
+from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt
+from PySide6.QtGui import (QColor, QDrag, QFont, QFontMetrics, QPainter,
+                           QPainterPath, QPen)
+from PySide6.QtWidgets import (QApplication, QDialog, QGridLayout,
+                               QLabel, QMenu, QPushButton, QSizePolicy, QSpinBox,
+                               QVBoxLayout, QWidget)
 
 from soundboard.core.diagnostics import hangwatch
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.boards import tags, thumbs
-from soundboard.sounds.config import PAD_COLORS
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.soundticks import ROW_H, SoundTicks
 from soundboard.ui.kit.dialogs import modalframe, modals
 from soundboard.ui.kit.panels.panel import icon_button
-from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.sounds.overlays.overlaylook import look
 from soundboard.features.sounds.overlays.overlaysettings import (
-    KEYSETS, MAX_PRESETS, MAX_SIDE, OPACITY_MIN, PRESET_NAME_MAX,
-    SCALE_MAX, key_label, new_preset, preset_cells)
+    KEYSETS, MAX_PRESETS, MAX_SIDE, PRESET_NAME_MAX, key_label, new_preset, preset_cells)
 from soundboard.features.sounds.overlays.overlaywindow import (
     PIC_SHADE, PIC_SHADE_HOVER, _SHADOW, _WHITE, OverlayWindow)
+from soundboard.features.sounds.overlays.presetparts import (
+    STARTERS, LookPanel, Starters, flow_row, with_label)
 
 if TYPE_CHECKING:
     from soundboard.features.sounds.overlays.overlay import Overlay
@@ -143,36 +142,6 @@ class FillSlots(modalframe.ModalDialog):
 
 
 # ---------------------------------------------------------------------------- the controls
-class PercentPick(QComboBox):
-    """Default (85%) or a percentage of its own. Always as wide as its widest choice, asked
-    afresh each time: a QComboBox keeps the width it worked out before it had the theme's
-    font and padding ("Default (10"), and grew and shrank with what was picked."""
-
-    def __init__(self, name: str, choices: tuple[int, ...]):
-        super().__init__()
-        self._choices = choices
-        self.setAccessibleName(name)
-        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        no_wheel(self)
-
-    def show_value(self, default: int, own: int | None):
-        self.clear()
-        self.addItem(_("Default ({percent}%)", percent=default), None)
-        for n in sorted({*self._choices, *([own] if own else [])}):
-            self.addItem(_("{percent}%", percent=n), n)
-        self.setCurrentIndex(self.findData(own) if own else 0)
-
-    def sizeHint(self):  # noqa: N802 - Qt
-        self.ensurePolished()
-        fm, opt = self.fontMetrics(), QStyleOptionComboBox()
-        self.initStyleOption(opt)
-        widest = fm.horizontalAdvance(_("Default ({percent}%)", percent=max(self._choices)))
-        return self.style().sizeFromContents(QStyle.ContentsType.CT_ComboBox, opt,
-                                             QSize(widest + 8, max(fm.height(), 14)), self)
-
-    minimumSizeHint = sizeHint  # noqa: N815 - Qt
-
-
 class PresetPick(CutCombo):
     """The presets' names, a long one cut with "…". As wide as `room` lets it, up to WIDE,
     whatever it says: the buttons after it stay put."""
@@ -192,48 +161,6 @@ class PresetPick(CutCombo):
 
     def sizeHint(self):  # noqa: N802 - Qt
         return QSize(self.room, super().sizeHint().height())
-
-
-def _swatch(colour: str, ticked: bool = False, gap: int = 0) -> QIcon:
-    """A round dot of `colour`, with an edge (black on a dark button, white on a light one
-    didn't show); `ticked`: a check mark on it; `gap`: room after it, before a button's
-    words."""
-    icon = QIcon()
-    pm = QPixmap(32 + 2 * gap, 32)
-    pm.setDevicePixelRatio(2)
-    pm.fill(Qt.GlobalColor.transparent)
-    p = QPainter(pm)
-    p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.setPen(QPen(QColor(theme.T["muted"]), 1))
-    p.setBrush(QColor(colour))
-    p.drawEllipse(QRectF(1.5, 1.5, 13, 13))
-    if ticked:
-        ink = "#ffffff" if theme._contrast("#ffffff", colour) >= 3 else "#111111"
-        p.setPen(QPen(QColor(ink), 1.8))
-        p.drawPolyline([QPointF(5, 8.2), QPointF(7.2, 10.4), QPointF(11.2, 5.8)])
-    p.end()
-    for state in (QIcon.State.Off, QIcon.State.On):
-        icon.addPixmap(pm, QIcon.Mode.Normal, state)
-    return icon
-
-
-def _with_label(text: str, *widgets) -> QWidget:
-    """A label and its controls as one piece, so a narrow window wraps them together."""
-    box = QWidget()
-    row = QHBoxLayout(box)
-    row.setContentsMargins(0, 0, 6, 0)
-    row.setSpacing(8)
-    if text:
-        row.addWidget(QLabel(text))
-    for w in widgets:
-        row.addWidget(w)
-    return box
-
-
-def _flow_row() -> tuple[QWidget, Flow]:
-    box = QWidget()
-    flow = Flow(box, gap=8)
-    return box, flow
 
 
 # ---------------------------------------------------------------------------- a slot
@@ -474,33 +401,43 @@ class SlotGrid(QWidget):
 
 # ---------------------------------------------------------------------------- the card
 class PresetsCard(QWidget):
-    """What goes in the Presets card: which set the overlay shows, the buttons to make
+    """What goes in the Overlay builder card: which set the overlay shows, the buttons to make
     and change presets, and the chosen preset's slots in its keys' layout."""
 
     def __init__(self, overlay: Overlay, save):
         """`save(settings dict)`: apply the overlay's new settings and write them."""
         super().__init__()
+        self.setObjectName("overlaybuilder")
         self.ov, self._save = overlay, save
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(10)
 
-        shows, row = _flow_row()
+        shows, row = flow_row()
         self.pick = PresetPick()
         self.pick.setAccessibleName(_("Overlay shows"))
         self.pick.currentIndexChanged.connect(self._picked)
         no_wheel(self.pick)
-        self.pick_box = _with_label(_("Overlay shows"), self.pick)
+        self.pick_box = with_label(_("Overlay shows"), self.pick)
         row.addWidget(self.pick_box)
         self.new = QPushButton(_("New preset"))
-        self.new.clicked.connect(self.add)
+        self.new.setCheckable(True)
+        icons.set_icon(self.new, "plus", size=16)
+        self.new.toggled.connect(self._show_starters)
         self.more = icon_button("more", _("More options"))
         self.more.clicked.connect(self._menu)
-        self.make_box = _with_label("", self.new, self.more)
+        self.make_box = with_label("", self.new, self.more)
         row.addWidget(self.make_box)
         v.addWidget(shows)
 
-        self.tools, t = _flow_row()   # what you can do to the preset showing
+        self.follow = QLabel()
+        self.follow.setObjectName("hint")
+        self.follow.setWordWrap(True)
+        v.addWidget(self.follow)
+        self.starters = Starters(bool(self.ov.host.cfg.sounds))
+        self.starters.create_btn.clicked.connect(self.add)
+
+        self.tools, t = flow_row()   # what you can do to the preset showing
         self.shape = QPushButton(_("Grid") + " ▾")
         self.shape.setToolTip(_("How the overlay shows this preset in a game"))
         self.shape.clicked.connect(self._shapes)
@@ -513,33 +450,26 @@ class PresetsCard(QWidget):
             box.setToolTip(name)
             box.valueChanged.connect(self._shaped)
             no_wheel(box)
-        t.addWidget(_with_label("", self.shape, self.cols, QLabel("×"), self.rows))
-        self.size_pick = PercentPick(_("Size"),
-                                     (60, 75, 100, 125, 150, 175, 200, 250, SCALE_MAX))
-        self.size_pick.activated.connect(
-            lambda i: self.set_look("scale", self.size_pick.itemData(i)))
-        t.addWidget(_with_label(_("Size"), self.size_pick))
+        self.grid_controls = with_label("", self.shape, self.cols, QLabel("×"), self.rows)
+        t.addWidget(self.grid_controls)
+        self.appearance = QPushButton(_("Appearance"))
+        self.appearance.setCheckable(True)
+        icons.set_icon(self.appearance, "palette", size=16)
+        t.addWidget(self.appearance)
+        self.preview = QPushButton(_("Preview"))
+        icons.set_icon(self.preview, "eye", size=16)
+        self.preview.setToolTip(_("Shows the overlay for a few seconds, to see how it looks; "
+                                  "any click or key closes it"))
+        self.preview.clicked.connect(lambda: self.ov.preview(6))
+        t.addWidget(self.preview)
         v.addWidget(self.tools)
 
-        # how it looks: a preset's own, or with Follow Sounds the whole overlay's
-        looks, lk = _flow_row()
-        self.colours: dict[str, QPushButton] = {}
-        for key, text, name in (("bg", _("Background"), _("Background colour")),
-                                ("tile", _("Tiles"), _("Tile colour"))):
-            b = self.colours[key] = QPushButton(text + " ▾")
-            b.setToolTip(name)
-            b.setAccessibleName(name)
-            b.clicked.connect(lambda __=False, k=key: self._colour_menu(k))
-            lk.addWidget(b)
-        self.opacity_pick = PercentPick(_("Opacity"),
-                                        (OPACITY_MIN, 40, 50, 60, 70, 80, 90, 100))
-        self.opacity_pick.activated.connect(
-            lambda i: self.set_look("opacity", self.opacity_pick.itemData(i)))
-        self.opacity_box = _with_label(_("Opacity"), self.opacity_pick)
-        lk.addWidget(self.opacity_box)
-        v.addWidget(looks)
+        self.looks = LookPanel(self.ov, self.set_look)
+        self.appearance.toggled.connect(self._show_looks)
+        v.addWidget(self.looks)
+        v.addWidget(self.starters)
 
-        self.action_row, actions = _flow_row()
+        self.action_row, actions = flow_row()
         self.fill = QPushButton(_("Fill empty slots"))
         self.fill.setObjectName("primary")
         self.fill.clicked.connect(self._fill)
@@ -548,12 +478,9 @@ class PresetsCard(QWidget):
         self.whole.setToolTip(_("Adds every sound in a category. The grid grows to fit them."))
         self.whole.clicked.connect(self._categories)
         actions.addWidget(self.whole)
-        preview = QPushButton(_("Preview"))
-        preview.clicked.connect(lambda: self.ov.preview(6))
-        actions.addWidget(preview)
         self.count = QLabel()   # last: its width changes, and nothing is after it to move
         self.count.setObjectName("hint")
-        self.count.setMinimumHeight(preview.sizeHint().height())
+        self.count.setMinimumHeight(self.preview.sizeHint().height())
         actions.addWidget(self.count)
         v.addWidget(self.action_row)
         self.detail = QLabel()
@@ -583,9 +510,36 @@ class PresetsCard(QWidget):
     def _preset(self) -> dict | None:
         return self.ov.preset()
 
+    @staticmethod
+    def _keep_focus(going: QWidget, to: QWidget):
+        """Before `going` is hidden or rebuilt: the keyboard moves to `to` if it was in there,
+        rather than to whatever comes first in the window."""
+        if (f := QApplication.focusWidget()) is not None and going.isAncestorOf(f):
+            to.setFocus()
+
+    def _show_looks(self, on: bool):
+        if not on:
+            self._keep_focus(self.looks, self.appearance)
+        self.looks.setVisible(on)
+
+    def _show_starters(self):
+        creating = self.new.isChecked()
+        if creating:
+            self._keep_focus(self.grid_box, self.new)
+            self._keep_focus(self.looks, self.new)
+        self.starters.setVisible(self._preset() is None or creating)
+        self.tools.setVisible(not creating)
+        self.looks.setVisible(not creating and self.appearance.isChecked())
+        editing = self._preset() is not None and not creating
+        for part in (self.action_row, self.detail, self.grid_box, self.hint):
+            part.setVisible(editing)
+
     def refresh(self):
         """Show the overlay's current presets (after any change, here or in a game)."""
+        self._stale = False
         s, p = self.ov.s, self._preset()
+        if p is None or (p["cols"], p["rows"], s.keys) != self._laid_for:
+            self._keep_focus(self.grid_box, self.pick)
         self.pick.blockSignals(True)
         self.pick.clear()
         self.pick.addItem(_("Follow Sounds"), "")
@@ -598,16 +552,17 @@ class PresetsCard(QWidget):
         self.new.setToolTip(_("You have the most presets there can be ({n}): delete one first",
                               n=MAX_PRESETS) if full else
                             _("A new set of sounds for the overlay, in any grid"))
+        self.make_box.setVisible(p is not None)
+        self.starters.populate.setEnabled(bool(self.ov.host.cfg.sounds))
+        if full or p is None:
+            self.new.setChecked(False)
+        self._show_starters()
+        self.starters.setEnabled(not full)
+        self.starters.setToolTip(self.new.toolTip() if full else "")
+        self.follow.setVisible(p is None)
         self.more.setVisible(p is not None)
-        self.action_row.setVisible(p is not None)
-        self.detail.setVisible(p is not None)
-        self.tools.setVisible(p is not None)
-        self.grid_box.setVisible(p is not None)
-        self.opacity_box.setVisible(p is not None)   # (the overlay's own has its slider)
-        L = look(self.ov)
-        for key, colour in (("bg", L["panel"]), ("tile", L["tile"])):
-            self.colours[key].setIcon(_swatch(colour, gap=4))
-            self.colours[key].setIconSize(QSize(20, 16))
+        self.grid_controls.setVisible(p is not None)
+        self.looks.refresh()
         self.grid_box.update()
         ks: dict = KEYSETS[s.keys]
         if p is not None:
@@ -619,8 +574,6 @@ class PresetsCard(QWidget):
             empty = self._empty(p)
             self.count.setText(f"{len(cells) - len(empty)} / {len(cells)}")
             self.fill.setEnabled(bool(empty and self.ov.host.cfg.sounds))
-            self.size_pick.show_value(s.scale, p.get("scale"))
-            self.opacity_pick.show_value(s.opacity, p.get("opacity"))
             laid = (p["cols"], p["rows"], s.keys)
             if laid != self._laid_for:
                 self.grid_box.setUpdatesEnabled(False)   # (no half-built grid shown)
@@ -645,13 +598,13 @@ class PresetsCard(QWidget):
             active = next((b for b in self.slots.values() if b.underMouse() or b.hasFocus()), None)
             self.describe(active)
             self._fit_slots()
-            keys = " / ".join(key_label(ks[k]) for k in ("prev", "next", "preset"))
+            keys = key_label(ks["preset"])
             self.hint.setText(_("In a game, {key} switches presets.", key=keys)
                               + " " + _("Or click the arrows at the top of the overlay.")
                               + (" " + _("Tiles past 9 have no key: click them in the overlay.")
                                  if len(cells) > 9 else ""))
         else:
-            self.hint.setText(_("Nine tiles a page, in the same order as your pads. Drag pads "
+            self.follow.setText(_("Nine tiles a page, in the same order as your pads. Drag pads "
                                 "in the Sounds tab to rearrange them.")
                               + (" " + _("In a game, {key} switches presets.",
                                          key=key_label(ks["preset"])) if s.presets else ""))
@@ -698,8 +651,14 @@ class PresetsCard(QWidget):
     def _commit(self, presets: list[dict], active: str):
         d = self.ov.s.to_dict()
         d["presets"], d["preset"] = presets, active
+        self._apply(d)
+
+    def _apply(self, d: dict):
+        """Save, then show it, once: Settings refreshes this card itself as it saves."""
+        self._stale = True
         self._save(d)
-        self.refresh()
+        if self._stale:
+            self.refresh()
 
     def _menu(self):
         menu = QMenu(self)
@@ -713,7 +672,7 @@ class PresetsCard(QWidget):
 
     def _shapes(self):
         menu = QMenu(self)
-        for c, r in ((3, 3), (9, 1), (1, 9), (4, 4), (5, 2), (10, 10)):
+        for c, r in (*STARTERS, (9, 1), (1, 9), (10, 10)):
             action = menu.addAction(f"{c} × {r}")
             action.setCheckable(True)
             action.setChecked(self.ov.grid() == (c, r))
@@ -726,10 +685,11 @@ class PresetsCard(QWidget):
         overlay with Follow Sounds. None or "": back to the default."""
         p = self._preset()
         if p is None:
+            if value is None:
+                return
             d = self.ov.s.to_dict()
             d[key] = value
-            self._save(d)
-            self.refresh()
+            self._apply(d)
             return
         presets = copy.deepcopy(self.ov.s.presets)
         q = next(q for q in presets if q["id"] == p["id"])
@@ -738,41 +698,6 @@ class PresetsCard(QWidget):
         else:
             q.pop(key, None)
         self._commit(presets, p["id"])
-
-    def _colour_menu(self, key: str):
-        menu = self.colour_menu(key)
-        b = self.colours[key]
-        menu.exec(b.mapToGlobal(b.rect().bottomLeft()))
-        menu.deleteLater()
-
-    def colour_menu(self, key: str) -> QMenu:
-        """Default, black, white, the pads' colours, or any other."""
-        from soundboard.features.sounds.editor.dialogs import COLOUR_NAMES
-        now = (self._preset() or self.ov.s.to_dict()).get(key) or ""
-        menu, group = QMenu(self), QActionGroup(self)
-        menu.aboutToHide.connect(group.deleteLater)
-        named = {"#000000": _("Black"), "#ffffff": _("White"), **COLOUR_NAMES}
-        fallback = getattr(self.ov.s, key) if self._preset() else ""
-        rows = [("", _("Default"), fallback or theme.T["bg" if key == "bg" else "card"]),
-                *((c, named.get(c, c), c) for c in ("#000000", "#ffffff", *PAD_COLORS))]
-        if now and now not in named:
-            rows.append((now, _("Custom"), now))
-        for value, text, colour in rows:
-            a = menu.addAction(_swatch(colour, value == now), text,
-                               lambda c=value: self.set_look(key, c))
-            a.setCheckable(True)
-            a.setChecked(value == now)
-            group.addAction(a)
-        menu.addSeparator()
-
-        def wheel():   # once the menu has closed, so the dialog sits over the window
-            L = look(self.ov)
-            c = QColorDialog.getColor(QColor(L["panel" if key == "bg" else "tile"]),
-                                      self.window(), _("Pick a colour"))
-            if c.isValid():
-                self.set_look(key, c.name())
-        menu.addAction(icons.icon("palette"), _("Custom colour…"), wheel)
-        return menu
 
     def _categories(self):
         menu = self.category_menu()
@@ -872,6 +797,7 @@ class PresetsCard(QWidget):
         self._commit(presets, p["id"])
 
     def _picked(self, i: int):
+        self.new.setChecked(False)
         self._commit(copy.deepcopy(self.ov.s.presets), self.pick.itemData(i) or "")
 
     def _name(self, title: str, verb: str, text: str) -> str | None:
@@ -879,16 +805,23 @@ class PresetsCard(QWidget):
                                    max_len=PRESET_NAME_MAX)
 
     def add(self):
-        presets = copy.deepcopy(self.ov.s.presets)
-        if len(presets) >= MAX_PRESETS:
+        if len(self.ov.s.presets) >= MAX_PRESETS:
             return
         name = self._name(_("New preset"), _("Create"),
-                          _("Preset {n}", n=len(presets) + 1))
-        if not name:
+                          _("Preset {n}", n=len(self.ov.s.presets) + 1))
+        presets = copy.deepcopy(self.ov.s.presets)
+        if not name or len(presets) >= MAX_PRESETS:
             return
         p = new_preset(name, presets)
+        cols, rows = self.starters.size_picked()
+        p.update(cols=cols, rows=rows, slots=[None] * (cols * rows))
+        if self.starters.populate.isChecked():
+            for index, sound in zip(self._empty(p), self.ov.sounds()):
+                p["slots"][index] = sound.id
+        self.new.setChecked(False)
         presets.append(p)
         self._commit(presets, p["id"])
+        self.slots[1].setFocus()   # Create is hidden now: on to the first tile
 
     def rename(self):
         p = self._preset()
@@ -899,7 +832,7 @@ class PresetsCard(QWidget):
             return
         presets = copy.deepcopy(self.ov.s.presets)
         next(q for q in presets if q["id"] == p["id"])["name"] = name[:PRESET_NAME_MAX]
-        self._commit(presets, p["id"])
+        self._commit(presets, self.ov.s.preset)   # (a game may have switched it meanwhile)
 
     def duplicate(self):
         p = self._preset()
