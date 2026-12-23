@@ -6160,5 +6160,6 @@
   "These defaults apply to presets unless you override them.": "Các bộ cài đặt dùng những giá trị mặc định này trừ khi bạn thay đổi riêng.",
   "Use borderless or windowed mode to see the overlay in games.": "Dùng chế độ không viền hoặc cửa sổ để thấy lớp phủ trong trò chơi.",
   "Number row 1–9": "Hàng số 1–9",
-  "Numpad": "Bàn phím số"
+  "Numpad": "Bàn phím số",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Driver NVIDIA của bạn quá cũ để huấn luyện giọng. Hãy cập nhật trong ứng dụng NVIDIA hoặc tại nvidia.com, rồi khởi động lại Onion Board. Bạn cũng có thể huấn luyện miễn phí trên Google Colab."
 }

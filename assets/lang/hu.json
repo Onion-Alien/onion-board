@@ -6278,5 +6278,6 @@
   "These defaults apply to presets unless you override them.": "A mentett beállítások ezeket az értékeket használják, hacsak külön felül nem írod őket.",
   "Use borderless or windowed mode to see the overlay in games.": "Az átfedés megjelenítéséhez játssz keret nélküli vagy ablakos módban.",
   "Number row 1–9": "Számsor 1–9",
-  "Numpad": "Numerikus"
+  "Numpad": "Numerikus",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Az NVIDIA-illesztőprogramod túl régi a hang tanításához. Frissítsd az NVIDIA alkalmazásban vagy az nvidia.com oldalon, majd indítsd újra az Onion Boardot. Ingyen is betaníthatod helyette a Google Colabon."
 }

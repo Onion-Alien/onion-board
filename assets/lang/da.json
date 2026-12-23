@@ -6278,5 +6278,6 @@
   "These defaults apply to presets unless you override them.": "Forudindstillinger bruger disse standarder, medmindre du ændrer dem.",
   "Use borderless or windowed mode to see the overlay in games.": "Brug kantløs tilstand eller vinduestilstand for at se overlayet i spil.",
   "Number row 1–9": "Talrækken 1–9",
-  "Numpad": "Numerisk tastatur"
+  "Numpad": "Numerisk tastatur",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Din NVIDIA-driver er for gammel til at træne en stemme. Opdater den i NVIDIA-appen eller på nvidia.com, og genstart så Onion Board. Du kan i stedet også træne gratis på Google Colab."
 }

@@ -15,6 +15,10 @@ whichever Windows picks is new enough. A C++ runtime DLL shiboken6 ships that
 PyInstaller left out goes into `_internal\\shiboken6\\`, the folder PySide6 adds to
 the DLL search.
 
+PyTorch, in the add-ons that import or train a voice, needs two more that neither Qt nor
+the app loads (ADDON_DLLS). They're copied from the build PC's Windows into
+`_internal\\shiboken6\\`, for soundboard/addons/modules.py cpp_runtime to give to add-ons.
+
 It also deletes any ICU DLL (`icuuc.dll`, `icudt78.dll`.) PyInstaller picked up. Qt
 uses Windows' own ICU from System32 and PySide6 ships none, but a folder on the build
 PC's PATH holding another program's ICU (a newer one, with other function names) gets
@@ -26,6 +30,7 @@ Usage: python tools/buildtools/vc_runtime.py dist/OnionBoard [--dry-run]
 from __future__ import annotations
 
 import importlib.util
+import os
 import shutil
 import sys
 from collections.abc import Callable
@@ -42,6 +47,9 @@ RUNTIME_DLLS = frozenset({
 # what Qt itself links against: added from shiboken6 when PyInstaller left one out
 # (the rest, OpenMP, C++ AMP…, only matter if something in the app already ships them)
 QT_RUNTIME_PREFIXES = ("msvcp140", "vcruntime140")
+
+# for the add-ons only (modules.CPP_RUNTIME): PySide6 ships no copy
+ADDON_DLLS = ("msvcp140_atomic_wait.dll", "vcruntime140_threads.dll")
 
 Version = tuple[int, int, int, int]
 
@@ -102,6 +110,16 @@ def plan(app_dir: Path, source: Path | None = None,
     return moves
 
 
+def windows_dir() -> Path:
+    return Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
+
+
+def addon_dlls(app_dir: Path) -> list[tuple[Path, Path]]:
+    """(the build PC's copy, where it goes) for each of ADDON_DLLS the app hasn't got."""
+    folder = app_dir / "_internal" / "shiboken6"
+    return [(windows_dir() / n, folder / n) for n in ADDON_DLLS if not (folder / n).is_file()]
+
+
 def foreign_icu(app_dir: Path) -> list[Path]:
     """ICU DLLs in the app: none belong there (Qt loads Windows' own, System32\\icuuc.dll)."""
     return sorted(p for p in (app_dir / "_internal").rglob("*.dll")
@@ -118,7 +136,12 @@ def main(argv: list[str]) -> int:
     if not (app_dir / "_internal").is_dir():
         print(f"ERROR: no _internal folder under {app_dir}")
         return 1
-    moves = plan(app_dir, shiboken_dir())
+    extra = addon_dlls(app_dir)
+    for src, _dst in extra:
+        if not src.is_file():
+            print(f"ERROR: {src} is missing: install the Visual C++ Redistributable (x64)")
+            return 1
+    moves = plan(app_dir, shiboken_dir()) + extra
     for src, dst in moves:
         print(("would copy " if dry else "copying ") + f"{src} to {dst.relative_to(app_dir)}")
         if not dry:

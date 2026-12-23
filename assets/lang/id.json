@@ -6160,5 +6160,6 @@
   "These defaults apply to presets unless you override them.": "Preset memakai nilai bawaan ini kecuali kamu mengubahnya satu per satu.",
   "Use borderless or windowed mode to see the overlay in games.": "Gunakan mode tanpa bingkai atau berjendela untuk melihat overlay di game.",
   "Number row 1–9": "Baris angka 1–9",
-  "Numpad": "Numpad"
+  "Numpad": "Numpad",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Driver NVIDIA Anda terlalu lama untuk melatih suara. Perbarui di aplikasi NVIDIA atau di nvidia.com, lalu mulai ulang Onion Board. Anda juga bisa melatihnya gratis di Google Colab."
 }

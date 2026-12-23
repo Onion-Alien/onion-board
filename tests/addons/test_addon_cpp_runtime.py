@@ -36,6 +36,22 @@ def test_each_compiled_package_gets_the_runtime_once(tmp_path):
     assert modules.cpp_runtime(venv) == 0                         # done: not looked at again
 
 
+def test_every_runtime_file_is_there_to_give():
+    """PyTorch (importing or training a voice) needs two files PySide6 doesn't ship:
+    without them both add-ons installed and then couldn't start."""
+    got = {f.name.lower() for f in modules._runtime_files()}
+    assert got == {n.lower() for n in modules.CPP_RUNTIME}
+    assert {"msvcp140_atomic_wait.dll", "vcruntime140_threads.dll"} <= got
+
+
+def test_an_add_on_given_the_older_set_gets_the_new_file(tmp_path):
+    venv = venv_with(tmp_path, "torch/lib/torch_python.dll")
+    lib = venv / "Lib" / "site-packages" / "torch" / "lib"
+    (venv / "cpp-runtime.done").write_text("1 folders\n", encoding="utf-8")
+    modules.cpp_runtime(venv)
+    assert (lib / "MSVCP140_ATOMIC_WAIT.dll").is_file()
+
+
 def test_no_environment_is_left_alone(tmp_path):
     assert modules.cpp_runtime(tmp_path / ".venv") == 0
     assert not (tmp_path / ".venv").exists()

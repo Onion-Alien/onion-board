@@ -6396,5 +6396,6 @@
   "These defaults apply to presets unless you override them.": "Эти значения действуют для всех пресетов, если не задать свои.",
   "Use borderless or windowed mode to see the overlay in games.": "Чтобы видеть оверлей в играх, выбери оконный режим или режим без рамок.",
   "Number row 1–9": "Цифры 1–9",
-  "Numpad": "Цифровой блок"
+  "Numpad": "Цифровой блок",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Драйвер NVIDIA слишком старый для обучения голоса. Обнови его в приложении NVIDIA или на nvidia.com, затем перезапусти Onion Board. Ещё можно обучить бесплатно в Google Colab."
 }

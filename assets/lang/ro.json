@@ -6396,5 +6396,6 @@
   "These defaults apply to presets unless you override them.": "Presetările folosesc aceste valori implicite dacă nu le modifici individual.",
   "Use borderless or windowed mode to see the overlay in games.": "Folosește modul fără margini sau în fereastră pentru a vedea suprapunerea în jocuri.",
   "Number row 1–9": "Rândul de cifre 1–9",
-  "Numpad": "Tastatura numerică"
+  "Numpad": "Tastatura numerică",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Driverul tău NVIDIA e prea vechi ca să antreneze o voce. Actualizează-l în aplicația NVIDIA sau pe nvidia.com, apoi repornește Onion Board. O poți antrena și gratuit pe Google Colab."
 }

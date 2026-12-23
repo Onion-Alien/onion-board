@@ -6278,5 +6278,6 @@
   "These defaults apply to presets unless you override them.": "Esiasetukset käyttävät näitä oletuksia, ellet muuta niitä erikseen.",
   "Use borderless or windowed mode to see the overlay in games.": "Näet peittokuvan peleissä reunattomassa tilassa tai ikkunatilassa.",
   "Number row 1–9": "Numerorivi 1–9",
-  "Numpad": "Numeronäppäimistö"
+  "Numpad": "Numeronäppäimistö",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "NVIDIA-ajurisi on liian vanha puheäänen kouluttamiseen. Päivitä se NVIDIA-sovelluksessa tai osoitteessa nvidia.com ja käynnistä sitten Onion Board uudelleen. Voit myös kouluttaa sen ilmaiseksi Google Colabissa."
 }

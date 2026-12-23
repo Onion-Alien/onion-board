@@ -6278,5 +6278,6 @@
   "These defaults apply to presets unless you override them.": "Οι προρυθμίσεις χρησιμοποιούν αυτές τις τιμές εκτός αν τις αλλάξεις.",
   "Use borderless or windowed mode to see the overlay in games.": "Για να βλέπεις την επικάλυψη στα παιχνίδια, παίξε σε παράθυρο ή χωρίς περιθώρια.",
   "Number row 1–9": "Σειρά αριθμών 1–9",
-  "Numpad": "Αριθμητικό πληκτρολόγιο"
+  "Numpad": "Αριθμητικό πληκτρολόγιο",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Το πρόγραμμα οδήγησης NVIDIA σου είναι πολύ παλιό για να εκπαιδεύσει φωνή. Ενημέρωσέ το στην εφαρμογή NVIDIA ή στο nvidia.com και μετά κάνε επανεκκίνηση του Onion Board. Μπορείς επίσης να εκπαιδεύσεις δωρεάν στο Google Colab."
 }

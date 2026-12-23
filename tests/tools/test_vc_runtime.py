@@ -51,7 +51,26 @@ def test_the_build_pythons_shiboken6_counts(tmp_path):
                                     (added, internal / "shiboken6" / "msvcp140_1.dll")])
 
 
+def test_the_add_ons_files_are_copied_from_windows(tmp_path, monkeypatch):
+    """PyTorch in the voice add-ons needs them; a build without them must fail, not ship."""
+    app = tmp_path / "OnionBoard"
+    make(app / "_internal" / "msvcp140.dll", NEW)
+    windows = tmp_path / "System32"
+    monkeypatch.setattr(vr, "windows_dir", lambda: windows)
+    monkeypatch.setattr(vr, "shiboken_dir", lambda: None)
+    monkeypatch.setattr(vr.plan, "__defaults__", (None, fake_version))
+    assert vr.main([str(app)]) == 1
+    for name in vr.ADDON_DLLS:
+        make(windows / name, NEW)
+    assert vr.main([str(app)]) == 0
+    assert all((app / "_internal" / "shiboken6" / n).is_file() for n in vr.ADDON_DLLS)
+    assert vr.addon_dlls(app) == []
+
+
 def test_dry_run_changes_nothing(tmp_path, monkeypatch):
+    for name in vr.ADDON_DLLS:
+        make(tmp_path / "Windows" / name, NEW)
+    monkeypatch.setattr(vr, "windows_dir", lambda: tmp_path / "Windows")
     internal = tmp_path / "OnionBoard" / "_internal"
     old = make(internal / "msvcp140.dll", OLD)
     make(internal / "shiboken6" / "msvcp140.dll", NEW)
@@ -65,6 +84,9 @@ def test_dry_run_changes_nothing(tmp_path, monkeypatch):
 
 
 def test_bundled_icu_is_deleted(tmp_path, monkeypatch):
+    for name in vr.ADDON_DLLS:
+        make(tmp_path / "Windows" / name, NEW)
+    monkeypatch.setattr(vr, "windows_dir", lambda: tmp_path / "Windows")
     internal = tmp_path / "OnionBoard" / "_internal"
     icu = [make(internal / "icuuc.dll", NEW), make(internal / "icudt78.dll", NEW)]
     qt = make(internal / "PySide6" / "Qt6Core.dll", NEW)

@@ -6396,5 +6396,6 @@
   "These defaults apply to presets unless you override them.": "Předvolby používají tyto výchozí hodnoty, pokud je nezměníš.",
   "Use borderless or windowed mode to see the overlay in games.": "Překrytí ve hrách uvidíš v režimu bez okrajů nebo v okně.",
   "Number row 1–9": "Číselná řada 1–9",
-  "Numpad": "Numerická klávesnice"
+  "Numpad": "Numerická klávesnice",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Tvůj ovladač NVIDIA je na trénování hlasu moc starý. Aktualizuj ho v aplikaci NVIDIA nebo na nvidia.com a pak restartuj Onion Board. Místo toho můžeš také trénovat zdarma v Google Colab."
 }

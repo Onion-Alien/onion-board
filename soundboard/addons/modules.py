@@ -182,25 +182,38 @@ class ModuleInfo:
 
 
 CPP_RUNTIME = ("MSVCP140.dll", "MSVCP140_1.dll", "MSVCP140_2.dll", "VCRUNTIME140.dll",
-               "VCRUNTIME140_1.dll")
-CPP_RUNTIME_DONE = "cpp-runtime.done"   # in the .venv: given once, not looked at again
+               "VCRUNTIME140_1.dll", "MSVCP140_ATOMIC_WAIT.dll", "VCRUNTIME140_THREADS.dll")
+# in the .venv: given once, not looked at again (a new name when the list above grows, so
+# add-ons set up before get the new file too)
+CPP_RUNTIME_DONE = "cpp-runtime-2.done"
+
+
+def _runtime_files() -> list[Path]:
+    """The app's own copy of each CPP_RUNTIME file: PySide6 ships all but the last two, which
+    the build puts beside shiboken6 (tools/buildtools/vc_runtime.py). Windows' copy when
+    the app has none (run from source)."""
+    import PySide6
+    qt = Path(PySide6.__file__).parent
+    dirs = (qt, qt.parent / "shiboken6",
+            Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32")
+    found = (next((d / n for d in dirs if (d / n).is_file()), None) for n in CPP_RUNTIME)
+    return [f for f in found if f is not None]
 
 
 def cpp_runtime(venv: Path) -> int:
     """Give an add-on's environment Microsoft's C++ runtime: a copy of the app's own
-    (PySide6 ships it) next to every package in it that has compiled code. A new PC
+    (_runtime_files) next to every package in it that has compiled code. A new PC
     hasn't got it until something installs it, and then onnxruntime (AI voices),
     ctranslate2 and sentencepiece (live voice) failed with "DLL load failed": the AI
     voices said "aren't fully installed" and live voice's install stopped at its
-    download step. A package that brings its own copy keeps it. Returns how many files
-    were copied; cheap once done (the marker), and never raises."""
+    download step; PyTorch (importing a voice model, the voice trainer) needs
+    the last two of CPP_RUNTIME as well. A package that brings its own copy keeps it.
+    Returns how many files were copied; cheap once done (the marker), and never raises."""
     try:
         site = venv / "Lib" / "site-packages"
         if not site.is_dir() or (venv / CPP_RUNTIME_DONE).exists():
             return 0
-        import PySide6
-        src = Path(PySide6.__file__).parent
-        have = [src / n for n in CPP_RUNTIME if (src / n).is_file()]
+        have = _runtime_files()
         if not have:
             return 0
         folders = {f.parent for pat in ("*.pyd", "*.dll") for f in site.rglob(pat)

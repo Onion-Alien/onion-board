@@ -287,7 +287,8 @@ bootloader), PyInstaller (bundles `tools\packaging\installer\install-vbcable.ps1
 `_internal\directmic\`, `obdsp.dll` in `_internal\dsp\` and `obengine.dll` in `_internal\engine\`),
 `tools\buildtools\vc_runtime.py` (overwrites any older copy of the C++ runtime, `msvcp140.dll`
 and the rest, with the newest, PySide6's own: an older one from the build PC stops the
-app at start with "The specified procedure could not be found"; it also deletes any
+app at start with "The specified procedure could not be found"; it also adds two runtime
+DLLs from the build PC's Windows that only the voice add-ons' PyTorch needs, and deletes any
 ICU DLL another program on PATH slipped in, as Qt uses Windows' own; PyInstaller
 itself runs with only Windows' folders on PATH),
 `tools\buildtools\prune_build.py` (removes the parts of Qt the app never loads — QML, 3D,
