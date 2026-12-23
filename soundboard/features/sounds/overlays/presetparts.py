@@ -240,7 +240,9 @@ class LookPanel(QWidget):
             self.values[key].setText(_("{percent}%", percent=value))
             reset = self.resets[key]
             reset.setVisible(p is not None)
-            reset.setEnabled(p is not None and key in p)
+            own = p is not None and key in p
+            reset.setEnabled(own)
+            icons.recolor(reset, "accent" if own else None)
             reset.setToolTip(_("Default ({percent}%)", percent=getattr(s, key)))
         L = look(self.ov)
         for key, colour in (("bg", L["panel"]), ("tile", L["tile"])):

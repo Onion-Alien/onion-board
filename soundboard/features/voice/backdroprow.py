@@ -22,7 +22,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import InfoCard, ModalFrame
-from soundboard.ui.kit.panels.panel import Flow, hint_label, reset_button
+from soundboard.ui.kit.panels.panel import Flow, hint_label, light_reset, reset_button
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.features.voice.effects.voicefxpanel import EffectRow, ParamSlider
 from engine.dsp.voicefx import Param, backdrop
@@ -113,6 +113,7 @@ class TweakPopup(InfoCard):
             flow.addWidget(b)
         self.btn_reset = reset_button(_("Back to 1x, no pitch change and no effects"))
         self.btn_reset.clicked.connect(lambda: self._apply(backdrop.neutral_tweaks()))
+        light_reset(self.btn_reset, True)   # (shown only while there's a change)
         flow.addWidget(self.btn_reset)
         v.addWidget(places)
         self._places = (places, flow)
@@ -365,6 +366,11 @@ class BackdropRow(EffectRow):
         return m
 
     # ------------------------------------------------------------- state
+    def is_changed(self) -> bool:
+        if self._pending is not None:   # (its settings aren't made yet)
+            return False
+        return super().is_changed() or bool(self.tweaks or self.picked)
+
     def state(self) -> dict:
         d = super().state()
         if self.tweaks:

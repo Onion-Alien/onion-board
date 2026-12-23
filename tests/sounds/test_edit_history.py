@@ -1,0 +1,246 @@
+"""The log of every saved change to a sound (soundboard/sounds/storage/edithistory.py), and
+Edit sound's History, which takes the sound back to any of them."""
+import json
+
+import pytest
+from PySide6.QtWidgets import QApplication, QPushButton
+
+from soundboard.features.sounds.editor import historydialog
+from soundboard.features.sounds.editor.dialogs import EditDialog
+from soundboard.sounds import library
+from soundboard.sounds.library import Config, SoundMeta
+from soundboard.sounds.storage import edithistory
+from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
+
+
+def _cfg(**kw):
+    return {"sounds": [{"id": "a", "name": "Horn", "volume": 1.0, "fx": {}, **kw}]}
+
+
+@pytest.fixture
+def log(app_dir):
+    edithistory._size.clear()
+    yield app_dir / edithistory.FOLDER
+    edithistory._size.clear()
+
+
+# ------------------------------------------------------------------ the log
+def test_each_change_is_a_version_after_the_first_state(log):
+    edithistory.note(_cfg(), _cfg(volume=0.5))
+    edithistory.note(_cfg(volume=0.5), _cfg(volume=0.5, fx={"speed": 1.5}))
+    got = edithistory.read("a")
+    assert [v.state["volume"] for v in got] == [1.0, 0.5, 0.5]
+    assert got[0].first and not got[1].first
+    assert got[2].state["fx"]["speed"] == 1.5
+    assert edithistory.usable(got) == [True] * 3
+
+
+def test_what_isnt_a_change_to_the_sound_is_not_logged(log):
+    neutral = {"speed": 1.0, "gain_db": 0.0}
+    edithistory.note(_cfg(), _cfg(fx=neutral))      # another spelling of none
+    edithistory.note(_cfg(), _cfg(plays=3))         # not a setting of its own
+    edithistory.note({"sounds": []}, _cfg())        # a new sound
+    edithistory.note(_cfg(), {"sounds": []})        # a removed one
+    assert edithistory.read("a") == [] and not log.exists()
+
+
+def test_bad_input_never_stops_a_save(log):
+    edithistory.note({"sounds": "x"}, {"sounds": [1]})
+    edithistory.note({"sounds": [{"id": "../up"}]}, {"sounds": [{"id": "../up", "volume": 2}]})
+    assert not log.exists() or not list(log.iterdir())
+    log.mkdir(exist_ok=True)
+    (log / "a.jsonl").write_text('not json\n{"t": 5, "s": {"name": 7, "volume": 1}}\n')
+    got = edithistory.read("a")
+    assert len(got) == 1 and got[0].state["name"] == "" and got[0].state["volume"] == 1.0
+
+
+def test_a_replaced_file_makes_the_older_versions_unusable(log):
+    edithistory.note(_cfg(), _cfg(fx={"speed": 1.5}, fingerprint="1"))
+    edithistory.note(_cfg(fx={"speed": 1.5}, fingerprint="1"), _cfg(fingerprint="2"))
+    edithistory.note(_cfg(fingerprint="2"), _cfg(fingerprint="2", volume=0.4))
+    assert edithistory.usable(edithistory.read("a")) == [False, False, True, True]
+
+
+def test_the_oldest_changes_go_first_past_the_limit(log, monkeypatch):
+    monkeypatch.setattr(edithistory, "MAX_BYTES", 4000)
+    clock = iter(range(1000, 9000))
+    monkeypatch.setattr(edithistory.time, "time", lambda: float(next(clock)))
+    for i in range(60):
+        for sid in ("a", "b"):
+            was, now = _cfg(volume=i / 100), _cfg(volume=(i + 1) / 100)
+            was["sounds"][0]["id"] = now["sounds"][0]["id"] = sid
+            edithistory.note(was, now)
+        assert sum(p.stat().st_size for p in log.iterdir()) <= 4000
+    a, b = edithistory.read("a"), edithistory.read("b")
+    assert a[-1].state["volume"] == b[-1].state["volume"] == 0.6   # the newest stay
+    assert abs(len(a) - len(b)) <= 1 and not a[0].first
+    assert edithistory.MAX_BYTES == 4000
+
+
+def test_the_limit_is_50_mb():
+    assert edithistory.MAX_BYTES == 50_000_000
+
+
+def test_logs_of_sounds_gone_for_good_are_deleted(log):
+    edithistory.note(_cfg(), _cfg(volume=0.5))
+    edithistory.tidy({"a"})
+    assert edithistory.read("a")
+    edithistory.tidy({"other"})
+    assert not edithistory.read("a")
+
+
+def test_saving_the_settings_logs_the_change(log):
+    cfg = Config(sounds=[SoundMeta(id="a", name="Horn", file="a.wav")])
+    s = library.Saver(cfg)
+    s.save()
+    assert s.flush(10) and edithistory.read("a") == []
+    cfg.sounds[0].name = "Airhorn"
+    s.save()
+    assert s.flush(10)
+    assert [v.state["name"] for v in edithistory.read("a")] == ["Horn", "Airhorn"]
+
+
+# ------------------------------------------------------------------ in words
+def _state(**kw):
+    return {**edithistory._defaults(), "name": "Horn", **kw}
+
+
+def test_a_change_in_words():
+    was = _state()
+    say = lambda **kw: historydialog.describe(was, _state(**kw))   # noqa: E731
+    assert say(volume=0.8) == ["Volume 100% → 80%"]
+    assert say(name="Airhorn") == ["Name “Horn” → “Airhorn”"]
+    assert say(fx={"speed": 1.5}) == ["Speed 1x → 1.5x"]
+    assert say(fx={"end": 3.0}) == ["Trim"]
+    assert say(fx={"splices": [[1, 2]], "names": ["Drop"]}) == ["Splices: Drop"]
+    assert say(fx={"effects": {"echo": {"on": True}}}) == ["Effects: Echo"]
+    assert say(fade_in=1.0, volume_line=[[0.0, 0.0], [1.0, 1.0]]) == ["Fade in 0.0 s → 1.0 s"]
+    assert say(volume_line=[[0.0, 0.0], [1.0, 1.0]]) == ["Volume line"]
+    assert say(loop=True, color="#ff5c8a") == ["Colour", "Loop until stopped"]
+
+
+# ------------------------------------------------------------------ the window
+def _open(w, versions, monkeypatch, **kw):
+    monkeypatch.setattr(edithistory, "read", lambda sid: versions)
+    d = EditDialog(w.meta("s0"), w.hotkeys, lambda *a: None, w,
+                   others=lambda: list(w._meta.values()), **kw)
+    d.show()
+    return d
+
+
+def _history(d, n=0):
+    d.btn_history.click()
+    for _i in range(200):
+        QApplication.processEvents()
+        if d.history.isVisible():
+            break
+        QApplication.instance().thread().msleep(10)
+    assert d.history.isVisible() and len(d.history.rows) >= n
+    return d.history
+
+
+def _versions(w, *states):
+    base = {k: getattr(w.meta("s0"), k) for k in edithistory.FIELDS}
+    return [edithistory.Version(1.7e9 + i * 60, {**base, **s}, first=i == 0)
+            for i, s in enumerate(states)]
+
+
+def _restore_buttons(h):
+    return [b for r in h.rows for b in r.findChildren(QPushButton)]
+
+
+def test_take_back_is_a_draft_that_undo_takes_off(window, monkeypatch):  # noqa: F811
+    m = window.meta("s0")
+    name, fx = m.name, dict(m.fx)
+    vs = _versions(window, {"name": "Old name", "volume": 0.5, "fx": {"speed": 1.5},
+                            "fade_in": 1.0}, {})
+    d = _open(window, vs, monkeypatch, advanced=True)
+    h = _history(d, 2)
+    assert len(h.rows) == 2 and len(_restore_buttons(h)) == 1   # (the newest is Now)
+    _restore_buttons(h)[0].click()
+    assert d.name.text() == "Old name" and d.vol.value() == 50
+    assert d.effects.fx()["speed"] == 1.5 and d.fade_in.value() == 10
+    assert m.name == name and m.fx == fx            # nothing saved yet
+    assert d.adv.btn_undo.isEnabled()
+    d.undo()
+    assert d.name.text() == name and d.vol.value() == round(m.volume * 100)
+    assert d.effects.fx().get("speed", 1.0) == 1.0 and d.fade_in.value() == 0
+    d.redo()
+    assert d.name.text() == "Old name" and d.effects.fx()["speed"] == 1.5
+    d.apply()
+    assert m.name == "Old name" and m.volume == 0.5 and m.fx["speed"] == 1.5
+    d.close()
+
+
+def test_a_hotkey_another_sound_has_now_stays_there(window, monkeypatch):  # noqa: F811
+    window.meta("s1").hotkey = "ctrl+alt+k"
+    d = _open(window, _versions(window, {"hotkey": "ctrl+alt+k", "name": "Old"}, {}),
+              monkeypatch)
+    _restore_buttons(_history(d, 2))[0].click()
+    assert d.name.text() == "Old" and d.hotkey == window.meta("s0").hotkey
+    d.close()
+
+
+def test_locked_or_replaced_versions_cant_be_restored(window, monkeypatch):  # noqa: F811
+    vs = _versions(window, {"volume": 0.1}, {"volume": 0.2}, {"volume": 0.3}, {})
+    vs[2].file = True
+    d = _open(window, vs, monkeypatch)
+    h = _history(d, 4)
+    assert [b.isEnabled() for b in _restore_buttons(h)] == [True, False, False]
+    h.reject()
+    d.btn_lock.click()
+    h = _history(d, 4)
+    assert not any(b.isEnabled() for b in _restore_buttons(h))
+    h.reject()
+    d.close()
+
+
+def test_no_changes_yet_and_a_long_log(window, monkeypatch):  # noqa: F811
+    d = _open(window, [], monkeypatch)
+    h = _history(d)
+    assert not h.empty.isHidden() and h.area.isHidden()
+    h.reject()
+    vs = _versions(window, *({"volume": i / 100} for i in range(120)))
+    monkeypatch.setattr(edithistory, "read", lambda sid: vs)
+    h = _history(d, historydialog.PAGE)
+    assert len(h.rows) == historydialog.PAGE and not h.more.isHidden()
+    h.more.click()
+    h.more.click()
+    assert len(h.rows) == 120 and h.more.isHidden()
+    h.reject()
+    d.close()
+
+
+def test_the_log_stays_on_this_pc(log):
+    """The log is a plain folder in the app's data: nothing that leaves the PC names it."""
+    edithistory.note(_cfg(), _cfg(volume=0.5))
+    line = json.loads((log / "a.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert set(line) == {"t", "s"} and set(line["s"]) == set(edithistory.FIELDS)
+
+
+def test_edit_save_and_restore_for_real(window):  # noqa: F811
+    """Nothing stood in for: two saves in Edit sound, reopened, taken back, saved."""
+    m = window.meta("s0")
+    window._save_now()
+    assert window._saver.flush(10)
+    first = m.name
+    for name, volume in (("One", 80), ("Two", 60)):
+        window.editctl.edit("s0")
+        d = window.editctl._editors["s0"]
+        d.name.setText(name)
+        d.vol.setValue(volume)
+        d.btn_save.click()
+        QApplication.processEvents()
+        window._save_now()
+        assert window._saver.flush(10)
+    window.editctl.edit("s0")
+    d = window.editctl._editors["s0"]
+    h = _history(d, 3)
+    assert [v.state["name"] for v in h.versions] == [first, "One", "Two"]
+    _restore_buttons(h)[0].click()          # the newest that isn't Now: "One"
+    d.btn_save.click()
+    QApplication.processEvents()
+    window._save_now()
+    assert window._saver.flush(10)
+    assert (m.name, m.volume) == ("One", 0.8)
+    assert [v.state["name"] for v in edithistory.read("s0")] == [first, "One", "Two", "One"]

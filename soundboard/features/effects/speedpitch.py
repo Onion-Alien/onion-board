@@ -29,7 +29,8 @@ from soundboard.ui.bun.skits import bunskits
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
-from soundboard.ui.kit.panels.panel import Flow, hint_label, reset_button, section_label
+from soundboard.ui.kit.panels.panel import (Flow, hint_label, light_reset, reset_button,
+                                               section_label)
 from soundboard.ui.kit.layout.steps import finish
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.dialogs import modalframe
@@ -311,6 +312,7 @@ class SpeedPitchButton(QPushButton):
         reset = reset_button(_("Back to 1x, no pitch change, no effects and 100 % volume")
                              if self.has_speed else
                              _("Back to no pitch change, no effects and 100 % volume"))
+        self.reset_btn = reset
         reset.setObjectName("liveReset")
         icons.set_icon(reset, "reload", size=18)
         # whole buttons, never squeezed: the title's words give way first
@@ -1362,6 +1364,8 @@ class SpeedPitchButton(QPushButton):
             txt = " · ".join(parts) or _("Effects")
         fx = fx or bool(self.setup_name)
         self.setText(txt)
+        if hasattr(self, "reset_btn"):   # (made with the pop-up, on first open)
+            light_reset(self.reset_btn, fx or not self.is_default())
         hot = s >= REDLINE_AT - 1e-6 or abs(p) > PITCH.hi
         if hot:
             achievements.at_least("redline", 1)

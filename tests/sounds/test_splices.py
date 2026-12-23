@@ -205,17 +205,17 @@ def test_the_splices_section_plays_removes_and_combines(window, monkeypatch):  #
     assert len(lst._row_widgets) == 3
     assert lst.how.isHidden() and not lst.combine.isHidden() and lst.split.isHidden()
 
-    def button(row, n):   # (Edit its effects, Play, Save as new pad, Remove)
+    def button(row, n):   # (Rename, Edit its effects, Play, Save as new pad, Remove)
         return lst._row_widgets[row].findChildren(QPushButton)[n]
-    button(1, 1).click()                             # splice 2, on its own
+    button(1, 2).click()                             # splice 2, on its own
     got = soundfx.clean(played[-1])
     assert abs(got["start"] - L * 0.5) < L * 0.01 and abs(got["end"] - L * 0.6) < L * 0.01
     assert got["joined"] and len(got["splices"]) == 1   # (with its own settings)
     trim.show_playing(0.5, {})                       # its playhead: inside splice 2
     assert L * 0.5 < wave.play < L * 0.6
-    button(1, 0).click()                             # its own effects in the sections
-    assert d.effects.part == 1 and button(1, 0).isChecked()
-    button(1, 0).click()                             # and back to the whole sound
+    button(1, 1).click()                             # its own effects in the sections
+    assert d.effects.part == 1 and button(1, 1).isChecked()
+    button(1, 1).click()                             # and back to the whole sound
     assert d.effects.part is None
     lst.combine.click()                              # asks: a new pad, or this one
     dlg = bar.dlg
@@ -232,7 +232,7 @@ def test_the_splices_section_plays_removes_and_combines(window, monkeypatch):  #
     trim.show_playing(0.5, fx)                       # half way: the middle of splice 2
     assert abs(wave.play - L * 0.55) < L * 0.02
     d._flush()                                       # (each step its own undo)
-    button(0, 3).click()                             # remove splice 1
+    button(0, 4).click()                             # remove splice 1
     assert len(wave.splices) == 2 and len(lst._row_widgets) == 2
     d.undo()                                         # and it's back
     assert len(d.effects.trim.wave.splices) == 3

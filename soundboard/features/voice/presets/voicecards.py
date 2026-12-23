@@ -16,7 +16,7 @@ from engine.dsp import voicefx
 from soundboard.speech.realtime import spoken
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals import art
-from soundboard.ui.kit.panels.panel import card, icon_button, section_label
+from soundboard.ui.kit.panels.panel import card, icon_button, light_reset, section_label
 from soundboard.features.voice.effects.voicefxpanel import CUSTOM, PICKED_ART
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
@@ -293,6 +293,7 @@ class VoiceCards(_Panel):
                           _("Pick a voice to turn one on")))
         self.bar.set_items(items)
         self._show_bar_controls(on, paused)
+        light_reset(self.bar.reset_button, bool(on or paused) or not self.fx.is_blank())
         save = getattr(self, "save_mix_row", None)
         if save is not None:
             save.setVisible(len(on) > 1)

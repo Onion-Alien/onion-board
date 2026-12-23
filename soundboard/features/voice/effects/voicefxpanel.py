@@ -38,7 +38,8 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.glow import Halo
 from soundboard.features.voice.ai.aivoicebrowser import hear_button
 from soundboard.features.voice.groupbar import GroupBar
-from soundboard.ui.kit.panels.panel import Flow, UndoBar, hint_label, section_label, steady_number
+from soundboard.ui.kit.panels.panel import (Flow, UndoBar, hint_label, light_reset,
+                                              section_label, steady_number)
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 from soundboard.ui.kit.layout.steps import finish
 from soundboard.i18n import _, ngettext
@@ -1248,10 +1249,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.btn_reset.setAccessibleName(tip)
         self.btn_reset.setEnabled(edited)
         self._reset_glow.set_on(edited)
-        if bool(self.btn_reset.property("nudge")) != edited:
-            self.btn_reset.setProperty("nudge", edited)
-            self.btn_reset.style().unpolish(self.btn_reset)
-            self.btn_reset.style().polish(self.btn_reset)
+        light_reset(self.btn_reset, edited)
         self.btn_undo.setEnabled(self._hpos > 0 or self._htimer.isActive())
         self.btn_redo.setEnabled(self._hpos < len(self._history) - 1)
 

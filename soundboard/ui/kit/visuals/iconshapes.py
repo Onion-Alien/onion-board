@@ -282,6 +282,26 @@ def _history(p, fill):
     p.drawLine(QPointF(12, 12), QPointF(15, 14))
 
 
+def _lock_body(p):
+    p.drawRoundedRect(QRectF(5.5, 11, 13, 9), 2, 2)
+    p.drawLine(QPointF(12, 14.5), QPointF(12, 16.5))
+
+
+def _lock(p, fill):
+    """Locked: a closed padlock."""
+    _lock_body(p)
+    p.drawLine(QPointF(8.5, 11), QPointF(8.5, 7.5))
+    p.drawArc(QRectF(8.5, 4, 7, 7), 0, 180 * 16)
+    p.drawLine(QPointF(15.5, 7.5), QPointF(15.5, 11))
+
+
+def _lock_open(p, fill):
+    """Not locked: the padlock with its shackle swung up on one side."""
+    _lock_body(p)
+    p.drawLine(QPointF(8.5, 11), QPointF(8.5, 6.5))
+    p.drawArc(QRectF(8.5, 3, 7, 7), 20 * 16, 160 * 16)
+
+
 def _clock(p, fill):
     """How long something plays: a clock face at ten past four."""
     p.drawEllipse(QRectF(4, 4, 16, 16))
@@ -1149,7 +1169,7 @@ SHAPES = {
     "download": _download,
     "expand": _expand,
     "settings": _gear, "history": _history, "leaf": _leaf, "live": _live, "archive": _archive,
-    "clock": _clock, "person": _person,
+    "clock": _clock, "person": _person, "lock": _lock, "lock_open": _lock_open,
     "live_off": _live_off,
     "back": _arrow("back"), "forward": _arrow("forward"),
     "panel_close": _panel("left", "left"), "panel_open": _panel("left", "right"),

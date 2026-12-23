@@ -554,6 +554,10 @@ QPushButton[roomier="true"], QFrame#card QPushButton[roomier="true"] { padding:8
    same beside an effect, the live controls and a sound's effects */
 QPushButton#reset, QFrame#card QPushButton#reset, QFrame#card[roomy="true"] QPushButton#reset { background:transparent; border:none; color:$muted; padding:2px 6px; min-height:0; font-size:8pt; }
 QPushButton#reset:hover, QFrame#card QPushButton#reset:hover, QFrame#card[roomy="true"] QPushButton#reset:hover { color:$text; background:transparent; }
+/* ...in the accent while there's something to put back (panel.light_reset) */
+QFrame#card QPushButton[restIcon][nudge="true"] { background:$accent_tint; }   /* a card's own fill hid it */
+QFrame#card QPushButton[restIcon][nudge="true"]:hover { background:$accent_tint_hi; }
+QPushButton#reset[nudge="true"], QFrame#card QPushButton#reset[nudge="true"], QFrame#card[roomy="true"] QPushButton#reset[nudge="true"] { color:$accent_text; font-weight:600; }
 QPushButton#infobutton, QFrame#card QPushButton#infobutton, QFrame#card[roomy="true"] QPushButton#infobutton { background:transparent; padding:0; min-width:24px; max-width:24px; min-height:24px; max-height:24px; border-radius:6px; }
 QPushButton#infobutton:hover, QFrame#card QPushButton#infobutton:hover, QFrame#card[roomy="true"] QPushButton#infobutton:hover { background:$btn_hover; }
 /* a quiet icon button stays quiet inside a card too (the ⓘ after the sound modes) */

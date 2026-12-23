@@ -9,6 +9,7 @@ draft; switching sections or views keeps the selection, zoom, playhead and Undo.
 `ModeSwitch` is the Simple | Advanced switch, `EffectPicker` the Add effect pop-up."""
 from __future__ import annotations
 
+import html
 import threading
 from typing import TYPE_CHECKING
 
@@ -30,7 +31,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.layout.layouts import take_out
 from soundboard.ui.kit.dialogs.modalframe import SHADOW, ModalFrame
-from soundboard.ui.kit.panels.panel import card, hint_label, section_label
+from soundboard.ui.kit.panels.panel import card, hint_label, icon_button, section_label
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.sounds.editor.splicepanel import SpliceBar, SpliceList
 from soundboard.features.effects.effectrow import ADDON_GROUP, FX_ICONS, GROUPS
@@ -327,6 +328,11 @@ class AdvancedView(QWidget):
                                     "splice, and in its own Play now, Save as new pad and "
                                     "Copy (right-click it)"))
         pb.addWidget(self.part_text, 1)
+        self.part_name = icon_button("rename", _("Name this splice"), size=16)
+        self.part_name.clicked.connect(
+            lambda: self.d.effects.part is not None
+            and self.splices.rename(self.d.effects.part))
+        pb.addWidget(self.part_name)
         self.part_whole = QPushButton(_("Back to the whole sound"))
         self.part_whole.setToolTip(_("The settings below change the whole sound again (Esc "
                                      "on the waveform does it too)"))
@@ -457,6 +463,17 @@ class AdvancedView(QWidget):
                 continue
             busy.set_busy(b, False)
             b.setEnabled(on)
+
+    def set_locked(self, on: bool):
+        """Edit sound's Lock: everything here that changes the sound is greyed (its pages
+        still scroll, the waveform zooms and plays, splices play)."""
+        for w in (self.name, self.hk, self.fades, self.fx_head_box, self.part_name):
+            w.setEnabled(not on)
+        self.splices.set_locked(on)
+        self.splice_list.fill()
+        if on and self.picker is not None:
+            self.picker.close()
+
     def attach(self, scrolls: list[QScrollArea], width: int):
         """Show the dialog's three pages (their scroll areas) in their sections, the trim
         big on top, the tabs or (`width` too narrow) the picker."""
@@ -715,8 +732,8 @@ class AdvancedView(QWidget):
         self.part_icon.setPixmap(icons.pixmap("scissors", 16, icons.resolve("accent_hi")))
         a, b = wave.splices[i]
         self.part_text.setText(_(
-            "<b>Splice {n}</b> ({start} to {end}): the settings below change only this "
-            "part.", n=i + 1, start=soundfx.fmt_s(a), end=soundfx.fmt_s(b)))
+            "<b>{name}</b> ({start} to {end}): the settings below change only this part.",
+            name=html.escape(wave.title(i)), start=soundfx.fmt_s(a), end=soundfx.fmt_s(b)))
         self._pin_editor(True)
         self.part_bar.show()
 
