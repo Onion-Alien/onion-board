@@ -172,7 +172,7 @@ class WindowTabs(WindowParts):
             v.share_asked.connect(self.share_voice)
             from soundboard.features.apps.clipshelf import ClipShelf
             recs = ClipShelf(self.engine, self.cfg, v, voice=True)
-            recs.add_to_sounds.connect(self.soundctl.on_clip)
+            recs.add_to_sounds.connect(self.soundctl.on_shelf_clip)
             recs.size_changed.connect(self._save_later)
             v.add_recordings(recs)
             v.bar.record_button.clicked.connect(
@@ -196,7 +196,7 @@ class WindowTabs(WindowParts):
             v.live_tabs_changed.connect(self.netctl._net_follow)
         elif key == "apps":
             v = self._made_tab("apps")
-            v.clip_ready.connect(self.soundctl.on_clip)
+            v.clip_ready.connect(self.soundctl.on_shelf_clip)
             self.tab_info["apps"] = v.info
             self._hook_live_setups("apps", v)
         elif key in ("pocket", "store"):

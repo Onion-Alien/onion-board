@@ -65,7 +65,6 @@ class ClipShelf(ClipShelfActions, QWidget):
     cleanup_finished = Signal(object)
     restore_finished = Signal(str, object)
     peaks_ready = Signal()
-    error = ""   # set by whoever adds it to Sounds, when it can't
 
     def __init__(self, engine, cfg, parent=None, voice: bool = False):
         """`voice`: the Voice tab's Recordings (its own folder, newest first, kept
@@ -87,6 +86,9 @@ class ClipShelf(ClipShelfActions, QWidget):
         self._group_counts: dict[tuple[str, ...], int] = {}
         self._purge_workers: list[worker.Job] = []
         self._pending: list[Clip] = []
+        self._to_add: list[Clip] = []   # picked for Sounds, waiting for the one before
+        self._adding: Clip | None = None   # the one the window is making a sound of
+        self._added = 0
         self._pick = ""
         self._visible_count = 0
         self._playing: tuple[str, str] | None = None   # (engine sid, clip id)
@@ -540,15 +542,6 @@ class ClipShelf(ClipShelfActions, QWidget):
 
     def _item(self, cid: str) -> QTreeWidgetItem | None:
         return self._items.get(cid)
-
-    @property
-    def clip_error(self) -> str:
-        """SoundsController.on_clip says why a clip couldn't become a sound here."""
-        return self.error
-
-    @clip_error.setter
-    def clip_error(self, text: str):
-        self.error = text
 
     def add(self, data: np.ndarray, name: str, src: str = "") -> Clip:
         c = self.shelf.add(data, name, src)
