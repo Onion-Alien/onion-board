@@ -1,10 +1,11 @@
 """Release RAM puts the built Store, Radio, Pocket and Voice tabs back to their circle when
 they're out of sight and idle (TabControl.drop_idle_tabs): they're made again when next
 opened. The one open, a station playing and a Store add in progress are left alone."""
+import linecache
 import time
 
-from PySide6.QtCore import QCoreApplication, QEvent, Qt
-from PySide6.QtGui import QColor, QImage
+from PySide6.QtCore import QCoreApplication, QEvent, QSize, Qt
+from PySide6.QtGui import QColor, QImage, QResizeEvent
 from PySide6.QtWidgets import QApplication
 
 from soundboard.features.sounds.youtube import ytsearch
@@ -137,6 +138,44 @@ def test_idle_release_frees_the_ui_but_never_puts_sounds_to_sleep(window, monkey
     assert isinstance(w.store, taboff.TabLoading)   # back to its circle
     assert w.radio is radio                          # still playing
     assert "sleep" not in calls
+
+
+def test_idle_release_lets_go_of_the_source_and_bun_pictures(window):  # noqa: F811
+    """Only the Release RAM button did: an app left alone kept them until it closed."""
+    from soundboard.ui.bun.pictures import pilotbun
+    w = window
+    _built(w, "voice")
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    pilotbun.world_map()
+    linecache.getlines(__file__)
+    w.resourcectl.idle_release()   # Voice left just now: still there, and so are its pictures
+    assert w.tabctl.loaded("voice") and pilotbun._MAP
+    assert __file__ not in linecache.cache
+    w.tabctl._left_at["voice"] -= tabcontrol.DROP_AFTER_S + 1
+    w.resourcectl.idle_release()
+    assert not w.tabctl.loaded("voice") and not pilotbun._MAP
+
+
+def test_pocket_can_be_resized_while_it_is_still_being_made(window):  # noqa: F811
+    from soundboard.features.pocket.pockettab import BUN_ROOM, PocketTab
+    for width in (BUN_ROOM - 50, BUN_ROOM + 50):
+        tab = PocketTab(window, steps=True)
+        assert not hasattr(tab, "bun")
+        tab.resizeEvent(QResizeEvent(QSize(width, 600), tab.size()))
+        tab.resize(width, 600)
+        for _step in tab.build_steps:
+            pass
+        assert tab.bun.isHidden() == (width < BUN_ROOM)
+        tab.deleteLater()
+
+
+def test_making_a_tab_lets_go_of_the_source_it_read(window):  # noqa: F811
+    w = window
+    w.tabctl.drop_idle_tabs()
+    linecache.getlines(__file__)
+    _built(w, "store")
+    assert __file__ not in linecache.cache
 
 
 def test_putting_a_tab_back_in_never_moves_focus_to_the_side_bar(window):  # noqa: F811
