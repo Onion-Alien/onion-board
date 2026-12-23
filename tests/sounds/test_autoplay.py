@@ -518,16 +518,18 @@ def test_long_choices_take_fewer_columns(qapp):
     first, *_rest, last = box.buttons.values()
     box.show()
     seen = []
-    for width in (1700, 800, 500, 260, 800, 1700):
+    word = first.body.minimumSize().width()   # (as wide as this PC's font makes it)
+    widths = [n * (word + 8) for n in (5, 3, 2, 1)]
+    for width in widths + widths[-2::-1]:
         box.resize(width, 400)
         qapp.processEvents()
         assert box.width() == width   # (its choices never hold it wider)
         assert all(b.width() >= b.body.minimumSize().width() for b in box.buttons.values())
         seen.append(len({b.x() for b in box.buttons.values()}))
-    assert seen[0] == 5 and seen[3] == 1 and seen[:3] == [seen[5], seen[4], seen[2]]
+    assert seen == [5, 3, 2, 1, 2, 3, 5]
     assert first.x() < last.x()
     box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-    box.resize(1690, 400)
+    box.resize(widths[0] + 10, 400)
     qapp.processEvents()
     assert first.x() > last.x()
 
