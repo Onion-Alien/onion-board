@@ -8,6 +8,7 @@ from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.features.sounds.overlays import overlay as ovl
 from soundboard.features.sounds.overlays.overlay import Overlay, OverlaySettings
+from soundboard.features.sounds.overlays.overlayeditor import open_editor
 
 
 class Host:
@@ -398,18 +399,20 @@ def test_settings_overlay_tab_shows_a_drag(window):  # noqa: F811
     from soundboard.features.settings.settings import SettingsDialog
     d = SettingsDialog(window, "overlay")
     try:
-        assert d.ov_monitor.findData("game") >= 0 and d.ov_monitor.findData("primary") >= 0
-        d.ov_monitor.setCurrentIndex(d.ov_monitor.findData("primary"))
-        assert window.overlay.s.monitor == "primary" and window.cfg.overlay["monitor"] == "primary"
+        d.keys._ov_set("monitor", "primary")
+        assert window.cfg.overlay["monitor"] == "primary"
+        assert dict(ovl.POSITIONS)[window.overlay.s.position] in d.ov_place.text()
         window.overlay.s.position, window.overlay.s.monitor = "custom", "Gone@9999,0"
         for cb in window.overlay.listeners:
             cb()
-        assert d.ov_position.currentData() == "custom"
-        assert d.ov_monitor.currentData() == "Gone@9999,0"
-        assert "not connected" in d.ov_monitor.currentText()
+        assert dict(ovl.POSITIONS)["custom"] in d.ov_place.text()
+        assert "not connected" in d.ov_monitor.text()
+        window.overlay.s.spot = [0, 0, 0.1, 0.1]
+        d.keys._ov_changed()
+        assert "Always the same spot" in d.ov_place.text()
     finally:
         d.accept()                                       # Done
-    assert d.keys._ov_dragged not in window.overlay.listeners
+    assert d.keys._ov_changed not in window.overlay.listeners
 
 
 def test_sounds_are_kept_until_the_list_or_category_changes(make):
@@ -743,7 +746,7 @@ def test_settings_presets_card_makes_fills_swaps_and_deletes(window, monkeypatch
     monkeypatch.setattr(modalframe, "ask_text", lambda *a, **k: "Game night")
     d = SettingsDialog(window, "overlay")
     try:
-        card = d.ov_presets
+        card = open_editor(window, "sounds").presets
         assert card.pick.currentData() == "" and card.grid_box.isHidden()
         card.starters.populate.setChecked(False)
         card.add()
@@ -1093,7 +1096,7 @@ def test_controls_hold_their_words_and_never_move(window):  # noqa: F811
     window.overlay.apply(window.cfg.overlay)
     window.resize(1000, 760)
     window.show()
-    window.setctl.open_settings("overlay")
+    open_editor(window, "sounds")
     QTest.qWait(100)
     from soundboard.features.sounds.overlays.presetedit import PresetsCard, SlotButton
     card = window.findChild(PresetsCard)
@@ -1138,15 +1141,16 @@ def test_sounds_tab_icon_opens_the_overlay_and_switches_presets(window, monkeypa
     try:
         texts = [a.text() for a in menu.actions() if not a.isSeparator()]
         assert texts[0].startswith("Open overlay\t")
-        assert texts[1:] == ["Overlay builder", "Follow Sounds", "Game night", "Quiet"]
+        assert texts[1:] == ["Edit overlay", "Overlay builder", "Follow Sounds", "Game night",
+                             "Quiet"]
         assert [a.text() for a in menu.actions() if a.isChecked()] == ["Follow Sounds"]
     finally:
         menu.close()
-    menu.actions()[4].trigger()
+    menu.actions()[5].trigger()
     assert ov.s.preset == "a" and window.cfg.overlay["preset"] == "a"
     pages = []
     monkeypatch.setattr(window.setctl, "show_settings", pages.append)
-    menu.actions()[1].trigger()
+    menu.actions()[2].trigger()
     assert pages == ["overlay"]
     monkeypatch.setattr(winkeys, "exclusive_fullscreen", lambda: False)
     menu.actions()[0].trigger()

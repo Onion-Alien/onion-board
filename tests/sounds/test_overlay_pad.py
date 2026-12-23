@@ -3,10 +3,12 @@ when it can't show. The fake host of test_overlay, with a pretend pad opening it
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QFontMetrics
 
 from soundboard.control.hotkeys import winkeys
+from soundboard.features.sounds.overlays.overlaylayout import EXTRAS, clean_layout
 from soundboard.features.sounds.overlays.overlaylook import look
+from soundboard.features.sounds.overlays.overlaysettings import ONLY_TILES, PARTS, OverlaySettings
 from soundboard.ui.kit.appearance import theme
 from tests.sounds.test_overlay import Host, make  # noqa: F401 - the fixture
 
@@ -156,3 +158,86 @@ def test_exclusive_fullscreen_warns_once_and_still_works(make, monkeypatch):  # 
         assert ov.window.isVisible() and ov.pad.drives   # some of those games let it show
         ov.close()
     assert len(told) == 1 and "Borderless" in told[0][0] and told[0][1:] == ("warn", 0)
+
+
+# ---------------------------------------------------------------- views and layouts
+VIEW = {"id": "v", "name": "Tiles", "key": "f6", "pad": "pad:rt", "hidden": list(ONLY_TILES)}
+
+
+def _pad_action(ov, action):
+    ov.host.hotkeys.from_pad = True
+    ov.handle(action)
+    ov.host.hotkeys.from_pad = False
+
+
+def test_each_view_has_a_button_and_they_switch_and_close(pad):
+    ov = pad({"views": [VIEW]})
+    assert "pad:rt" not in ov.layer() and ov.pad.reserved("pad:rt")
+    _pad_action(ov, ov.view_action("v"))
+    assert ov.is_open and ov.view == "v" and ov.pad.active
+    _pad_action(ov, ov.view_action("v"))
+    assert not ov.is_open
+
+
+def test_hold_mode_follows_the_view_button_pressed_last(pad):
+    ov = pad({"mode": "hold", "views": [VIEW]})
+    _pad_action(ov, ov.view_action("v"))
+    ov.released(ov.ACTION)            # the first button: the second one holds it now
+    assert ov.is_open and ov.view == "v"
+    ov.released(ov.view_action("v"))
+    assert not ov.is_open
+
+
+def test_a_views_button_is_kept_and_junk_is_dropped():
+    s = OverlaySettings.from_dict({"views": [VIEW, {**VIEW, "id": "w", "pad": "f6"}]})
+    assert [v.pad for v in s.views] == ["pad:rt", ""]
+    assert OverlaySettings.from_dict(s.to_dict()).to_dict() == s.to_dict()
+
+
+def test_the_outline_skips_whats_hidden(pad):
+    ov = pad({"hidden": ["stop", "live", "mic", "voice"]})
+    assert set(ov.pad.targets()) == {*(f"slot:{i}" for i in range(9)), "pause"}
+    ov.close()
+    ov = pad({"hidden": [p for p in PARTS if p not in ("mic", "background")]})   # no tiles
+    assert ov.pad.where() == "mic"
+    tap(ov, "pad:down")
+    assert ov.pad.where() == "mic"
+
+
+def test_an_added_button_can_be_reached_and_pressed(pad):
+    layout = [{"id": "tiles", "x": 0, "y": 0, "w": 120, "h": 120, "cols": 3, "rows": 3},
+              {"id": "do:random", "x": 440, "y": 500, "w": 104, "h": 22}]
+    assert len(clean_layout(layout) or []) == 2
+    ov = pad({"layout": layout, "hidden": list(ONLY_TILES)})
+    added = [t for t in ov.pad.targets() if t in EXTRAS]
+    assert added
+    seen, todo = {ov.pad.where()}, [ov.pad.where()]
+    while todo:
+        here = todo.pop()
+        for way in ("up", "down", "left", "right"):
+            ov.pad.at = here
+            tap(ov, f"pad:{way}")
+            if ov.pad.at not in seen:
+                seen.add(ov.pad.at)
+                todo.append(ov.pad.at)
+    assert seen == set(ov.pad.targets())
+    ov.pad.at = added[0]
+    press(ov, "pad:a")
+    assert ov.host.actions[-1] == EXTRAS[added[0]][2]
+
+
+def test_only_tiles_says_nothing_about_the_gamepad(pad):
+    """Its words go with "How to close it", a tile's button with "Key numbers"."""
+    preset = {"id": "p", "name": "P", "slots": ["s0", "s1"], "pads": {"1": "pad:rt"}}
+    ov = pad({"presets": [preset], "preset": "p", "hidden": list(ONLY_TILES)})
+    w = ov.window
+    assert w._footer_words(w.font()) == {} and not w._pad_key(1)
+    ov.apply({**ov.s.to_dict(), "hidden": []})
+    assert "close" in w._footer_words(w.font()) and w._pad_key(1) == "RT"
+
+
+def test_the_words_play_and_close_only_where_both_fit(pad):
+    w = pad().window
+    fm = QFontMetrics(w.font())
+    assert "play" in w._close_words(900, fm) and "close" in w._close_words(900, fm)
+    assert "play" not in w._close_words(40, fm)

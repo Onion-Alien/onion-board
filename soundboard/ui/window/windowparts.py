@@ -313,6 +313,7 @@ class WindowParts(_Window):
         from soundboard.ui.player.playbackcontrol import PlaybackControl
         from soundboard.features.routing.routecontrol import RouteControl
         from soundboard.features.settings.settingscontrol import SettingsControl
+        from soundboard.features.sounds.overlays.overlayeditor import OverlayEditor
         from soundboard.features.sounds.soundscontrol import SoundsControl
         from soundboard.ui.window.tabs.tabcontrol import TabControl
         from soundboard.ui.window.tickcontrol import TickControl
@@ -341,6 +342,7 @@ class WindowParts(_Window):
         playctl: PlaybackControl
         routectl: RouteControl
         setctl: SettingsControl
+        _overlay_editor: OverlayEditor | None
         soundctl: SoundsControl
         tabctl: TabControl
         tickctl: TickControl

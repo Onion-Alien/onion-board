@@ -406,8 +406,6 @@ class ViewToggle(QFrame):
             if words:
                 b.setProperty("words", True)
                 b.setFixedHeight(26)
-                b.ensurePolished()   # (its padding, for the width its words need)
-                b.setFixedWidth(b.sizeHint().width())
             else:
                 b.setFixedSize(26, 26)
                 icons.set_icon(b, icon, "muted", "on_accent", size=16)
@@ -417,7 +415,21 @@ class ViewToggle(QFrame):
             b.clicked.connect(lambda __=False, k=key: self._pick(k))
             h.addWidget(b)
             self.buttons[key] = b
+        self._fit_words()
         self.set_view(view)
+
+    def _fit_words(self):
+        for b in self.buttons.values():
+            if b.text():
+                b.ensurePolished()   # (its padding, for the width its words need)
+                if b.maximumWidth() != (want := b.sizeHint().width()):
+                    b.setFixedWidth(want)
+
+    def event(self, e):
+        out = super().event(e)
+        if e.type() == QEvent.Type.LayoutRequest and self.buttons:
+            self._fit_words()    # another theme: its font can be wider
+        return out
 
     def view(self) -> str:
         return next((k for k, b in self.buttons.items() if b.isChecked()),
