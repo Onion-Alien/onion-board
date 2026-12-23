@@ -71,8 +71,11 @@ BUN_REST_S = 30.0       # the empty page's Bun moves this long, then holds still
 class AppsTab(QWidget):
     """Lists the programs that have sound and captures the ones you switch on."""
     clip_ready = Signal(object, str)   # audio, suggested name (like RadioTab's)
-    clip_error = ""                    # set by whoever saves the clip, when it can't
     active_changed = Signal(bool)      # some program is / no program is sent (the tab's live dot)
+
+    def clip_done(self, error: str):
+        """The window made a sound of the clip sent with clip_ready, or couldn't."""
+        self.shelf.clip_done(error)
 
     def __init__(self, engine, cfg, save_cb, meter_cls, steps: bool = False):
         """With `steps`, only begun: the rest is made a piece at a time by driving

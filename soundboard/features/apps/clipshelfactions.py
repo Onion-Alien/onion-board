@@ -34,6 +34,8 @@ else:
 
 class ClipShelfActions(_Base):
     if TYPE_CHECKING:   # what ClipShelf has that these use
+        _added: Any
+        _adding: Any
         _closed: Any
         _items: Any
         _picked: Any
@@ -41,6 +43,7 @@ class ClipShelfActions(_Base):
         _preview_sid: Any
         _send_sid: Any
         _tick: Any
+        _to_add: Any
         add_to_sounds: Any
         cfg: Any
         cleanup_finished: Any
@@ -139,18 +142,34 @@ class ClipShelfActions(_Base):
             self.list.editItem(it, 0)
 
     def add_picked(self):
-        added = 0
-        for c in self._picked():
+        """The picked clips become sounds, one after another: the window writes each on a
+        worker and says so with clip_done. One already on its way isn't added twice."""
+        self._to_add += [c for c in self._picked()
+                         if c not in self._to_add and c is not self._adding]
+        if self._adding is None:
+            self._add_next()
+
+    def clip_done(self, error: str):
+        """The window made a sound of the clip sent last, or couldn't (`error`)."""
+        self._adding = None
+        if error:
+            self._to_add.clear()
+            self._added = 0
+            errors.warn(self, _("Couldn't add it to your Sounds"), error)
+            return
+        self._added += 1
+        self._add_next()
+
+    def _add_next(self):
+        while self._to_add:
+            c = self._to_add.pop(0)
             data = self._audio(c)
-            if data is None:
-                continue
-            self.error = ""
-            self.add_to_sounds.emit(data, c.name)
-            if self.error:
-                errors.warn(self, _("Couldn't add it to your Sounds"), self.error)
+            if data is not None:
+                self._adding = c
+                self.shelf.touch(c.id)
+                self.add_to_sounds.emit(data, c.name)
                 return
-            added += 1
-            self.shelf.touch(c.id)
+        added, self._added = self._added, 0
         if added:
             self._count("add")
             self.undo_bar.finish()

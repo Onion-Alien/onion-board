@@ -10,6 +10,7 @@ from engine.capture.recorder import MicTake
 from soundboard.features.sounds.imports import recordmic
 from soundboard.features.sounds.imports.recordmic import RecordDialog, next_name, quiet_bounds
 
+from conftest import process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 from enginemix import block
 
@@ -461,6 +462,7 @@ def test_recordings_play_for_me_through_mic_and_add_to_sounds(window, monkeypatc
     assert played == [("voiceclips:preview", True), ("voiceclips-send", False)]
     sounds = len(window.cfg.sounds)
     row["add"].click()
+    assert process_events(QApplication.instance(), lambda: len(window.cfg.sounds) > sounds)
     assert len(window.cfg.sounds) == sounds + 1 and window.cfg.sounds[-1].name == "Take"
     assert recs.shelf.get(c.id) is not None                  # still in the list too
     recs.stop()

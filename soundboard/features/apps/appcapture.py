@@ -310,6 +310,4 @@ class AppCapture(QObject):
         self.tab.shelf.list.setFocus()
 
     def _shelf_to_sounds(self, data, name: str):
-        self.tab.clip_error = ""
         self.tab.clip_ready.emit(data, name)
-        self.tab.shelf.error = self.tab.clip_error

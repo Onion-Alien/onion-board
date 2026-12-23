@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer, Signal
+from shiboken6 import isValid as qt_valid
 
 from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
@@ -37,7 +38,7 @@ from soundboard.sounds.library import (
     save_clip,
 )
 from soundboard.ui.kit.dialogs import modalframe
-from soundboard.ui.kit import worker
+from soundboard.ui.kit import toast, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.controls.seek import SHORT_S, fmt_time
@@ -58,13 +59,18 @@ def load_workers(count: int) -> int:
     return max(1, min(3, (os.cpu_count() or 1) // 4, count))
 
 
+LONG_CLIP_S = 20.0   # a saved clip this long takes a moment to write: a card says so
+
+
 class SoundsControl(Controller):
     """Loading and adding the sounds of one MainWindow (``mw``)."""
     combined = Signal(object, object, str, str)   # the new sound|None, its audio, error, after
+    shelf_saved = Signal(object, object, str, object)   # the new sound|None, its audio, error, from
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
         self.combined.connect(self._combined)
+        self.shelf_saved.connect(self._shelf_saved)
         self._load_thread: worker.Job | None = None
         self._loading: set[str] = set()   # sids a load thread is decoding right now
         self._tidied = False   # the first load took out unfinished adds' files
@@ -231,14 +237,41 @@ class SoundsControl(Controller):
             else:
                 errors.warn(mw, _("Couldn't save clip"), e)
             return None
+        worker.run(lambda: mw.engine.prepare(meta.id, data), name="prepare")
+        self._clip_added(meta, data)
+        return meta
+
+    def _clip_added(self, meta: SoundMeta, data):
+        mw = self.mw
         mw.audio[meta.id] = data
         usage.used("clip")
         usage.step(mw.cfg, "added-sound")
-        worker.run(lambda: mw.engine.prepare(meta.id, data), name="prepare")
         self.add_to_board(meta)
         self._added_toast(meta)
         self.check_library_limit([meta.id])
-        return meta
+
+    def on_shelf_clip(self, data, name):
+        """A saved clip (Apps tab, the Voice tab's recordings) becomes a sound too. It's
+        written on a worker: a 5-minute one takes seconds to encode, and the window stood
+        still meanwhile. Whoever sent it is told with its clip_done(error)."""
+        mw, src = self.mw, self.sender()
+        if len(data) >= LONG_CLIP_S * SR:
+            mw.toast(_("Saving the clip…"), "busy", key="save-clip", on_window=True)
+
+        def run():
+            meta, audio = save_clip(data, name, PAD_COLORS[0])
+            mw.engine.prepare(meta.id, audio)
+            return meta, audio, "", src
+        worker.run(run, self.shelf_saved, "save-clip", owner=mw,
+                   error=lambda e: (None, None, errors.plain(e), src))
+
+    def _shelf_saved(self, meta: SoundMeta | None, data, err: str, src):
+        toast.close(self.mw, "save-clip")
+        if meta is not None:
+            meta.color = PAD_COLORS[len(self.mw.cfg.sounds) % len(PAD_COLORS)]
+            self._clip_added(meta, data)
+        if src is not None and qt_valid(src):   # (its tab may be switched off by now)
+            src.clip_done(err)
 
     def record_dialog(self, quick: bool = False):
         """Sounds tab → Record: record a sound with the mic, or a bit of what's playing.
