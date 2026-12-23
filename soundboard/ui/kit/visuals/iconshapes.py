@@ -145,6 +145,40 @@ def _volume(p, fill):
     p.drawArc(QRectF(11, 4.5, 10, 15), -75 * 16, 150 * 16)
 
 
+def _louder(p, fill):
+    """The speaker with a plus: turn it up."""
+    _speaker(fill)
+    p.drawLine(QPointF(15.2, 12), QPointF(21, 12))
+    p.drawLine(QPointF(18.1, 9.1), QPointF(18.1, 14.9))
+
+
+def _quieter(p, fill):
+    """The speaker with a minus: turn it down."""
+    _speaker(fill)
+    p.drawLine(QPointF(15.2, 12), QPointF(21, 12))
+
+
+def _empty_tile(p, fill):
+    """A tile with nothing in it: a square of dashes."""
+    pen = p.pen()
+    pen.setDashPattern([1.6, 1.9])
+    p.setPen(pen)
+    p.drawRoundedRect(QRectF(4.5, 4.5, 15, 15), 3, 3)
+
+
+def _undo(p, fill, way: int = 1):
+    """An arrow bending back (redo: the other way)."""
+    def x(v):
+        return v if way > 0 else 24 - v
+    path = QPainterPath(QPointF(x(5), 9))
+    path.lineTo(x(14), 9)
+    path.cubicTo(x(21), 9, x(21), 19, x(14), 19)
+    path.lineTo(x(9), 19)
+    p.drawPath(path)
+    p.drawLine(QPointF(x(5), 9), QPointF(x(9), 5))
+    p.drawLine(QPointF(x(5), 9), QPointF(x(9), 13))
+
+
 def _volume_off(p, fill):
     """The speaker with a cross where its sound waves were: muted."""
     _speaker(fill)
@@ -1104,7 +1138,12 @@ SHAPES = {
     "voice": _mask, "setup": _sliders,
     "sliders": _sliders, "wave": _wave, "scissors": _scissors, "music": _music, "puzzle": _puzzle,
     "mic": _mic, "mic_off": _mic_off, "headphones": _headphones, "volume": _volume,
-    "volume_off": _volume_off, "ear": _ear,
+    "volume_off": _volume_off,
+    "louder": _louder,
+    "empty_tile": _empty_tile,
+    "quieter": _quieter,
+    "undo": _undo,
+    "redo": lambda p, fill: _undo(p, fill, -1), "ear": _ear,
     "play": _play, "pause": _pause, "stop": _stop, "stop_all": _stop_all, "record": _record,
     "plus": _plus, "minus": _minus, "close": _close,
     "download": _download,

@@ -8,6 +8,7 @@ from soundboard.control.hotkeys import winkeys
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.features.sounds.overlays import overlay as ovl
 from soundboard.features.sounds.overlays.overlay import Overlay, OverlaySettings
+from soundboard.features.sounds.overlays.overlayeditor import open_editor
 
 
 class Host:
@@ -743,7 +744,7 @@ def test_settings_presets_card_makes_fills_swaps_and_deletes(window, monkeypatch
     monkeypatch.setattr(modalframe, "ask_text", lambda *a, **k: "Game night")
     d = SettingsDialog(window, "overlay")
     try:
-        card = d.ov_presets
+        card = open_editor(window, "sounds").presets
         assert card.pick.currentData() == "" and card.grid_box.isHidden()
         card.add()
         ov = window.overlay
@@ -860,7 +861,7 @@ def test_settings_grid_size_choice(window, monkeypatch):  # noqa: F811
     monkeypatch.setattr(modalframe, "ask_text", lambda *a, **k: "Big one")
     d = SettingsDialog(window, "overlay")
     try:
-        card = d.ov_presets
+        card = open_editor(window, "sounds").presets
         card.add()
         ov = window.overlay
         assert ov.grid() == (3, 3) and len(card.slots) == 9
@@ -1091,7 +1092,7 @@ def test_controls_hold_their_words_and_never_move(window):  # noqa: F811
     window.overlay.apply(window.cfg.overlay)
     window.resize(1000, 760)
     window.show()
-    window.setctl.open_settings("overlay")
+    open_editor(window, "sounds")
     QTest.qWait(100)
     from soundboard.features.sounds.overlays.presetedit import PresetsCard, SlotButton
     card = window.findChild(PresetsCard)
@@ -1135,11 +1136,12 @@ def test_sounds_tab_icon_opens_the_overlay_and_switches_presets(window, monkeypa
     try:
         texts = [a.text() for a in menu.actions() if not a.isSeparator()]
         assert texts[0].startswith("Open overlay\t")
-        assert texts[1:] == ["Follow Sounds", "Game night", "Quiet", "Overlay settings"]
+        assert texts[1:] == ["Overlay editor", "Follow Sounds", "Game night", "Quiet",
+                             "Overlay settings"]
         assert [a.text() for a in menu.actions() if a.isChecked()] == ["Follow Sounds"]
     finally:
         menu.close()
-    menu.actions()[3].trigger()
+    menu.actions()[4].trigger()
     assert ov.s.preset == "a" and window.cfg.overlay["preset"] == "a"
     pages = []
     monkeypatch.setattr(window.setctl, "show_settings", pages.append)

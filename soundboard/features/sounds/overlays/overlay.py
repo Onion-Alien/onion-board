@@ -11,15 +11,19 @@ ever taking focus, for games that give you a mouse cursor.
 Pages are the Sounds tab's pads in order, nine at a time, so dragging pads around
 there rearranges the overlay too. It shows the category the Sounds tab shows;
 switching category here switches it there too. That's "Follow Sounds". A preset
-(Settings → Overlay) shows its own nine sounds instead, one per number key. It
+(the overlay editor's Sounds tab) shows its own nine sounds instead, one per number key. It
 has one page, so Q / E are left to the game. P goes through the presets (and Follow
 Sounds); the name of what's showing is at the top, with an arrow either side to click
 through them.
 
 It opens on the game's monitor, or on a monitor picked in Settings, at one of nine
 spots or wherever it was last dragged to: drag it by any empty part (the title, the
-edges) and it stays there, kept as a fraction of the monitor so it survives a change
-of resolution or overlay size.
+edges) and it stays there: its nearest corner is kept as a fraction of the monitor, so it
+survives a change of resolution and doesn't move with the overlay's size.
+
+A view is how it looks: which parts show, its size, background and place. The first is on
+the overlay's hotkey; more can be made (overlayeditor.py), each on a key of its own that
+opens the same sounds its way. Pressing another view's key while it's open switches to it.
 
 In exclusive fullscreen nothing can be drawn over the game, so the overlay opens
 "blind": the keys still work, and short beeps in your headphones confirm it.
@@ -39,6 +43,7 @@ from soundboard.core.reports import usage
 from soundboard.sounds import library
 from soundboard.control.hotkeys import winkeys
 from soundboard.ui.kit.layout import fit
+from soundboard.features.sounds.overlays.overlaylayout import EXTRAS
 from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     AUTOHIDE,
     CLOSE_DELAY_MS,
@@ -49,6 +54,7 @@ from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     KEY_CHOICES,
     key_label,
     KEYSETS,
+    Look,
     MODES,
     monitor_choices,
     MONITOR_GAME,
@@ -60,11 +66,14 @@ from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     place,
     POSITIONS,
     preset_cells,
+    SCALE_MIN,
     SCALE_MAX,
     screen_key,
     SLOTS,
+    spot_of,
     SWITCH_KEYS,
     tile_digit,
+    View,
 )
 
 if TYPE_CHECKING:
@@ -83,12 +92,14 @@ class Overlay:
     host.tabctl.tab_on('voice'), host.playctl.cue(kind or notes) and
     host.catctl.set_category(name) (the category key)."""
     ACTION = "__overlay__"
+    VIEW = "__ovview:"     # + a view's id: its own hotkey
     PREFIX = "__ov:"
 
     def __init__(self, host, settings: dict | None = None):
         from soundboard.features.sounds.overlays.overlaywindow import _AnyInput
         self.host = host
         self.s = OverlaySettings.from_dict(settings)
+        self.view = ""                # the view on the window ("" = the first)
         self.page = 0
         self._sounds: tuple | None = None   # (key, sounds()) cached
         self.is_open = False
@@ -157,13 +168,23 @@ class Overlay:
         """The preset showing, or None when it follows the Sounds tab."""
         return next((p for p in self.s.presets if p["id"] == self.s.preset), None)
 
-    def scale(self) -> int:
-        """Presets without a size override follow the global slider."""
-        return (self.preset() or {}).get("scale", self.s.scale)
+    def look(self, view: str = "") -> Look:
+        """What a view hides and where it opens ("" = the first)."""
+        return self.s.view(view)
 
-    def opacity(self) -> int:
-        """The background's, %: the preset's own or the slider's."""
-        return (self.preset() or {}).get("opacity", self.s.opacity)
+    def scale(self, view: str = "") -> int:
+        """In the first view, presets without a size of their own follow its slider. The
+        others have one size for every preset."""
+        return self._look_or_presets("scale", view)
+
+    def opacity(self, view: str = "") -> int:
+        """The background's, %: the same way."""
+        return self._look_or_presets("opacity", view)
+
+    def _look_or_presets(self, key: str, view: str) -> int:
+        look = self.s.view(view)
+        mine = getattr(look, key)
+        return mine if look is not self.s else (self.preset() or {}).get(key, mine)
 
     def colours(self) -> tuple[str, str]:
         """(behind the tiles, the tiles) as "#rrggbb": the preset's own, else the ones
@@ -222,7 +243,7 @@ class Overlay:
             pid = ""
         if pid == self.s.preset:
             return
-        was = self.grid(), self.scale()
+        was = self.grid(), self.scale(self.view)
         self.s.preset = pid
         self.page = 0
         self.flash = None
@@ -236,9 +257,9 @@ class Overlay:
         for cb in list(self.listeners):
             cb()
         if self._window is not None:
-            if (self.grid(), self.scale()) != was and self._window.isVisible():
+            if (self.grid(), self.scale(self.view)) != was and self._window.isVisible():
                 self._window.present()   # another shape: another size
-            self._window.update()
+            self._window.refit()
 
     def cycle_preset(self, step: int):
         """Follow Sounds → the first preset → … → the last → Follow Sounds."""
@@ -253,6 +274,31 @@ class Overlay:
         if self.blind:   # 1 low beep for Follow Sounds, 2 for the first preset, …
             beeps = min(i + 1, 6)
             self.host.playctl.cue(tuple(f for __ in range(beeps) for f in (880, 0)))
+        self._touch()
+
+    # ------------------------------------------------------------------ views
+    def view_ids(self) -> list[str]:
+        return ["", *(v.id for v in self.s.views)]
+
+    def view_key(self, view: str) -> str:
+        """The hotkey that opens view `view`, "" = none."""
+        look = self.s.view(view)
+        return look.key if isinstance(look, View) else self.host.cfg.overlay_hotkey or ""
+
+    def view_action(self, view: str) -> str:
+        return self.VIEW + view if view else self.ACTION
+
+    def show_view(self, view: str):
+        """Another view's key while it's open: the same sounds, looking its way."""
+        self.view = view
+        if not self.toggling:
+            self._hold_key()     # held open by the key pressed last
+        self.host.hkctl.register_hotkeys()   # (hold mode: with that key's Ctrl / Alt)
+        if self.blind:           # 1 beep for the first view, 2 for the second, …
+            beeps = self.view_ids().index(view) + 1
+            self.host.playctl.cue(tuple(f for __ in range(beeps) for f in (1320, 0)))
+        elif self._window is not None:
+            self._window.present()
         self._touch()
 
     # ------------------------------------------------------------------ keys
@@ -276,19 +322,24 @@ class Overlay:
         out = dict(keys)
         if self.s.mode == "hold":
             # while ctrl+alt+O is held, "1" arrives as ctrl+alt+1: claim that too
-            parsed = winkeys.parse(self.host.cfg.overlay_hotkey or "")
+            parsed = winkeys.parse(self.view_key(self.view))
             if parsed and parsed[0]:
                 mods = winkeys.combo_name(parsed[0], ord("A"))[:-1]   # "ctrl+alt+"
                 for k, act in keys.items():
                     out.setdefault(mods + k, act)
-        # the overlay's own hotkey (say Num 0 with the numpad keys) keeps closing it
-        out.pop(self.host.cfg.overlay_hotkey, None)
+        # the views' own hotkeys (say Num 0 with the numpad keys) keep closing and switching
+        for view in self.view_ids():
+            out.pop(self.view_key(view), None)
         return out
 
     def handle(self, action: str) -> bool:
         """Take a fired hotkey action if it's ours. True if it was."""
         if action == self.ACTION:
             self.trigger()
+            return True
+        if action.startswith(self.VIEW):
+            if (view := action[len(self.VIEW):]) in self.view_ids():
+                self.trigger(view)
             return True
         if not action.startswith(self.PREFIX):
             return False
@@ -313,6 +364,8 @@ class Overlay:
             self._touch()
         elif what in SWITCH_KEYS:
             self.flip_switch(what)
+        elif what in EXTRAS:
+            self.do(what)
         elif what == "close":
             self.close()
         return True
@@ -322,15 +375,35 @@ class Overlay:
         "preset-back" (the arrows by the preset's name). Same as its key."""
         self.handle(self.PREFIX + what)
 
+    def do(self, extra: str):
+        """A click on a button that was added to the view (overlaylayout.EXTRAS)."""
+        action = EXTRAS[extra][2]
+        if extra == "do:shut":
+            self.close()
+            return
+        if action:
+            if extra == "do:saybox":
+                self.close()   # it types in a box of its own, in the same place
+            self.host.hkctl.on_hotkey(action)
+            if extra in ("do:prevcat", "do:nextcat"):
+                self.page, self.flash = 0, None
+        elif self.preset() is None:
+            self.flip(1 if extra == "do:nextpage" else -1)
+        if self.is_open and self._window is not None:
+            self._window.refit()
+        self._touch()
+
     # ------------------------------------------------------------------ open / close
     @property
     def toggling(self) -> bool:
         """Open until closed (tap again, Esc, auto-hide), not until a key is let go."""
         return self.s.mode == "toggle" or self.by_click
 
-    def trigger(self):
+    def trigger(self, view: str = ""):
         if not self.is_open:
-            self.open()
+            self.open(view=view)
+        elif view != self.view:
+            self.show_view(view)
         elif self.toggling:
             self.close()
         # hold mode: letting go closes it, a repeat press does nothing
@@ -342,12 +415,13 @@ class Overlay:
         else:
             self.open(by_click=True)
 
-    def open(self, by_click: bool = False):
+    def open(self, by_click: bool = False, view: str = ""):
         if self.is_open:
             return
         self._preview_end.stop()
         self._set_previewing(False)
         self.is_open = True
+        self.view = view
         self.by_click = by_click
         self.flash = None
         self.blind = winkeys.exclusive_fullscreen()
@@ -365,11 +439,15 @@ class Overlay:
         usage.used("overlay-opened")
         self._hold_vk = None
         if not self.toggling:
-            parsed = winkeys.parse(self.host.cfg.overlay_hotkey or "")
-            if parsed:
-                self._hold_vk = parsed[1]
-                self._hold.start(HOLD_POLL_MS)
+            self._hold_key()
         self._touch()
+
+    def _hold_key(self):
+        """Hold mode: open for as long as the view's key is down."""
+        parsed = winkeys.parse(self.view_key(self.view))
+        self._hold_vk = parsed[1] if parsed else None   # (a MIDI pad: hkctl says when)
+        if parsed:
+            self._hold.start(HOLD_POLL_MS)
 
     def close(self):
         if not self.is_open:
@@ -417,7 +495,7 @@ class Overlay:
             beeps = min(self.page + 1, 6)
             self.host.playctl.cue(tuple(f for __ in range(beeps) for f in (1175, 0)))
         if self._window is not None:
-            self._window.update()
+            self._window.refit()
         self._touch()
 
     def switches(self) -> dict[str, bool]:
@@ -458,7 +536,7 @@ class Overlay:
         if self.blind:
             self.host.playctl.cue("saved")
         if self._window is not None:
-            self._window.update()
+            self._window.refit()
         self._touch()
 
     # ------------------------------------------------------------------ host hooks
@@ -466,18 +544,21 @@ class Overlay:
         """New settings from the Settings window."""
         self.s = OverlaySettings.from_dict(settings)
         self._tiles = None
+        if self.view not in self.view_ids():   # it was deleted
+            self.view = ""
         if self.is_open:
             self.host.hkctl.register_hotkeys()
         if self._window is not None and self._window.isVisible():
             self._window.present()        # new size / position
 
-    def preview(self, seconds: float = 3.0):
+    def preview(self, seconds: float = 3.0, view: str = ""):
         """Show the overlay (without claiming any keys) so its look can be judged. Only
         to look at: clicks pass through it, and any click or key in the app ends it
         (Settings is modal, so a click on the overlay itself only made Windows ding).
         Open the real overlay to try it or drag it."""
         if self.is_open:
             return
+        self.view = view
         self.window.present(follow_game=False)
         self._set_previewing(True)
         self._preview_end.start(int(seconds * 1000))
@@ -500,15 +581,13 @@ class Overlay:
 
     def dropped(self, rect: QRect, screen, placed_on):
         """The window was dragged to `rect` on `screen` (it had opened on `placed_on`):
-        remember the spot, and save it. Set to follow the game, it keeps doing so
-        unless it was dragged onto another monitor, which then becomes its monitor."""
-        g = screen.geometry()
-        room_w, room_h = g.width() - rect.width(), g.height() - rect.height()
-        self.s.position = "custom"
-        self.s.x = min(max((rect.left() - g.left()) / room_w, 0.0), 1.0) if room_w > 0 else 0.5
-        self.s.y = min(max((rect.top() - g.top()) / room_h, 0.0), 1.0) if room_h > 0 else 0.0
-        if self.s.monitor != MONITOR_GAME or screen is not placed_on:
-            self.s.monitor = screen_key(screen)
+        its view opens exactly there from now on, and that's saved. With more than one
+        monitor that one becomes its monitor (Settings can have it follow the game)."""
+        look = self.s.view(self.view)
+        self.pin(look, screen.geometry(), rect)
+        if look.monitor != MONITOR_GAME or screen is not placed_on \
+                or len(QGuiApplication.screens()) > 1:
+            look.monitor = screen_key(screen)
         save = getattr(self.host, "set_option", None)
         if save is not None:
             save("overlay", self.s.to_dict())
@@ -516,6 +595,14 @@ class Overlay:
             cb()
         self.keep_preview()
         self._touch()
+
+    @staticmethod
+    def pin(look: Look, geo: QRect, rect: QRect):
+        """`look` opens where `rect` is on the monitor at `geo`, whatever its size."""
+        look.position, look.spot = "custom", spot_of(geo, rect)
+        room_w, room_h = geo.width() - rect.width(), geo.height() - rect.height()
+        look.x = min(max((rect.left() - geo.left()) / room_w, 0.0), 1.0) if room_w > 0 else 0.5
+        look.y = min(max((rect.top() - geo.top()) / room_h, 0.0), 1.0) if room_h > 0 else 0.0
 
     def _end_preview(self):
         self._preview_end.stop()

@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QGridLayout,
+from PySide6.QtWidgets import (QBoxLayout, QCheckBox, QGridLayout,
                                QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout,
                                QWidget)
 from shiboken6 import isValid as qt_valid
@@ -12,6 +12,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.sounds.overlays import overlay as ovl
+from soundboard.features.sounds.overlays.overlaysettings import screen_choices
 # the actions, how a combo reads and the key picker live in ui/kit/controls/hotkeypick.py (pads and
 # menus use them without loading Settings); here for the page and older imports
 from soundboard.ui.kit.controls.hotkeypick import (
@@ -139,6 +140,21 @@ class KeysPage(Page):
         """The in-game overlay: how it opens, which keys pick, how it looks."""
         w, v = self._page()
         s = self.mw.overlay.s
+        self._ov_sliders: dict[str, tuple[QSlider, QLabel]] = {}
+        card, cv = self._card(_("Overlay editor"), icon="palette")
+        words = QLabel(_("Pick its buttons and sounds, drag them where you want, and save "
+                         "different looks on their own hotkeys."))
+        words.setWordWrap(True)
+        cv.addWidget(words)
+        edit = self.dlg.ov_edit = QPushButton(_("Open overlay editor"))
+        edit.setObjectName("primary")
+        icons.set_icon(edit, "edit", "on_accent")
+        edit.clicked.connect(self._edit_overlay)
+        row = _button_row()
+        row.addWidget(edit)
+        cv.addLayout(row)
+        v.addWidget(card)
+
         card, cv = self._card(_("Open it"),
                               _("Press the hotkey in a game and your sounds appear on top of it. "
                                 "The game keeps your keyboard and mouse, and the overlay's keys "
@@ -176,16 +192,6 @@ class KeysPage(Page):
         self.dlg.ov_toggle_only = (after, toggle_only)
         w.pair(v, open_card, card)
 
-        card, cv = self._card(_("Presets"),
-                              _("How the overlay shows this preset in a game")
-                              + " (1 × 1 – 10 × 10)",
-                              icon="apps",
-                              details=True)
-        from soundboard.features.sounds.overlays.presetedit import PresetsCard
-        self.dlg.ov_presets = PresetsCard(self.mw.overlay, self._ov_save)
-        cv.addWidget(self.dlg.ov_presets)
-        v.addWidget(card)
-
         card, cv = self._card(_("Where and how it looks"),
                               _("Or just drag it: grab any empty part of the overlay (its title, "
                                 "its edges) and drop it anywhere, on any monitor. It opens there "
@@ -195,7 +201,7 @@ class KeysPage(Page):
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.addWidget(QLabel(_("Monitor")), 0, 0)
-        self.dlg.ov_monitor = self._ov_combo("monitor", self._monitor_choices(s.monitor), s.monitor,
+        self.dlg.ov_monitor = self._ov_combo("monitor", screen_choices(s.monitor), s.monitor,
                                              _("Monitor"))
         self.dlg.ov_monitor.setToolTip(_("With more than one monitor: put the overlay on the one "
                                          "you're gaming on, or keep it on a second one"))
@@ -238,6 +244,10 @@ class KeysPage(Page):
         self._refresh_hk()   # its hotkey button's text (this page is built after Hotkeys)
         return w
 
+    def _edit_overlay(self):
+        from soundboard.features.sounds.overlays.overlayeditor import open_editor
+        open_editor(self.mw)
+
     def _ov_combo(self, key, choices, current, name):
         cb = CutCombo(whole_names=True)
         cb.setMinimumWidth(120)   # (a narrow window: cut with "…", not at the card's edge)
@@ -261,6 +271,7 @@ class KeysPage(Page):
         sl.valueChanged.connect(lambda x: (val.setText(_("{percent}%", percent=x)),
                                            self._ov_set(key, x)))
         no_wheel(sl)
+        self._ov_sliders[key] = sl, val
         row.addWidget(sl, 1)
         row.addWidget(val)
         return row
@@ -275,23 +286,14 @@ class KeysPage(Page):
         self.mw.set_option("overlay", self.mw.overlay.s.to_dict())
         self._ov_sync()
 
-    def _monitor_choices(self, current: str) -> list[tuple[str, str]]:
-        choices = ovl.monitor_choices(QApplication.screens(), QApplication.primaryScreen())
-        if current not in dict(choices):   # a monitor that isn't plugged in right now
-            choices.append((current, _("{monitor}  (not connected)",
-                                       monitor=current.rpartition('@')[0] or current)))
-        return choices
-
     def _ov_dragged(self):
-        """The overlay was dragged somewhere, or switched preset in a game: show its new
-        monitor, position and preset."""
+        """The overlay was dragged somewhere, or changed in its editor: show its new
+        monitor, position, size and background."""
         if not qt_valid(self.dlg):
             return
-        if (presets := getattr(self.dlg, "ov_presets", None)) is not None and qt_valid(presets):
-            presets.refresh()
         s = self.mw.overlay.s
         for cb, value, choices in ((self.dlg.ov_monitor, s.monitor,
-                                    self._monitor_choices(s.monitor)),
+                                    screen_choices(s.monitor)),
                                    (self.dlg.ov_position, s.position, ovl.POSITIONS)):
             cb.blockSignals(True)
             cb.clear()
@@ -299,6 +301,11 @@ class KeysPage(Page):
                 cb.addItem(label, v)
             cb.setCurrentIndex(max(0, cb.findData(value)))
             cb.blockSignals(False)
+        for key, (sl, val) in self._ov_sliders.items():
+            sl.blockSignals(True)
+            sl.setValue(getattr(s, key))
+            sl.blockSignals(False)
+            val.setText(_("{percent}%", percent=sl.value()))
 
     def _ov_forget(self):
         try:
@@ -309,9 +316,6 @@ class KeysPage(Page):
     def _ov_sync(self):
         for wdg in getattr(self.dlg, "ov_toggle_only", ()):
             wdg.setEnabled(self.mw.overlay.s.mode == "toggle")   # hold mode: letting go hides
-        presets = getattr(self.dlg, "ov_presets", None)
-        if presets is not None and qt_valid(presets):
-            presets.refresh()   # (number row or numpad: its slots' layout and keys)
 
 
 class _HotkeyRow(QWidget):

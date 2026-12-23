@@ -1,9 +1,9 @@
-"""Settings → Overlay → Presets: make your own sets of sounds for the in-game overlay,
+"""The overlay editor's Sounds tab: make your own sets of sounds for the in-game overlay,
 in a grid of any size (1 to 10 columns and rows; the first nine tiles on the number keys),
 and pick which one it shows ("Follow Sounds" shows the Sounds tab's category, nine pads a
 page, as before).
 
-Changes apply at once, like the rest of Settings: there's nothing to save. Deleting a
+Changes apply at once, like in Settings: there's nothing to save. Deleting a
 preset offers Undo; it never deletes a sound. A slot keeps the id of a sound that was
 deleted since (shown as such), so the sound is back in it if it's restored."""
 from __future__ import annotations
@@ -13,7 +13,7 @@ import html
 import math
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QMimeData, QPoint, QPointF, QRectF, QSize, Qt
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import (QActionGroup, QColor, QDrag, QFont, QFontMetrics, QIcon, QPainter,
                            QPainterPath, QPen, QPixmap)
 from PySide6.QtWidgets import (QApplication, QColorDialog, QComboBox, QDialog, QGridLayout,
@@ -34,17 +34,18 @@ from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.sounds.overlays.overlaylook import look
+from soundboard.features.sounds.overlays.overlayface import (
+    PIC_SHADE, PIC_SHADE_HOVER, _SHADOW, _WHITE, OverlayFace)
 from soundboard.features.sounds.overlays.overlaysettings import (
     KEYSETS, MAX_PRESETS, MAX_SIDE, OPACITY_MIN, PRESET_NAME_MAX,
     SCALE_MAX, key_label, new_preset, preset_cells)
-from soundboard.features.sounds.overlays.overlaywindow import (
-    PIC_SHADE, PIC_SHADE_HOVER, _SHADOW, _WHITE, OverlayWindow)
 
 if TYPE_CHECKING:
     from soundboard.features.sounds.overlays.overlay import Overlay
 
 MIME = "application/x-onionboard-overlay-slot"
 SLOT_MIN, SLOT_MAX = 20, 104   # a slot button's side (px): square, sized to fit the card
+SLOT_BIG = 240   # the biggest, where they fill a height
 SLOT_GAP = 6
 SLOT_PAD = 8   # the overlay's background round the slots
 SLOT_RADIUS = 10
@@ -413,11 +414,11 @@ class SlotButton(QPushButton):
             text = _("Deleted sound") if self.sid else _("Empty")
         if pic is not None:   # white with a shadow: it reads on any picture
             p.setPen(_SHADOW)
-            OverlayWindow._name(p, box.translated(1, 1), text)
+            OverlayFace._name(p, box.translated(1, 1), text)
             p.setPen(_WHITE)
         else:
             p.setPen(QColor(L["tile_text"] if meta is not None else L["panel_muted"]))
-        OverlayWindow._name(p, box, text)
+        OverlayFace._name(p, box, text)
         p.end()
 
     def focusInEvent(self, e):  # noqa: N802 - Qt
@@ -481,9 +482,21 @@ class PresetsCard(QWidget):
         """`save(settings dict)`: apply the overlay's new settings and write them."""
         super().__init__()
         self.ov, self._save = overlay, save
-        v = QVBoxLayout(self)
-        v.setContentsMargins(0, 0, 0, 0)
-        v.setSpacing(10)
+        both = QVBoxLayout(self)
+        both.setContentsMargins(0, 0, 0, 0)
+        both.setSpacing(10)
+        self._tall = 0   # the height the slots may fill (0: SLOT_MAX each at most)
+        # the buttons and the slots: the editor puts them side by side
+        self.controls, self.board = QWidget(), QWidget()
+        for part in (self.controls, self.board):
+            box = QVBoxLayout(part)
+            box.setContentsMargins(0, 0, 0, 0)
+            box.setSpacing(10)
+            both.addWidget(part)
+            part.setMinimumWidth(1)   # (its rows follow the width, they never set it)
+            part.installEventFilter(self)
+        v = self.controls.layout()
+        assert isinstance(v, QVBoxLayout)
 
         shows, row = _flow_row()
         self.pick = PresetPick()
@@ -548,7 +561,7 @@ class PresetsCard(QWidget):
         self.whole.setToolTip(_("Adds every sound in a category. The grid grows to fit them."))
         self.whole.clicked.connect(self._categories)
         actions.addWidget(self.whole)
-        preview = QPushButton(_("Preview"))
+        preview = QPushButton(_("Show on screen"))
         preview.clicked.connect(lambda: self.ov.preview(6))
         actions.addWidget(preview)
         self.count = QLabel()   # last: its width changes, and nothing is after it to move
@@ -556,6 +569,8 @@ class PresetsCard(QWidget):
         self.count.setMinimumHeight(preview.sizeHint().height())
         actions.addWidget(self.count)
         v.addWidget(self.action_row)
+        v = self.board.layout()
+        assert isinstance(v, QVBoxLayout)
         self.detail = QLabel()
         self.detail.setObjectName("hint")
         self.detail.setTextFormat(Qt.TextFormat.PlainText)
@@ -662,7 +677,7 @@ class PresetsCard(QWidget):
         else:
             text = button.accessibleName()
             self.detail.setText(self.detail.fontMetrics().elidedText(
-                text, Qt.TextElideMode.ElideRight, self.width()))
+                text, Qt.TextElideMode.ElideRight, self.board.width()))
 
     def _fit_slots(self):
         """Square slots as big as the card's width allows for the columns, within
@@ -670,27 +685,43 @@ class PresetsCard(QWidget):
         p = self._preset()
         if p is None or not self.slots:
             return
-        room = self.width() - 2 * SLOT_PAD
+        room = self.board.width() - 2 * SLOT_PAD
         hint = _("Click to pick a sound. Drag onto another key to swap them.")
         metrics = self.detail.fontMetrics()
-        bounds = metrics.boundingRect(0, 0, self.width(), 1000, Qt.TextFlag.TextWordWrap, hint)
+        bounds = metrics.boundingRect(0, 0, self.board.width(), 1000,
+                                      Qt.TextFlag.TextWordWrap, hint)
         self.detail.setMinimumHeight(bounds.height())
         side = (room - (p["cols"] - 1) * SLOT_GAP) // p["cols"]
-        side = max(SLOT_MIN, min(SLOT_MAX, side))
+        most = SLOT_MAX
+        if self._tall:
+            spare = self._tall - 2 * SLOT_PAD - (p["rows"] - 1) * SLOT_GAP
+            most = max(SLOT_MAX, min(SLOT_BIG, spare // p["rows"]))
+        side = max(SLOT_MIN, min(most, side))
         for b in self.slots.values():
             if b.width() != side:
                 b.setFixedSize(side, side)
 
-    def resizeEvent(self, e):  # noqa: N802 - Qt
-        super().resizeEvent(e)
-        self._fit_pick()
+    def fill_height(self, tall: int):
+        """The slots grow to fill this height (px) and sit in the middle: the editor."""
+        self._tall = tall
+        self.grid.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        self.detail.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        self.hint.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         self._fit_slots()
+
+    def eventFilter(self, obj, ev):  # noqa: N802 - Qt
+        if ev.type() == QEvent.Type.Resize:
+            if obj is self.controls:
+                self._fit_pick()
+            elif obj is self.board:
+                self._fit_slots()
+        return False
 
     def _fit_pick(self):
         """The preset's name takes what New preset and ⋯ leave of the row, or a row of its
         own where that's too little."""
         words = self.pick_box.sizeHint().width() - self.pick.sizeHint().width()
-        room = self.width() - words
+        room = self.controls.width() - words
         beside = room - self.new.sizeHint().width() - self.more.width() - 8 - 14
         self.pick.set_room(beside if beside >= 150 else room)
 

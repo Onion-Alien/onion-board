@@ -114,9 +114,9 @@ class Built:
     offline_box: Any
     _offline_cards: Any
     ov_monitor: Any
-    ov_presets: Any
     ov_position: Any
     ov_toggle_only: Any
+    ov_edit: Any
     playing_background_check: Any
     playing_background_opacity: Any
     plays_box: Any

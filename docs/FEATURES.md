@@ -136,7 +136,14 @@ The full list. The [README](../README.md) has the short version and how to get s
     and keyboard. Settings → Overlay: tap to open or hold to show, number row or
     numpad, hide after picking or after a while, which monitor (or the one the mouse
     is on) and where (or next to the mouse, or drag it), its size (up to 300%) and
-    background, and *Show preview*. **Presets:** your own sets of sounds from any
+    background. **Overlay editor:** *Open overlay editor* there, or the
+    gamepad icon on the Sounds tab. Under *Layout*, drag the overlay's pieces to move or
+    resize them; they snap level with each other. Add more buttons from the list beside it
+    (random sound, skip, louder, page keys and more), or take pieces off (*Only tiles* leaves
+    just the sounds); a button's key still works without it. Under *Position*, drag it to
+    where it should always open. **Views**, at the top: more looks for the same sounds, each
+    with its own parts, size, spot and hotkey; pressing another view's key while it's open
+    switches to it. Under *Sounds* are the **presets:** your own sets of sounds from any
     category, in any grid from 1 × 1 to 10 × 10. Pick a common shape with **Grid** or
     enter columns and rows. **Fill empty slots** adds sounds in selection order without
     replacing assigned tiles; **Add category** adds every sound in a category and grows
@@ -146,8 +153,8 @@ The full list. The [README](../README.md) has the short version and how to get s
     showing, the whole overlay's). The first 9 tiles play with the
     number keys, the rest you click. In a game P, or the arrows by the name at
     the top, switch between them and *Follow Sounds* (the Sounds tab's pads, as before).
-    The gamepad icon at the end of the Sounds tab's category row opens the overlay and
-    switches its preset too.
+    The gamepad icon at the end of the Sounds tab's category row opens the overlay or its
+    editor, and switches its preset.
   - **Instant replay:** set its key and the last 30 seconds of everything your PC
     plays (a friend in Discord, the game, a video; not Onion Board's own sounds)
     are kept in memory. Press it after something funny and it becomes a pad.
