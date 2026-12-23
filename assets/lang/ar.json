@@ -6854,5 +6854,8 @@
   "Unlock this sound to change its file.": "ألغِ قفل هذا الصوت لتغيير ملفه.",
   "Wait until the current save finishes.": "انتظر حتى ينتهي الحفظ الحالي.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "ستُزال المدة من {start} إلى {end} ({length}) من ملف «{name}» نفسه. سيُحفظ الملف بصيغة MP3، ويذهب الملف القديم إلى سلة المحذوفات.\n\nتبقى القصّات الأخرى والتأثيرات غير المحفوظة كمسودات.",
-  "✓ Removed {length} from the file": "✓ تمت إزالة {length} من الملف"
+  "✓ Removed {length} from the file": "✓ تمت إزالة {length} من الملف",
+  "Audio enhancements are off": "تحسينات الصوت متوقفة",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "تحسينات الصوت في Windows متوقفة لهذا الميكروفون، لذا لا يمكن لـ Onion Board العمل عليه. افتح إعدادات الصوت في Windows، واختر هذا الميكروفون، وأعد تشغيل تحسينات الصوت (التأثيرات الافتراضية للجهاز)، ثم حاول مرة أخرى. إذا استمر إيقافها، استخدم الكابل الافتراضي بدلًا من ذلك.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "أوقف Windows <b>تحسينات الصوت</b> لهذا الميكروفون، ولا يمكن لـ Onion Board العمل بدونها. انقر <b>إصلاح</b> لإعادة تشغيلها وإرجاع أصواتك إلى ميكروفونك."
 }

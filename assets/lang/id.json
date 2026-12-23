@@ -6264,5 +6264,8 @@
   "Unlock this sound to change its file.": "Buka kunci suara ini untuk mengubah filenya.",
   "Wait until the current save finishes.": "Tunggu hingga penyimpanan saat ini selesai.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start} hingga {end} ({length}) akan dihapus dari file asli “{name}”. File akan disimpan sebagai MP3, dan file lama masuk ke Recycle Bin.\n\nPotongan lain dan efek yang belum disimpan tetap berupa draf.",
-  "✓ Removed {length} from the file": "✓ {length} dihapus dari file"
+  "✓ Removed {length} from the file": "✓ {length} dihapus dari file",
+  "Audio enhancements are off": "Peningkatan audio mati",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows mematikan Peningkatan audio untuk mikrofon ini, jadi Onion Board tidak bisa berjalan di sana. Buka pengaturan Suara Windows, pilih mikrofon ini, nyalakan lagi Peningkatan audio (Efek Default Perangkat), lalu coba lagi. Kalau terus mati sendiri, pakai kabel virtual saja.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows mematikan <b>Peningkatan audio</b> untuk mikrofon ini, dan Onion Board tidak bisa berjalan tanpanya. Klik <b>Perbaiki</b> untuk menyalakannya lagi dan mengembalikan suaramu ke mikrofon."
 }

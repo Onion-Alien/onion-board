@@ -6382,5 +6382,8 @@
   "Unlock this sound to change its file.": "Lås opp denne lyden for å endre filen.",
   "Wait until the current save finishes.": "Vent til den pågående lagringen er ferdig.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start} til {end} ({length}) blir fjernet fra selve filen til «{name}». Filen lagres som MP3, og den gamle filen havner i Papirkurven.\n\nAndre klipp og ulagrede effekter blir liggende som utkast.",
-  "✓ Removed {length} from the file": "✓ Fjernet {length} fra filen"
+  "✓ Removed {length} from the file": "✓ Fjernet {length} fra filen",
+  "Audio enhancements are off": "Lydforbedringer er slått av",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows har slått av lydforbedringer for denne mikrofonen, så Onion Board kan ikke kjøre på den. Åpne Lydinnstillinger i Windows, velg denne mikrofonen, slå på Lydforbedringer igjen (Enhetens standardeffekter), og prøv igjen. Hvis de fortsetter å slå seg av, bruk den virtuelle kabelen i stedet.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows slo av <b>Lydforbedringer</b> for denne mikrofonen, og Onion Board kan ikke kjøre uten dem. Klikk <b>Reparer</b> for å slå dem på igjen og få lydene dine tilbake i mikrofonen."
 }

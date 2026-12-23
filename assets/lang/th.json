@@ -6264,5 +6264,8 @@
   "Unlock this sound to change its file.": "ปลดล็อกเสียงนี้เพื่อแก้ไขไฟล์",
   "Wait until the current save finishes.": "รอให้การบันทึกปัจจุบันเสร็จก่อน",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "ช่วง {start} ถึง {end} ({length}) จะถูกลบออกจากไฟล์จริงของ “{name}” โดยบันทึกเป็น MP3 และย้ายไฟล์เก่าไปถังรีไซเคิล\n\nรอยตัดอื่นและเอฟเฟกต์ที่ยังไม่บันทึกจะยังคงเป็นฉบับร่าง",
-  "✓ Removed {length} from the file": "✓ ลบ {length} ออกจากไฟล์แล้ว"
+  "✓ Removed {length} from the file": "✓ ลบ {length} ออกจากไฟล์แล้ว",
+  "Audio enhancements are off": "ปิดการปรับปรุงเสียงอยู่",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows ปิดการปรับปรุงเสียงของไมค์นี้ไว้ Onion Board จึงทำงานบนไมค์นี้ไม่ได้ เปิดการตั้งค่าเสียงของ Windows เลือกไมค์นี้ เปิดการปรับปรุงเสียงอีกครั้ง (เอฟเฟกต์เริ่มต้นของอุปกรณ์) แล้วลองใหม่ หากยังปิดเองอีก ให้ใช้สายเสมือนแทน",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows ปิด<b>การปรับปรุงเสียง</b>ของไมค์นี้ไว้ ทำให้ Onion Board ทำงานไม่ได้ คลิก<b>ซ่อมแซม</b>เพื่อเปิดกลับคืนและให้เสียงของคุณกลับเข้าไมค์"
 }

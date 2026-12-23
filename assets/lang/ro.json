@@ -6500,5 +6500,8 @@
   "Unlock this sound to change its file.": "Deblochează acest sunet pentru a-i schimba fișierul.",
   "Wait until the current save finishes.": "Așteaptă până se termină salvarea curentă.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start}–{end} ({length}) vor fi eliminate chiar din fișierul „{name}”. Se va salva ca MP3, iar fișierul vechi va merge în Coșul de reciclare.\n\nCelelalte tăieturi și efecte nesalvate rămân ca ciorne.",
-  "✓ Removed {length} from the file": "✓ S-au eliminat {length} din fișier"
+  "✓ Removed {length} from the file": "✓ S-au eliminat {length} din fișier",
+  "Audio enhancements are off": "Îmbunătățirile audio sunt oprite",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows are îmbunătățirile audio oprite pentru acest microfon, așa că Onion Board nu poate rula pe el. Deschide setările de sunet Windows, alege acest microfon, pornește din nou Îmbunătățirile audio (Efectele implicite ale dispozitivului), apoi încearcă din nou. Dacă se opresc mereu, folosește cablul virtual.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows a oprit <b>Îmbunătățirile audio</b> pentru acest microfon, iar Onion Board nu poate rula fără ele. Apasă <b>Repară</b> ca să le pornești din nou și să îți aduci sunetele înapoi în microfon."
 }

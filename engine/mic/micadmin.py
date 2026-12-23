@@ -34,8 +34,8 @@ from engine.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX, CO
 from engine.mic.micring import make_ring_ok, new_ring_bytes
 from engine.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo, _is_ours,
                                  anything_installed, capture_endpoints, eapo_runs_us, endpoint_kind,
-                                 installed_on, installed_slot, is_voice_clarity, registered_dll,
-                                 stream_only, without_ours)
+                                 installed_on, installed_slot, is_enh_off, is_voice_clarity,
+                                 registered_dll, stream_only, without_ours)
 
 
 # ---------------------------------------------------------------------- admin part
@@ -1431,12 +1431,19 @@ def _unstarted_how(text: str, guids: Sequence[str] = ()) -> str:
             "other-mics")
 
 
+def _ring_ran() -> bool:
+    """The ring file shows the effect has run on this PC before (even if apo.log was
+    removed by an uninstall or reinstall)."""
+    head = micdiag.read_ring_head(ring_path())
+    return head is not None and any(head)
+
+
 def _silent_how(guids: Sequence[str]) -> str:
     """Why the effect logged nothing at all on the mics `guids`, as far as can be told:
     "no-dll" (the file Windows is told to load isn't there), "enh-off" ("Audio
     enhancements: off" on one of them: Windows starts no effect there), "never-logged"
-    (no log before this step or since; taking the effect off removes it, so that's since
-    then, not ever), else "silent". A check: never fails."""
+    (no log before this step or since, and nothing in the ring file either), else
+    "silent". A check: never fails."""
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
                             rf"SOFTWARE\Classes\CLSID\{CLSID}\InprocServer32") as k:
@@ -1454,10 +1461,10 @@ def _silent_how(guids: Sequence[str]) -> str:
                 off = winreg.QueryValueEx(k, DISABLE_SYSFX)[0]
         except OSError:
             continue
-        if off:
+        if is_enh_off(off):
             log.warning("audio enhancements are off on %s", g)
             return "enh-off"
-    if _apo_log_size() == 0 and not _log_seen:
+    if _apo_log_size() == 0 and not _log_seen and not _ring_ran():
         log.warning("the effect has never written its log on this PC")
         return "never-logged"
     return "silent"
@@ -2081,6 +2088,8 @@ def admin_reinstall(guid: str) -> int:
             backup = None
 
     def work() -> int:
+        # remember if a log existed before _take_off removes data_dir() on a 1-mic PC
+        _apo_log_size()
         result = _take_off(guid)   # (only this mic: the others keep theirs)
         if result:
             return result   # keep the failed endpoint's recovery notes for another attempt

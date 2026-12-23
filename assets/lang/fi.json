@@ -6382,5 +6382,8 @@
   "Unlock this sound to change its file.": "Avaa tämän äänen lukitus muokataksesi sen tiedostoa.",
   "Wait until the current save finishes.": "Odota, kunnes nykyinen tallennus valmistuu.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start}–{end} ({length}) poistetaan äänen ”{name}” omasta tiedostosta. Tiedosto tallennetaan MP3:na ja vanha menee Roskakoriin.\n\nMuut leikkaukset ja tallentamattomat tehosteet jäävät luonnoksiksi.",
-  "✓ Removed {length} from the file": "✓ Poistettiin {length} tiedostosta"
+  "✓ Removed {length} from the file": "✓ Poistettiin {length} tiedostosta",
+  "Audio enhancements are off": "Äänen parannukset ovat pois päältä",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows on laittanut äänen parannukset pois päältä tästä mikrofonista, joten Onion Board ei voi toimia siinä. Avaa Windowsin ääniasetukset, valitse tämä mikrofoni, laita Äänen parannukset takaisin päälle (Laitteen oletustehosteet) ja yritä uudelleen. Jos ne menevät aina pois päältä, käytä sen sijaan virtuaalikaapelia.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows laittoi <b>Äänen parannukset</b> pois päältä tästä mikrofonista, eikä Onion Board toimi ilman niitä. Klikkaa <b>Korjaa</b> laittaaksesi ne takaisin päälle ja saadaksesi äänesi takaisin mikrofoniin."
 }

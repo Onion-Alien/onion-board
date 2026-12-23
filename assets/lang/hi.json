@@ -6382,5 +6382,8 @@
   "Unlock this sound to change its file.": "इसकी फ़ाइल बदलने के लिए इस आवाज़ को अनलॉक करें।",
   "Wait until the current save finishes.": "मौजूदा सेव पूरा होने तक प्रतीक्षा करें।",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start} से {end} ({length}) “{name}” की फ़ाइल से ही हटाया जाएगा। फ़ाइल MP3 के रूप में सेव होगी और पुरानी फ़ाइल रीसायकल बिन में जाएगी।\n\nबाकी कट और अनसेव किए गए इफ़ेक्ट ड्राफ़्ट बने रहेंगे।",
-  "✓ Removed {length} from the file": "✓ फ़ाइल से {length} हटाया गया"
+  "✓ Removed {length} from the file": "✓ फ़ाइल से {length} हटाया गया",
+  "Audio enhancements are off": "ऑडियो एन्हांसमेंट बंद हैं",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows में इस माइक के लिए ऑडियो एन्हांसमेंट बंद हैं, इसलिए Onion Board इस पर नहीं चल सकता। Windows की साउंड सेटिंग खोलें, यह माइक चुनें, ऑडियो एन्हांसमेंट फिर से चालू करें (Device Default Effects), और फिर से कोशिश करें। अगर ये बार-बार बंद होते हैं, तो इसके बजाय वर्चुअल केबल इस्तेमाल करें।",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows ने इस माइक के लिए <b>ऑडियो एन्हांसमेंट</b> बंद कर दिए हैं, और Onion Board इनके बिना नहीं चल सकता। इन्हें फिर से चालू करने और अपनी आवाज़ें वापस माइक में लाने के लिए <b>ठीक करें</b> पर क्लिक करें।"
 }

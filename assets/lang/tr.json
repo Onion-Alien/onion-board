@@ -6382,5 +6382,8 @@
   "Unlock this sound to change its file.": "Dosyasını değiştirmek için bu sesin kilidini aç.",
   "Wait until the current save finishes.": "Geçerli kaydetme bitene kadar bekle.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start} – {end} ({length}) aralığı “{name}” dosyasının kendisinden çıkarılacak. Dosya MP3 olarak kaydedilecek ve eski dosya Geri Dönüşüm Kutusu'na gidecek.\n\nDiğer kesimler ve kaydedilmemiş efektler taslak olarak kalır.",
-  "✓ Removed {length} from the file": "✓ Dosyadan {length} çıkarıldı"
+  "✓ Removed {length} from the file": "✓ Dosyadan {length} çıkarıldı",
+  "Audio enhancements are off": "Ses iyileştirmeleri kapalı",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows bu mikrofon için Ses iyileştirmelerini kapatmış, bu yüzden Onion Board onunla çalışamıyor. Windows Ses ayarlarını açın, bu mikrofonu seçin, Ses iyileştirmelerini tekrar açın (Cihaz Varsayılan Efektleri) ve yeniden deneyin. Sürekli kapanıyorsa bunun yerine sanal kabloyu kullanın.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows bu mikrofon için <b>Ses iyileştirmeleri</b> özelliğini kapattı ve Onion Board onlarsız çalışamıyor. Bunları tekrar açıp seslerinizi mikrofonunuza geri getirmek için <b>Onar</b>'a tıklayın."
 }

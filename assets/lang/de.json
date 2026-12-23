@@ -6382,5 +6382,8 @@
   "Unlock this sound to change its file.": "Entsperre diesen Sound, um seine Datei zu ändern.",
   "Wait until the current save finishes.": "Warte, bis der aktuelle Speichervorgang fertig ist.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start} bis {end} ({length}) wird direkt aus der Datei von „{name}“ entfernt. Die Datei wird als MP3 gespeichert, und die alte Datei liegt im Papierkorb.\n\nAndere Schnitte und ungespeicherte Effekte bleiben als Entwurf.",
-  "✓ Removed {length} from the file": "✓ {length} aus der Datei entfernt"
+  "✓ Removed {length} from the file": "✓ {length} aus der Datei entfernt",
+  "Audio enhancements are off": "Audioverbesserungen sind aus",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows hat die Audioverbesserungen für dieses Mikrofon ausgeschaltet, daher kann Onion Board darauf nicht laufen. Öffne die Windows-Soundeinstellungen, wähle dieses Mikrofon aus, schalte die Audioverbesserungen wieder ein (Standardeffekte des Geräts) und versuche es erneut. Falls sie immer wieder ausgehen, nutze stattdessen das virtuelle Kabel.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows hat die <b>Audioverbesserungen</b> für dieses Mikrofon ausgeschaltet, und Onion Board läuft ohne sie nicht. Klicke auf <b>Reparieren</b>, um sie wieder einzuschalten und deine Sounds zurück ins Mikrofon zu holen."
 }

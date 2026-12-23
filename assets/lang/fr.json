@@ -6382,5 +6382,8 @@
   "Unlock this sound to change its file.": "Déverrouille ce son pour modifier son fichier.",
   "Wait until the current save finishes.": "Attends la fin de l'enregistrement en cours.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start} à {end} ({length}) seront retirés du fichier lui-même de « {name} ». Le fichier sera enregistré en MP3 et l'ancien ira dans la Corbeille.\n\nLes autres coupes et effets non enregistrés restent en brouillon.",
-  "✓ Removed {length} from the file": "✓ {length} retirés du fichier"
+  "✓ Removed {length} from the file": "✓ {length} retirés du fichier",
+  "Audio enhancements are off": "Améliorations audio désactivées",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows a désactivé les améliorations audio pour ce micro, donc Onion Board ne peut pas y fonctionner. Ouvre les paramètres audio de Windows, choisis ce micro, réactive les Améliorations audio (Effets par défaut de l'appareil), puis réessaie. Si ça se désactive encore, utilise le câble virtuel.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows a désactivé les <b>Améliorations audio</b> pour ce micro, et Onion Board ne peut pas fonctionner sans. Clique sur <b>Réparer</b> pour les réactiver et remettre tes sons dans ton micro."
 }

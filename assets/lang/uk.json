@@ -6500,5 +6500,8 @@
   "Unlock this sound to change its file.": "Розблокуй цей звук, щоб змінити його файл.",
   "Wait until the current save finishes.": "Дочекайся завершення поточного збереження.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "Фрагмент {start}–{end} ({length}) буде видалено із самого файлу «{name}». Файл збережеться як MP3, а старий піде в Кошик.\n\nІнші вирізки та незбережені ефекти залишаться чернетками.",
-  "✓ Removed {length} from the file": "✓ З файлу видалено {length}"
+  "✓ Removed {length} from the file": "✓ З файлу видалено {length}",
+  "Audio enhancements are off": "Покращення звуку вимкнено",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "У Windows для цього мікрофона вимкнено покращення звуку, тому Onion Board не може на ньому працювати. Відкрийте параметри звуку Windows, виберіть цей мікрофон, увімкніть Покращення звуку (Типові ефекти пристрою) і спробуйте ще раз. Якщо вони знову вимикаються, скористайтеся віртуальним кабелем.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows вимкнула <b>Покращення звуку</b> для цього мікрофона, і Onion Board не може без них працювати. Натисніть <b>Полагодити</b>, щоб знову їх увімкнути й повернути ваші звуки в мікрофон."
 }

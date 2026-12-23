@@ -90,7 +90,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                58: "14402e3247b11b9eb37a24c490a113b79a903aff6addad6f9d0033e6050a7aef",
                # 59 again when the modules moved into engine/: only import paths and comments
                # changed, so installed helpers needn't update (no UAC prompt)
-               59: "d13024f558798a83ad35d638efbda30d1a93a2e8e9aefaa9366200e86a0f6526"}
+               59: "d13024f558798a83ad35d638efbda30d1a93a2e8e9aefaa9366200e86a0f6526",
+               60: "6115672fc8d29e324ff7a9da23299546cbc3ae7ce3cde4670957e5d82a53cd99"}
 
 
 def _queue():

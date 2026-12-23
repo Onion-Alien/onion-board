@@ -6264,5 +6264,8 @@
   "Unlock this sound to change its file.": "请先解锁此声音再更改其文件。",
   "Wait until the current save finishes.": "请等待当前保存完成。",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "{start} 至 {end}（{length}）将从“{name}”的文件本身中移除。文件将保存为 MP3，旧文件移至回收站。\n\n其他剪除和未保存的效果将保留为草稿。",
-  "✓ Removed {length} from the file": "✓ 已从文件中移除 {length}"
+  "✓ Removed {length} from the file": "✓ 已从文件中移除 {length}",
+  "Audio enhancements are off": "音频增强已关闭",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows 已关闭这个麦克风的音频增强，Onion Board 无法在它上面运行。请打开 Windows 声音设置，选择这个麦克风，重新打开音频增强（设备默认效果），然后再试一次。如果它总是被关闭，请改用虚拟音频线。",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows 关闭了这个麦克风的<b>音频增强</b>，没有它 Onion Board 无法运行。点 <b>修复</b> 把它重新打开，让你的音效回到麦克风里。"
 }

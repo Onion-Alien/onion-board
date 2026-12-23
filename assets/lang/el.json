@@ -6382,5 +6382,8 @@
   "Unlock this sound to change its file.": "Ξεκλείδωσε αυτόν τον ήχο για να αλλάξεις το αρχείο του.",
   "Wait until the current save finishes.": "Περίμενε να τελειώσει η τρέχουσα αποθήκευση.",
   "{start} to {end} ({length}) will be removed from “{name}”'s file itself. The file will be saved as an MP3, and the old file goes to the Recycle Bin.\n\nOther cuts and unsaved effects stay as drafts.": "Το {start} έως {end} ({length}) θα αφαιρεθεί από το ίδιο το αρχείο του «{name}». Το αρχείο θα αποθηκευτεί ως MP3 και το παλιό πάει στον Κάδο Ανακύκλωσης.\n\nΆλλες περικοπές και μη αποθηκευμένα εφέ μένουν ως πρόχειρα.",
-  "✓ Removed {length} from the file": "✓ Αφαιρέθηκαν {length} από το αρχείο"
+  "✓ Removed {length} from the file": "✓ Αφαιρέθηκαν {length} από το αρχείο",
+  "Audio enhancements are off": "Οι βελτιώσεις ήχου είναι κλειστές",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Τα Windows έχουν κλείσει τις βελτιώσεις ήχου για αυτό το μικρόφωνο, οπότε το Onion Board δεν μπορεί να τρέξει σε αυτό. Άνοιξε τις ρυθμίσεις ήχου των Windows, διάλεξε αυτό το μικρόφωνο, άνοιξε ξανά τις Βελτιώσεις ήχου (Προεπιλεγμένα εφέ συσκευής) και ξαναδοκίμασε. Αν ξανακλείνουν, χρησιμοποίησε το εικονικό καλώδιο.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Τα Windows έκλεισαν τις <b>Βελτιώσεις ήχου</b> για αυτό το μικρόφωνο και το Onion Board δεν μπορεί να τρέξει χωρίς αυτές. Πάτα <b>Επιδιόρθωση</b> για να τις ξανανοίξεις και να γυρίσουν οι ήχοι σου στο μικρόφωνο."
 }
