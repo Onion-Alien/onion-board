@@ -357,6 +357,49 @@ def test_not_loaded_is_found_without_rights_to_the_audio_engine(monkeypatch, tmp
     assert micdiag.mic_check_lines(GUID)[1] == []
 
 
+def test_mic_check_requires_ring_tick_to_advance_during_open(monkeypatch, tmp_path):
+    """A ring block from 7 s earlier (within RING_FRESH_MS = 120 s) must not count as
+    proof the effect loaded during mic_check_lines when its tick never moved."""
+    import struct
+
+    from engine.capture import appaudio
+    from engine.mic import micring
+    ring = tmp_path / "ring2.bin"
+    raw = bytearray(micring.new_ring_bytes())
+    struct.pack_into("<Q", raw, 72, micring._tick() - 7000)
+    ring.write_bytes(bytes(raw))
+    monkeypatch.setattr(micdiag, "ring_path", lambda: ring)
+    monkeypatch.setattr(micdiag, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(micdiag, "_audiodg_files", lambda: (None, "can't look inside it"))
+
+    def unchanged(guid, during):
+        during()
+        return {"opens": True, "format": "48000 Hz"}
+
+    monkeypatch.setattr(appaudio, "mic_open_report", unchanged)
+    lines, causes = micdiag.mic_check_lines(GUID)
+    assert "engine-did-not-load-effect" in causes
+    assert any("wrote nothing while the mic was open" in line for line in lines)
+
+    def advances(guid, during):
+        struct.pack_into("<Q", raw, 72, micring._tick())
+        ring.write_bytes(bytes(raw))
+        during()
+        return {"opens": True, "format": "48000 Hz"}
+
+    monkeypatch.setattr(appaudio, "mic_open_report", advances)
+    assert micdiag.mic_check_lines(GUID)[1] == []
+
+    # Truncated or bad-magic ring headers return None safely.
+    bad = tmp_path / "bad.bin"
+    bad.write_bytes(b"short")
+    assert micdiag.read_ring_head(bad) is None
+    bad_magic = bytearray(raw)
+    bad_magic[:4] = b"\x00\x00\x00\x00"
+    bad.write_bytes(bytes(bad_magic))
+    assert micdiag.read_ring_head(bad) is None
+
+
 def test_an_effect_already_running_isnt_called_not_loaded(monkeypatch, tmp_path):
     """One start of the effect serves every app, so with the board's own stream on the mic
     opening it again writes nothing: five logs said engine-did-not-load-effect though the

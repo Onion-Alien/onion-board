@@ -10,6 +10,7 @@ from test_sounds_window_fixes import _close, quiet  # noqa: F401  (its fixture)
 
 from soundboard.sounds.soundfiles import files
 from soundboard.sounds.library import SR, Config, SoundMeta
+from soundboard.sounds.storage import edithistory
 from soundboard.ui.window import mainwindow as main
 
 
@@ -102,3 +103,85 @@ def test_every_cut_put_back_leaves_the_file_alone(song_window, qapp):
     process_events(qapp, lambda: False, 0.5)
     assert w.meta("s0").file == str(source) and source.read_bytes() == before
     assert not w.meta("s0").fx
+
+
+def test_permanently_deleting_one_cut_keeps_the_other_and_draft_effects(
+        song_window, qapp, modal_answers, monkeypatch):
+    w = song_window
+    toasts: list[str] = []
+    monkeypatch.setattr(w, "toast", lambda msg, *a, **kw: toasts.append(msg))
+    source = Path(w.meta("s0").file)
+    d = w.editctl.edit("s0", "trim")
+    trim = d.effects.trim
+    for span in ((1.0, 2.0), (2.4, 2.6)):
+        trim.wave.selection = span
+        trim._show_range()
+        trim.cut_out.click()
+    d.effects.set_own_speed(1.25)
+    # an older version in History, and nothing saved but the file itself after it
+    w.meta("s0").fx = {"end": 2.9}
+    w._save_now()
+    w.meta("s0").fx = {}
+    w._save_now()
+    assert w._saver.flush(10)
+    assert edithistory.usable(edithistory.read("s0")) == [True] * 3
+    # cancelling keeps the file and both cuts intact
+    modal_answers.add("confirm", False)
+    w.editctl.confirm_delete_cut(d, 1.0, 2.0)
+    assert source.exists() and len(d.effects.trim.wave.splices) == 3
+    # confirming removes only [1.0, 2.0] from the file, shifting [2.4, 2.6] -> [1.4, 1.6]
+    modal_answers.add("confirm", True)
+    w.editctl.confirm_delete_cut(d, 1.0, 2.0)
+    mp3 = source.with_suffix(".mp3")
+    process_events(qapp, lambda: w.meta("s0").file == str(mp3)
+                   and w.pads["s0"].state == "ready"
+                   and len(d.effects.trim.wave.splices) == 2, 15)
+    assert not source.exists()
+    data, sr = sf.read(str(mp3))
+    assert sr == SR
+    mono = data.mean(axis=1)
+    assert abs(len(mono) / SR - 2.0) < 0.08
+    assert _loud(mono).all()   # silence is physically gone from the file
+    assert d.effects.trim.wave.cut_view()
+    assert d.effects.trim.wave.splices == [[0.0, 1.4], [1.6, 2.0]]
+    assert len(d.effects.trim.wave._cut_tags()) == 1
+    assert d.effects.fx()["speed"] == pytest.approx(1.25)
+    assert w.meta("s0").fx == {}   # unsaved draft speed was not baked into the file
+    # the trims in History were for the longer file
+    assert w._saver.flush(10)
+    assert edithistory.usable(edithistory.read("s0")) == [False] * 3 + [True]
+    assert any("Removed 0:01.0 from “Song”." in t for t in toasts), toasts
+
+
+def test_shared_file_disables_permanent_cut_delete(song_window, qapp):
+    w = song_window
+    other = SoundMeta(id="s1", name="Twin", file=w.meta("s0").file)
+    w.cfg.sounds.append(other)
+    w._meta["s1"] = other
+    d = w.editctl.edit("s0", "trim")
+    assert "Another sound" in w.editctl.cut_delete_reason(d)
+
+
+def test_locked_and_in_flight_cut_delete_reasons_and_not_swapped_clears_status(
+        song_window, qapp):
+    from soundboard.features.sounds.editor.editcontrol import CutDelete, Swap
+    w = song_window
+    d = w.editctl.edit("s0", "trim")
+    assert w.editctl.cut_delete_reason(d) == ""
+    d.set_locked(True)
+    assert "Unlock" in w.editctl.cut_delete_reason(d)
+    d.set_locked(False)
+    w.editctl._deleting_cuts.add("s0")
+    try:
+        assert "Wait until" in w.editctl.cut_delete_reason(d)
+    finally:
+        w.editctl._deleting_cuts.discard("s0")
+    # _not_swapped clears the persistent "Deleting..." message on the dialog
+    d._say("Deleting 1.0 s from the file…", 0)
+    tmp = Path(w.meta("s0").file).with_suffix(".tmp.mp3")
+    tmp.write_bytes(b"")
+    swap = Swap(w.meta("s0"), Path(w.meta("s0").file), tmp, "", 0,
+                cut=CutDelete(span=(1.0, 2.0), old_length=3.0, dialog=d))
+    swap.busy = True
+    w.editctl._not_swapped(swap)
+    assert "Couldn't remove it" in d.fx_note.text()

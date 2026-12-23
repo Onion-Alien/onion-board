@@ -11,13 +11,14 @@ from collections.abc import Sequence
 
 import numpy as np
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QRegion
+from PySide6.QtGui import QBrush, QColor, QFontMetricsF, QPainter, QPen, QRegion
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from engine.dsp import soundfx, volumeline
 from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.visuals import icons
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
@@ -27,6 +28,13 @@ PLAY_DRAG_PX = 4   # the big one's playhead: moved this far it's a drag, less is
 BIG_H = 110     # the big waveform's least height (Advanced): on a short screen it gives
                 # the columns under it room (they scroll); taller, it takes its share
 RULER_H = 20    # its time ruler
+TAG_H = 18      # a cut removal tag's pill height
+TAG_LANE_H = 24  # dedicated lane above the wave while cut tags are shown
+TAG_ICON = 11   # painted icon inside a cut removal tag
+TAG_PAD = 6     # left/right padding inside a cut removal tag
+TAG_ICON_GAP = 4  # gap between the icon and label inside a cut removal tag
+TAG_GAP = 4     # least gap between adjacent cut removal tags
+TAG_HIT_PAD = 3  # extra vertical click padding around a tag pill (>= 24 px target)
 MAX_ZOOM = 16   # the big one zooms in to a sixteenth of the sound
 COL_PX = 2      # the big one draws a bar every 2 px
 BADGE_H = 18    # a splice's number badge
@@ -61,6 +69,21 @@ def put_back_tip() -> str:
     return _("Cut out. Click to put this part back.")
 
 
+def cut_tag_text(seconds: float) -> str:
+    """Short label on a compacted cut removal tag (e.g. '−2.0 s' or '−1:20.0')."""
+    seconds = max(seconds, 0.0)
+    if seconds >= 60.0:
+        return f"\u2212{soundfx.fmt_s(seconds)}"
+    if seconds < 0.1:
+        return f"\u2212{seconds:.2f} s"
+    return f"\u2212{seconds:.1f} s"
+
+
+def cut_tag_tip(a: float, b: float) -> str:
+    return _("Cut out {start} to {end} ({length}). Click to restore or delete from file.",
+             start=soundfx.fmt_s(a), end=soundfx.fmt_s(b), length=soundfx.fmt_s(b - a))
+
+
 def splice_tip(title: str, a: float, b: float) -> str:
     return _("{name}: {start} to {end}", name=title, start=soundfx.fmt_s(a),
              end=soundfx.fmt_s(b))
@@ -84,6 +107,7 @@ class Waveform(QWidget):
     scrubbed = Signal(float, bool)
     picked = Signal(object)
     menu_asked = Signal(int, QPoint)
+    gap_menu_asked = Signal(int, QPoint)   # a compacted cut removal tag clicked: (gap key, pos)
     lined = Signal(list, float, float)   # the sound's volume line, and the fades it makes
     level_moved = Signal(int)   # a splice's level line dragged (its volume may have changed)
     refused = Signal()          # locked, and a press here would have changed something
@@ -119,6 +143,10 @@ class Waveform(QWidget):
         self._anchor = 0.0
         self._hover: int | None = None        # the splice under the pointer
         self._gap_hover: int | None = None    # a grey part under it (_gap_at's key)
+        self._tag_hover: int | None = None    # a compacted cut tag under it (_gap_at's key)
+        self._tag_open: int | None = None     # cut tag whose menu is currently open
+        self._tag_press: int | None = None    # press started on this cut tag
+        self._edge_spans: list[list[float]] | None = None   # frozen map while dragging handle
         self._click: int | None = None        # a press in that gap: a click puts it back
         self.setMinimumHeight(70)
         self.setCursor(Qt.CursorShape.SizeHorCursor)
@@ -148,8 +176,7 @@ class Waveform(QWidget):
         if not on:
             self.clear_range()
             self.pick(None)   # (Simple has no panels of a splice's own)
-        self.view = (0.0, self.length)
-        self.setMinimumHeight(BIG_H if on else 70)
+        self._sync_view(was_compacted=self._compacted(), was_zoomed=False)
         self.setToolTip(_("Drag the handles to cut off the start and end. Click or drag "
                           "the time ruler, or drag the playhead, to move where it plays. "
                           "Ctrl+scroll zooms. Drag with the right mouse button, or "
@@ -261,29 +288,168 @@ class Waveform(QWidget):
         got = self._cut()
         if got is None:
             return
+        was_compacted = self._compacted()
+        was_zoomed = self.zoomed()
         self.splices, self.parts, self.names = got
         self.joined = True
-        self._hover = None
+        self._hover = self._gap_hover = self._tag_hover = None
         achievements.bump("cut_out")
         if getattr(self, "_put_back", False):   # a cut put back, then cut again
             achievements.at_least("recut", 1)
         if self.selected is not None:
             self.pick(None, True)
         self.clear_range()
+        self._sync_view(was_compacted, was_zoomed)
         self.update()
         self.spliced.emit()
         self.setFocus(Qt.FocusReason.MouseFocusReason)
 
     def cut_view(self) -> bool:
         """The joined splices are just the sound with parts cut out of it (in order, none
-        over another, none with settings or a name of its own): shown as one sound with gaps, not
-        as splices, and it can be cut again anywhere. (A splice's own effects: the
+        over another, none with settings or a name of its own): shown compacted with clickable
+        removal tags, and it can be cut again anywhere. (A splice's own effects: the
         Splices tab.)"""
         if not self.joined or not self.splices:
             return False
         if any(self.names) or any(self.has_own(i) for i in range(len(self.splices))):
             return False
         return all(a[1] <= b[0] for a, b in zip(self.splices, self.splices[1:]))
+
+    def _compacted(self) -> bool:
+        return self.cut_view()
+
+    def _disp_spans(self) -> list[list[float]]:
+        if self._edge_spans is not None:
+            return self._edge_spans
+        return self.splices
+
+    def _kept_spans(self) -> list[tuple[float, float]]:
+        if self._compacted():
+            return [(a, b) for a, b in self._disp_spans()]
+        return [(0.0, self.length)]
+
+    def _view_len(self) -> float:
+        if self._compacted():
+            return max(sum(b - a for a, b in self._disp_spans()), 0.001)
+        return self.length
+
+    def _src_to_disp(self, t: float) -> float:
+        if not self._compacted():
+            return t
+        acc = 0.0
+        for a, b in self._disp_spans():
+            if t <= a:
+                return acc
+            if t <= b:
+                return acc + (t - a)
+            acc += b - a
+        return acc
+
+    def _disp_to_src(self, d: float) -> float:
+        if not self._compacted():
+            return min(max(d, 0.0), self.length)
+        spans = self._disp_spans()
+        if d <= 0.0:
+            return spans[0][0]
+        acc = 0.0
+        for a, b in spans:
+            span = b - a
+            if d <= acc + span:
+                return a + (d - acc)
+            acc += span
+        return spans[-1][1]
+
+    def _sync_view(self, was_compacted: bool, was_zoomed: bool):
+        total = self._view_len()
+        if not self.big or not was_zoomed or was_compacted != self._compacted():
+            self.view = (0.0, total)
+        else:
+            span = min(max(self.view[1] - self.view[0], total / MAX_ZOOM), total)
+            v0 = min(max(self.view[0], 0.0), total - span)
+            self.view = (v0, v0 + span)
+        base = BIG_H if self.big else 70
+        extra = TAG_LANE_H if self._has_cut_tags() else 0
+        self.setMinimumHeight(base + extra)
+
+    def _cut_tag_items(self) -> list[tuple[int, float, tuple[float, float]]]:
+        """(gap key, seam source time, (a, b)) for each removed part in order."""
+        if not self._compacted():
+            return []
+        items: list[tuple[int, float, tuple[float, float]]] = []
+        span = self._gap_span(self.GAP_START)
+        if span is not None:
+            items.append((self.GAP_START, self.splices[0][0], span))
+        for i in range(len(self.splices) - 1):
+            span = self._gap_span(i)
+            if span is not None:
+                items.append((i, self.splices[i][1], span))
+        span = self._gap_span(self.GAP_END)
+        if span is not None:
+            items.append((self.GAP_END, self.splices[-1][1], span))
+        return items
+
+    def _has_cut_tags(self) -> bool:
+        return bool(self._cut_tag_items())
+
+    def set_open_tag(self, g: int | None):
+        """Keep the tag for gap `g` highlighted while its menu is open."""
+        if g != self._tag_open:
+            self._tag_open = g
+            self.update()
+
+    def _tag_font(self):
+        f = self.font()
+        f.setPointSizeF(f.pointSizeF() * 0.85)
+        return f
+
+    def _cut_tags(self) -> list[tuple[int, float, tuple[float, float], QRectF]]:
+        """Visible removal tags as (gap key, seam x, (a, b), pill rect), nudged apart
+        so neighbouring pills never overlap."""
+        items = self._cut_tag_items()
+        if not items:
+            return []
+        fm = QFontMetricsF(self._tag_font())
+        left, width = self._area()
+        v0, v1 = self.view if self.big else (0.0, self._view_len())
+        lane_top = (RULER_H + 1.0) if self.big else 1.0
+        py = lane_top + (TAG_LANE_H - TAG_H) / 2.0
+        placed: list[list] = []
+        for g, seam_t, span in items:
+            sd = self._src_to_disp(seam_t)
+            if self.big and not (v0 - 1e-6 <= sd <= v1 + 1e-6):
+                continue
+            ax = self._x(seam_t)
+            text = cut_tag_text(span[1] - span[0])
+            w = max(36.0, TAG_PAD + TAG_ICON + TAG_ICON_GAP + fm.horizontalAdvance(text) + TAG_PAD)
+            bx = (ax if g == self.GAP_START
+                  else ax - w if g == self.GAP_END
+                  else ax - w / 2.0)
+            hi = max(left, left + width - w)
+            bx = min(max(bx, left), hi)
+            placed.append([g, ax, span, bx, w, hi])
+        for i in range(1, len(placed)):
+            prev_end = placed[i - 1][3] + placed[i - 1][4] + TAG_GAP
+            if placed[i][3] < prev_end:
+                placed[i][3] = prev_end
+        if len(placed) > 1:
+            last = placed[-1]
+            if last[3] > last[5]:
+                last[3] = last[5]
+                for i in range(len(placed) - 2, -1, -1):
+                    limit = placed[i + 1][3] - placed[i][4] - TAG_GAP
+                    if placed[i][3] > limit:
+                        placed[i][3] = max(left, limit)
+        return [(g, ax, span, QRectF(bx, py, w, TAG_H))
+                for g, ax, span, bx, w, _hi in placed]
+
+    def _tag_at(self, x: float, y: float) -> tuple[int, QRectF] | None:
+        for g, _ax, _span, rect in self._cut_tags():
+            if rect.adjusted(-2, -TAG_HIT_PAD, 2, TAG_HIT_PAD).contains(x, y):
+                return g, rect
+        return None
+
+    def _tag_popup_pos(self, rect: QRectF) -> QPoint:
+        return self.mapToGlobal(QPoint(round(rect.left()), round(rect.bottom() + 4)))
 
     GAP_START, GAP_END = -1, -2   # _gap_at: the grey part before / after what plays
 
@@ -310,8 +476,9 @@ class Waveform(QWidget):
     def _gap_at(self, t: float) -> int | None:
         """The grey part `t` is in: i for the cut between splice i and the next one,
         GAP_START / GAP_END for what's cut off before or after (a cut at the very start
-        or end is a cut like any other: it's put back the same way)."""
-        if not self._puts_back():
+        or end is a cut like any other: it's put back the same way). Compacted cuts
+        live in their removal tags instead of grey bands."""
+        if self._compacted() or not self._puts_back():
             return None
         keys = [self.GAP_START, self.GAP_END]
         if self.joined:
@@ -328,6 +495,8 @@ class Waveform(QWidget):
         part, the sound is plainly trimmed again (its start and end handles)."""
         if self.locked or self._gap_span(i) is None:
             return
+        was_compacted = self._compacted()
+        was_zoomed = self.zoomed()
         if i in (self.GAP_START, self.GAP_END) and not self.joined:
             if i == self.GAP_START:
                 self.start = 0.0
@@ -352,12 +521,14 @@ class Waveform(QWidget):
             self.names[i:i + 2] = [self.names[i]]
         achievements.bump("cut_back")
         self._put_back = True
-        self._gap_hover = self._hover = None
+        self._gap_hover = self._hover = self._tag_hover = self._tag_open = None
+        self._edge_spans = None
         if len(self.splices) == 1 and not self.has_own(0):
             self.start, self.end = a, b
             self.splices, self.parts, self.names, self.joined = [], [], [], False
         if self.selected is not None:
             self.pick(None, True)
+        self._sync_view(was_compacted, was_zoomed)
         self.update()
         self.spliced.emit()
         if not self.joined:
@@ -365,6 +536,9 @@ class Waveform(QWidget):
 
     def set_splices(self, splices: list[list[float]], joined: bool,
                     parts: list[dict] | None = None, names: list[str] | None = None):
+        was_compacted = self._compacted()
+        was_zoomed = self.zoomed()
+        self._edge_spans = None
         self.clear_range()
         self.splices = [list(sp) for sp in splices]
         got = parts or []
@@ -372,7 +546,8 @@ class Waveform(QWidget):
         called = names or []
         self.names = [called[i] if i < len(called) else "" for i in range(len(self.splices))]
         self.joined = joined and bool(self.splices)
-        self._hover = self._gap_hover = None
+        self._hover = self._gap_hover = self._tag_hover = self._tag_open = None
+        self._sync_view(was_compacted, was_zoomed)
         self.update()
         self.spliced.emit()
         if self.selected is not None:   # (Undo: the same one if it's still there)
@@ -382,28 +557,36 @@ class Waveform(QWidget):
         """Keep all: the whole sound plays again. Plain cuts go with it (they're only
         the sound with parts taken out); splices with settings or a name of their own stay
         marked, just no longer joined."""
+        was_compacted = self._compacted()
+        was_zoomed = self.zoomed()
+        self._edge_spans = None
         if self.cut_view() or (not self.joined and not any(self.parts)
                                and not any(self.names) and not self.big):
             self.splices, self.parts, self.names = [], [], []
         self.joined = False
         self.start, self.end = 0.0, self.length
-        self._hover = self._gap_hover = None
+        self._hover = self._gap_hover = self._tag_hover = self._tag_open = None
         if self.selected is not None:
             self.pick(None, True)
         self.clear_range()
+        self._sync_view(was_compacted, was_zoomed)
         self.update()
         self.spliced.emit()
 
     def remove_splice(self, i: int):
         if 0 <= i < len(self.splices):
+            was_compacted = self._compacted()
+            was_zoomed = self.zoomed()
+            self._edge_spans = None
             del self.splices[i]
             del self.parts[i]
             del self.names[i]
             self.joined = self.joined and bool(self.splices)
-            self._hover = None
+            self._hover = self._tag_hover = self._tag_open = None
             sel = self.selected   # (first: the panels mustn't save into the wrong one)
             if sel is not None and sel >= i:   # it, gone; or a later one, one place on
                 self.pick(None if sel == i else sel - 1, True)
+            self._sync_view(was_compacted, was_zoomed)
             self.update()
             self.spliced.emit()
 
@@ -429,13 +612,16 @@ class Waveform(QWidget):
         self._ghost = None
         if on:
             self.clear_range()
-            self._drag = self._bend0 = None
+            self._drag = self._bend0 = self._tag_press = self._edge_spans = None
+            self.set_open_tag(None)
             self._set_gap_hover(None, None)
+            self._set_tag_hover(None, None)
         self.update()
 
     def _would_change(self, x: float, y: float) -> bool:
         """A left press here changes something (or starts to) when it isn't locked."""
-        return (self._on_knob(x, y) or self._env_at(x, y) is not None
+        return (self._tag_at(x, y) is not None
+                or self._on_knob(x, y) or self._env_at(x, y) is not None
                 or self._on_line(x, y) is not None or self._splice_edge(x) is not None
                 or self._gap_at(self._t(x)) is not None
                 or any(abs(x - self._x(t)) <= HANDLE_PX for t in self._ends()))
@@ -495,18 +681,22 @@ class Waveform(QWidget):
             self.update()
 
     def _top(self) -> float:
-        return RULER_H if self.big else 0.0
+        return ((RULER_H if self.big else 0.0)
+                + (TAG_LANE_H if self._has_cut_tags() else 0.0))
+
+    def _level_top_pad(self) -> float:
+        return LEVEL_TOP + (6.0 if self._has_cut_tags() else 0.0)
 
     def _level_y(self, level: float) -> float:
         """Where a level (0 silence .. 1 full volume) is drawn: the middle line up to
         just under the ruler (the top), above the loudest peaks."""
         r = QRectF(self.rect()).adjusted(0.5, 0.5 + self._top(), -0.5, -0.5)
-        mid, top = r.center().y(), r.top() + LEVEL_TOP
+        mid, top = r.center().y(), r.top() + self._level_top_pad()
         return mid - min(max(level, 0.0), 1.0) * (mid - top)
 
     def _level_of(self, y: float) -> float:
         r = QRectF(self.rect()).adjusted(0.5, 0.5 + self._top(), -0.5, -0.5)
-        mid, top = r.center().y(), r.top() + LEVEL_TOP
+        mid, top = r.center().y(), r.top() + self._level_top_pad()
         span = max(mid - top, 1.0)
         level = min(max((mid - y) / span, 0.0), 1.0)
         # within a pixel of either end is that end: the middle line can sit on a half
@@ -770,6 +960,8 @@ class Waveform(QWidget):
 
     def _gap_xs(self, lo: float, hi: float) -> list[tuple[float, float]]:
         """The parts that don't play in px, held to lo..hi (the sound's ends reach them)."""
+        if self._compacted():
+            return []
         out = []
         for a, b in self._gaps():
             xa = lo if a <= 0 else max(self._x(a), lo)
@@ -778,14 +970,15 @@ class Waveform(QWidget):
                 out.append((xa, xb))
         return out
 
-    # the big one's zoom: `view` is the part of the sound shown, in seconds
+    # the big one's zoom: `view` is the part of the displayed timeline shown, in seconds
     def zoom(self, factor: float, around: float | None = None):
         if not self._zoom_counted:   # once per sound edited: a scroll sends one per notch
             self._zoom_counted = True
             usage.used("edit-wave-zoom")
+        total = self._view_len()
         v0, v1 = self.view
-        span = min(max((v1 - v0) / factor, self.length / MAX_ZOOM), self.length)
-        at = (v0 + v1) / 2 if around is None else around
+        span = min(max((v1 - v0) / factor, total / MAX_ZOOM), total)
+        at = (v0 + v1) / 2 if around is None else self._src_to_disp(around)
         frac = (at - v0) / max(v1 - v0, 1e-9)
         self._set_view(at - frac * span, span)
 
@@ -794,13 +987,13 @@ class Waveform(QWidget):
         self._set_view(v0 + seconds, v1 - v0)
 
     def fit(self):
-        self._set_view(0.0, self.length)
+        self._set_view(0.0, self._view_len())
 
     def zoomed(self) -> bool:
-        return self.view[1] - self.view[0] < self.length - 1e-6
+        return self.view[1] - self.view[0] < self._view_len() - 1e-6
 
     def _set_view(self, v0: float, span: float):
-        v0 = min(max(v0, 0.0), self.length - span)
+        v0 = min(max(v0, 0.0), self._view_len() - span)
         self.view = (v0, v0 + span)
         self.update()
 
@@ -811,13 +1004,15 @@ class Waveform(QWidget):
 
     def _x(self, t: float) -> float:
         left, w = self._area()
-        v0, v1 = self.view if self.big else (0.0, self.length)
-        return left + w * (t - v0) / max(v1 - v0, 1e-9)
+        dt = self._src_to_disp(t)
+        v0, v1 = self.view if self.big else (0.0, self._view_len())
+        return left + w * (dt - v0) / max(v1 - v0, 1e-9)
 
     def _t(self, x: float) -> float:
         left, w = self._area()
-        v0, v1 = self.view if self.big else (0.0, self.length)
-        return min(max(v0 + (x - left) / w * (v1 - v0), 0.0), self.length)
+        v0, v1 = self.view if self.big else (0.0, self._view_len())
+        d = min(max(v0 + (x - left) / w * (v1 - v0), 0.0), self._view_len())
+        return self._disp_to_src(d)
 
     def wheelEvent(self, e):
         """The big one: scrolling zooms around the pointer (Ctrl+scroll too), Shift+scroll
@@ -844,8 +1039,19 @@ class Waveform(QWidget):
         e.accept()
 
     def mousePressEvent(self, e):
+        x, y = e.position().x(), e.position().y()
+        tag = self._tag_at(x, y)
+        if tag is not None and e.button() in (Qt.MouseButton.LeftButton,
+                                              Qt.MouseButton.RightButton):
+            if self.locked:
+                if e.button() == Qt.MouseButton.LeftButton:
+                    self.refused.emit()
+            else:
+                self._tag_press = tag[0]
+            e.accept()
+            return
         if e.button() == Qt.MouseButton.RightButton:
-            what = self._env_at(e.position().x(), e.position().y())
+            what = self._env_at(x, y)
             if what is not None and what[0] == "env" and not self.locked:
                 env = self._env(what[1])
                 if 0 < what[2] < len(env) - 1:   # (the line's ends stay)
@@ -858,17 +1064,20 @@ class Waveform(QWidget):
             # zoomed in, the rest of the sound is off to the sides: the right (or middle)
             # button drags it along, like a map; the left one keeps the handles
             if self.zoomed():
-                self._grab = (e.position().x(), self.view[0])
+                self._grab = (x, self.view[0])
                 self.setCursor(Qt.CursorShape.ClosedHandCursor)
             # ...and a right click that doesn't drag: a splice's menu (mouseReleaseEvent)
             if e.button() == Qt.MouseButton.RightButton:
                 self._rpress = e.position()
             e.accept()
             return
-        x, y = e.position().x(), e.position().y()
-        if self._in_ruler(y) or (not self.big and self._near_play(x)):
+        if self._in_ruler(y) or (not self.big and not self._in_tag_lane(y)
+                                 and self._near_play(x)):
             self._drag = "play"
             self._scrub(x, False)
+            return
+        if self._in_tag_lane(y):
+            e.accept()
             return
         if self.big and self._near_play(x):
             # it sweeps through what you're aiming at while it plays: only a drag takes
@@ -904,8 +1113,10 @@ class Waveform(QWidget):
             self.clear_range()
         if not self.joined and min(ds, de) <= HANDLE_PX:
             self._drag = "start" if ds <= de else "end"
-        elif self.joined and not self.big and self.splices and (
+        elif self.joined and (not self.big or self._compacted()) and self.splices and (
                 edge := self._outer_edge(x)) is not None:
+            if self._compacted():
+                self._edge_spans = [list(sp) for sp in self.splices]
             self._drag = edge   # (moved as a splice's edge is: _move)
         elif self.big:
             edge = self._splice_edge(x)
@@ -946,6 +1157,12 @@ class Waveform(QWidget):
     def _in_ruler(self, y: float) -> bool:
         return self.big and y < RULER_H + 1
 
+    def _in_tag_lane(self, y: float) -> bool:
+        if not self._has_cut_tags():
+            return False
+        top = RULER_H if self.big else 0.0
+        return top <= y < top + TAG_LANE_H + 1
+
     def _near_play(self, x: float) -> bool:
         """The playhead is under `x`, nearer than any handle or splice edge (where they
         meet, the handle wins: it can't be reached any other way)."""
@@ -975,6 +1192,14 @@ class Waveform(QWidget):
             self.clear_range()
             e.accept()
             return
+        if e.key() == Qt.Key.Key_Escape and self._edge_spans is not None:
+            was_zoomed = self.zoomed()
+            self._edge_spans = None
+            self._drag = None
+            self._sync_view(True, was_zoomed)
+            self.update()
+            e.accept()
+            return
         if e.key() == Qt.Key.Key_Escape and self.selected is not None:
             self.pick(None)      # back to the whole sound, not closing the window
             e.accept()
@@ -982,6 +1207,11 @@ class Waveform(QWidget):
         super().keyPressEvent(e)
 
     def event(self, e):
+        if e.type() == QEvent.Type.ToolTip and self._tag_hover is not None:
+            span = self._gap_span(self._tag_hover)
+            if span is not None:
+                QToolTip.showText(e.globalPos(), cut_tag_tip(*span), self)
+                return True
         if e.type() == QEvent.Type.ToolTip and self._gap_hover is not None:
             QToolTip.showText(e.globalPos(), put_back_tip(), self)
             return True
@@ -995,8 +1225,21 @@ class Waveform(QWidget):
         self._ghost = None
         self._set_hover(None, None)
         self._set_gap_hover(None, None)
+        self._set_tag_hover(None, None)
         self.update()
         super().leaveEvent(e)
+
+    def _set_tag_hover(self, g: int | None, pos):
+        if g == self._tag_hover:
+            return
+        self._tag_hover = g
+        if g is None:
+            QToolTip.hideText()
+        elif pos is not None:
+            span = self._gap_span(g)
+            if span is not None:
+                QToolTip.showText(pos, cut_tag_tip(*span), self)
+        self.update()
 
     def _set_gap_hover(self, i: int | None, pos):
         if i == self._gap_hover:
@@ -1042,6 +1285,19 @@ class Waveform(QWidget):
         elif self._drag:
             self._move(e.position().x())
         x, y = e.position().x(), e.position().y()
+        tag = None if self.locked or self._drag or self._grab else self._tag_at(x, y)
+        self._set_tag_hover(tag[0] if tag is not None else None,
+                            e.globalPosition().toPoint())
+        if tag is not None:
+            self._set_gap_hover(None, None)
+            self._set_hover(None, None)
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            return
+        if self._in_tag_lane(y) and not self._drag and not self._grab:
+            self._set_gap_hover(None, None)
+            self._set_hover(None, None)
+            self.setCursor(Qt.CursorShape.ArrowCursor)
+            return
         if self._line_cursor(x, y):
             return
         gap = None if self.locked or self._drag or self._grab or self.selection is not None or \
@@ -1091,6 +1347,15 @@ class Waveform(QWidget):
                                else Qt.CursorShape.IBeamCursor)
 
     def mouseReleaseEvent(self, e):
+        tag_press, self._tag_press = self._tag_press, None
+        if tag_press is not None and e.button() in (Qt.MouseButton.LeftButton,
+                                                    Qt.MouseButton.RightButton):
+            if not self.locked:
+                tag = self._tag_at(e.position().x(), e.position().y())
+                if tag is not None and tag[0] == tag_press:
+                    self.gap_menu_asked.emit(tag[0], self._tag_popup_pos(tag[1]))
+            e.accept()
+            return
         if e.button() == Qt.MouseButton.LeftButton and self._play_press is not None:
             pos, self._play_press = self._play_press, None
             self._press_wave(pos)   # never dragged: a click there, nothing held after it
@@ -1122,7 +1387,7 @@ class Waveform(QWidget):
             if self.selection is not None:
                 return
             # a click, not a drag
-            if gap is not None:
+            if gap is not None and not self._compacted():
                 self.rejoin(gap)
             elif self.big and self.joined:
                 if not self.cut_view():
@@ -1136,6 +1401,11 @@ class Waveform(QWidget):
             return
         if isinstance(self._drag, tuple) and self._drag[0] in ("env", "bend"):
             usage.used("edit-wave-fade")
+        if self._edge_spans is not None:
+            was_zoomed = self.zoomed()
+            self._edge_spans = None
+            self._sync_view(True, was_zoomed)
+            self.update()
         self._drag, self._bend0 = None, None
 
     def _move(self, x: float):
@@ -1167,49 +1437,72 @@ class Waveform(QWidget):
         p = QPainter(self)
         snap_to_pixels(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        full = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         p.setPen(QPen(QColor(T["border"]), 1))
         p.setBrush(QColor(T["bg"]))
-        p.drawRoundedRect(r, 6, 6)
+        p.drawRoundedRect(full, 6, 6)
+        has_tags = self._has_cut_tags()
+        r = full.adjusted(0, TAG_LANE_H if has_tags else 0, 0, 0)
         mid, h = r.center().y(), r.height() / 2 - 6
-        n = len(self.peaks)
+        left, width = self._area()
+        cut = self._compacted()
         x0, x1 = map(self._x, self._ends())
-        if n:
-            w = (self.width() - 8) / n
+        if len(self.peaks):
             on, off = QColor(T["accent"]), QColor(T["faint"])
-            ts = (np.arange(n) + 0.5) / n * self.length
-            kept, gains = self._kept(ts), self._heard_at(ts)
             p.setPen(Qt.PenStyle.NoPen)
-            for i, v in enumerate(self.peaks):
-                x = 4 + i * w
-                bh = max(1.0, float(v) * h)
-                p.setBrush(off)
-                if kept[i] and gains[i] < 0.999:   # (all of it faint, what's heard over it)
+            if cut:
+                n = len(self.peaks)
+                cols, ts = self._compacted_columns(
+                    np.asarray(self.peaks, np.float32), n, 0.0, self._view_len())
+                w = width / n
+                gains = self._heard_at(ts)
+                for i in range(n):
+                    x = left + i * w
+                    bh = max(1.0, float(cols[i]) * h)
+                    if gains[i] < 0.999:
+                        p.setBrush(off)
+                        p.drawRect(QRectF(x, mid - bh, max(w - 0.5, 0.6), bh * 2))
+                        bh = max(1.0, bh * float(gains[i]))
+                    p.setBrush(on)
                     p.drawRect(QRectF(x, mid - bh, max(w - 0.5, 0.6), bh * 2))
-                    bh = max(1.0, bh * float(gains[i]))
-                p.setBrush(on if kept[i] else off)
-                p.drawRect(QRectF(x, mid - bh, max(w - 0.5, 0.6), bh * 2))
+            else:
+                n = len(self.peaks)
+                w = (self.width() - 8) / n
+                ts = (np.arange(n) + 0.5) / n * self.length
+                kept, gains = self._kept(ts), self._heard_at(ts)
+                for i, v in enumerate(self.peaks):
+                    x = 4 + i * w
+                    bh = max(1.0, float(v) * h)
+                    p.setBrush(off)
+                    if kept[i] and gains[i] < 0.999:   # (all of it faint, what's heard over it)
+                        p.drawRect(QRectF(x, mid - bh, max(w - 0.5, 0.6), bh * 2))
+                        bh = max(1.0, bh * float(gains[i]))
+                    p.setBrush(on if kept[i] else off)
+                    p.drawRect(QRectF(x, mid - bh, max(w - 0.5, 0.6), bh * 2))
         else:
             p.setPen(QColor(T["muted"]))
             p.drawText(r, Qt.AlignmentFlag.AlignCenter,
                        _("Waveform shows once the sound has loaded"))
-        shade = QColor(0, 0, 0, 90)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(shade)
-        for xa, xb in self._gap_xs(r.left(), r.right()):
-            p.drawRect(QRectF(xa, r.top(), xb - xa, r.height()))
-        self._paint_put_back(p, r)
+        if not cut:
+            shade = QColor(0, 0, 0, 90)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(shade)
+            for xa, xb in self._gap_xs(r.left(), r.right()):
+                p.drawRect(QRectF(xa, r.top(), xb - xa, r.height()))
+            self._paint_put_back(p, r)
+        if has_tags:
+            self._paint_cut_tags(p, full, r)
         for x in (x0, x1):
             p.setPen(QPen(QColor(T["text_hi"]), 2))
             p.drawLine(int(x), int(r.top() + 2), int(x), int(r.bottom() - 2))
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(T["text_hi"]))
             p.drawRoundedRect(QRectF(x - 4, r.bottom() - KNOB_H, 8, KNOB_H - 4), 3, 3)
-        if n:
+        if len(self.peaks):
             self._paint_levels(p, r)
         if self.selection is not None:
             self._paint_selection(p, r, mid)
-        if self.play is not None and n:   # the playhead: thin, no grip (not a handle)
+        if self.play is not None and len(self.peaks):   # the playhead: thin, no grip
             x = self._x(self.play)
             p.setPen(QPen(QColor(T["text_hi"]), 1.5))
             p.drawLine(QPointF(x, r.top() + 2), QPointF(x, r.bottom() - 2))
@@ -1218,6 +1511,40 @@ class Waveform(QWidget):
             p.drawPolygon([QPointF(x - 4, r.top() + 1), QPointF(x + 4, r.top() + 1),
                            QPointF(x, r.top() + 6)])
         p.end()
+
+    def _compacted_columns(self, src: np.ndarray, n: int, v0: float,
+                           v1: float) -> tuple[np.ndarray, np.ndarray]:
+        """(peaks, mid source time) for `n` equal columns across display range v0..v1
+        when cut parts are compacted out of view."""
+        cols = np.zeros(max(n, 0), np.float32)
+        mids = np.zeros(max(n, 0), np.float32)
+        m = len(src)
+        if not m or n <= 0 or self.length <= 0:
+            return cols, mids
+        d_edges = np.linspace(v0, v1, n + 1)
+        d_mids = (d_edges[:-1] + d_edges[1:]) * 0.5
+        acc = 0.0
+        for a, b in self._disp_spans():
+            span = b - a
+            da, db = acc, acc + span
+            acc = db
+            if db <= v0 or da >= v1:
+                continue
+            ov = (d_edges[1:] > da) & (d_edges[:-1] < db)
+            idx = np.flatnonzero(ov)
+            if not len(idx):
+                continue
+            s0 = a + np.clip(d_edges[idx] - da, 0.0, span)
+            s1 = a + np.clip(d_edges[idx + 1] - da, 0.0, span)
+            i0 = np.clip(np.floor(s0 / self.length * m).astype(int), 0, m - 1)
+            i1 = np.clip(np.ceil(s1 / self.length * m).astype(int), i0 + 1, m)
+            for k, lo, hi in zip(idx, i0, i1):
+                val = float(src[lo:hi].max())
+                if val > cols[k]:
+                    cols[k] = val
+            hit = (d_mids >= da) & (d_mids <= db)
+            mids[hit] = a + (d_mids[hit] - da)
+        return cols, mids
 
     def _columns(self, n: int) -> np.ndarray:
         """The loudest peak in each of `n` equal slices of the part in view."""
@@ -1240,12 +1567,15 @@ class Waveform(QWidget):
         p.setPen(QPen(QColor(T["border"]), 1))
         p.setBrush(QColor(T["bg"]))
         p.drawRoundedRect(full, 8, 8)
-        r = full.adjusted(0, RULER_H, 0, 0)
+        has_tags = self._has_cut_tags()
+        cut = self.cut_view()
+        ruler_bottom = full.top() + RULER_H
+        r = full.adjusted(0, RULER_H + (TAG_LANE_H if has_tags else 0), 0, 0)
         left, width = self._area()
         v0, v1 = self.view
-        # the ruler: a labelled tick every `step`, small ones between
+        # the ruler: a labelled tick every `step`, small ones between (display seconds)
         p.setPen(QPen(QColor(T["border"]), 1))
-        p.drawLine(QPointF(full.left() + 1, r.top()), QPointF(full.right() - 1, r.top()))
+        p.drawLine(QPointF(full.left() + 1, ruler_bottom), QPointF(full.right() - 1, ruler_bottom))
         f = p.font()
         f.setPointSizeF(f.pointSizeF() * 0.85)
         p.setFont(f)
@@ -1256,26 +1586,32 @@ class Waveform(QWidget):
         minor = step / (4 if step in (0.2, 1, 2, 60, 120) else 5)
         k = int(np.floor(v0 / minor))
         while k * minor <= v1 + 1e-9:
-            t = k * minor
-            x = self._x(t)
+            dt = k * minor
+            x = left + width * (dt - v0) / max(v1 - v0, 1e-9)
             if x >= left - 0.5:
-                whole = abs(t / step - round(t / step)) < 1e-6
+                whole = abs(dt / step - round(dt / step)) < 1e-6
                 p.setPen(QPen(QColor(T["muted"] if whole else T["faint"]), 1))
-                p.drawLine(QPointF(x, r.top() - (7 if whole else 3)), QPointF(x, r.top()))
+                p.drawLine(QPointF(x, ruler_bottom - (7 if whole else 3)),
+                           QPointF(x, ruler_bottom))
                 if whole and x + label_w - 12 <= full.right():
                     p.drawText(QRectF(x + 3, full.top() + 1, label_w, RULER_H - 6),
                                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                               ruler_text(t, step))
+                               ruler_text(dt, step))
             k += 1
         # (the loudest peak stays just under the level line's full volume)
         mid = r.center().y()
-        h = mid - (r.top() + LEVEL_TOP) - 3
+        h = mid - (r.top() + self._level_top_pad()) - 3
         n = int(width // COL_PX)
-        cols = self._columns(n)
-        if len(cols) and (self.fine is not None or len(self.peaks)):
-            ts = v0 + (np.arange(n) + 0.5) / n * (v1 - v0)
+        if n > 0 and (self.fine is not None or len(self.peaks)):
             on, off = QColor(T["accent"]), QColor(T["faint"])
-            kept_at = self._kept(ts)
+            if cut:
+                src = self.fine if self.fine is not None else np.asarray(self.peaks, np.float32)
+                cols, ts = self._compacted_columns(src, n, v0, v1)
+                kept_at = np.ones(n, bool)
+            else:
+                cols = self._columns(n)
+                ts = v0 + (np.arange(n) + 0.5) / n * (v1 - v0)
+                kept_at = self._kept(ts)
             gains = self._heard_at(ts)
             p.setPen(Qt.PenStyle.NoPen)
             for i in range(n):
@@ -1294,21 +1630,21 @@ class Waveform(QWidget):
                        _("Waveform shows once the sound has loaded"))
         p.setPen(QPen(QColor(T["border"]), 1))
         p.drawLine(QPointF(left, mid), QPointF(left + width, mid))
-        # what doesn't play: shaded and hatched
-        shade = QColor(0, 0, 0, 40 if theme.is_light() else 110)
-        hatch = QColor(T["muted"])
-        hatch.setAlpha(55)
-        for a, b in self._gap_xs(r.left() + 1, r.right() - 1):
-            band = QRectF(a, r.top() + 1, b - a, r.height() - 2)
-            p.fillRect(band, shade)
-            p.fillRect(band, QBrush(hatch, Qt.BrushStyle.BDiagPattern))
+        if not cut:
+            # what doesn't play: shaded and hatched
+            shade = QColor(0, 0, 0, 40 if theme.is_light() else 110)
+            hatch = QColor(T["muted"])
+            hatch.setAlpha(55)
+            for a, b in self._gap_xs(r.left() + 1, r.right() - 1):
+                band = QRectF(a, r.top() + 1, b - a, r.height() - 2)
+                p.fillRect(band, shade)
+                p.fillRect(band, QBrush(hatch, Qt.BrushStyle.BDiagPattern))
+        if has_tags:
+            self._paint_cut_tags(p, full, r)
         # the level lines go on top of the splices (_paint_levels)
-        # the handles (the joined splices have their own)
+        # the handles (the joined splices have their own; compacted cuts keep outer ends)
         p.setClipRect(r)
-        cut = self.cut_view()
-        # (cut out: one sound, a handle at each end of each part that plays)
-        ends = [t for sp in self.splices for t in sp] if cut else \
-            () if self.joined else (self.start, self.end)
+        ends = self._ends() if cut else () if self.joined else (self.start, self.end)
         for x in map(self._x, ends):
             p.setPen(QPen(QColor(T["text_hi"]), 2))
             p.drawLine(QPointF(x, r.top() + 2), QPointF(x, r.bottom() - 2))
@@ -1316,21 +1652,84 @@ class Waveform(QWidget):
             p.setBrush(QColor(T["text_hi"]))
             p.drawRoundedRect(QRectF(x - 5, r.bottom() - KNOB_H, 10, KNOB_H - 4), 3, 3)
         if cut:
-            self._paint_put_back(p, r)
             self._paint_selection(p, r, mid)
         else:
             self._paint_splices(p, r, mid)
         self._paint_levels(p, r)
         p.setClipping(False)
-        if self.play is not None and v0 <= self.play <= v1:
-            x = self._x(self.play)
-            p.setPen(QPen(QColor(T["accent2"]), 1.6))
-            p.drawLine(QPointF(x, full.top() + 4), QPointF(x, r.bottom() - 2))
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(T["accent2"]))
-            p.drawPolygon([QPointF(x - 5, full.top() + 3), QPointF(x + 5, full.top() + 3),
-                           QPointF(x, full.top() + 10)])
+        if self.play is not None:
+            pd = self._src_to_disp(self.play)
+            if v0 <= pd <= v1:
+                x = self._x(self.play)
+                p.setPen(QPen(QColor(T["accent2"]), 1.6))
+                p.drawLine(QPointF(x, full.top() + 4), QPointF(x, r.bottom() - 2))
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(T["accent2"]))
+                p.drawPolygon([QPointF(x - 5, full.top() + 3), QPointF(x + 5, full.top() + 3),
+                               QPointF(x, full.top() + 10)])
         p.end()
+
+    def _paint_cut_tags(self, p: QPainter, full: QRectF, r: QRectF):
+        """Dedicated tag lane with subtle dashed cut seams and clickable pills."""
+        tags = self._cut_tags()
+        if not tags:
+            return
+        T = theme.T
+        dpr = self.devicePixelRatioF() or 1.0
+        # subtle divider separating the tag lane from the waveform peaks
+        div = QColor(T["border"])
+        div.setAlpha(160)
+        p.setPen(QPen(div, 1))
+        p.drawLine(QPointF(full.left() + 1, r.top()), QPointF(full.right() - 1, r.top()))
+        # seam lines through the waveform (resting first so hovered/open draws on top)
+        ordered = sorted(tags, key=lambda item: item[0] in (self._tag_hover, self._tag_open))
+        for g, ax, _span, _rect in ordered:
+            active = g in (self._tag_hover, self._tag_open)
+            if active:
+                glow = QColor(T["accent"])
+                glow.setAlpha(44)
+                p.fillRect(QRectF(ax - 3.0, r.top() + 1.0, 6.0, r.height() - 2.0), glow)
+                seam = QPen(QColor(T["accent"]), 1.5)
+            else:
+                c = QColor(T["muted"])
+                c.setAlpha(185)
+                seam = QPen(c, 1.2, Qt.PenStyle.DashLine)
+            p.setPen(seam)
+            p.drawLine(QPointF(ax, r.top() + 1.0), QPointF(ax, r.bottom() - 2.0))
+            # small notch in the tag lane pointing straight onto the cut seam
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(T["accent"] if active else T["muted"]))
+            p.drawPolygon([QPointF(ax - 3.5, r.top() - 4.0),
+                           QPointF(ax + 3.5, r.top() - 4.0),
+                           QPointF(ax, r.top())])
+        # clickable pill tags in the lane above the wave
+        p.save()
+        p.setFont(self._tag_font())
+        for g, ax, span, rect in ordered:
+            active = g in (self._tag_hover, self._tag_open)
+            # leader tick only when overlap nudging pushed the pill past its seam
+            if not (rect.left() - 1.0 <= ax <= rect.right() + 1.0):
+                tick = QColor(T["accent"] if active else T["muted"])
+                p.setPen(QPen(tick, 1.0))
+                p.drawLine(QPointF(rect.center().x(), rect.bottom()),
+                           QPointF(ax, r.top() - 3.0))
+            bg = QColor(T["accent"] if active else T["card_hi"])
+            edge = QColor(T["accent"] if active else T["border_hi"])
+            ink = QColor(T["on_accent"] if active else T["text"])
+            p.setPen(QPen(edge, 1.0))
+            p.setBrush(bg)
+            p.drawRoundedRect(rect, rect.height() / 2.0, rect.height() / 2.0)
+            pm = icons.pixmap("trash", max(1, round(TAG_ICON * dpr)), ink.name())
+            pm.setDevicePixelRatio(dpr)
+            ix = rect.left() + TAG_PAD
+            iy = rect.center().y() - TAG_ICON / 2.0
+            p.drawPixmap(QPointF(ix, iy), pm)
+            p.setPen(ink)
+            tx = ix + TAG_ICON + TAG_ICON_GAP
+            tr = QRectF(tx, rect.top(), max(rect.right() - TAG_PAD - tx, 1.0), rect.height())
+            p.drawText(tr, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                       cut_tag_text(span[1] - span[0]))
+        p.restore()
 
     def _paint_splices(self, p: QPainter, r: QRectF, mid: float):
         """Each splice: a lit band with an edge to drag at each end and its number on a

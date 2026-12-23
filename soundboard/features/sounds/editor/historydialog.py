@@ -191,7 +191,9 @@ class HistoryDialog(QDialog):
         elif i == 0:   # (what it changed went with the one before it: the 50 MB)
             what = _("Oldest change kept")
         else:
-            what = "  ·  ".join(describe(self.versions[i - 1].state, v.state))
+            # (nothing of its own changed: only a cut deleted for good logs that)
+            what = ("  ·  ".join(describe(self.versions[i - 1].state, v.state))
+                    or _("Delete from file"))
         w = QFrame()
         w.setObjectName("modalrow")
         h = QHBoxLayout(w)

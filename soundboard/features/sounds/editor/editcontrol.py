@@ -32,6 +32,7 @@ from engine.dsp import voicefx
 from soundboard.sounds import library
 from soundboard.sounds.decode import stream
 from soundboard.sounds.boards import videos
+from soundboard.sounds.storage import edithistory
 from soundboard.win import systools
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta, cache_keep, duplicate, load_sound, prune_cache
@@ -119,13 +120,24 @@ class Live:
                                               # says where in the file it is
 
 
+@dataclass
+class CutDelete:
+    """Metadata for a single cut being permanently spliced out of a sound's file."""
+    span: tuple[float, float]
+    old_length: float
+    dialog: EditDialog | None = None
+    peaks: tuple | None = None
+
+
 class Swap:
     """An edit's MP3 (`tmp`) going in the place of its sound's file, on a worker: the
     Recycle Bin, a virus scanner or a slow drive can hold that up for most of a minute,
     and the window froze for as long."""
 
-    def __init__(self, m: SoundMeta, source: Path, tmp: Path, key: str, tries: int):
+    def __init__(self, m: SoundMeta, source: Path, tmp: Path, key: str, tries: int, *,
+                 cut: CutDelete | None = None):
         self.m, self.source, self.tmp, self.key, self.tries = m, source, tmp, key, tries
+        self.cut = cut
         self.job: worker.Job | None = None
         self.cached = False            # its old audio's cache is still in use
         self.busy = False              # that, or its file is: worth another try
@@ -155,13 +167,23 @@ class Swap:
         if self.job is not None:
             self.job.join(wait_s)
         if self.new is not None:
-            m.file, m.fx, m.fingerprint = str(self.new), {}, self.fingerprint
+            m.file, m.fingerprint = str(self.new), self.fingerprint
+            if self.cut is not None:
+                edithistory.file_cut(m.id, m.fingerprint)
+                shifted = soundfx.drop_span(m.fx, self.cut.old_length, *self.cut.span)
+                m.fx = {} if soundfx.is_neutral(shifted) else shifted
+                m.duration = max(
+                    self.cut.old_length - (self.cut.span[1] - self.cut.span[0]), 0.0)
+            else:
+                m.fx = {}
 
 
 class EditControl(Controller):
     """The Edit sound windows of one MainWindow (``mw``)."""
     # (the file written, its error; a save over the original: sound id, its file, effects)
     copy_written = Signal(str, str, str, str, str)
+    # (one cut deleted for good: the same five, and its CutDelete)
+    cut_written = Signal(str, str, str, str, str, object)
     swapped = Signal(object)                    # a Swap that's over
     live_ready = Signal(str, int, object)       # id, which change (gen), its audio|None
     live_progress = Signal(str, int, float)     # id, which change (gen), how far 0..1
@@ -179,8 +201,10 @@ class EditControl(Controller):
         self._play_timer.setInterval(PLAYHEAD_MS)
         self._play_timer.timeout.connect(self._show_playing)
         self.copy_written.connect(self._copy_written)
+        self.cut_written.connect(self._cut_written)
         self.swapped.connect(self._swapped)
         self._swaps: dict[str, Swap] = {}   # sid -> its file being replaced right now
+        self._deleting_cuts: set[str] = set()   # sids writing a single-cut deletion MP3
         self.live_ready.connect(self._live_ready)
         self.live_progress.connect(self._live_progress)
         self._editors: dict[str, EditDialog] = {}
@@ -405,10 +429,8 @@ class EditControl(Controller):
         d.source_forgotten.connect(lambda was, d=d: mw.srcctl.forget(d.meta, was))
         d.finished.connect(lambda ok, d=d: self._edit_done(d.meta.id, d, ok))
         d.effects.changed.connect(lambda d=d: self._fx_edited(d))
-        d.effects.trim.seek_to.connect(lambda t, done, d=d: self._seek(d, t, done))
-        d.effects.trim_replaced.connect(   # (another sound: a new trim)
-            lambda d=d: d.effects.trim.seek_to.connect(
-                lambda t, done, d=d: self._seek(d, t, done)))
+        self._hook_trim(d)
+        d.effects.trim_replaced.connect(lambda d=d: self._hook_trim(d))   # (another sound / cut)
         d.effects_reset.connect(lambda d=d: self._live_apply(d.meta.id))   # at once
         d.effects.layer_moved.connect(self._layer_from_edit)
         d.effects.layer_preset.connect(mw.speed_btn.click_preset)
@@ -427,6 +449,104 @@ class EditControl(Controller):
         if m is not None:
             m.edit_locked = on
             self.mw._save_now()
+
+    def _hook_trim(self, d: EditDialog):
+        trim = d.effects.trim
+        trim.seek_to.connect(lambda t, done, d=d: self._seek(d, t, done))
+        trim.cut_delete_reason = lambda d=d: self.cut_delete_reason(d)
+        trim.delete_cut_asked.connect(lambda a, b, d=d: self.confirm_delete_cut(d, a, b))
+
+    def cut_delete_reason(self, d: EditDialog) -> str:
+        """Why a cut can't be permanently deleted from `d`'s file right now ("" if it can)."""
+        m = self.mw.meta(d.meta.id)
+        if m is None:
+            return _("This sound is no longer on the board.")
+        if m.edit_locked or d.locked:
+            return _("Unlock this sound to change its file.")
+        if self._file_shared(m):
+            return _("Another sound uses this file, so it can't be modified in place.")
+        if not m.file or not Path(m.file).is_file():
+            return _("The file for this sound isn't there any more.")
+        if m.id in self._deleting_cuts or m.id in self._swaps or m.id in self._renders:
+            return _("Wait until the current save finishes.")
+        return ""
+
+    def confirm_delete_cut(self, d: EditDialog, a: float, b: float):
+        """Ask before permanently splicing `[a, b]` out of the sound's file."""
+        reason = self.cut_delete_reason(d)
+        if reason:
+            d._say(reason, 4000)
+            return
+        m = self.mw.meta(d.meta.id)
+        if m is None:
+            return
+        length = d.effects.trim.length
+        if b - a < soundfx.MIN_TRIM_S or length - (b - a) < soundfx.MIN_TRIM_S:
+            return
+        name = d.name.text().strip() or m.name
+        ok = modalframe.confirm(
+            d,
+            _("Delete this part from the file?"),
+            _("{start} to {end} ({length}) will be removed from “{name}”'s file itself. "
+              "The file will be saved as an MP3, and the old file goes to the Recycle Bin."
+              "\n\nOther cuts and unsaved effects stay as drafts.",
+              start=soundfx.fmt_s(a), end=soundfx.fmt_s(b),
+              length=soundfx.fmt_s(b - a), name=name),
+            _("Delete from file"),
+            danger=True)
+        if not ok:
+            return
+        m = self.mw.meta(d.meta.id)
+        if m is None or not qt_valid(d):
+            return
+        self._delete_cut_from_file(m, d, a, b, length)
+
+    def _delete_cut_from_file(self, m: SoundMeta, d: EditDialog, a: float, b: float,
+                              length: float):
+        """Write a new MP3 with only `[a, b]` removed from the original file, then swap it
+        into place while keeping all other cuts and unsaved effects as drafts."""
+        mw = self.mw
+        sid = m.id
+        if not mw.lockctl.lock([sid], let_go=False):
+            mw.lockctl.refuse(sid)
+            return
+        self._deleting_cuts.add(sid)
+        self._live.pop(sid, None)
+        mw.playctl.drop_preview()
+        mw.engine.stop(f"{sid}:preview")
+        mw.engine.stop(f"{sid}~fx:preview")
+        source = Path(m.file)
+        key = soundfx.key(m.fx)
+        keep_spans = [[s, e] for s, e in ((0.0, a), (b, length))
+                      if e - s >= soundfx.MIN_TRIM_S]
+        cut = CutDelete(span=(a, b), old_length=length, dialog=d)
+        d._say(_("Deleting {length} from the file…", length=soundfx.fmt_s(b - a)), 0)
+
+        def write():
+            from soundboard.sounds.decode.levels import peaks
+            from soundboard.features.sounds.editor.editadvanced import FINE_PEAKS
+            orig = library.load_original(m)
+            cut_audio = soundfx.join(orig, keep_spans)
+            cut.peaks = (peaks(cut_audio, 400), peaks(cut_audio, FINE_PEAKS))
+            tmp = library.files.save_edit_mp3(source, cut_audio)
+            return str(tmp), "", sid, str(source), key, cut
+
+        worker.run(
+            write, self.cut_written, "delete-cut", owner=self,
+            error=lambda e: ("", errors.plain(e), sid, str(source), key, cut))
+
+    def _cut_written(self, path: str, error: str, sid: str, file: str, key: str,
+                     cut: CutDelete):
+        self._deleting_cuts.discard(sid)
+        if path and sid:
+            self._put_over(sid, Path(file), Path(path), key, cut=cut)
+            return
+        log.warning("couldn't remove cut from %s: %s", sid, error)
+        self.mw.lockctl.unlock([sid] if sid else [])
+        self._not_saved(error)
+        d = cut.dialog
+        if d is not None and qt_valid(d):
+            d._say(_("Couldn't remove it: {why}", why=error), 4000)
 
     def players(self) -> list[EditPlayer]:
         """The players of the Edit sound windows open now (the board's player sets
@@ -1204,18 +1324,19 @@ class EditControl(Controller):
                    for o in self.mw.cfg.sounds)
 
     def _put_over(self, sid: str, source: Path, tmp: Path, key: str,
-                  tries: int = LET_GO_TRIES):
+                  tries: int = LET_GO_TRIES, *, cut: CutDelete | None = None):
         """The MP3 of a sound's edit is written: it takes the place of the sound's file
         (Swap, on a worker; _swapped has its answer). The sound is unlocked once that's
         over, however it ended."""
         started = False
         try:
-            started = self._start_swap(sid, source, tmp, key, tries)
+            started = self._start_swap(sid, source, tmp, key, tries, cut=cut)
         finally:
             if not started:
                 self.mw.lockctl.unlock([sid])
 
-    def _start_swap(self, sid: str, source: Path, tmp: Path, key: str, tries: int) -> bool:
+    def _start_swap(self, sid: str, source: Path, tmp: Path, key: str, tries: int, *,
+                    cut: CutDelete | None = None) -> bool:
         """Let go of the sound's file and have `tmp` put in its place. Changed again
         meanwhile: the MP3 is dropped, and False."""
         mw = self.mw
@@ -1224,11 +1345,14 @@ class EditControl(Controller):
                 or sid in self._renders or mw._shut_down):
             log.info("save over %s: dropped, the sound changed or went meanwhile", sid)
             self._drop_edit(tmp)
+            if cut is not None and cut.dialog is not None and qt_valid(cut.dialog):
+                cut.dialog._say(_("Couldn't remove it: {why}",
+                                  why=_("This sound is no longer on the board.")), 4000)
             return False
         mw.lockctl.let_go(sid)   # a long song plays from its file: let go of it first
         mw.audio.pop(sid, None)
         mw.engine.forget(sid)
-        swap = self._swaps[sid] = Swap(m, source, tmp, key, tries)
+        swap = self._swaps[sid] = Swap(m, source, tmp, key, tries, cut=cut)
         swap.job = worker.run(swap.run, self.swapped, "save-over", owner=self, error=swap)
         return True
 
@@ -1250,7 +1374,7 @@ class EditControl(Controller):
             if swap.cached and mw.engine.native is not None:   # (it keeps what played lately)
                 mw.engine.native.let_go_soon()
             QTimer.singleShot(LET_GO_MS, self, lambda: self._put_over(
-                sid, swap.source, swap.tmp, swap.key, swap.tries - 1))
+                sid, swap.source, swap.tmp, swap.key, swap.tries - 1, cut=swap.cut))
             return
         try:
             if swap.new is None:
@@ -1262,11 +1386,28 @@ class EditControl(Controller):
             now = mw.meta(sid)
             if now is None:
                 return
-            swap.finish(now)   # (an edit puts another SoundMeta on the board)
+            if now is not swap.m:
+                swap.finish(now)   # (an edit puts another SoundMeta on the board)
             mw._save_now()
             self._rerender(now)
-            mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",
-                       name=html.escape(swap.new.name)), "ok")
+            if swap.cut is not None:
+                removed = soundfx.fmt_s(swap.cut.span[1] - swap.cut.span[0])
+                d = swap.cut.dialog
+                if d is not None and qt_valid(d) and self._editors.get(sid) is d:
+                    d.meta = now
+                    shifted = soundfx.drop_span(d.effects.fx(), swap.cut.old_length,
+                                                *swap.cut.span)
+                    coarse, fine = swap.cut.peaks or (None, None)
+                    d.effects.reload_file(now, shifted, coarse, fine)
+                    d.summary.set_sound(now)
+                    d._remember()
+                    d._say(_("✓ Removed {length} from the file", length=removed), 4000)
+                mw.toast(_("Removed {length} from “{name}”. The old file is in the "
+                           "Recycle Bin.", length=html.escape(removed),
+                           name=html.escape(now.name)), "ok")
+            else:
+                mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",
+                           name=html.escape(swap.new.name)), "ok")
         finally:
             mw.lockctl.unlock([sid])
 
@@ -1280,6 +1421,14 @@ class EditControl(Controller):
         if m is None:
             return
         self._rerender(m)   # it plays as it was
+        if swap.cut is not None and swap.cut.dialog is not None and qt_valid(swap.cut.dialog):
+            d = swap.cut.dialog
+            if swap.cached:
+                d._say(_("Couldn't remove it: its old audio is still in use."), 4000)
+            elif swap.busy:
+                d._say(_("Couldn't remove it: another program is using its file."), 4000)
+            else:
+                d._say(_("Couldn't remove it: {why}", why=errors.plain(swap.why)), 4000)
         if swap.cached:
             mw.toast(_("“{name}” wasn't saved over: its old audio is still in use. Wait "
                        "a moment, then press Save in Edit sound again. Your edit still "

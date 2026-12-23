@@ -29,6 +29,7 @@ from pathlib import Path
 from engine.mic.micbase import (CAPTURE_KEY, CLSID, DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW, FX,
                                 MODES_KEY, OWN_EFFECTS, VOICE_CLARITY, _CREATE_NO_WINDOW,
                                 bundled_dll, data_dir, install_dir, ring_path)
+from engine.mic.micring import MAGIC
 from soundboard.win import systools
 
 log = logging.getLogger(__name__)
@@ -427,14 +428,17 @@ def effect_said() -> tuple[list[str], list[str]]:
              "format it takes)"], ["format-refused"])
 
 
+def _wrote_log(since: float) -> bool:
+    """The effect wrote its log at `since` (time.time()) or later."""
+    try:
+        return (data_dir() / APO_LOG).stat().st_mtime >= since - 1
+    except OSError:
+        return False
+
+
 def _heard_from_effect(since: float) -> bool:
     """The effect wrote its log at `since` (time.time()) or later, or ran on a mic lately."""
-    try:
-        if (data_dir() / APO_LOG).stat().st_mtime >= since - 1:
-            return True
-    except OSError:
-        pass
-    return ring_lines()[1]
+    return _wrote_log(since) or ring_lines()[1]
 
 
 def _sddl(path: Path) -> str:
@@ -780,6 +784,44 @@ def _audiodg_files() -> tuple[list[str] | None, str]:
     return found, ""
 
 
+def read_ring_head(path: Path | None = None) -> tuple[int, int, int] | None:
+    """Read `(clean_mic_frames, last_block_tick, effect_version)` from `path` (default
+    `ring_path()`), or None if missing, truncated or wrong magic. Unbuffered read up to
+    byte 84 only: a running board locks bytes past the header version."""
+    try:
+        with open(path or ring_path(), "rb", buffering=0) as f:
+            head = f.read(84)
+    except OSError:
+        return None
+    if len(head) < 84:
+        return None
+    magic, = struct.unpack_from("<I", head, 0)
+    if magic != MAGIC:
+        return None
+    frames, = struct.unpack_from("<Q", head, 56)
+    last, = struct.unpack_from("<Q", head, 72)
+    version, = struct.unpack_from("<I", head, 80)
+    return int(frames), int(last), int(version)
+
+
+def ring_last_tick() -> int | None:
+    """The effect's last-block tick in ring_path() (0 if valid with no block yet, None if
+    unreadable or invalid)."""
+    head = read_ring_head()
+    return None if head is None else head[1]
+
+
+def _ran_since(since: float, tick_before: int | None) -> bool:
+    """Whether the effect wrote its log or advanced its ring tick after the check began.
+    Without a readable ring before the check, falls back to _heard_from_effect(since)."""
+    if tick_before is None:
+        return _heard_from_effect(since)
+    if _wrote_log(since):
+        return True
+    tick_now = ring_last_tick()
+    return tick_now is not None and tick_now != tick_before
+
+
 def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]:
     """Open the mic as an app does and say what Windows answered, with what the audio engine
     has loaded while it's open: (lines, causes). `ours`: the effect is in the mic's
@@ -791,6 +833,7 @@ def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]
         seen["files"], seen["why"] = _audiodg_files()
 
     began = time.time()
+    tick_before = ring_last_tick()
     got = appaudio.mic_open_report(guid, during)
     lines, causes = [f"mic check on {guid}: {_said(got)}"], []
     if got.get("hr") == 0x8889000A:
@@ -808,7 +851,7 @@ def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]
         lines.append(f"  audio engine's files: {seen.get('why') or 'not looked at'}")
         if ours and got.get("opens") and _still_running(guid):
             lines.append("  the effect's log: started on this mic and not stopped since")
-        elif ours and got.get("opens") and not _heard_from_effect(began):
+        elif ours and got.get("opens") and not _ran_since(began, tick_before):
             # (no rights to look inside the audio engine) the mic opened, and the effect
             # wrote nothing and ran on nothing: the engine didn't load it, as the look as
             # SYSTEM says

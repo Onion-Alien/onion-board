@@ -6,13 +6,13 @@ zoom buttons and the splices joined to play back to back (soundfx.join)."""
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QValidator
-from PySide6.QtWidgets import (QBoxLayout, QDoubleSpinBox, QHBoxLayout, QLabel, QPushButton,
-                               QSizePolicy, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QBoxLayout, QDoubleSpinBox, QHBoxLayout, QLabel, QMenu,
+                               QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from engine.dsp import soundfx
 from soundboard.ui.kit.visuals import icons
@@ -65,10 +65,13 @@ class TrimPanel(QWidget):
     changed = Signal()
     splices_changed = Signal()
     seek_to = Signal(float, bool)   # the ruler or playhead dragged: (seconds, let go)
+    delete_cut_asked = Signal(float, float)   # tag menu: remove (start, end) from the file
 
     def __init__(self, peaks: np.ndarray | Sequence[float], length: float):
         super().__init__()
         self.length = max(length, 0.0)
+        self.cut_delete_reason: Callable[[], str] | None = None
+        self._cut_menu: QMenu | None = None
         v = self._box = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(6)
@@ -76,6 +79,7 @@ class TrimPanel(QWidget):
         self.wave.moved.connect(self._from_wave)
         self.wave.spliced.connect(self._from_splices)
         self.wave.scrubbed.connect(self.seek_to)
+        self.wave.gap_menu_asked.connect(self._open_cut_menu)
         self._solo: dict | None = None   # one splice playing on its own: its effects
         v.addWidget(self.wave, 1)
         # Start, End, how long it plays, Keep all: one line, wrapping onto two on a
@@ -167,8 +171,40 @@ class TrimPanel(QWidget):
         self.splice_tools.setEnabled(not on)
 
     def _hint(self) -> str:
+        if self.wave.cut_view():
+            return _("Click a cut tag to restore or delete it. Drag to cut more.")
         return (_("Drag across the waveform to select a splice.") if self.wave.big
                 else _("Drag across the waveform to select a part to cut out."))
+
+    def _open_cut_menu(self, g: int, at: QPoint):
+        """A compacted cut removal tag was clicked: restore it or delete it from the file."""
+        if self.wave.locked:
+            return
+        span = self.wave._gap_span(g)
+        if span is None:
+            return
+        a, b = span
+        menu = QMenu(self)
+        menu.setToolTipsVisible(True)
+        a_restore = menu.addAction(icons.icon("back"), _("Restore"))
+        a_restore.setToolTip(_("Put {start} to {end} back into the sound",
+                               start=soundfx.fmt_s(a), end=soundfx.fmt_s(b)))
+        a_restore.triggered.connect(lambda: self.wave.rejoin(g))
+        menu.addSeparator()
+        a_del = menu.addAction(icons.icon("trash", "danger_text"), _("Delete from file…"))
+        reason = self.cut_delete_reason() if self.cut_delete_reason is not None else ""
+        if reason:
+            a_del.setEnabled(False)
+            a_del.setToolTip(reason)
+        else:
+            a_del.setToolTip(_("Remove {start} to {end} from the file itself (saves as MP3; "
+                               "the old file goes to the Recycle Bin)",
+                               start=soundfx.fmt_s(a), end=soundfx.fmt_s(b)))
+        a_del.triggered.connect(lambda: self.delete_cut_asked.emit(a, b))
+        menu.aboutToHide.connect(lambda: self.wave.set_open_tag(None))
+        self.wave.set_open_tag(g)
+        self._cut_menu = menu
+        menu.popup(at)
 
     def _show_range(self):
         w = self.wave

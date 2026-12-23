@@ -477,6 +477,148 @@ def test_a_maximised_window_stays_maximised(window, qapp):
     assert not window.cfg.window_maximized
 
 
+def test_place_window_rect_dual_horizontal_and_vertical_monitors():
+    """Horizontal + vertical dual monitors (including negative coordinates), disconnected
+    monitor fallback, resized monitor clamping, and maximized-on-other-monitor restore."""
+    from PySide6.QtCore import QRect
+    from soundboard.ui.window import mainwindow
+
+    class _Screen:
+        def __init__(self, name, x, y, w, h):
+            self._name = name
+            self._room = QRect(x, y, w, h)
+
+        def name(self):
+            return self._name
+
+        def availableGeometry(self):  # noqa: N802 - Qt API
+            return QRect(self._room)
+
+    horiz = _Screen("HORIZ", 0, 0, 1920, 1040)
+    vert_right = _Screen("VERT", 1920, -420, 1080, 1880)
+    vert_left = _Screen("VERTL", -1080, -300, 1080, 1880)
+
+    # Fits cleanly on the vertical monitor (negative top coordinate preserved verbatim).
+    bounds = {"x": 2000, "y": -350, "w": 900, "h": 1600, "top": 31}
+    rect, screen = mainwindow.place_window_rect(bounds, [horiz, vert_right], horiz)
+    assert rect == QRect(2000, -350, 900, 1600) and screen is vert_right
+
+    # Fits cleanly on a vertical monitor placed to the left (negative x preserved verbatim).
+    left_bounds = {"x": -960, "y": -200, "w": 840, "h": 1500, "top": 31}
+    rect, screen = mainwindow.place_window_rect(left_bounds, [horiz, vert_left], horiz)
+    assert rect == QRect(-960, -200, 840, 1500) and screen is vert_left
+
+    # Seam-spanning window with reachable title bar stays untouched.
+    span = {"x": 1700, "y": 100, "w": 900, "h": 700, "top": 31}
+    rect, screen = mainwindow.place_window_rect(span, [horiz, vert_right], horiz)
+    assert rect == QRect(1700, 100, 900, 700) and screen is vert_right
+
+    # Vertical monitor unplugged: falls back to primary, clamps height, keeps width, centered.
+    rect, screen = mainwindow.place_window_rect(bounds, [horiz], horiz)
+    assert screen is horiz
+    assert rect.width() == 900 and rect.height() == 1040 - mainwindow.FRAME_ROOM
+    assert rect.left() == 510 and rect.top() >= 31
+    assert rect.bottom() <= horiz.availableGeometry().bottom()
+
+    # Only a tiny sliver on primary after unplugging: treated as off-screen and centered.
+    sliver = {"x": 1880, "y": 100, "w": 900, "h": 700, "top": 31}
+    rect, screen = mainwindow.place_window_rect(sliver, [horiz], horiz)
+    assert screen is horiz and rect == QRect(510, 170, 900, 700)
+
+    # Resolution shrunk / title bar above taskbar: clamped back inside available area.
+    too_big = {"x": 100, "y": 10, "w": 2200, "h": 1400, "top": 31}
+    rect, screen = mainwindow.place_window_rect(too_big, [horiz], horiz)
+    assert screen is horiz
+    assert rect == QRect(0, 31, 1920, 1040 - 31)
+
+    # Maximized window moved onto the vertical monitor (normalGeometry still on horizontal,
+    # including a seam sliver overlapping vertical): opens on the vertical monitor.
+    max_moved = {"x": 100, "y": 100, "w": 1180, "h": 720, "top": 31, "screen": "VERT"}
+    rect, screen = mainwindow.place_window_rect(
+        max_moved, [horiz, vert_right], horiz, maximized=True)
+    assert screen is vert_right and vert_right.availableGeometry().contains(rect)
+
+    max_sliver = {"x": 1000, "y": 100, "w": 1100, "h": 720, "top": 31, "screen": "VERT"}
+    rect, screen = mainwindow.place_window_rect(
+        max_sliver, [horiz, vert_right], horiz, maximized=True)
+    assert screen is vert_right and vert_right.availableGeometry().contains(rect)
+
+    # When not maximized, "screen" is ignored and normal coords win.
+    rect, screen = mainwindow.place_window_rect(
+        max_moved, [horiz, vert_right], horiz, maximized=False)
+    assert screen is horiz and rect == QRect(100, 100, 1180, 720)
+
+    # No screens at all or malformed bounds: caller falls back to start_size().
+    assert mainwindow.place_window_rect(bounds, [], None) is None
+    assert mainwindow.place_window_rect({"x": 0, "y": 0, "w": 10, "h": 10}, [horiz], horiz) is None
+
+
+def test_window_bounds_persist_and_survive_minimize_and_backup(window, qapp):
+    """Normal size/position persists across restarts, minimizing never overwrites it,
+    and corrupted configs or backups cannot poison window placement."""
+    from PySide6.QtCore import QEvent, QRect
+    from soundboard.core.userdata import backup
+    from soundboard.sounds.library import Config
+    from soundboard.ui.window import mainwindow
+
+    assert {"window_bounds", "window_maximized"} <= backup.LOCAL_SETTINGS
+    assert "window_bounds" in window.SETTINGS_PRINT_SKIP
+
+    # Config validation rejects corrupt / undersized / bool values.
+    assert Config.from_raw(
+        {"window_bounds": {"x": 10, "y": 20, "w": 50, "h": 50}}).window_bounds == {}
+    assert Config.from_raw(
+        {"window_bounds": {"x": True, "y": 0, "w": 900, "h": 700}}).window_bounds == {}
+    assert Config.from_raw(
+        {"window_bounds": {"x": 200_000, "y": 0, "w": 900, "h": 700}}).window_bounds == {}
+    loaded = Config.from_raw(
+        {"window_bounds": {"x": 40, "y": 50, "w": 920, "h": 640, "top": 31, "screen": 123}})
+    assert loaded.window_bounds == {"x": 40, "y": 50, "w": 920, "h": 640, "top": 31}
+    assert "screen" not in Config.from_raw(
+        {"window_bounds": {"x": 40, "y": 50, "w": 920, "h": 640, "top": 999,
+                           "screen": "S" * 300}}).window_bounds
+    assert "top" not in Config.from_raw(
+        {"window_bounds": {"x": 40, "y": 50, "w": 920, "h": 640, "top": 999}}).window_bounds
+
+    room = qapp.primaryScreen().availableGeometry()
+    want_w = min(920, room.width() - 40)
+    want_h = min(640, room.height() - 80)
+    want_x = room.left() + 20
+    want_y = room.top() + 30
+    window.show()
+    window.showNormal()
+    window.setGeometry(QRect(want_x, want_y, want_w, want_h))
+    qapp.processEvents()
+    saved = dict(window.cfg.window_bounds)
+    assert saved["x"] == want_x and saved["y"] == want_y
+    assert saved["w"] == want_w and saved["h"] == want_h
+
+    window.showMinimized()
+    qapp.processEvents()
+    assert window.cfg.window_bounds == saved   # minimised keeps the last normal bounds
+
+    window.cfg.save()
+    assert Config.load().window_bounds == saved
+
+    # Backup import ignores another PC's window bounds and maximized flag.
+    fresh = Config()
+    backup.apply_settings(fresh, {"window_bounds": saved, "window_maximized": True})
+    assert fresh.window_bounds == {} and not fresh.window_maximized
+
+    again = mainwindow.MainWindow()
+    try:
+        again.soundctl._load_thread.join(15)
+        assert again.geometry() == QRect(want_x, want_y, want_w, want_h)
+        again.show()
+        qapp.processEvents()
+        assert again.geometry() == QRect(want_x, want_y, want_w, want_h)
+    finally:
+        again.close()
+        again.soundctl._load_thread.join(15)
+        again.deleteLater()
+        qapp.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 def test_without_a_tray_close_quits_and_never_starts_hidden(window):
     if window.tray is None:
         assert not window.can_hide()

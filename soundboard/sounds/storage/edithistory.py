@@ -7,8 +7,8 @@ per change, oldest first:
 
 `s` is how the sound was from then on (FIELDS). The first line of a file has "first": true:
 how it was before the first change that was logged. "file": true: the change also replaced
-the sound's file (Save over the original), so the versions before it don't fit the file any
-more and can't be brought back.
+the sound's file (Save over the original, or a cut deleted from it for good), so the
+versions before it don't fit the file any more and can't be brought back.
 
 note() is called by the thread that writes config.json, with the settings as they were on
 the disk and as they are now, so a change is logged wherever it was made (Edit sound, the
@@ -41,6 +41,7 @@ FIELDS = ("name", "volume", "hotkey", "mode", "loop", "color", "fx", "fade_in", 
 
 _lock = threading.RLock()
 _size: dict[Path, int] = {}   # each folder's bytes, once counted
+_cut: set[tuple[str, str]] = set()   # file_cut(): (sound id, fingerprint), not logged yet
 
 
 @dataclass
@@ -77,6 +78,12 @@ def _tidy_fx(fx) -> dict:
 
 
 # ------------------------------------------------------------------------- writing
+def file_cut(sid: str, fingerprint: str) -> None:
+    """The sound's file is a shorter one now (`fingerprint`): the next save that has it logs
+    a replaced file, even when none of the sound's settings changed (the cut was a draft)."""
+    _cut.add((sid, fingerprint))
+
+
 def note(was: dict, now: dict) -> None:
     """The settings `was` (config.json as it was) became `now`: log every sound whose own
     settings changed. Never raises: a log that can't be written mustn't stop a save."""
@@ -92,18 +99,22 @@ def _note(was: dict, now: dict) -> None:
     defaults = None
     for s in now.get("sounds") or []:
         o = old.get(s["id"])
-        if o is None or all(o.get(k) == s.get(k) for k in FIELDS):
+        cut = (s["id"], s.get("fingerprint", ""))
+        shorter = cut in _cut
+        _cut.discard(cut)
+        if o is None or not shorter and all(o.get(k) == s.get(k) for k in FIELDS):
             continue
         defaults = defaults or _defaults()
         a, b = _state(o, defaults), _state(s, defaults)
         if a["fx"] != b["fx"]:
             a["fx"], b["fx"] = _tidy_fx(a["fx"]), _tidy_fx(b["fx"])
-        if a == b:
+        if a == b and not shorter:
             continue
         # (both at once: its edit went into its file. The file alone, made smaller, keeps
         # its length: every version still fits)
         prints = o.get("fingerprint"), s.get("fingerprint")
-        _add(s["id"], a, b, all(prints) and prints[0] != prints[1] and a["fx"] != b["fx"])
+        _add(s["id"], a, b, shorter or (all(prints) and prints[0] != prints[1]
+                                        and a["fx"] != b["fx"]))
 
 
 def _add(sid: str, before: dict, after: dict, new_file: bool = False) -> None:

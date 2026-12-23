@@ -211,6 +211,40 @@ def clean_hotkey(combo: str, what: str) -> str:
     return combo
 
 
+WINDOW_COORD_MAX = 100_000
+WINDOW_SIZE_MIN = (260, 120)   # matches responsive.MIN_SIZE
+WINDOW_SIZE_MAX = 32_768
+WINDOW_TOP_MAX = 256
+WINDOW_SCREEN_MAX = 256
+
+
+def clean_window_bounds(v):
+    """Saved window bounds {"x", "y", "w", "h"[, "top", "screen"]}, or None if bad."""
+    if not isinstance(v, dict):
+        return None
+    if not v:
+        return {}
+    nums: dict[str, int] = {}
+    for key in ("x", "y", "w", "h"):
+        val = v.get(key)
+        if not isinstance(val, int) or isinstance(val, bool):
+            return None
+        nums[key] = val
+    if not (abs(nums["x"]) <= WINDOW_COORD_MAX and abs(nums["y"]) <= WINDOW_COORD_MAX):
+        return None
+    min_w, min_h = WINDOW_SIZE_MIN
+    if not (min_w <= nums["w"] <= WINDOW_SIZE_MAX and min_h <= nums["h"] <= WINDOW_SIZE_MAX):
+        return None
+    out: dict[str, int | str] = dict(nums)
+    top = v.get("top")
+    if isinstance(top, int) and not isinstance(top, bool) and 0 < top <= WINDOW_TOP_MAX:
+        out["top"] = top
+    screen = v.get("screen")
+    if isinstance(screen, str) and 0 < len(screen) <= WINDOW_SCREEN_MAX:
+        out["screen"] = screen
+    return out
+
+
 def clean_setting(k: str, v):
     """Setting `k` (already of the right type) as the app can use it: brought into the
     range of its control. None if it's unusable, so the default applies instead."""
@@ -262,6 +296,8 @@ def clean_setting(k: str, v):
     if k == "category_colors":   # {category: "#rrggbb"}; anything else is dropped
         return {c: col for c, col in v.items() if isinstance(c, str) and isinstance(col, str)
                 and re.fullmatch(r"#[0-9a-fA-F]{6}", col)}
+    if k == "window_bounds":   # {"x", "y", "w", "h"[, "top", "screen"]}; dropped if bad
+        return clean_window_bounds(v)
     if k == "tor_bridges":   # an unknown kind: still hide Tor, with the default bridge
         return v if v in TOR_BRIDGES else "snowflake"
     if k == "eq_gains":   # one finite gain per band, within the EQ's sliders
@@ -571,6 +607,9 @@ class Config:
     overlay: dict = field(default_factory=dict)    # in-game overlay (ui.overlay.OverlaySettings)
     bun: dict = field(default_factory=dict)        # Bun mode: on, size, pos (ui.bunmode)
     window_maximized: bool = False   # the window was maximised last time: it opens that way
+    # last normal window bounds on this PC: {"x", "y", "w", "h"} (client coords), plus
+    # optional "top" (title-bar height) and "screen" (monitor while maximised)
+    window_bounds: dict = field(default_factory=dict)
     radio: dict = field(default_factory=dict)      # Radio tab: vol, monitor, favorites, last
     data: dict = field(default_factory=dict)       # Settings > Data & quality (online.quality)
     apps: dict = field(default_factory=dict)       # Apps tab: exe -> {vol, monitor, to, path}
