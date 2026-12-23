@@ -119,6 +119,7 @@ class Built:
     ov_move: Any
     ov_presets: Any
     ov_views: Any
+    ov_modes: Any
     pad_views: Any
     ov_toggle_only: Any
     playing_background_check: Any

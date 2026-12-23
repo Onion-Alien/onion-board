@@ -22,6 +22,7 @@ from soundboard.ui.kit.controls.hotkeypick import (
                                           HotkeyDialog, pretty_key)
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.controls.cutcombo import CutCombo
+from soundboard.ui.kit.controls.wrapbutton import WrapRadio
 from soundboard.ui.kit.wheelguard import no_wheel
 
 log = logging.getLogger(__name__)
@@ -213,26 +214,25 @@ class KeysPage(Page):
             holder, __, button, __ = self._key_row(name, "", capture, clear)
             return holder, button
         from soundboard.features.sounds.overlays.viewkeys import ViewKeys
-        self.dlg.ov_views = ViewKeys(self.mw, self.dlg, view_row, self._refresh_hk)
+        self.dlg.ov_views = ViewKeys(self.mw, self.dlg, view_row, self._refresh_hk,
+                                     under=self._tap_or_hold())
         cv.addWidget(self.dlg.ov_views)
         controls = QGridLayout()
         controls.setHorizontalSpacing(12)
-        opens, picks = QLabel(_("Open it")), QLabel(_("Pick sounds"))
-        controls.addWidget(opens, 0, 0)
-        controls.addWidget(self._ov_combo("mode", ovl.MODES, s.mode, _("Open it")), 0, 1)
-        controls.addWidget(picks, 1, 0)
+        picks = QLabel(_("Pick sounds"))
+        controls.addWidget(picks, 0, 0)
         self.key_choice = self._ov_combo("keys", ovl.KEY_CHOICES, s.keys, _("Pick sounds"),
                                          _SteadyCombo)
-        controls.addWidget(self.key_choice, 1, 1)
+        controls.addWidget(self.key_choice, 0, 1)
         label = QLabel(_("Auto-hide after"))
         auto = self._ov_combo("autohide", ovl.AUTOHIDE, s.autohide, label.text())
         auto.setMinimumWidth(0)
-        controls.addWidget(label, 2, 0)
-        controls.addWidget(auto, 2, 1, Qt.AlignmentFlag.AlignLeft)
+        controls.addWidget(label, 1, 0)
+        controls.addWidget(auto, 1, 1, Qt.AlignmentFlag.AlignLeft)
         controls.setColumnStretch(2, 1)
         # narrow, the choices are cut before these words wrap ("Auto- / hide / after")
         controls.setColumnMinimumWidth(0, min(120, max(
-            w.sizeHint().width() for w in (opens, picks, label))))
+            w.sizeHint().width() for w in (picks, label))))
         cv.addLayout(controls)
         after = QCheckBox(_("Hide after picking a sound"))
         after.setChecked(s.close_after_play)
@@ -315,6 +315,21 @@ class KeysPage(Page):
         self._refresh_hk()   # its hotkey button's text (this page is built after Hotkeys)
         return w
 
+    def _tap_or_hold(self) -> QWidget:
+        """Tap the hotkey or hold it, right under the hotkeys it's for (every view's)."""
+        box = QWidget()
+        box.setAccessibleName(_("Open it"))
+        v = QVBoxLayout(box)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(8)
+        self.dlg.ov_modes = {}
+        for mode, words in ovl.MODES:
+            r = self.dlg.ov_modes[mode] = WrapRadio(words)
+            r.setChecked(mode == self.mw.overlay.s.mode)
+            r.toggled.connect(lambda on, m=mode: on and self._ov_set("mode", m))
+            v.addWidget(r)
+        return box
+
     def _edit_overlay(self, tab: str = "layout"):
         from soundboard.features.sounds.overlays.overlayeditor import open_editor
         open_editor(self.mw, tab)
@@ -354,6 +369,8 @@ class KeysPage(Page):
 
     def _ov_sync(self):
         s = self.mw.overlay.s
+        if s.mode in (modes := getattr(self.dlg, "ov_modes", {})):
+            modes[s.mode].setChecked(True)
         for wdg in getattr(self.dlg, "ov_toggle_only", ()):
             wdg.setVisible(s.mode == "toggle")   # hold mode: letting go hides
         presets = getattr(self.dlg, "ov_presets", None)

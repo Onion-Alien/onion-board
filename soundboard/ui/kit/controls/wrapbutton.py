@@ -6,8 +6,8 @@ import re
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, QSize, Qt
-from PySide6.QtWidgets import (QCheckBox, QLabel, QPushButton, QSizePolicy, QStyle,
-                               QStyleOptionButton)
+from PySide6.QtWidgets import (QCheckBox, QLabel, QPushButton, QRadioButton, QSizePolicy,
+                               QStyle, QStyleOptionButton)
 
 
 def two_lines(text: str) -> str:
@@ -150,3 +150,9 @@ class WrapCheck(_Wraps, QCheckBox):
     """A tick box that goes onto two lines rather than widen its row."""
 
     _SIZE = QStyle.ContentsType.CT_CheckBox
+
+
+class WrapRadio(_Wraps, QRadioButton):
+    """One of a few choices, on two lines rather than widen its row."""
+
+    _SIZE = QStyle.ContentsType.CT_RadioButton

@@ -22,9 +22,10 @@ class ViewKeys(QWidget):
     """`row(name, capture, clear)` makes a hotkey's row as the ones above it, and gives (the
     row, the button with its key). `changed()`: a key was set, and may have been taken off
     another hotkey on the page; it calls `refresh` too. `pad`: their gamepad buttons, and no
-    New view."""
+    New view. `under`: goes right under the rows."""
 
-    def __init__(self, mw: MainWindow, dlg: QWidget, row, changed, pad: bool = False):
+    def __init__(self, mw: MainWindow, dlg: QWidget, row, changed, pad: bool = False,
+                 under: QWidget | None = None):
         super().__init__()
         self.mw, self.dlg, self._row, self._changed = mw, dlg, row, changed
         self.pad = pad
@@ -38,6 +39,8 @@ class ViewKeys(QWidget):
         self.list.setContentsMargins(0, 0, 0, 0)
         self.list.setSpacing(8)
         v.addWidget(self.rows)
+        if under is not None:
+            v.addWidget(under)
         self.new = QPushButton(_("New view"))
         self.new.setToolTip(_("A view is how the overlay looks. Make more, each with its own "
                               "hotkey: they all show the same sounds."))
