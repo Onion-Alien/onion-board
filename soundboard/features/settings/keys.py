@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QGridLayout,
                                QWidget)
 from shiboken6 import isValid as qt_valid
 
+from soundboard.control.hotkeys import pads
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.sounds.overlays import overlay as ovl
@@ -55,7 +56,9 @@ class KeysPage(Page):
         for (group, actions), icon in zip(HOTKEY_GROUPS, HOTKEY_GROUP_ICONS):
             card, cv = self._card(group, icon=icon)
             for attr, _action, label, desc in actions:
-                self._hk_row(cv, attr, label, desc)
+                x = self._hk_row(cv, attr, label, desc)
+                if attr == "overlay_pad_hotkey":
+                    self.dlg.padwatch.only(x.parentWidget())
             # the Categories group: its keys and the per-category sets go together
             if any(a[0] == "next_cat_hotkey" for a in actions):
                 scoped = QCheckBox(_("Use hotkeys per category"))
@@ -127,22 +130,44 @@ class KeysPage(Page):
         row.addLayout(keys)
         lay.addWidget(holder)
         self.dlg.hk_buttons.setdefault(attr, []).append(b)
+        return x
 
     def _refresh_hk(self):
         for attr, buttons in self.dlg.hk_buttons.items():
-            combo = getattr(self.mw.cfg, attr)
+            on = self.mw.overlay.s if attr in self.PAD_KEYS else self.mw.cfg
+            combo = getattr(on, attr)
             for b in buttons:
-                b.setText(pretty_key(combo) or _("Click to set"))
+                # (in the Gamepad card each row would say "Gamepad …")
+                b.setText((pads.short(combo) if "pad_" in attr and pads.is_pad(combo)
+                           else pretty_key(combo)) or _("Click to set"))
+        self.dlg.padwatch.set_changed()
+        for attr, x in self.dlg.pad_resets.items():
+            s = self.mw.overlay.s
+            x.setVisible(getattr(s, attr) != getattr(type(s), attr))
 
     def _capture(self, attr):
-        d = HotkeyDialog(self.mw.hotkeys, self.dlg)
+        d = HotkeyDialog(self.mw.hotkeys, self.dlg,
+                         gamepad_only=attr in ("overlay_pad_hotkey", *self.PAD_KEYS))
         if d.exec() and d.result_combo:
             self._set_hk(attr, d.result_combo)
         else:
             self.mw.hkctl.register_hotkeys()   # capture paused them
 
+    # the overlay's own gamepad buttons: in its settings, not among the hotkeys
+    PAD_KEYS = ("pad_play", "pad_close")
+
     def _set_hk(self, attr, combo):
-        self.mw.hkctl.set_global_hotkey(attr, combo)
+        if attr in self.PAD_KEYS:
+            s = self.mw.overlay.s
+            other = next(a for a in self.PAD_KEYS if a != attr)
+            d = s.to_dict()
+            d[attr] = combo or getattr(type(s), attr)
+            if d[attr] == d[other]:   # the two swap, rather than one going without
+                d[other] = getattr(s, attr)
+            self._ov_save(d)
+            self.mw.hkctl.register_hotkeys()   # the capture paused them
+        else:
+            self.mw.hkctl.set_global_hotkey(attr, combo)
         self._refresh_hk()
 
     def _overlay(self):
@@ -157,6 +182,7 @@ class KeysPage(Page):
         from soundboard.features.sounds.overlays.presetedit import PresetsCard
         self.dlg.ov_presets = PresetsCard(self.mw.overlay, self._ov_save)
         cv.addWidget(self.dlg.ov_presets)
+        self.dlg.padwatch.changed.connect(self.dlg.ov_presets.refresh)
         v.addWidget(card)
 
         card, cv = self._card(_("Hotkeys"),
@@ -219,6 +245,33 @@ class KeysPage(Page):
         row.addWidget(test)
         cv.addLayout(row)
         w.pair(v, keys_card, card)
+
+        card, cv = self._card(_("Gamepad"),
+                              _("Works with Xbox, PlayStation, Switch and most other "
+                                "controllers, by cable or Bluetooth. Move with the D-pad or the "
+                                "left stick. Any hotkey in Onion Board can be a gamepad button "
+                                "too."), icon="gamepad",
+                              details=True)
+        self._hk_row(cv, "overlay_pad_hotkey", _("Open the overlay"), "")
+        self.dlg.pad_resets = {}   # these two always have a button: ↻ puts back A or B
+        for attr, label in (("pad_play", _("Play the outlined tile")),
+                            ("pad_close", _("Close the overlay"))):
+            x = self.dlg.pad_resets[attr] = self._hk_row(cv, attr, label, "")
+            icons.set_icon(x, "reload", size=14)
+            name = label + " · " + _("Default")
+            x.setToolTip(name)
+            x.setAccessibleName(name)
+            keep = x.sizePolicy()   # hidden, it keeps its room: nothing moves
+            keep.setRetainSizeWhenHidden(True)
+            x.setSizePolicy(keep)
+        heads_up = QLabel(_("Your game gets these buttons too, so a pair like View + RB is "
+                            "the safest: hold one and press the other."))
+        heads_up.setObjectName("hint")
+        heads_up.setWordWrap(True)
+        cv.addWidget(heads_up)
+        v.addWidget(card)
+        card.setProperty("search_words", self.dlg.padwatch.names())
+        self.dlg.padwatch.only(card)
 
         note = QLabel(_("Use borderless or windowed mode to see the overlay in games."))
         note.setObjectName("hint")

@@ -889,7 +889,8 @@ def _never_look_at_the_real_foreground():
 
 @pytest.fixture(autouse=True)
 def _never_touch_real_midi(monkeypatch):
-    from soundboard.control.hotkeys import midi
+    from soundboard.control.hotkeys import midi, pads
+    monkeypatch.setattr(pads.WinPads, "scan", lambda self: [])   # nor a real gamepad
     monkeypatch.setattr(midi, "WinMM", NoMidi)
 
 
