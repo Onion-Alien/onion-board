@@ -874,3 +874,33 @@ def test_auto_hide_shows_its_whole_choice(window, monkeypatch, never, seconds): 
             assert box.fontMetrics().horizontalAdvance(box.itemText(i)) <= room, (width, i)
         rows = box.parentWidget()   # and it doesn't push past the card's padding
         assert box.geometry().right() < rows.width()
+
+
+@pytest.mark.parametrize("label,follow", [("Nakładka pokazuje", "Jak w Dźwiękach"),
+                                          ("Оверлей показывает", "Как в «Звуках»")])
+def test_overlay_shows_fits_the_window_it_has_now(window, monkeypatch, label, follow):  # noqa: F811
+    """Settings > Overlay > Overlay shows: "Jak w Dźwięka…", as it stayed as wide as the
+    window it was first opened in let it be."""
+    from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionComboBox
+    from soundboard.features.sounds.overlays import presetedit
+    said = {"Overlay shows": label, "Follow Sounds": follow}
+    real = presetedit._
+    monkeypatch.setattr(presetedit, "_", lambda text, **kw: said.get(text) or real(text, **kw))
+    window.resize(440, 800)
+    window.show()
+    card = window.setctl.open_settings("overlay").ov_presets
+    pick, seen = card.pick, {}
+    assert pick.itemText(0) == follow
+    for width in (440, 560, 1180, 560, 440):
+        window.resize(width, 800)
+        for __ in range(8):
+            QApplication.processEvents()
+        opt = QStyleOptionComboBox()
+        pick.initStyleOption(opt)
+        room = pick.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
+                                           QStyle.SubControl.SC_ComboBoxEditField, pick).width()
+        assert pick.width() == pick.room, width
+        assert pick.fontMetrics().horizontalAdvance(follow) <= room, width
+        assert pick.mapTo(card, pick.rect().topRight()).x() < card.width(), width
+        assert seen.setdefault(width, pick.width()) == pick.width()   # whatever came before
+    assert seen[1180] == pick.WIDE

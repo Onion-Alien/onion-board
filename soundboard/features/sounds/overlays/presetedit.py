@@ -17,9 +17,9 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QRectF, QSize, Qt
 from PySide6.QtGui import (QColor, QDrag, QFont, QFontMetrics, QPainter,
                            QPainterPath, QPen)
-from PySide6.QtWidgets import (QApplication, QDialog, QGridLayout,
-                               QLabel, QMenu, QPushButton, QSizePolicy, QSpinBox,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QDialog, QGridLayout,
+                               QHBoxLayout, QLabel, QMenu, QPushButton, QSizePolicy, QSpinBox,
+                               QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
 
 from soundboard.control.hotkeys import pads
 from soundboard.core.diagnostics import hangwatch
@@ -159,6 +159,17 @@ class PresetPick(CutCombo):
         self.room = self.WIDE
         self.setMinimumWidth(self.NARROW)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        # (wheelguard.snug_combo: sized here. It capped the box at the room it had when it
+        # was first styled: opened in a narrow window, it stayed that narrow)
+        self.setProperty("snug", False)
+
+    def width_for(self, words: str) -> int:
+        """How wide the box has to be to show `words` whole."""
+        opt = QStyleOptionComboBox()
+        self.initStyleOption(opt)
+        field = self.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
+                                            QStyle.SubControl.SC_ComboBoxEditField, self)
+        return self.fontMetrics().horizontalAdvance(words) + opt.rect.width() - field.width()
 
     def set_room(self, room: int):
         room = max(self.NARROW, min(self.WIDE, room))
@@ -463,6 +474,10 @@ class PresetsCard(QWidget):
         self.pick.currentIndexChanged.connect(self._picked)
         no_wheel(self.pick)
         self.pick_box = with_label(_("Overlay shows"), self.pick)
+        label = self.pick_box.findChild(QLabel)
+        assert isinstance(label, QLabel)
+        self.pick_words = label
+        self.pick_words.setProperty("keepline", True)   # (one line: it goes above instead)
         row.addWidget(self.pick_box)
         self.new = QPushButton(_("New preset"))
         self.new.setCheckable(True)
@@ -712,15 +727,26 @@ class PresetsCard(QWidget):
                 self._fit_pick()
             elif obj is self.board:
                 self._fit_slots()
+        elif ev.type() == QEvent.Type.LayoutRequest and obj is self.controls:
+            self._fit_pick()   # a wider font: the same width may not do
         return False
 
     def _fit_pick(self):
         """The preset's name takes what New preset and ⋯ leave of the row, or a row of its
-        own where that's too little."""
-        words = self.pick_box.sizeHint().width() - self.pick.sizeHint().width()
-        room = self.controls.width() - words
+        own where that's too little, with its label above it where even that is."""
+        row = self.pick_box.layout()
+        assert isinstance(row, QHBoxLayout)
+        words = (self.pick_words.fontMetrics().horizontalAdvance(self.pick_words.text())
+                 + row.spacing() + 1)
+        whole = self.controls.width() - row.contentsMargins().right()
+        need = self.pick.width_for(_("Follow Sounds"))
+        room = whole - words
         beside = room - self.new.sizeHint().width() - self.more.width() - 8 - 14
-        self.pick.set_room(beside if beside >= 150 else room)
+        above = room < need
+        way = QBoxLayout.Direction.TopToBottom if above else QBoxLayout.Direction.LeftToRight
+        if row.direction() != way:   # (only when it changes: no resize loop)
+            row.setDirection(way)
+        self.pick.set_room(whole if above else beside if beside >= max(150, need) else room)
 
     # -------------------------------------------------------------- change
     def _commit(self, presets: list[dict], active: str):
