@@ -275,7 +275,7 @@ class DiscordCard(QObject):
         if key == mw.cfg.hear_on:
             return
         mw.cfg.hear_on = key
-        mw.cfg.save()
+        mw._save_now()
         if self.mode_on() or self.switching:
             self.refresh()
             return

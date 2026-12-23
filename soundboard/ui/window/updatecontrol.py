@@ -434,7 +434,7 @@ class UpdateControl(Controller):
         kept[version] = [tries, time.time() + updates.retry_delay(tries)]
         while len(kept) > 8:
             kept.pop(next(iter(kept)))
-        self.mw.cfg.save()
+        self.mw._save_now()
         updates.report_failure("board", version, stage, reason)
 
     def _launch_failed(self, rel, e: BaseException) -> None:
