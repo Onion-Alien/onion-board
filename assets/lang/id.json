@@ -6282,5 +6282,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Nomor laporan Anda {ref}. Sebutkan di Discord kami jika ingin membahasnya.\n\nPunya akun GitHub? Anda juga bisa membuka issue publik untuk mengikuti perbaikannya. Isinya tulisan Anda, tidak pernah log.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Tidak tercakup dalam hal ini: tautan yang Anda buka di browser Anda sendiri (Dukungan, Discord, GitHub, halaman rilis) dan unduhan penginstal sendiri.",
   "Q / E flip pages, R category": "Q / E ganti halaman, R kategori",
-  "− / + flip pages, * category": "− / + ganti halaman, * kategori"
+  "− / + flip pages, * category": "− / + ganti halaman, * kategori",
+  "Build your own overlay": "Buat overlay-mu sendiri",
+  "Build your own overlay, and more for Twitch": "Buat overlay-mu sendiri, dan lebih banyak untuk Twitch",
+  "Connect Twitch does more": "Hubungkan Twitch bisa lebih banyak",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Edit overlay memungkinkanmu memindah, mengubah ukuran, dan mewarnai semua yang ada di overlay dalam game, serta memilih suara yang ditampilkan. Gamepad juga bisa dipakai.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Edit suara kini menyimpan setiap perubahan yang kamu simpan pada suara. Buka Riwayat untuk membatalkannya.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Follow, sub, cheer, dan poin channel bisa memutar suara atau mengucapkan kalimat, dan masing-masing punya tombol tes.",
+  "Go back to an older version": "Kembali ke versi lama",
+  "More sites in Community": "Lebih banyak situs di Komunitas",
+  "Open Overlay": "Buka Overlay",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Cari di Myinstants, Freesound, dan SoundBible langsung di aplikasi, lalu tambahkan yang kamu suka.",
+  "Smoother when your PC is busy": "Lebih lancar saat PC sibuk",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Lagu tidak lagi senyap saat drive sibuk, dan jendela lebih jarang macet."
 }

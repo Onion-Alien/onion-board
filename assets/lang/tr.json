@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Bildirim numaranız {ref}. Konuşmak isterseniz Discord'umuzda bu numarayı söyleyin.\n\nGitHub hesabınız var mı? Düzeltmeyi takip etmek için herkese açık bir issue da açabilirsiniz. İçinde sizin yazdıklarınız olur, günlük asla olmaz.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Bunların kapsamında olmayanlar: kendi tarayıcınızda açtığınız bağlantılar (Destek, Discord, GitHub, sürüm sayfaları) ve kurulum programının kendi indirmeleri.",
   "Q / E flip pages, R category": "Q / E sayfa çevirir, R kategori",
-  "− / + flip pages, * category": "− / + sayfa çevirir, * kategori"
+  "− / + flip pages, * category": "− / + sayfa çevirir, * kategori",
+  "Build your own overlay": "Kendi katmanını oluştur",
+  "Build your own overlay, and more for Twitch": "Kendi katmanını oluştur ve Twitch için daha fazlası",
+  "Connect Twitch does more": "Twitch'i bağla artık daha fazlasını yapıyor",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Katmanı düzenle ile oyun içi katmandaki her şeyi taşıyabilir, boyutlandırabilir ve renklendirebilir, hangi sesleri göstereceğini seçebilirsin. Oyun kolu da çalışır.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Sesi düzenle artık bir seste kaydettiğin her değişikliği saklıyor. Birini geri almak için Geçmiş'i aç.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Takipler, abonelikler, cheer'lar ve kanal puanları bir ses çalabilir veya bir cümle söyleyebilir; her birinin test düğmesi var.",
+  "Go back to an older version": "Eski bir sürüme dön",
+  "More sites in Community": "Toplulukta daha fazla site",
+  "Open Overlay": "Katmanı aç",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Myinstants, Freesound ve SoundBible'da doğrudan uygulamada ara, beğendiğini ekle.",
+  "Smoother when your PC is busy": "Bilgisayarın meşgulken daha akıcı",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Diskin meşgulken şarkılar artık susmuyor ve pencere daha az takılıyor."
 }

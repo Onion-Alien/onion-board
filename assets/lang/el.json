@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Ο αριθμός της αναφοράς σου είναι {ref}. Πες τον στο Discord μας αν θες να το συζητήσουμε.\n\nΈχεις λογαριασμό στο GitHub; Μπορείς επίσης να ανοίξεις ένα δημόσιο ζήτημα για να παρακολουθείς τη διόρθωση. Περιέχει τα λόγια σου, ποτέ την καταγραφή.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Δεν καλύπτονται από αυτά: links που ανοίγεις στον δικό σου browser (Υποστήριξη, Discord, GitHub, σελίδες εκδόσεων) και οι λήψεις του ίδιου του προγράμματος εγκατάστασης.",
   "Q / E flip pages, R category": "Q / E αλλαγή σελίδας, R κατηγορία",
-  "− / + flip pages, * category": "− / + αλλαγή σελίδας, * κατηγορία"
+  "− / + flip pages, * category": "− / + αλλαγή σελίδας, * κατηγορία",
+  "Build your own overlay": "Φτιάξε τη δική σου επικάλυψη",
+  "Build your own overlay, and more for Twitch": "Φτιάξε τη δική σου επικάλυψη, και περισσότερα για το Twitch",
+  "Connect Twitch does more": "Η Σύνδεση Twitch κάνει περισσότερα",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Με την Επεξεργασία επικάλυψης μετακινείς, αλλάζεις μέγεθος και χρώμα σε όλα στην επικάλυψη στο παιχνίδι και διαλέγεις ποιους ήχους δείχνει. Δουλεύει και με gamepad.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Η Επεξεργασία ήχου κρατά πλέον κάθε αλλαγή που αποθηκεύεις σε έναν ήχο. Άνοιξε το Ιστορικό για να αναιρέσεις κάποια.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Τα follow, τα sub, τα cheer και οι πόντοι καναλιού μπορούν να παίξουν έναν ήχο ή να πουν μια φράση, και το καθένα έχει κουμπί δοκιμής.",
+  "Go back to an older version": "Γύρνα σε παλιότερη έκδοση",
+  "More sites in Community": "Περισσότερα site στην Κοινότητα",
+  "Open Overlay": "Άνοιγμα Επικάλυψης",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Ψάξε στα Myinstants, Freesound και SoundBible μέσα από την εφαρμογή και πρόσθεσε ό,τι σου αρέσει.",
+  "Smoother when your PC is busy": "Πιο ομαλά όταν ο υπολογιστής έχει δουλειά",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Τα τραγούδια δεν σωπαίνουν πια όταν ο δίσκος είναι απασχολημένος, και το παράθυρο κολλάει λιγότερο."
 }

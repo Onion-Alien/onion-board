@@ -36,6 +36,22 @@ def recent() -> tuple[Note, ...]:
     release (tests/core/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.16.0", _("Build your own overlay, and more for Twitch"), (
+            ("play", _("Build your own overlay"),
+             _("Edit overlay lets you move, resize and colour everything in the in-game overlay, "
+               "and pick which sounds it shows. A gamepad works too.")),
+            ("voice", _("Connect Twitch does more"),
+             _("Follows, subs, cheers and channel points can play a sound or say a line, and each "
+               "one has a Test button.")),
+            ("star_filled", _("More sites in Community"),
+             _("Search Myinstants, Freesound and SoundBible right in the app, and add what you "
+               "like.")),
+            ("sounds", _("Go back to an older version"),
+             _("Edit sound now keeps every change you save to a sound. Open History to take one "
+               "back.")),
+            ("check", _("Smoother when your PC is busy"),
+             _("Songs no longer go silent when your drive is busy, and the window holds up less.")),
+        ), "overlay", _("Open Overlay")),
         Note("2.15.1", _("Speak in English, and fewer set-up snags"), (
             ("voice", _("Speak in English"),
              _("Speak in can now turn what you say in French, Spanish or another language into "

@@ -6518,5 +6518,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Номер твоего отчёта: {ref}. Назови его в нашем Discord, если захочешь обсудить.\n\nЕсть аккаунт на GitHub? Можно ещё открыть публичный issue и следить за исправлением. Туда попадут только твои слова, а журнал никогда.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Этим не охвачены: ссылки, которые ты открываешь в своём браузере (Поддержка, Discord, GitHub, страницы версий), и загрузки самого установщика.",
   "Q / E flip pages, R category": "Q / E листают страницы, R меняет категорию",
-  "− / + flip pages, * category": "− / + листают страницы, * меняет категорию"
+  "− / + flip pages, * category": "− / + листают страницы, * меняет категорию",
+  "Build your own overlay": "Собери свой оверлей",
+  "Build your own overlay, and more for Twitch": "Собери свой оверлей, и больше для Twitch",
+  "Connect Twitch does more": "«Подключить Twitch» умеет больше",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "В окне «Изменить оверлей» можно двигать, растягивать и красить всё в оверлее в игре и выбирать, какие звуки он показывает. Геймпад тоже работает.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "«Изменить звук» теперь хранит каждое сохранённое изменение звука. Открой «Историю», чтобы отменить любое.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Фолловы, подписки, cheers и баллы канала могут включать звук или произносить фразу, и у каждого есть кнопка проверки.",
+  "Go back to an older version": "Вернись к старой версии",
+  "More sites in Community": "Больше сайтов в Сообществе",
+  "Open Overlay": "Открыть «Оверлей»",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Ищи на Myinstants, Freesound и SoundBible прямо в приложении и добавляй то, что нравится.",
+  "Smoother when your PC is busy": "Плавнее, когда компьютер занят",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Песни больше не замолкают, когда диск занят, а окно реже подвисает."
 }

@@ -1,1 +1,0 @@
-- Control API: `/api/status` says which `language` the app shows, so a Stream Deck key can use it too.

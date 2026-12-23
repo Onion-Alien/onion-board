@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Номерът на доклада ти е {ref}. Кажи го в нашия Discord, ако искаш да го обсъдим.\n\nИмаш акаунт в GitHub? Можеш да отвориш и публичен проблем, за да следиш поправката. В него влизат твоите думи, никога дневникът.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Не се покриват от тези: линкове, които отваряш в собствения си браузър (Поддръжка, Discord, GitHub, страници на версиите), и изтеглянията на самия инсталатор.",
   "Q / E flip pages, R category": "Q / E сменят страниците, R категорията",
-  "− / + flip pages, * category": "− / + сменят страниците, * категорията"
+  "− / + flip pages, * category": "− / + сменят страниците, * категорията",
+  "Build your own overlay": "Направи си овърлей",
+  "Build your own overlay, and more for Twitch": "Направи си овърлей и още за Twitch",
+  "Connect Twitch does more": "„Свържи Twitch“ може повече",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "С „Редактирай овърлея“ местиш, оразмеряваш и оцветяваш всичко в овърлея в играта и избираш кои звуци да показва. Работи и с геймпад.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "„Редактирай звука“ вече пази всяка промяна, която запазиш. Отвори „История“, за да върнеш някоя.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Последвания, абонаменти, cheers и точки на канала могат да пускат звук или да казват реплика, а всяко има бутон за проба.",
+  "Go back to an older version": "Върни се към по-стара версия",
+  "More sites in Community": "Още сайтове в Общност",
+  "Open Overlay": "Отвори Овърлей",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Търси в Myinstants, Freesound и SoundBible направо в приложението и добави каквото ти хареса.",
+  "Smoother when your PC is busy": "По-плавно, когато компютърът е зает",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Песните вече не заглъхват, когато дискът е зает, а прозорецът засича по-рядко."
 }

@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Raporttisi numero on {ref}. Mainitse se Discordissamme, jos haluat jutella siitä.\n\nOnko sinulla GitHub-tili? Voit myös avata julkisen issuen ja seurata korjausta. Siihen tulee oma tekstisi, ei koskaan lokia.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Näihin ei kuulu: linkit, jotka avaat omassa selaimessasi (Tuki, Discord, GitHub, julkaisusivut), eikä asennusohjelman omat lataukset.",
   "Q / E flip pages, R category": "Q / E vaihtaa sivua, R kategoria",
-  "− / + flip pages, * category": "− / + vaihtaa sivua, * kategoria"
+  "− / + flip pages, * category": "− / + vaihtaa sivua, * kategoria",
+  "Build your own overlay": "Rakenna oma overlay",
+  "Build your own overlay, and more for Twitch": "Rakenna oma overlay, ja lisää Twitchiin",
+  "Connect Twitch does more": "Yhdistä Twitch osaa enemmän",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Muokkaa overlayta -näkymässä voit siirtää, skaalata ja värittää kaiken pelin overlayssa ja valita, mitkä äänet se näyttää. Peliohjainkin toimii.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Muokkaa ääntä muistaa nyt jokaisen ääneen tallentamasi muutoksen. Avaa Historia ja peru haluamasi.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Seuraamiset, tilaukset, cheerit ja kanavapisteet voivat soittaa äänen tai sanoa lauseen, ja jokaisella on testipainike.",
+  "Go back to an older version": "Palaa vanhempaan versioon",
+  "More sites in Community": "Lisää sivustoja Yhteisössä",
+  "Open Overlay": "Avaa Overlay",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Hae Myinstantsista, Freesoundista ja SoundBiblesta suoraan sovelluksessa ja lisää mistä pidät.",
+  "Smoother when your PC is busy": "Sujuvampi, kun tietokone on kiireinen",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Kappaleet eivät enää hiljene, kun levy on kiireinen, ja ikkuna jumittaa vähemmän."
 }

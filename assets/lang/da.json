@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Dit rapportnummer er {ref}. Nævn det på vores Discord, hvis du vil snakke om det.\n\nHar du en GitHub-konto? Så kan du også oprette en offentlig sag og følge rettelsen. Den får dine ord, aldrig loggen.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Ikke omfattet af disse: links, du åbner i din egen browser (Støt, Discord, GitHub, udgivelsessider), og installationsprogrammets egne downloads.",
   "Q / E flip pages, R category": "Q / E bladrer, R kategori",
-  "− / + flip pages, * category": "− / + bladrer, * kategori"
+  "− / + flip pages, * category": "− / + bladrer, * kategori",
+  "Build your own overlay": "Byg dit eget overlay",
+  "Build your own overlay, and more for Twitch": "Byg dit eget overlay, og mere til Twitch",
+  "Connect Twitch does more": "Forbind Twitch kan mere",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Med Rediger overlay kan du flytte, ændre størrelse på og farve alt i overlayet i spillet og vælge, hvilke lyde det viser. En gamepad virker også.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "Redigér lyd gemmer nu hver ændring, du gemmer på en lyd. Åbn Historik for at fortryde en.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "Følgere, subs, cheers og kanalpoint kan afspille en lyd eller sige en sætning, og hver har en testknap.",
+  "Go back to an older version": "Gå tilbage til en ældre version",
+  "More sites in Community": "Flere sider i Fællesskab",
+  "Open Overlay": "Åbn Overlay",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Søg på Myinstants, Freesound og SoundBible direkte i appen, og tilføj det, du kan lide.",
+  "Smoother when your PC is busy": "Mere jævn, når din pc har travlt",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Sange bliver ikke længere tavse, når dit drev har travlt, og vinduet hænger mindre."
 }

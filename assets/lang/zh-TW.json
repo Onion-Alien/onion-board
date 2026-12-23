@@ -6282,5 +6282,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "你的回報編號是 {ref}。想聊的話，在我們的 Discord 報上它。\n\n有 GitHub 帳號嗎？你也可以開一個公開的 issue 來追蹤修正進度。裡面只有你寫的話，絕不會有記錄。",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "這些不包括：你在自己瀏覽器開啟的連結（支援、Discord, GitHub、版本頁面）以及安裝程式自己的下載。",
   "Q / E flip pages, R category": "Q / E 翻頁，R 切換分類",
-  "− / + flip pages, * category": "− / + 翻頁，* 切換分類"
+  "− / + flip pages, * category": "− / + 翻頁，* 切換分類",
+  "Build your own overlay": "打造你自己的覆蓋畫面",
+  "Build your own overlay, and more for Twitch": "打造你自己的覆蓋畫面，Twitch 功能更多",
+  "Connect Twitch does more": "「連接 Twitch」功能更多了",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "在「編輯覆蓋畫面」裡，你可以移動、縮放遊戲內覆蓋畫面的所有內容並改顏色，還能選擇顯示哪些音效。手把也能用。",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "「編輯音效」現在會記住你儲存的每次修改。打開「歷史記錄」即可復原。",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "追隨、訂閱、Cheer 和頻道點數都能播放音效或說一句話，每一項都有測試按鈕。",
+  "Go back to an older version": "回到以前的版本",
+  "More sites in Community": "社群裡有更多網站",
+  "Open Overlay": "開啟覆蓋畫面",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "直接在應用程式裡搜尋 Myinstants、Freesound 和 SoundBible，喜歡就加入。",
+  "Smoother when your PC is busy": "電腦忙碌時更順暢",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "硬碟忙碌時歌曲不再突然沒聲音，視窗也更少卡住。"
 }

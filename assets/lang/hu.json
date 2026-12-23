@@ -6400,5 +6400,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "A jelentésed száma {ref}. Írd meg a Discordunkon, ha beszélnél róla.\n\nVan GitHub-fiókod? Nyithatsz egy nyilvános hibajegyet is, hogy kövesd a javítást. A te szavaid kerülnek bele, a napló soha.",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Ezek nem vonatkoznak: a saját böngésződben megnyitott linkekre (Támogatás, Discord, GitHub, kiadási oldalak) és a telepítő saját letöltéseire.",
   "Q / E flip pages, R category": "Q / E lapozás, R kategória",
-  "− / + flip pages, * category": "− / + lapozás, * kategória"
+  "− / + flip pages, * category": "− / + lapozás, * kategória",
+  "Build your own overlay": "Építs saját overlayt",
+  "Build your own overlay, and more for Twitch": "Építs saját overlayt, és több a Twitchhez",
+  "Connect Twitch does more": "A Twitch csatlakoztatása többet tud",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "Az Overlay szerkesztése alatt mindent mozgathatsz, átméretezhetsz és átszínezhetsz a játékbeli overlayben, és kiválaszthatod, mely hangokat mutassa. Kontrollerrel is működik.",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "A Hang szerkesztése mostantól minden elmentett módosítást megőriz. Nyisd meg az Előzményeket, ha visszavonnál egyet.",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "A követések, feliratkozások, cheerek és csatornapontok lejátszhatnak egy hangot vagy kimondhatnak egy mondatot, és mindegyikhez van tesztgomb.",
+  "Go back to an older version": "Térj vissza egy régebbi változathoz",
+  "More sites in Community": "Több oldal a Közösségben",
+  "Open Overlay": "Overlay megnyitása",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Keress a Myinstants, a Freesound és a SoundBible oldalon közvetlenül az appban, és add hozzá, ami tetszik.",
+  "Smoother when your PC is busy": "Simább, amikor a géped elfoglalt",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "A dalok már nem némulnak el, ha a meghajtó elfoglalt, és az ablak ritkábban akad meg."
 }

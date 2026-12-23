@@ -6282,5 +6282,17 @@
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "หมายเลขรายงานของคุณคือ {ref} บอกหมายเลขนี้ใน Discord ของเราถ้าอยากคุยต่อ\n\nมีบัญชี GitHub ไหม? คุณเปิด issue สาธารณะเพื่อติดตามการแก้ไขได้ด้วย ในนั้นจะมีแค่ข้อความของคุณ ไม่มีล็อก",
   "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "สิ่งที่ไม่ครอบคลุม: ลิงก์ที่คุณเปิดในเบราว์เซอร์ของคุณเอง (สนับสนุน, Discord, GitHub, หน้ารุ่นที่ออก) และการดาวน์โหลดของตัวติดตั้งเอง",
   "Q / E flip pages, R category": "Q / E พลิกหน้า, R หมวดหมู่",
-  "− / + flip pages, * category": "− / + พลิกหน้า, * หมวดหมู่"
+  "− / + flip pages, * category": "− / + พลิกหน้า, * หมวดหมู่",
+  "Build your own overlay": "สร้างโอเวอร์เลย์ของคุณเอง",
+  "Build your own overlay, and more for Twitch": "สร้างโอเวอร์เลย์ของคุณเอง และเพิ่มเติมสำหรับ Twitch",
+  "Connect Twitch does more": "เชื่อมต่อ Twitch ทำได้มากขึ้น",
+  "Edit overlay lets you move, resize and colour everything in the in-game overlay, and pick which sounds it shows. A gamepad works too.": "แก้ไขโอเวอร์เลย์ ให้คุณย้าย ปรับขนาด และเปลี่ยนสีทุกอย่างในโอเวอร์เลย์ในเกม และเลือกเสียงที่จะแสดง ใช้จอยเกมได้ด้วย",
+  "Edit sound now keeps every change you save to a sound. Open History to take one back.": "แก้ไขเสียง เก็บทุกการเปลี่ยนแปลงที่คุณบันทึกไว้แล้ว เปิด ประวัติ เพื่อย้อนกลับ",
+  "Follows, subs, cheers and channel points can play a sound or say a line, and each one has a Test button.": "การติดตาม ซับ เชียร์ และแต้มช่อง สามารถเล่นเสียงหรือพูดประโยคได้ และแต่ละอย่างมีปุ่มทดสอบ",
+  "Go back to an older version": "กลับไปเวอร์ชันเก่า",
+  "More sites in Community": "เว็บไซต์เพิ่มขึ้นในชุมชน",
+  "Open Overlay": "เปิด โอเวอร์เลย์",
+  "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ค้นหาใน Myinstants, Freesound และ SoundBible ได้ในแอป แล้วเพิ่มเสียงที่คุณชอบ",
+  "Smoother when your PC is busy": "ลื่นขึ้นเมื่อพีซีทำงานหนัก",
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "เพลงไม่เงียบหายอีกแล้วเมื่อไดรฟ์ทำงานหนัก และหน้าต่างค้างน้อยลง"
 }
