@@ -15,6 +15,7 @@ from PySide6.QtCore import QPoint, QRect, QSize
 
 from soundboard.i18n import _
 from soundboard.ui.kit.layout import fit, responsive
+from soundboard.ui.window.appearance.sizeswap import SizeSwap
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -37,6 +38,7 @@ class WindowSizes:
         self.mw = mw
         self._corner: QPoint | None = None   # where the user had the window's corner...
         self._put: QPoint | None = None      # ...and where the last size put it
+        self.swap = SizeSwap(mw)
 
     def names(self) -> list[tuple[str, str]]:
         return [(FULL, _("Full size")), ("normal", _("Normal size")), ("small", _("Small size")),
@@ -77,6 +79,9 @@ class WindowSizes:
         self._corner, self._put = corner, self._normal().topLeft()
 
     def use(self, key: str) -> None:
+        self.swap.run(lambda: self._use(key))
+
+    def _use(self, key: str) -> None:
         mw = self.mw
         corner = self.point()
         if key == FULL:
