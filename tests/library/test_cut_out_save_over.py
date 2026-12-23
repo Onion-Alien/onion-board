@@ -10,6 +10,7 @@ from test_sounds_window_fixes import _close, quiet  # noqa: F401  (its fixture)
 
 from soundboard.sounds.soundfiles import files
 from soundboard.sounds.library import SR, Config, SoundMeta
+from soundboard.sounds.storage import edithistory
 from soundboard.ui.window import mainwindow as main
 
 
@@ -117,6 +118,13 @@ def test_permanently_deleting_one_cut_keeps_the_other_and_draft_effects(
         trim._show_range()
         trim.cut_out.click()
     d.effects.set_own_speed(1.25)
+    # an older version in History, and nothing saved but the file itself after it
+    w.meta("s0").fx = {"end": 2.9}
+    w._save_now()
+    w.meta("s0").fx = {}
+    w._save_now()
+    assert w._saver.flush(10)
+    assert edithistory.usable(edithistory.read("s0")) == [True] * 3
     # cancelling keeps the file and both cuts intact
     modal_answers.add("confirm", False)
     w.editctl.confirm_delete_cut(d, 1.0, 2.0)
@@ -139,6 +147,9 @@ def test_permanently_deleting_one_cut_keeps_the_other_and_draft_effects(
     assert len(d.effects.trim.wave._cut_tags()) == 1
     assert d.effects.fx()["speed"] == pytest.approx(1.25)
     assert w.meta("s0").fx == {}   # unsaved draft speed was not baked into the file
+    # the trims in History were for the longer file
+    assert w._saver.flush(10)
+    assert edithistory.usable(edithistory.read("s0")) == [False] * 3 + [True]
     assert any("Removed 0:01.0 from “Song”." in t for t in toasts), toasts
 
 

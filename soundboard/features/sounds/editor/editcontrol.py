@@ -32,6 +32,7 @@ from engine.dsp import voicefx
 from soundboard.sounds import library
 from soundboard.sounds.decode import stream
 from soundboard.sounds.boards import videos
+from soundboard.sounds.storage import edithistory
 from soundboard.win import systools
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta, cache_keep, duplicate, load_sound, prune_cache
@@ -168,6 +169,7 @@ class Swap:
         if self.new is not None:
             m.file, m.fingerprint = str(self.new), self.fingerprint
             if self.cut is not None:
+                edithistory.file_cut(m.id, m.fingerprint)
                 shifted = soundfx.drop_span(m.fx, self.cut.old_length, *self.cut.span)
                 m.fx = {} if soundfx.is_neutral(shifted) else shifted
                 m.duration = max(
@@ -180,8 +182,8 @@ class EditControl(Controller):
     """The Edit sound windows of one MainWindow (``mw``)."""
     # (the file written, its error; a save over the original: sound id, its file, effects)
     copy_written = Signal(str, str, str, str, str)
-    # single-cut permanent delete: (tmp, err, sid, source, key, a, b, old_length, dialog, peaks)
-    cut_written = Signal(str, str, str, str, str, float, float, float, object, object)
+    # (one cut deleted for good: the same five, and its CutDelete)
+    cut_written = Signal(str, str, str, str, str, object)
     swapped = Signal(object)                    # a Swap that's over
     live_ready = Signal(str, int, object)       # id, which change (gen), its audio|None
     live_progress = Signal(str, int, float)     # id, which change (gen), how far 0..1
@@ -517,6 +519,7 @@ class EditControl(Controller):
         key = soundfx.key(m.fx)
         keep_spans = [[s, e] for s, e in ((0.0, a), (b, length))
                       if e - s >= soundfx.MIN_TRIM_S]
+        cut = CutDelete(span=(a, b), old_length=length, dialog=d)
         d._say(_("Deleting {length} from the file…", length=soundfx.fmt_s(b - a)), 0)
 
         def write():
@@ -524,25 +527,25 @@ class EditControl(Controller):
             from soundboard.features.sounds.editor.editadvanced import FINE_PEAKS
             orig = library.load_original(m)
             cut_audio = soundfx.join(orig, keep_spans)
-            cut_peaks = (peaks(cut_audio, 400), peaks(cut_audio, FINE_PEAKS))
+            cut.peaks = (peaks(cut_audio, 400), peaks(cut_audio, FINE_PEAKS))
             tmp = library.files.save_edit_mp3(source, cut_audio)
-            return str(tmp), "", sid, str(source), key, a, b, length, d, cut_peaks
+            return str(tmp), "", sid, str(source), key, cut
 
         worker.run(
             write, self.cut_written, "delete-cut", owner=self,
-            error=lambda e: ("", errors.plain(e), sid, str(source), key, a, b, length, d, None))
+            error=lambda e: ("", errors.plain(e), sid, str(source), key, cut))
 
     def _cut_written(self, path: str, error: str, sid: str, file: str, key: str,
-                     a: float, b: float, old_length: float, d, cut_peaks):
+                     cut: CutDelete):
         self._deleting_cuts.discard(sid)
         if path and sid:
-            cut = CutDelete(span=(a, b), old_length=old_length, dialog=d, peaks=cut_peaks)
             self._put_over(sid, Path(file), Path(path), key, cut=cut)
             return
         log.warning("couldn't remove cut from %s: %s", sid, error)
         self.mw.lockctl.unlock([sid] if sid else [])
         self._not_saved(error)
-        if qt_valid(d):
+        d = cut.dialog
+        if d is not None and qt_valid(d):
             d._say(_("Couldn't remove it: {why}", why=error), 4000)
 
     def players(self) -> list[EditPlayer]:

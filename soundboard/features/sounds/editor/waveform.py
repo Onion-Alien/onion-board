@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 import numpy as np
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QRegion
+from PySide6.QtGui import QBrush, QColor, QFontMetricsF, QPainter, QPen, QRegion
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from engine.dsp import soundfx, volumeline
@@ -408,7 +408,6 @@ class Waveform(QWidget):
         items = self._cut_tag_items()
         if not items:
             return []
-        from PySide6.QtGui import QFontMetricsF
         fm = QFontMetricsF(self._tag_font())
         left, width = self._area()
         v0, v1 = self.view if self.big else (0.0, self._view_len())

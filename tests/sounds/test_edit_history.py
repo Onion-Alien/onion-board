@@ -61,6 +61,21 @@ def test_a_replaced_file_makes_the_older_versions_unusable(log):
     assert edithistory.usable(edithistory.read("a")) == [False, False, True, True]
 
 
+def test_a_file_made_smaller_keeps_its_versions_but_a_cut_deleted_from_it_doesnt(log):
+    """A cut that was still a draft leaves the saved settings as they were: only
+    file_cut() says the older trims no longer fit."""
+    edithistory.note(_cfg(), _cfg(fx={"end": 9.0}, fingerprint="1"))
+    edithistory.note(_cfg(fx={"end": 9.0}, fingerprint="1"), _cfg(fingerprint="1"))
+    edithistory.note(_cfg(fingerprint="1"), _cfg(fingerprint="2"))   # made smaller
+    assert edithistory.usable(edithistory.read("a")) == [True] * 3
+    edithistory.file_cut("a", "3")
+    edithistory.note(_cfg(fingerprint="2"), _cfg(fingerprint="2", volume=0.5))   # (too early)
+    assert edithistory.usable(edithistory.read("a")) == [True] * 4
+    edithistory.note(_cfg(fingerprint="2", volume=0.5), _cfg(fingerprint="3", volume=0.5))
+    edithistory.note(_cfg(fingerprint="3", volume=0.5), _cfg(fingerprint="3"))
+    assert edithistory.usable(edithistory.read("a")) == [False] * 4 + [True] * 2
+
+
 def test_the_oldest_changes_go_first_past_the_limit(log, monkeypatch):
     monkeypatch.setattr(edithistory, "MAX_BYTES", 4000)
     clock = iter(range(1000, 9000))

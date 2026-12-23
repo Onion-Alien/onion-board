@@ -36,7 +36,6 @@ from soundboard.core.reports import usage
 from soundboard.win import shellicon, thumbbar
 from soundboard.addons import watchaddon
 from soundboard.features.apps.replay import InstantReplay
-from soundboard.sounds.config import WINDOW_TOP_MAX
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.appearance import restyled
@@ -193,23 +192,16 @@ def _center_on_room(rect: QRect, room: QRect, min_size, title_h: int) -> QRect:
 def place_window_rect(bounds, screens, primary, *, maximized: bool = False,
                       min_size=responsive.MIN_SIZE,
                       title_h: int = 0) -> tuple[QRect, Any] | None:
-    """Turn saved `window_bounds` into `(client_rect, target_screen)`, or None to use
-    start_size(). Handles horizontal + vertical dual monitors, negative coords, and
-    disconnected or resized monitors while leaving a window that already fits untouched."""
-    if not isinstance(bounds, dict):
+    """Turn saved `window_bounds` (as config.clean_window_bounds leaves them) into
+    `(client_rect, target_screen)`, or None to use start_size(). Handles horizontal +
+    vertical dual monitors, negative coords, and disconnected or resized monitors while
+    leaving a window that already fits untouched."""
+    if not bounds:
         return None
-    try:
-        x, y, w, h = bounds["x"], bounds["y"], bounds["w"], bounds["h"]
-    except KeyError:
-        return None
-    if not all(isinstance(v, int) and not isinstance(v, bool) for v in (x, y, w, h)):
-        return None
+    x, y, w, h = bounds["x"], bounds["y"], bounds["w"], bounds["h"]
     if w < min_size.width() or h < min_size.height():
         return None
-    saved_top = bounds.get("top")
-    if (isinstance(saved_top, int) and not isinstance(saved_top, bool)
-            and 0 < saved_top <= WINDOW_TOP_MAX):
-        title_h = saved_top
+    title_h = bounds.get("top", title_h)
     rooms = []
     for s in screens or ():
         if s is None:
@@ -233,7 +225,7 @@ def place_window_rect(bounds, screens, primary, *, maximized: bool = False,
     # A maximized window moved to another monitor (e.g. Win+Shift+Arrow): reopen maximized
     # on that monitor even if normalGeometry() still sits mostly on the previous one.
     max_name = bounds.get("screen", "") if maximized else ""
-    if isinstance(max_name, str) and max_name:
+    if max_name:
         max_entry = next(((s, r) for s, r in rooms if s.name() == max_name), None)
         if max_entry is not None:
             max_s, max_room = max_entry
@@ -966,10 +958,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     def _restore_window_bounds(self) -> None:
         """Restore the saved normal size/position (or maximized state on its monitor)."""
         primary = QApplication.primaryScreen()
-        target = (place_window_rect(self.cfg.window_bounds, QGuiApplication.screens(), primary,
-                                    maximized=self.cfg.window_maximized,
-                                    min_size=responsive.MIN_SIZE)
-                  if self.cfg.window_bounds else None)
+        target = place_window_rect(self.cfg.window_bounds, QGuiApplication.screens(), primary,
+                                   maximized=self.cfg.window_maximized)
         if target is not None:
             rect, screen = target
             if isinstance(screen, QScreen) and screen is not primary:

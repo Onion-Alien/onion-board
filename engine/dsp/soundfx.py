@@ -566,11 +566,9 @@ def drop_span(fx: dict | None, length: float, a: float, b: float) -> dict:
                     spans.append([lo, hi])
                     parts.append(dict(part))
                     names.append(name)
-        if (len(spans) == 1 and not parts[0] and not names[0]
-                and spans[0][0] <= 0.005 and spans[0][1] >= new_len - 0.005):
-            f["start"], f["end"] = 0.0, 0.0
-            f["splices"], f["parts"], f["names"], f["joined"] = [], [], [], False
-        elif spans:
+        whole = (len(spans) == 1 and not parts[0] and not names[0]
+                 and spans[0][0] <= 0.005 and spans[0][1] >= new_len - 0.005)
+        if spans and not whole:
             f["start"] = spans[0][0] if spans[0][0] >= 0.005 else 0.0
             end = spans[-1][1]
             f["end"] = 0.0 if end >= new_len - 0.005 else end

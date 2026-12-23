@@ -428,14 +428,17 @@ def effect_said() -> tuple[list[str], list[str]]:
              "format it takes)"], ["format-refused"])
 
 
+def _wrote_log(since: float) -> bool:
+    """The effect wrote its log at `since` (time.time()) or later."""
+    try:
+        return (data_dir() / APO_LOG).stat().st_mtime >= since - 1
+    except OSError:
+        return False
+
+
 def _heard_from_effect(since: float) -> bool:
     """The effect wrote its log at `since` (time.time()) or later, or ran on a mic lately."""
-    try:
-        if (data_dir() / APO_LOG).stat().st_mtime >= since - 1:
-            return True
-    except OSError:
-        pass
-    return ring_lines()[1]
+    return _wrote_log(since) or ring_lines()[1]
 
 
 def _sddl(path: Path) -> str:
@@ -813,11 +816,8 @@ def _ran_since(since: float, tick_before: int | None) -> bool:
     Without a readable ring before the check, falls back to _heard_from_effect(since)."""
     if tick_before is None:
         return _heard_from_effect(since)
-    try:
-        if (data_dir() / APO_LOG).stat().st_mtime >= since - 1:
-            return True
-    except OSError:
-        pass
+    if _wrote_log(since):
+        return True
     tick_now = ring_last_tick()
     return tick_now is not None and tick_now != tick_before
 
