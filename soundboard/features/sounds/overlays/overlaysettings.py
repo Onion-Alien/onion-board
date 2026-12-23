@@ -1,18 +1,26 @@
 """The in-game overlay's settings and position (overlay.py): its keys, modes and
 positions, `OverlaySettings`, a preset's tiles and keys, picking the monitor (the game's,
 the main one, the mouse's or a named one) and
-placing it on that screen. `overlay` re-exports it all."""
+placing it on that screen. `overlay` re-exports it all.
+
+A view is how the overlay looks (`Look`): which parts are hidden, its size, background and
+place. `OverlaySettings` is itself the first one, on the overlay's own hotkey; `views` are
+the others, each with a key. They all show the same sounds."""
 from __future__ import annotations
 
+import copy
 import math
 import re
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
+from typing import TypeGuard
 
 from PySide6.QtCore import QPoint, QRect, QSize
+from PySide6.QtGui import QGuiApplication
 
 from soundboard.control.hotkeys import pads
 from soundboard.i18n import _, ngettext
+from soundboard.features.sounds.overlays.overlaylayout import clean_layout
 
 
 SLOTS = 9
@@ -52,6 +60,13 @@ MAX_PRESETS = 30
 PRESET_NAME_MAX = 40
 COLOURS = ("bg", "tile")   # what can have its own colour: behind the tiles, the tiles
 MAX_SIDE = 10           # a preset's grid: 1 to 10 columns, 1 to 10 rows
+# what a view can hide, in the order Edit goes through them (overlaypieces.py has their names)
+PARTS = ("switcher", "page", "flip", "tiles", "bars", "badges", "names", "pictures", "empty",
+         "pause", "stop", "category", "close", "live", "mic", "voice", "background")
+ONLY_TILES = tuple(p for p in PARTS if p not in ("tiles", "names", "pictures"))   # it hides
+MAX_VIEWS = 8           # besides the first
+CORNERS = ("top-left", "top-right", "bottom-left", "bottom-right")
+SCALE_MIN = 60          # the Size slider's ends, %
 SCALE_MAX = 300         # the Size slider's top, %
 OPACITY_MIN = 30        # the background never goes fainter than this, %
 
@@ -78,14 +93,17 @@ def preset_cells(p: dict, keyset: dict) -> list[tuple[int, str | None]]:
             for t in range(p["cols"] * p["rows"])]
 
 
+def new_id(taken) -> str:
+    """An id that's not in `taken`."""
+    while (out := uuid.uuid4().hex[:10]) in taken:
+        pass
+    return out
+
+
 def new_preset(name: str, presets: list[dict]) -> dict:
     """An empty preset with an id no other has."""
-    ids = {p["id"] for p in presets}
-    pid = uuid.uuid4().hex[:10]
-    while pid in ids:
-        pid = uuid.uuid4().hex[:10]
-    return {"id": pid, "name": name[:PRESET_NAME_MAX], "cols": 3, "rows": 3,
-            "slots": [None] * SLOTS}
+    return {"id": new_id({p["id"] for p in presets}), "name": name[:PRESET_NAME_MAX],
+            "cols": 3, "rows": 3, "slots": [None] * SLOTS}
 
 
 def clean_presets(raw) -> list[dict]:
@@ -114,7 +132,7 @@ def clean_presets(raw) -> list[dict]:
         if buttons := clean_pads(p.get("pads"), len(slots)):   # its tiles' gamepad buttons
             out[-1]["pads"] = buttons
         scale = p.get("scale")
-        if isinstance(scale, int) and 60 <= scale <= SCALE_MAX:
+        if isinstance(scale, int) and SCALE_MIN <= scale <= SCALE_MAX:
             out[-1]["scale"] = scale
         # its own look, when it has one (left out: the overlay's own)
         opacity = p.get("opacity")
@@ -214,7 +232,35 @@ def monitor_choices(screens, primary) -> list[tuple[str, str]]:
     return out
 
 
-def place(geo: QRect, size: QSize, s: OverlaySettings, margin: int,
+def screen_choices(current: str) -> list[tuple[str, str]]:
+    """The list with this PC's monitors, and `current` if that one isn't plugged in now."""
+    out = monitor_choices(QGuiApplication.screens(), QGuiApplication.primaryScreen())
+    if current not in dict(out):
+        out.append((current, _("{monitor}  (not connected)",
+                               monitor=current.rpartition('@')[0] or current)))
+    return out
+
+
+def place_name(s: Look) -> str:
+    """Where a view opens, in words."""
+    return (_("Always the same spot") if s.position == "custom" and s.spot
+            else dict(POSITIONS)[s.position])
+
+
+def spot_of(geo: QRect, rect: QRect) -> list:
+    """Where `rect` is on the monitor at `geo`, held by its corner nearest a corner of the
+    monitor: [that corner, its distance from the monitor's two edges there, as fractions of
+    the monitor's width and height]. The corner stays put whatever size the overlay is."""
+    right = rect.center().x() > geo.center().x()
+    low = rect.center().y() > geo.center().y()
+    dx = geo.right() - rect.right() if right else rect.left() - geo.left()
+    dy = geo.bottom() - rect.bottom() if low else rect.top() - geo.top()
+    return [f"{'bottom' if low else 'top'}-{'right' if right else 'left'}",
+            min(max(dx / max(1, geo.width()), 0.0), 1.0),
+            min(max(dy / max(1, geo.height()), 0.0), 1.0)]
+
+
+def place(geo: QRect, size: QSize, s: Look, margin: int,
           cursor: QPoint | None = None) -> QPoint:
     """Top-left for a window of `size` on a monitor at `geo`, per the settings. "Next to
     the mouse" centres it on `cursor`, kept inside the monitor."""
@@ -225,6 +271,13 @@ def place(geo: QRect, size: QSize, s: OverlaySettings, margin: int,
         y = min(max(cursor.y() - h // 2, geo.top() + margin),
                 geo.top() + geo.height() - margin - h)
         return QPoint(max(geo.left(), x), max(geo.top(), y))
+    if s.position == "custom" and s.spot:
+        corner, fx, fy = s.spot
+        dx, dy = round(fx * geo.width()), round(fy * geo.height())
+        x = geo.width() - dx - w if corner.endswith("right") else dx
+        y = geo.height() - dy - h if corner.startswith("bottom") else dy
+        return QPoint(geo.left() + max(0, min(x, geo.width() - w)),   # never off the monitor
+                      geo.top() + max(0, min(y, geo.height() - h)))
     if s.position == "custom":
         return QPoint(geo.left() + round(s.x * max(0, geo.width() - w)),
                       geo.top() + round(s.y * max(0, geo.height() - h)))
@@ -239,56 +292,125 @@ def place(geo: QRect, size: QSize, s: OverlaySettings, margin: int,
 
 
 @dataclass
-class OverlaySettings:
+class Look:
+    """How the overlay looks and where it opens: a view's own."""
+    position: str = "top"           # one of POSITIONS; "custom" = at spot, or x, y
+    monitor: str = MONITOR_GAME     # "game" | "primary" | "cursor" | a screen_key()
+    x: float = 0.5                  # custom spot, as a fraction of the room the
+    y: float = 0.0                  # monitor has around the window (0 = left / top)
+    # the same spot held by a corner (spot_of), so it doesn't move with the overlay's size.
+    # x and y are kept up to date beside it for older versions; None: dragged by one of them
+    spot: list | None = None
+    scale: int = 100                # tile size, %
+    opacity: int = 85               # background, %
+    hidden: list = field(default_factory=list)    # the PARTS that don't show
+    # where each piece goes and how big it is, once one was moved, resized or added
+    # (overlaylayout.py); None = the overlay lays itself out
+    layout: list | None = None
+
+    def read_look(self, d: dict):
+        if d.get("position") in dict(POSITIONS):
+            self.position = d["position"]
+        if isinstance(d.get("monitor"), str) and 0 < len(d["monitor"]) <= 300:
+            self.monitor = d["monitor"]
+        for name in ("x", "y"):
+            if _number(v := d.get(name)):
+                setattr(self, name, min(max(float(v), 0.0), 1.0))
+        self.spot = _clean_spot(d.get("spot"))
+        for name, lo, hi in (("scale", SCALE_MIN, SCALE_MAX), ("opacity", OPACITY_MIN, 100)):
+            if _number(v := d.get(name)):
+                setattr(self, name, int(min(max(v, lo), hi)))
+        hidden = d.get("hidden")
+        self.hidden = [p for p in PARTS if p in hidden] if isinstance(hidden, list) else []
+        self.layout = clean_layout(d.get("layout"))
+
+    def look_dict(self) -> dict:
+        """Only the look, for a new view that starts as this one."""
+        return {f.name: copy.deepcopy(getattr(self, f.name)) for f in fields(Look)}
+
+
+def _number(v) -> TypeGuard[float]:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _clean_spot(v) -> list | None:
+    if not (isinstance(v, (list, tuple)) and len(v) == 3 and v[0] in CORNERS
+            and _number(v[1]) and _number(v[2])):
+        return None
+    return [v[0], *(min(max(float(n), 0.0), 1.0) for n in v[1:])]
+
+
+@dataclass
+class View(Look):
+    """Another view of the same sounds: its own look, on its own key."""
+    id: str = ""
+    name: str = ""
+    key: str = ""                   # its hotkey, "" = none
+    pad: str = ""                   # a gamepad's button that opens it as well
+
+
+def clean_views(raw) -> list[View]:
+    """Views read back from the settings file, anything broken dropped."""
+    out: list[View] = []
+    for d in raw if isinstance(raw, list) else ():
+        if not isinstance(d, dict):
+            continue
+        vid, name, key = d.get("id"), d.get("name"), d.get("key")
+        if not (isinstance(vid, str) and 0 < len(vid) <= 40 and vid not in {v.id for v in out}
+                and isinstance(name, str) and name.strip()):
+            continue
+        v = View(id=vid, name=name.strip()[:PRESET_NAME_MAX],
+                 key=key if isinstance(key, str) and len(key) <= 60 else "")
+        if isinstance(d.get("pad"), str) and pads.parse(d["pad"]):
+            v.pad = d["pad"]
+        v.read_look(d)
+        out.append(v)
+        if len(out) >= MAX_VIEWS:
+            break
+    return out
+
+
+@dataclass
+class OverlaySettings(Look):
     mode: str = "toggle"            # toggle | hold
     keys: str = "digits"            # digits | numpad
     close_after_play: bool = True   # toggle mode: hide as soon as a sound is picked
     autohide: int = 4               # toggle mode: seconds untouched before it hides; 0 = never
-    position: str = "top"           # one of POSITIONS; "custom" = at x, y
-    monitor: str = MONITOR_GAME     # "game" | "primary" | "cursor" | a screen_key()
-    x: float = 0.5                  # custom spot, as a fraction of the room the
-    y: float = 0.0                  # monitor has around the window (0 = left / top)
-    scale: int = 100                # tile size, %
-    opacity: int = 85               # background, %
     bg: str = ""                    # colour behind the tiles, "#rrggbb"; "" = the theme's
     tile: str = ""                  # the tiles' colour, the same way
     presets: list = field(default_factory=list)   # [{id, name, cols, rows, slots: id|None}]
     preset: str = ""                # the preset showing; "" = follow the Sounds tab
+    views: list[View] = field(default_factory=list)   # besides this one (the first view)
     pad_play: str = "pad:a"         # a gamepad's button for the tile the outline is on
     pad_close: str = "pad:b"        # ... and the one that closes it
 
     @classmethod
     def from_dict(cls, d: dict | None) -> OverlaySettings:
         d, s = d or {}, cls()
+        s.read_look(d)
         if d.get("mode") in dict(MODES):
             s.mode = d["mode"]
         if d.get("keys") in KEYSETS:
             s.keys = d["keys"]
         if isinstance(d.get("close_after_play"), bool):
             s.close_after_play = d["close_after_play"]
-        if d.get("position") in dict(POSITIONS):
-            s.position = d["position"]
-        if isinstance(d.get("monitor"), str) and 0 < len(d["monitor"]) <= 300:
-            s.monitor = d["monitor"]
+        if _number(v := d.get("autohide")):
+            s.autohide = int(min(max(v, 0), 60))
         for name in ("pad_play", "pad_close"):
             if isinstance(d.get(name), str) and pads.parse(d[name]):
                 setattr(s, name, d[name])
         if s.pad_play == s.pad_close:
             s.pad_play, s.pad_close = cls.pad_play, cls.pad_close
-        for name in ("x", "y"):
-            v = d.get(name)
-            if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
-                setattr(s, name, min(max(float(v), 0.0), 1.0))
-        for name, lo, hi in (("autohide", 0, 60), ("scale", 60, SCALE_MAX),
-                             ("opacity", OPACITY_MIN, 100)):
-            v = d.get(name)
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                setattr(s, name, int(min(max(v, lo), hi)))
         s.bg, s.tile = (clean_colour(d.get(k)) for k in COLOURS)
         s.presets = clean_presets(d.get("presets"))
         if isinstance(d.get("preset"), str) and d["preset"] in {p["id"] for p in s.presets}:
             s.preset = d["preset"]
+        s.views = clean_views(d.get("views"))
         return s
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+    def view(self, vid: str) -> Look:
+        """View `vid`'s look: "" (or one that's gone) is the first, these settings' own."""
+        return next((v for v in self.views if v.id == vid), self)
