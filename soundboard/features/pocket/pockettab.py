@@ -117,6 +117,8 @@ class PocketTab(TabOff):
         from soundboard.features.pocket.divebun import DiveBun
         yield
         self.bun = DiveBun(196)
+        if self.width() < BUN_ROOM:   # sized before he was made
+            self.bun.hide()
         yield
         row.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignCenter)
         bv = text   # (the points, button and note go under the heading, beside Bun)
@@ -175,7 +177,8 @@ class PocketTab(TabOff):
 
     def resizeEvent(self, ev):
         # Bun only where there's room for him beside the words
-        self.bun.setVisible(ev.size().width() >= BUN_ROOM)
+        if hasattr(self, "bun"):   # (sized while it's still being made a piece at a time)
+            self.bun.setVisible(ev.size().width() >= BUN_ROOM)
         super().resizeEvent(ev)
 
     def _build_have_page(self):

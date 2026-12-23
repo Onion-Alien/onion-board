@@ -229,6 +229,10 @@ class ResourceControl(Controller):
         thumbs.trim()
         art.release()
         QPixmapCache.clear()
+        linecache.clearcache()   # (see release_ram)
+        pilot = sys.modules.get("soundboard.ui.bun.pictures.pilotbun")
+        if pilot is not None and not mw.tabctl.loaded("voice"):
+            pilot.clear_cache()   # painted for the Voice tab, so kept while it's there
         log.info("Idle release: pictures and closed dialogs let go%s",
                  f", {', '.join(dropped)} tab(s) back to their circle" if dropped else "")
 

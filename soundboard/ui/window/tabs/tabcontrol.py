@@ -7,6 +7,7 @@ MainWindow makes one ``TabControl`` (``MainWindow.tabctl``); everything here run
 UI thread."""
 from __future__ import annotations
 
+import linecache
 import logging
 import time
 from collections.abc import Generator
@@ -434,6 +435,9 @@ class TabControl(Controller):
         for w in (new, *new.findChildren(QWidget)):   # names for icon-only buttons
             if isinstance(w, a11y.KINDS):              # (as the window's at the start)
                 a11y.label(w)
+        # the source of the modules this tab imported (resourcemonitor.release_ram says
+        # why it's kept): let go now, before what's made next lands around it and pins it
+        linecache.clearcache()
         took = (time.perf_counter() - t0) * 1000
         began = self._make_start.pop(key, None)
         if began is None:
