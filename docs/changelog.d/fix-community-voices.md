@@ -1,0 +1,2 @@
+- Community: *New from members* (shared sounds) no longer shows over the Voices list.
+- Sharing a voice lets you pick its picture, from the same ones a shared sound can have.

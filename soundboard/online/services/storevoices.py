@@ -8,7 +8,8 @@ store is only ever numbers put into their sliders' ranges and short lines of pla
 voice saved on this PC gets (savedvoices, aivoicelist, voicesetups). Nothing in a voice
 is ever run, opened or used as a path.
 
-    share:  {"kind": "fx" | "ai" | "setup", "name", "about", "emoji", "tags", "data"}
+    share:  {"kind": "fx" | "ai" | "setup", "name", "about", "emoji", "tags", "data",
+             "cover"?: 1-50, the picture on its card (store.COVERS)}
     data:   fx    {"e": {effect: {setting: number}}}
             ai    {"mix": [[speaker, weight]], "formant", "pitch_hz"}
             setup {"e"?, "fx"?, "ai"? {"id", "name", "pitch", + a blend if it's your
@@ -105,6 +106,7 @@ class Voice:
     down: int = 0
     mine: int = 0
     created: int = 0
+    cover: int = 0   # the picture its sharer picked (0: none, its emoji's shown)
 
     @property
     def score(self) -> int:
@@ -135,7 +137,7 @@ def voice_from(d) -> Voice | None:
               emoji=one_emoji(d.get("emoji")), tags=[t for t in tags if t][:8],
               up=max(0, _num(d.get("up"))), down=max(0, _num(d.get("down"))),
               mine=_num(d.get("mine")) if d.get("mine") in (-1, 0, 1) else 0,
-              created=max(0, _num(d.get("created"))))
+              created=max(0, _num(d.get("created"))), cover=store.cover_id(d.get("cover")))
     try:
         if kind in ("fx", "setup") and "e" in data:
             if not isinstance(data["e"], dict) or len(data["e"]) > 32:
