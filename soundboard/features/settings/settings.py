@@ -698,7 +698,8 @@ class SettingsDialog(QDialog, Built):
             if label.wordWrap() != wrap:
                 label.setWordWrap(wrap)
         for combo in page.findChildren(QComboBox):
-            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            if not combo.property("fitwords"):   # (one that's as wide as its longest choice)
+                combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             combo.setMinimumContentsLength(6)
         sa.setWidget(page)
 

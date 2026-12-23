@@ -217,6 +217,8 @@ class KeysPage(Page):
         label = QLabel(_("Auto-hide after"))
         auto = self._ov_combo("autohide", ovl.AUTOHIDE, s.autohide, label.text())
         auto.setMinimumWidth(0)
+        # shown (so styled) before the page is filled: its width stayed at six letters
+        auto.setProperty("fitwords", True)
         cv.addWidget(_PickRows(picks, self.key_choice, self.key_extras, label, auto))
         after = QCheckBox(_("Hide after picking a sound"))
         after.setChecked(s.close_after_play)
@@ -382,7 +384,7 @@ class _PickRows(QWidget):
     def __init__(self, picks: QLabel, choice: CutCombo, extras: QLabel, label: QLabel,
                  auto: CutCombo):
         super().__init__()
-        self.words, self.choice, self.extras = (picks, label), choice, extras
+        self.words, self.choice, self.extras, self.auto = (picks, label), choice, extras, auto
         self.under: bool | None = None
         self.grid = QGridLayout(self)
         self.grid.setContentsMargins(0, 0, 0, 0)
@@ -392,8 +394,10 @@ class _PickRows(QWidget):
         self.grid.addWidget(label, 3, 0)
         self.grid.addWidget(auto, 3, 1, Qt.AlignmentFlag.AlignLeft)
         self.grid.setColumnStretch(1, 1)
-        # narrow, the choices are cut before these words wrap ("Auto- / hide / after")
-        self.grid.setColumnMinimumWidth(0, min(120, max(
+        # narrow, the choices are cut before these words wrap ("Auto- / hide / after"); a
+        # wide "Auto-hide after" box takes its room from them (250: both, at 440 px wide)
+        auto.ensurePolished()
+        self.grid.setColumnMinimumWidth(0, min(120, 250 - auto.sizeHint().width(), max(
             w.sizeHint().width() for w in self.words)))
         self._place(False)
 
@@ -413,6 +417,9 @@ class _PickRows(QWidget):
             words = max(w.fontMetrics().horizontalAdvance(w.text()) for w in self.words)
             self._place(words + self.grid.horizontalSpacing()
                         + self.choice.sizeHint().width() > self.width())
+            wide = self.auto.sizeHint().width()   # (the words wrap before this one is cut)
+            if self.grid.columnMinimumWidth(1) != wide:
+                self.grid.setColumnMinimumWidth(1, wide)
         except Exception:  # noqa: BLE001 - never raise from a Qt override
             log.exception("overlay keys: fit")
 
