@@ -366,6 +366,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._cols = 0
         self.highlights = Highlights(self)
         self._highlights_until = 0.0
+        self._strip_on = True   # (off over the voices: _strip_for_list)
         self._fetching_highlights = False
         self._featured.connect(self._on_featured)
         self._list.addWidget(self.highlights)
@@ -649,15 +650,15 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._source_clicked("members")
 
     def _update_highlights(self, fresh: bool = False):
-        """The members' strip, the same over every list (each source, order, category,
-        search, and Voices): hidden there, the cards below jumped up and back on every
+        """The members' strip, the same over every list of sounds (each source, order,
+        category, search): hidden there, the cards below jumped up and back on every
         click. Its room is kept until the store says what's new; it goes only when
-        there's nothing, or the store is off."""
+        there's nothing, over the voices, or when the store is off."""
         visible = net.allowed(store.FEATURE)
         h = self.highlights
-        h.setVisible(visible and (bool(h.rows) or not h.answered))
+        h.setVisible(visible and self._strip_on and (bool(h.rows) or not h.answered))
         self._fit_message()
-        if not visible or self._fetching_highlights:
+        if not visible or self._mode != "sounds" or self._fetching_highlights:
             return
         if not fresh and time.monotonic() < self._highlights_until:
             return
@@ -672,6 +673,14 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             busy.emit(self._featured, sounds)
 
         threading.Thread(target=run, daemon=True, name="store-featured").start()
+
+    def _strip_for_list(self):
+        """The members' strip holds sounds, so it isn't over the voices. It comes and goes
+        with the list's own cards: at the click, the old ones would jump first."""
+        on = self._mode == "sounds"
+        if on != self._strip_on:
+            self._strip_on = on
+            self._update_highlights()
 
     def _on_featured(self, sounds):
         self._fetching_highlights = False
@@ -955,6 +964,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             # whole list going to "Loading" and back flashed on every category picked,
             # and greying them out flashed on every filter clicked
             if not (self._rows and self.stack.currentWidget() is self.list_area):
+                self._strip_for_list()
                 self._say_loading()
             if not self._have_cats and not voices:
                 self._fetch_cats()
@@ -1143,6 +1153,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._rows.clear()
         self._cols = 0
         self.btn_more.hide()
+        self._strip_for_list()
 
     def _row_alive(self, row: SoundRow) -> bool:
         return not self._closed and (row in self._rows or row in self.highlights.rows)

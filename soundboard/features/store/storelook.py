@@ -9,12 +9,13 @@ import zlib
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QRectF, QSize, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
+from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import QFrame, QSizePolicy, QWidget
 
 from soundboard.online.services import store
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import lite
+from soundboard.ui.kit.visuals.art import ART_DIR
 
 if TYPE_CHECKING:
     from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
@@ -109,13 +110,16 @@ def emoji_font(px: int) -> QFont:
 
 
 class SoundTile(QWidget):
-    """A sound's picture: its emoji on a rounded, coloured square. While its sample plays
-    (`set_playing`) three bars bounce over the bottom of it. A click is the row's play."""
+    """A sound's picture: the cover its sharer picked, else its emoji on a rounded,
+    coloured square. While its sample plays (`set_playing`) three bars bounce over the
+    bottom of it. A click is the row's play."""
 
     def __init__(self, s, on_click=None, parent=None):   # a store.Sound or a Voice
         super().__init__(parent)
         self.emoji = sound_emoji(s)
         self.hue = tile_hue(s)
+        cover = getattr(s, "cover", 0)
+        self.cover = QPixmap(str(ART_DIR / f"store-{cover}.png")) if cover else QPixmap()
         self._click = on_click
         self._playing = False
         self._t0 = time.monotonic()
@@ -162,6 +166,15 @@ class SoundTile(QWidget):
         g.setColorAt(1, bottom)
         path = QPainterPath()
         path.addRoundedRect(r, r.width() * 0.26, r.width() * 0.26)
+        if not self.cover.isNull():
+            p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            p.setClipPath(path)
+            p.drawPixmap(r, self.cover, QRectF(self.cover.rect()))
+            if self._playing:
+                p.fillRect(r, QColor(0, 0, 0, 90))
+                self._draw_bars(p, r)
+            p.end()
+            return
         p.fillPath(path, g)
         # a soft shine across the top: the tile looks like a button, not a sticker
         shine = QLinearGradient(r.topLeft(), r.center())
@@ -174,18 +187,22 @@ class SoundTile(QWidget):
         p.setFont(emoji_font(round(r.height() * (0.46 if self._playing else 0.56))))
         er = r.adjusted(0, -r.height() * 0.16, 0, 0) if self._playing else r
         p.drawText(er, Qt.AlignmentFlag.AlignCenter, self.emoji)
-        if self._playing:   # three bouncing bars along the bottom
-            t = 0.3 if lite.on() else time.monotonic() - self._t0
-            bw, gap = r.width() * 0.12, r.width() * 0.07
-            x = r.center().x() - (3 * bw + 2 * gap) / 2
-            for i in range(3):
-                k = 0.35 + 0.65 * abs(_wave(t * (5.5 + i * 1.7) + i * 1.3))
-                h = r.height() * 0.3 * k
-                bar = QRectF(x + i * (bw + gap), r.bottom() - 5 - h, bw, h)
-                p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(QColor(255, 255, 255, 235))
-                p.drawRoundedRect(bar, bw / 2, bw / 2)
+        if self._playing:
+            self._draw_bars(p, r)
         p.end()
+
+    def _draw_bars(self, p: QPainter, r: QRectF):
+        """Three bouncing bars along the bottom."""
+        t = 0.3 if lite.on() else time.monotonic() - self._t0
+        bw, gap = r.width() * 0.12, r.width() * 0.07
+        x = r.center().x() - (3 * bw + 2 * gap) / 2
+        for i in range(3):
+            k = 0.35 + 0.65 * abs(_wave(t * (5.5 + i * 1.7) + i * 1.3))
+            h = r.height() * 0.3 * k
+            bar = QRectF(x + i * (bw + gap), r.bottom() - 5 - h, bw, h)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(255, 255, 255, 235))
+            p.drawRoundedRect(bar, bw / 2, bw / 2)
 
 
 def _wave(x: float) -> float:

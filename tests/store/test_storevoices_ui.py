@@ -116,6 +116,19 @@ def test_voices_list_hear_vote_get_and_report(qapp, fake):
     t.shutdown()
 
 
+def test_a_voice_shows_the_cover_it_was_shared_with(qapp, fake):
+    fake.voices = {v["id"]: v for v in (_voice(1, cover=37), _voice(2), _voice(3, cover=99))}
+    t = _tab(qapp, [])
+    t.set_mode("voices")
+    assert process_events(qapp, lambda: len(t._rows) == 3)
+    assert [r.sound.cover for r in t._rows] == [37, 0, 0]
+    assert [r.tile.cover.isNull() for r in t._rows] == [False, True, True]
+    plain = t._rows[0].tile.grab().toImage()
+    t._rows[0].tile.set_playing(True)
+    assert t._rows[0].tile.grab().toImage() != plain   # its bars show over the cover
+    t.shutdown()
+
+
 def test_a_nasty_name_from_the_store_is_shown_as_plain_text(qapp, fake):
     fake.voices = {"000000000009": _voice(9, name="<img src=x>‮<b>Evil</b>\n​X")}
     t = _tab(qapp, [])
@@ -139,10 +152,13 @@ def test_share_window_sends_only_the_settings(qapp, fake, app_dir):
     assert d.name.text() == "Squeaky"
     d.name.setText("  Squeaky   robot ")
     d.about.setText("for\nmemes")
+    assert len(d.covers.buttons()) == store.COVERS   # the same pictures as a sound's
+    d.covers.button(37).click()
     d.send()
     assert process_events(qapp, lambda: fake.shared)
     assert fake.shared[0] == {"kind": "fx", "name": "Squeaky robot", "about": "for memes",
-                              "emoji": "", "data": {"e": {"pitch": {"semitones": 9.0}}}}
+                              "emoji": "", "data": {"e": {"pitch": {"semitones": 9.0}}},
+                              "cover": 37}
 
 
 def test_voice_tab_menus_open_the_share_window(main_window, qapp, monkeypatch):  # noqa: F811
