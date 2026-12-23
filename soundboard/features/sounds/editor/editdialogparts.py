@@ -68,6 +68,8 @@ class EditDialogParts(_Base):
         _source_at: Any
         adv: Any
         btn_pic_clear: Any
+        btn_history: Any
+        btn_lock: Any
         btn_preview: Any
         btn_reset: Any
         btn_save: Any
@@ -79,6 +81,7 @@ class EditDialogParts(_Base):
         hotkeys: Any
         hotkeys_changed: Any
         live_bar: Any
+        locked: Any
         meta: Any
         name: Any
         name_hint: Any
@@ -185,7 +188,8 @@ class EditDialogParts(_Base):
         # bottom edge went under the Start / End row; and gives it back after
         extra = self.render_box.sizeHint().height() - self._bb.sizeHint().height()
         self._bb.setVisible(not on)
-        self.btn_preview.setVisible(not on)
+        for b in (self.btn_preview, self.btn_history, self.btn_lock):
+            b.setVisible(not on)
         self._reset_glow.setVisible(not on)
         self.simple.setEnabled(not on)   # the draft is saved: it waits while it renders
         if getattr(self, "adv", None) is not None:
@@ -271,11 +275,17 @@ class EditDialogParts(_Base):
         # (Simple has its summary's chips at the top instead)
         s = soundfx.summary(self.effects.fx()) if self.advanced() else ""
         self._fx_words = _("Effects: {s}", s=s) if s else ""
+        if self.locked:
+            self._fx_words = self.locked_words()
         self._note_room()
         if getattr(self, "_saying", False):
             return   # a preview message is up: it puts the summary back when it's done
         self.fx_note.setText(self._fx_words)
-        self.fx_note.setVisible(bool(s))
+        self.fx_note.setVisible(bool(self._fx_words))
+
+    @staticmethod
+    def locked_words() -> str:
+        return _("Locked, so nothing changes by accident. Press Unlock to edit.")
 
     def _say(self, text: str, ms: int):
         """A preview message where the effects summary goes; back to the summary after

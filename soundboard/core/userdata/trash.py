@@ -125,6 +125,12 @@ def _save(items: list[Item]) -> None:
         log.exception("couldn't save %s", _index())
 
 
+def sound_ids() -> tuple[set[str], bool]:
+    """The ids of the sounds in the bin, and False when its list couldn't be read."""
+    got, ok = _read()
+    return {str(i.data.get("id")) for i in got if i.kind == SOUND}, ok
+
+
 def items(kind: str | None = None) -> list[Item]:
     """The bin, newest first (only `kind` if given)."""
     return [i for i in reversed(load()) if kind is None or i.kind == kind]

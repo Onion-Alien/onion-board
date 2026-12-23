@@ -404,6 +404,7 @@ class SoundMeta:
     source: dict = field(default_factory=dict)   # the video it came from (sourceinfo)
     headphone_volume: float = 1.0  # 0..2, independent of the send volume
     origin: str = ""          # the library folder it came from ("YouTube"): movejobs.origin_of
+    edit_locked: bool = False   # Edit sound's Lock: nothing in it changes until it's unlocked
 
 
 @dataclass

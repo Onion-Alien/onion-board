@@ -75,8 +75,12 @@ The full list. The [README](../README.md) has the short version and how to get s
   radio, Reversed. *Preview* plays it to you only; **Save** changes that pad,
   **Save ▾ → Save a copy** keeps the original and adds the edited version as its own
   pad. *Advanced* keeps the waveform on top and shows one section at a time under it
-  (Speed & loudness, Fades, Effects, Equalizer, Splices). Pads with effects show **FX**; *Reset* goes back to the original. The
-  original file is never changed.
+  (Speed & loudness, Fades, Effects, Equalizer, Splices). Splices can be named. Pads with
+  effects show **FX**; *Reset* goes back to the original. The original file is never
+  changed.
+- **History and Lock in Edit sound:** *History* lists every saved change to a sound, and
+  *Restore* takes it back to any of them (Save keeps it). The log stays on your PC, up to
+  50 MB for all sounds together. *Lock* stops anything in the editor changing by accident.
 - **Your mic on or off:** send your voice with the sounds, or sounds only.
 - **Where your sounds go** (Setup → Your mic → *How your sounds get in*, also in
   Settings → Audio): **straight into your mic** (the default: one click and one
