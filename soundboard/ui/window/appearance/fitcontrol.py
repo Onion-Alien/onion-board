@@ -798,7 +798,10 @@ class FitControl(Controller):
             return   # the category bar is built before the pads; they fit it once they exist
         m = mw.grid.grid.contentsMargins()
         sb = mw._pad_scroll.verticalScrollBar()
-        right = m.right() + mw.grid.slack() + sb.sizeHint().width()
+        sounds = getattr(mw, "sounds_page", None)
+        slack = (0 if mw.grid.two_up or (sounds is not None and sounds.isHidden())
+                 else mw.grid.slack())
+        right = m.right() + slack + sb.sizeHint().width()
         hold = mw._toolbar_hold.layout()
         row = mw.catctl._cat_row.layout()
         if hold is None or row is None:

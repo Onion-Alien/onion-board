@@ -190,8 +190,7 @@ def test_a_fit_with_nothing_picked_doesnt_walk_the_pads(window, monkeypatch):  #
     monkeypatch.setattr(type(window.selection), "visible_order",
                         lambda self: (_ for _ in ()).throw(AssertionError("walked")))
     window.selection.picked.clear()
-    window.padctl._fit_size_picker(True)
-    window.padctl._fit_size_picker(False)
+    window.selection.sync()
 
 
 def voices_on(window, qapp, monkeypatch, size=(1188, 655)):  # noqa: F811
