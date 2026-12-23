@@ -118,6 +118,7 @@ class SpliceBar(QWidget):
         super().__init__()
         self.d = d
         self._copy_gen = 0
+        self.locked = False   # (Edit sound's Lock)
         self._menu: QMenu | None = None
         self.copied.connect(self._copied)
         trim: TrimPanel = d.effects.trim
@@ -177,7 +178,23 @@ class SpliceBar(QWidget):
             b.blockSignals(True)   # (shows the splice's own: not a click)
             b.setChecked(s > 0)
             b.blockSignals(False)
+            b.setEnabled(not self.locked)
             b.setVisible(picked)
+
+    def set_locked(self, on: bool):
+        """Edit sound's Lock: its splices play, copy and save as a new pad, nothing else."""
+        self.locked = on
+        self._sync()
+
+    def rename(self, i: int):
+        """Ask what splice `i` is called."""
+        wave = self.trim.wave
+        if self.locked or not 0 <= i < len(wave.splices):
+            return
+        name = modalframe.ask_text(self.d, _("Name this splice"), _("Name"), wave.title(i),
+                                   max_len=soundfx.MAX_SPLICE_NAME)
+        if name:
+            wave.rename_splice(i, name)
 
     def play(self, i: int):
         fx = self.trim.play_solo(i, self.d.effects.fx())
@@ -197,6 +214,9 @@ class SpliceBar(QWidget):
         m.actions()[-1].triggered.connect(lambda: self.play(i))
         icons.set_icon(m.addAction(_("Edit its effects")), "sliders")
         m.actions()[-1].triggered.connect(lambda: self.trim.wave.pick(i))
+        icons.set_icon(m.addAction(_("Rename")), "rename")
+        m.actions()[-1].triggered.connect(lambda: self.rename(i))
+        m.actions()[-1].setEnabled(not self.locked)
         m.addSeparator()
         icons.set_icon(m.addAction(_("Save as new pad…")), "plus")
         m.actions()[-1].triggered.connect(lambda: self.save_as_pad(i))
@@ -205,15 +225,22 @@ class SpliceBar(QWidget):
         m.addSeparator()
         icons.set_icon(m.addAction(_("Remove splice {n}", n=n)), "trash")
         m.actions()[-1].triggered.connect(lambda: self.trim.remove_splice(i))
+        m.actions()[-1].setEnabled(not self.locked)
         self._menu = m   # (kept: tests and screenshots look at it)
         m.popup(at)
+
+    def _own_name(self, i: int) -> str:
+        """What splice `i` was named, "" if it only has its number."""
+        names = self.trim.wave.names
+        return names[i] if 0 <= i < len(names) else ""
 
     def save_as_pad(self, i: int):
         """Splice `i` as a new pad of its own (named here), with its own effects and the
         sound's: this pad stays as it is."""
         d = self.d
-        default = _("{name} (splice {n})", name=d.name.text().strip() or d.meta.name,
-                    n=i + 1)[:40]
+        default = (self._own_name(i) or
+                   _("{name} (splice {n})", name=d.name.text().strip() or d.meta.name,
+                     n=i + 1))[:40]
         name = (modalframe.ask_text(d, _("Save as new pad"), _("New pad's name"), default,
                                     max_len=40) or "")[:40]
         if name and 0 <= i < len(self.trim.wave.splices):
@@ -230,7 +257,7 @@ class SpliceBar(QWidget):
         fx, meta = soundfx.splice_alone(d.effects.fx(), i), d.meta
         fi, fo = d.fades()
         gain = d.vol.value() / 100
-        name = f"{d.name.text().strip() or meta.name} {i + 1}"
+        name = f"{d.name.text().strip() or meta.name} {self._own_name(i) or i + 1}"
         d._say(_("Copying splice {n}…", n=i + 1), 0)
         self._copy_gen += 1
         gen = self._copy_gen
@@ -265,7 +292,7 @@ class SpliceBar(QWidget):
     def ask_combine(self):
         """Combine splices: ask new pad or this one, then join them and save that way."""
         n = len(self.trim.wave.splices)
-        if not n:
+        if not n or self.locked:
             return
         dlg = CombineDialog(n, self.d.name.text().strip(), self.d)
         dlg.finished.connect(lambda _code, dlg=dlg: self._combined(dlg))
@@ -289,8 +316,8 @@ class SpliceBar(QWidget):
 
 
 class SpliceList(QWidget):
-    """Advanced's Splices section: one row per splice (its number, times and length,
-    the picked one marked), each with Play, Edit its effects, Save as new pad and
+    """Advanced's Splices section: one row per splice (its number, name, times and length,
+    the picked one marked), each with Rename, Play, Edit its effects, Save as new pad and
     Remove; then Combine splices (or Split again). Follows SpliceBar `bar`'s waveform."""
 
     def __init__(self, bar: SpliceBar):
@@ -346,7 +373,7 @@ class SpliceList(QWidget):
             w.deleteLater()
         self._row_widgets = []
         wave = self.bar.trim.wave
-        picked = wave.selected
+        picked, locked = wave.selected, self.bar.locked
         for i, (a, b) in enumerate(wave.splices):
             w = QWidget()
             w.setObjectName("splicerow")
@@ -354,6 +381,15 @@ class SpliceList(QWidget):
             h.setContentsMargins(6, 2, 2, 2)
             h.setSpacing(8)
             h.addWidget(Badge(i + 1))
+            if wave.names[i]:
+                named = QLabel(wave.names[i])
+                named.setTextFormat(Qt.TextFormat.PlainText)
+                h.addWidget(named)
+            btn = icon_button("rename", _("Name this splice"), size=16)
+            btn.setFixedSize(24, 24)
+            btn.setEnabled(not locked)
+            btn.clicked.connect(lambda _c=False, i=i: self.bar.rename(i))
+            h.addWidget(btn)
             times = QLabel(f"{soundfx.fmt_s(a)} – {soundfx.fmt_s(b)}")
             h.addWidget(times)
             size = QLabel(_("{n} s", n=f"{b - a:.1f}"))
@@ -375,15 +411,17 @@ class SpliceList(QWidget):
                 btn = icon_button(icon, tip, size=16)
                 btn.setFixedSize(24, 24)
                 btn.clicked.connect(slot)
+                btn.setEnabled(not (locked and icon == "close"))
                 h.addWidget(btn)
             self.rows.addWidget(w)
             self._row_widgets.append(w)
         n = len(wave.splices)
         self.how.setVisible(not n)
-        self.say.setVisible(bool(n))
+        self.say.setVisible(bool(n) and (wave.joined or not locked))
         self.say.setText(_("Combined: the sound plays them back to back, 1 first.")
                          if wave.joined else
                          _("Combine splices makes the sound play them back to back, "
                            "1 first."))
-        self.combine.setVisible(bool(n) and not wave.joined)
-        self.split.setVisible(wave.joined)
+        # (locked: hidden, a greyed main button still looks lit)
+        self.combine.setVisible(bool(n) and not wave.joined and not locked)
+        self.split.setVisible(wave.joined and not locked)

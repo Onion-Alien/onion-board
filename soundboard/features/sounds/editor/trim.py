@@ -158,6 +158,14 @@ class TrimPanel(QWidget):
         self._show_range()
         self._box.setSpacing(8 if on else 6)
 
+    def set_locked(self, on: bool):
+        """Edit sound's Lock: the waveform still shows and plays, nothing here changes."""
+        self.wave.set_locked(on)
+        row = self.times.parentWidget()
+        if row is not None:
+            row.setEnabled(not on)
+        self.splice_tools.setEnabled(not on)
+
     def _hint(self) -> str:
         return (_("Drag across the waveform to select a splice.") if self.wave.big
                 else _("Drag across the waveform to select a part to cut out."))
@@ -257,13 +265,14 @@ class TrimPanel(QWidget):
             end = max(b for _a, b in w.splices)
             end = 0.0 if end >= self.length - 0.005 else end
         return {"start": start, "end": end, "splices": [list(sp) for sp in w.splices],
-                "joined": w.joined, "parts": [dict(p) for p in w.parts]}
+                "joined": w.joined, "parts": [dict(p) for p in w.parts],
+                "names": list(w.names)}
 
     def load(self, fx: dict):
         """Show the trim and splices of (cleaned) effects `fx`, without `changed`."""
         self.set_values(fx.get("start", 0.0), fx.get("end", 0.0))
         self.wave.set_splices(fx.get("splices") or [], bool(fx.get("joined")),
-                              fx.get("parts") or [])
+                              fx.get("parts") or [], fx.get("names") or [])
 
     def set_joined(self, on: bool):
         """Combine splices (on): the sound plays them back to back; off: the handles again."""

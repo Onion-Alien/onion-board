@@ -23,7 +23,7 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.userdata import trash
 from soundboard.core.reports import usage
 from soundboard.sounds import library
-from soundboard.sounds.storage import space
+from soundboard.sounds.storage import edithistory, space
 from soundboard.sounds.boards import thumbs
 from engine.playback.engine import SR
 from soundboard.i18n import _
@@ -119,6 +119,9 @@ class SoundsControl(Controller):
             thumbs.prune({m.image for m in live if m.image})
             trash.settle({os.path.normcase(m.file) for m in live})   # removed while open
             trash.prune()   # what's been in Recently deleted for too long
+            in_bin, readable = trash.sound_ids()
+            if live and readable:   # (never on an empty board: its settings may not have loaded)
+                edithistory.tidy({m.id for m in live} | in_bin)
             log.info("loaded %d sounds in %.1fs", len(todo), time.monotonic() - t0)
         self._load_thread = worker.run(run, name="load")
 
