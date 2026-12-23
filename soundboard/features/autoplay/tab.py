@@ -14,8 +14,10 @@ from soundboard.features.autoplay.parts import named, words
 from soundboard.features.autoplay.presettiles import PresetTile, SoundWave, Tiles
 from soundboard.features.autoplay.runner import Runner
 from soundboard.features.autoplay.wording import presets, state
+from soundboard.features.store.storelook import StoreBanner, fits, make_bun
+from soundboard.ui.kit.appearance.restyled import measured
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.panels.panel import UndoBar, bar, capped, hint_label
+from soundboard.ui.kit.panels.panel import UndoBar, hint_label
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
 
 Align = Qt.AlignmentFlag
@@ -26,12 +28,12 @@ class _CardArea(QScrollArea):
 
     def resizeEvent(self, event):
         # Qt sends this for the viewport, including when the bar appears.
-        # Apply the same available width before laying out the capped page.
+        # Apply the same available width before laying out the page.
         body = self.widget()
         if body is not None and (layout := body.layout()) is not None:
             taken = self.width() - event.size().width()
             space = max(0, self.verticalScrollBar().sizeHint().width() - taken)
-            layout.setContentsMargins(0, 0, space, 0)
+            layout.setContentsMargins(0, 0, 8 + space, 0)
         super().resizeEvent(event)
 
 
@@ -46,34 +48,45 @@ class AutoplayTab(QWidget):
         out = QVBoxLayout(self)
         out.setContentsMargins(0, 8, 0, 0)
         out.setSpacing(12)
-        # the page's bar: its name, New, how many run, Stop all of them
-        self.top, h = bar()
-        self.heading = named()
-        h.addWidget(self.heading)
-        h.addSpacing(6)
+        # the banner, as Community's: Bun, its name, what it's for, how many run, New
+        self.top = StoreBanner()
+        h = QHBoxLayout(self.top)
+        h.setContentsMargins(14, 12, 14, 12)
+        h.setSpacing(8)
+        self.bun = make_bun(72)
+        h.addWidget(self.bun, 0, Align.AlignVCenter)
+        self.heading = QWidget()
+        about = QVBoxLayout(self.heading)
+        about.setContentsMargins(4, 0, 0, 0)
+        about.setSpacing(2)
+        about.addStretch(1)
+        about.addWidget(named(big=True))
+        self.tagline = hint_label(_("Play sounds on a schedule or after an event."))
+        about.addWidget(self.tagline)
+        about.addStretch(1)
+        h.addWidget(self.heading, 1)
+        self.count = words("", "pill")
+        h.addWidget(self.count, 0, Align.AlignVCenter)
+        self.stop_btn = WrapButton(_("Stop all"))
+        self.stop_btn.setObjectName("danger")
+        icons.set_icon(self.stop_btn, "stop", "danger_text", size=14)
+        self.stop_btn.setMinimumHeight(36)
+        self.stop_btn.clicked.connect(self.run.stop_all)
+        h.addWidget(self.stop_btn, 0, Align.AlignVCenter)
         self.new = WrapButton(_("New autoplay"))
         self.new.setObjectName("primary")
         icons.set_icon(self.new, "plus", "on_accent", size=16)
         self.new.setMinimumHeight(36)
         self.new.clicked.connect(lambda: self._picker(not self.choosing))
         self.choosing = False
-        h.addWidget(self.new)
-        h.addStretch(1)
-        self.count = words("", "pill")
-        h.addWidget(self.count)
-        self.stop_btn = WrapButton(_("Stop all"))
-        self.stop_btn.setObjectName("danger")
-        icons.set_icon(self.stop_btn, "stop", "danger_text", size=14)
-        self.stop_btn.setMinimumHeight(36)
-        self.stop_btn.clicked.connect(self.run.stop_all)
-        h.addWidget(self.stop_btn)
+        h.addWidget(self.new, 0, Align.AlignVCenter)
         self.area = _CardArea()
         self.area.setWidgetResizable(True)
         self.area.setFrameShape(QFrame.Shape.NoFrame)
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         page = QWidget()
         pv = QVBoxLayout(page)
-        pv.setContentsMargins(0, 0, 8, 8)
+        pv.setContentsMargins(0, 0, 0, 8)
         pv.setSpacing(8)
         self.empty = self._empty_page()
         pv.addWidget(self.empty, 1)
@@ -82,13 +95,17 @@ class AutoplayTab(QWidget):
         pv.addLayout(self.list)
         self.tail = QWidget()
         pv.addWidget(self.tail, 1)
-        self.area.setWidget(capped(page))
-        header = QWidget()
-        row = QHBoxLayout(header)
-        row.setContentsMargins(0, 0, 8, 0)
+        # in a frame that gives up the scroll bar's room (_CardArea): changing the page's own
+        # margins drew a card off its place for a moment as the bar came and went
+        frame = QWidget()
+        QVBoxLayout(frame).addWidget(page)
+        self.area.setWidget(frame)
+        self.bar = QWidget()
+        row = QHBoxLayout(self.bar)
         row.addWidget(self.top)
-        gutter = self.area.verticalScrollBar().sizeHint().width()
-        self.bar = capped(header, margins=(0, 0, gutter, 0))
+        # as wide as the cards, which leave the scroll bar its room
+        scroll = self.area.verticalScrollBar()
+        measured(scroll, lambda: row.setContentsMargins(0, 0, 8 + scroll.sizeHint().width(), 0))
         out.addWidget(self.bar)
         out.addWidget(self.area, 1)
         self.undo = UndoBar()
@@ -102,10 +119,24 @@ class AutoplayTab(QWidget):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        self.count.setVisible(self.width() >= 540)
-        self.heading.setVisible(self.width() >= 640)   # (narrow: the tab's name says it)
+        self._fit_top()
         for c in self.cards:
             c.fit(self.width())
+
+    def _fit_top(self):
+        """The banner's parts that fit: a narrow one keeps its name and its buttons."""
+        room = self.width() >= 640
+        self.count.setVisible(room)
+        self.tagline.setVisible(room)
+        self.bun.setVisible(room and fits(self.width(), self.height()))
+        self.heading.setVisible(room or self.stop_btn.isHidden())
+
+    def keyPressEvent(self, e):
+        if e.key() == Qt.Key.Key_Escape and self.choosing:
+            self._picker(False)
+            self.new.setFocus()
+        else:
+            super().keyPressEvent(e)
 
     def showEvent(self, e):
         """The categories or sounds may have changed since: the cards show them."""
@@ -130,8 +161,13 @@ class AutoplayTab(QWidget):
         v.setContentsMargins(0, 12, 0, 12)
         v.setSpacing(8)
         v.addStretch(1)
-        v.addWidget(SoundWave())
-        v.addWidget(named(), 0, Align.AlignHCenter)
+        self.welcome = QWidget()   # (with cards the bar above has the name)
+        w = QVBoxLayout(self.welcome)
+        w.setContentsMargins(0, 0, 0, 0)
+        w.setSpacing(8)
+        w.addWidget(SoundWave())
+        w.addWidget(named(), 0, Align.AlignHCenter)
+        v.addWidget(self.welcome)
         s = hint_label(_("Choose a preset to customize."))
         s.setAlignment(Align.AlignCenter)
         v.addWidget(s)
@@ -139,8 +175,7 @@ class AutoplayTab(QWidget):
         self.tiles = [PresetTile(*p) for p in presets()]
         for tile in self.tiles:
             tile.picked.connect(self.add_preset)
-        box = Tiles(self.tiles)
-        box.setMaximumWidth(760)
+        box = self.presets = Tiles(self.tiles)
         wrap = QHBoxLayout()
         wrap.addStretch(0)
         wrap.addWidget(box, 1)
@@ -159,7 +194,11 @@ class AutoplayTab(QWidget):
     def _picker(self, show):
         self.choosing = show
         self.new.setText(_("Cancel") if show else _("New autoplay"))
-        icons.set_icon(self.new, "close" if show else "plus", "on_accent", size=16)
+        self.new.setObjectName("" if show else "primary")
+        icons.set_icon(self.new, "close" if show else "plus", None if show else "on_accent",
+                       size=16)
+        self.new.style().unpolish(self.new)
+        self.new.style().polish(self.new)
         self.refresh()
         if show:
             self.area.verticalScrollBar().setValue(0)
@@ -217,6 +256,8 @@ class AutoplayTab(QWidget):
         self.list.removeWidget(card)
         card.hide()
         card.deleteLater()
+        if not self.cards:   # (the presets are the page now, with nothing to cancel)
+            self._picker(False)
         self.run.changed.emit()
         self.undo.show_for(_("Deleted “{name}”", name=a.name), lambda: self.add(a, False, i),
                            lambda: self.drop_picture(a.pic))
@@ -228,10 +269,13 @@ class AutoplayTab(QWidget):
     def refresh(self):
         none, n = not self.cards, len(self.run.running())
         self.empty.setVisible(none or self.choosing)
+        self.welcome.setVisible(none)
         self.tail.setVisible(not none and not self.choosing)
         self.bar.setVisible(not none)
         self.count.setText(_("Running: {n}", n=n) if n else _("Nothing running"))
         self.stop_btn.setVisible(n > 1)
+        self._fit_top()
+        self.presets.setMaximumWidth(760 if none else 16777215)   # (as wide as the cards)
         for c in self.cards:
             c.refresh()
 

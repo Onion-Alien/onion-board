@@ -87,12 +87,12 @@ class PresetTile(HoverCard):
 
 
 class Tiles(QWidget):
-    """The presets, two by two, or one under the other."""
+    """The presets: two by two, one under the other, or (wide) all in a row."""
 
     def __init__(self, tiles):
         super().__init__()
         self.rows = []
-        v = QVBoxLayout(self)
+        v = self.pairs = QBoxLayout(Dir.TopToBottom, self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(12)
         for i in range(0, len(tiles), 2):
@@ -100,10 +100,11 @@ class Tiles(QWidget):
             r.setSpacing(12)
             for t in tiles[i:i + 2]:
                 r.addWidget(t, 1)
-            v.addLayout(r)
+            v.addLayout(r, 1)
             self.rows.append(r)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
+        self.pairs.setDirection(Dir.LeftToRight if self.width() >= 1200 else Dir.TopToBottom)
         for r in self.rows:
             r.setDirection(Dir.TopToBottom if self.width() < 560 else Dir.LeftToRight)

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import (QBoxLayout, QDialog, QFrame, QHBoxLayout, QLineEdit,
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QDialog, QFrame, QHBoxLayout, QLineEdit,
                                QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 
 Align = Qt.AlignmentFlag
 Dir = QBoxLayout.Direction
+WIDE = 1600   # a page this wide has the settings in two columns, each with room for all its choices
 CHIPS = 12   # this many sounds picked one by one show as chips, then "+3"
 
 
@@ -131,7 +132,10 @@ class Block(QFrame):
         self.row.addWidget(self.head)
         self.body = QVBoxLayout()
         self.body.setSpacing(10)
-        self.row.addLayout(self.body, 1)
+        rest = QVBoxLayout()   # (taller than its settings: they stay together at the top)
+        rest.addLayout(self.body)
+        rest.addStretch(1)
+        self.row.addLayout(rest, 1)
         self.narrow(False)
 
     def narrow(self, on: bool):
@@ -179,6 +183,8 @@ class AutoplayCard(HoverCard):
             names.addWidget(w)
         names.addStretch(1)
         for label in (self.name, self.said, self.under):
+            if self.isRightToLeft():   # (an English name too, not off at the far side)
+                label.setAlignment(Align.AlignRight | Align.AlignAbsolute | Align.AlignVCenter)
             label.setCursor(Qt.CursorShape.PointingHandCursor)
         h.addLayout(names, 1)
         self.status = steady_number(words("", "pill"), _("Next in {time}", time="00:00"))
@@ -215,7 +221,9 @@ class AutoplayCard(HoverCard):
         self.parts.setSpacing(8)
         v.addWidget(self.body)
         self.blocks: list[Block] = []
-        self._narrow = self._slim = False
+        self.modes: Options | None = None   # its When choices
+        self._narrow = self._slim = self._wide = False
+        self.columns: QBoxLayout | None = None
         self._look = None
         self.opened = False
         self.open(opened)
@@ -336,11 +344,10 @@ class AutoplayCard(HoverCard):
     def fit(self, width: int):
         """Shaped for a page `width` wide (not its own width: its parts side by side
         wouldn't let it get narrow enough to notice)."""
-        on = width < 640
-        if on != self._narrow:
-            self._narrow = on
-            for b in self.blocks:
-                b.narrow(on)
+        shape = width < 640, width >= WIDE
+        if shape != (self._narrow, self._wide):
+            self._narrow, self._wide = shape
+            self._shape()
         slim = width < 660
         if slim != self._slim:   # its countdown under its name, Start without its word
             self._slim = slim
@@ -348,6 +355,12 @@ class AutoplayCard(HoverCard):
             self._size_go()
             self._look = None
             self.refresh()
+
+    def _shape(self):
+        if self.columns is not None:
+            self.columns.setDirection(Dir.LeftToRight if self._wide else Dir.TopToBottom)
+        for b in self.blocks:
+            b.narrow(self._narrow or self._wide)
 
     # ---- its settings
     def changed(self, again: bool = True, wait: bool = False):
@@ -363,22 +376,37 @@ class AutoplayCard(HoverCard):
         self.changed(again, key in ("when", "event"))
 
     def fill(self):
+        at = QApplication.focusWidget()
+        old = self.modes
+        choosing = at is not None and old is not None and old.isAncestorOf(at)
         clear(self.parts)
         self.blocks = [self._what(), self._when()]
         if not self.a.simple:
             self.blocks.append(self._rules())
+        # one under the other, or (wide) the last one beside the rest
+        box, left = QWidget(), QWidget()
+        self.columns = QBoxLayout(Dir.TopToBottom, box)
+        first = QVBoxLayout(left)
+        for lay in (self.columns, first):
+            lay.setContentsMargins(0, 0, 0, 0)
+            lay.setSpacing(8)
+        for block in self.blocks[:-1]:
+            first.addWidget(block)
+        self.columns.addWidget(left, 1)
+        self.columns.addWidget(self.blocks[-1], 1)
+        self._shape()
         # Adding to a visible layout queues show() for later. A pending repaint
         # can otherwise draw an empty card before the new sections appear.
-        for block in self.blocks:
-            block.narrow(self._narrow)
-            self.parts.addWidget(block)
-            block.show()
+        self.parts.addWidget(box)
+        box.show()
         more = QPushButton(_("More options") if self.a.simple else _("Fewer options"))
         more.setObjectName("fold")
         icons.set_icon(more, "fold" if self.a.simple else "fold_open", "muted", "text", size=12)
         more.clicked.connect(lambda: self.put("simple", not self.a.simple))
         self.parts.addWidget(more, 0, Align.AlignLeft)
         more.show()
+        if choosing and self.modes is not None:   # (the keyboard stays on the choice it just made)
+            self.modes.buttons[self.a.when].setFocus()
 
     def _when(self) -> Block:
         a = self.a
@@ -390,7 +418,8 @@ class AutoplayCard(HoverCard):
                    "nonstop": _("Play back to back."),
                    "event": events()[a.event]}
         modes = Options([(k, icon, labels[k], details[k]) for k, icon, _name in model.WHEN],
-                        a.when, lambda k: self.put("when", k) if k != a.when else None)
+                        a.when, lambda k: self.put("when", k))
+        self.modes = modes
         b.body.addWidget(modes)
         unit = " " + _("min")
         if a.when == "random":
@@ -400,7 +429,7 @@ class AutoplayCard(HoverCard):
                 a.lo = v
                 if a.hi < v:
                     hi_box.setValue(v)
-                modes.buttons[a.when].detail.setText(pace(a))
+                modes.buttons[a.when].set_detail(pace(a))
                 hour.update()
                 self.changed(False, True)
 
@@ -408,7 +437,7 @@ class AutoplayCard(HoverCard):
                 a.hi = v
                 if a.lo > v:
                     lo_box.setValue(v)
-                modes.buttons[a.when].detail.setText(pace(a))
+                modes.buttons[a.when].set_detail(pace(a))
                 hour.update()
                 self.changed(False, True)
             lo_box, hi_box = spin(a.lo, 600, unit, lo), spin(a.hi, 600, unit, hi)
@@ -419,7 +448,7 @@ class AutoplayCard(HoverCard):
 
             def gap(v):
                 a.gap = v
-                modes.buttons[a.when].detail.setText(pace(a))
+                modes.buttons[a.when].set_detail(pace(a))
                 hour.update()
                 self.changed(False, True)
             b.body.addWidget(line(spin(a.gap, 600, unit, gap)))
@@ -431,7 +460,7 @@ class AutoplayCard(HoverCard):
         else:
             def trigger(key):
                 self.put("event", key, False)
-                modes.buttons["event"].detail.setText(events()[key])
+                modes.buttons["event"].set_detail(pace(a))
 
             symbols = {"game": "gamepad", "mic": "mic", "talk": "speech", "play": "play"}
             b.body.addWidget(Options([(k, symbols[k], text, "") for k, text in events().items()],
@@ -598,10 +627,10 @@ class AutoplayCard(HoverCard):
             for key, (icon, _text, _start) in RULES.items():
                 if key not in a.rules:
                     add = chip_button(rules()[key], icon)
-                    add.setToolTip(_("Add rule"))
+                    add.setAccessibleDescription(_("Add rule"))
                     add.clicked.connect(lambda checked=False, k=key: self.add_rule(k))
                     f.addWidget(add)
-            b.body.addWidget(line(icon_label("plus"), _("Add rule")))
+            b.body.addWidget(hint_label(_("Add rule")))
             b.body.addWidget(w)
         return b
 
