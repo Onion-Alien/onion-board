@@ -39,7 +39,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.kit.plaintext import plain_tip
-from soundboard.ui.kit.panels.panel import steady_number
+from soundboard.ui.kit.panels.panel import light_reset, steady_number
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.sounds import sourcedialog
 
@@ -222,10 +222,7 @@ class EditDialogParts(_Base):
         on = ((bool(f) and not soundfx.is_neutral({**f, "start": 0.0, "end": 0.0}))
               or self.effects.has_live_layer())
         self._reset_glow.set_on(on)
-        if bool(self.btn_reset.property("nudge")) != on:
-            self.btn_reset.setProperty("nudge", on)
-            self.btn_reset.style().unpolish(self.btn_reset)
-            self.btn_reset.style().polish(self.btn_reset)
+        light_reset(self.btn_reset, on)
 
     def show_live(self, frac: float | None, words: str = ""):
         """The playing sound being made again with these effects: how far (`frac`,

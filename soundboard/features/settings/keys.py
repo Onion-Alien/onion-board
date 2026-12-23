@@ -257,7 +257,7 @@ class KeysPage(Page):
         for attr, label in (("pad_play", _("Play the outlined tile")),
                             ("pad_close", _("Close the overlay"))):
             x = self.dlg.pad_resets[attr] = self._hk_row(cv, attr, label, "")
-            icons.set_icon(x, "reload", size=14)
+            icons.set_icon(x, "reload", "accent", size=14)
             name = label + " · " + _("Default")
             x.setToolTip(name)
             x.setAccessibleName(name)

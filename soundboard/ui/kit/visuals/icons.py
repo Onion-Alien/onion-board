@@ -238,6 +238,12 @@ def text_gap(button):
         set_icon(button, name, color, checked, button.iconSize().height())
 
 
+def color_of(button) -> str | None:
+    """The colour a button's icon was set in (None: the text colour)."""
+    e = _applied.get(button)
+    return e[1] if e is not None else None
+
+
 def recolor(button, color: str | None):
     """The same icon in another colour: a button that turned into the filled main one
     (on_accent) or back (None: the text colour). Its old colour would sit on the new fill."""
