@@ -553,6 +553,50 @@ def test_place_window_rect_dual_horizontal_and_vertical_monitors():
     assert mainwindow.place_window_rect({"x": 0, "y": 0, "w": 10, "h": 10}, [horiz], horiz) is None
 
 
+@pytest.mark.parametrize("maximized", [False, True])
+@pytest.mark.parametrize("other_screen", [False, True])
+def test_restarts_keep_the_exact_window_size(window, qapp, monkeypatch, other_screen, maximized):
+    """The window has its saved place before Windows makes it. Made first, it got the main
+    screen's title bar and borders: on a second screen with another scaling it came back
+    2 px wider at every start. (Offscreen has no such borders, so `windowHandle()` is what
+    tells the two apart here.)"""
+    from PySide6.QtCore import QEvent, QRect
+    from PySide6.QtWidgets import QApplication
+    from soundboard.ui.window import mainwindow
+
+    room = qapp.primaryScreen().availableGeometry()
+    want = QRect(room.left() + 20, room.top() + 40, room.width() - 60, room.height() - 90)
+    bounds = {"x": want.x(), "y": want.y(), "w": want.width(), "h": want.height(), "top": 31}
+    if other_screen:   # the only screen there is isn't the main one
+        monkeypatch.setattr(QApplication, "primaryScreen", staticmethod(lambda: None))
+    made = []   # at each placing: had Windows made the window already?
+    place = mainwindow.MainWindow.setGeometry
+
+    def placed(self, *a):
+        made.append(self.windowHandle() is not None)
+        place(self, *a)
+    monkeypatch.setattr(mainwindow.MainWindow, "setGeometry", placed)
+    for _start in range(3):
+        made.clear()
+        window.cfg.window_bounds, window.cfg.window_maximized = bounds, maximized
+        window.cfg.save()
+        again = mainwindow.MainWindow()
+        try:
+            again.soundctl._load_thread.join(15)
+            assert made and not made[0]   # placed first, then made
+            again.show()
+            qapp.processEvents()
+            assert again.isMaximized() == maximized
+            assert (again.normalGeometry() if maximized else again.geometry()) == want
+            bounds = dict(again.cfg.window_bounds)
+        finally:
+            again.close()
+            again.soundctl._load_thread.join(15)
+            again.deleteLater()
+            qapp.sendPostedEvents(None, QEvent.DeferredDelete)
+    assert QRect(*(bounds[k] for k in "xywh")) == want
+
+
 def test_window_bounds_persist_and_survive_minimize_and_backup(window, qapp):
     """Normal size/position persists across restarts, minimizing never overwrites it,
     and corrupted configs or backups cannot poison window placement."""

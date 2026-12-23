@@ -2,8 +2,7 @@
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QSlider
 
-from soundboard.ui.kit.controls.seek import (EDIT_SLIDER_MAX_W, METER_MAX_W, PLAYER_MAX_W,
-                                                  SLIDER_MAX_W)
+from soundboard.ui.kit.controls.seek import EDIT_SLIDER_MAX_W, SLIDER_MAX_W
 from test_mainwindow import window  # noqa: F401
 
 
@@ -17,15 +16,18 @@ def _settle(qapp):
         qapp.processEvents()
 
 
-def test_the_players_bars_stop_growing(window, qapp):  # noqa: F811
+def test_the_players_bars_fill_a_wide_window(window, qapp):  # noqa: F811
     w = window
     w.tabs.setCurrentWidget(w.sounds_page)
     w.show()
-    for width in (900, 2560):   # narrow first: the fitter sets the meter's most as it goes
+    sizes = []
+    for width in (900, 1920, 2560):   # narrow first: the fitter sets the meter's most as it goes
         w.resize(width, 900)
         _settle(qapp)
-    assert 500 < w.seek.width() <= PLAYER_MAX_W
-    assert w.out_meter.width() == METER_MAX_W
+        sizes.append((w.seek.width(), w.out_meter.width()))
+    # all of the extra room goes to the two bars, none of it to a gap beside them
+    assert sizes[2][0] - sizes[1][0] >= 600
+    assert sizes[2][1] - sizes[1][1] >= 600
     # the volume stays a small slider with its % beside it: the spare room isn't in there
     assert w.vol_sound.width() <= w.vol_sound.sizeHint().width()
     seek_end = w.seek.mapTo(w, QPoint(w.seek.width(), 0)).x()

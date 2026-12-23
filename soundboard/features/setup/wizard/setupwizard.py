@@ -515,7 +515,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         usage.used("setup-finished" if self.route_ok() else "setup-finished-not-sending")
         cfg.mic_enabled = self.chk_send.isChecked()
         self.win.chk_mic.setChecked(cfg.mic_enabled)
-        cfg.save()
+        self.win._save_now()   # on the saver's thread: a slow disk held the window here
         self.win.devctl._reopen_devices()   # refresh the window's device boxes from the choices
         if self.chk_autostart.isChecked() != autostart.is_enabled():
             self.win.set_autostart(self.chk_autostart.isChecked())
@@ -596,7 +596,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         if not self.win.cfg.use_mode:   # closed before the last step: asked once is enough
             usage.used("use-skipped")
             self.win.cfg.use_mode = "normal"
-            self.win.cfg.save()
+            self.win._save_now()   # (on the saver's thread, as below)
         if r != QDialog.DialogCode.Accepted:
             for k, v in self._saved_devices.items():   # keep what they had, unless
                 if k not in self._user_picked:         # they picked another one here
@@ -604,7 +604,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
             # closed on purpose: don't open it again every launch (the Setup tab's
             # Step-by-step guide still opens it)
             self.win.cfg.setup_done = True
-            self.win.cfg.save()
+            self.win._save_now()
             self.win.devctl._reopen_devices()
         super().done(r)
         if tour:
