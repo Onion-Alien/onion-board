@@ -126,8 +126,8 @@ The full list. The [README](../README.md) has the short version and how to get s
     pause/resume all.
   - A random sound (from the category showing), the last sound again, next /
     previous category (beeps tell you which), sounds louder / quieter, your mic on /
-    off, the voice changer on / off or only while a key is held, and **all hotkeys
-    off / on** for when you need to type.
+    off, Clean mic on / off, the voice changer on / off or only while a key is held,
+    and **all hotkeys off / on** for when you need to type.
   - **In-game overlay** (by default the key left of <kbd>1</kbd>: <kbd>`</kbd> on a
     US keyboard; where that key types a letter, like ö or ñ, it's Alt + that key):
     a small panel of your sounds, with their pictures, over the game. Number keys play
