@@ -68,6 +68,8 @@ FEATURES = {
 SITES = {"youtube": "YouTube", "soundcloud": "SoundCloud", "myinstants": "Myinstants",
          "other": "Other pasted links"}
 TEST = "connection_test"   # the Test button: no switch of its own, but not while Offline
+MESSAGE = "message"        # Send feedback, Report a problem: the same (they pressed Send)
+NO_SWITCH = frozenset({TEST, MESSAGE})
 WHERE = "Settings > Privacy & security"
 
 
@@ -319,10 +321,10 @@ def _notify():
 # --------------------------------------------------------------------------- switches
 
 def known(feature) -> bool:
-    """A key a request can carry: a feature, one of sounds_web's sites, or TEST."""
+    """A key a request can carry: a feature, one of sounds_web's sites, or one of NO_SWITCH."""
     if not isinstance(feature, str):
         return False
-    if feature == TEST:
+    if feature in NO_SWITCH:
         return True
     main, dot, sub = feature.partition(".")
     if main not in FEATURES:
@@ -335,7 +337,7 @@ def allowed(feature) -> bool:
     Offline mode. A site ("sounds_web.youtube") needs its feature on too."""
     if _offline or not known(feature):
         return False
-    if feature == TEST:
+    if feature in NO_SWITCH:
         return True
     return feature.partition(".")[0] not in _off and feature not in _off
 

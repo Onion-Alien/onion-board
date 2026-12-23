@@ -473,7 +473,7 @@ _tls_lock = threading.Lock()
 # Which certificate errors a feature's public services retry with the bundled roots:
 # 10 an expired intermediate Windows cached, 20 a root Windows hasn't fetched yet.
 _ROOTS_RETRY: dict[str, tuple[int, ...]] = {
-    "sound_store": (10,), "usage_stats": (10,), "voice_servers": (20,)}
+    "sound_store": (10,), "usage_stats": (10,), "message": (10,), "voice_servers": (20,)}
 
 
 def _public_hosts(feature: str) -> set[str]:
@@ -484,6 +484,9 @@ def _public_hosts(feature: str) -> set[str]:
     elif feature == "usage_stats":
         from soundboard.core.reports import usage
         urls = [usage.ENDPOINT]
+    elif feature == "message":
+        from soundboard.online.services import messages
+        urls = [messages.URL]
     elif feature == "voice_servers":
         from soundboard.online.services import aichat   # the AI services Create a voice asks
         urls = [s.url for s in aichat.SERVICES]

@@ -700,7 +700,7 @@ class PrivacyPage(Page):
               "online."),
             cfg.net_offline, self._set_offline)
         note = QLabel(_("Not covered by these: links you open in your own browser (Support, "
-                        "Report a problem, release pages) and the installer's own downloads."))
+                        "Discord, GitHub, release pages) and the installer's own downloads."))
         note.setObjectName("hint")
         note.setWordWrap(True)
         cv.addWidget(note)

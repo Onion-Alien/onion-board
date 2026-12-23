@@ -162,7 +162,7 @@ class DeviceStep(WizardStep):
         self.mic_heard = _label("", "font-size:10pt;")
         v.addWidget(self.mic_heard)
         # the mic test failed (won't open, or silent): tell us, before giving up
-        self.mic_report = FailReport(self._mic_fail_details)
+        self.mic_report = FailReport(self._mic_fail_details, self.win.cfg)
         v.addWidget(self.mic_report)
         if self.chk_send.parentWidget() is None:
             v.addSpacing(4)

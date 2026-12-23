@@ -117,7 +117,8 @@ normal looks like when auditing it:
 | You press *Install the … voice* under *Speak in* (Voice tab) and say Yes to Windows' permission prompt | Windows Update (Microsoft) | Windows itself (`Add-WindowsCapability`, run elevated) downloads and installs its free text-to-speech voice for that language, the same as Settings → Speech → Add voices. The app only starts it and reads back whether it worked | `voices` |
 | You open *Download voices* under *Computer voices* (AI voices card, Voice tab), and press *Hear it* or *Download* on a voice there | `api.github.com`, then `github.com` → GitHub's release download server (`release-assets.githubusercontent.com`) | asks for this project's `piper-voices` and `kokoro-voices` releases and downloads their `catalog.json` (the list: each voice's name, language, quality, licence, and its files' size and SHA-256), kept only if it matches the SHA-256 GitHub lists for it, into `%APPDATA%\OnionBoard\computer-voices\cache\`. *Hear it* downloads that voice's few-second `.mp3` sample there, *Download* its zip (21-137 MB: the Piper voice model, its settings and its licence card) into `%APPDATA%\OnionBoard\computer-voices\piper\`; a Kokoro voice is its `.bin` (~0.5 MB), and the first one also brings the Kokoro model all of them share (`kokoro-model.zip`, ~92 MB: the model, its sound list and licence), into `%APPDATA%\OnionBoard\computer-voices\kokoro\` (removing the last Kokoro voice deletes the model). All only from `github.com/Onion-Alien/onion-board/releases/download/piper-voices/` or `.../kokoro-voices/`, HTTPS only, and each kept only if it matches the SHA-256 in the list (a file that doesn't match is deleted). Only the named files are taken out of a zip. The voice then reads your typed lines on your PC through the AI voices add-on's reader; nothing you type leaves your PC | `voices` |
 | You press *Report on GitHub* in the crash window | `github.com`, in your own web browser | opens a new-issue page; the report is only put on your clipboard, and nothing is posted unless you paste it and submit | — (your browser) |
-| You press *Join the Discord* (Settings → About, the tray icon's menu, the *What's new* window, or the installer's last page), *Send feedback*, *Report a problem* or *Report a security issue* (Settings → About), a *Report it* link beside an error message, *Yes* to "Would you tell us why?" after uninstalling, or *Website* / *Source code* / *Licenses* (Settings → About) | `discord.gg` (the Onion Board Discord server), `tally.so` (the no-account feedback form), `github.com` or `onionalien.com`, in your own web browser | opens that page with the app's version (and, for *Report it*, the error's text) filled in; the app sends nothing itself, and nothing is posted unless you submit it there | — (your browser) |
+| You press *Send* in *Send feedback*, or *Send with the log* / *Send without it* in *Report a problem* (Bun's menu, the tray icon's menu, Settings → About, and the report buttons beside an error) | `onion-board-count.onion-alien.workers.dev` (this project's own server, on Cloudflare) | one HTTPS POST to `/v2/messages`: what you typed (at most 4,000 characters), your ticks, how to reach you if you filled that in, what the report is about (an add-on, the error's text), the app's version, the Windows version (`win11`) and a random report number. No ID of you or this PC; the server doesn't keep your IP address. *Send with the log* adds the app's version, Windows build, mic and headphone names, theme and sound route, this run's last crash report and the end of the app's log (at most 80 KB). *See what's in it* shows exactly that text first; your Windows user name, home folder, PC name and e-mail addresses are taken out, sounds, devices and programs can be named. Logs are deleted after 90 days | — (only when you press it; never in *Offline mode*) |
+| You press *Join the Discord* (Settings → About, the tray icon's menu, the *What's new* window, the setup guide's last page, or the installer's last page), *Report a security issue* (Settings → About), *Open a GitHub issue* after sending a report, *Yes* to "Would you tell us why?" after uninstalling, or *Website* / *Source code* / *Licenses* (Settings → About) | `discord.gg` (the Onion Board Discord server), `tally.so` (the uninstaller's no-account form), `github.com` or `onionalien.com`, in your own web browser | opens that page with the app's version (and, for a GitHub issue, what you typed in the report and the error's text, never the log) filled in; the app sends nothing itself, and nothing is posted unless you submit it there | — (your browser) |
 | While a module runs (e.g. live voice) | `127.0.0.1` only | module link, guarded by a random per-launch secret | — (this PC) |
 | You turn on *Remote control* (Settings → Remote; off by default) | listens on `127.0.0.1` only (port 7474 unless you change it) | lets a Stream Deck, AutoHotkey or a script on this PC use the actions `/api/help` lists: list, play, queue, stop and pause sounds, switch category, the volume, mute you (Live / Muted) or your mic, the voice changer and a typed line in the computer voice, *Hear what they hear*, the instant replay, live speed / pitch / effects, who's listening, and the radio. Never files, other settings or anything outside the app. Every request needs the key shown in Settings. Unlike the sockets above the key survives restarts (a Stream Deck button has to keep working), so it's stored in `config.json`; it's never exported with a backup or logged, and *New key* replaces it. Requests for any other `Host` are refused and no CORS headers are sent, so web pages can't use it. The Onion Board Stream Deck plugin (`streamdeck/`) reads the port and key from `config.json` on this PC (never changes it) and only ever connects to `127.0.0.1` | — (this PC) |
 | You click *Get AI voices* or *Update AI voices* (Voice tab) | `api.github.com`, then `github.com` → GitHub's release download server | asks for this project's `ai-voices` release (its title's version, its notes, and its add-on zip's download link and SHA-256), then downloads `AiVoices-module.zip` (about 40 MB: the add-on's code and its voice model; only from `github.com/Onion-Alien/onion-board/releases/download/`, HTTPS only) into `%APPDATA%\OnionBoard\updates\`, checks it against the SHA-256 GitHub lists for it and unpacks it into `%APPDATA%\OnionBoard\modules\ai-voices\` only if every file stays inside that folder. Its install then fetches `onnxruntime` and `numpy` from PyPI (the module row above). The zip is deleted afterwards. *Update AI voices* asks the same question and downloads only when the release is newer than the copy you have; if GitHub can't be reached it only runs the install again. While an AI voice runs nothing goes online: your mic goes to its helper over `127.0.0.1` and back | `addons` |
@@ -604,20 +605,20 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
 - More than 10 problems in one send are cut to 10 plus one `problems-dropped/<bucket>`
   (`1-10`, `11-50`, `51-plus`).
 
-**Send feedback** ("What would you improve?") sends your picks right away, with a
+**Send feedback** ("What would you improve?") also counts your picks, with a
 one-off random session instead of this PC's ID, so they can't be linked to you or to the
 daily count: `improve/sounds`, `improve/looks`… (only the names in `IMPROVE` in
 `soundboard/core/reports/usage.py`), the follow-up ticks that open under a pick
-(`improve/sounds/memes`, only the names in `IMPROVE_MORE`), and what you typed under
-*Something else* or *Fewer bugs* as dashed words (`improve/other/more-anime-sounds`,
-`improve/bugs/said/crashes-when-i-alt-tab`, at most 100 and 200 characters; anything
-that looks like an email address, a link or a long number is taken out first).
+(`improve/sounds/memes`, only the names in `IMPROVE_MORE`). What you type goes only in
+the message itself (the table above), never in the count. Versions up to 2.15.1 sent it with
+the picks as dashed words, at most 200 characters.
 
 **Enjoying Onion Board?** (a card asked at a start once you really used the app: 60 sounds
 played or features used in all, counted only while the count is on; then at most twice
 more, each after 300 more and 3 weeks, and never again once you typed something) sends your thumb the same way, with a one-off random session: a
 `feedback` event with `positive` or `negative`, what you typed under it (at most 100
-characters, cleaned like the above), and `shown` / `dismissed` when it's shown or closed
+characters; anything that looks like an email address, a link or a long number is taken out
+first), and `shown` / `dismissed` when it's shown or closed
 without a thumb. After a thumb down, the uninstall card it offers sends the same way
 `uninstall-shown` when it's shown and `uninstall-yes`, `uninstall-keep` or
 `uninstall-dismissed` for how it was closed. How many things you did each day stays on
@@ -662,8 +663,8 @@ stops instead of finishing the old way, and a playing radio station stops (or, a
 a Connection change, reconnects the new way). The update download also checks its
 switch between chunks.
 
-Not covered: links you open in your own browser (feedback and report
-buttons, Report on GitHub, release pages), the installer's own downloads (FFmpeg, VB-Cable, live voice), and
+Not covered: links you open in your own browser (GitHub issues,
+Report on GitHub, release pages), the installer's own downloads (FFmpeg, VB-Cable, live voice), and
 Windows Update installing a voice or the PowerShell VB-Cable download (they can't go
 through the app's connection, so their buttons are disabled while their switch is off).
 A custom voice that's a program you added may go online on its own; it gets the
@@ -716,7 +717,7 @@ this PC reachable through the relay, as it was before the relay ran there.)
   connections dropped, open relayed connections are closed, and a playing radio
   station reconnects.
 - **Not covered**, because the app doesn't make these requests itself: pages it
-  opens in your web browser (the feedback and report buttons, *Report on GitHub*, a release page), the
+  opens in your web browser (*Open a GitHub issue*, *Report on GitHub*, a release page), the
   installer's downloads (VB-Cable, `winget`), Windows Update (*Install the … voice*)
   and the VB-Cable installer the setup guide starts (Windows PowerShell uses
   Windows' own proxy setting, not this one). The config keeps the proxy address

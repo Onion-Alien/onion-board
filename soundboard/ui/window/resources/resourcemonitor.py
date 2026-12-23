@@ -14,10 +14,8 @@ from PySide6.QtGui import QPixmapCache
 from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout, QLabel,
                                QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard import __version__
 from engine.playback import mapped
 from soundboard.core.diagnostics import debugrun, hangwatch
-from soundboard.core.community import feedback
 from soundboard.core.runtime import uigc
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
@@ -25,6 +23,7 @@ from soundboard.online.youtube import ytworker
 from soundboard.sounds import paths
 from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit.dialogs import reportdialog
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import card, hint_label, section_label, steady_number
@@ -654,12 +653,8 @@ class ResourceMonitor(QWidget):
             lines += self._details.report_lines()
         self.close()
         mw = self._control.mw
-        if len(lines) > 1:
-            QApplication.clipboard().setText("\n".join(lines))
-        if busy.open_url(feedback.problem_url(__version__), window=mw,
-                         failed=_("Couldn't open your browser. The page is")) and len(lines) > 1:
-            busy.toast(mw, _("Report copied. Paste it into the issue that just opened in your "
-                             "browser (Ctrl+V)."), "ok", 8000)
+        self.report_box = reportdialog.ask(
+            mw.cfg, mw, extra="\n".join(lines) if len(lines) > 1 else "")
 
     def _release_clicked(self):
         if self._showing_result:   # "Done" on the main button reads as Close, so it is

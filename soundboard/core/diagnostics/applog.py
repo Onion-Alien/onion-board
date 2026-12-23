@@ -552,6 +552,12 @@ def _log_tail(path: Path | None, n: int) -> str:
         return ""
 
 
+def log_excerpt(lines: int) -> str:
+    """The log's last `lines` lines for a problem report (messages.log_text), devices' owners'
+    names taken out. Reads the file: call it off the UI thread."""
+    return _scrub_owner_names(_log_tail(_state["log_path"], lines))
+
+
 def _save(rep: Report) -> Path | None:
     if _state["log_path"] is None:
         return None

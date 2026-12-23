@@ -392,9 +392,7 @@ def test_add_ons_card_checks_reinstalls_and_reports(qapp, window,  # noqa: F811
                                                     monkeypatch):
     """Settings → Add-ons, Onion Pocket's row: Check for updates turns into
     Update to X when GitHub has a newer one, Reinstall swaps in a fresh copy, and
-    Report a problem opens a bug report naming the add-on and its version."""
-
-    from soundboard.core.community import feedback
+    Report a problem opens the form, naming the add-on and its version."""
     from soundboard.sounds import library
     from soundboard.online.network import net
     from soundboard.addons import pocketaddon
@@ -417,10 +415,8 @@ def test_add_ons_card_checks_reinstalls_and_reports(qapp, window,  # noqa: F811
     b["reinstall"].click()
     assert process_events(qapp, lambda: got and not busy.is_busy(b["reinstall"]), timeout=3)
     assert got == [None] and len(window.remctl.remote_addons) == 1
-    opened = []
-    monkeypatch.setattr(busy, "open_url", lambda url, *a, **k: opened.append(url))
     b["report"].click()
-    assert "title=Onion%20Pocket%3A%20" in opened[0] and "Onion%20Pocket%201" in opened[0]
-    assert "title" not in feedback.problem_url("1.0")
+    assert d.report_box.isVisible() and d.report_box.about == "Onion Pocket 1"
+    d.report_box.close()
     d.close()
     window.remctl._stop_remote_addons()

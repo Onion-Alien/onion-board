@@ -328,6 +328,7 @@ problem reports can identify each source file without including its parent path.
 |---|---|
 | `soundboard/features/setup/wizard/cablestep.py` | the guide's *where your sounds go* step: the mic effect, the virtual cable's installer (and the restart it may need, `resume_after_restart`) or another way out; *Switch to the virtual cable?* |
 | `soundboard/features/setup/wizard/devicestep.py` | the guide's speakers and mic step: device tiles, the live level and the test sound |
+| `soundboard/features/setup/wizard/communitystep.py` | the first launch's last page: "Join us on Discord" |
 | `soundboard/features/setup/wizard/discordstep.py` | the guide's last step: what to pick in Discord (or a game, Steam, OBS), read back from Discord's own settings on a kept thread |
 | `soundboard/features/setup/wizard/librarystep.py` | the guide's *Your sound library* step: three choices with Bun (Best quality, Balanced, Save space: `quality.LIBRARY_PRESETS`) and *Choose myself* with the Sound quality, copy-or-link from the PC and the space limit |
 | `soundboard/features/setup/wizard/lookstep.py` | the guide's first-launch steps (*Make it yours*): the tabs to start with, a language, a look, the privacy switches and *Set up Discord for me* |
@@ -681,8 +682,10 @@ problem reports can identify each source file without including its parent path.
 |---|---|
 | `soundboard/ui/kit/dialogs/closeask.py` | the question on the first press of the window's ✕: keep running in the tray, or close fully |
 | `soundboard/ui/kit/dialogs/crashdialog.py` | the "Onion Board hit a problem" dialog (when start-up fails, or *See report* in Settings → About): the report, *Copy report*, *Report on GitHub* (copies it, opens a new issue in the browser), *Open folder* |
-| `soundboard/ui/kit/dialogs/failreport.py` | "Didn't work? Send us a report" under a mic failure (the setup guide's mic test, the mic effect's set-up): shows what the feedback form gets, then opens it (`feedback.micfail_url`) |
-| `soundboard/ui/kit/dialogs/feedbackdialog.py` | *Send feedback*: "What would you improve?" picks (sent with the usage count, `usage.improve`), then a thank you with the feedback form |
+| `soundboard/ui/kit/dialogs/failreport.py` | "Didn't work? Send us a report" under a mic failure (the setup guide's mic test, the mic effect's set-up): opens *Report a problem* with the error code |
+| `soundboard/ui/kit/dialogs/feedbackdialog.py` | *Send feedback*: "What would you improve?" picks (also sent with the usage count, `usage.improve`) and a text box |
+| `soundboard/ui/kit/dialogs/messagedialog.py` | what *Send feedback* and *Report a problem* share: the text box, the reply line, sending, the thank you with the Discord |
+| `soundboard/ui/kit/dialogs/reportdialog.py` | *Report a problem*: with the app's log or without it (*See what's in it* shows it), then the report's number and an optional GitHub issue |
 | `soundboard/ui/kit/dialogs/modalframe.py` | the one look of pop-up cards and small modals: `ModalFrame` (rounded raised panel: mascot, title, subtitle and ✕ in the header, points with an icon, one main button), `InfoCard`, the ready-made pop-up around it, and the small modals in place of message boxes: `confirm`, `ask_text`, `ask_choice`, `notice` |
 | `soundboard/ui/kit/dialogs/modals.py` | every dialog stays see-through until its first paint (no white flash on Windows); a left click on a window a modal dialog blocks closes that dialog as Cancel, unless it has `KEEP_OPEN` |
 | `soundboard/ui/kit/dialogs/oops.py` | The red "didn't work" card: sad Bun, what went wrong, what to do, Try again and Report a problem (search results, the store, the radio map, the voice tab) |
@@ -938,6 +941,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/online/services/sites.py` | Community's other sites: Myinstants' charts and search, Freesound's CC0 sounds (through Openverse) and SoundBible's public domain and CC BY ones |
 | `soundboard/online/services/store.py` | the sound store (Store tab): the list, fetching a sound, votes, reports and uploads, talking to the project's own server |
 | `soundboard/online/services/storevoices.py` | the Store's community voices: packing your voice changer voices, AI voices and voice combos to share (settings only), checking every voice from the store again, taking one into your own lists, its *Hear it* sample, and share codes for any of them (`OB2-…`, read back through the same checks; old `OB1-…` voice codes still read) |
+| `soundboard/online/services/messages.py` | sends *Send feedback* and *Report a problem* to the count's server, and puts together the log a report can carry |
 | `soundboard/online/services/micreport.py` | sends that log by itself when a mic effect set-up fails (the count's switch and Offline mode stop it; names of people and PCs taken out) |
 | `soundboard/online/services/twitch.py` | Settings → Remote's *Connect Twitch*: signing in with Twitch's device code, refreshing the token, and the Helix calls (who signed in, channel point rewards, EventSub subscriptions, a chat reply); blocking, through `net` (feature `twitch`) |
 
@@ -1005,7 +1009,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/core/community/achievements.py` | Settings > Achievements' counting, kept on this PC (the usage count sends only which were earned, how many and their score, roughly): `ALL` (each achievement's stat, goal, rarity, hidden), `POINTS` (each rarity's worth: `score()`), counts and sets in `cfg.achievements` fed by `usage.used()` (`EVENTS`), plays, radio stations, Store upvotes, themes, voices, sounds added (`sounds_now`) the voice / apps / radio live time (`live()`) and other time spent with something on (`timed()`: Clean mic, the pitch voices; both added up on the window's usage tick, `_tick_achievements`: no timer of its own), and combined sounds (`combined()`); `on_unlock` feeds the pop-up (`ui/window/notices/achievepop.py`). The page is `features/settings/achievements.py`; its badges are Bun drawn in a scene per achievement by `features/settings/badges.py` (`SCENES`: draw_bunny's props, poses, outfit pieces and rare looks, an icon chip, a backdrop), unless `assets/art/achievement-<id>.png` exists |
 | `soundboard/core/community/continents.py` | each country's continent (ISO code), for Seven Seas in `core/community/achievements.py` |
 | `soundboard/core/community/enjoy.py` | when *Enjoying Onion Board?* is due: things done in all (sounds played, features used; `enjoy_total`, fed by `usage.open_tick`), first due at a start after `FIRST`, then after `AGAIN` more and `AGAIN_DAYS` days, `ASKS` times at most; never again once they sent words (`enjoy_told`) |
-| `soundboard/core/community/feedback.py` | where *Join the Discord*, *Send feedback* and *Report a problem* (Settings → About, the tray menu) go: the Discord invite, a no-account form or a GitHub issue, opened in the browser with the version filled in; the app sends nothing |
+| `soundboard/core/community/feedback.py` | the Discord invite, and the GitHub issue *Report a problem* offers once a report is sent (filled in, opened in the browser) |
 | `soundboard/core/community/invite.py` | Invite links: the name rule the onionalien.com/invite/ page and the installer share, and the installer's `invited-by` note for the first start. Nothing is counted or sent |
 
 ### Entry point and translations

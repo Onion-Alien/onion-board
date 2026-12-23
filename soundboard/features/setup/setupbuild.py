@@ -333,7 +333,7 @@ class SetupPageBuild:
         lines.addWidget(mw.mic_reason)
         # putting it on the mic failed: tell us, before giving up
         mw.mic_report = FailReport(lambda: {"mic": mw.cfg.mic_device or "", "mode": "direct",
-                                            "err": mw.micctl.fail_code})
+                                            "err": mw.micctl.fail_code}, mw.cfg)
         lines.addWidget(mw.mic_report)
         # ...and a log of it went to us by itself (online/services/micreport.py): said where
         # it happens

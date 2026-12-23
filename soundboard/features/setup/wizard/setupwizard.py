@@ -47,6 +47,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit.toast import animations_on
 from soundboard.features.setup.wizard import cablestep
 from soundboard.features.setup.wizard.cablestep import CableStep, RESTART_NEEDED
+from soundboard.features.setup.wizard.communitystep import CommunityStep
 from soundboard.features.setup.wizard.devicestep import MIC_DEAD, DeviceStep
 from soundboard.features.setup.wizard.discordstep import DiscordStep
 from soundboard.features.setup.wizard.librarystep import LibraryStep
@@ -81,7 +82,8 @@ ENTER_MS, ENTER_DELAY_MS, RISE = 340, 360, 24   # in: fades up from RISE px lowe
 LEAVE_MS, SINK = 180, 12                         # out: fades, sinking a little
 
 
-class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDialog):
+class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, CommunityStep,
+                  QDialog):
     KEEP_OPEN = True   # a click outside doesn't close it: it would lose work
     PAGES = 6
     _discord_read = Signal(object, object)   # worker -> UI: (files' signature, settings)
@@ -124,13 +126,14 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
         self._chose_cable = False   # "Virtual cable instead" clicked here
         self._dev_since: float | None = None   # when the mic step was shown (its test count)
         # the steps: the speakers and mic, the driver, the look, the sound library, the
-        # switches, then Discord's page (on the first launch its page stays built, for its
-        # words, but isn't a step: the switches are the last one)
+        # switches, then on the first launch the invite to our Discord, and on a later one
+        # Discord's own settings (each builds the other's page too, after the last step)
         self._ask_use = win.cfg.use_mode == ""
         self.dev_index, self.send_index = 0, 1
         self.look_index, self.library_index = 2, 3
-        self.switch_index, self.discord_index = 4, 5
-        self.PAGES = 5 if self._ask_use else 6
+        self.switch_index = 4
+        self.community_index, self.discord_index = (5, 6) if self._ask_use else (6, 5)
+        self.PAGES = 6
         self._lang_pending = False   # a language picked there: Finish restarts into it
         # Discord's own settings, read live on the last step (discordcfg)
         self._discord_sig: tuple | None = None
@@ -168,7 +171,9 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
         self.stack.addWidget(self._page_look())
         self.stack.addWidget(self._page_library())
         self.stack.addWidget(self._page_switches())
-        self.stack.addWidget(self._page_discord())
+        last = [self._page_community(), self._page_discord()]
+        for page in last if self._ask_use else reversed(last):
+            self.stack.addWidget(page)
         for i in range(self.stack.count()):   # the pages' edges are the dialog's: their
             page = self.stack.widget(i)          # cards line up with Back / Next
             if page is not None and (lay := page.layout()) is not None:
@@ -436,6 +441,8 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
         skip = (i == self.send_index and not mic_action and not self.route_ok()
                 and not self._was_locked)
         self.next_why.setVisible(skip)
+        # the invite's own button is the filled one there, until it's been pressed
+        skip = skip or (self._ask_use and i == self.community_index and not self.joined)
         if self.btn_next.objectName() != ("" if skip else "primary"):
             self.btn_next.setObjectName("" if skip else "primary")
             self.btn_next.style().unpolish(self.btn_next)
@@ -584,7 +591,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
                     else PAGE_NAMES[min(page, 2)])
             usage.used(f"setup-closed-{name}")   # where people give up
         tour = self._ask_use   # the very first launch: Bun's tour of the empty board next
-        if page == self.switch_index or r == QDialog.DialogCode.Accepted:
+        if page in (self.switch_index, self.community_index) or r == QDialog.DialogCode.Accepted:
             self._save_tabs()   # finished, or closed on the switches: the tabs as ticked
         if not self.win.cfg.use_mode:   # closed before the last step: asked once is enough
             usage.used("use-skipped")

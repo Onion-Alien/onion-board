@@ -132,9 +132,7 @@ class HelpPage(Page):
         return card
 
     def _contact_card(self):
-        """Ways to reach the author. All of them only open a page in the browser:
-        nothing is sent from the app (feedback.py)."""
-        from soundboard import __version__
+        """Ways to reach us: the Discord in the browser, and the app's own forms."""
         from soundboard.core.community import feedback
         from soundboard.core.upkeep.updates import REPO
         card, cv = self._card(_("Get in touch"),
@@ -143,15 +141,16 @@ class HelpPage(Page):
                                 "problem? Report it privately on GitHub, not in a public issue."),
                               icon="speech")
         row = _button_row()
-        discord = self._link_button(_("Join the Discord"), feedback.DISCORD_URL, "speech")
+        discord = self._link_button(_("Join the Discord"), feedback.DISCORD_URL, "discord")
         discord.setObjectName("primary")
         row.addWidget(discord)
         send = WrapButton(_("Send feedback"))
         icons.set_icon(send, "edit")
         send.clicked.connect(self._ask_feedback)
         row.addWidget(send)
-        bug = self._link_button(_("Report a problem"), feedback.problem_url(__version__))
-        bug.setToolTip(_("For people with a GitHub account: opens a new bug report"))
+        bug = WrapButton(_("Report a problem"))
+        icons.set_icon(bug, "warn")
+        bug.clicked.connect(self._ask_report)
         row.addWidget(bug)
         self.dlg.discord_btn, self.dlg.feedback_btn, self.dlg.problem_btn = discord, send, bug
         row.addWidget(self._link_button(
@@ -174,3 +173,8 @@ class HelpPage(Page):
         """*Send feedback*: "What would you improve?" (ui/kit/dialogs/feedbackdialog.py)."""
         from soundboard.ui.kit.dialogs import feedbackdialog
         self.dlg.feedback_box = feedbackdialog.ask(self.mw.cfg, self.dlg)
+
+    def _ask_report(self):
+        """*Report a problem* (ui/kit/dialogs/reportdialog.py)."""
+        from soundboard.ui.kit.dialogs import reportdialog
+        self.dlg.report_box = reportdialog.ask(self.mw.cfg, self.dlg)

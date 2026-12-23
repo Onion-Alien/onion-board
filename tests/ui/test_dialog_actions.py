@@ -41,11 +41,10 @@ def test_feedback_footers_are_bottom_right_main_first(qapp, monkeypatch):
     qapp.processEvents()
     assert d.send_btn.objectName() == "primary" and d.send_btn.isDefault()
     assert_bottom_right(d, d.send_btn, button(d, "Cancel"))
-    d.boxes["speed"].setChecked(True)
-    d.send_btn.click()
+    d._thanks()
     qapp.processEvents()
-    assert d.form_btn.objectName() == "primary"
-    assert_bottom_right(d, d.form_btn, button(d, "Done"))
+    assert d.discord_btn.objectName() == "primary"
+    assert_bottom_right(d, d.discord_btn, button(d, "Done"))
     d.deleteLater()
 
 

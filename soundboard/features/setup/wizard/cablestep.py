@@ -160,7 +160,8 @@ class CableStep(WizardStep):
         # putting it on the mic failed: tell us, before giving up
         self.attach_report = FailReport(lambda: {"mic": self.win.cfg.mic_device or "",
                                                  "mode": "direct",
-                                                 "err": self.win.micctl.fail_code})
+                                                 "err": self.win.micctl.fail_code},
+                                        self.win.cfg)
         self.status_card.action_box.addWidget(self.attach_report)
         v.insertSpacing(1, HEADER_GAP - SECTION_GAP)
         v.insertWidget(2, self.status_card)

@@ -1296,17 +1296,17 @@ def test_only_a_brand_new_install_is_asked_what_its_for(wizard, app_dir):
     assert FIRST_START.__func__(Config).use_mode == ""
 
 
-def test_the_first_launch_is_five_steps(mic_wizard):
+def test_the_first_launch_is_six_steps(mic_wizard):
     """The mic and headphones share step 1, then where the sounds go, then "Make it
     yours" (a look and the language), then the sound library, then the handy switches:
-    nothing is asked before the devices."""
+    nothing is asked before the devices. The invite to our Discord is last."""
     w, wiz = mic_wizard
-    assert wiz._ask_use and wiz.PAGES == 5 and wiz.stack.currentIndex() == wiz.dev_index
-    assert "Step 1 of 5" in wiz.progress.text()
+    assert wiz._ask_use and wiz.PAGES == 6 and wiz.stack.currentIndex() == wiz.dev_index
+    assert "Step 1 of 6" in wiz.progress.text()
     page = wiz.stack.widget(wiz.dev_index)
     assert page.isAncestorOf(wiz.mic_group.buttons()[0]) and page.isAncestorOf(wiz.btn_test)
     assert wiz.look_index == 2 and wiz.library_index == 3
-    assert wiz.switch_index == wiz.PAGES - 1
+    assert wiz.switch_index == 4 and wiz.community_index == wiz.PAGES - 1
 
 
 def test_the_last_step_picks_the_tabs(mic_wizard):
@@ -1593,9 +1593,9 @@ def test_discord_reads_keep_one_thread(mic_wizard, monkeypatch, qapp):
     assert threading.main_thread() not in threads
 
 
-def test_the_first_launch_ends_on_the_switches(mic_wizard, monkeypatch):
-    """No Discord open: "Make it yours" (the looks and the language), then the handy
-    switches as the last step, Finish and all."""
+def test_the_first_launch_ends_on_the_discord_invite(mic_wizard, monkeypatch):
+    """No Discord open: "Make it yours" (the looks and the language), the library, the handy
+    switches, then the invite to our Discord, whose own button is the main one there."""
     from engine.mic import directmic
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     w, wiz = mic_wizard
@@ -1608,14 +1608,32 @@ def test_the_first_launch_ends_on_the_switches(mic_wizard, monkeypatch):
     wiz.next_clicked()
     assert wiz.stack.currentIndex() == wiz.library_index   # how much room sounds take
     wiz.next_clicked()
-    assert wiz.PAGES - 1 == wiz.switch_index == wiz.stack.currentIndex()
+    assert wiz.stack.currentIndex() == wiz.switch_index
     last = wiz.stack.widget(wiz.switch_index)
     for box in (wiz.tab_buttons["voice"], wiz.chk_discord, wiz.chk_low_data, wiz.chk_offline,
                 wiz.chk_autostart, wiz.chk_lite):
         assert last.isAncestorOf(box)
-    assert "Finish" in wiz.btn_next.text()
+    wiz.next_clicked()
+    assert wiz.PAGES - 1 == wiz.community_index == wiz.stack.currentIndex()
+    assert "Finish" in wiz.btn_next.text() and wiz.btn_next.objectName() != "primary"
+    opened = []
+    monkeypatch.setattr(setupwizard.busy.QDesktopServices, "openUrl",
+                        lambda u: opened.append(u.toString()) or True)
+    wiz.btn_discord_join.click()
+    from soundboard.core.community import feedback
+    assert opened == [feedback.DISCORD_URL] and wiz.btn_next.objectName() == "primary"
     wiz.go(wiz.discord_index)   # not a step now: stays on the last one
-    assert wiz.stack.currentIndex() == wiz.switch_index
+    assert wiz.stack.currentIndex() == wiz.community_index
+
+
+def test_closing_on_the_invite_keeps_the_tabs_picked(mic_wizard):
+    """The ✕ on the last page is after the tabs were chosen: they count."""
+    w, wiz = mic_wizard
+    wiz.go(wiz.switch_index)
+    wiz.tab_buttons["triggers"].click()
+    wiz.next_clicked()
+    wiz.reject()
+    assert w.tabctl.tab_on("triggers")
 
 
 def test_closing_on_the_look_step_keeps_the_tabs(mic_wizard):
@@ -1667,7 +1685,7 @@ def test_set_up_discord_finishes_into_bun_setting_it_up(mic_wizard, monkeypatch)
     wiz.discord_info.click()
     assert "Put Discord back" in shown[0] and "CABLE" not in shown[0]
     wiz.chk_discord.click()
-    assert "Finish" in wiz.btn_next.text()
+    wiz.next_clicked()   # the invite to our own Discord, then done
     wiz.next_clicked()
     QApplication.processEvents()
     assert w.cfg.setup_done and started == [w]
@@ -1678,7 +1696,7 @@ def test_no_discord_just_finishes(mic_wizard, monkeypatch):
     opened = []
     monkeypatch.setattr(chatguide, "set_up_discord", lambda *a, **k: opened.append(1))
     w, wiz = mic_wizard
-    wiz.go(wiz.switch_index)
+    wiz.go(wiz.community_index)
     wiz.next_clicked()
     QApplication.processEvents()
     assert w.cfg.setup_done and opened == []
@@ -1690,7 +1708,7 @@ def test_on_the_cable_set_up_discord_starts_ticked(mic_wizard):
     w, wiz = mic_wizard
     w.routectl.set_route("cable")
     wiz.go(wiz.switch_index)
-    assert wiz.PAGES == 5 and wiz.chk_discord.isChecked()
+    assert wiz.chk_discord.isChecked()
     assert "which mic" in wiz.discord_why.text()
     shown = []   # its ⓘ names the mic to pick
     wiz._drop_down = lambda btn, title, text, **k: shown.append(text)
@@ -1971,12 +1989,11 @@ def test_a_short_screen_scrolls_the_step_instead_of_piling_it_up(qapp, app_dir, 
         w.close()
 
 
-def test_a_failed_mic_test_offers_a_report(wizard, monkeypatch):
+def test_a_failed_mic_test_offers_a_report(wizard, qapp, sent_messages):
     """The mic won't open, or opens and hears nothing: "Didn't work? Send us a report"
-    under it. A click shows what the form gets first; Open the form opens it with the
-    mic, the mode and a short code, never the error's own text."""
-    from urllib.parse import parse_qs, urlsplit
-    from soundboard.ui.kit.dialogs import failreport
+    under it. A click opens Report a problem with a short code, never the error's own text;
+    the mic's name goes only with the log."""
+    from conftest import process_events
     from soundboard.features.setup.wizard import devicestep
     w, wiz = wizard
     rep = wiz.mic_report
@@ -1988,18 +2005,16 @@ def test_a_failed_mic_test_offers_a_report(wizard, monkeypatch):
                               "-2147024891] X:/audio")
     wiz._tick()
     assert "Couldn't open that mic" in wiz.mic_heard.text() and not rep.isHidden()
-    assert not rep.btn_report.isHidden() and rep.btn_open.isHidden()
     rep.btn_report.click()
-    assert rep.btn_report.isHidden() and not rep.what.isHidden()
-    assert w.cfg.mic_device in rep.what.text() and "mic-open-9999-80070005" in rep.what.text()
-    opened = []
-    monkeypatch.setattr(failreport.busy, "open_url", lambda url, **kw: opened.append(url) or True)
-    rep.btn_open.click()
-    q = {k: v[0] for k, v in parse_qs(urlsplit(opened[0]).query).items()}
-    assert q["from"] == "micfail" and q["mictest"] == "fail" and q["mode"] == "cable"
-    assert q["mic"] == w.cfg.mic_device and q["err"] == "mic-open-9999-80070005"
-    assert "audio" not in opened[0] and "Access" not in opened[0]
-    assert rep.what.isHidden()   # folded back to its button
+    box = rep.box
+    assert "mic-open-9999-80070005" in box.about and w.cfg.mic_device not in box.about
+    assert process_events(qapp, lambda: box.log_text is not None)
+    assert w.cfg.mic_device in box.log_text and "Mode: cable" in box.log_text
+    box.plain_btn.click()   # no words needed: the app knows what broke
+    assert process_events(qapp, lambda: box.sent)
+    assert sent_messages[0]["kind"] == "micfail" and "log_" not in sent_messages[0]
+    assert "Access" not in str(sent_messages[0])
+    box.close()
     # open again, but silent for the whole wait: still a failed test
     w.engine.errors.pop("mic")
     w.engine.mic_stream = object()
@@ -2027,7 +2042,9 @@ def test_a_failed_mic_set_up_offers_a_report_in_the_guide(mic_wizard_again, monk
     w.mic_attached.emit(w.cfg.mic_device, "Windows' audio wouldn't stop.")
     assert not wiz.attach_report.isHidden() and w.micctl.fail_code == "attach-code-6"
     assert not w.mic_report.isHidden()   # the Setup tab's card too
-    assert "attach-code-6" in wiz.attach_report.url()
+    wiz.attach_report.btn_report.click()
+    assert "attach-code-6" in wiz.attach_report.box.about
+    wiz.attach_report.box.close()
     w.micctl.attach_mic()   # a new try: gone until it fails again
     assert w.micctl.fail_code == ""
     w.mic_attached.emit(w.cfg.mic_device, directmic.declined())

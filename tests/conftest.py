@@ -770,6 +770,17 @@ def _never_send_a_mic_log(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def sent_messages(monkeypatch):
+    """Send feedback / Report a problem never reach the real server: what each would have
+    sent, newest last."""
+    from soundboard.online.services import messages
+    sent: list[dict] = []
+    monkeypatch.setattr(messages, "send", lambda kind, ref, text, **what: sent.append(
+        {"kind": kind, "ref": ref, "text": text, **what}))
+    return sent
+
+
+@pytest.fixture(autouse=True)
 def _never_use_the_real_store(monkeypatch):
     """No test reaches the real sound store (it has a daily allowance, and whether it was
     up decided some tests): a call to it gets an empty store at once, never the network.

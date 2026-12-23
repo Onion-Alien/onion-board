@@ -1,6 +1,5 @@
-"""The "Didn't work? Send us a report" form address (core/community/feedback.py micfail_url)."""
-from urllib.parse import parse_qs, urlsplit
-
+"""A mic failure's short code, and the GitHub issue a sent report offers
+(core/community/feedback.py)."""
 from soundboard import __version__
 from soundboard.core.community import feedback
 
@@ -13,15 +12,14 @@ def test_the_error_code_keeps_only_numbers():
     assert len(feedback.mic_error("x" * 80, text)) <= 60
 
 
-def test_the_form_gets_what_the_uninstall_form_gets(monkeypatch):
-    monkeypatch.setattr(feedback, "windows_version", lambda: "10-19045")
-    url = feedback.micfail_url(__version__, mic="Headset Mic (USB)", mode="cable",
-                               err="attach-code-6")
-    assert url.startswith(feedback.FORM_URL + "?")
-    q = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
-    assert q == {"version": __version__, "from": "micfail", "win": "10-19045",
-                 "mic": "Headset Mic (USB)", "mode": "cable", "mictest": "fail",
-                 "err": "attach-code-6"}
+def test_a_github_issue_gets_the_words_and_the_number():
+    url = feedback.problem_url(__version__, "Onion Pocket 1", said="it broke & stopped" * 500,
+                               ref="ABCD2345")
+    title, body = feedback.issue_words(url)
+    assert title == "Onion Pocket: " and "ABCD2345" in body and __version__ in body
+    assert "it broke & stopped" in body and len(url) < 8000   # a browser opens it
+    assert "title" not in feedback.problem_url("1.0")
+    assert feedback.issue_words("") == ("", "")
 
 
 def test_windows_version_is_major_and_build(monkeypatch):

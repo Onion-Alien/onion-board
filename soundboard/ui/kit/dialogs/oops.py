@@ -1,7 +1,7 @@
 """The one way the app says "that didn't work": a red-edged card with sad Bun, what went
 wrong in plain words, and what to do about it (try again; if it keeps happening, close
 the app and open it again; still broken, report it), with a Try again button and a quiet
-"Report a problem" (which only opens the bug form in the browser, feedback.py).
+"Report a problem" (the app's own form, reportdialog.py).
 
 `OopsPanel` sits in a page in place of what couldn't be shown (search results, the
 store's list, the radio's stations, a voice that won't switch on).
@@ -54,15 +54,12 @@ def split_report(rich: str) -> tuple[str, str]:
 
 
 def report(window: QWidget | None, url: str = ""):
-    """Report a problem: the bug form in the browser (`url`: one already filled in
-    with what went wrong), with the app's version."""
-    from soundboard import __version__
-    from soundboard.core.community import feedback
+    """Report a problem: the app's own form (`url`: an issue already filled in with what
+    went wrong, whose words go in it)."""
     from soundboard.core.reports import usage
-    from soundboard.ui.kit import busy
+    from soundboard.ui.kit.dialogs import reportdialog
     usage.used("oops-report")
-    busy.open_url(url or feedback.problem_url(__version__), window=window,
-                  failed=_("Couldn't open your browser. The page is"))
+    return reportdialog.ask_about(window, url)
 
 
 class OopsPanel(QFrame):

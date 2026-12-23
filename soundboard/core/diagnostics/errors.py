@@ -487,10 +487,22 @@ def _count(p: Problem, e) -> None:
 
 
 def linkify(label) -> None:
-    """Let a QLabel open its links (the "Report it" one) in the browser."""
-    from PySide6.QtCore import Qt
+    """Let a QLabel open its links: "Report it" in the app's own form, any other in the
+    browser."""
+    from PySide6.QtCore import Qt, QUrl
+    from PySide6.QtGui import QDesktopServices
+
+    from soundboard.core.community.feedback import ISSUE_URL
+
+    def follow(url: str):
+        if url.startswith(ISSUE_URL):
+            from soundboard.ui.kit.dialogs import reportdialog
+            reportdialog.ask_about(label, url)
+        else:
+            QDesktopServices.openUrl(QUrl(url))
     label.setTextFormat(Qt.TextFormat.RichText)
-    label.setOpenExternalLinks(True)
+    label.setOpenExternalLinks(False)
+    label.linkActivated.connect(follow)
     label.setTextInteractionFlags(label.textInteractionFlags()
                                   | Qt.TextInteractionFlag.LinksAccessibleByMouse)
 
@@ -498,17 +510,14 @@ def linkify(label) -> None:
 def warn(parent, title: str, e: BaseException | str | None, before: str = "",
          after: str = "", where: str = "") -> None:
     """An error toast (ui/kit/toast.py) with the plain words, on ``parent``'s window; a
-    problem in the app gets a *Report it* button that opens the pre-filled issue in the
-    browser."""
-    from PySide6.QtCore import QUrl
-    from PySide6.QtGui import QDesktopServices
-
+    problem in the app gets a *Report it* button that opens the app's own report form."""
     from soundboard.ui.kit import busy, toast
+    from soundboard.ui.kit.dialogs import reportdialog
     p = describe(e)
     _count(p, e)
     action = None
     if p.reportable:
         url = report_url(p, where or title)
-        action = (_("Report it"), lambda: QDesktopServices.openUrl(QUrl(url)))
+        action = (_("Report it"), lambda: reportdialog.ask_about(parent, url))
     busy.toast(parent, toast.titled(title, f"{before}{p.text}{after}"), "error",
                action=action)

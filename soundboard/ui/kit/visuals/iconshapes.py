@@ -439,6 +439,24 @@ def _speech(p, fill):
         fill(dot)
 
 
+def _discord(p, fill):
+    """Discord's own mark: the Discord links and the setup guide's last page."""
+    c = QPainterPath(QPointF(20.32, 4.37))
+    for x1, y1, x2, y2, x, y in (
+            (18.79, 3.67, 17.15, 3.15, 15.43, 2.85), (15.14, 3.27, 14.91, 3.76, 14.75, 4.14),
+            (12.9, 3.86, 11.07, 3.86, 9.26, 4.14), (9.1, 3.75, 8.85, 3.27, 8.64, 2.85),
+            (6.93, 3.15, 5.29, 3.67, 3.68, 4.37), (0.53, 9.05, -0.32, 13.58, 0.1, 18.06),
+            (2.18, 19.62, 4.17, 20.54, 6.12, 21.14), (6.67, 20.49, 7.08, 19.82, 7.43, 19.07),
+            (6.74, 18.77, 6.12, 18.47, 5.52, 18.13), (5.65, 18.03, 5.77, 17.93, 5.89, 17.7),
+            (9.89, 19.49, 14.14, 19.49, 18.02, 17.7), (18.22, 17.91, 18.35, 18.01, 18.47, 18.13),
+            (17.87, 18.48, 17.25, 18.78, 16.55, 19.07), (16.91, 19.82, 17.32, 20.49, 17.86, 21.14),
+            (19.82, 20.54, 21.81, 19.62, 23.9, 18.06), (24.4, 12.88, 23.06, 8.39, 20.32, 4.37)):
+        c.cubicTo(QPointF(x1, y1), QPointF(x2, y2), QPointF(x, y))
+    for x in (8.02, 15.99):   # its eyes: holes in it
+        c.addEllipse(QPointF(x, 12.91), 2.16, 2.42)
+    fill(c)
+
+
 def _mask(p, fill):
     """Voice changer."""
     path = QPainterPath(QPointF(4, 6))
@@ -1175,7 +1193,7 @@ SHAPES = {
     "panel_close": _panel("left", "left"), "panel_open": _panel("left", "right"),
     "panel_close_rtl": _panel("right", "right"), "panel_open_rtl": _panel("right", "left"),
     "nav_back": _nav_arrow("back"), "nav_next": _nav_arrow("forward"), "reload": _reload,
-    "speech": _speech, "cable": _cable, "check": _check, "warn": _warn,
+    "speech": _speech, "discord": _discord, "cable": _cable, "check": _check, "warn": _warn,
     "folder": _folder,
     "link": _link,
     "shield": _shield, "info": _info, "question": _question, "alert": _alert, "more": _more,

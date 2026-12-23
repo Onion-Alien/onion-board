@@ -39,7 +39,7 @@ def test_he_writes_then_bows_and_his_timer_stops(qapp, monkeypatch):
     d.show()
     d.boxes["sounds"].click()
     assert d.bun.writing() and d.bun._timer.isActive()
-    d.send_btn.click()
+    d._thanks()   # (what the server's answer does)
     assert d.bun.sent and not d.bun.writing()
     for _ in range(int((notebun.HEART_AT + notebun.HEART_S) * 30) + 5):
         clock[0] += 1 / 30

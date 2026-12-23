@@ -45,16 +45,14 @@ class AboutControl(Controller):
         """Bun at the rail's foot: where to talk to us, what the app uses, the window.
         What's new is the version under the app's name."""
         mw = self.mw
-        from soundboard import __version__
         from soundboard.core.community import feedback
         m = mw.about_menu
         m.clear()
         menu_section(m, _("Community"))
         icons.set_icon(m.addAction(_("Join the Discord"), lambda: self._open_page(
-            feedback.DISCORD_URL)), "speech")
+            feedback.DISCORD_URL)), "discord")
         icons.set_icon(m.addAction(_("Send feedback"), self.ask_feedback), "edit")
-        icons.set_icon(m.addAction(_("Report a problem"), lambda: self._open_page(
-            feedback.problem_url(__version__))), "warn")
+        icons.set_icon(m.addAction(_("Report a problem"), self.ask_report), "warn")
         menu_section(m, _("Performance"))
         icons.set_icon(m.addAction(_("Resource monitor"), self.show_resources), "wave")
         icons.set_icon(m.addAction(_("Release RAM"), mw.resourcectl.quick_release), "reload")
@@ -86,6 +84,13 @@ class AboutControl(Controller):
         from soundboard.ui.kit.dialogs import feedbackdialog
         mw.show_from_tray()
         self.feedback_box = feedbackdialog.ask(mw.cfg, mw)
+
+    def ask_report(self):
+        """*Report a problem*: the app's own form (ui/kit/dialogs/reportdialog.py)."""
+        mw = self.mw
+        from soundboard.ui.kit.dialogs import reportdialog
+        mw.show_from_tray()
+        self.report_box = reportdialog.ask(mw.cfg, mw)
 
     def _open_page(self, url: str):
         mw = self.mw
