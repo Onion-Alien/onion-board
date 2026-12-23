@@ -214,6 +214,8 @@ def clean_hotkey(combo: str, what: str) -> str:
 WINDOW_COORD_MAX = 100_000
 WINDOW_SIZE_MIN = (260, 120)   # matches responsive.MIN_SIZE
 WINDOW_SIZE_MAX = 32_768
+WINDOW_TOP_MAX = 256
+WINDOW_SCREEN_MAX = 256
 
 
 def clean_window_bounds(v):
@@ -235,10 +237,10 @@ def clean_window_bounds(v):
         return None
     out: dict[str, int | str] = dict(nums)
     top = v.get("top")
-    if isinstance(top, int) and not isinstance(top, bool) and 0 < top <= 256:
+    if isinstance(top, int) and not isinstance(top, bool) and 0 < top <= WINDOW_TOP_MAX:
         out["top"] = top
     screen = v.get("screen")
-    if isinstance(screen, str) and screen:
+    if isinstance(screen, str) and 0 < len(screen) <= WINDOW_SCREEN_MAX:
         out["screen"] = screen
     return out
 

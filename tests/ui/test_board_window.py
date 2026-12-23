@@ -531,11 +531,16 @@ def test_place_window_rect_dual_horizontal_and_vertical_monitors():
     assert screen is horiz
     assert rect == QRect(0, 31, 1920, 1040 - 31)
 
-    # Maximized window moved onto the vertical monitor (normalGeometry still on horizontal):
-    # opens on the vertical monitor so it maximizes there.
+    # Maximized window moved onto the vertical monitor (normalGeometry still on horizontal,
+    # including a seam sliver overlapping vertical): opens on the vertical monitor.
     max_moved = {"x": 100, "y": 100, "w": 1180, "h": 720, "top": 31, "screen": "VERT"}
     rect, screen = mainwindow.place_window_rect(
         max_moved, [horiz, vert_right], horiz, maximized=True)
+    assert screen is vert_right and vert_right.availableGeometry().contains(rect)
+
+    max_sliver = {"x": 1000, "y": 100, "w": 1100, "h": 720, "top": 31, "screen": "VERT"}
+    rect, screen = mainwindow.place_window_rect(
+        max_sliver, [horiz, vert_right], horiz, maximized=True)
     assert screen is vert_right and vert_right.availableGeometry().contains(rect)
 
     # When not maximized, "screen" is ignored and normal coords win.
@@ -569,6 +574,11 @@ def test_window_bounds_persist_and_survive_minimize_and_backup(window, qapp):
     loaded = Config.from_raw(
         {"window_bounds": {"x": 40, "y": 50, "w": 920, "h": 640, "top": 31, "screen": 123}})
     assert loaded.window_bounds == {"x": 40, "y": 50, "w": 920, "h": 640, "top": 31}
+    assert "screen" not in Config.from_raw(
+        {"window_bounds": {"x": 40, "y": 50, "w": 920, "h": 640, "top": 999,
+                           "screen": "S" * 300}}).window_bounds
+    assert "top" not in Config.from_raw(
+        {"window_bounds": {"x": 40, "y": 50, "w": 920, "h": 640, "top": 999}}).window_bounds
 
     room = qapp.primaryScreen().availableGeometry()
     want_w = min(920, room.width() - 40)

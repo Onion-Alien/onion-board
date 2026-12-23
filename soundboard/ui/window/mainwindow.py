@@ -36,6 +36,7 @@ from soundboard.core.reports import usage
 from soundboard.win import shellicon, thumbbar
 from soundboard.addons import watchaddon
 from soundboard.features.apps.replay import InstantReplay
+from soundboard.sounds.config import WINDOW_TOP_MAX
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.appearance import restyled
@@ -206,7 +207,8 @@ def place_window_rect(bounds, screens, primary, *, maximized: bool = False,
     if w < min_size.width() or h < min_size.height():
         return None
     saved_top = bounds.get("top")
-    if isinstance(saved_top, int) and not isinstance(saved_top, bool) and 0 < saved_top <= 256:
+    if (isinstance(saved_top, int) and not isinstance(saved_top, bool)
+            and 0 < saved_top <= WINDOW_TOP_MAX):
         title_h = saved_top
     rooms = []
     for s in screens or ():
@@ -222,22 +224,21 @@ def place_window_rect(bounds, screens, primary, *, maximized: bool = False,
     need_h = min(h, MIN_VISIBLE_H)
     fallback = (primary if primary is not None and not primary.availableGeometry().isEmpty()
                 else rooms[0][0])
-    # A maximized window moved to another monitor (e.g. Win+Shift+Arrow): reopen maximized
-    # on that monitor even if normalGeometry() still sits on the previous one.
-    max_name = bounds.get("screen", "") if maximized else ""
-    if isinstance(max_name, str) and max_name:
-        max_entry = next(((s, r) for s, r in rooms if s.name() == max_name), None)
-        if max_entry is not None:
-            max_s, max_room = max_entry
-            inter = max_room.intersected(rect)
-            if inter.isEmpty() or inter.width() < need_w or inter.height() < need_h:
-                return _center_on_room(rect, max_room, min_size, title_h), max_s
     best_s, best_room, best_area = None, None, 0
     for s, r in rooms:
         inter = r.intersected(rect)
         area = max(0, inter.width()) * max(0, inter.height())
         if area > best_area:
             best_s, best_room, best_area = s, r, area
+    # A maximized window moved to another monitor (e.g. Win+Shift+Arrow): reopen maximized
+    # on that monitor even if normalGeometry() still sits mostly on the previous one.
+    max_name = bounds.get("screen", "") if maximized else ""
+    if isinstance(max_name, str) and max_name:
+        max_entry = next(((s, r) for s, r in rooms if s.name() == max_name), None)
+        if max_entry is not None:
+            max_s, max_room = max_entry
+            if best_s is not max_s:
+                return _center_on_room(rect, max_room, min_size, title_h), max_s
     if best_s is None or best_room is None:
         return _center_on_room(rect, fallback.availableGeometry(), min_size, title_h), fallback
     inter = best_room.intersected(rect)
