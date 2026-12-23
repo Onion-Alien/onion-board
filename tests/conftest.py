@@ -1108,11 +1108,53 @@ def _no_windows_speech(request, monkeypatch):
 # still handing it something, it crashed the test worker a few tests later (access
 # violation / abort, about 1 run in 100). (module, class, method that stops it)
 _STOP_AFTER_TEST = (("soundboard.features.radio.radio", "RadioPlayer", "shutdown"),
-                    ("soundboard.features.apps.approw", "_Lister", "stop"))
+                    ("soundboard.features.apps.approw", "_Lister", "stop"),
+                    # (the app has one of each for its whole life, so their threads never
+                    # end by themselves: a worker ended up with well over 100 of them)
+                    ("engine.playback.engineparts", "DeviceWorker", "stop"),
+                    ("soundboard.sounds.saving", "Saver", "stop"))
+
+
+_left: list[tuple] = []   # (weakref, class name, test) of what the tests so far made of these
+LEFT_MOST, THREADS_MOST = 40, 60   # (a clean run stays well under both)
+
+
+def left_behind() -> str:
+    """What earlier tests in this process left alive or running, when that's a lot: ""
+    for a few (the garbage collector comes round every dozen windows or so)."""
+    import collections
+
+    def alive():
+        _left[:] = [x for x in _left if x[0]() is not None]
+        return len(_left)
+    if alive() > LEFT_MOST:
+        gc.collect()
+        if alive() > LEFT_MOST // 2:
+            kinds = collections.Counter(name for _ref, name, _test in _left)
+            tests = list(dict.fromkeys(test for _ref, _name, test in _left))
+            _left.clear()   # (said once, not by every test after this one)
+            return (f"never freed: {dict(kinds)}, from {len(tests)} tests: "
+                    + ", ".join(tests[:8]))
+    frames = sys._current_frames()
+    if len(frames) > THREADS_MOST:
+        where = collections.Counter(f"{Path(f.f_code.co_filename).name}:{f.f_code.co_name}"
+                                    for f in frames.values())
+        return f"{len(frames)} threads still running: {dict(where.most_common(6))}"
+    return ""
 
 
 @pytest.fixture(autouse=True)
-def _stop_what_tests_left_running(monkeypatch):
+def _nothing_piles_up():
+    """Fails a test once the ones before it left dozens of windows, engines or threads
+    behind: they fill the PC's memory late in a full run, where any test then hits its
+    time limit and takes its worker down."""
+    yield
+    if (what := left_behind()):
+        pytest.fail(f"the tests in this process pile up. {what}", pytrace=False)
+
+
+@pytest.fixture(autouse=True)
+def _stop_what_tests_left_running(request, monkeypatch):
     import weakref
     made = []
     for mod_name, cls_name, stop in _STOP_AFTER_TEST:
@@ -1128,6 +1170,8 @@ def _stop_what_tests_left_running(monkeypatch):
     yield
     for ref, stop in made:
         obj = ref()
+        if obj is not None:
+            _left.append((ref, type(obj).__name__, request.node.nodeid))
         if obj is not None:
             try:
                 getattr(obj, stop)()
@@ -1156,6 +1200,55 @@ def _let_go_of_the_mouse():
     spot.deleteLater()
 
 
+_posted: dict = {}   # each singleShot(0, owner, fn) still to run: its number -> [owner's ref, fn]
+
+
+def _calls_of_a_deleted_owner_let_go():
+    """PySide (6.11) never lets go of the function given to QTimer.singleShot(0, owner,
+    fn) when the owner is deleted before it runs (any other delay is fine). A test's
+    window is closed and deleted without going back to the event loop, so nearly every
+    one had such a call waiting, and the function kept the whole window: 7-9 MB a test,
+    gigabytes in each worker of a full run, until a PC short of memory swapped and any
+    test hit its time limit. Here Qt gets a stand-in, emptied once the owner is gone."""
+    import itertools
+    import weakref
+
+    from PySide6.QtCore import QTimer
+    real, numbers = QTimer.singleShot, itertools.count()
+
+    def single_shot(msec, *args):
+        if msec != 0 or len(args) != 2 or not callable(args[1]):
+            return real(msec, *args)
+        n = next(numbers)
+        _posted[n] = [weakref.ref(args[0]), args[1]]
+
+        def run():
+            if (call := _posted.pop(n, None)) is not None:
+                call[1]()
+        return real(0, args[0], run)
+    QTimer.singleShot = staticmethod(single_shot)
+
+
+_calls_of_a_deleted_owner_let_go()
+
+
+def _let_go_of_posted():
+    from shiboken6 import isValid
+    for n, (ref, _fn) in list(_posted.items()):
+        owner = ref()
+        if owner is None or not isValid(owner):
+            _posted.pop(n, None)
+    # ...and what waits for the event loop on an object of the whole process: a worker
+    # thread's result for a window (busy.emit), dropdowns to fit again (wheelguard)
+    from PySide6.QtCore import QCoreApplication, QEvent
+    busy = sys.modules.get("soundboard.ui.kit.busy")
+    if busy is not None and busy._carrier is not None and isValid(busy._carrier):
+        QCoreApplication.sendPostedEvents(busy._carrier, QEvent.Type.MetaCall.value)
+    wheelguard = sys.modules.get("soundboard.ui.kit.wheelguard")
+    if wheelguard is not None:
+        wheelguard._refit_pending()
+
+
 @pytest.fixture(autouse=True)
 def _free_test_windows():
     """Close and free the windows a test leaves behind. Qt keeps a closed top-level
@@ -1182,6 +1275,7 @@ def _free_test_windows():
             except RuntimeError:   # already gone on the C++ side
                 pass
     app.sendPostedEvents(None, QEvent.DeferredDelete)
+    _let_go_of_posted()
 
 
 @pytest.fixture(autouse=True)

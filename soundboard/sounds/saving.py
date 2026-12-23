@@ -197,6 +197,7 @@ class Saver:
         self._written: collections.deque[tuple[int, bool]] = collections.deque(maxlen=64)
         self._busy = False
         self._thread: threading.Thread | None = None
+        self._ending = False
 
     def save(self, then: Callable[[bool], None] | None = None):
         with self._cond:
@@ -214,6 +215,7 @@ class Saver:
         snap = self.cfg.snapshot()
         with self._cond:
             self._pending, self._pending_n = snap, n
+            self._ending = False
             if self._thread is None or not self._thread.is_alive():
                 self._thread = threading.Thread(target=self._run, name="config-save",
                                                 daemon=True)
@@ -227,6 +229,9 @@ class Saver:
                     # idle for good, never ended: starting a thread waits for it to
                     # run, and a new one per save (after 30 s idle) held the window on
                     # a PC short of memory (freeze reports at save()'s start())
+                    if self._ending:
+                        self._thread = None   # (a later save() starts a new one)
+                        return
                     self._cond.wait()
                 snap, n, self._pending, self._busy = self._pending, self._pending_n, None, True
             try:
@@ -243,6 +248,14 @@ class Saver:
                     self._done(ok)
                 except Exception:  # noqa: BLE001
                     log.exception("after saving settings")
+
+    def stop(self):
+        """The thread ends once everything handed to save() is written (without waiting
+        for it). The app never needs it, its one saver lasts as long as it does: the
+        tests make hundreds."""
+        with self._cond:
+            self._ending = True
+            self._cond.notify_all()
 
     def finished(self) -> list[tuple[Callable[[bool], None], bool]]:
         """The save(then)s whose copy (or a newer one) has been written since, each with
