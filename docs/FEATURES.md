@@ -356,7 +356,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   - **Tabs:** switch the Radio, Apps, Triggers, Voice, Community or Pocket tab off so it
     doesn't load at all.
   - **Storage:** where your sound library is kept, a space limit, the quality sounds are
-    kept in, and *Shrink sounds I already have*.
+    kept in, *Shrink sounds I already have*, and whether the Apps tab's saved clips are
+    kept forever.
   - **Appearance:** 35 themes in four groups, switched live, the season's limited edition first (Halloween in
     October, Fireworks in November, Christmas in December): Classic (Dark, Light,
     true-black Midnight, High Contrast…), Colourful, Wild (Synthwave, Hacker, Amber

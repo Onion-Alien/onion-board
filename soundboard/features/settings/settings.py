@@ -188,20 +188,20 @@ class SettingsDialog(QDialog, Built):
         self.padwatch = PadWatch(self, mw)
         # what most people change first; the rest waits behind Show advanced
         pages = (("audio", _("Audio"), "volume", self.audio._audio),
-                 ("appearance", _("Appearance"), "palette", self.appearance._appearance),
                  ("hotkeys", _("Hotkeys"), "keyboard", self.keys._hotkeys),
-                 ("tabs", _("Tabs"), "sounds", self._tabs),
-                 ("storage", _("Storage"), "archive", self.storage._storage),
+                 ("overlay", _("Overlay"), "gamepad", self.keys._overlay),
+                 ("appearance", _("Appearance"), "palette", self.appearance._appearance),
                  ("general", _("General"), "settings", self.general._general),
+                 ("storage", _("Storage"), "archive", self.storage._storage),
+                 ("tabs", _("Tabs"), "sounds", self._tabs),
                  ("about", _("About"), "star", self.help._about),
                  (self.ADVANCED, _("Show advanced"), "sliders", None),
-                 ("overlay", _("Overlay"), "gamepad", self.keys._overlay),
+                 ("remote", _("Remote"), "cable", self.addons._remote),
+                 ("help", _("Add-ons"), "plus", self.help._help),
+                 ("updates", _("Updates"), "reload", self.connection._updates),
+                 ("data", _("Data && quality"), "wave", self.privacy._data),
                  ("privacy", _("Privacy && security"), "shield", self.privacy._privacy),
                  ("connection", _("Connection"), "radio", self.connection._connection),
-                 ("data", _("Data && quality"), "wave", self.privacy._data),
-                 ("updates", _("Updates"), "reload", self.connection._updates),
-                 ("help", _("Add-ons"), "plus", self.help._help),
-                 ("remote", _("Remote"), "cable", self.addons._remote),
                  ("achievements", _("Achievements"), "trophy", self.achievements._achievements))
         self.categories = QListWidget()
         self.categories.setObjectName("settingscategories")
@@ -866,9 +866,10 @@ class SettingsDialog(QDialog, Built):
               "doesn't load at all, so nothing of it runs in the background. Switch it back on "
               "any time, here or with + More tabs after the tabs. Right-click a tab to hide it."),
             icon="sounds", details=True)
-        from soundboard.ui.rail.tabinfo import TAB_KEYS, TABS
+        from soundboard.ui.rail.tabinfo import TAB_INDEX, TABS, rail_order
         self.tab_boxes: dict[str, QCheckBox] = {}
-        for key, (text, _tip) in zip(TAB_KEYS, TABS):
+        for key in rail_order(self.mw.cfg.sidebar_order):   # as the tabs beside it
+            text = TABS[TAB_INDEX[key]][0]
             if key in self.TAB_HINTS:
                 self.tab_boxes[key] = self._option(
                     cv, text, self.TAB_HINTS[key], self.mw.tabctl.tab_on(key),
@@ -884,14 +885,6 @@ class SettingsDialog(QDialog, Built):
         cv.addWidget(self.tabs_offline_note)
         v.addWidget(card)
         self.privacy._offline_sync()
-        card, cv = self._card(_("Saved clips"), icon="scissors")
-        self.keep_clips = self._option(
-            cv, _("Keep forever"),
-            _("Otherwise, clips are removed after 7 days without previewing, sending, copying, "
-              "renaming or adding them to Sounds."),
-            self.mw.cfg.app_clips_keep_forever,
-            lambda on: self.mw.set_option("app_clips_keep_forever", on))
-        v.addWidget(card)
         v.addStretch(1)
         return w
 

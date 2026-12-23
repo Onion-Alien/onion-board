@@ -32,10 +32,10 @@ class GeneralPage(Page):
                        "Edit sound keep doing that."), self.mw.cfg.press_again_stops,
                      lambda b: self.mw.set_option("press_again_stops", b))
         w.pair(v, card, self._speed_card())
+        v.addWidget(self._background_card())
         v.addWidget(self._app_setup_card())
         if self.mw.cfg.category_programs:   # rules made before the category menu lost it
             v.addWidget(self._programs_card())
-        v.addWidget(self._background_card())
         w.pair(v, self._backup_card(), self._reset_card())
         v.addStretch(1)
         return w

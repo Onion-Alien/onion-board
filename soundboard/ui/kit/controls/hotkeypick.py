@@ -16,7 +16,14 @@ from soundboard.control.hotkeys.winkeys import Hotkeys
 
 # Global hotkey actions: (config attribute, action id, label, what it does).
 # Grouped for the Settings window; the action ids go to HotkeyControl.on_hotkey.
+# in Settings' order: what most people set first
 HOTKEY_GROUPS = [
+    (_("Overlay"), [
+        ("overlay_hotkey", "__overlay__", _("Open the in-game overlay"),
+         _("Sound tiles over your game; pick one with the number keys. See the Overlay tab.")),
+        ("overlay_pad_hotkey", "__overlay__", _("Open the overlay with a gamepad"),
+         _("A button on a controller, so your keyboard hotkey still works too.")),
+    ]),
     (_("Sounds"), [
         ("stop_hotkey", "__stop__", _("Stop everything"),
          _("Stops every sound, the radio and every program, and turns the voices off.")),
@@ -37,13 +44,6 @@ HOTKEY_GROUPS = [
          _("Turns your sounds up by 10% (what others hear and what you hear).")),
         ("vol_down_hotkey", "__voldown__", _("Sounds quieter"),
          _("Turns your sounds down by 10%.")),
-    ]),
-    (_("Categories"), [
-        ("next_cat_hotkey", "__nextcat__", _("Next category"),
-         _("Shows the next category's pads. The random-sound key and the overlay follow it, "
-           "so one key plays a random sound from whichever category you switched to.")),
-        ("prev_cat_hotkey", "__prevcat__", _("Previous category"),
-         _("Shows the category before it.")),
     ]),
     (_("Mic and voice"), [
         ("mic_hotkey", "__mic__", _("Send my mic on / off"),
@@ -71,6 +71,13 @@ HOTKEY_GROUPS = [
            "the computer voice says it. The box goes and you're back where you were. "
            "Not over games in exclusive full screen.")),
     ]),
+    (_("Categories"), [
+        ("next_cat_hotkey", "__nextcat__", _("Next category"),
+         _("Shows the next category's pads. The random-sound key and the overlay follow it, "
+           "so one key plays a random sound from whichever category you switched to.")),
+        ("prev_cat_hotkey", "__prevcat__", _("Previous category"),
+         _("Shows the category before it.")),
+    ]),
     (_("Turn hotkeys off"), [
         ("hotkeys_off_hotkey", "__hotkeys__", _("All hotkeys off / on"),
          _("Turns every other hotkey off, so they type normally (in chat, say), and back "
@@ -84,18 +91,12 @@ HOTKEY_GROUPS = [
            "until you press it. Clear the key to switch it off. Only keep clips of people "
            "who are fine with it: in some places, recording a call needs everyone's OK.")),
     ]),
-    (_("Overlay"), [
-        ("overlay_hotkey", "__overlay__", _("Open the in-game overlay"),
-         _("Sound tiles over your game; pick one with the number keys. See the Overlay tab.")),
-        ("overlay_pad_hotkey", "__overlay__", _("Open the overlay with a gamepad"),
-         _("A button on a controller, so your keyboard hotkey still works too.")),
-    ]),
 ]
 
 
 HOTKEY_ACTIONS = [a for __, group in HOTKEY_GROUPS for a in group]
 # each group's card heading icon, in HOTKEY_GROUPS' order
-HOTKEY_GROUP_ICONS = ("sounds", "tag", "voice", "live_off", "history", "gamepad")
+HOTKEY_GROUP_ICONS = ("gamepad", "sounds", "voice", "tag", "live_off", "history")
 assert len(HOTKEY_GROUP_ICONS) == len(HOTKEY_GROUPS)
 
 

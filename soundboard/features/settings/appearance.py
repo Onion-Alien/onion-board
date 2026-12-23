@@ -67,8 +67,8 @@ class AppearancePage(Page):
             tv.addSpacing(8)
         look, lv = self._card(_("Look"), icon="image")
         lv.setSpacing(6)
-        groups = ((_("Colour"), (self._highlight_card(), self._live_tabs_card())),
-                  (_("Size"), (self._ui_scale_card(),)),
+        groups = ((_("Size"), (self._ui_scale_card(),)),
+                  (_("Colour"), (self._highlight_card(), self._live_tabs_card())),
                   (_("Background"), (self._playing_background_card(),)))
         for i, (name, parts) in enumerate(groups):
             if i:
