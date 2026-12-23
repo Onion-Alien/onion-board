@@ -335,7 +335,7 @@ class PadSelection(QObject):
         for sid in self.picked:
             if sid in self.mw.pads:
                 self.mw.pads[sid].update()
-        self.mw.cfg.save()
+        self.mw._save_now()
 
     def _said(self, what: str):
         """Volume and fades don't show on the pads: say the change happened."""
