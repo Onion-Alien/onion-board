@@ -6393,5 +6393,9 @@
   "Couldn't open {site}": "Не вдалося відкрити {site}",
   "Search {site}, then press Enter": "Пошук на {site}: натисніть Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Пошуки на Freesound на сьогодні закінчилися. Спробуйте завтра або виберіть інший сайт.",
-  "{site} is off": "{site} вимкнено"
+  "{site} is off": "{site} вимкнено",
+  "Miss this turn.": "Пропустити цього разу.",
+  "Play back to back.": "Грати без пауз.",
+  "Play both together.": "Грати обидва звуки разом.",
+  "Play when it ends.": "Грати після завершення."
 }

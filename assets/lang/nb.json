@@ -6275,5 +6275,9 @@
   "Couldn't open {site}": "Fikk ikke åpnet {site}",
   "Search {site}, then press Enter": "Søk på {site}, og trykk Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Dagens Freesound-søk er brukt opp. Prøv igjen i morgen, eller velg et annet nettsted.",
-  "{site} is off": "{site} er av"
+  "{site} is off": "{site} er av",
+  "Miss this turn.": "Hopp over denne runden.",
+  "Play back to back.": "Spill av uten pause.",
+  "Play both together.": "Spill begge samtidig.",
+  "Play when it ends.": "Spill når lyden er ferdig."
 }

@@ -6393,5 +6393,9 @@
   "Couldn't open {site}": "Не удалось открыть {site}",
   "Search {site}, then press Enter": "Поиск на {site}: нажми Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Поиски на Freesound на сегодня закончились. Попробуй завтра или выбери другой сайт.",
-  "{site} is off": "{site} отключён"
+  "{site} is off": "{site} отключён",
+  "Miss this turn.": "Пропустить этот раз.",
+  "Play back to back.": "Играть без пауз.",
+  "Play both together.": "Играть оба звука сразу.",
+  "Play when it ends.": "Играть после окончания."
 }

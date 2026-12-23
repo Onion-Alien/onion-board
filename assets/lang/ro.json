@@ -6393,5 +6393,9 @@
   "Couldn't open {site}": "Nu am putut deschide {site}",
   "Search {site}, then press Enter": "Caută pe {site}, apoi apasă Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Căutările pe Freesound s-au terminat pentru azi. Încearcă din nou mâine sau alege alt site.",
-  "{site} is off": "{site} e oprit"
+  "{site} is off": "{site} e oprit",
+  "Miss this turn.": "Sari peste acest rând.",
+  "Play back to back.": "Redă fără pauze.",
+  "Play both together.": "Redă ambele simultan.",
+  "Play when it ends.": "Redă când se termină."
 }

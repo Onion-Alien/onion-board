@@ -16,7 +16,6 @@ from soundboard.features.autoplay.runner import Runner
 from soundboard.features.autoplay.wording import presets, state
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import UndoBar, bar, capped, hint_label
-from soundboard.ui.kit.widgets import DropdownMenu
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
 
 Align = Qt.AlignmentFlag
@@ -53,10 +52,11 @@ class AutoplayTab(QWidget):
         h.addWidget(self.heading)
         h.addSpacing(6)
         self.new = WrapButton(_("New autoplay"))
-        icons.set_icon(self.new, "plus", size=16)
+        self.new.setObjectName("primary")
+        icons.set_icon(self.new, "plus", "on_accent", size=16)
         self.new.setMinimumHeight(36)
-        self.new.clicked.connect(lambda: self.new_menu().popup(
-            self.new.mapToGlobal(self.new.rect().bottomLeft())))
+        self.new.clicked.connect(lambda: self._picker(not self.choosing))
+        self.choosing = False
         h.addWidget(self.new)
         h.addStretch(1)
         self.count = words("", "pill")
@@ -67,7 +67,6 @@ class AutoplayTab(QWidget):
         self.stop_btn.setMinimumHeight(36)
         self.stop_btn.clicked.connect(self.run.stop_all)
         h.addWidget(self.stop_btn)
-        out.addWidget(self.top)
         self.area = _CardArea()
         self.area.setWidgetResizable(True)
         self.area.setFrameShape(QFrame.Shape.NoFrame)
@@ -79,11 +78,18 @@ class AutoplayTab(QWidget):
         self.empty = self._empty_page()
         pv.addWidget(self.empty, 1)
         self.list = QVBoxLayout()
-        self.list.setSpacing(8)
+        self.list.setSpacing(12)
         pv.addLayout(self.list)
         self.tail = QWidget()
         pv.addWidget(self.tail, 1)
         self.area.setWidget(capped(page))
+        header = QWidget()
+        row = QHBoxLayout(header)
+        row.setContentsMargins(0, 0, 8, 0)
+        row.addWidget(self.top)
+        gutter = self.area.verticalScrollBar().sizeHint().width()
+        self.bar = capped(header, margins=(0, 0, gutter, 0))
+        out.addWidget(self.bar)
         out.addWidget(self.area, 1)
         self.undo = UndoBar()
         self.undo.setParent(self)
@@ -150,19 +156,17 @@ class AutoplayTab(QWidget):
         return page
 
     # ---- the list
-    def new_menu(self) -> DropdownMenu:
-        m = DropdownMenu(self)
-        for key, icon, title, _t in presets():
-            act = m.addAction(title)
-            icons.set_icon(act, icon)
-            act.triggered.connect(lambda checked=False, k=key: self.add_preset(k))
-        m.addSeparator()
-        act = m.addAction(_("Start from scratch"))
-        icons.set_icon(act, "plus")
-        act.triggered.connect(lambda: self.add_preset("scratch"))
-        return m
+    def _picker(self, show):
+        self.choosing = show
+        self.new.setText(_("Cancel") if show else _("New autoplay"))
+        icons.set_icon(self.new, "close" if show else "plus", "on_accent", size=16)
+        self.refresh()
+        if show:
+            self.area.verticalScrollBar().setValue(0)
+            self.tiles[0].setFocus()
 
     def add_preset(self, key: str) -> model.Autoplay:
+        self._picker(False)
         a = model.preset(key)
         a.name = next((title for k, _icon, title, _tip in presets() if k == key),
                       _("New autoplay"))
@@ -223,9 +227,9 @@ class AutoplayTab(QWidget):
 
     def refresh(self):
         none, n = not self.cards, len(self.run.running())
-        self.empty.setVisible(none)
-        self.tail.setVisible(not none)
-        self.top.setVisible(not none)
+        self.empty.setVisible(none or self.choosing)
+        self.tail.setVisible(not none and not self.choosing)
+        self.bar.setVisible(not none)
         self.count.setText(_("Running: {n}", n=n) if n else _("Nothing running"))
         self.stop_btn.setVisible(n > 1)
         for c in self.cards:

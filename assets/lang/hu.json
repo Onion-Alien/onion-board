@@ -6275,5 +6275,9 @@
   "Couldn't open {site}": "Nem sikerült megnyitni: {site}",
   "Search {site}, then press Enter": "Keresés itt: {site}, majd Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "A mai Freesound-keresések elfogytak. Próbáld újra holnap, vagy válassz másik oldalt.",
-  "{site} is off": "{site} ki van kapcsolva"
+  "{site} is off": "{site} ki van kapcsolva",
+  "Miss this turn.": "Ez a kör kimarad.",
+  "Play back to back.": "Lejátszás szünet nélkül.",
+  "Play both together.": "Mindkettő egyszerre szól.",
+  "Play when it ends.": "Lejátszás a hang végén."
 }

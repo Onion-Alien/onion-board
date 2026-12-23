@@ -6157,5 +6157,9 @@
   "Couldn't open {site}": "เปิด {site} ไม่ได้",
   "Search {site}, then press Enter": "ค้นหาใน {site} แล้วกด Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "วันนี้ใช้การค้นหาใน Freesound ครบแล้ว ลองอีกครั้งพรุ่งนี้ หรือเลือกเว็บอื่น",
-  "{site} is off": "{site} ปิดอยู่"
+  "{site} is off": "{site} ปิดอยู่",
+  "Miss this turn.": "ข้ามรอบนี้",
+  "Play back to back.": "เล่นต่อเนื่องโดยไม่พัก",
+  "Play both together.": "เล่นทั้งสองเสียงพร้อมกัน",
+  "Play when it ends.": "เล่นเมื่อเสียงจบ"
 }

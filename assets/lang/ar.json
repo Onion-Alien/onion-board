@@ -6747,5 +6747,9 @@
   "Couldn't open {site}": "تعذّر فتح {site}",
   "Search {site}, then press Enter": "ابحث في {site} ثم اضغط Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "انتهت عمليات البحث في Freesound لهذا اليوم. حاول مرة أخرى غدًا أو اختر موقعًا آخر.",
-  "{site} is off": "{site} متوقف"
+  "{site} is off": "{site} متوقف",
+  "Miss this turn.": "تخطَّ هذا الدور.",
+  "Play back to back.": "شغّل بالتتابع.",
+  "Play both together.": "شغّل الاثنين معًا.",
+  "Play when it ends.": "شغّل بعد انتهائه."
 }

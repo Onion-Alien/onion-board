@@ -6393,5 +6393,9 @@
   "Couldn't open {site}": "{site} se nepodařilo otevřít",
   "Search {site}, then press Enter": "Hledej na {site} a stiskni Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Dnešní hledání na Freesound jsou vyčerpaná. Zkus to zítra, nebo vyber jiný web.",
-  "{site} is off": "{site} je vypnutý"
+  "{site} is off": "{site} je vypnutý",
+  "Miss this turn.": "Tentokrát vynechat.",
+  "Play back to back.": "Přehrávat bez pauzy.",
+  "Play both together.": "Přehrát oba najednou.",
+  "Play when it ends.": "Přehrát po skončení."
 }

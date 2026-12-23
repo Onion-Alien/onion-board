@@ -2,12 +2,15 @@
 and the lines they sit on."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, QTime
+from PySide6.QtCore import QRectF, Qt, QTime
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import QButtonGroup, QGridLayout, QSizePolicy, QVBoxLayout
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QPushButton, QSpinBox, QWidget
 
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.panels.panel import Flow
+from soundboard.ui.kit.panels.panel import Flow, hint_label, icon_label
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panellabels import beta_tag
 from soundboard.ui.kit.appearance.restyled import measured
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -127,3 +130,98 @@ def art(icon: str) -> QLabel:
     pic.setAlignment(Align.AlignCenter)
     icons.set_label_icon(pic, icon, "accent_text", size=22)
     return pic
+
+
+class Option(QPushButton):
+    """A whole clickable card with a wrapping title and optional explanation."""
+
+    def __init__(self, icon, title, detail):
+        super().__init__(title)
+        self.setAccessibleName(title)
+        self.setAccessibleDescription(detail)
+        self.setCheckable(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        policy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+        self.body = body = QVBoxLayout(self)
+        body.setContentsMargins(12, 10, 12, 10)
+        body.setSpacing(4)
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        row.addWidget(icon_label(icon, color="accent_text"))
+        label = words(title, "pointtitle")
+        label.setWordWrap(True)
+        row.addWidget(label, 1)
+        row.addSpacing(14)
+        body.addLayout(row)
+        if detail:
+            self.detail = hint_label(detail)
+            body.addWidget(self.detail)
+            body.addStretch(1)
+        for child in self.findChildren(QLabel):
+            child.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
+    def sizeHint(self):
+        return self.body.sizeHint()
+
+    def minimumSizeHint(self):
+        return self.body.minimumSize()
+
+    def heightForWidth(self, width):
+        return self.body.totalHeightForWidth(width)
+
+    def paintEvent(self, event):
+        t = theme.T
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        on = self.isChecked()
+        rect = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        p.setBrush(QColor(t["card_hi" if self.underMouse() else "panel"]))
+        p.setPen(QPen(QColor(t["border"]), 1))
+        p.drawRoundedRect(rect, 8, 8)
+        if on or self.hasFocus():
+            tint = QColor(t["accent"])
+            tint.setAlpha(36 if on else 0)
+            p.setBrush(tint)
+            p.setPen(QPen(QColor(t["accent_text" if self.hasFocus() else "accent"]), 2))
+            p.drawRoundedRect(rect, 8, 8)
+        if on:
+            p.setBrush(QColor(t["accent_text"]))
+            p.setPen(Qt.PenStyle.NoPen)
+            rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
+            x = 12 if rtl else self.width() - 20
+            p.drawEllipse(x, 15, 8, 8)
+
+
+class Options(QWidget):
+    """Reflow a group of exclusive choices without changing their tab order."""
+
+    def __init__(self, choices, selected, pick):
+        super().__init__()
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 0, 0, 0)
+        self.grid.setSpacing(8)
+        self.group = QButtonGroup(self)
+        self.buttons = {}
+        for key, icon, title, detail in choices:
+            button = Option(icon, title, detail)
+            self.buttons[key] = button
+            self.group.addButton(button)
+            button.setChecked(key == selected)
+            button.clicked.connect(lambda checked, k=key: pick(k))
+        self.columns = 0
+        self.arrange(1)
+
+    def arrange(self, columns):
+        if columns != self.columns:
+            self.columns = columns
+            for i, button in enumerate(self.buttons.values()):
+                self.grid.removeWidget(button)
+                self.grid.addWidget(button, *divmod(i, columns))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        n = len(self.buttons)
+        width = event.size().width()
+        self.arrange(n if width >= n * 142 else (n + 1) // 2 if width >= 320 else 1)

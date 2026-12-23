@@ -6275,5 +6275,9 @@
   "Couldn't open {site}": "Não foi possível abrir o {site}",
   "Search {site}, then press Enter": "Procura no {site} e prime Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "As pesquisas de hoje no Freesound acabaram. Tenta outra vez amanhã ou escolhe outro site.",
-  "{site} is off": "{site} está desligado"
+  "{site} is off": "{site} está desligado",
+  "Miss this turn.": "Saltar esta vez.",
+  "Play back to back.": "Reproduzir sem pausas.",
+  "Play both together.": "Reproduzir ambos em simultâneo.",
+  "Play when it ends.": "Reproduzir quando acabar."
 }

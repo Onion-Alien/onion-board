@@ -6157,5 +6157,9 @@
   "Couldn't open {site}": "无法打开 {site}",
   "Search {site}, then press Enter": "搜索 {site}，然后按 Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "今天的 Freesound 搜索次数已用完。明天再试，或选择其他网站。",
-  "{site} is off": "{site} 已关闭"
+  "{site} is off": "{site} 已关闭",
+  "Miss this turn.": "跳过本次。",
+  "Play back to back.": "连续播放。",
+  "Play both together.": "同时播放两个声音。",
+  "Play when it ends.": "结束后再播放。"
 }

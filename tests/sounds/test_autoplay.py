@@ -304,7 +304,7 @@ def test_hiding_autoplay_stops_and_keeps_settings(board):  # noqa: F811
 
 def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QComboBox, QPushButton
+    from PySide6.QtWidgets import QPushButton
 
     import uicheck
 
@@ -336,14 +336,10 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     QTimer.singleShot(0, choose)
     click("Categories")
     click("More options")
-    # (labels too wide for the three buttons, as in some fonts, make it a drop-down)
-    combo = next((c for c in card.findChildren(QComboBox)
-                  if c.isVisible() and c.findData("order") >= 0), None)
-    if combo is None:
-        click("In order")
-    else:
-        combo.setCurrentIndex(combo.findData("order"))
-        QTest.qWait(40)
+    click("In order")
+    click("Play over it")
+    click("Sound limit")
+    assert card.a.rules == {"busy": "over", "count": 20}
     click("Fewer options")
     assert card.a.order == "order" and card.a.picks == ["Memes"]
     assert card.a.simple and card.error.isHidden()
@@ -364,6 +360,31 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
             break
         QTest.qWait(10)
     assert card.height() >= card.heightForWidth(card.width())
+
+
+def test_saved_choices_and_new_picker(board, qapp):  # noqa: F811
+    from soundboard.features.autoplay.parts import Options
+
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    saved = Autoplay.from_raw({"name": "Mix", "everything": True, "order": "random",
+                               "when": "event", "event": "talk", "rules": {"busy": "over"}})
+    before = saved.to_raw()
+    card = tab.add(saved)
+    qapp.processEvents()
+    groups = card.findChildren(Options)
+    assert [next(k for k, b in g.buttons.items() if b.isChecked()) for g in groups] == [
+        "random", "event", "talk", "over"]
+    tab.new.click()
+    assert tab.empty.isVisible()
+    tab.new.click()
+    assert not tab.empty.isVisible() and saved.to_raw() == before
+    groups[2].buttons["mic"].click()
+    groups[3].buttons["wait"].click()
+    restored = Autoplay.from_raw(saved.to_raw())
+    assert restored.event == "mic" and restored.rules == {"busy": "wait"}
+    assert restored.order == "random" and restored.when == "event"
 
 
 def test_schedule_rebuild_leaves_no_blank_frame(board, qapp):  # noqa: F811

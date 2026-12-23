@@ -6275,5 +6275,9 @@
   "Couldn't open {site}": "Kon {site} niet openen",
   "Search {site}, then press Enter": "Zoek op {site} en druk op Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "De Freesound-zoekopdrachten voor vandaag zijn op. Probeer het morgen opnieuw of kies een andere site.",
-  "{site} is off": "{site} staat uit"
+  "{site} is off": "{site} staat uit",
+  "Miss this turn.": "Sla deze beurt over.",
+  "Play back to back.": "Speel zonder pauze.",
+  "Play both together.": "Speel beide tegelijk af.",
+  "Play when it ends.": "Speel af zodra het geluid stopt."
 }

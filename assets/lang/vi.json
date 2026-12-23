@@ -6157,5 +6157,9 @@
   "Couldn't open {site}": "Không mở được {site}",
   "Search {site}, then press Enter": "Tìm trên {site}, rồi nhấn Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Đã hết lượt tìm trên Freesound hôm nay. Thử lại vào ngày mai hoặc chọn trang khác.",
-  "{site} is off": "{site} đang tắt"
+  "{site} is off": "{site} đang tắt",
+  "Miss this turn.": "Bỏ qua lượt này.",
+  "Play back to back.": "Phát liên tiếp.",
+  "Play both together.": "Phát cả hai cùng lúc.",
+  "Play when it ends.": "Phát khi âm thanh kết thúc."
 }

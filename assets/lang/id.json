@@ -6157,5 +6157,9 @@
   "Couldn't open {site}": "Tidak bisa membuka {site}",
   "Search {site}, then press Enter": "Cari di {site}, lalu tekan Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Jatah pencarian Freesound hari ini sudah habis. Coba lagi besok, atau pilih situs lain.",
-  "{site} is off": "{site} dimatikan"
+  "{site} is off": "{site} dimatikan",
+  "Miss this turn.": "Lewati giliran ini.",
+  "Play back to back.": "Putar tanpa jeda.",
+  "Play both together.": "Putar keduanya bersamaan.",
+  "Play when it ends.": "Putar setelah selesai."
 }

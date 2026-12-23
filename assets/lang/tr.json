@@ -6275,5 +6275,9 @@
   "Couldn't open {site}": "{site} açılamadı",
   "Search {site}, then press Enter": "{site} içinde ara, sonra Enter'a bas",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Bugünkü Freesound aramaları bitti. Yarın tekrar deneyin veya başka bir site seçin.",
-  "{site} is off": "{site} kapalı"
+  "{site} is off": "{site} kapalı",
+  "Miss this turn.": "Bu turu atla.",
+  "Play back to back.": "Ara vermeden çal.",
+  "Play both together.": "İkisini birlikte çal.",
+  "Play when it ends.": "Bitince çal."
 }
