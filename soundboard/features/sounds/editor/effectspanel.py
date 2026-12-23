@@ -364,13 +364,16 @@ class EffectsPanel(QObject):
             _("Your file stays whole: only the part between the handles plays."))
             + " " + line_tip())
 
-    def _new_trim(self, meta: SoundMeta | None, at: int = -1) -> TrimPanel:
+    def _new_trim(self, meta: SoundMeta | None, at: int = -1,
+                  peaks=None) -> TrimPanel:
         """The trim for `meta`'s sound (its waveform is that sound's). Its peaks come
         from a worker: reading them off a paged-out cache froze Edit for seconds."""
         length = original_length(meta) if meta is not None else 0.0
-        trim = TrimPanel([], length)
+        init_peaks = peaks if (peaks is not None and len(peaks) > 0) else []
+        has_peaks = len(init_peaks) > 0
+        trim = TrimPanel(init_peaks, length)
         self._trim_gen += 1
-        if meta is not None and length > 0:
+        if meta is not None and length > 0 and not has_peaks:
             gen = self._trim_gen
 
             def work():
@@ -389,7 +392,7 @@ class EffectsPanel(QObject):
         return trim
 
     def _on_peaks(self, gen: int, peaks):
-        if gen == self._trim_gen:   # still the same sound's trim
+        if gen == self._trim_gen and len(peaks):   # still the same sound's trim
             self.trim.wave.set_peaks(peaks)
 
     def set_sound(self, meta: SoundMeta):
@@ -415,6 +418,20 @@ class EffectsPanel(QObject):
         if self.compact:
             self.set_compact(True)
         self.trim_replaced.emit()
+
+    def reload_file(self, meta: SoundMeta, fx: dict, peaks=None, fine_peaks=None):
+        """Refresh the waveform after a cut was permanently deleted from `meta`'s file,
+        keeping all other unsaved draft settings in place."""
+        old = self.trim
+        self.trim = self._new_trim(meta, self.trim_layout.indexOf(old), peaks=peaks)
+        self.trim_layout.removeWidget(old)
+        old.hide()
+        old.deleteLater()
+        if fine_peaks is not None and len(fine_peaks):
+            self.trim.wave.set_fine(fine_peaks)
+        self.trim.load(soundfx.clean(fx))
+        self.trim_replaced.emit()
+        self.changed.emit()
 
     def set_compact(self, on: bool):
         """Advanced's Effects column: only the effects that are on now (Add effect brings

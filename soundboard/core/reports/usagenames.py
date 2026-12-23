@@ -509,9 +509,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # scoped hotkeys, EQ, ducking, mic gate
             "overlap-sounds", "press-again-stops", "category-auto-switch", "instant-replay",
             "midi-hotkeys", "scoped-hotkeys", "eq-on", "ducking-on", "mic-gate",
-            # Mic card notices: Clownfish Voice Changer on the same mic, Smart App Control
-            # or Windows' Voice Clarity keeping the effect from running
-            "mic-clownfish", "mic-sac-blocked", "mic-voice-clarity",
+            # Mic card notices: Clownfish Voice Changer on the same mic, Smart App Control,
+            # Windows' Voice Clarity or Audio enhancements off keeping the effect from running
+            "mic-clownfish", "mic-sac-blocked", "mic-voice-clarity", "mic-enh-off",
             # Recently deleted: opened, items restored, items deleted for good
             "deleted-opened", "deleted-restored", "deleted-purged",
             # Pop-out video window opened; Community My submissions opened

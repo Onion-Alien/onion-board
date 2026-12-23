@@ -509,7 +509,8 @@ def test_shutdown_stops_hangwatch_before_exitwatch_quitting(qapp, monkeypatch):
 
     monkeypatch.setattr(qapp, "hangwatch", FakeWatch(), raising=False)
     monkeypatch.setattr(exitwatch, "quitting", lambda: order.append("exitwatch.quitting"))
-    stub = SimpleNamespace(_shut_down=False, hide=fake_hide)
+    stub = SimpleNamespace(_shut_down=False, hide=fake_hide,
+                           _remember_window_bounds=lambda save: None)
     with pytest.raises(_StopHere):
         MainWindow.shutdown(stub)
     assert order == ["hangwatch.stop", "exitwatch.quitting", "hide"]

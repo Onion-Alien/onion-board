@@ -1651,6 +1651,32 @@ def test_code_8_where_the_effect_never_ran_leads_with_the_cable(window, monkeypa
         assert "Try again any time" in text
 
 
+def test_code_8_with_enhancements_off_says_so(window, monkeypatch, tmp_path):  # noqa: F811
+    """Exit code 8 with DISABLE_SYSFX set on the mic: tell the user Audio enhancements
+    are off and how to turn them back on, instead of generic restart advice."""
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"dll")
+    monkeypatch.setattr(dm, "bundled_dll", lambda: dll)
+    log_file = tmp_path / "directmic-admin.log"
+    log_file.write_text(f"the effect didn't start\n{dm.UNSTARTED} enh-off\n", "utf-8")
+    monkeypatch.setattr(dm, "admin_logs", lambda: [log_file])
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: dm.EFFECT_NOT_STARTED)
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: False)
+    _virtual_mic(monkeypatch, "USB")
+    err = dm.install_on(GUID)
+    assert err.kind == "code-8"
+    assert str(err) == dm.enhancements_off_text() + " (code 8)"
+    w, told = window, []
+    monkeypatch.setattr(w, "tell", lambda *a, **k: told.append((a, k)))
+    w.micctl._mic_fail_kind = err.kind
+    w._attaching = True
+    w.micctl._mic_attached("A mic", str(err))
+    (_title, text, _tone), said = told[0]
+    assert "Audio enhancements" in text
+    assert "Try again any time" in text
+    assert said["action"][0] == "Use the cable"
+
+
 @pytest.mark.parametrize("enum", ["USB", "ROOT"])
 @pytest.mark.parametrize("code", [dm.EFFECT_NOT_STARTED, dm.MIC_SHUT_UNDONE])
 def test_a_set_up_smart_app_control_blocks_says_so(window, monkeypatch, tmp_path,  # noqa: F811
@@ -2090,6 +2116,74 @@ def test_a_log_a_repair_removed_isnt_a_log_never_written(monkeypatch, tmp_path):
     monkeypatch.setattr(dm.winreg, "OpenKey", Key)
     monkeypatch.setattr(dm.winreg, "QueryValueEx", lambda k, name: (str(dll), 1))
     assert dm._unstarted_how("", ["{aaaa}"]) == "silent"
+
+
+@pytest.mark.parametrize("frames, enh_raw, want", [
+    (0, 0, "never-logged"),
+    (70_281_600, 0, "silent"),           # ring ran before apo.log was deleted
+    (0, b"\x00\x00\x00\x00", "never-logged"),  # zeroed REG_BINARY isn't "off"
+    (0, b"\x01\x00\x00\x00", "enh-off"),
+])
+def test_a_ring_showing_prior_runs_isnt_never_logged(monkeypatch, tmp_path,
+                                                     frames, enh_raw, want):
+    """After a removal deleted apo.log while the ring survived with prior frames,
+    _silent_how used to falsely report 'never-logged'; zeroed binary DISABLE_SYSFX
+    also falsely matched bool(b'\\x00...') as 'enh-off'."""
+    import struct
+
+    from engine.mic import micring
+    ring = tmp_path / "ring2.bin"
+    raw = bytearray(micring.new_ring_bytes())
+    struct.pack_into("<Q", raw, 56, frames)
+    ring.write_bytes(bytes(raw))
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm.micadmin, "ring_path", lambda: ring)
+    monkeypatch.setattr(dm, "_log_seen", False)
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"MZ")
+    values = {rf"SOFTWARE\Classes\CLSID\{dm.CLSID}\InprocServer32".lower(): {"": str(dll)},
+              rf"{dm.CAPTURE_KEY}\{{aaaa}}\FxProperties".lower(): {dm.DISABLE_SYSFX: enh_raw}}
+
+    class Key:
+        def __init__(self, root, path, *a):
+            if values.get(path.lower()) is None:
+                raise FileNotFoundError(path)
+            self.vals = values[path.lower()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            pass
+
+    monkeypatch.setattr(dm.winreg, "OpenKey", Key)
+    monkeypatch.setattr(dm.winreg, "QueryValueEx", lambda k, name: (k.vals[name], 1))
+    assert dm._unstarted_how("", ["{aaaa}"]) == want
+
+
+def test_admin_reinstall_records_log_before_take_off(monkeypatch, tmp_path):
+    """admin_reinstall calls _take_off, which deletes data_dir() (and apo.log) on a
+    1-mic PC. Record _log_seen before taking the effect off so a failed reinstall doesn't
+    report 'never-logged'."""
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"MZ")
+    log_file = tmp_path / dm.APO_LOG
+    log_file.write_text("prior run", encoding="utf-8")
+    monkeypatch.setattr(dm.micadmin, "bundled_dll", lambda: dll)
+    monkeypatch.setattr(dm.micadmin, "registered_dll", lambda: None)
+    monkeypatch.setattr(dm.micadmin, "installed_on", lambda: [])
+    monkeypatch.setattr(dm.micadmin, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm.micadmin, "_log_seen", False)
+
+    def take_off(_guid):
+        log_file.unlink()
+        return 0
+
+    monkeypatch.setattr(dm.micadmin, "_take_off", take_off)
+    monkeypatch.setattr(dm.micadmin, "_try_put_on", lambda *a: 0)
+    monkeypatch.setattr(dm.micadmin, "_audio_off", lambda work, also=(): work())
+    assert dm.micadmin.admin_reinstall(GUID) == 0
+    assert dm.micadmin._log_seen is True
 
 
 def test_what_the_effect_showed_is_read_from_the_log(tmp_path, monkeypatch):
@@ -6117,6 +6211,32 @@ def test_voice_clarity_switched_on_later_is_named_on_the_card(window, monkeypatc
     assert "Voice Clarity" in w.mic_reason.text()
     assert not w.btn_install.isHidden() and w.btn_install.text() == "Repair (one click)"
     dead[0] = False   # it runs: nothing to say, whatever that setting reads
+    monkeypatch.setattr(type(w.engine), "effect_alive", lambda self: True)
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Your sounds go into your mic" and w.btn_install.isHidden()
+
+
+def test_enh_off_switched_on_later_is_named_on_the_card(window, monkeypatch):  # noqa: F811
+    """Audio enhancements switched off on the mic after set-up: the card names it and
+    keeps Repair (one click), which clears DISABLE_SYSFX."""
+    w = window
+    _routes(w, monkeypatch, "ready")
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(w.engine, "main_stream", object())
+    dead, there = [True], [False]
+    monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: dead[0])
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: False)
+    monkeypatch.setattr(dm, "clarity_blocks", lambda name: False)
+    monkeypatch.setattr(dm, "enh_off_blocks", lambda name: there[0])
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Not running"
+    there[0] = True
+    assert w.micctl._direct_health() != w._direct_shown
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Audio enhancements are off"
+    assert "Audio enhancements" in w.mic_reason.text()
+    assert not w.btn_install.isHidden() and w.btn_install.text() == "Repair (one click)"
+    dead[0] = False
     monkeypatch.setattr(type(w.engine), "effect_alive", lambda self: True)
     w.statusctl._update_flow()
     assert w.mic_line.text() == "Your sounds go into your mic" and w.btn_install.isHidden()

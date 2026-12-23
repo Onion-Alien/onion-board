@@ -6,7 +6,8 @@ import sys
 from typing import Any
 
 import numpy as np
-from PySide6.QtCore import QEvent, QObject, QSignalBlocker, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QRect, QSignalBlocker, Qt, QTimer, Signal
+from PySide6.QtGui import QGuiApplication, QScreen
 from PySide6.QtWidgets import (QApplication, QMainWindow, QPushButton,
                                QSystemTrayIcon)
 from PySide6.QtWidgets import QMenu  # noqa: F401  (tests swap menus in here)
@@ -144,6 +145,10 @@ class Bridge(QObject):
 START_W, START_H = 1180, 720   # the window's first size, on a screen with room for it
 FRAME_ROOM = 48   # the title bar and borders, which the size doesn't count
 FRAME_SIDES = 16  # the left and right borders
+MIN_VISIBLE_W = 120   # px of a restored window that must sit on a connected screen
+MIN_VISIBLE_H = 80
+GRAB_BAND_H = 40      # px along the top of the client area (keeps dragging reachable)
+GRAB_MIN_H = 20
 
 
 def start_size(screen) -> tuple[int, int]:
@@ -156,6 +161,91 @@ def start_size(screen) -> tuple[int, int]:
     room = screen.availableGeometry()
     return (max(1, min(START_W, room.width() - FRAME_SIDES)),
             max(1, min(START_H, room.height() - FRAME_ROOM)))
+
+
+def _clamp_window_to_room(rect: QRect, room: QRect, min_size, title_h: int) -> QRect:
+    """Fit `rect` (client coords) inside `room` (availableGeometry), keeping its size when
+    it fits and keeping the title bar (`title_h` above `rect.top()`) on screen."""
+    max_w = max(min_size.width(), room.width())
+    max_h = max(min_size.height(), room.height() - title_h)
+    w = min(max(rect.width(), min_size.width()), max_w)
+    h = min(max(rect.height(), min_size.height()), max_h)
+    top_min = room.top() + title_h
+    x = min(max(rect.left(), room.left()), room.right() + 1 - w)
+    y = min(max(rect.top(), top_min), room.bottom() + 1 - h)
+    return QRect(x, y, w, h)
+
+
+def _center_on_room(rect: QRect, room: QRect, min_size, title_h: int) -> QRect:
+    """Keep `rect`'s size if it fits `room` (minus frame room), centered on `room`."""
+    max_w = max(min_size.width(), room.width() - FRAME_SIDES)
+    max_h = max(min_size.height(), room.height() - max(FRAME_ROOM, title_h))
+    w = min(max(rect.width(), min_size.width()), max_w)
+    h = min(max(rect.height(), min_size.height()), max_h)
+    x = room.left() + (room.width() - w) // 2
+    y = room.top() + max(title_h, (room.height() - h) // 2)
+    if y + h > room.bottom() + 1:
+        y = max(room.top() + title_h, room.bottom() + 1 - h)
+    return QRect(x, y, w, h)
+
+
+def place_window_rect(bounds, screens, primary, *, maximized: bool = False,
+                      min_size=responsive.MIN_SIZE,
+                      title_h: int = 0) -> tuple[QRect, Any] | None:
+    """Turn saved `window_bounds` (as config.clean_window_bounds leaves them) into
+    `(client_rect, target_screen)`, or None to use start_size(). Handles horizontal +
+    vertical dual monitors, negative coords, and disconnected or resized monitors while
+    leaving a window that already fits untouched."""
+    if not bounds:
+        return None
+    x, y, w, h = bounds["x"], bounds["y"], bounds["w"], bounds["h"]
+    if w < min_size.width() or h < min_size.height():
+        return None
+    title_h = bounds.get("top", title_h)
+    rooms = []
+    for s in screens or ():
+        if s is None:
+            continue
+        r = s.availableGeometry()
+        if not r.isEmpty():
+            rooms.append((s, r))
+    if not rooms:
+        return None
+    rect = QRect(x, y, w, h)
+    need_w = min(w, MIN_VISIBLE_W)
+    need_h = min(h, MIN_VISIBLE_H)
+    fallback = (primary if primary is not None and not primary.availableGeometry().isEmpty()
+                else rooms[0][0])
+    best_s, best_room, best_area = None, None, 0
+    for s, r in rooms:
+        inter = r.intersected(rect)
+        area = max(0, inter.width()) * max(0, inter.height())
+        if area > best_area:
+            best_s, best_room, best_area = s, r, area
+    # A maximized window moved to another monitor (e.g. Win+Shift+Arrow): reopen maximized
+    # on that monitor even if normalGeometry() still sits mostly on the previous one.
+    max_name = bounds.get("screen", "") if maximized else ""
+    if max_name:
+        max_entry = next(((s, r) for s, r in rooms if s.name() == max_name), None)
+        if max_entry is not None:
+            max_s, max_room = max_entry
+            if best_s is not max_s:
+                return _center_on_room(rect, max_room, min_size, title_h), max_s
+    if best_s is None or best_room is None:
+        return _center_on_room(rect, fallback.availableGeometry(), min_size, title_h), fallback
+    inter = best_room.intersected(rect)
+    if inter.width() < need_w or inter.height() < need_h:
+        return _center_on_room(rect, fallback.availableGeometry(), min_size, title_h), fallback
+    top_band = QRect(rect.left(), rect.top(), w, min(h, GRAB_BAND_H))
+    grab_ok = any(
+        (ti := r.intersected(top_band)).width() >= need_w
+        and ti.height() >= min(top_band.height(), GRAB_MIN_H)
+        and rect.top() - title_h >= r.top()
+        for _s, r in rooms
+    )
+    if not grab_ok or w > best_room.width() or h > best_room.height() - title_h:
+        return _clamp_window_to_room(rect, best_room, min_size, title_h), best_s
+    return rect, best_s
 
 
 class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
@@ -324,6 +414,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         Pad.single_click = self.cfg.single_click
         Pad.drag_to_reorder = self.cfg.pad_sort == "custom"
         self._quitting = False            # a real quit (not "close to the tray")
+        self._window_bounds_ready = False # start saving bounds once the window has shown
         self._tray_told = False           # the "still running in the tray" note was shown
         self._close_ask = None            # the first ✕'s question, while it's open
         self.tray: QSystemTrayIcon | None = None
@@ -438,9 +529,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             self._default_timer.start(DEFAULT_POLL_MS)
         self.fitctl._init_fit()
         self.resourcectl.schedule()
-        self.resize(*start_size(QApplication.primaryScreen()))
-        if self.cfg.window_maximized:   # shows maximised, as it was when it closed
-            self.setWindowState(Qt.WindowState.WindowMaximized)
+        self._restore_window_bounds()
         self._init_tray()
         if autostart.available():
             autostart.refresh(self.cfg.autostart_hidden)   # the app may have moved
@@ -718,8 +807,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                            "subcategory", "subcategories",
                            "app_view", "app_card_width", "app_clip_group", "app_clip_height",
                            "app_clips_expanded", "apps_paths", "apps_hidden", "apps_categories",
-                           "sidebar_open", "sidebar_order", "window_maximized", "screen",
-                           "store_seen")
+                           "sidebar_open", "sidebar_order", "window_maximized", "window_bounds",
+                           "screen", "store_seen")
 
     CUES = {"start": (660, 990), "stop": (990, 660), "saved": (880, 880, 1320), "fail": (330, 247)}
 
@@ -815,6 +904,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         shellicon.cloak_until_drawn(self)   # back from the tray: never a white window first
         winwatch.watch(self).attach()   # Space and the drop veil, on the QWindow as it is now
         super().showEvent(ev)
+        self._window_bounds_ready = True
         if not getattr(self, "_start_focus_set", False):
             # (again here: start-up can still switch the tab after __init__, to Setup)
             self._start_focus_set = True
@@ -857,7 +947,83 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if ev.type() == QEvent.Type.WindowStateChange:
             self.tickctl._set_tick_rate()
             if self.isVisible() and not self.isMinimized():   # (minimised keeps what it was)
+                was_max = self.cfg.window_maximized
                 self.cfg.window_maximized = self.isMaximized()
+                self._remember_window_bounds(changed=self.cfg.window_maximized != was_max)
+
+    def _window_frame_top(self) -> int:
+        """Height of the title bar above the client area, in logical px."""
+        return max(0, self.geometry().top() - self.frameGeometry().top())
+
+    def _restore_window_bounds(self) -> None:
+        """Restore the saved normal size/position (or maximized state on its monitor)."""
+        primary = QApplication.primaryScreen()
+        target = place_window_rect(self.cfg.window_bounds, QGuiApplication.screens(), primary,
+                                   maximized=self.cfg.window_maximized)
+        if target is not None:
+            rect, screen = target
+            if isinstance(screen, QScreen) and screen is not primary:
+                handle = self.windowHandle()
+                if handle is None:
+                    self.create()
+                    handle = self.windowHandle()
+                if handle is not None:
+                    try:
+                        handle.setScreen(screen)
+                    except Exception:  # noqa: BLE001 - fall back to setGeometry alone
+                        log.debug("couldn't move window handle to saved screen", exc_info=True)
+            self.setGeometry(rect)
+        else:
+            self.resize(*start_size(primary))
+        if self.cfg.window_maximized:   # shows maximised, as it was when it closed
+            self.setWindowState(Qt.WindowState.WindowMaximized)
+
+    def _remember_window_bounds(self, *, save: bool | None = False, changed: bool = False) -> None:
+        """Save the window's normal client bounds (and screen while maximized)."""
+        if (not getattr(self, "_window_bounds_ready", False)
+                or getattr(self, "_shut_down", False)
+                or not self.isVisible()
+                or self.isMinimized()
+                or self.isFullScreen()):
+            return
+        old = self.cfg.window_bounds if isinstance(self.cfg.window_bounds, dict) else {}
+        min_w, min_h = responsive.MIN_SIZE.width(), responsive.MIN_SIZE.height()
+        if self.isMaximized():
+            g = self.normalGeometry()
+            if g.isValid() and g.width() >= min_w and g.height() >= min_h:
+                new: dict[str, int | str] = {
+                    "x": int(g.x()), "y": int(g.y()),
+                    "w": int(g.width()), "h": int(g.height()),
+                }
+                old_top = old.get("top")
+                top = (old_top if isinstance(old_top, int) and not isinstance(old_top, bool)
+                       and old_top > 0 else self._window_frame_top())
+                if top > 0:
+                    new["top"] = int(top)
+            elif old:
+                new = {k: v for k, v in old.items() if k != "screen"}
+            else:
+                return
+            screen = fit.screen_of(self)
+            if screen is not None and screen.name():
+                new["screen"] = screen.name()
+        else:
+            g = self.geometry()
+            if not g.isValid() or g.width() < min_w or g.height() < min_h:
+                return
+            new = {"x": int(g.x()), "y": int(g.y()), "w": int(g.width()), "h": int(g.height())}
+            top = self._window_frame_top()
+            if top > 0:
+                new["top"] = int(top)
+        if new != old:
+            self.cfg.window_bounds = new
+            changed = True
+        if changed and save is not None:
+            self._save_later() if save else self._save_quietly()
+
+    def moveEvent(self, ev):
+        super().moveEvent(ev)
+        self._remember_window_bounds()
 
     # ------------------------------------------------------------------ small windows
     def _show_pill(self):
@@ -877,6 +1043,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             # right away, before the frame is painted: a queued refit let each frame
             # paint twice, before and after, which made parts of the window flash
             self.fitctl._refit()
+        self._remember_window_bounds()
 
     # Files dropped anywhere else on the window (the toolbar, another tab, the edge of
     # the pad area) are added just like ones dropped on the pads.
@@ -910,6 +1077,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if self.tray is not None and self.tray.isVisible() and self.cfg.tray \
                 and not self._quitting:
             ev.ignore()   # keep running in the tray: hotkeys, overlay and sounds go on
+            self._remember_window_bounds(save=True)
             self.hide()
             if not self._tray_told:
                 self._tray_told = True
@@ -951,6 +1119,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         from soundboard.online.network import tor
         if self._shut_down:
             return
+        self._remember_window_bounds(save=None)
         self._shut_down = True
         # the steps below block the window by design (some wait a little each, and
         # exitwatch.quitting writes to disk): stop hangwatch first so a slow quit
