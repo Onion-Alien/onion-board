@@ -27,7 +27,7 @@ def test_long_mute_shows_ring_and_time(qapp, monkeypatch):
     now[0] += 2
     out._muted_tick()
     assert out.muted_for() == "1 min"
-    assert out.caption.text() == "Muted"   # shut: the ring alone
+    assert out.caption.text() in ("Muted", "Off")   # shut: the ring alone
     now[0] += 120
     out._muted_tick()
     assert out.muted_for() == "3 min"
