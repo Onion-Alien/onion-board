@@ -203,8 +203,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Nada foi gravado: nada tocou enquanto gravava.",
   "Notice": "Aviso",
   "Now playing": "Tocando agora",
-  "Number row 1–9  (Q / E flip pages, R category)": "Fileira de números 1–9  (Q / E viram páginas, R categoria)",
-  "Numpad  (− / + flip pages, * category)": "Teclado numérico  (− / + viram páginas, * categoria)",
   "Off: slower is also deeper and faster is higher, like a tape": "Desligado: mais lento também é mais grave e mais rápido é mais agudo, como uma fita",
   "On": "Ligado",
   "One click needed: repair your mic": "Falta um clique: consertar seu microfone",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "A gente lê tudo. Quer conversar sobre isso ou ver o que vem por aí? Venha dar um oi no nosso Discord.",
   "What happened? What were you doing just before?": "O que aconteceu? O que você estava fazendo logo antes?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "O número do seu relato é {ref}. Diga ele no nosso Discord se quiser conversar.\n\nTem conta no GitHub? Você também pode abrir uma issue pública para acompanhar a correção. Ela leva suas palavras, nunca o registro.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Não cobertos por estes: links que você abre no seu próprio navegador (Apoiar, Discord, GitHub, páginas de versão) e os downloads do próprio instalador."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Não cobertos por estes: links que você abre no seu próprio navegador (Apoiar, Discord, GitHub, páginas de versão) e os downloads do próprio instalador.",
+  "Q / E flip pages, R category": "Q / E viram páginas, R categoria",
+  "− / + flip pages, * category": "− / + viram páginas, * categoria"
 }

@@ -572,8 +572,6 @@
   "Now: your own colour, in every theme.": "Agora: a tua própria cor, em todos os temas.",
   "Now: {connection}.": "Agora: {connection}.",
   "Now: {theme}'s own colour.": "Agora: a cor própria de {theme}.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Fila de números 1–9  (Q / E mudam de página, R categoria)",
-  "Numpad  (− / + flip pages, * category)": "Teclado numérico  (− / + mudam de página, * categoria)",
   "OK": "OK",
   "Off": "Desligado",
   "Off.": "Desligado.",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Lemos tudo. Queres falar sobre isso ou ver o que aí vem? Vem dizer olá no nosso Discord.",
   "What happened? What were you doing just before?": "O que aconteceu? O que estavas a fazer mesmo antes?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "O número do teu relato é {ref}. Di-lo no nosso Discord se quiseres falar sobre isso.\n\nTens conta no GitHub? Também podes abrir uma issue pública para acompanhar a correção. Leva as tuas palavras, nunca o registo.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Não abrangido por isto: ligações que abres no teu próprio browser (Apoio, Discord, GitHub, páginas de versões) e as transferências do próprio instalador."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Não abrangido por isto: ligações que abres no teu próprio browser (Apoio, Discord, GitHub, páginas de versões) e as transferências do próprio instalador.",
+  "Q / E flip pages, R category": "Q / E mudam de página, R categoria",
+  "− / + flip pages, * category": "− / + mudam de página, * categoria"
 }

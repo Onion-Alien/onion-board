@@ -57,6 +57,7 @@ from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     FLASH_S,
     HOLD_POLL_MS,
     KEY_CHOICES,
+    KEY_EXTRAS,
     key_label,
     KEYSETS,
     Look,

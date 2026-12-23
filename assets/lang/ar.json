@@ -242,8 +242,6 @@
   "Nothing was recorded: nothing played while it recorded.": "لم يُسجَّل شيء: لم يُشغَّل أي شيء أثناء التسجيل.",
   "Notice": "تنبيه",
   "Now playing": "قيد التشغيل",
-  "Number row 1–9  (Q / E flip pages, R category)": "صف الأرقام 1–9  (Q / E لتقليب الصفحات، R للفئة)",
-  "Numpad  (− / + flip pages, * category)": "لوحة الأرقام  (− / + لتقليب الصفحات، * للفئة)",
   "Off: slower is also deeper and faster is higher, like a tape": "متوقف: الأبطأ أعمق والأسرع أحدّ، مثل الشريط",
   "On": "مفعّل",
   "One click needed: repair your mic": "نقرة واحدة مطلوبة: أصلح الميكروفون",
@@ -6872,5 +6870,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "نقرأ كل رسالة. تريد التحدث عنها أو معرفة ما هو قادم؟ تعال وألقِ التحية على Discord.",
   "What happened? What were you doing just before?": "ماذا حدث؟ وماذا كنت تفعل قبلها مباشرة؟",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "رقم بلاغك هو {ref}. اذكره على Discord إن أردت التحدث عنه.\n\nلديك حساب على GitHub؟ يمكنك أيضًا فتح مشكلة عامة لمتابعة الإصلاح. تتضمن كلماتك فقط، وليس السجل أبدًا.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "لا تشمل هذه: الروابط التي تفتحها في متصفحك (الدعم، Discord, GitHub، صفحات الإصدارات) وتنزيلات المثبّت نفسه."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "لا تشمل هذه: الروابط التي تفتحها في متصفحك (الدعم، Discord, GitHub، صفحات الإصدارات) وتنزيلات المثبّت نفسه.",
+  "Q / E flip pages, R category": "Q / E لتقليب الصفحات، R للفئة",
+  "− / + flip pages, * category": "− / + لتقليب الصفحات، * للفئة"
 }

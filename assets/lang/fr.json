@@ -203,8 +203,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Rien n'a été enregistré : rien n'a joué pendant l'enregistrement.",
   "Notice": "Info",
   "Now playing": "En cours",
-  "Number row 1–9  (Q / E flip pages, R category)": "Rangée de chiffres 1–9  (Q / E changent de page, R de catégorie)",
-  "Numpad  (− / + flip pages, * category)": "Pavé numérique  (− / + changent de page, * de catégorie)",
   "Off: slower is also deeper and faster is higher, like a tape": "Décoché : plus lent = plus grave et plus rapide = plus aigu, comme une cassette",
   "On": "Actif",
   "One click needed: repair your mic": "Un clic nécessaire : répare ton micro",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "On lit tout. Envie d'en parler ou de voir ce qui arrive ? Viens dire bonjour sur notre Discord.",
   "What happened? What were you doing just before?": "Que s'est-il passé ? Que faisais-tu juste avant ?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Ton numéro de signalement est {ref}. Donne-le sur notre Discord si tu veux en parler.\n\nTu as un compte GitHub ? Tu peux aussi ouvrir un ticket public pour suivre la correction. Il contient tes mots, jamais le journal.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Pas couvert par ceci : les liens que tu ouvres dans ton propre navigateur (Soutenir, Discord, GitHub, pages des versions) et les téléchargements propres à l'installateur."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Pas couvert par ceci : les liens que tu ouvres dans ton propre navigateur (Soutenir, Discord, GitHub, pages des versions) et les téléchargements propres à l'installateur.",
+  "Q / E flip pages, R category": "Q / E changent de page, R de catégorie",
+  "− / + flip pages, * category": "− / + changent de page, * de catégorie"
 }

@@ -203,8 +203,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Hiçbir şey kaydedilmedi: kayıt sırasında hiçbir şey çalmadı.",
   "Notice": "Bildirim",
   "Now playing": "Şimdi çalıyor",
-  "Number row 1–9  (Q / E flip pages, R category)": "Sayı satırı 1–9  (Q / E sayfa çevirir, R kategori)",
-  "Numpad  (− / + flip pages, * category)": "Numpad  (− / + sayfa çevirir, * kategori)",
   "Off: slower is also deeper and faster is higher, like a tape": "Kapalı: yavaş olan aynı zamanda daha kalın, hızlı olan daha ince olur, kaset gibi",
   "On": "Açık",
   "One click needed: repair your mic": "Tek tık gerekli: mikrofonunuzu onarın",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Hepsini okuyoruz. Konuşmak ya da sırada ne olduğunu görmek ister misiniz? Discord'umuza gelip bir selam verin.",
   "What happened? What were you doing just before?": "Ne oldu? Hemen öncesinde ne yapıyordunuz?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Bildirim numaranız {ref}. Konuşmak isterseniz Discord'umuzda bu numarayı söyleyin.\n\nGitHub hesabınız var mı? Düzeltmeyi takip etmek için herkese açık bir issue da açabilirsiniz. İçinde sizin yazdıklarınız olur, günlük asla olmaz.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Bunların kapsamında olmayanlar: kendi tarayıcınızda açtığınız bağlantılar (Destek, Discord, GitHub, sürüm sayfaları) ve kurulum programının kendi indirmeleri."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Bunların kapsamında olmayanlar: kendi tarayıcınızda açtığınız bağlantılar (Destek, Discord, GitHub, sürüm sayfaları) ve kurulum programının kendi indirmeleri.",
+  "Q / E flip pages, R category": "Q / E sayfa çevirir, R kategori",
+  "− / + flip pages, * category": "− / + sayfa çevirir, * kategori"
 }

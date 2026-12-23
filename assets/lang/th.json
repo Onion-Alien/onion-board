@@ -212,8 +212,6 @@
   "Nothing was recorded: nothing played while it recorded.": "ไม่ได้อัดอะไรเลย: ไม่มีอะไรเล่นระหว่างอัด",
   "Notice": "แจ้งเตือน",
   "Now playing": "กำลังเล่น",
-  "Number row 1–9  (Q / E flip pages, R category)": "แถวตัวเลข 1–9  (Q / E พลิกหน้า, R หมวดหมู่)",
-  "Numpad  (− / + flip pages, * category)": "แป้นตัวเลข  (− / + พลิกหน้า, * หมวดหมู่)",
   "Off: slower is also deeper and faster is higher, like a tape": "ปิด: ช้าลงเสียงก็ทุ้มลง เร็วขึ้นเสียงก็แหลมขึ้น เหมือนเทป",
   "On": "เปิด",
   "One click needed: repair your mic": "ต้องคลิกหนึ่งครั้ง: ซ่อมไมค์ของคุณ",
@@ -6282,5 +6280,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "เราอ่านทุกข้อความ อยากคุยต่อหรือดูว่ามีอะไรกำลังมา? แวะมาทักทายใน Discord ของเรา",
   "What happened? What were you doing just before?": "เกิดอะไรขึ้น? ก่อนหน้านั้นคุณกำลังทำอะไรอยู่?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "หมายเลขรายงานของคุณคือ {ref} บอกหมายเลขนี้ใน Discord ของเราถ้าอยากคุยต่อ\n\nมีบัญชี GitHub ไหม? คุณเปิด issue สาธารณะเพื่อติดตามการแก้ไขได้ด้วย ในนั้นจะมีแค่ข้อความของคุณ ไม่มีล็อก",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "สิ่งที่ไม่ครอบคลุม: ลิงก์ที่คุณเปิดในเบราว์เซอร์ของคุณเอง (สนับสนุน, Discord, GitHub, หน้ารุ่นที่ออก) และการดาวน์โหลดของตัวติดตั้งเอง"
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "สิ่งที่ไม่ครอบคลุม: ลิงก์ที่คุณเปิดในเบราว์เซอร์ของคุณเอง (สนับสนุน, Discord, GitHub, หน้ารุ่นที่ออก) และการดาวน์โหลดของตัวติดตั้งเอง",
+  "Q / E flip pages, R category": "Q / E พลิกหน้า, R หมวดหมู่",
+  "− / + flip pages, * category": "− / + พลิกหน้า, * หมวดหมู่"
 }

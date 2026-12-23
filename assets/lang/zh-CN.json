@@ -212,8 +212,6 @@
   "Nothing was recorded: nothing played while it recorded.": "什么都没录到：录制时没有播放任何声音。",
   "Notice": "提示",
   "Now playing": "正在播放",
-  "Number row 1–9  (Q / E flip pages, R category)": "数字行 1–9  （Q / E 翻页，R 切换分类）",
-  "Numpad  (− / + flip pages, * category)": "小键盘  （− / + 翻页，* 切换分类）",
   "Off: slower is also deeper and faster is higher, like a tape": "关闭：变慢声音也变低，变快声音也变高，就像磁带",
   "On": "开",
   "One click needed: repair your mic": "需要点一下：修复你的麦克风",
@@ -6282,5 +6280,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "每一条我们都会看。想聊聊，或者看看接下来有什么？来我们的 Discord 打个招呼吧。",
   "What happened? What were you doing just before?": "发生了什么？之前你正在做什么？",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "你的报告编号是 {ref}。想聊的话，在我们的 Discord 里报上它。\n\n有 GitHub 账号？你也可以提一个公开的 issue 来关注修复进度。里面只有你写的话，绝不会有日志。",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "这些不包括：你在自己浏览器里打开的链接（支持、Discord, GitHub、版本页面），以及安装程序自己的下载。"
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "这些不包括：你在自己浏览器里打开的链接（支持、Discord, GitHub、版本页面），以及安装程序自己的下载。",
+  "Q / E flip pages, R category": "Q / E 翻页，R 切换分类",
+  "− / + flip pages, * category": "− / + 翻页，* 切换分类"
 }

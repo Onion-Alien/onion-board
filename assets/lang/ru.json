@@ -192,8 +192,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Ничего не записано: пока шла запись, ничего не играло.",
   "Notice": "Внимание",
   "Now playing": "Сейчас играет",
-  "Number row 1–9  (Q / E flip pages, R category)": "Цифры 1–9  (Q / E листают страницы, R меняет категорию)",
-  "Numpad  (− / + flip pages, * category)": "Цифровой блок  (− / + листают страницы, * меняет категорию)",
   "Off: slower is also deeper and faster is higher, like a tape": "Выкл.: медленнее значит ниже, быстрее значит выше, как на кассете",
   "On": "Вкл.",
   "One of them": "Один из них",
@@ -6518,5 +6516,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Мы читаем всё. Хочешь обсудить или узнать, что будет дальше? Заходи поздороваться в наш Discord.",
   "What happened? What were you doing just before?": "Что случилось? Что ты делал прямо перед этим?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Номер твоего отчёта: {ref}. Назови его в нашем Discord, если захочешь обсудить.\n\nЕсть аккаунт на GitHub? Можно ещё открыть публичный issue и следить за исправлением. Туда попадут только твои слова, а журнал никогда.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Этим не охвачены: ссылки, которые ты открываешь в своём браузере (Поддержка, Discord, GitHub, страницы версий), и загрузки самого установщика."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Этим не охвачены: ссылки, которые ты открываешь в своём браузере (Поддержка, Discord, GitHub, страницы версий), и загрузки самого установщика.",
+  "Q / E flip pages, R category": "Q / E листают страницы, R меняет категорию",
+  "− / + flip pages, * category": "− / + листают страницы, * меняет категорию"
 }
