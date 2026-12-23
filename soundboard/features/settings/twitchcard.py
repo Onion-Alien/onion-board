@@ -366,6 +366,7 @@ class TwitchCard(QObject):
     def _disconnect(self):
         name = self.mw.cfg.twitch_login
         self.link.disconnect()
+        usage.used("twitch-disconnected")
         if qt_valid(self.page.dlg):
             busy.toast(self.page.dlg, html.escape(_("Disconnected from Twitch ({name}).",
                                                     name=name)), "ok")

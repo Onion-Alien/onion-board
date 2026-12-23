@@ -506,7 +506,32 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     (`used/textures-off`); Lite mode on and *Use less CPU* picked on or off by hand
     (`used/lite-mode`, `light-voice-on`, `light-voice-off`); Twitch connected
     (`used/twitch-connected`: never the account); the achievement pop-ups and their
-    chime on (`used/achievement-popups`, `achievement-chime`).
+    chime on (`used/achievement-popups`, `achievement-chime`);
+  - the in-game overlay: its editor opened and its layout changed, a view or preset
+    added, copied or deleted, a category put in a preset, opened with a gamepad, which of
+    its added buttons were pressed (`used/overlay-editor-opened`, `overlay-laid-out`,
+    `overlay-view-added`, `overlay-preset-added`, `overlay-gamepad`,
+    `overlay-do-random`…), and whether you have presets, more views, your own layout, hold
+    to show or a hotkey on a gamepad (`used/overlay-has-presets`, `overlay-has-views`,
+    `overlay-has-layout`, `overlay-hold`, `gamepad-hotkeys`): never their names, sounds or
+    keys;
+  - Edit sound's cuts, lock, *History* and splice names (`used/edit-cut-out`,
+    `edit-cut-back`, `edit-cut-deleted`, `edit-cut-delete-failed`, `edit-locked`,
+    `edit-unlocked`, `edit-history-opened`, `edit-history-restored`,
+    `edit-splice-named`: never the name), sounds combined (`used/combine-sounds`,
+    `combine-failed`), an autoplay's own picture (`used/autoplay-picture`,
+    `autoplay-picture-failed`);
+  - another site picked in Community and what didn't load (`used/store-site-freesound`…,
+    `store-site-failed-freesound`…, `store-list-failed`, `store-get-failed`: never what
+    you searched), the Twitch card's rules saved, removed or tested, its chat rules saved
+    and *Disconnect* (`used/twitch-rule-saved`, `twitch-rule-removed`,
+    `twitch-rule-tested`, `twitch-chat-rules-saved`, `twitch-disconnected`: never what
+    they say), the Stream Deck plugin's button (`used/remote-get-stream-deck`), the size
+    picked under *App size* (`used/window-size-mini`…), a key set from the Sounds tab's
+    hotkeys button and Clean mic's hotkey pressed (`used/hotkey-quick-set`,
+    `clean-mic-hotkey`: never which key), the setup guide's *Join the Discord*
+    (`used/setup-discord-join`), and feedback or a report that couldn't be sent
+    (`used/message-send-failed`; one that was sent is never counted here).
 - **Your Twitch channel's name, only if you ask:** once you're connected, the Twitch card
   (Settings → Remote) has a box, *Let the Onion Board developer see this channel's name*,
   off until you tick it. While it's ticked and you're connected, the daily count adds

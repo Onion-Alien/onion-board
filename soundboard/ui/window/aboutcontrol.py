@@ -6,11 +6,13 @@ MainWindow makes one ``AboutControl`` (``MainWindow.aboutctl``); everything here
 the UI thread."""
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPoint
 from PySide6.QtGui import QActionGroup
 
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.panels.panellabels import menu_section
@@ -21,6 +23,8 @@ from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
+
+log = logging.getLogger(__name__)
 
 
 class AboutControl(Controller):
@@ -69,11 +73,16 @@ class AboutControl(Controller):
         m.clear()
         now = self.sizes.current()
         for key, name in self.sizes.names():
-            a = m.addAction(name, lambda k=key: self.sizes.use(k))
+            a = m.addAction(name, lambda k=key: self._use_size(k))
             a.setCheckable(True)
             a.setChecked(key == now)
             self._size_group.addAction(a)
         return m
+
+    def _use_size(self, key: str):
+        log.info("App size: %s", key)
+        usage.used(f"window-size-{key}")
+        self.sizes.use(key)
 
     def show_resources(self):
         self.mw.resourcectl.show_monitor(self.mw.btn_about, above=True)

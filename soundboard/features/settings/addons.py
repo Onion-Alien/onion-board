@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QCheckBox, QGridLayout, QHBoxLayout, QLabel, QPush
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
@@ -457,6 +458,7 @@ class AddonsPage(Page):
             else:
                 state.setText(_("Remote control is on: the plugin finds Onion Board by itself."))
 
+        get.clicked.connect(lambda: usage.used("remote-get-stream-deck"))
         get.clicked.connect(lambda: busy.open_url(
             STREAM_DECK_PLUGIN, get, opened=_("✓ Opened in your browser"),
             failed=_("Couldn't open your browser. The page is")))

@@ -294,6 +294,7 @@ class Waveform(QWidget):
         self.joined = True
         self._hover = self._gap_hover = self._tag_hover = None
         achievements.bump("cut_out")
+        usage.used("edit-cut-out")
         if getattr(self, "_put_back", False):   # a cut put back, then cut again
             achievements.at_least("recut", 1)
         if self.selected is not None:
@@ -520,6 +521,7 @@ class Waveform(QWidget):
             self.parts[i:i + 2] = [keep]
             self.names[i:i + 2] = [self.names[i]]
         achievements.bump("cut_back")
+        usage.used("edit-cut-back")
         self._put_back = True
         self._gap_hover = self._hover = self._tag_hover = self._tag_open = None
         self._edge_spans = None

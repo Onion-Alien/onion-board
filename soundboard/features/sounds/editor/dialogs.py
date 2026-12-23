@@ -627,6 +627,8 @@ class EditDialog(EditDialogParts, QDialog):
     def _lock_clicked(self):
         self.set_locked(not self.locked)
         self.lock_changed.emit(self.locked)
+        log.info("%s %s in Edit sound", self.meta.id, "locked" if self.locked else "unlocked")
+        usage.used("edit-locked" if self.locked else "edit-unlocked")
 
     def set_locked(self, on: bool):
         """Locked: nothing that changes the sound can be clicked, dragged or undone by
@@ -664,6 +666,7 @@ class EditDialog(EditDialogParts, QDialog):
         """Every saved change to this sound; one of them can be taken back."""
         if self.history is not None:
             return
+        usage.used("edit-history-opened")
         busy.set_busy(self.btn_history, True)
         dlg = self.history = HistoryDialog(self.meta, self)
 
@@ -732,6 +735,8 @@ class EditDialog(EditDialogParts, QDialog):
                        round(state["fade_out"] * 10), line,
                        json.dumps(self.effects.live_layer(), sort_keys=True)))
         after = self.pad_state()
+        log.info("%s: an older version put in Edit sound", self.meta.id)
+        usage.used("edit-history-restored")
         self._step(self._snap(), (before, after) if before != after else None)
         self._say(_("Back to {when}. Press Save to keep it.", when=when), 6000)
 

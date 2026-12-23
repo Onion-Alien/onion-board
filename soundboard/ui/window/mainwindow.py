@@ -368,6 +368,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._meta: dict[str, SoundMeta] = {}   # id -> meta, rebuilt when the list changes
         self._index()
         self.hotkeys = Hotkeys()
+        self.hotkeys.fired.connect(self.hkctl.count_key)
         self.hotkeys.fired.connect(self.hkctl.on_hotkey)
         self.hotkeys.released.connect(self.hkctl.on_hotkey_released)
         self.hotkeys.failed_changed.connect(self.hkctl.on_hotkeys_failed)

@@ -403,6 +403,7 @@ class Overlay:
     def do(self, extra: str):
         """A click on a button that was added to the view (overlaylayout.EXTRAS)."""
         action = EXTRAS[extra][2]
+        usage.used(f"overlay-do-{extra.removeprefix('do:')}")
         if extra == "do:shut":
             self.close()
             return
@@ -461,6 +462,8 @@ class Overlay:
         log.info("overlay opened at %s on %s", self.window.geometry().getRect(),
                  screen.name() if (screen := fit.screen_of(self.window)) else "?")
         usage.used("overlay-opened")
+        if self.pad.active and not by_click:
+            usage.used("overlay-gamepad")
         self._hold_vk = None
         if not self.toggling and not self.pad.held:
             self._hold_key()

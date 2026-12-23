@@ -195,6 +195,7 @@ class SpliceBar(QWidget):
                                    max_len=soundfx.MAX_SPLICE_NAME)
         if name:
             wave.rename_splice(i, name)
+            usage.used("edit-splice-named")
 
     def play(self, i: int):
         fx = self.trim.play_solo(i, self.d.effects.fx())

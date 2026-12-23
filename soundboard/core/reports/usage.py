@@ -120,13 +120,14 @@ from soundboard.core.reports.usagenames import (ADDONS, ADDON_FAILS, AI_SERVICES
                                                 DAY_S, DL_FAILS, FEATURES, IMPROVE, IMPROVE_MORE,
                                                 LANG_RE, LIVE_CONTROLS, LIVE_PRESETS, LIVE_TABS,
                                                 MIC_FAILS, MIC_KINDS, MIC_NO_LOAD, MIC_RAISED,
-                                                MIC_STUCK, MIC_TESTS, MIC_UNSTARTED, OWN_VOICE,
-                                                PACKS, PHONE_PARTS, PRESS_MODES, RECOVERY,
-                                                RECOVERY_FAILS, ROUTES, SETTINGS_PAGES,
-                                                SPLASH_RARES, STEPS, TABS, TRIGGERS_FEATURES,
+                                                MIC_STUCK, MIC_TESTS, MIC_UNSTARTED,
+                                                OVERLAY_BUTTONS, OWN_VOICE, PACKS, PHONE_PARTS,
+                                                PRESS_MODES, RECOVERY, RECOVERY_FAILS, ROUTES,
+                                                SETTINGS_PAGES, SPLASH_RARES, STEPS, STORE_SITES,
+                                                TABS, TRIGGERS_FEATURES,
                                                 TWITCH_LOGIN_RE, VOICES, VOICE_DESCRIBE_FAILS,
                                                 VOICE_IMPORT_KINDS, VOICE_SERVERS, VOICE_TABS,
-                                                VOICE_TRAIN_FAILS)
+                                                VOICE_TRAIN_FAILS, WINDOW_SIZES)
 
 log = logging.getLogger(__name__)
 
@@ -512,8 +513,11 @@ def features_now(cfg) -> list[str]:
         out.append("category-auto-switch")
     if cfg.replay_hotkey:
         out.append("instant-replay")
-    if _has_midi_hotkeys(cfg):
+    if _has_hotkeys_on(cfg, _is_midi):
         out.append("midi-hotkeys")
+    if _has_hotkeys_on(cfg, _is_pad):
+        out.append("gamepad-hotkeys")
+    out += _overlay_now(cfg.overlay)
     if cfg.scoped_hotkeys:
         out.append("scoped-hotkeys")
     if cfg.eq_enabled:
@@ -525,12 +529,35 @@ def features_now(cfg) -> list[str]:
     return out
 
 
-def _has_midi_hotkeys(cfg) -> bool:
+def _is_midi(combo: str) -> bool:
     from soundboard.control.hotkeys import midi
-    if any(midi.is_midi(getattr(m, "hotkey", "") or "") for m in cfg.sounds):
+    return midi.is_midi(combo)
+
+
+def _is_pad(combo: str) -> bool:
+    from soundboard.control.hotkeys import pads
+    return pads.is_pad(combo)
+
+
+def _overlay_now(raw) -> list[str]:
+    """How the in-game overlay is set up (OverlaySettings.to_dict()), as names only."""
+    if not isinstance(raw, dict):
+        return []
+    views = raw.get("views")
+    views = views if isinstance(views, list) else []
+    layouts = [raw, *(v for v in views if isinstance(v, dict))]
+    return [k for k, on in (("overlay-has-presets", raw.get("presets")),
+                            ("overlay-has-views", views),
+                            ("overlay-has-layout", any(v.get("layout") for v in layouts)),
+                            ("overlay-hold", raw.get("mode") == "hold")) if on]
+
+
+def _has_hotkeys_on(cfg, on_it) -> bool:
+    """Is a hotkey on a MIDI controller or a gamepad (`on_it` says of a key)?"""
+    if any(on_it(getattr(m, "hotkey", "") or "") for m in cfg.sounds):
         return True
     for mapping in (cfg.category_hotkeys, cfg.voice_hotkeys, cfg.tab_keys):
-        if isinstance(mapping, dict) and any(midi.is_midi(k or "") for k in mapping.values()):
+        if isinstance(mapping, dict) and any(on_it(k or "") for k in mapping.values()):
             return True
     for attr in ("stop_hotkey", "stop_sounds_hotkey", "pause_hotkey", "skip_hotkey",
                  "overlay_hotkey", "overlay_pad_hotkey",
@@ -539,7 +566,7 @@ def _has_midi_hotkeys(cfg) -> bool:
                  "voice_hotkey",
                  "voices_hotkey", "voice_hold_hotkey", "voice_random_hotkey",
                  "say_clip_hotkey", "say_box_hotkey", "hotkeys_off_hotkey", "replay_hotkey"):
-        if midi.is_midi(getattr(cfg, attr, "") or ""):
+        if on_it(getattr(cfg, attr, "") or ""):
             return True
     return False
 

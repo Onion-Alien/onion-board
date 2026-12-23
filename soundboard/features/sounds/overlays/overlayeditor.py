@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import html
+import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, QPointF, QRect, QSize, Qt
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, 
                                QSizePolicy, QSlider, QStackedWidget, QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.controls.cutcombo import CutCombo
@@ -43,6 +45,8 @@ from soundboard.features.sounds.overlays.presetedit import PresetsCard
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
+
+log = logging.getLogger(__name__)
 
 SPOT = "spot"   # Position's "always the same spot": "custom", held by a corner
 ON_TILES = ("bars", "badges", "names", "pictures", "empty")   # on each tile
@@ -604,6 +608,7 @@ class OverlayEditor(WindowRoot):
         self._was.append((list(look.hidden), copy.deepcopy(look.layout)))
         del self._was[:-UNDO_STEPS]
         self._undone.clear()
+        usage.used_once("overlay-laid-out")
         self._change(**what)
 
     def step(self, way: int):
@@ -728,6 +733,8 @@ class OverlayEditor(WindowRoot):
         v = View(id=new_id(self.ov.view_ids()), name=name, **look)
         self.tabs.set_view("layout")
         self._views([*self.ov.s.views, v], v.id)
+        log.info("overlay view %s added (%d now)", v.id, len(self.ov.s.views))
+        usage.used("overlay-view-added")
         return True
 
     def rename(self):
@@ -744,6 +751,8 @@ class OverlayEditor(WindowRoot):
             return
         at = self.ov.s.views.index(gone)
         self._views([v for v in self.ov.s.views if v is not gone], "")
+        log.info("overlay view %s deleted (%d left)", gone.id, len(self.ov.s.views))
+        usage.used("overlay-view-deleted")
 
         def undo():
             views = list(self.ov.s.views)
@@ -767,6 +776,8 @@ def open_editor(mw: MainWindow, tab: str = "layout") -> OverlayEditor:
     if mw.fitctl.is_mini() or mw.bunctl.bun_up():   # no room: as Settings, the window grows
         mw.setctl.open_settings("overlay")
     page = mw._overlay_editor = OverlayEditor(mw, tab)
+    log.info("overlay editor opened (%s)", tab)
+    usage.used("overlay-editor-opened")
     page.show()
     page.raise_()
     page.canvas.glass.setFocus(Qt.FocusReason.OtherFocusReason)
