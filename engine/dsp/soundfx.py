@@ -521,6 +521,88 @@ def in_place(f: dict, length: float) -> tuple[list[list[float]], list[dict]]:
     return spans, parts
 
 
+def _shift_point(t: float, a: float, b: float) -> float:
+    """Where source time `t` sits once `[a, b]` is deleted from the file."""
+    if t >= b:
+        return round(t - (b - a), 3)
+    if t > a:
+        return round(a, 3)
+    return round(t, 3)
+
+
+def drop_span(fx: dict | None, length: float, a: float, b: float) -> dict:
+    """Settings `fx` of a `length`-second sound once `[a, b]` is permanently deleted
+    from its file: timestamps past `b` shift left by `b - a`, plain joined parts that
+    now touch at the cut merge back together, and one plain part covering the whole
+    new file returns to an untrimmed sound."""
+    f = clean(fx)
+    a = min(max(float(a), 0.0), max(float(length), 0.0))
+    b = min(max(float(b), a), max(float(length), 0.0))
+    removed = b - a
+    if removed <= 0.0:
+        return f
+    new_len = max(float(length) - removed, 0.0)
+    if f["joined"] and f["splices"]:
+        spans: list[list[float]] = []
+        parts: list[dict] = []
+        names: list[str] = []
+        own_fx = f["parts"]
+        own_names = f["names"]
+        for i, (s, e) in enumerate(f["splices"]):
+            part = dict(own_fx[i]) if i < len(own_fx) else {}
+            name = own_names[i] if i < len(own_names) else ""
+            pieces = ([(s, e)] if e <= a else
+                      [(s - removed, e - removed)] if s >= b else
+                      [(s, min(e, a)), (max(s, b) - removed, e - removed)])
+            for lo, hi in pieces:
+                lo = max(0.0, round(lo, 3))
+                hi = min(round(new_len, 3), round(hi, 3))
+                if hi - lo < MIN_TRIM_S:
+                    continue
+                if (spans and not parts[-1] and not part and not names[-1] and not name
+                        and abs(spans[-1][1] - lo) < 0.005):
+                    spans[-1][1] = hi
+                else:
+                    spans.append([lo, hi])
+                    parts.append(dict(part))
+                    names.append(name)
+        if (len(spans) == 1 and not parts[0] and not names[0]
+                and spans[0][0] <= 0.005 and spans[0][1] >= new_len - 0.005):
+            f["start"], f["end"] = 0.0, 0.0
+            f["splices"], f["parts"], f["names"], f["joined"] = [], [], [], False
+        elif spans:
+            f["start"] = spans[0][0] if spans[0][0] >= 0.005 else 0.0
+            end = spans[-1][1]
+            f["end"] = 0.0 if end >= new_len - 0.005 else end
+            f["splices"], f["parts"], f["names"], f["joined"] = spans, parts, names, True
+        else:
+            f["start"], f["end"] = 0.0, 0.0
+            f["splices"], f["parts"], f["names"], f["joined"] = [], [], [], False
+        return clean(f)
+    start = _shift_point(f["start"], a, b)
+    end = 0.0 if f["end"] == 0.0 else _shift_point(f["end"], a, b)
+    if start < 0.005:
+        start = 0.0
+    if end >= new_len - 0.005 or (end and end <= start + MIN_TRIM_S):
+        end = 0.0
+    f["start"], f["end"] = start, end
+    if f["splices"]:
+        spans = []
+        parts = []
+        names = []
+        own_fx = f["parts"]
+        own_names = f["names"]
+        for i, (s, e) in enumerate(f["splices"]):
+            lo = _shift_point(s, a, b)
+            hi = _shift_point(e, a, b)
+            if hi - lo >= MIN_TRIM_S:
+                spans.append([lo, hi])
+                parts.append(dict(own_fx[i]) if i < len(own_fx) else {})
+                names.append(own_names[i] if i < len(own_names) else "")
+        f["splices"], f["parts"], f["names"] = spans, parts, names
+    return clean(f)
+
+
 def join(x: np.ndarray, splices: list[list[float]],
          own_fx: list[dict] | None = None) -> np.ndarray:
     """The parts of (n, 2) audio at SR, back to back in the order given, each with its

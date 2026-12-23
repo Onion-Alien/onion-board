@@ -138,16 +138,114 @@ def test_after_a_cut_it_stays_one_sound_that_can_be_cut_again(qapp, big):
 
 
 @pytest.mark.parametrize("big", [False, True])
-def test_a_click_on_a_cut_puts_it_back(qapp, big):
+def test_a_cut_compacts_and_shows_a_clickable_tag(qapp, big):
     w = _wave(big)
+    base_h = w.minimumHeight()
+    w.selection = (50.0, 70.0)
+    w.cut_out()
+    assert w.cut_view() and w._view_len() == pytest.approx(100.0)
+    assert w._x(50.0) == pytest.approx(w._x(70.0), abs=1e-6)
+    assert w._gap_xs(0.0, 800.0) == []
+    assert w.minimumHeight() == base_h + 24
+    tags = w._cut_tags()
+    assert len(tags) == 1 and tags[0][0] == 0 and tags[0][2] == (50.0, 70.0)
+    asked = []
+    w.gap_menu_asked.connect(lambda g, pos: asked.append((g, pos)))
+    center = tags[0][3].center().toPoint()
+    QTest.mouseClick(w, LEFT, NO, center)
+    assert len(asked) == 1 and asked[0][0] == 0
+    assert w.joined and w.splices == [[0.0, 50.0], [70.0, L]]   # menu picks action
+
+
+@pytest.mark.parametrize("big", [False, True])
+def test_tag_menu_restores_and_asks_delete(qapp, big):
+    t = TrimPanel(np.full(200, 0.5, np.float32), L)
+    t.set_big(big)
+    t.resize(800, 180 if big else 100)
+    w = t.wave
     w.selection = (50.0, 70.0)
     w.cut_out()
     w.selection = (90.0, 100.0)
     w.cut_out()
-    _click(w, 60.0)                     # the first cut: back
+    assert len(w._cut_tags()) == 2
+    deleted = []
+    t.delete_cut_asked.connect(lambda a, b: deleted.append((a, b)))
+    first_rect = w._cut_tags()[0][3]
+    QTest.mouseClick(w, LEFT, NO, first_rect.center().toPoint())
+    assert t._cut_menu is not None
+    actions = [a for a in t._cut_menu.actions() if not a.isSeparator()]
+    assert [a.text() for a in actions] == ["Restore", "Delete from file…"]
+    actions[1].trigger()
+    assert deleted == [(50.0, 70.0)]
+    t._cut_menu.close()
+    actions[0].trigger()
     assert w.joined and w.splices == [[0.0, 90.0], [100.0, L]]
-    _click(w, 95.0)                     # the last one: one sound again, plainly trimmed
+    assert len(w._cut_tags()) == 1
+    rect = w._cut_tags()[0][3]
+    QTest.mouseClick(w, LEFT, NO, rect.center().toPoint())
+    t._cut_menu.actions()[0].trigger()
     assert not w.joined and not w.splices and (w.start, w.end) == (0.0, L)
+    assert w._cut_tags() == []
+
+
+def test_close_cut_tags_do_not_overlap(qapp):
+    w = _wave(True)
+    for span in ((40.0, 42.0), (42.5, 44.5), (45.0, 47.0)):
+        w.selection = span
+        w.cut_out()
+    tags = w._cut_tags()
+    assert len(tags) == 3
+    rects = [r for *_rest, r in tags]
+    for a, b in zip(rects, rects[1:]):
+        assert a.right() < b.left()
+
+
+def test_drop_span_shifts_and_merges_plain_cuts():
+    # middle cut removed: adjacent plain parts merge, later cut shifts left
+    fx = {"speed": 1.25, "splices": [[0.0, 2.0], [4.0, 7.0], [8.0, 10.0]], "joined": True}
+    got = soundfx.drop_span(fx, 10.0, 2.0, 4.0)
+    assert got["speed"] == 1.25
+    assert got["joined"] and got["splices"] == [[0.0, 5.0], [6.0, 8.0]]
+    # removing the last cut restores an untrimmed sound
+    got2 = soundfx.drop_span(got, 8.0, 5.0, 6.0)
+    assert not got2["joined"] and got2["splices"] == []
+    assert got2["start"] == 0.0 and got2["end"] == 0.0 and got2["speed"] == 1.25
+    # start cut removed: remaining cut shifts left
+    fx_start = {"splices": [[2.0, 5.0], [6.0, 10.0]], "joined": True}
+    got_start = soundfx.drop_span(fx_start, 10.0, 0.0, 2.0)
+    assert got_start["joined"] and got_start["splices"] == [[0.0, 3.0], [4.0, 8.0]]
+    # named splices keep their names aligned and do not merge across a deleted gap
+    fx_named = {"splices": [[0.0, 2.0], [4.0, 7.0], [8.0, 10.0]],
+                "names": ["Intro", "", "Outro"], "joined": True}
+    got_named = soundfx.drop_span(fx_named, 10.0, 2.0, 4.0)
+    assert got_named["splices"] == [[0.0, 2.0], [2.0, 5.0], [6.0, 8.0]]
+    assert got_named["names"] == ["Intro", "", "Outro"]
+    # deleting the only named segment clears names when returning to untrimmed
+    fx_one_named = {"splices": [[0.0, 2.0], [4.0, 6.0]], "names": ["", ""], "joined": True}
+    got_plain = soundfx.drop_span(fx_one_named, 6.0, 2.0, 4.0)
+    assert not got_plain["joined"] and got_plain["splices"] == [] and got_plain["names"] == []
+
+
+def test_locked_waveform_refuses_cut_tag_clicks_and_zero_length_columns(qapp):
+    w = _wave(True)
+    w.selection = (50.0, 70.0)
+    w.cut_out()
+    asked, refused = [], []
+    w.gap_menu_asked.connect(lambda g, pos: asked.append((g, pos)))
+    w.refused.connect(lambda: refused.append(True))
+    w.set_locked(True)
+    center = w._cut_tags()[0][3].center().toPoint()
+    QTest.mouseClick(w, LEFT, NO, center)
+    assert asked == [] and refused == [True]
+    t = TrimPanel(np.full(200, 0.5, np.float32), L)
+    t.wave.selection = (50.0, 70.0)
+    t.wave.cut_out()
+    t.set_locked(True)
+    t._open_cut_menu(0, QPoint(0, 0))
+    assert t._cut_menu is None
+    w_zero = Waveform(np.full(10, 0.5, np.float32), 0.0)
+    cols, mids = w_zero._compacted_columns(np.full(10, 0.5, np.float32), 10, 0.0, 1.0)
+    assert len(cols) == 10 and len(mids) == 10 and not np.any(cols)
 
 
 def test_putting_back_keeps_the_trim(qapp):
@@ -167,19 +265,17 @@ def test_splices_with_effects_of_their_own_still_show_as_splices(qapp):
     assert w.selected == 0
 
 
-def _click(w: Waveform, t: float):
-    y = w.height() // 2 + (20 if w.big else 0)
-    QTest.mouseClick(w, LEFT, NO, QPoint(round(w._x(t)), y))
-
-
 @pytest.mark.parametrize("big", [False, True])
-@pytest.mark.parametrize("cut, grey", [((0.0, 20.0), 10.0), ((100.0, L), 110.0)])
-def test_a_cut_at_the_start_or_end_is_put_back_like_any_other(qapp, big, cut, grey):
+@pytest.mark.parametrize("cut, gap_key", [((0.0, 20.0), Waveform.GAP_START),
+                                           ((100.0, L), Waveform.GAP_END)])
+def test_a_cut_at_the_start_or_end_gets_an_edge_tag(qapp, big, cut, gap_key):
     w = _wave(big)
     w.selection = cut
     w.cut_out()
     assert w.joined and len(w.splices) == 1
-    _click(w, grey)                     # the grey part it left
+    tags = w._cut_tags()
+    assert len(tags) == 1 and tags[0][0] == gap_key
+    w.rejoin(gap_key)
     assert not w.splices and not w.joined
     assert (w.start, w.end) == (0.0, L)
 
@@ -191,11 +287,12 @@ def test_cuts_at_both_ends_and_the_middle_all_go_back(qapp, big):
         w.selection = span
         w.cut_out()
     assert w.splices == [[10.0, 50.0], [60.0, 110.0]]
-    _click(w, 5.0)
+    assert [g for g, *_ in w._cut_tags()] == [Waveform.GAP_START, 0, Waveform.GAP_END]
+    w.rejoin(Waveform.GAP_START)
     assert w.splices == [[0.0, 50.0], [60.0, 110.0]] and w.joined
-    _click(w, 115.0)
+    w.rejoin(Waveform.GAP_END)
     assert w.splices == [[0.0, 50.0], [60.0, L]] and w.joined
-    _click(w, 55.0)
+    w.rejoin(0)
     assert not w.splices and not w.joined and (w.start, w.end) == (0.0, L)
 
 
@@ -208,12 +305,19 @@ def test_a_plain_trim_end_is_put_back_with_a_click(qapp):
     assert (w.start, w.end) == (0.0, L)
 
 
-def test_the_handle_still_drags_beside_a_cut_at_the_start(qapp):
+def test_the_start_handle_still_drags_inward_after_a_start_cut(qapp):
     w = _wave(False)
     w.selection = (0.0, 20.0)
     w.cut_out()
-    _drag(w, 20.0, 8.0)                 # its handle (moved halfway), not the grey
-    assert w.joined and w.splices[0][0] == pytest.approx(14.0, abs=1.0)
+    assert w._x(20.0) == pytest.approx(w._area()[0])
+    # drag inward from 20 -> 30 in source time (pointer stays 1:1 during drag)
+    y = w.height() // 2 + 12
+    QTest.mousePress(w, LEFT, NO, QPoint(round(w._x(20.0)), y))
+    QTest.mouseMove(w, QPoint(round(w._x(25.0)), y))
+    QTest.mouseMove(w, QPoint(round(w._x(30.0)), y))
+    QTest.mouseRelease(w, LEFT, NO, QPoint(round(w._x(30.0)), y))
+    assert w.joined and w.splices[0][0] == pytest.approx(30.0, abs=1.0)
+    assert w._x(w.splices[0][0]) == pytest.approx(w._area()[0])
 
 
 def test_keep_all_takes_plain_cuts_away(qapp):
