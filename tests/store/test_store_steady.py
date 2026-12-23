@@ -282,3 +282,44 @@ def test_clicking_what_is_shown_does_nothing_and_no_card_or_chip_moves(
             watch(f"quick {key or 'all'}", click(src[key]), 0.05)
     watch("settled", lambda: None)
     assert len(chips) == 1, chips
+
+
+def test_no_empty_band_in_the_banner_at_any_width(main_window, qapp, monkeypatch):  # noqa: F811
+    """A narrow tab put the order under the chips: Voices (no chips) and the other sites
+    (no order) then kept an empty row. One row at every width, each control whole."""
+    from soundboard.ui.kit.panels.panel import CONTROL_H
+    from soundboard.online.services import sites
+    from soundboard.ui.rail.tabinfo import TAB_INDEX
+    win = main_window
+    monkeypatch.setattr(store, "_request", _Store())
+    monkeypatch.setattr(sites, "browse", lambda *a: ([], False))
+    win.show()
+    win.resize(1700, 900)
+    win.tabctl.load_tab("store")
+    win.tabs.setCurrentIndex(TAB_INDEX["store"])
+    t = win.store
+    assert process_events(qapp, lambda: len(t._rows) == 30, timeout=10)
+    widths = [1700, 1300, 1000, 900, 800, 720, 640, 560, 520, 480, 440]
+    heights: dict[int, set[int]] = {}
+    for show in (lambda: t.set_source(""), lambda: t.set_source("soundbible"),
+                 lambda: t.set_source("myinstants"), lambda: t.set_mode("voices")):
+        show()
+        for width in widths + widths[::-1]:
+            win.resize(width, 900)
+            process_events(qapp, lambda: False, timeout=0.05)
+            if width <= 480 and not t.isVisible():
+                continue   # (a wider font: this small, it's the mini player)
+            assert t.isVisible(), width
+            heights.setdefault(width, set()).add(t.banner.height())
+            assert t.filters.height() <= CONTROL_H, width
+            row = sorted((w for w in (*t.sources.values(), t.cat_pick, t.sort_pick,
+                                      t.country_pick)
+                          if w.isVisible() and w.parentWidget() is t.filters),
+                         key=lambda w: w.x())
+            assert row, width   # (never a row with nothing in it)
+            for a, b in zip(row, row[1:], strict=False):
+                assert a.geometry().right() < b.x(), width
+            assert row[0].x() >= 0 and row[-1].geometry().right() < t.filters.width(), width
+            assert all(c.width() >= 28 for c in t.sources.values() if c.isVisible()), width
+    # (the list starts at the same height whichever is picked)
+    assert all(len(h) == 1 for h in heights.values()), heights
