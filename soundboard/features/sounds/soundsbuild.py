@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QSpacerItem,
     QVBoxLayout,
     QWidget,
+    QWidgetAction,
 )
 
 from soundboard import otherboards
@@ -64,8 +65,6 @@ if TYPE_CHECKING:
 SEARCH_WAIT_MS = 100     # typing in the search box filters the pads once it pauses this long
 LINK_WAIT_MS = 400       # a link in the search box is looked up once it stays this long
 PAD_SIZE_WAIT_MS = 50    # dragging Pad size re-lays the pads at most this often
-WIDE_TOOLBAR_W = 1500   # the Sounds toolbar this wide (about full screen) spreads out...
-WIDE_GAP = 8            # ...its library tools by this much more each side
 
 
 class _Moved(QObject):
@@ -82,31 +81,6 @@ class _Moved(QObject):
         if (e.type() in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show)
                 or (self._layout and e.type() == QEvent.Type.LayoutRequest)):
             QTimer.singleShot(0, self, self._fn)
-        return False
-
-
-class _WideGaps(QObject):
-    """The Sounds toolbar's library tools get WIDE_GAP more room each side once the bar
-    is WIDE_TOOLBAR_W wide: full screen, they sat squeezed together beside a big empty
-    middle. Narrower, the gaps are 0 again and the fitter works as before."""
-
-    def __init__(self, bar: QWidget, gaps: list[QSpacerItem]):
-        super().__init__(bar)
-        self._gaps = gaps
-        self._wide: bool | None = None
-        bar.installEventFilter(self)
-
-    def eventFilter(self, obj, e):
-        if e.type() == QEvent.Type.Resize:
-            wide = obj.width() >= WIDE_TOOLBAR_W
-            if wide != self._wide:
-                self._wide = wide
-                for gap in self._gaps:
-                    gap.changeSize(WIDE_GAP if wide else 0, 0,
-                                   QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
-                lay = obj.layout()
-                if lay is not None:
-                    lay.invalidate()
         return False
 
 
@@ -265,12 +239,13 @@ class SoundsPageBuild:
         for utility in (mw.btn_folder, mw.btn_bin):
             utility.setParent(page)
             utility.hide()
-        # make things, find things, then the library's tools
+        # Library actions, search and utilities, then the view controls.
         tb.addWidget(add)
+        tb.addWidget(more)
         tb.addWidget(vsep())
         tb.addWidget(mw.search, 1)
         tb.addWidget(mw.btn_yt)
-        # past SEARCH_MAX_W: the room goes here, the library tools stay right. Made here,
+        # past SEARCH_MAX_W: the room goes here, the view controls stay right. Made here,
         # not read back with itemAt(): that wrapper is only borrowed, and PySide can mark
         # it deleted while Qt still has the item (focuschain.py)
         spare = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
@@ -297,34 +272,22 @@ class SoundsPageBuild:
         def place_resources():
             # Use the spare space without shrinking Search or the library tools.
             rtl = mw.isRightToLeft()
-            room = spare.geometry().adjusted(10 if rtl else 6, 0, -6 if rtl else -10, 0)
+            room = spare.geometry().adjusted(12, 0, -12, 0)
             width = resources.width()
             if room.width() < width:
                 resources.hide()
                 release.hide()
                 return
-            x = room.left() if rtl else room.right() + 1 - width
+            x = room.right() + 1 - width if rtl else room.left()
             y = room.top() + (room.height() - resources.height()) // 2
             resources.move(x, y)
             resources.show()
             has_room = room.width() >= 2 * width + 4
             if has_room:
-                release.move(x + (width + 4) * (1 if rtl else -1), y)
+                release.move(x + (width + 4) * (-1 if rtl else 1), y)
             release.setVisible(has_room)
 
         _Moved(mw.sounds_toolbar, place_resources, layout=True)
-        gaps: list[QSpacerItem] = []
-
-        def gap():   # more room here when the bar is wide (_WideGaps)
-            gaps.append(QSpacerItem(0, 0, QSizePolicy.Policy.Fixed,
-                                    QSizePolicy.Policy.Minimum))
-            tb.addItem(gaps[-1])
-        tb.addWidget(vsep())
-        gap()
-        tb.addWidget(more)
-        gap()
-        tb.addWidget(vsep())
-        gap()
         # the pads' order (as dragged, A-Z, newest, most played)
         mw.btn_view = QPushButton()
         mw.btn_view.setAccessibleName(_("Sort by"))
@@ -335,13 +298,12 @@ class SoundsPageBuild:
         mw.btn_view.setProperty("toolbarMenu", True)
         mw.padctl._label_view()
         tb.addWidget(mw.btn_view)
-        gap()
+        tb.addWidget(vsep())
         # cards or a list, the same switch as the Apps and Voice tabs
         mw.pad_view_toggle = ViewToggle(c.pad_view, _("Sounds"))
         mw.pad_view_toggle.changed.connect(mw.padctl.set_pad_view)
         tb.addWidget(mw.pad_view_toggle)
-        gap()
-        _WideGaps(mw.sounds_toolbar, gaps)   # the toolbar owns it
+
         # Creation actions have their own surfaces; library tools stay quiet.
         for b in (mw.btn_folder, more, mw.btn_bin, mw.btn_overlay, mw.btn_keys,
                   mw.btn_yt, mw.btn_view):
@@ -350,7 +312,8 @@ class SoundsPageBuild:
         size.setRange(110, 240)
         c.pad_width = min(max(c.pad_width, 110), 240)   # the pads are built with it next
         size.setValue(c.pad_width)
-        size.setFixedWidth(90)
+        size.setMinimumWidth(196)
+        size.setAccessibleName(_("Card size"))
         size.setToolTip(_("Card size"))
         # a drag re-lays every pad at most every PAD_SIZE_WAIT_MS, not on each step
         mw._pad_size_wait = QTimer(mw, singleShot=True, interval=PAD_SIZE_WAIT_MS)
@@ -358,29 +321,40 @@ class SoundsPageBuild:
         size.valueChanged.connect(lambda _v: mw._pad_size_wait.isActive()
                                   or mw._pad_size_wait.start())
         no_wheel(size)
-        size_lbl = QLabel(_("Card size"))
-        size_lbl.setObjectName("muted")
-        tb.addWidget(size_lbl)
-        tb.addWidget(size)
-        mw._pad_size = (size_lbl, size)
-        # the list view has rows, not cards: a row size takes the slider's place there
-        rows_lbl = QLabel(_("Row size"))
-        rows_lbl.setObjectName("muted")
-        mw.btn_rows = QPushButton()
-        mw.btn_rows.setAccessibleName(_("Row size"))
-        mw.btn_rows.setToolTip(_("How tall the rows in the list are"))
-        rm = DropdownMenu(mw.btn_rows)
-        rm.aboutToShow.connect(lambda: mw.padctl._fill_rows_menu(rm))
-        mw.btn_rows.setMenu(rm)
-        mw.btn_rows.setProperty("toolbarMenu", True)
-        mw.btn_rows.setProperty("quiet", True)
-        mw.btn_rows.setFixedHeight(CONTROL_H)
-        tb.addWidget(rows_lbl)
-        tb.addWidget(mw.btn_rows)
-        mw._row_size = (rows_lbl, mw.btn_rows)
-        mw._size_tight = False   # the window too narrow for either (_init_fit)
-        mw.padctl._label_rows()
-        mw.padctl._show_size_picker()
+        # Same target in either view, even when the toolbar is down to icons.
+        picker = mw.btn_size = QPushButton()
+        picker.setObjectName("iconbutton")
+        picker.setProperty("quiet", True)
+        picker.setFixedSize(CONTROL_H, CONTROL_H)
+        icons.set_icon(picker, "sliders", size=18, gap=False)
+        tb.addWidget(picker)
+        cards = mw._cards_menu = EndMenu(picker)
+        panel = QWidget()
+        box = QVBoxLayout(panel)
+        box.setContentsMargins(14, 8, 14, 8)
+        heading = QHBoxLayout()
+        heading.addWidget(QLabel(_("Card size")), 1)
+        value = steady_number(QLabel(str(size.value())), "240")
+        heading.addWidget(value)
+        box.addLayout(heading)
+        box.addWidget(size)
+        size.valueChanged.connect(lambda v: value.setText(str(v)))
+        action = QWidgetAction(cards)
+        action.setDefaultWidget(panel)
+        cards.addAction(action)
+        mw._card_slider = size
+        rows = mw._rows_menu = EndMenu(picker)
+        rows.aboutToShow.connect(lambda: mw.padctl._fill_rows_menu(rows))
+
+        def open_size():
+            if mw.cfg.pad_view == "list":
+                rows.pop()
+            else:
+                cards.pop()
+                size.setFocus(Qt.FocusReason.PopupFocusReason)
+
+        picker.clicked.connect(open_size)
+        mw.padctl._label_size()
         for b in (add, mw.btn_yt, mw.btn_folder, more, mw.btn_bin, mw.btn_view, mw.search):
             b.setFixedHeight(CONTROL_H)
         # held in a row whose margins make the toolbar span exactly the pads below it

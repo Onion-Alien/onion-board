@@ -1542,7 +1542,7 @@ def test_a_long_name_stays_on_one_line(window, qapp):
 
 
 def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
-    """Narrowing the window drops the card size and the toolbar buttons' words one by
+    """Narrowing the window drops the toolbar buttons' words one by
     one; the room they gave up went to the search box, so at some widths a narrower
     window had a wider box (and it shrank again a few pixels later). Swept both ways
     in 5 px steps, the box only ever gets wider with the window."""
@@ -1596,7 +1596,7 @@ def test_full_screen_caps_the_search_box_not_the_drop_box(window, qapp):
     window.resize(1920, 1080)
     QTest.qWait(150)   # the window's re-fit runs on a timer
     assert window.search.width() == responsive.SEARCH_MAX_W
-    last = window._pad_size[1]   # Pad size: the toolbar's last control
+    last = window.btn_size   # Pad size: the toolbar's last control
     right = last.mapTo(window.sounds_toolbar, last.rect().topRight()).x()
     assert window.sounds_toolbar.width() - right < 40
     margins = window.grid.grid.contentsMargins()

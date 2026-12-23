@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from soundboard.ui.window.taboff import TabLoading
     from soundboard.ui.rail import sidebar
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
-                                   QLabel, QLineEdit, QProgressBar, QStackedWidget,
+                                   QLabel, QLineEdit, QProgressBar, QSlider, QStackedWidget,
                                    QVBoxLayout, QWidget)
     from soundboard.ui.window.tabs import moretabs
     from soundboard.features.apps.appspanel import ElidedLabel
@@ -103,7 +103,7 @@ class WindowParts(_Window):
     btn_restart_pc: QPushButton
     btn_mic_cable: QPushButton
     btn_rmcable_on: QPushButton
-    btn_rows: QPushButton
+    btn_size: QPushButton
     btn_skip: QPushButton
     btn_st: QPushButton
     btn_update: sidebar.UpdateCard
@@ -202,7 +202,9 @@ class WindowParts(_Window):
     out_meter: Meter
     _packs_menu: Any
     _pad_scroll: Any
-    _pad_size: Any
+    _card_slider: QSlider
+    _cards_menu: EndMenu
+    _rows_menu: EndMenu
     _pad_size_wait: QTimer
     _pads_home: Any
     _pads_scroll: Any
@@ -214,7 +216,6 @@ class WindowParts(_Window):
     radio_page: QStackedWidget
     _radio_steps: list
     rail: sidebar.SideRail
-    _row_size: Any
     search: QLineEdit
     _search_tip: Any
     _search_typed: str | None
@@ -239,7 +240,6 @@ class WindowParts(_Window):
     setup_x: QPushButton
     setup_yes: QPushButton
     _site_menu: DropdownMenu
-    _size_tight: bool
     _sounds_lay: Any
     sounds_page: Any
     sounds_toolbar: QFrame

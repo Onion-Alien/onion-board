@@ -33,8 +33,8 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     window.show()
     window.tabctl._open_tab("sounds")
     assert wait_for(qapp, window.btn_release_ram.isVisible)
-    assert window.btn_more.x() - window.btn_resources.geometry().right() >= 10
-    assert window.btn_resources.x() - window.btn_release_ram.geometry().right() >= 4
+    assert window.btn_resources.x() - window.btn_yt.geometry().right() >= 10
+    assert window.btn_release_ram.x() - window.btn_resources.geometry().right() >= 4
     QTest.mouseClick(window.btn_resources, Qt.MouseButton.LeftButton)
     monitor = window.resourcectl._monitor
     assert monitor.isVisible()
