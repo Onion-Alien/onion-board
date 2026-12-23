@@ -808,3 +808,38 @@ def test_the_preview_is_less_see_through_under_the_mouse(card, window, hidden): 
     face._fade_to(0.0)
     assert see() == plain and picture() == before
     assert window.overlay.opacity("") == 40   # only the picture: nothing is changed
+
+
+@pytest.mark.parametrize("key,view", [("f9", ""), ("ctrl+alt+o", ""), ("f6", "v")])
+def test_holding_a_hotkey_shows_the_overlay_until_its_let_go(window, monkeypatch, key, view):  # noqa: F811
+    """Through the app's own way in for a key press, with the keys held a pretend set."""
+    down, played, ov = set(), [], window.overlay
+    monkeypatch.setattr(winkeys, "is_down", lambda vk: vk in down)
+    monkeypatch.setattr(winkeys, "exclusive_fullscreen", lambda: False)
+    monkeypatch.setattr(window.playctl, "press", played.append)
+    window.cfg.sounds[:] = [SoundMeta(id="a", name="A", file="a.wav")]
+    ov.apply({"mode": "hold", "preset": "", "views": [{**VIEW, "key": "f6"}]})
+    window.cfg.overlay_hotkey = "f9" if view else key
+    mods, vk = winkeys.parse(key)
+    claimed = []
+    monkeypatch.setattr(window.hotkeys, "register", lambda m: claimed.append(dict(m)))
+    window.hkctl.register_hotkeys()
+
+    def press(combo):   # what Windows says is pressed goes to what the app claimed it for
+        window.hotkeys.fired.emit(claimed[-1][combo])
+    down.add(vk)
+    press(key)
+    assert ov.is_open and ov.view == view
+    QTest.qWait(150)
+    press(winkeys.combo_name(mods, ord("1")) if mods else "1")
+    QTest.qWait(500)
+    assert played == ["a"] and ov.is_open       # it stays for the next one
+    window.hide()                               # another window in front: still held
+    QTest.qWait(100)
+    assert ov.is_open
+    down.clear()
+    QTest.qWait(150)
+    assert not ov.is_open and "1" not in claimed[-1]   # the keys are the game's again
+    press(key)                                  # a tap, over before it was up
+    QTest.qWait(150)
+    assert not ov.is_open
