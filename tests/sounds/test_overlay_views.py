@@ -843,3 +843,34 @@ def test_holding_a_hotkey_shows_the_overlay_until_its_let_go(window, monkeypatch
     press(key)                                  # a tap, over before it was up
     QTest.qWait(150)
     assert not ov.is_open
+
+
+@pytest.mark.parametrize("never,seconds", [("Nie", "Sekunden"), ("Ποτέ", "δευτερόλεπτα")])
+def test_auto_hide_shows_its_whole_choice(window, monkeypatch, never, seconds):  # noqa: F811
+    """Settings > Overlay > Auto-hide after: "4 Sekund…" at every window width, as the
+    dropdown stayed six letters wide."""
+    from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionComboBox
+    from soundboard import i18n
+    from soundboard.features.settings import keys
+    from soundboard.features.sounds.overlays import overlay as ovl
+    if never != "Nie":   # long words before it want the room too
+        monkeypatch.setattr(keys, "_", lambda s, **kw: "Αυτόματη απόκρυψη μετά από"
+                            if s == "Auto-hide after" else i18n._(s, **kw))
+    monkeypatch.setattr(ovl, "AUTOHIDE", [(0, never)] + [(s, f"{s} {seconds}")
+                                                         for s in (3, 4, 6, 10)])
+    window.resize(1180, 800)
+    window.show()
+    d = window.setctl.open_settings("overlay")
+    box = d.ov_toggle_only[1]
+    for width in (1180, 440):
+        window.resize(width, 800)
+        for __ in range(8):
+            QApplication.processEvents()
+        opt = QStyleOptionComboBox()
+        box.initStyleOption(opt)
+        room = box.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
+                                          QStyle.SubControl.SC_ComboBoxEditField, box).width()
+        for i in range(box.count()):
+            assert box.fontMetrics().horizontalAdvance(box.itemText(i)) <= room, (width, i)
+        rows = box.parentWidget()   # and it doesn't push past the card's padding
+        assert box.geometry().right() < rows.width()
