@@ -227,11 +227,15 @@ class KeysPage(Page):
         label = QLabel(_("Auto-hide after"))
         auto = self._ov_combo("autohide", ovl.AUTOHIDE, s.autohide, label.text())
         auto.setMinimumWidth(0)
+        # shown (so styled) before the page is filled: its width stayed at six letters
+        auto.setProperty("fitwords", True)
         controls.addWidget(label, 1, 0)
         controls.addWidget(auto, 1, 1, Qt.AlignmentFlag.AlignLeft)
         controls.setColumnStretch(2, 1)
-        # narrow, the choices are cut before these words wrap ("Auto- / hide / after")
-        controls.setColumnMinimumWidth(0, min(120, max(
+        # narrow, the choices are cut before these words wrap ("Auto- / hide / after"); a
+        # wide "Auto-hide after" box takes its room from them (250: both, at 440 px wide)
+        auto.ensurePolished()
+        controls.setColumnMinimumWidth(0, min(120, 250 - auto.sizeHint().width(), max(
             w.sizeHint().width() for w in (picks, label))))
         cv.addLayout(controls)
         after = QCheckBox(_("Hide after picking a sound"))
