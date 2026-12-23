@@ -34,7 +34,7 @@ from soundboard.sounds.boards import thumbs
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.controls.hotkeypick import pretty_key
-from soundboard.ui.kit.layout import responsive
+from soundboard.ui.kit.panels.panellabels import menu_section
 from soundboard.features.sounds import sourcedialog
 from soundboard.features.sounds.library.padbatch import fill_category_items
 from soundboard.ui.kit.visuals import icons
@@ -102,7 +102,7 @@ class PadControl(Controller):
         mw.cfg.pad_view = view
         # (the order button's label is left alone: its words may be folded away)
         mw.pad_view_toggle.set_view(view)
-        self._show_size_picker()
+        self._label_size()
         mw._save_now()
         mw.grid.set_listed(view == "list")
 
@@ -110,13 +110,19 @@ class PadControl(Controller):
     def _row_names() -> dict[str, str]:
         return {"small": _("Small"), "medium": _("Medium"), "large": _("Large")}
 
-    def _label_rows(self):
+    def _label_size(self):
         mw = self.mw
-        mw.btn_rows.setText(self._row_names().get(mw.cfg.list_rows, ""))
+        listed = mw.cfg.pad_view == "list"
+        title = _("Row size") if listed else _("Card size")
+        mw.btn_size.setAccessibleName(title)
+        mw.btn_size.setToolTip(title if not listed else
+                               title + " · " + self._row_names()[mw.cfg.list_rows]
+                               + "\n" + _("How tall the rows in the list are"))
 
     def _fill_rows_menu(self, menu: QMenu):
         if menu.isEmpty():
             group = QActionGroup(menu)
+            menu_section(menu, _("Row size"), left=12)
             for key, name in self._row_names().items():
                 a = menu.addAction(name, lambda k=key: self.set_list_rows(k))
                 a.setCheckable(True)
@@ -130,25 +136,9 @@ class PadControl(Controller):
         if size not in library.LIST_ROWS or size == mw.cfg.list_rows:
             return
         mw.cfg.list_rows = size
-        self._label_rows()
+        self._label_size()
         mw._save_now()
         mw.grid.set_row_size(size)
-
-    def _show_size_picker(self):
-        """Card size for the cards, Row size for the list; neither in a narrow window."""
-        mw = self.mw
-        listed = mw.cfg.pad_view == "list"
-        for w in mw._pad_size:
-            w.setVisible(not listed and not mw._size_tight)
-        for w in mw._row_size:
-            w.setVisible(listed and not mw._size_tight)
-        responsive.touch(*mw._pad_size, *mw._row_size)
-
-    def _fit_size_picker(self, tight: bool):
-        mw = self.mw
-        mw._size_tight = tight
-        self._show_size_picker()
-        mw.selection.sync()
 
     def _volume_action(self, menu: QMenu, m: SoundMeta, headphones=False) -> QWidgetAction:
         """A pad menu's volume slider: changes it as it's dragged (a playing sound too)."""

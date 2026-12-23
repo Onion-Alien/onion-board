@@ -546,7 +546,7 @@ def test_dragging_pad_size_relays_the_pads_once_per_pause(qapp, window, monkeypa
     widths = []
     real = window.grid.set_pad_width
     monkeypatch.setattr(window.grid, "set_pad_width", lambda w: (widths.append(w), real(w)))
-    slider = window._pad_size[1]
+    slider = window._card_slider
     for v in range(150, 200, 5):
         slider.setValue(v)
     assert widths == []

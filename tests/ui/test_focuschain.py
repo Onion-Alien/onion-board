@@ -95,5 +95,5 @@ def test_remove_pocket_then_back_to_sounds(window, qapp):  # noqa: F811
     window.tabctl._open_tab("sounds")
     window.resize(1800, 740)   # the side rail dragged: the toolbar moves its buttons again
     assert wait_for(qapp, window.btn_resources.isVisible)
-    room = window.btn_more.x() - window.btn_resources.geometry().right()
+    room = window.btn_resources.x() - window.btn_yt.geometry().right()
     assert room >= 10

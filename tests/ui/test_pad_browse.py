@@ -160,13 +160,13 @@ def test_view_menu_lists_only_the_orders(window):
 
 @pytest.mark.parametrize("button,setting,value,label", [
     ("btn_view", "pad_sort", "plays", "Most played"),
-    ("btn_rows", "list_rows", "large", "Large"),
+    ("_rows_menu", "list_rows", "large", "Large"),
 ])
 def test_reopening_pad_menu_reuses_actions_and_tracks_settings(window, button, setting,
                                                               value, label):
     from PySide6.QtGui import QActionGroup
 
-    menu = getattr(window, button).menu()
+    menu = window.btn_view.menu() if button == "btn_view" else window._rows_menu
     menu.aboutToShow.emit()
     actions = menu.actions()
     setattr(window.cfg, setting, value)
@@ -175,7 +175,7 @@ def test_reopening_pad_menu_reuses_actions_and_tracks_settings(window, button, s
     assert len(menu.findChildren(QActionGroup)) == 1
     assert menu.actions() == actions
     assert [a.text() for a in actions if a.isChecked()] == [label]
-    actions[0].trigger()
+    next(a for a in actions if a.isCheckable()).trigger()
     assert getattr(window.cfg, setting) != value
 
 
@@ -222,23 +222,43 @@ def test_list_view_swaps_card_size_for_row_size(window):
     w.resize(1500, 800)
     w.grid.resize(900, 600)
     w.padctl.set_pad_view("list")
-    assert all(x.isHidden() for x in w._pad_size)
-    assert not any(x.isHidden() for x in w._row_size)
-    assert w.btn_rows.text() == "Medium"
+    assert w.btn_size.accessibleName() == "Row size"
     pad = w.pads["s0"]
     for size in ("small", "large", "medium"):
         w.padctl.set_list_rows(size)
         assert w.cfg.list_rows == size and pad.height() == LIST_ROW_H[size]
     w.padctl.set_list_rows("huge")   # not a size: nothing changes
     assert w.cfg.list_rows == "medium"
-    w.padctl._fill_rows_menu(w.btn_rows.menu())
-    assert [a.text() for a in w.btn_rows.menu().actions() if a.isChecked()] == ["Medium"]
+    w.padctl._fill_rows_menu(w._rows_menu)
+    assert [a.text() for a in w._rows_menu.actions() if a.isChecked()] == ["Medium"]
     w.padctl.set_pad_view("grid")
-    assert not any(x.isHidden() for x in w._pad_size)
-    assert all(x.isHidden() for x in w._row_size)
-    w.padctl._fit_size_picker(True)   # a narrow window: neither
-    assert all(x.isHidden() for x in (*w._pad_size, *w._row_size))
-    w.padctl._fit_size_picker(False)
+    assert w.btn_size.accessibleName() == "Card size"
+
+
+def test_a_narrow_board_still_has_both_size_menus(window, qapp):
+    from PySide6.QtTest import QTest
+
+    w = window
+    w.resize(680, 720)
+    w.show()
+    w.tabctl._open_tab("sounds")
+    w.fitctl._refit()
+    assert w.btn_size.isVisible()
+    w.btn_size.click()
+    assert w._cards_menu.isVisible() and w._card_slider.isVisible()
+    slider = w._card_slider
+    before = slider.value()
+    QTest.keyClick(slider, Qt.Key.Key_Right)
+    assert slider.value() == before + 1
+    QTest.keyClick(slider, Qt.Key.Key_Escape)
+    assert not w._cards_menu.isVisible()
+    w.pad_view_toggle.buttons["list"].click()
+    w.btn_size.click()
+    assert w._rows_menu.isVisible()
+    menu = w._rows_menu
+    large = next(a for a in menu.actions() if a.data() == "large")
+    QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=menu.actionGeometry(large).center())
+    assert w.cfg.list_rows == "large" and not menu.isVisible()
 
 
 def test_a_newer_view_loads_as_cards():

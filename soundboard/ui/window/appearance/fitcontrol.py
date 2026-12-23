@@ -154,7 +154,7 @@ class FitControl(Controller):
             shrunk, then some room ("Search..." was all that was left once their words
             came back beside a box allowed down to nothing), and only at the very
             narrowest none. And it never grows as the window narrows: the room a button's
-            words (or the card size) gave up went to the box, so a narrower window had a
+            words gave up went to the box, so a narrower window had a
             wider box. Once anything beside it has given way it stops at the size it had
             then, and the spare room goes after the search button, as past SEARCH_MAX_W."""
             low = (0 if 66 in bar_tight else SEARCH_TIGHT_W if 62 in bar_tight
@@ -169,7 +169,6 @@ class FitControl(Controller):
 
         # (cross=False on all of these: a row's buttons give up width only, so a page too
         # tall for the window can't take them; they hid for nothing, and stayed hidden)
-        f.add(10, "w", bar_step(10, mw.padctl._fit_size_picker), cross=False)
         f.add(17, "w", bar_step(17, r.icon_only(mw.btn_yt)),   # "Search online": its words first
               cross=False)
         f.add(18, "w", bar_step(18, r.icon_only(mw.btn_view)),   # its tooltip says what it is
