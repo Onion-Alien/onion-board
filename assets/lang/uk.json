@@ -6504,5 +6504,12 @@
   "Audio enhancements are off": "Покращення звуку вимкнено",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "У Windows для цього мікрофона вимкнено покращення звуку, тому Onion Board не може на ньому працювати. Відкрийте параметри звуку Windows, виберіть цей мікрофон, увімкніть Покращення звуку (Типові ефекти пристрою) і спробуйте ще раз. Якщо вони знову вимикаються, скористайтеся віртуальним кабелем.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows вимкнула <b>Покращення звуку</b> для цього мікрофона, і Onion Board не може без них працювати. Натисніть <b>Полагодити</b>, щоб знову їх увімкнути й повернути ваші звуки в мікрофон.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Від цього мікрофона зовсім немає звуку.</span> Його заглушено чи вимкнено? Якщо ні, виберіть інший мікрофон."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Від цього мікрофона зовсім немає звуку.</span> Його заглушено чи вимкнено? Якщо ні, виберіть інший мікрофон.",
+  "App size": "Розмір застосунку",
+  "Full size": "Повний розмір",
+  "Performance": "Продуктивність",
+  "Mini size": "Мінірозмір",
+  "Normal size": "Звичайний розмір",
+  "Phone size": "Розмір телефона",
+  "Small size": "Малий розмір"
 }

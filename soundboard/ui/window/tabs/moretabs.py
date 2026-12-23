@@ -12,7 +12,7 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.panels.panellabels import beta_tag, section_label
+from soundboard.ui.kit.panels.panellabels import beta_tag, menu_line, menu_section
 
 CARD_W = 500   # (wide enough that most blurbs take two lines: the menu stays short)
 ICON = 34
@@ -117,23 +117,6 @@ class TabCard(QFrame):
         super().mouseReleaseEvent(ev)
 
 
-def _label(menu: QMenu, widget: QWidget):
-    """A line of the menu that's only there to read."""
-    act = QWidgetAction(menu)
-    act.setDefaultWidget(widget)
-    act.setEnabled(False)
-    menu.addAction(act)
-
-
-def _group_head(text: str) -> QWidget:
-    box = QWidget()
-    box.setObjectName("tabcardtop")
-    h = QHBoxLayout(box)
-    h.setContentsMargins(12, 6, 12, 2)
-    h.addWidget(section_label(text))
-    return box
-
-
 def fill(menu: QMenu, tabs: list[tuple[str, str, str]], add, settings):
     """Fill `menu` with a header, a card per (key, name, tip) in `tabs` under its
     group's name (`add(key)` on a pick) and the Settings > Tabs line."""
@@ -149,12 +132,12 @@ def fill(menu: QMenu, tabs: list[tuple[str, str, str]], add, settings):
     sub = QLabel(_("Free, and each one only loads once you add it."))
     sub.setObjectName("tabcardblurb")
     hv.addWidget(sub)
-    _label(menu, head)
+    menu_line(menu, head)
     groups = [(title, [t for t in tabs if t[0] in keys]) for title, keys in GROUPS]
     groups = [g for g in groups if g[1]]
     for title, some in groups:
         if len(groups) > 1:   # (one group left: nothing to tell apart)
-            _label(menu, _group_head(title))
+            menu_section(menu, title, left=12)
         for key, name, tip in some:
             card = TabCard(key, name)
             act = QWidgetAction(menu)

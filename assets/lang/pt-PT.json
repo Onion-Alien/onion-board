@@ -6386,5 +6386,12 @@
   "Audio enhancements are off": "Os melhoramentos de áudio estão desligados",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "O Windows tem os melhoramentos de áudio desligados neste microfone, por isso o Onion Board não consegue funcionar nele. Abre as definições de Som do Windows, escolhe este microfone, volta a ligar os Melhoramentos de áudio (Efeitos predefinidos do dispositivo) e tenta novamente. Se voltar a desligar, usa o cabo virtual.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "O Windows desligou os <b>Melhoramentos de áudio</b> neste microfone, e o Onion Board não consegue funcionar sem eles. Clica em <b>Reparar</b> para os voltares a ligar e teres os teus sons de volta no microfone.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Não chega nenhum som deste microfone.</span> Está em silêncio ou desligado? Se não, escolhe outro microfone."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Não chega nenhum som deste microfone.</span> Está em silêncio ou desligado? Se não, escolhe outro microfone.",
+  "App size": "Tamanho da app",
+  "Full size": "Tamanho completo",
+  "Performance": "Desempenho",
+  "Mini size": "Tamanho mini",
+  "Normal size": "Tamanho normal",
+  "Phone size": "Tamanho telemóvel",
+  "Small size": "Tamanho pequeno"
 }

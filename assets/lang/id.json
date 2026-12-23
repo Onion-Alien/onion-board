@@ -6268,5 +6268,12 @@
   "Audio enhancements are off": "Peningkatan audio mati",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows mematikan Peningkatan audio untuk mikrofon ini, jadi Onion Board tidak bisa berjalan di sana. Buka pengaturan Suara Windows, pilih mikrofon ini, nyalakan lagi Peningkatan audio (Efek Default Perangkat), lalu coba lagi. Kalau terus mati sendiri, pakai kabel virtual saja.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows mematikan <b>Peningkatan audio</b> untuk mikrofon ini, dan Onion Board tidak bisa berjalan tanpanya. Klik <b>Perbaiki</b> untuk menyalakannya lagi dan mengembalikan suaramu ke mikrofon.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Tidak ada suara sama sekali dari mikrofon ini.</span> Apakah di-mute atau mati? Jika tidak, pilih mikrofon lain."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Tidak ada suara sama sekali dari mikrofon ini.</span> Apakah di-mute atau mati? Jika tidak, pilih mikrofon lain.",
+  "App size": "Ukuran aplikasi",
+  "Full size": "Ukuran penuh",
+  "Performance": "Performa",
+  "Mini size": "Ukuran mini",
+  "Normal size": "Ukuran normal",
+  "Phone size": "Ukuran ponsel",
+  "Small size": "Ukuran kecil"
 }

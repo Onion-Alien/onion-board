@@ -6268,5 +6268,12 @@
   "Audio enhancements are off": "오디오 향상 기능이 꺼져 있습니다",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows에서 이 마이크의 오디오 향상 기능이 꺼져 있어 Onion Board를 실행할 수 없습니다. Windows 소리 설정을 열고 이 마이크를 선택한 뒤 오디오 향상 기능(장치 기본 효과)을 다시 켜고 다시 시도하세요. 계속 꺼진다면 대신 가상 케이블을 사용하세요.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows에서 이 마이크의 <b>오디오 향상 기능</b>을 꺼서 Onion Board가 실행되지 않습니다. <b>복구</b>를 눌러 다시 켜고 소리를 마이크로 되돌리세요.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>이 마이크에서 소리가 전혀 나오지 않습니다.</span> 음소거되어 있거나 꺼져 있습니까? 아니라면 다른 마이크를 고르세요."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>이 마이크에서 소리가 전혀 나오지 않습니다.</span> 음소거되어 있거나 꺼져 있습니까? 아니라면 다른 마이크를 고르세요.",
+  "App size": "앱 크기",
+  "Full size": "전체 크기",
+  "Performance": "성능",
+  "Mini size": "미니 크기",
+  "Normal size": "보통 크기",
+  "Phone size": "휴대폰 크기",
+  "Small size": "작은 크기"
 }

@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QLabel
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QWidget, QWidgetAction
 
 from soundboard.i18n import _
 from soundboard.ui.kit.appearance.restyled import measured
@@ -17,6 +17,24 @@ def section_label(text: str) -> QLabel:
     lbl = QLabel(text)
     lbl.setObjectName("section")
     return lbl
+
+
+def menu_line(menu: QMenu, widget: QWidget) -> None:
+    """A line of a menu that's only there to read."""
+    act = QWidgetAction(menu)
+    act.setDefaultWidget(widget)
+    act.setEnabled(False)
+    menu.addAction(act)
+
+
+def menu_section(menu: QMenu, text: str, left: int = 6) -> None:
+    """The name of a menu's group, over its entries, in line with their icons (`left`)."""
+    box = QWidget()
+    box.setObjectName("tabcardtop")
+    h = QHBoxLayout(box)
+    h.setContentsMargins(left, 6, 12, 2)
+    h.addWidget(section_label(text))
+    menu_line(menu, box)
 
 
 def beta_tag(tip: str = "") -> QLabel:

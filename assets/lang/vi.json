@@ -6268,5 +6268,12 @@
   "Audio enhancements are off": "Tính năng cải thiện âm thanh đang tắt",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows đang tắt Cải thiện âm thanh cho mic này nên Onion Board không thể chạy trên đó. Mở cài đặt Âm thanh của Windows, chọn mic này, bật lại Cải thiện âm thanh (Hiệu ứng mặc định của thiết bị) rồi thử lại. Nếu nó cứ tự tắt, hãy dùng cáp ảo thay vào đó.",
   "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows đã tắt <b>Cải thiện âm thanh</b> cho mic này và Onion Board không thể chạy nếu thiếu nó. Bấm <b>Sửa</b> để bật lại và đưa âm thanh của bạn trở lại mic.",
-  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Không có chút âm thanh nào từ mic này.</span> Mic có đang bị tắt tiếng hay tắt nguồn không? Nếu không, hãy chọn mic khác."
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>Không có chút âm thanh nào từ mic này.</span> Mic có đang bị tắt tiếng hay tắt nguồn không? Nếu không, hãy chọn mic khác.",
+  "App size": "Kích thước ứng dụng",
+  "Full size": "Kích thước đầy đủ",
+  "Performance": "Hiệu năng",
+  "Mini size": "Kích thước mini",
+  "Normal size": "Kích thước bình thường",
+  "Phone size": "Kích thước điện thoại",
+  "Small size": "Kích thước nhỏ"
 }
