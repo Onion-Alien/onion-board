@@ -1232,6 +1232,29 @@ def test_starters_copy_visible_sounds_and_custom_can_start_blank(make, monkeypat
     card.deleteLater()
 
 
+def test_copy_sounds_tick_box_wraps_when_narrow(qapp):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from soundboard.features.sounds.overlays.presetparts import Starters
+    starters = Starters(True)
+    box = starters.populate
+    box.setText("Kopyahin ang mga tunog sa kategoryang ito")   # Filipino, the longest
+    starters.show()
+    one = box.sizeHint()
+    for width, wraps in ((one.width() + 20, False), (one.width() - 20, True)):
+        starters.resize(width, 600)
+        for _ in range(4):   # moved, then laid out
+            qapp.processEvents()
+        assert box.parentWidget().width() == width
+        assert box.geometry().right() < width   # never past the card's edge
+        assert (box.height() > one.height()) is wraps
+        assert box.height() >= box.heightForWidth(box.width())
+    was = box.isChecked()   # a click on the words of the second line ticks it too
+    QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=QPoint(40, box.height() - 6))
+    assert box.isChecked() is not was
+    starters.deleteLater()
+
+
 def test_pick_sounds_choice_goes_under_its_words_when_narrow(qapp):
     from PySide6.QtWidgets import QLabel
     from soundboard.features.settings.keys import _PickRows
