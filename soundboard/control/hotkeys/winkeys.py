@@ -30,7 +30,7 @@ from PySide6.QtCore import QEvent, QObject, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QKeyEvent
 
 from soundboard.core.community import achievements
-from soundboard.control.hotkeys import midi
+from soundboard.control.hotkeys import midi, pads
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -139,10 +139,15 @@ def _split(combo: str) -> list[str]:
     return parts
 
 
+def from_device(combo: str) -> bool:
+    """A MIDI pad's or a gamepad's hotkey: not keys on a keyboard."""
+    return midi.is_midi(combo) or pads.is_pad(combo)
+
+
 def check(combo: str) -> tuple[str, str]:
     """Can `combo` ever fire? (the combo as saved, "") if so, else ("", why) with the
     reason in plain words (HTML-escaped, for a toast). One key plus any of Ctrl, Alt,
-    Shift and Windows, each once; or a MIDI pad.
+    Shift and Windows, each once; or a MIDI pad or gamepad button.
     Everywhere a hotkey is set goes through this, so text no keyboard can send is never
     saved and shown as working."""
     combo = combo if isinstance(combo, str) else ""
@@ -150,6 +155,10 @@ def check(combo: str) -> tuple[str, str]:
         if len(combo) <= MAX_COMBO and midi.parse(combo) is not None:
             return combo, ""
         return "", _("That MIDI pad can't be read: hit the pad again to set it.")
+    if pads.is_pad(combo):
+        if pads.parse(combo) is not None:
+            return combo, ""
+        return "", _("That gamepad button can't be read: press it again to set it.")
     if not combo.strip():
         return "", _("A hotkey needs a key, like F1 or Ctrl+1.")
     if len(combo) > MAX_COMBO:
@@ -227,7 +236,7 @@ EVERYDAY = {(MOD_CONTROL, 0x43), (MOD_CONTROL, 0x56), (MOD_CONTROL, 0x58),
 
 def everyday(combo: str) -> bool:
     """Is `combo` a key other apps already use (Ctrl+C, Alt+Tab, Win+D...)?"""
-    return not midi.is_midi(combo) and parse(combo) in EVERYDAY
+    return not from_device(combo) and parse(combo) in EVERYDAY
 
 
 def _title(name: str) -> str:
@@ -328,7 +337,7 @@ def typing_combos(mapping, share: bool, grab=()) -> frozenset[tuple[int, int]]:
         return frozenset()
     out = set()
     for c in mapping:
-        p = parse(c) if c and not midi.is_midi(c) and c not in grab else None
+        p = parse(c) if c and not from_device(c) and c not in grab else None
         if p and p[0] & (MOD_CONTROL | MOD_ALT | MOD_WIN):
             out.add(p)
     return frozenset(out)
@@ -360,7 +369,8 @@ class Hotkeys(QObject):
     With `share` on (set it before `register`), keys are read from raw input instead,
     so the game in front still gets them; the combos in `grab` are always taken.
 
-    Combos starting `midi:` are MIDI pads (soundboard.control.hotkeys.midi), handled by `self.midi`.
+    Combos starting `midi:` are MIDI pads (soundboard.control.hotkeys.midi), handled by `self.midi`,
+    and `pad:` ones gamepad buttons (soundboard.control.hotkeys.pads), by `self.pads`.
 
     `failed_changed(dict)` is emitted (on the Qt thread) after every `register` with
     every combo in it: "" for one that works, else why it can't (UNREADABLE, WINDOWS).
@@ -378,12 +388,20 @@ class Hotkeys(QObject):
     _typing_combos: frozenset[tuple[int, int]] = frozenset()   # (set in __init__)
     _typing_box = None
 
-    def __init__(self, midi_in: midi.MidiIn | None = None):
+    def __init__(self, midi_in: midi.MidiIn | None = None,
+                 pads_in: pads.PadIn | None = None):
         super().__init__()
         self.midi = midi_in or midi.MidiIn()
         self._midi_map: dict[str, str] = {}
         self.midi.pressed.connect(self._midi_pressed)
         self.midi.released.connect(self._midi_released)
+        self.pads = pads_in or pads.PadIn()
+        self.pads.pressed.connect(self._pad_pressed)
+        self.pads.released.connect(self._pad_released)
+        self._pad_match = pads.Matcher()
+        self.holds: set[str] = set()     # actions that last while held (set before register)
+        self.pads_fast = False           # the overlay is being driven with a pad (likewise)
+        self.from_pad = False            # `fired` is being told of a gamepad's button
         self._pending: tuple[dict[str, str], bool, set[str]] | None = None
         self.share = False               # the game gets the keys too (see the module doc)
         self.grab: set[str] = set()      # ...except these, kept from it (the overlay's)
@@ -500,10 +518,13 @@ class Hotkeys(QObject):
         """mapping: combo -> action. Replaces all current hotkeys."""
         self._midi_map = {c: a for c, a in mapping.items() if midi.is_midi(c)}
         self.midi.want({p[2] for p in map(midi.parse, self._midi_map) if p})
+        pad_map = {c: a for c, a in mapping.items() if pads.is_pad(c)}
+        self._pad_match.set(pad_map, self.holds)
+        self.pads.want(bool(pad_map), self.pads_fast)
         self._set_typing(typing_combos(mapping, bool(self.share), self.grab))
         with self._lock:
             self._pending = self._last = (
-                {c: a for c, a in mapping.items() if not midi.is_midi(c)},
+                {c: a for c, a in mapping.items() if not from_device(c)},
                 bool(self.share), set(self.grab))
         if not self._tid:
             self._revive("gone at register")   # posts the keys just set itself
@@ -524,6 +545,7 @@ class Hotkeys(QObject):
         self._stopping = True
         self._set_typing(frozenset())
         self.midi.close_all()
+        self.pads.close_all()
         user32.PostThreadMessageW(self._tid, 0x0012, 0, 0)   # WM_QUIT
 
     def _midi_pressed(self, combo: str):
@@ -537,6 +559,23 @@ class Hotkeys(QObject):
         act = self._midi_map.get(combo)
         if act:
             self.released.emit(act)
+
+    def _pad_pressed(self, button: str):
+        self._pad_fire(self._pad_match.press(button))
+
+    def _pad_released(self, button: str):
+        late, gone = self._pad_match.release(button)
+        self._pad_fire(late)
+        for act in gone:
+            self.released.emit(act)
+
+    def _pad_fire(self, acts: list[str]):
+        for act in acts:
+            self.from_pad = True
+            try:
+                self.fired.emit(act)
+            finally:
+                self.from_pad = False
 
     def _loop(self):
         actions: dict[int, tuple[str, int]] = {}   # hotkey id -> (action, vk)

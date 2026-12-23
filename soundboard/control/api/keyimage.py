@@ -163,10 +163,8 @@ def _card(meta: SoundMeta, lit: bool, size: int,
           grow: float = 1.0) -> tuple[QPixmap, str, float]:
     """The card as a pixmap, its name as drawn (on two lines: a newline in it), and where
     the name ends (on the CARD scale)."""
-    from soundboard.control.hotkeys import midi
     from soundboard.ui.kit import pad as padkit
     from soundboard.ui.kit import widgets
-    from soundboard.ui.kit.controls.hotkeypick import pretty_key
 
     class KeyPad(widgets.Pad):
         below: float = 0.0   # where the name ends
@@ -200,7 +198,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
                 # its length instead, when the two don't fit side by side (the length
                 # without its ⟳ / FX marks first: a small key's bigger font)
                 m = self.meta.hotkey
-                hk = midi.short(m) if midi.is_midi(m) else pretty_key(m)
+                hk = padkit._badge_text(m)
                 fm = QFontMetrics(f)
                 w = fm.horizontalAdvance(hk) + 12
                 if w <= room.width():

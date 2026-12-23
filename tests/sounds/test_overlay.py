@@ -196,10 +196,10 @@ def test_exclusive_fullscreen_opens_blind_with_beeps(make, monkeypatch):
     monkeypatch.setattr(winkeys, "exclusive_fullscreen", lambda: True)
     ov = make(n=20)
     ov.open()
-    assert ov.blind and ov.layer() and ov._window is None   # keys yes, window no
+    assert ov.blind and ov.layer() and ov.window.isVisible()   # some games let it show
     ov.flip(1)
     ov.close()
-    assert ov.host.cues[0] == "start" and ov.host.cues[-1] == "stop"
+    assert ov.host.cues[0] == ovl.HIDDEN_CUE and ov.host.cues[-1] == "stop"
     assert ov.host.cues[1] == (1175, 0, 1175, 0)         # two beeps: page 2
 
 

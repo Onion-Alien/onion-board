@@ -36,7 +36,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QWidget
 
-from soundboard.control.hotkeys import winkeys
+from soundboard.control.hotkeys import pads, winkeys
 from soundboard.i18n import _
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
@@ -370,6 +370,9 @@ class OverlayWindow(QWidget):
                 tuple(m and (m.id, m.name, m.color, m.id in ov.host.audio, m.image,
                              thumbs.ready(m.image) if m.image else False)
                       for m in ov.tiles()),
+                ov.pad.active, tuple(pads.short(ov.pad.tile_button(i))
+                                     for i in range(len(ov.tiles()))),
+                (ov.s.pad_play, ov.s.pad_close, pads.playstation),
                 self._hover, self._flash(), bool(self.playing), self._all_paused())
 
     def _layer(self, draw) -> QPixmap:
@@ -412,6 +415,7 @@ class OverlayWindow(QWidget):
         p.scale(k, k)
         for i, r, meta in tiles:
             self._tile_edge(p, r, i, meta, flash == i)
+        ov.pad.paint(p)
         p.end()
         if flash is not None and ov.flash is not None:   # (flash is read from it)
             QTimer.singleShot(int((ov.flash[1] - now) * 1000) + 20, self.update)
@@ -454,7 +458,9 @@ class OverlayWindow(QWidget):
             title = f"{cat}  ·  {page}" if n > 1 else cat
         else:
             title = page if n > 1 else "" if at else _("Sounds")
-        hint = f"{key_label(ks['prev'])}  ‹  ›  {key_label(ks['next'])}" if n > 1 else ""
+        flip = ((pads.name("lb"), pads.name("rb")) if ov.pad.active else
+                (key_label(ks["prev"]), key_label(ks["next"])))
+        hint = f"{flip[0]}  ‹  ›  {flip[1]}" if n > 1 else ""
         small = QFont(f)
         small.setBold(False)
         small.setPointSizeF(8.5)
@@ -493,7 +499,7 @@ class OverlayWindow(QWidget):
         p.setFont(f)
         p.setPen(QColor(L["panel_muted"]))
         cat_key = ("     " + _("{key}  category", key=key_label(ks["cat"]))
-                   if ov.host.cfg.categories and preset is None else "")
+                   if ov.host.cfg.categories and preset is None and not ov.pad.active else "")
         if not ov.has_sounds():
             if preset is not None:
                 empty = _("This preset is empty: fill it in Settings → Overlay")
@@ -517,6 +523,11 @@ class OverlayWindow(QWidget):
             left = btns["stop"].right() + 10
             rest = QRectF(left, btns["stop"].top(), W - self.PAD - 2 - left, self.BTN_H)
             close = _("let go to close") if ov.s.mode == "hold" else _("Esc  close")
+            if ov.pad.active:
+                close = _("{button}  close", button=pads.short(ov.s.pad_close))
+                both = _("{button}  play", button=pads.short(ov.s.pad_play)) + "     " + close
+                if p.fontMetrics().horizontalAdvance(both) <= rest.width():
+                    close = both
             # the other keys, cut with "…" before the close words rather than over them
             room = rest.width() - p.fontMetrics().horizontalAdvance(close) - 12
             p.drawText(rest, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -730,6 +741,18 @@ class OverlayWindow(QWidget):
             p.drawRoundedRect(badge, 5, 5)
             p.setPen(QColor(T["badge_text"]))
             p.drawText(badge, Qt.AlignmentFlag.AlignCenter, key)
+        if button := pads.short(self.ov.pad.tile_button(i)):   # its gamepad button, top right
+            f.setPointSizeF(8.5)
+            p.setFont(f)
+            room = r.width() - 22 - 40
+            button = p.fontMetrics().elidedText(button, Qt.TextElideMode.ElideRight, int(room))
+            wide = p.fontMetrics().horizontalAdvance(button) + 10
+            badge = QRectF(r.right() - 7 - wide, r.top() + 7, wide, 17)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(T["badge"]))
+            p.drawRoundedRect(badge, 5, 5)
+            p.setPen(QColor(T["badge_text"]))
+            p.drawText(badge, Qt.AlignmentFlag.AlignCenter, button)
         # name, along the bottom (the picture shows above it): white with a shadow on a
         # picture, which can be any colour
         ready = meta.id in self.ov.host.audio

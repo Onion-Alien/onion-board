@@ -533,7 +533,7 @@ def _has_midi_hotkeys(cfg) -> bool:
         if isinstance(mapping, dict) and any(midi.is_midi(k or "") for k in mapping.values()):
             return True
     for attr in ("stop_hotkey", "stop_sounds_hotkey", "pause_hotkey", "skip_hotkey",
-                 "overlay_hotkey",
+                 "overlay_hotkey", "overlay_pad_hotkey",
                  "random_hotkey", "last_hotkey", "next_cat_hotkey", "prev_cat_hotkey",
                  "vol_up_hotkey", "vol_down_hotkey", "mic_hotkey", "clean_hotkey",
                  "voice_hotkey",

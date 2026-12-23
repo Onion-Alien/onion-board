@@ -106,6 +106,9 @@ class HotkeyControl(Controller):
         layer = mw.overlay.layer()   # its keys, only while it's open
         mapping.update(layer)
         mw.hotkeys.grab = set(layer)   # ...and they never reach the game
+        mw.hotkeys.pads_fast = mw.overlay.pad.active
+        mw.hotkeys.holds = {"__voicehold__", *(m.id for m in mw.cfg.sounds if m.hold),
+                            *(["__overlay__"] if mw.overlay.s.mode == "hold" else [])}
         mw.hotkeys.register(mapping)
         # instant replay listens only while its hotkey is set
         mw.replay.set_enabled(bool(mw.cfg.replay_hotkey), mw.cfg.replay_seconds)
@@ -238,6 +241,7 @@ class HotkeyControl(Controller):
         in hold mode opened by a MIDI pad closes (a key's release it watches itself)."""
         log.debug("hotkey let go: %s", action)
         mw = self.mw
+        mw.overlay.released(action)
         m = mw._meta.get(action)
         if action == "__voicehold__":
             if self._voice_was is not None:
@@ -389,7 +393,7 @@ class HotkeyControl(Controller):
 
     def _quick_set_hotkey(self, attr: str):
         mw = self.mw
-        d = HotkeyDialog(mw.hotkeys, mw)
+        d = HotkeyDialog(mw.hotkeys, mw, gamepad_only=attr == "overlay_pad_hotkey")
         if d.exec() and d.result_combo:
             self.set_global_hotkey(attr, d.result_combo)
         else:

@@ -16,13 +16,16 @@ has one page, so Q / E are left to the game. P goes through the presets (and Fol
 Sounds); the name of what's showing is at the top, with an arrow either side to click
 through them.
 
+A gamepad can open and drive it too (overlaypad.py).
+
 It opens on the game's monitor, or on a monitor picked in Settings, at one of nine
 spots or wherever it was last dragged to: drag it by any empty part (the title, the
 edges) and it stays there, kept as a fraction of the monitor so it survives a change
 of resolution or overlay size.
 
-In exclusive fullscreen nothing can be drawn over the game, so the overlay opens
-"blind": the keys still work, and short beeps in your headphones confirm it.
+In exclusive fullscreen a game can cover the overlay, and Windows doesn't say whether it
+does, so it opens "blind" too: a low beep says it may not show, and short beeps in your
+headphones confirm the keys. The board says how to see it, for when you're back at it.
 """
 from __future__ import annotations
 
@@ -36,9 +39,11 @@ from PySide6.QtGui import (QGuiApplication)
 from PySide6.QtWidgets import QApplication
 
 from soundboard.core.reports import usage
+from soundboard.i18n import _
 from soundboard.sounds import library
 from soundboard.control.hotkeys import winkeys
 from soundboard.ui.kit.layout import fit
+from soundboard.features.sounds.overlays.overlaypad import PadControl
 from soundboard.features.sounds.overlays.overlaysettings import (  # noqa: F401
     AUTOHIDE,
     CLOSE_DELAY_MS,
@@ -72,6 +77,8 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+HIDDEN_CUE = (392, 0, 262, 262)   # the overlay can't show over this game: falling, low
+
 
 class Overlay:
     """What the overlay does; `OverlayWindow` only draws it.
@@ -92,7 +99,7 @@ class Overlay:
         self.page = 0
         self._sounds: tuple | None = None   # (key, sounds()) cached
         self.is_open = False
-        self.blind = False            # open without a window (exclusive fullscreen)
+        self.blind = False            # open, but maybe unseen (exclusive fullscreen)
         self.by_click = False         # opened from Settings: no key is held, acts like toggle
         self.flash: tuple[int, float] | None = None   # (tile, until) just picked
         self._window: OverlayWindow | None = None
@@ -112,6 +119,8 @@ class Overlay:
         self._preview_watch = _AnyInput(self._end_preview)
         self.listeners: list = []     # called (no args) after a drag or a preset switch
         self._tiles: tuple | None = None   # (key, tiles()) cached
+        self.pad = PadControl(self)
+        self._told_hidden = False     # said once a run: a game was in exclusive fullscreen
 
     @property
     def keyset(self) -> dict:
@@ -283,6 +292,7 @@ class Overlay:
                     out.setdefault(mods + k, act)
         # the overlay's own hotkey (say Num 0 with the numpad keys) keeps closing it
         out.pop(self.host.cfg.overlay_hotkey, None)
+        out.update(self.pad.layer())
         return out
 
     def handle(self, action: str) -> bool:
@@ -295,6 +305,8 @@ class Overlay:
         if not self.is_open:
             return True           # a key press that raced the close: drop it
         what = action[len(self.PREFIX):]
+        if self.pad.handle(what):
+            return True
         if what.startswith("slot:"):
             self.pick(int(what[5:]))
         elif what in ("prev", "next"):
@@ -316,6 +328,13 @@ class Overlay:
         elif what == "close":
             self.close()
         return True
+
+    def released(self, action: str):
+        """A key or button of ours came up."""
+        if action == self.ACTION:
+            self.pad.let_go()
+        else:
+            self.pad.released(action)
 
     def click(self, what: str):
         """A click on the window: "slot:N", "pause", "stop", a switch, or "preset" /
@@ -351,20 +370,19 @@ class Overlay:
         self.by_click = by_click
         self.flash = None
         self.blind = winkeys.exclusive_fullscreen()
+        self.pad.opening(by_click)
         self.host.hkctl.register_hotkeys()      # claims layer()
         if self.blind:
-            log.info("overlay opened without a window: a game is in exclusive fullscreen")
+            log.info("a game is in exclusive fullscreen: the overlay may be hidden")
             usage.used("overlay-blind")
-            self.host.playctl.cue("start")
-            if self._window is not None:
-                self._window.dismiss()
-        else:
-            self.window.present()
-            log.info("overlay opened at %s on %s", self.window.geometry().getRect(),
-                     screen.name() if (screen := fit.screen_of(self.window)) else "?")
+            self.host.playctl.cue(HIDDEN_CUE)
+            self._say_hidden()
+        self.window.present()   # shown even then: some of those games let it through
+        log.info("overlay opened at %s on %s", self.window.geometry().getRect(),
+                 screen.name() if (screen := fit.screen_of(self.window)) else "?")
         usage.used("overlay-opened")
         self._hold_vk = None
-        if not self.toggling:
+        if not self.toggling and not self.pad.held:
             parsed = winkeys.parse(self.host.cfg.overlay_hotkey or "")
             if parsed:
                 self._hold_vk = parsed[1]
@@ -375,6 +393,7 @@ class Overlay:
         if not self.is_open:
             return
         self.is_open = False
+        self.pad.closing()
         for t in (self._autohide, self._close_soon, self._hold):
             t.stop()
         self.host.hkctl.register_hotkeys()      # the keys go back to the game
@@ -382,6 +401,19 @@ class Overlay:
             self.host.playctl.cue("stop")
         if self._window is not None:
             self._window.dismiss()
+
+    def _say_hidden(self):
+        """The game may be covering the overlay (Windows can't say), so what to do about it
+        is on the board, until it's read."""
+        tell = getattr(self.host, "tell", None)
+        if tell is None or self._told_hidden:
+            return
+        self._told_hidden = True
+        tell(_("Your game may be hiding the overlay"),
+             _("This game runs in exclusive full screen, which can cover the overlay. If you "
+               "can't see it, pick Borderless or Windowed in the game's video settings. The "
+               "overlay's keys still play your sounds."),
+             "warn", 0, key="overlay-hidden")
 
     def _poll_hold(self):
         if self._hold_vk is not None and not winkeys.is_down(self._hold_vk):
@@ -534,6 +566,7 @@ class Overlay:
             t.stop()
         self._set_previewing(False)
         self.is_open = False
+        self.pad.closing()
         if self._window is not None:
             self._window.close()
             self._window.deleteLater()

@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field
 
 from PySide6.QtCore import QPoint, QRect, QSize
 
+from soundboard.control.hotkeys import pads
 from soundboard.i18n import _, ngettext
 
 
@@ -110,6 +111,8 @@ def clean_presets(raw) -> list[dict]:
         seen.add(pid)
         out.append({"id": pid, "name": name.strip()[:PRESET_NAME_MAX], "cols": cols,
                     "rows": rows, "slots": slots})
+        if buttons := clean_pads(p.get("pads"), len(slots)):   # its tiles' gamepad buttons
+            out[-1]["pads"] = buttons
         scale = p.get("scale")
         if isinstance(scale, int) and 60 <= scale <= SCALE_MAX:
             out[-1]["scale"] = scale
@@ -120,6 +123,17 @@ def clean_presets(raw) -> list[dict]:
         out[-1].update({k: c for k in COLOURS if (c := clean_colour(p.get(k)))})
         if len(out) >= MAX_PRESETS:
             break
+    return out
+
+
+def clean_pads(raw, slots: int) -> dict[str, str]:
+    """A preset's tile buttons read back from the settings file: {slot, as text: a gamepad
+    button}, each button once."""
+    out: dict[str, str] = {}
+    for slot, combo in raw.items() if isinstance(raw, dict) else ():
+        if (isinstance(slot, str) and slot.isdecimal() and int(slot) < slots
+                and isinstance(combo, str) and pads.parse(combo) and combo not in out.values()):
+            out[str(int(slot))] = combo
     return out
 
 
@@ -240,6 +254,8 @@ class OverlaySettings:
     tile: str = ""                  # the tiles' colour, the same way
     presets: list = field(default_factory=list)   # [{id, name, cols, rows, slots: id|None}]
     preset: str = ""                # the preset showing; "" = follow the Sounds tab
+    pad_play: str = "pad:a"         # a gamepad's button for the tile the outline is on
+    pad_close: str = "pad:b"        # ... and the one that closes it
 
     @classmethod
     def from_dict(cls, d: dict | None) -> OverlaySettings:
@@ -254,6 +270,11 @@ class OverlaySettings:
             s.position = d["position"]
         if isinstance(d.get("monitor"), str) and 0 < len(d["monitor"]) <= 300:
             s.monitor = d["monitor"]
+        for name in ("pad_play", "pad_close"):
+            if isinstance(d.get(name), str) and pads.parse(d[name]):
+                setattr(s, name, d[name])
+        if s.pad_play == s.pad_close:
+            s.pad_play, s.pad_close = cls.pad_play, cls.pad_close
         for name in ("x", "y"):
             v = d.get(name)
             if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):

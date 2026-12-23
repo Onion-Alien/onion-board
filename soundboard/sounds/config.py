@@ -459,6 +459,7 @@ class Config:
     pause_hotkey: str = ""
     skip_hotkey: str = ""             # the player's ⏭: the next sound in Up next
     overlay_hotkey: str = "`"         # in-game overlay (see ui.overlay)
+    overlay_pad_hotkey: str = ""      # a gamepad's button that opens it as well
     overlay_key_checked: bool = False   # "`" looked at against the keyboard layout once
     cue_sounds: bool = True           # beep in the headphones when a hotkey records / saves
     hotkeys_share: bool = True        # the game still gets a hotkey's key (winkeys.Hotkeys.share)
