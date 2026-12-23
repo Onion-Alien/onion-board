@@ -6267,5 +6267,6 @@
   "✓ Removed {length} from the file": "✓ 已從檔案中移除 {length}",
   "Audio enhancements are off": "音訊增強已關閉",
   "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows 已關閉這個麥克風的音訊增強，Onion Board 無法在它上面運作。請開啟 Windows 音效設定，選擇這個麥克風，重新開啟音訊增強（裝置預設效果），然後再試一次。如果它總是自動關閉，請改用虛擬音源線。",
-  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows 關閉了這個麥克風的<b>音訊增強</b>，沒有它 Onion Board 無法運作。按<b>修復</b>把它重新開啟，讓你的音效回到麥克風裡。"
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows 關閉了這個麥克風的<b>音訊增強</b>，沒有它 Onion Board 無法運作。按<b>修復</b>把它重新開啟，讓你的音效回到麥克風裡。",
+  "<span style='color:{colour}'>No sound at all from this mic.</span> Is it muted or switched off? If not, pick another mic.": "<span style='color:{colour}'>這個麥克風完全沒有聲音。</span>它是靜音了還是關著？如果都不是，請選其他麥克風。"
 }

@@ -94,10 +94,11 @@ DL_FAILS = ("private", "age", "bot", "members", "region", "gone", "no-formats", 
 # mic, the board's sending into it not open, or open but the effect never ran
 MIC_NO_LOAD = ("off-route", "wiped", "not-on", "no-stream", "not-running")
 # how the setup guide's mic test went when its step was left (features/setup/wizard/setupwizard.py):
-# the level bar heard them, the mic opened but stayed quiet, it wouldn't open, there was
-# no mic, or not heard while Windows' privacy settings keep apps off the mic
-# (micstate.windows_blocks_mic)
-MIC_TESTS = ("heard", "silent", "no-open", "no-mic", "blocked")
+# the level bar heard them, the mic opened but picked up no more than a room (or they said
+# nothing), more than that but under talking (too quiet), nothing at all (muted, switched
+# off, or noise removal holding it shut), it wouldn't open, there was no mic, or not heard
+# while Windows' privacy settings keep apps off the mic (micstate.windows_blocks_mic)
+MIC_TESTS = ("heard", "silent", "quiet", "no-sound", "no-open", "no-mic", "blocked")
 # a pad's "On press" modes other than the default (library.MODES, without "restart")
 PRESS_MODES = ("overlap", "toggle", "solo", "queue")
 # the add-ons with install steps (their module.json id); any other is "other"

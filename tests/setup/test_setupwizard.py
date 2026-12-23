@@ -2055,7 +2055,7 @@ def test_a_step_asks_for_its_height_without_the_scroll_bar(qapp):
     (True, True, False, True, "heard"),
     (False, True, False, True, "blocked"),
     (False, False, True, False, "no-mic"),
-    (False, False, False, True, "silent"),
+    (False, False, False, True, "no-sound"),
     (False, False, False, False, "no-open")])
 def test_leaving_the_mic_step_counts_how_its_test_went(wizard, monkeypatch, heard, blocked,
                                                         no_mics, opened, kind):
@@ -2070,6 +2070,7 @@ def test_leaving_the_mic_step_counts_how_its_test_went(wizard, monkeypatch, hear
     wiz.go(wiz.dev_index)
     wiz._dev_since -= setupwizard.MIC_TEST_MIN_S
     wiz._mic_peak_seen, wiz._no_mics = heard, no_mics
+    wiz._mic_top = 0.0
     w.engine.mic_stream = object() if opened else None
     wiz.go(wiz.send_index)
     wiz.go(wiz.discord_index)   # once per visit
@@ -2079,6 +2080,55 @@ def test_leaving_the_mic_step_counts_how_its_test_went(wizard, monkeypatch, hear
     wiz._dev_since -= setupwizard.MIC_TEST_MIN_S
     wiz.done(0)   # closing the guide on the mic step counts it too
     assert len([c for c in counted if c.startswith("mic-test-")]) == 2
+
+
+@pytest.mark.parametrize("top, kind", [
+    (None, "silent"),   # opened too late to tell
+    (0.0, "no-sound"), (0.0005, "silent"), (0.005, "quiet")])
+def test_a_mic_not_heard_is_counted_by_what_came_from_it(wizard, monkeypatch, top, kind):
+    from soundboard.core.reports import usage
+    w, wiz = wizard
+    counted = []
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(setupwizard.micstate, "windows_blocks_mic", lambda: False)
+    w.engine.mic_stream = object()
+    wiz.go(wiz.dev_index)
+    wiz._dev_since -= setupwizard.MIC_TEST_MIN_S
+    wiz._mic_top = top
+    wiz.go(wiz.send_index)
+    assert counted == [f"mic-test-{kind}"]
+
+
+def test_a_mic_with_no_sound_at_all_asks_if_its_muted(wizard, monkeypatch):
+    """Exact silence for a few seconds: the line under the mics asks if it's muted. A
+    room's hush doesn't, sound coming back takes it away, and another mic starts over."""
+    from types import SimpleNamespace
+    from soundboard.features.setup.wizard import devicestep
+    w, wiz = wizard
+    clock = SimpleNamespace(now=1000.0)
+    fake = SimpleNamespace(monotonic=lambda: clock.now)
+    monkeypatch.setattr(devicestep, "time", fake)
+    w.engine.mic_stream = object()
+    wiz.timer.stop()
+    wiz._mic_wait_since = clock.now
+    wiz._mic_fresh()
+
+    def after(s, lvl):
+        for __ in range(int(s * 10)):
+            clock.now += 0.1
+            w.engine.level_mic = lvl
+            wiz._tick()
+        return wiz.mic_heard.text()
+    assert "Waiting to hear you" in after(3, 0.0)   # too soon to say
+    assert "Is it muted" in after(3, 0.0)
+    assert "Waiting to hear you" in after(0.2, 0.0005)   # unmuted: the room
+    assert "Waiting to hear you" in after(20, 0.0005)   # quiet isn't muted
+    assert "Is it muted" in after(5, 0.0)
+    wiz._pick_mic("Desk Mic", by_user=True)
+    assert "Waiting to hear you" in after(3, 0.0) and wiz._mic_top == 0.0
+    assert "Is it muted" in after(3, 0.0)
+    assert "Hearing you" in after(0.2, 0.2)
+    assert "Hearing you" in after(10, 0.0)   # heard once: the mic works
 
 
 def _now_ms():

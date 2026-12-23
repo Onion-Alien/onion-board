@@ -24,6 +24,9 @@ from soundboard.features.setup.wizard.testtune import test_tune
 
 
 MIC_SILENT_S = 10   # the mic open, nothing heard this long: the test failed
+MIC_DEAD = 1e-5     # a level under this is no sound at all (one 16-bit step is 3e-5)
+MIC_DEAD_S = 4      # no sound at all this long: "Is it muted or switched off?"
+MIC_OPEN_S = 1      # a mic just opened: the last one's level is still fading
 
 
 class DeviceStep(WizardStep):
@@ -167,7 +170,32 @@ class DeviceStep(WizardStep):
         v.addStretch(1)
         self._mic_peak_seen = False
         self._mic_wait_since = time.monotonic()
+        self._mic_fresh()
         return p
+
+    def _mic_fresh(self):
+        """Another mic, or the step just shown: listen to it from the start."""
+        self._mic_top: float | None = None   # its loudest level (None: not listened yet)
+        self._mic_open_at = self._mic_sound_at = time.monotonic()
+
+    def _hear_mic(self, lvl: float):
+        """The open mic's level now (_tick), for _mic_dead and the test's count."""
+        now = time.monotonic()
+        if self.win.engine.mic_stream is None:
+            self._mic_open_at = self._mic_sound_at = now
+        elif now - self._mic_open_at < MIC_OPEN_S:
+            self._mic_sound_at = now
+        else:
+            self._mic_top = max(lvl, self._mic_top or 0.0)
+            if lvl > MIC_DEAD:
+                self._mic_sound_at = now
+
+    def _mic_dead(self) -> bool:
+        """The mic is open and has sent nothing at all for MIC_DEAD_S, not even a room's
+        hush: muted or switched off, or noise removal that shuts it until you talk (so
+        the line under it asks, and doesn't say it's muted)."""
+        return (self.win.engine.mic_stream is not None
+                and time.monotonic() - self._mic_sound_at > MIC_DEAD_S)
 
     def _mic_fail(self) -> str:
         """Why the mic test failed, as the report's short code ("" = it hasn't): no
@@ -193,6 +221,7 @@ class DeviceStep(WizardStep):
         self.win.cfg.mic_device = name
         self._mic_peak_seen = False
         self._mic_wait_since = time.monotonic()
+        self._mic_fresh()
         self._reopen("mic_device", self.win.engine.set_mic_device)
 
     def _pick_headphones(self, name: str, by_user: bool = False):
