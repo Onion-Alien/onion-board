@@ -18,6 +18,7 @@ from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
+from soundboard.ui.kit.controls.choicetile import HINT_PT
 from soundboard.ui.rail.railsizes import BUTTON_W, OPEN_W, SIDE_OPEN
 
 
@@ -161,11 +162,8 @@ class OutputBlock(QFrame):
                                       QSizePolicy.Policy.Minimum)
         top.addSpacerItem(self._title_gap)
         top.addWidget(self.title, 0, Qt.AlignmentFlag.AlignTop)
-        self.caption = QLabel(self.title.text())
-        self.caption.setObjectName("hint")
-        self.caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.caption.setWordWrap(True)
-        self.caption.setFixedWidth(BUTTON_W)
+        self.caption = _ShutWord(BUTTON_W)
+        self._name(power.isChecked())   # (its word)
         self.caption.setBuddy(self.switch)
         top.addWidget(self.caption)
         self._switch_gap = QSpacerItem(self.SWITCH_GAP, 0, QSizePolicy.Policy.Fixed,
@@ -678,7 +676,11 @@ class OutputBlock(QFrame):
         text = self.names()[0 if on else 1]
         self.title.setText(text)
         if hasattr(self, "caption"):
-            self.caption.setText(text)   # (shut: the ring alone, a time read badly there)
+            # (shut: the ring alone, a time read badly there)
+            self.caption.set_words(
+                ((_("On"),), (_("Muted"), _("Off")),
+                 (_("Only your mic"), _("Mic only"), _("Mic"))),
+                0 if on else 2 if self.power.property("voiceonly") else 1)
         self.switch.setAccessibleName(text)
         icons.set_label_icon(self.mark, "live" if on else "live_off",
                              "accent" if on else "danger_text", size=self.mark.width())
@@ -910,6 +912,76 @@ class _NetLine(QPushButton):
                              .get(line.tone, "muted"), size=size)
         self.style().unpolish(self)
         self.style().polish(self)
+
+
+class _ShutWord(QLabel):
+    """The word over the shut card's switch: one line, never cut. Each state (on, muted,
+    only your mic) has its words, longest first, and shows the first that fits `width`,
+    as the open card's Mute does. A language where even the shortest doesn't fit gets
+    smaller letters, down to MIN_SCALE, and past that no word (the icon and the
+    switch's tip say it). Size and height are the same in every state, so flipping the
+    switch moves nothing."""
+
+    MIN_SCALE = 0.8   # (Greek needs it: 7 letters in 34 px)
+
+    def __init__(self, width: int):
+        super().__init__()
+        self.setObjectName("hint")
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setFixedWidth(width)
+        self._states: tuple[tuple[str, ...], ...] = ()
+        self._now = 0
+        self._key: tuple | None = None   # what _fitted was measured with
+        self._fitted: list[str] = []
+
+    def set_words(self, states: tuple[tuple[str, ...], ...], now: int):
+        self._states, self._now = states, now
+        self._fit()
+
+    def _measure(self, scale: float) -> tuple[list[str], int] | None:
+        """Each state's word at `scale` and the line's height, or None: one has none
+        that fits."""
+        font = QFont(self.font())
+        font.setPointSizeF(HINT_PT * scale)
+        fm = QFontMetrics(font)
+        # (the ink too: a slanted or accented end can reach past the advance)
+        fitting = [[w for w in state
+                    if max(fm.horizontalAdvance(w), fm.boundingRect(w).width())
+                    <= self.width()] for state in self._states]
+        if not all(fitting):
+            return None
+        words = [fits[0] for fits in fitting]
+        # (a script the font lacks comes from a taller one: the line is as high as that,
+        # and more on both sides, evenly, where an accent or a "y" reaches past the font's
+        # own height)
+        inks = [fm.tightBoundingRect(w) for w in words]
+        over = max(0, *(-ink.top() - fm.ascent() for ink in inks),
+                   *(ink.bottom() + 1 - fm.descent() for ink in inks))
+        over += 2 if over else 1   # (a scaled screen draws accents a little taller)
+        return words, max(fm.size(0, w).height() for w in words) + 2 * over
+
+    def _fit(self):
+        if not self._states:
+            return
+        self.ensurePolished()
+        key = (self.font().family(), self.font().weight(), self._states)
+        if key != self._key:
+            self._key = key
+            scale, found = 1.0, self._measure(1.0)
+            while found is None and scale - 0.01 >= self.MIN_SCALE - 1e-9:
+                scale = round(scale - 0.01, 2)
+                found = self._measure(scale)
+            self._fitted, high = found or ([""] * len(self._states), 0)
+            sheet = f"font-size:{HINT_PT * scale:.2f}pt;" if found and scale < 1 else ""
+            if sheet != self.styleSheet():
+                self.setStyleSheet(sheet)
+            self.setFixedHeight(high)
+        self.setText(self._fitted[self._now])
+
+    def changeEvent(self, e):
+        super().changeEvent(e)
+        if e.type() in (QEvent.Type.StyleChange, QEvent.Type.FontChange):
+            self._fit()   # another theme's font
 
 
 class _HugLabel(QLabel):

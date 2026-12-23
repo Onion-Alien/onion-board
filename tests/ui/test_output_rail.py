@@ -358,7 +358,7 @@ def test_muted_rail_says_only_your_mic_while_the_plain_voice_still_goes(window, 
     for opened in (False, True):
         window.rail.set_open(opened)
         qapp.processEvents()
-        assert output.caption.text() == "Only your mic"
+        assert output.caption.text() == "Mic"   # (all that fits; the rest in the tip)
         assert output.switch.accessibleName() == "Only your mic"
         assert output.mute.accessibleName() == "Only your mic"
     # mic not sent: nothing goes out, so "Muted", without touching the switch
