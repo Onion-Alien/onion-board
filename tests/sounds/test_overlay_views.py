@@ -904,3 +904,37 @@ def test_overlay_shows_fits_the_window_it_has_now(window, monkeypatch, label, fo
         assert pick.mapTo(card, pick.rect().topRight()).x() < card.width(), width
         assert seen.setdefault(width, pick.width()) == pick.width()   # whatever came before
     assert seen[1180] == pick.WIDE
+
+
+def test_the_overlay_page_is_never_wider_than_its_view(request, monkeypatch):
+    """Settings > Overlay: in Greek, "Auto-hide after" and its choice side by side were
+    wider than a 560 px window's page, whose right edge was cut off."""
+    if uicheck.run_with_windows_fonts(request):   # (its stand-in letters are too wide)
+        return
+    window = request.getfixturevalue("window")  # noqa: F811
+    from PySide6.QtWidgets import QApplication, QScrollArea
+    from soundboard import i18n
+    from soundboard.features.settings import keys
+    from soundboard.features.sounds.overlays import overlay as ovl
+    monkeypatch.setattr(keys, "_", lambda s, **kw: "Αυτόματη απόκρυψη μετά από"
+                        if s == "Auto-hide after" else i18n._(s, **kw))
+    monkeypatch.setattr(ovl, "AUTOHIDE", [(0, "Ποτέ")] + [(s, f"{s} δευτερόλεπτα")
+                                                          for s in (3, 4, 6, 10)])
+    window.resize(1180, 800)
+    window.show()
+    d = window.setctl.open_settings("overlay")
+    auto = d.ov_toggle_only[1]
+    rows = auto.parentWidget()
+    area = rows.parentWidget()
+    while not isinstance(area, QScrollArea):
+        area = area.parentWidget()
+    seen = {}
+    for width in (1180, 700, 600, 580, 560, 540, 440, 540, 560, 580, 600, 700, 1180):
+        window.resize(width, 800)
+        for __ in range(8):
+            QApplication.processEvents()
+        assert area.widget().width() <= area.viewport().width(), width
+        assert auto.width() >= auto.sizeHint().width(), width   # and nothing is cut for it
+        assert auto.geometry().right() < rows.width(), width
+        assert seen.setdefault(width, rows.under) == rows.under   # whatever came before
+    assert seen[1180] == (False, False) and (True, True) in seen.values(), seen

@@ -1271,7 +1271,7 @@ def test_pick_sounds_choice_goes_under_its_words_when_narrow(qapp):
         rows.resize(width, 200)
         for _ in range(4):   # moved, then laid out
             qapp.processEvents()
-        assert rows.under is under
+        assert rows.under[0] is under
         assert choice.width() >= choice.sizeHint().width()   # never cut
     rows.deleteLater()
 

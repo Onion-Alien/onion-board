@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QSize, Qt
 from PySide6.QtWidgets import (QBoxLayout, QCheckBox, QGridLayout,
                                QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
                                QWidget)
@@ -378,50 +378,59 @@ class KeysPage(Page):
 
 
 class _PickRows(QWidget):
-    """Which keys pick and when it hides, each choice beside its words. The keys' choice
-    goes under its words when it doesn't fit beside them (it was cut off with "…")."""
+    """Which keys pick and when it hides, each choice beside its words, or under them when
+    the two don't fit side by side (it was cut off with "…", or wider than the page)."""
 
     def __init__(self, picks: QLabel, choice: CutCombo, extras: QLabel, label: QLabel,
                  auto: CutCombo):
         super().__init__()
         self.words, self.choice, self.extras, self.auto = (picks, label), choice, extras, auto
-        self.under: bool | None = None
+        self.under: tuple[bool, bool] | None = None   # (the keys' choice, the hiding one)
         self.grid = QGridLayout(self)
         self.grid.setContentsMargins(0, 0, 0, 0)
         self.grid.setHorizontalSpacing(12)
         self.grid.setVerticalSpacing(8)   # the card's own
-        self.grid.addWidget(picks, 0, 0)
-        self.grid.addWidget(label, 3, 0)
-        self.grid.addWidget(auto, 3, 1, Qt.AlignmentFlag.AlignLeft)
         self.grid.setColumnStretch(1, 1)
-        # narrow, the choices are cut before these words wrap ("Auto- / hide / after"); a
-        # wide "Auto-hide after" box takes its room from them (250: both, at 440 px wide)
-        auto.ensurePolished()
-        self.grid.setColumnMinimumWidth(0, min(120, 250 - auto.sizeHint().width(), max(
-            w.sizeHint().width() for w in self.words)))
-        self._place(False)
+        self._place((False, False))
 
-    def _place(self, under: bool):
+    def _place(self, under: tuple[bool, bool]):
         if self.under == under:   # (only when it changes: no resize loop)
             return
         self.under = under
-        for w in (self.choice, self.extras):
+        for w in (*self.words, self.choice, self.extras, self.auto):
             if (i := self.grid.indexOf(w)) >= 0:
                 take_out(self.grid, i)
-        row, col, span = (1, 0, 2) if under else (0, 1, 1)
-        self.grid.addWidget(self.choice, row, col, 1, span, Qt.AlignmentFlag.AlignLeft)
-        self.grid.addWidget(self.extras, 2, col, 1, span)
+        left = Qt.AlignmentFlag.AlignLeft
+        for row, words, choice, below in ((0, self.words[0], self.choice, under[0]),
+                                          (3, self.words[1], self.auto, under[1])):
+            if below:
+                self.grid.addWidget(words, row, 0, 1, 2)
+                self.grid.addWidget(choice, row + 1, 0, 1, 2, left)
+            else:
+                self.grid.addWidget(words, row, 0)
+                self.grid.addWidget(choice, row, 1, left)
+        col = 0 if under[0] else 1
+        self.grid.addWidget(self.extras, 2, col, 1, 2 - col)
 
     def _fit(self):
         try:
-            words = max(w.fontMetrics().horizontalAdvance(w.text()) for w in self.words)
-            self._place(words + self.grid.horizontalSpacing()
-                        + self.choice.sizeHint().width() > self.width())
-            wide = self.auto.sizeHint().width()   # (the words wrap before this one is cut)
-            if self.grid.columnMinimumWidth(1) != wide:
-                self.grid.setColumnMinimumWidth(1, wide)
+            words = max(w.fontMetrics().horizontalAdvance(w.text()) for w in self.words) + 2
+            room = self.width() - words - self.grid.horizontalSpacing()
+            under = (self.choice.sizeHint().width() > room, self.auto.sizeHint().width() > room)
+            self._place(under)
+            first = 0 if all(under) else words   # (beside its choice, a label is on one line)
+            if self.grid.columnMinimumWidth(0) != first:
+                self.grid.setColumnMinimumWidth(0, first)
         except Exception:  # noqa: BLE001 - never raise from a Qt override
             log.exception("overlay keys: fit")
+
+    def minimumSizeHint(self) -> QSize:   # noqa: N802 - Qt
+        # what it needs with the choices under their words, even while they're beside
+        # them: or it could never get narrow enough to move them
+        height = super().minimumSizeHint().height()
+        return QSize(max((w.minimumSizeHint().width() for w in
+                          (*self.words, self.choice, self.extras, self.auto)
+                          if not w.isHidden()), default=0), height)
 
     def resizeEvent(self, e):   # noqa: N802 - Qt
         super().resizeEvent(e)
