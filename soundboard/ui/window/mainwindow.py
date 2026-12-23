@@ -786,9 +786,10 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     # ------------------------------------------------------------------ language
     # ------------------------------------------------------------------ tips
     # Settings pages showing state from outside the config (downloads, add-ons, Tor,
-    # updates, the remote's add-ons): refreshed in a kept Settings when shown again
+    # updates, the remote's add-ons) or the order the tabs are in: refreshed in a kept
+    # Settings when shown again
     SETTINGS_LIVE_PAGES = ("data", "connection", "help", "updates", "remote", "about",
-                           "achievements")
+                           "achievements", "tabs")
     # config that changes without Settings showing it (counts, tips, the tab shown, the
     # Voice tab's speech, what you pick and drag about on the tabs and in the levels strip)
     # or that it keeps up to date itself (app_setup_changed). A change to the rest builds a

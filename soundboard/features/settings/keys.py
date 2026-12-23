@@ -45,16 +45,12 @@ class KeysPage(Page):
 
     def _hotkeys(self):
         w, v = self._page()
-        card, cv = self._card(_("Keys in games"),
-                              _("With this on, a hotkey still does its normal job too: press F1 "
-                                "in a game and the game gets F1 while your sound plays. Off: "
-                                "only Onion Board gets the key, so a hotkey on W stops you "
-                                "walking."), icon="gamepad", details=True)
-        share = QCheckBox(_("Games get the key too"))
-        share.setChecked(self.mw.cfg.hotkeys_share)
-        share.toggled.connect(self.mw.hkctl.set_share_hotkeys)
-        cv.addWidget(share)
-        v.addWidget(card)
+        note = QLabel(_("Per-sound hotkeys: right-click a pad → Set hotkey. All hotkeys work "
+                        "while you're in a game."))
+        note.setObjectName("hint")
+        note.setWordWrap(True)
+        note.setContentsMargins(14, 0, 14, 0)   # in line with the cards' text
+        v.addWidget(note)
         for (group, actions), icon in zip(HOTKEY_GROUPS, HOTKEY_GROUP_ICONS):
             card, cv = self._card(group, icon=icon)
             for attr, _action, label, desc in actions:
@@ -77,6 +73,16 @@ class KeysPage(Page):
                 hint.setWordWrap(True)
                 cv.addWidget(hint)
             v.addWidget(card)
+        card, cv = self._card(_("Keys in games"),
+                              _("With this on, a hotkey still does its normal job too: press F1 "
+                                "in a game and the game gets F1 while your sound plays. Off: "
+                                "only Onion Board gets the key, so a hotkey on W stops you "
+                                "walking."), icon="gamepad", details=True)
+        share = QCheckBox(_("Games get the key too"))
+        share.setChecked(self.mw.cfg.hotkeys_share)
+        share.toggled.connect(self.mw.hkctl.set_share_hotkeys)
+        cv.addWidget(share)
+        v.addWidget(card)
         card, cv = self._card(_("Hotkey sounds"),
                               _("Short beeps in your headphones (only you hear them) when a "
                                 "hotkey does something you can't see in a game: switches "
@@ -89,12 +95,6 @@ class KeysPage(Page):
         cue.toggled.connect(lambda b: self.mw.set_option("cue_sounds", b))
         cv.addWidget(cue)
         v.addWidget(card)
-        note = QLabel(_("Per-sound hotkeys: right-click a pad → Set hotkey. All hotkeys work "
-                        "while you're in a game."))
-        note.setObjectName("hint")
-        note.setWordWrap(True)
-        note.setContentsMargins(14, 0, 14, 0)   # in line with the cards' text
-        v.addWidget(note)
         v.addStretch(1)
         self._refresh_hk()
         return w

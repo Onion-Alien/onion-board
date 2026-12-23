@@ -46,7 +46,7 @@ def test_category_highlight_leaves_room_before_scrollbar(window, qapp, size):  #
 
 
 def test_saved_clip_retention_setting_persists(window, qapp):  # noqa: F811
-    window.setctl.open_settings("tabs")
+    window.setctl.open_settings("storage")
     qapp.processEvents()
     d = window.setctl._settings_dlg
     assert not d.keep_clips.isChecked()
@@ -564,7 +564,7 @@ def test_live_tabs_is_a_tab_of_the_look_box_tint_or_dot(window, qapp):  # noqa: 
 
 
 def test_look_tab_in_three_groups_with_switches_by_their_titles(window, qapp):  # noqa: F811
-    """The Look tab reads as three small groups (Colour, Size, Background), each
+    """The Look tab reads as three small groups (Size, Colour, Background), each
     a soft box, not five headings in one long list; on/off and the size dropdown sit at
     the end of their setting's heading line."""
     d = SettingsDialog(window, "appearance")
@@ -574,17 +574,59 @@ def test_look_tab_in_three_groups_with_switches_by_their_titles(window, qapp):  
 
     def titles(box):
         return [t.text() for t in box.findChildren(QLabel, "section")]
-    assert titles(boxes[0]) == ["Highlight colour", "Live tabs"]
-    assert titles(boxes[1]) == ["Interface size"]
+    assert titles(boxes[0]) == ["Interface size"]
+    assert titles(boxes[1]) == ["Highlight colour", "Live tabs"]
     assert titles(boxes[2]) == ["Playing sound background"]
-    assert [len(b.findChildren(QFrame, "lookrule")) for b in boxes] == [1, 0, 0]
+    assert [len(b.findChildren(QFrame, "lookrule")) for b in boxes] == [0, 1, 0]
     labels = [b.parentWidget().findChild(QLabel, "hint").text() for b in boxes]
-    assert labels == ["Colour", "Size", "Background"]
+    assert labels == ["Size", "Colour", "Background"]
     for control, title in ((d.ui_scale_combo, "Interface size"),
                            (d.playing_background_check, "Playing sound background")):
         head = control.parentWidget()   # the heading widget: icon, title, then the control
         assert head.findChild(QLabel, "section").text() == title
     d.close()
+
+
+def _card_titles(d) -> list[str]:
+    """The page showing: its cards' titles, top to bottom."""
+    page = d.tabs.currentWidget().widget()
+    tops = []
+    for c in page.findChildren(QFrame, "setcard"):
+        title = c.findChild(QLabel, "section")
+        if title is not None and c.isVisibleTo(page):
+            tops.append((c.mapTo(page, QPoint()).y(), c.mapTo(page, QPoint()).x(), title.text()))
+    return [t for *_at, t in sorted(tops)]
+
+
+def test_what_most_people_need_comes_first(window, qapp):  # noqa: F811
+    """The overlay's hotkey sat second from last on Hotkeys, its page behind Show
+    advanced, and the sounds folder at the foot of Storage."""
+    d = window.setctl.open_settings("hotkeys")
+    qapp.processEvents()
+    assert _card_titles(d)[:2] == ["Overlay", "Sounds"]
+    first = [d._page_keys[i] for i in range(d._adv_row)]
+    assert first[:3] == ["audio", "hotkeys", "overlay"]
+    d.show_page("storage")
+    qapp.processEvents()
+    titles = _card_titles(d)
+    assert titles.index("Sounds folder") < titles.index("Sound quality")
+    assert titles[-1] == "Saved clips"
+
+
+def test_tabs_page_is_in_the_tabs_own_order(window, qapp):  # noqa: F811
+    """Its list follows the rail, also after a tab was dragged and Settings was closed."""
+    from soundboard.ui.rail.tabinfo import TAB_INDEX, rail_order
+    d = window.setctl.open_settings("tabs")
+    assert list(d.tab_boxes) == ["radio", "apps", "autoplay", "triggers", "voice", "store",
+                                 "pocket"]
+    window.setctl.close_settings()
+    order = rail_order([])
+    order.remove("voice")
+    order.insert(1, "voice")
+    window.rail.orderChanged.emit([TAB_INDEX[k] for k in order])
+    d = window.setctl.open_settings("tabs")
+    qapp.processEvents()
+    assert list(d.tab_boxes)[0] == "voice"
 
 
 def test_lite_mode_is_on_general_under_window(window, qapp):  # noqa: F811
@@ -891,7 +933,7 @@ def test_search_theme_and_colour_terms_shows_every_theme(window, qapp, query):  
         window.setctl.close_settings()
 
 
-@pytest.mark.parametrize("query, tab", [("opacity", "Look"), ("interface size", "Look"),
+@pytest.mark.parametrize("query, tab", [("live tabs", "Look"), ("interface size", "Look"),
                                         ("textured", "Themes"), ("synthwave", "Themes")])
 @pytest.mark.parametrize("clicked_first", [False, True])
 def test_search_shows_the_look_tab_with_the_words(window, qapp, query, tab,  # noqa: F811
@@ -1605,7 +1647,7 @@ def test_sections_jump_and_details_follow_search(window, qapp):  # noqa: F811
         assert d.sections.isVisible()
         d.sections.fill()
         actions = d.sections.menu().actions()
-        assert actions[0].text() == "Keys in games"
+        assert actions[0].text() == "Overlay"
         assert actions[-1].text() == "Hotkey sounds"
         bar = d.tabs.currentWidget().verticalScrollBar()
         actions[-1].trigger()

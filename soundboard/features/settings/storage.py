@@ -75,6 +75,41 @@ class StoragePage(Page):
         cv.addWidget(d.storage_limit_hint)
         w.pair(v, used_card, card)
 
+        # ---- where the library keeps its files
+        card, cv = self._card(_("Sounds folder"),
+                              _("Where downloads, recordings and copied sounds are saved."),
+                              icon="sounds")
+        self._folder_part(cv)
+        # two choices side by side, like Theme style (DESIGN section 0)
+        from soundboard.features.settings import _button_row
+        row = _button_row()
+        d.organize_by_source = QRadioButton(_("Sorted into folders"))
+        d.organize_by_source.setToolTip(_("YouTube, Recordings, My sounds…"))
+        d.organize_flat = QRadioButton(_("All in one folder"))
+        group = QButtonGroup(card)
+        for b in (d.organize_by_source, d.organize_flat):
+            group.addButton(b)
+            row.addWidget(b)
+        (d.organize_by_source if self.mw.cfg.organize_by_source else d.organize_flat
+         ).setChecked(True)
+        d.organize_by_source.toggled.connect(self._organize_changed)
+        cv.addLayout(row)
+        self._own_folders_part(cv)
+        # the sounds you have stay put until you move them: how many, and the button
+        sort_row = QHBoxLayout()
+        sort_row.setSpacing(12)
+        d.library_sort_words = QLabel()
+        d.library_sort_words.setObjectName("hint")
+        d.library_sort_words.setWordWrap(True)
+        sort_row.addWidget(d.library_sort_words, 1)
+        d.library_sort = QPushButton(_("Move my sounds to match"))
+        d.library_sort.clicked.connect(self.mw.movectl.sort_now)
+        sort_row.addWidget(d.library_sort, 0, Qt.AlignmentFlag.AlignTop)
+        cv.addLayout(sort_row)
+        self.mw.movectl.changed.connect(self._moves_changed)
+        self._show_sort()
+        v.addWidget(card)
+
         # ---- how new sounds are saved
         save_hint = _("Downloads and recordings are saved at this quality. Original keeps "
                       "every sound exactly as it came; the others are MP3s, each one smaller. "
@@ -135,39 +170,14 @@ class StoragePage(Page):
         cv.addWidget(d.save_edits_over_box)
         v.addWidget(card)
 
-        # ---- where the library keeps its files
-        card, cv = self._card(_("Sounds folder"),
-                              _("Where downloads, recordings and copied sounds are saved."),
-                              icon="sounds")
-        self._folder_part(cv)
-        # two choices side by side, like Theme style (DESIGN section 0)
-        from soundboard.features.settings import _button_row
-        row = _button_row()
-        d.organize_by_source = QRadioButton(_("Sorted into folders"))
-        d.organize_by_source.setToolTip(_("YouTube, Recordings, My sounds…"))
-        d.organize_flat = QRadioButton(_("All in one folder"))
-        group = QButtonGroup(card)
-        for b in (d.organize_by_source, d.organize_flat):
-            group.addButton(b)
-            row.addWidget(b)
-        (d.organize_by_source if self.mw.cfg.organize_by_source else d.organize_flat
-         ).setChecked(True)
-        d.organize_by_source.toggled.connect(self._organize_changed)
-        cv.addLayout(row)
-        self._own_folders_part(cv)
-        # the sounds you have stay put until you move them: how many, and the button
-        sort_row = QHBoxLayout()
-        sort_row.setSpacing(12)
-        d.library_sort_words = QLabel()
-        d.library_sort_words.setObjectName("hint")
-        d.library_sort_words.setWordWrap(True)
-        sort_row.addWidget(d.library_sort_words, 1)
-        d.library_sort = QPushButton(_("Move my sounds to match"))
-        d.library_sort.clicked.connect(self.mw.movectl.sort_now)
-        sort_row.addWidget(d.library_sort, 0, Qt.AlignmentFlag.AlignTop)
-        cv.addLayout(sort_row)
-        self.mw.movectl.changed.connect(self._moves_changed)
-        self._show_sort()
+        # ---- the Apps tab's clips
+        card, cv = self._card(_("Saved clips"), icon="scissors")
+        d.keep_clips = self._option(
+            cv, _("Keep forever"),
+            _("Otherwise, clips are removed after 7 days without previewing, sending, copying, "
+              "renaming or adding them to Sounds."),
+            self.mw.cfg.app_clips_keep_forever,
+            lambda on: self.mw.set_option("app_clips_keep_forever", on))
         v.addWidget(card)
         v.addStretch(1)
         self._syncing = False

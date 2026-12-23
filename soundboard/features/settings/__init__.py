@@ -54,6 +54,7 @@ class Built:
     organize_flat: Any
     own_folders: Any
     own_folders_box: Any
+    keep_clips: Any
     library_buttons: Any
     library_folder: Any
     library_change: Any
