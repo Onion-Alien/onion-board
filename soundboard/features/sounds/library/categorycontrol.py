@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
     QMenu,
-    QPushButton,
+    QPushButton, QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -112,7 +112,7 @@ class CategoryControl(Controller):
         a box of its own size: lots of tabs squeezed the button itself to its style's
         minimum."""
         box = QWidget()
-        box.setFixedSize(btn.size())
+        box.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         lay = QHBoxLayout(box)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(btn)

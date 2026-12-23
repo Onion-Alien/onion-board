@@ -88,8 +88,7 @@ class OverlayWindow(QWidget):
     takes clicks (a tile plays, the footer buttons pause / stop), but clicking it
     never activates it, so the game keeps the keyboard."""
     TILE, GAP, PAD, HEAD, FOOT = 120, 8, 14, 30, 64   # square tiles, like the pictures
-    SWITCH_W = 104        # the switches under the footer buttons
-    BTN_W, BTN_H = 100, 22
+    BTN_W, BTN_H = 104, 22   # a footer button: both rows, so they line up
     NAME_W = 150, 280     # the preset's name between its arrows: at least, at most
     MARGIN = 36   # from the screen edge
 
@@ -151,13 +150,13 @@ class OverlayWindow(QWidget):
         """The footer buttons, in the unscaled coordinates everything is painted in."""
         top = self.sizeHint().height() / self._k() - self.PAD - self.FOOT + 8
         out = {"pause": QRectF(self.PAD, top, self.BTN_W, self.BTN_H),
-               "stop": QRectF(self.PAD + self.BTN_W + 6, top, self.BTN_W, self.BTN_H)}
+               "stop": QRectF(self.PAD + self.BTN_W + self.GAP, top, self.BTN_W, self.BTN_H)}
         if not self.ov.has_sounds():   # (the words are there instead)
             out = {}
-        # the switches under them, in the tiles' columns
+        # the switches under them, lined up
         for i, name in enumerate(self.ov.switches()):
-            out[name] = QRectF(self.PAD + i * (self.SWITCH_W + self.GAP), top + self.BTN_H + 8,
-                               self.SWITCH_W, self.BTN_H)
+            out[name] = QRectF(self.PAD + i * (self.BTN_W + self.GAP), top + self.BTN_H + 8,
+                               self.BTN_W, self.BTN_H)
         return out
 
     def _switcher(self) -> dict[str, QRectF]:
