@@ -288,6 +288,7 @@ class SoundsPageBuild:
             release.setVisible(has_room)
 
         _Moved(mw.sounds_toolbar, place_resources, layout=True)
+        mw.place_resources = place_resources   # (and with a new size: FitControl._refit)
         # the pads' order (as dragged, A-Z, newest, most played)
         mw.btn_view = QPushButton()
         mw.btn_view.setAccessibleName(_("Sort by"))

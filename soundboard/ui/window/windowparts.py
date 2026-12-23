@@ -4,6 +4,7 @@ checker only, what MainWindow itself provides. At run time it's a plain, empty c
 (MainWindow itself is the QMainWindow)."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtWidgets import QMainWindow
@@ -96,6 +97,7 @@ class WindowParts(_Window):
     btn_more: QPushButton
     btn_resources: QPushButton
     btn_release_ram: QPushButton
+    place_resources: Callable[[], None]   # those two, in the toolbar's spare room
     btn_more_tabs: QPushButton
     btn_nomic: QPushButton
     btn_pp: PlayButton

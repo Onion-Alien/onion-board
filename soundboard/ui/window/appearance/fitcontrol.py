@@ -396,6 +396,7 @@ class FitControl(Controller):
                 self._refit_layout()
             # the card stands on what was just laid out: in the same frame, never a
             # frame or more later at its old spot (MainWindow.resizeEvent's refit)
+            mw.place_resources()   # the toolbar's extras too: they came a frame late
             bar = getattr(mw, "download_bar", None)
             if bar is not None:
                 bar.place_now()
@@ -673,6 +674,9 @@ class FitControl(Controller):
     def grow_to_board(self):
         """The mini player's Full board button: the window grows, on its screen, to the
         board's size (Bun's "Open the full board" size, or what the board needs)."""
+        self.mw.aboutctl.sizes.swap.run(self._grow_to_board)
+
+    def _grow_to_board(self):
         mw = self.mw
         sizes = mw.aboutctl.sizes
         at = sizes.point()

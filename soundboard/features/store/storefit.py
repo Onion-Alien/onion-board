@@ -158,6 +158,7 @@ class StoreFit(_Base):
         if one == self._one_row:
             return
         self._one_row = one
+        moved = [w for w in (self.btn_share, self.cat_pick) if not w.isHidden()]
         for bar in self._bars:
             while bar.count():
                 take_out(bar)   # (the widgets stay the card's; the stretch goes)
@@ -176,6 +177,10 @@ class StoreFit(_Base):
         if not one:
             second.addWidget(self.cat_pick)
         second.addWidget(self.btn_reload)
+        # Qt hides a widget that moves to another card and shows it a frame later: the
+        # row was painted without it, then its neighbours jumped aside
+        for w in moved:
+            w.show()
 
     # ------------------------------------------------------------------ the table
     def _fit_columns(self, force: bool = False, measured: bool = False):
