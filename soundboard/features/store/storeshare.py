@@ -35,6 +35,27 @@ def error_text(e: BaseException) -> str:
 MASCOT_COVERS = range(1, 19)   # the covers with Bun or Hoot on them (Mascot)
 
 
+def cover_grid(parent: QWidget) -> tuple[QButtonGroup, QGridLayout]:
+    """The pictures a share can have, ten a row, the first one picked: their buttons
+    (each one's id is its cover) and the grid they're in."""
+    covers, grid = QButtonGroup(parent), QGridLayout()
+    grid.setSpacing(8)
+    for i in range(1, store.COVERS + 1):
+        btn = QPushButton()
+        btn.setCheckable(True)
+        btn.setFixedSize(44, 44)
+        btn.setIcon(QIcon(str(ART_DIR / f"store-{i}.png")))
+        btn.setIconSize(QSize(36, 36))
+        btn.setStyleSheet("padding: 0;")
+        btn.setToolTip(_("Cover {n}", n=i))
+        btn.setAccessibleName(btn.toolTip())
+        covers.addButton(btn, i)
+        btn.setChecked(i == 1)
+        grid.addWidget(btn, (i - 1) // 10, (i - 1) % 10)
+    grid.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+    return covers, grid
+
+
 class ShareDialog(QDialog):
     """Share a sound with the store: a file (name it, agree it's yours to give away as
     CC0) or a link to a video or sound site (only the link is kept). Two pages: the
@@ -132,22 +153,7 @@ class ShareDialog(QDialog):
         wheelguard.snug_combo(self.category)
         details.addWidget(self.category)
         v.addLayout(details)
-        self.covers = QButtonGroup(self)
-        covers = QGridLayout()
-        covers.setSpacing(8)
-        for i in range(1, store.COVERS + 1):
-            btn = QPushButton()
-            btn.setCheckable(True)
-            btn.setFixedSize(44, 44)
-            btn.setIcon(QIcon(str(ART_DIR / f"store-{i}.png")))
-            btn.setIconSize(QSize(36, 36))
-            btn.setStyleSheet("padding: 0;")
-            btn.setToolTip(_("Cover {n}", n=i))
-            btn.setAccessibleName(btn.toolTip())
-            self.covers.addButton(btn, i)
-            btn.setChecked(i == 1)
-            covers.addWidget(btn, (i - 1) // 10, (i - 1) % 10)
-        covers.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.covers, covers = cover_grid(self)
         v.addLayout(covers)
         self.tags = QLineEdit()
         self.tags.setMaxLength(200)

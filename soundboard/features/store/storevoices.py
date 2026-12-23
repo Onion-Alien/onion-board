@@ -27,7 +27,7 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.panels.panel import HoverCard
-from soundboard.features.store.storeshare import error_text
+from soundboard.features.store.storeshare import cover_grid, error_text
 from soundboard.features.store.storetab import SoundRow
 
 if TYPE_CHECKING:
@@ -153,7 +153,8 @@ def _label(text: str) -> QLabel:
 
 
 class ShareVoiceDialog(QDialog):
-    """Share one of your voices: pick it, name it, say what it's for, Share."""
+    """Share one of your voices: pick it, name it, say what it's for, give it a
+    picture (the same ones a sound can have), Share."""
     KEEP_OPEN = True   # a click outside doesn't close it: it would lose work
     _sent = Signal(str)   # "" when it went, else why not
 
@@ -192,6 +193,9 @@ class ShareVoiceDialog(QDialog):
         self.about.setMaxLength(sv.MAX_ABOUT)
         self.about.setAccessibleName(_("What's it good for? (optional)"))
         v.addWidget(self.about)
+        v.addWidget(_label(_("Picture")))
+        self.covers, covers = cover_grid(self)
+        v.addLayout(covers)
         self.error = QLabel()
         self.error.setObjectName("hint")
         self.error.setWordWrap(True)
@@ -212,7 +216,7 @@ class ShareVoiceDialog(QDialog):
         self.frame.add_button(_("Cancel")).clicked.connect(self.reject)
         self.name.textChanged.connect(self._named)
         self._picked(self.pick.currentIndex())
-        self.resize(480, self.sizeHint().height())
+        self.resize(564, self.sizeHint().height())   # (as Share a sound: ten pictures a row)
         fit.watch(self)
 
     def _named(self, _text: str = ""):
@@ -235,6 +239,7 @@ class ShareVoiceDialog(QDialog):
         p = dict(self.items[i][1])
         p["name"] = sv.plain(self.name.text(), sv.MAX_NAME)
         p["about"] = sv.plain(self.about.text(), sv.MAX_ABOUT)
+        p["cover"] = self.covers.checkedId()
         return p if p["name"] else None
 
     def copy_code(self) -> str:

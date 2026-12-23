@@ -259,7 +259,7 @@
         } });
       if (it.items) b.setAttribute("aria-haspopup", "menu");
       if (it.tick !== undefined) b.setAttribute("aria-checked", it.tick ? "true" : "false");
-      b.appendChild(it.icon ? icon(it.icon, "mi") : it.tick !== undefined ? (it.tick ? icon("check", "tick") : h("span", { class: "tick" })) : icon("more", "tick"));
+      b.appendChild(it.icon ? icon(it.icon, "mi") : it.tick !== undefined ? (it.tick ? icon("check", "tick") : h("span", { class: "tick" })) : it.plain ? document.createTextNode("") : icon("more", "tick"));
       b.appendChild(h("span", { text: it.t }));
       if (it.sub || it.items) b.appendChild(icon("chev", "ob-msub"));
       m.appendChild(b);
@@ -2635,11 +2635,13 @@
 
   // ------------------------------------------------------------------ Settings
   // (the app's own pages and icons: settings.py SettingsDialog)
-  var SET_PAGES = [["Audio", "audio", "volume"], ["Appearance", "appearance", "palette"], ["Hotkeys", "hotkeys", "keyboard"], ["Tabs", "tabs", "sounds"], ["Storage", "storage", "archive"],
-    ["General", "general", "settings"], ["About", "about", "star"]];
-  var SET_ADV = [["Overlay", "overlay", "gamepad"], ["Privacy & security", "privacy", "shield"], ["Connection", "connection", "radio"],
-    ["Data & quality", "data", "wave"], ["Updates", "updates", "reload"], ["Add-ons", "help", "plus"], ["Remote", "remote", "cable"],
-    ["Achievements", "achievements", "trophy"]];
+  var SET_PAGES = [["Audio", "audio", "volume"], ["Hotkeys", "hotkeys", "keyboard"], ["Overlay", "overlay", "gamepad"], ["Appearance", "appearance", "palette"],
+    ["General", "general", "settings"], ["Storage", "storage", "archive"], ["Tabs", "tabs", "sounds"], ["About", "about", "star"]];
+  var SET_ADV = [["Remote", "remote", "cable"], ["Add-ons", "help", "plus"], ["Updates", "updates", "reload"], ["Data & quality", "data", "wave"],
+    ["Privacy & security", "privacy", "shield"], ["Connection", "connection", "radio"], ["Achievements", "achievements", "trophy"]];
+  // the lines on a page outside its cards (keys.py): over them, and under them
+  var SET_OVER = { hotkeys: "Per-sound hotkeys: right-click a pad → Set hotkey. All hotkeys work while you're in a game." };
+  var SET_UNDER = { overlay: "Use borderless or windowed mode to see the overlay in games." };
   function tellSettings() {
     if (S.toldSettings) return;
     S.toldSettings = true;
@@ -2660,10 +2662,37 @@
       else rows.push({ items: [it], bot: it.y + it.h });
     });
     var el = h("div", { class: "ob-scard2" });
+    // a button that shows and hides an explanation (pagelayout.py fold_away): the ⓘ by a
+    // card's heading, or a quiet "Details"
+    function fold(it) {
+      var words = h("div", { class: "h lb ob-fold", html: it.fold, hidden: true });
+      var b = btn(it.only ? "icon ob-info" : "small flat ob-details", it.only ? null : it.t, it.ic, function () {
+        words.hidden = !words.hidden;
+        b.setAttribute("aria-expanded", words.hidden ? "false" : "true");
+        if (!it.only) b.replaceChild(icon(words.hidden ? "fold" : "fold_open", "s"), b.firstChild);
+      }, { "aria-expanded": "false", "aria-label": it.t, title: it.only ? it.t : null });
+      b.words = words;
+      return b;
+    }
+    // the overlay builder's layouts (presetparts.py GridSample): a tiny grid over its size
+    function layoutTile(it) {
+      var n = it.t.split(" × "), cols = +n[0], rows = +n[1], side = Math.min(10, 42 / rows - 2, 66 / cols - 2);
+      var grid = h("span", { class: "g", style: "grid-template-columns:repeat(" + cols + "," + side + "px)" });
+      for (var i = 0; i < cols * rows; i++) grid.appendChild(h("i", { class: (i % cols + Math.floor(i / cols)) % 3 ? "" : "hi", style: "height:" + side + "px" }));
+      return layoutPick(h("button", { type: "button", class: "btn ob-layout", title: it.tip || null }, [grid, h("span", { text: it.t })]), it);
+    }
+    function layoutPick(b, it) {
+      b.setAttribute("aria-pressed", it.checked ? "true" : "false");
+      b.addEventListener("click", function () {
+        el.querySelectorAll(".ob-layout").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        tellSettings();
+      });
+      return b;
+    }
     function part(it, ri) {
       if (it.k === "label") {
         if (it.on === "section") return h("div", { class: "head" }, [ri === 0 ? icon(card.icon || HEAD_ICONS[card.title] || "settings", "s") : null, h("span", { class: "t", html: it.t })]);
-        var t = /^Version [\d.]+$/.test(it.t) ? "Version " + S.version : it.t;
+        var t = /^Version [\d.]+$/.test(it.t) ? "Version " + S.version : it.t.replace(/^Now: Dark's/, "Now: " + S.theme + "'s");
         if (it.on === "pill") return h("span", { class: "ob-pill2", html: t });
         if (it.on === "tabcardtitle") return h("div", { class: "lb ob-stbig", html: t });   // Storage's "0 MB", its words right after it
         return h("div", { class: (it.on === "hint" || it.on === "muted" ? "h " : "") + "lb", html: t });
@@ -2678,7 +2707,7 @@
       }
       if (it.k === "slider") {
         var sl = h("input", { type: "range", min: String(it.v[0]), max: String(it.v[2]), value: String(it.v[1]), "aria-label": "Amount" });
-        if (it.w > 320) sl.style.maxWidth = it.w + "px";   // a full-width slider (Storage's space limit)
+        if (card.title === "Highlight colour") sl.className = "ob-hue";
         setRange(sl);
         sl.addEventListener("input", function () { setRange(sl); tellSettings(); });
         return sl;
@@ -2689,6 +2718,9 @@
           return dd(h("button", { type: "button", class: "btn ob-langbtn", title: "32 languages", onclick: function () { tryIt("Onion Board in 32 languages"); } },
             [h("span", { class: "aa", text: "Aa" }), h("span", { class: "t", text: it.t.replace(/\s*▾$/, "") })]));
         }
+        if (it.fold) return fold(it);
+        if (/^\d+ × \d+$/.test(it.t)) return layoutTile(it);
+        if (it.t === "Custom" && card.title === "Overlay builder") return layoutPick(btn("ob-layout ob-custom", it.t, it.ic, null), it);
         if (it.only) return btn("icon ob-x", null, it.ic || "close", function () { tellSettings(); }, { "aria-label": it.t, title: it.t });
         var key = /hotkey|^Click to set$|^Off$|^(Ctrl|Alt|Shift|F\d)|^.$/.test(it.t) && it.w >= 150;
         if (it.t === "Shrink sounds I already have") {   // off at High, as in the app (storage.py)
@@ -2719,17 +2751,22 @@
           var p = part(it, ri);
           if (!p) return;
           // a name with its control after it: the name keeps the app's width, the control sits right by it
-          if (it.k === "label" && it.on !== "section" && it.on !== "hint" && row.items.some(function (o) { return o !== it && o.x > it.x + it.w - 4 && o.k !== "label"; })) {
-            p.style.flex = "0 0 auto"; p.style.width = Math.min(it.w + 4, 260) + "px";
+          if (it.k === "label" && it.on !== "section" && it.on !== "hint" && row.items.some(function (o) { return o !== it && o.x > it.x + it.w - 4 && (o.k !== "label" || it.w < 200); })) {
+            // (a hotkey's name takes the room, its key at the far end)
+            if (!/hotkey/i.test(it.t)) { p.style.flex = "0 0 auto"; p.style.width = Math.min(it.w + 4, 260) + "px"; }
           }
           if (it.k === "label" && row.items.some(function (o) { return o.k === "slider" && o.x < it.x; })) p.style.flex = "0 0 auto";
+          // a tick or a choice with something right after it takes only its own room
+          if ((it.k === "check" || it.k === "radio") && it.w < card.w / 2) p.style.flex = "0 0 auto";
           r.appendChild(p);
         });
       }
       if (prev && prev.items.length === 1 && prev.items[0].k === "check" && row.items.length === 1 && row.items[0].on === "hint") r.classList.add("ob-chkhint");
       var sec = row.items.filter(function (it) { return it.on === "section"; })[0];
-      if (sec && sec.x + sec.w < card.w - 120) r.classList.add("ob-hnear");   // its button sits right by the title
+      var next = sec && row.items[row.items.indexOf(sec) + 1];
+      if (next && next.x - sec.x - sec.w < 24 && sec.x + sec.w < card.w * 0.6) r.classList.add("ob-hnear");   // its button sits right by the title
       if (r.childNodes.length) el.appendChild(r);
+      Array.prototype.forEach.call(r.childNodes, function (c) { if (c.words) el.appendChild(c.words); });
     });
     if (card.title === "A note from me") el.appendChild(alienNote());
     if (card.title === "Sound driver") {   // the mic it's on (setup/audiorecovery.py RecoveryCard)
@@ -2786,11 +2823,16 @@
     }
     function drawLook() {
       page.replaceChildren();
+      var group = null, box;   // (appearance.py _group: a muted name over a soft box of its parts)
       (D.settings.appearance_look || []).forEach(function (c) {
-        if (c.title === "Language") return;
+        if (c.group !== group) {
+          group = c.group;
+          box = h("div", { class: "ob-lookgroup" });
+          page.append(h("div", { class: "h ob-lookname", text: group }), box);
+        }
         var el = cardEl(c);
         el.classList.add("flat");
-        page.appendChild(el);
+        box.appendChild(el);
       });
     }
     function drawTabs() {
@@ -2808,17 +2850,28 @@
     var body = h("div", { class: "ob-spage ob-scroll" });
     var nav = h("div", { class: "ob-snav" });
     var find = h("input", { type: "search", placeholder: "Search", "aria-label": "Search settings" });
+    var title = h("span", { class: "tt" });
+    // jumps to a heading on a page that scrolls (pagelayout.py SectionsButton)
+    var sections = dd(btn("small flat", "Sections", "list", function () {
+      menuAt(sections, Array.prototype.map.call(body.querySelectorAll(".ob-scard2:not(.flat) > .r:first-child > .head .t"), function (t) {
+        return { t: t.textContent, plain: true, fn: function () { body.scrollTop += t.closest(".ob-scard2").getBoundingClientRect().top - body.getBoundingClientRect().top; } };
+      }));
+    }, { title: "Sections" }));
     function show(key) {
       S.setPage = key;
       body.replaceChildren();
+      SET_PAGES.concat(SET_ADV).forEach(function (p) { if (p[1] === key) title.textContent = p[0]; });
+      if (title.parentNode) title.parentNode.hidden = false;
+      if (SET_OVER[key]) body.appendChild(h("div", { class: "ob-snote", text: SET_OVER[key] }));
       var cards = D.settings[key] || [];
       // Audio's own tabs (settings/audio.py AudioTabs): a row of chips over one group of cards
       if (key === "audio" && D.audio_tabs && D.audio_tabs.length) {
         var at = S.audioTab || D.audio_tabs[0][0];
+        if (!cards.some(function (c) { return c.tab === at && (!c.adv || S.advanced); })) at = S.audioTab = D.audio_tabs[0][0];   // (Hide advanced)
         body.appendChild(h("div", { class: "ob-vtabs ob-audiotabs" }, D.audio_tabs.filter(function (t) {
           return cards.some(function (c) { return c.tab === t[0] && (!c.adv || S.advanced); });
         }).map(function (t) {
-          return btn("", t[1], { mic: "mic", listening: "ear", voices: "voice", driver: "cable" }[t[0]] || null, function () { S.audioTab = t[0]; show("audio"); }, { "aria-pressed": at === t[0] ? "true" : "false" });
+          return btn("", t[1], { mic: "mic", listening: "ear", voices: "voice", driver: "cable", advanced: "sliders" }[t[0]] || null, function () { S.audioTab = t[0]; show("audio"); }, { "aria-pressed": at === t[0] ? "true" : "false" });
         })));
         cards = cards.filter(function (c) { return c.tab === at; });
       }
@@ -2829,8 +2882,11 @@
       });
       if (key === "appearance") body.appendChild(themesCard());
       if (key === "audio" && !S.advanced && (S.audioTab || "mic") === "mic") body.appendChild(h("div", null, [btn("", "More audio settings", "sliders", function () {
+        S.audioTab = "advanced";
         var m = nav.querySelector("[aria-expanded]"); if (m) m.click();
       }, { title: "Speech voices, buffering and your mic switch (Show advanced)" })]));
+      if (SET_UNDER[key]) body.appendChild(h("div", { class: "ob-snote", text: SET_UNDER[key] }));
+      sections.hidden = key === "audio" || body.scrollHeight <= body.clientHeight + 4;
       body.scrollTop = 0;
       Array.prototype.forEach.call(nav.querySelectorAll("button.pg[data-k]"), function (b) { b.setAttribute("aria-current", b.dataset.k === key ? "page" : "false"); });
     }
@@ -2838,14 +2894,18 @@
       q = q.trim().toLowerCase();
       if (!q) return show(S.setPage);
       body.replaceChildren();
+      title.parentNode.hidden = true;   // (what it finds is from every page)
       var hits = 0;
       Object.keys(D.settings).forEach(function (k) {
         D.settings[k].forEach(function (c) {
           if (k === "appearance" && c.title !== "Language") return;   // (the theme cards' box: its parts are in Look)
-          var txt = c.items.map(function (i) { return (i.t || "") + " " + (i.items || []).join(" "); }).join(" ").toLowerCase();
+          var txt = c.items.map(function (i) { return (i.t || "") + " " + (i.fold || "") + " " + (i.items || []).join(" "); }).join(" ").toLowerCase();
           if (txt.indexOf(q) >= 0 || c.title.toLowerCase().indexOf(q) >= 0) { body.appendChild(cardEl(c)); hits++; }
         });
       });
+      // folded explanations are looked through too, so they show, without their buttons (open_folds)
+      body.querySelectorAll(".ob-fold").forEach(function (w) { w.hidden = false; });
+      body.querySelectorAll(".ob-info, .ob-details").forEach(function (b) { b.hidden = true; });
       if (!hits) body.appendChild(h("div", { class: "ob-none", text: "No settings match “" + q + "”." }));
     }
     // a narrow Settings (the icon column): the search sits over the page, as in the app
@@ -2871,7 +2931,7 @@
     nav.appendChild(adv);
     show(S.setPage);
     return h("div", { class: "ob-page" }, [h("div", { class: "ob-settings" }, [nav,
-      h("div", { class: "ob-scol" }, [h("label", { class: "field ob-sfind" }, [icon("search", "s"), find2]), body])])]);
+      h("div", { class: "ob-scol" }, [h("label", { class: "field ob-sfind" }, [icon("search", "s"), find2]), h("div", { class: "ob-shd" }, [title, sections]), body])])]);
   }
 
   // ------------------------------------------------------------------ frame and pages

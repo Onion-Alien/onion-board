@@ -110,8 +110,10 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
         click()
         settle()
         now = _fixed(win, t)
+        voices = name in ("Voices", "AI voices", "All voices")
+        assert t.highlights.isVisible() != voices   # (it holds sounds)
         for part in first:
-            if part in ("card width", "card x"):
+            if part in ("card width", "card x") or voices and part in ("members", "list starts"):
                 continue
             assert now[part] == first[part], f"{width} px, {name}: {part} moved"
         if now["card width"] is not None:
@@ -138,8 +140,9 @@ def test_nothing_jumps_while_lists_load_or_when_scrolled(main_window, qapp,  # n
                                                          monkeypatch):
     """Every frame, as a slow store answers: opening (loading, then the cards, then the
     strip's cards), quick clicks, clicks while scrolled down, an empty category. The
-    banner, the strip and where the list starts never move; scrolled down, the list
-    stays put until the new one comes, then starts at its top."""
+    banner, the strip and where the list starts never move (over the voices the strip is
+    gone, with the sounds' cards and not before); scrolled down, the list stays put until
+    the new one comes, then starts at its top."""
     from soundboard.ui.rail.tabinfo import TAB_INDEX
     win = main_window
     monkeypatch.setattr(store, "_request", _SlowStore())
@@ -161,7 +164,10 @@ def test_nothing_jumps_while_lists_load_or_when_scrolled(main_window, qapp,  # n
             seen.append(label)
             if not first:
                 first.update(now)
-            for part in ("banner", "toolbar", "filters", "list", "members", "list starts"):
+            voices = any(type(r).__name__ == "VoiceRow" for r in t._rows)
+            assert t.highlights.isVisible() != voices, label
+            for part in ("banner", "toolbar", "filters", "list",
+                         *(() if voices else ("members", "list starts"))):
                 assert now[part] == first[part], f"{label}: {part} moved"
             # scrolled down: where it was, or (the new list come) at the top; never
             # anywhere else, nor back at the top before the new list is there
