@@ -118,10 +118,9 @@ class SeekSlider(CrispSlider):
 SLIDER_MAX_W = 360
 # one in an editor, dragged more finely, its name and value over or beside it
 EDIT_SLIDER_MAX_W = 520
-# the player's name and seek slider together, and the meter under them (it starts further
-# in, so both end about in line and EdgeMatch does the rest): long enough to seek finely
+# Edit sound's player: its name and seek slider together. The board's own player bar has no
+# longest length: its seek slider and meter fill the window
 PLAYER_MAX_W = 900
-METER_MAX_W = 476
 
 
 def capped(w: QWidget, most: int) -> QHBoxLayout:

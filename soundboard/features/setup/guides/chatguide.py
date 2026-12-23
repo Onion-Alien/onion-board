@@ -604,7 +604,7 @@ def ask_hear_on(mw, parent) -> bool:
     free_dialog(box)
     if ok and key:
         cfg.hear_on = key
-        cfg.save()
+        mw._save_now()
     return ok
 
 
@@ -694,7 +694,7 @@ class DiscordSetUp(QObject):
         talk = res.get("talk") or {}
         if talk:   # how they talk, from before: what goes back (discordtalk.restore)
             mw.cfg.discord_talk = {**mw.cfg.discord_talk, **talk}
-            mw.cfg.save()
+            mw._save_now()
         done = res.get("done") or []
         if res.get("error") or res.get("stuck") or res.get("failed") or res.get("running"):
             busy.toast(self.parent_w, _(

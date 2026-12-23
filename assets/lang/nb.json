@@ -572,8 +572,6 @@
   "Now: your own colour, in every theme.": "Nå: din egen farge, i alle temaer.",
   "Now: {connection}.": "Nå: {connection}.",
   "Now: {theme}'s own colour.": "Nå: fargen til {theme}.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Tallrekken 1–9  (Q / E blar sider, R kategori)",
-  "Numpad  (− / + flip pages, * category)": "Talltastatur  (− / + blar sider, * kategori)",
   "OK": "OK",
   "Off": "Av",
   "Off.": "Av.",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Vi leser alt. Vil du snakke om det, eller se hva som kommer? Kom og si hei på Discorden vår.",
   "What happened? What were you doing just before?": "Hva skjedde? Hva gjorde du rett før?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Rapportnummeret ditt er {ref}. Nevn det på Discorden vår hvis du vil snakke om det.\n\nHar du en GitHub-konto? Du kan også åpne en offentlig sak for å følge rettelsen. Den får ordene dine, aldri loggen.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Ikke dekket av disse: lenker du åpner i din egen nettleser (Støtte, Discord, GitHub, versjonssider) og installasjonsprogrammets egne nedlastinger."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Ikke dekket av disse: lenker du åpner i din egen nettleser (Støtte, Discord, GitHub, versjonssider) og installasjonsprogrammets egne nedlastinger.",
+  "Q / E flip pages, R category": "Q / E blar sider, R kategori",
+  "− / + flip pages, * category": "− / + blar sider, * kategori"
 }

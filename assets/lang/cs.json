@@ -582,8 +582,6 @@
   "Now: your own colour, in every theme.": "Teď: tvoje vlastní barva, ve všech motivech.",
   "Now: {connection}.": "Teď: {connection}.",
   "Now: {theme}'s own colour.": "Teď: vlastní barva motivu {theme}.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Číselná řada 1–9  (Q / E listují stránky, R kategorie)",
-  "Numpad  (− / + flip pages, * category)": "Numerická klávesnice  (− / + listují stránky, * kategorie)",
   "OK": "OK",
   "Off": "Vyp.",
   "Off.": "Vypnuto.",
@@ -6518,5 +6516,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Čteme všechno. Chceš si o tom popovídat nebo vidět, co chystáme? Přijď nás pozdravit na Discord.",
   "What happened? What were you doing just before?": "Co se stalo? Co jsi dělal těsně předtím?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Číslo tvého hlášení je {ref}. Napiš ho na našem Discordu, pokud to chceš probrat.\n\nMáš účet na GitHubu? Můžeš taky otevřít veřejné issue a sledovat opravu. Dostane tvoje slova, nikdy záznam.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Na tohle se nevztahuje: odkazy, které otevřeš ve vlastním prohlížeči (Podpora, Discord, GitHub, stránky verzí), a vlastní stahování instalátoru."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Na tohle se nevztahuje: odkazy, které otevřeš ve vlastním prohlížeči (Podpora, Discord, GitHub, stránky verzí), a vlastní stahování instalátoru.",
+  "Q / E flip pages, R category": "Q / E listují stránky, R kategorie",
+  "− / + flip pages, * category": "− / + listují stránky, * kategorie"
 }

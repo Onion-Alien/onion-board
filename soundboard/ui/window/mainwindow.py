@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 from PySide6.QtCore import QEvent, QObject, QRect, QSignalBlocker, Qt, QTimer, Signal
-from PySide6.QtGui import QGuiApplication, QScreen
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QApplication, QMainWindow, QPushButton,
                                QSystemTrayIcon)
 from PySide6.QtWidgets import QMenu  # noqa: F401  (tests swap menus in here)
@@ -965,17 +965,10 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         target = place_window_rect(self.cfg.window_bounds, QGuiApplication.screens(), primary,
                                    maximized=self.cfg.window_maximized)
         if target is not None:
-            rect, screen = target
-            if isinstance(screen, QScreen) and screen is not primary:
-                handle = self.windowHandle()
-                if handle is None:
-                    self.create()
-                    handle = self.windowHandle()
-                if handle is not None:
-                    try:
-                        handle.setScreen(screen)
-                    except Exception:  # noqa: BLE001 - fall back to setGeometry alone
-                        log.debug("couldn't move window handle to saved screen", exc_info=True)
+            # Only its place, before Windows makes the window: made first (create(), then
+            # setScreen()), it kept the main screen's title bar and borders, and on a screen
+            # with another scaling it opened 2 px wider at every start
+            rect, _screen = target
             self.setGeometry(rect)
         else:
             self.resize(*start_size(primary))

@@ -31,6 +31,10 @@ import offwindows  # noqa: E402
 
 offwindows.install()
 
+import leftovers  # noqa: E402
+
+leftovers.install()
+
 
 def _build_the_engine():
     """The native engine's DLL and the audio maths' (obdsp, which the app's Python stages
@@ -1108,11 +1112,25 @@ def _no_windows_speech(request, monkeypatch):
 # still handing it something, it crashed the test worker a few tests later (access
 # violation / abort, about 1 run in 100). (module, class, method that stops it)
 _STOP_AFTER_TEST = (("soundboard.features.radio.radio", "RadioPlayer", "shutdown"),
-                    ("soundboard.features.apps.approw", "_Lister", "stop"))
+                    ("soundboard.features.apps.approw", "_Lister", "stop"),
+                    # (the app has one of each for its whole life, so their threads never
+                    # end by themselves: a worker ended up with well over 100 of them)
+                    ("engine.playback.engineparts", "DeviceWorker", "stop"),
+                    ("soundboard.sounds.saving", "Saver", "stop"))
 
 
 @pytest.fixture(autouse=True)
-def _stop_what_tests_left_running(monkeypatch):
+def _nothing_piles_up():
+    """Fails a test once the ones before it left dozens of windows, engines or threads
+    behind: each worker of a full run gets bigger and slower with every test, until one
+    late in it can hit its time limit and take the worker down."""
+    yield
+    if (what := leftovers.left_behind()):
+        pytest.fail(f"the tests in this process pile up. {what}", pytrace=False)
+
+
+@pytest.fixture(autouse=True)
+def _stop_what_tests_left_running(request, monkeypatch):
     import weakref
     made = []
     for mod_name, cls_name, stop in _STOP_AFTER_TEST:
@@ -1128,6 +1146,8 @@ def _stop_what_tests_left_running(monkeypatch):
     yield
     for ref, stop in made:
         obj = ref()
+        if obj is not None:
+            leftovers.left.append((ref, type(obj).__name__, request.node.nodeid))
         if obj is not None:
             try:
                 getattr(obj, stop)()
@@ -1182,6 +1202,7 @@ def _free_test_windows():
             except RuntimeError:   # already gone on the C++ side
                 pass
     app.sendPostedEvents(None, QEvent.DeferredDelete)
+    leftovers.let_go_of_posted()
 
 
 @pytest.fixture(autouse=True)

@@ -201,7 +201,7 @@ class StreamerGuide(QDialog):
 
     def turn_on(self):
         self.mw.cfg.api_enabled = True
-        self.mw.cfg.save()
+        self.mw._save_now()
         self.mw.remctl.apply_remote()
         self.refresh()
 

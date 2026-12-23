@@ -582,8 +582,6 @@
   "Now: your own colour, in every theme.": "Acum: culoarea ta, în fiecare temă.",
   "Now: {connection}.": "Acum: {connection}.",
   "Now: {theme}'s own colour.": "Acum: culoarea proprie a temei {theme}.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Rândul de cifre 1–9  (Q / E schimbă pagina, R categoria)",
-  "Numpad  (− / + flip pages, * category)": "Tastatura numerică  (− / + schimbă pagina, * categoria)",
   "OK": "OK",
   "Off": "Oprit",
   "Off.": "Oprit.",
@@ -6518,5 +6516,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Le citim pe toate. Vrei să vorbim despre asta sau să vezi ce urmează? Vino să ne saluți pe Discord.",
   "What happened? What were you doing just before?": "Ce s-a întâmplat? Ce făceai chiar înainte?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Numărul raportului tău este {ref}. Spune-l pe Discordul nostru dacă vrei să vorbim despre el.\n\nAi cont GitHub? Poți deschide și un issue public ca să urmărești reparația. Conține cuvintele tale, niciodată jurnalul.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Nu sunt incluse aici: linkurile pe care le deschizi în browserul tău (Susține, Discord, GitHub, pagini de versiuni) și descărcările proprii ale programului de instalare."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Nu sunt incluse aici: linkurile pe care le deschizi în browserul tău (Susține, Discord, GitHub, pagini de versiuni) și descărcările proprii ale programului de instalare.",
+  "Q / E flip pages, R category": "Q / E schimbă pagina, R categoria",
+  "− / + flip pages, * category": "− / + schimbă pagina, * categoria"
 }

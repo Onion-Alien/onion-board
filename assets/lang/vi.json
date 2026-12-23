@@ -212,8 +212,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Không ghi được gì: không có gì phát trong lúc ghi.",
   "Notice": "Thông báo",
   "Now playing": "Đang phát",
-  "Number row 1–9  (Q / E flip pages, R category)": "Hàng số 1–9  (Q / E lật trang, R danh mục)",
-  "Numpad  (− / + flip pages, * category)": "Bàn phím số  (− / + lật trang, * danh mục)",
   "Off: slower is also deeper and faster is higher, like a tape": "Tắt: chậm hơn thì cũng trầm hơn, nhanh hơn thì cao hơn, như băng cát-xét",
   "On": "Bật",
   "One click needed: repair your mic": "Cần một cú bấm: sửa mic của bạn",
@@ -6282,5 +6280,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Chúng tôi đọc hết. Muốn trò chuyện thêm hoặc xem sắp có gì? Hãy ghé Discord của chúng tôi và chào một tiếng.",
   "What happened? What were you doing just before?": "Chuyện gì đã xảy ra? Ngay trước đó bạn đang làm gì?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Số báo cáo của bạn là {ref}. Hãy nói số này trên Discord của chúng tôi nếu bạn muốn trao đổi.\n\nCó tài khoản GitHub? Bạn cũng có thể mở một issue công khai để theo dõi việc sửa lỗi. Trong đó có lời của bạn, không bao giờ có nhật ký.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Những mục này không áp dụng cho: các liên kết bạn mở trong trình duyệt của mình (Ủng hộ, Discord, GitHub, trang phát hành) và các lượt tải của chính trình cài đặt."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Những mục này không áp dụng cho: các liên kết bạn mở trong trình duyệt của mình (Ủng hộ, Discord, GitHub, trang phát hành) và các lượt tải của chính trình cài đặt.",
+  "Q / E flip pages, R category": "Q / E lật trang, R danh mục",
+  "− / + flip pages, * category": "− / + lật trang, * danh mục"
 }

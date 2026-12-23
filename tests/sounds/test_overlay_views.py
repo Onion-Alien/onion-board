@@ -850,7 +850,12 @@ def test_auto_hide_shows_its_whole_choice(window, monkeypatch, never, seconds): 
     """Settings > Overlay > Auto-hide after: "4 Sekund…" at every window width, as the
     dropdown stayed six letters wide."""
     from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionComboBox
+    from soundboard import i18n
+    from soundboard.features.settings import keys
     from soundboard.features.sounds.overlays import overlay as ovl
+    if never != "Nie":   # long words before it want the room too
+        monkeypatch.setattr(keys, "_", lambda s, **kw: "Αυτόματη απόκρυψη μετά από"
+                            if s == "Auto-hide after" else i18n._(s, **kw))
     monkeypatch.setattr(ovl, "AUTOHIDE", [(0, never)] + [(s, f"{s} {seconds}")
                                                          for s in (3, 4, 6, 10)])
     window.resize(1180, 800)
@@ -867,5 +872,5 @@ def test_auto_hide_shows_its_whole_choice(window, monkeypatch, never, seconds): 
                                           QStyle.SubControl.SC_ComboBoxEditField, box).width()
         for i in range(box.count()):
             assert box.fontMetrics().horizontalAdvance(box.itemText(i)) <= room, (width, i)
-        card = box.parentWidget()   # and it doesn't push past the card's padding
-        assert box.geometry().right() < card.width() - card.layout().contentsMargins().right()
+        rows = box.parentWidget()   # and it doesn't push past the card's padding
+        assert box.geometry().right() < rows.width()

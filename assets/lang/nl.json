@@ -203,8 +203,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Er is niets opgenomen: er speelde niets tijdens het opnemen.",
   "Notice": "Melding",
   "Now playing": "Speelt nu",
-  "Number row 1–9  (Q / E flip pages, R category)": "Cijferrij 1–9  (Q / E bladeren, R categorie)",
-  "Numpad  (− / + flip pages, * category)": "Numpad  (− / + bladeren, * categorie)",
   "Off: slower is also deeper and faster is higher, like a tape": "Uit: langzamer is ook lager en sneller is hoger, zoals een cassette",
   "On": "Aan",
   "One click needed: repair your mic": "Eén klik nodig: repareer je mic",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "We lezen alles. Wil je erover praten, of zien wat eraan komt? Kom gedag zeggen op onze Discord.",
   "What happened? What were you doing just before?": "Wat gebeurde er? Wat deed je vlak daarvoor?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Je meldingsnummer is {ref}. Noem het op onze Discord als je erover wilt praten.\n\nHeb je een GitHub-account? Je kunt ook een openbaar issue openen om de oplossing te volgen. Daarin staan jouw woorden, nooit de log.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Hier niet onder: links die je in je eigen browser opent (Steunen, Discord, GitHub, releasepagina's) en de eigen downloads van het installatieprogramma."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Hier niet onder: links die je in je eigen browser opent (Steunen, Discord, GitHub, releasepagina's) en de eigen downloads van het installatieprogramma.",
+  "Q / E flip pages, R category": "Q / E bladeren, R categorie",
+  "− / + flip pages, * category": "− / + bladeren, * categorie"
 }

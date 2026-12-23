@@ -573,8 +573,6 @@
   "Now: your own colour, in every theme.": "Τώρα: το δικό σου χρώμα, σε κάθε θέμα.",
   "Now: {connection}.": "Τώρα: {connection}.",
   "Now: {theme}'s own colour.": "Τώρα: το δικό χρώμα του {theme}.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Σειρά αριθμών 1–9  (Q / E αλλαγή σελίδας, R κατηγορία)",
-  "Numpad  (− / + flip pages, * category)": "Αριθμητικό πληκτρολόγιο  (− / + αλλαγή σελίδας, * κατηγορία)",
   "OK": "OK",
   "Off": "Κλειστό",
   "Off.": "Κλειστό.",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Τα διαβάζουμε όλα. Θες να το συζητήσουμε ή να δεις τι έρχεται; Έλα να πεις ένα γεια στο Discord μας.",
   "What happened? What were you doing just before?": "Τι έγινε; Τι έκανες ακριβώς πριν;",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Ο αριθμός της αναφοράς σου είναι {ref}. Πες τον στο Discord μας αν θες να το συζητήσουμε.\n\nΈχεις λογαριασμό στο GitHub; Μπορείς επίσης να ανοίξεις ένα δημόσιο ζήτημα για να παρακολουθείς τη διόρθωση. Περιέχει τα λόγια σου, ποτέ την καταγραφή.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Δεν καλύπτονται από αυτά: links που ανοίγεις στον δικό σου browser (Υποστήριξη, Discord, GitHub, σελίδες εκδόσεων) και οι λήψεις του ίδιου του προγράμματος εγκατάστασης."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Δεν καλύπτονται από αυτά: links που ανοίγεις στον δικό σου browser (Υποστήριξη, Discord, GitHub, σελίδες εκδόσεων) και οι λήψεις του ίδιου του προγράμματος εγκατάστασης.",
+  "Q / E flip pages, R category": "Q / E αλλαγή σελίδας, R κατηγορία",
+  "− / + flip pages, * category": "− / + αλλαγή σελίδας, * κατηγορία"
 }

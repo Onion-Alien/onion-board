@@ -573,8 +573,6 @@
   "Now: your own colour, in every theme.": "Nyt: oma värisi, jokaisessa teemassa.",
   "Now: {connection}.": "Nyt: {connection}.",
   "Now: {theme}'s own colour.": "Nyt: teeman {theme} oma väri.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Numerorivi 1–9  (Q / E vaihtaa sivua, R kategoria)",
-  "Numpad  (− / + flip pages, * category)": "Numeronäppäimistö  (− / + vaihtaa sivua, * kategoria)",
   "OK": "OK",
   "Off": "Pois",
   "Off.": "Pois.",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Luemme ne kaikki. Haluatko jutella siitä tai nähdä, mitä on tulossa? Tule moikkaamaan Discordiimme.",
   "What happened? What were you doing just before?": "Mitä tapahtui? Mitä teit juuri ennen sitä?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Raporttisi numero on {ref}. Mainitse se Discordissamme, jos haluat jutella siitä.\n\nOnko sinulla GitHub-tili? Voit myös avata julkisen issuen ja seurata korjausta. Siihen tulee oma tekstisi, ei koskaan lokia.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Näihin ei kuulu: linkit, jotka avaat omassa selaimessasi (Tuki, Discord, GitHub, julkaisusivut), eikä asennusohjelman omat lataukset."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Näihin ei kuulu: linkit, jotka avaat omassa selaimessasi (Tuki, Discord, GitHub, julkaisusivut), eikä asennusohjelman omat lataukset.",
+  "Q / E flip pages, R category": "Q / E vaihtaa sivua, R kategoria",
+  "− / + flip pages, * category": "− / + vaihtaa sivua, * kategoria"
 }

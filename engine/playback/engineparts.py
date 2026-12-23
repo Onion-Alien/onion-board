@@ -97,7 +97,7 @@ class DeviceWorker:
 
     def __init__(self, name: str = "devices"):
         self.name = name
-        self._q: queue.SimpleQueue = queue.SimpleQueue()
+        self._q: queue.SimpleQueue = queue.SimpleQueue()   # (fn, done), None: end
         self._lock = threading.Lock()
         self._thread: pollthread.Started | None = None
         self._idle = threading.Event()
@@ -129,6 +129,13 @@ class DeviceWorker:
             if self._thread is None:   # (started without waiting for it: pollthread.start)
                 self._thread = pollthread.start(self._loop, self.name)
 
+    def stop(self):
+        """The thread ends after the jobs handed over so far (without waiting for it).
+        The app never needs it, its one engine lasts as long as it does: the tests
+        make hundreds."""
+        with self._lock:
+            self._q.put(None)
+
     def _loop(self):
         if sys.platform == "win32":
             # for all of this thread's life. Without it PortAudio opens a stream here and
@@ -136,7 +143,10 @@ class DeviceWorker:
             # that stopped every stream for over a second.
             ctypes.windll.ole32.CoInitializeEx(None, 0)   # COINIT_MULTITHREADED
         while True:
-            fn, done = self._q.get()
+            job = self._q.get()
+            if job is None:
+                return
+            fn, done = job
             t0 = time.monotonic()
             result = None
             try:

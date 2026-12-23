@@ -62,7 +62,7 @@ class RemoteHost:
         return d
 
     def save(self):
-        self.win.cfg.save()   # now, not later: a new key must outlive a crash
+        self.win._save_now()   # written at once, but never on the UI thread: a slow disk held it
 
     # ------------------------------------------------------------------ the board
     def dispatch(self, action: str, params: dict):

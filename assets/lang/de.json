@@ -203,8 +203,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Nichts aufgenommen: Während der Aufnahme hat nichts gespielt.",
   "Notice": "Hinweis",
   "Now playing": "Spielt gerade",
-  "Number row 1–9  (Q / E flip pages, R category)": "Zahlenreihe 1–9  (Q / E blättern, R Kategorie)",
-  "Numpad  (− / + flip pages, * category)": "Ziffernblock  (− / + blättern, * Kategorie)",
   "Off: slower is also deeper and faster is higher, like a tape": "Aus: langsamer ist auch tiefer und schneller höher, wie ein Tonband",
   "On": "An",
   "One click needed: repair your mic": "Ein Klick nötig: Mikro reparieren",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Wir lesen alles. Willst du darüber reden oder sehen, was als Nächstes kommt? Sag Hallo auf unserem Discord.",
   "What happened? What were you doing just before?": "Was ist passiert? Was hast du kurz davor gemacht?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Deine Berichtsnummer ist {ref}. Nenn sie auf unserem Discord, wenn du darüber reden willst.\n\nHast du ein GitHub-Konto? Du kannst auch ein öffentliches Issue öffnen und die Lösung verfolgen. Darin stehen deine Worte, nie das Protokoll.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Nicht davon abgedeckt: Links, die du in deinem eigenen Browser öffnest (Unterstützen, Discord, GitHub, Release-Seiten), und die eigenen Downloads des Installers."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Nicht davon abgedeckt: Links, die du in deinem eigenen Browser öffnest (Unterstützen, Discord, GitHub, Release-Seiten), und die eigenen Downloads des Installers.",
+  "Q / E flip pages, R category": "Q / E blättern, R Kategorie",
+  "− / + flip pages, * category": "− / + blättern, * Kategorie"
 }
