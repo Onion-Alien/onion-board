@@ -20,7 +20,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.choicetile import FoldPill
-from soundboard.ui.kit.panels.panel import Flow, card, hint_label, section_label
+from soundboard.ui.kit.panels.panel import Flow, card, hint_label, light_reset, section_label
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.effects.effectrow import (ADDON_GROUP, CALLERS, FX_ICONS, GROUPS, HERO,
                                                     EffectRow)
@@ -1034,6 +1034,8 @@ class VoiceAdvanced(QWidget):
         if self._borrowed is None:
             target = self.panel.reset_target(self.selected) or {}
             self._show_values(row.cls, cfg, target)
+        elif self.reset is not None:
+            light_reset(self.reset, self._borrowed.is_changed())
         self.error.setText(row.err.text())
         self.error.setVisible(bool(row.err.text()))
 
@@ -1082,6 +1084,8 @@ class VoiceAdvanced(QWidget):
             tolerance = (control.q.hi - control.q.lo) / control.steps / 2 + 1e-7
             if abs(value - target.get(key, control.q.default)) > tolerance:
                 changed.append(key)
+        if self.reset is not None:
+            light_reset(self.reset, bool(changed))
         self.modified.setText(ngettext("{n} setting changed", "{n} settings changed", len(changed))
                               if changed
                               else _("Starting settings"))

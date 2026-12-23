@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QPushBu
 from soundboard.ui.kit.appearance import theme
 from engine.dsp import voicefx
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.panels.panel import hint_label, reset_button
+from soundboard.ui.kit.panels.panel import hint_label, light_reset, reset_button
 from soundboard.i18n import _
 from soundboard.features.effects.fxcontrols import ParamSlider, Switch
 
@@ -135,6 +135,7 @@ class EffectRow(QFrame):
         if self._pending is not None:
             cfg, self._pending = self._pending, None
             self._fill(self._grid, cfg)
+            light_reset(self.btn_reset, self.is_changed())
 
     @property
     def sliders(self):
@@ -174,6 +175,7 @@ class EffectRow(QFrame):
 
     def _show(self):
         on = self.chk.isChecked()
+        light_reset(self.btn_reset, self.is_changed())
         if (on, self._folded) == self._shown:
             return   # a voice pick loads all 13 cards: only those it switched need showing
         self._shown = (on, self._folded)
@@ -224,6 +226,7 @@ class EffectRow(QFrame):
             self._show()
         if self._follow():
             self.reshaped.emit()
+        light_reset(self.btn_reset, self.is_changed())
         self.changed.emit()
 
     def mousePressEvent(self, e):
@@ -232,6 +235,12 @@ class EffectRow(QFrame):
             self.chk.setChecked(True)
             return
         super().mousePressEvent(e)
+
+    def is_changed(self) -> bool:
+        """Its settings are off what Reset puts them back to (`reset`)."""
+        base = (self.reset_to() if self.reset_to is not None else None) or {}
+        return any(abs(s.value() - base.get(s.q.key, s.q.default))
+                   > (s.q.hi - s.q.lo) / s.steps / 2 + 1e-7 for s in self._sliders)
 
     def reset(self):
         """Back to how the voice being edited has it (`reset_to`), else to how the
