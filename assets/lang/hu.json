@@ -6275,5 +6275,6 @@
   "Couldn't open {site}": "Nem sikerült megnyitni: {site}",
   "Search {site}, then press Enter": "Keresés itt: {site}, majd Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "A mai Freesound-keresések elfogytak. Próbáld újra holnap, vagy válassz másik oldalt.",
-  "{site} is off": "{site} ki van kapcsolva"
+  "{site} is off": "{site} ki van kapcsolva",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Az NVIDIA-illesztőprogramod túl régi a hang tanításához. Frissítsd az NVIDIA alkalmazásban vagy az nvidia.com oldalon, majd indítsd újra az Onion Boardot. Ingyen is betaníthatod helyette a Google Colabon."
 }

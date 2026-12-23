@@ -6393,5 +6393,6 @@
   "Couldn't open {site}": "Не вдалося відкрити {site}",
   "Search {site}, then press Enter": "Пошук на {site}: натисніть Enter",
   "That's all the Freesound searches for today. Try again tomorrow, or pick another site.": "Пошуки на Freesound на сьогодні закінчилися. Спробуйте завтра або виберіть інший сайт.",
-  "{site} is off": "{site} вимкнено"
+  "{site} is off": "{site} вимкнено",
+  "Your NVIDIA driver is too old to train a voice. Update it in the NVIDIA app or on nvidia.com, then restart Onion Board. You can also train it for free on Google Colab instead.": "Драйвер NVIDIA надто старий для навчання голосу. Онови його в застосунку NVIDIA або на nvidia.com, а потім перезапусти Onion Board. Також можна навчити безкоштовно в Google Colab."
 }

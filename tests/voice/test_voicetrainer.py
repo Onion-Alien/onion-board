@@ -214,10 +214,10 @@ def fake_smi(*answers):
 
 
 def test_nvidia_reads_the_card_and_copes_with_old_drivers():
-    run, _c = fake_smi((0, "NVIDIA GeForce RTX 3060, 12288, 8.6\n"))
-    assert vt.nvidia(run) == vt.Gpu("NVIDIA GeForce RTX 3060", 12.0, 8.6)
-    run, calls = fake_smi((2, ""), (0, "NVIDIA GeForce GTX 1070, 8192\n"))
-    assert vt.nvidia(run) == vt.Gpu("NVIDIA GeForce GTX 1070", 8.0, 0.0)
+    run, _c = fake_smi((0, "NVIDIA GeForce RTX 3060, 12288, 580.88, 8.6\n"))
+    assert vt.nvidia(run) == vt.Gpu("NVIDIA GeForce RTX 3060", 12.0, 8.6, 580)
+    run, calls = fake_smi((2, ""), (0, "NVIDIA GeForce GTX 1070, 8192, 456.71\n"))
+    assert vt.nvidia(run) == vt.Gpu("NVIDIA GeForce GTX 1070", 8.0, 0.0, 456)
     assert len(calls) == 2
     run, _c = fake_smi(FileNotFoundError())       # no NVIDIA driver (an AMD card)
     assert vt.nvidia(run) is None
@@ -230,7 +230,11 @@ def test_gpu_problem_says_why_in_plain_words():
     assert vt.gpu_problem(vt.Gpu("RTX 2060", 6.0, 7.5)) == ""
     assert "6 GB" in vt.gpu_problem(vt.Gpu("RTX 3050", 4.0, 8.6))
     assert vt.gpu_problem(vt.Gpu("RTX 3060", 12.0, 8.6)) == ""
-    assert vt.gpu_problem(vt.Gpu("RTX 3060", 12.0, 0.0)) == ""   # an old driver: let it try
+    assert vt.gpu_problem(vt.Gpu("RTX 3060", 12.0, 0.0)) == ""   # the driver didn't say: let it try
+    # PyTorch sees no card with an older driver, after the 3 GB download
+    assert "driver is too old" in vt.gpu_problem(vt.Gpu("RTX 3060", 12.0, 8.6, 555))
+    assert "6 GB" in vt.gpu_problem(vt.Gpu("GTX 1650", 4.0, 7.5, 555))   # the card comes first
+    assert vt.gpu_problem(vt.Gpu("RTX 3060", 12.0, 8.6, 580)) == ""
     assert vt.batch_for(vt.Gpu("x", 8.0)) == 4 and vt.batch_for(vt.Gpu("x", 24.0)) == 8
 
 
