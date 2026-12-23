@@ -1233,7 +1233,6 @@ def test_starters_copy_visible_sounds_and_custom_can_start_blank(make, monkeypat
 
 
 def test_overlay_shared_settings_and_preset_overrides(window):  # noqa: F811
-    from PySide6.QtWidgets import QComboBox
     from soundboard.features.settings.settings import SettingsDialog
     d = SettingsDialog(window, "overlay")
     try:
@@ -1256,11 +1255,13 @@ def test_overlay_shared_settings_and_preset_overrides(window):  # noqa: F811
         assert card.looks.sliders["opacity"].value() == 92
         card.looks.resets["opacity"].click()
         assert ov.opacity() == 65 and "opacity" not in window.cfg.overlay["presets"][0]
-        mode = next(c for c in d.tabs.currentWidget().findChildren(QComboBox)
-                    if c.findData("hold") >= 0)
-        mode.setCurrentIndex(mode.findData("hold"))
+        assert d.ov_modes["toggle"].isChecked()   # tap, unless you pick the other
+        d.ov_modes["hold"].click()
+        assert ov.s.mode == window.cfg.overlay["mode"] == "hold"
         assert all(w.isHidden() for w in d.ov_toggle_only)
-        mode.setCurrentIndex(mode.findData("toggle"))
+        ov.apply({**ov.s.to_dict(), "mode": "toggle"})   # changed somewhere else: it says so
+        d.keys._ov_changed()
+        assert d.ov_modes["toggle"].isChecked() and not d.ov_modes["hold"].isChecked()
         assert all(not w.isHidden() for w in d.ov_toggle_only)
     finally:
         d.close()

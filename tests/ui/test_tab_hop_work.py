@@ -10,8 +10,8 @@ from soundboard.ui.kit.layout import responsive
 
 # read by a whole Settings and still left out of its print: "sounds" (the count and lists on
 # its pages are built afresh), "app_setup" (it keeps that up to date itself), the rest are
-# its own open-or-shut memory and a page that's built afresh (SETTINGS_LIVE_PAGES)
-READ_ANYWAY = {"sounds", "app_setup", "settings_advanced", "achievements"}
+# its own open-or-shut memory and pages that are built afresh (SETTINGS_LIVE_PAGES)
+READ_ANYWAY = {"sounds", "app_setup", "settings_advanced", "achievements", "sidebar_order"}
 
 
 def bars_on(window, qapp, size=(1180, 624)):  # noqa: F811

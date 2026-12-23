@@ -47,7 +47,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit.toast import animations_on
 from soundboard.features.setup.wizard import cablestep
 from soundboard.features.setup.wizard.cablestep import CableStep, RESTART_NEEDED
-from soundboard.features.setup.wizard.devicestep import DeviceStep
+from soundboard.features.setup.wizard.devicestep import MIC_DEAD, DeviceStep
 from soundboard.features.setup.wizard.discordstep import DiscordStep
 from soundboard.features.setup.wizard.librarystep import LibraryStep
 from soundboard.features.setup.wizard.lookstep import LookStep
@@ -66,6 +66,7 @@ DISCORD_READ_MS = 2000  # the last step re-reads Discord's own settings this oft
 # the device steps by name, for the count of where the guide was closed (usage.py)
 PAGE_NAMES = ("mic", "send", "last")   # (the mic and headphones share step 1: "mic")
 MIC_TEST_MIN_S = 3      # on the mic step at least this long before its test is counted
+MIC_QUIET = TALK / 4    # louder than a room, but not up to talking: too quiet a mic
 # a click or key that reaches the guide over STALE_MS after it was made was queued while
 # the window was stuck (a first launch once froze the PC for a minute): dropped, or the
 # Esc / X / Next clicks made meanwhile all land at once and close or skip it. Windows
@@ -241,6 +242,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
             self._count_mic_test()   # leaving the mic step (or never on it)
         elif self.stack.currentIndex() != i or self._dev_since is None:
             self._dev_since = time.monotonic()
+            self._mic_fresh()
         if i != self.send_index and self.setup_show.on:
             self.setup_show._stop()
         # the new step's words and buttons first, while it's still hidden, then show it:
@@ -615,8 +617,12 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
             kind = "blocked"
         elif self._no_mics:
             kind = "no-mic"
+        elif self.win.engine.mic_stream is None:
+            kind = "no-open"
         else:
-            kind = "silent" if self.win.engine.mic_stream is not None else "no-open"
+            top = self._mic_top   # (None: it opened too late to tell)
+            kind = ("silent" if top is None else "no-sound" if top <= MIC_DEAD else
+                    "quiet" if top > MIC_QUIET else "silent")
         usage.used(f"mic-test-{kind}")
         mictest.save(kind == "heard")   # for the uninstaller's feedback form
 
@@ -631,6 +637,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
                 if isinstance(tile, ChoiceTile):
                     tile.set_level(lvl if tile.isChecked() else None)
             self.bun_mic.set_level(lvl)
+            self._hear_mic(lvl)
             if lvl > TALK:
                 self._mic_peak_seen = True
             if e.mic_stream is None and self._no_mics and self._no_outs:
@@ -652,6 +659,10 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDi
                 self.mic_heard.setText(_("<b style='color:{colour}'>✓ Hearing you! Your mic "
                                          "works.</b> That's your voice done: your sounds go "
                                          "into this mic in a moment.", colour=_ok()))
+            elif self._mic_dead():
+                self.mic_heard.setText(_("<span style='color:{colour}'>No sound at all from "
+                                         "this mic.</span> Is it muted or switched off? If "
+                                         "not, pick another mic.", colour=_bad()))
             else:
                 self.mic_heard.setText(_("Waiting to hear you… if the bar doesn't move, pick "
                                          "another mic."))

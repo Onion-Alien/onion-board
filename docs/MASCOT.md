@@ -41,7 +41,9 @@ download bar (`features/downloads/downloadbar.py`); static pictures in `features
 `ui/window/mainwindow.py`; each theme's card in Settings > Appearance
 (`features/settings/appearance.py`: Bun as he looks in that theme, drawn once per theme with
 room above him for an upright ear or a tall hat; when the mouse comes onto a card he hops
-and waves, `wave_pose`, unless Windows animations are off). To find new ones: grep for `draw_bunny`, `BunnyWidget`, `bunny_pixmap`.
+and waves, `wave_pose`, unless Windows animations are off). The overlay editor's Position tab has all three camping (`features/sounds/overlays/overlaycamp.py`: Bun, Hoot and
+the Onion Alien round a fire, in the theme's outfits, one still kept until its size or the theme changes).
+To find new ones: grep for `draw_bunny`, `BunnyWidget`, `bunny_pixmap`.
 
 ## Poses
 
