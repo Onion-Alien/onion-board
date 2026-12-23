@@ -145,6 +145,10 @@ def test_a_squeezed_window_settles_by_itself(window, qapp, monkeypatch, maximize
     _idle(qapp)
     window.fitctl._refit()
     _idle(qapp)
+    yt_fits = not window.btn_yt.isHidden()
+    assert not window.pad_view_toggle.isHidden()
+    if not maximized:
+        assert yt_fits
     _stuck(window)
     if maximized:
         window.fitctl._refit()               # any refit at the same size: settles next
@@ -152,7 +156,9 @@ def test_a_squeezed_window_settles_by_itself(window, qapp, monkeypatch, maximize
         window.fitctl.window_activated()     # it can grow, so: clicked back into
     assert window.btn_yt.isHidden()
     _idle(qapp)
-    assert not window.btn_yt.isHidden() and not window.pad_view_toggle.isHidden()
+    assert not window.pad_view_toggle.isHidden()
+    assert window.btn_yt.isHidden() != yt_fits
+    assert all(at[0] < 99999 for at in window.fitctl._fit._at.values())
     _idle(qapp)                              # (a last try for what's left, if anything)
     fits = []
     real = window.fitctl._fit.fit
@@ -352,12 +358,14 @@ def test_the_mixer_comes_back_after_the_mini_player(window, qapp):  # noqa: F811
     _idle(qapp)
     assert window.mixer.isVisibleTo(window) and not window.fitctl.is_mini()
     fresh = window.fitctl._fit.compact_count()
+    hold_margins = window._toolbar_hold.layout().contentsMargins()
     window.resize(MINI_W, 800)
     _idle(qapp)
     assert window.fitctl.is_mini()
     window.resize(750, 800)
     _idle(qapp)
     assert window.mixer.isVisibleTo(window) and not window.fitctl.is_mini()
+    assert window._toolbar_hold.layout().contentsMargins() == hold_margins
     assert window.fitctl._fit.compact_count() == fresh
 
 
