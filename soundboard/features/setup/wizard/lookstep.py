@@ -404,4 +404,4 @@ class LookStep(WizardStep):
         if not cfg.use_mode:
             cfg.use_mode = use_for(picked)
             usage.used(f"use-{cfg.use_mode}")   # the answer's name only (usage.py)
-        cfg.save()
+        self.win._save_now()   # on the saver's thread: a slow disk held the window here

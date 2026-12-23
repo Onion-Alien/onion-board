@@ -675,7 +675,7 @@ class RecoveryCard(QFrame):
         if key == self.mw.cfg.hear_on:
             return
         self.mw.cfg.hear_on = key
-        self.mw.cfg.save()
+        self.mw._save_now()
         from soundboard.features.setup.guides.chatguide import DiscordSetUp
         DiscordSetUp(self.mw, self.window(), echo_only=True).start()
 
