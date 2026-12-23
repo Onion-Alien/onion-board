@@ -846,7 +846,7 @@ def test_holding_a_hotkey_shows_the_overlay_until_its_let_go(window, monkeypatch
 
 
 @pytest.mark.parametrize("label,follow", [("Nakładka pokazuje", "Jak w Dźwiękach"),
-                                          ("Оверлей показывает", "Как во вкладке «Звуки»")])
+                                          ("Оверлей показывает", "Как в «Звуках»")])
 def test_overlay_shows_fits_the_window_it_has_now(window, monkeypatch, label, follow):  # noqa: F811
     """Settings > Overlay > Overlay shows: "Jak w Dźwięka…", as it stayed as wide as the
     window it was first opened in let it be."""
