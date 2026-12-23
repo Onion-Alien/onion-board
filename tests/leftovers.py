@@ -16,9 +16,8 @@ def install():
     """PySide (6.11) never lets go of the function given to QTimer.singleShot(0, owner,
     fn) when the owner is deleted before it runs (any other delay is fine). A test's
     window is closed and deleted without going back to the event loop, so nearly every
-    one had such a call waiting, and the function kept the whole window: 7-9 MB a test,
-    gigabytes in each worker of a full run, until a PC short of memory swapped and any
-    test hit its time limit. Here Qt gets a stand-in, emptied once the owner is gone."""
+    one had such a call waiting, and the function kept the whole window (up to 7-9 MB
+    a test, with its engine and threads) for the rest of the run. Here Qt gets a stand-in, emptied once the owner is gone."""
     global _installed
     if _installed:
         return

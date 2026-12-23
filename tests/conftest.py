@@ -1122,8 +1122,8 @@ _STOP_AFTER_TEST = (("soundboard.features.radio.radio", "RadioPlayer", "shutdown
 @pytest.fixture(autouse=True)
 def _nothing_piles_up():
     """Fails a test once the ones before it left dozens of windows, engines or threads
-    behind: they fill the PC's memory late in a full run, where any test then hits its
-    time limit and takes its worker down."""
+    behind: each worker of a full run gets bigger and slower with every test, until one
+    late in it can hit its time limit and take the worker down."""
     yield
     if (what := leftovers.left_behind()):
         pytest.fail(f"the tests in this process pile up. {what}", pytrace=False)

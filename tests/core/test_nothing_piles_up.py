@@ -1,6 +1,5 @@
 """What each test leaves behind goes with it (tests/leftovers.py). Windows, engines and their
-threads used to stay for the whole run: gigabytes in each worker, and late in a full run
-a test that only loaded a library hit its time limit."""
+threads used to stay for the whole run, over 100 threads in a worker late in a full one."""
 import gc
 import threading
 import weakref
