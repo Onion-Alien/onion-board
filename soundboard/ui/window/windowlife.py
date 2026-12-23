@@ -96,11 +96,12 @@ class WindowLife(WindowParts):
         icons.set_icon(self._tray_voices.menuAction(), "wave")
         self._tray_voices.aboutToShow.connect(self._fill_tray_voices)
         menu.addSeparator()
-        # the Discord opens in the browser (feedback.py); Send feedback asks first
+        # the Discord opens in the browser (feedback.py), the forms here
         from soundboard.core.community import feedback
         icons.set_icon(menu.addAction(_("Join the Discord"), lambda: self.aboutctl._open_page(
-            feedback.DISCORD_URL)), "speech")
+            feedback.DISCORD_URL)), "discord")
         icons.set_icon(menu.addAction(_("Send feedback"), self.aboutctl.ask_feedback), "edit")
+        icons.set_icon(menu.addAction(_("Report a problem"), self.aboutctl.ask_report), "warn")
         menu.addSeparator()
         icons.set_icon(menu.addAction(_("Quit"), self.quit_app), "stop")
         t.setContextMenu(menu)

@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from conftest import process_events
 from usage_flat import name
 
-from soundboard import __version__
 from soundboard.core.community import feedback
 from soundboard.core.reports import usage
 from soundboard.ui.kit import busy
@@ -81,37 +81,78 @@ def test_improve_sends_nothing_when_the_count_is_off(monkeypatch):
 
 
 def test_every_pick_is_a_counted_name():
-    assert [k for k, _t in feedbackdialog.picks()] == list(usage.IMPROVE)
+    # ("other" is what older versions send: the text box took its place)
+    assert [k for k, _t in feedbackdialog.picks()] == [k for k in usage.IMPROVE if k != "other"]
 
 
-def test_the_box_asks_then_thanks_and_opens_the_form(qapp, monkeypatch):
+def test_the_box_asks_sends_and_thanks(qapp, monkeypatch, sent_messages):
     calls, opened = [], []
-    monkeypatch.setattr(usage, "improve", lambda cfg, picks, other="", bugs="": calls.append(
-        (picks, other, bugs)) or False)
+    monkeypatch.setattr(usage, "improve", lambda cfg, picks: calls.append(picks))
     monkeypatch.setattr(busy.QDesktopServices, "openUrl", lambda u: opened.append(u.toString())
                         or True)
     dlg = feedbackdialog.FeedbackDialog(SimpleNamespace())
     dlg.show()
-    assert not dlg.send_btn.isEnabled() and not dlg.other.isVisible()
+    assert not dlg.send_btn.isEnabled() and dlg.anon_note.isVisible()
     dlg.boxes["speed"].setChecked(True)
-    dlg.boxes["other"].setChecked(True)
-    assert dlg.other.isVisible() and dlg.send_btn.isEnabled()
-    dlg.other.setText("a dark theme")
+    assert dlg.send_btn.isEnabled()
+    dlg.boxes["speed"].setChecked(False)
+    dlg.text.setPlainText("  a dark theme ")      # words alone are enough
+    assert dlg.send_btn.isEnabled()
+    dlg.contact.setText("someone")
+    assert not dlg.anon_note.isVisible()         # with a name in it, it isn't
+    dlg.boxes["speed"].setChecked(True)
     dlg.send_btn.click()
-    assert calls == [(["speed", "other"], "a dark theme", "")]
-    assert dlg.pages.currentIndex() == 1
-    assert dlg.not_sent.isVisible()          # the count is off here: say so
-    assert "Anonymous" in dlg.anon_note.text()
-    dlg.form_btn.click()
-    assert opened == [feedback.feedback_url(__version__, improve=["speed", "other"])]
-    assert "improve=speed%2Cother" in opened[0]
-    dlg.deleteLater()
+    assert not dlg.sent
+    dlg.send_btn.click()                         # pressed again on its way: sent once
+    assert process_events(qapp, lambda: dlg.sent)
+    assert sent_messages == [{"kind": "feedback", "ref": dlg.ref, "text": "a dark theme",
+                              "contact": "someone", "picks": ["speed"]}]
+    assert calls == [["speed"]] and not opened   # nothing opens the browser by itself
+    assert dlg.thanks_text.isVisible() and not dlg.text.isVisible()
+    assert dlg.discord_btn.objectName() == "primary"
+    dlg.discord_btn.click()
+    assert opened == [feedback.DISCORD_URL] and not dlg.isVisible()
 
 
-def test_ticking_a_pick_opens_its_follow_ups(qapp, monkeypatch):
-    calls = []
-    monkeypatch.setattr(usage, "improve", lambda cfg, picks, other="", bugs="": calls.append(
-        (picks, other, bugs)) or True)
+def test_a_failed_send_keeps_what_was_typed(qapp, monkeypatch, sent_messages):
+    from soundboard.online.services import messages
+    works = messages.send
+
+    def offline(*_a, **_k):
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(messages, "send", offline)
+    monkeypatch.setattr(usage, "improve", lambda *a, **k: None)
+    dlg = feedbackdialog.FeedbackDialog(SimpleNamespace())
+    dlg.show()
+    dlg.text.setPlainText("more goats")
+    dlg.send_btn.click()
+    assert process_events(qapp, lambda: dlg.failed.isVisible())
+    assert "internet" in dlg.failed.text() and dlg.text.toPlainText() == "more goats"
+    ref = dlg.ref
+    monkeypatch.setattr(messages, "send", works)
+    dlg.send_btn.click()
+    assert process_events(qapp, lambda: dlg.sent)
+    assert sent_messages[0]["ref"] == ref   # the same one: the server keeps it once
+    dlg.close()
+
+
+def test_closing_it_while_sending_is_fine(qapp, monkeypatch):
+    import threading
+    from soundboard.online.services import messages
+    go, done = threading.Event(), threading.Event()
+    monkeypatch.setattr(messages, "send", lambda *a, **k: (go.wait(5), done.set()))
+    dlg = feedbackdialog.FeedbackDialog(SimpleNamespace())
+    dlg.show()
+    dlg.text.setPlainText("bye")
+    dlg.send_btn.click()
+    dlg.close()
+    process_events(qapp, lambda: False, timeout=0.2)
+    go.set()
+    assert process_events(qapp, done.is_set)
+    process_events(qapp, lambda: False, timeout=0.2)
+
+
+def test_ticking_a_pick_opens_its_follow_ups(qapp):
     from PySide6.QtWidgets import QApplication
 
     def settle():
@@ -129,17 +170,14 @@ def test_ticking_a_pick_opens_its_follow_ups(qapp, monkeypatch):
     settle()
     assert dlg.height() == closed              # and shrinks back, no gap left
     dlg.boxes["bugs"].setChecked(True)
-    assert dlg.more["bugs"].isVisible() and dlg.bugs_text.isVisible()
-    assert not [k for k in dlg.sub_boxes if k.startswith("bugs/")]   # bugs: words only
+    assert "bugs" not in dlg.more               # bugs: words only
     assert not dlg.more["sounds"].isVisible()
     dlg.sub_boxes["sounds/music"].setChecked(True)    # its pick isn't ticked: not sent
-    dlg.bugs_text.setText("crashes on alt-tab")
-    dlg.send()
-    assert calls == [(["bugs"], "", "crashes on alt-tab")]
+    assert dlg.chosen() == ["bugs"]
     dlg.deleteLater()
 
 
-@pytest.mark.parametrize("key", list(feedbackdialog.follow_ups()) + ["bugs", "other"])
+@pytest.mark.parametrize("key", list(feedbackdialog.follow_ups()))
 def test_follow_up_height_settles_during_the_checkbox_change(qapp, key):
     dlg = feedbackdialog.FeedbackDialog(SimpleNamespace())
     dlg.show()

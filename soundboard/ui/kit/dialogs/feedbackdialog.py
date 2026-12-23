@@ -1,45 +1,37 @@
-"""*Send feedback*: "What would you improve?" with a few picks and Other, then a thank
-you with the feedback form for anyone who wants to say more or get a reply.
+"""*Send feedback*: "What would you improve?" with a few picks, a box to say more, and an
+optional line for how to reply. Sent from here (messagedialog.py), then a thank you with the
+Discord.
 
-Some picks open a few follow-up ticks under them (More sounds > Memes, ...); Fewer bugs
-opens a "What bugs did you hit?" line. The picks go out with the anonymous usage count
-(usage.improve: names from fixed lists, and the typed words with anything personal
-taken out), so they're counted only when that's on. They go with a one-off random
-session, never this PC's ID, and the box says so, beside Send. The form only opens in
-the browser, like before (feedback.py).
+Some picks open a few follow-up ticks under them (More sounds > Memes, ...). The picks also go
+out with the anonymous usage count while that's on (usage.improve: names from fixed lists, a
+one-off random tag, never this PC's ID); the words only go in the message.
 
 It's a small modal on the shared frame (kit/modalframe.py). Bun sits in its header by the
 heading taking notes (ui/bun/pictures/notebun.py): each tick and each letter typed, he writes a bit
-more in his notebook; on Send he shuts it, bows and a heart floats up."""
+more in his notebook; once it's sent he shuts it, bows and a heart floats up."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QLabel, QLineEdit,
-                               QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
-import shiboken6
+from PySide6.QtWidgets import QCheckBox, QLabel, QVBoxLayout, QWidget
 
-from soundboard import __version__
-from soundboard.core.community import feedback
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.bun.pictures.notebun import LETTER, LINE, NoteBunny
-from soundboard.ui.kit import busy
+from soundboard.ui.kit.dialogs.messagedialog import MessageDialog, opened
+from soundboard.ui.kit.dialogs.modalframe import MASCOT
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalDialog
-
-
 
 
 def picks() -> list[tuple[str, str]]:
-    """(usage.IMPROVE name, what the box says), in the box's order."""
+    """(usage.IMPROVE name, what the box says), in the box's order.
+    (IMPROVE's `other` is what older versions send: the text box took its place.)"""
     return [("sounds", _("More sounds and packs")),
             ("setup", _("Easier to set up")),
             ("voice-chat", _("Others hearing my sounds in games and calls")),
             ("voice-changer", _("The voice changer")),
             ("speed", _("Faster, lighter on my PC")),
             ("looks", _("How it looks")),
-            ("bugs", _("Fewer bugs")),
-            ("other", _("Something else"))]
+            ("bugs", _("Fewer bugs"))]
 
 
 def follow_ups() -> dict[str, list[tuple[str, str]]]:
@@ -68,46 +60,28 @@ def follow_ups() -> dict[str, list[tuple[str, str]]]:
     }
 
 
-class FeedbackDialog(ModalDialog):
-    KEEP_OPEN = True   # a click outside doesn't close it: it would lose work
+class FeedbackDialog(MessageDialog):
     def __init__(self, cfg, parent=None):
         # modal like every card (ModalDialog): a click on the page behind it went through
         # and did things there (opened the browser, switched tabs) with the box still open.
         # It doesn't stop the sounds: what plays keeps playing, hotkeys still work
-        super().__init__(parent, _("What would you improve?"), width=480)
-        self.cfg = cfg
-        self.sent = False
+        super().__init__(cfg, parent, _("What would you improve?"))
         self.setWindowTitle(_("Send feedback"))
-        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         f = self.frame
-        self.heading = f.heading
-        self.hint = f.subtitle
-        self.hint.setText(_("Tick all that fit."))
+        self.hint.setText(_("Tick all that fit, or just type."))
         self.hint.setVisible(True)
         # Bun in the mascot's place (the header's first item), as tall as a card's
         # mascot, taking notes; the body's words start past him, on the title's line
         self.bun = NoteBunny(height=MASCOT)
         f.set_picture(self.bun)
-        self.pages = QStackedWidget()
         self.pages.addWidget(self._ask_page())
-        self.pages.addWidget(self._thanks_page())
+        self.pages.addWidget(self._words(_(
+            "We read every one. Want to talk about it, or see what's coming next? Come say hi "
+            "on our Discord.")))
         f.add_widget(self.pages)
-        f.close_btn.setAutoDefault(False)   # (Enter is Send, never the ✕)
         self.focus_first(self.send_btn)
 
-    def _thanks_footer(self):
-        """The thanks page's buttons in place of the picks' (taken out of the row, not
-        hidden in it: a hidden button left the row's room to the others, not its stretch)."""
-        for w in (self.send_btn, self.cancel_btn, self.shield, self.anon_note):
-            self.frame.footer.removeWidget(w)
-            w.hide()
-        self.form_btn = self.frame.add_button(_("Open the feedback form"), primary=True)
-        self.form_btn.clicked.connect(self.open_form)
-        self.done_btn = self.frame.add_button(_("Done"))
-        self.done_btn.clicked.connect(self.accept)
-        self.focus_first(self.form_btn)
-
-    # ------------------------------------------------------------------ page 1
+    # ------------------------------------------------------------------ the form
     def _ask_page(self) -> QWidget:
         w = QWidget()
         v = QVBoxLayout(w)
@@ -116,16 +90,13 @@ class FeedbackDialog(ModalDialog):
         self.more: dict[str, QWidget] = {}        # what opens under a ticked pick
         self.sub_boxes: dict[str, QCheckBox] = {}   # "sounds/memes"
         more = follow_ups()
-        self.other = self._text_line(_("What else?"))
-        self.bugs_text = self._text_line(_("What bugs did you hit?"), usage.BUGS_MAX)
         for key, text in picks():
             box = self.boxes[key] = QCheckBox(text)
             box.toggled.connect(self._changed)
             box.clicked.connect(self._noted)
             v.addWidget(box)
             subs = more.get(key, [])
-            line = {"other": self.other, "bugs": self.bugs_text}.get(key)
-            if not subs and line is None:
+            if not subs:
                 continue
             panel = self.more[key] = QWidget()
             pv = QVBoxLayout(panel)
@@ -135,12 +106,15 @@ class FeedbackDialog(ModalDialog):
                 sb = self.sub_boxes[f"{key}/{sub}"] = QCheckBox(sub_text)
                 sb.clicked.connect(self._noted)
                 pv.addWidget(sb)
-            if line is not None:
-                pv.addWidget(line)
             panel.setVisible(False)
             v.addWidget(panel)
-        # the footer: Send and Cancel bottom-right, the main one first; what Send does
-        # with the picks (usage.improve) said beside it, where people decide
+        v.addSpacing(6)
+        v.addWidget(self._text_box(_("Tell us more: an idea, a sound you miss, what annoys you…")))
+        self.text.textChanged.connect(lambda: self.bun.write(LETTER))
+        v.addWidget(self._contact_line())
+        v.addWidget(self._error_line())
+        # the footer: Send and Cancel bottom-right, the main one first; who sees it said
+        # beside it, where people decide
         self.send_btn = self.frame.add_button(_("Send"), primary=True)
         self.send_btn.clicked.connect(self.send)
         self.cancel_btn = self.frame.add_button(_("Cancel"))
@@ -152,15 +126,15 @@ class FeedbackDialog(ModalDialog):
         foot = self.frame.footer
         foot.insertWidget(0, self.shield, 0, Qt.AlignmentFlag.AlignVCenter)
         foot.insertWidget(1, self.anon_note, 0, Qt.AlignmentFlag.AlignVCenter)
+        # (with a way to reply typed in, it isn't)
+        self.contact.textChanged.connect(self._sync_note)
+        self.text.textChanged.connect(self._changed)
         self._changed()
         return w
 
-    def _text_line(self, placeholder: str, limit: int = 200) -> QLineEdit:
-        line = QLineEdit()
-        line.setPlaceholderText(placeholder)
-        line.setMaxLength(limit)
-        line.textEdited.connect(lambda _t: self.bun.write(LETTER))
-        return line
+    def _sync_note(self, contact: str):
+        for w in (self.shield, self.anon_note):
+            w.setVisible(not contact.strip())
 
     def _noted(self, *_args):
         self.bun.write(LINE)
@@ -176,86 +150,26 @@ class FeedbackDialog(ModalDialog):
         moved = False
         for key, panel in self.more.items():
             on = self.boxes[key].isChecked()
-            if on != panel.isVisible():
+            if on == panel.isHidden():
                 panel.setVisible(on)
                 moved = True
-                if on and key in ("other", "bugs"):   # a text box: ready to type
-                    (self.other if key == "other" else self.bugs_text).setFocus()
         if moved:
             # Settle the follow-ups and resize during the checkbox change.
             self._fit_height()
-        self.send_btn.setEnabled(any(b.isChecked() for b in self.boxes.values()))
-
-    def _fit_height(self):
-        if not shiboken6.isValid(self):
-            return
-        page = self.pages.currentWidget()
-        if page is not None:
-            page_layout = page.layout()
-            assert page_layout is not None   # both pages have a vertical layout
-            page_layout.invalidate()
-            page.updateGeometry()
-        stack_layout = self.pages.layout()
-        assert stack_layout is not None   # QStackedWidget owns its layout
-        stack_layout.invalidate()
-        self.pages.updateGeometry()
-        card = self.frame.layout()
-        assert card is not None   # the frame's own
-        card.invalidate()
-        card.activate()
-        self.updateGeometry()
-        lay = self.layout()
-        assert lay is not None   # made in __init__
-        lay.activate()
-        self.resize(self.width(), self.minimumSizeHint().height())
+        self.send_btn.setEnabled(bool(self.text.toPlainText().strip())
+                                 or any(b.isChecked() for b in self.boxes.values()))
 
     def send(self):
-        if not any(b.isChecked() for b in self.boxes.values()):
-            return
-        self.sent = usage.improve(self.cfg, self.chosen(), self.other.text(),
-                                  self.bugs_text.text())
-        self.not_sent.setVisible(not self.sent)
+        if self.send_btn.isEnabled():
+            self._post(self.send_btn, "feedback", picks=self.chosen())
+
+    def _thanks(self):
+        usage.improve(self.cfg, self.chosen())   # (the count's own copy of the picks)
         self.bun.finish()
-        # the stack is as tall as its tallest page: let the short thanks page shrink it
-        form = self.pages.widget(0)
-        assert form is not None   # the form, then the thanks
-        form.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self.heading.setText(_("Thanks, that helps!"))
-        self.hint.hide()
-        self.pages.setCurrentIndex(1)
-        self._thanks_footer()
-        self._fit_height()
-        self.form_btn.setFocus()
-
-    # ------------------------------------------------------------------ page 2
-    def _thanks_page(self) -> QWidget:
-        w = QWidget()
-        v = QVBoxLayout(w)
-        v.setContentsMargins(0, 0, 0, 0)
-        more = QLabel(_("Want to tell me more, or get a reply? The feedback form takes a "
-                        "minute and needs no account."))
-        more.setWordWrap(True)
-        v.addWidget(more)
-        self.not_sent = QLabel(_("The usage count is off, so your picks weren't sent. The "
-                                 "form is the way to tell me."))
-        self.not_sent.setObjectName("hint")
-        self.not_sent.setWordWrap(True)
-        v.addWidget(self.not_sent)
-        return w
-
-    def form_url(self) -> str:
-        return feedback.feedback_url(__version__, improve=self.chosen())
-
-    def open_form(self):
-        if busy.open_url(self.form_url(), window=self.parentWidget(),
-                         failed=_("Couldn't open your browser. The page is")):
-            self.accept()
+        self._show_thanks(_("Thanks, that helps!"))
+        self._thanks_done()
 
 
 def ask(cfg, parent=None) -> FeedbackDialog:
     """Show the box (modal, not waited on: what plays keeps playing). Returns it, for tests."""
-    dlg = FeedbackDialog(cfg, parent)
-    dlg.show()
-    dlg.raise_()
-    dlg.activateWindow()
-    return dlg
+    return opened(FeedbackDialog(cfg, parent))

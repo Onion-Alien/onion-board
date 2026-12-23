@@ -132,8 +132,7 @@ class AddonsPage(Page):
         btns["get"].setObjectName("primary")
         btns["reinstall"].setToolTip(_("Downloads the newest {name} again and puts it in place "
                                        "of this one. Your own things are kept.", name=name))
-        btns["report"].setToolTip(_("Opens a bug report on GitHub in your browser, with the "
-                                    "versions filled in"))
+        btns["report"].setToolTip(_("Tell us what went wrong and we'll fix it."))
         grid.add(title, status, [[btns[k] for k in keys] for keys in self.dlg.ADDON_COLUMNS])
         if not hasattr(self.dlg, "_addon_titles"):
             self.dlg._addon_titles = {}
@@ -164,12 +163,9 @@ class AddonsPage(Page):
             self.dlg.privacy._offline_card(card, lambda: not any(
                 s.isVisibleTo(card) for s in self.dlg._addon_titles if qt_valid(s)))
 
-    def _addon_report(self, btn, what: str):
-        from soundboard import __version__
-        from soundboard.core.community import feedback
-        busy.open_url(feedback.problem_url(__version__, what), btn,
-                      opened=_("✓ Opened in your browser"),
-                      failed=_("Couldn't open your browser. The page is"))
+    def _addon_report(self, _btn, what: str):
+        from soundboard.ui.kit.dialogs import reportdialog
+        self.dlg.report_box = reportdialog.ask(self.mw.cfg, self.dlg, about=what)
 
     def _addon_check(self, btn, feature: str, latest, newer_than: str, on_offer):
         """Check for updates: asks GitHub on a thread (`latest()` -> offer or None);

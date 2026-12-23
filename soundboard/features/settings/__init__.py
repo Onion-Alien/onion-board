@@ -73,6 +73,7 @@ class Built:
     dev_combos: Any
     discord_btn: Any
     feedback_box: Any
+    report_box: Any
     feedback_btn: Any
     ff_box: Any
     ff_note: Any

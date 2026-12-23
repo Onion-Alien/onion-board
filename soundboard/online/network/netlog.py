@@ -414,6 +414,8 @@ def feature_label(feature: str) -> str:
     from soundboard.online.network import net
     if feature == net.TEST:
         return _("Proxy test button")
+    if feature == net.MESSAGE:
+        return _("Feedback and problem reports")
     main, __, sub = feature.partition(".")
     if main not in net.FEATURES:
         return _("(didn't say)")

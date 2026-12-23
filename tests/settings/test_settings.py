@@ -228,24 +228,16 @@ def test_the_device_boxes_are_filled_again_only_when_the_devices_change(window):
     d.close()
 
 
-def test_feedback_and_problem_buttons_only_open_the_browser(window, monkeypatch):  # noqa: F811
-    from soundboard import __version__
-    from soundboard.core.community import feedback
+def test_feedback_and_problem_buttons_open_the_apps_own_forms(window, monkeypatch):  # noqa: F811
     opened = []
     monkeypatch.setattr(busy.QDesktopServices, "openUrl", lambda u: opened.append(u.toString()))
     d = SettingsDialog(window, "about")
-    monkeypatch.setattr(feedback, "FORM_URL", "https://forms.example.com/r/x")
-    d.feedback_btn.click()      # asks "What would you improve?" first (test_feedbackdialog)
-    assert d.feedback_box.isVisible() and not opened
-    d.feedback_box.boxes["looks"].setChecked(True)
-    d.feedback_box.send()
-    d.feedback_box.form_btn.click()
+    d.feedback_btn.click()
+    assert d.feedback_box.isVisible()
+    d.feedback_box.close()
     d.problem_btn.click()
-    assert opened[0] == f"https://forms.example.com/r/x?version={__version__}&improve=looks"
-    assert opened[1].startswith("https://github.com/Onion-Alien/onion-board/issues/new?labels=bug")
-    assert __version__ in opened[1]
-    monkeypatch.setattr(feedback, "FORM_URL", "")       # no form: feedback goes to GitHub too
-    assert feedback.feedback_url(__version__) == feedback.problem_url(__version__)
+    assert d.report_box.isVisible() and not opened
+    d.report_box.close()
     d.close()
 
 

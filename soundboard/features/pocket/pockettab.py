@@ -214,8 +214,7 @@ class PocketTab(TabOff):
         self.btn_check.clicked.connect(self.check)
         btns.addWidget(self.btn_check)
         self.btn_report = QPushButton(_("Report a problem"))
-        self.btn_report.setToolTip(_("Opens a bug report on GitHub in your browser, with the "
-                                     "versions filled in"))
+        self.btn_report.setToolTip(_("Tell us what went wrong and we'll fix it."))
         self.btn_report.clicked.connect(self._report)
         btns.addWidget(self.btn_report)
         self.btn_remove = QPushButton(_("Remove Onion Pocket"))
@@ -379,13 +378,10 @@ class PocketTab(TabOff):
         threading.Thread(target=ask, daemon=True, name="onion-pocket-tab-check").start()
 
     def _report(self):
-        from soundboard import __version__
-        from soundboard.core.community import feedback
+        from soundboard.ui.kit.dialogs import reportdialog
         info, _a = self._running()
-        busy.open_url(feedback.problem_url(
-            __version__, f"Onion Pocket {info.version}" if info else "Onion Pocket"),
-            self.btn_report, opened=_("✓ Opened in your browser"),
-            failed=_("Couldn't open your browser. The page is"))
+        self.report_box = reportdialog.ask(
+            self.mw.cfg, self, about=f"Onion Pocket {info.version}" if info else "Onion Pocket")
 
     def remove(self):
         """Uninstall Onion Pocket, after asking: its server stops and the tab offers to

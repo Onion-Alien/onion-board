@@ -52,9 +52,10 @@ that thing needs:
 | open *Free sound packs* | GitHub (this project's pack list and downloads); for a links pack, Myinstants (its sounds, straight from there) |
 | play the radio | the radio directory and the station you picked |
 | get Tor, add-ons, AI voices, translation models, Onion Watch or Onion Pocket | their download sites (GitHub, the Tor Project, PyPI, the model's site) |
-| press *Report a problem* in Resource Monitor | GitHub's bug form in your browser. The resource snapshot goes on your clipboard so you can choose what to paste and submit |
+| press *Send* in *Send feedback* | this project's server: your ticks, what you typed, the app and Windows version, and how to reach you if you filled that in |
+| press a send button in *Report a problem* | the same server: what you typed and the versions. Only *Send with the log* adds the app's log (*See what's in it* shows it first): it can name your sounds, devices and programs; your user name, PC name and e-mail addresses are taken out. Logs are deleted after 90 days |
 | connect Twitch | Twitch |
-| press a help, feedback or report button | your own web browser opens the page; nothing is sent unless you send it there |
+| press a help link, *Join the Discord* or *Open a GitHub issue* | your own web browser opens the page; nothing is sent unless you send it there |
 
 A few happen without a click, and each has its switch: the check for a new version of
 the app (GitHub, about once an hour; Settings → Updates), the daily yt-dlp update (untick

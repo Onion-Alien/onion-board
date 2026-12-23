@@ -1,31 +1,20 @@
-"""Where "Join the Discord", "Send feedback" and "Report a problem" go.
+"""Where "Join the Discord" goes, and the GitHub issue *Report a problem* offers once a report
+is sent. Both only open a page in the user's browser.
 
-All three only open a page in the user's browser: nothing is sent by the app, and the
-user decides what to type and whether to submit. The feedback form needs no
-account (a GitHub issue does), and gets the app's version in the address so a
-report says which version it's about."""
+Feedback and reports themselves are typed and sent in the app (ui/kit/dialogs/
+feedbackdialog.py and reportdialog.py, through online/services/messages.py)."""
 from __future__ import annotations
 
 import re
 import sys
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qs, quote, urlsplit
 
 from soundboard.core.upkeep.updates import REPO
 
 # the Onion Board Discord server: chat, help, and new versions (a permanent invite)
 DISCORD_URL = "https://discord.gg/FhKGaWCWHM"
-# the no-account feedback form; empty = fall back to GitHub issues
-FORM_URL = "https://tally.so/r/rjxjyM"
 ISSUE_URL = f"https://github.com/{REPO}/issues/new"
-
-
-def feedback_url(version: str, improve=()) -> str:
-    """The form, with the version and the "What would you improve?" picks (the feedback
-    box, ui/kit/dialogs/feedbackdialog.py) as its hidden fields."""
-    if FORM_URL:
-        q = {"version": version, **({"improve": ",".join(improve)} if improve else {})}
-        return f"{FORM_URL}?{urlencode(q)}"
-    return problem_url(version)
+SAID_MAX = 1500   # of what they typed: a browser takes only so long an address
 
 
 def windows_version() -> str:
@@ -48,25 +37,32 @@ def mic_error(prefix: str, text: str) -> str:
     return "-".join([prefix, *parts])[:60]
 
 
-def micfail_url(version: str, *, mic: str, mode: str, err: str) -> str:
-    """The form for "the mic didn't work" (ui/kit/dialogs/failreport.py), filled with what the
-    report needs (the same names as the uninstaller's form): Windows' version, the
-    mic's name, direct / cable and a short error code."""
-    q = {"version": version, "from": "micfail", "win": windows_version(), "mic": mic,
-         "mode": mode, "mictest": "fail", "err": err[:60]}
-    if FORM_URL:
-        return f"{FORM_URL}?{urlencode(q)}"
-    return problem_url(version)
-
-
-def problem_url(version: str, addon: str = "") -> str:
-    """A new bug report; `addon` ("Onion Pocket 0.2.2") when it's about an add-on:
-    it goes in the title and under the app's version."""
+def problem_url(version: str, about: str = "", said: str = "", ref: str = "") -> str:
+    """A new bug report. `about` ("Onion Pocket 0.2.2", an add-on or a part of the app) goes
+    in the title and under the version; `said` is what they typed in the app's own form and
+    `ref` that report's number."""
     body = (f"**Onion Board version:** {version}\n"
-            + (f"**Add-on:** {addon}\n" if addon else "")
-            + "\n**What happened?**\n\n\n"
+            + (f"**About:** {about}\n" if about else "")
+            + (f"**Report number:** {ref}\n" if ref else "")
+            + f"\n**What happened?**\n\n{said[:SAID_MAX]}\n\n"
             "**What did you expect?**\n\n")
-    name, _, ver = addon.rpartition(" ")
-    name = name if ver[:1].isdigit() else addon     # "Onion Pocket", not its version
-    title = f"&title={quote(name + ': ')}" if addon else ""
+    name, _, ver = about.rpartition(" ")
+    name = name if ver[:1].isdigit() else about     # "Onion Pocket", not its version
+    title = f"&title={quote(name + ': ')}" if about else ""
     return f"{ISSUE_URL}?labels=bug{title}&body={quote(body)}"
+
+
+def with_words(url: str, said: str, ref: str) -> str:
+    """An issue already filled in (errors.report_url), with what they typed and the
+    report's number on top."""
+    title, body = issue_words(url)
+    if said:
+        body = f"**What happened?** {said[:SAID_MAX]}\n{body}"
+    body = f"**Report number:** {ref}\n{body}"
+    return f"{ISSUE_URL}?labels=bug&title={quote(title)}&body={quote(body)}"
+
+
+def issue_words(url: str) -> tuple[str, str]:
+    """(title, body) of an issue already filled in (errors.report_url); ("", "") for none."""
+    q = parse_qs(urlsplit(url).query)
+    return q.get("title", [""])[0], q.get("body", [""])[0]

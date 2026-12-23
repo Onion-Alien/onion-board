@@ -87,11 +87,12 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     monitor.close()
 
 
-def test_report_copies_only_the_snapshot_and_opens_a_bug_draft(
+def test_report_brings_only_the_snapshot_to_the_form(
         window, qapp, monkeypatch):  # noqa: F811
     window.show()
     reports = []
-    monkeypatch.setattr(busy, "open_url", lambda url, **_kwargs: reports.append(url) or True)
+    monkeypatch.setattr(resourcemonitor.reportdialog, "ask",
+                        lambda cfg, parent, **about: reports.append(about))
     monkeypatch.setattr(resourcemonitor, "CPU_COUNT", 4)
     window.resourcectl.show_monitor(window.btn_about, above=True)
     monitor = window.resourcectl._monitor
@@ -100,9 +101,8 @@ def test_report_copies_only_the_snapshot_and_opens_a_bug_draft(
     monitor._show_library_size(250 << 20)
     QTest.mouseClick(monitor._report, Qt.MouseButton.LeftButton)
     assert not monitor.isVisible()
-    assert reports[0].startswith("https://github.com/Onion-Alien/onion-board/issues/new?labels=bug")
-    assert "resource%20snapshot" not in reports[0]
-    assert qapp.clipboard().text().splitlines() == [
+    assert list(reports[0]) == ["extra"]   # (goes only with the log)
+    assert reports[0]["extra"].splitlines() == [
         "### Onion Board resource snapshot",
         "- Main process CPU: 0.5%",
         "- Main process RAM: 512.0 MiB",
@@ -371,9 +371,10 @@ def test_debug_run_shows_what_uses_cpu_and_ram(window, qapp, monkeypatch):  # no
     assert len(details.threads.lines) > 1
     assert details.ram.lines[0][0] == "Total (Task Manager)"
     reports = []
-    monkeypatch.setattr(busy, "open_url", lambda url, **_kwargs: reports.append(url) or True)
+    monkeypatch.setattr(resourcemonitor.reportdialog, "ask",
+                        lambda cfg, parent, extra: reports.append(extra))
     QTest.mouseClick(monitor._report, Qt.MouseButton.LeftButton)
-    text = qapp.clipboard().text()
+    text = reports[0]
     assert "#### CPU by thread" in text and "#### RAM by part" in text
 
 

@@ -627,10 +627,9 @@ def test_without_a_tray_close_quits_and_never_starts_hidden(window):
 
 
 def test_the_tray_menu_offers_the_discord_and_feedback(window, monkeypatch):
-    """Near the bottom, above Quit; both only open a page in the browser."""
+    """Near the bottom, above Quit: the Discord in the browser, the forms in the app."""
     from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
-    from soundboard import __version__
     from soundboard.core.community import feedback
     from soundboard.ui.kit import busy
     opened = []
@@ -641,17 +640,16 @@ def test_the_tray_menu_offers_the_discord_and_feedback(window, monkeypatch):
         window._init_tray()
         acts = [a for a in window.tray.contextMenu().actions()]
         texts = [a.text() for a in acts if not a.isSeparator()]
-        assert texts[-3:] == ["Join the Discord", "Send feedback", "Quit"]
+        assert texts[-4:] == ["Join the Discord", "Send feedback", "Report a problem", "Quit"]
         next(a for a in acts if a.text() == "Join the Discord").trigger()
         next(a for a in acts if a.text() == "Send feedback").trigger()
-        # Send feedback asks "What would you improve?" first; its form opens from there
         box = window.aboutctl.feedback_box
+        assert box.isVisible()
+        box.close()
+        next(a for a in acts if a.text() == "Report a problem").trigger()
+        box = window.aboutctl.report_box
         assert box.isVisible() and opened == [feedback.DISCORD_URL]
-        box.boxes["sounds"].setChecked(True)
-        box.send()
-        box.form_btn.click()
-        assert opened == [feedback.DISCORD_URL,
-                          feedback.feedback_url(__version__, improve=["sounds"])]
+        box.close()
     finally:
         window.tray.hide()
         window.tray = old
