@@ -119,3 +119,21 @@ def test_edit_sounds_lock_and_versions_are_counted(seen, window, monkeypatch):  
                            **d.pad_state()})
     assert "edit-history-restored" in seen
     d.deleteLater()
+
+
+def test_clean_mics_hotkey_isnt_counted_for_the_overlays_button(seen, window, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(window, "clean_mic", SimpleNamespace(
+        ok=True, is_on=lambda: False, set_on=lambda on: None))
+    window.overlay.do("do:clean")
+    assert seen == ["overlay-do-clean"]
+    seen.clear()
+    window.hotkeys.fired.emit("__clean__")
+    assert seen == ["clean-mic-hotkey"]
+
+
+def test_community_sites_are_counted_when_picked(seen, window, monkeypatch):  # noqa: F811
+    tab = window.store
+    monkeypatch.setattr(tab, "set_source", lambda key: None)
+    for key in usage.STORE_SITES:
+        tab.sources[key].click()
+    assert seen == [f"store-site-{k}" for k in usage.STORE_SITES]

@@ -441,6 +441,11 @@ class HotkeyControl(Controller):
             self.register_hotkeys()   # the capture paused them
         free_dialog(d)
 
+    def count_key(self, action):
+        """A real key or button fired: the overlay's own buttons only call on_hotkey."""
+        if action == "__clean__" and not self._hotkeys_off and self.mw.clean_mic.ok:
+            usage.used("clean-mic-hotkey")
+
     def on_hotkey(self, action):
         log.debug("hotkey: %s", action)
         mw = self.mw
@@ -509,7 +514,6 @@ class HotkeyControl(Controller):
             mw.playctl.cue("fail")
             return
         clean.set_on(not clean.is_on())
-        usage.used("clean-mic-hotkey")
         mw.playctl.cue("start" if clean.is_on() else "stop")
 
     def _voice_fx(self):
