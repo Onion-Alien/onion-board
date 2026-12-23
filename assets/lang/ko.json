@@ -6229,5 +6229,8 @@
   "Works with Xbox, PlayStation, Switch and most other controllers, by cable or Bluetooth. Move with the D-pad or the left stick. Any hotkey in Onion Board can be a gamepad button too.": "Xbox, PlayStation, Switch와 대부분의 다른 컨트롤러를 케이블이나 Bluetooth로 쓸 수 있어요. 방향 패드나 왼쪽 스틱으로 움직이세요. Onion Board의 어떤 단축키든 게임패드 버튼으로 지정할 수 있어요.",
   "Your game gets these buttons too, so a pair like View + RB is the safest: hold one and press the other.": "게임도 이 버튼을 받으니 View + RB 같은 조합이 가장 안전해요. 하나를 누른 채 다른 하나를 누르세요.",
   "This game runs in exclusive full screen, which can cover the overlay. If you can't see it, pick Borderless or Windowed in the game's video settings. The overlay's keys still play your sounds.": "이 게임은 독점 전체 화면으로 실행돼서 오버레이를 가릴 수 있어요. 보이지 않으면 게임의 비디오 설정에서 테두리 없는 모드나 창 모드를 고르세요. 오버레이 키로는 계속 사운드를 재생할 수 있어요.",
-  "Your game may be hiding the overlay": "게임이 오버레이를 가리고 있을 수 있어요"
+  "Your game may be hiding the overlay": "게임이 오버레이를 가리고 있을 수 있어요",
+  "Audio enhancements are off": "오디오 향상 기능이 꺼져 있습니다",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows에서 이 마이크의 오디오 향상 기능이 꺼져 있어 Onion Board를 실행할 수 없습니다. Windows 소리 설정을 열고 이 마이크를 선택한 뒤 오디오 향상 기능(장치 기본 효과)을 다시 켜고 다시 시도하세요. 계속 꺼진다면 대신 가상 케이블을 사용하세요.",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows에서 이 마이크의 <b>오디오 향상 기능</b>을 꺼서 Onion Board가 실행되지 않습니다. <b>복구</b>를 눌러 다시 켜고 소리를 마이크로 되돌리세요."
 }

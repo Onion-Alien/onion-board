@@ -123,3 +123,25 @@ def test_voice_clarity_on_the_effects_mic_is_noted(monkeypatch):
         assert micstate.clarity_blocks("My mic") is (on == [NEW])
         assert not micstate.clarity_blocks(None)
     micstate.forget_status()
+
+
+def test_enh_off_on_the_effects_mic_is_noted(monkeypatch):
+    """Windows' Audio enhancements switched off (DISABLE_SYSFX) on the effect's mic:
+    noted with its status, handling int, str and binary values safely."""
+    for raw, want in ((0, False), (1, True), ("0", False), ("1", True),
+                      (b"\x00\x00\x00\x00", False), (b"\x01\x00\x00\x00", True),
+                      (None, False)):
+        assert micstate.is_enh_off(raw) is want
+    monkeypatch.setattr(micstate, "clownfish_in", lambda guid: False)
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: False)
+    monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: "ready")
+    monkeypatch.setattr(micstate, "enh_off_on", lambda guid: guid == NEW)
+    for on in ([NEW], [OLD], []):
+        monkeypatch.setattr(micstate, "installed_on", lambda on=on: on)
+        micstate.forget_status()
+        assert not micstate.enh_off_blocks("My mic")
+        micstate.status("My mic")
+        assert micstate.enh_off_blocks("My mic") is (on == [NEW])
+        assert not micstate.enh_off_blocks(None)
+    micstate.forget_status()

@@ -663,11 +663,15 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         app = blocking_app(guid)   # (Try anyway: named here too)
         text = app_mic(app) if app else effect_not_started_virtual()
         return Failure(text + f" (code {code})", f"code-{code}")
-    if code == EFFECT_NOT_STARTED and unstarted_why() == "never-logged":
-        # Windows never ran the effect on this PC, in either slot, after every restart:
-        # far fewer of those PCs got it working later than ones where it had run before,
-        # so the cable comes first, not "Restart your PC and try again"
-        return Failure(effect_never_ran() + f" (code {code})", f"code-{code}")
+    if code == EFFECT_NOT_STARTED:
+        unstarted = unstarted_why()
+        if unstarted == "never-logged":
+            # Windows never ran the effect on this PC, in either slot, after every restart:
+            # far fewer of those PCs got it working later than ones where it had run before,
+            # so the cable comes first, not "Restart your PC and try again"
+            return Failure(effect_never_ran() + f" (code {code})", f"code-{code}")
+        if unstarted == "enh-off":
+            return Failure(enhancements_off_text() + f" (code {code})", f"code-{code}")
     if code in _CODE_TEXT:   # what to do, not just a number
         return Failure(_CODE_TEXT[code]() + f" (code {code})", f"code-{code}")
     if code:
@@ -702,6 +706,15 @@ def effect_never_ran() -> str:
              "after several tries, so trying again rarely helps. Use the virtual cable "
              "instead: pick it as the mic in your games and voice chat. Your voice goes "
              "through it too.")
+
+
+def enhancements_off_text() -> str:
+    """effect_not_started() when Windows has Audio enhancements switched off on the mic
+    (unstarted_why "enh-off"): Windows starts no mic effect while it is off."""
+    return _("Windows has Audio enhancements turned off for this mic, so Onion Board "
+             "can't run on it. Open Windows Sound settings, pick this mic, turn Audio "
+             "enhancements back on (Device Default Effects), then try again. If it keeps "
+             "turning off, use the virtual cable instead.")
 
 
 def smart_app_blocks() -> str:

@@ -326,13 +326,22 @@ class MicControl(Controller):
                 "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run "
                 "with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds "
                 "back in your mic.")), _("Repair (one click)"))
+        elif (state == "unrouted" and e.main_stream is not None
+              and directmic.enh_off_blocks(mw.cfg.mic_device)):
+            # switched off in Windows' Sound settings or by the driver: a repair turns it on
+            said = "mic-enh-off"
+            look = ("error", "warn", _("Audio enhancements are off"), _("Not working"),
+                    needed(_(
+                        "Windows turned <b>Audio enhancements</b> off for this mic, and Onion "
+                        "Board can't run without them. Click <b>Repair</b> to turn them back "
+                        "on and get your sounds back in your mic.")), _("Repair (one click)"))
         else:   # set up, but Windows isn't running it or it won't open: the step says why
             look = ("error", "warn",
                     _("Not running") if state == "unrouted" and e.main_stream is not None
                     else _("Can't reach it"), _("Not working"), needed(step),
                     _("Repair (one click)"))
         for k in ("mic-unplugged", "mic-silent", "mic-clownfish", "mic-sac-blocked",
-                  "mic-voice-clarity"):
+                  "mic-voice-clarity", "mic-enh-off"):
             usage.shown(k, said == k)
         tone, icon, headline, pill, reason, button = look
         self._set_status(tone, icon, headline)
@@ -838,7 +847,8 @@ class MicControl(Controller):
              self._mic_sends_nothing(), self.mic_unplugged(), self.mic_no_sound(),
              directmic.sound_only(mw.cfg.mic_device),
              directmic.clownfish(mw.cfg.mic_device),
-             directmic.clarity_blocks(mw.cfg.mic_device))
+             directmic.clarity_blocks(mw.cfg.mic_device),
+             directmic.enh_off_blocks(mw.cfg.mic_device))
         return h
 
     def mic_unplugged(self) -> bool:

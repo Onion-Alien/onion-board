@@ -6229,5 +6229,8 @@
   "Works with Xbox, PlayStation, Switch and most other controllers, by cable or Bluetooth. Move with the D-pad or the left stick. Any hotkey in Onion Board can be a gamepad button too.": "Xbox、PlayStation、Switch など、ほとんどのコントローラーが有線でも Bluetooth でも使えます。十字キーか左スティックで移動します。Onion Board のどのホットキーにもゲームパッドのボタンを使えます。",
   "Your game gets these buttons too, so a pair like View + RB is the safest: hold one and press the other.": "これらのボタンはゲームにも伝わります。View + RB のような組み合わせがいちばん安全です。1つを押したままもう1つを押します。",
   "This game runs in exclusive full screen, which can cover the overlay. If you can't see it, pick Borderless or Windowed in the game's video settings. The overlay's keys still play your sounds.": "このゲームは排他的フルスクリーンで動いているため、オーバーレイが隠れることがあります。見えない場合は、ゲームのビデオ設定でボーダーレスかウィンドウを選んでください。オーバーレイのキーではサウンドを再生できます。",
-  "Your game may be hiding the overlay": "ゲームがオーバーレイを隠しているかもしれません"
+  "Your game may be hiding the overlay": "ゲームがオーバーレイを隠しているかもしれません",
+  "Audio enhancements are off": "オーディオの拡張機能がオフです",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows でこのマイクのオーディオの拡張機能がオフになっているため、Onion Board は動作できません。Windows のサウンド設定を開き、このマイクを選んでオーディオの拡張機能（デバイスの既定のエフェクト）をオンに戻してから、もう一度試してください。何度もオフになる場合は、代わりに仮想ケーブルを使ってください。",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows がこのマイクの<b>オーディオの拡張機能</b>をオフにしたため、Onion Board が動作できません。<b>修復</b>をクリックしてオンに戻し、マイクにサウンドを戻してください。"
 }

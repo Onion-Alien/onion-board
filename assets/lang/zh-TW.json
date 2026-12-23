@@ -6229,5 +6229,8 @@
   "Works with Xbox, PlayStation, Switch and most other controllers, by cable or Bluetooth. Move with the D-pad or the left stick. Any hotkey in Onion Board can be a gamepad button too.": "支援 Xbox、PlayStation、Switch 和大多數其他手把，有線或 Bluetooth 都可以。用方向鍵或左搖桿移動。Onion Board 裡的任何快速鍵也都可以設為手把按鈕。",
   "Your game gets these buttons too, so a pair like View + RB is the safest: hold one and press the other.": "遊戲也會收到這些按鈕，所以像 View + RB 這樣的組合最安全：先按住一個，再按另一個。",
   "This game runs in exclusive full screen, which can cover the overlay. If you can't see it, pick Borderless or Windowed in the game's video settings. The overlay's keys still play your sounds.": "這個遊戲使用獨佔全螢幕，可能會擋住覆蓋畫面。如果看不到，請在遊戲的視訊設定裡選擇無邊框或視窗模式。覆蓋畫面的按鍵仍然可以播放你的音效。",
-  "Your game may be hiding the overlay": "你的遊戲可能擋住了覆蓋畫面"
+  "Your game may be hiding the overlay": "你的遊戲可能擋住了覆蓋畫面",
+  "Audio enhancements are off": "音訊增強已關閉",
+  "Windows has Audio enhancements turned off for this mic, so Onion Board can't run on it. Open Windows Sound settings, pick this mic, turn Audio enhancements back on (Device Default Effects), then try again. If it keeps turning off, use the virtual cable instead.": "Windows 已關閉這個麥克風的音訊增強，Onion Board 無法在它上面運作。請開啟 Windows 音效設定，選擇這個麥克風，重新開啟音訊增強（裝置預設效果），然後再試一次。如果它總是自動關閉，請改用虛擬音源線。",
+  "Windows turned <b>Audio enhancements</b> off for this mic, and Onion Board can't run without them. Click <b>Repair</b> to turn them back on and get your sounds back in your mic.": "Windows 關閉了這個麥克風的<b>音訊增強</b>，沒有它 Onion Board 無法運作。按<b>修復</b>把它重新開啟，讓你的音效回到麥克風裡。"
 }

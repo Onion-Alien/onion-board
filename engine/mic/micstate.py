@@ -13,11 +13,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from soundboard.core.runtime.pollthread import PollThread
-from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_SFX, EAPO_CLSIDS, EAPO_KEY,
-                                EAPO_NONE, EFFECT_SET, EFFECT_SET_NOW, ENDPOINTS_KEY,
-                                ENDPOINT_SLOTS, FX, NAME_DESC, NAME_ENUM, NAME_IFACE, OUR_SLOTS,
-                                RENDER_KEY, SFX, STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY,
-                                _old_install_dirs, bundled_dll, install_dir, log)
+from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_SFX, DISABLE_SYSFX,
+                                EAPO_CLSIDS, EAPO_KEY, EAPO_NONE, EFFECT_SET, EFFECT_SET_NOW,
+                                ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, NAME_DESC, NAME_ENUM,
+                                NAME_IFACE, OUR_SLOTS, RENDER_KEY, SFX, STREAM_ONLY_KEY,
+                                UNPLUGGED_STATES, VOICE_CLARITY, _old_install_dirs, bundled_dll,
+                                install_dir, log)
 from engine.mic.micring import make_ring
 
 
@@ -321,6 +322,7 @@ _unplugged: dict = {}   # mic name -> unplugged at the last status() check
 _sound_only_on: dict = {}   # mic name -> its Bluetooth headset, on for sound only (or None)
 _clownfish_on: dict = {}   # mic name -> Clownfish Voice Changer is on it too
 _clarity_on: dict = {}   # mic name -> Windows' Voice Clarity is on, so the effect can't run
+_enh_off_on: dict = {}   # mic name -> Windows' Audio enhancements are off, so it can't run
 STATUS_S = 2.0
 
 
@@ -331,6 +333,7 @@ def forget_status():
         _sound_only_on.clear()
         _clownfish_on.clear()
         _clarity_on.clear()
+        _enh_off_on.clear()
         _status_gen[0] += 1
 
 
@@ -419,6 +422,13 @@ def clarity_blocks(mic_name: str | None) -> bool:
     return bool(mic_name) and _clarity_on.get(mic_name, False)
 
 
+def enh_off_blocks(mic_name: str | None) -> bool:
+    """This effect is on the mic called `mic_name`, and Windows' Audio enhancements are
+    switched off on it (DISABLE_SYSFX), which keeps it from running (as the last status()
+    for it found: no I/O). The set-up, so a repair too, switches them back on."""
+    return bool(mic_name) and _enh_off_on.get(mic_name, False)
+
+
 def _status(mic_name: str | None) -> str:
     on = installed_on()
     if mic_name is None:
@@ -428,6 +438,7 @@ def _status(mic_name: str | None) -> str:
     _sound_only_on[mic_name] = _sound_only(mic_name) if gone else None
     _clownfish_on[mic_name] = guid is not None and guid in on and clownfish_in(guid)
     _clarity_on[mic_name] = guid is not None and guid in on and voice_clarity_on(guid)
+    _enh_off_on[mic_name] = guid is not None and guid in on and enh_off_on(guid)
     if not on:
         return "missing"
     return _state(guid, on)
@@ -567,6 +578,26 @@ def is_voice_clarity(chosen, now) -> bool:
     if chosen:
         return isinstance(chosen, str) and chosen.upper() == VOICE_CLARITY
     return isinstance(now, bytes) and uuid.UUID(VOICE_CLARITY).bytes_le in now
+
+
+def is_enh_off(value) -> bool:
+    """A DISABLE_SYSFX registry value means Windows' Audio enhancements are switched off."""
+    if isinstance(value, (bytes, bytearray)):
+        return any(value)
+    if isinstance(value, str):
+        return bool(value) and value != "0"
+    return bool(value)
+
+
+def enh_off_on(guid: str) -> bool:
+    """Windows' Audio enhancements are switched off on this mic (DISABLE_SYSFX): Windows
+    then runs no mic effect on it. Reads only: no admin."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\FxProperties") as k:
+            return is_enh_off(_value(k, DISABLE_SYSFX))
+    except OSError:
+        return False
 
 
 def _is_eapo(value) -> bool:
