@@ -573,8 +573,6 @@
   "Now: your own colour, in every theme.": "Most: a saját színed, minden témában.",
   "Now: {connection}.": "Most: {connection}.",
   "Now: {theme}'s own colour.": "Most: a téma saját színe ({theme}).",
-  "Number row 1–9  (Q / E flip pages, R category)": "Számsor 1–9  (Q / E lapozás, R kategória)",
-  "Numpad  (− / + flip pages, * category)": "Numerikus  (− / + lapozás, * kategória)",
   "OK": "OK",
   "Off": "Ki",
   "Off.": "Ki.",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Mindet elolvassuk. Beszélnél róla, vagy megnéznéd, mi jön legközelebb? Gyere, köszönj be a Discordunkon.",
   "What happened? What were you doing just before?": "Mi történt? Mit csináltál közvetlenül előtte?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "A jelentésed száma {ref}. Írd meg a Discordunkon, ha beszélnél róla.\n\nVan GitHub-fiókod? Nyithatsz egy nyilvános hibajegyet is, hogy kövesd a javítást. A te szavaid kerülnek bele, a napló soha.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Ezek nem vonatkoznak: a saját böngésződben megnyitott linkekre (Támogatás, Discord, GitHub, kiadási oldalak) és a telepítő saját letöltéseire."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Ezek nem vonatkoznak: a saját böngésződben megnyitott linkekre (Támogatás, Discord, GitHub, kiadási oldalak) és a telepítő saját letöltéseire.",
+  "Q / E flip pages, R category": "Q / E lapozás, R kategória",
+  "− / + flip pages, * category": "− / + lapozás, * kategória"
 }

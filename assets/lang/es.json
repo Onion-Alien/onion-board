@@ -203,8 +203,6 @@
   "Nothing was recorded: nothing played while it recorded.": "No se grabó nada: no sonó nada mientras grababa.",
   "Notice": "Aviso",
   "Now playing": "Sonando ahora",
-  "Number row 1–9  (Q / E flip pages, R category)": "Fila de números 1–9  (Q / E pasan página, R categoría)",
-  "Numpad  (− / + flip pages, * category)": "Teclado numérico  (− / + pasan página, * categoría)",
   "Off: slower is also deeper and faster is higher, like a tape": "Desactivado: más lento también es más grave y más rápido más agudo, como una cinta",
   "On": "Activo",
   "One click needed: repair your mic": "Falta un clic: repara tu micro",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Los leemos todos. ¿Quieres hablarlo o ver lo que viene? Pásate a saludar por nuestro Discord.",
   "What happened? What were you doing just before?": "¿Qué ha pasado? ¿Qué estabas haciendo justo antes?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Tu número de informe es {ref}. Dilo en nuestro Discord si quieres hablarlo.\n\n¿Tienes cuenta de GitHub? También puedes abrir un issue público para seguir el arreglo. Lleva tus palabras, nunca el registro.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "No incluye: los enlaces que abres en tu propio navegador (Soporte, Discord, GitHub, páginas de versiones) ni las descargas del propio instalador."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "No incluye: los enlaces que abres en tu propio navegador (Soporte, Discord, GitHub, páginas de versiones) ni las descargas del propio instalador.",
+  "Q / E flip pages, R category": "Q / E pasan página, R categoría",
+  "− / + flip pages, * category": "− / + pasan página, * categoría"
 }

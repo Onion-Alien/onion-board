@@ -209,8 +209,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Нічого не записано: під час запису нічого не грало.",
   "Notice": "Повідомлення",
   "Now playing": "Зараз грає",
-  "Number row 1–9  (Q / E flip pages, R category)": "Цифри 1–9  (Q / E гортають сторінки, R змінює категорію)",
-  "Numpad  (− / + flip pages, * category)": "Цифрова клавіатура  (− / + гортають сторінки, * змінює категорію)",
   "Off: slower is also deeper and faster is higher, like a tape": "Вимк.: повільніше означає ще й нижче, а швидше вище, як на касеті",
   "On": "Увімк.",
   "One click needed: repair your mic": "Потрібен один клік: полагодьте мікрофон",
@@ -6518,5 +6516,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Ми читаємо все. Хочете обговорити або побачити, що буде далі? Завітайте привітатися в наш Discord.",
   "What happened? What were you doing just before?": "Що сталося? Що ви робили безпосередньо перед цим?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Номер вашого звіту: {ref}. Назвіть його в нашому Discord, якщо хочете обговорити.\n\nМаєте акаунт на GitHub? Можна також відкрити публічний issue, щоб стежити за виправленням. Туди потраплять лише ваші слова, а журнал ніколи.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Цього не стосується: посилань, які ви відкриваєте у своєму браузері (Підтримка, Discord, GitHub, сторінки випусків), і завантажень самого інсталятора."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Цього не стосується: посилань, які ви відкриваєте у своєму браузері (Підтримка, Discord, GitHub, сторінки випусків), і завантажень самого інсталятора.",
+  "Q / E flip pages, R category": "Q / E гортають сторінки, R змінює категорію",
+  "− / + flip pages, * category": "− / + гортають сторінки, * змінює категорію"
 }

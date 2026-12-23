@@ -538,8 +538,6 @@
   "Now: your own colour, in every theme.": "Сега: твоят цвят, във всяка тема.",
   "Now: {connection}.": "Сега: {connection}.",
   "Now: {theme}'s own colour.": "Сега: собственият цвят на {theme}.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Цифрите 1–9  (Q / E сменят страниците, R категорията)",
-  "Numpad  (− / + flip pages, * category)": "Цифров блок  (− / + сменят страниците, * категорията)",
   "OK": "OK",
   "Off": "Изкл.",
   "Off.": "Изключено.",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Четем всичко. Искаш да поговорим или да видиш какво предстои? Ела да кажеш здрасти в нашия Discord.",
   "What happened? What were you doing just before?": "Какво стана? Какво правеше точно преди това?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Номерът на доклада ти е {ref}. Кажи го в нашия Discord, ако искаш да го обсъдим.\n\nИмаш акаунт в GitHub? Можеш да отвориш и публичен проблем, за да следиш поправката. В него влизат твоите думи, никога дневникът.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Не се покриват от тези: линкове, които отваряш в собствения си браузър (Поддръжка, Discord, GitHub, страници на версиите), и изтеглянията на самия инсталатор."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Не се покриват от тези: линкове, които отваряш в собствения си браузър (Поддръжка, Discord, GitHub, страници на версиите), и изтеглянията на самия инсталатор.",
+  "Q / E flip pages, R category": "Q / E сменят страниците, R категорията",
+  "− / + flip pages, * category": "− / + сменят страниците, * категорията"
 }

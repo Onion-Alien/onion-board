@@ -203,8 +203,6 @@
   "Nothing was recorded: nothing played while it recorded.": "Non è stato registrato niente: non suonava niente durante la registrazione.",
   "Notice": "Avviso",
   "Now playing": "In riproduzione",
-  "Number row 1–9  (Q / E flip pages, R category)": "Fila numeri 1–9  (Q / E cambiano pagina, R categoria)",
-  "Numpad  (− / + flip pages, * category)": "Tastierino  (− / + cambiano pagina, * categoria)",
   "Off: slower is also deeper and faster is higher, like a tape": "Spento: più lento è anche più grave e più veloce è più acuto, come un nastro",
   "On": "Attivo",
   "One click needed: repair your mic": "Serve un clic: ripara il microfono",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Li leggiamo tutti. Vuoi parlarne o vedere cosa sta per arrivare? Passa a salutarci sul nostro Discord.",
   "What happened? What were you doing just before?": "Cosa è successo? Cosa stavi facendo subito prima?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "Il numero della tua segnalazione è {ref}. Dillo sul nostro Discord se vuoi parlarne.\n\nHai un account GitHub? Puoi anche aprire una issue pubblica per seguire la correzione. Contiene le tue parole, mai il registro.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Non coperti da queste: i link che apri nel tuo browser (Supporto, Discord, GitHub, pagine delle versioni) e i download dell'installer stesso."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Non coperti da queste: i link che apri nel tuo browser (Supporto, Discord, GitHub, pagine delle versioni) e i download dell'installer stesso.",
+  "Q / E flip pages, R category": "Q / E cambiano pagina, R categoria",
+  "− / + flip pages, * category": "− / + cambiano pagina, * categoria"
 }

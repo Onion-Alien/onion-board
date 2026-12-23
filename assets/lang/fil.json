@@ -587,8 +587,6 @@
   "Now: your own colour, in every theme.": "Ngayon: sarili mong kulay, sa bawat theme.",
   "Now: {connection}.": "Ngayon: {connection}.",
   "Now: {theme}'s own colour.": "Ngayon: sariling kulay ng {theme}.",
-  "Number row 1–9  (Q / E flip pages, R category)": "Number row 1–9  (Q / E para lumipat ng page, R kategorya)",
-  "Numpad  (− / + flip pages, * category)": "Numpad  (− / + para lumipat ng page, * kategorya)",
   "OK": "OK",
   "Off": "Off",
   "Off.": "Off.",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "Binabasa namin lahat. Gusto mong pag-usapan, o makita ang susunod? Mag-hi ka sa Discord namin.",
   "What happened? What were you doing just before?": "Ano ang nangyari? Ano ang ginagawa mo bago iyon?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "{ref} ang numero ng report mo. Sabihin ito sa Discord namin kung gusto mong pag-usapan.\n\nMay GitHub account ka? Puwede ka ring magbukas ng public issue para masundan ang pag-aayos. Mga salita mo ang laman nito, hindi kailanman ang log.",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Hindi sakop nito: mga link na binubuksan mo sa sarili mong browser (Support, Discord, GitHub, release pages) at mga sariling download ng installer."
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "Hindi sakop nito: mga link na binubuksan mo sa sarili mong browser (Support, Discord, GitHub, release pages) at mga sariling download ng installer.",
+  "Q / E flip pages, R category": "Q / E para lumipat ng page, R kategorya",
+  "− / + flip pages, * category": "− / + para lumipat ng page, * kategorya"
 }

@@ -37,8 +37,10 @@ KEYSETS = {
 SWITCH_KEYS = {"live": "l", "mic": "m", "voice": "v"}
 MODES = [("toggle", _("Tap to open, tap again to close")),
          ("hold", _("Hold to show, let go to hide"))]
-KEY_CHOICES = [("digits", _("Number row 1–9  (Q / E flip pages, R category)")),
-               ("numpad", _("Numpad  (− / + flip pages, * category)"))]
+KEY_CHOICES = [("digits", _("Number row 1–9")), ("numpad", _("Numpad"))]
+# what else those keys do while the overlay follows the Sounds tab
+KEY_EXTRAS = {"digits": _("Q / E flip pages, R category"),
+              "numpad": _("− / + flip pages, * category")}
 POSITIONS = [("top-left", _("Top left")), ("top", _("Top middle")),
              ("top-right", _("Top right")), ("left", _("Middle left")),
              ("center", _("Middle")), ("right", _("Middle right")),

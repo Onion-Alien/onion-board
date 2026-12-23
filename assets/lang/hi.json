@@ -218,8 +218,6 @@
   "Nothing was recorded: nothing played while it recorded.": "कुछ रिकॉर्ड नहीं हुआ: रिकॉर्डिंग के दौरान कुछ नहीं चला।",
   "Notice": "सूचना",
   "Now playing": "अभी चल रहा है",
-  "Number row 1–9  (Q / E flip pages, R category)": "नंबर रो 1–9  (Q / E पेज पलटें, R कैटेगरी)",
-  "Numpad  (− / + flip pages, * category)": "नमपैड  (− / + पेज पलटें, * कैटेगरी)",
   "Off: slower is also deeper and faster is higher, like a tape": "बंद: धीमा मतलब भारी भी और तेज़ मतलब पतला भी, टेप की तरह",
   "On": "चालू",
   "One click needed: repair your mic": "एक क्लिक चाहिए: अपना माइक ठीक करें",
@@ -6400,5 +6398,7 @@
   "We read every one. Want to talk about it, or see what's coming next? Come say hi on our Discord.": "हम हर एक पढ़ते हैं। इस पर बात करनी है, या देखना है आगे क्या आ रहा है? हमारे Discord पर आकर हाय बोलें।",
   "What happened? What were you doing just before?": "क्या हुआ? उससे ठीक पहले आप क्या कर रहे थे?",
   "Your report number is {ref}. Say it on our Discord if you'd like to talk it through.\n\nHave a GitHub account? You can also open a public issue to follow the fix. It gets your words, never the log.": "आपकी रिपोर्ट का नंबर {ref} है। इस पर बात करनी हो तो इसे हमारे Discord पर बताएँ।\n\nGitHub अकाउंट है? सुधार पर नज़र रखने के लिए आप एक सार्वजनिक issue भी खोल सकते हैं। उसमें आपके शब्द जाते हैं, लॉग कभी नहीं।",
-  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "इनमें शामिल नहीं: आपके अपने ब्राउज़र में खोले गए लिंक (सपोर्ट, Discord, GitHub, रिलीज़ पेज) और इंस्टॉलर के अपने डाउनलोड।"
+  "Not covered by these: links you open in your own browser (Support, Discord, GitHub, release pages) and the installer's own downloads.": "इनमें शामिल नहीं: आपके अपने ब्राउज़र में खोले गए लिंक (सपोर्ट, Discord, GitHub, रिलीज़ पेज) और इंस्टॉलर के अपने डाउनलोड।",
+  "Q / E flip pages, R category": "Q / E पेज पलटें, R कैटेगरी",
+  "− / + flip pages, * category": "− / + पेज पलटें, * कैटेगरी"
 }

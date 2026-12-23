@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (QBoxLayout, QCheckBox, QGridLayout,
                                QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
                                QWidget)
@@ -23,22 +23,13 @@ from soundboard.ui.kit.controls.hotkeypick import (
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.wrapbutton import WrapRadio
+from soundboard.ui.kit.layout.layouts import take_out
 from soundboard.ui.kit.wheelguard import no_wheel
 
 log = logging.getLogger(__name__)
 
 __all__ = ["HOTKEY_ACTIONS", "HOTKEY_GROUP_ICONS", "HOTKEY_GROUPS", "HotkeyDialog", "KeysPage",
            "pretty_key"]
-
-
-class _SteadyCombo(CutCombo):
-    """Keeps the room its longest words asked for when they're swapped for shorter ones."""
-    _wide = 0
-
-    def sizeHint(self):  # noqa: N802 - Qt
-        hint = super().sizeHint()
-        self._wide = max(self._wide, hint.width())
-        return QSize(self._wide, hint.height())
 
 
 class KeysPage(Page):
@@ -217,23 +208,16 @@ class KeysPage(Page):
         self.dlg.ov_views = ViewKeys(self.mw, self.dlg, view_row, self._refresh_hk,
                                      under=self._tap_or_hold())
         cv.addWidget(self.dlg.ov_views)
-        controls = QGridLayout()
-        controls.setHorizontalSpacing(12)
         picks = QLabel(_("Pick sounds"))
-        controls.addWidget(picks, 0, 0)
-        self.key_choice = self._ov_combo("keys", ovl.KEY_CHOICES, s.keys, _("Pick sounds"),
-                                         _SteadyCombo)
-        controls.addWidget(self.key_choice, 0, 1)
+        self.key_choice = self._ov_combo("keys", ovl.KEY_CHOICES, s.keys, _("Pick sounds"))
+        # on their own line, not in the choice: there they were cut off with "…"
+        self.key_extras = QLabel()
+        self.key_extras.setObjectName("hint")
+        self.key_extras.setWordWrap(True)
         label = QLabel(_("Auto-hide after"))
         auto = self._ov_combo("autohide", ovl.AUTOHIDE, s.autohide, label.text())
         auto.setMinimumWidth(0)
-        controls.addWidget(label, 1, 0)
-        controls.addWidget(auto, 1, 1, Qt.AlignmentFlag.AlignLeft)
-        controls.setColumnStretch(2, 1)
-        # narrow, the choices are cut before these words wrap ("Auto- / hide / after")
-        controls.setColumnMinimumWidth(0, min(120, max(
-            w.sizeHint().width() for w in (picks, label))))
-        cv.addLayout(controls)
+        cv.addWidget(_PickRows(picks, self.key_choice, self.key_extras, label, auto))
         after = QCheckBox(_("Hide after picking a sound"))
         after.setChecked(s.close_after_play)
         after.toggled.connect(lambda b: self._ov_set("close_after_play", b))
@@ -334,8 +318,8 @@ class KeysPage(Page):
         from soundboard.features.sounds.overlays.overlayeditor import open_editor
         open_editor(self.mw, tab)
 
-    def _ov_combo(self, key, choices, current, name, kind=CutCombo):
-        cb = kind(whole_names=True)
+    def _ov_combo(self, key, choices, current, name):
+        cb = CutCombo(whole_names=True)
         cb.setMinimumWidth(120)   # (a narrow window: cut with "…", not at the card's edge)
         cb.setAccessibleName(name)   # what its card or label says, for a screen reader
         for value, label in choices:
@@ -376,11 +360,8 @@ class KeysPage(Page):
         presets = getattr(self.dlg, "ov_presets", None)
         if presets is not None and qt_valid(presets):
             # Paging and category shortcuts only exist while following Sounds.
-            names = ([_("Number row 1–9"), _("Numpad")] if self.mw.overlay.preset()
-                     else [label for key, label in ovl.KEY_CHOICES])
-            for i, name in enumerate(names):
-                if self.key_choice.itemText(i) != name:
-                    self.key_choice.setItemText(i, name)
+            self.key_extras.setText(ovl.KEY_EXTRAS.get(s.keys, ""))
+            self.key_extras.setVisible(not self.mw.overlay.preset())
             presets.refresh()
             self.dlg.ov_views.refresh()
             self.dlg.pad_views.refresh()
@@ -392,6 +373,58 @@ class KeysPage(Page):
                 clear.setAccessibleName(_("Clear the {label} hotkey", label=name))
             self.dlg.ov_place.setText(place_name(s))
             self.dlg.ov_monitor.setText(dict(screen_choices(s.monitor))[s.monitor])
+
+
+class _PickRows(QWidget):
+    """Which keys pick and when it hides, each choice beside its words. The keys' choice
+    goes under its words when it doesn't fit beside them (it was cut off with "…")."""
+
+    def __init__(self, picks: QLabel, choice: CutCombo, extras: QLabel, label: QLabel,
+                 auto: CutCombo):
+        super().__init__()
+        self.words, self.choice, self.extras = (picks, label), choice, extras
+        self.under: bool | None = None
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 0, 0, 0)
+        self.grid.setHorizontalSpacing(12)
+        self.grid.setVerticalSpacing(8)   # the card's own
+        self.grid.addWidget(picks, 0, 0)
+        self.grid.addWidget(label, 3, 0)
+        self.grid.addWidget(auto, 3, 1, Qt.AlignmentFlag.AlignLeft)
+        self.grid.setColumnStretch(1, 1)
+        # narrow, the choices are cut before these words wrap ("Auto- / hide / after")
+        self.grid.setColumnMinimumWidth(0, min(120, max(
+            w.sizeHint().width() for w in self.words)))
+        self._place(False)
+
+    def _place(self, under: bool):
+        if self.under == under:   # (only when it changes: no resize loop)
+            return
+        self.under = under
+        for w in (self.choice, self.extras):
+            if (i := self.grid.indexOf(w)) >= 0:
+                take_out(self.grid, i)
+        row, col, span = (1, 0, 2) if under else (0, 1, 1)
+        self.grid.addWidget(self.choice, row, col, 1, span, Qt.AlignmentFlag.AlignLeft)
+        self.grid.addWidget(self.extras, 2, col, 1, span)
+
+    def _fit(self):
+        try:
+            words = max(w.fontMetrics().horizontalAdvance(w.text()) for w in self.words)
+            self._place(words + self.grid.horizontalSpacing()
+                        + self.choice.sizeHint().width() > self.width())
+        except Exception:  # noqa: BLE001 - never raise from a Qt override
+            log.exception("overlay keys: fit")
+
+    def resizeEvent(self, e):   # noqa: N802 - Qt
+        super().resizeEvent(e)
+        self._fit()
+
+    def event(self, e):
+        done = super().event(e)
+        if e.type() == QEvent.Type.LayoutRequest:
+            self._fit()   # a wider font: the same width may not do
+        return done
 
 
 class _HotkeyRow(QWidget):
