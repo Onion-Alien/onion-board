@@ -585,7 +585,8 @@ def is_enh_off(value) -> bool:
     if isinstance(value, (bytes, bytearray)):
         return any(value)
     if isinstance(value, str):
-        return bool(value) and value != "0"
+        s = value.strip("\x00 ")
+        return bool(s) and s != "0"
     return bool(value)
 
 

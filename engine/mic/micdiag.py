@@ -781,21 +781,31 @@ def _audiodg_files() -> tuple[list[str] | None, str]:
     return found, ""
 
 
-def ring_last_tick() -> int | None:
-    """The effect's last-block tick in ring_path() (0 if valid with no block yet, None if
-    unreadable or invalid). Unbuffered read up to byte 80 only: a running board locks
-    bytes past the header version."""
+def read_ring_head(path: Path | None = None) -> tuple[int, int, int] | None:
+    """Read `(clean_mic_frames, last_block_tick, effect_version)` from `path` (default
+    `ring_path()`), or None if missing, truncated or wrong magic. Unbuffered read up to
+    byte 84 only: a running board locks bytes past the header version."""
     try:
-        with open(ring_path(), "rb", buffering=0) as f:
-            head = f.read(80)
+        with open(path or ring_path(), "rb", buffering=0) as f:
+            head = f.read(84)
     except OSError:
         return None
-    if len(head) < 80:
+    if len(head) < 84:
         return None
     magic, = struct.unpack_from("<I", head, 0)
     if magic != MAGIC:
         return None
-    return int(struct.unpack_from("<Q", head, 72)[0])
+    frames, = struct.unpack_from("<Q", head, 56)
+    last, = struct.unpack_from("<Q", head, 72)
+    version, = struct.unpack_from("<I", head, 80)
+    return int(frames), int(last), int(version)
+
+
+def ring_last_tick() -> int | None:
+    """The effect's last-block tick in ring_path() (0 if valid with no block yet, None if
+    unreadable or invalid)."""
+    head = read_ring_head()
+    return None if head is None else head[1]
 
 
 def _ran_since(since: float, tick_before: int | None) -> bool:

@@ -14,7 +14,6 @@ import os
 import re
 import secrets
 import shutil
-import struct
 import subprocess
 import threading
 import time
@@ -32,7 +31,7 @@ from engine.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX, CO
                                 MODE_DEFAULT, OUR_SLOTS, OWN_EFFECTS, SFX, SLOTS_FX, STATE_KEY,
                                 STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID, _old_install_dirs,
                                 bundled_dll, data_dir, install_dir, log, program_data, ring_path)
-from engine.mic.micring import MAGIC, make_ring_ok, new_ring_bytes
+from engine.mic.micring import make_ring_ok, new_ring_bytes
 from engine.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo, _is_ours,
                                  anything_installed, capture_endpoints, eapo_runs_us, endpoint_kind,
                                  installed_on, installed_slot, is_enh_off, is_voice_clarity,
@@ -1434,20 +1433,9 @@ def _unstarted_how(text: str, guids: Sequence[str] = ()) -> str:
 
 def _ring_ran() -> bool:
     """The ring file shows the effect has run on this PC before (even if apo.log was
-    removed by an uninstall or reinstall). Unbuffered read up to byte 84 only: a running
-    board locks bytes past it."""
-    try:
-        with open(ring_path(), "rb", buffering=0) as f:
-            head = f.read(84)
-    except OSError:
-        return False
-    if len(head) < 84:
-        return False
-    magic, = struct.unpack_from("<I", head, 0)
-    frames, = struct.unpack_from("<Q", head, 56)
-    last, = struct.unpack_from("<Q", head, 72)
-    version, = struct.unpack_from("<I", head, 80)
-    return magic == MAGIC and (frames > 0 or last != 0 or version > 0)
+    removed by an uninstall or reinstall)."""
+    head = micdiag.read_ring_head(ring_path())
+    return head is not None and any(head)
 
 
 def _silent_how(guids: Sequence[str]) -> str:

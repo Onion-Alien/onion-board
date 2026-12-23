@@ -390,6 +390,15 @@ def test_mic_check_requires_ring_tick_to_advance_during_open(monkeypatch, tmp_pa
     monkeypatch.setattr(appaudio, "mic_open_report", advances)
     assert micdiag.mic_check_lines(GUID)[1] == []
 
+    # Truncated or bad-magic ring headers return None safely.
+    bad = tmp_path / "bad.bin"
+    bad.write_bytes(b"short")
+    assert micdiag.read_ring_head(bad) is None
+    bad_magic = bytearray(raw)
+    bad_magic[:4] = b"\x00\x00\x00\x00"
+    bad.write_bytes(bytes(bad_magic))
+    assert micdiag.read_ring_head(bad) is None
+
 
 def test_an_effect_already_running_isnt_called_not_loaded(monkeypatch, tmp_path):
     """One start of the effect serves every app, so with the board's own stream on the mic

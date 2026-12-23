@@ -129,6 +129,7 @@ def test_enh_off_on_the_effects_mic_is_noted(monkeypatch):
     """Windows' Audio enhancements switched off (DISABLE_SYSFX) on the effect's mic:
     noted with its status, handling int, str and binary values safely."""
     for raw, want in ((0, False), (1, True), ("0", False), ("1", True),
+                      ("0\x00", False), (" 0 ", False), ("1\x00", True),
                       (b"\x00\x00\x00\x00", False), (b"\x01\x00\x00\x00", True),
                       (None, False)):
         assert micstate.is_enh_off(raw) is want
