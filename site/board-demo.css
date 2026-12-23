@@ -1325,3 +1325,139 @@
 }
 /* selected text stays readable in every theme (the page's own selection is white text) */
 .ob ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--text_hi); }
+
+/* ------------------------------------------------------------------ Autoplay (features/autoplay) */
+.ob-appg { gap: 12px; container: obap / inline-size; }
+.ob-aplist { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+.ob-aplist > * { flex: none; }
+.ob-aplist.none { align-items: center; gap: 8px; }
+.ob-aplist.none::before { content: ""; flex: 1 0 0; }
+.ob-aplist.none::after { content: ""; flex: 2 0 0; }
+.ob-aphero { display: flex; align-items: center; gap: 20px; height: 62px; }
+.ob-aphero .bun { width: 46px; height: 60px; overflow: visible; }
+.ob-apwave { display: flex; align-items: center; gap: 3px; }
+.ob-apwave.l { flex-direction: row-reverse; }
+.ob-apwave i { width: 4px; border-radius: 2px; background: var(--accent); }
+.ob-apwave.r i { background: var(--accent2); }
+.ob-apname { display: flex; align-items: center; gap: 8px; }
+.ob-apname b { font-size: 17px; font-weight: 600; color: var(--text_hi); }
+.ob-appg .hint { font-size: 11.5px; line-height: 1.3; }
+.ob-appre { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 4px 0; }
+.ob-appre.alone { max-width: 760px; }
+.ob-appre > .hint { margin-bottom: 2px; }
+.ob-aptiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.ob-aptile { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); text-align: left; }
+.ob-aptile:hover { background: var(--card_hi); border-color: var(--border_hi); }
+.ob-aptile .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ob-aptile b, .ob-apcard .hd .tx b { font-size: 14.5px; font-weight: 600; color: var(--text_hi); overflow-wrap: anywhere; }
+.ob-aptile small, .ob-apcard .hd small { font-size: 11.5px; color: var(--muted); }
+.ob-apart { display: grid; place-items: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--accent_text); }
+.ob button.ob-apart { color: var(--accent_text); }
+.ob button.ob-apart:hover { filter: brightness(1.15); }
+.ob .btn.ob-ap36 { min-height: 36px; padding: 0 14px; flex: none; }
+.ob-aptop { flex-direction: row; align-items: center; gap: 8px; min-height: 112px; padding: 12px 14px; }
+.ob-aptop .tt { flex: 1; margin-left: 12px; }
+.ob-aptop .ob-apname b { font-size: 22px; }
+.ob-aptop .btn.danger { background: var(--btn); }
+.ob-aptop .btn.danger:hover { background: var(--btn_hover); }
+.ob-apcount { margin-right: 14px; color: var(--muted); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.ob-apcard { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+.ob-apcard > .hd { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.ob-apcard .hd .tx { flex: 1; min-width: 0; margin-left: 4px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.ob-apcard .hd small { white-space: pre-wrap; }
+.ob-apcard .hd .under { display: none; color: var(--ok_text); }
+.ob .btn.ob-apfold .i { width: 13px; height: 13px; }
+.ob-apren { height: 26px; max-width: 320px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--field); }
+.ob-appill { min-width: 90px; height: 26px; padding: 0 10px; border: 1px solid var(--accent); border-radius: 9px; color: var(--live_text, var(--accent_text)); font-size: 11.5px; font-weight: 500; line-height: 24px;
+             text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ob .btn.ob-apgo { min-width: 96px; min-height: 36px; }
+.ob .btn.ob-apgo.stop { color: var(--danger_text); }
+.ob-apbar { height: 4px; margin: -5px 0; border-radius: 2px; background: var(--groove); }
+.ob-apbar i { display: block; min-width: 4px; height: 100%; border-radius: 2px; background: var(--accent); }
+.ob-apcard .err { color: var(--error_text); font-size: 11.5px; }
+.ob-apbody { display: flex; flex-direction: column; gap: 8px; }
+.ob-apblock { display: flex; gap: 12px; padding: 12px 14px; border-radius: 8px; background: var(--bg); }
+.ob-apblock > .hd { width: 124px; flex: none; padding-top: 4px; display: flex; flex-direction: column; gap: 4px; }
+.ob-apblock > .hd .t { display: flex; align-items: center; gap: 8px; color: var(--accent_text); }
+.ob-apblock > .hd b { color: var(--text_hi); }
+.ob-apblock > .bd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ob-appg .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ob-appg .chip { height: 28px; padding: 0 12px; border: 1px solid var(--border); border-radius: 14px; font-size: 11.5px; white-space: pre; }
+.ob-appg .chip[aria-pressed="true"] { border-color: var(--accent); }
+.ob-appg .chip:not([aria-pressed="true"]) .i { color: var(--muted); }
+.ob-apopts { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ob-apopts.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ob-apopt { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 68px; padding: 10px 12px; border: 1px solid var(--border_hi); border-radius: 8px; background: var(--panel); text-align: left; }
+.ob-apopt:hover { background: var(--card_hi); }
+.ob-apopt .ln { display: flex; align-items: center; gap: 8px; color: var(--accent_text); }
+.ob-apopt b { flex: 1; min-width: 0; color: var(--text_hi); }
+.ob-apopt small { color: var(--muted); font-size: 11.5px; }
+.ob-apopt[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.ob-apopt .ln i { width: 8px; height: 8px; flex: none; border-radius: 50%; }
+.ob-apopt[aria-pressed="true"] .ln i { background: var(--accent_text); }
+.ob-apblock .bd > .ln { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ob-apspin { display: inline-flex; width: 100px; height: 32px; border-radius: 6px; background: var(--field); overflow: hidden; }
+.ob-aprule .ob-apspin { width: 84px; }
+.ob-apspin input { flex: 1; min-width: 0; padding: 0 0 0 9px; border: 0; background: none; outline: none; }
+.ob-apspin:focus-within { box-shadow: 0 0 0 1px var(--accent); }
+.ob-apspin input:focus-visible { box-shadow: none; }
+.ob-apspin .ud { display: flex; flex-direction: column; width: 18px; }
+.ob-apspin .ud button { flex: 1; display: grid; place-items: center; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); }
+.ob-apspin .ud button:hover { background: var(--btn_hover); color: var(--text); }
+.ob-apspin .ud .i { width: 10px; height: 10px; }
+.ob-aptime { width: 64px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: var(--field); text-align: center; font-variant-numeric: tabular-nums; }
+.ob-apt { display: inline-flex; align-items: center; margin-right: 4px; }
+.ob-aphour .ln { position: relative; height: 20px; margin: 0 6px; }
+.ob-aphour .ln::before { content: ""; position: absolute; left: -6px; right: -6px; top: 9px; height: 2px; border-radius: 1px; background: var(--groove); }
+.ob-aphour .ln i { position: absolute; top: 7px; width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: var(--groove); }
+.ob-aphour .ln i.q { top: 4px; height: 12px; }
+.ob-aphour .ln u { position: absolute; top: 6px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+.ob-aphour .w { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; line-height: 18px; }
+.ob .btn.ob-apself { align-self: flex-start; }
+.ob-aprule { display: flex; align-items: center; gap: 8px; }
+.ob-aprule > .i { color: var(--muted); }
+.ob-aprule .sp { flex: 1; }
+.ob button.ob-apmore { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; padding: 3px 6px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+.ob button.ob-apmore:hover { color: var(--text); }
+.ob-apmore .i { width: 12px; height: 12px; }
+.ob-aptl { display: flex; flex-direction: column; gap: 2px; height: 256px; overflow-y: auto; scrollbar-width: thin; padding: 4px; border-radius: 8px; background: var(--field); }
+.ob-aptl .chk { min-height: 30px; padding: 0 8px; border-radius: 6px; flex: none; white-space: pre; }
+.ob-aptl .chk:hover { background: var(--item_hover); }
+/* narrow (tab.py _fit_top, card.py fit): the banner keeps its buttons, a block's name goes on top,
+   the countdown under the name and Start without its word */
+@container obap (max-width: 659px) {
+  .ob-appill { display: none; }
+  .ob-apcard .hd .under { display: block; }
+  .ob .btn.ob-apgo { min-width: 40px; width: 40px; padding: 0; }
+  .ob-apgo .t { display: none; }
+  .ob-aptop .bun, .ob-apcount, .ob-aptop .hint { display: none; }
+  .ob-aptop { min-height: 0; }
+  .ob-aptop .tt { margin-left: 0; }
+  .ob-apblock { flex-direction: column; gap: 8px; }
+  .ob-apblock > .hd { width: auto; padding: 0; }
+  .ob-apblock > .hd .hint { display: none; }
+}
+@container obap (max-width: 559px) {
+  .ob-aptiles { grid-template-columns: minmax(0, 1fr); }
+  .ob-apopts, .ob-apopts.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ob-aptop:has(.danger:not([hidden])) .tt { display: none; }
+  .ob-aptop:has(.danger:not([hidden])) .btn { flex: 1; }
+  .ob-apwave i:nth-child(n+14) { display: none; }
+}
+@container obap (max-width: 400px) {
+  .ob-apcard { padding: 10px 8px; }
+  .ob-apcard > .hd { gap: 2px; }
+  .ob .ob-apcard > .hd .btn.icon { width: 26px; padding: 0; }
+  .ob-apcard > .hd .ob-apart { width: 32px; height: 32px; border-radius: 10px; }
+  .ob .btn.ob-apgo { min-width: 34px; width: 34px; }
+  .ob-apcard .hd .tx b { font-size: 14px; }
+  .ob-aprule { gap: 6px; }
+  .ob-aprule .ob-aptime { width: 48px; }
+  .ob-aptop { padding: 10px; }
+  .ob .ob-aptop .btn { padding: 0 10px; }
+  .ob-apblock { padding: 10px; }
+  .ob-aptop .ob-apname { gap: 6px; }
+  .ob-aptop .ob-apname b { font-size: 16px; }
+  .ob-aptop .ob-beta { padding: 1px 7px; }
+}
+@container obap (max-width: 330px) { .ob-apopts, .ob-apopts.c4 { grid-template-columns: minmax(0, 1fr); } .ob-apopt { min-height: 54px; } }
