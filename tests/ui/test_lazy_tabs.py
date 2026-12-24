@@ -137,6 +137,81 @@ def test_the_window_resized_and_drawn_while_a_tab_is_made(window):  # noqa: F811
         assert key in w.tabctl.made
 
 
+def _pieces(w, monkeypatch, key):
+    """(the pieces of a `key` tab being made, the tab itself: a list, empty until begun)"""
+    begun = []
+    home = w._home_tab
+    monkeypatch.setattr(w, "_home_tab", lambda k, tab: (home(k, tab), begun.append(tab)))
+    return w._new_tab(key), begun
+
+
+def test_every_lazy_tab_can_be_sized_between_its_pieces(window, monkeypatch):  # noqa: F811
+    """A tab being made is hidden, so Qt keeps its resize back until something takes a
+    picture of the page (the window's edge dragged: LiveResize): the half-made Store tab
+    then fitted itself, and its Share button wasn't there yet."""
+    w = window
+    w.show()
+    for key in w.tabctl.LAZY:
+        making, begun = _pieces(w, monkeypatch, key)
+        for n, _piece in enumerate(making):
+            for tab in begun:
+                tab.resize((500, 1180, 900, 1700)[n % 4], 720)
+                tab.grab()   # (its resize comes now, and raises here)
+        begun[0].shutdown()
+        begun[0].deleteLater()
+
+
+def test_the_edge_dragged_while_the_store_tab_is_made(window, monkeypatch):  # noqa: F811
+    """As a user does it: at whichever piece the drag starts, nothing raises."""
+    w = window
+    w.show()
+    at, done = 0, False
+    while not done:
+        making, begun = _pieces(w, monkeypatch, "store")
+        done = True
+        for n, _piece in enumerate(making):
+            if n == at:
+                done = False
+                w.liveresize.drag(True)
+                w.resize(900 + 10 * (at % 2), 720)   # pictures the page
+                assert w.liveresize._still is not None
+                w.liveresize.drag(False)
+        begun[0].shutdown()
+        begun[0].deleteLater()
+        at += 1
+    assert at > 5
+
+
+def _store_look(tab):
+    tab.layout().activate()
+    return (tab._one_row, tab._share_words, tab.btn_share.text(), tab.bun.isHidden(),
+            [chip.text() for chip in tab.sources.values()], tab.toolbar.minimumWidth())
+
+
+def test_the_store_tab_sized_while_made_is_laid_out_for_its_last_size(
+        window, monkeypatch):  # noqa: F811
+    from soundboard.ui.kit.layout.steps import finish
+
+    w = window
+    looks = []
+    for last, before in ((420, 1700), (1700, 420)):
+        whole = finish(w._new_tab("store"))
+        whole.resize(last, 720)
+        whole.grab()
+        making, begun = _pieces(w, monkeypatch, "store")
+        for _piece in making:
+            for tab in begun:
+                for width in (before, last):
+                    tab.resize(width, 720)
+                    tab.grab()
+        looks.append(_store_look(begun[0]))
+        assert looks[-1] == _store_look(whole), last
+        for tab in (whole, begun[0]):
+            tab.shutdown()
+            tab.deleteLater()
+    assert looks[0] != looks[1]   # (narrow and wide do differ)
+
+
 def test_a_switch_flipped_while_a_tab_is_made(window, caplog):  # noqa: F811
     """Offline mode switched on between any two pieces of a tab: nothing reaches a widget
     that isn't made yet, and the made tab follows it."""
