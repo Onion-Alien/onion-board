@@ -18,7 +18,7 @@ from soundboard.ui.kit.panels.panel import fold_button
 from soundboard.features.settings import Page, _button_row
 from soundboard.features.settings.pagelayout import fold_away
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.controls.wrapbutton import WrapButton
+from soundboard.ui.kit.controls.wrapbutton import WrapButton, WrapCheck
 
 
 log = logging.getLogger(__name__)
@@ -532,7 +532,7 @@ class AddonsPage(Page):
         state.setWordWrap(True)
         crow.addWidget(state, 1)
         cv.addLayout(crow)
-        away = QCheckBox(_("Let my other devices connect too, with Tailscale"))
+        away = WrapCheck(_("Let my other devices connect too, with Tailscale"))
         away.setChecked(cfg.api_away)
         cv.addWidget(away)
         away_hint = QLabel(_("For buttons and scripts on another PC, at home or away. Put the "

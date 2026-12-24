@@ -188,7 +188,7 @@ def test_on_air_card_says_a_remote_listens(window, monkeypatch):  # noqa: F811
         for _ in range(3):
             QApplication.processEvents()   # (queued: it may come from another thread)
         assert [line.words for line in window.rail.output._lines] == ["Remote control on"]
-        ctl.lan = True   # a phone remote's server says so instead
+        ctl.phone = True   # a phone remote's server says so instead
         window.netctl._net_follow()
         assert [(line.words, line.page) for line in window.rail.output._lines] == [
             ("Phone remote on", "remote")]

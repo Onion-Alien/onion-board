@@ -1,7 +1,7 @@
 """Bounded edge dragging supplements the rail's keyboard-accessible toggle."""
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtGui import QCursor, QMouseEvent
 from PySide6.QtWidgets import QLabel, QPushButton, QWidget
 from test_mainwindow import window  # noqa: F401
 from soundboard.ui.rail.sidebar import (FULL_W, OPEN_W, SHUT_W, SNAP_W, SideRail, SideTabs,
@@ -163,6 +163,9 @@ def test_nothing_moves_when_it_opens_shuts_or_is_dragged(window, qapp, direction
     window.setLayoutDirection(direction)
     window.resize(1180, 800)   # keep all nine tabs in the same layout throughout the drag
     window.show()
+    # the pointer off the rail: offscreen it stays wherever an earlier test in this process
+    # left it, and a tab under it is filled in until the rail shuts away from it
+    QCursor.setPos(window.mapToGlobal(window.rect().center()))
     _settle(qapp)
     rail = window.rail
     assert rail.is_open()
