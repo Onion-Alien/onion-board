@@ -128,15 +128,50 @@ def test_a_long_song_sleeps_until_pressed_then_plays(board, qapp, monkeypatch):
     assert cachelimit.cache_path("s0", REVERSE).exists()
 
 
+def _trim(board, qapp):
+    board.cachectl.trim()
+    assert process_events(qapp, lambda: not board.cachectl._looking)
+
+
+def test_a_trim_never_opens_the_files_on_the_windows_thread(board, qapp, monkeypatch):
+    from soundboard.sounds.decode import stream
+    board.playctl.play("s0")
+    process_events(qapp, lambda: "s0" in board.audio)
+    monkeypatch.setattr(cachelimit, "CAP_BYTES", 0)
+    monkeypatch.setattr(board.engine, "playing", lambda: {})
+    gate, on, real = threading.Event(), [], stream.can_stream
+
+    def slow_drive(m):
+        on.append(threading.current_thread())
+        assert gate.wait(10)
+        return real(m)
+    monkeypatch.setattr(stream, "can_stream", slow_drive)
+    threading.Timer(2, gate.set).start()   # (opened on the window's thread, it still ends)
+    board.cachectl.trim()
+    assert not gate.is_set() and "s0" in board.audio
+    board.cachectl.trim()   # asked again meanwhile: comes after, not beside it
+    assert board.cachectl._trim_timer.isActive()
+    gate.set()
+    assert process_events(qapp, lambda: "s0" in board.cachectl.sleeping)
+    assert on and threading.main_thread() not in on
+
+
+def test_a_trim_leaves_a_sound_that_plays_from_its_file_by_now(board, qapp, monkeypatch):
+    monkeypatch.setattr(cachelimit, "CAP_BYTES", 0)
+    monkeypatch.setattr(board.engine, "playing", lambda: {})
+    board.cachectl._looked({"s2": (10, 1.0), "gone": (10, 1.0)})
+    assert "s2" in board.audio and not {"s2", "gone"} & board.cachectl.sleeping
+
+
 def test_trim_packs_away_what_doesnt_fit_but_not_what_plays(board, qapp, monkeypatch):
     board.playctl.play("s0")
     process_events(qapp, lambda: "s0" in board.audio)
     monkeypatch.setattr(cachelimit, "CAP_BYTES", 0)   # renders only while they play
     monkeypatch.setattr(board.engine, "playing", lambda: {"s0": (0.0, False)})
-    board.cachectl.trim()
+    _trim(board, qapp)
     assert "s0" in board.audio   # playing: kept
     monkeypatch.setattr(board.engine, "playing", lambda: {})
-    board.cachectl.trim()
+    _trim(board, qapp)
     assert "s0" not in board.audio and "s0" in board.cachectl.sleeping
     assert not cachelimit.cache_path("s0", REVERSE).exists()
     assert "s1" in board.audio and library.cache_path("s1").exists()   # short: stays
@@ -148,7 +183,7 @@ def test_trim_keeps_the_sound_open_in_edit_sound(board, qapp, monkeypatch):
     monkeypatch.setattr(cachelimit, "CAP_BYTES", 0)
     monkeypatch.setattr(board.engine, "playing", lambda: {})
     monkeypatch.setattr(board.editctl, "_editors", {"s0": object()})
-    board.cachectl.trim()
+    _trim(board, qapp)
     assert "s0" in board.audio   # its preview and unsaved trim need it
 
 
@@ -164,7 +199,7 @@ def test_a_sleeping_song_can_be_queued_and_played_from_the_play_button(board, qa
     assert played == ["s0"]
     monkeypatch.setattr(cachelimit, "CAP_BYTES", 0)
     monkeypatch.setattr(board.engine, "playing", lambda: {})
-    board.cachectl.trim()
+    _trim(board, qapp)
     assert "s0" in board.cachectl.sleeping
     played.clear()
     board.current = "s0"
@@ -226,7 +261,7 @@ def test_a_long_song_streams_and_never_sleeps(board, qapp):
     assert stream.is_stream(board.audio["s2"]) and "s2" not in board.cachectl.sleeping
     assert not list(library.CACHE_DIR.glob("s2.*npy")) or all(
         p.name == "s2.wave.npy" for p in library.CACHE_DIR.glob("s2.*npy"))
-    board.cachectl.trim()
+    _trim(board, qapp)
     assert "s2" in board.audio
 
 
