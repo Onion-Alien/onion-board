@@ -175,8 +175,8 @@ int main(int argc, char **argv) {
         for (int i = 0; i < la; i++) lbox[i] = 1;
         for (int i = 0; i < lhold; i++) fhist[i] = 1;
         double lenv[2] = {0, 0};
-        // the voice leveler's: floor gain level pow talking
-        double lst[5] = {-60, 0, NAN, 0, 0};
+        // the voice leveler's: floor gain level pow talking last-level step room
+        double lst[8] = {-60, 0, NAN, 0, 0, -65, 0, -120};
         const double ltune[9] = {-20, 15, -12, 3, 10, 0.5, -3, 12, -55};
         const int taps = 2 + below(255), factor = 1 + below(16);
         float *h = (float *)fenced(sizeof(float) * taps);

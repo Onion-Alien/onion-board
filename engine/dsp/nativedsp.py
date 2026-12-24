@@ -22,7 +22,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 7
+ABI = 8
 NAME = "obdsp.dll" if sys.platform == "win32" else "libobdsp.so"
 
 # a filter over fewer samples times sections than this holds the lock (see above)
@@ -316,7 +316,7 @@ class Limiter:
 
 def leveler(x: np.ndarray, rate: int, state: int, tune: int) -> np.ndarray:
     """sendfx.VoiceLeveler's block: x levelled (x itself when there's nothing to do).
-    state, tune: the addresses of its 5 and 9 doubles (ob_leveler)."""
+    state, tune: the addresses of its 8 and 9 doubles (ob_leveler)."""
     x = np.ascontiguousarray(x, np.float32)
     y = np.empty_like(x)
     r = HOLD.ob_leveler(x.ctypes.data, y.ctypes.data, len(x), x.shape[1] if x.ndim == 2 else 1,

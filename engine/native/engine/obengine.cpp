@@ -3295,7 +3295,7 @@ struct Pump {
     // volume and hearing yourself (mic check, Test voice) with the howl guard
     std::atomic<int> f_level{0}, f_hear{0}, howled{0};
     double tune[9] = {0};             // sendfx.VoiceLeveler's (ob_mp_level)
-    double lv[5] = {0};               // ...its state
+    double lv[8] = {0};               // ...its state
     double pw[2] = {0.0, 0.0};        // each channel's power, averaged (_mic_channels)
     int dead = -1, hear_was = 0;
     void *howl = nullptr;             // made once, at RATE
@@ -5546,6 +5546,7 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
     P.pw[0] = P.pw[1] = 0.0;   // the mic's way in starts over (as a new VoiceLeveler would)
     P.dead = -1;
     P.lv[0] = -60.0, P.lv[1] = 0.0, P.lv[2] = NAN, P.lv[3] = 0.0, P.lv[4] = 0.0;
+    P.lv[5] = -65.0, P.lv[6] = 0.0, P.lv[7] = -120.0;
     P.hear_was = 0;
     P.howled.store(0, std::memory_order_relaxed);
     if (!P.howl)

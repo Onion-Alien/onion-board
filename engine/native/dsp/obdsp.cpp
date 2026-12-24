@@ -21,7 +21,7 @@
 #define OB_API extern "C" __attribute__((visibility("default")))
 #endif
 
-#define OB_ABI 7
+#define OB_ABI 8
 enum { OB_OK = 0, OB_BAD_ARGS = -1, OB_BAD_STATE = -2 };
 
 typedef int64_t i64;
@@ -479,11 +479,18 @@ OB_API int ob_send_limiter(const float *x, float *out, i64 n, int la, int hold, 
 
 // ------------------------------------------------------------------ voice leveler
 // audio/sendfx.py VoiceLeveler.process. x, y: (n, ch) float32; st: floor_db, gain_db,
-// level_db (NaN until heard), pow, talking (0 / 1), updated; k: TARGET_DB MAX_UP_DB
+// level_db (NaN until heard), pow, talking (0 / 1), the last block's level, how much the
+// level moves from block to block, room_db (the noise between words), updated; k: TARGET_DB MAX_UP_DB
 // MAX_DOWN_DB UP_DB_S DOWN_DB_S AVG_S PEAK_DB ABOVE_FLOOR_DB MIN_TALK_DB. Returns 0 when
 // the output is x unchanged (y untouched), 1 when y has it.
 
 namespace {
+
+// A voice's level moves by 1 dB or more from one 10 ms block to the next; hiss, static and
+// hum stay under STEADY_DB (measured). Steady sound is never what you're saying.
+constexpr double STEADY_DB = 0.9, STEP_MAX_DB = 6.0, STEP_S = 0.1;
+constexpr double ROOM_UP_S = 1.0, ROOM_DOWN_S = 0.2;   // (a held vowel is no room noise)
+constexpr double ROOM_SENT_DB = -50.0;   // the room's noise is never lifted past this
 
 // numpy's pairwise sum of x[i]^2 (as doubles), the same order: np.add.reduce
 double pairwise_sq(const float *a, i64 n) {
@@ -532,8 +539,22 @@ OB_API int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, double 
     const double gate = floor_db + above > min_talk ? floor_db + above : min_talk;
     const bool talking = lvl > gate;
     st[4] = talking ? 1.0 : 0.0;
+    const double low = min_talk - 10.0, l = lvl > low ? lvl : low;
+    const double moved = fabs(l - st[5]);
+    st[5] = l;
+    st[6] += ((moved < STEP_MAX_DB ? moved : STEP_MAX_DB) - st[6]) * (dt < STEP_S ? dt / STEP_S : 1.0);
+    const bool steady = st[6] < STEADY_DB;
+    if (steady || lvl < st[7]) {
+        const double s = lvl < st[7] ? ROOM_DOWN_S : ROOM_UP_S;
+        st[7] += (lvl - st[7]) * (dt < s ? dt / s : 1.0);
+    }
+    const double room_up = ROOM_SENT_DB - st[7];
+    const double lift = room_up < 0.0 ? 0.0 : room_up < max_up ? room_up : max_up;
     double g0 = st[1], g1 = g0;
-    if (talking) {
+    if (g0 > lift) {   // turned up, and the room got noisy: back down, talking or not
+        const double d = down_s * dt;
+        g1 = g0 - d > lift ? g0 - d : lift;
+    } else if (talking && !steady) {
         if (st[2] != st[2]) {
             st[3] = p;
         } else {
@@ -542,7 +563,7 @@ OB_API int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, double 
         }
         st[2] = 10.0 * log10(st[3] + 1e-12);
         const double lo = max_down > target - st[2] ? max_down : target - st[2];
-        const double want = max_up < lo ? max_up : lo;
+        const double want = lift < lo ? lift : lo;
         const double up = up_s * (want - g0 > 3.0 ? 4.0 : 1.0);
         const double step = (want > g0 ? up : down_s) * dt;
         const double d = step < want - g0 ? step : want - g0;
@@ -559,7 +580,33 @@ OB_API int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, double 
     if (pk > 0.0f) {
         const double a = peak_db - 20.0 * log10((double)pk), b = max_down - 12.0;
         const double cap = b > a ? b : a;
-        if (cap < g1) g0 = g1 = g0 < cap ? g0 : cap;
+        if (cap < g1 && cap < g0) {
+            // a sudden loud sound: down to it by the time it's there, never in one step
+            // (a step from one block to the next is a click)
+            const float over = (float)pow(10.0, (cap - g0) / 20.0) * pk;
+            i64 at = 0;
+            while (at < n) {
+                bool loud = false;
+                for (int c = 0; c < ch; c++) loud = loud || fabsf(x[at * ch + c]) > over;
+                if (loud) break;
+                at++;
+            }
+            const i64 least = rate / 1000 + 1, most = rate / 200 + 1;
+            i64 m = at < least ? least : at > most ? most : at;
+            if (m > n) m = n;
+            const float top = (float)pow(10.0, cap / 20.0) * pk;
+            for (i64 i = 0; i < n; i++) {
+                const double r = i < m ? g0 + (cap - g0) * (double)(i + 1) / (double)m : cap;
+                const float g = (float)pow(10.0, r / 20.0);
+                for (int c = 0; c < ch; c++) {
+                    const float v = x[i * ch + c] * g;
+                    y[i * ch + c] = v > top ? top : v < -top ? -top : v;
+                }
+            }
+            st[1] = cap;
+            return 1;
+        }
+        if (cap < g1) g1 = cap;
     }
     st[1] = g1;
     if (g0 == 0.0 && g1 == 0.0)

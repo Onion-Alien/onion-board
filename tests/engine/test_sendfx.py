@@ -228,6 +228,42 @@ def test_leveler_catches_a_shout_at_once():
     assert np.abs(y[BLOCK * 2:]).max() <= 10 ** (lv.PEAK_DB / 20) + 1e-4
 
 
+def _hiss(seconds, level_db, seed=7):
+    x = np.random.default_rng(seed).normal(0, 10 ** (level_db / 20), int(seconds * SR))
+    return np.stack([x, x], 1).astype(np.float32)
+
+
+@pytest.mark.parametrize("level", [-50.0, -45.0, -40.0])
+def test_leveler_never_turns_up_static_after_a_silence(level):
+    """A headset's own noise gate opening on hiss: it was turned up by all of MAX_UP_DB."""
+    lv = sendfx.VoiceLeveler(SR)
+    y = blocks(lv, np.concatenate([np.zeros((SR * 3, 2), np.float32), _hiss(6, level)]))
+    assert db(rms(y[SR * 4:])) < level + 1.0
+
+
+def test_leveler_lets_go_of_a_lift_when_the_mic_starts_to_hiss():
+    lv = sendfx.VoiceLeveler(SR)
+    blocks(lv, _speech(4, -36))
+    assert lv.gain_db > 10
+    y = blocks(lv, _hiss(4, -42))
+    assert db(rms(y[SR * 3:])) < -41
+
+
+def test_leveler_glides_down_to_a_shout_without_a_click():
+    """The gain fell by up to 19 dB between two samples: a click in every loud word."""
+    lv = sendfx.VoiceLeveler(SR)
+    blocks(lv, _speech(3, -34))
+    g = lv.gain_db
+    assert g > 10
+    x = np.full((BLOCK, 2), 0.02, np.float32)
+    x[BLOCK // 2:] = 0.9
+    y = lv.process(x)
+    gain = 20 * np.log10(y[:, 0] / x[:, 0])
+    assert abs(gain[0] - g) < 1.0                    # starts from where it was
+    assert np.abs(np.diff(gain[:BLOCK // 2])).max() < 1.0
+    assert np.abs(y).max() <= 10 ** (lv.PEAK_DB / 20) + 1e-4
+
+
 # ------------------------------------------------- per-block shortcuts (same samples)
 
 def _talk_blocks(seed=4, n=300):
