@@ -843,7 +843,10 @@ class PrivacyPage(Page):
         remote = QLabel()
         remote.setWordWrap(True)
         on = self.mw.cfg.api_enabled
-        remote.setText(_("Remote control is <b>on</b>: scripts and a Stream Deck on this PC can "
+        remote.setText(_("Remote control is <b>on</b>, for your other devices too: scripts and "
+                         "buttons on this PC and on your own Tailscale network can play sounds "
+                         "with its key.") if on and self.mw.cfg.api_away else
+                       _("Remote control is <b>on</b>: scripts and a Stream Deck on this PC can "
                          "play sounds with its key.") if on else
                         _("Remote control is <b>off</b>: nothing else on this PC can control the "
                           "app."))

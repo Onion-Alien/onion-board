@@ -692,6 +692,7 @@ class Config:
     api_enabled: bool = False
     api_port: int = 7474
     api_token: str = ""
+    api_away: bool = False   # ...and on the user's own Tailscale network too, same port and key
     # the control API's chat commands and alerts (soundboard.control.api.streamapi): {"chat": {...},
     # "alerts": {type: [rule, ...]}, "alerts_on": bool}; set through /api/chat_rules
     # and /api/alerts

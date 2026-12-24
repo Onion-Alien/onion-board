@@ -995,7 +995,6 @@
   "Save it as a file to share with friends": "ファイルとして保存して友達と共有",
   "Save videos in": "動画の保存先",
   "Save what you just heard": "今聞いた音を保存",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "自分で貼り付ける手間が省けます。キーはこの PC でしか使えませんが、パスワードであることに変わりはありません: AI に見せたくない場合はオフのままにしてください",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "このリストをこの PC（アプリのフォルダーの network-activity.jsonl）に保存し、次回も表示します（直近 1000 件。「合計」はすべてを合計します）。どこにも送信しません。チェックを外すと保存ファイルを削除し、「クリア」で中身を空にします。",
   "Scanning…": "スキャン中…",
   "Screen {n}: {name}  {size}": "画面 {n}: {name}  {size}",
@@ -6044,7 +6043,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: チャンネルポイント、アラート、チャットコマンド。</b> 設定 → リモートで <b>Twitch に接続</b>をクリックし、開いたページで許可します。次に、報酬、フォロー、サブスク、チア、レイドのそれぞれにサウンドを選び、<b>!sound</b> を使うにはチャットコマンドにチェックを入れます。ボットは不要です。",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube と Kick のチャット。</b> 無料の <b>Streamer.bot</b> を入手します。<b>Actions</b> でアクションを追加し、右クリック → <b>Core → Network → Fetch URL</b> でリンクを貼り付けます。<b>Triggers</b> で、チャットコマンドなど発動のきっかけを選びます。SAMMI、Mix It Up も同じです: <i>HTTP / web request</i> アクションを探してください。",
   "Get the plugin": "プラグインを入手",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "この PC のプログラムからサウンドを再生できるようにします: Stream Deck、Touch Portal、Bitfocus Companion、AutoHotkey、スクリプトなど。接続できるのはこの PC からだけで、下のキーが必要です。キーはパスワードと同じように扱ってください。",
   "Open the Pocket tab": "Pocket タブを開く",
   "Other tools and scripts": "ほかのツールとスクリプト",
   "Phone": "スマホ",
@@ -6295,5 +6293,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "アプリの中で Myinstants、Freesound、SoundBible を検索して、気に入ったものを追加できます。",
   "Smoother when your PC is busy": "PC が忙しいときもスムーズに",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "ドライブが忙しいときに曲が無音にならなくなり、ウィンドウも固まりにくくなりました。",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "この PC で Tailscale が接続されていません。Tailscale を開いてサインインしてから、もう一度お試しください"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "この PC で Tailscale が接続されていません。Tailscale を開いてサインインしてから、もう一度お試しください",
+  "Copy a link for another device": "別のデバイス用のリンクをコピー",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "家でも外出先でも、別の PC のボタンやスクリプトから使えます。無料アプリの Tailscale を両方に入れて、同じアカウントでサインインしてください。自分の Tailscale ネットワークの外からは誰も接続できません。Windows に聞かれたら、プライベート ネットワークを許可してください。",
+  "Let my other devices connect too, with Tailscale": "Tailscale で自分のほかのデバイスからも接続できるようにする",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "この PC のプログラムからサウンドを再生できるようにします: Stream Deck、Touch Portal、Bitfocus Companion、AutoHotkey、スクリプトなど。下のキーがないと何も接続できません。キーはパスワードと同じように扱ってください。",
+  "On for your other devices: {host}:{port}.": "ほかのデバイスに対してオン: {host}:{port}。",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "リモート操作は<b>オン</b>です (ほかのデバイスからも): この PC と自分の Tailscale ネットワークにあるスクリプトやボタンが、キーを使ってサウンドを再生できます。",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "自分で貼り付ける手間が省けます。キーはパスワードです: AI に見せたくない場合はオフのままにしてください",
+  "Your other devices can too, over Tailscale ({address}).": "ほかのデバイスからも Tailscale 経由で操作できます ({address})。"
 }

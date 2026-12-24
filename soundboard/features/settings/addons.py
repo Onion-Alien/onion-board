@@ -487,8 +487,8 @@ class AddonsPage(Page):
         mw, cfg = self.mw, self.mw.cfg
         card, cv = self._card(_("Remote control (Stream Deck, scripts)"),
                               _("Lets programs on this PC play your sounds: a Stream Deck, Touch "
-                                "Portal, Bitfocus Companion, AutoHotkey or a script. Only this "
-                                "PC can connect, and only with the key below, treat it like a "
+                                "Portal, Bitfocus Companion, AutoHotkey or a script. "
+                                "Nothing connects without the key below: treat it like a "
                                 "password."), icon="cable")
         on = QCheckBox(_("Enable remote control"))
         on.setChecked(cfg.api_enabled)
@@ -532,6 +532,26 @@ class AddonsPage(Page):
         state.setWordWrap(True)
         crow.addWidget(state, 1)
         cv.addLayout(crow)
+        away = QCheckBox(_("Let my other devices connect too, with Tailscale"))
+        away.setChecked(cfg.api_away)
+        cv.addWidget(away)
+        away_hint = QLabel(_("For buttons and scripts on another PC, at home or away. Put the "
+                             "free app Tailscale on both and sign in to the same account: nobody "
+                             "outside your Tailscale network can connect. If Windows asks, allow "
+                             "private networks."))
+        away_hint.setObjectName("hint")
+        away_hint.setWordWrap(True)
+        cv.addWidget(away_hint)
+        arow = QHBoxLayout()
+        away_copy = WrapButton(_("Copy a link for another device"))
+        away_copy.setToolTip(copy.toolTip())
+        arow.addWidget(away_copy)
+        away_state = QLabel()
+        away_state.setObjectName("hint")
+        away_state.setWordWrap(True)
+        away_state.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        arow.addWidget(away_state, 1)
+        cv.addLayout(arow)
         help_ = QLabel(_("Endpoints: {endpoints}. E.g. /api/play?name=Airhorn, "
                          "/api/random?category=Memes, /api/live?on=toggle. Send the key as "
                          "?token=…, an X-Token header or Authorization: Bearer …. /api/help "
@@ -558,7 +578,26 @@ class AddonsPage(Page):
             else:
                 state.setText(_("On: listening on {host}:{port}.",
                                 host=remote.HOST, port=mw.remote.port))
+            refresh_away()
             self._deck_refresh()
+
+        def refresh_away():
+            srv = mw.remote_away
+            on_away = cfg.api_enabled and cfg.api_away
+            away.setEnabled(cfg.api_enabled)
+            text = (_("On for your other devices: {host}:{port}.", host=srv.host, port=srv.port)
+                    if srv.running else _("Couldn't start: {error}", error=srv.error))
+            if away_state.text() != text:   # (a text someone is selecting stays put)
+                away_state.setText(text)
+            # shown once they say it: an empty line shown first left the card too short
+            away_copy.setVisible(on_away and srv.running)
+            away_state.setVisible(on_away)
+
+        def set_away(b: bool):
+            cfg.api_away = b
+            mw._save_now()
+            mw.remctl.apply_away()
+            refresh_away()
 
         # saved on the saver's thread (mw._save_now: its _on_saved says when it fails),
         # never cfg.save() here: the whole config written on the UI thread
@@ -593,16 +632,22 @@ class AddonsPage(Page):
                         "the example link for the new one.")), "warn")
             mw._save_now(saved)
 
-        def copy_link():
+        def copy_link(host: str = remote.HOST):
             QApplication.clipboard().setText(
-                f"http://{remote.HOST}:{cfg.api_port}/api/random?token={cfg.api_token}")
+                f"http://{host}:{cfg.api_port}/api/random?token={cfg.api_token}")
             busy.toast(self.dlg, html.escape(_("Copied. It holds your key: only paste it into your "
                                                "own tools.")), "ok")
 
         on.toggled.connect(set_on)
         port.editingFinished.connect(set_port)
         new.clicked.connect(new_key)
-        copy.clicked.connect(copy_link)
+        copy.clicked.connect(lambda: copy_link())
+        away.toggled.connect(set_away)
+        away_copy.clicked.connect(lambda: copy_link(mw.remote_away.host))
+        follow = QTimer(card)   # Tailscale connects or drops while Settings is open
+        follow.setInterval(2000)
+        follow.timeout.connect(refresh_away)
+        follow.start()
         refresh()
         self.dlg.remote_on = on   # the streamer guide can turn it on: keep the box in step
         return card
@@ -692,9 +737,8 @@ class AddonsPage(Page):
         btns.addWidget(ai)
         cv.addLayout(btns)
         with_key = QCheckBox(_("Put my key in the prompt"))
-        with_key.setToolTip(_("Saves pasting it in yourself. The key only works on this PC, but "
-                              "it's still a password: leave this off if you'd rather the AI "
-                              "never sees it"))
+        with_key.setToolTip(_("Saves pasting it in yourself. The key is a password: leave this "
+                              "off if you'd rather the AI never sees it"))
         cv.addWidget(with_key)
         state = QLabel()
         state.setObjectName("hint")

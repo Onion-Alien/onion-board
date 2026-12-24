@@ -813,7 +813,6 @@
   "Save it as a file to share with friends": "Tallenna se tiedostoksi kavereille jaettavaksi",
   "Save videos in": "Tallenna videot kansioon",
   "Save what you just heard": "Tallenna juuri kuulemasi",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "Säästää sinut liittämästä sitä itse. Avain toimii vain tällä PC:llä, mutta se on silti salasana: jätä tämä pois, jos et halua tekoälyn koskaan näkevän sitä",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "Tallentaa tämän listan tälle PC:lle (network-activity.jsonl sovelluksen kansiossa) ja näyttää sen taas ensi kerralla (viimeiset 1000; Yhteensä laskee kaiken yhteen). Mitään ei lähetetä minnekään. Ruksin poistaminen poistaa tallennetun tiedoston; Tyhjennä tyhjentää sen.",
   "Scanning…": "Etsitään…",
   "Screen {n}: {name}  {size}": "Näyttö {n}: {name}  {size}",
@@ -6161,7 +6160,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: kanavapisteet, hälytykset ja chat-komennot.</b> Klikkaa kohdassa Asetukset → Etäohjaus <b>Yhdistä Twitch</b> ja hyväksy avautuvalla sivulla. Valitse sitten ääni jokaiselle palkinnolle, seuraamiselle, tilaukselle, cheerille ja raidille, ja ruksaa chat-komennot, jotta <b>!sound</b> toimii. Bottia ei tarvita.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube- ja Kick-chat.</b> Hae ilmainen <b>Streamer.bot</b>. Lisää kohdassa <b>Actions</b> toiminto, klikkaa sitten oikealla → <b>Core → Network → Fetch URL</b> ja liitä linkki. Valitse kohdassa <b>Triggers</b>, mikä sen käynnistää, esim. chat-komento. SAMMI ja Mix It Up toimivat samoin: etsi niiden <i>HTTP / web request</i> -toiminto.",
   "Get the plugin": "Hae laajennus",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "Antaa tämän PC:n ohjelmien soittaa äänesi: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey tai skripti. Vain tämä PC voi yhdistää, ja vain alla olevalla avaimella, kohtele sitä kuin salasanaa.",
   "Open the Pocket tab": "Avaa Pocket-välilehti",
   "Other tools and scripts": "Muut työkalut ja skriptit",
   "Phone": "Puhelin",
@@ -6413,5 +6411,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Hae Myinstantsista, Freesoundista ja SoundBiblesta suoraan sovelluksessa ja lisää mistä pidät.",
   "Smoother when your PC is busy": "Sujuvampi, kun tietokone on kiireinen",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "Kappaleet eivät enää hiljene, kun levy on kiireinen, ja ikkuna jumittaa vähemmän.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale ei ole yhteydessä tällä tietokoneella. Avaa Tailscale, kirjaudu sisään ja yritä sitten uudelleen"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale ei ole yhteydessä tällä tietokoneella. Avaa Tailscale, kirjaudu sisään ja yritä sitten uudelleen",
+  "Copy a link for another device": "Kopioi linkki toiselle laitteelle",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "Toisen PC:n painikkeille ja skripteille, kotona tai muualla. Asenna ilmainen Tailscale-sovellus molempiin ja kirjaudu samalle tilille: kukaan Tailscale-verkkosi ulkopuolelta ei voi yhdistää. Jos Windows kysyy, salli yksityiset verkot.",
+  "Let my other devices connect too, with Tailscale": "Anna muidenkin laitteideni yhdistää Tailscalella",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "Antaa tämän PC:n ohjelmien soittaa äänesi: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey tai skripti. Mikään ei yhdistä ilman alla olevaa avainta: kohtele sitä kuin salasanaa.",
+  "On for your other devices: {host}:{port}.": "Päällä muille laitteillesi: {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Etäohjaus on <b>päällä</b>, myös muille laitteillesi: tämän PC:n ja oman Tailscale-verkkosi skriptit ja painikkeet voivat soittaa ääniä sen avaimella.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Säästää sinut liittämästä sitä itse. Avain on salasana: jätä tämä pois, jos et halua tekoälyn koskaan näkevän sitä",
+  "Your other devices can too, over Tailscale ({address}).": "Myös muut laitteesi voivat, Tailscalen kautta ({address})."
 }

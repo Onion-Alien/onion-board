@@ -813,7 +813,6 @@
   "Save it as a file to share with friends": "Mentsd fájlként, hogy megoszthasd a barátaiddal",
   "Save videos in": "Videók mentése ide",
   "Save what you just heard": "Amit most hallottál, mentsd el",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "Megspórolja, hogy magad illeszd be. A kulcs csak ezen a gépen működik, de akkor is jelszó: hagyd ezt kikapcsolva, ha nem akarod, hogy az AI valaha lássa",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "Ezen a gépen menti a listát (network-activity.jsonl az app mappájában), és legközelebb újra megmutatja (az utolsó 1000-et; az Összesítés mindet összeadja). Semmi nem megy el sehová. A pipa kivétele törli a mentett fájlt; a Törlés kiüríti.",
   "Scanning…": "Keresés…",
   "Screen {n}: {name}  {size}": "{n}. képernyő: {name}  {size}",
@@ -6161,7 +6160,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: csatornapontok, értesítések és chatparancsok.</b> A Beállítások → Távirányítás alatt kattints a <b>Twitch csatlakoztatása</b> gombra, és mondj igent a megnyíló oldalon. Aztán válassz hangot minden jutalomhoz, követéshez, feliratkozáshoz, cheerhez és raidhez, és pipáld be a chatparancsokat a <b>!sound</b> használatához. Nem kell bot.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube- és Kick-chat.</b> Szerezd be az ingyenes <b>Streamer.bot</b> programot. Az <b>Actions</b> alatt adj hozzá egy actiont, aztán jobb klikk → <b>Core → Network → Fetch URL</b>, és illessz be egy linket. A <b>Triggers</b> alatt válaszd ki, mi indítsa, például egy chatparancs. A SAMMI és a Mix It Up ugyanígy működik: keresd a <i>HTTP / web request</i> actiont.",
   "Get the plugin": "Bővítmény letöltése",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "Lehetővé teszi, hogy a gépeden lévő programok lejátsszák a hangjaidat: egy Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey vagy egy szkript. Csak ez a gép csatlakozhat, és csak a lenti kulccsal, kezeld úgy, mint egy jelszót.",
   "Open the Pocket tab": "Pocket lap megnyitása",
   "Other tools and scripts": "Más eszközök és szkriptek",
   "Phone": "Telefon",
@@ -6413,5 +6411,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Keress a Myinstants, a Freesound és a SoundBible oldalon közvetlenül az appban, és add hozzá, ami tetszik.",
   "Smoother when your PC is busy": "Simább, amikor a géped elfoglalt",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "A dalok már nem némulnak el, ha a meghajtó elfoglalt, és az ablak ritkábban akad meg.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "A Tailscale nincs csatlakoztatva ezen a gépen. Nyissa meg a Tailscale-t, jelentkezzen be, majd próbálja újra"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "A Tailscale nincs csatlakoztatva ezen a gépen. Nyissa meg a Tailscale-t, jelentkezzen be, majd próbálja újra",
+  "Copy a link for another device": "Link másolása egy másik eszközhöz",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "Egy másik gépen lévő gombokhoz és szkriptekhez, otthon vagy máshol. Tedd fel az ingyenes Tailscale appot mindkettőre, és jelentkezz be ugyanabba a fiókba: a Tailscale-hálózatodon kívülről senki sem csatlakozhat. Ha a Windows kérdezi, engedélyezd a privát hálózatokat.",
+  "Let my other devices connect too, with Tailscale": "A többi eszközöm is csatlakozhasson, Tailscale-lel",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "Lehetővé teszi, hogy a gépeden lévő programok lejátsszák a hangjaidat: egy Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey vagy egy szkript. A lenti kulcs nélkül semmi sem csatlakozik: kezeld úgy, mint egy jelszót.",
+  "On for your other devices: {host}:{port}.": "Bekapcsolva a többi eszközödnek: {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "A távirányítás <b>be</b> van kapcsolva, a többi eszközödnek is: a gépeden és a saját Tailscale-hálózatodon lévő szkriptek és gombok a kulcsával hangokat játszhatnak le.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Megspórolja, hogy magad illeszd be. A kulcs jelszó: hagyd ezt kikapcsolva, ha nem akarod, hogy az AI valaha lássa",
+  "Your other devices can too, over Tailscale ({address}).": "A többi eszközöd is, Tailscale-en át ({address})."
 }

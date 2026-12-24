@@ -391,7 +391,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   picked from a list, lit while it plays; or Bitfocus Companion, Touch Portal, website
   buttons), AutoHotkey or a script.
   It only listens on this PC and needs the key shown there (*Copy an example link* gives a
-  ready-made "play a random sound" link). Besides playing and stopping sounds it can
+  ready-made "play a random sound" link). *Let my other devices connect too* (its own
+  switch, off by default) opens it to your other PCs over your own
+  [Tailscale](https://tailscale.com) network, with the same key. Besides playing and stopping sounds it can
   mute you (a panic button), switch the voice changer on or straight to a voice,
   say a typed line in the computer voice, queue sounds or play a whole category in
   a row, skip to the next one, repeat, turn the mic, *Clean mic* and *Hear what they

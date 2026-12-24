@@ -807,7 +807,6 @@
   "Save it as a file to share with friends": "Lagre den som en fil for å dele med venner",
   "Save videos in": "Lagre videoer i",
   "Save what you just heard": "Lagre det du nettopp hørte",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "Sparer deg for å lime den inn selv. Nøkkelen virker bare på denne PC-en, men den er fortsatt et passord: la dette være av hvis du heller vil at AI-en aldri skal se den",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "Lagrer denne listen på denne PC-en (network-activity.jsonl i appens mappe) og viser den igjen neste gang (de siste 1000; Totaler legger sammen alt). Ingenting sendes noe sted. Fjerner du haken, slettes den lagrede filen; Tøm tømmer den.",
   "Scanning…": "Søker…",
   "Screen {n}: {name}  {size}": "Skjerm {n}: {name}  {size}",
@@ -6161,7 +6160,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: kanalpoeng, varsler og chattekommandoer.</b> I Innstillinger → Fjernstyring klikker du <b>Koble til Twitch</b> og sier ja på siden som åpnes. Velg så en lyd for hver belønning, følger, abonnement, cheer og raid, og kryss av for chattekommandoer for <b>!sound</b>. Du trenger ingen bot.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube- og Kick-chat.</b> Skaff deg gratis <b>Streamer.bot</b>. Under <b>Actions</b> legger du til en action, høyreklikker → <b>Core → Network → Fetch URL</b> og limer inn en lenke. Under <b>Triggers</b> velger du hva som starter den, for eksempel en chattekommando. SAMMI og Mix It Up virker på samme måte: se etter deres <i>HTTP / web request</i>-handling.",
   "Get the plugin": "Hent pluginen",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "Lar programmer på denne PC-en spille lydene dine: en Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey eller et skript. Bare denne PC-en kan koble til, og bare med nøkkelen nedenfor, behandle den som et passord.",
   "Open the Pocket tab": "Åpne Pocket-fanen",
   "Other tools and scripts": "Andre verktøy og skript",
   "Phone": "Mobil",
@@ -6413,5 +6411,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Søk på Myinstants, Freesound og SoundBible rett i appen, og legg til det du liker.",
   "Smoother when your PC is busy": "Jevnere når PC-en er travel",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "Sanger blir ikke lenger stille når disken er travel, og vinduet henger mindre.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale er ikke tilkoblet på denne PC-en. Åpne Tailscale, logg inn, og prøv igjen"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale er ikke tilkoblet på denne PC-en. Åpne Tailscale, logg inn, og prøv igjen",
+  "Copy a link for another device": "Kopier en lenke til en annen enhet",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "For knapper og skript på en annen PC, hjemme eller borte. Legg gratisappen Tailscale på begge og logg inn på samme konto: ingen utenfor Tailscale-nettverket ditt kan koble til. Hvis Windows spør, tillat private nettverk.",
+  "Let my other devices connect too, with Tailscale": "La de andre enhetene mine koble til også, med Tailscale",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "Lar programmer på denne PC-en spille lydene dine: en Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey eller et skript. Ingenting kobler til uten nøkkelen nedenfor: behandle den som et passord.",
+  "On for your other devices: {host}:{port}.": "På for de andre enhetene dine: {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Fjernstyring er <b>på</b>, også for de andre enhetene dine: skript og knapper på denne PC-en og på ditt eget Tailscale-nettverk kan spille lyder med nøkkelen.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Sparer deg for å lime den inn selv. Nøkkelen er et passord: la dette være av hvis du heller vil at AI-en aldri skal se den",
+  "Your other devices can too, over Tailscale ({address}).": "Det kan de andre enhetene dine også, via Tailscale ({address})."
 }

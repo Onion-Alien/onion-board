@@ -995,7 +995,6 @@
   "Save it as a file to share with friends": "친구와 공유할 파일로 저장",
   "Save videos in": "동영상 저장 위치",
   "Save what you just heard": "방금 들은 내용 저장",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "직접 붙여넣을 필요가 없습니다. 키는 이 PC에서만 작동하지만 그래도 비밀번호입니다. AI가 키를 보지 않았으면 하면 꺼 두세요",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "이 목록을 이 PC(앱 폴더의 network-activity.jsonl)에 저장하고 다음에 다시 보여 줍니다(최근 1000개, 합계는 전체를 더합니다). 어디로도 보내지 않습니다. 체크를 해제하면 저장된 파일을 지우고, 지우기는 파일을 비웁니다.",
   "Scanning…": "스캔 중…",
   "Screen {n}: {name}  {size}": "화면 {n}: {name}  {size}",
@@ -6044,7 +6043,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: 채널 포인트, 알림, 채팅 명령어.</b> 설정 → 원격에서 <b>Twitch 연결</b>을 클릭하고, 열리는 페이지에서 허용하세요. 그다음 보상, 팔로우, 구독, 응원, 레이드마다 사운드를 고르고, <b>!sound</b>를 쓰려면 채팅 명령어에 체크하세요. 봇은 필요 없습니다.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube와 Kick 채팅.</b> 무료 <b>Streamer.bot</b>을 받으세요. <b>Actions</b>에서 액션을 추가한 다음 우클릭 → <b>Core → Network → Fetch URL</b>을 고르고 링크를 붙여넣으세요. <b>Triggers</b>에서 채팅 명령어 같은 실행 조건을 고르세요. SAMMI와 Mix It Up도 똑같습니다. <i>HTTP / web request</i> 액션을 찾으세요.",
   "Get the plugin": "플러그인 받기",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "이 PC의 프로그램이 사운드를 재생할 수 있게 합니다: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey, 스크립트. 이 PC에서만, 아래 키가 있어야만 연결할 수 있습니다. 키는 비밀번호처럼 다루세요.",
   "Open the Pocket tab": "Pocket 탭 열기",
   "Other tools and scripts": "다른 도구와 스크립트",
   "Phone": "휴대폰",
@@ -6295,5 +6293,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "앱에서 바로 Myinstants, Freesound, SoundBible을 검색하고 마음에 드는 걸 추가하세요.",
   "Smoother when your PC is busy": "PC가 바빠도 더 매끄럽게",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "드라이브가 바쁠 때 노래가 끊겨 조용해지지 않고, 창도 덜 멈춰요.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "이 PC에서 Tailscale이 연결되어 있지 않습니다. Tailscale을 열고 로그인한 다음 다시 시도하세요"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "이 PC에서 Tailscale이 연결되어 있지 않습니다. Tailscale을 열고 로그인한 다음 다시 시도하세요",
+  "Copy a link for another device": "다른 기기용 링크 복사",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "집에서나 밖에서나 다른 PC의 버튼과 스크립트에서 쓸 수 있습니다. 무료 앱 Tailscale을 양쪽에 설치하고 같은 계정으로 로그인하세요. 내 Tailscale 네트워크 밖에서는 아무도 연결할 수 없습니다. Windows가 물어보면 개인 네트워크를 허용하세요.",
+  "Let my other devices connect too, with Tailscale": "Tailscale로 내 다른 기기도 연결 허용",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "이 PC의 프로그램이 사운드를 재생할 수 있게 합니다: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey, 스크립트. 아래 키가 없으면 아무것도 연결할 수 없습니다. 키는 비밀번호처럼 다루세요.",
+  "On for your other devices: {host}:{port}.": "다른 기기에 대해 켜짐: {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "원격 제어가 다른 기기에도 <b>켜짐</b> 상태입니다. 이 PC와 내 Tailscale 네트워크의 스크립트와 버튼이 키를 써서 사운드를 재생할 수 있습니다.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "직접 붙여넣을 필요가 없습니다. 키는 비밀번호입니다. AI가 키를 보지 않았으면 하면 꺼 두세요",
+  "Your other devices can too, over Tailscale ({address}).": "다른 기기도 Tailscale로 제어할 수 있습니다({address})."
 }

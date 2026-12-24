@@ -107,6 +107,12 @@ only on this PC's address on the user's own Tailscale network
 (soundboard.online.network.tailscale), answers only that network's addresses, and stops
 when Tailscale does. Everything else (the key, signatures, lock-out) is the same.
 
+`phone=False` with it is the control API itself for the user's other devices (Settings →
+Remote → *Let my other devices connect too*, Config.api_away; off by default): the same
+network rules and lock-out, but every endpoint, the control API's own key in any of the
+three ways above, and POST bodies, as the tools on another PC need them. Only
+`clipboard=` stays this PC's. `apply_away` starts and stops it.
+
 The HTTP side runs on its own thread; each request is handed to the UI thread
 (`RemoteControl.request`) and answered from there, so it never touches the
 window's state from another thread.
@@ -551,19 +557,23 @@ class RemoteControl(QObject):
     (body, headers), is answered at / with no key. `lan` makes it the phone remote's
     server: local-network peers only, wrong keys lock an address out, and never on a
     network Windows calls Public (checked when it starts and every NETWORK_CHECK_S
-    after: `closed` says why when that stops it)."""
+    after: `closed` says why when that stops it). `phone=False`: not a phone page's server
+    but the control API's own, for other devices (keys in the URL and POST bodies count)."""
     request = Signal(object)
     closed = Signal(str)   # lan: stopped by itself, and why
     _net_answer = Signal(object, str)   # (the server asked about, why phones go: "" none)
 
     def __init__(self, dispatch, parent=None, *, actions=ACTIONS, page=None,  # noqa: F811
-                 lan: bool = False, away: bool = False, name: str = "control API"):
+                 lan: bool = False, away: bool = False, phone: bool = True,
+                 name: str = "control API"):
         super().__init__(parent)
         self.dispatch = dispatch
         self.actions = tuple(actions)
         self.page = page
         self.lan = lan or away
         self.away = away
+        self.phone = self.lan and phone
+        self.refused = False   # lan: the network is why it isn't listening (it may change)
         self.name = name
         self.host = HOST
         self.token = ""
@@ -601,6 +611,7 @@ class RemoteControl(QObject):
             self.error = "no token"
             return False
         why = self._refusal(host) if self.lan else ""
+        self.refused = bool(why)
         if why:
             self.error = why
             log.info("%s not started: %s", self.name, "Tailscale isn't connected" if self.away
@@ -665,7 +676,7 @@ class RemoteControl(QObject):
         self._net_unknown = self._net_unknown + 1 if unknown else 0
         if why and (not unknown or self._net_unknown >= 2):
             self.stop()
-            self.error = why
+            self.error, self.refused = why, True
             log.info("%s stopped: %s", self.name, "Tailscale isn't connected" if self.away
                      else f"the network is {'unknown' if unknown else 'Public'} now")
             self.closed.emit(self.error)
@@ -689,11 +700,11 @@ class RemoteControl(QObject):
             job.status, job.body = self.dispatch(job.action, job.params)
             if job.status == 200:   # the name only (usage.py)
                 # once a run: a script or a Stream Deck asks many times a minute
-                usage.used_once("remote-used-phone" if self.lan else "remote-used-api")
-                part = phone_part(job.action, job.params) if self.lan else ""
+                usage.used_once("remote-used-phone" if self.phone else "remote-used-api")
+                part = phone_part(job.action, job.params) if self.phone else ""
                 if part:
                     usage.used(f"phone-{part}")
-                if self.lan and job.action == "play":
+                if self.phone and job.action == "play":
                     achievements.played_by("phone")
                 if job.params.get("from") == "dial":   # a Stream Deck+ dial turned
                     achievements.at_least("deck_dial", 1)
@@ -707,14 +718,14 @@ class RemoteControl(QObject):
     # ------------------------------------------------------------------ requests
     def authorised(self, headers, query: dict, request: str = "") -> bool:
         """`request`: "<METHOD> <target>", what a signature covers."""
-        if self.lan and headers.get("X-Sig"):
+        if self.phone and headers.get("X-Sig"):
             return self.signed(headers["X-Sig"], request)
         given = ""
         auth = headers.get("Authorization", "")
         if auth.lower().startswith("bearer "):
             given = auth[7:].strip()
         given = given or headers.get("X-Token", "")
-        if not self.lan:   # the phone page sends a header: on the Wi-Fi a key in the
+        if not self.phone:   # the phone page sends a header: on the Wi-Fi a key in the
             given = given or (query.get("token") or [""])[0]   # URL is never taken
         return bool(self.token) and secrets.compare_digest(given.encode(), self.token.encode())
 
@@ -915,7 +926,7 @@ def _handler_for(ctl: RemoteControl):
             if sent is None:
                 return self._answer(413, {"error": f"the body is too big: at most "
                                                    f"{BODY_MAX // 1024} KB"})
-            if ctl.lan:   # (read all the same:) X-Sig signs the URL, not the body
+            if ctl.phone:   # (read all the same:) X-Sig signs the URL, not the body
                 sent = {}
             if any(len(v) > 1 for v in query.values()):
                 # a bot pasting a viewer's text in unencoded: "x&mod=1" would add a
@@ -958,6 +969,22 @@ def apply(mw: MainWindow, ctl: RemoteControl) -> str:
     if ctl.running and ctl.port == cfg.api_port and ctl.token == cfg.api_token:
         return ""
     ctl.start(cfg.api_port, cfg.api_token)
+    return ctl.error
+
+
+def apply_away(mw: MainWindow, ctl: RemoteControl) -> str:
+    """The same for the control API on the user's own Tailscale network (Config.api_away),
+    after `apply` (which makes the key)."""
+    cfg = mw.cfg
+    if not (cfg.api_enabled and cfg.api_away):
+        ctl.stop()
+        ctl.error, ctl.refused = "", False
+        return ""
+    host = tailscale.address()
+    if (ctl.running and ctl.host == host and ctl.port == cfg.api_port
+            and ctl.token == cfg.api_token):
+        return ""
+    ctl.start(cfg.api_port, cfg.api_token, host)
     return ctl.error
 
 

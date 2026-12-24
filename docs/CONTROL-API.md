@@ -16,6 +16,11 @@ Twitch**.
 
 - Address: `http://127.0.0.1:7474` (the port can be changed in Settings). It only
   listens on this PC; never forward it to the internet.
+- From another PC: tick *Let my other devices connect too, with Tailscale* there. With the
+  free app [Tailscale](https://tailscale.com) on both, signed in to the same account, the
+  same links work with the address Settings shows in place of `127.0.0.1` (the number, not
+  the PC's name). Five wrong keys in a row lock a device out for a minute, and
+  `/api/say?clipboard=1` stays this PC's.
 - Every request needs the key shown in Settings, as `?token=KEY`, an `X-Token: KEY`
   header or `Authorization: Bearer KEY`.
 - GET or POST, every answer is JSON. A POST can send its values as a JSON object or a

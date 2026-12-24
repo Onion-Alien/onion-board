@@ -994,7 +994,6 @@
   "Save it as a file to share with friends": "保存为文件，分享给朋友",
   "Save videos in": "视频保存位置",
   "Save what you just heard": "保存你刚才听到的",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "省得你自己粘贴。密钥只在这台电脑上有效，但它仍然是密码：如果你不想让 AI 看到它，就别勾选",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "把这个列表保存在这台电脑上（应用文件夹里的 network-activity.jsonl），下次再显示（最近 1000 条；“总计”会把全部加起来）。不会发送到任何地方。取消勾选会删除保存的文件；“清除”会清空它。",
   "Scanning…": "正在扫描…",
   "Screen {n}: {name}  {size}": "屏幕 {n}：{name}  {size}",
@@ -6044,7 +6043,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch：频道积分、提醒和聊天命令。</b>在 设置 → 远程 里点击 <b>连接 Twitch</b>，并在打开的页面上同意。然后为每个奖励、关注、订阅、Cheer 和 Raid 选一个音效，再勾选聊天命令来使用 <b>!sound</b>。不需要机器人。",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube 和 Kick 聊天。</b>下载免费的 <b>Streamer.bot</b>。在 <b>Actions</b> 下添加一个动作，然后右键 → <b>Core → Network → Fetch URL</b>，粘贴一个链接。在 <b>Triggers</b> 下选择由什么来启动它，例如一个聊天命令。SAMMI 和 Mix It Up 的用法一样：找它们的 <i>HTTP / web request</i> 动作。",
   "Get the plugin": "下载插件",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "让这台电脑上的程序播放你的音效：Stream Deck、Touch Portal、Bitfocus Companion、AutoHotkey 或脚本。只有这台电脑能连接，而且必须用下面的密钥，把它当成密码对待。",
   "Open the Pocket tab": "打开 Pocket 标签页",
   "Other tools and scripts": "其他工具和脚本",
   "Phone": "手机",
@@ -6295,5 +6293,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "直接在应用里搜索 Myinstants、Freesound 和 SoundBible，喜欢就添加。",
   "Smoother when your PC is busy": "电脑忙时更流畅",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "硬盘忙时歌曲不再突然没声音，窗口也更少卡住。",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "此电脑上的 Tailscale 未连接。请打开 Tailscale 并登录，然后重试"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "此电脑上的 Tailscale 未连接。请打开 Tailscale 并登录，然后重试",
+  "Copy a link for another device": "复制给其他设备用的链接",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "适合另一台电脑上的按钮和脚本，在家或在外都能用。在两台电脑上都装好免费应用 Tailscale，并登录同一个账号：你的 Tailscale 网络之外没人能连接。如果 Windows 询问，请允许专用网络。",
+  "Let my other devices connect too, with Tailscale": "也让我的其他设备通过 Tailscale 连接",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "让这台电脑上的程序播放你的音效：Stream Deck、Touch Portal、Bitfocus Companion、AutoHotkey 或脚本。没有下面的密钥，什么都连不上：把它当成密码对待。",
+  "On for your other devices: {host}:{port}.": "已对你的其他设备开启：{host}:{port}。",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "远程控制 <b>已开启</b>，你的其他设备也能用：这台电脑上和你自己的 Tailscale 网络里的脚本和按钮可以用它的密钥播放音效。",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "省得你自己粘贴。密钥就是密码：如果你不想让 AI 看到它，就别勾选",
+  "Your other devices can too, over Tailscale ({address}).": "你的其他设备也可以通过 Tailscale 控制（{address}）。"
 }

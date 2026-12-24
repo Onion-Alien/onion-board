@@ -995,7 +995,6 @@
   "Save it as a file to share with friends": "บันทึกเป็นไฟล์เพื่อแบ่งปันกับเพื่อน ๆ",
   "Save videos in": "บันทึกวิดีโอใน",
   "Save what you just heard": "บันทึกสิ่งที่คุณเพิ่งได้ยิน",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "ไม่ต้องวางคีย์เอง คีย์ใช้ได้แค่บนพีซีเครื่องนี้ แต่ก็ยังเป็นรหัสผ่าน: ปิดไว้ถ้าคุณไม่อยากให้ AI เห็นคีย์เลย",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "บันทึกรายการนี้ไว้บนพีซีเครื่องนี้ (network-activity.jsonl ในโฟลเดอร์ของแอป) และแสดงอีกครั้งในครั้งต่อไป (1000 รายการล่าสุด ยอดรวม จะรวมทั้งหมด) ไม่มีอะไรถูกส่งไปไหน การเอาติ๊กออกจะลบไฟล์ที่บันทึกไว้ ล้าง จะทำให้ไฟล์ว่าง",
   "Scanning…": "กำลังสแกน…",
   "Screen {n}: {name}  {size}": "หน้าจอ {n}: {name}  {size}",
@@ -6044,7 +6043,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: แต้มช่อง การแจ้งเตือน และคำสั่งแชท</b> ใน การตั้งค่า → ระยะไกล ให้คลิก <b>เชื่อมต่อ Twitch</b> แล้วกดยอมรับในหน้าที่เปิดขึ้นมา จากนั้นเลือกเสียงให้แต่ละรางวัล, การติดตาม, ซับ, เชียร์ และเรด แล้วติ๊กคำสั่งแชทเพื่อใช้ <b>!sound</b> ไม่ต้องใช้บอท",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>แชท YouTube และ Kick</b> ติดตั้ง <b>Streamer.bot</b> ฟรี ใต้ <b>Actions</b> ให้เพิ่ม action แล้วคลิกขวา → <b>Core → Network → Fetch URL</b> แล้ววางลิงก์ ใต้ <b>Triggers</b> ให้เลือกสิ่งที่จะสั่งให้มันทำงาน เช่น คำสั่งแชท SAMMI และ Mix It Up ใช้แบบเดียวกัน: มองหา action <i>HTTP / web request</i>",
   "Get the plugin": "โหลดปลั๊กอิน",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "ให้โปรแกรมบนพีซีเครื่องนี้เล่นเสียงของคุณ: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey หรือสคริปต์ มีแค่พีซีเครื่องนี้ที่เชื่อมต่อได้ และต้องใช้คีย์ด้านล่างเท่านั้น ให้ถือว่าคีย์นี้เป็นรหัสผ่าน",
   "Open the Pocket tab": "เปิดแท็บ Pocket",
   "Other tools and scripts": "เครื่องมือและสคริปต์อื่นๆ",
   "Phone": "โทรศัพท์",
@@ -6295,5 +6293,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ค้นหาใน Myinstants, Freesound และ SoundBible ได้ในแอป แล้วเพิ่มเสียงที่คุณชอบ",
   "Smoother when your PC is busy": "ลื่นขึ้นเมื่อพีซีทำงานหนัก",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "เพลงไม่เงียบหายอีกแล้วเมื่อไดรฟ์ทำงานหนัก และหน้าต่างค้างน้อยลง",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale ไม่ได้เชื่อมต่อบนพีซีนี้ เปิด Tailscale ลงชื่อเข้าใช้ แล้วลองอีกครั้ง"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale ไม่ได้เชื่อมต่อบนพีซีนี้ เปิด Tailscale ลงชื่อเข้าใช้ แล้วลองอีกครั้ง",
+  "Copy a link for another device": "คัดลอกลิงก์สำหรับอุปกรณ์อื่น",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "สำหรับปุ่มและสคริปต์บนพีซีเครื่องอื่น ทั้งที่บ้านและนอกบ้าน ติดตั้งแอปฟรี Tailscale ทั้งสองเครื่องแล้วลงชื่อเข้าใช้บัญชีเดียวกัน: ไม่มีใครนอกเครือข่าย Tailscale ของคุณเชื่อมต่อได้ ถ้า Windows ถาม ให้อนุญาตเครือข่ายส่วนตัว",
+  "Let my other devices connect too, with Tailscale": "ให้อุปกรณ์อื่นของฉันเชื่อมต่อได้ด้วย ผ่าน Tailscale",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "ให้โปรแกรมบนพีซีเครื่องนี้เล่นเสียงของคุณ: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey หรือสคริปต์ ไม่มีอะไรเชื่อมต่อได้ถ้าไม่มีคีย์ด้านล่าง: ให้ถือว่าคีย์นี้เป็นรหัสผ่าน",
+  "On for your other devices: {host}:{port}.": "เปิดให้อุปกรณ์อื่นของคุณอยู่: {host}:{port}",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "การควบคุมระยะไกล <b>เปิด</b>อยู่ สำหรับอุปกรณ์อื่นของคุณด้วย: สคริปต์และปุ่มบนพีซีเครื่องนี้และในเครือข่าย Tailscale ของคุณเองเล่นเสียงได้ด้วยคีย์ของมัน",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "ไม่ต้องวางคีย์เอง คีย์คือรหัสผ่าน: ปิดไว้ถ้าคุณไม่อยากให้ AI เห็นคีย์เลย",
+  "Your other devices can too, over Tailscale ({address}).": "อุปกรณ์อื่นของคุณก็ทำได้ ผ่าน Tailscale ({address})"
 }
