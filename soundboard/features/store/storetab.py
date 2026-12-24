@@ -106,6 +106,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
     _loaded_file = Signal(object, object, float, str, str)   # (sound, data, gain, what, error)
     _cats = Signal(object)                       # [(category, how many)], all; None: failed
     _catalog_got = Signal(object)                # store.Catalog
+    _made = False      # every part is in (it can be resized while it's made in pieces)
+    _resized = False   # ...and was: fitted to its size once it's made
 
     def __init__(self, cfg, add_file: Callable[[str], None],
                  play: Callable[[object, float], bool], open_privacy: Callable[[], object],
@@ -423,6 +425,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         col.addWidget(self.stack, 1)
         self.note = QLabel()   # the last action's result, for screen readers and tests
         self.note.hide()
+        self._made = True
+        if self._resized:
+            self._fit_size()
         # last: its answer fills the categories and the list made above
         QTimer.singleShot(0, self, self._get_catalog)
 
@@ -460,6 +465,12 @@ class StoreTab(StoreFit, StorePlay, QWidget):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
+        if self._made:
+            self._fit_size()
+        else:   # (the window's edge dragged, its page pictured: livesize.LiveResize)
+            self._resized = True
+
+    def _fit_size(self):
         self._fit_buns()
         self._fit_toolbar()
 
