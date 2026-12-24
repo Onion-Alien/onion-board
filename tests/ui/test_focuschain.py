@@ -8,14 +8,18 @@ to Sounds raised "Internal C++ object (QSpacerItem) already deleted" in the tool
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
+import pytest
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QListWidget, QPushButton,
-                               QScrollArea, QTextEdit, QVBoxLayout, QWidget)
+                               QScrollArea, QSystemTrayIcon, QTextEdit, QVBoxLayout, QWidget)
 from shiboken6 import Shiboken
 from test_mainwindow import window  # noqa: F401
 from test_modals import wait_for
 
+import soundboard
+from soundboard.features.sounds.overlays.overlayeditor import open_editor
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 
 
@@ -97,3 +101,34 @@ def test_remove_pocket_then_back_to_sounds(window, qapp):  # noqa: F811
     assert wait_for(qapp, window.btn_resources.isVisible)
     room = window.btn_resources.x() - window.btn_yt.geometry().right()
     assert room >= 10
+
+
+@pytest.mark.parametrize("forward", [True, False])
+def test_tab_in_the_overlay_editor(window, qapp, monkeypatch, forward):  # noqa: F811
+    """Tab past the editor's last control walks on through the window behind it. PySide then
+    counted the window as that control's child, and closing the editor marked what Qt had
+    made in the window as deleted: the tray menu's Bun item, which the next theme change
+    ran into."""
+    monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: True))
+    if window.tray is None:
+        window._init_tray()
+    window.show()
+    page = open_editor(window)
+    first = page.focusWidget()
+    for _ in range(300):   # all the way round, through the window
+        page.focusNextPrevChild(forward)
+        if page.focusWidget() is first:
+            break
+    assert page.focusWidget() is first
+    assert _pyside_parent(window) is None
+    page.close_editor()
+    del page, first
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert Shiboken.isValid(window._tray_bun)
+
+
+def test_the_focus_chain_is_only_walked_through_focuschain():
+    root = Path(soundboard.__file__).parent
+    raw = [p.relative_to(root).as_posix() for p in root.rglob("*.py")
+           if re.search(r"(next|previous)InFocusChain\(", p.read_text(encoding="utf-8"))]
+    assert raw == ["ui/kit/layout/focuschain.py"]

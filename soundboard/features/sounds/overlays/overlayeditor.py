@@ -29,6 +29,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.panels.panel import ViewToggle, icon_button
 from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.visuals import icons
@@ -514,7 +515,9 @@ class OverlayEditor(WindowRoot):
         w = now = self.focusWidget() or self
         assert w is not None
         for __ in range(2000):
-            w = w.nextInFocusChain() if forward else w.previousInFocusChain()
+            # (the chain runs on through the window: focuschain keeps it from counting as
+            # this page's, whose closing then took the tray menu's items with it)
+            w = next_in_focus(w) if forward else previous_in_focus(w)
             if w is None or w is now:
                 break
             if self.isAncestorOf(w) and w.isVisible() and w.isEnabled() \

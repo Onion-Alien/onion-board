@@ -246,9 +246,10 @@ class WindowLife(WindowParts):
             ai.stop()
 
     def tray_bun_item(self) -> QAction | None:
-        """The tray menu's Bun item, or None: no tray, or Qt has freed the item (reported
-        once from 2.16.0, not known how). A theme change that ran into that stopped
-        halfway, the rest of the window left in the old colours."""
+        """The tray menu's Bun item, or None: no tray, or PySide counts the item as
+        deleted (Tab in the overlay editor, then closing it, did that: focuschain.py). A
+        theme change that ran into that stopped halfway, the rest of the window left in the
+        old colours."""
         item = getattr(self, "_tray_bun", None)
         if item is None:
             return None

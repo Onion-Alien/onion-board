@@ -1,5 +1,6 @@
-"""The tray menu's Bun item freed by Qt (reported from 2.16.0, not known how): a theme
-change that touched it stopped halfway, and opening the tray's menu was an error."""
+"""The tray menu's Bun item counted as deleted (how that came about:
+test_focuschain.test_tab_in_the_overlay_editor): a theme change that touched it stopped
+halfway, and opening the tray's menu was an error."""
 import logging
 
 from PySide6.QtCore import QCoreApplication, QEvent
