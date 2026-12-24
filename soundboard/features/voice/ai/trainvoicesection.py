@@ -374,7 +374,7 @@ class TrainSection(SourceSection):
         # one voice trains at a time: while one does, its row is the way in
         self.b_train.setVisible(ready and not problem and not checking and not c.busy())
         self.b_remove.setVisible(m is not None and not self._installing
-                                 and traineraddon.installed() is not None)
+                                 and traineraddon.can_remove(m))
         self.b_remove.setEnabled(not c.busy())
         self._fill_jobs()
 

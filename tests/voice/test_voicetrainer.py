@@ -360,6 +360,48 @@ def test_a_good_card_offers_the_add_on_then_training(section, tmp_path):
     assert section.control.can_train()
 
 
+def _press_remove(section, qapp, monkeypatch) -> list[str]:
+    """Pick Remove in the card's menu: what it said once it was done."""
+    from soundboard.ui.kit import busy
+    toasts: list[str] = []
+    monkeypatch.setattr(busy, "toast", lambda _w, text, *_a, **_k: toasts.append(text))
+    section.b_remove.trigger()
+    assert process_events(qapp, lambda: bool(toasts) and section.more.isEnabled())
+    return toasts
+
+
+@pytest.mark.parametrize("gpu", [None, vt.Gpu("RTX", 12.0, 8.6)])
+def test_no_remove_for_a_trainer_that_was_never_installed(section, tmp_path, gpu):
+    """Its code comes with the app: Remove had nothing to delete, said it had, and the
+    menu stayed as it was."""
+    section.control.gpu = gpu
+    section.set_modules([fake_module(tmp_path, installed=False)])
+    assert not section.b_remove.isVisible() and section.more.isHidden()
+
+
+@pytest.mark.parametrize("gpu", [None, vt.Gpu("RTX", 12.0, 8.6)])
+def test_remove_takes_all_its_install_added_and_then_goes(section, tmp_path, qapp, monkeypatch,
+                                                          gpu):
+    section.control.gpu = gpu
+    m = fake_module(tmp_path)
+    (m.path / "train.py").write_text("")
+    (m.path / "beatrice-trainer" / "assets").mkdir(parents=True)     # the big download
+    section.set_modules([m])
+    assert section.b_remove.isVisible() and not section.more.isHidden()
+    assert _press_remove(section, qapp, monkeypatch) == ["The voice trainer is removed."]
+    assert [f.name for f in m.path.iterdir()] == ["train.py"]
+    assert not section.b_remove.isVisible() and section.more.isHidden()
+
+
+def test_remove_takes_a_downloaded_trainer_whole(section, app_dir, qapp, monkeypatch):
+    m = fake_module(app_dir / "modules", installed=False)     # downloaded, not set up yet
+    section.set_modules([m])
+    assert section.b_remove.isVisible()
+    _press_remove(section, qapp, monkeypatch)
+    assert not m.path.exists()
+    assert not section.b_remove.isVisible() and section.more.isHidden()
+
+
 def test_a_stopped_training_gets_a_row(section, tmp_path):
     section.control.gpu = vt.Gpu("RTX", 12.0, 8.6)
     job = vt.Job.new("Rowdy")

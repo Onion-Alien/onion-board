@@ -792,20 +792,34 @@ def is_base_copy(info: ModuleInfo, module_id: str, base: Path | None = None) -> 
         return False
 
 
-def remove_env(info: ModuleInfo) -> None:
-    """Delete what a service's install made in its folder (its .venv), keeping the
-    add-on itself: moved aside in one step, so it's either set up or not, then deleted.
-    Nothing there is fine. Raises ModuleError (a file in it still in use)."""
-    venv = info.path / ".venv"
-    if not venv.exists():
-        return
-    gone = info.path / f".venv-old-{uuid.uuid4().hex[:8]}"
-    try:
-        os.rename(venv, gone)
-    except OSError as e:
-        raise ModuleError(_("it couldn't be removed ({error})", error=errors.plain(e))) from e
-    _rmtree(gone)
-    log.info("removed the environment of module %s", info.id)
+def can_remove(info: ModuleInfo, module_id: str, made: Sequence[str] = (),
+               base: Path | None = None) -> bool:
+    """Whether Remove has anything to delete: the copy installed into `base`, or, for one
+    that came with the app (its own files stay), something its install made: its .venv or
+    a folder of `made`."""
+    if is_base_copy(info, module_id, base):
+        return info.path.exists()
+    return any((info.path / name).exists() for name in (".venv", *made))
+
+
+def remove_env(info: ModuleInfo, made: Sequence[str] = ()) -> None:
+    """Delete what a service's install made in its folder (its .venv and the folders of
+    `made`), keeping the add-on itself: each moved aside in one step, so it's either set
+    up or not, then deleted. Nothing there is fine. Raises ModuleError (a file in it
+    still in use)."""
+    for name in (".venv", *made):
+        folder = info.path / name
+        if not folder.exists():
+            continue
+        gone = info.path / f"{name}-old-{uuid.uuid4().hex[:8]}"
+        try:
+            os.rename(folder, gone)
+        except OSError as e:
+            raise ModuleError(_("it couldn't be removed ({error})",
+                                error=errors.plain(e))) from e
+        _rmtree(gone)
+        log.info("removed %s of module %s", "the environment" if name == ".venv" else name,
+                 info.id)
 
 
 # Add-on copies left in %APPDATA%\OnionBoard (and its modules\): install_zip's and
