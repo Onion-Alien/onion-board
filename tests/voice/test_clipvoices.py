@@ -292,6 +292,20 @@ def test_section_lists_your_clips_and_how_fast_it_runs(qapp, app_dir, tmp_path, 
         s.deleteLater()
 
 
+def test_remove_shows_only_while_there_is_something_to_delete(qapp, app_dir, fake_addon):
+    """A copy that came with the app keeps its own files: once what its install added is
+    gone, Remove goes too (it stayed, and said "removed" again with nothing to delete)."""
+    from soundboard.addons import clipaddon
+    s = _section(fake_addon)
+    try:
+        assert s._remove_btn.isVisible() and not s.more.isHidden()
+        clipaddon.remove(s.module)
+        s.refresh()
+        assert not s._remove_btn.isVisible() and s.more.isHidden()
+    finally:
+        s.deleteLater()
+
+
 def test_adding_a_clip_from_the_section(qapp, app_dir, tmp_path, fake_addon):
     s = _section(fake_addon)
     try:

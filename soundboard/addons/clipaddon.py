@@ -39,6 +39,7 @@ DOWNLOADS = f"{PAGE}/releases/download/"     # the only place the add-on is fetc
 ASSET = "ClipVoices-module.zip"
 MODULE_ID = "clip-voices"
 KIND = "service"
+MADE = ("model", ".download", "model.new")   # what its install downloads into its folder
 LOCAL_ENV = "ONIONBOARD_CLIP_VOICES_ZIP"
 MAX_SIZE = 5 << 20       # the zip is code only (~60 KB); the model comes in its install
 FEATURE = "addons"
@@ -77,6 +78,11 @@ def install(path: Path, base: Path | None = None) -> ModuleInfo:
     return modules.install_fetched(path, MODULE_ID, KIND, base, updates.UPDATES_DIR)
 
 
+def can_remove(info: ModuleInfo, base: Path | None = None) -> bool:
+    """Whether remove() has anything to delete."""
+    return modules.can_remove(info, MODULE_ID, MADE, base)
+
+
 def remove(info: ModuleInfo, base: Path | None = None) -> None:
     """Uninstall it: the downloaded copy goes whole (its code, Python environment and
     voice model); a copy that came with the app keeps its own files and loses what its
@@ -87,7 +93,7 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
         modules.uninstall(MODULE_ID, base)
         return
     modules.remove_env(info)
-    for name in ("model", ".download", "model.new"):
+    for name in MADE:
         d = info.path / name
         if d.exists():
             gone = info.path / f"{name.strip('.')}-old-{uuid.uuid4().hex[:8]}"

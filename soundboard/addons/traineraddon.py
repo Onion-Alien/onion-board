@@ -35,6 +35,7 @@ DOWNLOADS = aiaddon.DOWNLOADS
 ASSET = "VoiceTrainer-module.zip"
 MODULE_ID = "voice-trainer"
 KIND = "service"
+MADE = ("beatrice-trainer",)   # what its install downloads into its folder (train.py)
 LOCAL_ENV = "ONIONBOARD_VOICE_TRAINER_ZIP"
 MAX_SIZE = 20 << 20      # the zip is code only (~100 KB); the weights come in its install
 FEATURE = aiaddon.FEATURE
@@ -82,11 +83,18 @@ def removable(info: ModuleInfo, base: Path | None = None) -> bool:
     return modules.is_base_copy(info, MODULE_ID, base)
 
 
+def can_remove(info: ModuleInfo, base: Path | None = None) -> bool:
+    """Whether remove() has anything to delete. The add-on's code comes with the app, so
+    it's found on PCs that never installed the trainer."""
+    return modules.can_remove(info, MODULE_ID, MADE, base)
+
+
 def remove(info: ModuleInfo, base: Path | None = None) -> None:
-    """The add-on goes whole (its code, the trainer and its 3 GB Python environment).
-    Your trained voices stay: their models are in your own folder, not the add-on's."""
+    """The downloaded add-on goes whole (its code, the trainer and its 3 GB Python
+    environment); a copy that came with the app keeps its own files and loses the other
+    two. Your trained voices stay: their models are in your own folder, not the add-on's."""
     log.info("voice trainer add-on: removing %s %s", info.id, info.version)
     if modules.is_base_copy(info, MODULE_ID, base):
         modules.uninstall(MODULE_ID, base)
     else:
-        modules.remove_env(info)
+        modules.remove_env(info, MADE)

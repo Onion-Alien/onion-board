@@ -259,7 +259,8 @@ class ClipVoiceSection(SourceSection):
         m = self.module
         self.missing.setVisible(not ok)
         self.ready.setVisible(ok)
-        self._remove_btn.setVisible(m is not None and not self._getting)
+        self._remove_btn.setVisible(m is not None and not self._getting
+                                    and clipaddon.can_remove(m))
         self.set_status(*addon_status(m, ok, self._getting))
         if not self._getting:
             self.b_get.setText(_("Repair") if (m is not None and m.broken) else
