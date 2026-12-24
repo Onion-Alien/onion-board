@@ -343,6 +343,7 @@ def test_the_pump_keeps_your_voice_at_one_volume_as_the_leveler_does(nat, ring):
     blocks = []
     for k in range(80):   # quiet talking, a pause, then loud
         amp = 0.02 if k < 35 else 0.0 if k < 45 else 0.5
+        amp *= 1.0 if k % 4 < 2 else 0.5   # (moving, as talk does)
         blocks.append(sine(k * B, B, f=220.0, amp=amp))
     lv = VoiceLeveler(SR)
     want = np.concatenate([lv.process(x.copy())[:, 0] for x in blocks])
@@ -353,7 +354,7 @@ def test_the_pump_keeps_your_voice_at_one_volume_as_the_leveler_does(nat, ring):
     nat.mic_stop()
     nat.mic_level(None)
     np.testing.assert_allclose(sent(ring)[:len(want)], want, atol=1e-6)
-    assert np.abs(want[:30 * B]).max() > 0.03   # (it did turn the quiet voice up)
+    assert np.abs(want[:30 * B]).max() > 0.025   # (it did turn the quiet voice up)
 
 
 def test_while_python_inserts_the_pump_leaves_the_levelling_to_it(nat, ring):

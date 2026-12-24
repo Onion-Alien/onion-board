@@ -176,8 +176,11 @@ class VoiceLeveler:
     Ducker) is averaged over about half a second, and the gain eases toward what
     brings that to TARGET_DB: up slowly, down faster, never past MAX_UP_DB / MAX_DOWN_DB.
     Between words the gain holds, so the room's hiss isn't pulled up in the pauses
-    (what makes an AGC "breathe"). A sudden shout is caught at once: the block's
-    peak is kept under PEAK_DB. Gain moves as a ramp over each block (no clicks)."""
+    (what makes an AGC "breathe"). Sound that stays at one level (hiss, static, a fan) is
+    never taken for talking, and the lift stops where the room's own noise would be heard:
+    after a moment of silence, a mic's hiss alone used to be turned all the way up. A
+    sudden shout is caught at once: the block's peak is kept under PEAK_DB. Gain moves
+    as a ramp, down to a shout too (no clicks)."""
 
     TARGET_DB = -20.0         # speech level sent (RMS), where voice chats aim
     MAX_UP_DB = 15.0          # most it lifts a quiet mic (more lifts the room too)
@@ -190,7 +193,8 @@ class VoiceLeveler:
     MIN_TALK_DB = -55.0
 
     # the state, in one array the C++ version updates in place: floor_db, gain_db,
-    # level_db (NaN until heard), _pow, talking
+    # level_db (NaN until heard), _pow, talking, the last block's level, how much the
+    # level moves block to block, room_db
     floor_db = _Slot(0)
     gain_db = _Slot(1)
     _pow = _Slot(3)
@@ -204,7 +208,7 @@ class VoiceLeveler:
 
     def __init__(self, rate: int):
         self.rate = int(rate)
-        self._st = np.array([-60.0, 0.0, math.nan, 0.0, 0.0])
+        self._st = np.array([-60.0, 0.0, math.nan, 0.0, 0.0, -65.0, 0.0, -120.0])
         self._tune = self.tune_array()
         self._at = (self._st.ctypes.data, self._tune.ctypes.data)
         _need_dsp()
