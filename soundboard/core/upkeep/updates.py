@@ -19,8 +19,9 @@ Found as the app starts (and *Install updates by themselves* is ticked, the defa
 a newer version installs itself: behind the loading screen, which shows the download's
 percentage, before the window opens (UpdateControl.update_at_start). A download too slow
 to wait for carries on behind the window and installs at the next start. If that check
-was too slow, in the window a few seconds later, unless a sound is playing or the
-window is in the tray (then it waits for *Restart to update*).
+was too slow, in the window a few seconds later, unless a sound is playing. Started
+into the tray, it installs with nothing on screen at the first quiet moment (no game, no
+sound, nobody recording the mic: UpdateControl._install_hidden) and comes back there.
 Found later, it's only announced, and nothing is downloaded until the user presses
 *Update now*. Either way the release's OnionBoardSetup.exe is fetched from the
 project's own GitHub release, checked against the SHA-256 GitHub lists for it, and run
@@ -638,13 +639,14 @@ def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str
         raise
 
 
-def installer_args(path: Path) -> list[str]:
+def installer_args(path: Path, hidden: bool = False) -> list[str]:
     """Run the installer over this copy with no questions, keeping the user's
     shortcut choice but never the one-off extras (the virtual cable would ask Windows
     for permission, live voice downloads ~300 MB; FFmpeg is skipped on /RELAUNCH), then
-    open the app again (/RELAUNCH, see tools/packaging/installer/OnionBoard.iss)."""
-    return [str(path), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS",
-            "/MERGETASKS=!vbcable,!livevoice", "/RELAUNCH=1",
+    open the app again (/RELAUNCH, see tools/packaging/installer/OnionBoard.iss).
+    `hidden`: without the installer's progress window."""
+    return [str(path), "/VERYSILENT" if hidden else "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+            "/CLOSEAPPLICATIONS", "/MERGETASKS=!vbcable,!livevoice", "/RELAUNCH=1",
             f"/LOG={INSTALL_LOG}"]
 
 
@@ -679,10 +681,11 @@ def installer_env(env: dict[str, str] | None = None,
     return net.own_env(env)
 
 
-def start_install(path: Path, sha256: str, version: str = "") -> None:
+def start_install(path: Path, sha256: str, version: str = "", hidden: bool = False) -> None:
     """Start the installer on its own; the caller then quits the app so it can
     replace the files. The file is checked against `sha256` once more first; one held by
-    a virus scanner gets a few tries. Raises OSError, or UpdateError if it isn't the
+    a virus scanner gets a few tries. `hidden`: the app is in the tray, so nothing shows
+    and the new version starts there. Raises OSError, or UpdateError if it isn't the
     right file any more."""
     flags = (getattr(subprocess, "DETACHED_PROCESS", 0)
              | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
@@ -698,11 +701,11 @@ def start_install(path: Path, sha256: str, version: str = "") -> None:
             if version and can_install():
                 try:
                     bootmark.arm_update(APP_DIR, version, _("The update didn't finish"),
-                                        _("Open the download page"))
+                                        _("Open the download page"), hidden)
                     armed = True
                 except OSError:
                     report_failure("board", version, "startup", "health-marker-unavailable")
-            subprocess.Popen(installer_args(path), creationflags=flags, close_fds=True,
+            subprocess.Popen(installer_args(path, hidden), creationflags=flags, close_fds=True,
                              cwd=str(path.parent), env=installer_env())
             break
         except OSError as e:

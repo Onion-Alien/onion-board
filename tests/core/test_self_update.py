@@ -58,7 +58,7 @@ def test_update_now_downloads_then_restarts_into_the_installer(window, boxes, qa
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", download)
     monkeypatch.setattr(updates, "start_install",
-                        lambda path, sha256, version: started.append(path))
+                        lambda path, sha256, version, hidden=False: started.append(path))
     monkeypatch.setattr(window, "quit_app", lambda: quit_.append(1))
     boxes.answers = {"Update available": "Update now", "Install the update": "Restart now"}
 
@@ -95,7 +95,7 @@ def installer(window, monkeypatch, tmp_path):
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", lambda rel, p, c: f.got.append(rel) or setup)
     monkeypatch.setattr(updates, "start_install",
-                        lambda path, sha256, version: f.started.append(path))
+                        lambda path, sha256, version, hidden=False: f.started.append(path))
     monkeypatch.setattr(window, "quit_app", lambda: None)
     window.show()
     return f
@@ -108,6 +108,68 @@ def test_found_as_the_app_starts_it_installs_itself(window, boxes, qapp, monkeyp
     assert boxes.shown == []                     # no question: it just restarts into it
     assert "downloading it now" in toast.shown(window)[-1].text()
     assert window.cfg.update_pending == "99.0.0" and window.cfg.update_auto_tried == "99.0.0"
+
+
+@pytest.fixture
+def in_tray(window, installer, monkeypatch):
+    """Started with Windows: the tray icon only. `in_tray.started` lists (installer,
+    hidden), `in_tray.said` the tray's messages; `in_tray.talking` is a call going on."""
+    from types import SimpleNamespace
+    from engine.capture import appaudio
+    from soundboard.ui.window import updatecontrol
+    f = SimpleNamespace(started=[], said=[], talking=False)
+    monkeypatch.setattr(updates, "start_install", lambda path, sha256, version, hidden=False:
+                        f.started.append((path, hidden)))
+    monkeypatch.setattr(window, "tray", SimpleNamespace(
+        showMessage=lambda title, text, *a: f.said.append(text), isVisible=lambda: True,
+        hide=lambda: None))
+    monkeypatch.setattr(appaudio, "someone_talking", lambda: f.talking)
+    monkeypatch.setattr(updatecontrol, "QUIET_MS", 20)
+    window.hide()
+    return f
+
+
+def test_started_into_the_tray_it_installs_itself_and_goes_back_there(
+        window, boxes, qapp, monkeypatch, installer, in_tray):
+    """It downloaded at every start with Windows, then waited for a click in a window
+    nobody opened: those people stayed on their old version for weeks."""
+    _launch_check(window, qapp, monkeypatch, _rel())
+    assert process_events(qapp, lambda: in_tray.started)
+    assert in_tray.started == [(installer.setup, True)] and boxes.shown == []
+    assert window.cfg.update_pending == "99.0.0" and window.cfg.update_auto_tried == "99.0.0"
+    assert not any("ready to install" in t for t in in_tray.said)
+
+
+@pytest.mark.parametrize("busy", ["game", "sound", "call"])
+def test_in_the_tray_it_waits_for_a_quiet_moment(window, boxes, qapp, monkeypatch, installer,
+                                                 in_tray, busy):
+    from soundboard.core import tips
+    from soundboard.ui.window import updatecontrol
+    monkeypatch.setattr(updatecontrol, "QUIET_TELL", 3)
+    on = [True]
+    monkeypatch.setattr(tips, "fullscreen_in_front", lambda: busy == "game" and on[0])
+    monkeypatch.setattr(window.engine, "playing",
+                        lambda: {"x": (0.5, False)} if busy == "sound" and on[0] else {})
+    in_tray.talking = busy == "call"
+    _launch_check(window, qapp, monkeypatch, _rel())
+    assert process_events(qapp, lambda: window.updctl._quiet_tries >= 5)
+    assert in_tray.started == []
+    assert sum("ready to install" in t for t in in_tray.said) == 1   # said once
+    on[0] = in_tray.talking = False
+    assert process_events(qapp, lambda: in_tray.started)
+    assert in_tray.started == [(installer.setup, True)] and boxes.shown == []
+
+
+def test_the_window_opened_meanwhile_leaves_it_to_the_card(window, boxes, qapp, monkeypatch,
+                                                           installer, in_tray):
+    in_tray.talking = True
+    _launch_check(window, qapp, monkeypatch, _rel())
+    assert process_events(qapp, lambda: window.updctl._quiet_tries >= 1)
+    window.show()
+    in_tray.talking = False
+    process_events(qapp, lambda: False, timeout=0.3)
+    assert in_tray.started == [] and boxes.shown == []
+    assert window.btn_update.accessibleName() == "Restart to update"
 
 
 def test_a_version_that_already_tried_waits_for_a_click(window, boxes, qapp, monkeypatch,
@@ -169,7 +231,7 @@ def test_a_slow_installer_start_never_freezes_the_window(window, boxes, qapp, mo
     held, quit_ = threading.Event(), []
     seen = []
 
-    def slow(path, sha256, version):
+    def slow(path, sha256, version, hidden=False):
         seen.append(list(marks))   # what exitwatch was told before it started
         held.wait(3)
     monkeypatch.setattr(updates, "start_install", slow)
@@ -206,7 +268,7 @@ def test_a_held_up_thread_start_never_freezes_the_window(window, boxes, qapp, mo
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", lambda rel, p, c: gate.wait(5) and None)
     monkeypatch.setattr(updates, "start_install",
-                        lambda path, sha256, version: gate.wait(5))
+                        lambda path, sha256, version, hidden=False: gate.wait(5))
     monkeypatch.setattr(window, "quit_app", lambda: None)
     t0 = time.monotonic()
     window.updctl.release = _rel()
@@ -223,7 +285,7 @@ def test_an_installer_that_wont_start_says_so_and_stays(window, boxes, qapp, mon
     marks = _closing_marks(monkeypatch)
     quit_ = []
 
-    def fail(path, sha256, version):
+    def fail(path, sha256, version, hidden=False):
         raise OSError("blocked")
     monkeypatch.setattr(updates, "start_install", fail)
     monkeypatch.setattr(window, "quit_app", lambda: quit_.append(1))
@@ -241,7 +303,7 @@ def test_behind_the_loading_screen_the_mark_comes_first(window, boxes, qapp, mon
     seen = []
     monkeypatch.setattr(updates, "check", lambda cfg, force=False, launch=False: _rel())
     monkeypatch.setattr(updates, "start_install",
-                        lambda path, sha256, version: seen.append(list(marks)))
+                        lambda path, sha256, version, hidden=False: seen.append(list(marks)))
     assert window.updctl.update_at_start() is True
     assert seen == [["closing"]]
 
@@ -414,7 +476,7 @@ def test_later_keeps_the_download_for_the_pill(window, boxes, qapp, monkeypatch,
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", lambda rel, p, c: setup)
     monkeypatch.setattr(updates, "start_install",
-                        lambda path, sha256, version: started.append(path))
+                        lambda path, sha256, version, hidden=False: started.append(path))
     monkeypatch.setattr(window, "quit_app", lambda: None)
     boxes.answers = {"Update available": "Update now", "Install the update": "Later"}
     window.updctl._on_update(_rel(), "", True)
