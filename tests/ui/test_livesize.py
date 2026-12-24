@@ -5,6 +5,7 @@ import sys
 
 import pytest
 from PySide6.QtCore import QSize
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from soundboard.ui.window.appearance import fitcontrol, livesize
@@ -399,3 +400,20 @@ def test_clicking_back_in_again_fits_nothing_new(window, qapp, monkeypatch):  # 
     fitctl.window_activated()
     _idle(qapp)
     assert fits                                 # another size: tried again
+
+
+def test_one_big_step_while_held_still_lays_the_pads_out(window, qapp):  # noqa: F811
+    """Dragged off maximised by its title bar, the window gets its new size in one step:
+    the pads stayed as wide apart as their old columns, one over the other."""
+    grid, laid = window.grid, []
+    window.resize(1700, 900)
+    window.show()
+    qapp.processEvents()
+    grid._shape = grid._shape or (1, 1)   # (it has been laid out)
+    window.liveresize.drag(True)
+    grid.resizeEvent(QResizeEvent(QSize(800, 600), QSize(1500, 600)))   # the pads first...
+    window.liveresize._hold_pads(True)                                  # ...then _freeze
+    grid.relayout = lambda *_a, **_k: laid.append(1)
+    window.liveresize.drag(False)
+    del grid.relayout
+    assert laid

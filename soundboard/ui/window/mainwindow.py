@@ -939,6 +939,9 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                 return True, 1   # (a size held back while the edge is dragged)
             if drag := livesize.drag_edge(message):   # the edge held / let go
                 live.drag(drag > 0)
+        about = getattr(self, "aboutctl", None)
+        if about is not None:
+            about.sizes.swap.coming(message)   # (maximise, restore, snap: in one step)
         if closing(message) and not getattr(self, "_shut_down", True) and from_task_manager():
             self.end_now()   # (before Qt sees it: an open dialog would turn it away)
             return True, 0
