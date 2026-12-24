@@ -296,7 +296,6 @@ class UpdateControl(Controller):
             return False
         splash.set_status(_("Installing Onion Board {version}…", version=rel.version), 1.0)
         self.release, self._update_file = rel, path
-        cfg.update_auto_tried = rel.version   # once: a failed one waits for a click
         usage.used("update-auto")
         cfg.update_pending = rel.version
         cfg.save()
@@ -365,11 +364,11 @@ class UpdateControl(Controller):
 
     def _can_auto(self, rel) -> bool:
         """Install `rel` by itself: ticked in Settings > Updates, an installed copy (not
-        from source), and not a version that already tried (and so didn't work)."""
+        from source), and not a version that failed a moment ago (_remember_failure)."""
         cfg = self.mw.cfg
         return (cfg.update_auto and cfg.update_check and updates.can_install()
                 and bool(rel.asset_url) and not self._cooling_down(rel.version)
-                and rel.version != cfg.update_auto_tried
+                and rel.version != cfg.update_pending   # (it just failed: after_update says so)
                 and net.allowed(updates.FEATURE))
 
     def _on_watch_update(self, offer):
@@ -435,7 +434,9 @@ class UpdateControl(Controller):
         tries = min(self._failures_for(version)[0] + 1, 1000)
         kept = self.mw.cfg.update_failures
         kept.pop(version, None)   # back in as the newest
-        kept[version] = [tries, time.time() + updates.retry_delay(tries)]
+        # an installer that didn't finish closes the app each time: an hour at least
+        delay = updates.retry_delay(tries + (stage == "restart"))
+        kept[version] = [tries, time.time() + delay]
         while len(kept) > 8:
             kept.pop(next(iter(kept)))
         self.mw._save_now()
@@ -781,7 +782,6 @@ class UpdateControl(Controller):
             return
         if not ask:
             log.info("installing %s by itself", rel.version)
-            mw.cfg.update_auto_tried = rel.version   # once: a failed one waits for a click
             usage.used("update-auto")
             self._start_install(rel, path)
             return
@@ -922,7 +922,7 @@ class UpdateControl(Controller):
         from soundboard import __version__
         log.warning("the update to %s didn't finish (still %s)", pending, __version__)
         usage.used("update-didnt-finish")
-        self._remember_failure(pending, "restart", "version-unchanged")
+        self._remember_failure(pending, "restart", updates.install_failure())
         box = _card(mw, _("The update didn't finish"),
                     _("Onion Board {pending} wasn't installed; this is still {version}. You "
                       "can download it from its page and run it yourself.",

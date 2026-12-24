@@ -925,6 +925,7 @@ end;
 // click). Gone before the app is opened again, and whatever way setup ends.
 var
   InstallingMark: String;
+  FilesIn: Boolean;
   OldExe: String;
 
 procedure StartInstallingMark;
@@ -1089,6 +1090,16 @@ var
   Code: Integer;
 begin
   EndInstallingMark;
+  // the app closed itself for this update and setup gave up ([Run] never came): open it
+  // again, still the old version, rather than leave the user with nothing on screen. It
+  // says the update didn't finish (soundboard/ui/window/updatecontrol.py)
+  if Relaunch and not FilesIn and FileExists(ExpandConstant('{app}\{#AppExeName}.exe')) and
+     FileExists(ExpandConstant('{app}\_internal\base_library.zip')) then
+  begin
+    Log('The update was not installed: opening the version that is there');
+    Exec(ExpandConstant('{win}\explorer.exe'),
+         '"' + ExpandConstant('{app}\{#AppExeName}.exe') + '"', '', SW_SHOWNORMAL, ewNoWait, Code);
+  end;
   if not CableStarted or CableDone or WizardSilent then
     exit;
   Code := CableExitCode;
@@ -1713,7 +1724,7 @@ end;
 procedure CheckInternalNotInUse;
 var
   Moved: Boolean;
-  Attempt: Integer;
+  Attempt, Tries: Integer;
 begin
   // an update's own Onion Board is still saving and closing: give it ~5 s by itself
   if Relaunch then
@@ -1725,8 +1736,12 @@ begin
     end;
   if not DirExists(ExpandConstant('{app}\_internal')) then
     exit;
-  // a scanner often lets go within a second or two, so try for ~10 s
-  Moved := (BoardProcesses(False) = 0) and InternalFree(20);
+  // a scanner often lets go within a second or two, so try for ~10 s; ~30 s for an update,
+  // which nobody is there to start again
+  Tries := 20;
+  if Relaunch then
+    Tries := 60;
+  Moved := (BoardProcesses(False) = 0) and InternalFree(Tries);
   if not Moved and (BoardProcesses(False) > 0) then
   begin
     Log('Onion Board is still running from ' + ExpandConstant('{app}'));
@@ -1735,7 +1750,7 @@ begin
          mbConfirmation, MB_YESNO, IDYES) = IDYES then
     begin
       Log('Closing it: ' + IntToStr(BoardProcesses(True)) + ' process(es)');
-      Moved := (BoardProcesses(False) = 0) and InternalFree(20);
+      Moved := (BoardProcesses(False) = 0) and InternalFree(Tries);
     end;
   end;
   if not Moved then
@@ -1755,6 +1770,8 @@ begin
     StartInstallingMark;
   if CurStep = ssInstall then
     CheckInternalNotInUse;
+  if CurStep = ssPostInstall then
+    FilesIn := True;
   if CurStep = ssPostInstall then
     EndInstallingMark;
   if CurStep = ssPostInstall then
