@@ -127,6 +127,7 @@ class Bridge(QObject):
     update_progress = Signal(object, object)   # bytes of the new version downloaded, of
                                                # how many (0: not known)
     update_ready = Signal(object, str)         # its installer's Path|None, error
+    update_quiet = Signal(bool)   # nobody records the mic: a hidden update can install
     update_started = Signal(object, object, str)  # Release, what start_install raised|None,
                                                   # its traceback
     watch_update = Signal(object)              # a newer Onion Watch: watchaddon.Offer
@@ -403,6 +404,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.bridge.update.connect(self.updctl._on_update)
         self.bridge.update_progress.connect(self.updctl._on_update_progress)
         self.bridge.update_ready.connect(self.updctl._on_update_ready)
+        self.bridge.update_quiet.connect(self.updctl._on_quiet)
         self.bridge.update_started.connect(self.updctl._on_update_started)
         self.bridge.watch_update.connect(self.updctl._on_watch_update)
         self.bridge.addons_update.connect(self.updctl._on_addons_update)

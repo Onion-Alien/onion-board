@@ -71,7 +71,8 @@ try:
         bootmark.start(__version__)
         if getattr(sys, "frozen", False):
             directory = bootmark.app_dir()
-            bootmark.update_started(__version__, directory)
+            if bootmark.update_started(__version__, directory) and "--tray" not in sys.argv:
+                sys.argv.append("--tray")   # updated while hidden in the tray: back there
             bootmark.show_update_recovery(directory,
                                          "https://github.com/Onion-Alien/onion-board/releases")
         # Bun on screen now, not after the heavy import below: the copy that runs only

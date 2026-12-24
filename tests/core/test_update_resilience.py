@@ -166,3 +166,35 @@ def test_startup_health_tracks_failed_starts_of_the_target(tmp_path, monkeypatch
     assert bootmark.update_ready(tmp_path)
     assert bootmark._update_state(tmp_path) == {}
     bootmark.update_started("2.15.0", tmp_path)
+
+
+def test_updated_while_in_the_tray_the_new_version_starts_there_once(tmp_path, monkeypatch):
+    import time
+    from soundboard.core.startup import bootmark
+
+    def armed(hidden, ago=0):
+        bootmark.arm_update(tmp_path, "2.15.0", "Recovery", "Download", hidden)
+        state = bootmark._update_state(tmp_path)
+        bootmark._save_update_state(tmp_path, state | {"at": time.time() - ago})
+    monkeypatch.setattr(bootmark, "still_running", lambda pid: False)
+    armed(True)
+    assert not bootmark.update_started("2.14.1", tmp_path)   # the old one, opened by hand
+    assert bootmark.update_started("2.15.0", tmp_path)
+    monkeypatch.setattr(bootmark.os, "getpid", lambda: 4242)
+    assert not bootmark.update_started("2.15.0", tmp_path)   # opened again: on screen
+    armed(True, ago=3600)
+    assert not bootmark.update_started("2.15.0", tmp_path)
+    armed(False)
+    assert not bootmark.update_started("2.15.0", tmp_path)
+
+
+@pytest.mark.parametrize("hidden", [True, False])
+def test_the_installer_shows_nothing_for_an_app_in_the_tray(tmp_path, monkeypatch, hidden):
+    p = tmp_path / "setup.exe"
+    p.write_bytes(b"installer")
+    ran = []
+    monkeypatch.setattr(updates, "installer_env", lambda: {})
+    monkeypatch.setattr(updates.subprocess, "Popen", lambda args, **k: ran.append(args))
+    _start_install(p, hashlib.sha256(p.read_bytes()).hexdigest(), "", hidden)
+    assert ("/VERYSILENT" in ran[0]) == hidden and ("/SILENT" in ran[0]) != hidden
+    assert "/RELAUNCH=1" in ran[0]
