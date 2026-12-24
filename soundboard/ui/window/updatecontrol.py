@@ -20,6 +20,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QPushButton, QSystemTrayIcon
 from shiboken6 import isValid as qt_valid
 
+from soundboard.core import tips
 from soundboard.core.diagnostics import errors, exitwatch
 from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
@@ -39,6 +40,8 @@ log = logging.getLogger(__name__)
 
 START_CHECK_S = 4.0   # how long the loading screen waits for GitHub's answer
 START_DOWNLOAD_S = 30.0   # ...and for the download: a slower one goes on in the window
+QUIET_MS = 60_000   # hidden in the tray, mid-game or in a call: look again this often
+QUIET_TELL = 60     # ...and after this many looks, say once that it's ready
 
 
 def _card(parent, title: str, text: str = "", *, subtitle: str = "", icon: str = "",
@@ -88,6 +91,7 @@ class UpdateControl(Controller):
         self.start_checked = False   # update_at_start had GitHub's answer
         self._auto_install = False   # this download was started by itself: install it too
         self._next_start = False     # it was too slow for the loading screen: installs next time
+        self._quiet_tries = 0        # _install_hidden: how often it wasn't a good moment
         self._installing = False     # the installer is being started (start_install's thread)
         self._addons_auto = False    # the start's check: newer add-ons install themselves
         self._early: dict | None = None   # check_early's answer ("rel"/"err"), once asked
@@ -713,16 +717,59 @@ class UpdateControl(Controller):
         if self._next_start:
             return   # too slow for the loading screen: the card says it, or the next start
         if mw.tray is not None and not mw.isVisible():
-            # hidden in the tray, maybe mid-game: don't pop a question, just say so
-            mw.tray.showMessage("Onion Board", _("Version {version} is ready to install: "
-                                                   "open Onion Board and click Restart to "
-                                                   "update.", version=rel.version),
-                                  QSystemTrayIcon.MessageIcon.Information, 8000)
+            if auto and self._in_tray():
+                self._quiet_tries = 0
+                self._install_hidden()
+            else:   # maybe mid-game: don't pop a question, just say so
+                self._say_ready(rel)
             return
         if QApplication.activeModalWidget() is not None:
             return   # something else is open: the card says Restart to update
         # installing itself: not over a sound that's playing (then it asks, as always)
         self.install_update(ask=not (auto and not mw.engine.playing()))
+
+    def _say_ready(self, rel):
+        tray = self.mw.tray
+        if tray is None:
+            return
+        tray.showMessage("Onion Board", _("Version {version} is ready to install: "
+                                          "open Onion Board and click Restart to "
+                                          "update.", version=rel.version),
+                         QSystemTrayIcon.MessageIcon.Information, 8000)
+
+    def _in_tray(self) -> bool:
+        """Only the tray icon shows: no window, no floating Bun."""
+        mw = self.mw
+        return mw.tray is not None and not mw.isVisible() and not mw.bunctl.bun_up()
+
+    def _install_hidden(self):
+        """Started into the tray with the update here: install it with nothing on screen,
+        once no game, sound or call would notice. People who start it with Windows and
+        only use the hotkeys never open the window, so waiting for a click there left
+        them on the old version for good. The window opened meanwhile: the card has it."""
+        mw = self.mw
+        if (not qt_valid(mw) or mw._shut_down or self._update_file is None
+                or self._installing or not mw.cfg.update_auto or not self._in_tray()):
+            return
+        if mw.engine.playing() or tips.fullscreen_in_front():
+            self._on_quiet(False)
+            return
+        from engine.capture import appaudio
+        worker.start(lambda: not appaudio.someone_talking(), mw.bridge.update_quiet,
+                     "update-quiet-check", error=lambda e: True, owner=mw)
+
+    def _on_quiet(self, quiet: bool):
+        """_install_hidden's answer: install it, or look again in a minute."""
+        mw = self.mw
+        if not qt_valid(mw) or mw._shut_down or self.release is None or not self._in_tray():
+            return
+        if quiet and not mw.engine.playing():
+            self.install_update(ask=False)
+            return
+        self._quiet_tries += 1
+        if self._quiet_tries == QUIET_TELL:
+            self._say_ready(self.release)
+        QTimer.singleShot(QUIET_MS, mw, self._install_hidden)
 
     def install_update(self, ask: bool = True):
         """Ask (unless not `ask`: installing by itself, _on_update_ready), then close
@@ -772,7 +819,9 @@ class UpdateControl(Controller):
             return rel, e, traceback.format_exc(limit=8)
         # on a thread: Windows checks a freshly downloaded installer before it runs it,
         # and the window stayed frozen meanwhile (for good, when that check hung)
-        worker.start(lambda: (rel, updates.start_install(path, rel.sha256, rel.version), ""),
+        hidden = self._in_tray()   # then the new version starts there too
+        worker.start(lambda: (rel, updates.start_install(path, rel.sha256, rel.version, hidden),
+                              ""),
                    mw.bridge.update_started, "update-start-install", error=failed, owner=mw)
 
     def _on_update_started(self, rel, e, trace: str):

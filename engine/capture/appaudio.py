@@ -178,6 +178,27 @@ def recording_apps(device: str, mine: bool = False) -> list[App]:
             _ole32.CoUninitialize()
 
 
+# mixers and noise removers that hold the mic open all day: not somebody talking
+ALWAYS_RECORDING = ("voicemeeter", "nvidia broadcast", "steelseries", "wavelink", "audiodg")
+
+
+def someone_talking() -> bool:
+    """Another program records from any mic: a call, a game's voice chat, a recording.
+    False when it can't tell. Safe from any thread, but it can take a moment."""
+    if not _win:
+        return False
+    own = _co_init()
+    try:
+        return any(not a.exe.lower().startswith(ALWAYS_RECORDING)
+                   for a in _list_apps(flow=E_CAPTURE, titles=False, table=PidTable()))
+    except ComError:
+        log.debug("listing recording sessions failed", exc_info=True)
+        return False
+    finally:
+        if own:
+            _ole32.CoUninitialize()
+
+
 def _list_apps(meters: dict | None = None, flow: int = E_RENDER,
                only: str | None = None, alive: dict[int, str] | None = None,
                titles: bool | None = None,

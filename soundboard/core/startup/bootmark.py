@@ -91,6 +91,7 @@ def start(version: str, directory: Path | None = None) -> None:
 _UPDATE_FILE = "update-startup.json"
 _UPDATE_LIMIT = 3
 _UPDATE_MAX_AGE = 7 * 86400
+_HIDDEN_MAX_AGE = 15 * 60   # an install takes a minute or two: later, someone opened it
 _update_recovery = False
 
 
@@ -116,11 +117,14 @@ def _save_update_state(directory: Path, state: dict) -> None:
             tmp.unlink(missing_ok=True)
 
 
-def arm_update(directory: Path, target: str, title: str, action: str) -> None:
+def arm_update(directory: Path, target: str, title: str, action: str,
+               hidden: bool = False) -> None:
     """An installer for `target` is about to start. `title` and `action` are the box's
-    words in the user's language: the new version can't look them up that early."""
+    words in the user's language: the new version can't look them up that early.
+    `hidden`: the app was in the tray, so the new version starts there too."""
     _save_update_state(directory, {"target": target, "at": time.time(), "pid": 0,
-                                    "failures": 0, "title": title, "action": action})
+                                    "failures": 0, "title": title, "action": action,
+                                    "hidden": hidden})
 
 
 def disarm_update(directory: Path) -> None:
@@ -131,24 +135,28 @@ def disarm_update(directory: Path) -> None:
         pass
 
 
-def update_started(version: str, directory: Path) -> None:
-    """Count a previous incomplete start of exactly the version the updater installed."""
+def update_started(version: str, directory: Path) -> bool:
+    """Count a previous incomplete start of exactly the version the updater installed.
+    True when it should start in the tray: its first start, right after an update that
+    ran while the app was hidden there."""
     global _update_recovery
     _update_recovery = False
     state = _update_state(directory)
     if state.get("target") != version:
-        return
+        return False
     try:
-        if not 0 <= time.time() - state["at"] <= _UPDATE_MAX_AGE:
-            return
+        age = time.time() - state["at"]
+        if not 0 <= age <= _UPDATE_MAX_AGE:
+            return False
         pid = int(state["pid"])
         if pid == os.getpid() or still_running(pid):
-            return
+            return False
         failures = int(state["failures"]) + bool(pid)
         _save_update_state(directory, state | {"pid": os.getpid(), "failures": failures})
         _update_recovery = failures >= _UPDATE_LIMIT
+        return state.get("hidden") is True and not pid and age <= _HIDDEN_MAX_AGE
     except (OSError, KeyError, TypeError, ValueError):
-        return
+        return False
 
 
 def show_update_recovery(directory: Path, releases: str) -> None:
