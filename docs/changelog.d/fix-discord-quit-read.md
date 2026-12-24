@@ -1,0 +1,1 @@
+- Closing Onion Board waits less for Discord's settings to be put back the way you talk.
