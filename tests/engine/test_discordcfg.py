@@ -215,3 +215,67 @@ def test_a_table_read_once_is_not_read_again(monkeypatch):
     monkeypatch.setattr(type(f), "read_bytes", counted)
     assert dc.read() == [] and dc.read() == []
     assert reads == ["000005.ldb"]
+
+
+class _Clock:
+    """Time as the decoder sees it: each look at the clock is `step` s later, and a pause
+    takes as long as it's asked to. No real waiting, so nothing here depends on the PC."""
+
+    def __init__(self, monkeypatch, step):
+        self.now, self.step, self.slept = 0.0, step, []
+        monkeypatch.setattr("time.perf_counter", self.look)
+        monkeypatch.setattr("time.sleep", self.sleep)
+
+    def look(self):
+        self.now += self.step
+        return self.now
+
+    def sleep(self, s):
+        self.slept.append(s)
+        self.now += s
+
+
+def _many_tags(n: int) -> bytes:
+    """A packed block of n one-byte literals."""
+    return _varint_bytes(n) + b"\x00a" * n
+
+
+def test_decoding_a_big_table_lets_the_window_in(monkeypatch):
+    """The loop kept Python's lock but for a moment at a time, and the window's every
+    small step waited for it: seconds in all on a slow PC."""
+    n = 20_000
+    packed = _many_tags(n)
+    clock = _Clock(monkeypatch, 0.002)   # a slow PC: every look finds 2 ms of work done
+    assert dc.unsnappy(packed) == b"a" * n
+    assert len(clock.slept) >= n // 1000   # often: never thousands of steps in one go
+    assert all(0.002 <= s <= 0.01 for s in clock.slept)   # as long as the work, capped
+
+
+def test_a_big_log_lets_the_window_in_too(monkeypatch):
+    framed = (b"\0" * 4 + (1).to_bytes(2, "little") + b"\x01" + b"a") * 4000   # 8 B each
+    clock = _Clock(monkeypatch, 0.002)
+    assert dc._unframed(framed) == b"a" * 4000
+    assert len(clock.slept) >= 4
+
+
+def test_many_small_blocks_let_the_window_in_too(monkeypatch):
+    """Each block is too short for a pause of its own; hundreds in a row aren't."""
+    body, index = bytearray(), bytearray()
+    for _ in range(50):
+        packed = _many_tags(10)
+        value = _varint_bytes(len(body)) + _varint_bytes(len(packed))
+        index += bytes([0, 1, len(value)]) + b"k" + value
+        body += packed + b"\x01"
+    index += (0).to_bytes(4, "little") + (1).to_bytes(4, "little")
+    foot = b"\0\0" + _varint_bytes(len(body)) + _varint_bytes(len(index))
+    data = (bytes(body) + bytes(index) + b"\0" + foot.ljust(40, b"\0")
+            + bytes.fromhex("57fb808b247547db"))
+    clock = _Clock(monkeypatch, 0.0004)
+    assert dc.table_blocks(data) == [b"a" * 10] * 50
+    assert len(clock.slept) >= 5
+
+
+def test_a_small_block_is_read_without_a_pause(monkeypatch):
+    clock = _Clock(monkeypatch, 0.0)
+    assert dc.unsnappy(_many_tags(2000)) == b"a" * 2000
+    assert clock.slept == []
