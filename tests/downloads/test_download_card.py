@@ -210,7 +210,7 @@ def test_a_failure_keeps_the_pill_red_and_up(window, qapp, monkeypatch):
     bar.btn_min.click()
     QTest.qWait(db.GLIDE_MS + 100)   # (it slides there)
     assert bar.property("pill") and bar.h_failed.isVisibleTo(bar)
-    assert bar.h_failed.text() == "1 failed"
+    assert bar.h_failed.text() in ("1 failed", "1")   # (the number alone in a wide font)
     QTest.qWait(300)
     assert bar.isVisible()
     bar._clear_and_hide()

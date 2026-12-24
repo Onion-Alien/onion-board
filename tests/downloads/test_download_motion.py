@@ -189,6 +189,8 @@ def test_how_many_failed_makes_room_for_what_its_up_to(card):
     card.set_done(LINKS[0], "add", False)
     QTest.qWait(parts.Outcome.SHOW_MS + 100)
     _start(card, 1, 2)
+    card.card_width = lambda: 900   # (room for it in any font)
+    card._fit_head()
     assert card.h_failed.text() == "1 failed"
     card.card_width = lambda: 250
     card._fit_head()
