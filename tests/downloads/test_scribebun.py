@@ -241,7 +241,7 @@ def test_download_bar_last_pick_stays_ended_after_a_late_update(qapp, ok):
     # picked again: it's a new download, so its progress shows once more
     bar.set_active(c, "Three", "add", None)
     bar.set_progress(c, "processing")
-    assert bar.stage == "processing" and bar.lbl_status.text() == "Processing audio…"
+    assert bar.stage == "processing" and bar.lbl_status.text() == "Processing…"
     bar.close()
 
 

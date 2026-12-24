@@ -4,17 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, Qt, QTimer
+from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.widgets import fmt_time
 from soundboard.ui.kit.plaintext import plain_tip
+from soundboard.ui.kit.layout import responsive
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 from soundboard.features.downloads.downloadbits import QUEUE_ROWS, ROW_THUMB, THUMB_W, _QueueRow
 from soundboard.ui.kit.controls.elide import ElideLabel
+from soundboard.features.downloads.downloadmotion import Shot, moves, picture
 from soundboard.features.downloads.downloadparts import pretty_title
 
 if TYPE_CHECKING:
@@ -37,10 +40,13 @@ class DownloadRows(_Base):
         _clear_and_hide: Any
         _corner: Any
         _failed: Any
+        _film: Any
+        _fold: Any
         _forget: Any
         _icon_button: Any
         _mini: Any
         _picture: Any
+        _place_due: Any
         _queue: Any
         _room: Any
         _shown_rows: Any
@@ -50,9 +56,15 @@ class DownloadRows(_Base):
         _up_next: Any
         _wind_down: Any
         cancel_requested: Any
+        cur_row: Any
+        _cur_lay: Any
         front_requested: Any
+        isVisible: Any
         kind: Any
         lbl_status: Any
+        outcome: Any
+        panel: Any
+        place: Any
         retry_requested: Any
         room_changed: Any
         rows: Any
@@ -75,6 +87,7 @@ class DownloadRows(_Base):
         next up), the ones that failed (each with Retry), then the ones added already,
         newest first. Plays always queue, so the list can be long: the rows past the
         first ROWS_NOW are made a few at a time (hundreds at once held the window)."""
+        self._film_hold()
         self._fill_gen += 1
         gone = widgets_of(self.rows)
         while self.rows.count():
@@ -116,10 +129,53 @@ class DownloadRows(_Base):
                 self._rows_later(gen, picks, at + ROWS_STEP)
         QTimer.singleShot(0, self, more)
 
+    def _film_hold(self):
+        """What's on the list is about to change: its rows glide from here to their new
+        places (RowFilm). Only on the open corner card, where they can be seen."""
+        if self._corner and self._fold >= 1 and self.isVisible() and moves():
+            self._film.setGeometry(self.panel.geometry())
+            self._film.raise_()
+            self.outcome.raise_()
+            self._film.hold()
+
+    def _film_settle(self):
+        """The list laid out as it is now, and the card on its way to its new size."""
+        holder = self.scroll_area.widget()
+        self._place_due.stop()
+        responsive.touch(self.scroll_area)   # measured with the new rows, not as it was
+        self.place()
+        if self.panel.layout() is not None:
+            self.panel.layout().activate()
+        self._cur_lay.activate()
+        for w in widgets_of(self.rows):   # (Qt shows new ones a moment later, and lays
+            if w is not None:             # out only what shows)
+                w.show()
+        QApplication.sendPostedEvents(self.scroll_area.viewport(), 0)
+        QApplication.sendPostedEvents(holder, 0)
+        self.rows.activate()
+        if self._fold < 1:
+            self._film.end()
+
+    def _shots(self) -> list[Shot]:
+        """A picture of the running row and of each row in sight, and where it is on the
+        list's part of the card."""
+        def shot(w: QWidget, url: str, how: str) -> Shot:
+            at = QPointF(w.mapTo(self.panel, QPoint(0, 0)))
+            return Shot(url, how, picture(w), at, QRectF(w.rect()))
+        out = [shot(self.cur_row, self.url, "run")]
+        if self._room == "open" and not self.scroll_area.isHidden():
+            sight = self.scroll_area.viewport().rect()
+            for w in widgets_of(self.rows):
+                if w is not None and QRect(w.mapTo(self.scroll_area.viewport(), QPoint(0, 0)),
+                                           w.size()).intersects(sight):
+                    out.append(shot(w, w.property("url"), w.property("how")))
+        return out
+
     def _row(self, q: dict, how: str, first: bool) -> QFrame:
         row = _QueueRow()
         row.setObjectName("queuerow")
         row.setProperty("how", how)
+        row.setProperty("url", q["url"])
         row.setAttribute(Qt.WidgetAttribute.WA_Hover)
         if how == "wait" and not first:   # the first one is next up already
             row.setCursor(Qt.CursorShape.PointingHandCursor)

@@ -236,11 +236,12 @@ problem reports can identify each source file without including its parent path.
 | file | what it does |
 |---|---|
 | `soundboard/features/downloads/downloadbar.py` | persistent top download bar across tabs and in mini player mode: parsing, download progress with live percentage, processing stages, queue badge, and cancel button |
-| `soundboard/features/downloads/downloadlook.py` | part of `DownloadBar`: its look in the theme (style sheet, gradients) and lining up its two lines of text |
+| `soundboard/features/downloads/downloadlook.py` | part of `DownloadBar`: its look in the theme (style sheet, the card's own colours, painted so they change smoothly) and lining up its first line of text |
+| `soundboard/features/downloads/downloadmotion.py` | how the download card moves: rising in and sinking away (`Ghost`), its rows gliding to their new places (`RowFilm`), the list closing as it folds (`Veil`), and when it stands still (`moves`: lite mode) |
 | `soundboard/features/downloads/downloadplace.py` | part of `DownloadBar`: where it sits (banner or corner card above the player bar), folding to its pill and gliding between them |
 | `soundboard/features/downloads/downloadrows.py` | part of `DownloadBar`: the list of picks waiting, up next, added and failed, and retrying a failed one |
 | `soundboard/features/downloads/downloadbits.py` | the download card's sizes and timings and its clickable queue row and summary line (`downloadbar` re-exports them) |
-| `soundboard/features/downloads/downloadparts.py` | the download card's parts: the smooth progress bar, the kind tag, the tick / cross flash when a pick ends, a pick's title and source in words, the pictures' rounded corners, the accent glow's strength |
+| `soundboard/features/downloads/downloadparts.py` | the download card's parts: the progress line and its colours in every theme, the kind tag, the tick / cross flash when a pick ends, a pick's title and source in words, the pictures' rounded corners, the accent glow's strength |
 
 ### Effects
 
