@@ -79,6 +79,12 @@ and Light as the reference look.
 - Code layout is the table in [docs/CODE.md](docs/CODE.md); keep it current when adding modules.
 - A change's changelog lines go in a new `docs/changelog.d/<branch-name>.md`, never in
   `docs/CHANGELOG.md` ([docs/changelog.d/README.md](docs/changelog.d/README.md)).
+- **Every new feature, or new option in one, ships with its usage count and an app-log line
+  in the same change**: `usage.used()` when it's used, `usage.features_now()` when it's a
+  setting that isn't the default, a failure count where it can fail. Names go in
+  `soundboard/core/reports/usagenames.py` and are listed in `SECURITY.md`, with a test.
+  Fixed names only: never names, searches, typed text, paths or keys. Nothing to count in a
+  change? Say so in the PR.
 
 ## Commit times and merging
 

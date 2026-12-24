@@ -535,6 +535,11 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"overlay-do-{k}" for k in OVERLAY_BUTTONS),
             "overlay-has-presets", "overlay-has-views", "overlay-has-layout", "overlay-hold",
             "gamepad-hotkeys",
+            # ... its settings that aren't the default (features_now), and any of these or
+            # presets, views, a layout or hold to show: customised
+            "overlay-colours", "overlay-position", "overlay-monitor", "overlay-size",
+            "overlay-opacity", "overlay-hidden-parts", "overlay-keys", "overlay-stays-open",
+            "overlay-autohide", "overlay-customised",
             # Edit sound: a part cut out, put back, or deleted from the file (or that
             # failing); Lock / Unlock; History opened, a version put back; a splice named
             "edit-cut-out", "edit-cut-back", "edit-cut-deleted", "edit-cut-delete-failed",
