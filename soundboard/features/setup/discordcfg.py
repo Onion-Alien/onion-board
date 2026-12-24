@@ -264,6 +264,43 @@ def table_blocks(data: bytes) -> list[bytes | bytearray]:
     return out
 
 
+STORE_START = b'{"default":{'
+
+
+def _newest_store(blocks: list[bytes | bytearray]) -> dict | None:
+    """The store written last in a table's blocks. A table is sorted by key, and one key's
+    versions newest first (LevelDB's InternalKeyComparator): the other way round from a
+    log. So only a key's first entry counts, also when its older ones run on into the
+    next block, and a key whose first entry is a deletion has no store. The same store
+    under several keys (another site address): the one with the highest sequence number."""
+    found, newest, last = None, -1, None
+    step, since = 0, time.perf_counter()
+    for blk in blocks:
+        end = len(blk) - 4 - 4 * int.from_bytes(blk[-4:], "little")
+        i, key = 0, b""
+        while i < end:
+            step += 1
+            if not step % STEPS:
+                since = _breathe(since)
+            shared, i = _varint(blk, i)
+            nonshared, i = _varint(blk, i)
+            size, i = _varint(blk, i)
+            # (a key is stored as what differs from the one before)
+            key = key[:shared] + bytes(blk[i:i + nonshared])
+            at = i + nonshared
+            i = at + size
+            # a key ends in 8 bytes: its type (0: deleted), then its sequence number
+            user, mark = key[:-8], int.from_bytes(key[-8:], "little")
+            if user == last:
+                continue   # an older version
+            last = user
+            if mark & 0xFF and mark >> 8 > newest and blk.find(STORE_START, at, i) >= 0:
+                store = _latest_store(blk[at:i])
+                if store is not None:
+                    found, newest = store, mark >> 8
+    return found
+
+
 # the parsed store per table file: tables never change once written
 _TABLES: dict[tuple, dict | None] = {}
 
@@ -273,8 +310,7 @@ def _table_store(f: Path, data: bytes, st) -> dict | None:
     if key not in _TABLES:
         found = None
         try:
-            for blk in table_blocks(data):
-                found = _latest_store(blk) or found
+            found = _newest_store(table_blocks(data))
         except (ValueError, IndexError):
             log.debug("couldn't read %s", f, exc_info=True)
         _TABLES[key] = found
@@ -290,7 +326,7 @@ def _latest_store(data: bytes | bytearray) -> dict | None:
     dec = json.JSONDecoder()
     pos = len(data)
     while True:
-        j = data.rfind(b'{"default":{', 0, pos)
+        j = data.rfind(STORE_START, 0, pos)
         if j < 0:
             return None
         pos = j
