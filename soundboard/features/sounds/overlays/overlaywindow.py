@@ -133,10 +133,10 @@ class OverlayWindow(OverlayFace):
         elif e.button() == Qt.MouseButton.LeftButton:     # anywhere else grabs it, to move it
             self._press = e.globalPosition().toPoint()
 
-    def _screen(self, follow_game: bool):
+    def _screen(self):
         monitor = self.ov.look(self.view).monitor
         if monitor == MONITOR_GAME:
-            if follow_game and QGuiApplication.platformName() == "windows":
+            if QGuiApplication.platformName() == "windows":
                 name, rect = winkeys.foreground_monitor_info()
                 sc = pick_screen(QGuiApplication.screens(), name, rect)
                 if sc is not None:
@@ -150,8 +150,8 @@ class OverlayWindow(OverlayFace):
                 return sc
         return QGuiApplication.primaryScreen()   # also when that monitor is unplugged
 
-    def _place(self, follow_game: bool):
-        sc = self._screen(follow_game)
+    def _place(self, on):
+        sc = on or self._screen()
         if sc is None:
             self.resize(self.sizeHint())
             return
@@ -171,8 +171,9 @@ class OverlayWindow(OverlayFace):
         self.update()
 
     # ------------------------------------------------------------------ show / hide
-    def present(self, follow_game: bool = True):
-        self._place(follow_game)
+    def present(self, on=None):
+        """Show it, on the monitor `on` (None: the one its view opens on)."""
+        self._place(on)
         if not self.isVisible():
             self.setWindowOpacity(0.0)
             self.show()

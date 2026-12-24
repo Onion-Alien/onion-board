@@ -40,7 +40,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import (QRect, QTimer)
 from PySide6.QtGui import (QGuiApplication)
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QAbstractButton, QApplication
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _
@@ -128,6 +128,7 @@ class Overlay:
         self._preview_end.setSingleShot(True)
         self._preview_end.timeout.connect(self._end_preview)
         self._previewing = False
+        self._preview_on = None   # the monitor it shows on (None: the one the view opens on)
         self._preview_watch = _AnyInput(self._end_preview)
         self.listeners: list = []     # called (no args) after a drag or a preset switch
         self._tiles: tuple | None = None   # (key, tiles()) cached
@@ -267,8 +268,8 @@ class Overlay:
         for cb in list(self.listeners):
             cb()
         if self._window is not None:
-            if (self.grid(), self.scale(self.view)) != was and self._window.isVisible():
-                self._window.present()   # another shape: another size
+            if (self.grid(), self.scale(self.view)) != was:
+                self._again()   # another shape: another size
             self._window.refit()
 
     def cycle_preset(self, step: int):
@@ -590,18 +591,42 @@ class Overlay:
             self.view = ""
         if self.is_open:
             self.host.hkctl.register_hotkeys()
-        if self._window is not None and self._window.isVisible():
-            self._window.present()        # new size / position
+        self._again()        # new size / position
 
-    def preview(self, seconds: float = 3.0, view: str = ""):
+    def _again(self):
+        """Put it in place again, if it's up. Not one that is fading out: that brought it
+        back, with nothing left to close it."""
+        if self._window is not None and (self.is_open or self._previewing):
+            self._window.present(self._preview_on if self._previewing else None)
+
+    def preview_button(self, button: QAbstractButton, view=lambda: "", in_place: bool = False):
+        """`button` shows the preview, and closes it if it's up. It comes up on the monitor
+        `button` is on, not on the game's; `in_place`: on the one picked for the view."""
+        was_up = False
+
+        def pressed():   # (the press itself ends the preview, before the click arrives)
+            nonlocal was_up
+            was_up = self._previewing
+
+        def clicked():
+            if was_up:
+                self._end_preview()
+                return
+            picked = self.s.view(view()).monitor not in (MONITOR_GAME, MONITOR_CURSOR)
+            self.preview(6, view(), None if in_place and picked else fit.screen_of(button))
+        button.pressed.connect(pressed)
+        button.clicked.connect(clicked)
+
+    def preview(self, seconds: float = 3.0, view: str = "", on=None):
         """Show the overlay (without claiming any keys) so its look can be judged. Only
         to look at: clicks pass through it, and any click or key in the app ends it
         (Settings is modal, so a click on the overlay itself only made Windows ding).
-        Open the real overlay to try it or drag it."""
+        Open the real overlay to try it or drag it. `on`: the monitor to show it on."""
         if self.is_open:
             return
         self.view = view
-        self.window.present(follow_game=False)
+        self._preview_on = on
+        self.window.present(on)
         self._set_previewing(True)
         self._preview_end.start(int(seconds * 1000))
 

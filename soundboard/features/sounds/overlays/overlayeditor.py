@@ -326,7 +326,7 @@ class OverlayEditor(WindowRoot):
         self.real = QPushButton(_("Show on screen"))
         self.real.setToolTip(_("Shows the overlay for a few seconds, to see how it looks; any "
                                "click or key closes it"))
-        self.real.clicked.connect(lambda: self.ov.preview(6, self.view))
+        self.ov.preview_button(self.real, lambda: self.view, in_place=True)
         # the first view's are the builder's in Settings (a preset can have its own)
         self.looks = QPushButton(_("Appearance"))
         self.looks.setToolTip(_("Size, opacity and colours, in Settings → Overlay"))
