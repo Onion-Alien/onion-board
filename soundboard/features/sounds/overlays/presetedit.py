@@ -28,6 +28,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.sounds.boards import tags, thumbs
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.controls.choicetile import FoldPill
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.soundticks import ROW_H, SoundTicks
 from soundboard.ui.kit.dialogs import modalframe, modals
@@ -519,16 +520,16 @@ class PresetsCard(QWidget):
             no_wheel(box)
         self.grid_controls = with_label("", self.shape, self.cols, QLabel("×"), self.rows)
         t.addWidget(self.grid_controls)
-        self.appearance = QPushButton(_("Appearance"))
-        self.appearance.setCheckable(True)
-        icons.set_icon(self.appearance, "palette", size=16)
-        t.addWidget(self.appearance)
         self.preview = QPushButton(_("Preview"))
         icons.set_icon(self.preview, "eye", size=16)
         self.preview.setToolTip(_("Shows the overlay for a few seconds, to see how it looks; "
                                   "any click or key closes it"))
-        self.preview.clicked.connect(lambda: self.ov.preview(6))
+        self.ov.preview_button(self.preview)
         t.addWidget(self.preview)
+        # opens the part under this row, so it's last and folds: not a second filled button
+        self.appearance = FoldPill(_("Appearance"), "palette")
+        self.appearance.setFocusPolicy(Qt.FocusPolicy.TabFocus)   # (no ring from a click)
+        t.addWidget(self.appearance)
         v.addWidget(self.tools)
 
         for b in (self.edit, self.appearance, self.preview):

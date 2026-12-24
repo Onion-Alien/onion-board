@@ -293,6 +293,64 @@ def test_any_click_or_key_ends_the_preview(make, qapp):
     other.close()
 
 
+def test_changing_the_look_as_a_preview_ends_does_not_bring_it_back(make, qapp):
+    """A slider dragged while it faded out put it back up, with nothing left to end it."""
+    ov = make({"presets": [{"id": "a", "name": "A", "cols": 5, "rows": 1, "slots": []}]})
+    for change in (lambda: ov.apply({**ov.s.to_dict(), "scale": 140}),
+                   lambda: ov.set_preset("a")):
+        ov.preview(seconds=30)
+        process_events(qapp, lambda: ov.window.windowOpacity() == 1.0, timeout=2)
+        ov._end_preview()
+        change()
+        process_events(qapp, lambda: not ov.window.isVisible(), timeout=2)
+        assert not ov.window.isVisible()
+
+
+def test_the_preview_button_closes_the_preview_it_opened(make, qapp):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QPushButton
+    ov, button = make(), QPushButton("Preview")
+    ov.preview_button(button)
+    button.show()
+    for __ in range(2):
+        QTest.mouseClick(button, Qt.LeftButton)
+        assert ov._previewing and ov.window.isVisible()
+        QTest.mousePress(button, Qt.LeftButton)
+        qapp.processEvents()                             # the press ends it ...
+        QTest.mouseRelease(button, Qt.LeftButton)        # ... and the click leaves it shut
+        process_events(qapp, lambda: not ov.window.isVisible(), timeout=2)
+        assert not ov._previewing and not ov.window.isVisible()
+    button.close()
+
+
+@pytest.mark.parametrize("monitor", ["game", "primary"])
+def test_a_preview_shows_on_the_apps_monitor(make, monkeypatch, monitor):
+    """The app on the second monitor: it came up on the main one."""
+    from PySide6.QtCore import QRect
+    from PySide6.QtWidgets import QPushButton
+
+    from soundboard.ui.kit.layout import fit
+
+    class Second:
+        def geometry(self):
+            return QRect(5000, 0, 1920, 1080)
+        availableGeometry = geometry
+    ov, button, second = make({"monitor": monitor}), QPushButton("Preview"), Second()
+    monkeypatch.setattr(fit, "screen_of", lambda w: second)
+    ov.preview_button(button)
+    button.click()
+    assert second.geometry().contains(ov.window.geometry())
+    ov.apply({**ov.s.to_dict(), "scale": 140})           # and it stays there
+    assert second.geometry().contains(ov.window.geometry())
+    ov._end_preview()
+    # the editor's Show on screen: the monitor picked for it, if one was
+    placed = QPushButton("Show on screen")
+    ov.preview_button(placed, in_place=True)
+    placed.click()
+    assert second.geometry().contains(ov.window.geometry()) == (monitor == "game")
+
+
 # ---------------------------------------------------------------- wired into the app
 
 from test_mainwindow import window  # noqa: E402,F401  (the real MainWindow fixture)
@@ -952,8 +1010,8 @@ def test_big_preset_fits_a_short_logical_screen(make, monkeypatch):
     ov.s.presets[0].update(cols=10, rows=10, slots=[None] * 100, scale=300)
     room = QRect(0, 0, 960, 540)
     sc = SimpleNamespace(geometry=lambda: room, availableGeometry=lambda: room)
-    monkeypatch.setattr(ov.window, "_screen", lambda follow: sc)
-    ov.window._place(False)
+    monkeypatch.setattr(ov.window, "_screen", lambda: sc)
+    ov.window._place(None)
     assert room.contains(ov.window.geometry())
 
 

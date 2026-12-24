@@ -301,6 +301,10 @@ class FoldPill(QAbstractButton):
             tint.setAlpha(45)
             p.setBrush(tint)
             p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
+        if theme.current_name in theme.OUTLINED:   # (its fill is the card's colour there)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(QColor(t["border"]), 1))
+            p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
         if self.hasFocus():
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(QColor(t["accent"]), 1.5))
