@@ -617,3 +617,30 @@ def test_the_board_removes_old_copies_once_it_starts(window, monkeypatch):  # no
     monkeypatch.setattr(window.alertctl, "_on_discord", lambda res: None)
     window.alertctl._discord_tick()
     assert not old.exists() and (APP_DIR / "discord-backup" / "discord").is_dir()
+
+
+def test_quitting_reads_discords_tables_without_pauses(window, monkeypatch):  # noqa: F811
+    """A read pauses to keep the window smooth. On quit the window's gone and quitting
+    waits for the read, a table nobody has read before included."""
+    import itertools
+    from types import SimpleNamespace
+
+    from soundboard.sounds.library import APP_DIR
+    table = dc._folder("discord") / "000005.ldb"
+    table.parent.mkdir(parents=True)
+    table.write_bytes(b"not yet read")
+    monkeypatch.setattr(dt, "running_clients", set)
+    # any table: one packed block of 5,000 steps, on a clock that finds each look 2 ms late
+    monkeypatch.setattr(dc, "table_blocks",
+                        lambda _data: [dc.unsnappy(b"\x88\x27" + b"\x00a" * 5000)])
+    slept, ticks = [], itertools.count()
+    monkeypatch.setattr(dc, "time", SimpleNamespace(
+        perf_counter=lambda: next(ticks) * 0.002, sleep=slept.append))
+    dc.read()
+    assert slept   # with the window up it pauses
+    slept.clear()
+    dc._TABLES.clear()
+    (APP_DIR / "discord-backup" / "discord").mkdir(parents=True, exist_ok=True)
+    window.alertctl.discord_quit()
+    assert any(k[0] == str(table) for k in dc._TABLES)   # it was read, and
+    assert slept == []

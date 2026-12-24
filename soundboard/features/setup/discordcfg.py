@@ -31,6 +31,7 @@ import logging
 import os
 import re
 import time
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,6 +44,9 @@ MAX_JSON = 400_000   # the store is ~10 kB; per-user volumes can grow it
 LOG_BLOCK, LOG_HEADER = 32768, 7   # a LevelDB log's blocks and each fragment's header (_unframed)
 STEPS = 256          # how many steps of a decoding loop go by between looks at the clock (_breathe)
 WORK_S, PAUSE_MAX_S = 0.001, 0.01   # it pauses after this much work, for as long as that took
+# this thread's reads pause for the window; off for the one on quit: no window left to
+# keep smooth, and quitting waits for it (AlertControl.discord_quit)
+PAUSES: ContextVar[bool] = ContextVar("discord_read_pauses", default=True)
 
 # what's wrong, in the order it matters: the first ones wipe sounds out completely
 STUDIO = "studio"            # Studio profile, on the mic: Discord skips Onion Board
@@ -133,7 +137,7 @@ def _breathe(since: float) -> float:
     step: 3.5x slower while a 10 MB table was read, for seconds on a slow PC. Half the
     time is the window's this way, on a fast PC and a slow one. Returns the new start."""
     worked = time.perf_counter() - since
-    if worked < WORK_S:
+    if worked < WORK_S or not PAUSES.get():
         return since
     time.sleep(min(worked, PAUSE_MAX_S))
     return time.perf_counter()

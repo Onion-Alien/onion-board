@@ -309,6 +309,7 @@ class AlertControl(Controller):
         out: list = []
 
         def run():
+            discordcfg.PAUSES.set(False)   # (this thread only) the window's gone already
             out.append(discordtalk.restore(saved, backups, only=ours))
         t = threading.Thread(target=run, daemon=True, name="discord-restore")
         t.start()
