@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 ADDON = ROOT / "addons" / "ai-voices"
 
 
-def addon_copy(tmp_path, speakers=None) -> Path:
+def addon_copy(tmp_path, speakers=None, look=True) -> Path:
     """An installed-looking add-on folder; its model holds `speakers` (None: a model
-    file that can't be read)."""
+    file that can't be read), already read as a worker does (not with `look` False)."""
     folder = tmp_path / "ai-voices"
     folder.mkdir()
     for f in ("module.json", "voices.json"):
@@ -27,6 +27,8 @@ def addon_copy(tmp_path, speakers=None) -> Path:
         (folder / "model" / "voices.npz").write_bytes(b"x")
     else:
         np.savez(folder / "model" / "voices.npz", ids=np.array(sorted(speakers)))
+    if look:
+        avl.model_speakers(folder)
     return folder
 
 
