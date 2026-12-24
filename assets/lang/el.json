@@ -108,7 +108,6 @@
     "Προσθήκη {count} ήχων…"
   ],
   "Adding…": "Προσθήκη…",
-  "Adding… {pct:.0f}%": "Προσθήκη… {pct:.0f}%",
   "Advanced: {label}": "Για προχωρημένους: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Μετά την έναρξη, τα πατήματα αγνοούνται για τόσο, ώστε να μην μπορεί κανείς να το σπαμάρει",
   "All": "Όλα",
@@ -479,7 +478,6 @@
   "Live controls": "Ζωντανά χειριστήρια",
   "Live tabs": "Ενεργές καρτέλες",
   "Loading…": "Φόρτωση…",
-  "Loading… {pct:.0f}%": "Φόρτωση… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "Αναζήτηση <b>{host}</b>…",
   "Looks like a video call": "Μοιάζει με βιντεοκλήση",
   "Looks like random noise": "Μοιάζει με τυχαίο θόρυβο",
@@ -2538,7 +2536,6 @@
   "Cancel download": "Ακύρωση λήψης",
   "Couldn't download": "Η λήψη απέτυχε",
   "Parsing video…": "Ανάγνωση βίντεο…",
-  "Parsing…": "Ανάγνωση…",
   "Queue is full": "Η ουρά είναι γεμάτη",
   "Queued": "Σε αναμονή",
   "Queued: waiting for current download to finish…": "Σε αναμονή: περιμένει να τελειώσει η τρέχουσα λήψη…",

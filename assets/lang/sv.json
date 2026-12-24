@@ -108,7 +108,6 @@
     "Lägger till {count} ljud…"
   ],
   "Adding…": "Lägger till…",
-  "Adding… {pct:.0f}%": "Lägger till… {pct:.0f}%",
   "Advanced: {label}": "Avancerat: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Efter att det startat ignoreras tryck så här länge, så att ingen kan spamma det",
   "All": "Alla",
@@ -479,7 +478,6 @@
   "Live controls": "Livekontroller",
   "Live tabs": "Liveflikar",
   "Loading…": "Laddar…",
-  "Loading… {pct:.0f}%": "Laddar… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "Slår upp <b>{host}</b>…",
   "Looks like a video call": "Ser ut som ett videosamtal",
   "Looks like random noise": "Ser ut som slumpmässigt brus",
@@ -2525,7 +2523,6 @@
   "Cancel download": "Avbryt nedladdning",
   "Couldn't download": "Kunde inte ladda ner",
   "Parsing video…": "Läser videon…",
-  "Parsing…": "Läser…",
   "Queue is full": "Kön är full",
   "Queued": "I kö",
   "Queued: waiting for current download to finish…": "I kö: väntar på att nuvarande nedladdning blir klar…",

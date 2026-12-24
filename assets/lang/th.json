@@ -36,7 +36,6 @@
     "กำลังเพิ่ม {count} เสียง…"
   ],
   "Adding…": "กำลังเพิ่ม…",
-  "Adding… {pct:.0f}%": "กำลังเพิ่ม… {pct:.0f}%",
   "All": "ทั้งหมด",
   "All hotkeys": "ปุ่มลัดทั้งหมด",
   "Amp Scuff": "แอมป์เสียงสาก",
@@ -174,7 +173,6 @@
   "Live": "ออนแอร์",
   "Live controls": "ควบคุมสด",
   "Loading…": "กำลังโหลด…",
-  "Loading… {pct:.0f}%": "กำลังโหลด… {pct:.0f}%",
   "Lobby Buzz": "เสียงจี่ในล็อบบี้",
   "Loop until stopped": "วนจนกว่าจะหยุด",
   "Loose Jack": "แจ็กหลวม",
@@ -2501,7 +2499,6 @@
   "Cancel download": "ยกเลิกการดาวน์โหลด",
   "Couldn't download": "ดาวน์โหลดไม่สำเร็จ",
   "Parsing video…": "กำลังอ่านวิดีโอ…",
-  "Parsing…": "กำลังอ่าน…",
   "Queue is full": "คิวเต็มแล้ว",
   "Queued": "อยู่ในคิว",
   "Queued: waiting for current download to finish…": "อยู่ในคิว: รอให้การดาวน์โหลดปัจจุบันเสร็จ…",

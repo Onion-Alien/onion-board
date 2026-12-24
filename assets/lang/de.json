@@ -36,7 +36,6 @@
     "Füge {count} Sounds hinzu…"
   ],
   "Adding…": "Wird hinzugefügt…",
-  "Adding… {pct:.0f}%": "Wird hinzugefügt… {pct:.0f}%",
   "All": "Alle",
   "All hotkeys": "Alle Hotkeys",
   "Apps": "Apps",
@@ -169,7 +168,6 @@
   "Live": "Live",
   "Live controls": "Live-Regler",
   "Loading…": "Lädt…",
-  "Loading… {pct:.0f}%": "Lädt… {pct:.0f}%",
   "Loop until stopped": "Wiederholen bis zum Stoppen",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Tief = Bass (links) · hoch = Höhen (rechts). Nach oben ziehen zum Anheben, nach unten zum Absenken. Doppelklick auf die Kurve setzt sie zurück.",
   "Middle": "Mitte",
@@ -2526,7 +2524,6 @@
   "Cancel download": "Download abbrechen",
   "Couldn't download": "Download fehlgeschlagen",
   "Parsing video…": "Video wird analysiert…",
-  "Parsing…": "Wird analysiert…",
   "Queue is full": "Warteschlange ist voll",
   "Queued": "In Warteschlange",
   "Queued: waiting for current download to finish…": "In Warteschlange: wartet, bis der aktuelle Download fertig ist…",

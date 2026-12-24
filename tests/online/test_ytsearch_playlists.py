@@ -33,7 +33,7 @@ def test_the_switch_searches_youtube_playlists_and_back_to_videos(qapp, monkeypa
     panel.kind_toggle.buttons["playlists"].click()
     assert process_events(qapp, lambda: panel._rows and panel._rows[0].playlist)
     row = panel._rows[0]
-    assert row.btn_play.text() == "Open" and row.btn_add.text() == "Add all"
+    assert row.btn_play.accessibleName() == "Open" and row.btn_add.accessibleName() == "Add all"
     assert row.sub.full == "Playlist · Band"
     panel.kind_toggle.buttons["playlists"].click()   # the one shown: not searched again
     panel.kind_toggle.buttons["videos"].click()
@@ -105,13 +105,13 @@ def test_add_all_on_a_found_playlist_queues_its_videos_without_opening(qapp, mon
     panel.search("lofi")
     assert process_events(qapp, lambda: panel._rows)
     row = panel._rows[0]
-    assert row.btn_add.isVisibleTo(row) and row.btn_add.text() == "Add all"
+    assert row.btn_add.isVisibleTo(row) and row.btn_add.accessibleName() == "Add all"
     row.btn_add.click()
     row.btn_add.click()                              # a double click lists it once
     assert process_events(qapp, lambda: queued)
     assert [r.url for r in queued[0]] == [f"https://www.youtube.com/watch?v=vid0000000{i}"
                                           for i in range(3)]
-    assert len(queued) == 1 and row.btn_add.text() == "✓ 3 queued"
+    assert len(queued) == 1 and row._added and row.thumb.time == "✓ 3 queued"
     assert panel._rows[0] is row and not panel.link   # never opened
 
 
@@ -131,25 +131,6 @@ def test_add_all_on_a_playlist_that_fails_says_so(qapp, monkeypatch):
     row.btn_add.click()
     assert process_events(qapp, lambda: not panel._listing)
     assert queued == [] and not row._added
-
-
-def test_a_playlist_cards_buttons_stack_when_their_words_dont_fit(qapp):
-    """German's "Alle hinzufügen" beside "Öffnen" was cut off on a narrow card."""
-    from PySide6.QtWidgets import QBoxLayout
-    from soundboard.features.sounds.youtube.ytcard import ResultRow
-    row = ResultRow(ytdl.Result("PLx", "Mix", "Band", 0.0, source=ytdl.PLAYLIST, link=PL_URL))
-    row.btn_add.setText("Alle hinzufügen")
-    row.btn_play.setText("Öffnen")
-    row.setFixedWidth(210)   # as the card grid gives it
-    row.show()
-    qapp.processEvents()
-    assert row.buttons.direction() == QBoxLayout.Direction.TopToBottom
-    inside = row.width() - 16                        # (its 8 px margins)
-    for b in (row.btn_play, row.btn_add):            # each its own full row
-        assert b.width() >= inside - 2               # (CI's stand-in font is wider)
-    row.setFixedWidth(480)
-    qapp.processEvents()
-    assert row.buttons.direction() == QBoxLayout.Direction.LeftToRight
 
 
 def _lockup(kind, badge):

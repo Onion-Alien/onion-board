@@ -28,7 +28,6 @@
     "Добавляю {count} звуков…"
   ],
   "Adding…": "Добавляю…",
-  "Adding… {pct:.0f}%": "Добавляю… {pct:.0f}%",
   "All": "Все",
   "All hotkeys": "Все горячие клавиши",
   "Apps": "Программы",
@@ -161,7 +160,6 @@
   "Live": "В эфире",
   "Live controls": "Управление вживую",
   "Loading…": "Загрузка…",
-  "Loading… {pct:.0f}%": "Загрузка… {pct:.0f}%",
   "Loop until stopped": "Повторять до остановки",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Низкие = бас (слева) · высокие = верха (справа). Тяни вверх, чтобы усилить, вниз, чтобы убрать. Двойной клик по кривой сбрасывает.",
   "Middle": "По центру",
@@ -2594,7 +2592,6 @@
   "Cancel download": "Отменить скачивание",
   "Couldn't download": "Не удалось скачать",
   "Parsing video…": "Разбираю видео…",
-  "Parsing…": "Разбираю…",
   "Queue is full": "Очередь заполнена",
   "Queued": "В очереди",
   "Queued: waiting for current download to finish…": "В очереди: жду, пока закончится текущая загрузка…",

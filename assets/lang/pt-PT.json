@@ -108,7 +108,6 @@
     "A adicionar {count} sons…"
   ],
   "Adding…": "A adicionar…",
-  "Adding… {pct:.0f}%": "A adicionar… {pct:.0f}%",
   "Advanced: {label}": "Avançado: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Depois de começar, os toques são ignorados durante este tempo, para ninguém o poder repetir sem parar",
   "All": "Todos",
@@ -479,7 +478,6 @@
   "Live controls": "Controlos em direto",
   "Live tabs": "Separadores ativos",
   "Loading…": "A carregar…",
-  "Loading… {pct:.0f}%": "A carregar… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "A procurar <b>{host}</b>…",
   "Looks like a video call": "Parece uma videochamada",
   "Looks like random noise": "Parece ruído aleatório",
@@ -2525,7 +2523,6 @@
   "Cancel download": "Cancelar transferência",
   "Couldn't download": "Não foi possível transferir",
   "Parsing video…": "A analisar vídeo…",
-  "Parsing…": "A analisar…",
   "Queue is full": "A fila está cheia",
   "Queued": "Em fila",
   "Queued: waiting for current download to finish…": "Em fila: a aguardar a conclusão da transferência atual…",

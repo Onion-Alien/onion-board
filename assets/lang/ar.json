@@ -41,7 +41,6 @@
     "جارٍ إضافة {count} صوت…"
   ],
   "Adding…": "جارٍ الإضافة…",
-  "Adding… {pct:.0f}%": "جارٍ الإضافة… {pct:.0f}%",
   "All": "الكل",
   "All hotkeys": "كل الاختصارات",
   "Amp Scuff": "خشخشة المضخّم",
@@ -204,7 +203,6 @@
   "Live": "مباشر",
   "Live controls": "تحكّم مباشر",
   "Loading…": "جارٍ التحميل…",
-  "Loading… {pct:.0f}%": "جارٍ التحميل… {pct:.0f}%",
   "Lobby Buzz": "أزيز الردهة",
   "Loop until stopped": "تكرار حتى الإيقاف",
   "Loose Jack": "مقبس مرتخٍ",
@@ -2781,7 +2779,6 @@
   "Cancel download": "إلغاء التنزيل",
   "Couldn't download": "تعذّر التنزيل",
   "Parsing video…": "جارٍ قراءة الفيديو…",
-  "Parsing…": "جارٍ القراءة…",
   "Queue is full": "قائمة الانتظار ممتلئة",
   "Queued": "في الانتظار",
   "Queued: waiting for current download to finish…": "في الانتظار: حتى ينتهي التنزيل الحالي…",

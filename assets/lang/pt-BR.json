@@ -36,7 +36,6 @@
     "Adicionando {count} sons…"
   ],
   "Adding…": "Adicionando…",
-  "Adding… {pct:.0f}%": "Adicionando… {pct:.0f}%",
   "All": "Todos",
   "All hotkeys": "Todos os atalhos",
   "Apps": "Apps",
@@ -169,7 +168,6 @@
   "Live": "Ao vivo",
   "Live controls": "Controles ao vivo",
   "Loading…": "Carregando…",
-  "Loading… {pct:.0f}%": "Carregando… {pct:.0f}%",
   "Loop until stopped": "Repetir até parar",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Baixo = graves (esquerda) · alto = agudos (direita). Arraste para cima para aumentar, para baixo para cortar. Clique duas vezes na curva para redefinir.",
   "Middle": "Meio",
@@ -2525,7 +2523,6 @@
   "Cancel download": "Cancelar download",
   "Couldn't download": "Não deu para baixar",
   "Parsing video…": "Analisando vídeo…",
-  "Parsing…": "Analisando…",
   "Queue is full": "A fila está cheia",
   "Queued": "Na fila",
   "Queued: waiting for current download to finish…": "Na fila: aguardando o download atual terminar…",

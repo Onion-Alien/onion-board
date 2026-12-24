@@ -36,7 +36,6 @@
     "正在新增 {count} 個音效…"
   ],
   "Adding…": "新增中…",
-  "Adding… {pct:.0f}%": "新增中… {pct:.0f}%",
   "All": "全部",
   "All hotkeys": "所有快速鍵",
   "Amp Scuff": "沙啞音箱",
@@ -174,7 +173,6 @@
   "Live": "傳送中",
   "Live controls": "即時控制",
   "Loading…": "載入中…",
-  "Loading… {pct:.0f}%": "載入中… {pct:.0f}%",
   "Lobby Buzz": "大廳嗡鳴",
   "Loop until stopped": "重複播放直到停止",
   "Loose Jack": "鬆動的插頭",
@@ -2501,7 +2499,6 @@
   "Cancel download": "取消下載",
   "Couldn't download": "無法下載",
   "Parsing video…": "正在解析影片…",
-  "Parsing…": "正在解析…",
   "Queue is full": "佇列已滿",
   "Queued": "排隊中",
   "Queued: waiting for current download to finish…": "排隊中：正在等目前的下載完成…",

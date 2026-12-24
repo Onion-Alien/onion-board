@@ -110,7 +110,6 @@
     "Se adaugă {count} de sunete…"
   ],
   "Adding…": "Se adaugă…",
-  "Adding… {pct:.0f}%": "Se adaugă… {pct:.0f}%",
   "Advanced: {label}": "Avansat: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "După ce pornește, apăsările sunt ignorate atât timp, ca nimeni să nu-l poată spama",
   "All": "Toate",
@@ -488,7 +487,6 @@
   "Live controls": "Controale live",
   "Live tabs": "File live",
   "Loading…": "Se încarcă…",
-  "Loading… {pct:.0f}%": "Se încarcă… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "Se caută <b>{host}</b>…",
   "Looks like a video call": "Arată ca un apel video",
   "Looks like random noise": "Arată ca zgomot aleatoriu",
@@ -2594,7 +2592,6 @@
   "Cancel download": "Anulează descărcarea",
   "Couldn't download": "Nu s-a putut descărca",
   "Parsing video…": "Se citește videoclipul…",
-  "Parsing…": "Se citește…",
   "Queue is full": "Coada e plină",
   "Queued": "În coadă",
   "Queued: waiting for current download to finish…": "În coadă: așteaptă să se termine descărcarea curentă…",

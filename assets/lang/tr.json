@@ -36,7 +36,6 @@
     "{count} ses ekleniyor…"
   ],
   "Adding…": "Ekleniyor…",
-  "Adding… {pct:.0f}%": "Ekleniyor… %{pct:.0f}",
   "All": "Tümü",
   "All hotkeys": "Tüm kısayol tuşları",
   "Apps": "Uygulamalar",
@@ -169,7 +168,6 @@
   "Live": "Canlı",
   "Live controls": "Canlı kontroller",
   "Loading…": "Yükleniyor…",
-  "Loading… {pct:.0f}%": "Yükleniyor… %{pct:.0f}",
   "Loop until stopped": "Durdurulana kadar tekrarla",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Düşük = bas (sol) · yüksek = tiz (sağ). Güçlendirmek için yukarı, kısmak için aşağı sürükleyin. Sıfırlamak için eğriye çift tıklayın.",
   "Middle": "Orta",
@@ -2538,7 +2536,6 @@
   "Cancel download": "İndirmeyi iptal et",
   "Couldn't download": "İndirilemedi",
   "Parsing video…": "Video okunuyor…",
-  "Parsing…": "Okunuyor…",
   "Queue is full": "Sıra dolu",
   "Queued": "Sırada",
   "Queued: waiting for current download to finish…": "Sırada: şu anki indirmenin bitmesi bekleniyor…",

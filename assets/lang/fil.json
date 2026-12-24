@@ -109,7 +109,6 @@
     "Idinadagdag ang {count} sound…"
   ],
   "Adding…": "Idinadagdag…",
-  "Adding… {pct:.0f}%": "Idinadagdag… {pct:.0f}%",
   "Advanced: {label}": "Advanced: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Pagkasimula, binabalewala ang mga pindot nang ganitong tagal, para walang makapag-spam",
   "All": "Lahat",
@@ -490,7 +489,6 @@
   "Live controls": "Live controls",
   "Live tabs": "Mga live tab",
   "Loading…": "Nilo-load…",
-  "Loading… {pct:.0f}%": "Nilo-load… {pct:.0f}%",
   "Lobby Buzz": "Ugong sa Lobby",
   "Looking up <b>{host}</b>…": "Hinahanap ang <b>{host}</b>…",
   "Looks like a video call": "Mukhang video call",
@@ -2557,7 +2555,6 @@
   "Cancel download": "Kanselahin ang download",
   "Couldn't download": "Hindi ma-download",
   "Parsing video…": "Binabasa ang video…",
-  "Parsing…": "Binabasa…",
   "Queue is full": "Puno na ang queue",
   "Queued": "Nasa queue",
   "Queued: waiting for current download to finish…": "Nasa queue: hinihintay matapos ang kasalukuyang download…",

@@ -108,7 +108,6 @@
     "Agregando {count} sonidos…"
   ],
   "Adding…": "Agregando…",
-  "Adding… {pct:.0f}%": "Agregando… {pct:.0f}%",
   "Advanced: {label}": "Avanzado: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Después de empezar, se ignora cada vez que lo presionen durante este tiempo, para que nadie pueda spamearlo",
   "All": "Todo",
@@ -479,7 +478,6 @@
   "Live controls": "Controles en vivo",
   "Live tabs": "Pestañas activas",
   "Loading…": "Cargando…",
-  "Loading… {pct:.0f}%": "Cargando… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "Buscando <b>{host}</b>…",
   "Looks like a video call": "Parece una videollamada",
   "Looks like random noise": "Parece ruido al azar",
@@ -2525,7 +2523,6 @@
   "Cancel download": "Cancelar descarga",
   "Couldn't download": "No se pudo descargar",
   "Parsing video…": "Analizando video…",
-  "Parsing…": "Analizando…",
   "Queue is full": "La cola está llena",
   "Queued": "En cola",
   "Queued: waiting for current download to finish…": "En cola: esperando a que termine la descarga actual…",

@@ -36,7 +36,6 @@
     "Aggiunta di {count} suoni…"
   ],
   "Adding…": "Aggiunta…",
-  "Adding… {pct:.0f}%": "Aggiunta… {pct:.0f}%",
   "All": "Tutti",
   "All hotkeys": "Tutte le scorciatoie",
   "Apps": "App",
@@ -169,7 +168,6 @@
   "Live": "In onda",
   "Live controls": "Controlli dal vivo",
   "Loading…": "Caricamento…",
-  "Loading… {pct:.0f}%": "Caricamento… {pct:.0f}%",
   "Loop until stopped": "Ripeti finché non lo fermi",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Basso = bassi (sinistra) · alto = acuti (destra). Trascina su per aumentare, giù per ridurre. Doppio clic sulla curva per azzerare.",
   "Middle": "Centro",
@@ -2525,7 +2523,6 @@
   "Cancel download": "Annulla download",
   "Couldn't download": "Impossibile scaricare",
   "Parsing video…": "Analisi del video…",
-  "Parsing…": "Analisi…",
   "Queue is full": "La coda è piena",
   "Queued": "In coda",
   "Queued: waiting for current download to finish…": "In coda: aspetta che finisca il download in corso…",
