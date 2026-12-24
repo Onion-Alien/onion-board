@@ -437,7 +437,9 @@ class StatusControl(Controller):
         # no chat to connect yet: Set up your voice apps holds just the step-by-step guide
         mw.chat_hint.setVisible(mic_side)
         cablefix = state == "ok" and bool(vm) and bool(mw.micctl.cable_bad)
-        mw.btn_cablefix.setVisible(cablefix)
+        # (while it's fixing, every stream is closed for a moment: it doesn't blink away)
+        mw.btn_cablefix.setVisible(cablefix or (busy.is_busy(mw.btn_cablefix)
+                                                and mw.engine.main_stream is None))
         mw.btn_cablemic.setVisible(bool(cable_off) and not mic_busy)
         # "off" was picked on purpose: it's set up, as far as the rest of the app goes
         self.setup_state = "ok" if state == "off" else state

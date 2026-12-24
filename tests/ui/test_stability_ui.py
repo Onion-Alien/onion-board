@@ -51,6 +51,7 @@ def test_fit_screen_room_skips_a_deleted_widget_and_never_invalidates(qapp, monk
 def test_mic_route_with_a_restart_pending_shows_the_restart(wizard, devices):  # noqa: F811
     """The cable installed from the mic's page said Windows must restart: the step
     says so (it showed the other-device card, "Pick the device...", before)."""
+    from conftest import devices_done
     from test_setupwizard import _DoneProc
 
     from soundboard.features.setup.wizard import setupwizard
@@ -60,6 +61,7 @@ def test_mic_route_with_a_restart_pending_shows_the_restart(wizard, devices):  #
     w.cfg.route = "mic"
     wiz._cable_tries, wiz._proc = 1, _DoneProc(setupwizard.RESTART_NEEDED)
     wiz._tick()
+    devices_done(w)
     assert "restart" in wiz.cable_status.text()
     assert not wiz.btn_restart.isHidden()
 

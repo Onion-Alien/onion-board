@@ -108,7 +108,8 @@ class DeviceControl(Controller):
     def refresh_devices(self) -> str:
         """Re-scan the sound devices and reopen the streams. Returns a short result
         for the button that asked ("✓ Found 7 devices", "No cable yet", …).
-        Runs on the UI thread: the app's own recoveries use _refresh_off_ui."""
+        The caller waits for the driver, so nothing on the UI thread uses it (a stuck one
+        froze the window): that's _refresh_off_ui, once _when_devices_free."""
         mw = self.mw
         rescanned = self._close_and_rescan()
         mw._vb_setup = None     # installed or removed since: look again
@@ -125,9 +126,10 @@ class DeviceControl(Controller):
             self.mw.engine.close_streams()
             return eng.rescan()
 
-    def _off_ui(self, work, then):
+    def _off_ui(self, work, then, failed=None):
         """work() on the engine's device thread, then then(its result) back on the UI
-        thread. The caller holds the device thread's claim (engine.devices.claim())."""
+        thread. The caller holds the device thread's claim (engine.devices.claim());
+        if then() raises it's released, and failed() runs (a button to take back)."""
         mw = self.mw
         def done(result):
             def step():
@@ -135,6 +137,8 @@ class DeviceControl(Controller):
                     then(result)
                 except Exception:
                     mw.engine.devices.release()   # the next recovery can still run
+                    if failed is not None:
+                        failed()
                     raise
             try:
                 mw.device_step.emit(step)
@@ -142,12 +146,13 @@ class DeviceControl(Controller):
                 mw.engine.devices.release()
         mw.engine.devices.run(work, done)
 
-    def _refresh_off_ui(self, then=None, quiet: bool = False):
+    def _refresh_off_ui(self, then=None, quiet: bool = False, failed=None):
         """refresh_devices without the slow part on the UI thread: closing every
         stream, the re-scan, opening them again and the cable's format (asked of
         Windows) run on the device thread. The caller holds its claim; it's released
         when this is done, then then() runs. quiet: a re-scan nobody asked for (a
-        headset plugged in or pulled out) doesn't say the cable is still missing."""
+        headset plugged in or pulled out) doesn't say the cable is still missing.
+        failed: as in _off_ui."""
         mw = self.mw
         e = mw.engine
 
@@ -156,7 +161,8 @@ class DeviceControl(Controller):
                 rescanned = False
             self._pick_devices()
             plan = self._device_plan()
-            self._off_ui(lambda: self._open_devices(plan), lambda ends: opened(ends, rescanned))
+            self._off_ui(lambda: self._open_devices(plan),
+                         lambda ends: opened(ends, rescanned), failed)
 
         def opened(ends, rescanned):
             self._devices_opened(ends or [])
@@ -165,7 +171,7 @@ class DeviceControl(Controller):
             if then is not None:
                 then(msg)
 
-        self._off_ui(self._close_and_rescan, scanned)
+        self._off_ui(self._close_and_rescan, scanned, failed)
 
     def _when_devices_free(self, start):
         """start() on the UI thread once it holds the device thread's claim: a

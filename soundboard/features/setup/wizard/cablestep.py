@@ -9,6 +9,7 @@ import subprocess
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton,
                                QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
+from shiboken6 import isValid as qt_valid
 
 from engine.mic import cableremove, directmic, michelper
 from engine.playback import engine as eng
@@ -202,10 +203,7 @@ class CableStep(WizardStep):
         buttons.addWidget(self.cable_or)
         buttons.addWidget(self.btn_cable)
         self.btn_recheck = QPushButton(_("⟳  Check again"))
-        self.btn_recheck.clicked.connect(lambda: busy.run_busy(
-            self.btn_recheck, _("Checking…"), self.recheck_cable,
-            lambda _r: None if self.route_ok() else _("Still not found: checked just now"),
-            ms=3500))
+        self.btn_recheck.clicked.connect(self._check_again)
         buttons.addWidget(self.btn_recheck)
         self.btn_restart = QPushButton(_("⟲  Restart my PC now"))
         self.btn_restart.setObjectName("primary")
@@ -406,12 +404,38 @@ class CableStep(WizardStep):
                                 else _("Where do your sounds go?"))
         self.send_words.setVisible(driver)
 
+    def _check_again(self):
+        if busy.is_busy(self.btn_recheck):
+            return
+        release = busy.hold(self.btn_recheck, _("Checking…"))
+
+        def looked():
+            self.recheck_cable(rescan=False)
+            release(None if self.route_ok() else _("Still not found: checked just now"), 3500)
+        self._rescan(looked, lambda: release(_("Didn't work, try again")))
+
+    def _rescan(self, then, failed=None):
+        """Re-scan the devices on the device thread (a slow driver never holds the
+        window), then then(), or failed() if it raised. Neither once the guide's closed."""
+        win = self.win
+
+        def ours(fn):
+            if fn is not None and qt_valid(self) and self.timer.isActive():
+                fn()   # (closing the guide stops its timer)
+
+        def scanned(_msg):
+            win._vb_setup = None   # installed or removed since: look again
+            ours(then)
+        win.devctl._when_devices_free(
+            lambda: win.devctl._refresh_off_ui(scanned, failed=lambda: ours(failed)))
+
     def recheck_cable(self, rescan: bool = True):
+        if rescan:   # picks up a driver installed while we're open
+            self._rescan(lambda: self.recheck_cable(rescan=False))
+            return
         if not self.setup_show.on:
             self._held_h = 0
             self._set_room(0)
-        if rescan:
-            self.win.devctl.refresh_devices()   # picks up a driver installed while we're open
         self.btn_restart.hide()
         busy = self._proc is not None
         self.cable_bar.setVisible(busy)

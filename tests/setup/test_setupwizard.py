@@ -9,6 +9,7 @@ from PySide6.QtCore import QEvent, QObject, QRect
 from PySide6.QtGui import QScreen
 from PySide6.QtWidgets import QApplication, QDialog, QLabel
 
+from conftest import devices_done
 from soundboard import i18n
 from engine.playback import engine
 from soundboard.sounds import library
@@ -101,7 +102,6 @@ def test_picks_reach_config_and_engine(wizard, devices):
     # virtual cables are never offered as the mic or the headphones
     mics = [b.property("device") for b in wiz.mic_group.buttons()]
     assert mics == ["Headset Mic (USB)", "Desk Mic"]
-    from conftest import devices_done
     wiz.mic_group.buttons()[1].click()
     assert w.cfg.mic_device == "Desk Mic"
     devices_done(w)   # opened on the device thread
@@ -227,6 +227,7 @@ def test_installer_needing_a_restart_offers_restart_not_reinstall(wizard, device
     wiz.go(1)
     wiz._cable_tries, wiz._proc = 1, _DoneProc(setupwizard.RESTART_NEEDED)
     wiz._tick()
+    devices_done(w)
     assert "restart" in wiz.cable_status.text()
     assert not wiz.btn_restart.isHidden() and wiz.btn_cable.isHidden()
 
@@ -237,6 +238,7 @@ def test_failed_install_offers_to_try_again(wizard, devices):
     wiz.go(1)
     wiz._cable_tries, wiz._proc = 1, _DoneProc(1)
     wiz._tick()
+    devices_done(w)
     assert "didn't work" in wiz.cable_status.text()
     assert not wiz.btn_cable.isHidden() and wiz.btn_restart.isHidden()
 
@@ -253,6 +255,7 @@ def test_restart_marker_counts_only_until_the_pc_restarts(wizard, devices, app_d
     assert cablestep.cable_restart_pending()       # written this boot
     wiz.go(1)
     wiz.recheck_cable()
+    devices_done(w)
     # restart, or have the installer try waking it once more (never a reinstall)
     assert not wiz.btn_restart.isHidden() and "without restarting" in wiz.btn_cable.text()
 
@@ -260,6 +263,7 @@ def test_restart_marker_counts_only_until_the_pc_restarts(wizard, devices, app_d
     os.utime(marker, (past, past))
     assert not cablestep.cable_restart_pending()
     wiz.recheck_cable()
+    devices_done(w)
     assert wiz.btn_restart.isHidden() and not wiz.btn_cable.isHidden()
 
 
@@ -308,6 +312,8 @@ def test_install_shows_bun_building_and_each_step(wizard, devices, app_dir, monk
     devices["cable"] = True
     proc.rc = 0
     wiz._tick()
+    assert wiz.bun_cable.building   # still at it while the devices are looked through
+    devices_done(w)
     assert not wiz.bun_cable.building and wiz.bun_cable.prop == "star"
     assert wiz.cable_bar.isHidden() and "Installed" in wiz.cable_status.text()
 
@@ -321,6 +327,7 @@ def test_install_that_still_needs_a_restart_stops_bun(wizard, devices, monkeypat
     wiz.install_cable()
     proc.rc = setupwizard.RESTART_NEEDED
     wiz._tick()
+    devices_done(w)
     assert not wiz.bun_cable.building and wiz.bun_cable.prop == "plug"
     assert "open by itself" in wiz.cable_status.text()
     # the installer already tried waking it, so only the restart is offered
@@ -333,9 +340,11 @@ def test_restart_needed_reopens_the_guide_after_it_then_clears(wizard, devices, 
     wiz.go(1)
     wiz._cable_tries, wiz._proc = 1, _DoneProc(setupwizard.RESTART_NEEDED)
     wiz._tick()
+    devices_done(w)
     assert resume[-1] is True          # come back by itself after the restart
     devices["cable"] = True
     wiz.recheck_cable()
+    devices_done(w)
     assert resume[-1] is False         # works now: nothing to come back for
 
 
@@ -446,6 +455,7 @@ def test_mid_install_the_guide_stays_put_and_a_reopened_one_picks_it_up(
         assert len(starts) == 1                    # never a second install
         proc.rc = 0
         again._tick()
+        devices_done(w)
         assert not busy.is_busy(again.btn_next) and cablestep._installer is None
     finally:
         again.done(0)
@@ -515,7 +525,6 @@ def test_cancelling_the_guide_keeps_an_unplugged_device(qapp, app_dir, devices):
         saved = saved_config(w)
         assert (saved.mic_device, saved.mon_device) == ("Unplugged Mic",
                                                         "Unplugged Headphones")
-        from conftest import devices_done
         devices_done(w)   # reopened on the device thread
         assert devices["picked"]["set_mic_device"] == "Unplugged Mic"   # engine too
     finally:
@@ -1392,7 +1401,6 @@ def test_picks_open_the_device_off_the_ui_thread(wizard, devices, monkeypatch, q
     import threading
     import time
 
-    from conftest import devices_done
     w, wiz = wizard
     devices_done(w)
 
@@ -1449,7 +1457,6 @@ def test_the_cable_page_and_closing_never_wait_on_the_ui_thread(wizard, devices,
     are back, and the settings were written on another thread."""
     import threading
 
-    from conftest import devices_done
     w, wiz = wizard
     devices_done(w)
 

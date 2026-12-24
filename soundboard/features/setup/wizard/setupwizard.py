@@ -114,6 +114,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         self._proc: subprocess.Popen | None = \
             cablestep._installer if cablestep._installer is not None \
             and cablestep._installer.poll() is None else None
+        self._landing = False   # it ended: the devices are being re-scanned for the cable
         self._cable_tries = 0
         self._needs_restart = False   # the installer said Windows must restart first
         self._cable_step = ""         # the installer's current step (CABLE_STEPS)
@@ -683,11 +684,15 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
                 if self._route_was_ok is not None:
                     self.recheck_cable(rescan=False)
                 self._route_was_ok = ok
-        if self._proc is not None:
+        if self._proc is not None and not self._landing:
             self._read_cable_step()
             if (rc := self._proc.poll()) is not None:
                 if cablestep._installer is self._proc:
                     cablestep._installer = None
-                self._proc = None
-                self._needs_restart = rc == RESTART_NEEDED
-                self.recheck_cable()
+                self._landing = True   # still "setting it up" until the re-scan is done
+
+                def landed():
+                    self._landing, self._proc = False, None
+                    self._needs_restart = rc == RESTART_NEEDED
+                    self.recheck_cable(rescan=False)
+                self._rescan(landed, landed)
