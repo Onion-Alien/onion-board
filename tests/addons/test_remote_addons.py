@@ -169,6 +169,37 @@ def test_only_local_peers_and_its_own_address(loaded):
     assert loop.peer_ok(internet) and not loop.locked("x")   # Stream Deck side unchanged
 
 
+def test_away_only_on_tailscales_own_adapter(monkeypatch):
+    from soundboard.online.network import tailscale
+    shared = str(ipaddress.IPv4Address(0x64400005))
+    home = str(ipaddress.IPv4Address(0xC0A80105))
+    monkeypatch.setattr(tailscale, "_adapters", lambda: [("Ethernet", [shared])])
+    assert tailscale.address() == ""   # an internet provider's, not Tailscale's
+    monkeypatch.setattr(tailscale, "_adapters",
+                        lambda: [("Ethernet", [home]), ("Tailscale", [shared])])
+    assert tailscale.address() == shared
+    srv = remote.RemoteControl(lambda a, p: (200, {}), away=True)
+    assert srv.lan and srv.peer_ok(shared) and srv.peer_ok("fd7a:115c:a1e0::1")
+    for other in (home, "fd00::1", str(ipaddress.IPv4Address(2 ** 31 + 5))):
+        assert not srv.peer_ok(other), other
+    assert not srv.start(0, "k", "127.0.0.1") and srv.error == remote.no_tailscale()
+
+
+def test_away_serves_with_the_key_and_stops_with_tailscale(qapp, loaded, monkeypatch):
+    from soundboard.online.network import tailscale
+    monkeypatch.setattr(tailscale, "address", lambda: "127.0.0.1")
+    srv = remote.RemoteControl(lambda a, p: (200, {"ok": a}), away=True, page=("hi", {}))
+    closed = []
+    srv.closed.connect(closed.append)
+    assert srv.start(0, "add-on-key", "127.0.0.1")
+    assert api(qapp, srv, "/api/status", "wrong")[0] == 401
+    assert api(qapp, srv, "/api/status", "add-on-key")[0] == 200
+    monkeypatch.setattr(tailscale, "address", lambda: "")
+    srv._check_network()
+    assert process_events(qapp, lambda: not srv.running, timeout=3)
+    assert closed == [remote.no_tailscale()]
+
+
 def test_a_broken_remote_add_on_never_stops_the_app(qapp, window, tmp_path,  # noqa: F811
                                                     monkeypatch):
     info = _module(tmp_path, "broken", "broken_remote_addon",

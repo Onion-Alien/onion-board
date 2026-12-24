@@ -21,6 +21,10 @@ What the host gives it:
                       added. Newer than REMOTE_API 1's first hosts: check for it
   signed_requests     True: its server takes X-Sig, a signature made with the key,
                       so a phone page needn't send the key itself (soundboard.control.api.remote)
+  away_address()      this PC's address on the user's own Tailscale network, "" while
+                      it isn't connected; server(..., away=True) listens there and
+                      answers only that network. Newer than REMOTE_API 1's first hosts
+  colour(token)       a colour of the theme in use, for the add-on's own drawing
   card(), button_row(), flash(), icon(), no_wheel()
                       Settings' own look, so the add-on's card matches the rest
 """
@@ -68,14 +72,20 @@ class RemoteHost:
     def dispatch(self, action: str, params: dict):
         return remote.dispatch(self.win, action, params)
 
-    def server(self, actions, page=None, name: str = "remote add-on") -> remote.RemoteControl:
+    def server(self, actions, page=None, name: str = "remote add-on",
+               away: bool = False) -> remote.RemoteControl:
         unknown = set(actions) - set(remote.ACTIONS)
         if unknown:
             raise ValueError(f"no such actions: {', '.join(sorted(unknown))}")
         srv = remote.RemoteControl(self.dispatch, self.win, actions=actions, page=page,
-                                   lan=True, name=name)
+                                   lan=True, away=away, name=name)
         srv.closed.connect(lambda why: self.warn(f"{name} is off: {why}."))
         return srv
+
+    @staticmethod
+    def away_address() -> str:
+        from soundboard.online.network import tailscale
+        return tailscale.address()
 
     @staticmethod
     def new_token() -> str:
@@ -94,6 +104,11 @@ class RemoteHost:
     def card(title: str, hint: str = ""):
         from soundboard.features.settings.settings import SettingsDialog
         return SettingsDialog._card(title, hint)
+
+    @staticmethod
+    def colour(token: str) -> str:
+        from soundboard.ui.kit.appearance import theme
+        return theme.T.get(token, "")
 
     @staticmethod
     def button_row():
