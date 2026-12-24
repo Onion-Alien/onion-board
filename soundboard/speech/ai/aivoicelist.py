@@ -364,21 +364,54 @@ def new_id() -> str:
 
 # ---------------------------------------------------------------- the add-on's list
 
+# each model looked into: its folder -> (its file's time and size, the speakers in it)
+_looked: dict[Path, tuple[tuple[int, int], set[int]]] = {}
+
+
+def _model_stamp(folder: Path) -> tuple[int, int] | None:
+    """The model file's time and size (another one after an update), None without one."""
+    try:
+        st = (folder / "model" / "voices.npz").stat()
+    except OSError:
+        return None
+    return st.st_mtime_ns, st.st_size
+
+
 def model_speakers(folder: Path) -> set[int] | None:
-    """The speakers the installed model has (its voices.npz), None if unreadable."""
+    """The speakers the installed model has (its voices.npz), None if unreadable. Reads
+    the file, so never on the UI thread: on a slow disk that froze the window for
+    seconds. They're remembered for known_speakers until the file changes."""
+    stamp = _model_stamp(folder)
+    if stamp is None:
+        return None
     try:
         import numpy as np
         with np.load(folder / "model" / "voices.npz") as tab:
-            return {int(s) for s in tab["ids"]}
-    except Exception:  # noqa: BLE001 - missing, damaged, or not a model at all
+            speakers = {int(s) for s in tab["ids"]}
+    except Exception:  # noqa: BLE001 - damaged, or not a model at all
         return None
+    _looked[folder] = stamp, speakers
+    return speakers
+
+
+def known_speakers(folder: Path) -> set[int] | None:
+    """The installed model's speakers if model_speakers has read them, else None."""
+    looked = _looked.get(folder)
+    return looked[1] if looked is not None and looked[0] == _model_stamp(folder) else None
+
+
+def not_looked(folder: Path) -> bool:
+    """There's a model here that model_speakers hasn't read (or couldn't)."""
+    return _model_stamp(folder) is not None and known_speakers(folder) is None
 
 
 def sync(folder: Path, mine: list[dict], write: bool = True) -> list[dict]:
     """Write the built-in voices and `mine` into the add-on's voices.json (its own
     voices that aren't either are kept, after them), leaving out any voice whose
-    speakers the installed model doesn't have. Returns the list now there; the
-    file as it was (or []) if it can't be read or written. With `write` False (a
+    speakers the installed model doesn't have. (It never opens the model itself, so the
+    UI thread may call it: until model_speakers has read that on a worker, the speakers
+    the listed voices use are the ones known to be there.) Returns the list now there;
+    the file as it was (or []) if it can't be read or written. With `write` False (a
     copy shipped with the app, which is never written to) the file's voices and
     `mine` after them: its helper reads yours from your file (helper_env)."""
     path = folder / "voices.json"
@@ -390,8 +423,8 @@ def sync(folder: Path, mine: list[dict], write: bool = True) -> list[dict]:
         return []
     have = [v for v in data["voices"] if isinstance(v, dict) and isinstance(v.get("id"), str)
             and v.get("name")]
-    speakers = model_speakers(folder)
-    if speakers is None:     # can't look inside the model: only speakers it's known to have
+    speakers = known_speakers(folder)
+    if speakers is None:     # not looked inside the model: only speakers it's known to have
         speakers = {int(s) for v in have for s, _w in v.get("mix", [])
                     if isinstance(s, (int, float))}
 

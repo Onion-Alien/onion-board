@@ -37,7 +37,7 @@ from soundboard.addons import modules as mods
 from soundboard.i18n import _
 from soundboard.speech.ai import aivoice
 from soundboard.speech.ai import aivoicelist as avl
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.voice.ai.aivoicebrowser import Previewer, hear_button
 from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
@@ -139,6 +139,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
     _install_note = Signal(str)     # our own words for the card, shown as they are
     _install_done = Signal(bool, str)
     _sampled = Signal(object, object, str)   # a Hear it sample is made (Previewer)
+    _looked = Signal(object)        # a worker looked inside this add-on's model
 
     def __init__(self, controller: aivoice.AiVoiceController, settings: dict | None,
                  module_list: list[mods.ModuleInfo], engine=None, steps: bool = False):
@@ -176,6 +177,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.previewer = Previewer(
             self, lambda: self.module if self.module is not None and self.module.installed
             else None, self._play_sample if engine is not None else None)
+        self._looked.connect(self._model_looked)
         self._sampled.connect(lambda b, d, e: self.previewer.done(b, d, e, self._say))
 
         v = QVBoxLayout(self)
@@ -524,7 +526,9 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
 
     # ------------------------------------------------------------ modules
     def set_modules(self, module_list: list[mods.ModuleInfo], voices: list[dict] | None = None):
-        """`voices`: the add-on's read_voices(), when a worker already read them."""
+        """`voices`: the add-on's read_voices(), when a worker already read them. Else
+        they're listed now, and again if a look inside the model (on a worker: its file
+        can take seconds on a slow disk) says it has other speakers than they use."""
         self.module = next((m for m in module_list
                             if m.id == aivoice.MODULE_ID and not m.error), None)
         self.sec_import.set_modules(module_list)
@@ -536,6 +540,23 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.lbl_credits.setText(self.module.credits if self.module else "")
         self._refresh()
         self.computer.addon_changed()
+        m = self.module
+        if voices is None and m is not None and avl.not_looked(m.path):
+            def look():
+                avl.model_speakers(m.path)
+                return m
+            worker.start(look, self._looked, "ai-voices-model", error=worker.SKIP, owner=self)
+
+    def _model_looked(self, module: mods.ModuleInfo):
+        """The model's speakers are known now: the voices again, if that changes them."""
+        if module is not self.module:   # removed or updated meanwhile
+            return
+        voices = read_voices(module, self.store.voices)
+        if voices != self.voices:
+            self.voices = voices
+            self._fill_tiles()
+            self.voices_changed.emit()
+            self._refresh()
 
     def ready(self) -> bool:
         """Installed, its model downloaded and its voices there: it works offline."""
