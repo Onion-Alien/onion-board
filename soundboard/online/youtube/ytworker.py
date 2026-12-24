@@ -23,6 +23,8 @@ import threading
 import time
 from multiprocessing.connection import Client, Listener
 
+from soundboard.core.runtime import quitclock
+
 log = logging.getLogger(__name__)
 
 ARG = "--ytdl-worker"
@@ -216,7 +218,7 @@ class _Helper:
 
 def _wait(proc):
     try:
-        proc.wait(5)
+        proc.wait(quitclock.left(5))
     except subprocess.TimeoutExpired:
         log.info("the download helper (%s) is slow to quit", proc.pid)
 

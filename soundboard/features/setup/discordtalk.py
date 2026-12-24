@@ -48,7 +48,7 @@ log = logging.getLogger(__name__)
 
 ARG = "--discord-restore"
 NOW = "--now"        # the uninstaller: put back what it can and end (cli)
-QUIET = "--quiet"    # the installer, starting it again: no notification
+QUIET = "--quiet"    # no notification: the installer starting it again, a slow quit
 STILL_OPEN = 2       # NOW's exit code: a Discord is still open, not put back
 NOTIFY = "--notify"  # the short-lived copy of the helper that shows the notification
 KEY = b"_https://discord.com\x00\x01MediaEngineStore"   # Chromium: "_" origin \0 \1 name
@@ -62,6 +62,7 @@ BACKUP_DAYS = 14     # ...and for this long at most
 OLD_COPY = re.compile(r"\d{8}-\d{6}")
 HELPER_MAX_S = 12 * 3600
 HELPER_POLL_S = 3.0
+HELPER_QUIT_S = 60.0   # the longest the helper waits for the app that started it to end
 CLOSE_WAIT_S = 10.0   # set_up's Discord closing: how long it may take to go
 EXES = dict(zip((c for c, _n in discordcfg.CLIENTS),
                 ("discord.exe", "discordptb.exe", "discordcanary.exe",
@@ -666,12 +667,13 @@ def job_path(app_dir: Path) -> Path:
     return app_dir / "discord-restore.json"
 
 
-def start_helper(app_dir: Path, saved: dict, pending: list[str]) -> bool:
-    """Hand the clients still running to the helper (a process of its own, no window)."""
+def start_helper(app_dir: Path, saved: dict, pending: list[str], quiet: bool = False) -> bool:
+    """Hand the clients still to do to the helper (a process of its own, no window).
+    `quiet`: without its notification, which says that Discord is open."""
     try:
-        job_path(app_dir).write_text(json.dumps({"saved": saved, "pending": pending}),
-                                     "utf-8")
-        _spawn(_helper_cmd(ARG))
+        job_path(app_dir).write_text(json.dumps(
+            {"saved": saved, "pending": pending, "app": os.getpid()}), "utf-8")
+        _spawn(_helper_cmd(ARG, *([QUIET] if quiet else [])))
         return True
     except OSError:
         log.warning("couldn't start the Discord helper", exc_info=True)
@@ -738,7 +740,22 @@ def cli(rest: list[str]) -> int:
         return STILL_OPEN if left else 0
     if QUIET not in rest:   # QUIET: told once already (the installer started it again)
         _start_notifier(app)
+    _until_ended(job.get("app"))
     return _wait(app, saved, pending)
+
+
+def _until_ended(pid) -> None:
+    """Wait for the Onion Board that started this helper to finish quitting: still there,
+    it looked like one that was opened again, and the helper gave up at once."""
+    if sys.platform != "win32" or not isinstance(pid, int):
+        return
+    import ctypes
+    k32 = ctypes.WinDLL("kernel32")
+    k32.OpenProcess.restype = ctypes.c_void_p
+    h = k32.OpenProcess(0x00100000, False, pid)   # SYNCHRONIZE
+    if h:
+        k32.WaitForSingleObject(ctypes.c_void_p(h), int(HELPER_QUIT_S * 1000))
+        k32.CloseHandle(ctypes.c_void_p(h))
 
 
 def _start_notifier(app_dir: Path) -> None:

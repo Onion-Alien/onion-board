@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton,
 
 from engine.capture import appaudio
 from soundboard.ui.kit.appearance import theme
+from soundboard.core.runtime import quitclock
 from soundboard.core.userdata import trash
 from soundboard.core.reports import usage
 from soundboard.sounds import library
@@ -490,7 +491,7 @@ class AppsTab(QWidget):
             self.capctl._stop_capture(row, save=False)
             if row.editor is not None:
                 row.editor.shutdown()
-        end = time.monotonic() + 3.0   # all of them together, not 3 s each
+        end = time.monotonic() + quitclock.left(3.0)   # all of them together, not 3 s each
         for cap in self.capctl._stopping:
             cap.join(max(0.0, end - time.monotonic()))
         self.capctl._stopping = []

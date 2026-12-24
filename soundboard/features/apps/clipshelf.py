@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QLabel
                                QPushButton, QStyle, QToolTip, QTreeWidget, QTreeWidgetItem,
                                QVBoxLayout, QWidget)
 
+from soundboard.core.runtime import quitclock
 from soundboard.sounds.clips.clipshelf import Clip, Shelf, VoiceClip
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, worker
@@ -54,6 +55,7 @@ VOICE_W = 760            # the Voice tab's Recordings: at most this wide
 ROWS_SHOWN = 5           # the list's height, in rows, before it scrolls
 PREVIEW = "clipshelf:preview"   # ":preview": headphones only
 SEND = "clipshelf-send"
+SAVE_LEAST_S = 0.3       # quitting: the list's last save gets this even at the quit's limit
 
 
 class ClipShelf(ClipShelfActions, QWidget):
@@ -563,20 +565,20 @@ class ClipShelf(ClipShelfActions, QWidget):
         self._tick.stop()
         self.undo_bar.finish()
         if self._worker is not None:
-            self._worker.join(5)
+            self._worker.join(quitclock.left(5))
         if self._peaks_worker is not None:
-            self._peaks_worker.join(5)
+            self._peaks_worker.join(quitclock.left(5))
         for job in self._purge_workers:
-            job.join(5)
+            job.join(quitclock.left(5))
         if self.voice:   # (no expiry: last-use times don't matter; new waveforms do)
             self.stop()
             self.engine.forget(self._send_sid)
             if self.shelf._dirty:
                 self._worker = worker.run(self.shelf.save, name="recordings-flush")
-                self._worker.join(5)
+                self._worker.join(quitclock.left(5, least=SAVE_LEAST_S))
             return
         # Persist the final activity timestamp off the UI thread as well.
         self._worker = worker.run(lambda: self.shelf.maintain(True), name="saved-clips-flush")
-        self._worker.join(5)
+        self._worker.join(quitclock.left(5, least=SAVE_LEAST_S))
         self.stop()
         self.engine.forget(self._send_sid)

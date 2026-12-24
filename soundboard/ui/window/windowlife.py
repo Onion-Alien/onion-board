@@ -14,6 +14,7 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
+from soundboard.core.runtime import quitclock
 from soundboard.core.startup import earlystart
 from soundboard.core.diagnostics import exitwatch
 from soundboard.core.community import achievements
@@ -438,6 +439,9 @@ class WindowLife(WindowParts):
             from soundboard.sounds.storage import space
             threading.Thread(target=lambda: achievements.at_least("library_bytes", space.used()),
                              name="achievements-size", daemon=True).start()
+
+    def _shut_engine(self):   # (half a second even at the quit's limit: devices close)
+        self.engine.shutdown(quitclock.left(5.0, least=0.5))
 
     def _mark_stopped(self):
         usage.mark_stopped(library.APP_DIR)

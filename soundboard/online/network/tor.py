@@ -38,6 +38,7 @@ from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 
+from soundboard.core.runtime import quitclock
 from soundboard.sounds import library
 from soundboard.online.network import net
 from soundboard.online.tools import torget
@@ -56,6 +57,7 @@ POLL_S = 0.5
 RETRY_AFTER_FAIL_S = 10.0     # a request right after a failure gets that failure
 NEWNYM_EVERY_S = 10.0         # tor ignores (delays) NEWNYM more often than this
 STOP_WAIT_S = 3.0
+STOP_ASK_S = 1.0   # asking tor.exe to go, before that (it answers at once, or not at all)
 STILL_MOVING_S = 60.0         # a request keeps waiting past its time while Tor progresses
 LOG_LINES = 40
 
@@ -259,10 +261,18 @@ class ControlClient:
             if sep == " ":
                 return lines
 
-    def command(self, line: str) -> list[tuple[str, str, str]]:
-        with self._lock:
+    def command(self, line: str, wait_s: float | None = None) -> list[tuple[str, str, str]]:
+        """`wait_s`: give up (ControlError, TimeoutError) once another thread's command, or
+        the answer to this one, takes longer."""
+        if not self._lock.acquire(timeout=-1 if wait_s is None else wait_s):
+            raise ControlError("Tor is still busy with another command")
+        try:
+            if wait_s is not None:
+                self.sock.settimeout(wait_s)
             self.sock.sendall(line.encode() + b"\r\n")
             reply = self._reply()
+        finally:
+            self._lock.release()
         code = reply[-1][0]
         if not code.startswith("2"):
             raise ControlError(f"Tor said {code} {reply[-1][2]}")
@@ -274,8 +284,8 @@ class ControlClient:
     def getinfo(self, *keys: str) -> dict[str, str]:
         return parse_getinfo(self.command("GETINFO " + " ".join(keys)))
 
-    def signal(self, name: str):
-        self.command(f"SIGNAL {name}")
+    def signal(self, name: str, wait_s: float | None = None):
+        self.command(f"SIGNAL {name}", wait_s)
 
     def take_ownership(self):
         self.command("TAKEOWNERSHIP")
@@ -533,13 +543,13 @@ class Tor:
         """stop()'s slow part: ask tor.exe to go, wait for it, then make sure."""
         if ctrl is not None:
             try:
-                ctrl.signal("SHUTDOWN")   # a client exits straight away
+                ctrl.signal("SHUTDOWN", quitclock.left(STOP_ASK_S))   # a client exits at once
             except OSError:
                 pass
             ctrl.close()                  # TAKEOWNERSHIP: closing it stops tor too
         if proc is not None:
             try:
-                proc.wait(STOP_WAIT_S)
+                proc.wait(quitclock.left(STOP_WAIT_S))
             except subprocess.TimeoutExpired:
                 pass
         if job is not None:

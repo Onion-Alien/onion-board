@@ -32,6 +32,7 @@ import numpy as np
 import soundfile as sf
 
 from soundboard.core.diagnostics import errors
+from soundboard.core.runtime import quitclock
 
 log = logging.getLogger(__name__)
 
@@ -348,7 +349,7 @@ def _stop_proc(p, *, gentle: bool = False):
             if wait is None:
                 gentle = False
             else:
-                wait(timeout=2)
+                wait(timeout=quitclock.left(2))
         except Exception:  # noqa: BLE001 - TimeoutExpired, OSError
             gentle = False
     if not gentle:
@@ -358,7 +359,7 @@ def _stop_proc(p, *, gentle: bool = False):
             pass
         if wait is not None:
             try:   # let go of its .wav and reap its handle
-                wait(timeout=2)
+                wait(timeout=quitclock.left(2))
             except (subprocess.TimeoutExpired, OSError):
                 pass
     try:
@@ -430,7 +431,7 @@ class Speaker:
         self.stop()
         self._wake.set()
         if self._thread is not threading.current_thread():
-            self._thread.join(timeout)
+            self._thread.join(quitclock.left(timeout))
 
     @property
     def busy(self) -> bool:

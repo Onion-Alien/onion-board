@@ -18,6 +18,7 @@ from soundboard.online.youtube import ytworker
 from engine.playback.engine import Engine
 from engine.playback.engineparts import LITE_BLOCK_S
 from soundboard.core.diagnostics import exitwatch
+from soundboard.core.runtime import quitclock
 from engine.capture import appaudio
 from engine.dsp import nativedsp
 from engine.playback import nativeengine
@@ -1137,35 +1138,38 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.hide()
         if self.bunctl.bun_mode is not None:   # (cfg.bun["on"] stays: it starts as Bun next time)
             self.bunctl.bun_mode.close()
-        for step in (self.movectl.shut_down,   # first: a move stops where it is
-                     self.editctl.finish_swaps,   # (the settings saved have the new file)
-                     self.rmctl._finish_removals, self.rmctl._wait_bin, self.timer.stop,
-                     self.resourcectl.stop,
-                     self._voice_timer.stop, self.devctl._default_poll.stop,
-                     self.alertctl._discord_poll.stop, self.alertctl._raw_poll.stop,
-                     self.micctl.sonar_poll.stop,
-                     self.alertctl.discord_quit,
-                     self._remember_usage, self._count_at_quit, self.cfg.save,
-                     self.overlay.shutdown,
-                     self.achievepops.shutdown,
-                     self.hotkeys.stop, self.replay.stop, self.remote.stop,
-                     self.remctl.stop_away, self.twitch.quit,
-                     self.remctl._stop_remote_addons,
-                     self._finish_count_at_quit,   # sent meanwhile; before Tor stops
-                     self.radio.shutdown, tor.shutdown, self.apps.shutdown,
-                     self.triggers.shutdown, self.store.shutdown,
-                     self.linkbar.shutdown, ytworker.drop_all,
-                     self.livesetups.shutdown,
-                     self.voice.shutdown, self.engine.shutdown, shellicon.detach,
-                     self.thumbbar.close,
-                     netlog.flush,   # what's still open, once the rest closed
-                     self._mark_stopped):   # last: this run ended cleanly (usage.py)
-            step_name = _shutdown_step_name(step)
-            exitwatch.quitting_step(step_name)
-            try:
-                step()
-            except Exception:  # noqa: BLE001 - keep shutting the rest down
-                log.exception("shutdown step %s failed", step_name)
+        steps = (self.movectl.shut_down,   # first: a move stops where it is
+                 self.editctl.finish_swaps,   # (the settings saved have the new file)
+                 self.rmctl._finish_removals, self.rmctl._bin_at_quit, self.timer.stop,
+                 self.resourcectl.stop,
+                 self._voice_timer.stop, self.devctl._default_poll.stop,
+                 self.alertctl._discord_poll.stop, self.alertctl._raw_poll.stop,
+                 self.micctl.sonar_poll.stop,
+                 self.alertctl.start_discord_quit,   # (discord_quit, below)
+                 self._remember_usage, self._count_at_quit, self.cfg.save,
+                 self.overlay.shutdown,
+                 self.achievepops.shutdown,
+                 self.hotkeys.stop, self.replay.stop, self.remote.stop,
+                 self.remctl.stop_away, self.twitch.quit,
+                 self.remctl._stop_remote_addons,
+                 self._finish_count_at_quit,   # sent meanwhile; before Tor stops
+                 self.radio.shutdown, tor.shutdown, self.apps.shutdown,
+                 self.triggers.shutdown, self.store.shutdown,
+                 self.linkbar.shutdown, ytworker.drop_all,
+                 self.livesetups.shutdown,
+                 self.voice.shutdown, self._shut_engine, shellicon.detach,
+                 self.thumbbar.close,
+                 self.alertctl.discord_quit,   # (it had all of the above to get there)
+                 netlog.flush,   # what's still open, once the rest closed
+                 self._mark_stopped)   # last: this run ended cleanly (usage.py)
+        with quitclock.running():   # one limit for all their polite waits together
+            for step in steps:
+                step_name = _shutdown_step_name(step)
+                exitwatch.quitting_step(step_name)
+                try:
+                    step()
+                except Exception:  # noqa: BLE001 - keep shutting the rest down
+                    log.exception("shutdown step %s failed", step_name)
         e = self.engine
         rings = e.ring_counts()
         log.info("closed cleanly (drop-outs %s, callback errors %s, stalls %d, "

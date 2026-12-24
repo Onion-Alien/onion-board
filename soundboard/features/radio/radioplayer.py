@@ -15,6 +15,7 @@ import numpy as np
 from PySide6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtMultimedia import QAudioBufferOutput, QAudioFormat, QMediaMetaData, QMediaPlayer
 
+from soundboard.core.runtime import quitclock
 from soundboard.online.network import quality
 from soundboard.online.network import net, netlog
 from soundboard.i18n import _
@@ -556,10 +557,10 @@ class RadioPlayer(QObject):
             host.deleteLater()   # (with the player: freed as the thread ends)
             thread.quit()
         self._to_player.emit(end)
-        t0 = time.monotonic()
-        while thread.isRunning() and time.monotonic() - t0 < 5:
+        end_by = time.monotonic() + quitclock.left(5.0)
+        while thread.isRunning() and time.monotonic() < end_by:
             time.sleep(0.005)
-        if not thread.wait(1000):
+        if not thread.wait(int(quitclock.left(1.0) * 1000)):
             log.warning("radio: the player's thread didn't end")
 
 

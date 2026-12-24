@@ -172,16 +172,17 @@ def put_sound(meta: SoundMeta, index: int) -> None:
     put_sounds([(meta, index)])
 
 
-def put_sounds(removed: list[tuple[SoundMeta, int]]) -> int | None:
+def put_sounds(removed: list[tuple[SoundMeta, int]], prune: bool = True) -> int | None:
     """Sounds came off the board (meta, where it was): keep their files and pads in
     the bin. All the files move first, then the bin's list is read and written once,
     so a whole pack is one save, not one per sound. Their decoded caches are just
     deleted (made again from the audio). Disk work: never on the UI thread. Returns
-    how many sounds the bin now holds, or None if its list was locked."""
+    how many sounds the bin now holds, or None if its list was locked. `prune`: also let
+    go of what's been in it too long (prune())."""
     new = [_bin_files(m, i) for m, i in removed]
     if not new:
         return None
-    saved = _add(*new)
+    saved = _add(*new, prune=prune)
     if saved is None:   # unlisted, they could never come back: removed instead, the
         for it in new:  # audio to the Recycle Bin, as a removal used to
             _destroy(it)
@@ -548,8 +549,9 @@ def empty(kind: str | None = None) -> None:
         _save(keep)
 
 
-def prune() -> None:
-    """Let go of what's been in the bin too long (run at startup)."""
+def prune() -> int:
+    """Let go of what's been in the bin too long (run at startup, and after sounds went
+    in). How many sounds that were."""
     with _lock:
         all_ = load()
         kept, gone = _split(all_)
@@ -557,6 +559,7 @@ def prune() -> None:
             _save(kept)
     for i in gone:   # (the Recycle Bin can take many seconds: not holding up the bin)
         _destroy(i)
+    return sum(i.kind == SOUND for i in gone)
 
 
 def _split(all_: list[Item]) -> tuple[list[Item], list[Item]]:
