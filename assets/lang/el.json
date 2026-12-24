@@ -6412,5 +6412,6 @@
   "Open Overlay": "Άνοιγμα Επικάλυψης",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Ψάξε στα Myinstants, Freesound και SoundBible μέσα από την εφαρμογή και πρόσθεσε ό,τι σου αρέσει.",
   "Smoother when your PC is busy": "Πιο ομαλά όταν ο υπολογιστής έχει δουλειά",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Τα τραγούδια δεν σωπαίνουν πια όταν ο δίσκος είναι απασχολημένος, και το παράθυρο κολλάει λιγότερο."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Τα τραγούδια δεν σωπαίνουν πια όταν ο δίσκος είναι απασχολημένος, και το παράθυρο κολλάει λιγότερο.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Το Tailscale δεν είναι συνδεδεμένο σε αυτόν τον υπολογιστή. Ανοίξτε το Tailscale, συνδεθείτε και δοκιμάστε ξανά"
 }

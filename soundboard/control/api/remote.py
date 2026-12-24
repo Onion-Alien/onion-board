@@ -102,6 +102,11 @@ carries `now`, this PC's clock, so a phone whose clock is off can sign again.
 Onion Pocket signs from the version that sees `RemoteHost.signed_requests`; the plain
 key header still works for older ones.
 
+`away=True` as well makes it the phone remote's server for away from home: it listens
+only on this PC's address on the user's own Tailscale network
+(soundboard.online.network.tailscale), answers only that network's addresses, and stops
+when Tailscale does. Everything else (the key, signatures, lock-out) is the same.
+
 The HTTP side runs on its own thread; each request is handed to the UI thread
 (`RemoteControl.request`) and answered from there, so it never touches the
 window's state from another thread.
@@ -132,7 +137,7 @@ from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt, QTimer, Signal
 from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
-from soundboard.online.network import netcategory
+from soundboard.online.network import netcategory, tailscale
 from soundboard.core.runtime.pollthread import PollThread
 from soundboard.i18n import _
 
@@ -182,6 +187,17 @@ def _network_refusal(host: str) -> str:
     if kind is None:
         return unknown_network()
     return ""
+
+
+def no_tailscale() -> str:
+    """Why an away server won't listen, or stopped."""
+    return _("Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again")
+
+
+def _away_refusal(host: str) -> str:
+    """away: why phones can't be let in on `host`, or "" while it's this PC's Tailscale
+    address (asked of the adapter: the range alone could be an internet provider's)."""
+    return "" if host and host == tailscale.address() else no_tailscale()
 
 
 # every endpoint, in the order they're listed (the 404 answer, /api/help, the
@@ -541,12 +557,13 @@ class RemoteControl(QObject):
     _net_answer = Signal(object, str)   # (the server asked about, why phones go: "" none)
 
     def __init__(self, dispatch, parent=None, *, actions=ACTIONS, page=None,  # noqa: F811
-                 lan: bool = False, name: str = "control API"):
+                 lan: bool = False, away: bool = False, name: str = "control API"):
         super().__init__(parent)
         self.dispatch = dispatch
         self.actions = tuple(actions)
         self.page = page
-        self.lan = lan
+        self.lan = lan or away
+        self.away = away
         self.name = name
         self.host = HOST
         self.token = ""
@@ -583,11 +600,12 @@ class RemoteControl(QObject):
         if not token:
             self.error = "no token"
             return False
-        why = _network_refusal(host) if self.lan else ""
+        why = self._refusal(host) if self.lan else ""
         if why:
             self.error = why
-            log.info("%s not started: the network is %s", self.name,
-                     "Public" if why == public_network() else "unknown")
+            log.info("%s not started: %s", self.name, "Tailscale isn't connected" if self.away
+                     else "the network is Public" if why == public_network()
+                     else "the network is unknown")
             return False
         try:
             srv = _Server((self.host, self.port), _handler_for(self))
@@ -612,6 +630,9 @@ class RemoteControl(QObject):
         _changed()
         return True
 
+    def _refusal(self, host: str) -> str:
+        return _away_refusal(host) if self.away else _network_refusal(host)
+
     def _check_network(self):
         """lan, every NETWORK_CHECK_S: is the network still not Public? Asked on a
         thread (Windows takes ~10 ms to say, which was a stall on the UI thread), the
@@ -623,7 +644,7 @@ class RemoteControl(QObject):
 
         def ask():
             try:
-                why = _network_refusal(host)
+                why = self._refusal(host)
             finally:
                 self._net_asking = False
             try:
@@ -645,8 +666,8 @@ class RemoteControl(QObject):
         if why and (not unknown or self._net_unknown >= 2):
             self.stop()
             self.error = why
-            log.info("%s stopped: the network is %s now", self.name,
-                     "unknown" if unknown else "Public")
+            log.info("%s stopped: %s", self.name, "Tailscale isn't connected" if self.away
+                     else f"the network is {'unknown' if unknown else 'Public'} now")
             self.closed.emit(self.error)
 
     def stop(self):
@@ -733,7 +754,7 @@ class RemoteControl(QObject):
 
     def peer_ok(self, peer: str) -> bool:
         """On the lan: only addresses on a local network (a port forwarded from the
-        internet, or a VPN's range, gets nothing)."""
+        internet, or a VPN's range, gets nothing). Away: only the Tailscale network's."""
         if not self.lan:
             return True
         try:
@@ -742,6 +763,8 @@ class RemoteControl(QObject):
             return False
         if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
             ip = ip.ipv4_mapped
+        if self.away:
+            return ip.is_loopback or tailscale.in_range(ip)
         return ip.is_loopback or any(ip in net for net in LOCAL_NETS)
 
     def locked(self, peer: str) -> bool:

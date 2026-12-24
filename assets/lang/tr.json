@@ -6412,5 +6412,6 @@
   "Open Overlay": "Katmanı aç",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Myinstants, Freesound ve SoundBible'da doğrudan uygulamada ara, beğendiğini ekle.",
   "Smoother when your PC is busy": "Bilgisayarın meşgulken daha akıcı",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Diskin meşgulken şarkılar artık susmuyor ve pencere daha az takılıyor."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Diskin meşgulken şarkılar artık susmuyor ve pencere daha az takılıyor.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale bu PC'de bağlı değil. Tailscale'i açıp oturum açın, ardından yeniden deneyin"
 }

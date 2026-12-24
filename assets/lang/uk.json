@@ -6530,5 +6530,6 @@
   "Open Overlay": "Відкрити «Оверлей»",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Шукай на Myinstants, Freesound і SoundBible просто в застосунку й додавай те, що подобається.",
   "Smoother when your PC is busy": "Плавніше, коли комп'ютер зайнятий",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Пісні більше не замовкають, коли диск зайнятий, а вікно рідше підвисає."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Пісні більше не замовкають, коли диск зайнятий, а вікно рідше підвисає.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale не підключено на цьому комп'ютері. Відкрийте Tailscale, увійдіть в обліковий запис і спробуйте ще раз"
 }
