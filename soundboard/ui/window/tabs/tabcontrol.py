@@ -56,7 +56,7 @@ READY_MAX_S = 10.0
 # Release RAM puts these back to their circle when they're built but out of sight and
 # idle (drop_idle_tabs): ~10-50 MB each that nothing else gives back. Made again, the
 # way they were first made, when next opened. Voice only while nothing in it is on,
-# speaking or downloading (VoicePanel.can_unload).
+# paused, speaking or downloading (VoicePanel.can_unload).
 DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab",
              "voice": "VoicePanel"}
 # ...an automatic release only drops one left at least this long ago (a manual one,
@@ -484,7 +484,7 @@ class TabControl(Controller):
     def drop_idle_tabs(self, left_for: float = 0.0, *, only: str | None = None) -> list[str]:
         """Release RAM: each built Store, Radio, Pocket and Voice tab that isn't the one
         open and isn't doing anything (a station playing or recording, a sound being
-        added or voted on, a voice on or speaking), left at least `left_for` seconds
+        added or voted on, a voice on, paused or speaking), left at least `left_for` seconds
         ago, goes back to its circle (taboff.TabLoading) and is made again when next
         opened. Their widgets, the
         Radio map's pictures and the lists they hold were kept until the app closed."""
@@ -648,6 +648,8 @@ class TabControl(Controller):
                 mw.fitctl._stack_cols = (*mw.fitctl._stack_cols[:1], *voice.stack_steps())
             if not now or mw.isVisible():   # (hidden, a fit measures nothing real)
                 mw.fitctl._refit()
+        if key == "voice":   # the On Air card's lines for the old one's voices go with it
+            mw.netctl._net_follow()
 
     def _count_tab(self, i: int):
         mw = self.mw

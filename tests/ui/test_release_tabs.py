@@ -4,12 +4,14 @@ opened. The one open, a station playing and a Store add in progress are left alo
 import linecache
 import time
 
+import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, QSize, Qt
-from PySide6.QtGui import QColor, QImage, QResizeEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QColor, QContextMenuEvent, QImage, QResizeEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QMenu
 
 from soundboard.features.sounds.youtube import ytsearch
-from soundboard.ui.window import taboff
+from soundboard.ui.window import netcontrol, taboff
 from soundboard.ui.window.tabs import tabcontrol
 from soundboard.ui.rail.tabinfo import TAB_INDEX
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
@@ -209,8 +211,6 @@ def test_putting_a_tab_back_in_never_moves_focus_to_the_side_bar(window):  # noq
     assert not isinstance(focused, QAbstractButton)
 
 def test_monitor_unloads_only_selected_idle_tab(window, monkeypatch):  # noqa: F811
-    from PySide6.QtTest import QTest
-
     w = window
     _built(w, "store", "radio")
     w.tabs.setCurrentWidget(w.radio_page)
@@ -324,3 +324,123 @@ def test_a_dropped_voice_tab_leaves_no_widgets_behind(window):  # noqa: F811
         return len(QApplication.allWidgets())
     first = cycle()
     assert cycle() <= first and cycle() <= first
+
+
+def _voice_line(w):
+    """The voice changer's line on the On Air card: its row and what it says, or None."""
+    card = w.rail.output
+    return next(((n, ln) for n, ln in zip(card.net, card._lines) if ln.page == "voice:fx"), None)
+
+
+def _menu_click(w, monkeypatch, name: str):
+    """Right-click the voice changer's line on the card, then `name` in its menu."""
+    picked = []
+
+    class Menu(QMenu):
+        def exec(self, *_a):
+            act = next(a for a in self.actions() if a.text() == name)
+            picked.append(name)
+            act.trigger()
+    row = _voice_line(w)[0]
+    with monkeypatch.context() as patch:
+        patch.setattr(netcontrol, "QMenu", Menu)
+        at = row.rect().center()
+        QApplication.sendEvent(row, QContextMenuEvent(
+            QContextMenuEvent.Reason.Mouse, at, row.mapToGlobal(at)))
+    assert picked == [name]
+    QApplication.processEvents()
+
+
+def _voice_on(w):
+    w.resize(1275, 980)
+    w.show()
+    w.rail.set_open(True)
+    _built(w, "voice")
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    w.voice.fx.pick("Robot")
+    QApplication.processEvents()
+    assert _voice_line(w)[1].tone == "ok"
+
+
+def _pause_and_leave(w):
+    """The voice changer paused from the card, then _leave."""
+    _voice_on(w)
+    QTest.mouseClick(_voice_line(w)[0], Qt.MouseButton.LeftButton)
+    QApplication.processEvents()
+    assert _voice_line(w)[1].tone == "error" and not w.voice.voices_on()
+    _leave(w)
+
+
+def _leave(w):
+    """Another tab for longer than the idle release waits, and that release."""
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.tabctl._left_at["voice"] -= tabcontrol.DROP_AFTER_S + 1
+    w.resourcectl.idle_release()
+    QApplication.processEvents()
+
+
+def test_a_paused_voices_line_still_works_after_the_idle_release(window):  # noqa: F811
+    """The bug: ten minutes on another tab let the Voice tab go with a voice paused in it.
+    Its red "Click to turn it back on" line stayed on the card, and a click, Remove and
+    Open all did nothing (an AttributeError each)."""
+    w = window
+    _pause_and_leave(w)
+    assert _voice_line(w)[1].tone == "error"                  # still there, still red
+    QTest.mouseClick(_voice_line(w)[0], Qt.MouseButton.LeftButton)
+    QApplication.processEvents()
+    assert w.voice.fx.btn_power.isChecked() and w.voice.fx.preset == "Robot"
+    assert _voice_line(w)[1].tone == "ok"
+    assert w.tabs.currentIndex() == TAB_INDEX["sounds"]       # no jump
+
+
+def test_a_paused_voices_line_opens_its_tab_after_the_idle_release(window, monkeypatch):  # noqa: F811
+    w = window
+    _pause_and_leave(w)
+    _menu_click(w, monkeypatch, "Open")
+    assert w.tabs.currentIndex() == TAB_INDEX["voice"]
+    assert w.voice._tabs["fx"].isChecked()
+
+
+def test_remove_after_the_idle_release_lets_the_voice_tab_go(window, monkeypatch):  # noqa: F811
+    """Remove takes a paused voice's line off the card; with nothing on or paused left,
+    the next idle release frees the tab."""
+    w = window
+    _pause_and_leave(w)
+    _menu_click(w, monkeypatch, "Remove")
+    assert _voice_line(w) is None and w.voice.paused_keys() == []
+    w.resourcectl.idle_release()
+    assert isinstance(w.voice, taboff.VoiceLoading) and _voice_line(w) is None
+
+
+def test_the_all_voices_key_brings_a_paused_voice_back_after_the_idle_release(window):  # noqa: F811
+    """An AI voice paused: the key brings that one back, not the voice changer (what a
+    Voice tab made afresh turns on)."""
+    w = window
+    _voice_on(w)
+    ai = w.voice.ai
+    ai.b_start.blockSignals(True)   # (without the add-on's helper)
+    w.voice.fx.btn_power.setChecked(False)
+    ai.b_start.setChecked(True)
+    w.voice._emit_active()
+    w.voice.toggle_one("ai")
+    assert w.voice.paused_keys() == ["ai"]
+    _leave(w)
+    w.hkctl.toggle_voices()
+    assert w.voice.on_keys() == ["ai"]
+
+
+@pytest.mark.parametrize("paused", [False, True])
+def test_the_voice_tab_switched_off_takes_its_line_off_the_card(window, paused):  # noqa: F811
+    """Settings > Tabs: a line for a tab that's gone could only do nothing."""
+    w = window
+    _voice_on(w)
+    if paused:
+        QTest.mouseClick(_voice_line(w)[0], Qt.MouseButton.LeftButton)
+        QApplication.processEvents()
+        assert _voice_line(w)[1].tone == "error"
+    w.tabctl.set_tab_on("voice", False)
+    QApplication.processEvents()
+    assert isinstance(w.voice, taboff.VoiceOff) and _voice_line(w) is None
+    w.tabctl.set_tab_on("voice", True)
+    QApplication.processEvents()
+    assert _voice_line(w) is None   # switched back on: made afresh, nothing on or paused

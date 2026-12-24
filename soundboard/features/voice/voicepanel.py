@@ -579,7 +579,11 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
 
     def can_unload(self) -> bool:
         """Release RAM may put this tab back to its circle: nothing here changes what
-        others hear, speaks, runs a live voice, downloads, or has a window open."""
+        others hear, speaks, runs a live voice, downloads, or has a window open, and no
+        voice is paused: only this tab knows which one its On Air card line, the Voices
+        switch and its key bring back."""
+        if self._back:
+            return False
         if self.is_active() or self.controller.live or self.controller.speaker.busy:
             return False
         if self.ai_controller.running or self.speech.installs._dl_busy is not None:
