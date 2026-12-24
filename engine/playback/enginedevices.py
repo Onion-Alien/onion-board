@@ -14,14 +14,13 @@ import threading
 import time
 from typing import TYPE_CHECKING
 
-import sounddevice as sd
-
 from engine.mic import directmic
 from engine.playback.enginenative import MicPumpLink, NativeCopy
 from soundboard.core.diagnostics import errors
 from engine.playback.engineparts import (CH, DIRECT_STALL_S, GAP_NOTE_S, MIC_BUFFER,
                                          RESTART_QUIET_S, RETRY_S, STALL_DUMP_MAX, STALL_S, DEVICES,
                                          _holding_devices, close_quietly)
+from engine.playback.portaudio import sd
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
