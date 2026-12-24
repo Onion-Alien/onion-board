@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from soundboard.core.runtime import quitclock
 from soundboard.sounds import library
 from soundboard.online.network import net
 from soundboard.addons.modules import ModuleInfo
@@ -289,6 +290,6 @@ class SpeechController:
     def shutdown(self):
         self.stop_live()
         self.speaker.close()
-        self._lines.close()
+        self._lines.close(quitclock.left(5.0))
         if self._own_tts:
             self.tts.close()

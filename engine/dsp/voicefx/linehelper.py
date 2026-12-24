@@ -161,7 +161,7 @@ class LineHelper:
                 return
             self._conn, self._proc = conn, proc
 
-    def _drop(self):
+    def _drop(self, wait_s: float = 5.0):
         conn, proc, self._conn, self._proc = self._conn, self._proc, None, None
         if conn is not None:
             try:
@@ -169,7 +169,7 @@ class LineHelper:
             except OSError:
                 pass
         if proc is not None:
-            _kill(proc)
+            _kill(proc, wait_s)
 
     def release_idle(self):
         """Drop the off-process renderer between lines. The next line can restart it."""
@@ -179,12 +179,13 @@ class LineHelper:
             finally:
                 self._lock.release()
 
-    def close(self):
-        """The helper goes too. Doesn't wait for a line that's with it."""
+    def close(self, wait_s: float = 5.0):
+        """The helper goes too (`wait_s`: the longest to wait for that). Doesn't wait for a
+        line that's with it."""
         self._closed = True
         if self._lock.acquire(timeout=0.2):
             try:
-                self._drop()
+                self._drop(wait_s)
             finally:
                 self._lock.release()
         else:
@@ -193,11 +194,11 @@ class LineHelper:
                 proc.kill()   # its line fails with EOF, and renders in the app
 
 
-def _kill(proc: subprocess.Popen):
+def _kill(proc: subprocess.Popen, wait_s: float = 5.0):
     if proc.poll() is None:
         proc.kill()
     try:
-        proc.wait(5)
+        proc.wait(wait_s)
     except subprocess.TimeoutExpired:
         log.info("the line helper (%s) is slow to quit", proc.pid)
 

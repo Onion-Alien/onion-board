@@ -323,9 +323,9 @@ def test_finishing_a_removal_leaves_the_disk_work_to_a_worker(window, qapp, monk
     seen = []
     real = trash.put_sounds
 
-    def put_sounds(removed):
+    def put_sounds(removed, **k):
         seen.append(threading.current_thread())
-        return real(removed)
+        return real(removed, **k)
 
     def on_ui(*_a, **_k):
         raise AssertionError("bin disk work on the UI thread")

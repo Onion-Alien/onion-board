@@ -43,6 +43,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from soundboard.core.runtime import quitclock
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -276,7 +277,7 @@ def flush(timeout: float = 3.0) -> None:
         still_open = [e for e in _entries if e.state in (CONNECTING, CONNECTED)]
     for e in still_open:
         _save(e)
-    wait(timeout)
+    wait(quitclock.left(timeout, least=0.3))   # (it's asked for: a moment even at the limit)
 
 
 # the file thread: every read and write of the kept history, in the order asked, so

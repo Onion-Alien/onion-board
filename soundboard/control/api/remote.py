@@ -144,6 +144,7 @@ from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.online.network import netcategory, tailscale
+from soundboard.core.runtime import quitclock
 from soundboard.core.runtime.pollthread import PollThread
 from soundboard.i18n import _
 
@@ -463,7 +464,7 @@ class _Server(ThreadingHTTPServer):
                 self._wake_w.send(b"x")
             except OSError:
                 pass
-        self._halted.wait(5.0)
+        self._halted.wait(quitclock.left(5.0))
 
     def server_close(self):
         super().server_close()

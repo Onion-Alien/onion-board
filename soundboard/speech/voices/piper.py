@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from soundboard.core.runtime import quitclock
 from soundboard.speech.voices.tts import TTS_RATE, _pump, _remove
 
 log = logging.getLogger(__name__)
@@ -212,6 +213,6 @@ class PiperReader:
                 raise OSError
             assert p.stdin is not None
             p.stdin.close()
-            p.wait(timeout=2)
+            p.wait(timeout=quitclock.left(2))
         except Exception:  # noqa: BLE001
             p.kill()

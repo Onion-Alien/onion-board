@@ -10,6 +10,8 @@ from soundboard.features.setup import discordcfg as dc
 from soundboard.features.setup import discordtalk as dt
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
+START_HELPER = dt.start_helper   # the real one (conftest swaps it out)
+
 SOUND = {"activeInputProfile": "CUSTOM", "noiseCancellation": False,
          "echoCancellation": False, "automaticGainControl": False,
          "bypassSystemInputProcessing": False, "inputDeviceId": "default",
@@ -316,6 +318,31 @@ def test_the_helper_waits_without_qt_and_puts_discord_back_once_it_closes(monkey
     assert (f / "000003.log").read_bytes() != before   # put back once it had closed
     assert not dt.job_path(tmp_path).exists()
     assert dt._helper_cmd(dt.ARG, dt.NOTIFY)[-2:] == [dt.ARG, dt.NOTIFY]
+
+
+def test_the_helper_waits_for_the_app_that_started_it_to_end(monkeypatch, tmp_path):
+    """Started while Onion Board is still closing, the helper took it for one opened again
+    and gave up: on a slow quit Discord was never put back."""
+    import subprocess
+    import sys
+    from soundboard.core.startup import bootmark
+    monkeypatch.setattr(bootmark, "app_dir", lambda: tmp_path)
+    monkeypatch.setattr(dt, "_spawn", lambda cmd: None)
+    closing = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+    try:
+        monkeypatch.setattr(dt.os, "getpid", lambda: closing.pid)
+        assert START_HELPER(tmp_path, {}, ["discord"], quiet=True)
+        monkeypatch.setattr(dt, "board_running", lambda: closing.poll() is None)
+        monkeypatch.setattr(dt, "running_clients", set)
+        put_back = []
+        monkeypatch.setattr(dt, "restore", lambda *a, **k: put_back.append(k["only"]) or [])
+        import threading
+        threading.Timer(0.5, closing.stdin.close).start()   # it ends a little later
+        assert dt.cli([dt.QUIET]) == 0
+        assert put_back == [{"discord"}]
+    finally:
+        closing.kill()
+        closing.wait(10)
 
 
 def test_the_helper_never_loads_qt_or_numpy(tmp_path):

@@ -697,7 +697,7 @@ class EngineDevices:
         closed = threading.Event()
         self.devices.run(self.close_streams, lambda _: closed.set())
         if not closed.wait(wait_s):
-            log.warning("a sound device didn't close in %.0f s; quitting anyway", wait_s)
+            log.warning("a sound device didn't close in %.1f s; quitting anyway", wait_s)
 
     def close_streams(self, wait_s: float = 5.0):
         """Close every stream, for a re-scan that opens them again: unlike shutdown(),

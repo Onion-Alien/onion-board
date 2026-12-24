@@ -984,6 +984,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/core/startup/singleinstance.py` | named mutex + local socket so a second launch just raises the first |
 | `soundboard/core/startup/autostart.py` | *Start with Windows*: the per-user `Run` registry value (`--tray` starts it hidden) |
 | `soundboard/core/runtime/pollthread.py` | one thread kept for a timer's repeated look-up (Windows' default output, Discord's settings), so the UI never waits in Thread.start for a new one each time |
+| `soundboard/core/runtime/quitclock.py` | the one time limit a quit's polite waits share (Tor, the radio, a sound device, helpers that won't end): `left(5.0)` is 5 s as usual, but while quitting never more than what's left of `QUIT_S`. Waits that keep the user's files or settings whole don't use it |
 | `soundboard/core/runtime/threadnames.py` | each Python thread's name given to Windows too (SetThreadDescription), so profilers and crash dumps tell the threads apart |
 | `soundboard/core/runtime/overridepin.py` | keeps every Python override of a Qt method alive: in PySide 6.11 one exception inside a Qt callback can free another class's override, and the next call runs freed memory |
 | `soundboard/core/runtime/uigc.py` | Python's garbage collection on the UI thread only: a collection on another thread could free a Qt object with a running timer there and crash the app |

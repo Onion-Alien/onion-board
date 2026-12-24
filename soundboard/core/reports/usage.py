@@ -98,6 +98,7 @@ from soundboard.core.reports import usageevents
 from soundboard.core.reports.usageevents import (DAILY, event, FEATURE_ON, FEATURE_USED, merged,  # noqa: F401  (usage.X keeps working)
                                                  older, place, RUN, RUN_READY, set_context, TAB,
                                                  TIMING)
+from soundboard.core.runtime import quitclock
 from soundboard.core.reports.usagetrace import exc_trace, thread_tag
 from soundboard.core.reports.usagereports import (ALL_HELD_MARK, BUSY, GC_SWEEP_MARK,  # noqa: F401  (usage.X keeps working)
                                                   IN_DIALOG_MARK, mark_running, mark_stopped,
@@ -1135,7 +1136,7 @@ def at_quit(cfg, app_dir: Path | None = None):
     t.start()
 
     def finish() -> bool:
-        t.join(max(0.0, end - time.monotonic()))
+        t.join(quitclock.left(max(0.0, end - time.monotonic())))
         if not (done and done[0]):
             return False
         _forget_uses(cfg, uses)

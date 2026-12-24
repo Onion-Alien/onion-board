@@ -8,6 +8,7 @@ UI thread."""
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from typing import TYPE_CHECKING, cast
 
@@ -17,6 +18,7 @@ from soundboard.features.setup import discordcfg
 from soundboard.core.upkeep import updates
 from soundboard.features.setup.devices.micnotes import clean_mic_note
 from soundboard.i18n import _
+from soundboard.core.runtime import quitclock
 from soundboard.core.runtime.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.window.controller import Controller
@@ -85,6 +87,7 @@ class AlertControl(Controller):
         self._discord_reading = False
         self._discord_poll = PollThread("discord-settings")
         self._talk_seen: set[str] = set()   # Discord folders looked at for how you talk
+        self._quit_restore: tuple | None = None   # start_discord_quit's thread and answer
         self._old_copies_dropped = False   # older versions' copies of Discord's files
         # the Mic effect card's Put Discord back, asked while Discord was open: done the
         # moment it closes (it won't take changes while it runs)
@@ -289,14 +292,13 @@ class AlertControl(Controller):
                 log.info("%s: remembered how you talk there", s.client)
                 mw._save_later()
 
-    def discord_quit(self):
+    def start_discord_quit(self):
         """On quit: put each Discord left set for sounds back the way you talk, or
-        (still open) hand it to the helper that does it once Discord closes."""
+        (still open) hand it to the helper that does it once Discord closes. On a thread
+        while the rest closes; discord_quit() waits for it."""
         cfg = self.mw.cfg
         if not cfg.discord_restore:
             return
-        import threading
-
         from soundboard.features.setup import discordtalk
         from soundboard.sounds.library import APP_DIR
         saved = dict(cfg.discord_talk)
@@ -310,14 +312,30 @@ class AlertControl(Controller):
 
         def run():
             discordcfg.PAUSES.set(False)   # (this thread only) the window's gone already
-            out.append(discordtalk.restore(saved, backups, only=ours))
+            pending = discordtalk.restore(saved, backups, only=ours)
+            out.append(pending)
+            if pending:
+                log.info("Discord still open (%s): the helper puts it back once it closes",
+                         ", ".join(pending))
+                discordtalk.start_helper(APP_DIR, saved, pending)
         t = threading.Thread(target=run, daemon=True, name="discord-restore")
         t.start()
-        t.join(DISCORD_QUIT_S)   # files only, normally well under a second
-        if out and out[0]:
-            log.info("Discord still open (%s): the helper puts it back once it closes",
-                     ", ".join(out[0]))
-            discordtalk.start_helper(APP_DIR, saved, out[0])
+        self._quit_restore = (t, out, saved, ours)
+
+    def discord_quit(self):
+        """The end of start_discord_quit: files that take too long go to the helper too,
+        which looks once this app has ended."""
+        if self._quit_restore is None:
+            self.start_discord_quit()
+        if self._quit_restore is None:   # nothing to put back
+            return
+        from soundboard.features.setup import discordtalk
+        from soundboard.sounds.library import APP_DIR
+        (t, out, saved, ours), self._quit_restore = self._quit_restore, None
+        t.join(quitclock.left(DISCORD_QUIT_S, least=0.5))   # normally done long ago
+        if not out:
+            log.warning("Discord's settings weren't put back in time: the helper does it")
+            discordtalk.start_helper(APP_DIR, saved, ours, quiet=True)
 
     def _show_urgent(self):
         mw = self.mw
