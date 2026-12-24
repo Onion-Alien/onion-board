@@ -7,8 +7,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QWidget
 
 
-BAR_W = 480   # the progress bar's length in the banner
-LINE_GAP = 6  # between line 1 (the title) and line 2 (the bar); the mini player: 4
+LINE_GAP = 6  # between the running row's lines (title, words, bar); the mini player: 4
 
 THUMB_W, THUMB_H = 64, 36     # the running pick's picture
 ROW_THUMB = (48, 27)          # and the other rows' ones
@@ -21,10 +20,20 @@ CARD_TIGHT = 320              # a corner card narrower than this drops its pictu
 CARD_MARGIN = 16              # from the page's side, as the toasts (ui/kit/toast.py)
 CARD_GAP = 8                  # from the page's bottom: the player bar under it
 PILL_BAR_W = 64               # the summary's bar in the pill
+HEAD_BAR_W = 160              # ... and at most on the open card
 
 
-GLIDE_MS = 280                # the corner card sliding down to its pill and back up
+GLIDE_MS = 300                # the corner card folding to its pill and back, or growing
+RISE_MS = 240                 # it comes up into its corner,
+SINK_MS = 170                 # and goes,
+SLIDE = 14                    # by this many px
+ROWS_MS = GLIDE_MS            # rows moving to their new places (with the card's new size)
 
+TINT_MS = 240                 # the card turning green or red when a pick ends
+
+BAR_H = 4                     # the progress line
+
+CARD_R = 12
 PILL_R = 20  # the minimised corner card's corners: half its height
 
 

@@ -9,6 +9,7 @@ from PySide6.QtGui import QEnterEvent
 from PySide6.QtTest import QTest
 
 from soundboard.features.downloads import downloadbar as db
+from soundboard.ui.kit import toast
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 
@@ -93,11 +94,12 @@ def test_card_sits_in_the_corner_and_folds_to_a_pill(window, qapp, monkeypatch):
     bar._clear_and_hide()
 
 
-def test_minimise_and_expand_slide_without_squashing(window, qapp):
+def test_minimise_and_expand_slide_without_squashing(window, qapp, monkeypatch):
     """Minimise and expand slide the card between its sizes: never the next view in the
     old size for a frame (an empty card, a squashed one), never the rows squashed
     together while it moves; the open list keeps its full size and the card's edge
     cuts it off."""
+    monkeypatch.setattr(toast, "ANIMATE", True)   # (offscreen it stands still)
     window.resize(1200, 800)
     window.show()
     bar = window.download_bar
@@ -125,7 +127,7 @@ def test_minimise_and_expand_slide_without_squashing(window, qapp):
         assert bar.property("pill") and len(set(seen)) > 3   # it slid there
         pill_g = bar.geometry()
         bar.btn_min.click()
-        assert bar.geometry() == pill_g and bar.property("pill")
+        assert bar.geometry() == pill_g and bar._radius == db.PILL_R   # still the pill
         for _ in range(40):
             QTest.qWait(10)
             if bar.panel.isVisibleTo(bar):
@@ -208,7 +210,7 @@ def test_a_failure_keeps_the_pill_red_and_up(window, qapp, monkeypatch):
     bar.btn_min.click()
     QTest.qWait(db.GLIDE_MS + 100)   # (it slides there)
     assert bar.property("pill") and bar.h_failed.isVisibleTo(bar)
-    assert bar.h_failed.text() == "1 failed"
+    assert bar.h_failed.text() in ("1 failed", "1")   # (the number alone in a wide font)
     QTest.qWait(300)
     assert bar.isVisible()
     bar._clear_and_hide()

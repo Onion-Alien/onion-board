@@ -10,7 +10,7 @@ import time
 import urllib.parse
 
 from PySide6.QtCore import QRectF, QSize, Qt, QTimer, QVariantAnimation
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QWidget
 
 from soundboard.ui.kit.appearance import theme
@@ -18,91 +18,263 @@ from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit import lite
+from soundboard.ui.kit.appstate import active, pause_in_background
+from soundboard.style.palettes import _contrast as contrast
+from soundboard.features.downloads.downloadbits import BAR_H
+from soundboard.features.downloads.downloadmotion import moves, part
+
+
+GROOVE = 1.35   # the empty part of a progress line against its row
+
+
+def _seen(colour: str, on: str, need: float) -> tuple[str, int]:
+    """`colour`, moved towards the theme's brightest text until it stands out from `on` by
+    `need`:1 (a dark accent on a dark line, a pale one on white), and by how much."""
+    for i in range(0, 41):
+        c = theme.mix(colour, theme.T["text_hi"], i / 40)
+        if contrast(c, on) >= need:
+            return c, i
+    return theme.T["text_hi"], 41
+
+
+_LINE_CACHE: dict[tuple[str, ...], tuple[QColor, QColor, QColor]] = {}
+
+
+def line_colours(tone: str = "") -> tuple[QColor, QColor, QColor]:
+    """(track, fill, the fill's far end) of a progress line on the card. The track is a
+    groove, darker or lighter than the row but always seen (the line's whole length shows,
+    however little is filled); the fill is at least 3:1 on it in every theme, on the groove
+    that leaves the theme's own colour as it is. `tone`: "" the accent, running into the
+    theme's second colour like the main buttons; "ok" or "error" how it ended."""
+    T, mix = theme.T, theme.mix
+    base = theme.status(tone) if tone else T["accent"]
+    far = base if tone else mix(base, T.get("accent2") or base, 0.6)
+    key = (T["card"], T["accent"], T["text_hi"], base, far)
+    kept = _LINE_CACHE.get(key)
+    if kept is None:
+        row = mix(mix(T["card"], T["accent"], 0.12 * glow()), T["text"], 0.05)
+        best = None
+        for to in ("#000000", T["text_hi"], "#ffffff"):
+            track = next((t for t in (mix(row, to, i / 50) for i in range(4, 40))
+                          if contrast(t, row) >= GROOVE), None)
+            if track is None:   # (a black card: nothing darker)
+                continue
+            moved = [_seen(x, track, 3.0) for x in (T["accent"], base, far)]
+            if best is None or moved[0][1] < best[0][0][1]:
+                best = moved, track
+        assert best is not None   # (darker or lighter, one of them always shows)
+        (_accent, near, end), track = best
+        if len(_LINE_CACHE) > 64:
+            _LINE_CACHE.clear()
+        kept = _LINE_CACHE[key] = (QColor(track), QColor(near[0]), QColor(end[0]))
+    return kept
 
 
 class SmoothProgressBar(QWidget):
-    """A sleek 6px progress bar that only fills forward (soundboard/core/jobprogress.py). While
-    a step has nothing to measure (the link looked up, the audio converted) a faint glint
-    runs along the empty part, so it's plainly busy, never a block that looks full."""
+    """A thin progress line that only fills forward (soundboard/core/jobprogress.py) and
+    glides to each new value. While a step has nothing to measure (the link looked up, the
+    audio converted) a streak of light runs along it, so it's plainly busy. It ends green
+    or red (`finish`)."""
+
+    LAP_S = 1.35    # the streak, once along the line
+    EASE = 9.0      # how quickly the fill catches up with its value (a second's worth)
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedHeight(6)
+        self.setFixedHeight(BAR_H)
         self._busy = True
-        self._progress = 0.0          # 0.0 .. 1.0
-        self._t0 = time.monotonic()
+        self._progress = 0.0          # 0.0 .. 1.0, where it's going
+        self._shown = 0.0             # ... and where the line is now
+        self._lit = 0.0               # the streak fading in and out
+        self._lap = 0.0
+        self._tone, self._toned = "", 0.0   # how it ended, and how far it has turned
+        self._fade = 1.0
+        self._last = 0.0
         self._timer = QTimer(self)
-        self._timer.setInterval(1000 // 24)
-        self._timer.timeout.connect(self.update)
+        self._timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self._timer.setInterval(16)
+        self._timer.timeout.connect(self._tick)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        # behind a game: still and up to date, no frames of its own
+        pause_in_background(self, self._run, self._run)
 
     def set_busy(self, on: bool):
-        """The glint over the empty part: on while a step can't say how far it is."""
-        if on and not self._busy:
-            self._t0 = time.monotonic()
+        """The streak along the line: on while a step can't say how far it is."""
+        if on and not self._busy and self._lit <= 0:
+            self._lap = 0.0
         self._busy = on
-        if on and self.isVisible():
-            if not self._timer.isActive():
-                self._timer.start()
-        else:
-            self._timer.stop()
-        self.update()
+        self._run()
 
     def set_progress(self, frac: float, busy: bool = False):
-        self._progress = max(0.0, min(1.0, float(frac)))
+        frac = max(0.0, min(1.0, float(frac)))
+        if self._tone or frac < self._progress:   # another job: from the start, at once
+            self._tone, self._toned = "", 0.0
+            self._shown = frac
+        self._progress = frac
         self.set_busy(busy)
+
+    def finish(self, ok: bool):
+        """It ended: filled up and green, or red where it stopped."""
+        self._tone = "ok" if ok else "error"
+        if ok:
+            self._progress = 1.0
+        self.set_busy(False)
+
+    def set_fade(self, k: float):
+        """How much of it shows, 0..1 (the pill's line coming in as the card folds)."""
+        if k != self._fade:
+            self._fade = k
+            self.update()
+
+    def _run(self):
+        """Its clock runs only while something on it moves and somebody can see it."""
+        still = not (self._busy or self._lit > 0 or self._shown != self._progress
+                     or (self._tone and self._toned < 1))
+        if still or not moves() or not self.isVisible() or not active():
+            self._timer.stop()
+            self._shown = self._progress
+            self._lit = 1.0 if self._busy else 0.0
+            self._toned = 1.0 if self._tone else 0.0
+            if self._busy and not moves():
+                self._lap = 0.5   # (lite mode: a still light in the middle)
+        elif not self._timer.isActive():
+            self._last = time.monotonic()
+            self._timer.start()
+        self.update()
+
+    def _tick(self):
+        now = time.monotonic()
+        dt, self._last = min(0.1, now - self._last), now
+        gap = self._progress - self._shown
+        self._shown += gap * (1 - math.exp(-dt * self.EASE))
+        if abs(self._progress - self._shown) < 0.002:
+            self._shown = self._progress
+        self._lap = (self._lap + dt / self.LAP_S) % 1.0
+        self._lit = (min(1.0, self._lit + dt / 0.2) if self._busy
+                     else max(0.0, self._lit - dt / 0.2))
+        if self._tone:
+            self._toned = min(1.0, self._toned + dt / 0.22)
+        self._run()
 
     def showEvent(self, ev):
         super().showEvent(ev)
-        if self._busy:
-            self._timer.start()
+        self._run()
 
     def hideEvent(self, ev):
         self._timer.stop()
         super().hideEvent(ev)
 
     def sizeHint(self) -> QSize:
-        return QSize(180, 6)
+        return QSize(180, BAR_H)
 
     def paintEvent(self, _e):
+        if self.width() < 20:
+            return   # squeezed to a dot between the words: it says nothing
+        track, fill, far = line_colours()
+        if self._tone:
+            _track, *ended = line_colours(self._tone)
+            fill, far = (QColor(theme.mix(c.name(), e.name(), self._toned))
+                         for c, e in zip((fill, far), ended))
         p = QPainter(self)
         snap_to_pixels(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setOpacity(self._fade)
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:   # it fills leftwards
+            p.translate(self.width(), 0)
+            p.scale(-1, 1)
         r = QRectF(self.rect())
         rad = r.height() / 2
         p.setPen(Qt.PenStyle.NoPen)
-        groove = QColor(theme.T.get("groove", theme.mix(theme.T["card"], theme.T["text"], 0.12)))
-        p.setBrush(groove)
+        p.setBrush(track)
         p.drawRoundedRect(r, rad, rad)
-
-        accent = QColor(theme.T.get("accent", "#7c5cff"))
-        w = r.width() * self._progress
+        w = r.width() * self._shown
+        filled = QRectF(0, 0, max(r.height(), w), r.height())
         if w > 0:
-            p.setBrush(accent)
-            p.drawRoundedRect(QRectF(r.left(), r.top(), max(r.height(), w), r.height()),
-                              rad, rad)
-        if self._busy:
-            # a soft glint sweeping the empty part, faded at both ends: busy, not further
-            empty = QRectF(r.left() + w, r.top(), r.width() - w, r.height())
-            if empty.width() > r.height():
-                k = ((time.monotonic() - self._t0) / 1.6) % 1.0
-                gw = max(r.height() * 4, empty.width() * 0.3)
-                gx = empty.left() - gw + (empty.width() + gw) * k
-                g = QLinearGradient(gx, 0, gx + gw, 0)
-                clear, lit = QColor(accent), QColor(accent)
-                clear.setAlpha(0)
-                lit.setAlpha(110)
-                g.setColorAt(0.0, clear)
-                g.setColorAt(0.5, lit)
-                g.setColorAt(1.0, clear)
-                p.save()
-                clip = QPainterPath()
-                clip.addRoundedRect(r, rad, rad)
-                p.setClipPath(clip)
-                p.setClipRect(empty, Qt.ClipOperation.IntersectClip)
-                p.setBrush(g)
-                p.drawRect(QRectF(gx, r.top(), gw, r.height()))
-                p.restore()
+            along = QLinearGradient(0, 0, r.width(), 0)
+            along.setColorAt(0.0, fill)
+            along.setColorAt(1.0, far)
+            p.setBrush(QBrush(along))
+            p.drawRoundedRect(filled, rad, rad)
+        if self._lit > 0:
+            self._streak(p, r, filled if w > 0 else QRectF(), fill)
+        p.end()
+
+    def _streak(self, p: QPainter, r: QRectF, filled: QRectF, fill: QColor):
+        """A streak of light with a soft tail, once along the whole line and again: in the
+        fill's colour on the empty part, paler on the filled one."""
+        long = max(28.0, r.width() * 0.32)
+        k = self._lap
+        k = k * k * (3 - 2 * k)   # off gently, slowing into the end
+        head = (r.width() + long) * k
+        whole = QPainterPath()
+        whole.addRoundedRect(r, r.height() / 2, r.height() / 2)
+        done = QPainterPath()
+        if not filled.isEmpty():
+            done.addRoundedRect(filled, r.height() / 2, r.height() / 2)
+        pale = QColor(theme.mix(fill.name(), "#ffffff", 0.6))
+        for clip, colour in ((whole.subtracted(done), fill), (done, pale)):
+            if clip.isEmpty():
+                continue
+            g = QLinearGradient(head - long, 0, head, 0)
+            for at, a in ((0.0, 0.0), (0.55, 0.45), (0.85, 1.0), (0.95, 1.0), (1.0, 0.0)):
+                c = QColor(colour)
+                c.setAlphaF(a * self._lit)
+                g.setColorAt(at, c)
+            p.save()
+            p.setClipPath(clip)
+            p.fillRect(QRectF(head - long, 0, long, r.height()), g)
+            p.restore()
+
+
+class BarSlot(QWidget):
+    """The progress line's place under a row's words. The line itself runs on under the
+    row's buttons to its far edge, so it's the same length whichever buttons show."""
+
+    def __init__(self, bar: SmoothProgressBar, edge: int):
+        super().__init__()
+        self.setFixedHeight(BAR_H)
+        self.setMinimumWidth(bar.minimumWidth())
+        self._bar, self._edge = bar, edge   # `edge`: how far from the row's side it ends
+
+    def put(self):
+        row, at = self.parentWidget(), self.geometry()
+        if row is None or self.isHidden():   # (the mini player's is beside the words)
+            return
+        if self.isRightToLeft():
+            at.setLeft(self._edge)
+        else:
+            at.setRight(row.width() - 1 - self._edge)
+        self._bar.setGeometry(at)
+
+    def moveEvent(self, ev):
+        super().moveEvent(ev)
+        self.put()
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        self.put()
+
+
+class FadeLabel(QLabel):
+    """A label that can be shown part-way (`set_fade`), in its style's own colour."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._fade = 1.0
+
+    def set_fade(self, k: float):
+        if k != self._fade:
+            self._fade = k
+            self.update()
+
+    def paintEvent(self, ev):
+        if self._fade >= 1:
+            super().paintEvent(ev)
+            return
+        p = QPainter(self)
+        p.setOpacity(self._fade)
+        p.setPen(self.palette().color(self.foregroundRole()))
+        p.drawText(self.contentsRect(), self.alignment(), self.text())
         p.end()
 
 
@@ -149,11 +321,26 @@ class KindTag(QWidget):
         icons.set_label_icon(self.icon, "plus" if self.queued else name, "live_text", size=12)
 
 
+def _stroke(path: QPainterPath, points: list[tuple[float, float]], share: float):
+    """The first `share` (0..1) of the line through `points`, added to `path`."""
+    if share <= 0:
+        return
+    legs = [math.dist(a, b) for a, b in zip(points, points[1:])]
+    left = sum(legs) * share
+    path.moveTo(*points[0])
+    for (ax, ay), (bx, by), leg in zip(points, points[1:], legs):
+        k = min(1.0, left / leg)
+        path.lineTo(ax + (bx - ax) * k, ay + (by - ay) * k)
+        left -= leg
+        if left <= 0:
+            return
+
+
 class Outcome(QWidget):
     """How a download ended, flashed for a moment: a small green tick in front of the
     picture (or Bun) when it worked, a red ✗ there when it didn't (the bar's background
     turns red then too: DownloadBar.paintEvent, under the words). No badge behind the
-    mark; it pops in and fades straight away. Clicks go through it."""
+    mark; it's drawn in one stroke, stays a moment and fades. Clicks go through it."""
 
     SHOW_MS = 1000
     MARK = 20.0          # the tick's or ✗'s size, px
@@ -212,21 +399,21 @@ class Outcome(QWidget):
         if self.spot.isEmpty():
             p.end()
             return
-        pop = min(1.0, k / 0.15)                               # pops in, then fades out
-        fade = min(1.0, (1.0 - k) / 0.4)
-        u = self.MARK / 2 * (0.6 + 0.4 * pop)
+        ms = k * self.SHOW_MS
+        pop = part(ms, 0, 220)                                 # lands a little big, settles
+        fade = 1.0 - part(ms, self.SHOW_MS - 220, self.SHOW_MS)
+        size = 1.0 if lite.on() else 0.7 + 0.3 * pop + 0.22 * math.sin(math.pi * pop)
+        u = self.MARK / 2 * size
+        drawn = 1.0 if lite.on() else part(ms, 30, 260)       # ... drawn in one stroke
         c = self.spot.center()
         path = QPainterPath()
         if self.ok:
-            path.moveTo(c.x() - 0.8 * u, c.y() + 0.05 * u)
-            path.lineTo(c.x() - 0.25 * u, c.y() + 0.6 * u)
-            path.lineTo(c.x() + 0.85 * u, c.y() - 0.6 * u)
+            strokes = [[(-0.8, 0.05), (-0.25, 0.6), (0.85, -0.6)]]
         else:
-            a = 0.62 * u
-            path.moveTo(c.x() - a, c.y() - a)
-            path.lineTo(c.x() + a, c.y() + a)
-            path.moveTo(c.x() - a, c.y() + a)
-            path.lineTo(c.x() + a, c.y() - a)
+            strokes = [[(-0.62, -0.62), (0.62, 0.62)], [(0.62, -0.62), (-0.62, 0.62)]]
+        for i, line in enumerate(strokes):
+            share = part(drawn, i / len(strokes), (i + 1) / len(strokes))
+            _stroke(path, [(c.x() + x * u, c.y() + y * u) for x, y in line], share)
         p.setBrush(Qt.BrushStyle.NoBrush)
         edge = QColor(theme.T["bg"]).darker(140)   # a thin dark edge: shows on any picture
         edge.setAlphaF(0.7 * fade)

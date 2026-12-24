@@ -8,7 +8,7 @@ Shows:
 - A summary line: "Adding 3 sounds", how many failed (a red pill), Stop all, minimise
 - One list under it, a row per pick:
   - the one downloading now: its picture (or Bun), title, what it'll do ("Adding to
-    sounds"), a smooth bar (a gliding shimmer while it's parsed or converted) and how far
+    sounds"), a smooth bar (a light running along it while it's looked up or converted) and how far
   - the ones waiting ("Waiting to add"; a click makes one next up), each with its ✕
   - the ones that failed, each with Retry, and the ones added already, each with ▶
     (plays it as its pad would) and Show (the pad, on the Sounds tab)
@@ -19,9 +19,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import (QRect, QRectF, Qt, QTimer,
+from PySide6.QtCore import (QRect, QRectF, QSize, Qt, QTimer,
                             QVariantAnimation, Signal)
-from PySide6.QtGui import QColor, QCursor, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QCursor, QPainter, QPixmap
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
                                QSpacerItem, QVBoxLayout, QWidget)
 
@@ -36,18 +36,20 @@ from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.appearance.restyled import measured, on_restyle
 from soundboard.ui.kit.controls.elide import ElideLabel
-from soundboard.features.downloads.downloadparts import (KindTag, Outcome, SmoothProgressBar,
-                                                _placeholder, _rounded, pretty_title, source_of)
+from soundboard.features.downloads.downloadparts import (BarSlot, FadeLabel, KindTag, Outcome,
+                                                       SmoothProgressBar, _placeholder, _rounded,
+                                                       pretty_title, source_of)
 from soundboard.features.downloads.downloadbits import (  # noqa: F401
     _QueueRow,
     _Summary,
     BAR_MIN_W,
-    BAR_W,
     CARD_GAP,
     CARD_MARGIN,
+    CARD_R,
     CARD_TIGHT,
     CARD_W,
     GLIDE_MS,
+    HEAD_BAR_W,
     LINE_GAP,
     PILL_BAR_W,
     PILL_R,
@@ -55,11 +57,14 @@ from soundboard.features.downloads.downloadbits import (  # noqa: F401
     ROW_THUMB,
     THUMB_H,
     THUMB_W,
+    TINT_MS,
     TIGHT_BELOW,
     WIDE_AT,
 )
 from soundboard.features.downloads.downloadparts import SOFT, glow  # noqa: F401  (importable here, as before)
 from soundboard.features.downloads.downloadlook import DownloadLook
+from soundboard.features.downloads.downloadmotion import (SETTLE, Ghost, RowFilm, Veil, curve,
+                                                         moves)
 from soundboard.features.downloads.downloadplace import DownloadPlace
 from soundboard.features.downloads.downloadrows import DownloadRows
 
@@ -114,12 +119,23 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._area: QWidget | None = None
         self._under: tuple[QWidget, ...] = ()   # what it stands on (float_in)
         self._collapsed = False
-        # minimising / expanding, which view shows as the card slides (None: not sliding):
-        # the open list at its full size, cut off by the card's bottom edge (True), or
-        # just the summary line (False). Never the list squashed into a smaller card.
-        self._tall: bool | None = None
+        # place's glide: from and to, and how open it is on the way (1: the whole card, 0:
+        # just the summary line). The list keeps its full size meanwhile (_list_size), cut
+        # off by the card's edges, never squashed into a smaller card.
         self._glide_from = self._glide_to = QRect()
+        self._fold = self._fold_from = self._fold_to = 1.0
+        self._list_size = QSize()
+        self._spot: tuple[int, ...] = ()   # what it stood on when it was last placed
+        self._radius: float = CARD_R
+        self._tint: tuple[str, ...] = ()   # its colours now (downloadlook._ground_of)
+        self._tint_from = self._tint_end = self._tint
+        self._tinting = QVariantAnimation(self)
+        self._tinting.setDuration(TINT_MS)
+        self._tinting.setStartValue(0.0)
+        self._tinting.setEndValue(1.0)
+        self._tinting.valueChanged.connect(self._tint_step)
         self._room = "open"   # place: what the page has room for
+        self._head_bar = False   # the summary line has its bar with the card open too
         self._shown_rows = 0   # rows under the running one the list is tall for
         self._queue: list[dict] = []
         self._failed: list[dict] = []   # picks that couldn't download, to retry
@@ -153,17 +169,20 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._place_due = QTimer(self)
         self._place_due.setSingleShot(True)
         self._place_due.timeout.connect(self.place)
-        # the corner card going from one size to the next (minimise, expand) in two
-        # moves: down with the list showing, then sideways as just the summary line
-        # (expanding: sideways first, then up)
+        # the corner card going from one size to the next (minimise, expand, a row more)
         self._glide = QVariantAnimation(self)
         self._glide.setDuration(GLIDE_MS)
         self._glide.setStartValue(0.0)
         self._glide.setEndValue(1.0)
+        self._glide.setEasingCurve(curve(*SETTLE))
         self._glide.valueChanged.connect(self._glide_step)
         self._glide.finished.connect(self._glide_done)
 
         self._build_ui()
+        self._film = RowFilm(self, self._shots, self._film_settle, self._ground_under_list,
+                             self.cur_row)
+        self._veil = Veil(self, self._ground_under_veil)
+        self._ghost: Ghost | None = None   # float_in: its picture as it comes and goes
         self.outcome = Outcome(self)
         self.retheme()
         self.hide()
@@ -208,11 +227,10 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         hl.addStretch(1)
         # how far the whole list has got, as a thin bar and a number
         self.s_bar = SmoothProgressBar()
-        self.s_bar.setFixedHeight(4)
-        self.s_bar.setMaximumWidth(160)
+        self.s_bar.setMaximumWidth(HEAD_BAR_W)
         self.s_bar.hide()
         hl.addWidget(self.s_bar, 1, Qt.AlignmentFlag.AlignVCenter)
-        self.s_text = QLabel()
+        self.s_text = FadeLabel()
         self.s_text.setObjectName("hint")
         self.s_text.hide()
         # as wide as "100%" from the start: 9% -> 10% mustn't nudge the bar beside it
@@ -299,21 +317,19 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         for w in (self.lbl_title, self.lbl_meta):   # (in the theme's fonts: see restyled)
             on_restyle(w, self._line_up)
 
-        # line 2: what it'll do, the bar, how far (or how it ended)
+        # line 2: what it'll do, and at the far end how far; once it ended, how, in the
+        # first one's place. Under it, as wide as the row whatever the words are: the bar
         row2 = self._row2 = QHBoxLayout()
-        row2.setSpacing(10)
+        row2.setSpacing(0)
         row2.setContentsMargins(0, 0, 0, 0)
         self.pill = KindTag()
         row2.addWidget(self.pill, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.bar = SmoothProgressBar()
-        self.bar.setMaximumWidth(BAR_W)
-        self.bar.setMinimumWidth(BAR_MIN_W)
-        row2.addWidget(self.bar, 1, Qt.AlignmentFlag.AlignVCenter)
+        row2.addStretch(1)
         self.lbl_status = QLabel()
         self.lbl_status.setObjectName("downloadstatus")
         self.lbl_status.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         row2.addWidget(self.lbl_status, 0, Qt.AlignmentFlag.AlignVCenter)
-        row2.addStretch(1)   # past the bar's length: room, not a gap before the number
+        row2.addStretch(0)
         # as tall with the pill as without it (hidden when a pick ends): the title above
         # mustn't hop up when one ends and down when the next starts (a strut, but one
         # that follows the pill's font: see restyled)
@@ -321,12 +337,21 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         row2.addItem(strut)
 
         def pill_high():
-            strut.changeSize(0, self.pill.sizeHint().height(), QSizePolicy.Policy.Fixed,
-                             QSizePolicy.Policy.Fixed)
+            fm = self.lbl_status.fontMetrics()   # (the ✓ comes from another font, taller)
+            high = max(self.pill.sizeHint().height(), *(
+                fm.boundingRect(QRect(0, 0, 999, 99), 0, t).height()
+                for t in (_("✓ Added to your sounds"), _("▶ Playing"))))
+            strut.changeSize(0, high, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
             row2.invalidate()
 
         measured(self.pill, pill_high)
+        measured(self.lbl_status, pill_high)
         col.addLayout(row2)
+        self.bar = SmoothProgressBar()
+        self.bar.setMinimumWidth(BAR_MIN_W)
+        self.bar.setParent(cur)
+        self._bar_slot = BarSlot(self.bar, 12)
+        col.addWidget(self._bar_slot)
         h.addLayout(col, 1)
         h.setAlignment(col, Qt.AlignmentFlag.AlignVCenter)
 
@@ -391,24 +416,31 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
 
 
     def paintEvent(self, ev):
-        super().paintEvent(ev)
+        p = QPainter(self)
+        snap_to_pixels(p)
+        self.paint_ground(p)
         if self.outcome.running() and not self.outcome.ok:
-            # it failed: the background turns red for a moment, under the words, and fades
+            # it failed: a touch of red over the background, under the words, gone again
             red = QColor(theme.status("error"))
-            fade = 1.0 - self.outcome.k()
-            p = QPainter(self)
-            snap_to_pixels(p)
+            red.setAlphaF(0.22 * (1.0 - self.outcome.k()) ** 2)
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            fill = QColor(red)
-            fill.setAlphaF(0.28 * fade)
-            edge = QColor(red)
-            edge.setAlphaF(fade)
-            p.setPen(QPen(edge, 1.5))
-            p.setBrush(fill)
-            # the same rounded corners as the bar's own border
-            r = PILL_R if self.property("pill") else 12
-            p.drawRoundedRect(QRectF(self.rect()).adjusted(0.75, 0.75, -0.75, -0.75), r, r)
-            p.end()
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(red)
+            p.drawRoundedRect(QRectF(self.rect()), self._radius, self._radius)
+        p.end()
+
+    def _ground_under_list(self, p: QPainter):
+        """The card's background as it is behind the list, for the rows gliding over it."""
+        self._ground_at(p, self.panel)
+
+    def _ground_under_veil(self, p: QPainter):
+        self._ground_at(p, self._veil)
+
+    def _ground_at(self, p: QPainter, w: QWidget):
+        p.save()
+        p.translate(-w.pos())
+        self.paint_ground(p)
+        p.restore()
 
     # ------------------------------------------------------------------ the summary line
 
@@ -521,8 +553,12 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         # also between two picks (the one that ended shows its tick, the next waits): the
         # bar staying up there is what makes the hand-over look like one job
         show_bar = running or bool(self._queue)
+        # one pick on its own: its row says it already, so only the folded card does too
+        self._head_bar = show_bar and (batch or bool(self._queue) or not self._corner)
+        show_bar = show_bar and (self._head_bar or self._folded() or self._fold < 1)
         self.s_bar.setVisible(show_bar)
         self.s_text.setVisible(show_bar)
+        self._fade_head()
         done = len(self._others_added()) + len(self._others_failed())
         current = (self.progress_frac if running else
                    1.0 if show_bar and self.url and self.stage == "done" else None)
@@ -530,6 +566,33 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self.s_text.setText(f"{frac * 100:.0f}%" if show_bar else "")
         self.s_text.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.s_bar.set_progress(frac, busy=running and self.stage != "downloading")
+        self._fit_head()
+
+    def _fit_head(self):
+        """What the list is up to is never cut off for the rest of the line: where there's
+        no room for both, how many failed is the number alone (red, the words in its
+        tooltip), then the open card's bar and percentage go (the row under them has its
+        own)."""
+        n = len(self._failed)
+        words = ngettext("{n} failed", "{n} failed", n) if n else ""
+        self.h_failed.setText(words)
+        self.h_failed.setToolTip("")
+        room = (self.card_width() if self._corner else self.width()) - 18
+        bar = 0 if self.s_bar.isHidden() else 32 - min(self.s_bar.sizeHint().width(),
+                                                       self.s_bar.maximumWidth())
+        if n and self.summary.sizeHint().width() + bar > room:
+            self.h_failed.setText(str(n))
+            self.h_failed.setToolTip(words)
+        if bar and self._fold >= 1 and self.summary.sizeHint().width() + bar > room:
+            self.s_bar.hide()
+            self.s_text.hide()
+
+    def _fade_head(self):
+        """The summary's bar and number, fading in as the card folds when only the folded
+        one has them."""
+        k = 1.0 if self._head_bar else 1.0 - self._fold
+        self.s_bar.set_fade(k)
+        self.s_text.set_fade(k)
 
     # ------------------------------------------------------------------ sizes
 
@@ -537,10 +600,14 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         super().showEvent(ev)
         if self._corner:
             self.place()
+            if self._ghost is not None and moves():
+                self._ghost.rise()
         self.shown_changed.emit(True)
 
     def hideEvent(self, ev):
         super().hideEvent(ev)
+        if self._ghost is not None and self._ghost.coming:
+            self._ghost.end()
         self._end_glide()
         self.shown_changed.emit(False)
         if self._corner:
@@ -550,13 +617,15 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         super().resizeEvent(ev)
         self.outcome.setGeometry(self.rect())
         self._fit_tight()
+        if not self._corner:   # (the card's own width is known before it gets there)
+            self._fit_head()
         self._show_meta()
 
     def _fit_tight(self, width: int | None = None):
         """In a narrow window (and the mini player) the rows drop their pictures, and the
         running row its picture (or Bun) and "Adding to sounds" (the summary line says
         what the list is doing). `width`: the card's, about to be (place's glide)."""
-        if width is None and self._glide.state() == QVariantAnimation.State.Running:
+        if width is None and self._gliding():
             return   # (sliding through the narrow widths: it was set for the widest)
         width = self.width() if width is None else width
         tight = self._mini or width < (CARD_TIGHT if self._corner else TIGHT_BELOW)
@@ -564,11 +633,26 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
             return
         self._tight = tight
         self._apply_art()
+        self._cur_lay.setSpacing(8 if tight else 12)
         self._show_pill()
         self._fill_rows()
 
     def _show_pill(self):
-        self.pill.setVisible(self._running() and not self._tight)
+        on = self._running() and not self._tight
+        self.pill.setVisible(on)
+        if self._mini:
+            going = self._running()
+            self._row2.setStretch(1, 0)
+            self._row2.setStretch(self._row2.indexOf(self.lbl_status) + 1, 0 if going else 1)
+            self.bar.setVisible(going)
+            fm = self.lbl_status.fontMetrics()
+            self.lbl_status.setMinimumWidth(max(
+                fm.horizontalAdvance(t) for t in (_("Getting it…"), _("Processing…"), "100%"))
+                + 2 if going else 0)
+            return
+        # (how it ended: at its start)
+        self._row2.setStretch(1, 1 if on else 0)   # how far: at the end of the line,
+        self._row2.setStretch(self._row2.indexOf(self.lbl_status) + 1, 0 if on else 1)
 
     def set_mini(self, mini: bool):
         """The mini player's narrow bar: no pictures, no minimise (it's short already)."""
@@ -581,6 +665,15 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._apply_art()
         self._cur_lay.setContentsMargins(*((8, 6, 6, 6) if mini else (8, 8, 6, 8)))
         self._col.setSpacing(4 if mini else LINE_GAP)
+        # there it's one line less: the bar beside the words, which get the room of the
+        # longest ones, so it's the same length all the way
+        self._row2.removeWidget(self.bar)
+        self._row2.setSpacing(8 if mini else 0)
+        self._bar_slot.setVisible(not mini)
+        if mini:
+            self._row2.insertWidget(2, self.bar, 1)
+        self._show_pill()
+        self._bar_slot.put()
         self._cur_lay.setSpacing(8 if mini else 12)
         self._show_meta()
 
@@ -594,11 +687,12 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
     @_after_hold
     def set_active(self, url: str, title: str, kind: str, thumb_pm: QPixmap | None = None,
                    channel: str = "", seconds: float = 0.0):
+        self._film_hold()
         self._show_card(url, title, kind, thumb_pm, channel, seconds)
         self.scribe.reset()
         self.btn_cancel.show()
         self.btn_retry.hide()
-        self.lbl_status.setText(_("Parsing video…"))
+        self.lbl_status.setText(_("Getting it…"))
         self.bar.set_progress(0.0, busy=True)
         self._fill_rows()
         self._sync_head()
@@ -649,7 +743,7 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
             return
         if self.stage == "done":
             # it ended (✓ or ✗): a late update can't put it back to busy, or the card
-            # says "Processing audio…" under the tick and never goes. Only set_active
+            # says "Processing…" under the tick and never goes. Only set_active
             # starts it again.
             return
         self._stop_wind_down()
@@ -659,10 +753,10 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self.stage = self._job.stage
         if self.stage == "parsing":
             self.scribe.set_state("parsing")
-            self.lbl_status.setText(_("Parsing video…"))
+            self.lbl_status.setText(_("Getting it…"))
         elif self.stage == "processing":
             self.scribe.set_state("processing")
-            self.lbl_status.setText(_("Processing audio…"))
+            self.lbl_status.setText(_("Processing…"))
         else:
             self.scribe.set_progress(self.progress_frac)
             self.lbl_status.setText(f"{self.progress_frac * 100:.0f}%")   # the title says what
@@ -774,13 +868,12 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._held = []
         self._hold.start(Outcome.SHOW_MS)
 
-        self.pill.hide()
-        self.bar.hide()
+        self._show_pill()
         if ok:
             self.kind = kind
             self.btn_retry.hide()
             self.progress_frac = self._job.finish()
-            self.bar.set_progress(1.0)
+            self.bar.finish(True)
             theme.set_tone(self.lbl_status, "ok")
             if kind == "play":
                 if not self._waits() and self._alone():   # it plays, and that was all
@@ -806,9 +899,8 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._set_ended("failed")
         self.lbl_status.setText(_("Couldn't download"))
         theme.set_tone(self.lbl_status, "error")
-        self.bar.set_progress(0.0)
-        self.pill.hide()
-        self.bar.hide()
+        self.bar.finish(False)
+        self._show_pill()
         self.btn_cancel.hide()
         self.btn_retry.setProperty("main", True)   # the one thing to press now
         self.btn_retry.style().unpolish(self.btn_retry)
@@ -858,6 +950,8 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._clear_and_hide()
 
     def _clear_and_hide(self):
+        going = (self.grab() if self._ghost is not None and self.isVisible() and moves()
+                 else None)
         self._stop_wind_down()
         self._hold.stop()
         self._held = None
@@ -873,7 +967,10 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._pm = None
         self._meta = ""
         self.btn_retry.hide()
+        at = self.geometry()
+        self.hide()
+        if going is not None and self._ghost is not None:
+            self._ghost.sink(going, at)
         self._sync_sound_buttons()
         self._fill_rows()
         self.set_collapsed(False)   # the next download opens full size again
-        self.hide()
