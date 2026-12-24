@@ -23,6 +23,7 @@ from test_default_output import window as default_window  # noqa: F401
 from test_mainwindow import window as main_window  # noqa: F401
 
 QUICK_S = 0.5   # what the UI thread may spend on it
+SET_MIC = Engine.set_mic_device   # the real one (the window fixture swaps it out)
 
 
 @pytest.fixture
@@ -153,6 +154,85 @@ def test_the_app_s_rescans_keep_the_device_watchdog_on(default_window, monkeypat
     w.devctl._when_devices_free(lambda: w.devctl._refresh_off_ui(done.append))   # its own
     process_events(qapp, lambda: done and not w.engine.devices.busy, timeout=5)
     assert done and not w.engine._shut
+
+
+@pytest.fixture
+def portaudio(monkeypatch):
+    """A stand-in PortAudio: `live` are the running mics, `restarts` the ones running at
+    each restart, `loose` the mics closed by a thread that didn't hold DEVICES."""
+    pa = SimpleNamespace(live=[], restarts=[], loose=[])
+
+    class Mic:
+        def __init__(self, **kw):
+            pass
+
+        def start(self):
+            pa.live.append(self)
+
+        def stop(self):
+            if self in pa.live:
+                pa.live.remove(self)
+                if not eng.DEVICES._is_owned():   # pyright: ignore[reportAttributeAccessIssue]
+                    pa.loose.append(self)
+
+        close = abort = stop
+
+    monkeypatch.setattr(Engine, "set_mic_device", SET_MIC)
+    monkeypatch.setattr(eng, "find_device", lambda kind, name: 0)
+    monkeypatch.setattr(eng.sd, "query_devices",
+                        lambda idx=None: {"default_samplerate": 48000, "max_output_channels": 2,
+                                          "max_input_channels": 1, "name": "x"})
+    monkeypatch.setattr(eng.sd, "InputStream", Mic)
+    monkeypatch.setattr(eng.sd, "_terminate", lambda: pa.restarts.append(list(pa.live)))
+    monkeypatch.setattr(eng.sd, "_initialize", lambda: None)
+    return pa
+
+
+@pytest.mark.parametrize("off_ui", [False, True])
+def test_no_mic_opens_between_a_rescan_s_close_and_portaudio_s_restart(
+        default_window, monkeypatch, portaudio, qapp, off_ui):  # noqa: F811
+    """The voice tab's Try again opens the mic on a thread of its own: one opened there
+    was running while PortAudio restarted, which freed it under the engine."""
+    w = default_window
+    e = w.engine
+    close_streams, tries = e.close_streams, []
+
+    def close_then_try_again():
+        close_streams()
+        t = threading.Thread(target=e.set_mic_device, args=("Mic",), daemon=True)
+        tries.append(t)
+        t.start()
+        t.join(0.5)                                 # opens now if nothing keeps it out
+
+    monkeypatch.setattr(e, "close_streams", close_then_try_again)
+    if off_ui:
+        done = []
+        w.devctl._when_devices_free(lambda: w.devctl._refresh_off_ui(done.append))
+        process_events(qapp, lambda: done and not e.devices.busy, timeout=5)
+        assert done
+    else:
+        w.devctl.refresh_devices()
+    tries[0].join(5)
+    assert not tries[0].is_alive()                  # it only waited its turn
+    assert portaudio.restarts == [[]]
+
+
+def test_a_rescan_never_closes_the_mic_while_another_thread_has_the_devices(
+        default_window, monkeypatch, portaudio, qapp):  # noqa: F811
+    """close_streams stops waiting for a stuck thread and closes anyway. Before a re-scan
+    that closed the mic while the other thread was inside PortAudio (its heap broke)."""
+    w = default_window
+    e = w.engine
+    e.set_mic_device("Mic")
+    close_streams = e.close_streams
+    monkeypatch.setattr(e, "close_streams", lambda: close_streams(wait_s=0.1))
+    done = []
+    with held_elsewhere():
+        w.devctl._when_devices_free(lambda: w.devctl._refresh_off_ui(done.append))
+        time.sleep(0.4)
+        assert portaudio.loose == [] and len(portaudio.live) == 1
+    process_events(qapp, lambda: done and not e.devices.busy, timeout=5)
+    assert done and portaudio.loose == [] and portaudio.restarts == [[]]
 
 
 def test_a_missing_device_is_retried_off_the_ui_thread(monkeypatch, gate):
