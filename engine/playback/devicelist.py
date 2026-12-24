@@ -14,9 +14,8 @@ import threading
 import time
 from typing import Any
 
-import sounddevice as sd
-
 from engine.playback.engineparts import DEVICES
+from engine.playback.portaudio import sd
 from soundboard.core.runtime import pollthread
 
 log = logging.getLogger("engine.playback.engine")
