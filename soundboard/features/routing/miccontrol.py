@@ -153,24 +153,64 @@ class MicControl(Controller):
             log.info("cable not at 48 kHz: %s",
                      ", ".join(f"{x.name} @ {x.rate}" for x in self.cable_bad))
 
-    def fix_cable_format(self, quiet: bool = False) -> bool:
-        """Put both ends of the cable on 48 kHz, then reopen the streams at the new rate."""
+    def fix_cable_format(self, quiet: bool = False, then=None, failed=None):
+        """Put both ends of the cable on 48 kHz, then reopen the streams at the new rate,
+        all on the device thread (a stuck driver takes seconds, or hangs). then(it
+        worked) runs on the UI thread afterwards; failed() if a step raised."""
         mw = self.mw
+        dev = mw.devctl
         from engine.mic import cableformat
-        self._check_cable_format()
-        if not self.cable_bad:
-            return True
-        ok = cableformat.fix(self.cable_bad)
-        mw.devctl.refresh_devices()   # the rates changed: rescan and reopen (re-checks too)
-        if not quiet:
-            if ok and not self.cable_bad:
-                msg, kind = _("✓ The cable is on 48 kHz both ends now. If Discord goes "
-                              "quiet, rejoin the voice channel."), "ok"
-            else:
-                msg, kind = _("Couldn't change the cable's format. Set it by hand: Sound "
-                              "settings → the cable → Advanced → 48000 Hz."), "warn"
-            mw.toast(msg, kind)
-        return ok
+
+        def start():
+            try:
+                main = mw.routectl._main_name()
+                vm = eng.virtual_mic_for(main)
+            except Exception:   # (PortAudio's list; _dev_pump lets the claim go)
+                if failed is not None:
+                    failed()
+                raise
+
+            def change():
+                ends = self._cable_ends(main, vm)
+                return ends, cableformat.fix(ends)   # (only the ones not on 48 kHz)
+            dev._off_ui(change, changed, failed)
+
+        def changed(result):
+            ends, ok = result or (self.cable_bad, False)   # (None: it raised, logged)
+            self._set_cable_bad(ends)
+            if mw._shut_down or not self.cable_bad:   # quit meanwhile, or nothing to fix
+                mw.engine.devices.release()
+                if then is not None and not mw._shut_down:
+                    then(True)
+                return
+            # the rates changed: rescan and reopen (re-checks cable_bad too)
+            dev._refresh_off_ui(lambda _msg: reopened(ok), failed=failed)
+
+        def reopened(ok):
+            if mw._shut_down:
+                return
+            if not quiet:
+                if ok and not self.cable_bad:
+                    msg, kind = _("✓ The cable is on 48 kHz both ends now. If Discord goes "
+                                  "quiet, rejoin the voice channel."), "ok"
+                else:
+                    msg, kind = _("Couldn't change the cable's format. Set it by hand: Sound "
+                                  "settings → the cable → Advanced → 48000 Hz."), "warn"
+                mw.toast(msg, kind)
+            if then is not None:
+                then(ok)
+        dev._when_devices_free(start)
+
+    def fix_cable_clicked(self):
+        """Setup's Fix the cable: the button says what it's doing, then how it went."""
+        btn = self.mw.btn_cablefix
+        if busy.is_busy(btn):
+            return
+        release = busy.hold(btn, _("Switching the cable to 48 kHz…"))
+        self.fix_cable_format(
+            then=lambda ok: release(_("✓ Done") if ok and not self.cable_bad
+                                    else _("Couldn't, see below")),
+            failed=lambda: release(_("Didn't work, try again")))
 
     @staticmethod
     def declined_text() -> str:

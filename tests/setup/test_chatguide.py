@@ -10,7 +10,7 @@ from engine.mic import cableformat
 from engine.sim import chatcheck
 from soundboard.features.setup.guides import chatguide, steamguide
 from tests.setup import test_setupwizard as _sw
-from tests.conftest import process_events
+from tests.conftest import devices_done, process_events
 
 devices, wizard = _sw.devices, _sw.wizard   # the guide's fixtures, shared
 
@@ -243,7 +243,10 @@ def test_setup_tab_offers_and_applies_the_cable_fix(wizard, monkeypatch):
     assert w.micctl.cable_bad == [bad]
     w.statusctl._update_status()
     assert "44.1 kHz" in w.setup_hint.text()
-    assert w.micctl.fix_cable_format()
+    fixed = []
+    w.micctl.fix_cable_format(then=fixed.append)
+    devices_done(w)   # (on the device thread)
+    assert fixed == [True]
     assert state["set"] == [(bad.name, 48000)]
     assert w.micctl.cable_bad == []
 

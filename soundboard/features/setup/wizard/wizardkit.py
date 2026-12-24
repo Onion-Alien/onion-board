@@ -388,9 +388,10 @@ _Dialog = QDialog if TYPE_CHECKING else object
 class WizardStep(_Dialog):
     """The base of each step's mixin (devicestep, cablestep, discordstep, lookstep)."""
     if TYPE_CHECKING:
-        from PySide6.QtCore import Signal
+        from PySide6.QtCore import QTimer, Signal
         from PySide6.QtWidgets import QButtonGroup, QWidget
         win: Any
+        timer: QTimer
         _user_picked: set[str]
         _no_mics: bool
         _no_outs: bool
