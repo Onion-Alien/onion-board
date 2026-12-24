@@ -354,8 +354,16 @@ class CableStep(WizardStep):
         elif choice == NOWHERE:
             self.win.routectl.set_route("off")
         else:
-            self.win.routectl.set_route("device", choice)
+            self._opening = pick = object()   # (of two quick picks, the last one counts)
+
+            def opened():
+                if self._opening is pick:
+                    self._opening = None
+                    self._if_open(lambda: self.recheck_cable(rescan=False))
+            self.win.routectl.set_route("device", choice, then=opened)
         self.recheck_cable(rescan=False)
+
+    _opening: object | None = None   # the device picked, while it's being opened
 
     def cable_ok(self) -> bool:
         return bool(eng.virtual_outputs())
@@ -369,7 +377,7 @@ class CableStep(WizardStep):
         if route == "mic":
             return directmic.works(directmic.status(self.win.cfg.mic_device))
         if route == "device":   # picked, and it opened
-            return (self.win.routectl._main_name() is not None
+            return (self._opening is None and self.win.routectl._main_name() is not None
                     and "main" not in self.win.engine.errors_snapshot())
         return self.cable_ok()
 
@@ -419,15 +427,16 @@ class CableStep(WizardStep):
         window), then then(), or failed() if it raised. Neither once the guide's closed."""
         win = self.win
 
-        def ours(fn):
-            if fn is not None and qt_valid(self) and self.timer.isActive():
-                fn()   # (closing the guide stops its timer)
-
         def scanned(_msg):
             win._vb_setup = None   # installed or removed since: look again
-            ours(then)
+            self._if_open(then)
         win.devctl._when_devices_free(
-            lambda: win.devctl._refresh_off_ui(scanned, failed=lambda: ours(failed)))
+            lambda: win.devctl._refresh_off_ui(scanned, failed=lambda: self._if_open(failed)))
+
+    def _if_open(self, fn):
+        """fn() (a device change's answer), unless the guide was closed meanwhile."""
+        if fn is not None and qt_valid(self) and self.timer.isActive():
+            fn()   # (closing the guide stops its timer)
 
     def recheck_cable(self, rescan: bool = True):
         if rescan:   # picks up a driver installed while we're open
@@ -466,7 +475,9 @@ class CableStep(WizardStep):
                                       and not self.route_ok())
         # another way already works (the cable, a device): the mic is then an option in
         # the row below, not the big button that looked like it had to be set up again
-        other_works = route != "mic" and not attaching and self.route_ok()
+        # (being opened: as if it works, so nothing jumps in for a moment)
+        opening = route == "device" and self._opening is not None
+        other_works = route != "mic" and not attaching and (opening or self.route_ok())
         if other_works:
             self.btn_attach.hide()
         self.btn_mic_instead.setVisible(other_works and not busy and not self.setup_show.on)
@@ -542,9 +553,12 @@ class CableStep(WizardStep):
             dev = self.win.routectl._main_name()
             ok = self.route_ok()
             self.status_card.set_state(
-                "ok" if ok else "warn" if dev else "",
-                _("Working") if ok else _("Not working") if dev else "")
-            if route == "off":
+                "busy" if opening else "ok" if ok else "warn" if dev else "",
+                _("Setting up") if opening else _("Working") if ok
+                else _("Not working") if dev else "")
+            if opening:
+                self.cable_status.setText(_("Checking…"))
+            elif route == "off":
                 self.cable_status.setText(_("<b style='color:{colour}'>Sending nowhere.</b> "
                                             "Only you hear your sounds (and a device set to "
                                             "Clean, for streaming under Also play on).",

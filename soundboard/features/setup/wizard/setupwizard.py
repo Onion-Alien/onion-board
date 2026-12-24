@@ -440,7 +440,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         # with its reason beside it, so the one filled button on the page is the one
         # that sets it up
         skip = (i == self.send_index and not mic_action and not self.route_ok()
-                and not self._was_locked)
+                and not self._was_locked and self._opening is None)
         self.next_why.setVisible(skip)
         # the invite's own button is the filled one there, until it's been pressed
         skip = skip or (self._ask_use and i == self.community_index and not self.joined)

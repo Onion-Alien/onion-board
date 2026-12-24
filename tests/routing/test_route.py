@@ -82,6 +82,7 @@ def test_the_cable_hint_points_to_clean_mic(win, monkeypatch):
 
 def test_another_device_is_sent_to_and_the_cable_never_takes_its_place(win, opened, devices):  # noqa: F811
     win.routectl.set_route("device", VM_IN)
+    devices_done(win)
     assert opened["main"][-1] == VM_IN
     assert win.statusctl.setup_state == "ok"
     assert VM_IN in win.pill.accessibleName()
@@ -101,12 +102,14 @@ def test_another_device_is_sent_to_and_the_cable_never_takes_its_place(win, open
 def test_without_any_cable_the_device_route_never_asks_to_install_one(win, devices):  # noqa: F811
     devices["cable"] = False
     win.routectl.set_route("device", "Speakers")
+    devices_done(win)
     assert win.statusctl.setup_state == "ok"
     assert win.btn_install.isHidden() and win.btn_rescan.isHidden()
 
 
 def test_the_headphones_are_never_what_others_hear(win, opened):
     win.routectl.set_route("device", PHONES)
+    devices_done(win)
     assert opened["main"][-1] is None    # you'd hear everything twice, your voice too
     assert win.statusctl.setup_state == "unrouted"
     assert "headphones" in win.setup_hint.text()
@@ -119,12 +122,14 @@ def test_nowhere_closes_the_send_and_frees_the_cable_for_the_stream_output(win, 
     devices_done(win)
     assert opened["obs"][-1] is None
     win.routectl.set_route("off")
+    devices_done(win)
     assert opened["main"][-1] is None and opened["obs"][-1] == CABLE
     assert win.statusctl.setup_state == "ok"       # picked on purpose: the Setup tab doesn't nag
     assert "Not sending" in win.pill.accessibleName()
     assert win.seg_off.isChecked()
     assert win.cfg.main_device == CABLE  # kept for switching back
     win.routectl.set_route("cable")
+    devices_done(win)
     assert opened["main"][-1] == CABLE and opened["obs"][-1] is None
     assert win.cb_route.currentData() == ROUTE_DEVICE + CABLE
 
@@ -137,8 +142,10 @@ def test_the_live_switch_never_says_others_hear_you_while_nothing_is_sent(win):
     win.set_sending(True)
     assert said() == ("On", "On: others hear you and your sounds")
     win.routectl.set_route("device", PHONES)      # the headphones: nothing is sent
+    devices_done(win)
     assert said() == ("Only you", "Only you hear sounds")
     win.routectl.set_route("off")
+    devices_done(win)
     assert said() == ("Only you", "Only you hear sounds")
     win.routectl.set_obs_device("Speakers")       # muting still silences the stream output
     devices_done(win)
@@ -147,6 +154,7 @@ def test_the_live_switch_never_says_others_hear_you_while_nothing_is_sent(win):
     assert said() == ("Muted", "Muted: others hear nothing")
     win.btn_air.setChecked(True)
     win.routectl.set_route("cable")
+    devices_done(win)
     assert said() == ("On", "On: others hear you and your sounds")
 
 
@@ -196,6 +204,7 @@ def test_the_cable_side_never_starts_an_install_by_itself(win, monkeypatch, devi
     """Not installed: the switch moves, the card says so and its button installs."""
     devices["cable"] = False
     win.routectl.set_route("off")
+    devices_done(win)
     installs = []
     monkeypatch.setattr(win.micctl, "install_cable", lambda: installs.append(1))
     win.seg_cable.click()
@@ -209,6 +218,7 @@ def test_the_cable_side_never_starts_an_install_by_itself(win, monkeypatch, devi
 def test_send_to_shows_only_with_more_than_one_place(win, monkeypatch):
     """One cable: nothing to choose. Two: which one, and picking moves the sound."""
     win.routectl.set_route("cable", CABLE)
+    devices_done(win)
     assert win.route_pick.isHidden()
     second = "CABLE-A Input (VB-Audio Cable A)"
     real = engine.list_devices
@@ -222,6 +232,7 @@ def test_send_to_shows_only_with_more_than_one_place(win, monkeypatch):
     devices_done(win)
     assert win.cfg.route == "cable" and win.cfg.main_device == second
     win.routectl.set_route("off")
+    devices_done(win)
     assert win.route_pick.isHidden()
 
 
@@ -294,6 +305,7 @@ def test_remove_on_the_cable_tab(win, opened, monkeypatch):
     monkeypatch.setattr(win.routectl, "use_mic", lambda: used.append(1))
     win.micctl._rmcable_release = lambda *a: None
     win.micctl._cable_removed("")
+    devices_done(win)
     assert win._cable_gone and used == [1]
     win.routectl._show_route()
     cb = win.cb_route
@@ -312,6 +324,7 @@ def test_back_on_the_cable_after_removing_it_never_sends_into_the_gone_one(
     monkeypatch.setattr(engine, "list_devices", lambda kind: real(kind) + (
         [{"name": VM_IN, "index": 90}] if kind == "output" else []))
     win.routectl.set_route("off")
+    devices_done(win)
     devices["cable"] = False   # gone after the restart
     win.seg_cable.click()
     devices_done(win)
@@ -362,10 +375,12 @@ def test_also_send_to_copies_what_others_hear_into_more_devices(win, monkeypatch
                         lambda self, names: (copies.append(list(names)),
                                              setattr(self, "copy_names", tuple(names))))
     win.routectl.set_route("cable")
+    devices_done(win)
     rows = win.also_rows
     assert rows.boxes == [] and not rows.add.isHidden()
     assert rows.free() == ["Speakers"]   # not the headphones, not the cable it's on
     rows.add.click()
+    devices_done(win)
     assert win.cfg.also_send == ["Speakers"] and copies[-1] == ["Speakers"]
     assert [b.currentData() for b in rows.boxes] == ["Speakers"]
     assert rows.add.isHidden()           # nothing left to add
@@ -373,19 +388,25 @@ def test_also_send_to_copies_what_others_hear_into_more_devices(win, monkeypatch
     mirror = [v for v in win.also_views if v is not rows]
     assert len(mirror) == 1 and [b.currentData() for b in mirror[0].boxes] == ["Speakers"]
     win.routectl.set_route("off")                 # nobody: no copies (+ adds a clean one)
+    devices_done(win)
     assert copies[-1] == [] and rows.boxes == [] and not rows.add.isHidden()
     win.routectl.set_route("cable")
+    devices_done(win)
     assert copies[-1] == ["Speakers"] and len(rows.boxes) == 1
     win.routectl.set_route("device", "Speakers")  # picked as the main one: not twice
+    devices_done(win)
     assert copies[-1] == []
     win.routectl.set_route("cable")
+    devices_done(win)
     minus = rows.minuses[-1]
     assert minus.text() == "−"
     minus.click()                        # −
+    devices_done(win)
     assert win.cfg.also_send == [] and copies[-1] == [] and rows.boxes == []
     assert [b for b in mirror[0].boxes] == [] and not rows.add.isHidden()
     d.close()
     win.routectl.set_also_send_at(0, PHONES)      # the headphones: you'd hear it twice
+    devices_done(win)
     assert copies[-1] == []
 
 
@@ -396,6 +417,7 @@ def test_also_play_on_label_goes_with_its_add_button(win, monkeypatch, devices):
     monkeypatch.setattr(engine.Engine, "set_copy_devices",
                         lambda self, names: setattr(self, "copy_names", tuple(names)))
     win.routectl.set_route("cable")
+    devices_done(win)
     rows = win.also_rows
     label = next(w for w in rows.widgets if getattr(w, "text", lambda: "")() == LABEL)
     assert not label.isHidden() and not rows.add.isHidden()
@@ -412,10 +434,12 @@ def test_also_send_minus_stays_its_own_size(win, monkeypatch, devices, qapp):  #
     monkeypatch.setattr(engine.Engine, "set_copy_devices",
                         lambda self, names: setattr(self, "copy_names", tuple(names)))
     win.routectl.set_route("cable")
+    devices_done(win)
     win.show()
     win.resize(1900, 1000)
     win.tabs.setCurrentWidget(win.setup_page)
     win.also_rows.add.click()
+    devices_done(win)
     qapp.processEvents()
     minus = win.also_rows.minuses[-1]
     assert minus.text() == "−" and minus.isVisible()
@@ -436,8 +460,10 @@ def test_also_send_row_can_be_the_clean_stream_mix(win, monkeypatch, devices):  
                         lambda self, name: (opened.append(name),
                                             self.names.__setitem__("obs", name)))
     win.routectl.set_route("cable")
+    devices_done(win)
     rows = win.also_rows
     rows.add.click()
+    devices_done(win)
     assert win.cfg.also_send == ["Speakers"] and rows.stream_vol is None
     kind = rows.kinds[0]
     kind.setCurrentIndex(kind.findData("stream"))
@@ -455,13 +481,17 @@ def test_also_send_row_can_be_the_clean_stream_mix(win, monkeypatch, devices):  
     assert win.cfg.obs_device is None and win.cfg.also_send == ["Speakers"]
     assert opened[-1] is None and rows.stream_vol is None
     win.routectl.set_also_send_at(0, None)
+    devices_done(win)
     win.routectl.set_route("off")                 # nobody: only the clean one makes sense
+    devices_done(win)
     assert rows.boxes == [] and not rows.add.isHidden()
     rows.add.click()
+    devices_done(win)
     assert win.cfg.obs_device and win.cfg.also_send == []
     assert [rows.kinds[0].itemData(i) for i in range(rows.kinds[0].count())] == ["stream"]
     assert rows.add.isHidden()           # one clean one at a time
     rows.minuses[0].click()   # −
+    devices_done(win)
     assert win.cfg.obs_device is None and rows.boxes == []
     d = SettingsDialog(win, "audio")
     assert not [w for w in d.findChildren(QLabel) if "Stream output (OBS)" in w.text()]
@@ -753,6 +783,7 @@ def test_send_to_lists_only_what_others_hear_you_through(win, monkeypatch, devic
     texts = [cb.itemText(i) for i in range(cb.count())]
     assert texts == ["CABLE Output (VB-Audio Virtual Cable)", VM_IN]
     win.routectl.set_route("cable", "CABLE In 16ch (VB-Audio Virtual Cable)")
+    devices_done(win)
     texts = [cb.itemText(i) for i in range(cb.count())]
     assert texts == ["CABLE Output (VB-Audio Virtual Cable)", VM_IN]   # the picked end, still once
     assert cb.currentData() == ROUTE_DEVICE + "CABLE In 16ch (VB-Audio Virtual Cable)"
