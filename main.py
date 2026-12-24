@@ -78,6 +78,9 @@ try:
         # Bun on screen now, not after the heavy import below: the copy that runs only
         from soundboard.core.startup import earlystart  # noqa: E402
         earlystart.show(sys.argv, bootmark.app_dir())
+        if getattr(sys, "frozen", False) and earlystart.wait_for_setup(__version__, directory):
+            bootmark.clear()   # stepped aside on purpose: not a start that failed
+            sys.exit(0)
         if getattr(sys, "frozen", False):
             from soundboard.core.startup import prewarm  # noqa: E402
             prewarm.start_background()

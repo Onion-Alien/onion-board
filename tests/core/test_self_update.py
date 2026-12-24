@@ -107,7 +107,7 @@ def test_found_as_the_app_starts_it_installs_itself(window, boxes, qapp, monkeyp
     assert process_events(qapp, lambda: installer.started)
     assert boxes.shown == []                     # no question: it just restarts into it
     assert "downloading it now" in toast.shown(window)[-1].text()
-    assert window.cfg.update_pending == "99.0.0" and window.cfg.update_auto_tried == "99.0.0"
+    assert window.cfg.update_pending == "99.0.0"
 
 
 @pytest.fixture
@@ -136,7 +136,7 @@ def test_started_into_the_tray_it_installs_itself_and_goes_back_there(
     _launch_check(window, qapp, monkeypatch, _rel())
     assert process_events(qapp, lambda: in_tray.started)
     assert in_tray.started == [(installer.setup, True)] and boxes.shown == []
-    assert window.cfg.update_pending == "99.0.0" and window.cfg.update_auto_tried == "99.0.0"
+    assert window.cfg.update_pending == "99.0.0"
     assert not any("ready to install" in t for t in in_tray.said)
 
 
@@ -172,9 +172,23 @@ def test_the_window_opened_meanwhile_leaves_it_to_the_card(window, boxes, qapp, 
     assert window.btn_update.accessibleName() == "Restart to update"
 
 
-def test_a_version_that_already_tried_waits_for_a_click(window, boxes, qapp, monkeypatch,
-                                                       installer):
-    window.cfg.update_auto_tried = "99.0.0"      # it didn't work last time: no loop
+def test_an_install_that_didnt_finish_waits_an_hour_then_tries_by_itself(
+        window, boxes, qapp, monkeypatch, installer):
+    """It used to wait for a click for good, so one bad moment left people behind."""
+    ctl = window.updctl
+    window.cfg.update_pending = "99.0.0"         # the start right after it
+    assert ctl._can_auto(_rel()) is False
+    window.cfg.update_pending = ""
+    ctl._remember_failure("99.0.0", "restart", "files-in-use")
+    assert ctl._can_auto(_rel()) is False        # no loop of closing and opening
+    tries, again = window.cfg.update_failures["99.0.0"]
+    window.cfg.update_failures["99.0.0"] = [tries, again - 3601]
+    assert ctl._can_auto(_rel()) is True
+
+
+def test_a_version_that_just_failed_waits_for_a_click(window, boxes, qapp, monkeypatch,
+                                                     installer):
+    window.updctl._remember_failure("99.0.0", "restart", "files-in-use")
     _launch_check(window, qapp, monkeypatch, _rel())
     process_events(qapp, lambda: False, timeout=0.3)
     assert installer.got == [] and installer.started == []
@@ -209,7 +223,7 @@ def test_found_behind_the_loading_screen_it_installs_before_the_window(
     assert said[0] in (("Checking for updates…", None), ("Updating to 99.0.0…", 0.0))
     assert ("Updating to 99.0.0… 50%", 0.5) in said
     assert said[-1] == ("Installing Onion Board 99.0.0…", 1.0)
-    assert window.cfg.update_pending == "99.0.0" and window.cfg.update_auto_tried == "99.0.0"
+    assert window.cfg.update_pending == "99.0.0"
 
 
 def _closing_marks(monkeypatch):
@@ -429,7 +443,7 @@ def test_a_slow_download_at_start_opens_the_app_and_installs_next_time(
     process_events(qapp, lambda: False, timeout=0.2)
     assert len(calls) == 2 and installer.started == [] and boxes.shown == []
     assert window.btn_update.accessibleName() == "Restart to update"
-    assert window.cfg.update_failures == {} and window.cfg.update_auto_tried == ""
+    assert window.cfg.update_failures == {}
     monkeypatch.setattr(updates, "download", lambda rel, p, c: installer.setup)
     assert ctl.update_at_start() is True and installer.started == [installer.setup]
 
@@ -779,7 +793,6 @@ def test_a_failed_download_at_start_is_tried_again_next_start(window, installer,
     monkeypatch.setattr(updates, "download", drop)
     window.cfg.update_auto = True
     assert window.updctl.update_at_start() is False
-    assert window.cfg.update_auto_tried != "99.0.0"
     monkeypatch.setattr(updates, "download", lambda rel, p, c: installer.setup)
     assert window.updctl.update_at_start() is True
     assert installer.started == [installer.setup]

@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import sys
+import time
 
 log = logging.getLogger(__name__)
 
@@ -83,6 +84,30 @@ def show(argv: list[str], app_dir) -> bool:
     except Exception:  # noqa: BLE001 - app.main() shows it later instead
         log.debug("early loading screen failed", exc_info=True)
         return False
+
+
+def wait_for_setup(version: str, app_dir, sleep=time.sleep) -> bool:
+    """Opened while an update's installer is still getting going: say so on the loading
+    screen until it starts replacing the files. True: quit, it opens the new version.
+    False: no installer, or it ended without doing it, so this copy opens as usual."""
+    from soundboard.core.startup import bootmark
+    from soundboard.core.upkeep import installmark
+    target = bootmark.setup_running(version, app_dir)
+    if not target:
+        return False
+    if shown():
+        from soundboard.i18n import _
+        from soundboard.ui.bun.brand import splash
+        splash.set_status(_("Installing Onion Board {version}…", version=target))
+    while bootmark.setup_running(version, app_dir):
+        if installmark.installing():
+            return True
+        if shown():
+            splash.pump()
+        sleep(0.1)
+    if shown():
+        splash.set_status()
+    return installmark.installing()
 
 
 def shown() -> bool:

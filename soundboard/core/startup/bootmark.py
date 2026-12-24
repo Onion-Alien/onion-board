@@ -91,6 +91,7 @@ def start(version: str, directory: Path | None = None) -> None:
 _UPDATE_FILE = "update-startup.json"
 _UPDATE_LIMIT = 3
 _UPDATE_MAX_AGE = 7 * 86400
+_SETUP_MAX_AGE = 10 * 60    # nobody waits longer than this for an installer
 _HIDDEN_MAX_AGE = 15 * 60   # an install takes a minute or two: later, someone opened it
 _update_recovery = False
 
@@ -125,6 +126,29 @@ def arm_update(directory: Path, target: str, title: str, action: str,
     _save_update_state(directory, {"target": target, "at": time.time(), "pid": 0,
                                     "failures": 0, "title": title, "action": action,
                                     "hidden": hidden})
+
+
+def setup_started(directory: Path, pid: int) -> None:
+    """The installer arm_update was for runs as `pid` (setup_running)."""
+    state = _update_state(directory)
+    if state:
+        _save_update_state(directory, state | {"setup": pid})
+
+
+def setup_running(version: str, directory: Path) -> str:
+    """The version an update's installer is still busy with, or "". Windows can check a
+    fresh installer for minutes before it shows or closes anything, and people opened the
+    app again meanwhile: this copy (`version`) is the one being replaced."""
+    state = _update_state(directory)
+    target = str(state.get("target", ""))
+    try:
+        if (not _VERSION_RE.fullmatch(target) or target == version
+                or not 0 <= time.time() - state["at"] <= _SETUP_MAX_AGE):
+            return ""
+        name = os.path.basename(_program(int(state["setup"]))).lower()
+    except (KeyError, TypeError, ValueError):
+        return ""
+    return target if name.startswith("onionboardsetup") else ""
 
 
 def disarm_update(directory: Path) -> None:
@@ -196,8 +220,15 @@ def _read_stall(directory: Path) -> str:
 def still_running(pid: int) -> bool:
     """`pid` is another process running this same exe (not this one, never off
     Windows): a copy of the app that's still starting, not one that died."""
+    # the same program: a reused pid now belongs to something else
+    name = _program(pid)
+    return bool(name) and os.path.normcase(name) == os.path.normcase(sys.executable)
+
+
+def _program(pid: int) -> str:
+    """The exe another running process was started from; "" when there's none."""
     if not pid or pid == os.getpid() or os.name != "nt":
-        return False
+        return ""
     import ctypes
     from ctypes import wintypes as wt
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -209,17 +240,16 @@ def still_running(pid: int) -> bool:
     k32.CloseHandle.argtypes = (wt.HANDLE,)
     h = k32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
     if not h:
-        return False   # gone (or not ours to look at: then it isn't this app either)
+        return ""   # gone (or not ours to look at: then it isn't this app either)
     try:
         code = wt.DWORD()
         if not k32.GetExitCodeProcess(h, ctypes.byref(code)) or code.value != 259:
-            return False   # STILL_ACTIVE: anything else, it has ended
+            return ""   # STILL_ACTIVE: anything else, it has ended
         buf = ctypes.create_unicode_buffer(1024)
         size = wt.DWORD(len(buf))
         if not k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
-            return False
-        # the same program: a reused pid now belongs to something else
-        return os.path.normcase(buf.value) == os.path.normcase(sys.executable)
+            return ""
+        return buf.value
     finally:
         k32.CloseHandle(h)
 

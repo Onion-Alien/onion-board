@@ -1,9 +1,11 @@
 """Updates that survive a bad connection, a locked file or a version that won't start."""
 import hashlib
 import io
+import os
 
 import pytest
 
+from soundboard.core.startup import bootmark
 from soundboard.core.upkeep import updates
 
 _start_install = updates.start_install
@@ -198,3 +200,73 @@ def test_the_installer_shows_nothing_for_an_app_in_the_tray(tmp_path, monkeypatc
     _start_install(p, hashlib.sha256(p.read_bytes()).hexdigest(), "", hidden)
     assert ("/VERYSILENT" in ran[0]) == hidden and ("/SILENT" in ran[0]) != hidden
     assert "/RELAUNCH=1" in ran[0]
+
+
+@pytest.mark.parametrize("text, reason", [
+    (None, "installer-never-ran"),
+    ("Installation process succeeded.", "installed-elsewhere"),
+    ("A file in x is in use; stopping before anything is deleted", "files-in-use"),
+    ("Rolling back changes.", "rolled-back"),
+    ("Setup version: Inno Setup", "installer-cut-off"),
+])
+def test_the_installers_log_says_why_it_didnt_finish(tmp_path, monkeypatch, text, reason):
+    logfile = tmp_path / "install.log"
+    monkeypatch.setattr(updates, "INSTALL_LOG", logfile)
+    if text is not None:
+        logfile.write_text(text, encoding="utf-8")
+    assert updates.install_failure() == reason
+
+
+def test_a_virus_scanner_on_the_finished_download_is_waited_for(tmp_path, monkeypatch):
+    monkeypatch.setattr(updates.time, "sleep", lambda s: None)
+    real, tries = os.replace, []
+
+    def held(src, dst):
+        tries.append(src)
+        if len(tries) < 3:
+            raise PermissionError(13, "held")
+        real(src, dst)
+    monkeypatch.setattr(updates, "_open", lambda *a, **k: Response(b"setup"))
+    monkeypatch.setattr(updates.os, "replace", held)
+    assert fetch(tmp_path, b"setup").read_bytes() == b"setup" and len(tries) == 3
+
+
+def _armed(tmp_path, monkeypatch, program="C:/x/OnionBoardSetup-2.0.0.exe"):
+    monkeypatch.setattr(bootmark, "_program", lambda pid: program if pid == 77 else "")
+    bootmark.arm_update(tmp_path, "2.0.0", "t", "a", False)
+    bootmark.setup_started(tmp_path, 77)
+
+
+def test_the_installer_still_at_work_is_seen(tmp_path, monkeypatch):
+    assert bootmark.setup_running("1.0.0", tmp_path) == ""       # no update at all
+    _armed(tmp_path, monkeypatch)
+    assert bootmark.setup_running("1.0.0", tmp_path) == "2.0.0"
+    assert bootmark.setup_running("2.0.0", tmp_path) == ""       # the new version itself
+    _armed(tmp_path, monkeypatch, "C:/x/notepad.exe")            # the number used again
+    assert bootmark.setup_running("1.0.0", tmp_path) == ""
+    _armed(tmp_path, monkeypatch)
+    now = bootmark.time.time()
+    monkeypatch.setattr(bootmark.time, "time", lambda: now + 3600)
+    assert bootmark.setup_running("1.0.0", tmp_path) == ""       # never waited for for ever
+
+
+@pytest.mark.parametrize("installs", [True, False])
+def test_opened_again_while_the_installer_starts_it_waits(tmp_path, monkeypatch, installs):
+    """Windows can check a new installer for minutes with nothing on screen: the old
+    version opened again, said the update had failed and was in its way."""
+    from soundboard.core.startup import earlystart
+    from soundboard.core.upkeep import installmark
+    _armed(tmp_path, monkeypatch)
+    slept = []
+
+    def sleep(s):
+        slept.append(s)
+        if len(slept) == 3:
+            if installs:
+                monkeypatch.setattr(installmark, "installing", lambda: True)
+            else:   # it gave up
+                monkeypatch.setattr(bootmark, "_program", lambda pid: "")
+    monkeypatch.setattr(installmark, "installing", lambda: False)
+    assert earlystart.wait_for_setup("1.0.0", tmp_path, sleep) is installs
+    assert len(slept) == 3
+    assert earlystart.wait_for_setup("2.0.0", tmp_path, sleep) is False and len(slept) == 3
