@@ -6294,5 +6294,6 @@
   "Open Overlay": "オーバーレイを開く",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "アプリの中で Myinstants、Freesound、SoundBible を検索して、気に入ったものを追加できます。",
   "Smoother when your PC is busy": "PC が忙しいときもスムーズに",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "ドライブが忙しいときに曲が無音にならなくなり、ウィンドウも固まりにくくなりました。"
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "ドライブが忙しいときに曲が無音にならなくなり、ウィンドウも固まりにくくなりました。",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "この PC で Tailscale が接続されていません。Tailscale を開いてサインインしてから、もう一度お試しください"
 }

@@ -6294,5 +6294,6 @@
   "Open Overlay": "เปิด โอเวอร์เลย์",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ค้นหาใน Myinstants, Freesound และ SoundBible ได้ในแอป แล้วเพิ่มเสียงที่คุณชอบ",
   "Smoother when your PC is busy": "ลื่นขึ้นเมื่อพีซีทำงานหนัก",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "เพลงไม่เงียบหายอีกแล้วเมื่อไดรฟ์ทำงานหนัก และหน้าต่างค้างน้อยลง"
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "เพลงไม่เงียบหายอีกแล้วเมื่อไดรฟ์ทำงานหนัก และหน้าต่างค้างน้อยลง",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale ไม่ได้เชื่อมต่อบนพีซีนี้ เปิด Tailscale ลงชื่อเข้าใช้ แล้วลองอีกครั้ง"
 }

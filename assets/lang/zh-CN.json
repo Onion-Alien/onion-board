@@ -6294,5 +6294,6 @@
   "Open Overlay": "打开悬浮窗",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "直接在应用里搜索 Myinstants、Freesound 和 SoundBible，喜欢就添加。",
   "Smoother when your PC is busy": "电脑忙时更流畅",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "硬盘忙时歌曲不再突然没声音，窗口也更少卡住。"
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "硬盘忙时歌曲不再突然没声音，窗口也更少卡住。",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "此电脑上的 Tailscale 未连接。请打开 Tailscale 并登录，然后重试"
 }

@@ -6412,5 +6412,6 @@
   "Open Overlay": "Abrir Sobreposição",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Busque no Myinstants, Freesound e SoundBible direto no app e adicione o que gostar.",
   "Smoother when your PC is busy": "Mais fluido quando o PC está ocupado",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "As músicas não ficam mais mudas quando o disco está ocupado, e a janela trava menos."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "As músicas não ficam mais mudas quando o disco está ocupado, e a janela trava menos.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "O Tailscale não está conectado neste PC. Abra o Tailscale, entre na sua conta e tente de novo"
 }

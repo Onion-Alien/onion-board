@@ -6884,5 +6884,6 @@
   "Open Overlay": "افتح التراكب",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ابحث في Myinstants وFreesound وSoundBible من داخل التطبيق، وأضف ما يعجبك.",
   "Smoother when your PC is busy": "أكثر سلاسة عندما يكون جهازك مشغولاً",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "لم تعد الأغاني تنقطع عندما يكون القرص مشغولاً، وتتوقف النافذة عن الاستجابة أقل من قبل."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "لم تعد الأغاني تنقطع عندما يكون القرص مشغولاً، وتتوقف النافذة عن الاستجابة أقل من قبل.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale غير متصل على هذا الكمبيوتر. افتح Tailscale وسجّل الدخول ثم حاول مرة أخرى"
 }

@@ -6412,5 +6412,6 @@
   "Open Overlay": "Öppna Overlay",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Sök på Myinstants, Freesound och SoundBible direkt i appen, och lägg till det du gillar.",
   "Smoother when your PC is busy": "Smidigare när datorn är upptagen",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Låtar tystnar inte längre när disken är upptagen, och fönstret hänger sig mindre."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "Låtar tystnar inte längre när disken är upptagen, och fönstret hänger sig mindre.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale är inte anslutet på den här datorn. Öppna Tailscale, logga in och försök sedan igen"
 }

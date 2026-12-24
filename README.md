@@ -184,7 +184,7 @@ it lists what's left and takes it all off when you say so.
 <summary><b>How does Onion Pocket (the phone remote) stay safe?</b></summary>
 
 It's off until you switch it on (the *Pocket* tab → *Get Onion Pocket*), only phones on your own Wi-Fi
-can reach it, each with its own key from the QR code, and *Forget phones* locks them all out again.
+can reach it (or, if you also switch on *Away from home*, on your own Tailscale network), each with its own key from the QR code, and *Forget phones* locks them all out again.
 A phone can play pads, run the radio and the voice changer, mute you and switch your mic on or off,
 but it can never hear your mic or read your files. Nothing to install on the phone: it opens in its browser.
 </details>

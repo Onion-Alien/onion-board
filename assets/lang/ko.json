@@ -6294,5 +6294,6 @@
   "Open Overlay": "오버레이 열기",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "앱에서 바로 Myinstants, Freesound, SoundBible을 검색하고 마음에 드는 걸 추가하세요.",
   "Smoother when your PC is busy": "PC가 바빠도 더 매끄럽게",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "드라이브가 바쁠 때 노래가 끊겨 조용해지지 않고, 창도 덜 멈춰요."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "드라이브가 바쁠 때 노래가 끊겨 조용해지지 않고, 창도 덜 멈춰요.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "이 PC에서 Tailscale이 연결되어 있지 않습니다. Tailscale을 열고 로그인한 다음 다시 시도하세요"
 }

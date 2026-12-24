@@ -6412,5 +6412,6 @@
   "Open Overlay": "Overlay megnyitása",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Keress a Myinstants, a Freesound és a SoundBible oldalon közvetlenül az appban, és add hozzá, ami tetszik.",
   "Smoother when your PC is busy": "Simább, amikor a géped elfoglalt",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "A dalok már nem némulnak el, ha a meghajtó elfoglalt, és az ablak ritkábban akad meg."
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "A dalok már nem némulnak el, ha a meghajtó elfoglalt, és az ablak ritkábban akad meg.",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "A Tailscale nincs csatlakoztatva ezen a gépen. Nyissa meg a Tailscale-t, jelentkezzen be, majd próbálja újra"
 }

@@ -6412,5 +6412,6 @@
   "Open Overlay": "ओवरले खोलें",
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ऐप में ही Myinstants, Freesound और SoundBible पर खोजें, और जो पसंद आए उसे जोड़ें।",
   "Smoother when your PC is busy": "PC व्यस्त होने पर भी बेहतर",
-  "Songs no longer go silent when your drive is busy, and the window holds up less.": "ड्राइव व्यस्त होने पर गाने अब चुप नहीं होते, और विंडो कम अटकती है।"
+  "Songs no longer go silent when your drive is busy, and the window holds up less.": "ड्राइव व्यस्त होने पर गाने अब चुप नहीं होते, और विंडो कम अटकती है।",
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "इस PC पर Tailscale कनेक्ट नहीं है। Tailscale खोलें, साइन इन करें, फिर दोबारा कोशिश करें"
 }
