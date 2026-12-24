@@ -801,7 +801,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     # new Settings on the next click (6x an open that keeps it): tests/ui/test_tab_hop_work.py
     # checks a whole Settings reads none of these, but for the ones named there.
     SETTINGS_PRINT_SKIP = ("sounds", "tab", "category", "tip_day", "tips_seen",
-                           "update_checked", "update_auto_tried", "whats_new_seen", "load_note",
+                           "update_checked", "whats_new_seen", "load_note",
                            "speech",
                            "app_setup", "settings_advanced", "edit_advanced",
                            "achievements",   # (its tiles refresh on show and before search)

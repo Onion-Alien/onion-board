@@ -120,6 +120,8 @@ def failure_reason(e: BaseException) -> str:
     code = getattr(e, "winerror", None)
     if code in (225, 226):
         return "av-blocked"
+    if code in (577, 1260, 4551):   # Smart App Control, or the PC's own rules
+        return "policy-blocked"
     if code == 1223:
         return "uac-cancelled"
     if code == 740:
@@ -145,6 +147,26 @@ def failure_reason(e: BaseException) -> str:
     if isinstance(e, OSError):
         return "io-error"
     return "unknown"
+
+
+def install_failure() -> str:
+    """Why the last update's installer left this version in place, from its log, as one
+    word from a fixed list (start_install removes the log before each one)."""
+    try:
+        with INSTALL_LOG.open("rb") as f:
+            f.seek(max(0, INSTALL_LOG.stat().st_size - (1 << 18)))
+            text = f.read().decode("utf-8", "replace")
+    except FileNotFoundError:
+        return "installer-never-ran"
+    except OSError:
+        return "version-unchanged"
+    if "Installation process succeeded" in text:
+        return "installed-elsewhere"   # another copy of the app than this one
+    if "is in use; stopping" in text:
+        return "files-in-use"
+    if "Rolling back changes" in text:
+        return "rolled-back"
+    return "installer-cut-off"
 
 
 def report_failure(component: str, version: str, stage: str, reason: str) -> None:
@@ -484,7 +506,8 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
             except (OSError, http.client.HTTPException, UpdateError) as e:
                 reason = failure_reason(e)
                 transient = (reason in {"http-timeout", "incomplete-download", "range-invalid",
-                                        "process-locked", "io-error"}
+                                        "process-locked", "access-denied", "proxy-error",
+                                        "io-error"}
                              or isinstance(e, urllib.error.HTTPError) and e.code in RETRYABLE_HTTP)
                 delay = next(delays, None) if transient else None
                 if isinstance(e, urllib.error.HTTPError):
@@ -499,8 +522,15 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
                     check()
                     time.sleep(min(remaining, 0.2))
         check()
-        os.replace(part, dest)
-        return dest
+        for delay in (0.5, 1, 2, None):
+            try:
+                os.replace(part, dest)
+                return dest
+            except PermissionError:   # a virus scanner is still reading it
+                if delay is None:
+                    raise
+                time.sleep(delay)
+        raise AssertionError("unreachable")
     except net.TooBig:
         _discard(part)
         raise UpdateError(too_big, "size-limit") from None
@@ -691,6 +721,8 @@ def start_install(path: Path, sha256: str, version: str = "", hidden: bool = Fal
              | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     from soundboard.core.startup import bootmark
 
+    with contextlib.suppress(OSError):
+        INSTALL_LOG.unlink(missing_ok=True)   # what's there afterwards is this one's
     for attempt in range(4):
         armed = False
         try:
@@ -705,8 +737,11 @@ def start_install(path: Path, sha256: str, version: str = "", hidden: bool = Fal
                     armed = True
                 except OSError:
                     report_failure("board", version, "startup", "health-marker-unavailable")
-            subprocess.Popen(installer_args(path, hidden), creationflags=flags, close_fds=True,
+            p = subprocess.Popen(installer_args(path, hidden), creationflags=flags, close_fds=True,
                              cwd=str(path.parent), env=installer_env())
+            if armed:
+                with contextlib.suppress(OSError):
+                    bootmark.setup_started(APP_DIR, p.pid)
             break
         except OSError as e:
             if armed:
