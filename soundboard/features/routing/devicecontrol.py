@@ -110,11 +110,20 @@ class DeviceControl(Controller):
         for the button that asked ("✓ Found 7 devices", "No cable yet", …).
         Runs on the UI thread: the app's own recoveries use _refresh_off_ui."""
         mw = self.mw
-        mw.engine.close_streams()
-        rescanned = eng.rescan()
+        rescanned = self._close_and_rescan()
         mw._vb_setup = None     # installed or removed since: look again
         self._init_devices()
         return self._rescanned(rescanned)
+
+    def _close_and_rescan(self) -> bool:
+        """Close every stream and re-scan, holding DEVICES from before the first close to
+        the end: PortAudio breaks its heap when a stream is closed on one thread while
+        another restarts it. close_streams alone stops waiting after a few seconds and
+        closes without DEVICES, and a mic opened between the two (the voice tab's Try
+        again has its own thread) was still running when PortAudio restarted."""
+        with eng.DEVICES:
+            self.mw.engine.close_streams()
+            return eng.rescan()
 
     def _off_ui(self, work, then):
         """work() on the engine's device thread, then then(its result) back on the UI
@@ -156,7 +165,7 @@ class DeviceControl(Controller):
             if then is not None:
                 then(msg)
 
-        self._off_ui(lambda: (e.close_streams(), eng.rescan())[1], scanned)
+        self._off_ui(self._close_and_rescan, scanned)
 
     def _when_devices_free(self, start):
         """start() on the UI thread once it holds the device thread's claim: a
