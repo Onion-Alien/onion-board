@@ -118,7 +118,7 @@ def test_cancel_leaves_live_controls_as_they_were_left(window):  # noqa: F811
     assert e.sound_speed == pytest.approx(1.0) and e.sound_fx == {}
 
 
-def test_the_sounds_own_and_live_controls_add_up():
+def test_the_sounds_own_and_live_controls_add_up(qapp):
     p = EffectsPanel({"speed": 1.2, "pitch": 2, "live": [{"bass": 6, "reverb": 0.2}]})
     p.set_live_layer(1.5, 1.0, True, {"bass": 3, "reverb": 0.5, "volume": 150})
     assert p.speed.value() == pytest.approx(1.8) and p.pitch.value() == pytest.approx(3)
