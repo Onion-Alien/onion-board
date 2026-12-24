@@ -518,7 +518,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `overlay-do-random`…), and whether you have presets, more views, your own layout, hold
     to show or a hotkey on a gamepad (`used/overlay-has-presets`, `overlay-has-views`,
     `overlay-has-layout`, `overlay-hold`, `gamepad-hotkeys`): never their names, sounds or
-    keys;
+    keys; which of its settings aren't the default: colours, position, monitor, size,
+    opacity, hidden parts, number keys, staying open after a sound and hiding by itself
+    (`used/overlay-colours`, `overlay-position`, `overlay-monitor`, `overlay-size`,
+    `overlay-opacity`, `overlay-hidden-parts`, `overlay-keys`, `overlay-stays-open`,
+    `overlay-autohide`), and whether anything about it is changed at all
+    (`used/overlay-customised`): never what they're set to;
   - Edit sound's cuts, lock, *History* and splice names (`used/edit-cut-out`,
     `edit-cut-back`, `edit-cut-deleted`, `edit-cut-delete-failed`, `edit-locked`,
     `edit-unlocked`, `edit-history-opened`, `edit-history-restored`,

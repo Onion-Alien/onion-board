@@ -547,10 +547,40 @@ def _overlay_now(raw) -> list[str]:
     views = raw.get("views")
     views = views if isinstance(views, list) else []
     layouts = [raw, *(v for v in views if isinstance(v, dict))]
-    return [k for k, on in (("overlay-has-presets", raw.get("presets")),
-                            ("overlay-has-views", views),
-                            ("overlay-has-layout", any(v.get("layout") for v in layouts)),
-                            ("overlay-hold", raw.get("mode") == "hold")) if on]
+    out = [k for k, on in (("overlay-has-presets", raw.get("presets")),
+                           ("overlay-has-views", views),
+                           ("overlay-has-layout", any(v.get("layout") for v in layouts)),
+                           ("overlay-hold", raw.get("mode") == "hold")) if on]
+    out += _overlay_changed(raw)
+    return [*out, "overlay-customised"] if out else []
+
+
+def _overlay_changed(raw: dict) -> list[str]:
+    """Which of the overlay's settings aren't the default, in any of its views (a preset
+    can have its own size, background and colours): names only, never what they're set to."""
+    from soundboard.features.sounds.overlays.overlaysettings import COLOURS, OverlaySettings
+    usual = OverlaySettings()
+    try:
+        s = OverlaySettings.from_dict(raw)
+    except Exception as e:  # noqa: BLE001  (damaged settings never stop the count)
+        log.info("overlay settings not counted: %s", type(e).__name__)
+        return []
+    looks = [vars(s), *(vars(v) for v in s.views)]
+
+    def differs(key: str, *where: dict) -> bool:
+        default = getattr(usual, key)
+        return any(d.get(key, default) != default for d in where)
+
+    return [k for k, on in (
+        ("overlay-colours", any(differs(c, vars(s), *s.presets) for c in COLOURS)),
+        ("overlay-position", differs("position", *looks)),
+        ("overlay-monitor", differs("monitor", *looks)),
+        ("overlay-size", differs("scale", *looks, *s.presets)),
+        ("overlay-opacity", differs("opacity", *looks, *s.presets)),
+        ("overlay-hidden-parts", differs("hidden", *looks)),
+        ("overlay-keys", differs("keys", vars(s))),
+        ("overlay-stays-open", differs("close_after_play", vars(s))),
+        ("overlay-autohide", differs("autohide", vars(s)))) if on]
 
 
 def _has_hotkeys_on(cfg, on_it) -> bool:

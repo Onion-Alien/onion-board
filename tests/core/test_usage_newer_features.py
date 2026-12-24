@@ -51,8 +51,63 @@ def test_features_now_says_how_the_overlay_is_set_up():
     assert "gamepad-hotkeys" in usage.features_now(Config(overlay_pad_hotkey="pad:a"))
 
 
+def _overlay_names(s: OverlaySettings | dict) -> set[str]:
+    raw = s if isinstance(s, dict) else s.to_dict()
+    return {n for n in usage.features_now(Config(overlay=raw)) if n.startswith("overlay-")}
+
+
+@pytest.mark.parametrize("raw", [
+    {}, OverlaySettings().to_dict(), OverlaySettings.from_dict({}).to_dict(),
+    # left over from a drag, back on a normal position since
+    OverlaySettings(x=0.2, y=0.7, spot=["top-left", 0.1, 0.1]).to_dict()])
+def test_an_untouched_overlay_counts_as_nothing(raw):
+    assert _overlay_names(raw) == set()
+
+
+def test_a_first_run_overlay_counts_as_nothing(window):  # noqa: F811
+    assert _overlay_names(window.cfg.overlay) == set()
+    assert _overlay_names(window.overlay.s) == set()
+
+
+LOOKS = [("overlay-position", {"position": "custom"}),
+         ("overlay-monitor", {"monitor": "My secret screen@0,0"}),
+         ("overlay-size", {"scale": 140}), ("overlay-opacity", {"opacity": 50}),
+         ("overlay-hidden-parts", {"hidden": ["badges"]})]
+
+
+@pytest.mark.parametrize("name, change", [
+    *LOOKS, ("overlay-colours", {"bg": "#123456"}), ("overlay-colours", {"tile": "#123456"}),
+    ("overlay-keys", {"keys": "numpad"}), ("overlay-stays-open", {"close_after_play": False}),
+    ("overlay-autohide", {"autohide": 0}), ("overlay-hold", {"mode": "hold"})])
+def test_each_changed_overlay_setting_sends_its_name(name, change):
+    assert _overlay_names(OverlaySettings(**change)) == {name, "overlay-customised"}
+    assert {name, "overlay-customised"} <= set(usage.FEATURES)
+
+
+@pytest.mark.parametrize("name, change", LOOKS)
+def test_another_views_look_counts_too(name, change):
+    s = OverlaySettings(views=[View(id="v1", name="Mine"), View(id="v2", name="Two", **change)])
+    assert _overlay_names(s) == {name, "overlay-has-views", "overlay-customised"}
+
+
+@pytest.mark.parametrize("name, change", [("overlay-size", {"scale": 140}),
+                                          ("overlay-opacity", {"opacity": 50}),
+                                          ("overlay-colours", {"tile": "#123456"})])
+def test_a_presets_own_look_counts_too(name, change):
+    """The sliders and colours change the preset showing, not the whole overlay."""
+    preset = {"id": "p1", "name": "Mine"}
+    assert _overlay_names(OverlaySettings(presets=[preset])) == {
+        "overlay-has-presets", "overlay-customised"}
+    assert _overlay_names(OverlaySettings(presets=[{**preset, **change}])) == {
+        name, "overlay-has-presets", "overlay-customised"}
+
+
 @pytest.mark.parametrize("junk", [[], "x", None, {"views": "xy", "presets": 3},
-                                  {"views": [None, 4]}, {"views": 4}])
+                                  {"views": [None, 4]}, {"views": 4},
+                                  {"position": [], "keys": {}, "mode": []},
+                                  {"bg": 7, "tile": [], "scale": "big", "opacity": None,
+                                   "hidden": 3, "monitor": 4, "autohide": float("nan")},
+                                  {"views": [{"id": "v", "name": "n", "position": {}}]}])
 def test_a_damaged_overlay_setting_never_stops_the_count(junk):
     assert set(usage.features_now(Config(overlay=junk))) <= set(usage.FEATURES)
 
