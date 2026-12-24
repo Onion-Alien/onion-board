@@ -825,7 +825,6 @@
   "Save it as a file to share with friends": "Uložit jako soubor ke sdílení s kámoši",
   "Save videos in": "Ukládat videa do",
   "Save what you just heard": "Uložit, co právě zaznělo",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "Nemusíš ho vkládat ručně. Klíč funguje jen na tomto PC, ale pořád je to heslo: nech to vypnuté, pokud nechceš, aby ho AI kdy viděla",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "Ukládá tento seznam na tomto PC (network-activity.jsonl ve složce aplikace) a příště ho znovu ukáže (posledních 1000; Celkem sčítá všechno). Nic se nikam neposílá. Odškrtnutím se uložený soubor smaže; Vymazat ho vyprázdní.",
   "Scanning…": "Hledám…",
   "Screen {n}: {name}  {size}": "Obrazovka {n}: {name}  {size}",
@@ -6278,7 +6277,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: body kanálu, upozornění a příkazy v chatu.</b> V Nastavení → Dálkové ovládání klikni na <b>Připojit Twitch</b> a na stránce, která se otevře, to potvrď. Pak vyber zvuk pro každou odměnu, sledování, sub, cheer a raid a zaškrtni příkazy v chatu pro <b>!sound</b>. Žádný bot není potřeba.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>Chat na YouTube a Kicku.</b> Pořiď si zdarma <b>Streamer.bot</b>. V <b>Actions</b> přidej akci, pak pravý klik → <b>Core → Network → Fetch URL</b> a vlož odkaz. V <b>Triggers</b> vyber, co ji spustí, třeba příkaz v chatu. SAMMI a Mix It Up fungují stejně: hledej u nich akci <i>HTTP / web request</i>.",
   "Get the plugin": "Stáhnout plugin",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "Umožní programům na tomto PC přehrávat tvoje zvuky: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey nebo skript. Připojit se může jen tohle PC a jen s klíčem níže, ber ho jako heslo.",
   "Open the Pocket tab": "Otevřít kartu Pocket",
   "Other tools and scripts": "Další nástroje a skripty",
   "Phone": "Telefon",
@@ -6531,5 +6529,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Hledej na Myinstants, Freesound a SoundBible přímo v aplikaci a přidej si, co se ti líbí.",
   "Smoother when your PC is busy": "Plynulejší, když má PC moc práce",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "Skladby už neztichnou, když je disk vytížený, a okno se zasekává méně.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale není na tomto počítači připojen. Otevřete Tailscale, přihlaste se a zkuste to znovu"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale není na tomto počítači připojen. Otevřete Tailscale, přihlaste se a zkuste to znovu",
+  "Copy a link for another device": "Kopírovat odkaz pro jiné zařízení",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "Pro tlačítka a skripty na jiném PC, doma i mimo domov. Dej na obě bezplatnou aplikaci Tailscale a přihlas se ke stejnému účtu: nikdo mimo tvoji síť Tailscale se nepřipojí. Když se Windows zeptá, povol privátní sítě.",
+  "Let my other devices connect too, with Tailscale": "Povolit připojení i mým dalším zařízením přes Tailscale",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "Umožní programům na tomto PC přehrávat tvoje zvuky: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey nebo skript. Bez klíče níže se nic nepřipojí: ber ho jako heslo.",
+  "On for your other devices: {host}:{port}.": "Zapnuto pro tvoje další zařízení: {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Vzdálené ovládání je <b>zapnuté</b>, i pro tvoje další zařízení: skripty a tlačítka na tomto PC a ve tvé vlastní síti Tailscale můžou s jeho klíčem přehrávat zvuky.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Nemusíš ho vkládat ručně. Klíč je heslo: nech to vypnuté, pokud nechceš, aby ho AI kdy viděla",
+  "Your other devices can too, over Tailscale ({address}).": "Tvoje další zařízení taky, přes Tailscale ({address})."
 }

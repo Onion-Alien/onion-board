@@ -982,7 +982,6 @@
   "Save it as a file to share with friends": "L'enregistrer en fichier à partager avec tes amis",
   "Save videos in": "Enregistrer les vidéos dans",
   "Save what you just heard": "Garder ce que tu viens d'entendre",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "Ça t'évite de la coller toi-même. La clé ne marche que sur ce PC, mais c'est quand même un mot de passe : laisse ceci coupé si tu préfères que l'IA ne la voie jamais",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "Enregistre cette liste sur ce PC (network-activity.jsonl dans le dossier de l'appli) et la réaffiche la prochaine fois (les 1000 dernières ; Totaux additionne tout). Rien n'est envoyé nulle part. Décocher supprime le fichier enregistré ; Effacer le vide.",
   "Scanning…": "Recherche…",
   "Screen {n}: {name}  {size}": "Écran {n} : {name}  {size}",
@@ -6161,7 +6160,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch : points de chaîne, alertes et commandes de chat.</b> Dans Paramètres → Télécommande, clique sur <b>Connecter Twitch</b> et accepte sur la page qui s'ouvre. Ensuite, choisis un son pour chaque récompense, follow, abonnement, cheer et raid, et coche les commandes du chat pour <b>!sound</b>. Aucun bot nécessaire.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>Chat YouTube et Kick.</b> Prends le gratuit <b>Streamer.bot</b>. Sous <b>Actions</b>, ajoute une action, puis clic droit → <b>Core → Network → Fetch URL</b> et colle un lien. Sous <b>Triggers</b>, choisis ce qui la lance, par ex. une commande de chat. SAMMI et Mix It Up marchent pareil : cherche leur action <i>requête HTTP / web</i>.",
   "Get the plugin": "Récupérer le plugin",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "Permet aux programmes de ce PC de jouer tes sons : un Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey ou un script. Seul ce PC peut se connecter, et seulement avec la clé ci-dessous, traite-la comme un mot de passe.",
   "Open the Pocket tab": "Ouvrir l'onglet Pocket",
   "Other tools and scripts": "Autres outils et scripts",
   "Phone": "Téléphone",
@@ -6413,5 +6411,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Cherche sur Myinstants, Freesound et SoundBible directement dans l'appli, et ajoute ce qui te plaît.",
   "Smoother when your PC is busy": "Plus fluide quand ton PC est occupé",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "Les chansons ne se coupent plus quand ton disque est occupé, et la fenêtre se bloque moins.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale n'est pas connecté sur ce PC. Ouvrez Tailscale, connectez-vous, puis réessayez"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale n'est pas connecté sur ce PC. Ouvrez Tailscale, connectez-vous, puis réessayez",
+  "Copy a link for another device": "Copier un lien pour un autre appareil",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "Pour des boutons et des scripts sur un autre PC, chez toi ou ailleurs. Installe l'appli gratuite Tailscale sur les deux et connecte-toi au même compte : personne en dehors de ton réseau Tailscale ne peut se connecter. Si Windows demande, autorise les réseaux privés.",
+  "Let my other devices connect too, with Tailscale": "Laisser aussi mes autres appareils se connecter, avec Tailscale",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "Permet aux programmes de ce PC de jouer tes sons : un Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey ou un script. Rien ne se connecte sans la clé ci-dessous : traite-la comme un mot de passe.",
+  "On for your other devices: {host}:{port}.": "Actif pour tes autres appareils : {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "La télécommande est <b>active</b>, pour tes autres appareils aussi : les scripts et les boutons sur ce PC et sur ton propre réseau Tailscale peuvent jouer des sons avec sa clé.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Ça t'évite de la coller toi-même. La clé est un mot de passe : laisse ceci coupé si tu préfères que l'IA ne la voie jamais",
+  "Your other devices can too, over Tailscale ({address}).": "Tes autres appareils aussi, via Tailscale ({address})."
 }

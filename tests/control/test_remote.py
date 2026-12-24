@@ -982,3 +982,91 @@ def test_status_says_what_changes_the_mic_and_whether_others_can_hear(qapp, wind
     assert body["voices_on"] == ["ai"] and body["voice"] is False
     window.tabctl.tab_on = lambda key: key != "voice"   # the Voice tab switched off
     assert remote.dispatch(window, "status", {})[1]["voices_on"] == []
+
+
+# ------------------------------------------- the user's other devices, over Tailscale
+def test_other_devices_get_the_whole_api_but_the_clipboard(qapp, monkeypatch):
+    """phone=False: the phone remote's network rules, the control API's keys and bodies."""
+    from soundboard.online.network import tailscale
+    monkeypatch.setattr(tailscale, "address", lambda: remote.HOST)
+    calls = []
+    c = remote.RemoteControl(lambda a, p: calls.append((a, p)) or (200, {"ok": a}),
+                             away=True, phone=False)
+    assert c.lan and not c.phone and c.actions == remote.ACTIONS
+    assert not c.peer_ok("fd00::1") and c.peer_ok("fd7a:115c:a1e0::1")
+    assert c.start(0, TOKEN)
+    try:
+        assert call(qapp, c, f"/api/play?name=x&token={TOKEN}")[0] == 200   # a plain link
+        assert post(qapp, c, "/api/say", "hello", {"X-Token": TOKEN})[0] == 200
+        assert calls == [("play", {"name": "x"}), ("say", {"text": "hello"})]
+        assert call(qapp, c, f"/api/say?clipboard=1&token={TOKEN}")[0] == 403
+        body = post(qapp, c, "/api/say", '{"clipboard": true}',
+                    {"X-Token": TOKEN, "Content-Type": "application/json"})
+        assert body[0] == 403 and len(calls) == 2
+        for _ in range(remote.FAIL_LIMIT):
+            assert call(qapp, c, "/api/status?token=wrong")[0] == 401
+        assert call(qapp, c, f"/api/status?token={TOKEN}")[0] == 429        # locked out
+    finally:
+        c.stop()
+
+
+def test_the_away_switch_follows_the_settings_and_tailscale(qapp, window, monkeypatch):
+    from soundboard.online.network import tailscale
+    w = window
+    up = [""]
+    monkeypatch.setattr(tailscale, "address", lambda: up[0])
+    w.cfg.api_port = 0
+    try:
+        w.cfg.api_away = True
+        w.remctl.apply_remote()
+        assert not w.remote_away.running          # remote control itself is off
+        assert not w.remctl._away_timer.isActive()
+        w.cfg.api_enabled = True
+        w.remctl.apply_remote()
+        assert w.remote.running and not w.remote_away.running
+        assert w.remote_away.error == remote.no_tailscale()
+        up[0] = remote.HOST                       # Tailscale connects later
+        w.remctl._look_for_tailscale()
+        assert process_events(qapp, lambda: w.remote_away.running)
+        assert w.remote_away.token == w.cfg.api_token
+        w.netctl._net_follow()
+        line = w.netctl._remote_line()
+        assert "Remote control" in line.words and "Tailscale" in line.full   # not "Phone remote on"
+        up[0] = ""                                # and drops: noticed, and waited for again
+        w.remote_away._check_network()
+        assert process_events(qapp, lambda: not w.remote_away.running)
+        assert w.remote_away.refused and w.remctl._away_timer.isActive()
+        w.cfg.api_away = False
+        w.remctl.apply_remote()
+        assert w.remote.running and not w.remctl._away_timer.isActive()
+    finally:
+        w.cfg.api_enabled = w.cfg.api_away = False
+        w.remctl.apply_remote()
+
+
+def test_settings_away_switch(qapp, window, monkeypatch):
+    from PySide6.QtWidgets import QApplication, QCheckBox, QPushButton
+
+    from soundboard.features.settings.settings import SettingsDialog
+    from soundboard.online.network import tailscale
+    w = window
+    monkeypatch.setattr(tailscale, "address", lambda: remote.HOST)
+    w.cfg.api_port = 0
+    d = SettingsDialog(w, "remote")
+    try:
+        away = next(b for b in d.findChildren(QCheckBox) if "Tailscale" in b.text())
+        link = next(b for b in d.findChildren(QPushButton)
+                    if b.text() == "Copy a link for another device")
+        assert not away.isEnabled() and not away.isChecked() and link.isHidden()
+        d.remote_on.setChecked(True)
+        assert away.isEnabled() and not w.remote_away.running and link.isHidden()
+        away.setChecked(True)
+        assert w.cfg.api_away and w.remote_away.running and not link.isHidden()
+        link.click()
+        assert QApplication.clipboard().text().endswith(w.cfg.api_token)
+        d.remote_on.setChecked(False)
+        assert not w.remote_away.running and not away.isEnabled() and link.isHidden()
+    finally:
+        d.close()
+        w.cfg.api_enabled = w.cfg.api_away = False
+        w.remctl.apply_remote()

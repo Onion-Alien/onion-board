@@ -484,6 +484,10 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         QTimer.singleShot(1500, self.hkctl.ptt_removed_note)   # on the window, once it's up
         # Stream Deck / scripts (Settings → Remote), only if turned on
         self.remote = remote.RemoteControl(lambda a, p: remote.dispatch(self, a, p), self)
+        # ...and from the user's other devices, over their own Tailscale (its own switch)
+        self.remote_away = remote.RemoteControl(lambda a, p: remote.dispatch(self, a, p), self,
+                                                away=True, phone=False,
+                                                name="control API over Tailscale")
         self.remctl.apply_remote()
         self.remctl.remote_addons = self.remctl._load_remote_addons()
         # Settings → Remote's Connect Twitch: listens only once the streamer has connected
@@ -1141,7 +1145,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                      self._remember_usage, self._count_at_quit, self.cfg.save,
                      self.overlay.shutdown,
                      self.achievepops.shutdown,
-                     self.hotkeys.stop, self.replay.stop, self.remote.stop, self.twitch.quit,
+                     self.hotkeys.stop, self.replay.stop, self.remote.stop,
+                     self.remctl.stop_away, self.twitch.quit,
                      self.remctl._stop_remote_addons,
                      self._finish_count_at_quit,   # sent meanwhile; before Tor stops
                      self.radio.shutdown, tor.shutdown, self.apps.shutdown,

@@ -1015,7 +1015,6 @@
   "Save it as a file to share with friends": "दोस्तों के साथ शेयर करने के लिए इसे फ़ाइल के रूप में सेव करें",
   "Save videos in": "वीडियो यहाँ सेव करें",
   "Save what you just heard": "जो आपने अभी सुना उसे सेव करें",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "इससे आपको ख़ुद पेस्ट नहीं करना पड़ता। की सिर्फ़ इसी PC पर काम करती है, पर फिर भी यह एक पासवर्ड है: अगर आप नहीं चाहते कि AI इसे कभी देखे तो इसे बंद रहने दें",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "यह लिस्ट इसी PC पर सेव करता है (ऐप के फ़ोल्डर में network-activity.jsonl) और अगली बार फिर दिखाता है (आख़िरी 1000; कुल जोड़ में सब गिना जाता है)। कहीं कुछ नहीं भेजा जाता। टिक हटाने पर सेव की गई फ़ाइल डिलीट हो जाती है; साफ़ करें उसे ख़ाली करता है।",
   "Scanning…": "स्कैन हो रहा है…",
   "Screen {n}: {name}  {size}": "स्क्रीन {n}: {name}  {size}",
@@ -6161,7 +6160,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: चैनल पॉइंट, अलर्ट और चैट कमांड।</b> सेटिंग्स → रिमोट में <b>Twitch जोड़ें</b> पर क्लिक करें और खुलने वाले पेज पर हाँ करें। फिर हर रिवॉर्ड, फ़ॉलो, सब, चीयर और रेड के लिए एक साउंड चुनें, और <b>!sound</b> के लिए चैट कमांड पर टिक करें। किसी बॉट की ज़रूरत नहीं।",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube और Kick चैट।</b> मुफ़्त <b>Streamer.bot</b> लें। <b>Actions</b> में एक action जोड़ें, फिर राइट-क्लिक → <b>Core → Network → Fetch URL</b> करें और एक लिंक पेस्ट करें। <b>Triggers</b> में चुनें कि इसे क्या चलाएगा, जैसे कोई चैट कमांड। SAMMI और Mix It Up भी ऐसे ही काम करते हैं: उनका <i>HTTP / web request</i> action ढूँढें।",
   "Get the plugin": "प्लगइन लें",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "इस PC के प्रोग्राम को आपके साउंड चलाने देता है: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey या कोई स्क्रिप्ट। सिर्फ़ यही PC कनेक्ट कर सकता है, और सिर्फ़ नीचे दी गई की से, इसे पासवर्ड की तरह संभालें।",
   "Open the Pocket tab": "Pocket टैब खोलें",
   "Other tools and scripts": "दूसरे टूल और स्क्रिप्ट",
   "Phone": "फ़ोन",
@@ -6413,5 +6411,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "ऐप में ही Myinstants, Freesound और SoundBible पर खोजें, और जो पसंद आए उसे जोड़ें।",
   "Smoother when your PC is busy": "PC व्यस्त होने पर भी बेहतर",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "ड्राइव व्यस्त होने पर गाने अब चुप नहीं होते, और विंडो कम अटकती है।",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "इस PC पर Tailscale कनेक्ट नहीं है। Tailscale खोलें, साइन इन करें, फिर दोबारा कोशिश करें"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "इस PC पर Tailscale कनेक्ट नहीं है। Tailscale खोलें, साइन इन करें, फिर दोबारा कोशिश करें",
+  "Copy a link for another device": "दूसरे डिवाइस के लिए लिंक कॉपी करें",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "किसी दूसरे PC के बटन और स्क्रिप्ट के लिए, घर पर या बाहर। दोनों पर मुफ़्त ऐप Tailscale डालें और एक ही अकाउंट से साइन इन करें: आपके Tailscale नेटवर्क के बाहर से कोई कनेक्ट नहीं कर सकता। अगर Windows पूछे, तो प्राइवेट नेटवर्क की अनुमति दें।",
+  "Let my other devices connect too, with Tailscale": "Tailscale से मेरे दूसरे डिवाइस को भी कनेक्ट होने दें",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "इस PC के प्रोग्राम को आपके साउंड चलाने देता है: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey या कोई स्क्रिप्ट। नीचे दी गई की के बिना कुछ भी कनेक्ट नहीं होता: इसे पासवर्ड की तरह संभालें।",
+  "On for your other devices: {host}:{port}.": "आपके दूसरे डिवाइस के लिए चालू: {host}:{port}।",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "रिमोट कंट्रोल <b>चालू</b> है, आपके दूसरे डिवाइस के लिए भी: इस PC पर और आपके अपने Tailscale नेटवर्क पर स्क्रिप्ट और बटन इसकी की से साउंड चला सकते हैं।",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "इससे आपको ख़ुद पेस्ट नहीं करना पड़ता। की एक पासवर्ड है: अगर आप नहीं चाहते कि AI इसे कभी देखे तो इसे बंद रहने दें",
+  "Your other devices can too, over Tailscale ({address}).": "आपके दूसरे डिवाइस भी कर सकते हैं, Tailscale से ({address})।"
 }

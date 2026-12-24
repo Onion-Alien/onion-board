@@ -829,7 +829,6 @@
   "Save it as a file to share with friends": "I-save bilang file para i-share sa mga kaibigan",
   "Save videos in": "I-save ang mga video sa",
   "Save what you just heard": "I-save ang kakarinig mo lang",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "Hindi mo na kailangang i-paste ito. Sa PC lang na ito gumagana ang key, pero password pa rin ito: iwanang off kung ayaw mong makita ito ng AI",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "Sine-save ang listahang ito sa PC na ito (network-activity.jsonl sa folder ng app) at ipinapakita ulit sa susunod (huling 1000; pinagsasama ng Totals lahat). Walang ipinapadala kahit saan. Kapag in-untick, buburahin ang naka-save na file; inaalisan ito ng laman ng Clear.",
   "Scanning…": "Ini-scan…",
   "Screen {n}: {name}  {size}": "Screen {n}: {name}  {size}",
@@ -6161,7 +6160,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: channel points, mga alerto at chat commands.</b> Sa Settings → Remote, i-click ang <b>Ikonekta ang Twitch</b> at pumayag sa page na magbubukas. Tapos pumili ng sound para sa bawat reward, follow, sub, cheer at raid, at i-tick ang mga chat command para sa <b>!sound</b>. Walang kailangang bot.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube at Kick chat.</b> Kunin ang libreng <b>Streamer.bot</b>. Sa <b>Actions</b>, magdagdag ng action, tapos i-right-click → <b>Core → Network → Fetch URL</b> at mag-paste ng link. Sa <b>Triggers</b>, piliin kung ano ang magpapagana nito, hal. chat command. Ganoon din ang SAMMI at Mix It Up: hanapin ang <i>HTTP / web request</i> action nila.",
   "Get the plugin": "Kunin ang plugin",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "Pinapayagan ang mga program sa PC na ito na i-play ang mga sound mo: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey o script. Ang PC lang na ito ang makakakonekta, at gamit lang ang key sa ibaba, ituring itong password.",
   "Open the Pocket tab": "Buksan ang Pocket tab",
   "Other tools and scripts": "Iba pang tools at script",
   "Phone": "Telepono",
@@ -6413,5 +6411,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Maghanap sa Myinstants, Freesound at SoundBible sa mismong app, at idagdag ang gusto mo.",
   "Smoother when your PC is busy": "Mas maayos kapag abala ang PC mo",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "Hindi na tumatahimik ang mga kanta kapag abala ang drive mo, at mas bihira nang mag-hang ang window.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Hindi nakakonekta ang Tailscale sa PC na ito. Buksan ang Tailscale, mag-sign in, saka subukan ulit"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Hindi nakakonekta ang Tailscale sa PC na ito. Buksan ang Tailscale, mag-sign in, saka subukan ulit",
+  "Copy a link for another device": "Kopyahin ang link para sa ibang device",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "Para sa mga button at script sa ibang PC, nasa bahay ka man o wala. Ilagay ang libreng app na Tailscale sa dalawa at mag-sign in sa parehong account: walang makakakonekta mula sa labas ng Tailscale network mo. Kung magtanong ang Windows, payagan ang mga private network.",
+  "Let my other devices connect too, with Tailscale": "Payagan ding kumonekta ang iba kong device gamit ang Tailscale",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "Pinapayagan ang mga program sa PC na ito na i-play ang mga sound mo: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey o script. Walang makakakonekta kung wala ang key sa ibaba: ituring itong password.",
+  "On for your other devices: {host}:{port}.": "Naka-on para sa iba mong device: {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "<b>Naka-on</b> ang remote control, pati para sa iba mong device: makakapag-play ng mga sound ang mga script at button sa PC na ito at sa sarili mong Tailscale network gamit ang key nito.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Hindi mo na kailangang i-paste ito. Password ang key: iwanang off kung ayaw mong makita ito ng AI",
+  "Your other devices can too, over Tailscale ({address}).": "Kaya rin ng iba mong device, sa Tailscale ({address})."
 }

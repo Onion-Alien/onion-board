@@ -12,10 +12,14 @@ import logging
 import sys
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import QTimer, Qt, Signal
+
 from soundboard.core.diagnostics import errors
+from soundboard.core.runtime.pollthread import PollThread
 from soundboard.ui.kit.appearance import theme
 from soundboard.control.api import remote
 from soundboard.i18n import _
+from soundboard.online.network import tailscale
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:
@@ -23,12 +27,21 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+AWAY_RETRY_MS = 15_000   # Tailscale often connects after Onion Board starts
+
 
 class RemoteAccess(Controller):
     """The control API and phone-remote add-ons of one MainWindow (``mw``)."""
 
+    _tailscale_up = Signal()
+
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
+        self._away_poll = PollThread("remote-away")
+        self._away_timer = QTimer(self)
+        self._away_timer.setInterval(AWAY_RETRY_MS)
+        self._away_timer.timeout.connect(self._look_for_tailscale)
+        self._tailscale_up.connect(self._tailscale_is_up, Qt.ConnectionType.QueuedConnection)
         self.remote_addons: list = []   # [(ModuleInfo, add-on or None)], once loaded
 
     def apply_remote(self) -> str:
@@ -39,7 +52,44 @@ class RemoteAccess(Controller):
             mw.say(_("<span style='color:{status}'>Remote control is off: "
                        "{err}.</span>",
                        status=theme.status('warn'), err=html.escape(err)), "warn")
+        self.apply_away()
         return err
+
+    def apply_away(self) -> str:
+        """The same for the control API on the user's own Tailscale network; "" or an error
+        (Settings shows it: Tailscale not connected yet is no news at every start). While
+        it's on, Tailscale connecting or changing address later is noticed."""
+        mw = self.mw
+        err = remote.apply_away(mw, mw.remote_away)
+        if mw.cfg.api_enabled and mw.cfg.api_away:
+            self._away_timer.start()
+        else:
+            self._away_timer.stop()
+        return err
+
+    def _look_for_tailscale(self):
+        """Not listening because Tailscale wasn't there: is it now? (Asked on a thread:
+        Windows takes several ms to list its adapters.)"""
+        ctl = self.mw.remote_away
+        if ctl.running or not ctl.refused:
+            return
+
+        def look():
+            if tailscale.address():
+                try:
+                    self._tailscale_up.emit()
+                except RuntimeError:   # the window went away meanwhile
+                    pass
+        self._away_poll.run(look)
+
+    def _tailscale_is_up(self):
+        if self._away_timer.isActive():   # (else switched off, or quitting, meanwhile)
+            self.apply_away()
+
+    def stop_away(self):
+        self._away_timer.stop()
+        self._away_poll.stop()
+        self.mw.remote_away.stop()
 
     def _load_remote_addons(self) -> list:
         """[(ModuleInfo, add-on or None)] for every "remote" add-on (soundboard.addons.modules),

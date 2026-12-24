@@ -994,7 +994,6 @@
   "Save it as a file to share with friends": "存成檔案分享給朋友",
   "Save videos in": "影片儲存位置",
   "Save what you just heard": "儲存你剛剛聽到的",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "省得你自己貼上。金鑰只在這台電腦上有效，但它仍然是密碼：如果你不想讓 AI 看到它，就保持關閉",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "把這份清單儲存在這台電腦上（程式資料夾裡的 network-activity.jsonl），下次再顯示出來（最近 1000 筆；「總計」會加總全部）。不會傳送到任何地方。取消勾選會刪除儲存的檔案；「清除」會清空它。",
   "Scanning…": "掃描中…",
   "Screen {n}: {name}  {size}": "螢幕 {n}：{name}  {size}",
@@ -6044,7 +6043,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch：頻道點數、通知和聊天指令。</b>在 設定 → 遠端 裡按一下<b>連接 Twitch</b>，並在開啟的頁面上同意。然後為每個獎勵、追隨、訂閱、Cheer 和 Raid 選一個音效，再勾選聊天指令來使用 <b>!sound</b>。不需要機器人。",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>YouTube 和 Kick 聊天室。</b>下載免費的 <b>Streamer.bot</b>。在 <b>Actions</b> 裡新增一個動作，然後按右鍵 → <b>Core → Network → Fetch URL</b>，貼上連結。在 <b>Triggers</b> 裡選擇觸發的條件，例如一個聊天指令。SAMMI 和 Mix It Up 的用法也一樣：找它們的 <i>HTTP / 網頁請求</i>動作。",
   "Get the plugin": "下載外掛",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "讓這台電腦上的程式播放你的音效：Stream Deck、Touch Portal、Bitfocus Companion、AutoHotkey 或腳本。只有這台電腦可以連線，而且必須用下方的金鑰，把它當成密碼看待。",
   "Open the Pocket tab": "開啟 Pocket 分頁",
   "Other tools and scripts": "其他工具和腳本",
   "Phone": "手機",
@@ -6295,5 +6293,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "直接在應用程式裡搜尋 Myinstants、Freesound 和 SoundBible，喜歡就加入。",
   "Smoother when your PC is busy": "電腦忙碌時更順暢",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "硬碟忙碌時歌曲不再突然沒聲音，視窗也更少卡住。",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "這台電腦上的 Tailscale 未連線。請開啟 Tailscale 並登入，然後再試一次"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "這台電腦上的 Tailscale 未連線。請開啟 Tailscale 並登入，然後再試一次",
+  "Copy a link for another device": "複製給其他裝置用的連結",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "適合另一台電腦上的按鈕和腳本，在家或在外都能用。在兩台電腦上都裝好免費應用程式 Tailscale，並登入同一個帳號：你的 Tailscale 網路之外沒有人能連線。如果 Windows 詢問，請允許私人網路。",
+  "Let my other devices connect too, with Tailscale": "也讓我的其他裝置透過 Tailscale 連線",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "讓這台電腦上的程式播放你的音效：Stream Deck、Touch Portal、Bitfocus Companion、AutoHotkey 或腳本。沒有下方的金鑰，什麼都連不上：把它當成密碼看待。",
+  "On for your other devices: {host}:{port}.": "已對你的其他裝置開啟：{host}:{port}。",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "遠端控制已<b>開啟</b>，你的其他裝置也能用：這台電腦上和你自己的 Tailscale 網路裡的腳本和按鈕可以用它的金鑰播放音效。",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "省得你自己貼上。金鑰就是密碼：如果你不想讓 AI 看到它，就保持關閉",
+  "Your other devices can too, over Tailscale ({address}).": "你的其他裝置也可以透過 Tailscale 控制（{address}）。"
 }

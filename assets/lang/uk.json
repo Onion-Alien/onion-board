@@ -1009,7 +1009,6 @@
   "Save it as a file to share with friends": "Зберегти у файл, щоб поділитися з друзями",
   "Save videos in": "Зберігати відео в",
   "Save what you just heard": "Зберегти те, що ви щойно чули",
-  "Saves pasting it in yourself. The key only works on this PC, but it's still a password: leave this off if you'd rather the AI never sees it": "Не доведеться вставляти його самим. Ключ працює лише на цьому ПК, але це все одно пароль: не вмикайте, якщо не хочете, щоб ШІ його бачив",
   "Saves this list on this PC (network-activity.jsonl in the app's folder) and shows it again next time (the last 1000; Totals adds up all of it). Nothing is sent anywhere. Unticking it deletes the saved file; Clear empties it.": "Зберігає цей список на цьому ПК (network-activity.jsonl у папці програми) і показує його знову наступного разу (останні 1000; «Усього» підсумовує все). Нічого нікуди не надсилається. Якщо зняти галочку, збережений файл видалиться; «Очистити» спорожняє його.",
   "Scanning…": "Шукаю…",
   "Screen {n}: {name}  {size}": "Екран {n}: {name}  {size}",
@@ -6278,7 +6277,6 @@
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: бали каналу, сповіщення й команди чату.</b> У Налаштування → Пульт натисніть <b>Під'єднати Twitch</b> і дайте згоду на сторінці, що відкриється. Потім виберіть звук для кожної нагороди, стеження, підписки, cheer і рейду та позначте команди чату для <b>!sound</b>. Бот не потрібен.",
   "<b>YouTube and Kick chat.</b> Get the free <b>Streamer.bot</b>. Under <b>Actions</b>, add an action, then right-click → <b>Core → Network → Fetch URL</b> and paste a link. Under <b>Triggers</b> pick what sets it off, such as a chat command. SAMMI and Mix It Up work the same way: look for their <i>HTTP / web request</i> action.": "<b>Чат YouTube і Kick.</b> Завантажте безкоштовний <b>Streamer.bot</b>. У <b>Actions</b> додайте дію, потім правий клік → <b>Core → Network → Fetch URL</b> і вставте посилання. У <b>Triggers</b> виберіть, що її запускає, наприклад команду чату. SAMMI та Mix It Up працюють так само: шукайте в них дію <i>HTTP / web request</i>.",
   "Get the plugin": "Завантажити плагін",
-  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Only this PC can connect, and only with the key below, treat it like a password.": "Дозволяє програмам на цьому ПК відтворювати ваші звуки: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey чи скрипт. Підключитися може лише цей ПК і лише з ключем нижче: поводьтеся з ним як із паролем.",
   "Open the Pocket tab": "Відкрити вкладку Pocket",
   "Other tools and scripts": "Інші інструменти й скрипти",
   "Phone": "Телефон",
@@ -6531,5 +6529,13 @@
   "Search Myinstants, Freesound and SoundBible right in the app, and add what you like.": "Шукай на Myinstants, Freesound і SoundBible просто в застосунку й додавай те, що подобається.",
   "Smoother when your PC is busy": "Плавніше, коли комп'ютер зайнятий",
   "Songs no longer go silent when your drive is busy, and the window holds up less.": "Пісні більше не замовкають, коли диск зайнятий, а вікно рідше підвисає.",
-  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale не підключено на цьому комп'ютері. Відкрийте Tailscale, увійдіть в обліковий запис і спробуйте ще раз"
+  "Tailscale isn't connected on this PC. Open Tailscale, sign in, then try again": "Tailscale не підключено на цьому комп'ютері. Відкрийте Tailscale, увійдіть в обліковий запис і спробуйте ще раз",
+  "Copy a link for another device": "Копіювати посилання для іншого пристрою",
+  "For buttons and scripts on another PC, at home or away. Put the free app Tailscale on both and sign in to the same account: nobody outside your Tailscale network can connect. If Windows asks, allow private networks.": "Для кнопок і скриптів на іншому ПК, вдома чи поза домом. Установіть безкоштовний застосунок Tailscale на обидва й увійдіть в один обліковий запис: ніхто поза вашою мережею Tailscale не підключиться. Якщо Windows запитає, дозвольте приватні мережі.",
+  "Let my other devices connect too, with Tailscale": "Дозволити підключатися й іншим моїм пристроям через Tailscale",
+  "Lets programs on this PC play your sounds: a Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey or a script. Nothing connects without the key below: treat it like a password.": "Дозволяє програмам на цьому ПК відтворювати ваші звуки: Stream Deck, Touch Portal, Bitfocus Companion, AutoHotkey чи скрипт. Без ключа нижче нічого не підключиться: поводьтеся з ним як із паролем.",
+  "On for your other devices: {host}:{port}.": "Увімкнено для інших ваших пристроїв: {host}:{port}.",
+  "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Пульт <b>увімкнено</b>, і для інших ваших пристроїв теж: скрипти й кнопки на цьому ПК та у вашій мережі Tailscale можуть відтворювати звуки з його ключем.",
+  "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Не доведеться вставляти його самим. Ключ — це пароль: не вмикайте, якщо не хочете, щоб ШІ його бачив",
+  "Your other devices can too, over Tailscale ({address}).": "Інші ваші пристрої теж можуть, через Tailscale ({address})."
 }

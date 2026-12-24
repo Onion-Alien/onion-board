@@ -254,7 +254,7 @@ class NetControl(Controller):
         network, or else the control API listening on this PC; None when neither."""
         servers = remote.listening()
         click = _("Click to change it.")
-        phone = [s for s in servers if s.lan]
+        phone = [s for s in servers if s.phone]
         if phone:
             return onaircard.Line("phone", _("Phone remote on"), "ok",
                                 "\n".join((_("Phones on your home network can control the "
@@ -262,10 +262,12 @@ class NetControl(Controller):
                                              address=f"{phone[0].host}:{phone[0].port}"),
                                             click)), "remote")
         if servers:
+            tip = [_("Stream Deck buttons and scripts on this PC can control the board "
+                     "(port {port}).", port=servers[0].port)]
+            tip += [_("Your other devices can too, over Tailscale ({address}).",
+                      address=f"{s.host}:{s.port}") for s in servers if s.away]
             return onaircard.Line("phone", _("Remote control on"), "",
-                                "\n".join((_("Stream Deck buttons and scripts on this PC "
-                                             "can control the board (port {port}).",
-                                             port=servers[0].port), click)), "remote")
+                                "\n".join((*tip, click)), "remote")
         return None
 
     def _remote_watch(self):
