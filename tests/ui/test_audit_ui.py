@@ -187,7 +187,7 @@ def test_installing_greys_the_guide_buttons_without_disabling_them(qapp):
     stack.setCurrentIndex(1)   # the send step
     went = []
     fake = SimpleNamespace(stack=stack, btn_next=QPushButton(), btn_back=QPushButton(),
-                           _proc=object(), PAGES=3, send_index=1, look_index=-1,
+                           _proc=object(), PAGES=3, send_index=1, look_index=-1, _opening=None,
                            route_ok=lambda: False,
                            go=went.append, finish=lambda: went.append("finish"),
                            _locked=lambda: False, _mic_action=lambda: False,

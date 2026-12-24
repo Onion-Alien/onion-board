@@ -131,8 +131,14 @@ class DeviceControl(Controller):
         thread. The caller holds the device thread's claim (engine.devices.claim());
         if then() raises it's released, and failed() runs (a button to take back)."""
         mw = self.mw
+        # emptied on the UI thread: the device thread keeps its last job till the next one,
+        # and a closed setup guide only `then` still held was freed there (a native crash)
+        back = [then, failed]
+
         def done(result):
             def step():
+                then, failed = back
+                back.clear()
                 try:
                     then(result)
                 except Exception:
@@ -202,12 +208,18 @@ class DeviceControl(Controller):
         """A device change asked for by hand, without the UI thread waiting on a slow
         driver (one stuck after a headset was pulled can take seconds, or hang): once
         the device thread is free, plan() on the UI thread returns the work, work() opens
-        and closes streams on the device thread, then then(its result) back here."""
+        and closes streams on the device thread, then then(its result) back here (None
+        if either raised)."""
         mw = self.mw
         e = mw.engine
 
         def start():
-            work = plan()
+            try:
+                work = plan()
+            except Exception:   # (PortAudio's list; _dev_pump lets the claim go)
+                if then is not None:
+                    then(None)
+                raise
 
             def guarded():
                 with eng.DEVICES:   # not after the app quit meanwhile

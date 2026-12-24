@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from conftest import own_module, real_pc_timing, said
+from conftest import devices_done, own_module, real_pc_timing, said
 from test_mainwindow import window  # noqa: F401  (fixture)
 from usage_flat import name as flat_name
 
@@ -4860,9 +4860,11 @@ def test_on_the_mic_the_cable_gets_nothing(window, monkeypatch, state):  # noqa:
     monkeypatch.setattr(type(e), "set_obs_device", lambda self, name: opened.append(name))
     assert w.routectl._main_name() == dm.DEVICE   # (an older copy of the effect still works)
     w.routectl.set_route("cable")
+    devices_done(w)
     assert opened[-1] == CABLE_IN                 # on the cable: it gets the sounds
     del opened[:]
     w.routectl.set_route("mic", attached=True)
+    devices_done(w)
     assert opened and CABLE_IN not in opened and opened[0] == dm.DEVICE
     assert CABLE_IN not in w.routectl.sending_to()
     assert CABLE_IN not in w.devctl._device_plan().values()   # ...nor on the next start
@@ -5546,6 +5548,7 @@ def test_a_removed_cable_is_never_sent_to(window, monkeypatch):  # noqa: F811
     w.seg_cable.click()   # (Windows still lists it till a restart)
     assert w.cfg.route == "cable" and w.seg_cable.isChecked()   # the click counts...
     assert w.routectl._main_name() is None      # ...and nothing goes into it
+    devices_done(w)
     assert "Restart" in w.mic_line.text() and "restart" in w.mic_reason.text()
     assert w.btn_restart_pc.isVisibleTo(w) and w.btn_install.isHidden()
     w.seg_mic.click()   # and back
