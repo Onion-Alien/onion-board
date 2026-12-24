@@ -79,6 +79,7 @@ class LiveResize:
     def __init__(self, mw: MainWindow):
         self.mw = mw
         self.dragging = False
+        self.sized = False   # ...by an edge (WM_SIZING came), not by the title bar
         self._still: _Still | None = None
         self._rest = QTimer(mw)
         self._rest.setSingleShot(True)
@@ -96,6 +97,7 @@ class LiveResize:
             return
         self.dragging = on
         if not on:
+            self.sized = False
             self.flush()   # the size held back last, before it's laid out
             self._thaw()
         self.mw.fitctl.live(on)
@@ -147,6 +149,7 @@ class LiveResize:
             return False
         if c_uint.from_address(int(message) + _MSG_ID).value != WM_SIZING:
             return False
+        self.sized = self.dragging
         msg = wintypes.MSG.from_address(int(message))
         wait = self._last + STEP_MS / 1000 - time.monotonic()
         if wait <= 0:

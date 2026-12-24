@@ -509,8 +509,11 @@ class PadGrid(QWidget):
         """While the window's edge is dragged (livesize.LiveResize), the pads stay where
         they are and are laid out once, when it rests or is let go. Each step stretched
         every pad to the new width: all of them resized again per pixel."""
-        waited, self._held = self._held, (False if on else None)
-        if not on and waited:
+        if on:   # (asked again mid-drag: a resize that's waiting still is)
+            self._held = bool(self._held)
+            return
+        waited, self._held = self._held, None
+        if waited:
             self.relayout()
 
     def pad_at(self, pos) -> Pad | None:

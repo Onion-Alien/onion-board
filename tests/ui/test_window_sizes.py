@@ -1,5 +1,9 @@
 """App size in Bun's menu (ui/window/appearance/windowsizes.py): each size at the corner the
 window has, back to that corner after a size that had to move it."""
+import ctypes
+import sys
+from ctypes import wintypes
+
 from PySide6.QtCore import QPoint, QRect
 from PySide6.QtWidgets import QApplication
 
@@ -164,3 +168,55 @@ def test_the_window_always_comes_back(window, swap, monkeypatch):  # noqa: F811
     swap.said.clear()
     swap.run(lambda: swap.said.append("new size"))   # no picture: the size all the same
     assert swap.said == ["new size"]
+
+
+def _windows_says(monkeypatch, cx, cy, flags=0, x=0, message=0x0046, shown=True, iconic=False):
+    """The message Windows sends a 1000 x 700 window before it gives it another size."""
+    pos = sizeswap._WindowPos(None, None, x, 0, cx, cy, flags)
+    msg = wintypes.MSG(None, message, 0, ctypes.addressof(pos))
+
+    class User:
+        IsWindowVisible = staticmethod(lambda _h: shown)
+        IsIconic = staticmethod(lambda _h: iconic)
+
+        @staticmethod
+        def GetWindowRect(_h, out):
+            out._obj.right, out._obj.bottom = 1000, 700
+            return True
+    monkeypatch.setattr(sizeswap, "_user32", lambda: User)
+    msg.keep = pos
+    return msg
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own messages")
+def test_the_title_bar_and_snapping_go_unseen_too(window, swap, qapp, monkeypatch):  # noqa: F811
+    """A double-click on the title bar, Maximise and Win+arrows never went through App
+    size: the old picture stood over black for 2 to 4 frames."""
+    swap._swap()   # (nothing left from the window's own first show)
+    swap.said.clear()
+    msg = _windows_says(monkeypatch, 1936, 1056)
+    window.liveresize.drag(True)   # (held by its title bar)
+    swap.coming(ctypes.addressof(msg))
+    assert swap.said == ["picture up", "window away"] and not window.liveresize.dragging
+    swap.coming(ctypes.addressof(msg))   # (Windows says it more than once)
+    assert swap.said == ["picture up", "window away"]
+    for _ in range(4):
+        qapp.processEvents()
+    assert swap.said[2:] == ["window back", "picture gone"] and swap._still is None
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own messages")
+def test_other_changes_need_no_picture(window, swap, monkeypatch):  # noqa: F811
+    swap._swap()
+    swap.said.clear()
+    for case in (dict(cx=1010, cy=705), dict(cx=1936, cy=1056, flags=1),   # small, a move
+                 dict(cx=1936, cy=1056, flags=0x80), dict(cx=160, cy=28, x=-32000),   # away
+                 dict(cx=1936, cy=1056, iconic=True), dict(cx=1936, cy=1056, shown=False),
+                 dict(cx=1936, cy=1056, message=0x0047)):
+        msg = _windows_says(monkeypatch, **case)
+        swap.coming(ctypes.addressof(msg))
+        assert swap.said == [], case
+    window.liveresize.sized = True   # an edge dragged fast: livesize.py's own picture
+    msg = _windows_says(monkeypatch, 1936, 1056)
+    swap.coming(ctypes.addressof(msg))
+    assert swap.said == []
