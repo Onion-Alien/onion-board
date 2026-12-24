@@ -30,6 +30,7 @@ import json
 import logging
 import os
 import re
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,6 +41,8 @@ CLIENTS = (("discord", "Discord"), ("discordptb", "Discord PTB"),
            ("discordcanary", "Discord Canary"), ("discorddevelopment", "Discord Development"))
 MAX_JSON = 400_000   # the store is ~10 kB; per-user volumes can grow it
 LOG_BLOCK, LOG_HEADER = 32768, 7   # a LevelDB log's blocks and each fragment's header (_unframed)
+STEPS = 256          # how many steps of a decoding loop go by between looks at the clock (_breathe)
+WORK_S, PAUSE_MAX_S = 0.001, 0.01   # it pauses after this much work, for as long as that took
 
 # what's wrong, in the order it matters: the first ones wipe sounds out completely
 STUDIO = "studio"            # Studio profile, on the mic: Discord skips Onion Board
@@ -123,12 +126,29 @@ def _files(folder: Path) -> list[Path]:
     return sorted(files, key=rank, reverse=True)
 
 
+def _breathe(since: float) -> float:
+    """Called now and then by the decoding loops, with when they last paused: after WORK_S
+    of work, a pause as long as the work took. A loop in Python takes its lock straight
+    back each time the window gets a turn, so the window waited again after every small
+    step: 3.5x slower while a 10 MB table was read, for seconds on a slow PC. Half the
+    time is the window's this way, on a fast PC and a slow one. Returns the new start."""
+    worked = time.perf_counter() - since
+    if worked < WORK_S:
+        return since
+    time.sleep(min(worked, PAUSE_MAX_S))
+    return time.perf_counter()
+
+
 def _unframed(data: bytes) -> bytes:
     """A LevelDB log without its framing: 32 kB blocks of fragments, each with a 7-byte
     header (crc 4, length 2, type 1), so a record can be cut in two by a header. Anything
     that doesn't read as that: the bytes as they are, for the scan to do what it can."""
     out, i = bytearray(), 0
+    step, since = 0, time.perf_counter()
     while i + LOG_HEADER <= len(data):
+        step += 1
+        if not step % STEPS:
+            since = _breathe(since)
         left = LOG_BLOCK - i % LOG_BLOCK
         if left < LOG_HEADER:   # too small for a header: padding up to the next block
             i += left
@@ -167,7 +187,11 @@ def unsnappy(b: bytes) -> bytearray:
         raise ValueError("bad snappy length")
     out = bytearray(n)
     o = 0
+    step, since = 0, time.perf_counter()
     while i < end:
+        step += 1
+        if not step % STEPS:
+            since = _breathe(since)
         tag = b[i]
         i += 1
         kind = tag & 3
@@ -226,7 +250,9 @@ def table_blocks(data: bytes) -> list[bytes | bytearray]:
     nrest = int.from_bytes(idx[-4:], "little")
     end = len(idx) - 4 - 4 * nrest
     out, i = [], 0
+    since = time.perf_counter()
     while i < end:
+        since = _breathe(since)   # many small blocks, each too short for a pause of its own
         _shared, i = _varint(idx, i)
         nonshared, i = _varint(idx, i)
         vlen, i = _varint(idx, i)
