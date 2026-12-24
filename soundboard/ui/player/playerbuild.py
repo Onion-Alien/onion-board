@@ -432,8 +432,9 @@ class PlayerBuild:
         """The mini player's Bun button, in this theme's colours."""
         mw = self.mw
         mw.mini_bun.setIcon(self._bun_icon())
-        if getattr(mw, "_tray_bun", None) is not None:   # (the tray's menu: theme changes)
-            mw._tray_bun.setIcon(self._bun_icon())
+        item = mw.tray_bun_item()   # (the tray's menu: theme changes)
+        if item is not None:
+            item.setIcon(self._bun_icon())
 
     def _bun_icon(self) -> QIcon:
         """A line-drawn bunny like the other icons (the cartoon Bun looked out of place
