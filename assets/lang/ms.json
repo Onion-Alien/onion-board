@@ -107,7 +107,6 @@
     "Menambah {count} bunyi…"
   ],
   "Adding…": "Menambah…",
-  "Adding… {pct:.0f}%": "Menambah… {pct:.0f}%",
   "Advanced: {label}": "Lanjutan: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Selepas ia bermula, tekanan diabaikan selama ini, supaya tiada sesiapa boleh spam",
   "All": "Semua",
@@ -481,7 +480,6 @@
   "Live controls": "Kawalan langsung",
   "Live tabs": "Tab aktif",
   "Loading…": "Memuatkan…",
-  "Loading… {pct:.0f}%": "Memuatkan… {pct:.0f}%",
   "Lobby Buzz": "Dengung Lobi",
   "Looking up <b>{host}</b>…": "Mencari <b>{host}</b>…",
   "Looks like a video call": "Kelihatan seperti panggilan video",
@@ -2501,7 +2499,6 @@
   "Cancel download": "Batalkan muat turun",
   "Couldn't download": "Tidak dapat memuat turun",
   "Parsing video…": "Membaca video…",
-  "Parsing…": "Membaca…",
   "Queue is full": "Baris gilir penuh",
   "Queued": "Dalam baris gilir",
   "Queued: waiting for current download to finish…": "Dalam baris gilir: menunggu muat turun semasa selesai…",

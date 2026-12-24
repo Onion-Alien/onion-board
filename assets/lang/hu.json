@@ -108,7 +108,6 @@
     "{count} hang hozzáadása…"
   ],
   "Adding…": "Hozzáadás…",
-  "Adding… {pct:.0f}%": "Hozzáadás… {pct:.0f}%",
   "Advanced: {label}": "Haladó: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Indulás után ennyi ideig figyelmen kívül hagyja a nyomásokat, így senki nem tudja spamelni",
   "All": "Mind",
@@ -479,7 +478,6 @@
   "Live controls": "Élő vezérlők",
   "Live tabs": "Élő lapok",
   "Loading…": "Betöltés…",
-  "Loading… {pct:.0f}%": "Betöltés… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "Keresés: <b>{host}</b>…",
   "Looks like a video call": "Videóhívásnak tűnik",
   "Looks like random noise": "Véletlen zajnak tűnik",
@@ -2538,7 +2536,6 @@
   "Cancel download": "Letöltés megszakítása",
   "Couldn't download": "Nem sikerült letölteni",
   "Parsing video…": "Videó beolvasása…",
-  "Parsing…": "Beolvasás…",
   "Queue is full": "A sor megtelt",
   "Queued": "Sorban",
   "Queued: waiting for current download to finish…": "Sorban: vár, amíg a mostani letöltés befejeződik…",

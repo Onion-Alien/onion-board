@@ -108,7 +108,6 @@
     "Lisätään {count} ääntä…"
   ],
   "Adding…": "Lisätään…",
-  "Adding… {pct:.0f}%": "Lisätään… {pct:.0f} %",
   "Advanced: {label}": "Edistynyt: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Kun se alkaa, painalluksia ei huomioida näin pitkään, jottei kukaan voi spämmätä sitä",
   "All": "Kaikki",
@@ -479,7 +478,6 @@
   "Live controls": "Live-säätimet",
   "Live tabs": "Live-välilehdet",
   "Loading…": "Ladataan…",
-  "Loading… {pct:.0f}%": "Ladataan… {pct:.0f} %",
   "Looking up <b>{host}</b>…": "Haetaan <b>{host}</b>…",
   "Looks like a video call": "Näyttää videopuhelulta",
   "Looks like random noise": "Näyttää satunnaiselta kohinalta",
@@ -2538,7 +2536,6 @@
   "Cancel download": "Peruuta lataus",
   "Couldn't download": "Lataus epäonnistui",
   "Parsing video…": "Luetaan videota…",
-  "Parsing…": "Luetaan…",
   "Queue is full": "Jono on täynnä",
   "Queued": "Jonossa",
   "Queued: waiting for current download to finish…": "Jonossa: odottaa nykyisen latauksen valmistumista…",

@@ -78,7 +78,7 @@ def test_a_pasted_youtube_link_shows_its_card_before_the_look_up(
     release.set()
     assert process_events(qapp, lambda: card.title.full == "Full Name", 5)
     assert window.ytresults._rows == [card]            # the same card, filled in
-    assert "1:01" in card.sub.full and calls == []
+    assert card.thumb.time == "1:01" and calls == []
 
 
 def test_a_failed_look_up_takes_the_early_card_away(qapp, window, monkeypatch):  # noqa: F811

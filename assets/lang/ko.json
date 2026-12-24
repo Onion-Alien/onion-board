@@ -36,7 +36,6 @@
     "사운드 {count}개 추가 중…"
   ],
   "Adding…": "추가 중…",
-  "Adding… {pct:.0f}%": "추가 중… {pct:.0f}%",
   "All": "전체",
   "All hotkeys": "모든 단축키",
   "Amp Scuff": "앰프의 거친 소리",
@@ -174,7 +173,6 @@
   "Live": "라이브",
   "Live controls": "실시간 조절",
   "Loading…": "불러오는 중…",
-  "Loading… {pct:.0f}%": "불러오는 중… {pct:.0f}%",
   "Lobby Buzz": "로비의 웅성거림",
   "Loop until stopped": "멈출 때까지 반복",
   "Loose Jack": "헐거운 잭",
@@ -2501,7 +2499,6 @@
   "Cancel download": "다운로드 취소",
   "Couldn't download": "다운로드하지 못했습니다",
   "Parsing video…": "동영상 읽는 중…",
-  "Parsing…": "읽는 중…",
   "Queue is full": "대기열이 가득 찼습니다",
   "Queued": "대기 중",
   "Queued: waiting for current download to finish…": "대기 중: 지금 다운로드가 끝나길 기다리는 중…",

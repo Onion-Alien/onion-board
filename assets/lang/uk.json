@@ -37,7 +37,6 @@
     "Додаю {count} звуків…"
   ],
   "Adding…": "Додаю…",
-  "Adding… {pct:.0f}%": "Додаю… {pct:.0f}%",
   "All": "Усі",
   "All hotkeys": "Усі гарячі клавіші",
   "Apps": "Програми",
@@ -175,7 +174,6 @@
   "Live": "В ефірі",
   "Live controls": "Живе керування",
   "Loading…": "Завантаження…",
-  "Loading… {pct:.0f}%": "Завантаження… {pct:.0f}%",
   "Loop until stopped": "Повторювати до зупинки",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Низькі = бас (ліворуч) · високі = верхні частоти (праворуч). Тягніть угору, щоб підсилити, униз, щоб приглушити. Подвійний клік по кривій скидає.",
   "Middle": "Посередині",
@@ -2594,7 +2592,6 @@
   "Cancel download": "Скасувати завантаження",
   "Couldn't download": "Не вдалося завантажити",
   "Parsing video…": "Розбираю відео…",
-  "Parsing…": "Розбираю…",
   "Queue is full": "Черга заповнена",
   "Queued": "У черзі",
   "Queued: waiting for current download to finish…": "У черзі: чекаю, поки закінчиться поточне завантаження…",

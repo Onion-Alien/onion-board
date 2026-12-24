@@ -92,7 +92,6 @@
     "Добавям {count} звука…"
   ],
   "Adding…": "Добавяне…",
-  "Adding… {pct:.0f}%": "Добавяне… {pct:.0f}%",
   "Advanced: {label}": "Разширени: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "След като започне, натисканията се игнорират толкова време, за да не може никой да го спами",
   "All": "Всички",
@@ -450,7 +449,6 @@
   "Live controls": "Управление на живо",
   "Live tabs": "Активни раздели",
   "Loading…": "Зареждане…",
-  "Loading… {pct:.0f}%": "Зареждане… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "Търся <b>{host}</b>…",
   "Looks like a video call": "Прилича на видеоразговор",
   "Looks like random noise": "Прилича на случаен шум",
@@ -2538,7 +2536,6 @@
   "Cancel download": "Откажи изтеглянето",
   "Couldn't download": "Не успях да изтегля",
   "Parsing video…": "Видеото се чете…",
-  "Parsing…": "Чете се…",
   "Queue is full": "Опашката е пълна",
   "Queued": "На опашка",
   "Queued: waiting for current download to finish…": "На опашка: чака текущото изтегляне да свърши…",

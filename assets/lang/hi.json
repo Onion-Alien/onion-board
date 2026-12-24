@@ -37,7 +37,6 @@
     "{count} साउंड जोड़े जा रहे हैं…"
   ],
   "Adding…": "जोड़ रहे हैं…",
-  "Adding… {pct:.0f}%": "जोड़ रहे हैं… {pct:.0f}%",
   "All": "सभी",
   "All hotkeys": "सभी हॉटकी",
   "Amp Scuff": "ऐम्प की खरखराहट",
@@ -180,7 +179,6 @@
   "Live": "लाइव",
   "Live controls": "लाइव कंट्रोल",
   "Loading…": "लोड हो रहा है…",
-  "Loading… {pct:.0f}%": "लोड हो रहा है… {pct:.0f}%",
   "Lobby Buzz": "लॉबी की भनभनाहट",
   "Loop until stopped": "रोकने तक लूप करें",
   "Loose Jack": "ढीला जैक",
@@ -2557,7 +2555,6 @@
   "Cancel download": "डाउनलोड रद्द करें",
   "Couldn't download": "डाउनलोड नहीं हो सका",
   "Parsing video…": "वीडियो पढ़ा जा रहा है…",
-  "Parsing…": "पढ़ा जा रहा है…",
   "Queue is full": "कतार भरी है",
   "Queued": "कतार में",
   "Queued: waiting for current download to finish…": "कतार में: अभी का डाउनलोड पूरा होने का इंतज़ार…",

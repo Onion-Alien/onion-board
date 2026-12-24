@@ -36,7 +36,6 @@
     "Menambahkan {count} suara…"
   ],
   "Adding…": "Menambahkan…",
-  "Adding… {pct:.0f}%": "Menambahkan… {pct:.0f}%",
   "All": "Semua",
   "All hotkeys": "Semua hotkey",
   "Amp Scuff": "Geresek Amplifier",
@@ -174,7 +173,6 @@
   "Live": "Live",
   "Live controls": "Kontrol live",
   "Loading…": "Memuat…",
-  "Loading… {pct:.0f}%": "Memuat… {pct:.0f}%",
   "Lobby Buzz": "Dengung Lobi",
   "Loop until stopped": "Ulang terus sampai dihentikan",
   "Loose Jack": "Colokan Longgar",
@@ -2501,7 +2499,6 @@
   "Cancel download": "Batalkan unduhan",
   "Couldn't download": "Gagal mengunduh",
   "Parsing video…": "Membaca video…",
-  "Parsing…": "Membaca…",
   "Queue is full": "Antrean penuh",
   "Queued": "Dalam antrean",
   "Queued: waiting for current download to finish…": "Dalam antrean: menunggu unduhan saat ini selesai…",

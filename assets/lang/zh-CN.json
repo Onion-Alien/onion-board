@@ -36,7 +36,6 @@
     "正在添加 {count} 个音效…"
   ],
   "Adding…": "正在添加…",
-  "Adding… {pct:.0f}%": "正在添加… {pct:.0f}%",
   "All": "全部",
   "All hotkeys": "所有快捷键",
   "Amp Scuff": "沙哑音箱",
@@ -174,7 +173,6 @@
   "Live": "开麦",
   "Live controls": "实时控制",
   "Loading…": "加载中…",
-  "Loading… {pct:.0f}%": "加载中… {pct:.0f}%",
   "Lobby Buzz": "大厅嗡鸣",
   "Loop until stopped": "循环播放直到停止",
   "Loose Jack": "松动的插头",
@@ -2501,7 +2499,6 @@
   "Cancel download": "取消下载",
   "Couldn't download": "无法下载",
   "Parsing video…": "正在解析视频…",
-  "Parsing…": "正在解析…",
   "Queue is full": "队列已满",
   "Queued": "排队中",
   "Queued: waiting for current download to finish…": "排队中：正在等待当前下载完成…",

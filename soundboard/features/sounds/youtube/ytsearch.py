@@ -182,7 +182,7 @@ class SearchResults(RoundedFrame):
         self._thumb_decoded.connect(self._on_thumb_decoded)
         self._listed.connect(self._on_listed)
         self._named.connect(self._on_named)
-        self._listing: dict[str, Any] = {}   # playlist url -> its Add all's busy.hold release
+        self._listing: set[str] = set()   # playlists whose Add all is listing their videos
 
         v = QVBoxLayout(self)
         v.setContentsMargins(12, 12, 12, 12)   # Back sits as far in from the top as the side
@@ -376,7 +376,8 @@ class SearchResults(RoundedFrame):
         row = next((x for x in self._rows if x.result is r), None)
         if row is None or r.url in self._listing:
             return   # its videos are being listed already
-        self._listing[r.url] = busy.hold(row.btn_add, _("Loading…"))
+        self._listing.add(r.url)
+        row.set_listing(True)
         netlog.cause(ytdl.FEATURE, "You clicked Add all on a playlist: listing its videos")
         threading.Thread(target=self._work_list, args=(r.url,), daemon=True,
                          name="playlist-lookup").start()
@@ -394,10 +395,10 @@ class SearchResults(RoundedFrame):
         """A playlist card's Add all, listed: every video to the download queue (the
         same as Add all over its opened cards). Its card may be gone by now (another
         search): the videos are queued all the same, it was the user's click."""
-        release = self._listing.pop(url, None)
+        self._listing.discard(url)
         row = next((x for x in self._rows if x.result.url == url), None)
-        if row is not None and release is not None:
-            release(_("Didn't add") if err else None)
+        if row is not None:
+            row.set_listing(False, failed=bool(err))
         if err:
             busy.toast(self.window(), _("Couldn't add that playlist: {error}", error=err),
                        "error", 8000)

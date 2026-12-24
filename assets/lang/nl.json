@@ -36,7 +36,6 @@
     "{count} geluiden toevoegen…"
   ],
   "Adding…": "Toevoegen…",
-  "Adding… {pct:.0f}%": "Toevoegen… {pct:.0f}%",
   "All": "Alle",
   "All hotkeys": "Alle sneltoetsen",
   "Apps": "Apps",
@@ -169,7 +168,6 @@
   "Live": "Live",
   "Live controls": "Live-bediening",
   "Loading…": "Laden…",
-  "Loading… {pct:.0f}%": "Laden… {pct:.0f}%",
   "Loop until stopped": "Herhalen tot gestopt",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Laag = bas (links) · hoog = treble (rechts). Sleep omhoog om te versterken, omlaag om te verzwakken. Dubbelklik op de curve om te resetten.",
   "Middle": "Midden",
@@ -2525,7 +2523,6 @@
   "Cancel download": "Download annuleren",
   "Couldn't download": "Downloaden mislukt",
   "Parsing video…": "Video wordt gelezen…",
-  "Parsing…": "Wordt gelezen…",
   "Queue is full": "Wachtrij is vol",
   "Queued": "In de wachtrij",
   "Queued: waiting for current download to finish…": "In de wachtrij: wacht tot de huidige download klaar is…",

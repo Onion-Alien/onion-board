@@ -36,7 +36,6 @@
     "Đang thêm {count} âm thanh…"
   ],
   "Adding…": "Đang thêm…",
-  "Adding… {pct:.0f}%": "Đang thêm… {pct:.0f}%",
   "All": "Tất cả",
   "All hotkeys": "Tất cả phím tắt",
   "Amp Scuff": "Âm ly rè",
@@ -174,7 +173,6 @@
   "Live": "Trực tiếp",
   "Live controls": "Điều khiển trực tiếp",
   "Loading…": "Đang tải…",
-  "Loading… {pct:.0f}%": "Đang tải… {pct:.0f}%",
   "Lobby Buzz": "Tiếng rè sảnh chờ",
   "Loop until stopped": "Lặp đến khi dừng",
   "Loose Jack": "Giắc cắm lỏng",
@@ -2501,7 +2499,6 @@
   "Cancel download": "Hủy tải xuống",
   "Couldn't download": "Không tải được",
   "Parsing video…": "Đang đọc video…",
-  "Parsing…": "Đang đọc…",
   "Queue is full": "Hàng chờ đã đầy",
   "Queued": "Đang chờ",
   "Queued: waiting for current download to finish…": "Đang chờ: đợi lượt tải hiện tại xong…",

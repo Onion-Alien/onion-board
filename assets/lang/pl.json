@@ -37,7 +37,6 @@
     "Dodawanie {count} dźwięków…"
   ],
   "Adding…": "Dodawanie…",
-  "Adding… {pct:.0f}%": "Dodawanie… {pct:.0f}%",
   "All": "Wszystkie",
   "All hotkeys": "Wszystkie skróty",
   "Apps": "Aplikacje",
@@ -175,7 +174,6 @@
   "Live": "Na żywo",
   "Live controls": "Sterowanie na żywo",
   "Loading…": "Wczytywanie…",
-  "Loading… {pct:.0f}%": "Wczytywanie… {pct:.0f}%",
   "Loop until stopped": "Zapętl do zatrzymania",
   "Low = bass (left) · high = treble (right). Drag up to boost, down to cut. Double-click the curve to reset.": "Nisko = bas (lewo) · wysoko = tony wysokie (prawo). Przeciągnij w górę, by podbić, w dół, by obciąć. Kliknij krzywą dwukrotnie, by zresetować.",
   "Middle": "Środek",
@@ -2594,7 +2592,6 @@
   "Cancel download": "Anuluj pobieranie",
   "Couldn't download": "Nie udało się pobrać",
   "Parsing video…": "Odczytywanie wideo…",
-  "Parsing…": "Odczytywanie…",
   "Queue is full": "Kolejka jest pełna",
   "Queued": "W kolejce",
   "Queued: waiting for current download to finish…": "W kolejce: czeka na koniec bieżącego pobierania…",

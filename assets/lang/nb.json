@@ -108,7 +108,6 @@
     "Legger til {count} lyder…"
   ],
   "Adding…": "Legger til…",
-  "Adding… {pct:.0f}%": "Legger til… {pct:.0f}%",
   "Advanced: {label}": "Avansert: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Etter at den starter, ignoreres trykk så lenge, så ingen kan spamme den",
   "All": "Alle",
@@ -479,7 +478,6 @@
   "Live controls": "Live-kontroller",
   "Live tabs": "Live-faner",
   "Loading…": "Laster…",
-  "Loading… {pct:.0f}%": "Laster… {pct:.0f}%",
   "Looking up <b>{host}</b>…": "Slår opp <b>{host}</b>…",
   "Looks like a video call": "Ser ut som en videosamtale",
   "Looks like random noise": "Ser ut som tilfeldig støy",
@@ -2525,7 +2523,6 @@
   "Cancel download": "Avbryt nedlasting",
   "Couldn't download": "Fikk ikke lastet ned",
   "Parsing video…": "Leser videoen…",
-  "Parsing…": "Leser…",
   "Queue is full": "Køen er full",
   "Queued": "I kø",
   "Queued: waiting for current download to finish…": "I kø: venter på at nedlastingen blir ferdig…",

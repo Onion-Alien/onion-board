@@ -110,7 +110,6 @@
     "Přidávám {count} zvuků…"
   ],
   "Adding…": "Přidávám…",
-  "Adding… {pct:.0f}%": "Přidávám… {pct:.0f} %",
   "Advanced: {label}": "Pokročilý: {label}",
   "After it starts, presses are ignored for this long, so nobody can spam it": "Po spuštění se stisky po tuto dobu ignorují, takže to nikdo nemůže spamovat",
   "All": "Vše",
@@ -488,7 +487,6 @@
   "Live controls": "Živé ovládání",
   "Live tabs": "Živé karty",
   "Loading…": "Načítám…",
-  "Loading… {pct:.0f}%": "Načítám… {pct:.0f} %",
   "Looking up <b>{host}</b>…": "Hledám <b>{host}</b>…",
   "Looks like a video call": "Vypadá jako videohovor",
   "Looks like random noise": "Vypadá jako náhodný šum",
@@ -2594,7 +2592,6 @@
   "Cancel download": "Zrušit stahování",
   "Couldn't download": "Nepodařilo se stáhnout",
   "Parsing video…": "Načítám video…",
-  "Parsing…": "Načítám…",
   "Queue is full": "Fronta je plná",
   "Queued": "Ve frontě",
   "Queued: waiting for current download to finish…": "Ve frontě: čeká, až doběhne aktuální stahování…",
