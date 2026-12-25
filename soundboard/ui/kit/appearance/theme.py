@@ -352,7 +352,9 @@ def stylesheet(name: str | None = None) -> str:
     return key_focus_only(css) + held_rings(css)
 
 
-_FOCUS_RULE = re.compile(r"([^{}]*:focus[^{}]*)\{([^{}]*)\}")
+# (?<![^{}]): only from where a rule starts. Tried from every letter of the sheet, it took
+# longer than writing the sheet did
+_FOCUS_RULE = re.compile(r"(?<![^{}])([^{}]*:focus[^{}]*)\{([^{}]*)\}")
 _COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _BUTTONS = ("QPushButton", "QToolButton", "QCheckBox", "QRadioButton")
 

@@ -222,3 +222,29 @@ def test_window_resize_releases_old_background_and_keeps_preview(qapp, monkeypat
         assert textures._glow_pixmap(32, 40, 1.0, False, theme.T) is preview
     finally:
         window.close()
+
+
+def test_working_out_a_theme_makes_hardly_any_qcolor(monkeypatch):
+    """Every start works out all the themes: with a QColor or two made for each contrast
+    it tried, that was thousands of them, a tenth of what loading the app's code took."""
+    made = []
+    real = palettes.QColor
+    monkeypatch.setattr(palettes, "QColor", lambda *a: made.append(a) or real(*a))
+    for name in ("Dark", "Flashbang", "Onion"):
+        palettes.finish(dict(palettes.THEMES[name], muted="#6c6c74", ok_text="#13ce66"))
+    assert len(made) < 30
+
+
+def test_contrast_and_mix_are_what_qt_makes_of_the_colours():
+    def lum(c):
+        ch = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+              for v in (c.redF(), c.greenF(), c.blueF())]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+    colours = ["#000000", "#ffffff", "#7859f7", "#0B120E", "#fff", "red", "#c6ff00", "#0a0b0c"]
+    for a in colours:
+        for b in colours:
+            hi, lo = sorted((lum(palettes.QColor(a)), lum(palettes.QColor(b))), reverse=True)
+            assert abs(palettes._contrast(a, b) - (hi + 0.05) / (lo + 0.05)) < 0.001, (a, b)
+        assert palettes._mix(a, "#123456", 0) == palettes.QColor(a).name()
+        assert palettes._mix(a, "#123456", 1) == "#123456"
+    assert palettes._mix("#000000", "#ff8001", 0.5) == "#804000"

@@ -11,6 +11,7 @@ import copy
 import html
 import logging
 import os
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -72,6 +73,7 @@ class SoundsControl(Controller):
         self.combined.connect(self._combined)
         self.shelf_saved.connect(self._shelf_saved)
         self._load_thread: worker.Job | None = None
+        self.sounds_in = threading.Event()   # its sounds are in (it tidies files after that)
         self._loading: set[str] = set()   # sids a load thread is decoding right now
         self._tidied = False   # the first load took out unfinished adds' files
         # sid -> fingerprint a load thread worked out for a sound imported before
@@ -90,6 +92,7 @@ class SoundsControl(Controller):
         tidy_adds = not (self._tidied or mw.cfg.read_only or mw.cfg.load_note)
         self._tidied = True
         prev = self._load_thread
+        sounds_in = self.sounds_in = threading.Event()
 
         def one(m):
             try:
@@ -109,15 +112,18 @@ class SoundsControl(Controller):
 
         def run():
             t0 = time.monotonic()
-            n = load_workers(len(todo))
-            if n <= 1:
-                for m in todo:
-                    one(m)
-            else:   # (the pool's threads start here, on the load thread: never the UI's)
-                with ThreadPoolExecutor(n, thread_name_prefix="load") as pool:
-                    list(pool.map(one, todo))
-            if prev is not None:   # done only once the sounds it skipped are, too
-                prev.join()
+            try:
+                n = load_workers(len(todo))
+                if n <= 1:
+                    for m in todo:
+                        one(m)
+                else:   # (the pool's threads start here, on the load thread: never the UI's)
+                    with ThreadPoolExecutor(n, thread_name_prefix="load") as pool:
+                        list(pool.map(one, todo))
+                if prev is not None:   # done only once the sounds it skipped are, too
+                    prev.join()
+            finally:
+                sounds_in.set()   # the loading screen waits for this, not for what's below
             live = self._live_metas()   # as of now, not of the start
             prune_cache(cache_keep(live))
             if tidy_adds:   # files of adds an earlier run didn't finish (it was closed)

@@ -47,9 +47,12 @@ PULSE_S = 1.35   # one complete left-to-right wave
 FRAME = 1 / 30   # seconds between repaints while pumping (the Qt fallback)
 NATIVE_FPS = 30
 NATIVE_SHARE = 0.1   # at most this much of the time goes to drawing it (frame_wait)
-# while it's up, Python hands the GIL over every 0.5 ms instead of every 5: each frame
-# takes the GIL dozens of times, and a busy UI thread would otherwise hold it 5 ms each
-SWITCH_S = 0.0005
+# while it's up, Python hands the GIL over every 1 ms instead of every 5: each frame
+# takes the GIL dozens of times, and a busy UI thread would otherwise hold it 5 ms each.
+# Never under 1 ms: Windows waits for it in whole milliseconds, so every waiting thread
+# (this one, the stall watch) then spins a core until it's let go. At 0.5 ms, with one
+# core to share, a loop of Python (the app being loaded) got 25 times less done beside it
+SWITCH_S = 0.001
 # library.CONFIG_PATH, without importing library (numpy, soundfile...) this early
 CONFIG = profile.base() / "config.json"
 
@@ -251,13 +254,15 @@ def paint_frame(p: QPainter, t: float, w: float, h: float, scale: float = 1.0,
         p.drawEllipse(QPointF(w / 2 + (i - 1) * 16, DOTS_Y - 5 * move), radius, radius)
 
 
-def frame_wait(spent: float) -> float:
-    """How long the native splash rests after a frame that took `spent` seconds: the
-    rest of its 1/NATIVE_FPS, but never less than keeps it to NATIVE_SHARE of the time.
-    A frame takes ~1 ms on a fast PC (30 a second, unchanged); on a PC slow enough
-    that one takes 10 ms, 30 a second would take a third of the time the start itself
-    needs, so it draws fewer instead."""
-    return max(0.0, 1 / NATIVE_FPS - spent, spent * (1 / NATIVE_SHARE - 1))
+def frame_wait(spent: float, cost: float | None = None) -> float:
+    """How long the native splash rests after a frame that took `spent` seconds, `cost` of
+    them the processor's (the rest it waited for Python's lock, which costs the start
+    nothing; None: all of it): the rest of its 1/NATIVE_FPS, but never less than keeps it
+    to NATIVE_SHARE of the time. A frame takes ~1 ms on a fast PC (30 a second,
+    unchanged); on a PC slow enough that one takes 10 ms, 30 a second would take a third
+    of the time the start itself needs, so it draws fewer instead."""
+    cost = spent if cost is None else cost
+    return max(0.002, 1 / NATIVE_FPS - spent, cost / NATIVE_SHARE - spent)
 
 
 def _animations_enabled() -> bool:
@@ -500,11 +505,18 @@ class NativeSplash:
         pass
 
     def _run(self):
+        import ctypes
+        # Windows' 1 ms timer (app.fine_timer asks for it too, later): on the usual 15.6 ms
+        # one, a 1 ms wait for the GIL (SWITCH_S) lasts a whole tick
+        winmm = ctypes.windll.winmm
+        fine = winmm.timeBeginPeriod(1) == 0
         try:
             self._loop()
         except Exception:  # noqa: BLE001 - a splash must never stop the app starting
             log.debug("native splash failed", exc_info=True)
         finally:
+            if fine:
+                winmm.timeEndPeriod(1)
             self._up.set()
             if self._leave is not None:   # it said goodbye on its own: tidy up after
                 self._switch_back()
@@ -679,11 +691,14 @@ class NativeSplash:
             return True
 
         pressed = [False]   # a mouse button was down at the last look
+        cost = None   # a frame's processor time: averaged, as Windows counts it in 15.6 ms steps
         try:
             while True:
-                start = time.monotonic()
+                start, used = time.monotonic(), time.thread_time()
                 if not draw():
                     break
+                used = time.thread_time() - used
+                cost = min(used, 0.005) if cost is None else cost + (used - cost) * 0.1
                 if not self._up.is_set():
                     self._front0 = user.GetForegroundWindow() or 0
                     self._shown_tick = ctypes.windll.kernel32.GetTickCount()
@@ -702,7 +717,7 @@ class NativeSplash:
                     self._up.set()
                     if (took := time.monotonic() - self._born) > 1:
                         log.info("loading screen: first frame took %.1f s", took)
-                until = time.monotonic() + frame_wait(time.monotonic() - start)
+                until = time.monotonic() + frame_wait(time.monotonic() - start, cost)
                 while True:
                     # a mouse button just went down on another window: the card goes
                     # behind it, as any window does when you click the one under it

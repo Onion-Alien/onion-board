@@ -326,6 +326,22 @@ def test_frame_wait_draws_fewer_when_a_frame_is_slow():
     assert splash.frame_wait(0.5) > 0   # a frame over its whole budget still rests
 
 
+def test_frame_wait_counts_the_drawing_not_the_wait_for_pythons_lock():
+    # 30 ms for a 1 ms frame: the rest was a wait for the thread loading the app. Counted
+    # as drawing, he moved 4 times a second beside it instead of 20
+    assert abs(splash.frame_wait(0.030, 0.001) - (1 / splash.NATIVE_FPS - 0.030)) < 1e-9
+    assert 0 < splash.frame_wait(0.080, 0.001) < 0.01
+    wait = splash.frame_wait(0.040, 0.010)   # a slow PC, whatever it waited
+    assert 0.010 / (0.040 + wait) <= splash.NATIVE_SHARE + 1e-9
+
+
+def test_no_thread_spins_for_pythons_lock_while_the_app_loads():
+    """Windows waits for the lock in whole milliseconds: handed over every 0.5 ms, each
+    thread waiting for it spun a core. With one core to share, that was the core the app
+    loads on."""
+    assert splash.SWITCH_S >= 0.001
+
+
 def test_still_bun_is_drawn_once_not_every_frame(qapp, monkeypatch):
     # Animation effects off: Bun at rest goes into the cached panel, so the frames
     # after the first only draw the dots (not him again, 30 times a second)
