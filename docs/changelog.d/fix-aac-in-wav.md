@@ -1,0 +1,1 @@
+- Fixed: a WAV file with AAC sound inside came in as only its first moment.
