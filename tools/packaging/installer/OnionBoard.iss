@@ -941,6 +941,7 @@ end;
 // 'PySide6.QtNetwork'"), or one gave up half-way and left it broken.
 var
   InstallLock: THandle;
+  OtherSetup: Boolean;   // refused: another one is replacing the files
 
 function NewMutex(Security: LongWord; Owner: BOOL; Name: String): THandle;
   external 'CreateMutexW@kernel32.dll stdcall';   // sensitive-scan: allow
@@ -952,9 +953,11 @@ begin
   Result := True;
   if InstallLock <> 0 then   // Back, then Install again
     exit;
+  OtherSetup := False;
   InstallLock := NewMutex(0, False, 'OnionBoardSetupInstalling');
   if (InstallLock <> 0) and (DLLGetLastError = 183) then   // ERROR_ALREADY_EXISTS
   begin
+    OtherSetup := True;
     CloseHandle(InstallLock);
     InstallLock := 0;
     Result := False;
@@ -1124,8 +1127,9 @@ begin
   EndInstallingMark;
   // the app closed itself for this update and setup gave up ([Run] never came): open it
   // again, still the old version, rather than leave the user with nothing on screen. It
-  // says the update didn't finish (soundboard/ui/window/updatecontrol.py)
-  if Relaunch and not FilesIn and FileExists(ExpandConstant('{app}\{#AppExeName}.exe')) and
+  // says the update didn't finish (soundboard/ui/window/updatecontrol.py). Not while another
+  // setup is replacing the files: that one opens the app when it's done
+  if Relaunch and not FilesIn and not OtherSetup and FileExists(ExpandConstant('{app}\{#AppExeName}.exe')) and
      FileExists(ExpandConstant('{app}\_internal\base_library.zip')) then
   begin
     Log('The update was not installed: opening the version that is there');
@@ -1777,12 +1781,18 @@ begin
         break;
       Sleep(250);
     end;
+  // left by a setup that ended in the middle of InternalFree: with that name taken the
+  // rename can't work, so every later update said a file was in use. With no _internal
+  // beside it, it's the only copy of the app: put back, never deleted
+  if DirExists(ExpandConstant('{app}\_internal.chk')) then
+  begin
+    if DirExists(ExpandConstant('{app}\_internal')) then
+      DelTree(ExpandConstant('{app}\_internal.chk'), True, True, True)
+    else if RenameFile(ExpandConstant('{app}\_internal.chk'), ExpandConstant('{app}\_internal')) then
+      Log('Put _internal back: an earlier setup left it as _internal.chk');
+  end;
   if not DirExists(ExpandConstant('{app}\_internal')) then
     exit;
-  // left by a setup that ended in the middle of InternalFree: with that name taken the
-  // rename can't work, so every later update said a file was in use
-  if DirExists(ExpandConstant('{app}\_internal.chk')) then
-    DelTree(ExpandConstant('{app}\_internal.chk'), True, True, True);
   // a scanner often lets go within a second or two, so try for ~10 s; ~30 s for an update,
   // which nobody is there to start again
   Tries := 20;
