@@ -1,6 +1,7 @@
 """brokenstart.py: one of the app's own files missing, held or damaged as it starts."""
 from __future__ import annotations
 
+import runpy
 import sys
 import types
 from pathlib import Path
@@ -68,6 +69,22 @@ def test_an_error_of_our_own_or_a_run_from_source_is_left_alone(monkeypatch, tmp
     assert not brokenstart.explain(_gone(), tmp_path, box=never)
 
 
+def test_the_uninstallers_own_command_never_waits_on_a_box(monkeypatch, tmp_path):
+    """--quit-running on a broken install sat in the box, and the uninstall with it."""
+    monkeypatch.setattr(brokenstart, "_message_box", lambda text: pytest.fail("a box"))
+    monkeypatch.setattr(brokenstart, "try_again", lambda *a, **k: pytest.fail("waited"))
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "OnionBoard.exe"))
+    monkeypatch.setattr(sys, "argv", ["OnionBoard.exe", "--quit-running"])
+
+    class Gone(types.ModuleType):
+        def __getattr__(self, name):
+            raise ModuleNotFoundError("No module named 'PySide6.QtNetwork'")
+    monkeypatch.setitem(sys.modules, "soundboard.core.app", Gone("soundboard.core.app"))
+    with pytest.raises(SystemExit) as out:
+        runpy.run_path(str(ROOT / "main.py"), run_name="__main__")
+    assert out.value.code == 1
+
+
 def test_what_is_up_with_the_file(tmp_path):
     (tmp_path / "PySide6").mkdir()
     assert brokenstart.file_state(_gone(), tmp_path) == "gone"
@@ -107,7 +124,6 @@ def test_the_box_says_what_to_do_and_ok_opens_the_download_page(tmp_path):
 
 
 def _main(monkeypatch, tmp_path, app):
-    import runpy
     monkeypatch.setattr(sys, "argv", ["OnionBoard.exe"])
     monkeypatch.setattr(earlystart, "show", lambda *a, **k: False)
     monkeypatch.setattr(bootmark, "app_dir", lambda: tmp_path)

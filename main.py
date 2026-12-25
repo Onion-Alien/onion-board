@@ -102,6 +102,9 @@ except Exception as exc:
         bootmark.clear()   # stepped aside on purpose: not a start that failed
         sys.exit(0)
     from soundboard.core.startup import brokenstart
+    if (__name__ == "__main__" and brokenstart.ours(exc)
+            and set(sys.argv) & set(installmark.ONE_OFF)):
+        sys.exit(1)   # the (un)installer waits for this one: a box would hold it up
 
     def load():
         from soundboard.core.app import main
