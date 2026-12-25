@@ -633,8 +633,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   displays changed (never a monitor's name, size or ID). When Windows closed it as Not
   Responding, also what Windows says it hung on, as one of a few fixed words (`hang_type`,
   such as `cross-thread`), and how many seconds the app had been silent by then
-  (`silent_s`). The app works this out on your
-  PC, from its own notes and Windows' Application log.
+  (`silent_s`). For `ended` (no crash was found), only what is known about it: whether
+  Windows logs crashes on this PC (`crash_log`: `on`, `off` or `unread`), whether the app's
+  own note of the run was lost (`box`: `missing`, `blank`, `damaged` or `unreadable`) and
+  whether the app ended by itself without a quit (`exited`). The app works this out on your
+  PC, from its own notes, Windows' Application log and whether Windows' error reporting
+  service is switched off.
 - `startup-failed/<version>/<why>`, once, for a run that died before it got that far
   (a crash while a module or Qt loaded), with the same kind of detail when it's there
   (the native stacks faulthandler caught, or Windows' own error for that run's process),

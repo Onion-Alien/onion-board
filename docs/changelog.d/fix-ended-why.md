@@ -1,0 +1,1 @@
+- If Onion Board stops without closing, its report the next time now tells a crash from a power cut and from being ended by you or another program. Some crashes used to be put down to Task Manager, and a power cut could count as a problem with the app.
