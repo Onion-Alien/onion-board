@@ -175,6 +175,10 @@ if ($InstallerOnly) {
         robocopy $m.FullName "dist\OnionBoard\modules\$($m.Name)" /E /XD .venv .python __pycache__ rvc-shared /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "copying module $($m.Name) failed" }
     }
+    # The voice trainer makes its voice with the AI voices add-on's export tools. Its own zip has
+    # them (make_voice_trainer_zip.py); the copy shipped here needs them too, or Make the voice fails.
+    robocopy "addons\ai-voices\tools" "dist\OnionBoard\modules\voice-trainer\tools" *.py /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "copying the voice trainer's export tools failed" }
     $global:LASTEXITCODE = 0
 
     # Licences travel with the binaries (Qt is LGPL; see tools\buildtools\make_notices.py)
