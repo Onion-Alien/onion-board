@@ -174,7 +174,7 @@ def test_only_the_speech_model_failing_keeps_the_environment(tmp_path, seen):
 
 
 # ---------------------------------------------------------------- the PC's own Python
-def fake_python(monkeypatch, platform="win-amd64", ensurepip=True):
+def fake_python(monkeypatch, platform="win-amd64", ensurepip=True, free_threaded=False):
     """subprocess.run as a Python 3.12 for `platform`: runs the probe pyget sends it
     (python -c CODE) here, with what that Python would answer."""
     import io
@@ -186,8 +186,11 @@ def fake_python(monkeypatch, platform="win-amd64", ensurepip=True):
         out, code = io.StringIO(), 0
         saved = sys.modules.get("ensurepip")
         real_platform, real_version = sysconfig.get_platform, sys.version_info
+        real_var = sysconfig.get_config_var
         try:
             sysconfig.get_platform = lambda: platform
+            sysconfig.get_config_var = lambda name: (
+                int(free_threaded) if name == "Py_GIL_DISABLED" else real_var(name))
             sys.version_info = (3, 12, 10, "final", 0)
             if not ensurepip:
                 sys.modules["ensurepip"] = None   # import ensurepip -> ImportError
@@ -197,6 +200,7 @@ def fake_python(monkeypatch, platform="win-amd64", ensurepip=True):
             code = 1
         finally:
             sysconfig.get_platform, sys.version_info = real_platform, real_version
+            sysconfig.get_config_var = real_var
             if saved is None:
                 sys.modules.pop("ensurepip", None)
             else:
@@ -222,10 +226,81 @@ def test_a_pc_python_the_packages_dont_exist_for_isnt_used(monkeypatch, platform
     assert pyget.pc_python() is None
 
 
+def test_a_free_threaded_python_isnt_used(tmp_path, monkeypatch):
+    """3.13t / 3.14t call themselves 3.13 / 3.14, but numpy and onnxruntime have no packages
+    for them: pip said "No matching distribution found" every time. The add-on's own Python
+    is got instead, and an environment made from one isn't kept."""
+    fake_python(monkeypatch, free_threaded=True)
+    assert pyget.pc_python() is None
+    assert not pyget.usable_venv(tmp_path)
+    fake_python(monkeypatch)
+    assert pyget.pc_python() and pyget.usable_venv(tmp_path)
+
+
 def test_a_pc_python_without_pip_isnt_used(monkeypatch):
     """`python -m venv` fails on a Python installed without pip (no ensurepip)."""
     fake_python(monkeypatch, ensurepip=False)
     assert pyget.pc_python() is None
+
+
+NO_MATCH = ["ERROR: No matching distribution found for onnxruntime==1.0"]
+
+
+@pytest.fixture
+def no_packages_for(tmp_path, monkeypatch, seen):
+    """The packaged app on a PC whose own Python passes every check, with pip finding no
+    package for an environment made from any Python in the set this gives; and what ran."""
+    m = addon(tmp_path / "live-voice", [["{base_python}", "-m", "venv", "{dir}/.venv"],
+                                       ["{python}", "-m", "pip", "install", "example"]])
+    pc, own = r"C:\Python314\python.exe", str(pyget.private_python(m.path))
+    bad, ran, made_from = {pc}, [], []
+
+    def get(folder, on_line):
+        Path(own).parent.mkdir()
+        Path(own).touch()
+        return own
+
+    def run(argv, *_):
+        ran.append(argv[2])
+        if argv[2] == "venv":
+            made_from.append(argv[0])
+            return 0, []
+        return (1, NO_MATCH) if made_from[-1] in bad else (0, [])
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(pyget, "pc_python", lambda: pc)
+    monkeypatch.setattr(pyget, "_version", lambda exe, **_: (3, 14))
+    monkeypatch.setattr(pyget, "get", get)
+    monkeypatch.setattr(modules, "_run_step", run)
+    return m, bad, ran, made_from, pc, own
+
+
+def test_no_packages_for_the_pcs_python_gets_the_add_on_its_own(no_packages_for, seen):
+    m, _bad, ran, made_from, pc, own = no_packages_for
+    assert modules.install(m, print)
+    assert made_from == [pc, own] and ran == ["venv", "pip"] * 2
+    assert "addon-got-python" in seen and "addon-installed-live-voice" in seen
+    assert not any(n.startswith("addon-failed") for n in seen)
+
+
+def test_no_packages_for_its_own_python_either_fails_once(no_packages_for, seen):
+    """e.g. pip told to use another site that hasn't got them: no third go."""
+    m, bad, ran, _made_from, _pc, own = no_packages_for
+    bad.add(own)
+    assert not modules.install(m, print)
+    assert ran == ["venv", "pip"] * 2
+    assert seen.count("addon-failed-live-voice-pip") == 1
+
+
+def test_no_packages_and_no_python_to_be_got_is_the_same_failure(no_packages_for, seen,
+                                                                 monkeypatch):
+    m, _bad, ran, *_ = no_packages_for
+
+    def offline(*_):
+        raise pyget.GetError("no")
+    monkeypatch.setattr(pyget, "get", offline)
+    assert not modules.install(m, print)
+    assert ran == ["venv", "pip"]
+    assert "addon-failed-live-voice-pip" in seen
 
 
 # ---------------------------------------------------------------- the speech model

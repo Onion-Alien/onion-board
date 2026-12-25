@@ -9,9 +9,11 @@ them. So, for an add-on's install (modules.install):
 1. The add-on's own private copy, if an earlier install already got one.
 2. The PC's own Python, when it's 3.12, 3.13 or 3.14 (the versions the add-ons' pinned
    requirements have wheels for), 64-bit x86 (live voice's ctranslate2 has no ARM64
-   or 32-bit Windows wheels: pip would fail on it every time), has pip to make a venv
-   with (ensurepip), and it starts.
-3. Otherwise python.org's own build (the "python" package it publishes on nuget.org:
+   or 32-bit Windows wheels: pip would fail on it every time), not the free-threaded
+   build (3.13t, 3.14t: numpy and onnxruntime have no wheels for it, the same failure),
+   has pip to make a venv with (ensurepip), and it starts.
+3. Otherwise, or when pip then finds no packages for the PC's own Python after all
+   (get_instead), python.org's own build (the "python" package it publishes on nuget.org:
    a plain zip, no installer, pip and venv included), downloaded through net.urlopen
    (so it follows Connection), checked against the SHA-256 PINNED below before anything
    is unpacked, and unpacked into ``<add-on folder>\\.python``. Nothing is installed on
@@ -78,11 +80,12 @@ def usable_venv(folder: Path) -> bool:
 
 def _version(exe: str, needs: str = "venv, ensurepip") -> tuple[int, int] | None:
     """(major, minor) of the Python at ``exe`` if it starts, has the modules it ``needs``
-    (by default, the ones to make an environment with) and (on Windows) is PLATFORM;
-    else None."""
+    (by default, the ones to make an environment with), isn't the free-threaded build and
+    (on Windows) is PLATFORM; else None."""
     try:
         p = subprocess.run([exe, "-c", f"import sys, sysconfig, {needs}; "
-                                       "print(*sys.version_info[:2], sysconfig.get_platform())"],
+                                       "print(*sys.version_info[:2], sysconfig.get_platform(), "
+                                       "sysconfig.get_config_var('Py_GIL_DISABLED') or 0)"],
                            capture_output=True, text=True, timeout=CHECK_TIMEOUT_S,
                            stdin=subprocess.DEVNULL,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -90,13 +93,16 @@ def _version(exe: str, needs: str = "venv, ensurepip") -> tuple[int, int] | None
         log.info("python %s didn't start: %s", exe, e)
         return None
     try:
-        major, minor, platform = p.stdout.split()
+        major, minor, platform, free_threaded = p.stdout.split()
         version = int(major), int(minor)
     except ValueError:
         log.info("python %s: no version, or no venv / pip (exit %s)", exe, p.returncode)
         return None
     if os.name == "nt" and platform != PLATFORM:
         log.info("python %s is %s, not %s: no wheels for it", exe, platform, PLATFORM)
+        return None
+    if free_threaded == "1":
+        log.info("python %s is the free-threaded %s.%st: no wheels for it", exe, major, minor)
         return None
     return version
 
@@ -229,6 +235,27 @@ def for_module(module_dir: Path, on_line: Callable[[str], object]) -> str:
     found = pc_python()
     if found is not None:
         return found
+    return _get_counted(module_dir, on_line)
+
+
+def get_instead(module_dir: Path, py: str, on_line: Callable[[str], object]) -> bool:
+    """pip found no package that fits an environment made from `py`. If that's the PC's own
+    Python, get the add-on's private one, which for_module takes from then on: pip has
+    packages for that one whatever is odd about the PC's. False when `py` already is the
+    private one, or it couldn't be got. Blocking: never on the UI thread."""
+    if not getattr(sys, "frozen", False) or py in ("", str(private_python(module_dir))):
+        return False
+    log.warning("pip has no packages for %s: getting the add-on its own Python", py)
+    try:
+        _get_counted(module_dir, on_line)
+    except GetError as e:
+        log.warning("no Python of its own for %s: %s", module_dir.name, e)
+        return False
+    return True
+
+
+def _get_counted(module_dir: Path, on_line: Callable[[str], object]) -> str:
+    """get(), counting how it went for the daily usage count."""
     from soundboard.core.reports import usage
     try:
         exe = get(module_dir, on_line)

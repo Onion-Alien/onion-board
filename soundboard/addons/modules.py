@@ -1264,6 +1264,10 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
             if why == "ensurepip" and not (why := _pip_by_hand(info.path / ".venv",
                                                               info.path, since)):
                 break
+            if (why == "no-match" and word == "pip"
+                    and pyget.get_instead(info.path, py, on_note or on_line)):
+                _rmtree(info.path / ".venv")   # all of it again, with the Python it got
+                return _install(info, on_line, on_note)
             on_line(_("failed (exit code {code})", code=code))
             _step_failed(info, argv, word, last, f"failed (exit code {code})", why, code)
             if words := _why_words(why, failure):   # the last line is what the toast shows
