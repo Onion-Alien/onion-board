@@ -290,9 +290,9 @@ def main(argv=None) -> int:
     link = Link(sock)
     link.send(type="hello", token=args.token, name="ai-voices", version=VERSION)
 
-    def fail(text: str) -> int:
+    def fail(text: str, why: str) -> int:   # `why`: one word for the app's count
         log.error("%s", text)          # the module log says why, too
-        link.send(type="error", text=text)
+        link.send(type="error", text=text, why=why)
         try:
             sock.shutdown(socket.SHUT_RDWR)
         except OSError:
@@ -310,8 +310,10 @@ def main(argv=None) -> int:
         folder = folder_for(voice)
         if not model_ready(folder):
             if voice.get("model_dir"):
-                return fail("this imported voice's model is gone: import it again")
-            return fail("the voice model isn't downloaded: press Install AI voices again")
+                return fail("this imported voice's model is gone: import it again",
+                            "no-model")
+            return fail("the voice model isn't downloaded: press Install AI voices again",
+                        "no-model")
         link.send(type="status", text="loading the voice…")
         try:
             from converter import Converter, self_test
@@ -321,10 +323,12 @@ def main(argv=None) -> int:
             log.exception("model load failed")
             if _out_of_memory(e):
                 return fail("not enough free memory to load the voice: close a big program "
-                            "and try again")
+                            "and try again", "memory")
             if isinstance(e, ImportError):
-                return fail("AI voices aren't fully installed: press Update under More options")
-            return fail(f"couldn't load the voice model ({e}); press Update under More options")
+                return fail("AI voices aren't fully installed: press Update under More options",
+                            "not-installed")
+            return fail(f"couldn't load the voice model ({e}); press Update under More options",
+                        type(e).__name__)
         log.info("self-test: real-time factor %.3f", rtf)
     conv.auto_pitch = not args.no_auto_pitch
     chunk = CHUNK * conv.t // 2

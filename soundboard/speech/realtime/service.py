@@ -82,6 +82,7 @@ class ServiceHost:
         self.connected = False
         self.dropped = 0
         self._log_from: int | None = 0
+        self._stage = "starting"    # then "loading" (it called) and "running" (it's ready)
 
     # ------------------------------------------------------------ lifecycle
     def start(self):
@@ -95,6 +96,7 @@ class ServiceHost:
         port, token = srv.getsockname()[1], secrets.token_hex(16)
         out = subprocess.DEVNULL
         self._log_from = None   # (no log this run: an older run's lines are never shown)
+        self._stage = "starting"
         try:
             if self.log_path and _keeping_logs():
                 self.log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -110,6 +112,7 @@ class ServiceHost:
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except OSError as e:
             srv.close()
+            self._count(f"err-{getattr(e, 'winerror', None) or e.errno or 0}")
             raise RuntimeError(f"couldn't start {self.name}: {errors.plain(e)}") from e
         finally:
             if not isinstance(out, int):   # (DEVNULL is an int)
@@ -120,22 +123,31 @@ class ServiceHost:
 
     def stop(self):
         """Never blocks (the UI calls it): "quit" is sent, the link closed and a
-        module that won't quit killed, all from a background thread."""
+        module that won't quit killed, all from a background thread. One that isn't ready
+        yet is ended straight away: it has nothing to save, and it wouldn't hear "quit".
+        Still starting, it calls a port that's closed by now (Windows takes 2 s to say so);
+        an AI voice loading, or a speech model downloading, goes on to the end first. Each
+        took over 2 s, with its memory, next to the one you may have started since."""
         self._stop.set()
         s, self._sock = self._sock, None
         p, self._proc = self._proc, None
+        early = p is not None and self._stage != "running"
         self.connected = False
         self._drain()
         if s is not None or p is not None:
-            threading.Thread(target=self._reap, args=(p, s), name=f"{self.name}-reap",
-                             daemon=True).start()
+            threading.Thread(target=self._reap, args=(p, s, early),
+                             name=f"{self.name}-reap", daemon=True).start()
 
-    def _reap(self, p: subprocess.Popen | None, s: socket.socket | None = None):
+    def _reap(self, p: subprocess.Popen | None, s: socket.socket | None = None,
+              early: bool = False):
+        if early and p is not None:
+            with contextlib.suppress(OSError):   # (it may be gone already)
+                p.kill()
         if s is not None:
             # after the frame the sender may be in the middle of (it holds the lock;
             # it stops at the next one), so "quit" arrives whole. A sender stuck in a
             # send: no quit, the link is just closed (and the module killed below)
-            if self._send_lock.acquire(timeout=QUIT_WAIT_S):
+            if not early and self._send_lock.acquire(timeout=QUIT_WAIT_S):
                 try:
                     protocol.send_json(s, {"type": "quit"})
                 except OSError:
@@ -151,7 +163,8 @@ class ServiceHost:
         try:
             p.wait(timeout=2)
         except subprocess.TimeoutExpired:
-            log.warning("%s didn't quit; killing it", self.name)
+            log.warning("%s didn't quit (%s); killing it", self.name, self._stage)
+            self._count("wont-quit")
             p.kill()
             with contextlib.suppress(subprocess.SubprocessError):
                 p.wait(timeout=2)
@@ -221,9 +234,11 @@ class ServiceHost:
                         reason = f"{self.name} exited before connecting (code {code})"
                     if reason:      # what it printed as it died (a traceback's last line)
                         reason += self._log_tail()
+                        self._count(_exit_word(code))
                     self._emit_stopped(reason)
                     return
                 if time.monotonic() > deadline:
+                    self._count("no-call")
                     self._emit_stopped(f"{self.name} failed the handshake" if rejected
                                        else f"{self.name} didn't connect")
                     self.stop()
@@ -247,11 +262,12 @@ class ServiceHost:
         _send_timeout(conn, SEND_TIMEOUT_S)
         self._sock = conn
         self.connected = True
+        self._stage = "loading"
         assert hello is not None   # conn is only set with a good hello
         self.on_event(hello)
         threading.Thread(target=self._send_audio, args=(conn,), name=f"{self.name}-sender",
                          daemon=True).start()
-        reason, said_why = "", False
+        reason, dropped, said_why = "", "", False
         try:
             while not self._stop.is_set():
                 msg = protocol.recv(conn)
@@ -259,10 +275,19 @@ class ServiceHost:
                     break
                 if msg[0] == protocol.JSON:
                     ev = protocol.decode_json(msg[1])
-                    said_why = said_why or ev.get("type") == "error"
+                    if ev.get("type") == "ready":
+                        self._stage = "running"
+                    elif ev.get("type") == "error":
+                        self._count(str(ev.get("why") or "said-why"))
+                        # (once it runs, an error is about one sentence: it carries on)
+                        said_why = said_why or self._stage == "loading"
                     self.on_event(ev)
                 elif msg[0] == protocol.VOICE and self.on_audio is not None:
                     self.on_audio(msg[1])
+        except ConnectionError as e:
+            # how Windows ends the link of a module that crashed or was killed: its exit
+            # code says more (below) than "The connection was dropped"
+            dropped = errors.plain(e)
         except Exception as e:  # noqa: BLE001
             # anything (a JSON message nested too deep: RecursionError) ends the
             # session with "stopped", so the UI never stays on "listening", mic muted
@@ -272,13 +297,17 @@ class ServiceHost:
         if not self._stop.is_set():
             # it hung up on us: a crash (it didn't say why) gets its log's last line
             code = _exit_code(self._proc, 0.5)
-            if not reason and not said_why and code:
-                reason = f"{self.name} stopped (code {code})" + self._log_tail()
+            if not said_why:
+                self._count(_exit_word(code))
+            if not reason and not said_why:
+                reason = (f"{self.name} stopped (code {code})" + self._log_tail() if code
+                          else dropped)
             self.stop()         # make sure the process goes too
         self._emit_stopped(reason)
 
     def _log_tail(self) -> str:
-        """": <the last line this run wrote to its log>", or "" (no log, nothing new)."""
+        """": <the last line this run wrote to its log>", or "" (no log, nothing new, or it
+        was only saying how it's getting on: killed or crashed without a word)."""
         if not self.log_path or self._log_from is None:
             return ""
         try:
@@ -288,11 +317,21 @@ class ServiceHost:
         except OSError:
             return ""
         for line in reversed(lines):
+            if (m := _LOG_PREFIX.match(line)) and m[0].endswith(" INFO "):
+                return ""
             line = _LOG_PREFIX.sub("", line).strip()
             if line:
                 return ": " + (line if len(line) <= LOG_TAIL_CHARS
                                else line[:LOG_TAIL_CHARS - 1] + "…")
         return ""
+
+    def _count(self, why: str):
+        """Count a helper that ended or failed without being asked to: which add-on, how far
+        it had got and `why` as one word (its exit code, `no-call`, `wont-quit`, or the
+        helper's own word for an error it told us about), never the message."""
+        from soundboard.core.reports import usage
+        tag = usage.addon_tag(self.name)
+        usage.failed("helper", tag, self._stage, why if tag != "other" else "other")
 
     def _emit_stopped(self, reason: str):
         if reason:
@@ -384,6 +423,12 @@ def _exit_code(p: subprocess.Popen | None, wait: float) -> int | None:
         return p.wait(timeout=wait)
     except subprocess.TimeoutExpired:
         return None
+
+
+def _exit_word(code: int | None) -> str:
+    """How a helper ended, for the count: `exit-3221225501` (0xC000001D: a CPU without an
+    instruction it uses), or `hung-up` when it closed the link and is still there."""
+    return "hung-up" if code is None else f"exit-{code & 0xFFFFFFFF}"
 
 
 def _late_call(srv: socket.socket, token: str) -> tuple[socket.socket, dict] | None:

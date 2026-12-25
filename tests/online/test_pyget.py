@@ -5,6 +5,8 @@ import io
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import zipfile
 from pathlib import Path
 
@@ -234,3 +236,61 @@ def test_only_an_environment_that_starts_and_has_pip_is_kept(tmp_path, caplog):
     assert pyget.usable_venv(folder)
     (folder / "pyvenv.cfg").unlink()
     assert not pyget.usable_venv(folder)          # it can't start
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    out = []
+    monkeypatch.setattr(time, "sleep", out.append)
+    return out
+
+
+def _windows_error(num: int) -> OSError:
+    e = OSError("connection trouble")
+    e.winerror = num
+    return e
+
+
+@pytest.mark.parametrize("bad", [
+    urllib.error.URLError(_windows_error(10054)), TimeoutError("timed out"), b"cut short",
+    urllib.error.HTTPError(pyget.URL, 503, "Busy", None, None)])
+def test_a_dropped_download_is_tried_again(tmp_path, monkeypatch, waits, bad):
+    """One dropped connection while getting Python used to end the whole install."""
+    data = nupkg({"tools/python.exe": b"exe"})
+    monkeypatch.setattr(pyget, "SHA256", hashlib.sha256(data).hexdigest())
+    monkeypatch.setattr(pyget, "_version", lambda exe: (3, 12))
+    answers = [bad, data]
+
+    def urlopen(req, **k):
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return Response(a)
+    monkeypatch.setattr(net, "urlopen", urlopen)
+    lines = []
+    assert pyget.get(tmp_path, lines.append).endswith("python.exe")
+    assert waits == [2.0] and "trying again in 2 seconds…" in lines
+
+
+@pytest.mark.parametrize("e, why, tries", [
+    (urllib.error.HTTPError(pyget.URL, 403, "Forbidden", None, None), "http-403", 1),
+    (urllib.error.URLError(_windows_error(10013)), "err-10013", 3),     # a firewall
+    (OSError(28, "No space left on device"), "disk-full", 1),
+    (net.FeatureOff("switched off"), "off", 1)])
+def test_why_python_couldnt_be_got_is_counted(tmp_path, frozen, monkeypatch, waits, e, why,
+                                              tries):
+    from soundboard.core.reports import usage
+    counted, asked = [], []
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    monkeypatch.setattr(pyget, "pc_python", lambda: None)
+
+    def urlopen(req, **k):
+        asked.append(req)
+        raise e
+    monkeypatch.setattr(net, "urlopen", urlopen)
+    folder = tmp_path / "live-voice"
+    folder.mkdir()
+    with pytest.raises(pyget.GetError):
+        pyget.for_module(folder, print)
+    assert counted == [("addon-step", "live-voice", "python", why)]
+    assert len(asked) == tries
