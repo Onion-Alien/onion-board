@@ -1134,7 +1134,8 @@ class MicControl(Controller):
             # (the effect running again by the time the log is built: its stream
             # restarting, over by itself, not one to send)
             self._log_sent = micreport.send(mw.cfg, "not-running", mw.cfg.mic_device,
-                                            still=lambda: not micring.effect_ran_lately()) \
+                                            still=lambda: not micring.effect_ran_lately(),
+                                            own_mic=e.own_mic_line) \
                 or self._log_sent
         return dead
 

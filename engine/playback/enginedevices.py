@@ -446,6 +446,21 @@ class EngineDevices:
         still plugged in)."""
         return self.mic_stream is not None and (not self.mic_live() or self._never_ran("mic"))
 
+    def own_mic_line(self, guid: str | None) -> str:
+        """For the mic set-up log: the mic the app itself records, next to the one the
+        effect is on (`guid`), and when its last sound came. "Not running" rests on this
+        stream getting sound while the effect gets none."""
+        s = self.mic_stream
+        if s is None:
+            return "the app's own mic: closed"
+        on = _eng.endpoint_of(s.device) if isinstance(s.device, int) else None
+        which = "can't tell which" if not on or not guid else \
+            "this mic" if on == guid.lower() else "ANOTHER mic"
+        if self._no_first("mic") or self._never_ran("mic"):
+            return f"the app's own mic: {which}, no sound since it opened"
+        return (f"the app's own mic: {which}, last sound "
+                f"{time.monotonic() - self._last_cb['mic']:.1f} s ago")
+
     @_holding_devices
     def set_mic_device(self, name: str | None):
         prev = self.names.get("mic")
