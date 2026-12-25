@@ -38,7 +38,7 @@ from engine.mic import directmic, micstate
 from soundboard.features.setup.wizard import mictest
 from soundboard.core.reports import usage
 from soundboard.ui.window import mouseback
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, windowfade
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.alive.bunnywidget import TALK
@@ -346,7 +346,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
     def _set_opacity(self, v: float):
         """The card's opacity (a window's own, for a guide shown as a window)."""
         if self.isWindow():
-            self.setWindowOpacity(v)
+            windowfade.set_opacity(self, v)
             return
         fx = self.graphicsEffect()
         if v >= 1.0:

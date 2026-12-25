@@ -362,6 +362,27 @@ def test_a_line_can_add_one_of_our_own_words_and_nothing_else(counting):
     assert SECRET_NAME not in str(list(counting.waiting.values()))
 
 
+def test_qts_line_says_its_word_and_where_our_code_was(counting):
+    r = record("qt")
+    r.said, r.at = "wrong-thread", ("soundboard/ui/kit/toast.py", 12, "show")
+    counting.handle(r)
+    usagelog.flush(cfg(), closing=True)
+    [e] = noted(LOG_WARNING)
+    assert e["attrs"] == {"logger": "qt", "thread": "MainThread", "said": "wrong-thread",
+                          "file": "soundboard/ui/kit/toast.py", "line": 12, "func": "show"}
+
+
+def test_only_our_own_words_and_files_go_out_for_qt(counting):
+    r = record("qt")
+    r.said, r.at = SECRET_NAME, (SECRET_PATH, 3, "x y")
+    counting.handle(r)
+    r = record("some.library")   # and only Qt's
+    r.said = "wrong-thread"
+    counting.handle(r)
+    usagelog.flush(cfg(), closing=True)
+    assert [set(e["attrs"]) for e in noted(LOG_WARNING)] == [{"logger", "thread"}] * 2
+
+
 def test_a_stopped_device_s_words_are_only_the_fixed_ones(counting):
     r = record(msg="%s stopped", args=(SECRET_NAME,))
     r.lane, r.why, r.after = "mic", "silent", "slept"
