@@ -802,7 +802,7 @@ def _warned_event(kind: str, where: str, frames: list[str], trace: dict | None =
 # the counts that only said "another reason" or "timed out", given a detail by failed()
 FAILED = ("dl-other", "search-other", "search-timeout", "ffmpeg-broken", "ffmpeg-get",
           "mic-code-1", "mic-code", "addon-other", "addon-step", "audio-dll", "helper",
-          "speech-start", "voice-describe", "custom-voice",
+          "speech-start", "voice-describe", "custom-voice", "pack",
           "radio-station", "radio-list")
 # one part of a failed() detail: a word or number we made (`helper`, `http-403`,
 # `err-10013`), or an error's type with the deepest of our own lines

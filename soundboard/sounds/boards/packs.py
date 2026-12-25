@@ -903,6 +903,7 @@ def download_links(pack: Pack, progress: Callable[[int, int], object] | None = N
     tmp = temp_folder("sb-linkpack-")
     got: dict[int, Path] = {}
     errs: list[str] = []
+    causes: list[Exception] = []   # the raised error's `from`: the count's why
     lock = threading.Lock()
     done = 0
 
@@ -922,6 +923,7 @@ def download_links(pack: Pack, progress: Callable[[int, int], object] | None = N
         except Exception as e:  # noqa: BLE001 - gone, offline, switched off: skipped
             log.info("pack %s: skipped %s (%s)", pack.id, link.url, e)
             with lock:
+                causes.append(e)
                 if _try_again(e) is None:
                     errs.append(errors.plain(e))
                     (gone if _is_gone(e) else failed).append(i)
@@ -956,12 +958,13 @@ def download_links(pack: Pack, progress: Callable[[int, int], object] | None = N
                                sorted(gone_urls | {pack.links[i].url for i in gone}))
         if not got and still and not errs:
             raise TryLater(_("Couldn't reach Myinstants. It tries again by itself in "
-                             "2 hours."))
+                             "2 hours.")) from causes[-1]
         if not got and kept is not None and not failed and not still:
             return kept, len(todo), 0   # what was left is gone for good: nothing to add
         if not got:
             raise updates.UpdateError(errs[0] if errs else _("None of its sounds could be "
-                                                              "downloaded."))
+                                                              "downloaded.")) from (
+                causes[0] if causes else None)
         _zip_links(pack, got, pack.path, kept if have else None)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

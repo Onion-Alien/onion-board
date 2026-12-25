@@ -35,6 +35,21 @@ CAME_GAP_MS = 1500
 AddSome = Callable[[packs.Pack, list[Path], Callable[[], None]], None]
 
 
+def fail_words(p: packs.Pack, e: BaseException) -> list[str]:
+    """Why pack `p` didn't come, for usage.failed: a pack of links or one file, a
+    download's word for it (the error's type when none fits) and the number that came
+    with it (`http-503`, `errno-11001`). The error it began with is asked first: the
+    last one's words are ours, and say "couldn't reach" for a site that's down too."""
+    chain = [e]
+    while len(chain) < 6 and (nxt := chain[-1].__cause__ or chain[-1].__context__) is not None:
+        chain.append(nxt)
+    chain.reverse()
+    why = next((w for w in map(errors.download_reason, chain) if w != "other"),
+               usage.error_detail(chain[0])[0])
+    number = [n for x in chain for n in usage.error_detail(x)[1:]][:1]
+    return ["links" if p.links else "file", why, *number]
+
+
 class PackBoard(Protocol):
     """What the page and the downloads need from the window (ImportControl)."""
 
@@ -110,6 +125,10 @@ class Downloads(QObject):
                 busy.emit(self._came, p, z)
             arrived = came
 
+        def failed(e: BaseException):
+            if not stop():   # (the app closing isn't the pack failing)
+                usage.failed("pack", *fail_words(p, e))
+
         def run():
             try:
                 if p.links:
@@ -122,10 +141,13 @@ class Downloads(QObject):
                                                          False), stop), 0, 0
                 busy.emit(self._fetched, p, path, "", skipped, later)
             except packs.TryLater as e:
+                failed(e)
                 busy.emit(self._fetched, p, None, str(e), 0, len(p.links))
             except updates.UpdateError as e:
+                failed(e)
                 busy.emit(self._fetched, p, None, str(e), 0, 0)
             except Exception as e:  # noqa: BLE001 - never a crash
+                failed(e)
                 log.exception("pack %s download failed", p.id)
                 busy.emit(self._fetched, p, None, errors.plain(e), 0, 0)
         threading.Thread(target=run, daemon=True, name="pack-download").start()
@@ -197,7 +219,7 @@ class Downloads(QObject):
             page = self._open_page()
             # said on the page while it's open, else on the window
             where = page or (window if window is not None and qt_valid(window) else None)
-            usage.used("pack-failed")   # the name only, never the error
+            usage.used("pack-failed")   # (run() counted why)
             if where is not None and not quiet:
                 busy.toast(page.preview or page if page else where, html.escape(_(
                     "Couldn't download {name}: {error}", name=p.name, error=err)), "error")

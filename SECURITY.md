@@ -429,8 +429,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `-anime`, `-sports`, `-streamer`, `-esports`, `-general`, `-podcast`, `-halloween`,
     `-gm-starter`, or `-other` for a newer one), a pack's *Add* pressed by the same
     names (`used/pack-started-memes`…), a download failing and a links pack's missing
-    sounds asked for again later (`used/pack-failed`, `pack-links-try-later`: never the
-    error or which sounds); a voice server's card clicked and
+    sounds asked for again later (`used/pack-failed`, `pack-links-try-later`: never
+    which sounds; why it failed is `failed`, below); a voice server's card clicked and
     which kind was added (`used/voice-server-card`, `voice-server-added-kokoro`,
     `-alltalk`, `-openedai`, `-other`: never its address or voices); Edit sound moving
     on to the pad that started playing (`used/edit-followed`); a colour from the colour
@@ -623,6 +623,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   The line about an error in
   Windows or a library that was caught before it could end the app adds which (`native`:
   `access-violation`…, or Windows' code) and its stack, as for a crash above.
+  The line about Clean mic's Strong going back to Normal adds why (`not-installed`,
+  `no-start`, `too-slow` or `no-answer`).
   Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
@@ -669,7 +671,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   type or number) and at which step (`start`, `classic`, `list`, `new`). For *Describe a
   voice* (`voice-describe`), the service's name from the app's own list and the web status
   or error. For a file in the custom voices folder that can't be used (`custom-voice`),
-  the error's type, or `no-piper`. For a radio station that
+  the error's type, or `no-piper`. For a free sound pack that didn't come (`pack`),
+  whether it's a pack of links or one file, a word for why (as for a failed download) and
+  the web status or error number, never which sounds. For a radio station that
   wouldn't play (`radio-station`) or the station list not loading (`radio-list`): a web
   status or one word for why (`no-answer`, `stopped`, `tls`, `dns`), what the station's
   server answered when asked once more (`server` with `http-404`…), or that the station's

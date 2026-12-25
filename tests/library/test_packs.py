@@ -722,6 +722,47 @@ def test_a_pack_that_cant_reach_myinstants_is_tried_again_later(app_dir, myinsta
     assert path == p.path and skipped == later == 0
 
 
+def _failed_words(p) -> list[str]:
+    with pytest.raises(updates.UpdateError) as e:
+        packs.download_links(p)
+    return packdownloads.fail_words(p, e.value)
+
+
+def test_a_pack_that_failed_says_why(app_dir, myinstants, monkeypatch):
+    """Only `pack-failed` was counted: no connection, the site down and its sounds gone
+    all looked the same."""
+    import socket
+    import urllib.error
+    p, = packs.parse([links_entry(1)])
+    tries = 2 * (len(packs.LINK_RETRY_WAITS) + 1)
+    for error, said in (
+            (urllib.error.URLError(socket.gaierror(11001, "getaddrinfo failed")),
+             ["links", "offline", "errno-11001"]),
+            (http(503), ["links", "5xx", "http-503"]),
+            (http(404), ["links", "gone", "http-404"])):
+        failing(monkeypatch, myinstants, {"s0.mp3": [error] * tries})
+        assert _failed_words(p) == said
+    secret = ValueError(f"{app_dir} secret")
+    failing(monkeypatch, myinstants, {"s0.mp3": [secret] * tries})
+    assert _failed_words(p) == ["links", "ValueError"]
+
+
+def test_the_page_counts_why_a_pack_failed(qapp, app_dir, myinstants, monkeypatch):
+    counted = []
+    monkeypatch.setattr(packdownloads.usage, "failed", lambda *a: counted.append(a))
+    monkeypatch.setattr(packsdialog.busy, "toast", lambda *a, **k: None)
+    monkeypatch.setattr(net, "allowed", lambda f: True)
+    failing(monkeypatch, myinstants, {"s0.mp3": [http(404)]})
+    dlg = packsdialog.PacksDialog(lambda path: None, fetch_list=False)
+    try:
+        dlg._show(packs.parse([links_entry(1)]), "")
+        dlg.add(dlg.cards[0])
+        assert process_events(qapp, lambda: counted, 5)
+        assert counted == [("pack", "links", "gone", "http-404")]
+    finally:
+        dlg.done(0)
+
+
 def _keep(path, free_id: str) -> str:
     """Keep a downloaded pack the way the window's import does."""
     pkg = backup.read(path)

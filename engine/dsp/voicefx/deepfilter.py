@@ -319,6 +319,10 @@ def error_text(code: int) -> str:
             3: _("it's too slow on this PC"), 4: _("it stopped answering")}.get(code, "")
 
 
+# ...and as the usage count's word (usagelog.EXTRA)
+ERROR_WHY = {1: "not-installed", 2: "no-start", 3: "too-slow", 4: "no-answer"}
+
+
 @contextlib.contextmanager
 def _one_start() -> Iterator[None]:
     """Held while a plugin starts, so this module's and the native mic pump's own (which
