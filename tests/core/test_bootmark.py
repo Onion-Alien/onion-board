@@ -294,6 +294,46 @@ def test_the_stall_file_names_each_thread_and_starts_fresh(tmp_path):
     assert "(startup-stall)" not in text   # not its own stack
 
 
+def test_a_slow_starts_stacks_are_let_go_of_on_the_ui_thread():
+    """Reading the threads' stacks on the watch's own thread could make it the last to hold
+    what the code there had in its variables: a Qt object freed there corrupts the heap."""
+    import threading
+    from soundboard.core.runtime import uigc
+    uigc.let_go()
+    gone, go, inside = [], threading.Event(), threading.Event()
+
+    class Held:
+        def __del__(self):
+            gone.append(threading.get_ident())
+
+    def loading():
+        held = Held()
+        inside.set()
+        go.wait(10)
+        assert held is not None
+
+    read = bootmark.traceback_of   # the code read finishes while its stack is being read
+
+    def slow_read(frame, frames):
+        text = read(frame, frames)
+        if "in loading" in text:
+            go.set()
+            worker.join(10)
+        return text
+    worker = threading.Thread(target=loading, name="loader", daemon=True)
+    worker.start()
+    assert inside.wait(10)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(bootmark, "traceback_of", slow_read)
+        out = []
+        watch = threading.Thread(target=lambda: out.append(bootmark._stacks()), daemon=True)
+        watch.start()
+        watch.join(10)
+    assert "(loader)" in out[0]
+    uigc.let_go()
+    assert gone == [threading.get_ident()]
+
+
 def test_the_stall_watch_survives_threads_busy_making_frames(tmp_path):
     """faulthandler's dump_traceback_later read the other threads' frames without
     Python's lock while they ran, and crashed the app on a slow start (the splash and
