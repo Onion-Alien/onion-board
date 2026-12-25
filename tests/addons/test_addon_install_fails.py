@@ -393,6 +393,7 @@ def test_an_install_that_crashes_says_its_type_and_place(tmp_path, seen, monkeyp
     ("An error happened while trying to locate the file on the Hub", "network"),
     ("Unable to copy 'venvlauncher.exe' to '.venv/Scripts/python.exe'", "denied"),
     ("OSError: [Errno 28] No space left on device", "disk"),
+    ("RuntimeError: bad allocation", "memory"),      # the speech engine's own words
     ("ERROR: Could not install packages due to an OSError: [WinError 5] Access is denied",
      "denied"),
     ("OSError: [WinError 206] The filename or extension is too long", "long-path"),

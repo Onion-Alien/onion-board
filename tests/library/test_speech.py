@@ -395,6 +395,110 @@ def test_a_module_that_called_then_quit_before_it_was_accepted_is_heard():
         srv.close()
 
 
+@pytest.fixture
+def counted(monkeypatch):
+    """What usage.failed was asked to count."""
+    from soundboard.core.reports import usage
+    out = []
+    monkeypatch.setattr(usage, "failed", lambda *a: out.append(a))
+    return out
+
+
+@pytest.mark.parametrize("mod, called", [
+    ("import time; time.sleep(30)", False),                       # still starting
+    (CONNECT_THEN + "import time; time.sleep(30)", True)],        # loading its model
+    ids=["starting", "loading"])
+def test_a_module_stopped_before_its_ready_goes_at_once(mod, called, counted, caplog):
+    """It can't hear "quit" yet: it ran on for 2 s, next to the one started after it, and
+    was then written down as one that wouldn't quit."""
+    h = ServiceHost([sys.executable, "-c", mod], lambda e: None, name="live-voice")
+    h.start()
+    p = h._proc
+    assert wait_for(lambda: h.connected) if called else p.poll() is None
+    t0 = time.monotonic()
+    h.stop()
+    p.wait(timeout=20)
+    assert time.monotonic() - t0 < 1.5
+    time.sleep(0.1)
+    assert not counted and "didn't quit" not in caplog.text
+
+
+def test_a_running_module_is_asked_to_quit(tmp_path):
+    said = tmp_path / "said.txt"
+    mod = CONNECT_THEN + ("fr({'type':'ready'})\n"
+                          f"open({str(said)!r},'wb').write(s.recv(100))\n")
+    events = []
+    h = ServiceHost([sys.executable, "-c", mod], events.append, name="live-voice")
+    h.start()
+    p = h._proc
+    assert wait_for(lambda: any(e["type"] == "ready" for e in events))
+    h.stop()
+    assert p.wait(timeout=20) == 0
+    assert b"quit" in said.read_bytes()
+
+
+def test_one_that_wont_quit_is_ended_and_counted(counted):
+    events = []
+    h = ServiceHost([sys.executable, "-c",
+                     CONNECT_THEN + "fr({'type':'ready'})\nimport time; time.sleep(60)"],
+                    events.append, name="live-voice")
+    h.start()
+    p = h._proc
+    assert wait_for(lambda: any(e["type"] == "ready" for e in events))
+    h.stop()
+    p.wait(timeout=20)
+    assert wait_for(lambda: counted == [("helper", "live-voice", "running", "wont-quit")])
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows resets the link of a killed one")
+def test_a_killed_module_says_its_exit_code_not_a_dropped_connection(tmp_path, counted):
+    """An antivirus, a crash, a CPU without an instruction: Windows resets the link, and
+    all anyone got was "The connection was dropped"."""
+    events = []
+    mod = CONNECT_THEN + ("fr({'type':'ready'})\n"
+                          "print('2026-01-02 03:04:05,678 INFO 2.0s of speech', flush=True)\n"
+                          "import ctypes; k=ctypes.WinDLL('kernel32')\n"
+                          "k.GetCurrentProcess.restype=ctypes.c_void_p\n"
+                          "k.TerminateProcess(ctypes.c_void_p(k.GetCurrentProcess()),"
+                          "ctypes.c_uint(0xC000001D))\n")
+    h = ServiceHost([sys.executable, "-c", mod], events.append, name="live-voice",
+                    log_path=tmp_path / "module.log")
+    h.start()
+    try:
+        assert wait_for(lambda: any(e["type"] == "stopped" for e in events), 20)
+        assert events[-1]["text"] == "live-voice stopped (code 3221225501)"
+        assert counted == [("helper", "live-voice", "running", "exit-3221225501")]
+    finally:
+        h.stop()
+
+
+@pytest.mark.parametrize("name, why", [("live-voice", "memory"), ("someones-addon", "other")])
+def test_a_module_that_cant_load_is_counted_with_its_word(counted, name, why):
+    events = []
+    mod = CONNECT_THEN + "fr({'type':'error','text':'D:/me: no memory','why':'memory'})\n"
+    h = ServiceHost([sys.executable, "-c", mod], events.append, name=name)
+    h.start()
+    try:
+        assert wait_for(lambda: any(e["type"] == "stopped" for e in events), 20)
+        tag = name if why == "memory" else "other"
+        assert counted == [("helper", tag, "loading", why)]
+    finally:
+        h.stop()
+
+
+def test_a_module_that_dies_or_wont_start_is_counted(counted, tmp_path):
+    events = []
+    h = ServiceHost([sys.executable, "-c", "import sys; sys.exit(3)"], events.append,
+                    name="ai-voices")
+    h.start()
+    assert wait_for(lambda: any(e["type"] == "stopped" for e in events), 20)
+    h.stop()
+    with pytest.raises(RuntimeError):
+        ServiceHost([str(tmp_path / "gone.exe")], events.append, name="ai-voices").start()
+    assert counted == [("helper", "ai-voices", "starting", "exit-3"),
+                       ("helper", "ai-voices", "starting", "err-2")]
+
+
 def test_a_message_that_breaks_the_reader_still_reports_stopped():
     # JSON nested too deep raises RecursionError: the UI must not stay on "listening"
     mod = ("import json,socket,struct,sys,time\n"
@@ -1545,3 +1649,36 @@ def test_picking_english_hears_any_language_unless_you_said_you_speak_english():
     assert spoken.spoken_for({"spoken": "en"}, "en") == "en"  # typed in: just spoken
     assert spoken.spoken_for({"spoken": "fr"}, "en") == "fr"
     assert spoken.model_for("base.en", "auto") == "small"    # a model that hears them all
+
+
+def test_no_memory_for_the_speech_model_isnt_taken_for_a_damaged_one(helper_with_fake_libs,
+                                                                     monkeypatch):
+    """The engine says "bad allocation" as a RuntimeError: it had the whole model's files
+    checked over the internet, and people were told to pick another model."""
+    import faster_whisper
+    h, folder = helper_with_fake_libs
+
+    def full(*a, **k):
+        raise RuntimeError("bad allocation")
+    monkeypatch.setattr(faster_whisper, "WhisperModel", full)
+    monkeypatch.setattr(h, "drop_damaged", lambda *a: pytest.fail("looked at the files"))
+    with pytest.raises(RuntimeError, match="bad allocation") as e:
+        h.load_model("base.en", str(folder), lambda: pytest.fail("downloaded again"))
+    assert h.out_of_memory(e.value) and not h.out_of_memory(RuntimeError("bad model"))
+
+
+def test_a_stopped_downloads_part_goes_once_the_model_is_there(helper_with_fake_libs,
+                                                               monkeypatch):
+    """Switched off mid-download and on again: the part was too new to delete then, and
+    nothing looked again once the model was in (up to its whole size, for good)."""
+    import os
+
+    import faster_whisper.utils
+    h, folder = helper_with_fake_libs
+    (folder / "blobs").mkdir(parents=True)
+    part = folder / "blobs" / "2a16.4bf0da54.incomplete"
+    part.write_bytes(b"x" * 100)
+    os.utime(part, (1, 1))
+    monkeypatch.setattr(faster_whisper.utils, "download_model", lambda name, **k: "there")
+    assert h.fetch_model("base.en", lambda done, total: None) == "there"
+    assert not part.exists()

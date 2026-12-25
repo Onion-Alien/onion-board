@@ -170,6 +170,14 @@ def have_model(name: str) -> bool:
         return False
 
 
+def out_of_memory(e: BaseException) -> bool:
+    """A load that failed for want of memory: MemoryError, the engine's "bad allocation",
+    or Windows' "paging file is too small" when a DLL won't load."""
+    text = str(e).lower()
+    return isinstance(e, MemoryError) or any(s in text for s in (
+        "bad allocation", "bad_alloc", "paging file", "not enough memory", "out of memory"))
+
+
 class DownloadFailed(Exception):
     """The speech model isn't on this PC and downloading it failed (no internet, a
     dropped connection)."""
@@ -264,6 +272,8 @@ def load_model(name: str, folder: str, again, **kw):
     except (MemoryError, ImportError):    # not the files' fault
         raise
     except Exception as e:  # noqa: BLE001 - RuntimeError, or tokenizers' plain Exception
+        if out_of_memory(e):   # nor is this: the engine's own "bad allocation"
+            raise
         log.warning("the speech model didn't load: %s", e)
         try:
             bad = drop_damaged(name, folder)
@@ -286,9 +296,12 @@ def fetch_model(name: str, progress, again: bool = False) -> str:
     from faster_whisper.utils import download_model
     if not again:
         try:
-            return download_model(name, local_files_only=True)
+            folder = download_model(name, local_files_only=True)
         except Exception:  # noqa: BLE001  (not there yet, or not whole)
             pass
+        else:
+            clean_parts(name)   # one stopped, then downloaded: its part was too new to go
+            return folder
     folder = model_folder(name)
     clean_parts(name)
     total = MODEL_BYTES.get(name, 0)
@@ -327,6 +340,10 @@ class WhisperTranscriber:
 
     def __init__(self, model: str, language: str | None, device: str,
                  task: str = "transcribe", progress=lambda done, total: None):
+        try:
+            import faster_whisper  # noqa: F401
+        except OSError as e:   # one of its DLLs won't load (an antivirus took one away)
+            raise ImportError(str(e)) from e
         self.language = language or None
         self.task = task
         self.model = load_model(model, fetch_model(model, progress),
@@ -473,11 +490,11 @@ def main(argv=None) -> int:
     work: queue.Queue[np.ndarray | tuple | None] = queue.Queue(maxsize=8)
     seg = Segmenter()
 
-    def fail(text: str):
-        """Couldn't load: say why, then end the connection so the whole helper exits
-        (the app gives the real mic back when it sees that)."""
+    def fail(text: str, why: str):
+        """Couldn't load: say why (`why`: one word for the app's count), then end the
+        connection so the whole helper exits (the app gives the real mic back when it sees that)."""
         failed.set()
-        link.send(type="error", text=text)
+        link.send(type="error", text=text, why=why)
         try:
             sock.shutdown(socket.SHUT_RDWR)
         except OSError:
@@ -497,23 +514,28 @@ def main(argv=None) -> int:
                 args.model, None if args.language == "auto" else args.language, args.device,
                 args.task, lambda done, total: link.send(type="download", done=done,
                                                          total=total))
-        except ImportError:
-            fail("speech recognition isn't fully installed: press Update speech recognition "
-                 "under More options, then Start again")
-            return
         except Exception as e:  # noqa: BLE001
             log.exception("model load failed")
+            if out_of_memory(e):
+                fail("not enough free memory to load the speech model: close a big program, "
+                     "then Start again", "memory")
+                return
+            if isinstance(e, ImportError):
+                fail("speech recognition isn't fully installed: press Update speech "
+                     "recognition under More options, then Start again", "not-installed")
+                return
             if isinstance(e, DownloadFailed) and os.environ.get("HF_HUB_OFFLINE") != "1":
                 fail(f"couldn't download the speech model {args.model}. Check your "
-                     "internet connection, then Start again")
+                     "internet connection, then Start again", "download")
                 return
             if os.environ.get("HF_HUB_OFFLINE") == "1":   # the app's voices switch is off
                 fail(f"the speech model {args.model} isn't downloaded, and downloading "
                      "voices and speech models is switched off in Settings > Privacy & "
-                     "security. Switch it on to download the model once, then Start again")
+                     "security. Switch it on to download the model once, then Start again",
+                     "download-off")
                 return
             fail(f"couldn't load the speech model ({e}). Try another Recognition model "
-                 "under More options, then Start again")
+                 "under More options, then Start again", type(e).__name__)
             return
         tr = None
         if args.translate:
@@ -522,12 +544,17 @@ def main(argv=None) -> int:
                 tr = FakeTranslator() if args.fake else Translator(args.translate, args.device)
             except ImportError:
                 fail("translation needs an update to speech recognition: press Update "
-                     "speech recognition under More options, then Start again")
+                     "speech recognition under More options, then Start again",
+                     "translation-not-installed")
                 return
             except Exception as e:  # noqa: BLE001
                 log.exception("translation model load failed")
+                if out_of_memory(e):
+                    fail("not enough free memory to load the translation: close a big "
+                         "program, then Start again", "memory")
+                    return
                 fail(f"couldn't load the translation ({e}). Delete its download and "
-                     "download it again, then Start again")
+                     "download it again, then Start again", "translation")
                 return
         ready.set()
         link.send(type="ready")
