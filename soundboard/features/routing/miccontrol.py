@@ -1128,12 +1128,18 @@ class MicControl(Controller):
         dead = now - since > mw.DIRECT_GRACE_S
         if dead and not self._not_running_sent:   # (once a launch: the card asks each second)
             self._not_running_sent = True
-            self._ran_again = self._repair_since = False
-            usage.used("mic-effect-not-running")
-            usage.used(f"mic-effect-not-running-{self._not_running_why()}")
+            # Windows took it off the mic: the card says so and it's put back
+            # (_show_mic_status, _auto_fix), so it isn't one Windows won't run, and its log
+            # says which it is
+            off = directmic.needs_repair(directmic.status(mw.cfg.mic_device))
+            if not off:
+                self._ran_again = self._repair_since = False
+                usage.used("mic-effect-not-running")
+                usage.used(f"mic-effect-not-running-{self._not_running_why()}")
             # (the effect running again by the time the log is built: its stream
             # restarting, over by itself, not one to send)
-            self._log_sent = micreport.send(mw.cfg, "not-running", mw.cfg.mic_device,
+            self._log_sent = micreport.send(mw.cfg, "taken-off" if off else "not-running",
+                                            mw.cfg.mic_device,
                                             still=lambda: not micring.effect_ran_lately(),
                                             own_mic=e.own_mic_line) \
                 or self._log_sent

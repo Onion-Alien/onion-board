@@ -41,6 +41,7 @@ APO_LOG = "apo.log"        # in data_dir(): the effect's own log (obmic.cpp logv
 EVENT_SOURCE = "Onion Board mic"   # obmic.cpp eventLog
 ADMIN_START_FAILED = "the admin step couldn't start"   # micadmin.event (exit code 5)
 DLL_MARK = "obmic"         # how a file of ours shows up in Windows' event logs
+CLASS_KEY = r"SYSTEM\CurrentControlSet\Control\Class"   # the drivers
 MOVE_S = 0.5               # ring_moving: this long between its two looks
 RING_FRESH_MS = 120_000    # the effect's last block this recent: it ran during the step
 LOG_FRESH_S = 900          # the effect's log written this recent: about this set-up
@@ -343,12 +344,25 @@ def device_lines(guid: str) -> list[str]:
                       rf"SYSTEM\CurrentControlSet\Enum\{instance}")
     driver = dev.get("Driver")
     if driver:
-        d = _key_values(winreg.HKEY_LOCAL_MACHINE,
-                        rf"SYSTEM\CurrentControlSet\Control\Class\{driver}")
+        d = _key_values(winreg.HKEY_LOCAL_MACHINE, rf"{CLASS_KEY}\{driver}")
         lines.append(f"  driver: {d.get('DriverDesc', '?')} by {d.get('ProviderName', '?')}, "
                      f"version {d.get('DriverVersion', '?')} ({d.get('DriverDate', '?')}), "
                      f"{d.get('InfPath', '?')}, service {dev.get('Service', '?')}")
+    settings = _changed(rf"{CAPTURE_KEY}\{guid}\FxProperties")
+    its_driver = _changed(rf"{CLASS_KEY}\{driver}") if driver else "?"
+    lines.append(f"  last changed: its effect settings {settings}, its driver {its_driver}, "
+                 f"Windows started {_tick() / 1000:.0f} s ago")
     return lines
+
+
+def _changed(path: str) -> str:
+    """How long ago anything last changed in this registry key (a driver put on again
+    writes both of them): what took the effect off a mic was never to be told."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as k:
+            return f"{time.time() - _unix(winreg.QueryInfoKey(k)[2]):.0f} s ago"
+    except OSError as e:
+        return f"? ({type(e).__name__})"
 
 
 def _no_serial(instance: str) -> str:

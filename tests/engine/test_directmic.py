@@ -7237,6 +7237,35 @@ def test_not_running_is_counted_with_its_reason(window, monkeypatch, tmp_path,  
     assert set(counted) <= set(usagenames.FEATURES)
 
 
+@pytest.mark.parametrize("state, kind", [("wiped", "taken-off"), ("ready", "not-running")])
+def test_a_mic_windows_took_it_off_is_not_logged_as_not_running(window, monkeypatch,  # noqa: F811
+                                                                tmp_path, state, kind):
+    """Logs 1437, 1438 and 1447 said "not running" for a mic Windows had taken the effect
+    off, which the app already knew (one of those PCs was put right by itself): that log
+    has its own name, and it isn't counted as an effect Windows won't run."""
+    from engine.mic import micring
+    from soundboard.core.reports import usage
+    from soundboard.online.services import micreport
+    w = window
+    ring = tmp_path / "ring2.bin"
+    ring.write_bytes(bytes(micring.new_ring_bytes()))
+    monkeypatch.setattr(micring, "ring_path", lambda: ring)
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(dm, "status", lambda name=None: state)
+    monkeypatch.setattr(w.engine, "effect_alive", lambda: False)
+    monkeypatch.setattr(w.engine, "mic_stream", object())
+    monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
+    sent, counted = [], []
+    monkeypatch.setattr(micreport, "send", lambda cfg, k, *a, **kw: sent.append(k) or True)
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(w.micctl, "_not_running_sent", False)
+    w.micctl._direct_dead_since = time.monotonic() - w.DIRECT_GRACE_S - 1
+    for _ in range(3):
+        w.micctl._direct_not_running()
+    assert sent == [kind]
+    assert ("mic-effect-not-running" in counted) is (state == "ready")
+
+
 def test_a_not_running_log_waits_to_see_the_effect_still_off(window, monkeypatch,  # noqa: F811
                                                              tmp_path):
     """Its stream restarting, the effect really stops for a few seconds and the card says
