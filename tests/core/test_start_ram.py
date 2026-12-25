@@ -18,13 +18,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-BLOCKS = 560_000       # pieces of memory Python holds with the main window imported: 535,000
-                       # when this was written, 20,000 more is about 2 MB
+BLOCKS = 525_000       # pieces of memory Python holds with the main window imported: 506,500
+                       # when this was written, 20,000 more is about 1.2 MB
 PICTURES_MB = 7        # a theme's texture tiles and its glow behind a 1440p window
 
 # big, and nothing a start needs: each stays with the click or the check that uses it
 HEAVY = ("numpy.random", "PIL", "scipy", "curl_cffi", "yt_dlp", "asyncio", "unittest",
-         "multiprocessing.pool", "PySide6.QtWebEngineCore",
+         "multiprocessing.pool", "soundboard.features.sounds.overlays.overlayeditor",
+         "PySide6.QtWebEngineCore",
          "PySide6.QtMultimedia", "PySide6.QtQml", "PySide6.QtOpenGL", "onnxruntime")
 
 # in a fresh Python: this test process has imported everything already
