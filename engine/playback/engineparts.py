@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import soxr
 
+from engine.clock import awake_clock
 from engine.mic import destination
 from engine.playback import mapped
 from soundboard.core.diagnostics import debugrun
@@ -151,7 +152,6 @@ class DeviceWorker:
             # then can't start it, so the first change after launch fell back to a re-scan
             # that stopped every stream for over a second.
             ctypes.windll.ole32.CoInitializeEx(None, 0)   # COINIT_MULTITHREADED
-        from soundboard.core.diagnostics.hangwatch import awake_clock
         awake = awake_clock()
         while True:
             job = self._q.get()

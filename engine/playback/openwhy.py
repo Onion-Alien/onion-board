@@ -1,0 +1,71 @@
+"""Why a sound device didn't open, as one fixed word: for the log line's `why` (usagelog.py
+sends it, never the device's name) and to tell a device that simply isn't there (unplugged:
+nothing is wrong) from one that is there and won't open.
+
+The native lanes give miniaudio's ma_result (nativeengine.open), the mic PortAudio's error
+with Windows' own code in it."""
+from __future__ import annotations
+
+from typing import Any
+
+UNPLUGGED = "unplugged"   # not in Windows' list: the usual case, never a warning
+CHANGED = "changed"       # Windows took it away meanwhile (AUDCLNT_E_DEVICE_INVALIDATED)
+IN_USE = "in-use"         # another app has it to itself
+DENIED = "not-allowed"    # Windows says no (its microphone privacy switch)
+FORMAT = "format"         # it can't play or record the way we ask
+EXCLUSIVE = "exclusive"   # it only opens in the other share mode
+SERVICE = "no-service"    # Windows' audio service isn't running
+DRIVER = "driver"         # the driver failed to make the stream
+LISTED = "listed"         # Windows lists it, and a re-scan didn't help (devicecontrol)
+SAME_NAME = "same-name"   # two devices answer to that name
+OTHER = "other"           # (its number says which)
+WHYS = frozenset((UNPLUGGED, CHANGED, IN_USE, DENIED, FORMAT, EXCLUSIVE, SERVICE, DRIVER,
+                  LISTED, SAME_NAME, OTHER))
+# what the device was for: a line's `dev`
+DEVS = frozenset(("send", "headphones", "stream", "copy", "mic"))
+DEV_OF = {"main": "send", "mon": "headphones", "obs": "stream", "mic": "mic", "copy": "copy"}
+
+# miniaudio.h's ma_result
+_NATIVE = {-6: DENIED, -19: IN_USE, -22: CHANGED, -47: SERVICE, -200: FORMAT, -201: FORMAT,
+           -202: EXCLUSIVE, -203: SERVICE, -204: UNPLUGGED, -401: DRIVER, -402: DRIVER}
+# portaudio.h's PaErrorCode
+_PORTAUDIO = {-9998: FORMAT, -9997: FORMAT, -9996: CHANGED, -9994: FORMAT, -9985: IN_USE}
+# Windows' (HRESULT), as PortAudio hands it on
+_WINDOWS = {0x88890004: CHANGED, 0x88890008: FORMAT, 0x8889000A: IN_USE, 0x8889000E: EXCLUSIVE,
+            0x8889000F: DRIVER, 0x88890010: SERVICE, 0x80070005: DENIED, 0x800706BA: SERVICE}
+
+
+class WontOpen(RuntimeError):
+    """A device that didn't open: the words to show, and why (one of WHYS)."""
+
+    def __init__(self, text: str, why: str = OTHER, code: int = 0):
+        super().__init__(text)
+        self.why, self.code = why, code
+
+
+def native(result: int, err: int) -> str:
+    """nativeengine.open's: ob_eng_open's answer and ob_eng_open_err's."""
+    if result == -2:
+        return UNPLUGGED
+    return SAME_NAME if result == -4 else _NATIVE.get(err, OTHER)
+
+
+def of(e: BaseException) -> tuple[str, int]:
+    """(why, the error's number or 0) for a failed open."""
+    if isinstance(e, WontOpen):
+        return e.why, e.code
+    args: Any = e.args   # (sounddevice.PortAudioError: text, PaErrorCode, (api, number, text))
+    try:
+        if len(args) > 2:
+            code = int(args[2][1])
+            return _WINDOWS.get(code & 0xFFFFFFFF, OTHER), code
+        if len(args) > 1:
+            return _PORTAUDIO.get(int(args[1]), OTHER), int(args[1])
+    except (TypeError, ValueError, IndexError):
+        pass
+    return OTHER, 0
+
+
+def extra(key: str, why: str, code: int = 0) -> dict:
+    """The log line's `extra` for usagelog: what the device was for, why, the number."""
+    return {"dev": DEV_OF.get(key, ""), "why": why, "code": code}

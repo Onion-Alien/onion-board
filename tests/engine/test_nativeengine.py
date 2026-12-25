@@ -894,6 +894,7 @@ class FakeNative:
         pass
 
     def __init__(self):
+        self.open_why = [("other", 0)] * nativeengine.NLANES
         self.device = ["fake main", "fake mon", "fake obs"]
         self.epoch = [1, 1, 1]
         self.live = [True, True, True]

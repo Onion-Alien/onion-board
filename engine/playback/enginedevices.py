@@ -15,6 +15,7 @@ import time
 from typing import TYPE_CHECKING
 
 from engine.mic import directmic
+from engine.playback import nativeengine, openwhy
 from engine.playback.enginenative import MicPumpLink, NativeCopy
 from soundboard.core.diagnostics import errors
 from engine.playback.engineparts import (CH, DIRECT_STALL_S, GAP_NOTE_S, MIC_BUFFER,
@@ -24,6 +25,7 @@ from engine.playback.portaudio import sd
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from typing import Any
     import numpy as np
     from engine.playback.engineparts import AuxSource, DeviceWorker, Voice
@@ -36,6 +38,7 @@ STALL_DUMP_FRAMES = 25   # innermost frames kept per thread
 # a device that keeps failing is tried less often (_retry_wait): RETRY_S doubled for each
 # failure after the first, up to this. A re-scan (a device plugged in) starts it over
 RETRY_MAX_S = 60.0
+RESTART_RETRY_S = 1.5   # ...and while Windows' audio restarts for the mic effect
 HOLD_S = 1.0   # a tick this late (4 to 24 a second): the whole app was held up, or the PC slept
 AFTER_HOLD_S = 60.0   # a stream that stops this soon after a hold: the report says so
 LANE_OK_S = 15.0   # an output's lane that has played this long since its reopen is fine again
@@ -72,6 +75,7 @@ class EngineDevices:
         names: dict[str, Any]
         rates: dict[str, int]
         errors: dict[str, str]
+        whys: dict[str, str]
         devices: DeviceWorker
         main_stream: Any
         mon_stream: Any
@@ -85,7 +89,8 @@ class EngineDevices:
         _fresh: set[str]
         _stall_mark: dict[str, float]
         _no_block: dict[str, float]
-        _awake: Any
+        _awake: Callable[[], float]
+        device_back: Callable[..., object]
         _lane_down: dict[str, float]
         _gaps_noted: float
         _misses_noted: int
@@ -97,11 +102,10 @@ class EngineDevices:
         _held_why: str
         _gone: dict[str, list]
         _stall_dumps: int
-        _restart_until: float
         stalls: int
         _last_try: dict[str, float]
         _copy_try: dict[str, float]
-        _open_warned: set[str]
+        _open_warned: dict[str, dict[str, int]]
         _touched_lock: threading.Lock
         sound_speed: float
         aux: tuple[AuxSource, ...]
@@ -117,6 +121,7 @@ class EngineDevices:
         def _mic_direct_stopped(self) -> None: ...
 
     KEYS = ("main", "mon", "mic", "obs")
+    _restart_until = 0.0   # (note_audio_restart)
 
     _close_quietly = staticmethod(close_quietly)
 
@@ -140,20 +145,21 @@ class EngineDevices:
             return self._open_direct(self._cb_direct)
         idx = _eng.find_device("output", name)
         if idx is None:
-            raise RuntimeError(_("device not found: {device}", device=name))
+            raise openwhy.WontOpen(_("device not found: {device}", device=name),
+                                   openwhy.UNPLUGGED)
         rate = self._native_rate(idx)
         chans = min(CH, sd.query_devices(idx)["max_output_channels"])
         if chans < CH:
-            raise RuntimeError(_("mono output devices aren't supported"))
+            raise openwhy.WontOpen(_("mono output devices aren't supported"), openwhy.FORMAT)
         self._out_opened(key, rate)
         # its native lane plays it, on the device itself (enginenative): without it nothing
         # would, so it's shown and retried as a device that won't open, not left silent
         # (and "opened" only once it did: a retry of a switched-off device said it every try)
         if self.native is not None and not self.native_follow(
                 key, str(sd.query_devices(idx)["name"])):
-            raise RuntimeError(_(
+            raise openwhy.WontOpen(_(
                 "That audio device isn't available (unplugged, or another app has it to "
-                "itself)."))
+                "itself)."), *self.native.open_why[nativeengine.LANES[key]])
         log.info("opened %s output: %s @ %d Hz", key, name, rate)
         return LaneOut()
 
@@ -220,13 +226,20 @@ class EngineDevices:
     def _retry_wait(self, tag: str) -> float:
         """How long `tag` waits before its next try: RETRY_S, doubled for each failure
         after the first, at most RETRY_MAX_S. A re-scan (close_streams) or another
-        device starts it over."""
+        device starts it over. While Windows' audio restarts, RESTART_RETRY_S: it's back
+        within seconds, and what was silent meanwhile plays again at once."""
+        if self._restarting():
+            return RESTART_RETRY_S
         n = self._retry_counts().get(tag, 0)
         return min(RETRY_S * 2 ** min(max(n - 1, 0), 30), RETRY_MAX_S)
 
-    def _retry_bump(self, tag: str):
+    def _retry_bump(self, tag: str, why: str = ""):
+        """One more failure of `tag`. One another app has to itself (openwhy.IN_USE) stays at
+        RETRY_S: it's free the moment that app lets go, and Windows doesn't say when."""
+        if self._restarting():
+            return   # (not the device's fault)
         d = self._retry_counts()
-        d[tag] = d.get(tag, 0) + 1
+        d[tag] = 1 if why == openwhy.IN_USE else d.get(tag, 0) + 1
 
     def _retry_clear(self, tag: str):
         self._retry_counts().pop(tag, None)
@@ -239,7 +252,7 @@ class EngineDevices:
             else:
                 raise RuntimeError("no native playback engine")
         except Exception as e:  # noqa: BLE001 - the rest still works; retried
-            self._retry_bump(f"copy:{name}")
+            self._retry_bump(f"copy:{name}", openwhy.of(e)[0])
             self._open_failed(name, e)
             return
         self._retry_clear(f"copy:{name}")
@@ -247,22 +260,27 @@ class EngineDevices:
         self.copies = (*self.copies, t)
 
     def _open_failed(self, name: str, e: Exception):
-        self._warn_open(f"copy:{name}", "can't also send into %s: %s", name, e)
+        self._warn_open(f"copy:{name}", "can't also send into %s: %s", name, e, error=e)
 
     def _opened(self, name: str):
-        self._open_warned.discard(f"copy:{name}")
+        self._open_warned.pop(f"copy:{name}", None)
         log.info("also sending into %s", name)
 
-    def _warn_open(self, tag: str, msg: str, *args):
-        """A device that won't open: a warning the first time, then debug lines while
-        it's retried every RETRY_S, until it opens (the setter discards `tag`). While
-        Windows' audio restarts for the mic effect, only an info line: no device opens
-        until it's back, and the retry brings it back."""
-        if tag in self._open_warned:
-            log.debug("still: " + msg, *args)
-        else:
-            self._open_warned.add(tag)
-            log.log(self._fault_level(), msg + " (trying again every %.0f s)", *args, RETRY_S)
+    def _warn_open(self, tag: str, msg: str, *args, error: BaseException | None = None):
+        """A device that won't open: a warning the first time for each reason, then debug
+        lines while it's retried, until it opens (the setter drops `tag`). One that isn't
+        there (unplugged) is only an info line: nothing is wrong, and it's opened once it's
+        back. The same while Windows' audio restarts for the mic effect: no device opens
+        until it's back (still failing after that: then it's a warning)."""
+        why, code = openwhy.of(error) if error is not None else (openwhy.OTHER, 0)
+        said = self._open_warned.setdefault(tag, {})
+        extra = openwhy.extra(tag.partition(":")[0], why, code)
+        level = logging.INFO if why == openwhy.UNPLUGGED else self._fault_level()
+        if said.get(why, 0) >= level:
+            log.debug("still: " + msg, *args, extra=extra)
+            return
+        said[why] = level
+        log.log(level, msg + " (trying again every %.0f s)", *args, RETRY_S, extra=extra)
 
     def note_audio_restart(self):
         """The mic effect is being set up, updated or taken off right now (the window's
@@ -270,10 +288,14 @@ class EngineDevices:
         opens for a few seconds. Those are logged as info until RESTART_QUIET_S after."""
         self._restart_until = time.monotonic() + RESTART_QUIET_S
 
+    def _restarting(self) -> bool:
+        """Windows' audio is restarting for the mic effect (note_audio_restart)."""
+        return time.monotonic() < self._restart_until
+
     def _fault_level(self) -> int:
         """A stall's or a failed open's log level: a warning, unless Windows' audio is
         restarting for the mic effect (note_audio_restart)."""
-        return logging.INFO if time.monotonic() < self._restart_until else logging.WARNING
+        return logging.INFO if self._restarting() else logging.WARNING
 
     def copies_down(self) -> list[str]:
         """The "Also play on" devices that aren't open (unplugged, or busy)."""
@@ -293,9 +315,9 @@ class EngineDevices:
         """The "Also play on" copies' watchdog (see check_streams)."""
         for t in self.copies:
             if self._copy_stalled(t, now):
-                log.warning("copy to %s stalled; reopening", t.name,
-                            extra=self._stop_words("copy", "silent" if t.playing else "stopped",
-                                                   now))
+                how = "silent" if t.playing else "stopped"
+                log.log(self._fault_level(), "copy to %s stalled; reopening", t.name,
+                        extra=self._stop_words("copy", how, now))
                 self.copies = tuple(c for c in self.copies if c is not t)
                 t.close()
                 self._open_copy(t.name)
@@ -364,6 +386,7 @@ class EngineDevices:
         prev = self.names.get(key)
         self._close(f"{key}_stream")
         self.errors.pop(key, None)
+        self.whys.pop(key, None)
         self._lane_down.pop(key, None)
         self.names[key] = name
         if name != prev:
@@ -376,12 +399,14 @@ class EngineDevices:
             try:
                 setattr(self, f"{key}_stream", self._open_out(key, name))
             except Exception as e:  # noqa: BLE001
-                self._retry_bump(key)
-                self._warn_open(f"{key}:{name}", f"can't open {what} %r: %s", name, e)
+                self.whys[key] = openwhy.of(e)[0]
+                self._retry_bump(key, self.whys[key])
+                self._warn_open(f"{key}:{name}", f"can't open {what} %r: %s", name, e,
+                                error=e)
                 self.errors[key] = errors.plain(e)
             else:
                 self._retry_clear(key)
-                self._open_warned.discard(f"{key}:{name}")
+                self._open_warned.pop(f"{key}:{name}", None)
 
     @_holding_devices
     def set_main_device(self, name: str | None):
@@ -422,7 +447,8 @@ class EngineDevices:
             s = None
             try:
                 if idx is None:
-                    raise RuntimeError(_("device not found: {device}", device=name))
+                    raise openwhy.WontOpen(_("device not found: {device}", device=name),
+                                           openwhy.UNPLUGGED)
                 rate = self._native_rate(idx)
                 chans = min(2, sd.query_devices(idx)["max_input_channels"])
                 s = sd.InputStream(device=idx, samplerate=rate, channels=chans, dtype="float32",
@@ -441,11 +467,11 @@ class EngineDevices:
                 self.mic_stream = s
                 self._mic_dev_rate = rate
                 self._retry_clear("mic")
-                self._open_warned.discard(f"mic:{name}")
+                self._open_warned.pop(f"mic:{name}", None)
                 log.info("opened mic: %s @ %d Hz, %d ch", name, rate, chans)
             except Exception as e:  # noqa: BLE001
                 self._retry_bump("mic")
-                self._warn_open(f"mic:{name}", "can't open mic %r: %s", name, e)
+                self._warn_open(f"mic:{name}", "can't open mic %r: %s", name, e, error=e)
                 self.errors["mic"] = errors.plain(e)
                 if s is not None:
                     self._close_quietly(s, "mic")
@@ -561,9 +587,6 @@ class EngineDevices:
         """Every UI tick: one that came HOLD_S late means the whole app was held up (a busy
         or paging PC) or the PC slept. The streams run again when the app does, so their
         stall clocks start over; reopening them all at that moment only made gaps."""
-        from soundboard.core.diagnostics.hangwatch import awake_clock
-        if self._awake is None:
-            self._awake = awake_clock()
         seen, was = self._tick_seen, self._tick_awake
         self._tick_seen, self._tick_awake = now, self._awake()
         if seen is None or now - seen <= HOLD_S:
@@ -615,8 +638,7 @@ class EngineDevices:
                       and not self._never_ran(key))
             if on and self._gone.pop(key, None):
                 log.info("%s plays again after %.1f s", key, now - since)
-                from soundboard.core.reports import usage
-                usage.timed("device-gone", now - since, lane=key, why=how, back=back)
+                self.device_back(now - since, lane=key, why=how, back=back)
 
     def _all_held(self, now: float) -> bool:
         """Straight into the mic stopped, and so did every other stream that's open
@@ -753,7 +775,8 @@ class EngineDevices:
             else:
                 if why == "lane":
                     self._retry_bump(f"lane:{key}")
-                    again = self._retry_counts()[f"lane:{key}"] > 1   # (said the first time)
+                    # (said the first time; none counted while Windows' audio restarts)
+                    again = self._retry_counts().get(f"lane:{key}", 0) > 1
                     how = self._stopped_how(key, why)
                     log.log(logging.DEBUG if again else self._fault_level(),
                             "%s device stopped playing (%s); reopening %s", key, how, name,

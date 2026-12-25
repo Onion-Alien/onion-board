@@ -102,7 +102,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 24;
+constexpr int ABI = 25;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -564,6 +564,7 @@ struct Lane {
     // made the first time that many are sent (ob_eng_params, Python's thread), kept from then
     std::atomic<Staged *> staged[MAX_STAGED] = {};
     std::atomic<void *> svoice{nullptr};   // a voice on the sounds (ob_eng_sound_voice)
+    std::atomic<int> open_err{0};    // why it last didn't open as asked (ob_eng_open_err)
     std::atomic<int> open_way{-1};   // how its device opened (ob_eng_open_way)
     std::atomic<int> nstaged{0};
     int stage_pitched = 0;      // a stage was ever sent pitched (ob_eng_params' thread alone)
@@ -4625,8 +4626,24 @@ const OpenWay OPEN_WAYS[] = {
     {0, ma_share_mode_exclusive, 0, 0, 0},                     // exclusive mode
     {0, ma_share_mode_shared, 0, 0, 1},                        // the default device
 };
+constexpr int SETTLE_MS = 300;   // how long another backend's stream must keep running to count
 constexpr int OPEN_N = (int)(sizeof(OPEN_WAYS) / sizeof(OPEN_WAYS[0]));
 std::atomic<u32> g_open_fail{0};   // (tests) the ways that fail on purpose, one bit each
+
+void nap_ms(int ms) {
+#if defined(_WIN32)
+    Sleep((DWORD)ms);
+#else
+    timespec d{0, ms * 1000000L};
+    nanosleep(&d, nullptr);
+#endif
+}
+
+// (open_way) miniaudio's own answer, kept for ob_eng_open_err; true when it failed
+bool open_failed(Lane *L, ma_result r) {
+    L->open_err.store((int)r, std::memory_order_relaxed);
+    return r != MA_SUCCESS;
+}
 
 // the lane's device opened one way: 0, -2 the named device isn't there, -3 it failed, -4 more
 // than one device has that name (which one is meant can't be told)
@@ -4634,7 +4651,7 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     ma_backend nul[] = {ma_backend_null};
     ma_backend one[] = {(ma_backend)(w.backend - 1)};
     const ma_backend *be = null_backend ? nul : (w.backend ? one : nullptr);
-    if (ma_context_init(be, be ? 1 : 0, nullptr, &L->ctx) != MA_SUCCESS)
+    if (open_failed(L, ma_context_init(be, be ? 1 : 0, nullptr, &L->ctx)))
         return -3;
     com_settle(&L->ctx);
     ma_device_config cfg = ma_device_config_init(ma_device_type_playback);
@@ -4642,7 +4659,7 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     if (name && *name && !null_backend && !w.any_device) {
         ma_device_info *outs = nullptr;
         ma_uint32 n_out = 0;
-        if (ma_context_get_devices(&L->ctx, &outs, &n_out, nullptr, nullptr) != MA_SUCCESS) {
+        if (open_failed(L, ma_context_get_devices(&L->ctx, &outs, &n_out, nullptr, nullptr))) {
             ma_context_uninit(&L->ctx);
             return -3;
         }
@@ -4689,7 +4706,7 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     cfg.notificationCallback = on_note;
     cfg.pUserData = L;
     cfg.noClip = MA_TRUE;   // (the chain holds it inside full scale itself)
-    if (ma_device_init(&L->ctx, &cfg, &L->dev) != MA_SUCCESS) {
+    if (open_failed(L, ma_device_init(&L->ctx, &cfg, &L->dev))) {
         ma_context_uninit(&L->ctx);
         return -3;
     }
@@ -4697,10 +4714,21 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     L->mode.store(1, std::memory_order_release);
     L->rate.store((int)L->dev.playback.internalSampleRate, std::memory_order_relaxed);
     L->running.store(1, std::memory_order_release);   // (first: a stop right after isn't lost)
-    if (ma_device_start(&L->dev) != MA_SUCCESS) {
+    if (open_failed(L, ma_device_start(&L->dev))) {
         close_lane(L);
         return -3;
     }
+    // DirectSound and WinMM say they opened a device another app has to itself, then stop
+    // within a tenth of a second: that's not playing
+    if (w.backend && !null_backend)
+        for (int waited = 0; waited < SETTLE_MS; waited += 10) {
+            nap_ms(10);
+            if (!L->running.load(std::memory_order_acquire)) {
+                close_lane(L);
+                L->open_err.store((int)MA_BUSY, std::memory_order_relaxed);
+                return -3;
+            }
+        }
     return 0;
 }
 
@@ -4717,6 +4745,7 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
         return -3;
     open_rings(L);
     int r = -3;
+    int err = 0;   // miniaudio's answer to the first way that failed: the one that says why
     bool there = false;   // the named device was found (it won't open): the default may stand in
     for (int k = 0; k < OPEN_N; ++k) {
         close_lane(L);
@@ -4727,6 +4756,9 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
             break;   // (asked for the default: tried already; a device not there: refused)
         int got = (g_open_fail.load(std::memory_order_relaxed) >> k) & 1
                       ? -3 : open_way(L, OPEN_WAYS[k], name, null_backend, period_ms);
+        if (got == -3 && !err)
+            err = L->open_err.load(std::memory_order_relaxed);
+        L->open_err.store(err, std::memory_order_relaxed);
         if (got == 0) {
             L->open_way.store(k, std::memory_order_relaxed);
             return 0;
@@ -4746,6 +4778,13 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
 OB_API int ob_eng_open_way(int lane) {
     Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
     return L ? L->open_way.load(std::memory_order_relaxed) : -1;
+}
+
+// Why the lane's last ob_eng_open didn't open as asked: miniaudio's ma_result (-19 busy, -6
+// not allowed, -200 the format, ...), 0 when it did or the device simply isn't there.
+OB_API int ob_eng_open_err(int lane) {
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->open_err.load(std::memory_order_relaxed) : 0;
 }
 
 // The ways ob_eng_open tries, in order, as a "|"-separated list of names into `out`.

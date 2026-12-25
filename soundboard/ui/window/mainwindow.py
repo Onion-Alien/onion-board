@@ -1,6 +1,7 @@
 """The main window: pads, transport, web search, the audio panel."""
 from __future__ import annotations
 
+import functools
 import logging
 import sys
 from typing import Any
@@ -361,6 +362,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             self.cfg.live_color = theme.live_override
             app.commitDataRequest.connect(self._on_session_end)   # log-off / installer
         self.engine = Engine()
+        self.engine.device_back = functools.partial(usage.timed, "device-gone")
         # what changes your mic before it goes out (Clean mic, then the voices): the
         # window's, so Clean mic cleans with the Voice tab switched off too
         self.voice_chain = voicefx.VoiceChain()

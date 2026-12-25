@@ -563,7 +563,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (with its line of Onion Board's code), other parts only waited for Python's lock
   meanwhile, or nothing was (`busy-window`, `busy-thread@…`, `busy-waiting`, `idle`),
   with its length in whole seconds when the report says it
-  (`lasted_s`). Each also has its **whole stack** (`trace`, up to 32 frames, the
+  (`lasted_s`), and in plain numbers how much memory Onion Board itself was using
+  (`app_mb`, `app_ram_mb` of it in RAM, `app_start_mb` once it had started) and its open
+  `handles` and `threads`. Each also has its **whole stack** (`trace`, up to 32 frames, the
   outermost and the deepest when it's longer): Onion Board's own frames as above, a
   library's as its module, line and function only (`numpy.core.fromnumeric:42:sum`,
   never its file or folder, which can hold your Windows user name), and a frame from any
@@ -582,11 +584,15 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   error, as the logger's name and, for Onion Board's own code, the file, line and function,
   plus the error's type, our own lines and the whole stack (as for a crash above) when it
   carried one. The line about hotkeys that don't work adds why, as one word (`unreadable`
-  or `windows`), never which keys. The lines about a sound device that stopped add fixed
-  words too: which of the app's streams (`main`, `mon`, `mic`, `obs`, `copy`), how it stopped
-  (`stopped`, `silent` or `never` started) and whether the PC `slept` or stood still
-  (`held`) just before; the one about a slow device job, which job and roughly how long.
-  Never the device's name. Every line also says the thread it was
+  or `windows`), never which keys. The lines about a sound device that
+  won't open add what it's for (`dev`: `send`, `headphones`, `stream`, `copy` or `mic`), why, as
+  one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
+  `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`),
+  never which device. The lines about a sound device that stopped add which of the app's
+  streams it was (`lane`: `main`, `mon`, `mic`, `obs` or `copy`), how it stopped (`why`:
+  `stopped`, `silent` or `never`, it never started) and whether the PC `slept` or stood still
+  (`held`) just before (`after`); the one about a slow device job, which job (`work`) and
+  roughly how long (`took`). Never the device's name. Every line also says the thread it was
   written on. Anything else that logs
   (Qt, add-ons, libraries) is its logger's name and thread only. Never the line's text. The same place
   again is one event with a count, at most 20 different ones a run. Only `log.error` makes

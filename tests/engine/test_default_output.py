@@ -398,3 +398,44 @@ def test_your_mic_card_has_its_own_rescan(window, qapp, monkeypatch):  # noqa: F
     window.btn_mic_rescan.click()
     assert process_events(qapp, lambda: window.cb_mic.findText(new_mic) >= 0, timeout=5)
     devices_done(window)
+
+
+def test_a_device_another_app_has_gets_no_rescan(window, monkeypatch, qapp):
+    """Windows lists it, but another app has it to itself: a re-scan can't free it, and it
+    cuts what others hear. The engine's own retries get it once it's free."""
+    from test_idle_cpu import recover
+    scans = []
+    monkeypatch.setattr(window.devctl, "_refresh_off_ui",
+                        lambda: scans.append(1) or window.engine.devices.release())
+    monkeypatch.setattr(appaudio, "endpoint_names", lambda kind: {OUTS[0]})
+    e = window.engine
+    monkeypatch.setitem(e.names, "mon", OUTS[0])
+    monkeypatch.setitem(e.errors, "mon", "not available")
+    e.mon_stream = None
+    e.whys["mon"] = "in-use"
+    recover(window, qapp)
+    assert not scans
+    e.whys["mon"] = "driver"
+    recover(window, qapp)
+    assert len(scans) == 1
+
+
+def test_a_rescan_that_didnt_help_is_a_warning_once(window, monkeypatch, qapp, caplog):
+    """The first re-scan is the cure for an old device list; needed again, Windows has the
+    device and we can't open it: worth a warning, unlike a device that's unplugged."""
+    from test_idle_cpu import recover
+    monkeypatch.setattr(window.devctl, "_refresh_off_ui",
+                        lambda: window.engine.devices.release())
+    monkeypatch.setattr(appaudio, "endpoint_names", lambda kind: {OUTS[0]})
+    e = window.engine
+    monkeypatch.setitem(e.names, "mon", OUTS[0])
+    monkeypatch.setitem(e.errors, "mon", "device not found")
+    e.mon_stream = None
+    with caplog.at_level("INFO"):
+        for warned in (0, 1, 1, 1):
+            window.devctl._recover_at = 0.0
+            recover(window, qapp)
+            said = [r for r in caplog.records if getattr(r, "why", "") == "listed"
+                    and r.levelname == "WARNING"]
+            assert len(said) == warned
+    assert said[0].dev == "headphones"

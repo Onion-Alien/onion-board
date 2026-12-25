@@ -48,6 +48,7 @@ import numpy as np
 
 from soundboard.core.diagnostics import debugrun
 from soundboard.core.runtime import pollthread
+from engine.clock import awake_clock
 from engine.mic import directmic
 from engine.dsp import liveknobs
 from engine.playback import mapped
@@ -130,12 +131,14 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._direct_grace = 0.0   # ...and the feed's stall clock starts no earlier than this
         self._tick_seen: float | None = None   # the last tick (_note_tick), and what the
         self._tick_awake = 0.0                 # awake clock said then
-        self._awake: Any = None                # (hangwatch.awake_clock, made on first use)
+        self._awake = awake_clock()
         self._held_at = 0.0     # the app last ran again after a hold (the PC slept, or stood
         self._held_why = ""     # still): every stream's stall clock starts no earlier
         # outputs and the mic that stopped, until they play again: (since, lane's word, why,
         # "at-once" or "later": a reopen failed in between, its device name)
         self._gone: dict[str, list] = {}
+        # told how many seconds one was gone (and lane, why, back): the window counts it
+        self.device_back: Callable[..., object] = lambda seconds, **words: None
         self._stall_dumps = 0      # thread dumps written at stalls (STALL_DUMP_MAX)
         # until when (monotonic) Windows' audio may be restarting for the mic effect's
         # set-up (note_audio_restart): stalls and failed opens are expected then
@@ -211,12 +214,13 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # cable / copy devices already logged as failing to open: retried every RETRY_S,
         # but warned about once until they open again (a log line every 5 s, on the UI
         # thread, for hours while a cable is missing)
-        self._open_warned: set[str] = set()
+        self._open_warned: dict[str, dict[str, int]] = {}   # tag -> why -> level said at
         self.rates = {"main": SR, "mon": SR, "mic": SR, "obs": SR}
         # the mic device's own rate: rates["mic"] is the mic effect's while its clean
         # mic feeds the board, and goes back to this when that stops
         self._mic_dev_rate = SR
         self.errors: dict[str, str] = {}
+        self.whys: dict[str, str] = {}   # output -> why it didn't open (openwhy)
         # the watchdog's reopens run here (check_streams), and so do the window's
         # re-scans: one at a time, never on the UI thread
         self.devices = DeviceWorker()

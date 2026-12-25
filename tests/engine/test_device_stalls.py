@@ -13,8 +13,8 @@ from engine.playback import enginedevices, engineparts, nativeengine
 from engine.playback.engine import Engine
 from engine.playback.enginedevices import LaneOut
 from engine.playback.engineparts import RETRY_S, STALL_S, DeviceWorker
-from soundboard.core.diagnostics import hangwatch
 from soundboard.core.reports import usage
+from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
 HEAR = nativeengine.LANE_HEAR
 SET_MIC = Engine.set_mic_device
@@ -180,7 +180,7 @@ def test_a_lane_is_not_reopened_right_after_a_hold(e, monkeypatch):
 
 def test_how_long_a_device_was_gone_is_counted(e, monkeypatch):
     got = []
-    monkeypatch.setattr(usage, "timed", lambda what, s, **w: got.append((what, round(s), w)))
+    e.device_back = lambda s, **w: got.append((round(s), w))
     quiet = with_lane(e, monkeypatch)
     quiet[0] = 4.0
     tick(e)
@@ -193,12 +193,12 @@ def test_how_long_a_device_was_gone_is_counted(e, monkeypatch):
     e.mon_stream, quiet[0] = s, 0.01
     tick(e)
     tick(e)
-    assert got == [("device-gone", 4, {"lane": "mon", "why": "silent", "back": "later"})]
+    assert got == [(4, {"lane": "mon", "why": "silent", "back": "later"})]
 
 
 def test_a_night_asleep_is_not_time_without_sound(e, monkeypatch):
     got = []
-    monkeypatch.setattr(usage, "timed", lambda what, s, **w: got.append(round(s)))
+    e.device_back = lambda s, **w: got.append(round(s))
     quiet = with_lane(e, monkeypatch)
     tick(e)
     hold(e, 30000.0, 30000.0)
@@ -214,7 +214,7 @@ def test_a_night_asleep_is_not_time_without_sound(e, monkeypatch):
 
 def test_a_device_switched_away_from_is_not_counted_as_back(e, monkeypatch):
     got = []
-    monkeypatch.setattr(usage, "timed", lambda *a, **w: got.append(a))
+    e.device_back = lambda *a, **w: got.append(a)
     quiet = with_lane(e, monkeypatch)
     quiet[0] = 4.0
     tick(e)
@@ -252,7 +252,7 @@ def test_a_stuck_driver_holds_up_neither_the_window_nor_the_other_lanes(e, monke
 @pytest.mark.parametrize("asleep, slow", [(True, False), (False, True)])
 def test_time_asleep_is_not_a_slow_driver(monkeypatch, caplog, asleep, slow):
     clock = [100.0]
-    monkeypatch.setattr(hangwatch, "awake_clock", lambda: lambda: clock[0])
+    monkeypatch.setattr(engineparts, "awake_clock", lambda: lambda: clock[0])
     if asleep:                               # (the plain clock went on through the night)
         real = time.monotonic
         monkeypatch.setattr(engineparts.time, "monotonic",
@@ -280,3 +280,11 @@ def test_a_hold_is_told_from_sleep_by_the_awake_clock(e):
     hold(e, 30.0)
     e._note_tick(time.monotonic())
     assert e._held_why == "held"
+
+
+def test_the_window_counts_a_device_that_came_back(monkeypatch, request):
+    got = []
+    monkeypatch.setattr(usage, "timed", lambda what, s, **w: got.append((what, s, w)))
+    window = request.getfixturevalue("main_window")
+    window.engine.device_back(3.0, lane="mon", why="silent", back="at-once")
+    assert ("device-gone", 3.0, {"lane": "mon", "why": "silent", "back": "at-once"}) in got
