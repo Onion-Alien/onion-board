@@ -89,10 +89,11 @@ from soundboard.online.network.netconfig import (active, allowed, any_allowed, c
                                                  switched_off, TEST, TEST_HOST, TOR,
                                                  TOR_HANDSHAKE_S, _tor_proxy, TOR_WAIT_S, web_url,
                                                  WHERE)
-from soundboard.online.network.netconnect import (connect, _connect_away, _drop_live, _http_connect,  # noqa: F401
-                                                  _live, _live_lock, _open, _recv_exact, _route,
-                                                  _route_name, _socks5, _socks_reply, test,
-                                                  _timeout, _track_live, _via, _why)
+from soundboard.online.network.netconnect import (away_ips, connect, _connect_away, _drop_live,  # noqa: F401
+                                                  _http_connect, _live, _live_lock, _open,
+                                                  _recv_exact, _route, _route_name, _socks5,
+                                                  _socks_reply, test, _timeout, _track_live, _via,
+                                                  _why)
 from soundboard.online.network.nethttp import (content_length, _Counted, _HTTPConnection,  # noqa: F401
                                                _HTTPHandler, _HTTPSConnection, _HTTPSHandler,
                                                _Logged, _LoggedBase, _opener, read_capped,

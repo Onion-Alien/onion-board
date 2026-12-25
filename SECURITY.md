@@ -663,7 +663,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   type or number) and at which step (`start`, `classic`, `list`, `new`). For *Describe a
   voice* (`voice-describe`), the service's name from the app's own list and the web status
   or error. For a file in the custom voices folder that can't be used (`custom-voice`),
-  the error's type, or `no-piper`. Never the message, a link, a path or a title.
+  the error's type, or `no-piper`. For a radio station that
+  wouldn't play (`radio-station`) or the station list not loading (`radio-list`): a web
+  status or one word for why (`no-answer`, `stopped`, `tls`, `dns`), what the station's
+  server answered when asked once more (`server` with `http-404`…), or that the station's
+  name led to this PC or the home network and to what sort of address (`name` with
+  `offline`, `nowhere`, `this-pc`, `lan`, `shared`…). Never which station or address, and
+  never the message, a link, a path or a title.
 - `unclean-exit/<version>/<why>` when the last run ended without the app closing
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as
@@ -790,7 +796,10 @@ In Direct mode the relay still carries FFmpeg's and Qt's connections (that's whe
 their switches are enforced). There, names are looked up on this PC anyway, so the
 relay looks a name up first and refuses one that leads to this PC or the home network:
 a radio station (or a stream redirect) whose name resolves to `127.0.0.1` or a router
-address isn't played. FFmpeg's environment has no `no_proxy` list, so a redirect to
+address isn't played. Two kinds of answer only look like that and are allowed: a VPN
+app's stand-in addresses (`198.18.0.0/15`, which only the app itself answers), and the
+addresses an IPv6-only connection makes for an IPv4 site (`64:ff9b::/96`), judged by the
+IPv4 address inside. FFmpeg's environment has no `no_proxy` list, so a redirect to
 `127.0.0.1` or `localhost` goes through the relay too instead of straight to this PC,
 and the relay refuses it in every mode: every station comes from Radio Browser, so
 nothing the radio plays lives on this PC. (For the other features, Direct mode keeps

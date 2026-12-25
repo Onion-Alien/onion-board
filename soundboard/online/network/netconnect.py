@@ -33,14 +33,58 @@ _live_lock = threading.Lock()
 VPN_FAKE_IPS = ipaddress.ip_network("198.18.0.0/15")
 
 
-def _leads_home(ip: str) -> bool:
-    """Does a name server's answer lead into this PC or the home network?"""
+# What the name server of an internet connection without IPv4 (many phone hotspots)
+# answers for a site that only has IPv4 (NAT64, RFC 6052): the site's own address is its
+# last 32 bits. Python calls the whole range reserved, so each of those sites was refused.
+NAT64 = ipaddress.ip_network("64:ff9b::/96")
+
+
+def home_word(ip: str) -> str:
+    """Where a name server's answer leads, when that's this PC, the home network or
+    nowhere, as a fixed word (the usage count's too); "" for an ordinary address."""
     try:
-        if ipaddress.ip_address(ip.split("%")[0]) in VPN_FAKE_IPS:
-            return False
+        at = ipaddress.ip_address(ip.split("%")[0])
     except ValueError:
-        pass
-    return netrelay._local_target(ip)
+        return ""
+    at = getattr(at, "ipv4_mapped", None) or at
+    if at in VPN_FAKE_IPS:
+        return ""
+    if at in NAT64:
+        at = ipaddress.IPv4Address(int(at) & 0xFFFFFFFF)
+    if not netrelay._local_target(str(at)):
+        return ""
+    if at.is_unspecified:
+        return "nowhere"         # how an ad blocker or a filter answers for a blocked name
+    if at.is_loopback:
+        return "this-pc"         # (or this)
+    if at.is_link_local:
+        return "link-local"
+    if at.is_multicast or at.is_reserved:
+        return "reserved"
+    if not at.is_private:
+        return "shared"          # carrier NAT, a tailnet
+    return "lan" if at.version == 4 else "lan6"
+
+
+def away_ips(host: str, port: int | None = None) -> list[str]:
+    """`host` looked up on this PC: the addresses a connection may go to, in the
+    resolver's order. LeadsHome if any of them is on this PC or the home network (what
+    may be connected to is only ever decided here); OSError if it isn't found.
+
+    A VPN app in "fake IP" mode may add an IPv6 address of its own from a private range
+    (fc00::) to its 198.18 one: the 198.18 one alone is used then, as it can't be a home
+    network's."""
+    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM,
+                               proto=socket.IPPROTO_TCP)
+    ips = list(dict.fromkeys(str(info[4][0]) for info in infos))
+    fake = [ip for ip in ips if "." in ip and ipaddress.ip_address(ip) in VPN_FAKE_IPS]
+    for ip in fake or ips:
+        if where := home_word(ip):
+            e = LeadsHome(_("Not connecting to {host}: it leads to this PC or your home "
+                            "network", host=host))
+            e.where = where
+            raise e
+    return fake or ips
 
 
 # --------------------------------------------------------------------------- connect
@@ -133,14 +177,8 @@ def _connect_away(host: str, port: int, timeout: float | None) -> socket.socket:
     the name, which could answer differently (DNS rebinding: a public address for the
     check, then the router's). The name itself stays in what the client sends (the
     Host header, TLS SNI): those bytes pass through unchanged."""
-    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM,
-                               proto=socket.IPPROTO_TCP)
-    ips = [str(info[4][0]) for info in infos]
-    if any(_leads_home(ip) for ip in ips):
-        raise LeadsHome(_("Not connecting to {host}: it leads to this PC or your home "
-                          "network", host=host))
     error: OSError = OSError(f"no address for {host}")
-    for ip in dict.fromkeys(ips):   # in the resolver's order, each once
+    for ip in away_ips(host, port):   # in the resolver's order, each once
         try:
             return socket.create_connection((ip, port), timeout)
         except OSError as e:

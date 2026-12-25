@@ -6541,5 +6541,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Opravit stáhne Onion Board znovu a vrátí soubor na místo. Tvoje zvuky a nastavení zůstanou.",
   "Windows blocked a part of Onion Board": "Windows zablokoval část Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Tvoje zvuky kvůli tomu nemůžou hrát. Přeinstalování na tom nic nezmění.",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Tvoje zvuky, mikrofon a hlasy pořád fungují, ale ke zvuku nejde přidat efekty. Přeinstalování na tom nic nezmění."
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Tvoje zvuky, mikrofon a hlasy pořád fungují, ale ke zvuku nejde přidat efekty. Přeinstalování na tom nic nezmění.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Něco v tvé síti blokuje rádio, třeba webový filtr, blokátor reklam nebo VPN. Zkus jinou síť, nebo ho tam povol."
 }

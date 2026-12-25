@@ -147,6 +147,7 @@ class FeatureOff(ProxyError):
 class LeadsHome(ProxyError):
     """Refused because a name going direct was looked up and leads into this PC or the
     home network. Nothing was sent. The message is fit to show the user."""
+    where = ""         # a fixed word for where it led (netconnect.home_word)
 
 
 @dataclass(frozen=True)

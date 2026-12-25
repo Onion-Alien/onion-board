@@ -6305,5 +6305,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "「修復」會重新下載 Onion Board 並把檔案放回去。你的聲音和設定都會保留。",
   "Windows blocked a part of Onion Board": "Windows 封鎖了 Onion Board 的一部分",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "因此你的聲音無法播放。重新安裝也沒有用。",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "你的聲音、麥克風和語音仍然可以使用，但無法為聲音加上效果。重新安裝也沒有用。"
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "你的聲音、麥克風和語音仍然可以使用，但無法為聲音加上效果。重新安裝也沒有用。",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "你的網路中有東西在封鎖電台，例如網頁過濾器、廣告攔截器或 VPN。換個網路試試，或在那裡允許它。"
 }

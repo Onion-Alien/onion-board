@@ -6423,5 +6423,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Dina-download ulit ng Ayusin ang Onion Board at ibinabalik ang file. Mananatili ang mga sound at setting mo.",
   "Windows blocked a part of Onion Board": "Hinarang ng Windows ang isang bahagi ng Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Dahil doon, hindi matugtog ang mga sound mo. Hindi ito mababago ng pag-reinstall.",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Gumagana pa rin ang mga sound, mic, at voice mo, pero hindi ka makakapagdagdag ng effects sa isang sound. Hindi ito mababago ng pag-reinstall."
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Gumagana pa rin ang mga sound, mic, at voice mo, pero hindi ka makakapagdagdag ng effects sa isang sound. Hindi ito mababago ng pag-reinstall.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "May humaharang sa radyo sa network mo, tulad ng web filter, ad blocker o VPN. Sumubok ng ibang network, o payagan ito roon."
 }

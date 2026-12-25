@@ -342,7 +342,7 @@ def test_a_station_that_rebinds_after_the_radio_check_is_refused(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", gai)
     dialled = _dialling(monkeypatch)
     net.configure(net.DIRECT)
-    assert not radio._name_is_local("station.example")   # the early check: public
+    assert not radio._name_trouble("station.example")   # the early check: public
     # FFmpeg's stream goes through the relay, whose own lookup now says the router
     cred = net.relay_url("radio").split("//", 1)[1].rsplit("@", 1)[0]
     out = _relay(f"GET http://station.example/live HTTP/1.1\r\nHost: station.example\r\n"

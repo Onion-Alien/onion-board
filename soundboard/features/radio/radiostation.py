@@ -19,9 +19,11 @@ from soundboard.online.network import net, netlog
 from soundboard.i18n import _
 
 
-# Radio Browser mirrors. `all.` round-robins across them; the rest are fallbacks.
-API_BASES = ("https://all.api.radio-browser.info", "https://de1.api.radio-browser.info",
-             "https://de2.api.radio-browser.info")
+# Radio Browser's servers. `all.` is whichever they point it at; then its two servers by
+# name (/json/servers lists them). de2 is de1 under another name, so with `all.` there too
+# the three tries were one server: down, the radio had no list.
+API_BASES = ("https://all.api.radio-browser.info", "https://fi1.api.radio-browser.info",
+             "https://de1.api.radio-browser.info")
 GLOBE_LIMIT = 3000         # stations fetched for the map (the most listened-to)
 # With no saved list the most listened-to few come first: the directory takes 5-15 s
 # to send all 3000 (~3.8 MB, never compressed), and ~1-2 s for these
@@ -136,9 +138,16 @@ def _local_ip(ip) -> bool:
             or not ip.is_global)   # the shared range too (RFC 6598): carrier NAT, a tailnet
 
 
-def _name_is_local(host: str) -> bool:
-    """Does the station's host name lead into this PC / the home network? A name that
-    doesn't resolve isn't refused here: the stream just fails to connect, as it would.
+OFFLINE = "offline"
+
+
+def _name_trouble(host: str) -> str:
+    """Why a station's host name can't be played, looked up on this PC: OFFLINE, or where
+    it leads when that's this PC / the home network (net.home_word); "" when it's fine.
+    The relay's own check (net.away_ips), so the two never disagree: with a VPN app's
+    made-up addresses the relay let every station through and this one refused them all.
+    A name that isn't found is the station's own trouble (it fails to connect, as it
+    would), unless the directory's isn't found either: then there's no internet.
 
     Only an early, readable refusal: FFmpeg looks the name up again when it opens the
     stream, and a name can answer differently the second time (DNS rebinding). That
@@ -146,16 +155,15 @@ def _name_is_local(host: str) -> bool:
     looks the name up once, checks it and connects to the address it checked
     (net._connect_away)."""
     try:
-        infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
+        net.away_ips(host)
+    except net.LeadsHome as e:
+        return e.where
     except (OSError, UnicodeError):
-        return False
-    for info in infos:
         try:
-            if _local_ip(ipaddress.ip_address(str(info[4][0]).split("%")[0])):
-                return True
-        except ValueError:
-            continue
-    return False
+            socket.getaddrinfo(QUrl(API_BASES[0]).host(), None, proto=socket.IPPROTO_TCP)
+        except OSError:
+            return OFFLINE
+    return ""
 
 
 def _num(v, lo: float, hi: float) -> float | None:
@@ -412,6 +420,20 @@ def directory_unreachable() -> str:
              "a little while.")
 
 
+def radio_blocked() -> str:
+    return _("Something on your network is blocking the radio, like a web filter, an ad "
+             "blocker or a VPN. Try another network, or allow it there.")
+
+
+def directory_blocked(why: str) -> str:
+    """The station list refused on the way (answer_word's word); "" when it wasn't: "check
+    your internet" is wrong when everything else works."""
+    if why == "tls":   # a download's words for it (errors.py)
+        return _("Something blocked the secure connection to the site, often antivirus web "
+                 "protection, a school or work network, or a Wi-Fi sign-in page.")
+    return radio_blocked() if why in ("home", "http-403", "http-451") else ""
+
+
 def directory_silent_over_tor() -> str:
     """With Tor on, the directory kept closing the connection although Tor works (it
     turns some of Tor's addresses away): the internet is fine. The Radio tab offers
@@ -420,6 +442,15 @@ def directory_silent_over_tor() -> str:
     return _("{site} didn't answer over Tor (it ignores some of Tor's addresses), and nor "
              "did {tries} other Tor routes. You can try this one without Tor: {site} would "
              "then see your own address.", site="radio-browser.info", tries=TOR_TRIES)
+
+
+def name_trouble_words(why: str) -> str:
+    """What to say for _name_trouble()'s word."""
+    if why == OFFLINE:
+        return _("Couldn't reach the internet (the address couldn't be looked up).")
+    if why in ("nowhere", "this-pc"):   # how a blocker answers for a name on its list
+        return radio_blocked()
+    return _("This station points into your home network, so it isn't played.")
 
 
 def station_off_air() -> str:
