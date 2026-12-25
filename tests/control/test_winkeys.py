@@ -192,6 +192,126 @@ def test_hotkey_thread_gives_up_and_says_so_after_its_restarts(qapp, monkeypatch
     assert h._restarts == wk.Hotkeys.RESTARTS and broken == [1, 1]
 
 
+def _no_getmessage(monkeypatch, on):
+    """GetMessage as on the few PCs where it fails for every thread while PeekMessage works."""
+    import ctypes
+    real = wk.user32.GetMessageW
+
+    def get(*a):
+        got = real(*a) if not on() else -1
+        if on():   # (also for the message that was being waited for)
+            ctypes.set_last_error(1400)
+            return -1
+        return got
+    monkeypatch.setattr(wk.user32, "GetMessageW", get)
+
+
+@pytest.mark.windows   # RegisterHotKey, the message queue
+@pytest.mark.parametrize("share", [False, True])
+@pytest.mark.parametrize("late", [False, True])
+def test_hotkeys_go_on_when_getmessage_fails(qapp, monkeypatch, caplog, share, late):
+    """It ended the thread, and every new one: hotkeys were dead until a restart of the app."""
+    from conftest import process_events
+    failing = [not late]
+    _no_getmessage(monkeypatch, lambda: failing[0])
+    combo = "ctrl+alt+shift+f23"
+    h = wk.Hotkeys()
+    h.share, h.grab = share, {combo}      # (kept, so it's a WM_HOTKEY either way)
+    broken, fired = [], []
+    h.broken.connect(lambda: broken.append(1))
+    h.fired.connect(fired.append)
+    try:
+        assert _registered(qapp, h, {combo: "x"}) == {combo: ""}
+        tid = h._tid
+        failing[0] = True
+        for n in (1, 2):                  # as Windows posts it for a press
+            wk.user32.PostThreadMessageW(h._tid, wk.WM_HOTKEY, 1, 0)
+            assert process_events(qapp, lambda n=n: len(fired) >= n - late, 3)
+        assert _registered(qapp, h, {combo: "y"}) == {combo: ""}   # new keys work as well
+        assert h.alive and h._tid == tid and not broken
+    finally:
+        h.stop()
+    assert process_events(qapp, lambda: not h.alive, 3)   # and it still closes at once
+    said = [r for r in caplog.records if "GetMessage failed" in r.getMessage()]
+    assert [(r.why, r.code) for r in said] == [("refused", 1400)]   # once, with the number
+
+
+@pytest.mark.windows   # the message queue
+def test_hotkeys_come_back_by_themselves_after_the_quick_tries(qapp, monkeypatch, caplog):
+    """Three restarts, then nothing until the app was restarted, whatever had passed since."""
+    from conftest import process_events
+    monkeypatch.setattr(wk.Hotkeys, "RETRY_MS", 50)
+    bad = [True]
+    _no_getmessage(monkeypatch, lambda: bad[0])
+    peek = wk.user32.PeekMessageW
+    monkeypatch.setattr(wk.user32, "PeekMessageW", lambda *a: 0 if bad[0] and a[4] else peek(*a))
+    combo = "ctrl+alt+shift+f23"
+    h = wk.Hotkeys()
+    broken, got = [], []
+    h.broken.connect(lambda: broken.append(1))
+    h.failed_changed.connect(got.append)
+    try:
+        h.register({combo: "x"})
+        assert process_events(qapp, lambda: broken, 5)
+        assert {r.why for r in caplog.records if hasattr(r, "why")} == {"refused", "no-queue"}
+        process_events(qapp, lambda: False, 0.3)          # a few slow tries, all in vain
+        assert broken == [1] and not got                  # said once
+        bad[0] = False
+        assert process_events(qapp, lambda: got, 3)
+        assert got[-1] == {combo: ""} and h.alive         # with its keys, nobody asked
+    finally:
+        h.stop()
+
+
+def test_no_room_for_a_hotkey_thread_is_tried_again_later(qapp, monkeypatch):
+    from conftest import process_events
+    monkeypatch.setattr(wk.Hotkeys, "RETRY_MS", 50)
+    real = wk.threading.Thread.start
+    full = [True]
+
+    def start(self):
+        if full[0] and self.name == "hotkeys":
+            raise RuntimeError("can't start new thread")
+        real(self)
+    monkeypatch.setattr(wk.threading.Thread, "start", start)
+    h = wk.Hotkeys()                      # doesn't raise: the app still opens
+    broken = []
+    h.broken.connect(lambda: broken.append(1))
+    try:
+        h.register({})
+        assert broken == [1] and not h.alive
+        full[0] = False
+        assert process_events(qapp, lambda: h.alive, 3)
+    finally:
+        h.stop()
+
+
+def test_a_thread_that_ran_a_while_gets_its_quick_tries_back(qapp, monkeypatch):
+    from conftest import process_events
+    h = wk.Hotkeys()
+    h.stop()
+    assert process_events(qapp, lambda: not h.alive, 3)
+    h._stopping, h._broken, h._restarts = False, True, wk.Hotkeys.RESTARTS
+    h._since -= wk.Hotkeys.STEADY_S + 1
+    try:
+        assert h._revive("test") and h.alive
+        assert h._restarts == 1 and not h._broken
+    finally:
+        h.stop()
+
+
+@pytest.mark.windows
+def test_a_windows_function_with_a_jump_in_front_is_seen():
+    import ctypes
+    assert not wk.rewritten(wk.user32.GetMessageW)
+    for code, out in ((b"\xe9\0\0\0\0", True), (b"\xff\x25\0\0", True),
+                      (b"\x48\xb8\0\0", True), (b"\x40\x53\x48\x83", False),
+                      (b"\x48\x89\x5c\x24", False)):
+        buf = ctypes.create_string_buffer(code)
+        assert wk.rewritten(buf) is out
+    assert not wk.rewritten(lambda: 0)
+
+
 @pytest.mark.windows   # RegisterHotKey
 def test_two_spellings_of_one_key_are_not_another_program(qapp):
     from conftest import process_events
