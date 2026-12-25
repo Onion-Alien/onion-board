@@ -1433,7 +1433,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Web tarayıcısındaki aramalar (tarayıcıda Google Meet, Discord ya da Guilded, web oyunları), Zoom ve Microsoft Teams. Mono, uygulamanın kendi gürültü bastırması ve kazanç kontrolüyle: gürültü bastırmayı azaltın.",
   "Can't add a live stream, use Record instead.": "Canlı yayın eklenemiyor; bunun yerine Kaydet'i kullanın.",
   "Cancelled.": "İptal edildi.",
-  "Cancelling…": "İptal ediliyor…",
   "Canyon Relay": "Kanyon Yankısı",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Bir programın sesini yakalamak için Windows 11 ya da 2004 veya daha yeni sürüme güncellenmiş Windows 10 gerekir (bu derleme {build}).",
   "Capturing a program's audio needs Windows.": "Bir programın sesini yakalamak için Windows gerekir.",

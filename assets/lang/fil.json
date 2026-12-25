@@ -1454,7 +1454,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Mga call sa web browser (Google Meet, Discord o Guilded sa browser, mga web game), Zoom at Microsoft Teams. Mono, may sariling noise suppression at gain control ang app: hinaan ang noise suppression.",
   "Can't add a live stream, use Record instead.": "Hindi maidagdag ang live stream, gamitin na lang ang I-record.",
   "Cancelled.": "Kinansela.",
-  "Cancelling…": "Kinakansela…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Kailangan ng Windows 11 para makuha ang audio ng program, o Windows 10 na naka-update sa version 2004 o mas bago (build {build} ito).",
   "Capturing a program's audio needs Windows.": "Kailangan ng Windows para makuha ang audio ng program.",
   "Card size": "Laki ng card",

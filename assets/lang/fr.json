@@ -1426,7 +1426,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Les appels dans un navigateur web (Google Meet, Discord ou Guilded dans un navigateur, jeux web), Zoom et Microsoft Teams. Mono, avec la suppression de bruit et le contrôle du gain propres à l'appli : baisse la suppression de bruit.",
   "Can't add a live stream, use Record instead.": "Impossible d'ajouter un direct, utilise plutôt Enregistrer.",
   "Cancelled.": "Annulé.",
-  "Cancelling…": "Annulation…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Capturer le son d'un programme demande Windows 11, ou Windows 10 mis à jour en version 2004 ou plus récente (ici, c'est la build {build}).",
   "Capturing a program's audio needs Windows.": "Capturer le son d'un programme demande Windows.",
   "Card size": "Taille des cartes",

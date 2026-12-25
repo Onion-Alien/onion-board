@@ -1,7 +1,10 @@
 """Button click feedback: busy state, done flash, and back to normal."""
-from PySide6.QtWidgets import QPushButton
+import pytest
+from PySide6.QtWidgets import QFrame, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.ui.kit import busy
+from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.visuals import icons
 from tests.conftest import process_events
 
 
@@ -253,3 +256,105 @@ def test_words_never_cut_off_on_a_fixed_icon_button(qapp):
     QTest.qWait(20)
     assert b.text() == "✓"
     b.deleteLater()
+
+
+def test_a_get_is_ended_once_by_cancel_or_by_its_thread(qapp):
+    """Cancel first: the thread installs and says nothing more. The thread first: it's too
+    late to cancel, and what it says still comes."""
+    said = []
+    btn = QPushButton()
+    btn.clicked.connect(lambda *_a: said.append(1))
+    get = busy.Get()
+    assert not get.cancelled() and get.cancel()
+    assert get.cancelled() and not get.keep() and not get.cancel()
+    get.emit(btn.clicked)
+    assert not said
+    get = busy.Get()
+    assert get.keep() and get.keep() and not get.cancel() and not get.cancelled()
+    get.emit(btn.clicked)
+    assert process_events(qapp, lambda: said)
+
+
+def _icon_contrast(btn) -> float:
+    """The button's icon as it's drawn (at 4x, its lines solid) against its own fill."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QColor, QPixmap
+    pm = QPixmap(btn.size() * 4)
+    pm.setDevicePixelRatio(4)
+    pm.fill(QColor(theme.T["bg"]))
+    btn.render(pm, QPoint())
+    img = pm.toImage()
+    # (above the icon, inside the corner's curve: the fill alone)
+    fill = QColor(img.pixel(img.width() // 2, 14)).name()
+    words = btn.fontMetrics().horizontalAdvance(btn.text())
+    icon = range(max(0, (btn.width() - words) // 2 - 16) * 4, (btn.width() - words) // 2 * 4)
+    return max(theme._contrast(QColor(img.pixel(x, y)).name(), fill)
+               for x in icon for y in range(img.height() // 4, img.height() * 3 // 4))
+
+
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_a_busy_buttons_icon_shows_in_every_theme(qapp, name):
+    """"Downloading…": a main button goes grey, and its icon stayed in the colour for the
+    accent: white on near-white in Light. Greyed with the words, and back after it."""
+    theme.set_current(name)
+    page = QWidget()
+    page.setStyleSheet(theme.stylesheet(name))
+    lay = QVBoxLayout(page)
+    try:
+        for card in ("", "card", "setcard"):
+            box = QFrame()
+            box.setObjectName(card)
+            row = QVBoxLayout(box)
+            lay.addWidget(box)
+            for main in (True, False):
+                b = QPushButton("Get it")
+                b.setObjectName("primary" if main else "")
+                own = "on_accent" if main else "accent"
+                icons.set_icon(b, "eye", own)
+                row.addWidget(b)
+        page.resize(300, 400)
+        page.show()
+        qapp.processEvents()
+        buttons = page.findChildren(QPushButton)
+        assert len(buttons) == 6
+        for b in buttons:
+            busy.set_busy(b, True)
+            icons.text_gap(b)   # (new words while it runs: still grey)
+        icons.retheme()         # (and so after a theme change)
+        for b in buttons:
+            where = (name, b.parentWidget().objectName(), b.objectName())
+            assert _icon_contrast(b) >= 3.0, where
+        for b in buttons:
+            busy.set_busy(b, False)
+        assert [icons.color_of(b) for b in buttons] == ["on_accent", "accent"] * 3
+        assert _drawn(buttons[0]) == theme.T["on_accent"].lower()
+    finally:
+        page.deleteLater()
+        theme.set_current(theme.DEFAULT)
+        icons.retheme()
+
+
+def _drawn(btn) -> str:
+    """The colour a button's icon is painted in."""
+    from collections import Counter
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QColor
+    img = btn.icon().pixmap(QSize(96, 96)).toImage()
+    seen = Counter(QColor.fromRgba(img.pixel(x, y)).name()
+                   for x in range(img.width()) for y in range(img.height())
+                   if QColor.fromRgba(img.pixel(x, y)).alpha() == 255)
+    return seen.most_common(1)[0][0]
+
+
+def test_a_busy_buttons_icon_behind_its_done_mark_comes_back_right(qapp):
+    """"✓ Done" hides the icon for a moment: busy again right then, it stays hidden, and
+    the one put back afterwards is in the button's own colour, not the busy grey."""
+    btn = QPushButton("Get it")
+    icons.set_icon(btn, "eye", "on_accent")
+    busy.flash(btn, "✓ Done", 60)
+    assert btn.icon().isNull()
+    busy.set_busy(btn, True)
+    assert btn.icon().isNull()
+    busy.set_busy(btn, False)
+    assert process_events(qapp, lambda: btn.text() == "Get it")
+    assert _drawn(btn) == theme.T["on_accent"].lower()

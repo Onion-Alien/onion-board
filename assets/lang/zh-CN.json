@@ -1420,7 +1420,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "网页浏览器里的通话（网页版 Google Meet、Discord 或 Guilded，网页游戏）、Zoom 和 Microsoft Teams。单声道，带有它们自己的噪音抑制和增益控制：请把噪音抑制调低。",
   "Can't add a live stream, use Record instead.": "无法添加直播流，请改用“录制”。",
   "Cancelled.": "已取消。",
-  "Cancelling…": "正在取消…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "采集程序的声音需要 Windows 11，或更新到 2004 及以上版本的 Windows 10（当前是 build {build}）。",
   "Capturing a program's audio needs Windows.": "采集程序的声音需要 Windows。",
   "Card size": "卡片大小",

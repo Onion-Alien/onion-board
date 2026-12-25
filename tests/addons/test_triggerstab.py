@@ -821,7 +821,7 @@ def test_addon_download_keeps_focus(qapp, tmp_path, monkeypatch):
         def __init__(self, target, **kw): self.target = target
         def start(self): workers.append(self.target)
     monkeypatch.setattr(triggerstab, "threading", type("Threads", (), {
-        "Thread": Thread, "Lock": threading.Lock}))
+        "Thread": Thread}))
     tab.show()
     qapp.processEvents()
     tab.btn_get.setFocus()

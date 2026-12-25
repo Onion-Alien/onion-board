@@ -636,6 +636,44 @@ def test_a_failed_or_cancelled_download_can_be_tried_again(card, qapp, monkeypat
     assert c.get_box.isHidden() and c.s["strength"] == "light"
 
 
+def test_cancel_on_a_stuck_download_works_at_once(card, qapp, monkeypatch):
+    """Cancel went grey till the connection gave up, up to 30 s. The first one, ending
+    late, says nothing on the card and doesn't end the one started after it."""
+    p, _saved = card
+    c = p.clean
+    there, unstick, second, runs = (threading.Event(), threading.Event(), threading.Event(), [])
+
+    def download(progress=None, cancelled=None):
+        runs.append(1)
+        if len(runs) == 1:
+            there.set()
+            unstick.wait(10)
+            progress(50, 100)
+            raise updates.UpdateError("the download failed (timed out)")
+        second.wait(10)
+        raise updates.UpdateError("the download failed (offline)")
+    monkeypatch.setattr(deepfilter, "download", download)
+    try:
+        c.b_strength["strong"].click()
+        c.b_get.click()
+        assert there.wait(10)
+        c.b_cancel.click()
+        assert not c._getting and c.b_cancel.isHidden() and not c.b_get.isHidden()
+        assert "one-time download" in c.lbl_get.text()
+        c.b_get.click()
+        unstick.set()
+        _wait(qapp, lambda: len(runs) == 2 and sum(
+            t.name == "clean-mic-strong-get" for t in threading.enumerate()) == 1)
+        qapp.processEvents()
+        assert c._getting and c.lbl_get.text() == "Downloading Strong…"
+        second.set()
+        _wait(qapp, lambda: not c._getting)
+        assert "offline" in c.lbl_get.text() and c.b_get.text() == "Try again"
+    finally:
+        unstick.set()
+        second.set()
+
+
 def test_when_strong_stops_the_card_says_so_and_shows_normal(card, monkeypatch):
     p, _saved = card
     c = p.clean

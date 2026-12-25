@@ -1420,7 +1420,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "웹 브라우저 통화(브라우저의 Google Meet, Discord, Guilded, 웹 게임), Zoom, Microsoft Teams. 모노이고 앱 자체의 소음 억제와 게인 조절이 있습니다: 소음 억제를 낮추세요.",
   "Can't add a live stream, use Record instead.": "라이브 스트림은 추가할 수 없습니다. 대신 녹음을 쓰세요.",
   "Cancelled.": "취소했습니다.",
-  "Cancelling…": "취소 중…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "프로그램 오디오를 캡처하려면 Windows 11이나 버전 2004 이상으로 업데이트된 Windows 10이 필요합니다(지금은 빌드 {build}).",
   "Capturing a program's audio needs Windows.": "프로그램의 오디오를 캡처하려면 Windows가 필요합니다.",
   "Card size": "카드 크기",

@@ -1471,7 +1471,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Дзвінки в браузері (Google Meet, Discord чи Guilded у браузері, браузерні ігри), Zoom і Microsoft Teams. Моно, з власним шумозаглушенням і керуванням посиленням: зменште шумозаглушення.",
   "Can't add a live stream, use Record instead.": "Пряму трансляцію додати не можна, скористайтеся «Запис».",
   "Cancelled.": "Скасовано.",
-  "Cancelling…": "Скасовую…",
   "Canyon Relay": "Відлуння каньйону",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Для захоплення звуку програми потрібна Windows 11 або Windows 10 версії 2004 чи новішої (у вас збірка {build}).",
   "Capturing a program's audio needs Windows.": "Для захоплення звуку програми потрібна Windows.",

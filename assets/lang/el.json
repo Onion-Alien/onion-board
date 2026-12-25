@@ -1429,7 +1429,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Κλήσεις σε browser (Google Meet, Discord ή Guilded σε browser, παιχνίδια web), Zoom και Microsoft Teams. Mono, με την καταστολή θορύβου και τον έλεγχο απολαβής της ίδιας της εφαρμογής: χαμήλωσε την καταστολή θορύβου.",
   "Can't add a live stream, use Record instead.": "Δεν γίνεται να προστεθεί ζωντανή μετάδοση, χρησιμοποίησε την Εγγραφή.",
   "Cancelled.": "Ακυρώθηκε.",
-  "Cancelling…": "Ακυρώνεται…",
   "Canyon Relay": "Ηχώ του φαραγγιού",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Η καταγραφή ήχου προγράμματος θέλει Windows 11 ή Windows 10 ενημερωμένα στην έκδοση 2004 ή νεότερη (αυτό είναι το build {build}).",
   "Capturing a program's audio needs Windows.": "Η καταγραφή ήχου προγράμματος θέλει Windows.",
