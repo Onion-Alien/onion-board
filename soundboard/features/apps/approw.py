@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout, 
                                QMenu, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from engine.capture import appaudio
-from soundboard.core.diagnostics import hangwatch
+from soundboard.ui.kit import dragging
 from soundboard.ui.kit.appearance import theme
 from soundboard.sounds.clips.clipedit import LiveBuffer
 from soundboard.i18n import _
@@ -130,8 +130,7 @@ class AppCategoryHeading(QLabel):
                 drag.setMimeData(mime)
                 pixmap = self.grab()
                 drag.setPixmap(pixmap)
-                with hangwatch.dragging():
-                    drag.exec(Qt.DropAction.MoveAction)
+                dragging.run(drag, self)
                 return
         super().mouseMoveEvent(event)
 
@@ -589,8 +588,7 @@ class AppRow(AppRowParts, HoverCard):
         drag.setMimeData(mime)
         drag.setPixmap(self.grab().scaledToWidth(min(self.width(), 240),
                                                  Qt.TransformationMode.SmoothTransformation))
-        with hangwatch.dragging():
-            drag.exec(Qt.DropAction.MoveAction)
+        dragging.run(drag, self)
 
     def dragEnterEvent(self, event):
         source = event.source()

@@ -123,6 +123,9 @@ def test_a_sorted_board_does_not_pick_up_a_dragged_pad(window, monkeypatch):
         def __init__(self, pad):
             drags.append(pad.meta.id)
 
+        def setParent(self, app):
+            pass
+
         def setMimeData(self, md):
             pass
 

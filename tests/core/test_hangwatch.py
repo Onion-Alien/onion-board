@@ -668,6 +668,9 @@ def test_pad_drag_does_not_trigger_freeze_report(qapp, tmp_path, monkeypatch):
         def __init__(self, _owner):
             pass
 
+        def setParent(self, _app):
+            pass
+
         def setMimeData(self, _md):
             pass
 
@@ -824,16 +827,17 @@ def test_a_drag_that_fails_is_over_and_needs_no_watch(qapp, monkeypatch):
 
 
 def test_every_drag_in_the_app_is_told_to_the_watch():
-    """A QDrag.exec() outside hangwatch.dragging() is counted as a freeze when held."""
+    """A QDrag.exec() outside hangwatch.dragging() is counted as a freeze when held: they
+    all go through ui/kit/dragging.run()."""
     import re
     from pathlib import Path
 
     import soundboard
-    bare = []
+    bare, told = [], []
     for path in Path(soundboard.__file__).parent.rglob("*.py"):
         lines = path.read_text(encoding="utf-8").splitlines()
         for n, line in enumerate(lines):
-            if (re.search(r"\bdrag\.exec\(", line)
-                    and "hangwatch.dragging()" not in lines[n - 1]):
-                bare.append(f"{path.name}:{n + 1}")
-    assert bare == []
+            if re.search(r"\bdrag\.exec\(", line):
+                safe = path.name == "dragging.py" and "hangwatch.dragging()" in lines[n - 1]
+                (told if safe else bare).append(f"{path.name}:{n + 1}")
+    assert bare == [] and len(told) == 1
