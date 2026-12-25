@@ -385,8 +385,10 @@ def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool,
     and write the stored copy and the int16 cache. Exactly what decode → write_stored →
     level_gain → store_cached make of the whole thing: to_int16 turns a sound that
     goes over full scale down with the limiter (_under_full_scale, run a second at a
-    time from the start), else only rounds it. Which one is known only at the end, so
-    both are written and the right one kept.
+    time from the start), else only rounds it. The two are the same up to the first
+    sample over the limiter's ceiling, so its copy starts there, and the rounded one
+    stops at the first over full scale: two whole copies of a long song (1.4 GB each
+    for two hours) are written only when it stays between the two.
     cache=False: a sound that will play from its file (sounds.stream): no cache, only
     its level, the stored copy and its waveform file (wave_path)."""
     if not cache:
@@ -402,9 +404,8 @@ def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool,
     rms: list[np.ndarray] = []
     try:
         with contextlib.ExitStack() as stack:
-            files = {k: stack.enter_context(open(p, "wb")) for k, p in tmp.items()}
-            for f in files.values():
-                f.write(bytes(_NPY_HEAD))
+            files = {False: stack.enter_context(open(tmp[False], "wb"))}
+            files[False].write(bytes(_NPY_HEAD))
             out = stack.enter_context(_stored_writer(store)) if store is not None else None
 
             def limited(y):
@@ -412,15 +413,30 @@ def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool,
                 y, st["skip"] = y[d:], st["skip"] - d
                 y = y[:st["n"] - st["lim_n"]]
                 if len(y):
-                    files[True].write(_i16(y).tobytes())
+                    if True in files:
+                        files[True].write(_i16(y).tobytes())
                     st["lim_n"] += len(y)
+
+            def start_limited():
+                f = files[True] = stack.enter_context(open(tmp[True], "wb"))
+                files[False].flush()
+                left = _NPY_HEAD + st["lim_n"] * 4
+                with open(tmp[False], "rb") as same:
+                    while left:
+                        left -= f.write(same.read(min(left, 1 << 22)))
 
             def second(x):
                 st["peak"] = max(st["peak"], float(np.max(np.abs(x))))
+                if True not in files and st["peak"] > 0.999 * lim.ceiling:
+                    start_limited()
+                if False in files and st["peak"] > 1.0:
+                    files.pop(False).close()
+                    tmp[False].unlink(missing_ok=True)
                 rms.append(_block_rms(x))
                 if out is not None:
                     out.write(x)
-                files[False].write(_i16(x).tobytes())
+                if False in files:
+                    files[False].write(_i16(x).tobytes())
                 st["n"] += len(x)
                 limited(lim.process(x))
 
@@ -525,11 +541,15 @@ def load_original(meta: SoundMeta) -> np.ndarray:
 
 def decode_int16(path: str) -> tuple[np.ndarray, float]:
     """(int16 audio, level_gain) of a file that isn't a sound of the library (a link
-    played before it's added). A long one is streamed into a cache file of its own
-    (mapped; prune_cache takes it once nothing plays it), like an import."""
-    got = _read(path, f"play-{uuid.uuid4().hex[:10]}")
+    played before it's added). A long one is streamed into a cache file of its own,
+    like an import, and the file is deleted while it's mapped: its room (11 MB a minute)
+    is free again once nothing plays it, or the app is gone. They used to stay until the
+    library was next loaded. One that can't go yet is left for prune_cache."""
+    sid = f"play-{uuid.uuid4().hex[:10]}"
+    got = _read(path, sid)
     if isinstance(got, _Long):
         assert got.audio is not None   # (only an import's read leaves a long one uncached)
+        cachefiles.unlink_cache(sid)
         return got.audio, got.gain
     return to_int16(got[0]), level_gain(got[0])
 

@@ -1,0 +1,1 @@
+- Playing a long link takes about half the disk space while it's prepared, and none once it's stopped. A two-hour one used to leave 1.4 GB behind until the next start.

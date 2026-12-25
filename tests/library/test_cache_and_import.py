@@ -13,6 +13,7 @@ import soundfile as sf
 
 from engine.playback import mapped
 from soundboard.sounds import library
+from soundboard.sounds.decode import decoding, levels
 from soundboard.sounds.library import (SR, SoundMeta, cache_path, fingerprint, import_file,
                                        load_cached, load_sound, prune_cache, save_clip,
                                        store_cached, to_float32, to_int16)
@@ -408,6 +409,40 @@ def test_decode_int16_streams_a_long_link_into_its_own_cache_file(app_dir, monke
     src = _music(app_dir / "link.wav", 3.0, SR, loud=1.3)
     whole = (to_int16(library.decode(str(src))), library.level_gain(library.decode(str(src))))
     monkeypatch.setattr(library, "STREAM_S", 1)
+    monkeypatch.setattr(mapped, "MAP_MIN_BYTES", 0)
     data, gain = library.decode_int16(str(src))
+    assert mapped.is_mapped(data)
     assert np.array_equal(np.asarray(data), whole[0]) and gain == pytest.approx(whole[1], rel=1e-6)
-    assert [p.name.startswith("play-") for p in library.CACHE_DIR.glob("*.npy")] == [True]
+    assert not list(library.CACHE_DIR.glob("*.npy"))   # gone from the disk while it plays
+
+
+@pytest.mark.parametrize("loud, copies", [
+    ((0.5, 0.5, 0.5), 1), ((0.5, 0.5, 1.4), 1), ((1.4, 0.5, 0.5), 1), ((0.5, 0.997, 0.5), 2),
+    ((0.5, 0.997, 1.4), 1)])
+def test_a_long_sound_is_written_once(app_dir, monkeypatch, loud, copies):
+    """Two hours of a link wrote 2.8 GB, half of it for nothing. The same audio as before."""
+    rng = np.random.default_rng(4)
+    x = np.concatenate([rng.uniform(-1, 1, (SR, 2)) * k for k in loud]).astype(np.float32)
+    src = app_dir / "link.wav"
+    sf.write(src, x, SR, subtype="FLOAT")
+    left = []
+    header = decoding.cachefiles._npy_header
+    monkeypatch.setattr(decoding.cachefiles, "_npy_header", lambda f, n: (
+        left.append(f.name), header(f, n)))
+    monkeypatch.setattr(library, "STREAM_S", 1)
+    data, _gain = library.decode_int16(str(src))
+    assert np.array_equal(np.asarray(data), to_int16(x))
+    assert len(left) == copies
+
+
+def test_a_long_loud_sound_without_the_limiter_is_quieter_from_its_start(app_dir, monkeypatch):
+    """(Where Windows blocks obdsp.dll.)"""
+    x = np.random.default_rng(4).uniform(-1, 1, (3 * SR, 2)).astype(np.float32)
+    x[:2 * SR] *= 0.5
+    x[2 * SR:] *= 1.4
+    src = app_dir / "link.wav"
+    sf.write(src, x, SR, subtype="FLOAT")
+    monkeypatch.setattr(decoding, "import_limiter", lambda: levels.Quieter(2.0))
+    monkeypatch.setattr(library, "STREAM_S", 1)
+    data, _gain = library.decode_int16(str(src))
+    assert np.array_equal(np.asarray(data), to_int16(levels.Quieter(2.0).process(x)))
