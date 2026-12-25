@@ -4,6 +4,7 @@ builds them."""
 import time
 
 import shiboken6
+import pytest
 from PySide6.QtWidgets import QApplication, QLabel
 
 from soundboard.ui.window import taboff
@@ -57,18 +58,90 @@ def test_remote_poll_stays_light_until_a_voice_request(window):  # noqa: F811
     assert code == 200 and state["voices"] and w.tabctl.loaded("voice")
 
 
-def test_voice_key_loads_once_without_switching_tabs(window, monkeypatch):  # noqa: F811
+@pytest.fixture
+def voice_keys(window, monkeypatch):  # noqa: F811
+    """The voices' keys, the Voice tab not made yet: {voice: what its key does}, and how
+    many times the tab was made."""
     w = window
-    registered = {}
+    registered, made = {}, []
     monkeypatch.setattr(w.hotkeys, "register", registered.update)
-    w.cfg.voice_hotkeys = {"Robot": "ctrl+7"}
+    w.cfg.voice_hotkeys = {"Robot": "ctrl+7", "Chipmunk": "ctrl+8"}
     w.hkctl.register_hotkeys()
+    real = w._new_tab
+    monkeypatch.setattr(w, "_new_tab", lambda key: (made.append(key), real(key))[1])
     assert isinstance(w.voice, taboff.VoiceLoading)
+    return {"Robot": registered["ctrl+7"], "Chipmunk": registered["ctrl+8"]}, made
+
+
+def _all_done(w):
+    """The Voice tab in, and every key that waited for it carried out."""
+    _wait(lambda: w.tabctl.loaded("voice"), 15)
+    for _ in range(20):
+        QApplication.processEvents()
+
+
+def test_voice_key_loads_once_without_switching_tabs(window, voice_keys):  # noqa: F811
+    w, (keys, made) = window, voice_keys
     before = w.tabs.currentIndex()
-    w.hkctl.on_hotkey(registered["ctrl+7"])
+    w.hkctl.on_hotkey(keys["Robot"])
+    _all_done(w)
     assert w.voice.fx.btn_power.isChecked() and w.voice.fx.preset == "Robot"
-    assert w.tabctl.loaded("voice") and w.tabs.currentIndex() == before
+    assert w.tabs.currentIndex() == before and made == ["voice"]
     assert w.tabctl.load_tab("voice") is w.voice
+
+
+@pytest.mark.parametrize("presses, on, voice", [
+    (("Robot", "Robot"), True, "Robot"),
+    (("Robot", "Chipmunk"), True, "Chipmunk"),
+    (("Chipmunk", "Robot"), True, "Robot"),
+    (("Robot", "__voice__"), False, "Robot"),            # the voice changer's own key: off again
+    (("Robot", "__voice__", "Chipmunk"), True, "Chipmunk"),
+    (("Robot", "__stop__"), False, "Robot"),             # Stop all has the last word
+    (("Robot", "__stop__", "Chipmunk"), True, "Chipmunk"),
+    (("Robot", "__voicehold__", "let go"), True, "Robot"),   # held and let go: as it was
+])
+def test_keys_pressed_before_the_voice_tab_is_made_count_in_their_order(
+        window, voice_keys, presses, on, voice):  # noqa: F811
+    w, (keys, made) = window, voice_keys
+    before = w.tabs.currentIndex()
+    for press in presses:
+        if press == "let go":
+            w.hkctl.on_hotkey_released("__voicehold__")
+        else:
+            w.hkctl.on_hotkey(keys.get(press, press))
+    _all_done(w)
+    assert (w.voice.fx.btn_power.isChecked(), w.voice.fx.preset) == (on, voice)
+    assert w.tabs.currentIndex() == before and made == ["voice"]
+
+
+def test_hotkeys_switched_off_right_after_a_voice_key_keep_its_press(window, voice_keys):  # noqa: F811
+    w, (keys, _made) = window, voice_keys
+    w.hkctl.on_hotkey(keys["Robot"])
+    w.hkctl.set_hotkeys_on(False, remote=True)
+    _all_done(w)
+    assert w.voice.fx.btn_power.isChecked() and w.voice.fx.preset == "Robot"
+
+
+def test_a_voice_picked_in_the_tray_after_a_voice_key_is_the_one_that_stays(
+        window, voice_keys):  # noqa: F811
+    w, (keys, made) = window, voice_keys
+    w.hkctl.on_hotkey(keys["Robot"])
+    w.hkctl.pick_voice("Chipmunk")   # needs the tab at once
+    _all_done(w)
+    assert w.voice.fx.preset == "Chipmunk" and made == ["voice"]
+
+
+@pytest.mark.parametrize("key, stop", [("radio", "stop"), ("apps", "stop_all")])
+def test_stop_all_also_stops_what_still_waits_for_its_tab(window, monkeypatch, key, stop):  # noqa: F811
+    """A phone's station or program asked for just before Stop all doesn't start after it."""
+    w, order = window, []
+    if not isinstance(getattr(w, key), taboff.TabLoading):
+        w.netctl._radio_follow_switch() if key == "radio" else w.tabctl._swap_tab(key)
+    assert w.tabctl.when_made(key, lambda: (order.append("asked"), monkeypatch.setattr(
+        getattr(w, key), stop, lambda: order.append("stopped"))))
+    w.playctl.stop_all()
+    _wait(lambda: w.tabctl.loaded(key) and "asked" in order, 15)
+    _wait(lambda: order == ["asked", "stopped"], 2)
 
 
 def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F811

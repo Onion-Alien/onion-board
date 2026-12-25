@@ -460,10 +460,12 @@ class HotkeyControl(Controller):
             return
         if mw.overlay.handle(action):
             return
-        if action.startswith(VOICE_KEYS) and mw.tabctl.when_made(
-                "voice", lambda: self.on_hotkey(action)):
-            return   # the Voice tab isn't made yet: a piece at a time, then the key does it
-        if action == "__stop__":
+        if action.startswith(VOICE_KEYS):
+            # the Voice tab not made yet: a piece at a time, then the key does it (whatever
+            # was pressed since: hotkeys switched off after it don't undo it)
+            if not mw.tabctl.when_made("voice", lambda: self._voice_key(action)):
+                self._voice_key(action)
+        elif action == "__stop__":
             mw.playctl.stop_all()
         elif action == "__stopsounds__":
             mw.playctl.stop_sounds()
@@ -479,14 +481,6 @@ class HotkeyControl(Controller):
             mw.playctl.cue("start" if mw.cfg.mic_enabled else "stop")
         elif action == "__clean__":
             self.toggle_clean_mic()
-        elif action == "__voice__":
-            on = not require_voice(mw).fx.btn_power.isChecked()
-            self._voice_was = None
-            self._set_voice(on)
-            # the Voice tab switched off: nothing went on, so no "on" beep either
-            mw.playctl.cue("fail" if not mw.tabctl.tab_on("voice") else "start" if on else "stop")
-        elif action == "__voices__":
-            self.toggle_voices()
         elif action == "__voicehold__":
             if self._voice_was is None and mw.tabctl.tab_on("voice"):
                 self._voice_was = require_voice(mw).fx.btn_power.isChecked()
@@ -501,17 +495,29 @@ class HotkeyControl(Controller):
             mw.playctl.play_random()
         elif action.startswith(RANDOM):
             mw.playctl.play_random(action[len(RANDOM):])
+        else:
+            achievements.played_by("hotkey", hidden=not mw.isVisible() or mw.isMinimized())
+            mw.playctl.press(action)
+
+    def _voice_key(self, action: str):
+        """One of the VOICE_KEYS, the Voice tab there (or switched off)."""
+        mw = self.mw
+        if action == "__voice__":
+            on = not require_voice(mw).fx.btn_power.isChecked()
+            self._voice_was = None
+            self._set_voice(on)
+            # the Voice tab switched off: nothing went on, so no "on" beep either
+            mw.playctl.cue("fail" if not mw.tabctl.tab_on("voice") else "start" if on else "stop")
+        elif action == "__voices__":
+            self.toggle_voices()
         elif action.startswith(PICK_VOICE):
             self.pick_voice(action[len(PICK_VOICE):])
         elif action.startswith(PICK_AI):
             self.pick_ai_voice(action[len(PICK_AI):])
         elif action == "__voicerandom__":
             self.random_voice()
-        elif action in ("__sayclip__", "__saybox__"):
+        else:   # "__sayclip__", "__saybox__"
             self.say_hotkey(action == "__sayclip__")
-        else:
-            achievements.played_by("hotkey", hidden=not mw.isVisible() or mw.isMinimized())
-            mw.playctl.press(action)
 
     def toggle_clean_mic(self):
         """The Clean mic hotkey: on / off, never asking (you may be in a game)."""
