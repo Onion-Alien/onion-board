@@ -4,7 +4,8 @@ ends at app.exec() when the window is stuck in a driver, Explorer or Qt.
 The thread is stopped for well under a millisecond while the top of its stack is copied;
 only then is the copy looked through for return addresses (a value that points right after
 a call instruction in a loaded file). Old ones left on the stack can be among them, so it
-says where the thread likely is, not a full stack. File names only."""
+says where the thread likely is, not a full stack. File names only, and the name of the
+Windows call the thread waits in (`NtUserPeekMessage`): one of Windows' own few thousand."""
 from __future__ import annotations
 
 import re
@@ -17,7 +18,10 @@ CONTEXT_CONTROL_INTEGER = 0x100003         # (x64)
 CONTEXT_SIZE, FLAGS_AT, RSP_AT, RIP_AT = 1232, 0x30, 0x98, 0xF8
 # at the end of nearly every wait: they say nothing
 PLUMBING = {"ntdll.dll", "kernelbase.dll", "kernel32.dll", "win32u.dll"}
+CALL_FILES = {"ntdll.dll", "win32u.dll"}   # every wait in Windows ends in one of these two
+CALL_SIZE = 64                             # ...in a piece of code no longer than this
 _NAME = re.compile(r"^[a-z0-9_.\-]{1,40}\.(?:dll|pyd|exe|drv|ax)$")
+_CALL = re.compile(r"^[A-Za-z0-9]{1,60}$")
 OTHER = "other"   # a file of another program inside the app: its name isn't said
 
 
@@ -30,21 +34,22 @@ def _calls(before: bytes) -> bool:
             or (before[5] == 0xFF and before[6] & 0x38 == 0x10))    # call reg / [reg]
 
 
-def modules_of(native_id: int, limit: int = MAX_MODULES) -> list[str]:
+def where(native_id: int, limit: int = MAX_MODULES) -> tuple[list[str], str]:
     """The files thread `native_id` (not the calling one) is in, the innermost first,
-    each once; [] where it can't be told (not 64-bit Intel Windows)."""
+    each once, and the Windows call it's in ("" if none); ([], "") where it can't be told
+    (not 64-bit Intel Windows)."""
     if sys.platform != "win32" or sys.maxsize < 2 ** 32:
-        return []
+        return [], ""
     import platform
     if platform.machine().upper() not in ("AMD64", "X86_64"):
-        return []
+        return [], ""
     try:
-        return _modules_of(native_id, limit)
+        return _where(native_id, limit)
     except (OSError, AttributeError, ValueError, MemoryError):
-        return []
+        return [], ""
 
 
-def _modules_of(native_id: int, limit: int) -> list[str]:
+def _where(native_id: int, limit: int) -> tuple[list[str], str]:
     import ctypes
     import struct
     from bisect import bisect_right
@@ -73,10 +78,10 @@ def _modules_of(native_id: int, limit: int) -> list[str]:
     size = 0
     h = k32.OpenThread(THREAD_ACCESS, False, native_id)
     if not h:
-        return []
+        return [], ""
     try:
         if k32.SuspendThread(h) == 0xFFFFFFFF:
-            return []
+            return [], ""
         try:
             if (k32.GetThreadContext(h, ctx)
                     and k32.VirtualQuery(rsp.value, region, ctypes.sizeof(region))):
@@ -88,7 +93,7 @@ def _modules_of(native_id: int, limit: int) -> list[str]:
     finally:
         k32.CloseHandle(h)
     if not size:
-        return []
+        return [], ""
     loaded = _loaded()
     starts = [m[0] for m in loaded]
 
@@ -105,7 +110,32 @@ def _modules_of(native_id: int, limit: int) -> list[str]:
             if len(out) >= limit + len(PLUMBING):
                 break
     said = [n for n in out if n not in PLUMBING] or out
-    return list(dict.fromkeys(said))[:limit]
+    i = bisect_right(starts, rip.value) - 1
+    call = _call_at(starts[i], rip.value) if name(rip.value) in CALL_FILES else ""
+    return list(dict.fromkeys(said))[:limit], call
+
+
+def _call_at(base: int, address: int) -> str:
+    """The name of the call `address` is in, from the list of its calls the file loaded at
+    `base` carries (the two it's asked for stay loaded as long as the app runs)."""
+    import ctypes
+
+    def number(at: int) -> int:
+        return ctypes.c_uint32.from_address(base + at).value
+    calls = number(number(0x3C) + 0x88)   # (the 64-bit header's first table)
+    count, at, names, order = (number(calls + n) for n in (24, 28, 32, 36))
+    names = (ctypes.c_uint32 * count).from_address(base + names)
+    order = (ctypes.c_uint16 * count).from_address(base + order)
+    best = (0, "")
+    for i in range(count):
+        start = number(at + 4 * order[i])
+        if best[0] <= start <= address - base:
+            # (ntdll has each twice, Nt... and Zw...: the first is said)
+            said = ctypes.string_at(base + names[i], 61).split(b"\0")[0].decode("ascii", "replace")
+            if start > best[0] or said < best[1]:
+                best = (start, said)
+    start, said = best
+    return said if address - base - start <= CALL_SIZE and _CALL.match(said) else ""
 
 
 def _loaded() -> list[tuple[int, int, str]]:

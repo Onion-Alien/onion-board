@@ -105,9 +105,18 @@ AWOKE_MARK = "the PC had just woken from sleep"   # hangwatch.AWOKE_NOTE
 _NATIVE = re.compile(r"^Window is in: ([a-z0-9_.\-]{1,45}(?:, [a-z0-9_.\-]{1,45}){0,5})$", re.M)
 
 
+# hangwatch.CALL_NOTE: the name of a Windows call (nativewhere._call_at)
+_NATIVE_CALL = re.compile(r"^Window waits in: ([A-Za-z0-9]{1,60})$", re.M)
+
+
 def _native(window: str) -> list[str] | None:
     m = _NATIVE.search(window)
     return m.group(1).split(", ") if m else None
+
+
+def _native_call(window: str) -> str | None:
+    m = _NATIVE_CALL.search(window)
+    return m.group(1) if m else None
 
 
 def _blocked_in(stack: str) -> str:
@@ -212,6 +221,7 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
             "modern_standby": STANDBY_MARK in window,
             "just_woke": AWOKE_MARK in window,
             "native": _native(window),             # the files the window was in
+            "native_call": _native_call(window),   # the Windows call it waited in
             "lasted": _lasted(head).removeprefix("lasted-"), "lasted_s": _lasted_s(head),
             "busy": who, "busy_at": at, "trace": text_trace(window), "thread": "MainThread",
             "memory": next((int(m[4:]) for m in mem if m.startswith("mem-")), None),

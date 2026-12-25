@@ -155,10 +155,13 @@ def test_a_report_names_the_windows_file_the_window_is_in():
     t.start()
     time.sleep(0.3)
     try:
-        files = nativewhere.modules_of(t.native_id)
+        files, call = nativewhere.where(t.native_id)
         assert "user32.dll" in files and len(files) <= nativewhere.MAX_MODULES
-        line = hangwatch.NATIVE_NOTE.format(files=", ".join(files))
+        assert call == "NtUserGetMessage"
+        line = (hangwatch.NATIVE_NOTE.format(files=", ".join(files))
+                + hangwatch.CALL_NOTE.format(call=call))
         assert usagereports._native("Window CPU: 0%\n" + line) == files
+        assert usagereports._native_call("Window CPU: 0%\n" + line) == call
     finally:
         u32.PostThreadMessageW(t.native_id, 0x12, 0, 0)   # WM_QUIT
         t.join(5)
