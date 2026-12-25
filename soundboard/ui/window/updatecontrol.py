@@ -32,6 +32,7 @@ from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
+from soundboard.win import traycalls
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -179,8 +180,8 @@ class UpdateControl(Controller):
             self.release = rel
             self._show_update_state()
             if mw.tray is not None and not mw.isVisible():
-                mw.tray.showMessage(
-                    "Onion Board", _("Important fix: {fix}", fix=rel.urgent) if rel.urgent
+                traycalls.say(
+                    mw.tray, "Onion Board", _("Important fix: {fix}", fix=rel.urgent) if rel.urgent
                     else _("Version {version} is out.", version=rel.version),
                     QSystemTrayIcon.MessageIcon.Warning if rel.urgent
                     else QSystemTrayIcon.MessageIcon.Information,
@@ -733,10 +734,9 @@ class UpdateControl(Controller):
         tray = self.mw.tray
         if tray is None:
             return
-        tray.showMessage("Onion Board", _("Version {version} is ready to install: "
-                                          "open Onion Board and click Restart to "
-                                          "update.", version=rel.version),
-                         QSystemTrayIcon.MessageIcon.Information, 8000)
+        traycalls.say(tray, "Onion Board", _("Version {version} is ready to install: "
+                                             "open Onion Board and click Restart to "
+                                             "update.", version=rel.version), ms=8000)
 
     def _in_tray(self) -> bool:
         """Only the tray icon shows: no window, no floating Bun."""
