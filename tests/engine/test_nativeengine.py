@@ -17,7 +17,7 @@ import time
 import numpy as np
 import pytest
 
-from engine.playback import nativeengine
+from engine.playback import nativeengine, openwhy
 from engine.playback.engine import SR, Engine
 from engine.playback.engineparts import loop_xf, span
 from engine.mic import destination
@@ -337,7 +337,7 @@ def test_bad_calls_are_refused(nat):
     assert not h.ob_eng_seek(HEAR, 5, float("inf"))
     assert not h.ob_eng_kill(HEAR, 0)
     assert h.ob_eng_state(5000) == -1
-    assert h.ob_eng_open(nativeengine.NLANES + 2, None, 1, 10) == -1
+    assert h.ob_eng_open(nativeengine.NLANES + 2, None, 1, 10, 0) == -1
     assert not h.ob_eng_write(HEAR, 99, x.ctypes.data, 10)
     assert not h.ob_eng_params(HEAR, None, 4)
     p = nativeengine.Params()
@@ -1641,9 +1641,61 @@ def test_a_device_that_wont_open_as_asked_opens_another_way(nat, fails, caplog):
         else:
             assert ok and nat.open_way(HEAR) == first
             assert f"it plays with {ways[first]}" in caplog.text
+            assert openwhy.WAYS[ways[first]] in [getattr(r, "way", "") for r in caplog.records]
             nat.play(HEAR, tone(), 1.0)
             time.sleep(0.1)
             assert nat.alive(HEAR)
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+        nat.close(HEAR)
+
+
+ONLY_ALONE = 0b101111   # (ob_eng_open_fail) nothing but exclusive mode opens
+LONG = "Speakers (A long device name, Audio)"
+
+
+@needs_dll
+@pytest.mark.parametrize("used, asked, alone", [
+    ("some speakers", "some speakers", False),
+    (LONG, LONG[:31], False),                       # (one list cut its name short)
+    (None, "some speakers", False),                 # the default device: may be the same one
+    ("other speakers", "some speakers", True),
+])
+def test_a_device_another_output_plays_on_is_never_taken_for_one_alone(nat, used, asked, alone):
+    """Exclusive mode stops every other stream on the device, our own outputs too."""
+    assert nat.open(SEND, used, null=True)
+    nat.hold.ob_eng_open_fail(ONLY_ALONE)
+    try:
+        assert nat.open(nativeengine.LANE_COPY, asked, null=True) is alone
+        assert nat.alive(SEND)
+        nat.close(SEND)                             # it's free now
+        assert nat.open(nativeengine.LANE_COPY, asked, null=True)
+        assert nat.open_ways()[nat.open_way(nativeengine.LANE_COPY)] == "exclusive mode"
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+        nat.close()
+
+
+@needs_dll
+def test_headphones_that_stand_in_on_the_default_device_may_be_on_any(nat):
+    nat.hold.ob_eng_open_fail(0b11111)
+    try:
+        assert nat.open(HEAR, "some headphones", null=True)      # (plays on the default one)
+        nat.hold.ob_eng_open_fail(ONLY_ALONE)
+        assert not nat.open(SEND, "some speakers", null=True)
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+        nat.close()
+
+
+@needs_dll
+def test_a_device_that_opens_shared_by_then_is_not_taken_from_other_apps(nat):
+    """It was held for a moment only: opened as asked again just before exclusive mode, which
+    would keep every other app off it for as long as Onion Board runs."""
+    nat.hold.ob_eng_open_fail(0b1111 | 1 << 31)     # (bit 31: as asked works the second time)
+    try:
+        assert nat.open(HEAR, "some speakers", null=True)
+        assert nat.open_way(HEAR) == 0
     finally:
         nat.hold.ob_eng_open_fail(0)
         nat.close(HEAR)

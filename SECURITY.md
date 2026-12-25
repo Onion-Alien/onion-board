@@ -592,8 +592,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   or `windows`), never which keys. The lines about a sound device that
   won't open add what it's for (`dev`: `send`, `headphones`, `stream`, `copy` or `mic`), why, as
   one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
-  `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`),
-  never which device. The lines about a sound device that stopped add which of the app's
+  `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`);
+  one that plays another way after all, which (`way`: `bigger-buffer`, `directsound`, `winmm`,
+  `alsa`, `exclusive` or `default`); never which device. The lines about a sound device that stopped add which of the app's
   streams it was (`lane`: `main`, `mon`, `mic`, `obs` or `copy`), how it stopped (`why`:
   `stopped`, `silent` or `never`, it never started) and whether the PC `slept` or stood still
   (`held`) just before (`after`); the one about a slow device job, which job (`work`) and

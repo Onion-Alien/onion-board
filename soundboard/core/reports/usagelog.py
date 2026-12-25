@@ -48,6 +48,7 @@ EXTRA = {
                        "mid midi m3u m3u8 pls wpl lnk url txt htm html pdf jpg jpeg png gif webp "
                        "exe zip rar 7z part crdownload none other").split()),
     "dev": openwhy.DEVS,
+    "way": frozenset(openwhy.WAYS.values()),   # ...and what it plays with instead
     "lane": frozenset(("main", "mon", "mic", "obs", "copy")),   # which of our streams
     "after": frozenset(("slept", "held")),   # the PC slept, or the app stood still, just before
     "work": frozenset(("reopen", "rescan", "open", "pick", "close", "other")),   # a device job

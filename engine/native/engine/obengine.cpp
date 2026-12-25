@@ -102,7 +102,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 25;
+constexpr int ABI = 26;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -4629,6 +4629,7 @@ const OpenWay OPEN_WAYS[] = {
 constexpr int SETTLE_MS = 300;   // how long another backend's stream must keep running to count
 constexpr int OPEN_N = (int)(sizeof(OPEN_WAYS) / sizeof(OPEN_WAYS[0]));
 std::atomic<u32> g_open_fail{0};   // (tests) the ways that fail on purpose, one bit each
+constexpr u32 FAIL_ONCE = 1u << 31;   // ...and "as asked" only the first time
 
 void nap_ms(int ms) {
 #if defined(_WIN32)
@@ -4735,9 +4736,11 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
 // Play the lane on the device `name` (empty: the default one). When it won't open as asked,
 // the engine tries again itself: a bigger buffer, other backends, exclusive mode, then the
 // default device (ob_eng_open_way says which one it took). A device that isn't there isn't
-// stood in for (the app says so instead). 0 = playing; -2 = no such device; -3 = it didn't
+// stood in for (the app says so instead). `alone_ok` 0: never exclusive mode, another output
+// of ours may be on that device. 0 = playing; -2 = no such device; -3 = it didn't
 // open any way; -4 = more than one device has that name.
-OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms) {
+OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms,
+                       int alone_ok) {
     if (!lane_ok(lane))
         return -1;
     Lane *L = lane_get(lane);
@@ -4754,7 +4757,20 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
         // what others hear, the stream output or a copy (nativeengine.open says the same)
         if (OPEN_WAYS[k].any_device && (!(name && *name) || !there || lane != LANE_HEAR))
             break;   // (asked for the default: tried already; a device not there: refused)
-        int got = (g_open_fail.load(std::memory_order_relaxed) >> k) & 1
+        u32 fail = g_open_fail.load(std::memory_order_relaxed);
+        if (OPEN_WAYS[k].share == ma_share_mode_exclusive) {
+            // it stops everything else on the device, and keeps it off for as long as we play
+            if (!alone_ok)
+                continue;
+            // held for a moment only (the ways above take a while)? Then share it after all
+            if ((!(fail & 1) || (fail & FAIL_ONCE)) &&
+                open_way(L, OPEN_WAYS[0], name, null_backend, period_ms) == 0) {
+                L->open_err.store(err, std::memory_order_relaxed);
+                L->open_way.store(0, std::memory_order_relaxed);
+                return 0;
+            }
+        }
+        int got = (fail >> k) & 1
                       ? -3 : open_way(L, OPEN_WAYS[k], name, null_backend, period_ms);
         if (got == -3 && !err)
             err = L->open_err.load(std::memory_order_relaxed);
