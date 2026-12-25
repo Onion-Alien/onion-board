@@ -17,7 +17,8 @@ import time
 import numpy as np
 import pytest
 
-from engine.playback import nativeengine, openwhy
+from engine.playback import engine as engmod
+from engine.playback import enginedevices, nativeengine, openwhy
 from engine.playback.engine import SR, Engine
 from engine.playback.engineparts import loop_xf, span
 from engine.mic import destination
@@ -911,6 +912,9 @@ class FakeNative:
     def sound_voice(self, lane, chain):
         return True
 
+    def alone_on(self, name):
+        return []
+
     def is_open(self, lane):
         return self.device[lane] is not None
 
@@ -1674,6 +1678,47 @@ def test_a_device_another_output_plays_on_is_never_taken_for_one_alone(nat, used
     finally:
         nat.hold.ob_eng_open_fail(0)
         nat.close()
+
+
+@needs_dll
+@pytest.mark.parametrize("fails", [ONLY_ALONE, 0b1111])   # (0b1111: the default device opens too)
+@pytest.mark.parametrize("holder", ["copy", "obs"])
+def test_headphones_get_a_device_another_output_is_leaving(monkeypatch, fails, holder):
+    """Picked on a device "Also play on" or the stream output had to itself: that one lets go
+    first. They opened first, so they landed on Windows' default device and stayed there."""
+    monkeypatch.setattr(engmod, "find_device", lambda kind, name: name)
+    monkeypatch.setattr(enginedevices.sd, "query_devices", lambda name, *_a: {
+        "name": name, "max_output_channels": 2, "default_samplerate": 48000.0})
+    e = Engine()
+    n = e.native
+    n.hold.ob_eng_open_fail(fails)
+    try:
+        e.set_copy_devices(["Speakers", "Mixer"] if holder == "copy" else ["Mixer"])
+        if holder == "obs":
+            e.set_obs_device("Speakers")
+        e.set_mon_device("Speakers")
+        assert e.mon_stream is not None and "mon" not in e.errors
+        assert n.open_ways()[n.open_way(HEAR)] == "exclusive mode"
+        assert e.obs_stream is None and e.names["obs"] is None
+        assert e.copy_names == ("Mixer",) and [t.name for t in e.copies] == ["Mixer"]
+        assert e.copies[0].playing                  # (on another device: left alone)
+    finally:
+        n.hold.ob_eng_open_fail(0)
+        e.shutdown()
+
+
+@needs_dll
+def test_an_output_that_shares_its_device_is_not_made_to_let_go(monkeypatch):
+    monkeypatch.setattr(engmod, "find_device", lambda kind, name: name)
+    monkeypatch.setattr(enginedevices.sd, "query_devices", lambda name, *_a: {
+        "name": name, "max_output_channels": 2, "default_samplerate": 48000.0})
+    e = Engine()
+    try:
+        e.set_copy_devices(["Speakers"])
+        e.set_mon_device("Speakers")
+        assert e.mon_stream is not None and [t.name for t in e.copies] == ["Speakers"]
+    finally:
+        e.shutdown()
 
 
 @needs_dll
