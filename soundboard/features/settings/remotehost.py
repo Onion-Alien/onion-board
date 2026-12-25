@@ -78,7 +78,8 @@ class RemoteHost:
         if unknown:
             raise ValueError(f"no such actions: {', '.join(sorted(unknown))}")
         srv = remote.RemoteControl(self.dispatch, self.win, actions=actions, page=page,
-                                   lan=True, away=away, name=name)
+                                   lan=True, away=away, name=name,
+                                   prepare=lambda a, p, go: remote.prepare(self.win, a, p, go))
         srv.closed.connect(lambda why: self.warn(f"{name} is off: {why}."))
         return srv
 

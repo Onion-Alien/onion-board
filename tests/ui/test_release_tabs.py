@@ -17,6 +17,13 @@ from soundboard.ui.rail.tabinfo import TAB_INDEX
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 
+@pytest.fixture(autouse=True)
+def _in_ram(monkeypatch):
+    """However short of memory the PC running the tests is (uigc.on_disk)."""
+    from soundboard.core.diagnostics import hangwatch
+    monkeypatch.setattr(hangwatch, "resident_share", lambda: 0.95)
+
+
 def _wait(cond, secs=3.0):
     end = time.monotonic() + secs
     while not cond() and time.monotonic() < end:
@@ -261,6 +268,53 @@ def test_idle_retry_after_busy_tab_without_navigation(window):  # noqa: F811
     assert w.resourcectl._retry_tabs.isActive() and w.tabctl.loaded("store")
     w.store._busy.clear()
     _wait(lambda: not w.tabctl.loaded("store"))
+
+
+def test_an_app_moved_out_to_disk_is_left_alone_until_its_back(window, monkeypatch):  # noqa: F811
+    """Its memory isn't in RAM any more: letting a tab go frees none, and read thousands of
+    pages back from disk with the window standing still."""
+    from soundboard.core.diagnostics import hangwatch
+    share = [0.3]
+    monkeypatch.setattr(hangwatch, "resident_share", lambda: share[0])
+    w = window
+    _built(w, "store")
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.tabctl._left_at["store"] = time.monotonic() - tabcontrol.DROP_AFTER_S - 1
+    ctl = w.resourcectl
+    ctl._idle.stop()
+    ctl.idle_release()
+    assert w.tabctl.loaded("store") and ctl._idle.isActive()   # asked again later
+    ctl._release_tabs()
+    assert w.tabctl.loaded("store")
+    share[0] = 0.95
+    ctl.idle_release()
+    assert not w.tabctl.loaded("store")
+
+
+def test_an_idle_release_never_sweeps_the_whole_app_there_and_then(window, monkeypatch):  # noqa: F811
+    """The window hidden for ten minutes, its memory maybe out on disk: a tab let go of
+    then leaves the full collection to the collector, which waits till it's safe."""
+    from soundboard.core.runtime import uigc
+    from soundboard.ui.window.resources import resourcemonitor
+    w = window
+    _built(w, "store")
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.tabctl._left_at["store"] = time.monotonic() - tabcontrol.DROP_AFTER_S - 1
+    swept, asked = [], []
+    monkeypatch.setattr(uigc, "collect_all", lambda: swept.append(1))
+    monkeypatch.setattr(resourcemonitor.uigc, "sweep_soon", lambda: asked.append(1),
+                        raising=False)
+    timer = getattr(w.resourcectl, "_collect", None)
+    if timer is not None:   # (a timer of its own swept 0.1 s later, wired to the real one)
+        timer.timeout.connect(lambda: swept.append(1))
+    w.resourcectl.idle_release()
+    assert not w.tabctl.loaded("store")
+    end = time.monotonic() + 0.4
+    while time.monotonic() < end:
+        QApplication.processEvents()
+        time.sleep(0.01)
+    assert not swept and asked
+
 
 def test_unloaded_radio_is_collectible_with_retained_child(window):  # noqa: F811
     """PySide can keep the search clear button wrapper after Qt deletes it."""

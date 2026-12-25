@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 from soundboard.control.api.remoteparams import BAD_ON, number, on_value, set_volume
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from soundboard.ui.window.mainwindow import MainWindow
 
 
@@ -358,6 +360,24 @@ def dispatch_apps(mw: MainWindow, action: str, params: dict) -> tuple[int, objec
 
 
 SETUP_TABS = ("sounds", "radio", "apps")
+
+
+def prepare(mw: MainWindow, action: str, params: dict, go: Callable[[], None]) -> bool:
+    """The tab a request needs isn't made yet: it's made a piece at a time, as when it's
+    opened, and `go` (the request itself) is called once it's in. Made in one go, the
+    window stood still for it: 3 s for Voice, and many times that on a slow PC. False:
+    nothing to wait for."""
+    if action in APP_ACTIONS:
+        key = "apps"
+    elif action in RADIO_ACTIONS:
+        key = "radio"
+    elif action in VOICE_ACTIONS:
+        key = "voice"
+    elif action == "setup":
+        key = (params.get("tab") or "").strip().lower()
+    else:
+        return False
+    return mw.tabctl.when_made(key, go)
 
 
 def setups_state(mw: MainWindow) -> dict:

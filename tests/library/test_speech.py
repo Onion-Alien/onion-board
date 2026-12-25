@@ -495,6 +495,52 @@ def test_shutting_the_controller_down_ends_its_speaker_thread():
     assert len(eng.played) == 1
 
 
+class SlowToEnd(FakeTTS):
+    """Its helper process takes its time to end, as Windows' speech did (2 s)."""
+
+    def __init__(self):
+        super().__init__()
+        self.may_end, self.closed_on = threading.Event(), None
+
+    def close(self):
+        self.may_end.wait(30)
+        self.closed_on = threading.current_thread()
+
+
+def test_a_tab_let_go_does_not_wait_for_the_speech_helpers_to_end():
+    c, eng = controller()
+    slow = c.tts = c.speaker.tts = SlowToEnd()
+    c.shutdown(wait=False)          # (waiting here, this would sit out the 30 s)
+    assert slow.closed_on is None   # still ending, and the window has gone on
+    c.say("late")
+    slow.may_end.set()
+    assert wait_for(lambda: slow.closed_on is not None)
+    assert slow.closed_on is not threading.main_thread()
+    assert not eng.played and not c.speaker._thread.is_alive()
+
+
+@pytest.mark.parametrize("quitting", [False, True])
+def test_the_voice_tab_waits_for_speech_to_end_only_when_the_app_quits(qapp, monkeypatch,
+                                                                       quitting):
+    import contextlib
+    from soundboard.core.runtime import quitclock
+    from soundboard.features.voice.voicepanel import VoicePanel
+    from soundboard.speech.voices import tts
+    from tests.voice.test_voicepanel import FakeEngine as PanelEngine
+    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
+    panel = VoicePanel(PanelEngine(), {}, {})
+    asked, real = [], panel.controller.shutdown
+
+    def shutdown(wait=True):
+        asked.append(wait)
+        real()
+    monkeypatch.setattr(panel.controller, "shutdown", shutdown)
+    with quitclock.running() if quitting else contextlib.nullcontext():
+        panel.shutdown()
+    panel.deleteLater()
+    assert asked == [quitting]
+
+
 def test_typed_text_is_spoken_in_order_as_a_sound():
     c, eng = controller()
     c.speaker.voice = "Robo"

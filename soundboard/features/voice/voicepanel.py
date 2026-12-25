@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFrame, QHBoxLa
 
 from soundboard.addons import modules as mods
 from soundboard.core.reports import usage
+from soundboard.core.runtime import quitclock
 from soundboard.voices import voicesetups
 from engine.dsp import voicefx
 from soundboard.online.network import net
@@ -598,7 +599,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
             self.recordings.shutdown()
         self.speech.installs._dl_cancel = True
         self.ai.shutdown()
-        self.controller.shutdown()
+        self.controller.shutdown(wait=quitclock.quitting())
         self.backdrop.close()
         if self._own_chain:
             self.engine.voice_chain = None

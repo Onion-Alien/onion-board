@@ -39,6 +39,10 @@ log = logging.getLogger(__name__)
 RANDOM = "__random__:"   # hotkey action prefix: a random sound from the category after it
 PICK_VOICE = "__pickvoice__:"   # ...: the voice (Voice tab) named after it
 PICK_AI = "__pickai__:"         # ...: the AI voice with the id after it
+# the keys that work through the Voice tab (not __voicehold__: let go before the tab is in,
+# its press would come after its release and leave the voice on)
+VOICE_KEYS = ("__voice__", "__voices__", "__voicerandom__", "__sayclip__", "__saybox__",
+              PICK_VOICE, PICK_AI)
 # an AI voice's key sits with the voices' keys under this and its id (older versions
 # skip it: no voice has that name)
 AI_KEY = "ai:"
@@ -456,6 +460,9 @@ class HotkeyControl(Controller):
             return
         if mw.overlay.handle(action):
             return
+        if action.startswith(VOICE_KEYS) and mw.tabctl.when_made(
+                "voice", lambda: self.on_hotkey(action)):
+            return   # the Voice tab isn't made yet: a piece at a time, then the key does it
         if action == "__stop__":
             mw.playctl.stop_all()
         elif action == "__stopsounds__":

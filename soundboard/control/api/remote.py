@@ -133,6 +133,7 @@ import sys
 import threading
 import time
 import weakref
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import TYPE_CHECKING
@@ -559,16 +560,21 @@ class RemoteControl(QObject):
     server: local-network peers only, wrong keys lock an address out, and never on a
     network Windows calls Public (checked when it starts and every NETWORK_CHECK_S
     after: `closed` says why when that stops it). `phone=False`: not a phone page's server
-    but the control API's own, for other devices (keys in the URL and POST bodies count)."""
+    but the control API's own, for other devices (keys in the URL and POST bodies count).
+    `prepare(action, params, go)`: True when the request has to wait for something to be made
+    (remotetabs.prepare), which then calls `go`; the window runs on meanwhile."""
     request = Signal(object)
     closed = Signal(str)   # lan: stopped by itself, and why
     _net_answer = Signal(object, str)   # (the server asked about, why phones go: "" none)
 
     def __init__(self, dispatch, parent=None, *, actions=ACTIONS, page=None,  # noqa: F811
                  lan: bool = False, away: bool = False, phone: bool = True,
-                 name: str = "control API"):
+                 name: str = "control API",
+                 prepare: Callable[[str, dict, Callable[[], None]],  # noqa: F811
+                                   bool] | None = None):
         super().__init__(parent)
         self.dispatch = dispatch
+        self.prepare = prepare
         self.actions = tuple(actions)
         self.page = page
         self.lan = lan or away
@@ -697,6 +703,11 @@ class RemoteControl(QObject):
             if job.cancelled:
                 return
             job.started = True
+        if self.prepare is None or not self.prepare(job.action, job.params,
+                                                    lambda: self._carry_out(job)):
+            self._carry_out(job)
+
+    def _carry_out(self, job: Job):
         try:
             job.status, job.body = self.dispatch(job.action, job.params)
             if job.status == 200:   # the name only (usage.py)
@@ -1004,5 +1015,6 @@ from soundboard.control.api.remotetabs import (AI_OFF, APP_ACTIONS, APPS_OFF, LI
                                                dispatch_apps,
                                                dispatch_live, dispatch_mode, dispatch_radio,
                                                dispatch_setups, dispatch_voice, live_state,
-                                               mode_state, radio_state, set_mic_gate, setups_state,
+                                               mode_state, prepare, radio_state, set_mic_gate,
+                                               setups_state,
                                                station_dict, voice_names, voice_state)

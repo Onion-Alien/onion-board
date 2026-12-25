@@ -20,6 +20,7 @@ import logging
 import math
 import os
 import shutil
+import threading
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -287,8 +288,18 @@ class SpeechController:
         self.chain.tap = None
         self.chain.replace = False
 
-    def shutdown(self):
+    def shutdown(self, wait: bool = True):
+        """Stop speaking for good and end the helper processes. `wait=False` (only the tab
+        goes, the app runs on): each helper gets seconds to end by itself, and that's waited
+        for on a thread. The window stood still for it."""
         self.stop_live()
+        if wait:
+            self._end_helpers()
+            return
+        self.speaker.close(0.0)   # nothing more is said from here on
+        threading.Thread(target=self._end_helpers, daemon=True, name="speech-close").start()
+
+    def _end_helpers(self):
         self.speaker.close()
         self._lines.close(quitclock.left(5.0))
         if self._own_tts:

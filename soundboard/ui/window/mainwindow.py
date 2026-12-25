@@ -485,11 +485,15 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.hkctl.register_hotkeys()
         QTimer.singleShot(1500, self.hkctl.ptt_removed_note)   # on the window, once it's up
         # Stream Deck / scripts (Settings → Remote), only if turned on
-        self.remote = remote.RemoteControl(lambda a, p: remote.dispatch(self, a, p), self)
+        def prepare(a, p, go):
+            return remote.prepare(self, a, p, go)
+        self.remote = remote.RemoteControl(lambda a, p: remote.dispatch(self, a, p), self,
+                                           prepare=prepare)
         # ...and from the user's other devices, over their own Tailscale (its own switch)
         self.remote_away = remote.RemoteControl(lambda a, p: remote.dispatch(self, a, p), self,
                                                 away=True, phone=False,
-                                                name="control API over Tailscale")
+                                                name="control API over Tailscale",
+                                                prepare=prepare)
         self.remctl.apply_remote()
         self.remctl.remote_addons = self.remctl._load_remote_addons()
         # Settings → Remote's Connect Twitch: listens only once the streamer has connected
