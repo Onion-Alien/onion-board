@@ -390,6 +390,31 @@ def mascot_pixmap(kind: str, height: int, dpr: float) -> QPixmap:
     return pm
 
 
+class _TitleLabel(QLabel):
+    """A card's title, with the room its letters need above them. Bahnschrift draws the
+    accents of capitals higher than the height it gives (the dots of Ä 3 px, the marks of
+    a Vietnamese Ế 6), and the label's top edge cut them off ("Anderungen"). A title
+    without any has no room added."""
+
+    def __init__(self, text: str):
+        super().__init__(text)
+        self._make_room()
+
+    def setText(self, text: str) -> None:   # noqa: N802 - Qt API
+        super().setText(text)
+        self._make_room()
+
+    def changeEvent(self, ev):   # noqa: N802 - Qt API
+        super().changeEvent(ev)
+        if ev.type() == QEvent.Type.FontChange:   # (the style sheet's, or a theme's own)
+            self._make_room()
+
+    def _make_room(self) -> None:
+        fm = self.fontMetrics()
+        over = -fm.tightBoundingRect(self.text()).top() - fm.ascent()
+        self.setContentsMargins(0, over if over > 0 else 0, 0, 0)
+
+
 class _MascotLabel(QLabel):
     """A still mascot rendered for the screen and theme it is being shown on."""
 
@@ -527,7 +552,7 @@ class ModalFrame(QFrame):
         words.setContentsMargins(0, 0, 0, 0)
         words.setSpacing(2)
         words.addStretch(1)
-        self.heading = QLabel(title)
+        self.heading = _TitleLabel(title)
         self.heading.setObjectName("helptitle")
         self.heading.setTextFormat(Qt.TextFormat.PlainText)
         self.heading.setWordWrap(True)
