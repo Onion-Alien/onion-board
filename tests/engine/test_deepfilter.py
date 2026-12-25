@@ -1,5 +1,6 @@
 """Clean mic's Strong: DeepFilterNet, downloaded on first use (voicefx.deepfilter, the
 Cleaner handing the mic to it, the card offering the download)."""
+import ctypes
 import os
 import shutil
 import subprocess
@@ -163,6 +164,51 @@ def test_it_stops_long_before_the_plugin_would_end_the_app(monkeypatch):
     assert p.run(np.zeros(F, np.float32)) is None and "too slow" in p.broken
     assert p.run(np.zeros(F, np.float32)) is None     # for good
     assert deepfilter.GIVE_UP < 100   # the plugin ends the process at a second of delay
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own Sleep is the plugin")
+def test_a_busy_app_is_not_a_slow_plugin(monkeypatch):
+    """The bug: a run was timed by Python, so the wait to get Python's lock back afterwards
+    counted as the plugin's own time. A window busy for a second read as "too slow on this
+    PC" and Strong stayed off, though the plugin had never been late."""
+    from engine.playback import nativeengine
+    engine = nativeengine.get()
+    assert engine is not None
+    k32, winmm = ctypes.WinDLL("kernel32"), ctypes.WinDLL("winmm")
+    p = object.__new__(deepfilter._Plugin)
+    p.broken, p._late, p._calm, p._engine = "", 0, 0, engine
+    p._in, p._out = np.zeros(F, np.float32), np.zeros(F, np.float32)
+    # a plugin that takes 1 ms in native code, with Python's lock let go: Sleep(1)
+    run = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_ulong)
+    p._d = types.SimpleNamespace(run=run(ctypes.cast(k32.Sleep, ctypes.c_void_p).value))
+    p._h = 1
+    done = threading.Event()
+
+    def busy():
+        while not done.is_set():
+            sum(range(200))
+    was = sys.getswitchinterval()
+    t = threading.Thread(target=busy, daemon=True)
+    winmm.timeBeginPeriod(1)
+    try:
+        sys.setswitchinterval(0.1)   # the busy thread keeps the lock this long each time
+        t.start()
+        t0 = time.perf_counter()
+        for _ in range(8):
+            assert p.run(np.zeros(F, np.float32)) is not None
+        waited = time.perf_counter() - t0
+    finally:
+        sys.setswitchinterval(was)
+        done.set()
+        winmm.timeEndPeriod(1)
+        t.join(10)
+    assert waited > 8 * F / deepfilter.RATE * 2   # by Python's clock every one was late
+    assert p._late <= 2                           # (the PC itself may hiccup)
+    # what the plugin really takes still counts
+    monkeypatch.setattr(deepfilter, "GIVE_UP", p._late + 3)
+    p._h = 15
+    assert [p.run(np.zeros(F, np.float32)) is None for _ in range(3)] == [False, False, True]
+    assert "too slow" in p.broken
 
 
 # ---------------------------------------------------------------- one DLL per plugin

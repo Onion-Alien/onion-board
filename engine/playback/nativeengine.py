@@ -33,7 +33,7 @@ from engine.playback import openwhy
 
 log = logging.getLogger(__name__)
 
-ABI = 26
+ABI = 27
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -248,6 +248,7 @@ def _declare(lib):
         ("ob_mp_rnnoise", [vp, vp, vp], i),
         ("ob_mp_deepfilter", [vp], i),
         ("ob_df_starting", [i], None),
+        ("ob_df_run", [vp, vp, u], c_double),
         ("ob_mp_clean_strong_err", [], i),
         ("ob_mp_clean", [i, i, f, c_double, i], None),
         ("ob_mp_clean_meter", [vp], None),
@@ -1009,6 +1010,11 @@ class NativeEngine:
             yield
         finally:
             self.lib.ob_df_starting(0)
+
+    def deepfilter_run(self, run, inst: int, n: int) -> float:
+        """One run of a plugin of Python's own (its `run`, its instance, the samples): the
+        seconds it took, without the wait for Python's lock afterwards."""
+        return self.lib.ob_df_run(ctypes.cast(run, ctypes.c_void_p), inst, n)
 
     def mic_clean_strong_err(self) -> int:
         """Strong status in the pump: 0 OK, 1 no DLL, 2 didn't start, 3 too slow, 4 stalled

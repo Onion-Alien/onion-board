@@ -33,12 +33,16 @@ import uuid
 from collections import deque
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from soundboard.core.upkeep import updates
 from soundboard.i18n import _
 from soundboard.sounds import library
+
+if TYPE_CHECKING:
+    from engine.playback.nativeengine import NativeEngine
 
 log = logging.getLogger(__name__)
 
@@ -344,8 +348,12 @@ class _Plugin:
     """One DeepFilterNet (mono) at 48 kHz. `run` is called by one thread at a time
     (`lock`). `broken` says why it can't be used any more, for good."""
 
+    _engine: NativeEngine | None = None   # times its runs (_run)
+
     def __init__(self, use: str):
+        from engine.playback import nativeengine
         lib = _load_own(use)
+        self._engine = nativeengine.get()
         with _one_start():
             self._start(lib)
         self.lock = threading.Lock()
@@ -372,6 +380,16 @@ class _Plugin:
         """Samples its output trails its input by, now."""
         return DELAY + self._late * FRAME
 
+    def _run(self) -> float:
+        """The plugin over one frame: the seconds it took. Not by Python's clock, which
+        also counts the wait for Python's lock afterwards: 40 of those, in a second of a
+        busy window, looked like a PC too slow for it."""
+        if self._engine is not None:
+            return self._engine.deepfilter_run(self._d.run, self._h, FRAME)
+        t = time.perf_counter()
+        self._d.run(self._h, FRAME)
+        return time.perf_counter() - t
+
     def run(self, frame: np.ndarray) -> np.ndarray | None:
         """One frame cleaned (a frame behind: the first answers are silence), or None
         once it's too slow to go on (`broken`)."""
@@ -380,9 +398,7 @@ class _Plugin:
         if not np.all(np.isfinite(frame)):
             frame = np.nan_to_num(frame, nan=0.0, posinf=0.0, neginf=0.0)
         self._in[:] = frame
-        t = time.perf_counter()
-        self._d.run(self._h, FRAME)
-        took = (time.perf_counter() - t) * RATE / FRAME   # of the frame's own length
+        took = self._run() * RATE / FRAME   # of the frame's own length
         # the plugin's own bookkeeping, mirrored: a run as long as its frame adds a
         # frame of delay, 1000 quick ones in a row take one back, and at a second of
         # delay it ends the process. We stop well before. (It can also drop below its

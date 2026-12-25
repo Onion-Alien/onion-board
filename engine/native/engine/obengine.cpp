@@ -102,7 +102,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 26;
+constexpr int ABI = 27;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -5854,6 +5854,15 @@ OB_API void ob_df_starting(int on) {
         mp::df_start_lock();
     else
         mp::df_start_unlock();
+}
+
+// One run of a plugin Python holds, and how long it took (seconds). Timed in here: Python's
+// own clock also counts the wait for its lock after the call, so a busy app read as a plugin
+// too slow for this PC.
+OB_API double ob_df_run(void *run, void *inst, unsigned int n) {
+    double t0 = mp::now_s();
+    ((void (*)(void *, unsigned long))run)(inst, (unsigned long)n);
+    return mp::now_s() - t0;
 }
 
 // Strong (DeepFilterNet) status in the pump: 0 OK, 1 no DLL / bad plugin, 2 didn't start,
