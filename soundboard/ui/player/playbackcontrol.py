@@ -926,9 +926,12 @@ class PlaybackControl(Controller):
         mw._radio_paused = None
         self._drop_coming()
         mw.engine.stop_all()
-        mw.radio.stop()
-        mw.apps.stop_all()
-        mw.voice.stop_all()   # the voice changer and the other voices go off too
+        # in_turn: a key's or a phone's voice, station or program still waiting for its tab
+        # to be made was asked for before this, so it's off again too
+        mw.tabctl.in_turn("radio", lambda: mw.radio.stop())
+        mw.tabctl.in_turn("apps", lambda: mw.apps.stop_all())
+        # (the voice changer and the other voices go off too)
+        mw.tabctl.in_turn("voice", lambda: mw.voice.stop_all())
 
     def stop_sounds(self):
         """Stop all sounds: what's playing, queued or about to start. The radio, the

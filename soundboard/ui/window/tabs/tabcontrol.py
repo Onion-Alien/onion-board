@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import linecache
 import logging
+import sys
 import time
 from collections.abc import Callable, Generator
 from typing import TYPE_CHECKING, Any, cast
@@ -439,7 +440,6 @@ class TabControl(Controller):
         # the source of the modules this tab imported (resourcemonitor.release_ram says
         # why it's kept): let go now, before what's made next lands around it and pins it
         linecache.clearcache()
-        self._tell_wanted(key)
         took = (time.perf_counter() - t0) * 1000
         began = self._make_start.pop(key, None)
         if began is None:
@@ -448,6 +448,7 @@ class TabControl(Controller):
             log.info("%s tab made on first open in %.0f ms, a piece at a time "
                      "(the longest %.0f ms, putting it in %.0f ms)", key,
                      (time.perf_counter() - began[0]) * 1000, began[1] * 1000, took)
+        self._tell_wanted(key)
         return new
 
     def note_tab(self, i: int):
@@ -539,9 +540,23 @@ class TabControl(Controller):
             QTimer.singleShot(0, self.mw, lambda: self._first_step(key))
         return True
 
+    def in_turn(self, key: str, do: Callable[[], None]):
+        """`do` something with the `key` tab: now, or after all that still waits for it to
+        be made (when_made). Stop all before it was in stopped nothing, and what had been
+        asked for just before then started."""
+        if key in self._wanted:
+            self._wanted[key].append(do)
+        else:
+            do()
+
     def _tell_wanted(self, key: str):
+        """What waited for the tab, in the order it was asked for. Now, not in a moment:
+        whoever made load_tab hurry (a voice picked in the tray) comes after them."""
         for then in self._wanted.pop(key, []):
-            QTimer.singleShot(0, self.mw, then)
+            try:
+                then()
+            except Exception as e:  # noqa: BLE001 - (reported as any other) the rest go on
+                sys.excepthook(type(e), e, e.__traceback__)
 
     def _open_lazy(self, i: int):
         """A tab opened: one not made yet (LAZY) shows its circle for a moment, then is
