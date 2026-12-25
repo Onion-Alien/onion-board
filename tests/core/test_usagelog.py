@@ -91,6 +91,18 @@ def test_a_system_error_says_its_number(counting):
     assert "secret" not in str(noted(LOG_WARNING)).lower()
 
 
+def test_a_refused_windows_call_says_its_number(counting):
+    """The taskbar refusing the buttons was only `ComError`, for any reason there is."""
+    from engine.capture.appcom import ComError
+    try:
+        raise ComError(-2147023496, "ThumbBarAddButtons")
+    except ComError:
+        logging.getLogger("soundboard.win.thumbbar").warning("not added", exc_info=True)
+    usagelog.flush(cfg(), closing=True)
+    (e,) = noted(LOG_WARNING)
+    assert e["attrs"]["win_error"] == 0x80070578 and "Thumb" not in str(e)
+
+
 def test_a_message_with_a_path_and_a_name_never_reaches_the_wire(counting, monkeypatch):
     """The real way out: a real log call, with the exception's message too, through at_quit
     to the bytes of the request."""

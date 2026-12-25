@@ -237,21 +237,96 @@ def test_explorer_stalled_never_holds_the_window(qapp, monkeypatch):
         tb._worker.stop()
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="HICONs are Windows only")
-def test_buttons_windows_refuses_are_tried_again(qapp, monkeypatch):
+class _Explorer:
+    """ITaskbarList3 with Explorer away (`gone`): it refuses, as Windows really does."""
+    gone = False
+    calls: list = []
+
+    def __init__(self, ptr):
+        pass
+
+    def call(self, slot, argtypes, hwnd, count, arr, what=""):
+        from engine.capture import appaudio
+        _Explorer.calls.append((slot, arr[count - 1].szTip, not _Explorer.gone))
+        if _Explorer.gone:
+            raise appaudio.ComError(0x80070578, what)
+        return 0
+
+    def release(self):
+        pass
+
+
+@pytest.fixture
+def explorer(monkeypatch):
     from engine.capture import appaudio
-
-    class Refused(_StuckCom):
-        def call(self, *a, **k):
-            raise appaudio.ComError(-1, "ThumbBarAddButtons")
-
-    monkeypatch.setattr(appaudio, "Com", Refused)
+    monkeypatch.setattr(appaudio, "Com", _Explorer)
     monkeypatch.setattr(thumbbar, "_taskbar_list", lambda: 1)
+    monkeypatch.setattr(thumbbar, "RETRY_MS", (30,) * 5, raising=False)
+    _Explorer.gone, _Explorer.calls = True, []
     tb = thumbbar.ThumbBar(_Win(), {})
-    try:
-        tb._added = tb._add_next = True
-        tb.refresh()
-        assert process_events(qapp, lambda: not tb._added, timeout=5)
-        assert tb._shown is None and tb._icons == []
-    finally:
-        tb._worker.stop()
+    yield tb
+    tb._worker.stop()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="HICONs are Windows only")
+def test_buttons_windows_refuses_are_tried_again(qapp, explorer):
+    """Refused once (Explorer restarting), they stayed away until the app was started
+    again, unless Explorer told the window about its taskbar button once more."""
+    explorer._setup(0)
+    assert process_events(qapp, lambda: _Explorer.calls, timeout=5)
+    _Explorer.gone = False
+    assert process_events(qapp, lambda: any(ok for *_a, ok in _Explorer.calls), timeout=5)
+    slot, _tip, _ok = _Explorer.calls[-1]
+    assert slot == thumbbar.SLOT_ADD   # never on it: an Update would do nothing
+    explorer.set_live(False)
+    assert process_events(qapp, lambda: _Explorer.calls[-1][0] == thumbbar.SLOT_UPDATE, timeout=5)
+    assert _Explorer.calls[-1][1] == thumbbar.live_tip(False)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="HICONs are Windows only")
+def test_a_refused_change_comes_without_another_change(qapp, explorer):
+    _Explorer.gone = False
+    explorer._setup(0)
+    assert process_events(qapp, lambda: explorer._icons, timeout=5)
+    _Explorer.gone = True
+    explorer.set_live(False)   # muted while Explorer is away: the button said Live
+    assert process_events(qapp, lambda: not _Explorer.calls[-1][2], timeout=5)
+    _Explorer.gone = False
+    assert process_events(qapp, lambda: _Explorer.calls[-1][2], timeout=5)
+    assert _Explorer.calls[-1][1] == thumbbar.live_tip(False)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="HICONs are Windows only")
+def test_an_old_refusal_never_switches_off_the_new_buttons(qapp, explorer, monkeypatch):
+    """Explorer restarted while its answer was awaited: the refusal came after the new
+    taskbar button, and the buttons on it never changed again."""
+    go, answer = threading.Event(), _Explorer.call
+
+    def late(self, slot, *a, **k):
+        if not go.is_set():
+            go.wait(10)
+            _Explorer.calls.append((slot, "", False))
+            raise OSError("the old Explorer")
+        return answer(self, slot, *a, **k)
+    monkeypatch.setattr(_Explorer, "call", late)
+    monkeypatch.setattr(thumbbar, "RETRY_MS", (60_000,), raising=False)   # not what helps here
+    _Explorer.gone = False
+    explorer._setup(0)
+    assert process_events(qapp, lambda: explorer._next is None, timeout=5)
+    explorer._setup(0)   # Explorer is back
+    go.set()
+    assert process_events(qapp, lambda: explorer._icons, timeout=5)
+    explorer.set_live(False)
+    assert process_events(qapp, lambda: _Explorer.calls[-1][0] == thumbbar.SLOT_UPDATE, timeout=5)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="HICONs are Windows only")
+def test_buttons_always_refused_end_with_one_warning(qapp, explorer, caplog):
+    with caplog.at_level("INFO"):
+        explorer._setup(0)
+        assert process_events(qapp, lambda: len(_Explorer.calls) == 6, timeout=5)
+        process_events(qapp, lambda: False, timeout=0.3)
+    assert len(_Explorer.calls) == 6   # the first and one for each wait
+    said = [r.levelname for r in caplog.records if r.name == thumbbar.log.name]
+    assert said == ["INFO"] * 5 + ["WARNING"]
+    assert explorer._icons == []

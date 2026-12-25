@@ -127,8 +127,9 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
         return attrs, None
     attrs["type"] = _word(exc[0].__name__)
     if isinstance(exc[1], OSError):   # which one it was: a full disk, access denied...
-        for key, num in (("errno", exc[1].errno),
-                         ("win_error", getattr(exc[1], "winerror", None))):
+        for key, num in (("errno", exc[1].errno),   # (`hr`: appcom.ComError's)
+                         ("win_error", getattr(exc[1], "winerror", None)
+                          or getattr(exc[1], "hr", None))):
             if type(num) is int and num:
                 attrs[key] = num & 0xFFFFFFFF
     attrs.update(place(_tb_frames(exc[2])))
