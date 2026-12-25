@@ -1631,6 +1631,23 @@ def test_a_freeze_on_a_pc_short_of_memory_says_so(tmp_path):
     assert name(usage._report_event(f)).endswith("/lasted-10-30s/idle")
 
 
+def test_a_freeze_says_how_much_memory_the_app_itself_used(tmp_path):
+    """So a slow leak can be told from a PC other programs filled: plain numbers, whatever
+    the PC's own memory was at. A report from before these lines has none of them."""
+    f = tmp_path / "crash-x.txt"
+    _freeze(f, "12 s", 0, "", inner="\nPC memory in use: 91%\nPage faults: 5400/s\n"
+            "App memory: 412 MB, 95 MB of it in RAM\nApp memory once started: 161 MB\n"
+            "App handles: 1234, threads: 21\n")
+    a = usage._report_event(f)["attrs"]
+    assert {k: a[k] for k in ("app_mb", "app_ram_mb", "app_start_mb", "handles", "threads")} == {
+        "app_mb": 412, "app_ram_mb": 95, "app_start_mb": 161, "handles": 1234, "threads": 21}
+    _freeze(f, "12 s", 0, "", inner="\nPC memory in use: 55%\nApp memory: 180 MB\n")
+    a = usage._report_event(f)["attrs"]
+    assert a["app_mb"] == 180 and "app_ram_mb" not in a and "app_start_mb" not in a
+    _freeze(f, "12 s", 0, "", inner="\nPC memory in use: 91%\n")
+    assert not {"app_mb", "app_ram_mb", "handles"} & set(usage._report_event(f)["attrs"])
+
+
 def test_a_rare_loading_screen_is_counted_by_its_tier(monkeypatch):
     """Golden, Ice, Galaxy and Rainbow Bun: each has its name in FEATURES (one per key of
     splashacts.RARES), and a launch that showed one notes it; a plain one notes none."""
