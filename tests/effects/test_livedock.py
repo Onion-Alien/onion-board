@@ -506,3 +506,21 @@ def test_play_pause_never_moves_the_bar(window, monkeypatch):  # noqa: F811
         assert w.btn_pp.mapTo(w, QPoint(0, 0)) == at   # (before any event round)
         pump()
         assert w.btn_pp.mapTo(w, QPoint(0, 0)) == at
+
+
+def test_a_preset_never_changes_the_panels_height(window):  # noqa: F811
+    """The first Nightcore made the panel a few px shorter for good: the line under
+    Pitch, never written in yet, kept more room than its words take."""
+    dock = shown(window)
+    dock.set_open(True)
+    pump(20)
+    tall = dock.panel.geometry()
+    note = window.speed_btn.pitch_note
+    assert note.isHidden()
+    kept = note.sizeHint().height()
+    for name, b in window.speed_btn.panel.presets.items():
+        for _on in (True, False):
+            b.click()
+            pump(20)
+            assert dock.panel.geometry() == tall, name
+            assert note.sizeHint().height() == kept, name
