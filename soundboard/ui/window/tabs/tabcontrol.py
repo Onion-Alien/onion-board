@@ -555,8 +555,8 @@ class TabControl(Controller):
         for then in self._wanted.pop(key, []):
             try:
                 then()
-            except Exception:  # noqa: BLE001 - (reported as any other) the rest still go on
-                sys.excepthook(*sys.exc_info())
+            except Exception as e:  # noqa: BLE001 - (reported as any other) the rest go on
+                sys.excepthook(type(e), e, e.__traceback__)
 
     def _open_lazy(self, i: int):
         """A tab opened: one not made yet (LAZY) shows its circle for a moment, then is
