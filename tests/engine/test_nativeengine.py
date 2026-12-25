@@ -9,6 +9,7 @@ output's whole chain is held to what it must give. The engine's routing (which o
 lane plays, and handing one back to Python) is checked everywhere with a stand-in."""
 from __future__ import annotations
 
+import ctypes
 import logging
 import sys
 import threading
@@ -1760,6 +1761,29 @@ def test_only_your_headphones_play_on_the_default_device_in_place_of_theirs(nat,
     finally:
         nat.hold.ob_eng_open_fail(0)
         nat.close(lane)
+
+
+@needs_dll
+@pytest.mark.skipif(sys.platform != "win32", reason="counts Windows handles")
+def test_a_device_that_wont_open_leaves_no_handles_behind(nat):
+    """The watchdog tries a device another app holds again and again: every try that failed
+    left a handle open (miniaudio's stop event) for as long as the app ran."""
+    def handles():
+        n = ctypes.c_ulong()
+        k32 = ctypes.windll.kernel32
+        k32.GetProcessHandleCount(ctypes.c_void_p(-1), ctypes.byref(n))
+        return n.value
+
+    nat.hold.ob_eng_open_fail(0xFFFF)
+    try:
+        for _ in range(3):
+            assert not nat.open(HEAR, "some speakers", null=True)
+        before = handles()
+        for _ in range(20):
+            assert not nat.open(HEAR, "some speakers", null=True)
+        assert handles() - before < 20      # (one per try would be 80 or more)
+    finally:
+        nat.hold.ob_eng_open_fail(0)
 
 
 @needs_dll

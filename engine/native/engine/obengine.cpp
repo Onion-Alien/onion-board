@@ -4662,6 +4662,7 @@ const OpenWay OPEN_WAYS[] = {
 constexpr int SETTLE_MS = 300;   // how long another backend's stream must keep running to count
 constexpr int OPEN_N = (int)(sizeof(OPEN_WAYS) / sizeof(OPEN_WAYS[0]));
 std::atomic<u32> g_open_fail{0};   // (tests) the ways that fail on purpose, one bit each
+constexpr int NULL_REFUSES = 2;   // (open_way's null_backend) the null device, refused by miniaudio
 constexpr u32 FAIL_ONCE = 1u << 31;   // ...and "as asked" only the first time
 
 void nap_ms(int ms) {
@@ -4689,6 +4690,8 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
         return -3;
     com_settle(&L->ctx);
     ma_device_config cfg = ma_device_config_init(ma_device_type_playback);
+    if (null_backend == NULL_REFUSES)
+        cfg.deviceType = ma_device_type_loopback;   // (the null backend has none)
     ma_device_id id;
     if (name && *name && !null_backend && !w.any_device) {
         ma_device_info *outs = nullptr;
@@ -4803,8 +4806,17 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
                 return 0;
             }
         }
-        int got = (fail >> k) & 1
-                      ? -3 : open_way(L, OPEN_WAYS[k], name, null_backend, period_ms);
+#if defined(_WIN32)
+        // another app has it to itself: WinMM can't open it either, and Windows' own waveOutOpen
+        // leaves a handle behind each time it's refused
+        if (OPEN_WAYS[k].backend == 1 + ma_backend_winmm && name && *name &&
+            err == (int)MA_BUSY)
+            continue;
+#endif
+        bool refuse = (fail >> k) & 1;
+        int got = refuse && !null_backend
+                      ? -3 : open_way(L, OPEN_WAYS[k], name, refuse ? NULL_REFUSES : null_backend,
+                                      period_ms);
         if (got == -3 && !err)
             err = L->open_err.load(std::memory_order_relaxed);
         L->open_err.store(err, std::memory_order_relaxed);
