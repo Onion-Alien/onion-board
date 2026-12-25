@@ -56,6 +56,7 @@ from datetime import datetime
 from pathlib import Path
 
 from soundboard import __version__
+from soundboard.core.reports import usagetrace
 from soundboard.core.reports.usagetrace import SOURCE_FILE, SOURCE_PATH
 from soundboard.win import systools
 
@@ -108,6 +109,8 @@ _FAULT_OTHER = re.compile(r"Fatal Python error|Windows fatal exception: (?!code 
 # The crashing thread's stack, newest first: "Stack" with all_threads off, "Current
 # thread" with it on (a dump an older version left behind, and fatal Python errors)
 _CRASHED_STACK = re.compile(r"^(?:Current thread|Stack)[^\n]*\n((?:[ \t]+[^\n]*\n?)*)", re.M)
+# a line of one: `  File "threading.py", line 359 in wait`
+_DUMP_FRAME = re.compile(r'^[ \t]+File "([^"\n]*)", line (\d+) in ([^\n]+?)[ \t]*$', re.M)
 _DLL = re.compile(r"^[A-Za-z0-9_.\-]{1,40}\.(?:dll|exe|pyd)$", re.I)
 _OFFSET = re.compile(r"^0x[0-9a-f]{1,16}$", re.I)
 _STUCK_WHERE = re.compile("^" + SOURCE_PATH + r":\d{1,6}$")
@@ -236,7 +239,7 @@ class ExitWatch:
         else:
             from soundboard.core.diagnostics import applog
             log.warning("a native error was caught and survived:\n%s",
-                        applog.scrub(text[:4000].strip()))
+                        applog.scrub(text[:4000].strip()), extra=caught_attrs(text))
 
     def _write(self):
         with self._writing:
@@ -775,6 +778,23 @@ def native_tag(native: str, events: list[dict]) -> str:
     return "@".join(p for p in (err, where, module) if p)
 
 
+def _fault_stack(native: str) -> tuple[str, str]:
+    """From faulthandler's output: the error it names, in small letters, and the stack of
+    the thread it happened on, newest first ("" for either it doesn't say)."""
+    faults = list(_FAULT.finditer(native))
+    # a harmless code's dump can be cut off by a real crash: the real one is the name
+    i = next((i for i, f in enumerate(faults) if not _names_harmless(f.group(1))), 0)
+    start, end, what = 0, len(native), ""
+    if faults:
+        what = faults[i].group(1).strip().lower()
+        # the stack written for that fault, never the one of a harmless code before
+        # it (another thread, still running): it sits between it and the next fault
+        start = faults[i].end()
+        end = faults[i + 1].start() if i + 1 < len(faults) else end
+    cur = _CRASHED_STACK.search(native, start, end)
+    return what, cur.group(1) if cur else ""
+
+
 def native_summary(native: str) -> tuple[str, str]:
     """From faulthandler's output: the error (`access-violation`) and the deepest of
     our own lines on the crashing thread (`engine/playback/engine.py:1090`). No stack
@@ -784,26 +804,29 @@ def native_summary(native: str) -> tuple[str, str]:
     if not native:
         return "", ""
     err = ""
-    faults = list(_FAULT.finditer(native))
-    # a harmless code's dump can be cut off by a real crash: the real one is the name
-    i = next((i for i, f in enumerate(faults) if not _names_harmless(f.group(1))), 0)
-    start, end = 0, len(native)
-    if faults:
-        what = faults[i].group(1).strip().lower()
+    what, stack = _fault_stack(native)
+    if what:
         code = re.search(r"code (0x[0-9a-f]+)", what)
         err = (code_name(code.group(1)) if code
                else re.sub(r"[^a-z0-9]+", "-", what).strip("-")[:30])
-        # the stack written for that fault, never the one of a harmless code before
-        # it (another thread, still running): it sits between it and the next fault
-        start = faults[i].end()
-        end = faults[i + 1].start() if i + 1 < len(faults) else end
-    cur = _CRASHED_STACK.search(native, start, end)
-    stack = cur.group(1) if cur else ""
     where = ""
     for f, line in _NATIVE_FRAME.findall(stack):
         where = f"{f.replace(chr(92), '/')}:{line}"
         break   # newest first: the first of ours is the deepest
     return err, where
+
+
+def caught_attrs(native: str) -> dict:
+    """For the log line about an error that was caught (_survived): what it was (`native`,
+    `access-violation` or Windows' code) and the stack it came from, ours and the
+    libraries' (`native_trace`, usagetrace's words, outermost first; empty for a thread
+    Python doesn't know). usagelog counts both, never the text."""
+    fault, stack = _fault_stack(native)
+    code = re.search(r"code (0x[0-9a-f]+)", fault, re.I)
+    name = code_name(code.group(1)) if code else re.sub(r"[^a-z]+", "-", fault.lower())
+    return {"native": name.strip("-"),
+            "native_trace": usagetrace.cut([usagetrace.text_frame(*f) for f in
+                                            reversed(_DUMP_FRAME.findall(stack))])}
 
 
 def _safe_stuck_where(state: dict) -> str:

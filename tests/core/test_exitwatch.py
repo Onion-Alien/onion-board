@@ -1,5 +1,6 @@
 """exitwatch.py: why the last run ended without closing itself."""
 import json
+import logging
 import subprocess
 import sys
 import textwrap
@@ -282,6 +283,51 @@ def test_a_native_error_that_was_caught_is_cleared_at_the_next_heartbeat(app_dir
     assert "caught and survived" in caplog.text
     w._survived()   # nothing new: nothing logged twice
     assert caplog.text.count("caught and survived") == 1
+
+
+def test_a_caught_native_error_says_which_and_from_where(app_dir, monkeypatch):
+    """The count only said that one was caught: neither the error nor its line."""
+    from soundboard.core.reports import usagelog
+    counter = usagelog._Counter()
+    logger = logging.getLogger(exitwatch.__name__)
+    monkeypatch.setattr(logger, "handlers", [counter])
+    w = exitwatch.start(app_dir)
+    user = "C:/" + "Users" + "/someone/"
+    home = user + "AppData/Local/Programs/OnionBoard/_internal/"
+    w._native.write(
+        _COM + "Windows fatal exception: access violation\n\n"
+        "Stack (most recent call first):\n"
+        f'  File "{home}comtypes/client/dynamic.py", line 12 in __getattr__\n'
+        '  File "soundboard\\control\\winkeys.py", line 459 in _hook\n'
+        '  File "threading.py", line 994 in run\n'
+        f'  File "{user}secret.py", line 3 in mine\n')
+    w._native.flush()
+    w._survived()
+    w.stopped()
+    (one,) = [p["attrs"] for p in counter.waiting.values()]
+    assert one["native"] == "access-violation"
+    assert one["trace"] == ["<outside>", "threading:994:run",
+                            "soundboard/control/winkeys.py:459:_hook",
+                            "comtypes.client.dynamic:12:__getattr__"]
+    assert "someone" not in str(one)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own errors")
+def test_a_real_caught_error_says_which_and_from_where(tmp_path):
+    """The real thing, in a Python of its own: a bad read that ctypes turns into an OSError."""
+    code = ("import ctypes, logging, sys; from pathlib import Path\n"
+            "from soundboard.core.diagnostics import exitwatch\n"
+            "from soundboard.core.reports import usagelog\n"
+            "c = usagelog._Counter(); logging.getLogger().addHandler(c)\n"
+            "w = exitwatch.start(Path(sys.argv[1]))\n"
+            "try:\n    ctypes.string_at(8)\nexcept OSError:\n    pass\n"
+            "w._survived(); w.stopped()\n"
+            "print([p['attrs'] for p in c.waiting.values()])\n")
+    root = Path(exitwatch.__file__).parents[3]
+    out = subprocess.run([sys.executable, "-c", code, str(tmp_path)], cwd=root, timeout=60,
+                         capture_output=True, text=True, check=True).stdout
+    assert "'native': 'access-violation'" in out
+    assert "'ctypes:" in out and ":string_at'" in out
 
 
 _COM = ("Windows fatal exception: code 0x8001010d\n\n"

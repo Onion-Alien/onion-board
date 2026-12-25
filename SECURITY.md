@@ -617,6 +617,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
   name or folder. The line about a voice's recordings that couldn't be downloaded (Cat, Farm,
   Drum kit…) adds why, as one of the words a failed download has (`offline`, `timeout`, `tls`…).
+  The line about an error in
+  Windows or a library that was caught before it could end the app adds which (`native`:
+  `access-violation`…, or Windows' code) and its stack, as for a crash above.
   Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
