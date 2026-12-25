@@ -153,6 +153,19 @@ def effect_ran_lately(within_ms: int = 1000, path: Path | None = None) -> bool:
     return magic == MAGIC and last != 0 and 0 <= _tick() - last < within_ms
 
 
+def effect_ever_ran(path: Path | None = None) -> bool:
+    """The effect ran a block on some mic since the ring file was made (its last-block tick,
+    as effect_ran_lately reads it, but however long ago)."""
+    try:
+        with open(path or ring_path(), "rb", buffering=0) as f:
+            raw = f.read(80)
+        magic, = struct.unpack_from("<I", raw, 0)
+        last, = struct.unpack_from("<Q", raw, 72)
+    except (OSError, ValueError, struct.error):
+        return False
+    return magic == MAGIC and last != 0
+
+
 def make_ring_ok(path: Path) -> bool:
     """The ring file at `path` is there and this version's layout, at the board's rate
     (the effect plays the board's audio at the rate the file says)."""
