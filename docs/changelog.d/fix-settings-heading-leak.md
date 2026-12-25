@@ -1,0 +1,1 @@
+- Opening Settings no longer leaves a little memory in use each time, until the board closed.

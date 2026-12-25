@@ -25,6 +25,8 @@ from PySide6.QtWidgets import (QAbstractButton, QAbstractScrollArea, QAbstractSl
                                QAbstractSpinBox, QApplication, QComboBox, QLineEdit,
                                QProgressBar, QStackedWidget, QTabWidget, QWidget)
 
+from soundboard.ui.kit.layout import layouts
+
 AUTO = "_a11y_auto"      # dynamic property: this name was made here
 KINDS = (QAbstractButton, QAbstractSlider, QComboBox, QAbstractSpinBox, QLineEdit,
          QProgressBar)
@@ -95,7 +97,7 @@ def label_tree(root: QWidget, force: bool = False):
     if not force and now - _last.get(id(top), -1.0) < 0.5:
         return
     _last[id(top)] = now
-    for w in (top, *top.findChildren(QWidget)):
+    for w in (top, *layouts.all_in(top)):
         if isinstance(w, KINDS):
             label(w)
 

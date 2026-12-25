@@ -117,3 +117,31 @@ def test_setup_card_pairs_share_top_and_bottom_with_the_eq_on_or_off(window):  #
         for a, b in (r for r in window._setup_rows if len(r) == 2 and r[1].isVisible()):
             ga, gb = a.geometry(), b.geometry()
             assert ga.top() == gb.top() and ga.bottom() == gb.bottom(), on
+
+
+def test_a_heading_deleted_before_it_lined_up_is_let_go_of(qapp):
+    """Closing Settings deletes its pages while headings still wait to line up. PySide's
+    singleShot with an owner keeps its function for good when the owner goes first: each
+    time Settings was opened, 13 headings stayed in memory with their layouts and labels."""
+    import gc
+    import weakref
+
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QWidget
+
+    from soundboard.ui.kit.panels import panel
+    kept = []
+    for _ in range(5):
+        page = QWidget()
+        row, title, _marks = panel.heading_row("Sounds")
+        page.setLayout(row)
+        watch = title.findChild(panel._HeadingAlignment)
+        QCoreApplication.sendEvent(title, QEvent(QEvent.Type.FontChange))
+        assert watch.pending   # waits for the event loop...
+        kept.append(weakref.ref(watch))
+        page.deleteLater()     # ...and the page goes first
+        QCoreApplication.sendPostedEvents(page, QEvent.Type.DeferredDelete)
+        del page, row, title, _marks, watch
+    qapp.processEvents()
+    gc.collect()
+    assert [k for k in kept if k() is not None] == []
