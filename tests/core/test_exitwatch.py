@@ -5,6 +5,7 @@ import sys
 import textwrap
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -943,3 +944,46 @@ def test_python_ending_without_a_quit_says_so_and_a_clean_one_leaves_nothing(
     assert (attrs["why"], attrs["exited"]) == ("ended", "yes")
     _dies(app_dir, "clean")
     assert list(app_dir.glob("*.txt")) == [] and not (app_dir / exitwatch.STATE).exists()
+
+
+def test_a_quit_cut_off_says_how_long_each_slow_step_took(app_dir, monkeypatch):
+    """`closing_s` runs to when Windows wrote its log, seconds after End task had stopped
+    the app: a quit cut off half a second in was read as one that took 6 s. The report has
+    the app's own clock too, with each slow step's seconds."""
+    now = [100.0]
+    monkeypatch.setattr(exitwatch, "time", SimpleNamespace(
+        monotonic=lambda: now[0], time=lambda: 1767323000.0 + now[0],
+        strftime=time.strftime, localtime=time.localtime))
+    w = exitwatch.start(app_dir)
+    exitwatch.task_manager()
+    exitwatch.quitting()
+
+    def on_disk(step):
+        end = time.monotonic() + 5
+        while (exitwatch.read_last(app_dir)[0].get("quit_step") != step
+               and time.monotonic() < end):
+            time.sleep(0.01)
+    for step, took in (("MoveControl.shut_down", 0.1), ("Config.save", 4.1), ("tor.shutdown", 1)):
+        exitwatch.quitting_step(step)
+        on_disk(step)
+        now[0] += took
+    exitwatch.quitting_step("MainWindow._finish_count_at_quit")
+    on_disk("MainWindow._finish_count_at_quit")
+    state, _native = exitwatch.read_last(app_dir)
+    w._stop.set()
+    w._wake.set()
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [
+        {"kind": "not-responding", "code": "", "module": "", "offset": "",
+         "at": state["quit_at"] + 11}])
+    event, path = exitwatch.check_last(app_dir, state, "", {"name": "unclean_exit"})
+    attrs = event["attrs"]
+    assert attrs["closing_step"] == "MainWindow._finish_count_at_quit"
+    assert attrs["closing_step_s"] == 0
+    assert attrs["closing_ran_s"] == 5.2 and attrs["closing_s"] == 11
+    assert attrs["closing_slow"] == ["Config.save:4.1", "tor.shutdown:1.0"]
+    assert "Config.save:4.1" in path.read_text(encoding="utf-8")
+    # nothing but our own step names and plain numbers is ever sent
+    assert exitwatch.quit_attrs({"quit_slow": {"C:/x y": 2, "Config.save": "z"},
+                                 "quit_step": "Config.save", "quit_step_s": "9",
+                                 "quit_at": "?", "alive": 1}) == {}

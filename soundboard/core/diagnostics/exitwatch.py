@@ -69,6 +69,8 @@ PY_FATAL = "python-fatal.txt"
 PY_FATAL_MAX = 64_000   # other libraries print there too: started afresh past this
 HEARTBEAT_S = 30.0
 QUITTING_BEAT_S = 1.0   # faster check-in while shutting down, to capture a hung step
+SLOW_STEP_S = 0.3       # a quit's step that took this long is kept with its time...
+SLOW_STEPS_MAX = 5      # ...the slowest this many
 FROZEN_S = 5.0          # the window stuck this long at a heartbeat counts as frozen
 EVENTS_MAX_AGE_MS = 14 * 24 * 3600 * 1000
 WEVTUTIL_TIMEOUT_S = 30   # (never waited for on the UI thread)
@@ -183,6 +185,8 @@ class ExitWatch:
         self._writing = threading.Lock()
         self._done = False
         self._quit_step = ""
+        self._step_at = 0.0   # when it began (time.monotonic)
+        self._slow: dict[str, float] = {}   # the quit's slow steps so far -> seconds
         self._native = None
         self._arm()
         try:   # read_last has taken it: this run starts with none
@@ -252,9 +256,9 @@ class ExitWatch:
             self._wake.clear()
             if self._stop.is_set():
                 break
-            if woke:   # a new quit step: saved now (End task ends the app in ~0.5 s)
+            if woke:   # a new quit step: saved now (End task stops the app in ~0.4 s)
                 if self.state.get("quitting") and self._quit_step:
-                    self.state["quit_step"] = self._quit_step
+                    self._note_step()
                     self.state["alive"] = time.time()   # (the wait began again: checked in)
                     self._write()
                 continue
@@ -262,14 +266,21 @@ class ExitWatch:
                 self.state["stuck_s"] = round(float(self.ui_stuck()), 1)
             except Exception:  # noqa: BLE001 - the black box must never take the app down
                 pass
-            step = self._quit_step
-            if step:
-                self.state["quit_step"] = step
+            if self._quit_step:
+                self._note_step()
             if screens := screen_status():
                 self.state["screens"] = screens
             self._survived()
             self.state["alive"] = time.time()
             self._write()
+
+    def _note_step(self):
+        """The quit's step, how long it has run and the slow ones before it, for the
+        next write (the heartbeat thread)."""
+        self.state["quit_step"] = self._quit_step
+        self.state["quit_step_s"] = round(time.monotonic() - self._step_at, 1)
+        if slow := self._slow:   # (quitting_step makes a new dict: never changed here)
+            self.state["quit_slow"] = slow
 
     def quitting(self):
         """A real quit has started (MainWindow.shutdown)."""
@@ -280,10 +291,15 @@ class ExitWatch:
 
     def quitting_step(self, name: str):
         """Record the shutdown step currently running in memory (no UI-thread disk I/O)
-        and wake the heartbeat thread to save it: Task Manager's End task ends the app
+        and wake the heartbeat thread to save it: Task Manager's End task stops the app
         about half a second after it asks, before the next check-in (QUITTING_BEAT_S)."""
         if _QUIT_STEP.fullmatch(name):
-            self._quit_step = name
+            now = time.monotonic()
+            took = round(now - self._step_at, 1)
+            if self._quit_step and took >= SLOW_STEP_S:
+                slow = {**self._slow, self._quit_step: took}
+                self._slow = dict(sorted(slow.items(), key=lambda x: -x[1])[:SLOW_STEPS_MAX])
+            self._quit_step, self._step_at = name, now
             if self.state.get("quitting"):
                 self._wake.set()
 
@@ -692,10 +708,11 @@ def _hang_details(ev: ET.Element) -> dict:
 
 def hang_attrs(state: dict, events: list[dict]) -> dict:
     """What Windows' hang event adds: what the window hung on (`hang_type`), how long
-    the app hadn't checked in by then (`silent_s`), and how long its quit had been
-    running (`closing_s`, when it was closing). The check-in is a thread of its own:
-    well over HEARTBEAT_S means the whole app stood still (Python's lock was kept, or
-    the PC slept), less that only the window did."""
+    the app hadn't checked in by then (`silent_s`), and how long ago its quit had begun
+    (`closing_s`, when it was closing). Windows pauses the app to write the event,
+    often for seconds, so both are longer than the app really ran (quit_attrs).
+    The check-in is a thread of its own: well over HEARTBEAT_S means the whole app stood
+    still (Python's lock was kept, or the PC slept), less that only the window did."""
     ev = next((e for e in events if e["kind"] == "not-responding"), None)
     if ev is None:
         return {}
@@ -799,6 +816,37 @@ def _safe_quit_step(state: dict) -> str:
     return val if isinstance(val, str) and _QUIT_STEP.fullmatch(val) else ""
 
 
+def _seconds(val) -> float | None:
+    """`val` from last-run.json as seconds, None if it can't be."""
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not 0 <= val < 10**6:
+        return None
+    return round(float(val), 1)
+
+
+def quit_attrs(state: dict) -> dict:
+    """How a quit that never finished spent its time, by the app's own clock: how long it
+    is known to have run (`closing_ran_s`), how long its last step had by then
+    (`closing_step_s`), and each slow step before that (`closing_slow`, `step:seconds`).
+    Not hang_attrs' `closing_s`: that runs to when Windows wrote its log, and with Task
+    Manager's End task the app stands still for that from about 0.4 s on, for seconds."""
+    out: dict = {}
+    try:
+        ran = _seconds(float(state["alive"]) - float(state["quit_at"]))
+    except (KeyError, TypeError, ValueError):
+        ran = None
+    if ran is not None:
+        out["closing_ran_s"] = ran
+    if _safe_quit_step(state) and (took := _seconds(state.get("quit_step_s"))) is not None:
+        out["closing_step_s"] = took
+    slow = state.get("quit_slow")
+    if isinstance(slow, dict):
+        steps = [f"{k}:{s}" for k, v in slow.items()
+                 if _QUIT_STEP.fullmatch(k) and (s := _seconds(v)) is not None]
+        if steps:
+            out["closing_slow"] = steps[:SLOW_STEPS_MAX]
+    return out
+
+
 def diagnose(state: dict, native: str, events: list[dict], booted: float) -> tuple[str, str]:
     """(kind, detail tag) for a run that ended without closing itself; the tag is short
     and safe to count (an error name, a DLL name, our own file:line), or ""."""
@@ -888,6 +936,10 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
         lines.append(f"Closing step: {step}")
     if kind == "ended":
         lines.append("Known:    " + ", ".join(f"{k} {v}" for k, v in ended_attrs(state).items()))
+    if state.get("quitting") and (spent := quit_attrs(state)):
+        lines.append("Closing took: " + ", ".join(
+            f"{k.removeprefix('closing_')} {' '.join(v) if isinstance(v, list) else v}"
+            for k, v in spent.items()))
     if hang := hang_attrs(state, events):
         lines.append("Hang:     " + ", ".join(f"{k} {v}" for k, v in hang.items()))
     lines += ["", _plain(kind)]
@@ -936,6 +988,7 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
             attrs["closed_by"] = "task-manager"
         if kind != "while-closing" and (step := _safe_quit_step(state)):
             attrs["closing_step"] = step
+        attrs.update(quit_attrs(state))
     if kind in ("native-crash", "windows-error"):
         offset = next((ev.get("offset", "") for ev in events
                        if ev["kind"] == "windows-error" and ev.get("offset")), "")

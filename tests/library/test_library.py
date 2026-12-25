@@ -1,6 +1,7 @@
 import json
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -358,7 +359,8 @@ def test_a_config_locked_for_two_seconds_still_saves(app_dir, monkeypatch):
         clock[0] += s
 
     monkeypatch.setattr(Path, "replace", replace)
-    monkeypatch.setattr(saving.time, "sleep", sleep)
+    # (its clock too: the tries count towards the wait, and take no time here)
+    monkeypatch.setattr(saving, "time", SimpleNamespace(sleep=sleep, monotonic=lambda: clock[0]))
     c = Config(sound_vol=0.42)
     assert c.save()
     assert json.loads(library.CONFIG_PATH.read_text())["sound_vol"] == 0.42
