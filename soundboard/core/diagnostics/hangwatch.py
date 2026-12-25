@@ -26,6 +26,7 @@ from typing import NamedTuple
 
 from PySide6.QtCore import QCoreApplication, QObject, QTimer
 
+from engine.playback.clock import awake_clock
 from soundboard.core.diagnostics import nativewhere, pcsleep
 
 log = logging.getLogger(__name__)
@@ -465,32 +466,6 @@ def deep_sweep_within(seconds: float) -> float | None:
     if end and time.monotonic() - end <= seconds + 1.0:
         return took
     return None
-
-
-def awake_clock() -> Callable[[], float]:
-    """Seconds the PC has been awake (Windows' unbiased interrupt time: sleep and
-    hibernation left out), else time.monotonic."""
-    if sys.platform == "win32":
-        try:
-            import ctypes
-            from ctypes import POINTER, c_ulonglong
-            for dll, name in (("kernelbase", "QueryUnbiasedInterruptTimePrecise"),
-                              ("kernel32", "QueryUnbiasedInterruptTime")):
-                try:
-                    f = getattr(ctypes.WinDLL(dll), name)
-                except (OSError, AttributeError):
-                    continue
-                f.argtypes = (POINTER(c_ulonglong),)
-
-                def awake(f=f) -> float:   # (both threads call it: a value each)
-                    t = c_ulonglong()
-                    f(ctypes.byref(t))
-                    return t.value / 1e7   # 100 ns units
-                awake()
-                return awake
-        except (OSError, AttributeError, ImportError):
-            pass
-    return time.monotonic
 
 
 _memory_status = None   # (GlobalMemoryStatusEx, its struct), looked up once

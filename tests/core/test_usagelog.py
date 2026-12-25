@@ -360,3 +360,15 @@ def test_a_line_can_add_one_of_our_own_words_and_nothing_else(counting):
     whys = [e["attrs"].get("why") for e in counting.waiting.values()]
     assert whys == ["windows", None] and SECRET_NAME not in json.dumps(whys)
     assert SECRET_NAME not in str(list(counting.waiting.values()))
+
+
+def test_a_stopped_device_s_words_are_only_the_fixed_ones(counting):
+    r = record(msg="%s stopped", args=(SECRET_NAME,))
+    r.lane, r.why, r.after = "mic", "silent", "slept"
+    r.work, r.took = SECRET_NAME, "15s-plus"
+    counting.emit(r)
+    [e] = counting.waiting.values()
+    got = {k: e["attrs"].get(k) for k in ("lane", "why", "after", "work", "took")}
+    assert got == {"lane": "mic", "why": "silent", "after": "slept", "work": None,
+                   "took": "15s-plus"}
+    assert SECRET_NAME not in str(e)

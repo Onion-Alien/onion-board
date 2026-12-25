@@ -507,6 +507,7 @@ def test_engine_copies_open_close_retry_and_get_the_send_mix(monkeypatch):
                 raise RuntimeError("busy")
             self.name, self.closed = name, False
             self.last_cb = engine.time.monotonic()
+            self.playing = True
             made.append(self)
 
         def close(self):

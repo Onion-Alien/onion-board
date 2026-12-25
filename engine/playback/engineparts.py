@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import soxr
 
+from engine.playback.clock import awake_clock
 from engine.mic import destination
 from engine.playback import mapped
 from soundboard.core.diagnostics import debugrun
@@ -80,6 +81,14 @@ def is_fixed(sid: str) -> bool:
     return sid in FIXED_SIDS or sid.endswith(":preview")
 
 
+SLOW_WORK_S = 2.0   # a device job this long is logged
+
+
+def slow_word(took: float) -> str:
+    """How long a slow device job took, as a report says it."""
+    return "under-5s" if took < 5 else "5-15s" if took < 15 else "15s-plus"
+
+
 class DeviceWorker:
     """The one thread that does slow device work: closing, opening and re-scanning
     streams, asking Windows for its devices. A driver can take seconds to answer when
@@ -121,11 +130,12 @@ class DeviceWorker:
         """Until nothing is claimed (tests, and quitting). False: still busy."""
         return self._idle.wait(timeout)
 
-    def run(self, fn, done=None):
+    def run(self, fn, done=None, what: str = "other"):
         """Call fn() on the device thread, then done(its result) there too (None if it
-        raised). The caller holds the claim."""
+        raised). The caller holds the claim. `what`: the job, for a slow one's report (one
+        of usagelog's EXTRA words)."""
         with self._lock:
-            self._q.put((fn, done))
+            self._q.put((fn, done, what))
             if self._thread is None:   # (started without waiting for it: pollthread.start)
                 self._thread = pollthread.start(self._loop, self.name)
 
@@ -142,20 +152,22 @@ class DeviceWorker:
             # then can't start it, so the first change after launch fell back to a re-scan
             # that stopped every stream for over a second.
             ctypes.windll.ole32.CoInitializeEx(None, 0)   # COINIT_MULTITHREADED
+        awake = awake_clock()
         while True:
             job = self._q.get()
             if job is None:
                 return
-            fn, done = job
-            t0 = time.monotonic()
+            fn, done, what = job
+            t0 = awake()   # (time asleep isn't the driver's: it said 3,000 s after a night)
             result = None
             try:
                 result = fn()
             except Exception:  # noqa: BLE001 - the next recovery must still be able to run
                 log.exception("device work failed")
-            took = time.monotonic() - t0
-            if took > 2:
-                log.warning("device work took %.1fs (a slow driver)", took)
+            took = awake() - t0
+            if took > SLOW_WORK_S:
+                log.warning("device work took %.1fs (a slow driver?): %s", took, what,
+                            extra={"work": what, "took": slow_word(took)})
             if done is not None:
                 try:
                     done(result)

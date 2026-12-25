@@ -4713,11 +4713,11 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     L->open = 1;
     L->mode.store(1, std::memory_order_release);
     L->rate.store((int)L->dev.playback.internalSampleRate, std::memory_order_relaxed);
+    L->running.store(1, std::memory_order_release);   // (first: a stop right after isn't lost)
     if (open_failed(L, ma_device_start(&L->dev))) {
         close_lane(L);
         return -3;
     }
-    L->running.store(1, std::memory_order_release);
     // DirectSound and WinMM say they opened a device another app has to itself, then stop
     // within a tenth of a second: that's not playing
     if (w.backend && !null_backend)
