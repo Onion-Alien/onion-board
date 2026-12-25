@@ -10,6 +10,7 @@ Part of the style kit (see __init__.py): imports nothing from either app.
 from __future__ import annotations
 
 import datetime
+import functools
 import re
 from string import Template
 
@@ -398,22 +399,38 @@ THEMES: dict[str, dict[str, str]] = {
 }
 
 
+# finish() asks for thousands of these at every start (each theme's colours, tried shade by
+# shade), so they're looked up and remembered: 9 ms instead of 43 on a fast PC, and a slow
+# one takes ten times that. A QColor is only made for a colour that isn't "#rrggbb".
+_LINEAR = tuple(v / 255 / 12.92 if v / 255 <= 0.03928 else ((v / 255 + 0.055) / 1.055) ** 2.4
+                for v in range(256))
+
+
+@functools.lru_cache(maxsize=4096)
+def _rgb(colour: str) -> tuple[int, int, int]:
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
+        n = int(colour[1:], 16)
+        return n >> 16, n >> 8 & 255, n & 255
+    c = QColor(colour)
+    return c.red(), c.green(), c.blue()
+
+
+@functools.lru_cache(maxsize=4096)
+def _luminance(colour: str) -> float:
+    r, g, b = _rgb(colour)
+    return 0.2126 * _LINEAR[r] + 0.7152 * _LINEAR[g] + 0.0722 * _LINEAR[b]
+
+
 def _contrast(a: str, b: str) -> float:
     """WCAG contrast ratio of two colours (1 = same, 21 = black on white)."""
-    def lum(hex_: str) -> float:
-        c = QColor(hex_)
-        ch = [v / 255 for v in (c.red(), c.green(), c.blue())]
-        ch = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch]
-        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
-    hi, lo = sorted((lum(a), lum(b)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
+    la, lb = _luminance(a), _luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
 def _mix(a: str, b: str, t: float) -> str:
     """`a` moved fraction `t` of the way to `b`."""
-    ca, cb = QColor(a), QColor(b)
-    return QColor(*(round(x + (y - x) * t) for x, y in (
-        (ca.red(), cb.red()), (ca.green(), cb.green()), (ca.blue(), cb.blue())))).name()
+    r, g, b_ = (round(x + (y - x) * t) for x, y in zip(_rgb(a), _rgb(b), strict=True))
+    return f"#{r:02x}{g:02x}{b_:02x}"
 
 
 mix = _mix   # for widgets that tint with the theme's colours

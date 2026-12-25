@@ -1,0 +1,1 @@
+- Onion Board opens faster on PCs with a slow or busy processor: its loading screen no longer takes processor time away from loading the app, and warming up the sound effects waits until the window is open.

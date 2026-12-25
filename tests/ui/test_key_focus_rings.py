@@ -1,6 +1,8 @@
 """A button's focus ring is for the keyboard: a dialog that opens hands its first button
 the focus by itself, and the theme's :focus rule used to ring it at once, so it looked
 picked while the mouse was elsewhere (and hovering it barely showed)."""
+import time
+
 import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
@@ -59,3 +61,13 @@ def test_a_dialog_opening_rings_no_button_but_tab_does(qapp):
         qapp.focusChanged.disconnect(widgets.key_focus_rings)
         d.close()
         d.deleteLater()
+
+
+def test_the_ring_rules_are_found_in_one_pass():
+    """Looked for from every letter of the sheet, one long rule without a :focus took
+    seconds, and the real sheet longer than writing it did, at every start."""
+    css = "QPushButton:focus { a:b }" + "QLabel, " * 5000 + "QFrame { c:d }"
+    start = time.perf_counter()
+    out = theme.key_focus_only(css) + theme.held_rings(css)
+    assert time.perf_counter() - start < 0.5
+    assert 'QPushButton[keyfocus="true"]:focus {' in out and "QPushButton:pressed {" in out

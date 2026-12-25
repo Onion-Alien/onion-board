@@ -615,6 +615,7 @@ def ui_scale_startup(app_dir: Path) -> int:
 LOAD_WAIT_S = 3.0    # longest the loading screen waits for the sounds (a big first load)
 PAINT_WAIT_S = 0.5   # ...and for Windows to put the window on screen for its first paint
 FF_CHECK_MS = 1500   # the FFmpeg check's answer is taken this long after the window is up
+WARM_MS = 2500       # the audio maths' first-use costs are paid this long after it
 LITE_HINT_MS = 40_000     # a slower PC is told about lite mode this long after start
 
 
@@ -623,13 +624,14 @@ def wait_for_sounds(app, w, cap_s: float = LOAD_WAIT_S):
     screen: ~0.4 s for 50 sounds that otherwise ran right after the window showed,
     sharing Python with the first paint and the first clicks. Events are handled
     meanwhile, so each pad gets its sound as it loads. A big library shows the window
-    after `cap_s` and loads the rest as before."""
+    after `cap_s` and loads the rest as before. Only the sounds: the loader goes on to
+    tidy the cache, the thumbnails and Recently deleted, which no window has to wait for."""
     import time
-    loader = getattr(w.soundctl, "_load_thread", None)
+    loader, sounds_in = w.soundctl._load_thread, w.soundctl.sounds_in
     end = time.monotonic() + cap_s
-    while loader is not None and loader.is_alive() and time.monotonic() < end:
+    while loader is not None and not sounds_in.is_set() and time.monotonic() < end:
         app.processEvents()
-        loader.join(0.01)   # (not a busy loop: the loader gets Python meanwhile)
+        sounds_in.wait(0.01)   # (not a busy loop: the loader gets Python meanwhile)
     app.processEvents()   # the last sounds' results
 
 
@@ -641,6 +643,14 @@ def check_ffmpeg_soon(w):
     from soundboard.online.tools import ffmpegget
     ffmpegget.start_check()   # (on a thread, never waited on)
     QTimer.singleShot(FF_CHECK_MS, w, w.check_ffmpeg)
+
+
+def warm_audio_soon(w):
+    """Live effects, pitch and resamplers run once ahead of time (engine/dsp/warmup.py),
+    once the window is up: behind the loading screen a slow PC spent seconds on it."""
+    from PySide6.QtCore import QTimer
+    from engine.dsp import warmup
+    QTimer.singleShot(WARM_MS, w, warmup.warm_up)
 
 
 def first_paint(app, w, cap_s: float = PAINT_WAIT_S):
@@ -850,8 +860,6 @@ def main():
     debugrun.watch_ram(w)   # (a debug run only: a RAM line every minute)
     bootmark.stage("ready")
     took["window_s"], took["devices_s"] = _time.monotonic() - at, w.devctl.start_s
-    from engine.dsp import warmup
-    warmup.warm_up()   # live effects, pitch and resamplers, warmed behind the loading screen
     from soundboard.ui.kit import toast
     try:
         toast.prewarm(w)   # the first notice (a pad press says what's playing), on this thread
@@ -945,6 +953,7 @@ def main():
                     action=(_("Restore points"), lambda: RestorePoints(w).exec()))
     if not updating:
         check_ffmpeg_soon(w)
+        warm_audio_soon(w)
     log.info("start: %.1f s (%s)", usageevents.since_start(),
              ", ".join(f"{k[:-2]} {v:.1f}" for k, v in took.items()))
     if stall is not None:
