@@ -28,6 +28,7 @@ from soundboard.online.network import net
 from soundboard.online.services import twitch
 from soundboard.sounds import library
 from soundboard.ui.kit import busy
+from soundboard.win import traycalls
 
 # what Disconnect forgets, in config.json and its older copies
 TWITCH_FIELDS = ("twitch_token", "twitch_refresh", "twitch_login", "twitch_user_id",
@@ -314,7 +315,7 @@ class TwitchLink(QObject):
         if self.mw.isVisible() or tray is None:
             busy.toast(self.mw, html.escape(self.message), "warn")
         else:
-            tray.showMessage("Onion Board", self.message)
+            traycalls.say(tray, "Onion Board", self.message)
 
     def _token_ok(self, out):
         if isinstance(out, twitch.TwitchError) and out.status in (400, 401):
