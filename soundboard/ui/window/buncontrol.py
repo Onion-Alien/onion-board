@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
+from soundboard.ui.kit import windowfade
 from soundboard.ui.kit.layout import fit
 from soundboard.core.reports import usage
 from soundboard.control.hotkeys import winkeys
@@ -87,8 +88,9 @@ class BunControl(Controller):
             mw.move(x, y)
             # it was the mini player: shown at once, its first frames were a blank white
             # window while it laid the board out again; it fades in once that's done
-            mw.setWindowOpacity(0.0)
-            QTimer.singleShot(150, mw, lambda: mw.setWindowOpacity(1.0))   # (not once it's gone)
+            windowfade.set_opacity(mw, 0.0)
+            QTimer.singleShot(150, mw,   # (not once it's gone)
+                              lambda: windowfade.set_opacity(mw, 1.0))
         else:
             self._back_as_it_was()
         mw.show_from_tray()

@@ -21,6 +21,8 @@ from PySide6.QtCore import QAbstractNativeEventFilter, QEvent, QObject, Qt, QTim
 from PySide6.QtWidgets import QApplication, QDialog, QWidget
 from shiboken6 import isValid as qt_valid
 
+from soundboard.ui.kit import windowfade
+
 SHOW_AFTER_PAINT_MS = 30   # one more frame after the first paint, for the compositor
 SHOW_ANYWAY_MS = 250       # never left invisible if no paint comes
 
@@ -55,7 +57,7 @@ class _NoFlash(QObject):
             if obj in self._hidden:
                 QTimer.singleShot(SHOW_AFTER_PAINT_MS, obj, lambda o=obj: self._reveal(o))
         elif t == QEvent.Type.Show:
-            if (obj.isWindow() and obj not in self._hidden
+            if (obj.isWindow() and obj not in self._hidden and windowfade.can_fade()
                     and not obj.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
                     and obj.windowOpacity() == 1.0):
                 self._hidden.add(obj)

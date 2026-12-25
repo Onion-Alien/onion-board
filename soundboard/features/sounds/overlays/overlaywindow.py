@@ -23,7 +23,7 @@ from PySide6.QtGui import (
 from soundboard.control.hotkeys import winkeys
 from soundboard.i18n import _
 from soundboard.ui.kit.layout import fit
-from soundboard.ui.kit import lite
+from soundboard.ui.kit import lite, windowfade
 from soundboard.features.sounds.overlays.overlayface import OverlayFace
 from soundboard.features.sounds.overlays.overlaysettings import (
     DRAG_START_PX,
@@ -175,7 +175,7 @@ class OverlayWindow(OverlayFace):
         """Show it, on the monitor `on` (None: the one its view opens on)."""
         self._place(on)
         if not self.isVisible():
-            self.setWindowOpacity(0.0)
+            windowfade.set_opacity(self, 0.0)
             self.show()
             if not self._styled and QGuiApplication.platformName() == "windows":
                 winkeys.make_overlay(int(self.winId()))
@@ -191,8 +191,8 @@ class OverlayWindow(OverlayFace):
 
     def _animate(self, to: float, ms: int):
         self._fade.stop()
-        if lite.on():   # (Lite mode: there or gone at once)
-            self.setWindowOpacity(to)
+        if lite.on() or not windowfade.can_fade():   # (there or gone at once)
+            windowfade.set_opacity(self, to)
             if to == 0.0:
                 self.hide()
             return

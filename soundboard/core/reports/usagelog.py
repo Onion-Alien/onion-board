@@ -7,7 +7,9 @@ own code the file, line and function, plus the error's type, its whole stack (us
 library frames as module and function, never a path) and the exceptions that led to it when
 it carried one. A line can add words of ours (`extra={"why": word}`: only EXTRA's), and for a
 sound device that doesn't open the error's number. Every line says the thread it came from.
-Anything else logged (Qt, add-ons, libraries) is its logger's name and thread.
+One of Qt's own messages is a fixed word for what it was about (qtsaid.py) and the line of
+ours that was running. Anything else logged (add-ons, libraries) is its logger's name and
+thread.
 
 The same place again only adds to a count, so a loop is one line, and a run counts at most
 MAX_PLACES different ones. Only a `log.error` makes a send of its own; the rest wait for
@@ -20,6 +22,7 @@ import re
 import time
 
 from engine.playback import openwhy
+from soundboard.core.diagnostics import qtsaid
 from soundboard.core.reports.usageevents import (LOG_ERROR, LOG_WARNING, RUN_END, RUN_START, event,
                                                  place)
 from soundboard.core.reports.usagereports import _OUR_FILE, _tb_frames
@@ -27,7 +30,7 @@ from soundboard.core.reports.usagetrace import exc_trace, thread_tag
 from soundboard.core.reports.usagetags import open_bucket
 
 MAX_PLACES = 20   # different places per run: fewer than a send's MAX_PROBLEMS, so reports fit
-OUR_LOGGERS = ("crash",)   # ours besides soundboard.* and engine.*; `qt` says only that Qt spoke
+OUR_LOGGERS = ("crash",)   # ours besides soundboard.* and engine.*
 # the words a line may add, each from its own fixed list
 EXTRA = {
     # a hotkey that doesn't work (winkeys); a sound device that doesn't open (openwhy, with
@@ -61,11 +64,25 @@ def _last_line(tb) -> tuple[str, int]:
     return tb.tb_frame.f_code.co_filename, tb.tb_lineno
 
 
+def _qt(record: logging.LogRecord) -> dict:
+    """What applog's Qt handler worked out about Qt's message: its word (one of qtsaid's)
+    and the line of ours that was running."""
+    said, at = getattr(record, "said", None), getattr(record, "at", None)
+    if not (isinstance(said, str) and said in qtsaid.WORDS):
+        return {}
+    found = _OUR_FILE.fullmatch(at[0]) if at else None
+    if not (at and found):
+        return {"said": said}
+    return {"said": said, "file": at[0], "line": at[1], "func": _word(at[2])}
+
+
 def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
     """What an event may say about a log line, and the error's (type, last file, last line)
     for _covered. Never reads the record's message or arguments."""
     attrs: dict = {"logger": record.name if _LOGGER.fullmatch(record.name) else "other",
                    "thread": thread_tag(record.threadName)}
+    if record.name == "qt":
+        attrs.update(_qt(record))
     if not _ours(record):
         return attrs, None
     found = _OUR_FILE.search(record.pathname.replace(chr(92), "/"))
