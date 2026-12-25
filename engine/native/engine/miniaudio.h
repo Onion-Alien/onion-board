@@ -26304,6 +26304,14 @@ on_error:
         ((MA_PFN_waveOutClose)pDevice->pContext->winmm.waveOutClose)((MA_HWAVEOUT)pDevice->winmm.hDevicePlayback);
     }
 
+    /* Onion Board: these were left open, one handle per failed open. */
+    if (pDevice->winmm.hEventCapture != NULL) {
+        CloseHandle((HANDLE)pDevice->winmm.hEventCapture);
+    }
+    if (pDevice->winmm.hEventPlayback != NULL) {
+        CloseHandle((HANDLE)pDevice->winmm.hEventPlayback);
+    }
+
     ma_free(pDevice->winmm._pHeapData, &pDevice->pContext->allocationCallbacks);
 
     if (errorMsg != NULL && errorMsg[0] != '\0') {
@@ -42216,6 +42224,7 @@ MA_API ma_result ma_device_init(ma_context* pContext, const ma_device_config* pC
 
     result = pContext->callbacks.onDeviceInit(pDevice, pConfig, &descriptorPlayback, &descriptorCapture);
     if (result != MA_SUCCESS) {
+        ma_event_uninit(&pDevice->stopEvent);   /* Onion Board: was left open, one handle per failed open. */
         ma_event_uninit(&pDevice->startEvent);
         ma_event_uninit(&pDevice->wakeupEvent);
         ma_mutex_uninit(&pDevice->startStopLock);

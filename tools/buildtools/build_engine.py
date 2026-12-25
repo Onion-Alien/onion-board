@@ -6,7 +6,7 @@ runs. `--tsan` (Linux) builds the engine and the same host under ThreadSanitizer
 (libobengine_tsan.so and fuzzhost_tsan; `fuzz_engine.py --lib tsan` runs them), for the data
 races and memory-order mistakes in the lock-free parts that the fuzz build can't see.
 
-miniaudio is compiled in its own unit without our warning flags (it's vendored, unchanged).
+miniaudio is compiled in its own unit without our warning flags (it's vendored).
 The send limiter and phase-aware mono come from engine/native/dsp/obdsp.cpp, compiled in with the
 flags build_dsp.py gives it (the same maths as the Python stages' C++, to the bit), and the
 voice changer's effects from engine/native/engine/obvoice.cpp, with the same flags.
