@@ -249,6 +249,7 @@ def card(window, qapp):  # noqa: F811
                           "views": [VIEW]})
     window.resize(1200, 900)
     window.show()
+    QTest.qWait(50)   # (its player bar comes or goes first: the editor is as tall as it leaves)
     page = open_editor(window)
     QTest.qWait(50)
     yield page
@@ -508,7 +509,8 @@ def test_size_and_background_are_each_views_own(card, window):  # noqa: F811
 def test_the_editor_has_room_and_nothing_is_cut(card, window, width):  # noqa: F811
     window.resize(width, 900)
     QTest.qWait(50)
-    assert card.geometry() == window.centralWidget().geometry()   # over all of the window
+    whole, rail = _in(window, window.centralWidget()), _in(window, window.rail)
+    assert card.x() == rail.right() + 1 and card.geometry().right() == whole.right()
     tops = set()
     for tab in ("layout", "sounds", "place"):
         card.tabs.set_view(tab)
@@ -548,7 +550,7 @@ def test_settings_and_the_sounds_tab_open_the_editor(window, qapp):  # noqa: F81
     d = window.setctl.open_settings("overlay")
     d.ov_presets.edit.click()
     page = window._overlay_editor
-    assert page.isVisible() and page.geometry() == window.centralWidget().geometry()
+    assert page.isVisible() and not page.geometry().intersects(_in(window, window.rail))
     assert page.tabs.view() == "layout"
     QTest.keyClick(page.canvas.glass, Qt.Key.Key_Escape)
     assert window._overlay_editor is None and not page.isVisible()
@@ -567,6 +569,65 @@ def test_settings_and_the_sounds_tab_open_the_editor(window, qapp):  # noqa: F81
     assert again.tabs.view() == "sounds"
     again.leave.click()
     assert window._overlay_editor is None
+
+
+def _in(window, w):  # noqa: F811
+    """Where `w` is in the window."""
+    return QRect(w.mapTo(window, QPoint(0, 0)), w.size())
+
+
+@pytest.mark.parametrize("size, shut", [((1181, 640), True), ((1200, 900), False),
+                                        ((1700, 950), True)])
+def test_opening_the_editor_moves_nothing(window, qapp, size, shut):  # noqa: F811
+    """It covered the whole window: the rail, the player and the mixer went, and the arrow
+    and heading jumped to the left."""
+    window.resize(*size)
+    window.show()
+    window.rail.set_open(not shut)
+    d = window.setctl.open_settings("overlay")
+    QTest.qWait(50)
+    arrow, title = _in(window, d.back_btn), _in(window, d.page_title)
+    around = [w for w in (window.rail, window.mixer) if w.isVisible()]
+    assert len(around) == 2
+    was = [_in(window, w) for w in around]
+    d.ov_presets.edit.click()
+    QTest.qWait(50)
+    page = window._overlay_editor
+    for tab in ("layout", "sounds", "place"):
+        page.tabs.set_view(tab)
+        page.refresh()
+        QTest.qWait(1)
+        assert _in(window, page.leave) == arrow, tab
+        now = _in(window, page.title)
+        assert now.left() == title.left() and abs(now.center().y() - title.center().y()) <= 1
+        assert [_in(window, w) for w in around] == was
+        assert not any(page.geometry().intersects(r) for r in was)
+    page.leave.click()
+
+
+def test_the_rail_works_while_the_editor_is_open(window, qapp):  # noqa: F811
+    window.resize(1200, 900)
+    window.show()
+    window.setctl.open_settings("overlay")
+    open_editor(window)
+    window.setctl.open_settings("audio")   # a link to a page of Settings, already under it
+    assert window._overlay_editor is None and window.setctl.settings_open()
+    page = open_editor(window)
+    window.tabs.picked.emit()              # a tab on the rail
+    assert window._overlay_editor is None and not page.isVisible()
+    assert not window.setctl.settings_open()
+    page = open_editor(window)             # over the Sounds tab
+    window.setctl.open_settings()
+    assert window._overlay_editor is None and not page.isVisible()
+
+
+def test_a_small_window_gives_the_editor_the_bars_room(window, qapp):  # noqa: F811
+    window.resize(1000, 520)
+    window.show()
+    page = open_editor(window)
+    QTest.qWait(50)
+    assert page.geometry().bottom() == _in(window, window.centralWidget()).bottom()
+    page.close_editor()
 
 
 def test_settings_has_a_hotkey_row_for_each_view(window, monkeypatch):  # noqa: F811

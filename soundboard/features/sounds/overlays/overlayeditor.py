@@ -1,4 +1,4 @@
-"""The overlay editor: a page over the whole window, opened from Settings → Overlay and the
+"""The overlay editor: a page in Settings' place, opened from Settings → Overlay and the
 Sounds tab's overlay icon (`open_editor`). Three tabs share its top bar:
 
 - Layout: the overlay up close (overlaycanvas.py), laid out by hand, with everything that can
@@ -17,8 +17,8 @@ import html
 import logging
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEvent, QPointF, QRect, QSize, Qt
-from PySide6.QtGui import QActionGroup
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QSize, Qt
+from PySide6.QtGui import QActionGroup, QPainter
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea,
                                QSizePolicy, QSlider, QStackedWidget, QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
@@ -26,15 +26,15 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
-from soundboard.ui.kit.panels.panel import ViewToggle, icon_button
+from soundboard.ui.kit.panels.panel import PAGE_MAX_W, ViewToggle, icon_button
 from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.widgets import WindowRoot
 from soundboard.features.sounds.overlays.overlaysettings import (
     MAX_VIEWS, ONLY_TILES, OPACITY_MIN, PARTS, POSITIONS, PRESET_NAME_MAX, SCALE_MAX,
     SCALE_MIN, View, new_id, screen_choices)
@@ -49,12 +49,15 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+PAGE_TOP = 18   # how far down a page starts, as Settings' do
+BACK = 24       # the back arrow's button, as big as Settings'
 SPOT = "spot"   # Position's "always the same spot": "custom", held by a corner
 ON_TILES = ("bars", "badges", "names", "pictures", "empty")   # on each tile
 SIDE_W, SIDE_H = 296, 236     # the panel beside the picture, or under it
-BESIDE = 620                  # from this wide it's beside it
+BESIDE = 540                  # from this wide it's beside it
+LOW = 560                     # a window lower than this gives it the bottom bars' room too
 FIELD_W = 236                 # a control of the Position tab's, under its name
-ONE_ROW = 760                 # from this wide the top bar is one row
+ONE_ROW = 700                 # from this wide the top bar is one row
 UNDO_STEPS = 50
 NAME_MAX = 24   # a view's name at the top, cut after this many letters
 
@@ -142,8 +145,10 @@ class Stack(QWidget):
             self.side.setGeometry(0, 0, w, min(low, h))
 
 
-class OverlayEditor(WindowRoot):
-    """The page. `mw`: the window it covers."""
+class OverlayEditor(QWidget):
+    """The page. `mw`: the window it's in. The tab rail stays, and the player and mixer where
+    there's room, and its Back and heading are where Settings has them: opening and closing
+    it moves nothing."""
 
     def __init__(self, mw: MainWindow, tab: str = "layout"):
         super().__init__(mw)
@@ -155,8 +160,7 @@ class OverlayEditor(WindowRoot):
         self._percent: dict[QSlider, QLabel] = {}   # each slider's number
         self._was: list[tuple] = []        # (what was hidden, the layout) before each change
         self._undone: list[tuple] = []
-        v = QVBoxLayout(self)
-        v.setContentsMargins(16, 12, 16, 16)
+        v = self._page = QVBoxLayout(self)
         v.setSpacing(12)
         self._build_bar(v, tab)
         self.pages = QStackedWidget()
@@ -166,7 +170,11 @@ class OverlayEditor(WindowRoot):
             self.pages.addWidget(page)
         v.addWidget(self.pages, 1)
         self.ov.listeners.append(self._changed_outside)
-        mw.installEventFilter(self)
+        self._seen = self._watched()
+        for w in self._seen:
+            w.installEventFilter(self)
+        mw.tabs.picked.connect(self.make_way)
+        mw._content.currentChanged.connect(self.make_way)
         self._cover()
         self.refresh()
 
@@ -187,6 +195,7 @@ class OverlayEditor(WindowRoot):
         for b in (self.leave, self.back_btn, self.again_btn):
             b.setProperty("tight", True)
             b.setFixedSize(28, 28)
+        self.leave.setFixedSize(BACK, BACK)
         self.steps = _row(self.back_btn, self.again_btn, gap=4)
         self.which = QPushButton()
         self.which.setToolTip(_("A view is how the overlay looks. Make more, each with its own "
@@ -203,13 +212,15 @@ class OverlayEditor(WindowRoot):
         # one row, or two in a narrow window
         self.top, self.low = QHBoxLayout(), QHBoxLayout()
         for row in (self.top, self.low):
-            row.setSpacing(12)
+            row.setSpacing(0)   # (the gaps are _lay_bar's)
             v.addLayout(row)
         self._one_row: bool | None = None
 
     def _lay_bar(self):
-        one = self.width() >= ONE_ROW
-        self.title.setVisible(self.width() >= 560)
+        side = self._page.contentsMargins()
+        wide = self.width() - side.left() - side.right()
+        one = wide >= ONE_ROW
+        self.title.setVisible(wide >= 560)
         if one == self._one_row:
             return
         self._one_row = one
@@ -217,16 +228,20 @@ class OverlayEditor(WindowRoot):
             while row.count():
                 row.takeAt(0)
         self.top.addWidget(self.leave)
+        self.top.addSpacing(2)   # (the heading close after the arrow, as Settings' is)
         self.top.addWidget(self.title)
         under = self.top if one else self.low
         if one:
-            self.top.addSpacing(12)
+            self.top.addSpacing(24)
             self.top.addWidget(self.tabs)
+        self.top.addSpacing(12)
         self.top.addStretch(1)
         if not one:
             self.low.addWidget(self.tabs)
+            self.low.addSpacing(12)
             self.low.addStretch(1)
         under.addWidget(self.steps)
+        self.top.addSpacing(12)
         self.top.addWidget(self.view_box)
 
     # -------------------------------------------------------------- the pages
@@ -481,16 +496,73 @@ class OverlayEditor(WindowRoot):
             return bool(ov.host.cfg.replay_hotkey)
         return part in EXTRAS or face._there(part)
 
-    # -------------------------------------------------------------- over the window
+    # -------------------------------------------------------------- in the window
+    def _settings(self):
+        """Settings, where it's the page under this one."""
+        ctl = self.mw.setctl
+        return ctl._settings_dlg if ctl.settings_open() else None
+
+    def _watched(self) -> list[QWidget]:
+        """What this page's place and its heading's follow."""
+        out: list[QWidget] = [self.mw, self.mw._body, self.mw._content]
+        if (dlg := self._settings()) is not None:
+            out += [dlg.back_btn, dlg.page_title]
+        return out
+
     def _cover(self):
-        """All of the window under its title."""
-        under = self.mw.centralWidget()
-        self.setGeometry(under.geometry() if under is not None else self.mw.rect())
+        """Settings' place beside the rail, with the heading right where Settings' is, over
+        the player and mixer too in a small window. The mini player has no rail: all of the
+        window."""
+        mw = self.mw
+        if mw.fitctl.is_mini():
+            self._page.setContentsMargins(16, 12, 16, 16)
+            under = mw.centralWidget()
+            self.setGeometry(under.geometry() if under is not None else mw.rect())
+            return
+        beside, page = mw._body, mw._content
+        at = page.mapTo(beside, QPoint(0, 0))
+        spare = max(0, page.width() - PAGE_MAX_W)   # (as every page: capped, centred)
+        dlg = self._settings()
+        if dlg is not None and dlg.back_btn.isVisible():
+            back = dlg.back_btn
+            middle = back.mapTo(beside, QPoint(0, 0)).y() + back.height() / 2
+        else:
+            middle = at.y() + PAGE_TOP + BACK / 2
+        more = spare // 2 if self.isRightToLeft() else spare - spare // 2   # (an odd px)
+        left = at.x() + more
+        right = beside.width() - at.x() - page.width() + spare - more
+        small = beside.height() < LOW or beside.width() - left - right < BESIDE
+        tall = beside.height() if small else at.y() + page.height()
+        low = 10 if small else 0
+        self._page.setContentsMargins(left, self._page.contentsMargins().top(), right, low)
+        self.setGeometry(QRect(beside.mapTo(mw, QPoint(0, 0)), QSize(beside.width(), tall)))
+        self._lay_bar()
+        top = max(0, round(middle - self.top.sizeHint().height() / 2))
+        self._page.setContentsMargins(left, top, right, low)
 
     def eventFilter(self, obj, ev):  # noqa: N802 - Qt
-        if obj is self.mw and ev.type() in (QEvent.Type.Resize, QEvent.Type.LayoutRequest):
+        if ev.type() in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show,
+                         QEvent.Type.Hide) \
+                or obj is self.mw and ev.type() == QEvent.Type.LayoutRequest:
             self._cover()
         return False
+
+    def paintEvent(self, e):  # noqa: N802 - Qt
+        p = QPainter(self)
+        self.paint_bg(p, e.rect())
+        p.end()
+
+    def paint_bg(self, p: QPainter, rect):
+        """The window's background, as it is under this page."""
+        root = self.mw.centralWidget() or self
+        at = root.mapFromGlobal(self.mapToGlobal(QPoint(0, 0)))
+        theme.paint_window_bg(p, rect, QPointF(-at.x(), -at.y()), root.width(), root.height())
+
+    def make_way(self, *_args):
+        """Another page was asked for (a tab on the rail, Settings): this one goes."""
+        if self.mw._overlay_editor is self:
+            self.canvas.cancel()
+            self.close_editor()
 
     def resizeEvent(self, e):  # noqa: N802 - Qt
         super().resizeEvent(e)
@@ -531,7 +603,11 @@ class OverlayEditor(WindowRoot):
         if self.canvas._drag is not None:   # (Esc with a piece held puts it back)
             self.canvas.cancel()
             return
-        self.mw.removeEventFilter(self)
+        self.mw.tabs.picked.disconnect(self.make_way)
+        self.mw._content.currentChanged.disconnect(self.make_way)
+        for w in self._seen:
+            if qt_valid(w):
+                w.removeEventFilter(self)
         if self._changed_outside in self.ov.listeners:
             self.ov.listeners.remove(self._changed_outside)
         self.hide()
@@ -770,7 +846,7 @@ class OverlayEditor(WindowRoot):
 
 
 def open_editor(mw: MainWindow, tab: str = "layout") -> OverlayEditor:
-    """The editor over the whole window, on `tab`."""
+    """The editor, on `tab`."""
     now = mw._overlay_editor
     if now is not None and qt_valid(now):
         now.tabs.set_view(tab)

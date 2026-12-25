@@ -157,8 +157,9 @@ The full list. The [README](../README.md) has the short version and how to get s
     Uncheck **Copy sounds from this category** to start empty. Use **New preset**
     to make another without changing the first. Pick a common shape with **Grid** or
     enter columns and rows. **Fill empty slots** adds sounds in selection order without
-    replacing assigned tiles; **Add category** adds every sound in a category and grows
-    the grid to fit them (up to 100). Drag a tile onto another to swap them.
+    replacing assigned tiles; **Categories** adds every sound in a category and grows
+    the grid to fit them (up to 100). One with a tick is on already: click it to take its
+    sounds off again. Drag a tile onto another to swap them.
     **Appearance** sets size, opacity and colours for the selected preset. Select
     **Follow Sounds** to change the defaults. Use the reset arrows beside the sliders
     or **Default** in a colour menu to inherit those settings again. **Hotkeys** and

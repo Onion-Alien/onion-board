@@ -541,12 +541,13 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # Pop-out video window opened; Community My submissions opened
             "video-window-opened", "store-submissions-opened",
             # The overlay's editor: opened, the layout changed (once a run), a view added or
-            # deleted; a preset made, copied, deleted or given a whole category; opened by a
-            # gamepad; an added button used (OVERLAY_BUTTONS). Set up (features_now): presets,
+            # deleted; a preset made, copied, deleted, given a whole category or rid of one; opened
+            # by a gamepad; an added button used (OVERLAY_BUTTONS). Set up (features_now): presets,
             # more views, a layout of its own, hold to show, a hotkey on a gamepad
             "overlay-editor-opened", "overlay-laid-out", "overlay-view-added",
             "overlay-view-deleted", "overlay-preset-added", "overlay-preset-duplicated",
-            "overlay-preset-deleted", "overlay-preset-category", "overlay-gamepad",
+            "overlay-preset-deleted", "overlay-preset-category",
+            "overlay-preset-category-off", "overlay-gamepad",
             *(f"overlay-do-{k}" for k in OVERLAY_BUTTONS),
             "overlay-has-presets", "overlay-has-views", "overlay-has-layout", "overlay-hold",
             "gamepad-hotkeys",

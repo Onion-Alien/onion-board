@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Voice Clarity इसे रोक रहा है",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "इस माइक के लिए Windows का <b>Voice Clarity</b> चालू है, और Onion Board उसके साथ नहीं चल सकता। Voice Clarity बंद करने और अपने साउंड वापस अपने माइक में लाने के लिए <b>ठीक करें</b> पर क्लिक करें।",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ने Onion Board के माइक वाले हिस्से को सेट होने से रोक दिया। {app} में Onion Board को अनुमति दें, फिर दोबारा कोशिश करें, या इसके बजाय केबल इस्तेमाल करें।",
-  "Add category": "कैटेगरी जोड़ें",
   "Added {n} sound from {category}.": [
     "{category} से {n} साउंड जोड़ा गया।",
     "{category} से {n} साउंड जोड़े गए।"
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "वह साइट सिर्फ़ वेब ब्राउज़र को अंदर आने देती है, इसलिए Onion Board वहाँ से साउंड नहीं ले सकता।",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "इसे FFmpeg चाहिए, जो अभी डाउनलोड हो रहा है। वह पूरा होते ही यह अपने आप जुड़ जाएगी।",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "फ़ाइल सिर्फ़ क्लाउड में है (OneDrive या ऐसा ही कुछ) और डाउनलोड नहीं हो सकी। देखें कि OneDrive चल रहा है और ऑनलाइन है, फिर दोबारा कोशिश करें।",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows के <b>Voice Clarity</b> ने इस माइक में आपके साउंड रोक दिए थे, इसलिए उसे बंद कर दिया गया। अब वे वापस आ गए हैं।"
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows के <b>Voice Clarity</b> ने इस माइक में आपके साउंड रोक दिए थे, इसलिए उसे बंद कर दिया गया। अब वे वापस आ गए हैं।",
+  "Click one with a tick to take its sounds off again.": "टिक लगी कैटेगरी पर क्लिक करें तो उसके साउंड हट जाएँगे।"
 }

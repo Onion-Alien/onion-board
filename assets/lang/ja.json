@@ -6104,7 +6104,6 @@
   "Voice Clarity blocks it": "Voice Clarity がブロックしています",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "このマイクでは Windows の <b>Voice Clarity</b> がオンになっていて、Onion Board は一緒に動けません。<b>修復</b>をクリックすると、Voice Clarity がオフになり、サウンドがマイクに戻ります。",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} が Onion Board のマイク部分の設定を止めました。{app} で Onion Board を許可してからもう一度試すか、代わりにケーブルを使ってください。",
-  "Add category": "カテゴリを追加",
   "Added {n} sound from {category}.": [
     "{category} から {n} 個のサウンドを追加しました。"
   ],
@@ -6302,5 +6301,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "そのサイトはウェブブラウザーからしか利用できないため、Onion Board はサウンドを取得できません。",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg が必要ですが、まだダウンロード中です。終わりしだい自動で追加されます。",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "ファイルはクラウド（OneDrive など）にしかなく、ダウンロードできませんでした。OneDrive が起動していてオンラインか確認してから、もう一度お試しください。",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows の <b>Voice Clarity</b> がこのマイクでサウンドを止めていたため、オフにしました。サウンドは元に戻りました。"
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows の <b>Voice Clarity</b> がこのマイクでサウンドを止めていたため、オフにしました。サウンドは元に戻りました。",
+  "Click one with a tick to take its sounds off again.": "チェックの付いたカテゴリをクリックすると、そのサウンドを外します。"
 }

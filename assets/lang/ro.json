@@ -6338,7 +6338,6 @@
   "Voice Clarity blocks it": "Voice Clarity îl blochează",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> din Windows e pornit pentru acest microfon, iar Onion Board nu poate rula cu el. Dă clic pe <b>Repară</b> ca să oprești Voice Clarity și să-ți readuci sunetele în microfon.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} a împiedicat configurarea părții de microfon a Onion Board. Permite Onion Board în {app}, apoi încearcă din nou, sau folosește în schimb cablul.",
-  "Add category": "Adaugă categorie",
   "Added {n} sound from {category}.": [
     "S-a adăugat {n} sunet din {category}.",
     "S-au adăugat {n} sunete din {category}.",
@@ -6538,5 +6537,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Site-ul ăsta lasă să intre doar browserele web, așa că Onion Board nu poate lua sunete de pe el.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Are nevoie de FFmpeg, care încă se descarcă. Se adaugă singur imediat ce e gata.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Fișierul este doar în cloud (OneDrive sau similar) și nu a putut fi descărcat. Verifică dacă OneDrive rulează și e online, apoi încearcă din nou.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> din Windows îți oprise sunetele în acest microfon, așa că a fost dezactivat. Acum au revenit."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> din Windows îți oprise sunetele în acest microfon, așa că a fost dezactivat. Acum au revenit.",
+  "Click one with a tick to take its sounds off again.": "Dă clic pe una bifată ca să-i scoți sunetele."
 }

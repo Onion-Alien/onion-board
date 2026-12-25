@@ -525,7 +525,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     (`used/twitch-connected`: never the account); the achievement pop-ups and their
     chime on (`used/achievement-popups`, `achievement-chime`);
   - the in-game overlay: its editor opened and its layout changed, a view or preset
-    added, copied or deleted, a category put in a preset, opened with a gamepad, which of
+    added, copied or deleted, a category put in a preset or taken off, opened with a gamepad, which of
     its added buttons were pressed (`used/overlay-editor-opened`, `overlay-laid-out`,
     `overlay-view-added`, `overlay-preset-added`, `overlay-gamepad`,
     `overlay-do-random`…), and whether you have presets, more views, your own layout, hold

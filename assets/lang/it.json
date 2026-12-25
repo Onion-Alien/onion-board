@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Voice Clarity lo blocca",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> di Windows è attivo per questo microfono, e Onion Board non può funzionare insieme. Clicca <b>Ripara</b> per disattivare Voice Clarity e riavere i tuoi suoni nel microfono.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ha impedito di configurare la parte del microfono di Onion Board. Consenti Onion Board in {app} e riprova, oppure usa invece il cavo.",
-  "Add category": "Aggiungi categoria",
   "Added {n} sound from {category}.": [
     "Aggiunto {n} suono da {category}.",
     "Aggiunti {n} suoni da {category}."
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Quel sito fa entrare solo i browser web, quindi Onion Board non può prenderne i suoni.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Ha bisogno di FFmpeg, che si sta ancora scaricando. Viene aggiunto da solo appena finisce.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Il file è solo nel cloud (OneDrive o simile) e non è stato possibile scaricarlo. Controlla che OneDrive sia aperto e online, poi riprova.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> di Windows aveva bloccato i tuoi suoni in questo microfono, quindi è stato disattivato. Ora sono tornati."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> di Windows aveva bloccato i tuoi suoni in questo microfono, quindi è stato disattivato. Ora sono tornati.",
+  "Click one with a tick to take its sounds off again.": "Clicca su una con la spunta per togliere i suoi suoni."
 }

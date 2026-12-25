@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Voice Clarity blokkerer det",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> i Windows er på for denne mikrofonen, og Onion Board kan ikke kjøre sammen med det. Klikk <b>Reparer</b> for å slå av Voice Clarity og få lydene dine tilbake i mikrofonen din.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hindret at mikrofondelen til Onion Board ble satt opp. Tillat Onion Board i {app}, og prøv igjen, eller bruk kabelen i stedet.",
-  "Add category": "Legg til kategori",
   "Added {n} sound from {category}.": [
     "La til {n} lyd fra {category}.",
     "La til {n} lyder fra {category}."
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Det nettstedet slipper bare inn nettlesere, så Onion Board kan ikke hente lyder derfra.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Den trenger FFmpeg, som fortsatt lastes ned. Den legges til av seg selv så snart det er ferdig.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Filen ligger bare i skyen (OneDrive eller lignende) og kunne ikke lastes ned. Sjekk at OneDrive kjører og er på nett, og prøv igjen.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> i Windows hadde stoppet lydene dine i denne mikrofonen, så det ble slått av. Nå er de tilbake."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> i Windows hadde stoppet lydene dine i denne mikrofonen, så det ble slått av. Nå er de tilbake.",
+  "Click one with a tick to take its sounds off again.": "Klikk på en med hake for å fjerne lydene igjen."
 }

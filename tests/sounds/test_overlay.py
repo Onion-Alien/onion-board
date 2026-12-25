@@ -1107,6 +1107,51 @@ def test_add_category_grows_the_grid_skips_whats_there_and_undoes(make, monkeypa
     card.deleteLater()
 
 
+def test_a_category_comes_off_again(make, monkeypatch):
+    """There was no way to take one off but a sound at a time."""
+    from soundboard.features.sounds.overlays import presetedit
+    said, seen = [], []
+    monkeypatch.setattr(presetedit.busy, "toast", lambda w, text, *a, **k: said.append((text, k)))
+    monkeypatch.setattr(presetedit.usage, "used", seen.append)
+    ov = make(n=40)
+    _with_presets(ov)
+    _in_category(ov, 20)
+    card = presetedit.PresetsCard(ov, ov.apply)
+
+    def row():
+        return card.category_menu().actions()[1]
+    assert row().isCheckable() and not row().isChecked()   # only some of it is on
+    row().trigger()
+    assert row().isChecked() and not card.category_menu().actions()[0].isChecked()
+    ov.apply({**ov.s.to_dict(), "presets": [
+        {**p, "slots": [*p["slots"], "s1", "s30"]} for p in ov.s.presets]})   # past the grid
+    before = dict(ov.preset())
+    row().trigger()
+    p = ov.preset()
+    its = {f"s{i}" for i in range(20)}
+    assert not its & set(p["slots"]) and "s30" in p["slots"]    # the others stay
+    assert (p["cols"], p["rows"]) == (before["cols"], before["rows"])
+    assert said[-1][0] == "Took 20 sounds out of Memes" and not row().isChecked()
+    assert seen == ["overlay-preset-category", "overlay-preset-category-off"]
+    said[-1][1]["action"][1]()
+    assert ov.preset() == before and row().isChecked()
+    card.deleteLater()
+
+
+def test_a_category_too_big_to_fit_comes_off_too(make, monkeypatch):
+    from soundboard.features.sounds.overlays import presetedit
+    monkeypatch.setattr(presetedit.busy, "toast", lambda *a, **k: None)
+    ov = make(n=130)
+    _with_presets(ov, active="b")
+    card = presetedit.PresetsCard(ov, ov.apply)
+    card.add_category("", "", "All sounds")
+    every = card.category_menu().actions()[0]
+    assert every.isChecked()
+    every.trigger()
+    assert not any(ov.preset()["slots"])
+    card.deleteLater()
+
+
 def test_add_category_stops_at_the_biggest_grid(make, monkeypatch):
     from soundboard.features.sounds.overlays import presetedit
     said = []

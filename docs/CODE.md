@@ -447,7 +447,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/overlays/overlaypieces.py` | the list beside it: every piece, to add or take off |
 | `soundboard/features/sounds/overlays/overlaycamp.py` | the picture behind it on the Position tab: Bun, Hoot and the Onion Alien camping at night |
 | `soundboard/features/sounds/overlays/overlaystage.py` | the editor's Position tab: the overlay on a picture of your monitor, to drag to its spot |
-| `soundboard/features/sounds/overlays/overlayeditor.py` | the overlay editor, a page over the whole window: its Layout, Sounds and Position tabs, and the views with their hotkeys |
+| `soundboard/features/sounds/overlays/overlayeditor.py` | the overlay editor, a page beside the tab rail with its heading where Settings has its own: its Layout, Sounds and Position tabs, and the views with their hotkeys |
 | `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view*; and → Gamepad: a row for each with its button |
 | `soundboard/features/sounds/overlays/overlaypad.py` | the overlay driven with a gamepad: the outline, where each direction goes, play and close, a tile's own button; and when Settings shows its gamepad parts (`PadWatch`) |
 | `soundboard/features/sounds/overlays/overlaylook.py` | the overlay's colours: the theme's or picked ones (a preset's own, or the whole overlay's), with words that read on them |

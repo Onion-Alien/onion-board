@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Voice Clarity lo bloquea",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> de Windows está activado en este micro, y Onion Board no puede funcionar con eso. Haz clic en <b>Reparar</b> para desactivar Voice Clarity y recuperar tus sonidos en tu micro.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} ha impedido configurar la parte del micro de Onion Board. Permite Onion Board en {app} y vuelve a intentarlo, o usa el cable en su lugar.",
-  "Add category": "Añadir categoría",
   "Added {n} sound from {category}.": [
     "Se ha añadido {n} sonido de {category}.",
     "Se han añadido {n} sonidos de {category}."
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Esa web solo deja entrar a navegadores, así que Onion Board no puede obtener sonidos de ella.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Necesita FFmpeg, que todavía se está descargando. Se añade solo en cuanto termine.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "El archivo está solo en la nube (OneDrive o similar) y no se ha podido descargar. Comprueba que OneDrive esté abierto y conectado, y vuelve a intentarlo.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> de Windows había parado tus sonidos en este micro, así que se ha desactivado. Ya están de vuelta."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> de Windows había parado tus sonidos en este micro, así que se ha desactivado. Ya están de vuelta.",
+  "Click one with a tick to take its sounds off again.": "Haz clic en una marcada para quitar sus sonidos."
 }

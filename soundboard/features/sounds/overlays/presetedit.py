@@ -35,6 +35,7 @@ from soundboard.ui.kit.dialogs import modalframe, modals
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.features.sounds.library.padbatch import count
 from soundboard.features.sounds.overlays import overlaypad
 from soundboard.features.sounds.overlays.overlaylook import look
 from soundboard.features.sounds.overlays.overlayface import (
@@ -544,8 +545,10 @@ class PresetsCard(QWidget):
         self.fill.setObjectName("primary")
         self.fill.clicked.connect(self._fill)
         actions.addWidget(self.fill)
-        self.whole = QPushButton(_("Add category") + " ▾")
-        self.whole.setToolTip(_("Adds every sound in a category. The grid grows to fit them."))
+        self.whole = QPushButton(_("Categories") + " ▾")
+        self.whole.setToolTip(
+            _("Adds every sound in a category. The grid grows to fit them.") + "\n"
+            + _("Click one with a tick to take its sounds off again."))
         self.whole.clicked.connect(self._categories)
         actions.addWidget(self.whole)
         self.count = QLabel()   # last: its width changes, and nothing is after it to move
@@ -807,7 +810,8 @@ class PresetsCard(QWidget):
         menu.deleteLater()
 
     def category_menu(self) -> QMenu:
-        """All sounds, then each category (and what's inside it) with how many it has."""
+        """All sounds, then each category (and what's inside it) with how many it has. A tick:
+        its sounds are on the tiles, and a click takes them off."""
         cfg = self.ov.host.cfg
         views = [("", "", _("All sounds"))]
         for c in cfg.categories:
@@ -816,8 +820,12 @@ class PresetsCard(QWidget):
         menu = QMenu(self)
         for cat, sub, text in views:
             n = len(self._in(cat, sub))
+            on = self._is_on(cat, sub)
             a = menu.addAction(f"{text}  ({n})".replace("&", "&&"),
-                               lambda c=cat, s=sub, t=text: self.add_category(c, s, t))
+                               lambda c=cat, s=sub, t=text, change=self.remove_category if on
+                               else self.add_category: change(c, s, t))
+            a.setCheckable(True)
+            a.setChecked(on)
             a.setEnabled(n > 0)
         return menu
 
@@ -825,6 +833,38 @@ class PresetsCard(QWidget):
         cfg = self.ov.host.cfg
         return [m.id for m in cfg.sounds
                 if tags.in_view(m.tags, cat, sub, cfg.hidden_from_all)]
+
+    def _is_on(self, cat: str, sub: str) -> bool:
+        """Is every sound of it on a tile, or as many as there's room for?"""
+        p = self._preset()
+        if p is None or not (its := set(self._in(cat, sub))):
+            return False
+        shown = {p["slots"][i] for i, __ in preset_cells(p, KEYSETS[self.ov.s.keys])}
+        full = p["cols"] == p["rows"] == MAX_SIDE and not self._empty(p)
+        return its <= shown or full and bool(its & shown)
+
+    def remove_category(self, cat: str, sub: str, name: str):
+        """Every sound of a category off the tiles (the ones past a smaller grid too, or
+        making it bigger brought them back). The other sounds stay where they are."""
+        p = self._preset()
+        if p is None:
+            return
+        before, its = copy.deepcopy(p), set(self._in(cat, sub))
+        presets = copy.deepcopy(self.ov.s.presets)
+        q = next(q for q in presets if q["id"] == p["id"])
+        gone = len({sid for sid in q["slots"] if sid in its})
+        q["slots"] = [None if sid in its else sid for sid in q["slots"]]
+        self._commit(presets, p["id"])
+        log.info("overlay preset %s: a category's %d sounds taken off", p["id"], gone)
+        usage.used("overlay-preset-category-off")
+        busy.toast(self.window(), _("Took {count} out of {name}", count=count(gone),
+                                    name=html.escape(name)),
+                   "ok", action=(_("Undo"), lambda: self._put_back(before)))
+
+    def _put_back(self, before: dict):
+        """Undo: the preset as it was."""
+        now = [before if q["id"] == before["id"] else q for q in self.ov.s.presets]
+        self._commit(copy.deepcopy(now), self.ov.s.preset)
 
     def add_category(self, cat: str, sub: str, name: str):
         """Every sound of a category that isn't on a tile yet, in the pads' order, onto the
@@ -862,11 +902,8 @@ class PresetsCard(QWidget):
         log.info("overlay preset %s: a category's %d sounds added, %d didn't fit", p["id"], added,
                  left)
         usage.used("overlay-preset-category")
-
-        def undo():
-            now = [before if x["id"] == before["id"] else x for x in self.ov.s.presets]
-            self._commit(copy.deepcopy(now), self.ov.s.preset)
-        busy.toast(self.window(), text, "warn" if left else "ok", action=(_("Undo"), undo))
+        busy.toast(self.window(), text, "warn" if left else "ok",
+                   action=(_("Undo"), lambda: self._put_back(before)))
 
     def _empty(self, p):
         return [i for i, key in preset_cells(p, KEYSETS[self.ov.s.keys]) if not p["slots"][i]]
