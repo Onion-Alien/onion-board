@@ -43,6 +43,12 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--line-helper"]:
     from engine.dsp.voicefx.linehelper import child_main as line_main
     sys.exit(line_main())
 
+if __name__ == "__main__" and sys.argv[1:2] == ["--speech-helper"]:
+    # the app's helper that reads lines in Windows' voices where PowerShell can't
+    # (soundboard.speech.voices.sapidirect)
+    from soundboard.speech.voices.sapidirect import child_main as speech_main
+    sys.exit(speech_main())
+
 if __name__ == "__main__" and sys.argv[1:2] == ["--discord-restore"]:
     # the helper that waits, for hours, to put Discord back once it closes
     # (soundboard.features.setup.discordtalk): only what that needs, no Qt and no sound library

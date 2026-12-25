@@ -11,6 +11,7 @@ import ctypes
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -18,11 +19,13 @@ from ctypes import wintypes
 from dataclasses import dataclass
 from typing import Any
 
+from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.network import net
 
 FEATURE = "voice_servers"     # the switch in Settings → Privacy that turns it off
 TIMEOUT_S = 60
+AGAIN_S = 2                   # a busy service or a dropped connection: asked once more
 MAX_RESPONSE = 1024 * 1024
 KEY_RE = re.compile(r"[\x21-\x7e]{8,512}")   # printable, no spaces: never a header break
 
@@ -153,6 +156,32 @@ def _service_reason(exc: urllib.error.HTTPError, key: str) -> str:
     return message
 
 
+def _timed_out(exc: OSError) -> bool:
+    return isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None),
+                                                       TimeoutError)
+
+
+def _send(req: urllib.request.Request) -> bytes:
+    """The service's reply. One that's overloaded for a moment (a 5xx: the free Gemini
+    often is) or a connection that dropped is asked once more; a question that already
+    waited TIMEOUT_S isn't. Raises what net.urlopen does."""
+    for again in (True, False):
+        try:
+            with net.urlopen(req, timeout=TIMEOUT_S, feature=FEATURE) as response:
+                return response.read(MAX_RESPONSE + 1)
+        except net.FeatureOff:
+            raise
+        except urllib.error.HTTPError as exc:
+            if not again or not 500 <= exc.code < 600:
+                raise
+            exc.close()
+        except OSError as exc:
+            if not again or _timed_out(exc):
+                raise
+        time.sleep(AGAIN_S)
+    raise AssertionError("unreachable")
+
+
 def ask(service: str, key: str, system: str, question: str, schema: dict) -> dict:
     """One question to `service` with the user's `key`; the answer, which must be one
     JSON object (nothing around it). Raises AskError with a message for the user."""
@@ -167,8 +196,7 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
         # never forwarded on a redirect, even to another HTTPS host
         req.add_unredirected_header(name, value)
     try:
-        with net.urlopen(req, timeout=TIMEOUT_S, feature=FEATURE) as response:
-            raw = response.read(MAX_RESPONSE + 1)
+        raw = _send(req)
     except net.FeatureOff as exc:
         raise AskError(str(exc), kind="offline") from None
     except urllib.error.HTTPError as exc:
@@ -179,10 +207,14 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
             raise AskError(f"{text} {s.name}: {reason}" if reason else text,
                            kind="auth") from None
         kind = "429" if exc.code == 429 else "5xx" if 500 <= exc.code < 600 else "http"
+        usage.failed("voice-describe", s.id, f"http-{exc.code}")
         raise AskError(f"{s.name} · HTTP {exc.code}" + (f": {reason}" if reason else ""),
                        kind=kind) from None
-    except OSError:
-        raise AskError(_("Couldn't connect to {name}.", name=s.name),
+    except OSError as exc:
+        usage.failed("voice-describe", s.id, *usage.error_detail(exc))
+        raise AskError(_("The connection timed out. Check your internet and try again.")
+                       if _timed_out(exc) else
+                       _("Couldn't connect to {name}.", name=s.name),
                        kind="network") from None
     try:
         if len(raw) > MAX_RESPONSE:

@@ -21,6 +21,9 @@ import subprocess
 import tempfile
 import threading
 import time
+import weakref
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -93,6 +96,30 @@ def reader_command() -> tuple[list[str], Path] | None:
 
 STOPPED = "the language voice reader stopped"
 
+# the readers there are, and how many installs of AI voices are running (let_go)
+_readers: weakref.WeakSet[PiperReader] = weakref.WeakSet()
+_away = 0
+_away_lock = threading.Lock()
+
+
+@contextmanager
+def let_go() -> Iterator[None]:
+    """While AI voices is installed or updated: its readers closed, and none started. A
+    reader runs in the add-on's folder, which Windows then won't let the new copy replace
+    (WinError 32): an update at the app's start failed whenever a line was read first.
+    Waits for a line being read. Call it off the UI thread."""
+    global _away
+    with _away_lock:
+        _away += 1
+    try:
+        for r in list(_readers):
+            with r._lock:
+                r.close()
+        yield
+    finally:
+        with _away_lock:
+            _away -= 1
+
 
 class PiperReader:
     """Reads lines with the language voices, one at a time (synth is called from the
@@ -105,10 +132,13 @@ class PiperReader:
         self._lock = threading.Lock()
         self._used = 0.0
         self._idle: threading.Thread | None = None
+        _readers.add(self)
 
     def _start(self):
         if self._proc is not None and self._proc.poll() is None:
             return
+        if _away:
+            raise RuntimeError("AI voices is being updated: try again when it's done")
         found = self._command()
         if found is None:
             raise RuntimeError("the language voices need AI voices: install AI voices on "
@@ -216,3 +246,7 @@ class PiperReader:
             p.wait(timeout=quitclock.left(2))
         except Exception:  # noqa: BLE001
             p.kill()
+            try:   # gone before anything replaces the folder it ran in (let_go)
+                p.wait(timeout=quitclock.left(2))
+            except Exception:  # noqa: BLE001 - TimeoutExpired, OSError
+                pass

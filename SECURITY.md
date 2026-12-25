@@ -654,8 +654,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   `loading`, `running`) and its exit code or one word (`memory`, `download`, `no-call`,
   `wont-quit`) or error type. For one of the app's two own
   audio files that didn't load (`audio-dll`), which one (`obdsp`, `obengine`) and
-  `missing`, `wrong-version` or the Windows error (`err-5`). Never the message, a link, a
-  path or a title.
+  `missing`, `wrong-version` or the Windows error (`err-5`). For Windows' speech voices
+  that didn't start or lost a line (`speech-start`), which of the app's two helpers
+  (`powershell`, `direct`), how (`no-answer`, `ended`, `exit-1`, `locked-down`, an error's
+  type or number) and at which step (`start`, `classic`, `list`, `new`). For *Describe a
+  voice* (`voice-describe`), the service's name from the app's own list and the web status
+  or error. For a file in the custom voices folder that can't be used (`custom-voice`),
+  the error's type, or `no-piper`. Never the message, a link, a path or a title.
 - `unclean-exit/<version>/<why>` when the last run ended without the app closing
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as

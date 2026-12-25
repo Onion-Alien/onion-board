@@ -16,6 +16,7 @@ HELPERS: dict[str, tuple[str, str]] = {
     "--ytdl-worker": ("OnionBoardDownloads", "Onion Board download helper"),
     "--render-worker": ("OnionBoardSounds", "Onion Board sound helper"),
     "--line-helper": ("OnionBoardVoice", "Onion Board voice helper"),
+    "--speech-helper": ("OnionBoardSpeech", "Onion Board speech helper"),
 }
 
 

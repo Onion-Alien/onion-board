@@ -878,19 +878,21 @@ def test_card_gives_up_on_a_helper_that_never_gets_ready(qapp, tmp_path, monkeyp
     p = AiVoicePanel(ctl, {"voice": "duke"}, [info])
     try:
         p.b_start.setChecked(True)
-        assert p._load_timer.isActive()
+        assert p._load_timer.isActive() and p._load_timer.interval() == 20_000
         p._on_event({"type": "hello"})
         p.pick("sage")                       # still loading: queued, no "switching to"
         assert sent == ["sage"] and "switching" not in p.lbl_state.text()
         assert p.voice_title() == "Sage" and p.status() == "starting"
         p._on_event({"type": "timeout"})
         assert starts == ["duke", "sage"] and p.status() == "starting" and not gave_up
+        assert p._load_timer.interval() == 60_000   # a slow PC gets there the second time
         p._on_event({"type": "timeout"})
         assert gave_up and p.status() == "failed" and "⚠" in p.lbl_state.text()
         # one that gets ready in time: the timer stops, and a card says it switches
         p.b_start.setChecked(False)
         assert not p._load_timer.isActive()
         p.b_start.setChecked(True)
+        assert p._load_timer.interval() == 20_000
         p._on_event({"type": "ready"})
         assert not p._load_timer.isActive() and p.status() == "on"
         p.pick("bear")

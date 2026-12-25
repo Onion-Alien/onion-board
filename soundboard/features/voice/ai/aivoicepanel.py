@@ -37,6 +37,7 @@ from soundboard.addons import modules as mods
 from soundboard.i18n import _
 from soundboard.speech.ai import aivoice
 from soundboard.speech.ai import aivoicelist as avl
+from soundboard.speech.voices import piper
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.voice.ai.aivoicebrowser import Previewer, hear_button
@@ -707,7 +708,8 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         log.info("AI voices: removing the add-on")
 
         def go():
-            aiaddon.remove(m)
+            with piper.let_go():
+                aiaddon.remove(m)
 
         def done(_r=None):
             self.modules_changed.emit()
@@ -780,9 +782,10 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
 
         def work():
             try:
-                info = self._newer_addon(m, progress) if update else m
-                ok = mods.install(info, lambda line: busy.emit(self._install_line, line),
-                                  on_note=lambda t: busy.emit(self._install_note, t))
+                with piper.let_go():   # its reader of the computer voices runs in its folder
+                    info = self._newer_addon(m, progress) if update else m
+                    ok = mods.install(info, lambda line: busy.emit(self._install_line, line),
+                                      on_note=lambda t: busy.emit(self._install_note, t))
                 busy.emit(self._install_done, ok, "")
             except Exception as e:  # noqa: BLE001 - the buttons must come back
                 if not isinstance(e, (mods.ModuleError, OSError, updates.UpdateError)):
