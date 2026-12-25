@@ -406,6 +406,7 @@ def _describe(e: BaseException | str | None, downloader: bool) -> Problem:
         return Problem(_match(_audio_file(), cleaned)
                        or _("It isn't a sound file that can be read, or it's damaged."),
                        detail)
+    import http.client
     import json
     import urllib.error
     import zipfile
@@ -420,6 +421,8 @@ def _describe(e: BaseException | str | None, downloader: bool) -> Problem:
                         detail))
     if isinstance(e, OSError):
         return Problem(_os_error(e) or _("Windows reported a problem."), detail)
+    if isinstance(e, http.client.IncompleteRead):
+        return Problem(_("The download was cut off before the end. Try again."), detail)
     if isinstance(e, zipfile.BadZipFile):
         return Problem(_("It isn't a zip file, or it's damaged."), detail)
     if isinstance(e, json.JSONDecodeError):
