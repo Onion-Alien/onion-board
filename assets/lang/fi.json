@@ -6416,5 +6416,7 @@
   "On for your other devices: {host}:{port}.": "Päällä muille laitteillesi: {host}:{port}.",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Etäohjaus on <b>päällä</b>, myös muille laitteillesi: tämän PC:n ja oman Tailscale-verkkosi skriptit ja painikkeet voivat soittaa ääniä sen avaimella.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Säästää sinut liittämästä sitä itse. Avain on salasana: jätä tämä pois, jos et halua tekoälyn koskaan näkevän sitä",
-  "Your other devices can too, over Tailscale ({address}).": "Myös muut laitteesi voivat, Tailscalen kautta ({address})."
+  "Your other devices can too, over Tailscale ({address}).": "Myös muut laitteesi voivat, Tailscalen kautta ({address}).",
+  "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Se tarvitsee FFmpegin, jota ladataan vielä. Se lisätään itsestään heti, kun lataus on valmis.",
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Tiedosto on vain pilvessä (OneDrive tai vastaava), eikä sitä voitu ladata. Tarkista, että OneDrive on käynnissä ja verkossa, ja yritä uudelleen."
 }

@@ -391,8 +391,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `edit-splice-play`, `edit-splices-new`, `edit-splices-replace`: never the times or
     the sound), *On Air* switched off or on, a line of its card clicked and one of its
     groups folded or opened (`used/on-air-off`, `on-air-on`, `on-air-line`,
-    `on-air-fold`), a file import stopped or one that skipped files
-    (`used/import-stopped`, `import-skipped`), *Pause*, *Stop all* and the taskbar
+    `on-air-fold`), a file import stopped, one that skipped files or one with sounds
+    already on the board (`used/import-stopped`, `import-skipped`, `import-dupes`), *Pause*, *Stop all* and the taskbar
     preview's buttons (`used/pause`, `stop-all`, `taskbar-buttons`), the pop-up saying
     unticking *Others hear it* can't mute your mic yet and its *Set it up*
     (`used/mute-warning-shown`, `mute-warning-setup`);
@@ -597,7 +597,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   streams it was (`lane`: `main`, `mon`, `mic`, `obs` or `copy`), how it stopped (`why`:
   `stopped`, `silent` or `never`, it never started) and whether the PC `slept` or stood still
   (`held`) just before (`after`); the one about a slow device job, which job (`work`) and
-  roughly how long (`took`). Never the device's name. Every line also says the thread it was
+  roughly how long (`took`). Never the device's name. The line about a file that wasn't
+  imported adds why, as one word from a fixed list (`locked`, `no-access`, `cloud`, `damaged`,
+  `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
+  name or folder. Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
   `painter`, `clipboard`..., or `other`; the list is `soundboard/core/diagnostics/qtsaid.py`)

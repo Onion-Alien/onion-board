@@ -298,8 +298,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"recovery-{k}" for k in RECOVERY), "recovery-said-no", "recovery-failed",
             *(f"recovery-failed-{k}" for k in (*MIC_FAILS, *RECOVERY_FAILS)),
             *(f"recovery-code-8-{k}" for k in MIC_UNSTARTED),
-            # a file import stopped from its card; an import that skipped some files
-            "import-stopped", "import-skipped",
+            # a file import stopped from its card; one that skipped some files; one with
+            # sounds that were on the board already
+            "import-stopped", "import-skipped", "import-dupes",
             # Pause and Stop all (the side menu, a hotkey), and the taskbar preview's
             # buttons; a sound set to a press mode other than the default one at a time
             # (features_now, SoundMeta.mode)

@@ -37,13 +37,34 @@ def to_int16(data: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(y.astype(np.int16))
 
 
+class Quieter:
+    """Stands in for the limiter where Windows blocks the audio maths' DLL (Smart App
+    Control does on some PCs): everything `peak` times quieter, with no delay. A sound
+    then still imports, a little quiet, instead of not at all."""
+
+    la = 0
+
+    def __init__(self, peak: float):
+        self.gain = np.float32(0.99 / peak)
+
+    def process(self, x: np.ndarray) -> np.ndarray:
+        return x * self.gain
+
+
+def import_limiter(peak: float = 2.0):
+    """What turns an imported sound down that goes over full scale (up to `peak`, for the
+    stand-in: a loud master decodes to about 1.2)."""
+    from engine.dsp import nativedsp
+    from engine.dsp.sendfx import Limiter
+    return Quieter(peak) if nativedsp.LIB is None else Limiter(SR, ceiling_db=-0.05)
+
+
 def _under_full_scale(data: np.ndarray, chunk: int = SR) -> np.ndarray:
     """(n, 2) audio through a lookahead limiter just under 0 dBFS (sendfx.Limiter: no
     distortion, the level elsewhere untouched), a second at a time."""
-    from engine.dsp.sendfx import Limiter
     if data.ndim != 2 or data.shape[1] != 2:
         return data              # (only stereo is stored; anything else just clips)
-    lim = Limiter(SR, ceiling_db=-0.05)
+    lim = import_limiter(float(np.max(np.abs(data))))
     n = len(data)
     out = np.empty((n, 2), np.float32)
     at, skip = 0, lim.la         # the limiter's first `la` samples are its delay line

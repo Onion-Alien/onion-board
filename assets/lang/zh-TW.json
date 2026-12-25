@@ -6298,5 +6298,7 @@
   "On for your other devices: {host}:{port}.": "已對你的其他裝置開啟：{host}:{port}。",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "遠端控制已<b>開啟</b>，你的其他裝置也能用：這台電腦上和你自己的 Tailscale 網路裡的腳本和按鈕可以用它的金鑰播放音效。",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "省得你自己貼上。金鑰就是密碼：如果你不想讓 AI 看到它，就保持關閉",
-  "Your other devices can too, over Tailscale ({address}).": "你的其他裝置也可以透過 Tailscale 控制（{address}）。"
+  "Your other devices can too, over Tailscale ({address}).": "你的其他裝置也可以透過 Tailscale 控制（{address}）。",
+  "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "它需要 FFmpeg，而 FFmpeg 仍在下載。下載完成後會自動加入。",
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "這個檔案只在雲端（OneDrive 或類似服務），無法下載。請確認 OneDrive 正在執行並已連線，然後再試一次。"
 }

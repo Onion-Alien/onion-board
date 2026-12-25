@@ -6,7 +6,8 @@ A log line's text never leaves this PC: not its message, not the message's argum
 own code the file, line and function, plus the error's type, its whole stack (usagetrace.py:
 library frames as module and function, never a path) and the exceptions that led to it when
 it carried one. A line can add words of ours (`extra={"why": word}`: only EXTRA's), and for a
-sound device that doesn't open the error's number. Every line says the thread it came from.
+sound device that doesn't open the error's number (for a file, `kind`: its ending, never its
+name). Every line says the thread it came from.
 One of Qt's own messages is a fixed word for what it was about (qtsaid.py) and the line of
 ours that was running. Anything else logged (add-ons, libraries) is its logger's name and
 thread.
@@ -35,8 +36,17 @@ OUR_LOGGERS = ("crash",)   # ours besides soundboard.* and engine.*
 EXTRA = {
     # a hotkey that doesn't work (winkeys); a sound device that doesn't open (openwhy, with
     # its `dev` and the error's number, `code`); how one stopped (enginedevices): it ended
-    # the stream, it's open but asks for nothing, or it never once did
-    "why": frozenset(("unreadable", "windows", "stopped", "silent", "never")) | openwhy.WHYS,
+    # the stream, it's open but asks for nothing, or it never once did; a file that wasn't
+    # imported (importreport.why_word, with its `kind`)
+    "why": frozenset(("unreadable", "windows", "stopped", "silent", "never",
+                      "locked", "no-access", "cloud", "gone", "disk-full", "system", "empty",
+                      "no-ffmpeg", "ffmpeg-broken", "no-audio", "not-sound", "damaged",
+                      "timeout", "no-dsp", "memory", "other")) | openwhy.WHYS,
+    # the kind of file: its ending when it's one of these, else "other" ("none" without one)
+    "kind": frozenset(("wav mp3 ogg oga opus flac m4a m4b m4r aac wma aiff aif aifc webm weba "
+                       "mp4 m4v mkv mka mov avi wmv flv mpg mpeg ts 3gp amr mp2 ac3 dts au caf "
+                       "mid midi m3u m3u8 pls wpl lnk url txt htm html pdf jpg jpeg png gif webp "
+                       "exe zip rar 7z part crdownload none other").split()),
     "dev": openwhy.DEVS,
     "lane": frozenset(("main", "mon", "mic", "obs", "copy")),   # which of our streams
     "after": frozenset(("slept", "held")),   # the PC slept, or the app stood still, just before

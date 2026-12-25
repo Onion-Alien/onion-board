@@ -49,7 +49,8 @@ from soundboard.sounds.boards.tags import (CATEGORY_MAX, clean_tags, group_pack_
                                            merge_tags, one_line, plain_name, SOUND_NAME_MAX,
                                            split_tag, sub_names, SUB_SEP, sub_tag)
 from soundboard.sounds.config import (  # noqa: F401
-    AUDIO_EXTS, BASIC_TABS_OFF, clean_fade, clean_hotkey, clean_programs, clean_volume_line,
+    AUDIO_EXTS, BASIC_TABS_OFF, IMPORT_EXTS, clean_fade, clean_hotkey, clean_programs,
+    clean_volume_line,
     clean_setting, clean_wait, Config, CONFIG_VERSION, field_names, fits_type, lined, set_fade,
     LIST_ROWS, LOAD_TRIES, MAX_COOLDOWN_S, MAX_DELAY_S, MAX_FADE_S, migrate_from_soundboard,
     MIGRATION_ERRORS, MIGRATIONS,
