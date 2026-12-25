@@ -1,32 +1,37 @@
-"""Pre-read the frozen app's startup binaries outside the Windows loader lock.
+"""Pre-read the files every start needs, whole and in order, before the start needs them.
 
-Read startup files in parallel so the OS can cache their pages before import.
-The benefit depends on the disk, scanner and current cache contents.
+Left to itself, a start with nothing in Windows' file cache reads them in some 2,000
+little pieces, all over the disk: a page of a Qt DLL here, one of 800 Python modules out
+of OnionBoard.exe there. On a hard disk (or an SSD other programs keep busy) each piece
+is a wait of its own, and the start took 20 s and more. Read from end to end, the same
+files take a second or two, and the start then finds them in the cache.
 
 Two entry points, stdlib-only (no Qt, no numpy, no sound library):
 - `cli()` for `OnionBoard.exe --warm-install` (called by
   tools/packaging/installer/OnionBoard.iss right before the Finish page opens Onion Board
   for the first time)
-- `start_background()` for a cold normal start (called from main.py right after the
-  early loading screen is up, warming the heavy DLLs MainWindow is about to load)
+- `start_background()` for every normal start (the first thing main.py does, ahead of
+  the first Qt import)
 """
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 import sys
 import threading
 import time
 
-CHUNK = 256 * 1024          # 256 KiB per read: fast sequential I/O, low memory
+CHUNK = 1024 * 1024         # 1 MiB per read: few jumps on a hard disk, low memory
 DEFAULT_TIMEOUT_S = 15.0    # hard cap so a busy disk can never stall an install
-DEFAULT_WORKERS = 4
+DEFAULT_WORKERS = 4         # the installer's: the virus scanner checks 4 files at once
+FAST_BPS = 1_000_000_000    # a DLL read quicker than this at a start: the files are in the
+                            # cache already (or the disk is that fast), so the rest is left
 
-# Relative globs under `_internal` for binaries loaded during every normal start.
-# `PHASE_EARLY` are already needed for main.py / earlystart (QtWidgets); `PHASE_APP`
-# are loaded next by app.py / MainWindow (numpy, audio, OpenSSL, QtNetwork, sqlite3).
+# Relative globs under `_internal` for binaries loaded during every normal start, in the
+# order it needs them: `PHASE_EARLY` for the loading screen (main.py / earlystart),
+# `PHASE_APP` for app.py / MainWindow (numpy, audio, OpenSSL, QtNetwork, sqlite3).
 PHASE_EARLY = (
-    "python3*.dll",
     "PySide6/Qt6Core.dll",
     "PySide6/Qt6Gui.dll",
     "PySide6/Qt6Widgets.dll",
@@ -36,6 +41,7 @@ PHASE_EARLY = (
     "PySide6/plugins/platforms/qwindows.dll",
     "shiboken6/*.dll",
     "shiboken6/*.pyd",
+    "python3*.dll",
 )
 
 PHASE_APP = (
@@ -49,29 +55,23 @@ PHASE_APP = (
     "dsp/obdsp.dll",
     "PySide6/Qt6Network.dll",
     "PySide6/QtNetwork.pyd",
+    "engine/*.dll",
+    "rnnoise/rnnoise.dll",
 )
 
 
-def startup_files(app_dir: Path, *, include_early: bool = True) -> list[Path]:
-    """Existing startup binaries under `app_dir` (the folder beside OnionBoard.exe)."""
-    found: list[Path] = []
-    seen: set[Path] = set()
-
-    def _add(p: Path) -> None:
-        if p.is_file() and p not in seen:
-            seen.add(p)
-            found.append(p)
-
-    if include_early:
-        _add(app_dir / "OnionBoard.exe")
+def startup_files(app_dir: Path) -> Iterator[Path]:
+    """Existing startup binaries under `app_dir` (the folder beside OnionBoard.exe), the
+    exe first: every Python module of the app is in it. Looked up as they're asked for, so
+    the exe is read before any folder is listed."""
+    exe = app_dir / "OnionBoard.exe"
+    if exe.is_file():
+        yield exe
     internal = app_dir / "_internal"
-    if not internal.is_dir():
-        return found
-    patterns = (PHASE_EARLY + PHASE_APP) if include_early else PHASE_APP
-    for pat in patterns:
+    for pat in PHASE_EARLY + PHASE_APP:   # (no file fits two of them)
         for match in sorted(internal.glob(pat)):
-            _add(match)
-    return found
+            if match.is_file():
+                yield match
 
 
 def _read_file(path: Path, deadline: float) -> bool:
@@ -79,8 +79,9 @@ def _read_file(path: Path, deadline: float) -> bool:
     if time.monotonic() >= deadline:
         return False
     try:
-        with open(path, "rb") as fh:
-            while fh.read(CHUNK):
+        buf = bytearray(CHUNK)
+        with open(path, "rb", buffering=0) as fh:
+            while fh.readinto(buf):
                 if time.monotonic() >= deadline:
                     return False
         return True
@@ -122,15 +123,42 @@ def warm_files(files: list[Path], *, timeout_s: float = DEFAULT_TIMEOUT_S,
         return done
 
 
-def _start(base: Path, include_early: bool, timeout_s: float) -> threading.Thread:
+_began = _ended = 0.0   # start_background's reading (time.monotonic()), for read_s()
+
+
+def read_s() -> float:
+    """How long this start's reading took, or has taken so far; 0 without one (run from
+    source). Long: the disk is what's slow, not the PC."""
+    return (_ended or time.monotonic()) - _began if _began else 0.0
+
+
+def _read_in_order(files: Iterable[Path], deadline: float) -> None:
+    """A start's reading: one file at a time (several at once make a hard disk jump
+    between them), and no further than Qt's first DLL when that shows there's nothing to
+    gain. Not the exe: the virus scanner has just read it whole to let it start, so it's
+    in the cache on the coldest start too."""
+    for i, path in enumerate(files):
+        at = time.perf_counter()
+        if not _read_file(path, deadline):
+            continue
+        took = time.perf_counter() - at
+        if i == 1 and path.stat().st_size > FAST_BPS * took:
+            return
+
+
+def _start(base: Path, timeout_s: float, one_by_one: bool = False) -> threading.Thread:
     deadline = time.monotonic() + timeout_s
 
     def warm():
+        global _ended
         try:
-            files = startup_files(base, include_early=include_early)
-            warm_files(files, timeout_s=deadline - time.monotonic())
+            if one_by_one:
+                _read_in_order(startup_files(base), deadline)
+            else:
+                warm_files(list(startup_files(base)), timeout_s=deadline - time.monotonic())
         except OSError:
             pass  # files can disappear during an update
+        _ended = time.monotonic()
 
     thread = threading.Thread(target=warm, name="prewarm", daemon=True)
     thread.start()
@@ -146,7 +174,7 @@ def cli(argv: list[str] | None = None) -> int:
         base = Path(sys.executable).parent
     else:
         return 0
-    _start(base, True, DEFAULT_TIMEOUT_S).join(DEFAULT_TIMEOUT_S)
+    _start(base, DEFAULT_TIMEOUT_S).join(DEFAULT_TIMEOUT_S)
     return 0
 
 
@@ -154,9 +182,9 @@ _bg_started = False
 
 
 def start_background(timeout_s: float = DEFAULT_TIMEOUT_S) -> threading.Thread | None:
-    """Warm the remaining app DLLs without delaying startup or shutdown."""
-    global _bg_started
+    """Read the startup files on a thread, without delaying startup or shutdown."""
+    global _bg_started, _began
     if _bg_started or not getattr(sys, "frozen", False):
         return None
-    _bg_started = True
-    return _start(Path(sys.executable).parent, False, timeout_s)
+    _bg_started, _began = True, time.monotonic()
+    return _start(Path(sys.executable).parent, timeout_s, one_by_one=True)

@@ -62,6 +62,12 @@ from soundboard.core.upkeep import installmark  # noqa: E402  (os, sys and time 
 if __name__ == "__main__" and installmark.step_aside(sys.argv[1:]):
     sys.exit(0)
 
+if (__name__ == "__main__" and getattr(sys, "frozen", False)
+        and not (set(sys.argv[1:]) & set(installmark.ONE_OFF))):
+    # the app's files into Windows' cache in one go, ahead of the imports that need them
+    from soundboard.core.startup import prewarm
+    prewarm.start_background()
+
 from soundboard.core.startup import bootmark  # noqa: E402  (small: no Qt, no sound library)
 
 try:
@@ -81,9 +87,6 @@ try:
         if getattr(sys, "frozen", False) and earlystart.wait_for_setup(__version__, directory):
             bootmark.clear()   # stepped aside on purpose: not a start that failed
             sys.exit(0)
-        if getattr(sys, "frozen", False):
-            from soundboard.core.startup import prewarm  # noqa: E402
-            prewarm.start_background()
 
     from soundboard.core.app import main  # noqa: E402
 except Exception as exc:

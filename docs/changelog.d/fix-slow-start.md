@@ -1,0 +1,1 @@
+- Onion Board opens faster on PCs with a slow or busy disk: it reads its files in one go instead of thousands of small pieces, and checks FFmpeg after the window is up instead of while it loads.
