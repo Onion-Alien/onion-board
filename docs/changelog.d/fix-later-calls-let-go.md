@@ -1,0 +1,1 @@
+- Closing a window at the wrong moment no longer leaves parts of it in memory until the board closed.
