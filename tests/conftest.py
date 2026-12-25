@@ -90,8 +90,9 @@ if not hasattr(pytest.MonkeyPatch.setattr, "__wrapped__"):
 # The same for what a finished thread lets go of (its target, often a tab's method).
 import gc  # noqa: E402
 
-from soundboard.core.runtime import uigc  # noqa: E402
+from soundboard.core.runtime import latercalls, uigc  # noqa: E402
 
+latercalls.install()   # as the app does (uigc.from_start)
 gc.disable()
 uigc.hand_threads_to_ui()
 

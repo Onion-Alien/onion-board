@@ -61,7 +61,7 @@ from contextlib import contextmanager
 from PySide6.QtCore import QObject, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
 
-from soundboard.core.runtime import overridepin
+from soundboard.core.runtime import latercalls, overridepin
 
 INTERVAL_MS = 100
 QUIET_MS = 500        # ...and while nothing plays (`quiet`)
@@ -91,6 +91,7 @@ def from_start(app: QObject) -> None:
     global _startup
     if _startup is not None:
         return
+    latercalls.install()
     gc.disable()
     _startup = QTimer(app)
     _startup.timeout.connect(lambda: collect_due())
