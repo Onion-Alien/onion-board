@@ -128,8 +128,10 @@ class Cfg:
 
 
 @pytest.fixture
-def sends(monkeypatch):
+def sends(monkeypatch, tmp_path):
     got = []
+    monkeypatch.setattr(micreport.paths, "APP_DIR", tmp_path)   # (another copy's mark)
+    monkeypatch.setattr(micreport, "_mine", set())
     monkeypatch.setattr(micreport, "_sends", 0)
     monkeypatch.setattr(micreport, "allowed", lambda cfg: True)
     monkeypatch.setattr(micreport, "build", lambda kind, mic, guid=None: f"{kind} {mic}")
@@ -563,3 +565,109 @@ def test_spawn_never_waits_for_the_thread_to_get_going(monkeypatch):
     assert time.monotonic() - t0 < 0.5
     assert done.wait(5)
     assert names == ["mic-log"]
+
+
+@pytest.mark.parametrize("behind, runs", [(5900, True), (0, False), (5900, False)])
+def test_the_look_tells_a_running_effect_by_its_own_count(monkeypatch, tmp_path, behind, runs):
+    """Five logs of one failure (1442-1446) had three different clean-mic counts, so the
+    effect ran on, and each said its last block was 5.9 s old: the log shows both, from
+    two looks, and names it. An effect that really stopped is only "no new block"."""
+    import struct
+
+    from engine.mic import micring
+    ring = tmp_path / "ring2.bin"
+    raw = bytearray(micring.new_ring_bytes())
+    count = [1_000_000]
+
+    def write():
+        struct.pack_into("<Q", raw, 56, count[0])
+        struct.pack_into("<Q", raw, 72, count[0] // 48 if not runs else 10_000 + count[0] // 48)
+        ring.write_bytes(bytes(raw))
+
+    def later(_s):
+        if runs:
+            count[0] += 24_000   # 500 ms of blocks
+            write()
+    write()
+    monkeypatch.setattr(micdiag, "ring_path", lambda: ring)
+    monkeypatch.setattr(micdiag.time, "sleep", later)
+    monkeypatch.setattr(micdiag, "_tick", lambda: 10_000 + 1_024_000 // 48 + behind)
+    (line,), causes = micdiag.ring_moving()
+    if runs:
+        assert "+24000 clean-mic frames" in line and "+500 ms" in line, line
+        assert "5900 ms behind" in line, line
+        assert causes == ["effect-runs-but-reads-as-stopped"]
+    else:
+        assert "no new block" in line and not causes, line
+
+
+def test_a_working_effect_is_not_called_stopped(monkeypatch, tmp_path):
+    heads = iter([(48_000, 1000, 6), (72_000, 1500, 6)])
+    monkeypatch.setattr(micdiag, "read_ring_head", lambda: next(heads))
+    monkeypatch.setattr(micdiag.time, "sleep", lambda s: None)
+    monkeypatch.setattr(micdiag, "_tick", lambda: 1510)
+    assert micdiag.ring_moving()[1] == []
+
+
+def test_five_copies_send_one_log(tmp_path):
+    """One failure sent five logs in the same second, each built on its own: a copy counts
+    only its own (MAX_SENDS). Five real processes at once, one folder: one log goes."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    go = tmp_path / "go"
+    code = ("import sys, time, pathlib\n"
+            "from soundboard.sounds import paths\n"
+            "paths.APP_DIR = pathlib.Path(sys.argv[1])\n"
+            "from soundboard.online.services import micreport as m\n"
+            "m.allowed = lambda cfg: True\n"
+            "m.build = lambda kind, mic, guid=None: 'log'\n"
+            "m._post = lambda kind, body: print('SENT', flush=True) or True\n"
+            "m._spawn = lambda run: run()\n"
+            "print('ready', flush=True)\n"
+            "end = time.time() + 60\n"
+            "while not pathlib.Path(sys.argv[2]).exists() and time.time() < end:\n"
+            "    time.sleep(0.001)\n"
+            "m.send(None, 'not-running', 'Mic', still=lambda: True)\n")
+    folder = tmp_path / "app"
+    folder.mkdir()
+    root = Path(__file__).resolve().parents[2]
+    env = {**os.environ, "APPDATA": str(tmp_path), "LOCALAPPDATA": str(tmp_path),
+           "PYTHONPATH": os.pathsep.join([str(root), os.environ.get("PYTHONPATH", "")])}
+    copies = [subprocess.Popen([sys.executable, "-c", code, str(folder), str(go)], cwd=root,
+                               env=env, stdout=subprocess.PIPE, text=True) for _ in range(5)]
+    try:
+        for p in copies:
+            assert p.stdout is not None and p.stdout.readline().strip() == "ready"
+        go.touch()
+        said = [p.communicate(timeout=60)[0].split() for p in copies]
+    finally:
+        for p in copies:
+            p.kill()
+    assert sum(said, []) == ["SENT"]
+
+
+def test_an_old_mark_goes_and_the_next_failure_is_sent(monkeypatch, sends):
+    """Another copy's mark holds a log back for SAME_S only, and only its own kind."""
+    now = [1_000_000 * micreport.SAME_S + 5.0]
+    monkeypatch.setattr(micreport.time, "time", lambda: now[0])
+    import os
+    n = int(now[0] // micreport.SAME_S)
+    mark = micreport.paths.APP_DIR / f"{micreport.MARK}not-running-{n}"
+    mark.touch()
+    os.utime(mark, (now[0], now[0]))
+    micreport.send(Cfg(), "not-running", "Mic")
+    assert not sends
+    micreport.send(Cfg(), "code-8", "Mic")
+    assert [k for k, _ in sends] == ["code-8"]
+    now[0] += 2 * micreport.SAME_S
+    micreport.send(Cfg(), "not-running", "Mic")
+    assert [k for k, _ in sends] == ["code-8", "not-running"]
+    assert not mark.exists()
+
+
+def test_the_look_says_how_many_copies_run():
+    (line,), _ = micdiag._copies()
+    assert "copies of this app running: " in line and "shutting down: no" in line, line
+    assert "started ?" not in line
