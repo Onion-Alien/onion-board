@@ -16,6 +16,9 @@ the crash reports:
   Windows logs as `fast-fail` in Qt6Core.dll and faulthandler never sees, and the log
   line about it is still in the log writer's queue. Written straight to disk by
   applog's Qt message handler (`note_qt_fatal`); gone at a clean quit or the next start.
+- `python-fatal.txt`: Python's last words when it ends the app itself (a "Fatal Python
+  error"). It switches faulthandler off first, writes them to an error stream a windowed
+  app doesn't have and aborts, with nothing in Windows' log: `_c_stderr` gives it one.
 - Windows' own Application log: an "Application Error" (the exception code and the
   DLL it happened in) or "Application Hang" (Windows closed it as Not Responding)
   for this run's process ID. Read with wevtutil, on this PC only.
@@ -24,7 +27,11 @@ The kinds, most certain first: `native-crash`, `windows-error`, `not-responding`
 `while-closing` (a quit started but never finished), `frozen` (the window was stuck
 at the last heartbeat: probably ended in Task Manager), `pc-restarted` (the PC
 started again since the last heartbeat: a power cut, a forced restart, a blue
-screen), `ended` (none of those: ended in Task Manager, or killed without a trace).
+screen), `ended` (none of those). `ended` isn't proof of Task Manager, so it goes with
+what is known: `crash_log`, whether Windows would have logged a crash (`crash_log`);
+`exited`, Python ended by itself without a quit; `box`, last-run.json was gone. A power cut
+does that to it (its last write comes back as zeros), so then the files' own times say
+whether the PC started again since.
 
 Two of them aren't the app's problem and are neither counted nor reported (NOT_PROBLEMS):
 `windows-closed` (Windows logging off / restarting, or an installer, asked the app to
@@ -33,6 +40,7 @@ Application Hang) and `pc-restarted`.
 """
 from __future__ import annotations
 
+import atexit
 import ctypes
 import faulthandler
 import json
@@ -57,11 +65,15 @@ STATE = "last-run.json"
 NATIVE = "native-crash.txt"
 QT_FATAL = "qt-fatal.txt"
 QT_FATAL_MAX = 4000     # characters of it kept
+PY_FATAL = "python-fatal.txt"
+PY_FATAL_MAX = 64_000   # other libraries print there too: started afresh past this
 HEARTBEAT_S = 30.0
 QUITTING_BEAT_S = 1.0   # faster check-in while shutting down, to capture a hung step
 FROZEN_S = 5.0          # the window stuck this long at a heartbeat counts as frozen
 EVENTS_MAX_AGE_MS = 14 * 24 * 3600 * 1000
-WEVTUTIL_TIMEOUT_S = 10
+WEVTUTIL_TIMEOUT_S = 30   # (never waited for on the UI thread)
+LOOK_AGAIN_S = 5        # Windows can log a crash a second or two after the app is gone...
+JUST_NOW_S = 90         # ...so a run last seen this recently is looked up twice
 LOG_LINES = 40          # of the last run's log, in the report
 # Off: all_threads=True walks every other thread's frames with those threads still
 # running. Windows' harmless 0x8001010d (a window message during a COM call, as when a
@@ -106,6 +118,26 @@ _QUIT_STEP = re.compile(r"^[A-Za-z0-9_.\-]{1,40}$")
 # -- while running ----------------------------------------------------------------
 
 _early_native = None   # the file faulthandler writes to before ExitWatch takes over
+_stderr_ours = False   # the C library's error stream is python-fatal.txt
+
+
+def _c_stderr(path: Path | str) -> None:
+    """Send the C library's error stream, where Python's own fatal errors go, to `path`.
+    Only when there is none (a windowed app): a console or a pipe keeps it."""
+    global _stderr_ours
+    if sys.platform != "win32":
+        return
+    try:
+        crt = ctypes.CDLL("ucrtbase")
+        crt.__acrt_iob_func.restype = ctypes.c_void_p
+        crt._fileno.argtypes = (ctypes.c_void_p,)
+        crt._wfreopen.argtypes = (ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_void_p)
+        crt._wfreopen.restype = ctypes.c_void_p
+        err = crt.__acrt_iob_func(2)
+        if _stderr_ours or crt._fileno(err) < 0:   # N: no program the app starts gets it
+            _stderr_ours = bool(crt._wfreopen(str(path), "wN", err))
+    except (OSError, AttributeError):
+        log.debug("no error stream for Python's fatal errors", exc_info=True)
 
 
 def arm_early(app_dir: Path) -> None:
@@ -114,6 +146,7 @@ def arm_early(app_dir: Path) -> None:
     is written to native-crash.txt for the next start to read. `read_last` must run
     first: this opens the file afresh. ExitWatch re-arms with its own handle at start()."""
     global _early_native
+    _c_stderr(Path(app_dir) / PY_FATAL)
     try:
         _early_native = open(Path(app_dir) / NATIVE, "w", encoding="utf-8")
         faulthandler.enable(_early_native, all_threads=ALL_THREADS)
@@ -178,6 +211,11 @@ class ExitWatch:
         """Windows tells faulthandler about a native error before anyone gets to catch
         it, so a caught one (ctypes turns a bad read into an OSError) writes stacks
         too. Still running at a heartbeat: it was survived. Log it, start afresh."""
+        try:
+            if _stderr_ours and (self.dir / PY_FATAL).stat().st_size > PY_FATAL_MAX:
+                _c_stderr(self.dir / PY_FATAL)
+        except OSError:
+            pass
         with self._writing:   # stopped() closes the file: not while it's read here
             if self._done or self._native is None:
                 return
@@ -272,6 +310,11 @@ class ExitWatch:
         self.state["task_manager"] = True
         self._write()
 
+    def exited(self):
+        """Python is ending with no quit (atexit): nothing outside ended the app."""
+        self.state["exited"] = True
+        self._write()
+
     def closed_by_windows(self):
         """Windows (log-off, restart) or an installer asked the app to close: it may
         end the app before the quit finishes, and that's not a crash."""
@@ -301,7 +344,9 @@ class ExitWatch:
                 except OSError:
                     pass
                 self._native = None
-            for name in (NATIVE, STATE, QT_FATAL):
+            if _stderr_ours:   # (an open file can't be deleted)
+                _c_stderr("NUL")
+            for name in (NATIVE, STATE, QT_FATAL, PY_FATAL):
                 try:
                     (self.dir / name).unlink(missing_ok=True)
                 except OSError:
@@ -315,7 +360,14 @@ def start(app_dir: Path, ui_stuck=lambda: 0.0) -> ExitWatch:
     """Start this run's black box (after read_last)."""
     w = ExitWatch(app_dir, ui_stuck)
     _current[:] = [w]
+    atexit.unregister(_exited)
+    atexit.register(_exited)   # (stopped() empties _current: nothing to say after a quit)
     return w
+
+
+def _exited():
+    for w in _current:
+        w.exited()
 
 
 def quitting():
@@ -490,10 +542,10 @@ def read_last(app_dir: Path) -> tuple[dict, str]:
     state, native = {}, ""
     try:
         state = json.loads((Path(app_dir) / STATE).read_text(encoding="utf-8"))
-        if not isinstance(state, dict):
-            state = {}
     except (OSError, ValueError):
         pass
+    if not isinstance(state, dict) or not state:
+        state = _lost_box(Path(app_dir))
     try:
         qt = read_qt_fatal((Path(app_dir) / QT_FATAL).read_text(
             encoding="utf-8", errors="replace")[:QT_FATAL_MAX])
@@ -508,7 +560,32 @@ def read_last(app_dir: Path) -> tuple[dict, str]:
                                                     errors="replace")[:64_000].strip()
     except OSError:
         pass
+    try:
+        said = (Path(app_dir) / PY_FATAL).read_text(encoding="utf-8", errors="replace")
+        if (at := said.find("Fatal Python error")) >= 0:   # (not what else was printed)
+            native = f"{native}\n\n{said[at:at + PY_FATAL_MAX]}".strip()
+    except OSError:
+        pass
     return state, native
+
+
+def _lost_box(app_dir: Path) -> dict:
+    """For a run that left running.txt but no readable last-run.json: what is wrong with
+    it (`box`), and from the files' own times when it began and was last seen, which a
+    power cut leaves right when it takes what was in them. {} when there was no such run."""
+    from soundboard.core.reports.usagereports import RUNNING
+    try:
+        out: dict = {"box": "missing", "started": (app_dir / RUNNING).stat().st_mtime}
+    except OSError:
+        return {}
+    try:
+        out["alive"] = (app_dir / STATE).stat().st_mtime
+        out["box"] = "unreadable"
+        blank = not (app_dir / STATE).read_bytes().strip(b"\0")
+        out["box"] = "blank" if blank else "damaged"
+    except OSError:
+        pass
+    return out
 
 
 def boot_time() -> float:
@@ -521,10 +598,30 @@ def boot_time() -> float:
         return 0.0
 
 
+_log_read = True   # windows_events got an answer the last time it asked
+
+
+def crash_log() -> str:
+    """Whether Windows would have said if the last run crashed: "on", "off" (its error
+    reporting service is disabled, as "debloat" tools do: then it logs no crash at all) or
+    "unread" (the log didn't answer)."""
+    if sys.platform == "win32":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                                r"SYSTEM\CurrentControlSet\Services\WerSvc") as key:
+                if winreg.QueryValueEx(key, "Start")[0] == 4:   # disabled
+                    return "off"
+        except OSError:   # taken out altogether
+            return "off"
+    return "on" if _log_read else "unread"
+
+
 def windows_events(pid: int) -> list[dict]:
     """Windows' "Application Error" / "Application Hang" events for process `pid` of
     Onion Board in the last two weeks: [{"kind", "code", "module", "offset"}], newest
     first (`offset`: where in the module, for the report only, never counted)."""
+    global _log_read
     if not pid or sys.platform != "win32":
         return []
     query = ("*[System[(Provider[@Name='Application Error'] or "
@@ -536,7 +633,9 @@ def windows_events(pid: int) -> list[dict]:
                              timeout=WEVTUTIL_TIMEOUT_S,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         text = out.stdout.decode("utf-8", "replace")
+        _log_read = out.returncode == 0
     except (OSError, subprocess.SubprocessError):
+        _log_read = False
         return []
     return parse_events(text, pid)
 
@@ -609,6 +708,16 @@ def hang_attrs(state: dict, events: list[dict]) -> dict:
                 out[key] = max(0, round(ev["at"] - float(state[since])))
         except (KeyError, TypeError, ValueError):
             pass
+    return out
+
+
+def ended_attrs(state: dict) -> dict:
+    """What is known of a run that just "ended": fixed words only (see the top)."""
+    out = {"crash_log": crash_log()}
+    if state.get("box") in ("missing", "unreadable", "blank", "damaged"):
+        out["box"] = state["box"]
+    if state.get("exited") is True:
+        out["exited"] = "yes"
     return out
 
 
@@ -699,6 +808,9 @@ def diagnose(state: dict, native: str, events: list[dict], booted: float) -> tup
     for ev in events:
         if ev["kind"] == "windows-error":
             return "windows-error", "@".join(p for p in (ev["code"], ev["module"]) if p)
+    if isinstance(state.get("qt_fatal"), dict):   # Qt ended it, and Windows didn't log that
+        where = qt_fatal_attrs(state).get("qt_where", "")
+        return "native-crash", "@".join(p for p in ("qt-fatal", where) if p)
     # Windows asked the app to close (log-off, restart, an installer), so the window
     # was answering then: a hang it logs after that is Windows ending the quit early
     if state.get("closed_by_windows"):
@@ -714,7 +826,7 @@ def diagnose(state: dict, native: str, events: list[dict], booted: float) -> tup
         return "while-closing", _safe_quit_step(state)
     if float(state.get("stuck_s") or 0) >= FROZEN_S:
         return "frozen", _safe_stuck_where(state)
-    alive = float(state.get("alive") or 0)
+    alive = float(state.get("alive") or state.get("started") or 0)
     if alive and booted and booted > alive:
         return "pc-restarted", ""
     return "ended", ""
@@ -732,8 +844,8 @@ def _plain(kind: str) -> str:
                   "Manager. See the freeze report from the same time.",
         "pc-restarted": "The PC started again since it was last seen running: a power "
                         "cut, a forced restart or a blue screen.",
-        "ended": "No crash was recorded: it was most likely ended in Task Manager, or "
-                 "killed by another program.",
+        "ended": "No crash was recorded. If Windows' crash log is on, it was most likely "
+                 "ended from outside (Task Manager, another program).",
     }.get(kind, "")
 
 
@@ -774,6 +886,8 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
         lines.append(f"Window stuck at: {where}")
     if step := _safe_quit_step(state):
         lines.append(f"Closing step: {step}")
+    if kind == "ended":
+        lines.append("Known:    " + ", ".join(f"{k} {v}" for k, v in ended_attrs(state).items()))
     if hang := hang_attrs(state, events):
         lines.append("Hang:     " + ", ".join(f"{k} {v}" for k, v in hang.items()))
     lines += ["", _plain(kind)]
@@ -802,6 +916,10 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
     from soundboard.core.diagnostics import applog
     events = windows_events(int(state.get("pid") or 0))
     kind, tag = diagnose(state, native, events, boot_time())
+    if kind == "ended" and time.time() - float(state.get("alive") or 0) < JUST_NOW_S:
+        time.sleep(LOOK_AGAIN_S)   # opened again at once: Windows may still be writing it
+        events = windows_events(int(state.get("pid") or 0))
+        kind, tag = diagnose(state, native, events, boot_time())
     if kind in NOT_PROBLEMS:   # Windows or the power ended it: nothing to count or report
         log.info("the last run was ended from outside: %s", kind)
         return None, None
@@ -823,6 +941,8 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
                        if ev["kind"] == "windows-error" and ev.get("offset")), "")
         if offset and _OFFSET.match(offset):
             attrs["offset"] = offset.lower()
+    if kind == "ended":
+        attrs.update(ended_attrs(state))
     attrs.update(hang_attrs(state, events))
     attrs.update(qt_fatal_attrs(state))
     attrs.update(screen_attrs(state))
