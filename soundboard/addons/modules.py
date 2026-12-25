@@ -1013,7 +1013,8 @@ OUTPUT_WHY = (
     ("denied", r"WinError 5\b|Access is denied|PermissionError|\[Errno 13\]|Unable to copy"),
     ("build", r"Failed building wheel|Failed to build|subprocess-exited-with-error|"
               r"Microsoft Visual C\+\+|metadata-generation-failed"),
-    ("memory", r"MemoryError|out of memory"),
+    ("memory", r"MemoryError|out of memory|bad allocation|bad_alloc|WinError 1455\b|"
+               r"paging file is too small"),
     # venv made the folder but couldn't put pip in it ("...ensurepip... returned
     # non-zero exit status 1")
     ("ensurepip", r"ensurepip"),

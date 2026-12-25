@@ -648,7 +648,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (`http-403`), a Windows error or exit number (`err-5`, `exit-2`), or which wait ran
   out (`helper`, `connect`, `read`). For an add-on install step none of its fixed words
   explain, the name of the last error type it printed with its number
-  (`OSError-errno-22`), else its exit code or `timed-out`. For one of the app's two own
+  (`OSError-errno-22`), else its exit code or `timed-out`; for the Python an add-on needs,
+  why it couldn't be got (`http-403`, `checksum`, `err-10054`). For a voice add-on's helper
+  program that stopped by itself (`helper`), which add-on, how far it got (`starting`,
+  `loading`, `running`) and its exit code or one word (`memory`, `download`, `no-call`,
+  `wont-quit`) or error type. For one of the app's two own
   audio files that didn't load (`audio-dll`), which one (`obdsp`, `obengine`) and
   `missing`, `wrong-version` or the Windows error (`err-5`). Never the message, a link, a
   path or a title.
