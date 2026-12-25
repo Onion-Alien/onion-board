@@ -55,7 +55,8 @@ from __future__ import annotations
 import gc
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 from PySide6.QtCore import QObject, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
@@ -122,6 +123,17 @@ def _run(self):
 def hand_threads_to_ui():
     """From now on, what a finished thread was given is let go of by let_go."""
     threading.Thread.run = _run
+
+
+@contextmanager
+def let_go_on_ui(kept) -> Iterator[None]:
+    """`kept` (other threads' stack frames) is let go of by let_go, on the UI thread. Drop
+    your own names for it inside the `with`: let_go waits for the lock, so none of them
+    can be the last."""
+    with _handed_lock:
+        _handed.append((kept, (), {}))
+        del kept
+        yield
 
 
 def let_go() -> int:

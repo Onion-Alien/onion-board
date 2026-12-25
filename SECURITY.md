@@ -563,7 +563,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (with its line of Onion Board's code), other parts only waited for Python's lock
   meanwhile, or nothing was (`busy-window`, `busy-thread@…`, `busy-waiting`, `idle`),
   with its length in whole seconds when the report says it
-  (`lasted_s`). Each also has its **whole stack** (`trace`, up to 32 frames, the
+  (`lasted_s`), and in plain numbers how much memory Onion Board itself was using
+  (`app_mb`, `app_ram_mb` of it in RAM, `app_start_mb` once it had started) and its open
+  `handles` and `threads`. Each also has its **whole stack** (`trace`, up to 32 frames, the
   outermost and the deepest when it's longer): Onion Board's own frames as above, a
   library's as its module, line and function only (`numpy.core.fromnumeric:42:sum`,
   never its file or folder, which can hold your Windows user name), and a frame from any
