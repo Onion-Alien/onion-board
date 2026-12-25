@@ -26,7 +26,7 @@ def shelf(window, request):  # noqa: F811
 
 
 def _pick(sh, names):
-    clips = [sh.add(_tone(0.1 + i / 10), n, "Test") for i, n in enumerate(names)]
+    clips = [sh.shelf.add(_tone(0.1 + i / 10), n, "Test") for i, n in enumerate(names)]
     sh.list.clearSelection()
     for c in clips:
         sh._items[c.id].setSelected(True)

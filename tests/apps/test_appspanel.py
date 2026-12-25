@@ -12,6 +12,7 @@ from soundboard.sounds.library import Config
 from soundboard.features.apps import appcapture, appspanel
 from soundboard.features.apps.appspanel import AppsTab
 from soundboard.ui.kit.widgets import Meter
+from conftest import clips_saved
 from enginemix import mix
 
 
@@ -824,6 +825,7 @@ def test_record_waits_for_sound_then_keeps_a_clip_without_sending(tab, monkeypat
     assert row.rec.triggered and row.btn_rec.text().startswith("Stop")
 
     row.btn_rec.setChecked(False)                # click again: the clip is handed over
+    clips_saved()
     assert not clips
     assert len(tab.shelf.shelf.clips) == 1
     c = tab.shelf.shelf.clips[0]
@@ -848,6 +850,7 @@ def test_record_that_never_hears_anything_saves_nothing(tab, monkeypatch, tmp_pa
     row.btn_rec.setChecked(True)
     row.capture.sink(np.zeros((4800, 2), np.float32))
     row.btn_rec.setChecked(False)
+    clips_saved()
     from soundboard.ui.kit import toast
     assert clips == []
     assert any("didn't make a sound" in t.words() for t in toast.shown(tab))
@@ -858,10 +861,11 @@ def test_failed_record_save_does_not_claim_success(tab, monkeypatch):
     row = tab.rows["music.exe"]
     def fail(*args):
         raise OSError("disk full")
-    monkeypatch.setattr(tab.shelf, "add", fail)
+    monkeypatch.setattr(tab.shelf.shelf, "add", fail)
     row.btn_rec.setChecked(True)
     row.capture.sink(np.full((48000, 2), 0.3, np.float32))
     row.btn_rec.setChecked(False)
+    clips_saved()
     from soundboard.ui.kit import toast
     assert not tab.shelf.shelf.clips
     assert any("Couldn't save the clip" in t.words() for t in toast.shown(tab))
@@ -879,6 +883,7 @@ def test_record_and_send_share_one_capture(tab, monkeypatch, tmp_path):
     tab.stop_all()
     assert row.rec is not None
     row.btn_rec.setChecked(False)
+    clips_saved()
     assert FakeCapture.made[0].stopped and row.capture is None
 
 

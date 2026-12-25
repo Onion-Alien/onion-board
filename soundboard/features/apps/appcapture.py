@@ -13,12 +13,15 @@ import logging
 import re
 import time
 import zlib
+from collections.abc import Callable
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+import numpy as np
 from PySide6.QtCore import QObject
+from shiboken6 import isValid as qt_valid
 
 from engine.capture import appaudio
-from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.sounds import library
 from soundboard.sounds.clips.clipedit import LiveBuffer
@@ -36,6 +39,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 METER_MS = 60
+_spools: set[Path] = set()   # recordings on disk that are still being made into clips
 CONNECTING = _("Connecting…")   # a card's status while its capture is starting
 
 
@@ -164,9 +168,9 @@ class AppCapture(QObject):
         if row.rec is None and row.listen is None:
             self._close_capture(row)
 
-    def _stop_capture(self, row: AppRow, save: bool = True):
-        """Stop everything on this row: sending, and recording (kept if `save`)."""
-        self._finish_rec(row, save)
+    def _stop_capture(self, row: AppRow, closing: bool = False):
+        """Stop everything on this row: sending, and recording (what it has is kept)."""
+        self._finish_rec(row, closing)
         src, row.src = row.src, None
         if src is not None:
             self.tab.engine.remove_aux(src.key)
@@ -177,7 +181,11 @@ class AppCapture(QObject):
         name = re.sub(r'[^A-Za-z0-9._-]', '_', row.exe)
         if is_path_key(row.key):   # another program of the same name: its own file
             name += f"-{zlib.crc32(row.key.encode()):08x}"
-        return library.APP_DIR / f"app-recording-{name}.tmp.wav"
+        path, n = library.APP_DIR / f"app-recording-{name}.tmp.wav", 1
+        while path in _spools:   # its last recording is still being saved from there
+            n += 1
+            path = library.APP_DIR / f"app-recording-{name}-{n}.tmp.wav"
+        return path
 
     def _on_rec(self, row: AppRow, on: bool):
         if not on:
@@ -195,43 +203,50 @@ class AppCapture(QObject):
         # also enforces the length cap while hidden
         self.tab.meter_timer.start(appstate.interval(METER_MS))
 
-    def _finish_rec(self, row: AppRow, save: bool = True):
+    def _finish_rec(self, row: AppRow, closing: bool = False):
+        """End a recording: read back, trimmed and kept in Saved clips on a worker.
+        `closing`: the tab is, so one that heard nothing isn't worth a word."""
         rec, row.rec = row.rec, None
         if rec is None:
             return
         row.set_recording(False)
-        if save:
-            row.set_status(_("Saving the clip…"))
-            row.sub.repaint()
-        heard = rec.triggered
-        data = rec.stop()
         if row.src is None and row.listen is None:
             self._close_capture(row)
-        if not save:
+        if not rec.triggered:
+            rec.stop()
+            if not closing:
+                busy.toast(self.tab, html.escape(
+                    _("Nothing was recorded: it didn't make a sound.")), "warn")
             return
-        data = trim_silence(data)
-        row.set_status("")   # "Saving the clip…" is over: the result is a corner card
-        if len(data) < int(0.2 * SR):
-            busy.toast(self.tab, html.escape(_("Too short to keep.") if heard else
-                                         _("Nothing was recorded: it didn't make a sound.")),
-                       "warn")
-            return
-        error = self._add_clip(row, data)
-        if error:   # the window couldn't save it
-            busy.toast(self.tab, html.escape(_("Couldn't save the clip: {error}", error=error)),
-                       "error")
-            return
-        self._kept_clip(data)
+        _spools.add(rec.spool_path)
 
-    def _add_clip(self, row: AppRow, data) -> str:
-        """Keep a recording in Saved clips; why it couldn't, or ""."""
+        def audio():
+            try:
+                data = trim_silence(rec.stop())
+            finally:
+                _spools.discard(rec.spool_path)
+            if rec.error is not None:   # it couldn't be read back
+                raise rec.error
+            return data if len(data) >= int(0.2 * SR) else data[:0]
+        self._keep(row, audio, _("Couldn't save the clip: {error}"), _("Too short to keep."))
+
+    def _keep(self, row: AppRow, audio: Callable[[], np.ndarray], failed: str, nothing: str,
+              then: Callable[[bool], None] | None = None):
+        """Keep what `audio()` gives in Saved clips, and say how it went: `failed` (with its
+        {error}) or `nothing` if there was no sound in it. `then(ok)` comes first."""
+        window = self.tab.window()   # (the tab may be switched off by the time it's saved)
         name = (row.app.name if row.app else row.name.text())[:30] or _("App")
-        try:
-            self.tab.shelf.add(data, f"{name} {time.strftime('%H.%M.%S')}", name)
-        except Exception as e:  # noqa: BLE001 - failed audio encoding or disk writes
-            log.exception("can't keep recording")
-            return errors.plain(e)
-        return ""
+
+        def done(clip, error):
+            if then is not None:
+                then(clip is not None)
+            if error:
+                busy.toast(window, html.escape(failed.replace("{error}", error)), "error")
+            elif clip is None:
+                busy.toast(window, html.escape(nothing), "warn")
+            elif qt_valid(self):
+                self._kept_clip(clip.seconds)
+        self.tab.shelf.keep(audio, f"{name} {time.strftime('%H.%M.%S')}", name, done)
 
     # ------------------------------------------------------------------ clip editor
     # Opt-in per card: nothing is built, kept or drawn until its Clip editor is
@@ -280,27 +295,24 @@ class AppCapture(QObject):
         row.set_sending(row.sending)      # the ✕ comes back
 
     def _save_edit(self, row: AppRow, data, whole: bool):
-        if whole:   # nothing picked out: the dead air at its ends goes
-            data = trim_silence(data)
-        if len(data) < int(0.05 * SR):
-            busy.toast(self.tab, html.escape(_("Nothing but silence there.")), "warn")
-            return
-        src = (row.app.name if row.app else row.name.text())[:30] or _("App")
-        try:
-            self.tab.shelf.add(data, f"{src} {time.strftime('%H.%M.%S')}", src)
-        except Exception as e:  # noqa: BLE001 - the disk is full, the folder is locked
-            log.exception("can't keep the clip")
-            busy.toast(self.tab, html.escape(_("Couldn't save it: {error}", error=errors.plain(e))),
-                       "error")
-            return
-        if row.editor is not None:
-            row.editor.go_live()
-        self._kept_clip(data)
+        editor = row.editor
+        assert editor is not None   # it asked
+        editor.saving(True)
 
-    def _kept_clip(self, data):
+        def audio():   # `whole`: nothing picked out, so the dead air at its ends goes
+            x = trim_silence(data) if whole else data
+            return x if len(x) >= int(0.05 * SR) else x[:0]
+
+        def then(ok: bool):
+            if qt_valid(editor):
+                editor.saving(False, ok)
+        self._keep(row, audio, _("Couldn't save it: {error}"), _("Nothing but silence there."),
+                   then)
+
+    def _kept_clip(self, seconds: float):
         busy.toast(self.tab, _("✓ Kept {seconds}s in Saved clips below: double-click plays it, "
                            "right-click adds it to your Sounds.",
-                           seconds=f"{len(data) / SR:.2f}"), "ok",
+                           seconds=f"{seconds:.2f}"), "ok",
                    action=(_("Show clips"), self._show_clips))
 
     def _show_clips(self):

@@ -10,7 +10,7 @@ from engine.capture.recorder import MicTake
 from soundboard.features.sounds.imports import recordmic
 from soundboard.features.sounds.imports.recordmic import RecordDialog, next_name, quiet_bounds
 
-from conftest import process_events
+from conftest import clips_saved, process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 from enginemix import block
 
@@ -429,6 +429,7 @@ def test_the_voice_tabs_record_keeps_it_in_recordings_not_sounds(window):  # noq
     d.data = np.full((SR, 2), 0.2, np.float32)
     d.name.setText("Bruh")
     assert d.save()
+    clips_saved()
     assert len(window.cfg.sounds) == sounds                 # not a pad
     c = recs.shelf.snapshot()[0]
     assert c.name == "Bruh" and isinstance(c, VoiceClip)
@@ -440,7 +441,7 @@ def test_the_voice_tabs_record_keeps_it_in_recordings_not_sounds(window):  # noq
 
 def test_recordings_play_for_me_through_mic_and_add_to_sounds(window, monkeypatch):  # noqa: F811
     recs = window.voice.recordings
-    c = recs.add(np.full((SR // 2, 2), 0.2, np.float32), "Take", "My voice")
+    c = recs.shelf.add(np.full((SR // 2, 2), 0.2, np.float32), "Take", "My voice")
     played = []
     monkeypatch.setattr(window.engine, "play",
                         lambda sid, data, gain, mode="", preview=False: played.append(

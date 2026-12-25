@@ -39,6 +39,7 @@ class Recorder:
         self.spool_path = spool_path or library.APP_DIR / "recording.tmp.wav"
         self._spool: sf.SoundFile | None = None
         self._mem: list[np.ndarray] | None = None
+        self.error: Exception | None = None   # why the last recording couldn't be read back
         self._recording = False
         self.rec_frames = 0
         self._lock = threading.RLock()   # push() runs on an audio thread
@@ -100,6 +101,7 @@ class Recorder:
 
     def _start(self):
         self._stop()
+        self.error = None
         self.rec_frames = 0
         self._recording = True
         try:
@@ -139,8 +141,9 @@ class Recorder:
     def _read_spool(self) -> np.ndarray:
         try:
             data, _ = sf.read(str(self.spool_path), dtype="float32", always_2d=True)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
             log.warning("can't read back the recording spool", exc_info=True)
+            self.error = e
             data = np.zeros((0, 2), np.float32)
         try:
             self.spool_path.unlink(missing_ok=True)
@@ -194,6 +197,15 @@ class ArmedRecorder:
     @property
     def seconds(self) -> float:
         return self._rec.rec_frames / SR if self.triggered else 0.0
+
+    @property
+    def spool_path(self):
+        return self._rec.spool_path
+
+    @property
+    def error(self) -> Exception | None:
+        """Why stop() couldn't read the recording back (None: it could)."""
+        return self._rec.error
 
     def stop(self) -> np.ndarray:
         """End it and return what was recorded ((n, 2) float32; empty if the sound
