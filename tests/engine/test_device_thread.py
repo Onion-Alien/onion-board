@@ -471,6 +471,72 @@ def test_a_slow_device_query_holds_the_window_once_not_on_every_ask(monkeypatch)
     answered()
 
 
+def counting_portaudio(monkeypatch, names):
+    """PortAudio that notes the thread of every call for its list; `names` can change."""
+    calls: list[str] = []
+
+    def query_devices(idx=None):
+        calls.append(threading.current_thread().name)
+        devs = [{"name": n, "hostapi": 0, "max_output_channels": 2,
+                 "max_input_channels": 0} for n in names]
+        return devs if idx is None else devs[idx]
+
+    def query_hostapis(idx=None):
+        calls.append(threading.current_thread().name)
+        api = {"name": "Windows WASAPI", "default_output_device": len(names) - 1,
+               "default_input_device": -1}
+        return [api] if idx is None else api
+    monkeypatch.setattr(eng.sd, "query_devices", query_devices)
+    monkeypatch.setattr(eng.sd, "query_hostapis", query_hostapis)
+    monkeypatch.setattr(eng.sd, "_terminate", lambda: None)
+    monkeypatch.setattr(eng.sd, "_initialize", lambda: None)
+    monkeypatch.setattr(eng.devicelist, "_seen", {})
+    return calls
+
+
+def test_the_device_list_is_read_once_until_the_next_rescan(monkeypatch):
+    """Every look at the devices asked PortAudio all over again, dozens of calls that each
+    queue for Python's lock: over 0.25 s with a few threads busy, on the window's thread."""
+    names = ["Speakers"]
+    calls = counting_portaudio(monkeypatch, names)
+    assert [d["name"] for d in eng.list_devices("output")] == ["Speakers"]
+    answered()
+    read = len(calls)
+    for _ in range(5):
+        assert [d["name"] for d in eng.list_devices("output")] == ["Speakers"]
+        assert eng.list_devices("input") == []
+        assert eng.default_device_name("output") == eng.list_name(0) == "Speakers"
+    assert len(calls) == read
+    names.append("Headset")   # plugged in: PortAudio itself says so only after a re-scan
+    t = threading.Thread(target=eng.rescan, name="devices-test")
+    t.start()
+    t.join(5)
+    assert set(calls[read:]) == {"devices-test"}
+    read = len(calls)
+    assert [d["name"] for d in eng.list_devices("output")] == ["Speakers", "Headset"]
+    assert eng.default_device_name("output") == "Headset"
+    assert len(calls) == read   # the window's thread asked nobody
+
+
+def test_a_rescan_that_cant_read_the_list_leaves_the_error_to_the_next_ask(monkeypatch):
+    calls = counting_portaudio(monkeypatch, ["Speakers"])
+    eng.list_devices("output")
+    answered()
+    good = eng.sd.query_devices
+
+    def broken(idx=None):
+        raise eng.sd.PortAudioError("Invalid device")
+    monkeypatch.setattr(eng.sd, "query_devices", broken)
+    assert eng.rescan() is True
+    with pytest.raises(eng.sd.PortAudioError):
+        eng.list_devices("output")
+    answered()
+    monkeypatch.setattr(eng.sd, "query_devices", good)
+    assert [d["name"] for d in eng.list_devices("output")] == ["Speakers"]
+    assert calls
+    answered()
+
+
 def test_a_device_query_that_fails_still_raises(monkeypatch):
     def broken(idx=None):
         raise eng.sd.PortAudioError("Invalid device")

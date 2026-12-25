@@ -1135,10 +1135,8 @@ def _twin_jacks(monkeypatch):
              "max_output_channels": 0},
             {"name": "Microphone (HD Audio)", "hostapi": 0, "max_input_channels": 2,
              "max_output_channels": 0}]
-    monkeypatch.setattr(eng.sd, "query_hostapis", lambda i=None: (
-        [{"name": "Windows WASAPI"}] if i is None
-        else {"name": "Windows WASAPI", "default_input_device": 2,
-              "default_output_device": 0}))
+    api = {"name": "Windows WASAPI", "default_input_device": 2, "default_output_device": 0}
+    monkeypatch.setattr(eng.sd, "query_hostapis", lambda i=None: [api] if i is None else api)
     monkeypatch.setattr(eng.sd, "query_devices", lambda i=None: devs if i is None else devs[i])
 
 

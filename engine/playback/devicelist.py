@@ -26,8 +26,32 @@ log = logging.getLogger("engine.playback.engine")
 _seen: dict = {}   # the last answers of list_devices / default_device_name
 
 
+# PortAudio's whole list: (query_devices, query_hostapis, every device, every sound system).
+# It only changes when PortAudio is started again (rescan), so it's read once and kept.
+# Reading it is dozens of calls, each of which lets go of Python's lock and queues for it
+# again: 0.05 ms in all on an idle app, over 0.25 s with a few threads at work, so every
+# look at the devices held the window for that long and then went without an answer.
+_listing: tuple[Any, Any, tuple, tuple] | None = None
+
+
+def _kept() -> tuple[Any, Any, tuple, tuple] | None:
+    got = _listing   # (the functions themselves: another one, as in tests, is another list)
+    return got if (got is not None and got[0] is sd.query_devices
+                   and got[1] is sd.query_hostapis) else None
+
+
+def _listed() -> tuple[tuple, tuple]:
+    """(every device, every sound system). Call it holding DEVICES, or with _kept()."""
+    global _listing
+    got = _kept()
+    if got is None:
+        devices, apis = sd.query_devices, sd.query_hostapis
+        got = _listing = (devices, apis, tuple(devices()), tuple(apis()))
+    return got[2], got[3]
+
+
 def _wasapi_index() -> int | None:
-    for i, api in enumerate(sd.query_hostapis()):
+    for i, api in enumerate(_listed()[1]):
         if "WASAPI" in api["name"]:
             return i
     return None
@@ -38,18 +62,25 @@ def rescan() -> bool:
 
     sounddevice has no public API for this; _terminate/_initialize are what its own
     tests use. If a future version drops them, the app keeps its current device list."""
+    global _listing
     with DEVICES:
         try:
             sd._terminate()
             sd._initialize()
-            return True
+            ok = True
         except Exception:  # noqa: BLE001
             log.exception("device rescan failed")
             try:
                 sd._initialize()
             except Exception:  # noqa: BLE001
                 pass
-            return False
+            ok = False
+        _listing = None
+        try:   # here, on the thread that waits for devices anyway: not on the window's
+            _listed()
+        except Exception:  # noqa: BLE001 - the next one to ask gets the error
+            log.debug("the device list couldn't be read", exc_info=True)
+        return ok
 
 
 ASK_WAIT_S = 0.25  # how long a caller waits for PortAudio before using the last answer
@@ -121,7 +152,10 @@ def _ask(fn) -> tuple[bool, Any]:
     uses its last answer. Only the UI thread goes through the query thread: the
     engine opens its streams holding DEVICES (on its device thread), and the query
     thread could never take it from there, so the engine got the last list, or none
-    at all on start-up ("device not found", retried every few seconds)."""
+    at all on start-up ("device not found", retried every few seconds).
+    With the list kept since the last re-scan (_listing) nobody is asked or waited for."""
+    if _kept() is not None:
+        return True, fn()
     def held():
         if not DEVICES.acquire(blocking=False):
             return False, None
@@ -164,7 +198,7 @@ def number_copies(names: list[str]) -> list[str]:
 def _query_list(kind: str) -> list[dict]:
     api = _wasapi_index()
     key = "max_input_channels" if kind == "input" else "max_output_channels"
-    found = [(i, d["name"]) for i, d in enumerate(sd.query_devices())
+    found = [(i, d["name"]) for i, d in enumerate(_listed()[0])
              if (api is None or d["hostapi"] == api) and d[key] > 0]
     out = [{"index": i, "name": n}
            for (i, _raw), n in zip(found, number_copies([n for _i, n in found]))]
@@ -182,7 +216,7 @@ def _query_default(kind: str) -> str | None:
     api = _wasapi_index()
     if api is None:
         return None
-    info = sd.query_hostapis(api)
+    info = _listed()[1][api]
     idx = info["default_input_device" if kind == "input" else "default_output_device"]
     name = None if idx is None or idx < 0 else _listed_name(kind, idx)
     _seen[("default", kind)] = name
@@ -194,7 +228,12 @@ def _listed_name(kind: str, idx: int) -> str:
     for d in _query_list(kind):
         if d["index"] == idx:
             return d["name"]
-    return sd.query_devices(idx)["name"]
+    return _device(idx)["name"]
+
+
+def _device(idx: int) -> dict:
+    devices = _listed()[0]
+    return devices[idx] if 0 <= idx < len(devices) else sd.query_devices(idx)   # (it raises)
 
 
 def default_device_name(kind: str) -> str | None:
@@ -205,7 +244,7 @@ def default_device_name(kind: str) -> str | None:
 def list_name(index: int) -> str:
     """A device's name as the device lists show it."""
     def ask():
-        d = sd.query_devices(index)
+        d = _device(index)
         return _listed_name("input" if d["max_input_channels"] > 0 else "output", index)
     ok, name = _ask(ask)
     if ok:
