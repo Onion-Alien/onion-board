@@ -172,6 +172,36 @@ def _is_aac(path: str) -> bool:
     return len(head) >= 2 and head[0] == 0xFF and head[1] & 0xF6 == 0xF0
 
 
+WHOLE = 1 << 22   # the biggest piece FFmpeg takes of a WAV at once
+
+
+def _loose_aac(path: str) -> int:
+    """How many bytes of AAC a WAV holds with nothing between its frames that says where one
+    ends (`ffmpeg -c:a copy sound.wav`), else 0. Cut into pieces, as FFmpeg reads a WAV,
+    nearly every frame is broken; in one piece it finds them all."""
+    try:
+        with open(path, "rb") as f:
+            if (head := f.read(12))[:4] != b"RIFF" or head[8:] != b"WAVE":
+                return 0
+            tag = 0
+            while len(chunk := f.read(8)) == 8:
+                name, size = chunk[:4], int.from_bytes(chunk[4:], "little")
+                if name == b"data":
+                    start = f.tell()
+                    first = f.read(2)
+                    framed = len(first) < 2 or first[0] == 0xFF and first[1] & 0xF6 == 0xF0
+                    return 0 if framed or tag != 0xFF else min(
+                        size, os.path.getsize(path) - start)
+                skip = size + size % 2
+                if name == b"fmt ":
+                    tag = int.from_bytes(f.read(2), "little")
+                    skip -= 2
+                f.seek(skip, os.SEEK_CUR)
+    except OSError:
+        pass
+    return 0
+
+
 class _SourceError(Exception):
     """libsndfile couldn't open or read the file: ffmpeg gets a go (m4a/aac/video etc.)."""
 
@@ -280,9 +310,15 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
         from soundboard.core.reports import usage  # the name only, never the file
         usage.used_once("needs-ffmpeg")   # once a run: every pad and file asks again
         raise NeedsFFmpeg(_needs_ffmpeg()) from cause
+    whole = []
+    if loose := _loose_aac(path):
+        if loose > WHOLE - 65536:   # (it rounds down to the WAV's block size, 2 bytes long)
+            raise DecodeError(_("It isn't a sound file that can be read, or it's damaged."),
+                              dl_why="unsupported") from cause
+        whole = ["-fflags", "+noparse", "-max_size", str(WHOLE)]
     with tempfile.TemporaryFile() as err:
         try:
-            p = subprocess.Popen([ff, "-v", "error", "-format_whitelist", FORMATS,
+            p = subprocess.Popen([ff, "-v", "error", "-format_whitelist", FORMATS, *whole,
                                   "-i", path, "-vn", "-t", str(MAX_SECONDS),
                                   "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,

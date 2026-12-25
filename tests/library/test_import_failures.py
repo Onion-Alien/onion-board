@@ -3,6 +3,7 @@ window's import (offscreen): each is brought in, or says plainly why not, and on
 never stops the rest."""
 import os
 import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -172,6 +173,43 @@ def test_an_aac_file_named_mp3_comes_in_whole(add, tmp_path):
                     "sine=duration=1", "-f", "adts", str(f)], check=True, timeout=30)
     got, _s, _t = add(f)
     assert got[0].duration == pytest.approx(1.0, abs=0.1)
+
+
+@ffmpeg
+@pytest.mark.parametrize("args", (("-ac", "2"), ("-ac", "1", "-ar", "22050")))
+def test_aac_copied_into_a_wav_comes_in_whole(add, tmp_path, args):
+    """`ffmpeg -i video.mp4 -c:a copy sound.wav`: 0.2 s of a second came in, or nothing."""
+    import subprocess
+    m4a, f = tmp_path / "in.m4a", tmp_path / "sound.wav"
+    for cmd in (("-f", "lavfi", "-i", "anoisesrc=a=0.3:duration=3", *args, "-c:a", "aac", str(m4a)),
+                ("-i", str(m4a), "-c:a", "copy", str(f))):
+        subprocess.run([shutil.which("ffmpeg"), "-v", "error", *cmd], check=True, timeout=30)
+    got, skipped, _t = add(f)
+    assert not skipped and got[0].duration == pytest.approx(3.0, abs=0.1)
+    sound = np.asarray(add.window.audio[got[0].id][:]).astype(np.float32)
+    assert all(np.abs(part).mean() > 100 for part in np.array_split(sound[4800:-9600], 20))
+
+
+def _wav(tag: int, body: bytes) -> bytes:
+    fmt = struct.pack("<HHIIHH", tag, 2, 44100, 16000, 768, 16)
+    chunks = (b"fmt " + struct.pack("<I", 16) + fmt + b"LIST" + struct.pack("<I", 3) + b"abc\0"
+              + b"data" + struct.pack("<I", len(body)) + body)
+    return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+
+
+def test_only_loose_aac_in_a_wav_is_read_in_one_piece(tmp_path, monkeypatch):
+    f = tmp_path / "a.wav"
+    for data, size in ((_wav(0xFF, b"\x21\x10" * 50), 100), (_wav(1, b"\x21\x10" * 50), 0),
+                       (_wav(0xFF, b"\xff\xf1\x50\x80" * 25), 0),   # each frame says its length
+                       (_wav(0xFF, b"\x21\x10" * 50)[:30], 0), (b"RIFF", 0), (b"", 0)):
+        f.write_bytes(data)
+        assert decoding._loose_aac(str(f)) == size
+    f.write_bytes(_wav(0xFF, b"\x21\x10" * 50))
+    monkeypatch.setattr(decoding, "_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(decoding, "WHOLE", 80)   # more than FFmpeg takes at once: not half of it
+    with pytest.raises(decoding.DecodeError) as e, decoding._ffmpeg_source(str(f)):
+        pass
+    assert e.value.dl_why == "unsupported"
 
 
 @pytest.mark.parametrize("head, aac", (
