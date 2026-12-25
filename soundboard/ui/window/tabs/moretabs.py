@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenu, QPushButton,
                                QVBoxLayout, QWidget, QWidgetAction)
 
 from soundboard.ui.rail.tabinfo import PITCH
+from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
@@ -81,7 +82,7 @@ class TabCard(QFrame):
         words = QVBoxLayout()
         words.setSpacing(3)
         words.addStretch(1)
-        title = QLabel(name)
+        title = TitleText(name)
         title.setObjectName("tabcardtitle")
         name_row = QHBoxLayout()
         name_row.setSpacing(8)

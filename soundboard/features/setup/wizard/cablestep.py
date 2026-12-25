@@ -685,7 +685,7 @@ class CableStep(WizardStep):
             more = 0
             for label, text in ((card.title, _working_title()),
                                 (self.cable_status, self._working_words())):
-                probe = QLabel(text)
+                probe = type(label)(text)
                 probe.setFont(label.font())
                 probe.setStyleSheet(label.styleSheet())
                 probe.setWordWrap(True)

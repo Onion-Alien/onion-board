@@ -711,6 +711,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/controls/playbutton.py` | playback button with a smooth circular edge in full and mini views |
 | `soundboard/ui/kit/controls/seek.py` | the player's seek row: `CrispSlider`, the click-to-seek `SeekSlider`, the sound name beside it (`NameAndSeek`, `EdgeMatch`) and the time text |
 | `soundboard/ui/kit/controls/soundticks.py` | Searchable checklists for Autoplay and Combine sounds |
+| `soundboard/ui/kit/controls/titletext.py` | `TitleText`: a title with room above it for the accents of capitals (Ä, É, Ế), which the font draws higher than the height it gives; pop-ups, the setup guide, sound packs, the tab and preset cards |
 | `soundboard/ui/kit/controls/volpresets.py` | the ▾ beside *Sounds for others* and *My mic*: a pop-up with Quiet / Normal / Max and an exact volume to two decimals (arrow buttons, wheel); `TitleRename`, the double-click rename of those titles |
 | `soundboard/ui/kit/controls/wrapbutton.py` | a push button whose words go onto a second line when the room is too narrow, instead of widening its row past the window (Settings → About's long labels) |
 

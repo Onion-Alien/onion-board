@@ -5,8 +5,9 @@ from PySide6.QtCore import QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QBoxLayout, QHBoxLayout, QVBoxLayout, QWidget
 
-from soundboard.features.autoplay.parts import art, words
+from soundboard.features.autoplay.parts import art
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.dialogs.modalframe import _MascotLabel
 from soundboard.ui.kit.panels.panel import HoverCard, hint_label, icon_label
 
@@ -53,7 +54,8 @@ class PresetTile(HoverCard):
         v = QVBoxLayout()
         v.setSpacing(4)
         v.addStretch(1)
-        heading = words(title, "tabcardtitle")
+        heading = TitleText(title)
+        heading.setObjectName("tabcardtitle")
         heading.setWordWrap(True)
         v.addWidget(heading)
         v.addWidget(hint_label(text))

@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QHBoxLayout,
                                QLineEdit, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout,
                                QWidget)
 
@@ -28,6 +28,7 @@ from engine.playback.engine import SR
 from soundboard.ui.bun.alive import bunacts
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy
+from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import CONTROL_H, hint_label, section_label
@@ -136,7 +137,7 @@ class PacksDialog(QDialog):
         # Bun with a parcel, beside the title (running while a download is going)
         self.bun = bunacts.ActBunny(bunacts.RUN if self._busy else bunacts.PAT)
         head.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
-        title = QLabel(_("Free sound packs"))
+        title = TitleText(_("Free sound packs"))
         title.setObjectName("bigtitle")
         title.setWordWrap(True)
         head.addWidget(title, 1, Qt.AlignmentFlag.AlignVCenter)

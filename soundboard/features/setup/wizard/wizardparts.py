@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLab
 
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.toast import animations_on
 from soundboard.features.setup.wizard.wizardkit import PAGE_MS, STEP_MS
@@ -206,7 +207,7 @@ class StatusCard(QFrame):
         col.setSpacing(8)
         words = QVBoxLayout()
         words.setSpacing(4)
-        self.title = QLabel()
+        self.title = TitleText()
         self.title.setWordWrap(True)
         self.title.setStyleSheet("font-size:11pt; font-weight:700;")   # Standard kit: Large
         words.addWidget(self.title)
