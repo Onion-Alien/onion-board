@@ -118,6 +118,9 @@ def _downloader() -> list[tuple[str, str]]:
             "The site wants to check you're not a robot. It does that to an internet "
             "address it's had a lot of requests from (a VPN or a shared network can be "
             "one). Waiting a while usually clears it.")),
+        # a page Cloudflare guards (a soundboard site, a sound library): waiting won't help
+        (r"anti-bot challenge", _("That site only lets web browsers in, so Onion Board "
+                                  "can't get sounds from it.")),
         (r"members.only|join this channel", _("That's a members-only video.")),
         (r"premieres in|live event will begin|this live event",
          _("That video hasn't started yet.")),
@@ -174,8 +177,8 @@ _DL_REASONS = (
      r"no sound to download|only images are available|no video in this|"
      r"no video could be found|no media found|does not contain a video", "no-formats"),
     (r"drm protected|copy-protected", "drm"),
-    (r"unsupported url|no sound onion board can add|incomplete youtube id|not a valid url",
-     "unsupported"),
+    (r"anti-bot challenge|unsupported url|no sound onion board can add|"
+     r"incomplete youtube id|not a valid url", "unsupported"),
     # yt-dlp's own "ffprobe and ffmpeg not found": not the link's fault (before "gone")
     (r"ff(?:mpeg|probe)(?: and ff(?:mpeg|probe))? (?:is )?not found", "no-ffmpeg"),
     (r"copyright|video (?:is )?unavailable|not available|has been removed|"
@@ -209,7 +212,7 @@ _DL_REASONS = (
 
 
 # reasons the same link fails for every time: nothing to try again, nothing to report
-NO_RETRY = frozenset({"drm", "gone"})
+NO_RETRY = frozenset({"drm", "gone", "age", "private", "members", "sign-in", "unsupported"})
 
 
 def download_reason(e: BaseException | str | None) -> str:

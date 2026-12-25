@@ -466,7 +466,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     "didn't work" card's *Try again* and *Report a problem* (`oops-retry`,
     `oops-report`); the Community tab's "store's down" or "down for maintenance" page and
     a web search's site being down (`store-down`, `store-maintenance`,
-    `search-site-down`); the setup guide's "almost done" note, the virtual cable's "only
+    `search-site-down`), and the site a web search or a pasted link failed on
+    (`search-failed-on-youtube`…, `link-failed-on-youtube`…: its name, or `other`, never
+    the search or the link); the setup guide's "almost done" note, the virtual cable's "only
     if you need it" box and its mic button (`setup-wait-note`, `cable-confirm`,
     `cable-confirm-mic`); the Voice tab saying no mic is open, a voice bar chip's close
     button, a background sound heard before adding it, the mini player's *Full board*

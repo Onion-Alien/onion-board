@@ -6299,6 +6299,7 @@
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Điều khiển từ xa đang <b>bật</b>, cho cả các thiết bị khác của bạn: script và nút bấm trên PC này và trong mạng Tailscale của riêng bạn có thể phát âm thanh bằng khóa của nó.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Đỡ phải tự dán vào. Khóa là mật khẩu: hãy để tắt nếu bạn không muốn AI thấy nó",
   "Your other devices can too, over Tailscale ({address}).": "Các thiết bị khác của bạn cũng làm được, qua Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Trang đó chỉ cho trình duyệt web truy cập, nên Onion Board không thể lấy âm thanh từ đó.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Tệp này cần FFmpeg, hiện vẫn đang tải xuống. Tệp sẽ tự được thêm ngay khi tải xong.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Tệp chỉ có trên đám mây (OneDrive hoặc tương tự) và không tải xuống được. Hãy kiểm tra OneDrive đang chạy và có mạng, rồi thử lại.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> của Windows đã chặn âm thanh của bạn trong mic này nên đã được tắt. Giờ âm thanh đã trở lại."

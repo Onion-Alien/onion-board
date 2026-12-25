@@ -633,6 +633,9 @@ class SearchResults(RoundedFrame):
         usage.used("search-failed")
         why = self._why or "other"
         usage.used(f"search-failed-why-{why}")   # the kind only
+        link = self.link or next(iter(self.links), "")   # ...and the site's name
+        usage.used(f"link-failed-on-{usage.download_site(link)}" if link
+                   else f"search-failed-on-{self.source}")
         if why in ("other", "timeout"):
             usage.failed(f"search-{why}", *self._why_more)
         self._why, self._why_more = "", []

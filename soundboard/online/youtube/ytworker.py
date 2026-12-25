@@ -14,6 +14,7 @@ its errors go back to ytdl, which words them for the user.
 from __future__ import annotations
 
 import copy
+import gc
 import logging
 import os
 import re
@@ -517,7 +518,71 @@ def full_info(yt_dlp, info):
     return yt_dlp.YoutubeDL.sanitize_info(info, remove_private_keys=True)
 
 
-def fetch(yt_dlp, ydl, url: str, info: dict, kept: bool):
+class Enough(Exception):
+    """A long video's download has all the app keeps of it (trim_long)."""
+
+
+_OURS = (Stalled, TooBig, Enough)
+LONG_S = 45 * 60          # a 360p video longer than this is near the 200 MB cap
+
+
+def trim_long(ydl, info: dict, max_seconds: float) -> dict:
+    """The app keeps a sound's first `max_seconds`: a YouTube video that's longer stops
+    downloading there, however big the whole of it is (a 10-hour one was refused as over
+    the size cap). Returns what the download was doing when it stopped (`filename`,
+    `tmpfilename`, `info_dict`), empty while it hasn't. A long one that only comes as
+    video (after YouTube's robot check) comes as its smallest: the sound is what's kept."""
+    at: dict = {}
+    seconds = info.get("duration") or 0
+    if not max_seconds or info.get("extractor_key") != "Youtube":
+        return at
+    fmt = str(ydl.params.get("format") or "")
+    if seconds > LONG_S and "[height<=?360]" in fmt:
+        fmt = fmt.replace("[height<=?360]", "[height<=?144]")
+        ydl.format_selector = ydl.build_format_selector(fmt)
+    if seconds <= max_seconds:
+        return at
+    ydl.params["max_filesize"] = None   # (what arrives still counts: stall_guard's cap)
+    share = max_seconds * 1.05 / seconds   # a little over: a file isn't evenly big
+
+    def hook(d):
+        # a stream in pieces guesses its size, far too small at first: count the pieces
+        total, got = ((d["fragment_count"], d.get("fragment_index"))
+                      if d.get("fragment_count") else
+                      (d.get("total_bytes") or 0, d.get("downloaded_bytes")))
+        if d.get("status") == "downloading" and total and (got or 0) > total * share:
+            at.update({k: d.get(k) for k in ("filename", "tmpfilename", "info_dict")})
+            raise Enough
+    ydl.add_progress_hook(hook)
+    return at
+
+
+def _keep_part(at: dict) -> dict:
+    """The file of a download stopped by trim_long, under its own name: its info."""
+    for left in range(20, -1, -1):
+        gc.collect()   # yt-dlp's file is held in a reference cycle till it's collected
+        try:
+            os.replace(at["tmpfilename"], at["filename"])
+            break
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.05)
+    return at["info_dict"]
+
+
+def fetch(yt_dlp, ydl, url: str, info: dict, kept: bool, max_seconds: float = 0):
+    """Download `info`, at most the first `max_seconds` of a long one (0: all of it)."""
+    at = trim_long(ydl, info, max_seconds) if max_seconds else {}
+    try:
+        return _fetch(yt_dlp, ydl, url, info, kept)
+    except Exception:
+        if not at:
+            raise
+    return _keep_part(at)
+
+
+def _fetch(yt_dlp, ydl, url: str, info: dict, kept: bool):
     """Download `info`. One from a look-up made a while ago (`kept`) that the site no
     longer takes (an address that ran out, another route) is looked up afresh once."""
     if not kept:
@@ -527,7 +592,7 @@ def fetch(yt_dlp, ydl, url: str, info: dict, kept: bool):
         return ydl.process_ie_result(info, download=True)
     except failed as e:
         cause = (getattr(e, "exc_info", None) or (None, None))[1]
-        if isinstance(e, (Stalled, TooBig)) or isinstance(cause, (Stalled, TooBig)):
+        if isinstance(e, _OURS) or isinstance(cause, _OURS):
             raise   # the download itself went wrong, not the kept look-up
         log.info("download from the kept look-up failed (%s); looking it up again",
                  str(e)[:120])
@@ -570,7 +635,7 @@ def _download(conn, yt_dlp, url: str, opts: dict, max_seconds: float, kept: dict
         if info.get("_type") == "playlist" or info.get("is_live"):
             return _slim(info), ""   # the app refuses it (ytdl._check)
         guard_requests(ydl)
-        info = fetch(yt_dlp, ydl, url, info, kept is not None)
+        info = fetch(yt_dlp, ydl, url, info, kept is not None, max_seconds)
         if info.get("_type") == "playlist" or info.get("is_live"):
             return _slim(info), ""
         return _slim(info), ydl.prepare_filename(info)

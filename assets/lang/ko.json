@@ -6299,6 +6299,7 @@
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "원격 제어가 다른 기기에도 <b>켜짐</b> 상태입니다. 이 PC와 내 Tailscale 네트워크의 스크립트와 버튼이 키를 써서 사운드를 재생할 수 있습니다.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "직접 붙여넣을 필요가 없습니다. 키는 비밀번호입니다. AI가 키를 보지 않았으면 하면 꺼 두세요",
   "Your other devices can too, over Tailscale ({address}).": "다른 기기도 Tailscale로 제어할 수 있습니다({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "그 사이트는 웹 브라우저만 허용해서 Onion Board가 사운드를 가져올 수 없습니다.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg가 필요한데 아직 다운로드 중이에요. 끝나는 대로 저절로 추가돼요.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "파일이 클라우드(OneDrive 등)에만 있어서 다운로드하지 못했어요. OneDrive가 실행 중이고 온라인인지 확인한 뒤 다시 시도하세요.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows의 <b>Voice Clarity</b>가 이 마이크에서 사운드를 막고 있어서 껐어요. 이제 사운드가 다시 들어가요."

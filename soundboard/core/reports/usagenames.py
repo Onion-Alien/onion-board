@@ -5,7 +5,7 @@ them."""
 from __future__ import annotations
 
 from soundboard.core.community import achievements
-from soundboard.core.reports.usagetags import DL_SITES
+from soundboard.core.reports.usagetags import DL_SITES, SEARCH_SITES
 
 
 # the tabs whose use is counted (tabinfo.TAB_KEYS); anything else is never sent
@@ -436,6 +436,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # and why (DL_FAILS, as a download's)
             "store-down", "store-maintenance", "search-site-down",
             "search-failed", *(f"search-failed-why-{k}" for k in DL_FAILS),
+            # ...and where: the site searched, or the site a pasted link is on (its name only)
+            *(f"search-failed-on-{k}" for k in SEARCH_SITES),
+            *(f"link-failed-on-{k}" for k in DL_SITES),
             # the setup guide's "almost done" note (closed while the mic is set up); the
             # cable's "only if you need it" box, and its Use my mic instead
             "setup-wait-note", "cable-confirm", "cable-confirm-mic",

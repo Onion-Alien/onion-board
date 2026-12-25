@@ -6535,6 +6535,7 @@
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Пульт <b>включён</b>, и для других твоих устройств тоже: скрипты и кнопки на этом ПК и в твоей сети Tailscale могут играть звуки с его ключом.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Не придётся вставлять его самому. Ключ — это пароль: не включай, если не хочешь, чтобы ИИ его видел",
   "Your other devices can too, over Tailscale ({address}).": "Другие твои устройства тоже могут, через Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Этот сайт пускает только браузеры, поэтому Onion Board не может брать с него звуки.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Ему нужен FFmpeg, который ещё скачивается. Файл добавится сам, как только это закончится.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Файл есть только в облаке (OneDrive или похожем), и скачать его не удалось. Проверьте, что OneDrive запущен и в сети, и попробуйте снова.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Функция Windows <b>Voice Clarity</b> заглушала твои звуки в этом микрофоне, поэтому она выключена. Теперь они снова работают."
