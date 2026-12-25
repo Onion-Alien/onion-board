@@ -1,8 +1,13 @@
 """Screen-reader names for icon-only controls (soundboard.ui.kit.a11y)."""
-import pytest
-from PySide6.QtWidgets import QLineEdit, QPushButton, QSlider, QVBoxLayout, QWidget
+import gc
 
-from soundboard.ui.kit import a11y
+import pytest
+import shiboken6
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import (QApplication, QLineEdit, QMenu, QPushButton, QSlider,
+                               QTableWidget, QVBoxLayout, QWidget)
+
+from soundboard.ui.kit import a11y, wheelguard
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 
@@ -197,3 +202,34 @@ def test_up_next_chip_is_a_button_to_a_screen_reader(window, monkeypatch, qapp):
         w._up_next_popup.close()
         qapp.processEvents()
         chip = w._up_next_chip
+
+
+def _gone_but_kept():
+    gc.collect()
+    return [o for o in gc.get_objects() if isinstance(o, QWidget) and not shiboken6.isValid(o)]
+
+
+@pytest.mark.parametrize("scan", ["focus", "popup"])
+def test_a_closed_page_is_let_go_of_after_its_window_was_gone_over(qapp, scan):
+    # findChildren on the window makes the window hold on to Qt's own parts (a table's
+    # headers, scroll bars) after they're deleted, for as long as it is open
+    win = QWidget()
+    edge = wheelguard._SubmenuEdge()
+    win.show()
+    before = {id(o) for o in _gone_but_kept()}
+    page = QTableWidget(2, 2, win)
+    page.show()
+    if scan == "focus":
+        a11y.label_tree(win, force=True)
+    else:
+        menu = QMenu(win)
+        menu.show()
+        edge.eventFilter(menu, QEvent(QEvent.Type.Show))
+        menu.hide()
+    page.deleteLater()
+    del page
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    kept = [type(o).__name__ for o in _gone_but_kept() if id(o) not in before]
+    win.close()
+    win.deleteLater()
+    assert kept == []

@@ -1,6 +1,6 @@
 """Layout helpers: take an item out of a layout, or read its widgets, without leaving
 Qt items or PySide wrappers behind; and the widgets a closed panel made but never put
-anywhere (delete_strays)."""
+anywhere (delete_strays), or all those in a window (all_in)."""
 from __future__ import annotations
 
 from PySide6.QtCore import QObject, Qt
@@ -21,6 +21,22 @@ def take_out(layout, i: int = 0) -> None:
     item = layout.takeAt(i)
     if item is not None:
         qt_delete(item)
+
+
+def all_in(top: QWidget) -> list[QWidget]:
+    """Every widget inside `top`, asked for one level at a time.
+
+    Use it for a window that stays open, not ``top.findChildren(QWidget)``: PySide
+    makes everything that call returns a child of `top` itself, so Qt's own parts of a
+    closed dialog or panel (a table's headers, scroll bars) were held, dead, until the
+    window went. Asked for by its real parent, a part goes when that goes."""
+    out: list[QWidget] = []
+    todo = [top]
+    while todo:
+        kids = todo.pop().findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly)
+        out += kids
+        todo += kids
+    return out
 
 
 def widgets_of(layout) -> list:

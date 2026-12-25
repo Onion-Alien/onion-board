@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (QAbstractButton, QAbstractScrollArea, QAbstractSl
                                QScrollBar, QSizePolicy, QSlider, QTabBar, QToolButton,
                                QWidget)
 
-from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.layout import fit, layouts
 
 log = logging.getLogger(__name__)
 
@@ -217,7 +217,7 @@ class _SubmenuEdge(QObject):
             for window in QApplication.topLevelWidgets():
                 if window is obj or window.windowType() == Qt.WindowType.Popup:
                     continue
-                for widget in [window, *window.findChildren(QWidget)]:
+                for widget in [window, *layouts.all_in(window)]:
                     if widget.window() is window and widget.underMouse():
                         widget.setAttribute(Qt.WidgetAttribute.WA_UnderMouse, False)
                         QApplication.sendEvent(widget, QEvent(QEvent.Type.Leave))
