@@ -66,6 +66,9 @@ CONTROLS = (100.0, -10.0, 30.0, 20.0, 0.0, 0.0)
 GIVE_UP = 40         # late runs before we stop (the plugin panics at ~100)
 STALL_S = 0.5        # Stream: this long with nothing back and it has stopped
 START_S = 10.0       # ...or this long to start
+# a stall may be one hold-up of a busy PC: Strong is tried again after so much mic time,
+# then it's off for good (the same in obengine.cpp: DF_AGAIN_S)
+AGAIN_S = (2.0, 10.0, 30.0)
 
 
 def folder() -> Path:
@@ -314,10 +317,12 @@ def descriptor_addr() -> int | None:
 
 def error_text(code: int) -> str:
     """Why Strong stopped in the native mic pump (ob_mp_clean_strong_err's code), as
-    Stream.error says it, or "" (0: it hasn't)."""
+    Stream.error says it, or "" (0: it hasn't; TRIED_AGAIN: it may well come back)."""
     return {1: _("Strong isn't downloaded"), 2: _("it didn't start"),
             3: _("it's too slow on this PC"), 4: _("it stopped answering")}.get(code, "")
 
+
+TRIED_AGAIN = 5   # the code while a stalled Strong waits for its next try
 
 # ...and as the usage count's word (usagelog.EXTRA)
 ERROR_WHY = {1: "not-installed", 2: "no-start", 3: "too-slow", 4: "no-answer"}
@@ -421,6 +426,7 @@ class Stream:
     def __init__(self):
         self.ready = False
         self.error = ""
+        self.stalled = False   # ...it was a stall: worth another try
         self._todo: deque[np.ndarray] = deque()   # mic in, for our thread
         self._done: deque[np.ndarray] = deque()   # cleaned frames back
         self._have = np.zeros(PRIME, np.float32)  # cleaned, not given out yet
@@ -463,6 +469,7 @@ class Stream:
         # short: what there is, after silence (that much later from now on)
         self._short_s += (n - size) / RATE
         if self._short_s > STALL_S:
+            self.stalled = True
             self.error = _("it stopped answering")
         self._late += n - size
         self._have = np.zeros(0, np.float32)

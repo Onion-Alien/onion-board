@@ -333,6 +333,7 @@ class Cleaner:
         self.strength = DEFAULT
         self._deep = None   # voicefx.deepfilter.Stream while Strong is picked
         self._deep_due = False   # Strong is picked, its stream not started yet (process)
+        self._stalls = 0    # tries used up since it was picked (deepfilter.AGAIN_S)
         self._ran_s = 0.0   # how long it has cleaned without a break, and the last block's time
         self._ran_at = 0.0
         self.note = ""      # why Strong stopped (RNNoise cleans instead), for the card
@@ -401,6 +402,7 @@ class Cleaner:
         self._set_gate()
         if self.strength == "strong" and self._deep is None:
             self.note = ""
+            self._stalls = 0
             self._deep, deep = deep, None
             self._deep_due = self._deep is None
         elif self.strength != "strong":
@@ -445,7 +447,13 @@ class Cleaner:
                 self._pending = np.zeros(0, np.float32)
             y = deep.feed(x)
             if deep.error:   # Strong has stopped: Normal from now on
-                self.note = deep.error
+                from engine.dsp.voicefx import deepfilter
+                if deep.stalled and self._stalls < len(deepfilter.AGAIN_S):   # ...or for now
+                    self._ran_s = STRONG_AFTER_S - deepfilter.AGAIN_S[self._stalls]
+                    self._stalls += 1
+                    self._deep_due = True
+                else:
+                    self.note = deep.error
                 deep.close()
                 self._deep = None
             elif y is not None:
