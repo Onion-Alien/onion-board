@@ -68,6 +68,7 @@ NATIVE = "native-crash.txt"
 QT_FATAL = "qt-fatal.txt"
 QT_FATAL_MAX = 4000     # characters of it kept
 PY_FATAL = "python-fatal.txt"
+TOLD = "last-told.txt"   # the ID of the last run check_last explained
 PY_FATAL_MAX = 64_000   # other libraries print there too: started afresh past this
 HEARTBEAT_S = 30.0
 QUITTING_BEAT_S = 1.0   # faster check-in while shutting down, to capture a hung step
@@ -393,11 +394,12 @@ class ExitWatch:
                 self._native = None
             if _stderr_ours:   # (an open file can't be deleted)
                 _c_stderr("NUL")
-            for name in (NATIVE, STATE, QT_FATAL, PY_FATAL):
+            for name in (NATIVE, QT_FATAL, PY_FATAL, STATE, TOLD):
                 try:
                     (self.dir / name).unlink(missing_ok=True)
                 except OSError:
-                    pass
+                    if name == STATE:   # (still held: TOLD says whose it is)
+                        break
 
 
 _current: list[ExitWatch] = []
@@ -609,6 +611,10 @@ def read_last(app_dir: Path) -> tuple[dict, str]:
         pass
     if not isinstance(state, dict) or not state:
         state = _lost_box(Path(app_dir))
+    elif _told(Path(app_dir), state.get("run")):
+        # not the last run's: that one couldn't replace the file (something held it), and
+        # the run in it was explained at an earlier start
+        state = _lost_box(Path(app_dir), old=True)
     try:
         qt = read_qt_fatal((Path(app_dir) / QT_FATAL).read_text(
             encoding="utf-8", errors="replace")[:QT_FATAL_MAX])
@@ -632,15 +638,34 @@ def read_last(app_dir: Path) -> tuple[dict, str]:
     return state, native
 
 
-def _lost_box(app_dir: Path) -> dict:
+def _told(app_dir: Path, run) -> bool:
+    """check_last has explained `run` before."""
+    try:
+        return bool(run) and (app_dir / TOLD).read_text(encoding="utf-8").strip() == run
+    except (OSError, ValueError):
+        return False
+
+
+def _note_told(app_dir: Path, run) -> None:
+    if isinstance(run, str) and run:
+        try:
+            (app_dir / TOLD).write_text(run, encoding="utf-8")
+        except (OSError, ValueError):
+            log.debug("couldn't note which run was explained", exc_info=True)
+
+
+def _lost_box(app_dir: Path, old: bool = False) -> dict:
     """For a run that left running.txt but no readable last-run.json: what is wrong with
     it (`box`), and from the files' own times when it began and was last seen, which a
-    power cut leaves right when it takes what was in them. {} when there was no such run."""
+    power cut leaves right when it takes what was in them. {} when there was no such run.
+    `old`: last-run.json is there, but an earlier run's, so only running.txt says anything."""
     from soundboard.core.reports.usagereports import RUNNING
     try:
         out: dict = {"box": "missing", "started": (app_dir / RUNNING).stat().st_mtime}
     except OSError:
         return {}
+    if old:
+        return {**out, "box": "old"}
     try:
         out["alive"] = (app_dir / STATE).stat().st_mtime
         out["box"] = "unreadable"
@@ -810,10 +835,20 @@ def hang_attrs(state: dict, events: list[dict]) -> dict:
     return out
 
 
+def _pc_restarted(state: dict) -> bool:
+    """The PC started again, or the user signed in again, since the run was last seen: a
+    quit that never finished may have been cut off by that, not stuck."""
+    try:
+        alive = float(state.get("alive") or 0)
+    except (TypeError, ValueError):
+        return False
+    return alive > 0 and max(boot_time(), logon_time()) > alive
+
+
 def ended_attrs(state: dict) -> dict:
     """What is known of a run that just "ended": fixed words only (see the top)."""
     out = {"crash_log": crash_log()}
-    if state.get("box") in ("missing", "unreadable", "blank", "damaged"):
+    if state.get("box") in ("missing", "unreadable", "blank", "damaged", "old"):
         out["box"] = state["box"]
     if state.get("exited") is True:
         out["exited"] = "yes"
@@ -1070,6 +1105,7 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
     thread (wevtutil takes a moment). Returns (event, report path); (None, None) when it
     wasn't the app's problem (NOT_PROBLEMS)."""
     from soundboard.core.diagnostics import applog
+    _note_told(Path(app_dir), state.get("run"))
     events = windows_events(int(state.get("pid") or 0))
     kind, tag = diagnose(state, native, events, boot_time())
     if kind == "ended" and time.time() - float(state.get("alive") or 0) < JUST_NOW_S:
@@ -1093,6 +1129,8 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
         if kind != "while-closing" and (step := _safe_quit_step(state)):
             attrs["closing_step"] = step
         attrs.update(quit_attrs(state))
+        if kind == "while-closing" and _pc_restarted(state):
+            attrs["pc_restarted"] = "yes"
     if kind in ("native-crash", "windows-error"):
         offset = next((ev.get("offset", "") for ev in events
                        if ev["kind"] == "windows-error" and ev.get("offset")), "")

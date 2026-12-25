@@ -646,6 +646,32 @@ def test_the_board_removes_old_copies_once_it_starts(window, monkeypatch):  # no
     assert not old.exists() and (APP_DIR / "discord-backup" / "discord").is_dir()
 
 
+def test_quitting_doesnt_wait_out_a_disk_that_cant_start_the_helper(window,  # noqa: F811
+                                                                    monkeypatch):
+    """Discord's files answered too late, and so did the helper's job file: that was
+    waited for with no limit, the window gone and the app never marked as closed."""
+    import threading
+    import time
+
+    from soundboard.sounds.library import APP_DIR
+    from soundboard.ui.window.notices import alertcontrol
+    gate, asked = threading.Event(), []
+    monkeypatch.setattr(alertcontrol, "DISCORD_QUIT_S", 0.1)
+    monkeypatch.setattr(alertcontrol, "HELPER_START_S", 0.2, raising=False)
+    monkeypatch.setattr(dt, "restore", lambda *a, **k: gate.wait(6) and [])
+    monkeypatch.setattr(dt, "start_helper",
+                        lambda *a, **k: (asked.append((a[2], k)), gate.wait(6)))
+    (APP_DIR / "discord-backup" / "discord").mkdir(parents=True, exist_ok=True)
+    t0 = time.monotonic()
+    try:
+        window.alertctl.discord_quit()
+        took = time.monotonic() - t0
+    finally:
+        gate.set()
+    assert asked == [(["discord"], {"quiet": True})]
+    assert took < 3, f"{took:.1f} s"
+
+
 def test_quitting_reads_discords_tables_without_pauses(window, monkeypatch):  # noqa: F811
     """A read pauses to keep the window smooth. On quit the window's gone and quitting
     waits for the read, a table nobody has read before included."""

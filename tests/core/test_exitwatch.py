@@ -1081,3 +1081,48 @@ def test_a_crash_says_how_much_memory_was_left(app_dir, monkeypatch):
 @pytest.mark.parametrize("memory", [None, "full", {}, {"left": "C:\\x", "low": -1, "app": True}])
 def test_memory_numbers_that_make_no_sense_are_left_out(memory):
     assert exitwatch.memory_attrs({"memory": memory}) == {}
+
+
+# ----------------------------------------------------------- a run told only once
+
+def _start_again(app_dir):
+    """What a start does with the last run: read it, mark this one, explain it."""
+    last = exitwatch.read_last(app_dir)
+    unclean = usage.mark_running(app_dir)
+    return exitwatch.check_last(app_dir, *last, unclean)[0]
+
+
+def test_a_run_is_told_once_when_its_file_cant_be_replaced(app_dir, monkeypatch):
+    """last-run.json held by another program stays the old run's: every start after it
+    reported that same run again (one stuck quit was counted three times)."""
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0)
+    now = time.time() - 9000
+    (app_dir / exitwatch.STATE).write_text(json.dumps({
+        "version": "2.16.0", "pid": 1, "run": "r-0123456789ab", "started": now - 535,
+        "alive": now, "quitting": True, "quit_step": "AlertControl.discord_quit"}), "utf-8")
+    (app_dir / "running.txt").write_text("2.16.0", "utf-8")
+    first = _start_again(app_dir)
+    assert first["from_run"] == "r-0123456789ab" and first["attrs"]["lasted_s"] == 535
+    for _ in range(2):   # (the runs since couldn't write theirs, and were ended)
+        again = _start_again(app_dir)
+        assert "from_run" not in again and "lasted_s" not in again["attrs"]
+        assert (again["attrs"]["why"], again["attrs"]["box"]) == ("ended", "old")
+    # one that could write it is explained as always
+    (app_dir / exitwatch.STATE).write_text(json.dumps({
+        "pid": 2, "run": "r-ba9876543210", "started": now, "alive": now + 60}), "utf-8")
+    assert _start_again(app_dir)["from_run"] == "r-ba9876543210"
+
+
+@pytest.mark.parametrize("boot, logon, said", [(0, 0, None), (5000, 0, "yes"), (0, 5000, "yes"),
+                                               (900, 900, None)])
+def test_a_quit_cut_off_says_whether_the_pc_restarted(app_dir, monkeypatch, boot, logon, said):
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: float(boot))
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: float(logon))
+    state = {"pid": 1, "started": 900.0, "alive": 1000.0, "quitting": True}
+    event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    assert event["attrs"]["why"] == "while-closing"
+    assert event["attrs"].get("pc_restarted") == said
