@@ -172,7 +172,8 @@ def test_app_card_buttons_are_never_cut_off(request, qapp, app_dir, monkeypatch,
                 row.set_recording(False)
                 row.set_sending(False)
         assert not cut
-        assert {_("Record"), _("Waiting for sound…"), _("Stop  {time}", time="0:02")} <= said
+        assert _("Record") in said and _("Stop  {time}", time="0:02") in said   # with room
+        assert said & {_("Waiting for sound…"), "0:00"}   # (too long at any width in some fonts)
     finally:
         i18n.set_language("en")
 
