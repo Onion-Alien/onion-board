@@ -95,6 +95,36 @@ def test_a_call_that_keeps_pythons_lock_is_no_stopped_app(qapp, watch):
 
 
 @windows
+def test_a_hold_before_the_watch_was_set_up_is_no_stopped_app(qapp, tmp_path, monkeypatch):
+    """The timer was set only after it, and wasn't due when the watch looked: that said
+    "nothing in the app could run", so a freeze of ours counted as Windows'."""
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    monkeypatch.setattr(pcsleep, "asleep", False)
+    monkeypatch.setattr(pcsleep, "listen",
+                        lambda: ctypes.PyDLL("kernel32").Sleep(int(HANG_S * 2500)))
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    try:
+        frozen_in_a_long_wait(hw, 0)
+        a = attrs(hw)
+        assert a.get("all_held") and a.get("no_cpu") and not a.get("paused")
+    finally:
+        hw.stop()
+
+
+@windows
+def test_a_timer_that_isnt_due_yet_says_nothing():
+    runs = pcsleep.RunCheck(0.2)
+    try:
+        runs.arm()
+        assert runs.ran() is None
+        time.sleep(0.5)
+        assert runs.ran() is True
+    finally:
+        runs.close()
+
+
+@windows
 def test_a_hold_of_ours_counts_even_if_the_pc_never_said_it_woke(qapp, watch):
     pcsleep.note(pcsleep.PBT_APMSUSPEND)
     beat_for(qapp, HANG_S)   # (the watch has seen the notice; no "awake again" follows)
