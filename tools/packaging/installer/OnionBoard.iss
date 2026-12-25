@@ -935,10 +935,42 @@ begin
   SaveStringToFile(InstallingMark, 'Onion Board setup is replacing these files.', False);
 end;
 
+// One setup at a time from here to EndInstallingMark. Two at once (the installer opened
+// twice, or a copy opened during its update starting the update again) deleted the files
+// the other had just put in: the app it opened had parts missing ("No module named
+// 'PySide6.QtNetwork'"), or one gave up half-way and left it broken.
+var
+  InstallLock: THandle;
+
+function NewMutex(Security: LongWord; Owner: BOOL; Name: String): THandle;
+  external 'CreateMutexW@kernel32.dll stdcall';   // sensitive-scan: allow
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';   // sensitive-scan: allow
+
+function TakeInstallLock: Boolean;
+begin
+  Result := True;
+  if InstallLock <> 0 then   // Back, then Install again
+    exit;
+  InstallLock := NewMutex(0, False, 'OnionBoardSetupInstalling');
+  if (InstallLock <> 0) and (DLLGetLastError = 183) then   // ERROR_ALREADY_EXISTS
+  begin
+    CloseHandle(InstallLock);
+    InstallLock := 0;
+    Result := False;
+  end;
+end;
+
+// Called again before the app is opened and as setup ends: by then the mark and the lock
+// may be another setup's, so only its own go, once.
 procedure EndInstallingMark;
 begin
-  if InstallingMark <> '' then
-    DeleteFile(InstallingMark);
+  if (InstallingMark <> '') and
+     (DeleteFile(InstallingMark) or not FileExists(InstallingMark)) then
+    InstallingMark := '';
+  if InstallLock <> 0 then
+    CloseHandle(InstallLock);
+  InstallLock := 0;
 end;
 
 // /RELAUNCH=1: started by the app's "Restart to update" (see [Run])
@@ -1338,6 +1370,12 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
+  if not TakeInstallLock then
+  begin
+    Result := 'Onion Board is already being installed. Wait for that to finish, then ' +
+      'open Onion Board.';
+    exit;
+  end;
   if DirExists(ExpandConstant('{app}')) then
     DiscordHelperStopped := StopDiscordHelper;
 end;
@@ -1741,6 +1779,10 @@ begin
     end;
   if not DirExists(ExpandConstant('{app}\_internal')) then
     exit;
+  // left by a setup that ended in the middle of InternalFree: with that name taken the
+  // rename can't work, so every later update said a file was in use
+  if DirExists(ExpandConstant('{app}\_internal.chk')) then
+    DelTree(ExpandConstant('{app}\_internal.chk'), True, True, True);
   // a scanner often lets go within a second or two, so try for ~10 s; ~30 s for an update,
   // which nobody is there to start again
   Tries := 20;

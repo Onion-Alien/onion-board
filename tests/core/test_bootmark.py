@@ -171,6 +171,29 @@ def test_the_installer_marks_the_files_and_clears_it_before_opening_the_app():
     assert len(opens) == 2 and all("BeforeInstall: EndInstallingMark" in ln for ln in opens)
 
 
+def test_two_setups_never_replace_the_files_at_once():
+    """Opened twice, or by a copy opened during its own update: the second deleted what the
+    first had just put in, and the app it opened had no PySide6.QtNetwork (or, with the
+    second giving up half-way, 46 of its 465 files). Tried for real with two installers."""
+    from pathlib import Path
+    iss = (Path(__file__).resolve().parent.parent.parent / "tools" / "packaging" / "installer"
+           / "OnionBoard.iss").read_text(encoding="utf-8")
+
+    def body(name):
+        at = iss.index(name)
+        return iss[at:iss.index("\nend;\n", at)]
+    # refused before anything is closed, deleted or marked
+    prepare = body("function PrepareToInstall")
+    assert prepare.index("if not TakeInstallLock") < prepare.index("StopDiscordHelper")
+    assert "DLLGetLastError = 183" in body("function TakeInstallLock")
+    # let go of with the mark, and never the mark of the setup that came after
+    end = body("procedure EndInstallingMark")
+    assert "InstallingMark := ''" in end and "CloseHandle(InstallLock)" in end
+    # what one cut off half-way left would fail every later update
+    check = body("procedure CheckInternalNotInUse")
+    assert check.index("_internal.chk") < check.index("InternalFree(Tries)")
+
+
 def test_the_uninstaller_removes_the_app_folder_the_mark_made():
     # StartInstallingMark makes {app} itself (ForceDirectories), so Setup finds it there
     # and only removes it on uninstall when told to: an empty folder stayed behind
