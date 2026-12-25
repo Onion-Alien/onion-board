@@ -242,6 +242,9 @@ def lookup(url: str, direct: bool = False) -> Result:
     return _as_result(url, look() if direct else _over_tor(look, url))
 
 
+_CHANNEL_TAB = re.compile(r"https://www\.youtube\.com/[^?#]+/(?:videos|shorts|streams)")
+
+
 class Playlist(list):
     """A pasted playlist's first videos (Results), with its name and how many it has
     in all (0 when the site didn't say)."""
@@ -278,7 +281,11 @@ def lookup_all(url: str, direct: bool = False) -> Result | Playlist:
         return r
     from soundboard.online.youtube.ytsearch import _soundcloud_hit, _youtube_hit
     hits: list[Result] = []
-    for e in info.get("entries") or ():
+    entries = list(info.get("entries") or ())
+    tab = next((str(e.get("url") or "") for e in entries if e), "")
+    if _CHANNEL_TAB.fullmatch(tab):   # a channel's own page only lists its tabs
+        return lookup_all(tab, direct)   # the first: its newest videos
+    for e in entries:
         if (not e or e.get("live_status") == "is_live"
                 or re.fullmatch(r"\[(Private|Deleted) video\]", str(e.get("title")))):
             continue   # YouTube's list names them, but they can't be downloaded
@@ -479,7 +486,10 @@ def _direct_leaf(url: str) -> str:
     """The file name of a direct link, safe to put in our folder: only the last path
     segment (never the query), decoded, with separators / `..` / odd characters gone."""
     leaf = urllib.parse.unquote(urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1])
-    return re.sub(r"[^\w .()-]", "_", leaf).strip(" .")[:80]
+    leaf = re.sub(r"[^\w .()-]", "_", leaf).strip(" .")
+    # a long name is cut before its ending: without its .mp3 it was refused as no sound
+    stem, dot, ext = leaf.rpartition(".")
+    return f"{stem[:75]}.{ext[:4]}" if dot and len(leaf) > 80 else leaf[:80]
 
 
 def _direct_title(url: str) -> str:
@@ -849,7 +859,7 @@ def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
         opts["extract_flat"] = "in_playlist"
         # its card's look-up; not on the second try (it may be what failed)
         kept = None if tuple(again) == RETRY_CLIENTS else _kept_info(url, direct)
-        done = _run_helper(url, opts, progress, kept) if ytworker.enabled else None
+        done = _run_helper(url, opts, progress, kept, video) if ytworker.enabled else None
         if done is not None:
             info, path = done
             _won.url = str(info.get("url") or "")
@@ -860,7 +870,8 @@ def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
             if dur > MAX_SECONDS:
                 log.info("%s is %ds; only the first %ds will be kept", url, dur, MAX_SECONDS)
             ytworker.guard_requests(ydl)
-            info = ytworker.fetch(yt_dlp, ydl, url, info, kept is not None)
+            info = ytworker.fetch(yt_dlp, ydl, url, info, kept is not None,
+                                  0 if video else MAX_SECONDS)
             path = Path(ydl.prepare_filename(info))
             _won.url = str(info.get("url") or "")
     except DownloadError:
@@ -885,12 +896,13 @@ def _too_big(cap: int) -> DownloadError:
 DOWNLOAD_QUIET_S = 300   # a helper download that says nothing for this long is stuck
 
 
-def _run_helper(url: str, opts: dict, progress, kept: dict | None = None
-                ) -> tuple[dict, Path] | None:
+def _run_helper(url: str, opts: dict, progress, kept: dict | None = None,
+                video: bool = False) -> tuple[dict, Path] | None:
     """_run's yt-dlp part in the helper process (ytworker); None: do it here. `kept`:
     its card's look-up (_kept_info), so it isn't looked up a second time."""
     try:
-        info, name = ytworker.run("download", url, _sendable(opts), MAX_SECONDS,
+        info, name = ytworker.run("download", url, _sendable(opts),
+                                  0 if video else MAX_SECONDS,   # (a video is kept whole)
                                   *([kept] if kept else []),
                                   timeout=DOWNLOAD_QUIET_S, progress=progress)
     except ytworker.RemoteError as e:

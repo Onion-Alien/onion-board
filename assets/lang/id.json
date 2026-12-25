@@ -6298,5 +6298,6 @@
   "On for your other devices: {host}:{port}.": "Aktif untuk perangkat Anda yang lain: {host}:{port}.",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Kendali jarak jauh <b>aktif</b>, juga untuk perangkat Anda yang lain: skrip dan tombol di PC ini dan di jaringan Tailscale Anda sendiri dapat memutar suara dengan kuncinya.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Agar Anda tidak perlu menempelkannya sendiri. Kuncinya adalah kata sandi: biarkan mati jika Anda tidak ingin AI melihatnya",
-  "Your other devices can too, over Tailscale ({address}).": "Perangkat Anda yang lain juga bisa, lewat Tailscale ({address})."
+  "Your other devices can too, over Tailscale ({address}).": "Perangkat Anda yang lain juga bisa, lewat Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Situs itu hanya mengizinkan browser web, jadi Onion Board tidak bisa mengambil suara dari sana."
 }

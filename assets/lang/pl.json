@@ -6534,5 +6534,6 @@
   "On for your other devices: {host}:{port}.": "Włączone dla twoich innych urządzeń: {host}:{port}.",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Zdalne sterowanie jest <b>włączone</b>, także dla twoich innych urządzeń: skrypty i przyciski na tym komputerze i w twojej własnej sieci Tailscale mogą odtwarzać dźwięki za pomocą jego klucza.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Nie musisz wklejać go sam. Klucz to hasło: zostaw to wyłączone, jeśli wolisz, żeby AI nigdy go nie widziała",
-  "Your other devices can too, over Tailscale ({address}).": "Twoje inne urządzenia też mogą, przez Tailscale ({address})."
+  "Your other devices can too, over Tailscale ({address}).": "Twoje inne urządzenia też mogą, przez Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Ta strona wpuszcza tylko przeglądarki, więc Onion Board nie może pobrać z niej dźwięków."
 }

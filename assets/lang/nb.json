@@ -6416,5 +6416,6 @@
   "On for your other devices: {host}:{port}.": "På for de andre enhetene dine: {host}:{port}.",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Fjernstyring er <b>på</b>, også for de andre enhetene dine: skript og knapper på denne PC-en og på ditt eget Tailscale-nettverk kan spille lyder med nøkkelen.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Sparer deg for å lime den inn selv. Nøkkelen er et passord: la dette være av hvis du heller vil at AI-en aldri skal se den",
-  "Your other devices can too, over Tailscale ({address}).": "Det kan de andre enhetene dine også, via Tailscale ({address})."
+  "Your other devices can too, over Tailscale ({address}).": "Det kan de andre enhetene dine også, via Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Det nettstedet slipper bare inn nettlesere, så Onion Board kan ikke hente lyder derfra."
 }

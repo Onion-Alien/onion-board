@@ -6,6 +6,7 @@ import html
 import logging
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -82,6 +83,12 @@ def _myinstants(query: str, count: int, direct: bool = False) -> list[Result]:
                             count, direct)
 
 
+def _no_answer(e: Exception) -> FetchError:
+    out = FetchError(_("Myinstants didn't answer ({error})", error=errors.plain(e)))
+    out.raw = str(e)   # errors.download_reason: the words above are translated
+    return out
+
+
 def _myinstants_page(url: str, count: int, direct: bool = False) -> list[Result]:
     """A Myinstants page of sound buttons (its search), read for each one's
     title and MP3 path."""
@@ -92,10 +99,12 @@ def _myinstants_page(url: str, count: int, direct: bool = False) -> list[Result]
             page = r.read(4 * 1024 * 1024).decode("utf-8", "replace")
     except net.FeatureOff as e:
         raise SwitchedOff(str(e)) from None
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and url.startswith(f"{MYINSTANTS}/en/search/"):
+            return []   # how it says that nothing matches (or that the last page was seen)
+        raise _no_answer(e) from e
     except Exception as e:  # noqa: BLE001 - offline, blocked…: show why
-        out = FetchError(_("Myinstants didn't answer ({error})", error=errors.plain(e)))
-        out.raw = str(e)   # errors.download_reason: the words above are translated
-        raise out from e
+        raise _no_answer(e) from e
     out = []
     # bounded gaps: on a page of onclicks with no instant-link, an open .*? read on to
     # the page's end from each one

@@ -6298,5 +6298,6 @@
   "On for your other devices: {host}:{port}.": "已对你的其他设备开启：{host}:{port}。",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "远程控制 <b>已开启</b>，你的其他设备也能用：这台电脑上和你自己的 Tailscale 网络里的脚本和按钮可以用它的密钥播放音效。",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "省得你自己粘贴。密钥就是密码：如果你不想让 AI 看到它，就别勾选",
-  "Your other devices can too, over Tailscale ({address}).": "你的其他设备也可以通过 Tailscale 控制（{address}）。"
+  "Your other devices can too, over Tailscale ({address}).": "你的其他设备也可以通过 Tailscale 控制（{address}）。",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "该网站只允许网页浏览器访问，所以 Onion Board 无法从中获取音效。"
 }

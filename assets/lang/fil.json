@@ -6416,5 +6416,6 @@
   "On for your other devices: {host}:{port}.": "Naka-on para sa iba mong device: {host}:{port}.",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "<b>Naka-on</b> ang remote control, pati para sa iba mong device: makakapag-play ng mga sound ang mga script at button sa PC na ito at sa sarili mong Tailscale network gamit ang key nito.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Hindi mo na kailangang i-paste ito. Password ang key: iwanang off kung ayaw mong makita ito ng AI",
-  "Your other devices can too, over Tailscale ({address}).": "Kaya rin ng iba mong device, sa Tailscale ({address})."
+  "Your other devices can too, over Tailscale ({address}).": "Kaya rin ng iba mong device, sa Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Mga web browser lang ang pinapapasok ng site na 'yan, kaya hindi makakakuha ng sound doon ang Onion Board."
 }

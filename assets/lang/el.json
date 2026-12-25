@@ -6416,5 +6416,6 @@
   "On for your other devices: {host}:{port}.": "Ανοιχτό για τις άλλες συσκευές σου: {host}:{port}.",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Ο απομακρυσμένος έλεγχος είναι <b>ανοιχτός</b>, και για τις άλλες συσκευές σου: scripts και κουμπιά σε αυτό το PC και στο δικό σου δίκτυο Tailscale μπορούν να παίζουν ήχους με το κλειδί του.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Σε γλιτώνει από το να το επικολλήσεις μόνος σου. Το κλειδί είναι κωδικός: άφησέ το κλειστό αν προτιμάς να μην το δει ποτέ το AI",
-  "Your other devices can too, over Tailscale ({address}).": "Μπορούν και οι άλλες συσκευές σου, μέσω Tailscale ({address})."
+  "Your other devices can too, over Tailscale ({address}).": "Μπορούν και οι άλλες συσκευές σου, μέσω Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Αυτή η σελίδα δέχεται μόνο προγράμματα περιήγησης, οπότε το Onion Board δεν μπορεί να πάρει ήχους από εκεί."
 }
