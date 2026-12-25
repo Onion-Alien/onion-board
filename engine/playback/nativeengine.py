@@ -33,7 +33,7 @@ from engine.playback import openwhy
 
 log = logging.getLogger(__name__)
 
-ABI = 25
+ABI = 26
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -186,7 +186,7 @@ def _declare(lib):
         ("ob_eng_params_size", [], i),
         ("ob_eng_lanes", [], i),
         ("ob_eng_max_aux", [], i),
-        ("ob_eng_open", [i, c_char_p, i, i], i),
+        ("ob_eng_open", [i, c_char_p, i, i, i], i),
         ("ob_eng_close", [i], None),
         ("ob_eng_pull", [i], i),
         ("ob_eng_running", [i], i),
@@ -373,10 +373,11 @@ class NativeEngine:
         """Play `lane` on `name` (None: the default device; `null`: no real device, tests)."""
         with self.lock:
             self._claim((lane,))
+            alone_ok = not self._maybe_used(lane, name or "")
         r = -3
         try:   # (the slow part: tries up to every way, without the lock)
             r = self.lib.ob_eng_open(lane, (name or "").encode("utf-8"), 1 if null else 0,
-                                     PERIOD_MS)
+                                     PERIOD_MS, 1 if alone_ok else 0)
         finally:
             with self.lock:
                 self._done((lane,), (name or "") if r == 0 else None)
@@ -414,12 +415,32 @@ class NativeEngine:
             return False
         if way > 0:   # (the engine tried again itself: say how it got there)
             log.log(lvl, "native engine lane %d: %r didn't open as asked (%s %d); it plays with "
-                    "%s", lane, name or "default", why, err, ways[way], extra=extra)
+                    "%s", lane, name or "default", why, err, ways[way],
+                    extra=extra | {"way": openwhy.WAYS.get(ways[way], "")})
         else:
             del self._open_logged[key]
         log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
                  self.hold.ob_eng_device_rate(lane))
         return True
+
+    def _maybe_used(self, lane: int, name: str) -> bool:
+        """(under the lock) Another output of ours plays on that device, or may: one on the
+        default device can be on any, one opening right now hasn't said. Then `lane` doesn't
+        get it to itself (exclusive mode), which would stop the other."""
+        stand_in = len(self.open_ways()) - 1
+        for k, at in enumerate(self.device):
+            if k == lane or at == "pulled":   # (pulled: on no device)
+                continue
+            if self._busy[k]:
+                return True
+            if at is None:
+                continue
+            if not at or not name or self.open_way(k) == stand_in or at == name:
+                return True
+            # (a name one list cut short, as the engine matches them)
+            if min(len(at), len(name)) >= 24 and (at.startswith(name) or name.startswith(at)):
+                return True
+        return False
 
     def open_way(self, lane: int) -> int:
         """How the lane's device opened: 0 as asked, else an index into open_ways(); -1 not

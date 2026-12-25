@@ -25,6 +25,10 @@ WHYS = frozenset((UNPLUGGED, CHANGED, IN_USE, DENIED, FORMAT, EXCLUSIVE, SERVICE
 DEVS = frozenset(("send", "headphones", "stream", "copy", "mic"))
 DEV_OF = {"main": "send", "mon": "headphones", "obs": "stream", "mic": "mic", "copy": "copy"}
 
+# how a device that didn't open as asked plays after all (nativeengine.open_ways): a line's `way`
+WAYS = {"a bigger buffer": "bigger-buffer", "DirectSound": "directsound", "WinMM": "winmm",
+        "ALSA": "alsa", "exclusive mode": "exclusive", "the default device": "default"}
+
 # miniaudio.h's ma_result
 _NATIVE = {-6: DENIED, -19: IN_USE, -22: CHANGED, -47: SERVICE, -200: FORMAT, -201: FORMAT,
            -202: EXCLUSIVE, -203: SERVICE, -204: UNPLUGGED, -401: DRIVER, -402: DRIVER}

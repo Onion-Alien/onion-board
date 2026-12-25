@@ -35,6 +35,7 @@ EXTRA = {
     # the stream, it's open but asks for nothing, or it never once did
     "why": frozenset(("unreadable", "windows", "stopped", "silent", "never")) | openwhy.WHYS,
     "dev": openwhy.DEVS,
+    "way": frozenset(openwhy.WAYS.values()),   # ...and what it plays with instead
     "lane": frozenset(("main", "mon", "mic", "obs", "copy")),   # which of our streams
     "after": frozenset(("slept", "held")),   # the PC slept, or the app stood still, just before
     "work": frozenset(("reopen", "rescan", "open", "pick", "close", "other")),   # a device job
