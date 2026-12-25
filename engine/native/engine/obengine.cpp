@@ -4696,11 +4696,11 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     L->open = 1;
     L->mode.store(1, std::memory_order_release);
     L->rate.store((int)L->dev.playback.internalSampleRate, std::memory_order_relaxed);
+    L->running.store(1, std::memory_order_release);   // (first: a stop right after isn't lost)
     if (ma_device_start(&L->dev) != MA_SUCCESS) {
         close_lane(L);
         return -3;
     }
-    L->running.store(1, std::memory_order_release);
     return 0;
 }
 

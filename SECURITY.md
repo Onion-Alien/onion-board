@@ -582,7 +582,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   error, as the logger's name and, for Onion Board's own code, the file, line and function,
   plus the error's type, our own lines and the whole stack (as for a crash above) when it
   carried one. The line about hotkeys that don't work adds why, as one word (`unreadable`
-  or `windows`), never which keys. Every line also says the thread it was
+  or `windows`), never which keys. The lines about a sound device that stopped add fixed
+  words too: which of the app's streams (`main`, `mon`, `mic`, `obs`, `copy`), how it stopped
+  (`stopped`, `silent` or `never` started) and whether the PC `slept` or stood still
+  (`held`) just before; the one about a slow device job, which job and roughly how long.
+  Never the device's name. Every line also says the thread it was
   written on. Anything else that logs
   (Qt, add-ons, libraries) is its logger's name and thread only. Never the line's text. The same place
   again is one event with a count, at most 20 different ones a run. Only `log.error` makes
@@ -600,7 +604,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   site's name from the fixed list, `link` or `search`, and `yes` or the fixed reason it
   failed) and how long putting the mic effect on a mic took (`what: mic-setup`, `install`
   or `reinstall`, and `yes` or the fixed reason it failed): how many since the last send
-  and the average, longest and shortest in seconds. Never the link, title or mic.
+  and the average, longest and shortest in seconds. Also how long a sound device that
+  stopped was gone until it played again (`what: device-gone`, with the same fixed words,
+  and `at-once` or `later`: whether opening it again failed first). Never the link, title,
+  mic or device.
 - `failed/<version>/<what>/<detail>`: a download, search, FFmpeg get or check, mic effect
   set-up or add-on install that failed for a reason the count's fixed words don't
   cover, with what was known where it failed: the error's type (yt-dlp's own, for a

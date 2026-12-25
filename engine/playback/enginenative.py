@@ -40,7 +40,7 @@ from engine.dsp import liveknobs, volumeline
 from engine.playback.engineparts import _aa_taps
 from engine.dsp.voicefx.builtin.parts import _one_pole_lowpass, _Oversampled
 from engine.dsp.eq import design as eq_design
-from engine.playback.engineparts import StreamResampler
+from engine.playback.engineparts import STALL_S, StreamResampler
 from engine.dsp.sendfx import VoiceLeveler
 from engine.mic import destination, directmic
 
@@ -275,6 +275,15 @@ class EngineNative:
             return False
         lane = LANES[out]
         return nat.is_open(lane) and not nat.alive(lane)
+
+    def native_quiet(self, out: str) -> float:
+        """Seconds output `out`'s lane has been open without asking for a block, though its
+        device says it plays (DirectSound never says it stopped: a headset pulled out left
+        that lane silent for good); -1: not one since it opened, 0: nothing to tell."""
+        nat = self.native
+        if nat is None or out not in LANES or not nat.is_open(LANES[out]):
+            return 0.0
+        return 0.0 if nat.device[LANES[out]] == "pulled" else nat.since(LANES[out])
 
     # ----------------------------------------------------------------- voices
     def _native_fits(self, v: Voice, data, rate: int) -> bool:
@@ -1413,6 +1422,7 @@ class NativeCopy:
         self.rate = nativeengine.RATE
         self._rs: StreamResampler | None = None
         self._down_since: float | None = None
+        self._made = time.monotonic()
         if not nat.open(self.lane, name, null=null):
             raise RuntimeError(f"the native engine can't open {name!r}")
         try:
@@ -1425,16 +1435,24 @@ class NativeCopy:
     @property
     def last_cb(self) -> float:
         """(for the watchdog) now while its stream plays, else when it first went down
-        (0.0 once closed)."""
+        (0.0 once closed) or last asked for a block."""
         if not self.nat.is_open(self.lane):
             return 0.0
         now = time.monotonic()
         if self.nat.alive(self.lane):
             self._down_since = None
-            return now
+            quiet = self.nat.since(self.lane)
+            if quiet > STALL_S:   # it says it plays, and nothing asks for blocks
+                return now - quiet
+            return self._made if quiet < 0 else now
         if self._down_since is None:
             self._down_since = now
         return self._down_since
+
+    @property
+    def playing(self) -> bool:
+        """Its device says it plays (it may still ask for nothing: last_cb)."""
+        return self.nat.alive(self.lane)
 
     def write(self, mix: np.ndarray, rate: int = 0):
         """(Python's send mix, at `rate`: the engine's main rate) into the lane's ring."""

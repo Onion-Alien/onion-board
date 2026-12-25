@@ -990,7 +990,7 @@ class NativeEngine:
         return int(self.hold.ob_eng_frames(lane))
 
     def since(self, lane: int) -> float:
-        """Seconds since the lane's last callback (-1: none yet)."""
+        """Seconds since the lane's last callback (-1: none since it opened)."""
         return float(self.hold.ob_eng_since(lane))
 
     def meter(self, lane: int) -> tuple[float, float, float]:

@@ -36,6 +36,8 @@ STALL_DUMP_FRAMES = 25   # innermost frames kept per thread
 # a device that keeps failing is tried less often (_retry_wait): RETRY_S doubled for each
 # failure after the first, up to this. A re-scan (a device plugged in) starts it over
 RETRY_MAX_S = 60.0
+HOLD_S = 1.0   # a tick this late (4 to 24 a second): the whole app was held up, or the PC slept
+AFTER_HOLD_S = 60.0   # a stream that stops this soon after a hold: the report says so
 LANE_OK_S = 15.0   # an output's lane that has played this long since its reopen is fine again
 
 
@@ -65,6 +67,7 @@ class EngineDevices:
 
         def native_follow(self, out: str, name: str | None) -> bool: ...
         def native_down(self, out: str) -> bool: ...
+        def native_quiet(self, out: str) -> float: ...
         block_s: float
         names: dict[str, Any]
         rates: dict[str, int]
@@ -81,11 +84,18 @@ class EngineDevices:
         cb_gap_max: dict[str, float]
         _fresh: set[str]
         _stall_mark: dict[str, float]
+        _no_block: dict[str, float]
+        _awake: Any
         _lane_down: dict[str, float]
         _gaps_noted: float
         _misses_noted: int
         _direct_seen: float
         _direct_grace: float
+        _tick_seen: float | None
+        _tick_awake: float
+        _held_at: float
+        _held_why: str
+        _gone: dict[str, list]
         _stall_dumps: int
         _restart_until: float
         stalls: int
@@ -271,16 +281,21 @@ class EngineDevices:
         return [n for n in self.copy_names if n not in up]
 
     def _copies_due(self, now: float) -> bool:
-        return (any(now - t.last_cb > STALL_S for t in self.copies)
+        return (any(self._copy_stalled(t, now) for t in self.copies)
                 or any(now - self._copy_try.get(n, 0.0) >= self._retry_wait(f"copy:{n}")
                        for n in self.copies_down()))
+
+    def _copy_stalled(self, t: NativeCopy, now: float) -> bool:
+        return now - max(t.last_cb, self._held_at) > STALL_S
 
     @_holding_devices
     def _check_copies(self, now: float):
         """The "Also play on" copies' watchdog (see check_streams)."""
         for t in self.copies:
-            if now - t.last_cb > STALL_S:
-                log.warning("copy to %s stalled; reopening", t.name)
+            if self._copy_stalled(t, now):
+                log.warning("copy to %s stalled; reopening", t.name,
+                            extra=self._stop_words("copy", "silent" if t.playing else "stopped",
+                                                   now))
                 self.copies = tuple(c for c in self.copies if c is not t)
                 t.close()
                 self._open_copy(t.name)
@@ -417,8 +432,11 @@ class EngineDevices:
                 # the mic callback reads the rate from its first block, so it's set before
                 # start and undone if it fails
                 self.rates["mic"] = rate
-                self._last_cb["mic"] = time.monotonic()
+                self._last_cb["mic"] = opened = time.monotonic()
                 s.start()
+                if self._last_cb["mic"] == opened:   # (a slow driver's start isn't a stall)
+                    self._last_cb["mic"] = time.monotonic()
+                    self._no_block["mic"] = self._last_cb["mic"]
                 self._stream_opened("mic")
                 self.mic_stream = s
                 self._mic_dev_rate = rate
@@ -503,10 +521,11 @@ class EngineDevices:
                 return None
             return "stall"
         if not isinstance(getattr(self, f"{key}_stream"), LaneOut):   # (the mic)
-            # reopened for a stall and not one callback since (a headset switched off): as
-            # a device that won't open, not every STALL_S for hours
-            limit = RETRY_S if self._never_ran(key) else STALL_S
-            return "stall" if now - self._last_cb[key] > limit else None
+            # not one callback since it opened (a headset switched off, or one that takes
+            # seconds to start its mic: closing it then made it start over): as a device
+            # that won't open, not every STALL_S for hours
+            limit = RETRY_S if self._never_ran(key) or self._no_first(key) else STALL_S
+            return "stall" if now - max(self._last_cb[key], self._held_at) > limit else None
         # an output's lane device stopped (unplugged, taken by another app): as stalled
         if self.native is not None and self.native_down(key):
             since = self._lane_down.setdefault(key, now)
@@ -514,6 +533,8 @@ class EngineDevices:
             wait = self._retry_wait(tag) if tag in self._retry_counts() else STALL_S
             return "lane" if now - since > wait else None
         self._lane_down.pop(key, None)
+        if self.native is not None and self._lane_silent(key, now):
+            return "lane"
         if now - self._last_try[key] > LANE_OK_S:   # (it has played since its last reopen)
             self._retry_clear(f"lane:{key}")
         return None
@@ -521,6 +542,81 @@ class EngineDevices:
     def _never_ran(self, key: str) -> bool:
         """`key` was reopened after a stall, and its callback hasn't run since."""
         return self._stall_mark.get(key) == self._last_cb[key]
+
+    def _no_first(self, key: str) -> bool:
+        """`key`'s stream hasn't called back once since it opened."""
+        return self._no_block.get(key) == self._last_cb[key]
+
+    def _lane_silent(self, key: str, now: float) -> bool:
+        """`key`'s lane says it plays, but hasn't asked for a block for too long."""
+        quiet = self.native_quiet(key)
+        since = self._last_try[key] if quiet < 0 else now - quiet
+        tag = f"lane:{key}"
+        wait = self._retry_wait(tag) if tag in self._retry_counts() else STALL_S
+        if quiet < 0:   # (not one yet: a slow driver's start)
+            wait = max(wait, RETRY_S)
+        return now - max(since, self._held_at) > wait
+
+    def _note_tick(self, now: float):
+        """Every UI tick: one that came HOLD_S late means the whole app was held up (a busy
+        or paging PC) or the PC slept. The streams run again when the app does, so their
+        stall clocks start over; reopening them all at that moment only made gaps."""
+        from soundboard.core.diagnostics.hangwatch import awake_clock
+        if self._awake is None:
+            self._awake = awake_clock()
+        seen, was = self._tick_seen, self._tick_awake
+        self._tick_seen, self._tick_awake = now, self._awake()
+        if seen is None or now - seen <= HOLD_S:
+            return
+        self._held_at = now
+        self._held_why = "slept" if (now - seen) - (self._tick_awake - was) > HOLD_S else "held"
+
+    def _stop_words(self, lane: str, why: str, now: float) -> dict[str, str]:
+        """What a stopped stream's report says, in our own words only (usagelog.EXTRA):
+        which lane, how it stopped, and what the PC did just before."""
+        after = self._held_why if now - self._held_at < AFTER_HOLD_S else ""
+        return {"lane": lane, "why": why, "after": after}
+
+    def _stopped_how(self, key: str, why: str) -> str:
+        """(device thread, before the reopen) "stopped": the device ended the stream,
+        "silent": it's still open and calls nothing, "never": it never did."""
+        if why == "lane":
+            return "stopped" if self.native_down(key) else "silent"
+        if self._no_first(key) or self._never_ran(key):
+            return "never"
+        try:
+            on = getattr(self, f"{key}_stream").active
+        except Exception:  # noqa: BLE001 - no such thing (the mic effect's feed), or it's dead
+            return "silent"
+        return "silent" if on else "stopped"
+
+    def _note_gone(self, key: str, since: float, how: str):
+        """`key` stopped at `since`: _note_back says how long it was gone (a night asleep
+        left out)."""
+        self._gone.setdefault(key, [max(since, self._held_at), how, "at-once",
+                                    self.names[key]])
+
+    def _note_back(self, now: float):
+        """check_streams: a stopped output or mic that plays again, and how long it took."""
+        for key, (since, how, back, name) in list(self._gone.items()):
+            if self.names[key] != name:   # another device was picked, or none
+                self._gone.pop(key, None)
+                continue
+            s = getattr(self, f"{key}_stream")
+            if s is None:
+                if key in self.errors:
+                    self._gone[key][2] = "later"
+                continue
+            if isinstance(s, LaneOut):
+                quiet = self.native_quiet(key)
+                on = not self.native_down(key) and 0 <= quiet < STALL_S
+            else:
+                on = (now - self._last_cb[key] < STALL_S and not self._no_first(key)
+                      and not self._never_ran(key))
+            if on and self._gone.pop(key, None):
+                log.info("%s plays again after %.1f s", key, now - since)
+                from soundboard.core.reports import usage
+                usage.timed("device-gone", now - since, lane=key, why=how, back=back)
 
     def _all_held(self, now: float) -> bool:
         """Straight into the mic stopped, and so did every other stream that's open
@@ -539,15 +635,18 @@ class EngineDevices:
         check itself ran late (the whole app was held up, not only the feed), the feed
         gets a fresh DIRECT_STALL_S from now: it runs again as soon as the app does, and
         a reopen then would only make a gap of its own."""
-        if self._shut or not self.main_direct:
+        if self._shut:
             return
         now = time.monotonic()
+        self._note_tick(now)
+        if not self.main_direct:
+            return
         late = now - self._direct_seen > DIRECT_STALL_S
         self._direct_seen = now
         if late:
             self._direct_grace = now
         elif self._key_due("main", now) == "stall" and self.devices.claim():
-            self.devices.run(lambda: self._watch(time.monotonic()), self._watched)
+            self.devices.run(lambda: self._watch(time.monotonic()), self._watched, "reopen")
 
     def _note_gaps(self, now: float):
         """check_streams: once a minute at most, the streams that waited longer than
@@ -605,6 +704,7 @@ class EngineDevices:
         now = time.monotonic()
         self._check_cushion(now)
         self._note_gaps(now)
+        self._note_back(now)
         if self.native is not None:
             self.native.tidy()   # (else what's let go of waits for the next press)
         with self._touched_lock:
@@ -617,7 +717,7 @@ class EngineDevices:
         due = (self._copies_due(now)
                or any(self._key_due(k, now) for k in self.KEYS))
         if due and self.devices.claim():
-            self.devices.run(lambda: self._watch(time.monotonic()), self._watched)
+            self.devices.run(lambda: self._watch(time.monotonic()), self._watched, "reopen")
         return list(dict.fromkeys(touched))
 
     def _watched(self, keys: list[str] | None):
@@ -640,9 +740,11 @@ class EngineDevices:
             setter = getattr(self, f"set_{key}_device")
             if why == "stall":
                 waited = now - self._last_cb[key]
+                how = self._stopped_how(key, why)
                 log.log(logging.DEBUG if self._never_ran(key) else self._fault_level(),
-                        "%s stream stalled (%.1fs without a callback); reopening %s",
-                        key, waited, name)
+                        "%s stream stalled (%.1fs without a callback, %s); reopening %s",
+                        key, waited, how, name, extra=self._stop_words(key, how, now))
+                self._note_gone(key, self._last_cb[key], how)
                 self._dump_threads(key, waited)
                 self.stalls += 1
                 setter(name)
@@ -652,8 +754,12 @@ class EngineDevices:
                 if why == "lane":
                     self._retry_bump(f"lane:{key}")
                     again = self._retry_counts()[f"lane:{key}"] > 1   # (said the first time)
+                    how = self._stopped_how(key, why)
                     log.log(logging.DEBUG if again else self._fault_level(),
-                            "%s device stopped playing; reopening %s", key, name)
+                            "%s device stopped playing (%s); reopening %s", key, how, name,
+                            extra=self._stop_words(key, how, now))
+                    self._note_gone(key, min(self._lane_down.get(key, now),
+                                             now - max(self.native_quiet(key), 0.0)), how)
                     touched.append(key)
                 setter(name)
                 if key not in self.errors and why == "retry":
@@ -694,7 +800,7 @@ class EngineDevices:
         in all: a driver that never answers holds up that thread, not the quit."""
         self._shut = True
         closed = threading.Event()
-        self.devices.run(self.close_streams, lambda _: closed.set())
+        self.devices.run(self.close_streams, lambda _: closed.set(), "close")
         if not closed.wait(wait_s):
             log.warning("a sound device didn't close in %.1f s; quitting anyway", wait_s)
 

@@ -121,12 +121,21 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.stalls = 0                                       # streams reopened by the watchdog
         self.cb_gap_max = dict.fromkeys(keys, 0.0)   # longest wait between callbacks (_note_gaps)
         self._stall_mark: dict[str, float] = {}   # _last_cb right after a stall's reopen
+        self._no_block: dict[str, float] = {}     # ...and as it opened, till its first callback
         self._lane_down: dict[str, float] = {}    # since when its native lane has stopped
         self._fresh: set[str] = set()   # outputs opened that haven't called back yet
         self._gaps_noted = time.monotonic()          # ...since then
         self._misses_noted = 0   # reads of songs that found silence, already logged
         self._direct_seen = 0.0    # check_direct last ran (monotonic)
         self._direct_grace = 0.0   # ...and the feed's stall clock starts no earlier than this
+        self._tick_seen: float | None = None   # the last tick (_note_tick), and what the
+        self._tick_awake = 0.0                 # awake clock said then
+        self._awake: Any = None                # (hangwatch.awake_clock, made on first use)
+        self._held_at = 0.0     # the app last ran again after a hold (the PC slept, or stood
+        self._held_why = ""     # still): every stream's stall clock starts no earlier
+        # outputs and the mic that stopped, until they play again: (since, lane's word, why,
+        # "at-once" or "later": a reopen failed in between, its device name)
+        self._gone: dict[str, list] = {}
         self._stall_dumps = 0      # thread dumps written at stalls (STALL_DUMP_MAX)
         # until when (monotonic) Windows' audio may be restarting for the mic effect's
         # set-up (note_audio_restart): stalls and failed opens are expected then
