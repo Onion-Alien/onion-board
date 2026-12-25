@@ -531,11 +531,10 @@ def deep_sweep_within(seconds: float) -> float | None:
 _memory_status = None   # (GlobalMemoryStatusEx, its struct), looked up once
 
 
-def memory_load() -> int | None:
-    """Percent of the PC's memory in use (Windows' own figure); None where unknown.
-    The UI thread asks (uigc.warm), so the DLL is looked up once: the frozen app's
-    ctypes.WinDLL checks the disk for the file, and with the drive stalled that held
-    the window for 30 s."""
+def _pc_memory():
+    """GlobalMemoryStatusEx's answer; None where unknown. The UI thread asks (uigc.warm),
+    so the DLL is looked up once: the frozen app's ctypes.WinDLL checks the disk for the
+    file, and with the drive stalled that held the window for 30 s."""
     global _memory_status
     if sys.platform != "win32":
         return None
@@ -553,11 +552,23 @@ def memory_load() -> int | None:
         status, Status = _memory_status
         s = Status()
         s.dwLength = ctypes.sizeof(Status)
-        if not status(ctypes.byref(s)):
-            return None
-        return int(s.dwMemoryLoad)
+        return s if status(ctypes.byref(s)) else None
     except (OSError, AttributeError, ValueError):
         return None
+
+
+def memory_load() -> int | None:
+    """Percent of the PC's memory in use (Windows' own figure); None where unknown."""
+    s = _pc_memory()
+    return None if s is None else int(s.dwMemoryLoad)
+
+
+def memory_left() -> int | None:
+    """Bytes this app can still ask Windows for, RAM and page file together; None where
+    unknown. Not memory_load's opposite: RAM can be full with room left in the page file.
+    At 0 Qt can't go on: it ends the app (exitwatch's `left_mb`)."""
+    s = _pc_memory()
+    return None if s is None else int(s.avail_pf)
 
 
 def _memory_info_fn(k32):

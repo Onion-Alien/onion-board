@@ -687,7 +687,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   running then. About the screens, only counts, seconds and yes/no: whether the app's
   guard for Windows having no monitor was on, how many times it held the screens through
   one, how many monitors Windows listed and how many seconds since Windows last said the
-  displays changed (never a monitor's name, size or ID). When Windows closed it as Not
+  displays changed (never a monitor's name, size or ID). About memory, three plain numbers
+  in MB: how much Windows still had for the app when it last checked in, the least it had
+  while the app ran (`left_mb`, `left_low_mb`) and how much Onion Board itself used
+  (`app_mb`). When Windows closed it as Not
   Responding, also what Windows says it hung on, as one of a few fixed words (`hang_type`,
   such as `cross-thread`), and how many seconds the app had been silent by then
   (`silent_s`).
