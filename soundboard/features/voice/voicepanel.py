@@ -570,6 +570,10 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
                              name="voice-retry-mic").start()
         self._show_problem("")   # back if it still can't (the next poll)
 
+    def clip_done(self, error: str, sound=None):
+        """The window made a sound of the line sent with clip_ready, or couldn't."""
+        self.speech.clip_done(error, sound)
+
     def add_recordings(self, shelf):
         """The Recordings list (ui.clipshelf.ClipShelf, voice=True): what the bar's
         Record keeps, just above the bar. It hides itself while it's empty."""

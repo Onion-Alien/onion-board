@@ -38,6 +38,7 @@ class AppRowParts(_Base):
         btn_rec: Any
         btn_send: Any
         btn_view: Any
+        _rec_words: tuple[str, str] | None
         buttons_w: Any
         cb_to: Any
         exe: Any
@@ -106,6 +107,9 @@ class AppRowParts(_Base):
     # narrow card, in this order: the typed volume goes, the buttons keep only their
     # icons (their tooltips say what they are)
     _TIGHTEN = ("spin", "send", "rec")
+    # ...and recording, Record's words go first ("Waiting for sound…" is far wider than
+    # "Record"): it keeps the time
+    _TIGHTEN_REC = ("rec", "spin", "send")
     LINE_MIN_W = 720   # px: the list view's one line with its words dropped, and room
 
     def resizeEvent(self, e):
@@ -116,11 +120,26 @@ class AppRowParts(_Base):
         if e.size().width() != e.oldSize().width():
             self._fit_width(self.width())
 
+    def _dropped(self) -> tuple[str, ...]:
+        """What gave way in this width."""
+        steps = self._TIGHTEN_REC if self._rec_words else self._TIGHTEN
+        return steps[:max(0, self._tight)]
+
+    def refit(self, *_):
+        """Something on the card got wider or narrower (the style, a button's words, the
+        eye): the words that fitted before may not now, and were cut off."""
+        self._tight = -1
+        self._fit_width(self.width())
+
     def _needs(self) -> int:
         """The card's narrowest width as it is now, measured fresh: the rows cache
         their sizes, and a stale one picked a different tightness on each pass."""
         for lay in self.findChildren(QLayout):
             lay.invalidate()
+            # ...and so does the card, of each row: what the buttons asked for once
+            # counted for good, and longer words were squeezed and cut off
+            if (row := lay.parentWidget()) is not None and row is not self:
+                row.updateGeometry()
         return self.minimumSizeHint().width() + self.NAME_ROOM
 
     def _fit_width(self, width: int):
@@ -135,16 +154,18 @@ class AppRowParts(_Base):
                 break
             want += 1
         self._set_tight(want)
+        # measuring left the buttons where a tighter try had them
+        for lay in (self.layout(), self.buttons_w.layout()):
+            assert lay is not None   # made in __init__
+            lay.activate()
 
     def _set_tight(self, n: int):
         if n == self._tight:
             return
         self._tight = n
-        on = set(self._TIGHTEN[:n])
-        self.vol.spin.setVisible("spin" not in on)
+        self.vol.spin.setVisible("spin" not in self._dropped())
         self._label_send()
-        if not self.btn_rec.isChecked():   # while recording it shows how long it's been
-            self.btn_rec.setText("" if "rec" in on else _("Record"))
+        self._label_rec()
         lay = self.layout()
         assert lay is not None   # made in __init__
         lay.activate()
@@ -161,12 +182,37 @@ class AppRowParts(_Base):
     def show_to(self, stream_output: bool):
         """The call / stream choice: only worth showing with a stream output set
         (or when it's already set to something else)."""
-        self.cb_to.setVisible(stream_output or self.to != "both")
+        self._show(self.cb_to, stream_output or self.to != "both")
+
+    def _show(self, w, on: bool):
+        """Show or hide something beside Send and Record: they get what room is left."""
+        if w.isHidden() == on:
+            w.setVisible(on)
+            self.refit()
 
     def _label_send(self):
-        self.btn_send.setText("" if "send" in self._TIGHTEN[:self._tight]
+        self.btn_send.setText("" if "send" in self._dropped()
                               else _("Sending") if self.sending else _("Send"))
         icons.text_gap(self.btn_send)   # (its icon was set before it had words)
+
+    def _label_rec(self):
+        words, short = self._rec_words or (_("Record"), "")
+        self.btn_rec.setText(short if "rec" in self._dropped() else words)
+        icons.text_gap(self.btn_rec)
+
+    def show_rec_time(self, seconds: float | None):
+        """Record's words while it's on: how long it's been, or (None) that it waits for
+        the program to make a sound."""
+        time = f"{int((seconds or 0) // 60)}:{int((seconds or 0) % 60):02d}"
+        words = (_("Waiting for sound…") if seconds is None
+                 else _("Stop  {time}", time=time), time)
+        if words == self._rec_words:
+            return
+        was, self._rec_words = self._rec_words, words
+        if was is not None and len(was[0]) == len(words[0]):
+            self._label_rec()   # the next second: as wide as the last
+        else:
+            self.refit()
 
     def _on_view(self, on: bool):
         if on:
@@ -192,7 +238,7 @@ class AppRowParts(_Base):
             self.view.set_pids((app.pid, *sorted(app.session_pids)))
         else:
             self.close_view()
-        self.btn_view.setVisible(has_window)
+        self._show(self.btn_view, has_window)
         if running:
             self.known_name = app.name   # kept for when it closes
             self.name.setText(app.name + self.folder)
@@ -250,7 +296,7 @@ class AppRowParts(_Base):
         self.btn_send.blockSignals(True)
         self.btn_send.setChecked(on)
         self.btn_send.blockSignals(False)
-        self._label_send()
+        self.refit()   # "Sending" is wider than "Send"
         self.btn_forget.setVisible((not on or self.app is None) and self.listen is None)
 
     def set_clip_open(self, on: bool):
@@ -263,8 +309,9 @@ class AppRowParts(_Base):
         self.btn_rec.blockSignals(True)
         self.btn_rec.setChecked(on)
         self.btn_rec.blockSignals(False)
-        if not on:
-            self.btn_rec.setText("" if "rec" in self._TIGHTEN[:self._tight] else _("Record"))
+        if not on and self._rec_words is not None:
+            self._rec_words = None
+            self.refit()
 
     def _set_icon(self, path: str, force: bool = False):
         # set_app runs on every refresh (each 1.5 s, 5 s while hidden): only when the

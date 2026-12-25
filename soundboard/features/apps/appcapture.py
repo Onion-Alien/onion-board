@@ -91,10 +91,9 @@ class AppCapture(QObject):
                 if secs >= MAX_SECONDS:
                     self._finish_rec(row)
                 elif rec.triggered:
-                    row.btn_rec.setText(_("Stop  {time}",
-                                          time=f"{int(secs // 60)}:{int(secs % 60):02d}"))
+                    row.show_rec_time(secs)
                 else:
-                    row.btn_rec.setText(_("Waiting for sound…"))
+                    row.show_rec_time(None)
             if row.src is not None:
                 row.meter.set_level(row.src.level)
                 row.src.level *= 0.8
@@ -199,7 +198,7 @@ class AppCapture(QObject):
             row.rec = None
             row.set_recording(False)
             return
-        row.btn_rec.setText(_("Waiting for sound…"))
+        row.show_rec_time(None)
         # also enforces the length cap while hidden
         self.tab.meter_timer.start(appstate.interval(METER_MS))
 

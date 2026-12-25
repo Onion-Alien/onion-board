@@ -74,9 +74,9 @@ class AppsTab(QWidget):
     clip_ready = Signal(object, str)   # audio, suggested name (like RadioTab's)
     active_changed = Signal(bool)      # some program is / no program is sent (the tab's live dot)
 
-    def clip_done(self, error: str):
+    def clip_done(self, error: str, sound=None):
         """The window made a sound of the clip sent with clip_ready, or couldn't."""
-        self.shelf.clip_done(error)
+        self.shelf.clip_done(error, sound)
 
     def __init__(self, engine, cfg, save_cb, meter_cls, steps: bool = False):
         """With `steps`, only begun: the rest is made a piece at a time by driving
@@ -480,6 +480,11 @@ class AppsTab(QWidget):
         elif not self.timer.isActive() or self.timer.interval() != ms:
             self.timer.start(ms)
 
+    def finish_recording(self):
+        """What the programs being recorded played so far is kept."""
+        for row in list(self.rows.values()):
+            self.capctl._finish_rec(row, closing=True)
+
     def shutdown(self):
         self.timer.stop()
         self.meter_timer.stop()
@@ -832,7 +837,7 @@ class AppsTab(QWidget):
         return spec if isinstance(spec, dict) else None
 
     def _on_send(self, row: AppRow, on: bool):
-        row._label_send()
+        row.refit()   # "Sending" is wider than "Send"
         if on:
             self._sent.add(row.key)
             self.capctl._start_capture(row)

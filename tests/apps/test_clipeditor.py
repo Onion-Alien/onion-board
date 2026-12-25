@@ -18,7 +18,7 @@ from soundboard.features.apps import clipeditor
 from soundboard.features.apps.appspanel import AppsTab
 from soundboard.features.apps.clipeditor import ClipEditor, columns
 from soundboard.ui.kit.widgets import Meter
-from conftest import clips_saved
+from conftest import clip_read, clips_saved
 from tests.apps.test_appspanel import FakeCapture, music
 
 
@@ -357,6 +357,7 @@ def test_saved_clips_play_rename_add_and_delete_with_undo(tab, qapp):
     it = sh.list.topLevelItem(0)
     sh.list.setCurrentItem(it)
     sh.list.itemDoubleClicked.emit(it, 0)            # double-click: plays in the headphones
+    clip_read(sh)
     assert tab.engine.played[-1][2].get("preview") and sh._playing is not None
     sh.list.itemDoubleClicked.emit(it, 0)            # again: stops
     assert sh._playing is None
@@ -365,8 +366,8 @@ def test_saved_clips_play_rename_add_and_delete_with_undo(tab, qapp):
     it.setText(0, "   ")                             # nothing: back to the old name
     assert it.text(0) == "airhorn bit" and sh.shelf.clips[0].name == "airhorn bit"
     sh.add_picked()                                  # right-click → Add to Sounds
-    (data, name), = tab.clips
-    assert name == "airhorn bit" and len(data) == SR
+    (data, name), = tab.clips                        # (read by whoever saves it)
+    assert name == "airhorn bit" and len(data()) == SR
     sh.delete_picked()
     assert not sh.shelf.clips and sh.undo_bar.active()
     sh.undo_bar.undo()
@@ -613,6 +614,7 @@ def test_large_shelf_groups_searches_and_cancels_stale_batches(tab, qapp):
     assert all(not sh.list.topLevelItem(i).isExpanded() for i in range(2))
     sh.list.setCurrentItem(sh._item("clip0"))
     sh.toggle_play()
+    clip_read(sh)
     playing = sh._playing
     assert playing is not None
     sh.list.itemDoubleClicked.emit(sh.list.topLevelItem(0), 0)
@@ -653,6 +655,7 @@ def test_background_cleanup_hides_last_clip_and_undo_restores_it(tab, qapp):
     sh = tab.shelf
     c = sh.shelf.clips[0]
     sh.toggle_play()
+    clip_read(sh)
     tab.engine.stop(sh._playing[0])  # preview finished naturally; the tuple may still exist
     if sh._worker is not None:
         sh._worker.join(5)   # (a clean-up of the shelf's own still running: ours would be skipped)

@@ -8,7 +8,7 @@ import pytest
 from engine.playback.engine import SR
 from soundboard.core.diagnostics import errors
 from soundboard.features.sounds import soundscontrol
-from soundboard.ui.kit import busy, toast
+from soundboard.ui.kit import busy, slowsave, toast
 
 from conftest import process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
@@ -99,11 +99,25 @@ def test_a_clip_that_cant_be_saved_says_so_and_the_next_try_works(
     assert process_events(qapp, lambda: len(window.cfg.sounds) == before + 2, timeout=20)
 
 
+def test_a_damaged_clip_among_several_is_skipped_and_said(
+        window, shelf, monkeypatch, qapp):  # noqa: F811
+    told = []
+    monkeypatch.setattr(errors, "warn", lambda _w, title, e: told.append(title))
+    before = len(window.cfg.sounds)
+    clips = _pick(shelf, ["One", "Two", "Three"])
+    clips[1].path.write_bytes(b"not a sound")
+    shelf.add_picked()
+    assert process_events(qapp, lambda: len(window.cfg.sounds) == before + 2
+                          and shelf._adding is None, timeout=20)
+    assert {m.name for m in window.cfg.sounds[before:]} == {"One", "Three"}
+    assert told == ["Couldn't open that clip"]
+
+
 @pytest.mark.parametrize("fails", [False, True])
 def test_a_long_clip_says_its_being_saved_until_it_is(
         window, slow_save, monkeypatch, qapp, fails):  # noqa: F811
     go, _threads = slow_save
-    monkeypatch.setattr(soundscontrol, "LONG_CLIP_S", 0.1)
+    monkeypatch.setattr(slowsave, "SAY_MS", 0)
     monkeypatch.setattr(errors, "warn", lambda *_a: None)
     if fails:
         held = soundscontrol.save_clip
@@ -116,8 +130,9 @@ def test_a_long_clip_says_its_being_saved_until_it_is(
     _pick(recs, ["Take"])
 
     def saving():
-        return [t for t in toast.shown(window) if t.key == "save-clip"]
+        return [t for t in toast.shown(window) if t.key == slowsave.KEY]
     recs.add_picked()
+    assert process_events(qapp, saving, timeout=10)
     assert [t.kind for t in saving()] == ["busy"]
     go.set()
     assert process_events(qapp, lambda: recs._adding is None and not saving(), timeout=20)

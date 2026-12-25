@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 import soundfile as sf
@@ -37,6 +39,8 @@ class Recorder:
         self.filled = 0
         # looked up now, not at import, so tests that re-point APP_DIR are honoured
         self.spool_path = spool_path or library.APP_DIR / "recording.tmp.wav"
+        self._first_path = self.spool_path
+        self._unread: set[Path] = set()   # spools take()'s readers haven't read yet
         self._spool: sf.SoundFile | None = None
         self._mem: list[np.ndarray] | None = None
         self.error: Exception | None = None   # why the last recording couldn't be read back
@@ -104,6 +108,12 @@ class Recorder:
         self.error = None
         self.rec_frames = 0
         self._recording = True
+        n = 1
+        self.spool_path = self._first_path
+        while self.spool_path in self._unread:   # still being saved from there
+            n += 1
+            self.spool_path = self._first_path.with_name(
+                self._first_path.name.replace(".", f"-{n}.", 1))
         try:
             self.spool_path.parent.mkdir(parents=True, exist_ok=True)
             self._spool = sf.SoundFile(str(self.spool_path), "w", SR, 2, subtype="PCM_16")
@@ -117,6 +127,30 @@ class Recorder:
         """End the recording and return it as (n, 2) float32 (empty if nothing recorded)."""
         with self._lock:
             return self._stop()
+
+    def take(self) -> Callable[[], np.ndarray]:
+        """End the recording without reading it back: that's what the returned function
+        does, for a worker (an hour takes most of a second, longer on a slow drive). It
+        raises if it can't. The next recording can start meanwhile."""
+        with self._lock:
+            if self._spool is None:   # in memory, or nothing recorded
+                data = self._stop()
+                return lambda: data
+            self._recording = False
+            self._close_spool()
+            path = self.spool_path
+            self._unread.add(path)
+
+        def read() -> np.ndarray:
+            try:
+                return sf.read(str(path), dtype="float32", always_2d=True)[0]
+            finally:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                self._unread.discard(path)
+        return read
 
     def _stop(self) -> np.ndarray:
         if not self._recording:

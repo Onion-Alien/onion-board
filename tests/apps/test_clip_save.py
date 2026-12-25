@@ -8,6 +8,7 @@ import pytest
 
 from engine.capture import appaudio
 from engine.playback.engine import SR
+from soundboard.features.apps import clipeditor
 from soundboard.sounds.clips import clipshelf
 from soundboard.sounds.clips.clipshelf import Clip, Shelf, clips_dir
 from soundboard.ui.kit import toast
@@ -264,3 +265,74 @@ def test_the_waveform_picture_is_the_same_as_before():
     bars = np.array([p.max() for p in np.array_split(whole, clipshelf.PEAKS)])
     assert clipshelf.peaks_of(x) == [round(float(v), 2) for v in (bars / bars.max()) ** 0.7]
     assert clipshelf.peaks_of(x[:0]) == [] and clipshelf.peaks_of(x[:, 0])
+
+
+# ------------------------------------------------------------------ reading one back
+
+@pytest.fixture
+def slow_read(tab, monkeypatch):  # noqa: F811
+    """A saved clip in the tab's list whose audio waits for `go` to be read."""
+    clip = tab.shelf.shelf.add(tone(), "Long one", "Test")
+    tab.shelf.reload(pick=clip.id)
+    go, threads, real = threading.Event(), [], Clip.audio
+
+    def audio(self):
+        threads.append(threading.current_thread())
+        assert go.wait(30)
+        return real(self)
+    monkeypatch.setattr(Clip, "audio", audio)
+    played = []
+    monkeypatch.setattr(tab.engine, "play", lambda sid, data, *a, **k: played.append(
+        (sid, len(data))) or True)
+    monkeypatch.setattr(tab.engine, "state", lambda sid: (0.0, False) if played else None)
+    late = threading.Timer(4, go.set)
+    late.start()
+    yield tab.shelf, go, threads, played
+    go.set()
+    late.cancel()
+
+
+@pytest.mark.parametrize("what", ["play", "copy", "add"])
+def test_the_window_goes_on_while_a_saved_clip_is_read(tab, slow_read, qapp, what):  # noqa: F811
+    shelf, go, threads, played = slow_read
+    added = []
+    tab.clip_ready.connect(lambda data, name: threading.Thread(
+        target=lambda: added.append(data() if callable(data) else data)).start())
+    {"play": shelf.toggle_play, "copy": shelf.copy_picked, "add": shelf.add_picked}[what]()
+    assert not go.is_set(), "the window stood still until the clip was read"
+    assert process_events(qapp, lambda: threads, timeout=10)
+    assert threads[0] is not threading.main_thread()
+    if what != "add":   # (the window says "Saving the clip…" for that one)
+        assert process_events(qapp, lambda: cards(tab, "Loading…"), timeout=3)
+    go.set()
+    if what == "play":
+        assert process_events(qapp, lambda: played, timeout=10)
+        assert played == [(shelf._preview_sid, SR // 2)] and shelf._playing
+    elif what == "copy":
+        assert process_events(qapp, lambda: cards(tab, "Copied"), timeout=10)
+        assert len(clipeditor.clipboard) == SR // 2
+    else:
+        assert process_events(qapp, lambda: added, timeout=10) and len(added[0]) == SR // 2
+    assert not cards(tab, "Loading…")
+
+
+@pytest.mark.parametrize("how", ["again", "escape", "deleted"])
+def test_a_clip_stopped_while_its_read_never_plays(tab, slow_read, qapp, how):  # noqa: F811
+    shelf, go, threads, played = slow_read
+    shelf.toggle_play()
+    assert process_events(qapp, lambda: threads, timeout=10)
+    {"again": shelf.toggle_play, "escape": shelf.stop, "deleted": shelf.delete_picked}[how]()
+    go.set()
+    assert process_events(qapp, lambda: not shelf._reading, timeout=10)
+    assert not played and shelf._playing is None
+
+
+def test_a_saved_clip_that_cant_be_read_says_so(tab, slow_read, monkeypatch, qapp):  # noqa: F811
+    shelf, _go, _threads, played = slow_read
+
+    def gone(self):
+        raise FileNotFoundError(2, "No such file")
+    monkeypatch.setattr(Clip, "audio", gone)
+    shelf.toggle_play()
+    assert process_events(qapp, lambda: cards(tab, "Couldn't open that clip"), timeout=10)
+    assert not played and not shelf._reading

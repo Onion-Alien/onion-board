@@ -41,7 +41,7 @@ from soundboard.features.apps.replay import InstantReplay
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.appearance import restyled
-from soundboard.ui.kit import worker
+from soundboard.ui.kit import slowsave, worker
 from soundboard.ui.window.notices.achievepop import AchievementPops
 from soundboard.ui.window.ffmpegcontrol import FfmpegControl
 from soundboard.ui.window import invitecontrol
@@ -83,7 +83,8 @@ from soundboard.features.sounds.library.categorycontrol import CategoryControl
 from soundboard.features.sounds.imports.importcontrol import ImportControl
 from soundboard.ui.window.updatecontrol import UpdateControl
 from soundboard.ui.window.hearcheck import HearCheck
-from soundboard.ui.window.windowlife import WindowLife, closing, from_task_manager
+from soundboard.ui.window.windowlife import (WindowLife, closing, from_task_manager,
+                                               say_after_closing)
 from soundboard.ui.window.windowoptions import QUIET_SAVE_MS, SAVE_AGAIN_MS, WindowOptions
 from soundboard.ui.window.tabs.windowtabs import WindowTabs
 from soundboard.ui.window.notices.windowtoasts import (TOAST_EXPAND, _TONE_SPAN,  # noqa: F401  (moved)
@@ -420,6 +421,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         Pad.single_click = self.cfg.single_click
         Pad.drag_to_reorder = self.cfg.pad_sort == "custom"
         self._quitting = False            # a real quit (not "close to the tray")
+        self._lost_clips: list[str] = []   # why a recording couldn't be saved at the quit
         self._session_ending = False      # ...because Windows or an installer asked: no questions
         self._window_bounds_ready = False # start saving bounds once the window has shown
         self._tray_told = False           # the "still running in the tray" note was shown
@@ -1156,10 +1158,17 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
 
     def _finish_clips(self):
         """A recording still being saved gets in before the app ends (its tab may be off
-        by now). Nothing to load for it if none was."""
-        saving = sys.modules.get("soundboard.features.apps.clipsaving")
-        if saving is not None:
-            saving.finish()
+        by now). The window is hidden already, so one that takes a moment shows Bun's
+        loading card saying so, drawn on its own thread; one that fails says why."""
+        from soundboard.ui.bun.brand import splash
+
+        def say():
+            splash.show()
+            splash.set_status(_("Saving the clip…"))
+        try:   # (End task leaves no time to look at anything)
+            self._lost_clips = slowsave.finish(None if quitclock.hurried() else say)
+        finally:
+            splash.close()
 
     def shutdown(self):
         """Everything a real quit must do, once: from closeEvent, or from aboutToQuit
@@ -1213,6 +1222,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                     step()
                 except Exception:  # noqa: BLE001 - keep shutting the rest down
                     log.exception("shutdown step %s failed", step_name)
+        if self._lost_clips and not self._session_ending and not quitclock.hurried():
+            say_after_closing(_("Couldn't save clip") + "\n\n" + self._lost_clips[0])
         e = self.engine
         rings = e.ring_counts()
         log.info("closed cleanly (drop-outs %s, callback errors %s, stalls %d, "

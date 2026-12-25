@@ -280,12 +280,18 @@ class SpeechSay(_Panel):
         threading.Thread(target=work, name="tts-save", daemon=True).start()
 
     def _line_done(self, data, name: str, err: str):
-        busy.set_busy(self.b_keep, False)
         if data is None:
-            self._tts_error(_("Couldn't save that line: {error}", error=err))
+            self.clip_done(err)
             return
-        self.clip_ready.emit(data, name)
-        busy.flash(self.b_keep, _("✓ Added to Sounds"), 1800)
+        self.clip_ready.emit(data, name)   # the window saves it, and says so (clip_done)
+
+    def clip_done(self, error: str, _sound=None):
+        """The line is a sound now, or couldn't be made or saved as one."""
+        busy.set_busy(self.b_keep, False)
+        if error:
+            self._tts_error(_("Couldn't save that line: {error}", error=error))
+        else:
+            busy.flash(self.b_keep, _("✓ Added to Sounds"), 1800)
 
     def _log_said(self, text: str):
         self.said_log.appendPlainText(f"{time.strftime('%H:%M:%S')}  {text}")

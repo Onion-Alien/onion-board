@@ -20,6 +20,7 @@ from PySide6.QtWidgets import QMenu
 from soundboard.control.hotkeys import adminfront, midi, winkeys
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.community import achievements
+from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.i18n import _, ngettext
@@ -297,8 +298,12 @@ class HotkeyControl(Controller):
             mw.say(_("<span style='color:{status}'>Nothing to save: {why}.</span>",
                        status=theme.status('warn'), why=html.escape(why)), "warn")
             return
-        mw.soundctl.on_clip(data, _("Replay {time}", time=time.strftime("%H.%M.%S")))
-        mw.playctl.cue("saved")
+        def done(sound, error: str):
+            if not mw._shut_down:
+                mw.playctl.cue("saved" if sound is not None else "fail")
+            if error:
+                errors.warn(mw, _("Couldn't save clip"), error)
+        mw.soundctl.on_clip(data, _("Replay {time}", time=time.strftime("%H.%M.%S")), done)
 
     def on_hotkeys_failed(self, results: dict[str, str]):
         """Every hotkey just registered: "" for one that works, else why it can't (a word

@@ -54,7 +54,6 @@ class RadioInfo(_Base):
         btn_refresh: Any
         cfg: Any
         chk_hear: Any
-        clip_error: Any
         clip_ready: Any
         engine: Any
         favorites: Any
@@ -298,21 +297,27 @@ class RadioInfo(_Base):
         if not self.isVisible():
             self.timer.stop()
         self.btn_rec.setText(_("Record"))
-        self._emit_clip(self.recorder.stop(),
-                        _("Nothing was playing on the radio while you recorded."))
+        recorded = self.recorder.take()
 
-    def _emit_clip(self, data: np.ndarray, empty_msg: str) -> bool:
-        data = trim_silence(data)
-        if len(data) < int(0.2 * SR):
-            self._say(empty_msg, "warn")
-            return False
+        def audio() -> np.ndarray:   # (on a worker: read back and trimmed there too)
+            data = trim_silence(recorded())
+            return data if len(data) >= int(0.2 * SR) else data[:0]
         st = self.player.station or self._fed_by or self.selected()
         name = (st.name[:30] if st else _("Radio")) + " " + time.strftime("%H.%M.%S")
-        self.clip_error = ""
-        self.clip_ready.emit(data, name)   # the window saves it (and sets clip_error if not)
-        if self.clip_error:
-            self._say(_("Couldn't save the clip: {error}", error=self.clip_error), "error")
-            return False
-        self._say(_("Saved a {secs}s clip to your Sounds.", secs=f"{len(data) / SR:.1f}"),
-                  "ok")
-        return True
+        self.clip_ready.emit(audio, name)   # the window saves it, and says so (clip_done)
+
+    def clip_done(self, error: str, sound=None):
+        """The window made a sound of the recording, or couldn't (no `error`: there was
+        nothing in it)."""
+        if error:
+            self._say(_("Couldn't save the clip: {error}", error=error), "error")
+        elif sound is None:
+            self._say(_("Nothing was playing on the radio while you recorded."), "warn")
+        else:
+            self._say(_("Saved a {secs}s clip to your Sounds.", secs=f"{sound.duration:.1f}"),
+                      "ok")
+
+    def finish_recording(self):
+        """The app or the tab is closing: what's recorded so far is kept."""
+        if self.recorder.recording:
+            self.btn_rec.setChecked(False)

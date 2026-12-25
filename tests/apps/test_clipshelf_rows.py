@@ -5,6 +5,7 @@ from datetime import date, datetime
 import numpy as np
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtTest import QTest
+from conftest import clip_read
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.sounds.clips import clipshelf
@@ -65,6 +66,7 @@ def test_the_round_button_plays_and_keys_play_send_and_stop(window, monkeypatch)
     rect = recs.list.visualItemRect(it)
     button = recs.row_layout(rect).play.center()
     QTest.mouseClick(recs.list.viewport(), Qt.MouseButton.LeftButton, pos=button)
+    clip_read(recs)
     assert played == [("voiceclips:preview", True)]
     assert recs._playing == ("voiceclips:preview", c.id)
     recs.list.setFocus()
@@ -72,12 +74,14 @@ def test_the_round_button_plays_and_keys_play_send_and_stop(window, monkeypatch)
     QTest.keyClick(recs.list, Qt.Key.Key_Escape)
     assert recs._playing is None
     QTest.keyClick(recs.list, Qt.Key.Key_Return)            # Enter: through the mic
+    clip_read(recs)
     assert played[-1] == ("voiceclips-send", False)
     recs._tick_play()
     assert recs._progress == 0.5
     mic = recs.row_actions.buttons["mic"]
     assert recs.row_actions.isVisible() and mic.toolTip() == "Stop sending"
     QTest.keyClick(recs.list, Qt.Key.Key_Space)             # Space: for me (stops sending)
+    clip_read(recs)
     assert played[-1] == ("voiceclips:preview", True)
     recs.stop()
     assert mic.toolTip() == "Play through mic"
@@ -129,11 +133,13 @@ def test_a_double_click_on_the_play_button_plays_once(window, monkeypatch):  # n
     QTest.qWait(10)
     L = recs.row_layout(recs.list.visualItemRect(recs._items[c.id]))
     _double_click(recs.list.viewport(), L.play.center())
+    clip_read(recs)
     assert played == [("voiceclips:preview", True)]          # not play, stop, play again
     assert recs._playing == ("voiceclips:preview", c.id)
     QTest.mouseClick(recs.list.viewport(), Qt.MouseButton.LeftButton, pos=L.play.center())
     assert recs._playing is None                              # the next click stops it
     _double_click(recs.list.viewport(), L.name.center())      # the row itself: plays too
+    clip_read(recs)
     assert len(played) == 2 and recs._playing == ("voiceclips:preview", c.id)
 
 

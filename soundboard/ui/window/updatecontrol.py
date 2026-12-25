@@ -850,6 +850,8 @@ class UpdateControl(Controller):
             self._update_file = None
             self.download_update()
             return
+        if mw.after_clips(lambda: self._start_install(rel, path)):   # (it ends the app)
+            return
         mw.cfg.update_pending = rel.version
         mw.cfg.save()
         # before it starts: the installer closes the app as soon as it runs, which can be

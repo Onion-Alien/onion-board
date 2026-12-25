@@ -213,7 +213,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/apps/windowview.py` | the Apps tab's eye button: a small live picture of a program's window under its card (a worker grabs about 4 a second, only while open, on screen and the app is in front) |
 | `soundboard/features/apps/clipeditor.py` | the Apps tab's clip editor, folded away under each card until opened: the live waveform of the program's last minute, drag to select, preview in headphones, Save to clips, the Edit menu and its keys |
 | `soundboard/features/apps/clipshelf.py` | the Apps tab's *Saved clips* and the Voice tab's *Recordings* (one widget): rows painted by `ClipRowDelegate` (round play button, name, where · when, waveform that fills as it plays, Live pill, length), one set of row buttons (through mic, add to Sounds, more) that follows the hovered or picked row; search, app/day groups, batched rows, background inactivity cleanup and waveform drawing; Space / double-click plays, Enter sends, Esc stops, F2 renames, Del deletes (Undo bar) |
-| `soundboard/features/apps/clipsaving.py` | keeping a recording, an edit or your voice as a clip on a worker, one after another: "Saving the clip…" while it takes a moment, and a quit waits for it |
+| `soundboard/features/apps/clipsaving.py` | keeping a recording, an edit or your voice as a saved clip, on `slowsave`'s worker |
 | `soundboard/features/apps/cliprows.py` | how the clips list draws its rows: the row sizes, `ClipRowDelegate`, the length and date text and the resize handle (`clipshelf` re-exports them) |
 | `soundboard/features/apps/clipshelfactions.py` | part of `ClipShelf`: playing, sending, renaming, adding, copying and deleting clips, their menu, and the clean-up with its undo |
 
@@ -657,6 +657,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/a11y.py` | screen-reader names for icon-only controls, taken from their tooltips as the focus moves |
 | `soundboard/ui/kit/appstate.py` | stops decorative animations (logo, mascots, live dot) while another program is in front |
 | `soundboard/ui/kit/busy.py` | click feedback for buttons: a greyed-out *Scanning…* while the work runs, then a short *✓ done* on the button (`run_busy`, `hold`, `flash`) |
+| `soundboard/ui/kit/slowsave.py` | saving a recording (as a saved clip or a pad) on a worker, one after another: "Saving the clip…" while it takes a moment; a quit, a restart and an update wait for it |
 | `soundboard/ui/kit/deleted.py` | the Recently deleted window (Bring back / Delete for good) |
 | `soundboard/ui/kit/librarysize.py` | Library size, usage bar and limit slider shared by Sounds, Setup and Settings |
 | `soundboard/ui/kit/lite.py` | lite mode (Settings > General): the switch the animations, Bun, the logo and the textures ask, and whether this PC looks slow enough to suggest it |
