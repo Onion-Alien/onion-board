@@ -1059,7 +1059,8 @@ class EngineNative:
             from engine.dsp.voicefx import deepfilter
             lvl = logging.INFO if code in self._nat_strong_warned else logging.WARNING
             self._nat_strong_warned.add(code)   # (a warning once per reason, a run)
-            log.log(lvl, "Clean mic Strong fell back to Normal: %s", deepfilter.error_text(code))
+            log.log(lvl, "Clean mic Strong fell back to Normal: %s", deepfilter.error_text(code),
+                    extra={"why": deepfilter.ERROR_WHY.get(code, "other")})
         self._nat_strong_err = code
 
     def _native_pump_ended(self):

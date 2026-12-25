@@ -103,6 +103,20 @@ def test_a_refused_windows_call_says_its_number(counting):
     assert e["attrs"]["win_error"] == 0x80070578 and "Thumb" not in str(e)
 
 
+@pytest.mark.parametrize("code, why", [(1, "not-installed"), (2, "no-start"),
+                                       (3, "too-slow"), (4, "no-answer")])
+def test_clean_mic_strong_going_back_to_normal_says_why(counting, code, why):
+    """Counted with its line only: too slow a PC and a missing download looked the same."""
+    from engine.playback.enginenative import EngineNative
+    native = types.SimpleNamespace(mic_clean_meter=lambda: 0.0, mic_clean_strong_err=lambda: code)
+    e = types.SimpleNamespace(native=native, _nat_clean=True, _nat_strong_err=0,
+                              _nat_strong_warned=set())
+    EngineNative._native_pump_clean(e, None, True)   # pyright: ignore[reportArgumentType]
+    usagelog.flush(cfg(), closing=True)
+    (one,) = noted(LOG_WARNING)
+    assert one["attrs"]["why"] == why
+
+
 def test_a_message_with_a_path_and_a_name_never_reaches_the_wire(counting, monkeypatch):
     """The real way out: a real log call, with the exception's message too, through at_quit
     to the bytes of the request."""

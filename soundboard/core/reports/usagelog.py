@@ -41,11 +41,13 @@ EXTRA = {
     # its `dev` and the error's number, `code`); how one stopped (enginedevices): it ended
     # the stream, it's open but asks for nothing, or it never once did; a file that wasn't
     # imported (importreport.why_word, with its `kind`); a voice's recordings that didn't
-    # download (critters._why: a download's reasons)
+    # download (critters._why: a download's reasons); Clean mic's Strong going back to
+    # Normal (deepfilter.ERROR_WHY)
     "why": frozenset(("unreadable", "windows", "stopped", "silent", "never",
                       "locked", "no-access", "cloud", "gone", "disk-full", "system", "empty",
                       "no-ffmpeg", "ffmpeg-broken", "no-audio", "not-sound", "damaged",
-                      "timeout", "no-dsp", "memory", "switched-off", "other"))
+                      "timeout", "no-dsp", "memory", "switched-off", "other",
+                      "not-installed", "no-start", "too-slow", "no-answer"))
            | openwhy.WHYS | frozenset(DL_FAILS),
     # the kind of file: its ending when it's one of these, else "other" ("none" without one)
     "kind": frozenset(("wav mp3 ogg oga opus flac m4a m4b m4r aac wma aiff aif aifc webm weba "
