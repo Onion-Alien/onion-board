@@ -3,6 +3,7 @@ It's optional: when getting it fails, or the installed copy is broken, the tab o
 get it again; never an error box, never a stopped app. No network: a local zip stands in
 for GitHub, and failures are made up."""
 import json
+import urllib.error
 import zipfile
 
 from PySide6.QtWidgets import QLabel
@@ -50,6 +51,18 @@ def test_get_failing_is_just_none(tmp_path, monkeypatch):
     monkeypatch.setattr(updates, "_get", lambda *a, **k: {"tag_name": "v0.2.0", "assets": []})
     assert pocketaddon.get(tmp_path / "modules") is None     # a release without the zip
     assert not (tmp_path / "modules" / "onion-pocket").exists()
+
+
+def test_a_failed_look_up_says_why(tmp_path, monkeypatch):
+    """Only "it failed" was counted, never that GitHub couldn't be asked."""
+    counted = []
+    monkeypatch.setattr(updates, "report_failure", lambda *a: counted.append(a))
+
+    def refused(*a, **k):
+        raise urllib.error.HTTPError("https://example.com", 403, "rate limit", None, None)
+    monkeypatch.setattr(updates, "_get", refused)
+    assert pocketaddon.get(tmp_path / "modules") is None
+    assert counted == [("onion-pocket", "", "lookup", "http-403")]
 
 
 def test_only_offered_while_add_ons_may_go_online(monkeypatch):

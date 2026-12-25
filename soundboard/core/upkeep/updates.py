@@ -40,6 +40,8 @@ import logging
 import os
 import re
 import shutil
+import socket
+import ssl
 import subprocess
 import sys
 import threading
@@ -81,6 +83,12 @@ MAX_SIZE = 400 << 20     # the installer is ~180 MB
 CHUNK = 1 << 20
 RETRY_DELAYS = (1, 2, 4)
 RETRYABLE_HTTP = {408, 429, 500, 502, 503, 504}
+# failure_reason()'s words for what may be gone a moment later: worth another try
+PASSING = frozenset({"http-timeout", "incomplete-download", "range-invalid", "process-locked",
+                     "access-denied", "proxy-error", "io-error", "dns", "refused", "reset",
+                     "unreachable", "net-blocked", "tls",
+                     *(f"http-{code}" for code in RETRYABLE_HTTP)})
+HELD_WAIT_S = (0.5, 1, 2)   # between tries at a file or folder Windows says is in use
 _PART_MAX_AGE = 7 * 86400
 _transfer_locks = weakref.WeakValueDictionary()
 _transfer_guard = threading.Lock()
@@ -126,6 +134,10 @@ def failure_reason(e: BaseException) -> str:
         return "uac-cancelled"
     if code == 740:
         return "elevation-required"
+    if code == 10013:   # a firewall or antivirus: a PermissionError, but not about a file
+        return "net-blocked"
+    if code in (10050, 10051, 10065):
+        return "unreachable"
     if code in (32, 33) or getattr(e, "errno", None) == errno.EBUSY:
         return "process-locked"
     if code == 112 or getattr(e, "errno", None) == errno.ENOSPC:
@@ -144,9 +156,36 @@ def failure_reason(e: BaseException) -> str:
         return "incomplete-download"
     if isinstance(e, net.ProxyError):
         return "proxy-error"
+    if isinstance(e, socket.gaierror):
+        return "dns"
+    if isinstance(e, ssl.SSLCertVerificationError):
+        return "cert"
+    if isinstance(e, ssl.SSLError):
+        return "tls"
+    if isinstance(e, ConnectionRefusedError):
+        return "refused"
+    if isinstance(e, ConnectionError):
+        return "reset"
     if isinstance(e, OSError):
         return "io-error"
+    cause = getattr(e, "__cause__", None)
+    if cause is not None:   # one of our own errors, made from what really happened
+        return failure_reason(cause)
     return "unknown"
+
+
+def when_free(move: Callable[[Path, Path], object], src: Path, to: Path) -> None:
+    """move(src, to) (os.rename, os.replace), tried again for a few seconds while Windows
+    says it's in use: a virus scan of files just written, a program that's closing."""
+    for delay in (*HELD_WAIT_S, None):
+        try:
+            move(src, to)
+            return
+        except OSError as e:
+            if delay is None or failure_reason(e) not in {"process-locked", "access-denied"}:
+                raise
+            log.info("%s is in use (%s): trying again", src.name, failure_reason(e))
+            time.sleep(delay)
 
 
 def install_failure() -> str:
@@ -505,11 +544,7 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
                 break
             except (OSError, http.client.HTTPException, UpdateError) as e:
                 reason = failure_reason(e)
-                transient = (reason in {"http-timeout", "incomplete-download", "range-invalid",
-                                        "process-locked", "access-denied", "proxy-error",
-                                        "io-error"}
-                             or isinstance(e, urllib.error.HTTPError) and e.code in RETRYABLE_HTTP)
-                delay = next(delays, None) if transient else None
+                delay = next(delays, None) if reason in PASSING else None
                 if isinstance(e, urllib.error.HTTPError):
                     hint = e.headers.get("Retry-After", "") if e.headers else ""
                     e.close()
@@ -522,15 +557,8 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
                     check()
                     time.sleep(min(remaining, 0.2))
         check()
-        for delay in (0.5, 1, 2, None):
-            try:
-                os.replace(part, dest)
-                return dest
-            except PermissionError:   # a virus scanner is still reading it
-                if delay is None:
-                    raise
-                time.sleep(delay)
-        raise AssertionError("unreachable")
+        when_free(os.replace, part, dest)   # (a virus scanner may still be reading it)
+        return dest
     except net.TooBig:
         _discard(part)
         raise UpdateError(too_big, "size-limit") from None
@@ -635,12 +663,12 @@ def swap_folder(staged: Path, dest: Path) -> None:
     if dest.exists():
         if old.exists():
             shutil.rmtree(old)
-        os.replace(dest, old)
+        when_free(os.replace, dest, old)
     try:
-        os.replace(staged, dest)
+        when_free(os.replace, staged, dest)
     except OSError:
         if old.exists() and not dest.exists():
-            os.replace(old, dest)
+            when_free(os.replace, old, dest)
         raise
     shutil.rmtree(old, ignore_errors=True)
 

@@ -19,6 +19,7 @@ import tempfile
 import time
 import urllib.request
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +42,7 @@ PYPI = "https://pypi.org/pypi/"   # Force update only: PyPI's newest, not yet ap
 PYPI_MAX = 5 * 1024 * 1024
 WHEEL_HOST = "https://files.pythonhosted.org/"
 CHECK_EVERY = 24 * 3600          # automatic update check
+CHECK_AGAIN_S = (60, 600)        # ...one that failed for a passing reason: tried again after
 WHEEL_MAX = 30 * 1024 * 1024
 
 
@@ -356,12 +358,12 @@ def _install(latest: str, wheels: list[bytes]) -> str:
                 if old.exists():
                     shutil.rmtree(old)
                 os.utime(_pkg_dir(), None)   # when it was moved aside, for _tidy()
-                _pkg_dir().rename(old)
+                updates.when_free(Path.rename, _pkg_dir(), old)
             try:
-                new.rename(_pkg_dir())
+                updates.when_free(Path.rename, new, _pkg_dir())
             except OSError as e:   # put the copy in use back, or downloads break
                 if old.exists():
-                    old.rename(_pkg_dir())
+                    updates.when_free(Path.rename, old, _pkg_dir())
                 raise DownloadError(_("couldn't swap in the new yt-dlp ({error})",
                                       error=errors.plain(e))) from e
             _save_state(version=latest)
@@ -461,13 +463,25 @@ def due(every: float = CHECK_EVERY) -> bool:
     return time.time() - float(_state().get("checked", 0)) >= every
 
 
-def auto_update(enabled: bool):
+def auto_update(enabled: Callable[[], bool]):
     """The daily background check (call from a thread); switched off in Settings >
-    Privacy & security, it skips itself."""
-    if not enabled or not net.allowed(UPDATE_FEATURE) or not due():
-        return
-    try:
-        log.info(update())
-    except Exception as e:  # noqa: BLE001 - offline etc.: try again next time
-        updates.report_failure("yt-dlp", "", "update", updates.failure_reason(e))
-        log.info("yt-dlp update check failed: %s", e)
+    Privacy & security, it skips itself. One that fails for a reason that may pass (no
+    internet yet, a dropped download) is tried again a little later, then at the next
+    start; `enabled` is asked again before each try."""
+    waits = iter(CHECK_AGAIN_S)
+    while enabled() and net.allowed(UPDATE_FEATURE) and due():
+        checked = _state().get("checked", 0)
+        try:
+            log.info(update())
+            return
+        except Exception as e:  # noqa: BLE001 - offline etc.
+            reason = updates.failure_reason(e)
+            log.info("yt-dlp update check failed (%s): %s", reason, e)
+            wait = None
+            if reason in updates.PASSING:
+                _save_state(checked=checked)   # update() sets it before the download
+                wait = next(waits, None)
+            if wait is None:
+                updates.report_failure("yt-dlp", "", "update", reason)
+                return
+        time.sleep(wait)
