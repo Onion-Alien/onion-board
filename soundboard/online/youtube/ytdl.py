@@ -84,14 +84,14 @@ from soundboard.online.youtube.ytsites import (blocked_by_site, BROWSER_HEADERS,
                                                UPDATE_FEATURE, VIDEO_EXTS, VIDEO_MAX_BYTES)
 from soundboard.online.youtube.ytupdate import (active_version, Approved, approved, _approved_entry,  # noqa: F401
                                                 APPROVED_MAX, APPROVED_URL, auto_update,
-                                                bundled_version, cache_dir, CHECK_EVERY, due,
-                                                _Finder, _finder, force_newest, _get, _install,
-                                                install, MIN_AGE_S, _moved_at, override_version,
-                                                PACKAGES, _pick, _pkg_dir, _purge, _py_ok, PYPI,
-                                                _pypi_file, _pypi_json, PYPI_MAX, _pypi_wheel,
-                                                reset, root, _save_state, _state, _tidy,
-                                                TIDY_AFTER_S, update, vtuple, _wheel, WHEEL_HOST,
-                                                WHEEL_MAX)
+                                                bundled_version, cache_dir, CHECK_AGAIN_S,
+                                                CHECK_EVERY, due, _Finder, _finder, force_newest,
+                                                _get, _install, install, MIN_AGE_S, _moved_at,
+                                                override_version, PACKAGES, _pick, _pkg_dir,
+                                                _purge, _py_ok, PYPI, _pypi_file, _pypi_json,
+                                                PYPI_MAX, _pypi_wheel, reset, root, _save_state,
+                                                _state, _tidy, TIDY_AFTER_S, update, vtuple,
+                                                _wheel, WHEEL_HOST, WHEEL_MAX)
 from soundboard.online.youtube.ytfetch import (as_link, as_links, _check, clean_title, _count_used,  # noqa: F401
                                                _direct_leaf, _direct_title, _download,
                                                download_audio, _download_direct, DOWNLOAD_QUIET_S,

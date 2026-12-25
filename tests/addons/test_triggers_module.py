@@ -12,6 +12,7 @@ import pytest
 
 from soundboard.addons import modules
 from soundboard.addons.modules import ModuleError
+from soundboard.core.upkeep import updates
 
 
 def make_module(folder, *, package="fakewatch", version="1.0", api=1, entry=None,
@@ -152,6 +153,25 @@ def test_a_module_zip_installs_and_replaces_the_old_copy(tmp_path):
     assert [m.version for m in modules.discover([base])] == ["2.0"]
 
 
+def test_an_addon_held_for_a_moment_is_still_swapped_in(tmp_path, monkeypatch):
+    base = tmp_path / "modules"
+    src = make_module(tmp_path / "src" / "onion-watch", package="fake", version="1.0")
+    modules.install_zip(zip_of(src, tmp_path / "v1.zip"), "onion-watch", "triggers", base)
+    src = make_module(tmp_path / "next" / "onion-watch", package="fake", version="2.0")
+    rename, refused = modules.os.rename, []
+
+    def held(source, dest):   # a virus scan: each move is refused once
+        if (source, dest) not in refused:
+            refused.append((source, dest))
+            raise PermissionError(13, "being used by another process", None, 32)
+        rename(source, dest)
+    monkeypatch.setattr(modules.os, "rename", held)
+    monkeypatch.setattr(updates, "HELD_WAIT_S", (0,))
+    info = modules.install_zip(zip_of(src, tmp_path / "v2.zip"), "onion-watch", "triggers", base)
+    assert info.version == "2.0" and len(refused) == 2
+    assert [m.version for m in modules.discover([base])] == ["2.0"]
+
+
 def test_a_locked_addon_swap_restores_the_previous_version(tmp_path, monkeypatch):
     base = tmp_path / "modules"
     src = make_module(tmp_path / "src" / "onion-watch", package="fake", version="1.0")
@@ -167,6 +187,7 @@ def test_a_locked_addon_swap_restores_the_previous_version(tmp_path, monkeypatch
         rename(source, dest)
 
     monkeypatch.setattr(modules.os, "rename", locked)
+    monkeypatch.setattr(updates, "HELD_WAIT_S", ())
     with pytest.raises(ModuleError, match="locked"):
         modules.install_zip(z, "onion-watch", "triggers", base)
     assert [m.version for m in modules.discover([base])] == ["1.0"]

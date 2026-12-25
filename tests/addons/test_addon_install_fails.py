@@ -14,6 +14,7 @@ from usage_flat import name as flat_name
 
 from soundboard.addons import modules
 from soundboard.core.reports import usage
+from soundboard.core.upkeep import updates
 from soundboard.online.network import net, netrelay
 from soundboard.online.tools import pyget
 
@@ -741,6 +742,7 @@ def test_an_update_that_cant_be_swapped_in_gives_the_old_copy_its_environment_ba
             raise PermissionError(5, "Access is denied")   # an antivirus holds the new copy
         real(src, dst)
     monkeypatch.setattr(modules.os, "rename", rename)
+    monkeypatch.setattr(updates, "HELD_WAIT_S", ())
     with pytest.raises(modules.ModuleError):
         modules.install_zip(ai_zip(tmp_path, "2"), "ai-voices", "service", base)
     (back,) = modules.discover([base])

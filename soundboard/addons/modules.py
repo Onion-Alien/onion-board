@@ -636,6 +636,7 @@ def install_zip(path: Path, module_id: str, kind: str,
     in it) into `base` (%APPDATA%\\OnionBoard\\modules): unpacked beside it first,
     checked, then swapped for any copy already there, so a failed install leaves the
     old one working. Returns the installed module. Raises ModuleError."""
+    from soundboard.core.upkeep import updates
     base = base if base is not None else library.APP_DIR / "modules"
     try:
         z = zipfile.ZipFile(path)
@@ -664,18 +665,17 @@ def install_zip(path: Path, module_id: str, kind: str,
         dest, old = base / module_id, staging / f"{module_id}.old"
         carried: list[str] = []
         if dest.exists():
-            os.rename(dest, old)
+            updates.when_free(os.rename, dest, old)
             carried = _carry_env(old, staging / module_id)
         try:
-            os.rename(staging / module_id, dest)
+            updates.when_free(os.rename, staging / module_id, dest)
         except OSError:
             if old.exists() and not dest.exists():
                 for name in carried:           # its environment goes back with it
                     os.rename(staging / module_id / name, old / name)
-                os.rename(old, dest)           # put the working copy back
+                updates.when_free(os.rename, old, dest)   # put the working copy back
             raise
     except OSError as e:
-        from soundboard.core.upkeep import updates
         if module_id in updates.OWN_ADDONS.values():   # (never a name someone made up)
             updates.report_failure(module_id, "", "swap", updates.failure_reason(e))
         raise ModuleError(_("it couldn't be installed ({error})", error=errors.plain(e))) from e
