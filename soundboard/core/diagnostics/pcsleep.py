@@ -118,12 +118,15 @@ class RunCheck:
         except (OSError, AttributeError):
             self._timer = None
 
+    def _clock(self) -> float:
+        import ctypes
+        t = ctypes.c_ulonglong()
+        self._now(ctypes.byref(t))
+        return t.value / 1e7   # 100 ns units
+
     def arm(self) -> None:
         if self._timer is not None:
-            import ctypes
-            t = ctypes.c_ulonglong()
-            self._now(ctypes.byref(t))
-            self._armed = t.value / 1e7   # 100 ns units
+            self._armed = self._clock()
             self._k32.ChangeTimerQueueTimer(None, self._timer, int(self.after_s * 1000),
                                             86_400_000)
 
@@ -132,6 +135,8 @@ class RunCheck:
         if self._timer is None or not self._armed:
             return None
         due = self._armed + self.after_s
+        if self._clock() < due:   # what held the watch up came before this was armed
+            return None
         # (as late again and still on time: the timer isn't precise, and a PC is busy)
         return self._armed <= self._at.value / 1e7 <= due + self.after_s
 
