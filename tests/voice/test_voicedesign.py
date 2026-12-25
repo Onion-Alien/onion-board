@@ -2,7 +2,7 @@
 reply mocked), and what comes back goes on as the voice changer's own mix."""
 import io
 import json
-import time
+from types import SimpleNamespace
 from urllib.error import HTTPError, URLError
 
 import pytest
@@ -478,7 +478,7 @@ def no_wait_between_tries(monkeypatch):
 def flaky(monkeypatch):
     """A service that fails with each of `errors` first, then answers."""
     waits, counted = [], []
-    monkeypatch.setattr(time, "sleep", waits.append)
+    monkeypatch.setattr(aichat, "time", SimpleNamespace(sleep=waits.append), raising=False)
     monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
 
     def start(*errors):

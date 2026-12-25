@@ -135,8 +135,8 @@ class Voices:
                 self._voice.call(13, (c_void_p, c_int), out.ptr, 1)            # SetOutput
                 self._voice.call(20, (c_wchar_p, c_ulong, c_void_p), text, SPF_IS_NOT_XML,
                                  None, what="the voice")                       # Speak
-            finally:
-                self._voice.call(13, (c_void_p, c_int), None, 1)
+            finally:   # (not SetOutput(None): that asks for the PC's sound device, and one
+                # without any then failed every line)
                 out.call(18, ())                                               # Close
 
 
