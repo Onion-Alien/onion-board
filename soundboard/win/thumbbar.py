@@ -14,6 +14,10 @@ theme). Every step only logs when Windows says no.
 The calls go to Explorer and wait for it, so they run on their own thread: with Explorer
 stalled they held the window for 30 s to over 2 minutes (freeze reports in ThumbBarUpdate).
 The window draws the icons and hands them over; a newer look replaces one still waiting.
+
+Explorer restarting refuses the buttons (0x80070578; HrInit 0x80004001 with no taskbar at
+all). It mostly says TaskbarButtonCreated again once it's back, but one refusal used to be
+the end of them when it didn't, so they're tried again for a while (RETRY_MS).
 """
 from __future__ import annotations
 
@@ -52,6 +56,7 @@ SLOT_HRINIT, SLOT_ADD, SLOT_UPDATE = 3, 15, 16
 # one, inside the message, held the window for seconds to minutes on a busy PC (freeze
 # reports in ThumbBarUpdate and the icons drawn for it).
 SETTLE_MS = 500
+RETRY_MS = (2_000, 5_000, 15_000, 30_000, 60_000)   # refused: tried again this much later
 
 
 _MSG_ID = wintypes.MSG.message.offset
@@ -106,8 +111,13 @@ class ThumbBar:
         self.paused = False    # everything playing is paused: the Pause button says Play
         self._tb = None        # the ITaskbarList3, once the taskbar button exists (_send's)
         self._hwnd = 0
-        self._added = False
-        self._add_next = False             # a new taskbar button: Add, not Update
+        self._added = False                # there's a taskbar button to put them on
+        self._add_next = False             # they aren't on it yet: Add, not Update
+        self._pushes = 0                   # looks handed over (the window's thread's)
+        self._sent = 0                     # ...the last one Windows answered (_send's)
+        self._refused = False              # Windows said no to the last one (_send's)
+        self._tries = 0                    # how often it was tried again (RETRY_MS)
+        self._checking = False             # _check is on its way
         self._icons: list[int] = []        # what Windows shows (_send's)
         self._next: tuple | None = None    # (buttons, icons) waiting for _send
         self._worker = PollThread("taskbar")
@@ -170,6 +180,7 @@ class ThumbBar:
                 user.ChangeWindowMessageFilterEx(wintypes.HWND(hwnd), m, MSGFLT_ALLOW, None)
             self._hwnd = hwnd
             self._add_next = self._added = True
+            self._tries = 0
             self._push()
         except Exception:  # noqa: BLE001 - only the buttons are missing
             log.warning("taskbar buttons not added", exc_info=True)
@@ -201,14 +212,46 @@ class ThumbBar:
 
     def _push(self):
         """Hand the buttons as they look now to the thread, without waiting for Explorer."""
+        if not self._refused:
+            self._tries = 0
         look = self._look()
         btns = self.buttons(look)
         self._shown = look
-        waiting, self._next = self._next, (btns, [b.hIcon for b in btns])
+        self._pushes += 1
+        waiting, self._next = self._next, (btns, [b.hIcon for b in btns], self._pushes)
         if waiting is None:
             self._worker.run(self._send)
         else:   # Explorer's still busy with an older look: this one goes instead
             _free(waiting[1])
+        self._check_later()
+
+    def _check_later(self):
+        """_check() after the wait this try has (none left: the next change tries)."""
+        if self._checking or self._tries >= len(RETRY_MS):
+            return
+        from PySide6.QtCore import QObject, QTimer
+        self._checking = True
+        ms = RETRY_MS[self._tries]
+        if isinstance(self.window, QObject):   # (gone with the window)
+            QTimer.singleShot(ms, self.window, self._check)
+        else:
+            QTimer.singleShot(ms, self._check)
+
+    def _check(self):
+        """Did Windows take the buttons? Refused: they're handed over again."""
+        self._checking = False
+        if not self._added:
+            return
+        if self._sent != self._pushes:   # Explorer hasn't answered yet
+            self._check_later()
+        elif self._refused:
+            self._tries += 1
+            try:
+                self._push()
+            except Exception:  # noqa: BLE001
+                log.warning("taskbar buttons not updated", exc_info=True)
+        else:
+            self._tries = 0
 
     def _send(self):
         """On the thread: what's waiting, to Windows."""
@@ -216,7 +259,7 @@ class ThumbBar:
         job, self._next = self._next, None
         if job is None:
             return
-        btns, shown = job
+        btns, shown, n = job
         add, self._add_next = self._add_next, False
         try:
             if self._tb is None:
@@ -228,12 +271,16 @@ class ThumbBar:
                                wintypes.HWND(self._hwnd), len(btns), arr,
                                what="ThumbBarAddButtons" if add else "ThumbBarUpdate")
         except Exception:  # noqa: BLE001 - only the buttons are missing or out of date
-            log.warning("taskbar buttons not %s", "added" if add else "updated", exc_info=True)
+            # Explorer restarting says no as well, and takes them a moment later
+            log.log(logging.WARNING if self._tries == len(RETRY_MS) else logging.INFO,
+                    "taskbar buttons not %s", "added" if add else "updated", exc_info=True)
             _free(shown)
             self._shown = None
-            if add:
-                self._added = False
+            if add:   # (never `_added`: a new taskbar button may have come meanwhile)
+                self._add_next = True
+            self._refused, self._sent = True, n
             return
+        self._refused, self._sent = False, n
         _free(self._icons)   # Windows keeps its own copy of each icon
         self._icons = shown
 
@@ -295,10 +342,15 @@ def _taskbar_list() -> int:
     clsid, iid = GUID.of(CLSID_TaskbarList), GUID.of(IID_ITaskbarList3)
     out = c_void_p()
     hr = ole.CoCreateInstance(byref(clsid), None, 1, byref(iid), byref(out))   # INPROC_SERVER
+    from engine.capture.appaudio import Com, ComError
     if hr < 0 or not out.value:
-        raise OSError(f"CoCreateInstance(TaskbarList) failed: {hr & 0xFFFFFFFF:#x}")
-    from engine.capture.appaudio import Com
-    Com(out.value).call(SLOT_HRINIT, (), what="HrInit")
+        raise ComError(hr, "CoCreateInstance(TaskbarList)")
+    tb = Com(out.value)
+    try:
+        tb.call(SLOT_HRINIT, (), what="HrInit")
+    except ComError:
+        tb.release()   # (tried again: a new one each time)
+        raise
     return out.value
 
 
