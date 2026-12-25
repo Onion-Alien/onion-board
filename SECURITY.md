@@ -374,7 +374,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     (`used/restore-point-update`, `restore-point-used`); and for any update that failed
     (the app, one of our add-ons, yt-dlp): which one, the version it was going to, the step
     (`lookup`, `download`, `launch`, `swap`…) and why as one word from a fixed list
-    (`http-timeout`, `disk-full`, `process-locked`, `av-blocked`…), never the message or a path;
+    (`http-timeout`, `disk-full`, `process-locked`, `av-blocked`…; an add-on's download you
+    stopped is `cancelled`, or `cancelled-stuck` when nothing had arrived for 10 seconds),
+    never the message or a path;
   - add-ons: one set up, failing to (and at which step, from a fixed list:
     `addon-failed-live-voice-pip`, `-download`, `-timeout`…; never the error itself),
     repaired, a Python got for it or that failing

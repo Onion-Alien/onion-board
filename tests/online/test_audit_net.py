@@ -93,6 +93,8 @@ class _Download(io.BytesIO):
             self._after()
         return chunk
 
+    read1 = read
+
 
 def test_update_fetch_takes_a_bad_content_length_as_unknown(monkeypatch, tmp_path):
     data = b"x" * 5000
@@ -209,7 +211,7 @@ def test_a_cut_update_download_says_why_in_plain_words(slow, monkeypatch, tmp_pa
         def __init__(self):
             self.r = net.urlopen(f"http://slow.test:{site.port}/big", timeout=10,
                                  feature=updates.FEATURE)
-            self.headers, self.read = self.r.headers, self.r.read
+            self.headers, self.read1 = self.r.headers, self.r.read1
             # the setting changes mid-download: timed from here, not from before
             # fetch(), or a slow machine switched before the download opened (it then
             # went direct, and slow.test, the proxy's own name, couldn't be looked up)
