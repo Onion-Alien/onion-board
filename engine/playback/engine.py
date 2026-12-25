@@ -48,7 +48,7 @@ import numpy as np
 
 from soundboard.core.diagnostics import debugrun
 from soundboard.core.runtime import pollthread
-from engine.clock import awake_clock
+from engine.playback.clock import awake_clock
 from engine.mic import directmic
 from engine.dsp import liveknobs
 from engine.playback import mapped

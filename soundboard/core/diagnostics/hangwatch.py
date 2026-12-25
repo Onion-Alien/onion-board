@@ -26,7 +26,7 @@ from typing import NamedTuple
 
 from PySide6.QtCore import QCoreApplication, QObject, QTimer
 
-from engine.clock import awake_clock
+from engine.playback.clock import awake_clock
 from soundboard.core.diagnostics import nativewhere, pcsleep
 
 log = logging.getLogger(__name__)

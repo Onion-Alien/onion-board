@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import soxr
 
-from engine.clock import awake_clock
+from engine.playback.clock import awake_clock
 from engine.mic import destination
 from engine.playback import mapped
 from soundboard.core.diagnostics import debugrun
