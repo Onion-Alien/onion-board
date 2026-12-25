@@ -1681,9 +1681,13 @@ begin
   if Ask then
     Lines := Lines +
       '  if ($t.Elapsed.TotalSeconds -ge $next) { $next += 5; try {' + #13#10 +
-      '    $c = New-Object IO.Pipes.NamedPipeClientStream ''.'', ''OnionBoard.App'', ''InOut''' + #13#10 +
-      '    $c.Connect(500); $c.Write([Text.Encoding]::ASCII.GetBytes(''quit''), 0, 4); $c.Flush()' + #13#10 +
-      '    $said += $c } catch {} }' + #13#10;   // kept open: hanging up at once can lose it
+      '    $c = New-Object IO.Pipes.NamedPipeClientStream ' +
+      '''.'', ''OnionBoard.App'', ''InOut'', ''Asynchronous''' + #13#10 +
+      // not waited for: one that hangs never reads it, and this waited with it for ever.
+      // Kept open: hanging up at once can lose it
+      '    $c.Connect(500); $said += $c' + #13#10 +
+      '    $said += $c.WriteAsync([Text.Encoding]::ASCII.GetBytes(''quit''), 0, 4)' + #13#10 +
+      '    } catch {} }' + #13#10;
   Lines := Lines +
     '  Start-Sleep -Milliseconds 200; $p = @(Look) }' + #13#10;
   if Kill then

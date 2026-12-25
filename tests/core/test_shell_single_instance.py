@@ -142,9 +142,11 @@ def _said(pascal: str) -> str:
 
 
 @pytest.mark.windows
-def test_the_installer_asks_an_open_copy_to_quit_and_waits(tmp_path):
+@pytest.mark.parametrize("hung", [False, True])
+def test_the_installer_asks_an_open_copy_to_quit_and_waits(tmp_path, hung):
     """It looked 20 times "for 5 s", each time in a PowerShell of its own (35 s), then ended
-    the app by force. Its own script is run here, on a stand-in with the app's own server."""
+    the app by force. Its own script is run here, on a stand-in with the app's own server. One
+    that hangs doesn't hold it up: that's left for the installer to end."""
     import shutil
     import subprocess
     import time
@@ -155,11 +157,11 @@ def test_the_installer_asks_an_open_copy_to_quit_and_waits(tmp_path):
     body = body[body.index("'$p = @(Look)'"):body.index("if Kill then")]
     assert "'OnionBoard.App'" in _said(body)   # (the app's own name for it)
     name = f"obtest-{os.getpid()}"
-    script = (_said(body.replace("IntToStr(Secs)", "'15'"))
+    script = (_said(body.replace("IntToStr(Secs)", "'3'" if hung else "'15'"))
               .replace("OnionBoard.App", name))
     saved = tmp_path / "saved.txt"
     app = subprocess.Popen([sys.executable, "-c", """
-import sys, pathlib
+import sys, pathlib, time
 from PySide6.QtWidgets import QApplication
 from soundboard.core.startup import singleinstance as si
 class Window:
@@ -169,8 +171,10 @@ class Window:
 app = QApplication([])
 server = si.listen_for_second_launch(app, Window)
 print("up", flush=True)
+if len(sys.argv) > 2:
+    time.sleep(60)
 app.exec()
-""", str(saved)], cwd=root, stdout=subprocess.PIPE, text=True,
+""", str(saved), *["hung"] * hung], cwd=root, stdout=subprocess.PIPE, text=True,
                            env=dict(os.environ, ONIONBOARD_INSTANCE=name,
                                     QT_QPA_PLATFORM="offscreen"))
     try:
@@ -179,8 +183,10 @@ app.exec()
         out = subprocess.run([shutil.which("powershell"), "-NoProfile", "-Command",
                               f"function Look {{ Get-Process -Id {app.pid} -ErrorAction "
                               f"SilentlyContinue }}\n{script}\n\"left $($p.Count)\""],
-                             capture_output=True, text=True, timeout=60)
-        assert out.stdout.split() == ["left", "0"], out.stderr
+                             capture_output=True, text=True, timeout=25)
+        assert out.stdout.split() == ["left", str(int(hung))], out.stderr
+        if hung:
+            return
         assert saved.read_text() == "settings"   # quit by itself, not ended
         assert app.wait(10) == 0 and time.monotonic() - t < 14
     finally:
