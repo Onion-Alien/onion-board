@@ -12,10 +12,11 @@ too, but ran after the owner's other events: lists were measured too late.)"""
 from __future__ import annotations
 
 import itertools
+from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QThread, QTimer
 
-_waiting: dict[int, object] = {}   # number: the function, till it runs or its owner goes
+_waiting: dict[int, Callable[[], object]] = {}   # by number, till it runs or its owner goes
 _numbers = itertools.count()
 
 
