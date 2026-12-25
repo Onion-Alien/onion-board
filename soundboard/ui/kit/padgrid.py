@@ -17,6 +17,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.sounds.library import IMPORT_EXTS
 from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.i18n import _
+from soundboard.win import winpath
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.layout.layouts import (take_out, widgets_of)
@@ -589,7 +590,8 @@ class PadGrid(QWidget):
 def expand_dropped(files: list[str]) -> list[str]:
     """Files dropped from Explorer, with folders opened up into the sound files (and zips)
     in them. An unzipped backup / sound pack folder is kept whole (see backup.py). An entry
-    Windows can't look at is left out; os.path.isdir, as Path.is_dir raises on one."""
+    Windows can't look at is left out; os.path.isdir, as Path.is_dir raises on one. Looked
+    through in the spelling that goes past 260 letters, but named as they were dropped."""
     expanded = []
     for f in files:
         pth = Path(f)
@@ -597,7 +599,8 @@ def expand_dropped(files: list[str]) -> list[str]:
                                       for n in ("onionboard.json", "sound.json")):
             expanded.append(f)
         elif os.path.isdir(pth):
-            expanded += [str(x) for x in sorted(pth.rglob("*"))
+            root = Path(winpath.long(pth))
+            expanded += [str(pth / x.relative_to(root)) for x in sorted(root.rglob("*"))
                          if x.suffix.lower() in IMPORT_EXTS | {".zip"} and paths.readable_file(x)]
         else:
             expanded.append(f)
