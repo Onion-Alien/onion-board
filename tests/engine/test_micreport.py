@@ -671,3 +671,24 @@ def test_the_look_says_how_many_copies_run():
     (line,), _ = micdiag._copies()
     assert "copies of this app running: " in line and "shutting down: no" in line, line
     assert "started ?" not in line
+
+
+def test_the_look_says_when_the_mics_settings_and_driver_last_changed(monkeypatch):
+    """Five PCs' mics lost the effect's settings and no log could say to what: a driver put
+    on again changes both keys at the same time, another program only the settings."""
+    keys = {rf"{micdiag.CAPTURE_KEY}\{GUID}\Properties":
+            {"{b3f8fa53-0004-438e-9003-51a46e139bfc},2": "{1}.USB\\VID_1\\5"},
+            r"SYSTEM\CurrentControlSet\Enum\USB\VID_1\5": {"Driver": r"{4d36}\0001"}}
+    monkeypatch.setattr(micdiag, "_key_values", lambda root, path: keys.get(path, {}))
+    asked = []
+    monkeypatch.setattr(micdiag, "_changed", lambda path: asked.append(path) or "60 s ago")
+    line = micdiag.device_lines(GUID)[-1]
+    assert "its effect settings 60 s ago, its driver 60 s ago, Windows started " in line, line
+    assert asked == [rf"{micdiag.CAPTURE_KEY}\{GUID}\FxProperties",
+                     rf"{micdiag.CLASS_KEY}\{{4d36}}\0001"]
+
+
+def test_when_a_registry_key_last_changed():
+    said = micdiag._changed(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
+    assert said.endswith(" s ago") and float(said.split()[0]) > -5, said
+    assert micdiag._changed(r"SOFTWARE\Onion Board\not there") == "? (FileNotFoundError)"
