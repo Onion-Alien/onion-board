@@ -1098,7 +1098,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                 QTimer.singleShot(0, self, _tell_tray)
             return
         if self.tray is not None:
-            self.tray.hide()
+            traycalls.hide_to_quit(self.tray)
             QTimer.singleShot(0, QApplication.quit)
         self.shutdown()
         super().closeEvent(ev)
@@ -1113,7 +1113,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         quitclock.hurry()
         self._quitting = True
         if self.tray is not None:
-            self.tray.hide()   # (Windows leaves the icon of an app that just ends)
+            # (Windows leaves the icon of an app that just ends)
+            traycalls.hide_to_quit(self.tray)
         self.shutdown()
         from soundboard.core import app
         app.end_process(0)
