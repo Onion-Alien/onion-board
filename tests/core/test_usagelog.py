@@ -415,6 +415,15 @@ def test_a_line_can_add_one_of_our_own_words_and_nothing_else(counting):
     assert SECRET_NAME not in str(list(counting.waiting.values()))
 
 
+@pytest.mark.parametrize("why", ["rewritten", "refused", "no-queue"])
+def test_hotkeys_without_messages_say_why_and_windows_number(counting, why):
+    r = record(msg="GetMessage failed (error %d)", args=(1400,))
+    r.why, r.code = why, 1400
+    counting.emit(r)
+    [e] = counting.waiting.values()
+    assert e["attrs"]["why"] == why and e["attrs"]["code"] == 1400
+
+
 def test_how_a_device_plays_after_all_is_one_fixed_word(counting):
     for way, sent in (("exclusive", "exclusive"), (SECRET_NAME, None)):
         counting.waiting.clear()

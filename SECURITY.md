@@ -608,7 +608,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   error, as the logger's name and, for Onion Board's own code, the file, line and function,
   plus the error's type, our own lines and the whole stack (as for a crash above) when it
   carried one, and for a system error its number (`errno`, `win_error`: 28 is a full disk; also a call to Windows it refused). The line about hotkeys that don't work adds why, as one word (`unreadable`
-  or `windows`), never which keys. The lines about a sound device that
+  or `windows`), never which keys. The line about Windows not handing the app its hotkeys'
+  messages adds why (`why`: `refused`, `rewritten`: another program put its own code in front
+  of that Windows call, never which program, or `no-queue`) and Windows' error number
+  (`code`). The lines about a sound device that
   won't open add what it's for (`dev`: `send`, `headphones`, `stream`, `copy` or `mic`), why, as
   one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
   `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`);

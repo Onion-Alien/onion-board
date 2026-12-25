@@ -25,6 +25,7 @@ import html
 import logging
 import os
 import threading
+import time
 
 from PySide6.QtCore import QEvent, QObject, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QKeyEvent
@@ -40,7 +41,7 @@ kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
 MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, MOD_NOREPEAT = 0x1, 0x2, 0x4, 0x8, 0x4000
 WM_HOTKEY, WM_APP, WM_TIMER = 0x0312, 0x8000, 0x0113
-WM_INPUT = 0x00FF
+WM_INPUT, WM_QUIT = 0x00FF, 0x0012
 HELD_POLL_MS = 25     # while a hotkey is held: how often we look for it being let go
 MODS = {"ctrl": MOD_CONTROL, "alt": MOD_ALT, "shift": MOD_SHIFT, "windows": MOD_WIN}
 MOD_ALIASES = {"control": "ctrl", "win": "windows", "left windows": "windows",
@@ -357,6 +358,25 @@ user32.SetTimer.restype = ctypes.c_size_t
 user32.KillTimer.argtypes = (wt.HWND, ctypes.c_size_t)
 
 
+user32.MsgWaitForMultipleObjectsEx.argtypes = (wt.DWORD, ctypes.c_void_p, wt.DWORD, wt.DWORD,
+                                               wt.DWORD)
+user32.MsgWaitForMultipleObjectsEx.restype = wt.DWORD
+QS_ALLINPUT, MWMO_INPUTAVAILABLE, PM_REMOVE = 0x04FF, 0x0004, 0x0001
+WAIT_FAILED = 0xFFFFFFFF
+WAIT_MS = 1000   # the longest wait for a message once GetMessage failed (_next_message)
+
+
+def rewritten(fn) -> bool:
+    """Does this Windows function start with a jump in our memory? Then a program that
+    loads itself into others (an overlay, a security suite) put its own code in front."""
+    try:
+        at = ctypes.cast(fn, ctypes.c_void_p).value
+        start = ctypes.string_at(at, 2) if at else b""
+    except (ctypes.ArgumentError, TypeError, OSError):
+        return False
+    return start[:1] in (b"\xe9", b"\xeb") or start in (b"\xff\x25", b"\x48\xb8", b"\x49\xbb")
+
+
 class _MSG(ctypes.Structure):
     _fields_ = [("hwnd", wt.HWND), ("message", wt.UINT), ("wParam", wt.WPARAM),
                 ("lParam", wt.LPARAM), ("time", wt.DWORD), ("pt", wt.POINT)]
@@ -376,15 +396,18 @@ class Hotkeys(QObject):
     every combo in it: "" for one that works, else why it can't (UNREADABLE, WINDOWS).
     One another program owns works too: it's watched.
 
-    The hotkey thread starts again by itself if it ever ends while the app runs (up to
-    `RESTARTS` times a run, with the last keys put back); `broken` is emitted once if
-    it can't be, so the user hears hotkeys are gone instead of them just not firing."""
+    The hotkey thread starts again by itself if it ever ends while the app runs, with
+    the last keys put back: at once up to `RESTARTS` times, then every RETRY_MS. `broken`
+    is emitted once when the quick tries didn't help, so the user hears hotkeys are gone
+    instead of them just not firing. A thread that ran for STEADY_S starts the count anew."""
     fired = Signal(str)
     released = Signal(str)
     failed_changed = Signal(object)
     broken = Signal()
     _died = Signal(str)   # from the hotkey thread as it ends: why (see _loop)
     RESTARTS = 3
+    RETRY_MS = 30_000
+    STEADY_S = 60.0
     _typing_combos: frozenset[tuple[int, int]] = frozenset()   # (set in __init__)
     _typing_box = None
 
@@ -423,6 +446,8 @@ class Hotkeys(QObject):
         self._restarts = 0
         self._broken = False
         self._post_retry = False   # a retry of a refused post is waiting
+        self._start_retry = False  # a slow restart is waiting (_try_again)
+        self._since = 0.0          # when the thread last started (time.monotonic)
         self._died.connect(self._revive)   # queued: emitted on the hotkey thread
         if not self._start():
             log.error("hotkey thread didn't start; global hotkeys won't work this session")
@@ -430,35 +455,58 @@ class Hotkeys(QObject):
     def _start(self) -> bool:
         """Start the hotkey thread and wait (2 s at most) for its message queue."""
         self._ready.clear()
-        threading.Thread(target=self._loop, daemon=True, name="hotkeys").start()
+        self._since = time.monotonic()
+        try:
+            threading.Thread(target=self._loop, daemon=True, name="hotkeys").start()
+        except RuntimeError as e:   # "can't start new thread": Windows has no room for one
+            log.warning("no hotkey thread: %s", e)
+            return False
         return self._ready.wait(2) and self._tid != 0
 
     def _revive(self, why: str = "") -> bool:
         """The hotkey thread is gone while the app still runs: start it again and put
-        the last keys back. True if it runs. Gives up after RESTARTS tries (a thread
-        that keeps dying would spin) and emits `broken` once."""
+        the last keys back. True if it runs. After RESTARTS quick tries (a thread that
+        keeps dying would spin) `broken` is emitted once, and it's tried every RETRY_MS."""
         if self._tid or self._stopping:
             return bool(self._tid)
-        if self._broken:
-            return False
-        if self._restarts < self.RESTARTS:
+        if time.monotonic() - self._since > self.STEADY_S:
+            self._restarts, self._broken = 0, False   # it worked: this is a new problem
+        if not self._broken and self._restarts < self.RESTARTS:
             self._restarts += 1
             log.warning("hotkey thread ended (%s): starting it again (try %d)",
                         why or "unknown", self._restarts)
             if self._start():
-                with self._lock:
-                    if self._pending is None:
-                        self._pending = self._last
-                if user32.PostThreadMessageW(self._tid, WM_APP, 0, 0):
-                    return True
-                if not self._post_retry:
-                    self._post_retry = True
-                    QTimer.singleShot(50, self, self._retry_post)
+                self._put_back()
                 return True
-        self._broken = True
-        log.error("hotkey thread couldn't be started again; hotkeys don't work this session")
-        self.broken.emit()
+        if not self._broken:
+            self._broken = True
+            log.error("hotkey thread couldn't be started again; trying every %d s",
+                      self.RETRY_MS // 1000)
+            self.broken.emit()
+        if not self._start_retry:
+            self._start_retry = True
+            QTimer.singleShot(self.RETRY_MS, self, self._try_again)
         return False
+
+    def _try_again(self):
+        """A slow try, RETRY_MS after the last: if it ends too, _revive asks for the next."""
+        self._start_retry = False
+        if self._tid or self._stopping:
+            return
+        if self._start():
+            log.info("hotkey thread started again")
+            self._put_back()
+        else:
+            self._revive("didn't start")
+
+    def _put_back(self):
+        """Give a new thread the last keys."""
+        with self._lock:
+            if self._pending is None:
+                self._pending = self._last
+        if not user32.PostThreadMessageW(self._tid, WM_APP, 0, 0) and not self._post_retry:
+            self._post_retry = True
+            QTimer.singleShot(50, self, self._retry_post)
 
     def _retry_post(self):
         self._post_retry = False
@@ -546,7 +594,7 @@ class Hotkeys(QObject):
         self._set_typing(frozenset())
         self.midi.close_all()
         self.pads.close_all()
-        user32.PostThreadMessageW(self._tid, 0x0012, 0, 0)   # WM_QUIT
+        user32.PostThreadMessageW(self._tid, WM_QUIT, 0, 0)
 
     def _midi_pressed(self, combo: str):
         act = self._midi_map.get(combo)
@@ -577,6 +625,34 @@ class Hotkeys(QObject):
             finally:
                 self.from_pad = False
 
+    def _next_message(self, msg) -> bool:
+        """The next message without GetMessage (_loop): wait for one, then PeekMessage, as
+        Qt does. False when the app is closing."""
+        while not self._stopping:
+            if user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, PM_REMOVE):
+                return True
+            if user32.MsgWaitForMultipleObjectsEx(0, None, WAIT_MS, QS_ALLINPUT,
+                                                  MWMO_INPUTAVAILABLE) == WAIT_FAILED:
+                time.sleep(POLL_MS / 1000)   # no waiting either: look every POLL_MS
+        return False
+
+    def _get_failed(self, msg) -> bool:
+        """GetMessage said no. On a few PCs it does so for every message of every thread
+        from some moment on, while the app's window (PeekMessage) keeps working: then this
+        thread goes on that way. False if that doesn't work either."""
+        code = ctypes.get_last_error()
+        log.warning("hotkey thread: GetMessage failed (error %d)", code,
+                    extra={"why": "rewritten" if rewritten(user32.GetMessageW) else "refused",
+                           "code": code})
+        # a message of our own must come through; it also applies keys set meanwhile
+        if (user32.PostThreadMessageW(self._tid, WM_APP, 0, 0)
+                and user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, PM_REMOVE)):
+            return True
+        code = ctypes.get_last_error()
+        log.warning("hotkey thread: no messages without it either (error %d)", code,
+                    extra={"why": "no-queue", "code": code})
+        return False
+
     def _loop(self):
         actions: dict[int, tuple[str, int]] = {}   # hotkey id -> (action, vk)
         self._held: dict[int, str] = {}            # vk -> action, until let go
@@ -588,22 +664,27 @@ class Hotkeys(QObject):
         self._shared: dict[tuple[int, int], str] = {}   # (mods, vk) -> action, raw input
         self._raw_hwnd = 0                         # the raw input's message-only window
         self._raw_on = False
-        why = "exception"
+        why, peek = "exception", False   # peek: GetMessage failed, _next_message instead
         try:
             msg = _MSG()
             user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)   # create the queue
             self._tid = kernel32.GetCurrentThreadId()
             self._ready.set()
             while True:
-                got = user32.GetMessageW(ctypes.byref(msg), None, 0, 0)
-                if got == 0:
+                if peek:
+                    got = self._next_message(msg) and msg.message != WM_QUIT
+                else:
+                    got = user32.GetMessageW(ctypes.byref(msg), None, 0, 0)
+                    if got < 0:
+                        if not self._get_failed(msg):
+                            why = "no messages"
+                            break
+                        peek = True
+                        got = msg.message != WM_QUIT
+                if not got:
                     why = "quit message"
                     if not self._stopping:   # stop() posts the only one we send
                         log.warning("hotkey thread got a quit message it didn't ask for")
-                    break
-                if got < 0:
-                    why = f"GetMessage error {ctypes.get_last_error()}"
-                    log.warning("hotkey thread: GetMessage failed (%s)", why)
                     break
                 try:
                     self._handle(msg, actions)
