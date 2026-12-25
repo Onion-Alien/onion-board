@@ -835,6 +835,7 @@ def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]
     began = time.time()
     tick_before = ring_last_tick()
     got = appaudio.mic_open_report(guid, during)
+    tick_after = ring_last_tick()
     lines, causes = [f"mic check on {guid}: {_said(got)}"], []
     if got.get("hr") == 0x8889000A:
         causes.append("mic-held-exclusively")
@@ -846,6 +847,14 @@ def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]
         causes.append("mic-not-active")
     if "files" not in seen:   # (it never got as far as started)
         during()
+    if got.get("opens") and "frames" in got:   # which part is dead: the mic, or the effect
+        ran = "can't tell" if None in (tick_before, tick_after) else \
+            "yes" if tick_after != tick_before else "NO"
+        lines.append(f"  sound that came: {got['frames']} frames, the effect ran on it: {ran}")
+        if not got["frames"]:
+            causes.append("mic-gives-no-sound")
+        elif ours and ran == "NO" and _still_running(guid):
+            causes.append("effect-not-run-on-sound")
     files = seen.get("files")
     if files is None:
         lines.append(f"  audio engine's files: {seen.get('why') or 'not looked at'}")

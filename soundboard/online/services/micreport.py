@@ -17,6 +17,7 @@ import threading
 import time
 import urllib.request
 from collections.abc import Callable
+from typing import Any
 
 from soundboard import __version__
 from soundboard.core.reports import usage
@@ -60,8 +61,10 @@ def _tail(path, kb: int) -> str:
         return f"(can't read it: {type(e).__name__})"
 
 
-def build(kind: str, mic: str, guid: str | None = None) -> str:
-    """The whole log for one failure, the verdicts on top."""
+def build(kind: str, mic: str, guid: str | None = None,
+          own_mic: Callable[[str | None], str] | None = None) -> str:
+    """The whole log for one failure, the verdicts on top. `own_mic`: Engine.own_mic_line,
+    a line about the mic the app itself has open."""
     from engine.mic import directmic, micdiag
     step = micdiag.report_path()
     try:
@@ -77,9 +80,15 @@ def build(kind: str, mic: str, guid: str | None = None) -> str:
         logs = directmic.admin_logs()
         parts.append(("the newest admin log", _tail(logs[0], ADMIN_KB)))
     try:
-        look = "\n".join(micdiag.snapshot(guid or directmic.endpoint_for(mic)))
+        guid = guid or directmic.endpoint_for(mic)
+        look = "\n".join(micdiag.snapshot(guid))
     except Exception as e:  # noqa: BLE001 - what's above still goes
         look = f"(the look failed: {type(e).__name__}: {e})"
+    if own_mic is not None:
+        try:
+            look += "\n" + own_mic(guid)
+        except Exception as e:  # noqa: BLE001 - the look still goes
+            look += f"\n(the app's own mic: can't tell, {type(e).__name__})"
     parts.append(("a look now", look[-LOOK_KB * 1024:]))
     head = [f"Onion Board {__version__}, mic set-up failed: {kind}", f"mic picked: {mic}",
             f"verdict: {verdict(kind, parts)}"]
@@ -119,10 +128,11 @@ def allowed(cfg) -> bool:
 
 
 def send(cfg, kind: str, mic: str | None, still: Callable[[], bool] | None = None, *,
-         guid: str | None = None) -> bool:
+         guid: str | None = None,
+         own_mic: Callable[[str | None], str] | None = None) -> bool:
     """Send the log of this failure, on its own thread. Whether one is on its way.
     `still`: asked once the log is built (that takes seconds); False = it works again by
-    now (a mic stream restarting), and nothing goes."""
+    now (a mic stream restarting), and nothing goes. `own_mic`: see build."""
     global _sends
     if not allowed(cfg) or _sends >= MAX_SENDS:
         return False
@@ -132,7 +142,9 @@ def send(cfg, kind: str, mic: str | None, still: Callable[[], bool] | None = Non
 
     def run():
         try:
-            body = build(kind, mic, guid) if guid is not None else build(kind, mic)
+            more: dict[str, Any] = {} if own_mic is None else {"own_mic": own_mic}
+            body = build(kind, mic, guid, **more) if guid is not None else \
+                build(kind, mic, **more)
             if still is not None and not still():
                 log.info("the mic log wasn't sent: it works again (%s)", kind)
                 return

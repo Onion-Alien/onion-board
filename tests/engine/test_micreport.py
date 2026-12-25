@@ -400,6 +400,53 @@ def test_mic_check_requires_ring_tick_to_advance_during_open(monkeypatch, tmp_pa
     assert micdiag.read_ring_head(bad) is None
 
 
+@pytest.mark.parametrize("frames,ran,said,cause", [
+    (4800, True, "4800 frames, the effect ran on it: yes", []),
+    (4800, False, "4800 frames, the effect ran on it: NO", ["effect-not-run-on-sound"]),
+    (0, False, "0 frames, the effect ran on it: NO", ["mic-gives-no-sound"]),
+])
+def test_the_log_says_if_the_mic_or_only_the_effect_was_dead(monkeypatch, tmp_path, frames,
+                                                             ran, said, cause):
+    """A log said the effect was started on the mic and its last block was 6 s old, and
+    nothing in it told a mic that gives no sound from an effect Windows skips."""
+    import struct
+
+    from engine.capture import appaudio
+    from engine.mic import micring
+    ring = tmp_path / "ring2.bin"
+    raw = bytearray(micring.new_ring_bytes())
+    struct.pack_into("<Q", raw, 72, micring._tick() - 6200)
+    ring.write_bytes(bytes(raw))
+
+    def opened(guid, during):
+        if ran:
+            struct.pack_into("<Q", raw, 72, micring._tick())
+            ring.write_bytes(bytes(raw))
+        during()
+        return {"opens": True, "format": "44100 Hz", "frames": frames}
+    monkeypatch.setattr(appaudio, "mic_open_report", opened)
+    monkeypatch.setattr(micdiag, "ring_path", lambda: ring)
+    monkeypatch.setattr(micdiag, "_audiodg_files", lambda: (None, "can't look inside it"))
+    monkeypatch.setattr(micdiag, "_still_running", lambda guid: True)
+    lines, causes = micdiag.mic_check_lines(GUID)
+    assert any(line.endswith(said) for line in lines), lines
+    assert causes == cause
+
+
+def test_the_app_s_own_mic_is_in_the_log_and_never_costs_the_rest(monkeypatch, tmp_path):
+    from engine.mic import directmic
+    monkeypatch.setattr(directmic, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "none.log")
+    monkeypatch.setattr(micdiag, "snapshot", lambda g: ["=== now", "verdict: nothing-found"])
+    log = micreport.build("not-running", "Mic", GUID, lambda guid: f"own mic, asked of {guid}")
+    assert f"own mic, asked of {GUID}" in log
+
+    def fails(guid):
+        raise OSError("no")
+    log = micreport.build("not-running", "Mic", GUID, fails)
+    assert "verdict: nothing-found" in log and "own mic: can't tell, OSError" in log
+
+
 def test_an_effect_already_running_isnt_called_not_loaded(monkeypatch, tmp_path):
     """One start of the effect serves every app, so with the board's own stream on the mic
     opening it again writes nothing: five logs said engine-did-not-load-effect though the

@@ -217,6 +217,33 @@ def list_name(index: int) -> str:
     raise LookupError(index)
 
 
+def endpoint_of(index: int) -> str | None:
+    """The Windows endpoint GUID of a listed WASAPI device ("{76e2...}"), None if it can't
+    be told. PortAudio's own answer: two mics can share a name (number_copies)."""
+    def ask():
+        import ctypes
+        from ctypes import POINTER, WINFUNCTYPE, byref, c_int, c_long, c_void_p, cast
+        get = ctypes.CDLL(sd._libname).PaWasapi_GetIMMDevice   # pyright: ignore[reportAttributeAccessIssue]
+        get.argtypes, get.restype = [c_int, POINTER(c_void_p)], c_int
+        dev, text = c_void_p(), c_void_p()
+        if get(index, byref(dev)) or not dev.value:
+            return None
+        table = cast(cast(dev, POINTER(c_void_p))[0] or 0, POINTER(c_void_p))
+        # (IMMDevice::GetId; the device stays PortAudio's: nothing to release)
+        get_id = WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(table[5] or 0)
+        if get_id(dev, byref(text)) or not text.value:
+            return None
+        try:
+            return ctypes.wstring_at(text.value).rpartition(".")[2].lower()
+        finally:
+            ctypes.windll.ole32.CoTaskMemFree(text)
+    try:
+        return _ask(ask)[1]
+    except Exception:  # noqa: BLE001 - only for a log
+        log.debug("no endpoint for device %s", index, exc_info=True)
+        return None
+
+
 def find_device(kind: str, name: str | None) -> int | None:
     if not name:
         return None

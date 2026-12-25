@@ -7159,11 +7159,37 @@ def test_effect_running_per_its_ring_is_never_not_running(window, monkeypatch,  
     monkeypatch.setattr(w.engine, "mic_stream", object())
     monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
     sent = []
-    monkeypatch.setattr(micreport, "send", lambda *a, **k: sent.append(a) or True)
+    monkeypatch.setattr(micreport, "send", lambda *a, **k: sent.append(k["own_mic"]) or True)
     monkeypatch.setattr(w.micctl, "_not_running_sent", False)
     w.micctl._direct_dead_since = time.monotonic() - w.DIRECT_GRACE_S - 1
     assert w.micctl._direct_not_running() is dead
-    assert bool(sent) is dead
+    assert sent == ([w.engine.own_mic_line] if dead else [])
+
+
+@pytest.mark.parametrize("on,state,said", [
+    ("{aa}", "", "this mic, last sound 0.5 s ago"),
+    ("{bb}", "", "ANOTHER mic, last sound 0.5 s ago"),
+    (None, "", "can't tell which, last sound 0.5 s ago"),
+    ("{aa}", "never", "this mic, no sound since it opened"),
+    ("{aa}", "closed", "closed"),
+])
+def test_the_mic_log_says_which_mic_the_app_itself_hears(window, monkeypatch, on,  # noqa: F811
+                                                         state, said):
+    """"Not running" rests on the app's own mic getting sound while the effect gets none:
+    the log never said which mic that was (two can share a name), or if sound still came."""
+    from types import SimpleNamespace
+
+    from engine.playback import engine as eng
+    e = window.engine
+    now = time.monotonic()
+    monkeypatch.setattr(time, "monotonic", lambda: now)
+    monkeypatch.setattr(eng, "endpoint_of", lambda index: on)
+    monkeypatch.setattr(e, "mic_stream", None if state == "closed" else SimpleNamespace(device=5))
+    monkeypatch.setitem(e._last_cb, "mic", now - 0.5)
+    monkeypatch.setattr(e, "_no_block", {"mic": now - 0.5} if state == "never" else {})
+    monkeypatch.setattr(e, "_stall_mark", {})
+    assert e.own_mic_line("{AA}") == f"the app's own mic: {said}"
+    monkeypatch.setattr(e, "mic_stream", None)
 
 
 @pytest.mark.parametrize("why", ["sac", "clarity", "enh-off", "never-ran", "stopped"])
