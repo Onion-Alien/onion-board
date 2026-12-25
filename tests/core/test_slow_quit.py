@@ -1,7 +1,9 @@
 """Quitting with several things that don't answer (soundboard.core.runtime.quitclock): the
 polite waits share one limit instead of adding up, and what's the user's is still kept."""
+import ctypes
 import json
 import subprocess
+import sys
 import threading
 import time
 from types import SimpleNamespace
@@ -9,12 +11,13 @@ from types import SimpleNamespace
 import pytest
 
 from soundboard.core.diagnostics import exitwatch
+from soundboard.core.reports import usage
 from soundboard.core.runtime import quitclock
 from soundboard.core.userdata import trash
 from soundboard.features.setup import discordtalk
 from soundboard.online.network import netlog, tor
 from soundboard.online.youtube import ytworker
-from soundboard.sounds import library
+from soundboard.sounds import library, saving
 from soundboard.ui.kit import worker
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
@@ -136,3 +139,94 @@ def test_stopping_tor_isnt_held_up_by_a_question_it_never_answered():
             ended.set()
         threading.Thread(target=end, daemon=True).start()
         assert ended.wait(8)
+
+
+def held_open(path):
+    """`path` open the way a virus scanner or backup tool has it: it reads, but can't be
+    replaced. Returns what lets go of it."""
+    k32 = ctypes.WinDLL("kernel32")
+    k32.CreateFileW.restype = ctypes.c_void_p
+    # read, sharing reads and writes but not deletes, an existing file
+    h = k32.CreateFileW(str(path), 0x80000000, 1 | 2, None, 3, 0, None)
+    assert h not in (None, ctypes.c_void_p(-1).value)
+    return lambda: k32.CloseHandle(ctypes.c_void_p(h))
+
+
+def counting(window, monkeypatch, send):   # noqa: F811
+    monkeypatch.setattr(usage, "enabled", lambda *a: True)
+    monkeypatch.setattr(usage, "_off", lambda *a: False)
+    monkeypatch.setattr(usage, "send", send)
+    window.cfg.stats_events = [usage.event("x")]
+    window.cfg.save()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows file locks")
+def test_a_locked_config_is_waited_for_once(window, monkeypatch):  # noqa: F811
+    """The settings are saved, then once more when the usage count went: a file something
+    held open was waited for all over again."""
+    monkeypatch.setattr(quitclock, "QUIT_S", 0.3)
+    monkeypatch.setattr(saving, "CONFIG_LOCK_WAIT_S", 2.0)
+    counting(window, monkeypatch, lambda *a, **k: True)
+    window.cfg.mon_vol = 0.37
+    let_go = held_open(library.CONFIG_PATH)
+    t0 = time.monotonic()
+    try:
+        window.shutdown()
+        took = time.monotonic() - t0
+    finally:
+        let_go()
+    assert 2.0 <= took < 3.6, f"{took:.1f} s"
+
+
+def test_end_task_waits_for_nothing_and_ends_cleanly(window, monkeypatch, stuck):  # noqa: F811
+    """Windows ends the app about half a second after Task Manager's End task: a count sent
+    then was waited for (2 s at most), so the run was cut off there and counted twice."""
+    sent, ended = [], []
+    counting(window, monkeypatch, lambda *a, **k: (sent.append(a), stuck.wait(2)))
+    monkeypatch.setattr(exitwatch, "stopped", lambda: ended.append("stopped"))
+    from soundboard.core import app
+    monkeypatch.setattr(app, "end_process", lambda code: ended.append(code))
+    window.cfg.mon_vol = 0.37
+    t0 = time.monotonic()
+    window.end_now()
+    assert time.monotonic() - t0 < 1.5   # (0.1 s; a busy test PC)
+    assert ended == ["stopped", 0]
+    assert not sent
+    saved = json.loads(library.CONFIG_PATH.read_text("utf-8"))
+    assert saved["mon_vol"] == 0.37
+    assert "x" in [e["name"] for e in saved["stats_events"]]   # goes with the next count
+    assert not quitclock.hurried()
+
+
+def test_a_quit_that_never_moved_sounds_writes_no_move_list(window):  # noqa: F811
+    window.shutdown()
+    assert not window.movectl.mover.path.exists()
+
+
+def test_every_quit_step_has_a_name_the_report_takes(window, monkeypatch):  # noqa: F811
+    """One it doesn't take (too long) would leave the step before it as the slow one."""
+    names = []
+    monkeypatch.setattr(exitwatch, "quitting_step", names.append)
+    window.shutdown()
+    assert names[0] == "MainWindow.hide" and len(names) > 30
+    assert [n for n in names if not exitwatch._QUIT_STEP.fullmatch(n)] == []
+
+
+def test_waiting_for_a_locked_file_counts_the_tries_themselves(tmp_path, monkeypatch):
+    """On a slow disk each try takes a while too: only the pauses between them were
+    counted, and a 4 s limit on config.json took 12 s."""
+    tries = []
+
+    def locked(*_a, **_k):
+        tries.append(1)
+        time.sleep(0.2)
+        raise PermissionError("locked")
+    t0 = time.monotonic()
+    with pytest.raises(PermissionError):
+        saving.retry_locked(locked, 0.5)
+    assert time.monotonic() - t0 < 1.0 and len(tries) >= 2
+    monkeypatch.setattr(saving.tempfile, "mkstemp", locked)
+    t0 = time.monotonic()
+    with pytest.raises(PermissionError):
+        saving._durable_tmp(tmp_path / "x.json", "{}", 0.5)
+    assert time.monotonic() - t0 < 1.0

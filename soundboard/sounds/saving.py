@@ -58,7 +58,7 @@ def _durable_tmp(path: Path, text: str, wait_s: float = 0.0) -> Path:
     returns: renamed over `path` without that, a power cut could leave `path` empty or
     full of NULs. The temp file is removed if writing it fails. Retries up to `wait_s`
     seconds on transient PermissionError (antivirus / indexer lock)."""
-    waited, i = 0.0, 0
+    waited, i, t0 = 0.0, 0, time.monotonic()
     while True:
         try:
             fd, name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
@@ -82,6 +82,7 @@ def _durable_tmp(path: Path, text: str, wait_s: float = 0.0) -> Path:
                 raise
             return tmp
         except PermissionError:
+            waited = max(waited, time.monotonic() - t0)   # (the tries take time too)
             if waited >= wait_s:
                 raise
             i += 1
@@ -109,11 +110,12 @@ def retry_locked[T](action: Callable[[], T], wait_s: float = 0.75) -> T:
     on Windows that's a file something (an antivirus scan, the search indexer, a backup
     tool, audio still mapping it) has open for a moment. Sharing and lock violations
     are PermissionErrors too. Other errors, and the last PermissionError, are raised."""
-    waited, i = 0.0, 0
+    waited, i, t0 = 0.0, 0, time.monotonic()
     while True:
         try:
             return action()
         except PermissionError:
+            waited = max(waited, time.monotonic() - t0)   # (the tries take time too)
             if waited >= wait_s:
                 raise
             i += 1
@@ -129,9 +131,11 @@ def _replace(tmp: Path, path: Path, wait_s: float = 0.75):
     retry_locked(lambda: tmp.replace(path), wait_s)
 
 
-def _write(snap: tuple[int, dict, str]) -> bool:
+def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
     """Write a Config.snapshot() to config.json (+ privacy.json), unless a newer one
-    is already there."""
+    is already there. `wait_s`: how long to try while it's locked (CONFIG_LOCK_WAIT_S)."""
+    if wait_s is None:
+        wait_s = CONFIG_LOCK_WAIT_S
     global _written_seq
     seq, raw, privacy = snap
     with _write_lock:
@@ -155,7 +159,7 @@ def _write(snap: tuple[int, dict, str]) -> bool:
                 damaged = True
             except OSError:
                 pass
-            tmp = _durable_tmp(paths.CONFIG_PATH, text, CONFIG_LOCK_WAIT_S)
+            tmp = _durable_tmp(paths.CONFIG_PATH, text, wait_s)
             try:
                 if paths.CONFIG_PATH.exists() and not damaged and _rotate_due():
                     try:
@@ -163,7 +167,7 @@ def _write(snap: tuple[int, dict, str]) -> bool:
                         _rotated[paths.CONFIG_PATH] = time.monotonic()
                     except OSError:   # a backup locked for a moment mustn't block the save
                         log.warning("couldn't rotate the config backups", exc_info=True)
-                _replace(tmp, paths.CONFIG_PATH, CONFIG_LOCK_WAIT_S)
+                _replace(tmp, paths.CONFIG_PATH, wait_s)
             except BaseException as e:
                 if isinstance(e, PermissionError):   # (asked now, while it's still open)
                     log.warning("config.json is in use by: %s",

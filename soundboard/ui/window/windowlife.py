@@ -15,6 +15,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.runtime import quitclock
+from soundboard.sounds import saving
 from soundboard.core.startup import earlystart
 from soundboard.core.diagnostics import exitwatch
 from soundboard.core.community import achievements
@@ -385,12 +386,16 @@ class WindowLife(WindowParts):
 
     def _count_at_quit(self):   # what waits for the next count goes now (usage.at_quit)
         usagelog.ended(self.cfg)
+        if quitclock.hurried():   # no time to hear it arrived: it'd be counted twice
+            return
         self._quit_count = usage.at_quit(self.cfg, app_dir=library.APP_DIR)
 
     def _finish_count_at_quit(self):   # waits at most usage.QUIT_WAIT_S, all told
         finish, self._quit_count = getattr(self, "_quit_count", None), None
         if finish is not None and finish():
-            self.cfg.save()
+            # the settings are saved already (cfg.save, before this): only what was just
+            # counted comes out, so a locked file isn't waited for all over again
+            self.cfg.save(quitclock.left(saving.CONFIG_LOCK_WAIT_S))
 
     def tick_usage(self):   # every usage.OPEN_TICK_S: how long the app has been open
         usage.open_tick(self.cfg)

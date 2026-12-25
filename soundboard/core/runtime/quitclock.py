@@ -7,6 +7,10 @@ with the window already gone, and people ended the app in Task Manager. While a 
 during a quit never more than what's left of it. Once it's used up each step still gets a
 moment (`least`), so the ones that do answer finish properly.
 
+A quit Task Manager asked for (`hurry`) has none of it: an app still there about 0.4 s
+after End task is paused for seconds while Windows writes a report on it, and it's still in
+the list meanwhile, to be ended for good. So each wait only gets its moment.
+
 Not for waits that keep the user's files or settings whole (a file being replaced, sounds
 on their way to the bin, config.json): those take as long as they need."""
 from __future__ import annotations
@@ -18,17 +22,28 @@ QUIT_S = 3.0     # all the polite waits of one quit together
 LEAST_S = 0.05   # what a wait still gets once that's used up
 
 _end: float | None = None   # when it's used up (time.monotonic), None: not quitting
+_hurry = False
+
+
+def hurry():
+    """The next quit has no time to wait for anything (before `running`)."""
+    global _hurry
+    _hurry = True
+
+
+def hurried() -> bool:
+    return _hurry
 
 
 @contextlib.contextmanager
 def running():
     """The app is quitting, for as long as this is open."""
-    global _end
-    _end = time.monotonic() + QUIT_S
+    global _end, _hurry
+    _end = time.monotonic() + (0.0 if _hurry else QUIT_S)
     try:
         yield
     finally:
-        _end = None
+        _end, _hurry = None, False
 
 
 def quitting() -> bool:

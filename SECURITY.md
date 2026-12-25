@@ -638,7 +638,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   displays changed (never a monitor's name, size or ID). When Windows closed it as Not
   Responding, also what Windows says it hung on, as one of a few fixed words (`hang_type`,
   such as `cross-thread`), and how many seconds the app had been silent by then
-  (`silent_s`). For `ended` (no crash was found), only what is known about it: whether
+  (`silent_s`).
+  When it was closing, how that went, in seconds: how long it had been
+  closing (`closing_s`, `closing_ran_s`), which step of closing it was on, as Onion
+  Board's own name for it (such as `Config.save`), and how long that and each slow step
+  before it took (`closing_step`, `closing_step_s`, `closing_slow`), and whether Task
+  Manager asked it to close (`closed_by`).
+  For `ended` (no crash was found), only what is known about it: whether
   Windows logs crashes on this PC (`crash_log`: `on`, `off` or `unread`), whether the app's
   own note of the run was lost (`box`: `missing`, `blank`, `damaged` or `unreadable`) and
   whether the app ended by itself without a quit (`exited`). The app works this out on your

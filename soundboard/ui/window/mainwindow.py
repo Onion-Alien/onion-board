@@ -1112,6 +1112,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         here, not after the event loops of any open dialogs."""
         log.info("closed from Task Manager")
         exitwatch.task_manager()   # (the reason for a hang Windows logs from here on)
+        quitclock.hurry()
         self._quitting = True
         if self.tray is not None:
             self.tray.hide()   # (Windows leaves the icon of an app that just ends)
@@ -1135,6 +1136,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if hangwatch is not None:
             hangwatch.stop()
         exitwatch.quitting()   # a run that dies from here on died closing (exitwatch.py)
+        exitwatch.quitting_step("MainWindow.hide")
         self.hide()
         if self.bunctl.bun_mode is not None:   # (cfg.bun["on"] stays: it starts as Bun next time)
             self.bunctl.bun_mode.close()
