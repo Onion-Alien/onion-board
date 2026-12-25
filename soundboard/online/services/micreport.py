@@ -4,8 +4,9 @@ the sound store (SECURITY.md lists it). Mics' names and device details go with i
 user's name, home folder and PC name are taken out first.
 
 Only the installed app, only with the anonymous count's switch on and outside Offline mode
-(usage.enabled, usage._off): none of our own runs ever send one. At most MAX_SENDS a launch;
-the server keeps to a few a day from one address. Call send() from the UI thread: all the
+(usage.enabled, usage._off): none of our own runs ever send one. At most MAX_SENDS a launch,
+and one for all copies of the app running at once (_first_copy); the server keeps to a few a
+day from one address. Call send() from the UI thread: all the
 reading and sending happens on its own thread, and a failure to send is only a log line."""
 from __future__ import annotations
 
@@ -22,12 +23,15 @@ from typing import Any
 from soundboard import __version__
 from soundboard.core.reports import usage
 from soundboard.online.network import net
+from soundboard.sounds import paths
 
 log = logging.getLogger(__name__)
 
 URL = "https://onion-board-store.onion-alien.workers.dev/v1/miclog"   # (store.BASE's server)
+MARK = "mic-log-sent-"  # _first_copy's files in the app's folder
 MAX_BYTES = 60 * 1024   # the server takes 64 kB
 MAX_SENDS = 3           # a launch: someone trying again and again says nothing new
+SAME_S = 10 * 60        # another copy of the app sent this kind this lately: the same failure
 FRESH_S = 15 * 60       # the admin step's report this recent is about this failure
 STEP_KB = 32            # how much of each part goes, from its end
 EFFECT_KB = 8
@@ -36,6 +40,7 @@ LOOK_KB = 12
 _KIND = re.compile(r"[A-Za-z0-9._-]{1,40}")
 
 _sends = 0
+_mine: set[str] = set()   # the marks of _first_copy that this copy made
 
 
 def scrub(text: str, env=None) -> str:
@@ -127,6 +132,30 @@ def allowed(cfg) -> bool:
     return usage.enabled() and not usage._off(cfg)
 
 
+def _first_copy(kind: str) -> bool:
+    """No other copy of the app sent a log of this kind in the last SAME_S: one failure
+    once sent five in the same second, each built on its own, and MAX_SENDS only counts
+    within one copy. The first one leaves a mark (an empty file, made only if it isn't there
+    yet) in the app's folder; its own later logs still go. When it can't tell, it goes."""
+    folder = paths.APP_DIR
+    now = int(time.time() // SAME_S)
+    names = [f"{MARK}{kind}-{n}" for n in (now, now - 1)]
+    try:
+        for old in folder.glob(f"{MARK}*"):
+            if time.time() - old.stat().st_mtime > SAME_S:
+                old.unlink(missing_ok=True)
+        if any((folder / name).exists() for name in names if name not in _mine):
+            return False
+        if names[0] not in _mine:
+            (folder / names[0]).touch(exist_ok=False)
+            _mine.add(names[0])
+    except FileExistsError:   # another copy was a moment sooner
+        return False
+    except OSError:
+        log.debug("couldn't leave the mic log's mark", exc_info=True)
+    return True
+
+
 def send(cfg, kind: str, mic: str | None, still: Callable[[], bool] | None = None, *,
          guid: str | None = None,
          own_mic: Callable[[str | None], str] | None = None) -> bool:
@@ -150,7 +179,12 @@ def send(cfg, kind: str, mic: str | None, still: Callable[[], bool] | None = Non
                 return
             # building it takes seconds (Windows' event logs): the switch or Offline mode
             # can have gone off meanwhile
-            if allowed(cfg) and _post(kind, body):
+            if not allowed(cfg):
+                return
+            if not _first_copy(kind):
+                log.info("the mic log wasn't sent: another copy sent one (%s)", kind)
+                return
+            if _post(kind, body):
                 log.info("the mic log was sent (%s)", kind)
         except Exception:  # noqa: BLE001 - only a log: the app goes on
             log.warning("couldn't send the mic log", exc_info=True)

@@ -41,6 +41,7 @@ APO_LOG = "apo.log"        # in data_dir(): the effect's own log (obmic.cpp logv
 EVENT_SOURCE = "Onion Board mic"   # obmic.cpp eventLog
 ADMIN_START_FAILED = "the admin step couldn't start"   # micadmin.event (exit code 5)
 DLL_MARK = "obmic"         # how a file of ours shows up in Windows' event logs
+MOVE_S = 0.5               # ring_moving: this long between its two looks
 RING_FRESH_MS = 120_000    # the effect's last block this recent: it ran during the step
 LOG_FRESH_S = 900          # the effect's log written this recent: about this set-up
 LOG_TAIL = 32 * 1024       # how much of the effect's log is read for what it says
@@ -201,7 +202,25 @@ def _about_this_pc() -> list[str]:
     lines.append(f"windows: build {build}.{v.get('UBR', '?')}, {v.get('EditionID', '?')}, "
                  f"{v.get('DisplayVersion', v.get('ReleaseId', '?'))}")
     lines.append(f"running as: {_account()}")
-    return lines
+    return lines + _tried(_copies)[0]
+
+
+def _copies() -> tuple[list[str], list[str]]:
+    """How many copies of the app run (one failure sent five logs at once), how long this
+    one has, and whether Windows is shutting down (its answers are odd then)."""
+    from engine.capture import appprocs
+    exe = Path(sys.executable).name.lower()
+    n = sum(name == exe for name in appprocs.running().values())
+    began = appprocs.process_started(os.getpid())
+    age = f"{time.time() - _unix(began):.0f} s ago" if began else "?"
+    down = bool(ctypes.windll.user32.GetSystemMetrics(0x2000))   # SM_SHUTTINGDOWN
+    return [f"copies of this app running: {n}, this one started {age}, Windows started "
+            f"{_tick() / 1000:.0f} s ago, shutting down: {'yes' if down else 'no'}"], []
+
+
+def _unix(filetime: int) -> float:
+    """Windows' FILETIME (100 ns steps since 1601) as time.time()."""
+    return filetime / 1e7 - 11644473600
 
 
 def _account() -> str:
@@ -615,7 +634,8 @@ def protection_lines() -> list[str]:
         r = subprocess.run([systools.tool("powershell"), "-NoProfile", "-NonInteractive",
                             "-Command", script], capture_output=True, text=True,
                            errors="replace", timeout=TOOL_S, creationflags=_CREATE_NO_WINDOW)
-        lines += [s.strip() for s in r.stdout.splitlines() if s.strip()][:10]
+        found = [s.strip() for s in r.stdout.splitlines() if s.strip()][:10]
+        lines += found or [f"antivirus list: nothing came back (code {r.returncode})"]
     except (OSError, subprocess.TimeoutExpired, ValueError) as e:
         lines.append(f"antivirus list: {type(e).__name__}")
     return lines
@@ -702,6 +722,25 @@ def ring_lines() -> tuple[list[str], bool]:
     when = ("no block yet" if not last else f"last block {ago / 1000:.1f} s ago" if ago >= 0
             else "last block before the last restart")
     return [f"ring file: effect version {version}, {frames} clean-mic frames, {when}"], ran
+
+
+def ring_moving(wait_s: float = MOVE_S) -> tuple[list[str], list[str]]:
+    """Whether the effect runs right now, told by its own count of clean mic (it goes up
+    with every block) over two looks `wait_s` apart, with no clock of ours in it: (lines,
+    causes). Five logs of one failure, a moment apart, each had a higher count, so the
+    effect was running, and each still said its last block was 5.9 s old."""
+    a = read_ring_head()
+    time.sleep(wait_s)
+    b, now = read_ring_head(), _tick()
+    if a is None or b is None:
+        return [], []
+    frames, ticks = b[0] - a[0], b[1] - a[1]
+    if not frames and not ticks:
+        return [f"  {wait_s:g} s later: no new block"], []
+    behind = now - b[1]
+    return ([f"  {wait_s:g} s later: {frames:+} clean-mic frames, its last block's time "
+             f"{ticks:+} ms, {behind} ms behind this app's clock"],
+            [] if 0 <= behind < 1000 else ["effect-runs-but-reads-as-stopped"])
 
 
 def _tick() -> int:
@@ -892,7 +931,9 @@ def service_lines() -> tuple[list[str], list[str]]:
     states = micadmin._service_states()
     causes = ["audio-service-down"] if states and any(s != "Running" for s in states.values()) \
         else []
-    return [f"audio services: {states}"], causes
+    # (Windows' service manager refused: which error, a locked-down PC or one shutting down)
+    said = states if states is not None else f"can't ask (error {ctypes.get_last_error()})"
+    return [f"audio services: {said}"], causes
 
 
 # ---------------------------------------------------------------------- the whole picture
@@ -984,7 +1025,9 @@ def ring_lines_causes() -> tuple[list[str], list[str]]:
         logged = time.time() - (data_dir() / APO_LOG).stat().st_mtime < RING_FRESH_MS / 1000
     except OSError:
         logged = False
-    return lines, ["effect-ran-but-logged-nothing"] if ran and not logged else []
+    causes = ["effect-ran-but-logged-nothing"] if ran and not logged else []
+    more, moving = _tried(ring_moving)
+    return lines + more, moving + causes
 
 
 def snapshot(guid: str | None) -> list[str]:
