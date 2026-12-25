@@ -95,7 +95,8 @@ class DeviceControl(Controller):
         self._dev_waiting: list = []   # device changes waiting their turn (_when_devices_free)
         self._gone_n = 0   # checks in a row that found the failing device unplugged
         self._cable_fixing = False   # Windows is being moved off the cable (_fix_cable_default)
-        self._cable_gave_up = False   # ...and it didn't work: not tried again this run
+        self._cable_gave_up = False   # ...and Windows refused: not tried again this run
+        self._cable_waiting = False   # ...no real output is plugged in: tried until one is
         # on the cable: (the device sent to, its mic end's name while Windows has that end
         # switched off, else None), as _cable_mic_tick last found
         self._cable_mic: tuple[str, str | None] | None = None
@@ -643,31 +644,40 @@ class DeviceControl(Controller):
         """Windows made VB-Cable's "CABLE Input" its default output (it does that by
         itself: installing the cable, a headset unplugged). Then everything the PC plays
         goes into the cable mic, so the whole call hears it, and closing the app doesn't
-        stop it. Windows goes back on the output it had before (else the headphones),
-        unless "Keep the cable" was picked. True when it's being handled."""
+        stop it. Windows goes back on the output it had before (else the headphones, else
+        any other real one: the first two are often the headset just unplugged), unless
+        "Keep the cable" was picked. None there: tried again on every poll until one is.
+        True when it's being handled."""
         mw = self.mw
         c = mw.cfg
         if self._cable_fixing or not self._watch_cable() or not cableformat.is_cable_input(now):
             return False
-        back = next((n for n in (mw._default_out, c.mon_device)
-                     if n and not is_virtual_cable(n)), None)
-        if back is None:
+        wanted = [n for n in (mw._default_out, c.mon_device)
+                  if n and not is_virtual_cable(n)]
+        if not wanted:
             return False
         assert now is not None
         self._cable_fixing = True
-        log.info("Windows' default output is the cable %r: back to %r", now, back)
+        if not self._cable_waiting:
+            log.info("Windows' default output is the cable %r: back to %r", now, wanted[0])
 
         def work():   # COM, on the default-output thread
-            ok = cableformat.set_default_output(back)
-            busy.emit(mw.device_step, lambda: self._cable_default_fixed(now, back, ok))
+            back = cableformat.leave_cable(wanted)
+            busy.emit(mw.device_step, lambda: self._cable_default_fixed(now, back))
         self._default_poll.run(work)
         return True
 
-    def _cable_default_fixed(self, cable: str, back: str, ok: bool):
+    def _cable_default_fixed(self, cable: str, back: str | None):
+        """`back`: cableformat.leave_cable's answer."""
         mw = self.mw
         self._cable_fixing = False
-        if not ok:
-            self._cable_gave_up = True
+        waited, self._cable_waiting = self._cable_waiting, back == ""
+        if not back:
+            if back is None:
+                self._cable_gave_up = True
+            if waited:   # (said already)
+                return
+            log.info("no real output to go back to")
             mw.toast(_("Windows plays your PC's sound into the virtual cable, so everyone in "
                        "your call hears it. Set your output back to your headphones in "
                        "Windows' sound settings."), "warn", ms=15000)

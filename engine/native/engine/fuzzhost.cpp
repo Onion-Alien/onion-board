@@ -79,10 +79,10 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 11, RINGS = 35, ABI = 25;   // (3 outputs + 8 Also play on)
+constexpr int LANES = 11, RINGS = 35, ABI = 26;   // (3 outputs + 8 Also play on)
 
 typedef int (*int0_t)();
-typedef int (*open_t)(int, const char *, int, int);
+typedef int (*open_t)(int, const char *, int, int, int);
 typedef void (*lane_v_t)(int);
 typedef int (*lane_i_t)(int);
 typedef int (*load_t)(const void *, i64, int);
@@ -608,7 +608,7 @@ static void python_side(double secs, uint64_t seed) {
         if (r.below(2)) {
             unsigned fails = r.below(2) ? 0u : (unsigned)r.below(32);   // (never every way)
             open_fail(fails);
-            if (eopen(k, nullptr, 1, 1 + r.below(20)) != 0)
+            if (eopen(k, nullptr, 1, 1 + r.below(20), 1) != 0)
                 fail("the null backend wouldn't open");
             int way = open_way(k);
             if (way < 0 || ((fails >> way) & 1u) || (way > 0 && !((fails >> (way - 1)) & 1u)))
@@ -726,8 +726,8 @@ static void python_side(double secs, uint64_t seed) {
                 mode[lane].store(2);
             } else if (how == 1) {
                 bool ok = eopen(lane, r.below(10) ? nullptr : "no such device", 1,
-                                1 + r.below(20)) == 0;
-                if (!ok && eopen(lane, nullptr, 1, 10) != 0)
+                                1 + r.below(20), 1) == 0;
+                if (!ok && eopen(lane, nullptr, 1, 10, 1) != 0)
                     fail("the null backend wouldn't reopen");
                 mode[lane].store(1);
             }   // else: stays closed for a while
@@ -783,7 +783,7 @@ static void python_side(double secs, uint64_t seed) {
             play(lane, 0, 0, 1, 0, 0, 0, 0, 1);
             params(-1, &pbuf, psize);
             params(lane, nullptr, psize);
-            eopen(LANES + 2, nullptr, 1, 10);
+            eopen(LANES + 2, nullptr, 1, 10, 1);
             pull(-2);
             eclose(LANES + 2);
         } else {

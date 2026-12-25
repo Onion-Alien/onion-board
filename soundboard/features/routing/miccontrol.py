@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from engine.mic import directmic, michelper, micprobe, micring, sonarkeep
+from engine.mic import directmic, michelper, micprobe, micring, sonarkeep, voicemeeter
 from soundboard.core.community import achievements
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.diagnostics import errors
@@ -26,6 +26,7 @@ from soundboard.core.runtime.pollthread import PollThread
 from soundboard.online.services import micreport
 from soundboard.online.network import net
 from engine.playback import engine as eng
+from engine.playback.devicelist import virtual_mic_for
 from soundboard.i18n import _
 from soundboard.win import systools
 from soundboard.ui.kit import busy, reveal, worker
@@ -43,11 +44,12 @@ log = logging.getLogger(__name__)
 HELPER_RETRY_S = 60.0   # a mic helper check that failed is tried again after this long
 # The mic check after a set-up (probe_mic) is only counted for now: how often the probe
 # goes missing on mics nobody here could test (a headset brand's own effect on the mic)
-# decides whether the card's Repair and the cut-off app's toast are switched on.
+# decides whether the card's Repair is switched on.
 PROBE_SHOWS = False
 # The probe is as quiet as a room, so a song going out to others at the same time drowns
 # it (it scores like "not there"). While one plays the probe waits, trying again after:
 PROBE_WAIT_S = 3.0
+MIXER_BACK_S = 4.0   # Voicemeeter's audio engine told to restart: sound again after this
 
 
 class MicControl(Controller):
@@ -83,6 +85,9 @@ class MicControl(Controller):
     _probe_due = False      # a set-up worked: probe_mic once it's running
     _probing = False
     _probe_waiting = False  # a sound was playing: probe_mic is tried again (PROBE_WAIT_S)
+    cut_off_found = Signal(object)   # _cut_off_work's answer
+    _unblock_tried = False  # Voice Clarity or "enhancements off" undone by itself this run
+    _unblocked = ""         # ...what that repair undoes ("clarity"/"enh-off"), while it runs
     _probe_missing = False  # the probe didn't come out of the mic: the card says so
 
     def __init__(self, mw: MainWindow):
@@ -93,6 +98,7 @@ class MicControl(Controller):
         self.sonar = sonarkeep.SonarKeep(directmic.sonar_devices, directmic.sonar_set_back)
         self.sonar_poll = PollThread("sonar-keep")
         self.helper_removed.connect(self._helper_removed)
+        self.cut_off_found.connect(self._cut_off_told)
 
     def keep_sonar(self):
         """About once a second: while the mic is SteelSeries Sonar's, its devices are
@@ -362,19 +368,20 @@ class MicControl(Controller):
               and directmic.clarity_blocks(mw.cfg.mic_device)):
             # switched on in Windows' Sound settings since the set-up: a repair undoes it
             said = "mic-voice-clarity"
-            look = ("error", "warn", _("Voice Clarity blocks it"), _("Not working"), needed(_(
-                "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run "
-                "with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds "
-                "back in your mic.")), _("Repair (one click)"))
+            look = self._unblocking("clarity") or (
+                "error", "warn", _("Voice Clarity blocks it"), _("Not working"), needed(_(
+                    "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't "
+                    "run with it. Click <b>Repair</b> to turn Voice Clarity off and get your "
+                    "sounds back in your mic.")), _("Repair (one click)"))
         elif (state == "unrouted" and e.main_stream is not None
               and directmic.enh_off_blocks(mw.cfg.mic_device)):
             # switched off in Windows' Sound settings or by the driver: a repair turns it on
             said = "mic-enh-off"
-            look = ("error", "warn", _("Audio enhancements are off"), _("Not working"),
-                    needed(_(
-                        "Windows turned <b>Audio enhancements</b> off for this mic, and Onion "
-                        "Board can't run without them. Click <b>Repair</b> to turn them back "
-                        "on and get your sounds back in your mic.")), _("Repair (one click)"))
+            look = self._unblocking("enh-off") or (
+                "error", "warn", _("Audio enhancements are off"), _("Not working"), needed(_(
+                    "Windows turned <b>Audio enhancements</b> off for this mic, and Onion "
+                    "Board can't run without them. Click <b>Repair</b> to turn them back "
+                    "on and get your sounds back in your mic.")), _("Repair (one click)"))
         else:   # set up, but Windows isn't running it or it won't open: the step says why
             look = ("error", "warn",
                     _("Not running") if state == "unrouted" and e.main_stream is not None
@@ -412,12 +419,19 @@ class MicControl(Controller):
     def _other_mics_alive(self, mic: str) -> frozenset:
         """Before a set-up (on its thread): the other mics with sound now. One of them
         sending only zeros after it was cut off by it (an app between the mic and a
-        voice chat, with a virtual mic of its own). A check: never fails the set-up."""
+        voice chat, with a virtual mic of its own). Not the far end of a cable the app
+        itself plays into: it's silent afterwards because the sounds go into the mic
+        now. A check: never fails the set-up."""
         try:
             target = (directmic.endpoint_for(mic) or "").lower()
+            mics = directmic.capture_endpoints()
+            names = [e["name"] for e in mics]
+            e = self.mw.engine
+            fed = {virtual_mic_for(n, names)
+                   for n in (e.names.get("main"), e.names.get("obs"), *e.copy_names)}
             return frozenset(micprobe.alive(
-                [e["guid"] for e in directmic.capture_endpoints()
-                 if e["active"] and e["guid"] != target]))
+                [m["guid"] for m in mics
+                 if m["active"] and m["guid"] != target and m["name"] not in fed]))
         except Exception:  # noqa: BLE001
             log.info("couldn't listen to the other mics", exc_info=True)
             return frozenset()
@@ -496,23 +510,84 @@ class MicControl(Controller):
                    "mic-probe-missing" if res.real is False else "mic-probe-unsure")
         if res.real is False:
             log.warning("the probe didn't come out of the mic: %s", res.scores)
-        for _g in res.dead:
-            usage.used("mic-probe-app-cut-off")
         if res.dead:
-            log.warning("cut off by the set-up (only zeros now): %s", res.dead)
-        if not PROBE_SHOWS:
-            return
-        if res.real is False:
+            worker.run(self._cut_off_work, self.cut_off_found, "mic-cut-off",
+                       error=lambda err: None, owner=mw,
+                       args=(directmic.endpoint_for(mw.cfg.mic_device), res.dead))
+        if PROBE_SHOWS and res.real is False:
             self._probe_missing = True
             mw.statusctl._update_status()
+
+    def _cut_off_work(self, real: str, dead: list[str]):
+        """The other mics that send only zeros since the set-up (on a thread): Voicemeeter
+        is told to restart its audio, which it needs after Windows' own restarted; the
+        rest are listened to until it's sure (micprobe.settle). (back, cut off, no
+        answer), or None when another set-up began meanwhile (it checks them itself)."""
+        mw = self.mw
+        before = self._alive_before
+
+        def stop():
+            return mw._shut_down or mw._attaching or self._alive_before is not before
+        log.info("only zeros since the set-up: %s", dead)
+        dead = [g for g in dead if g not in micprobe.alive(dead)]
+        names = {e["guid"]: e["name"] for e in directmic.capture_endpoints()}
+        mixer = [g for g in dead if voicemeeter.is_its_mic(names.get(g))]
+        back: set[str] = set()
+        if mixer and not stop() and voicemeeter.restart_audio():
+            time.sleep(MIXER_BACK_S)
+            back = micprobe.alive(mixer)
+        sure, unsure = micprobe.settle(real, [g for g in dead if g not in back], stop,
+                                       lambda: not mw.engine.any_playing())
+        return None if stop() else (sorted(back), sure, unsure)
+
+    def _cut_off_told(self, found):
+        mw = self.mw
+        if found is None or mw._shut_down:
+            return
+        back, sure, unsure = found
+        for name, guids in (("mic-probe-app-restarted", back),
+                            ("mic-probe-app-cut-off", sure),
+                            ("mic-probe-app-unsure", unsure)):
+            for _g in guids:
+                usage.used(name)
+        if back or unsure:
+            log.info("other mics since the set-up: back %s, no answer %s", back, unsure)
+        if not sure:
+            return
+        log.warning("cut off by the set-up (only zeros now): %s", sure)
         # the name Windows' Sound settings shows first ("SteelSeries Sonar - Microphone"),
         # without the device part in brackets that made it two lines
         names = {e["guid"]: e["name"].removesuffix(f" ({e['device']})") if e.get("device")
                  else e["name"] for e in directmic.capture_endpoints()}
-        for g in res.dead:
+        for g in sure:
             mw.toast(_("<b>{mic}</b> stopped sending sound after the set-up. Restart the "
                        "app it belongs to and it works again.",
                        mic=html.escape(names.get(g, g))), "warn", ms=12000)
+
+    def _unblocking(self, why: str):
+        """A Windows setting (`why`: "clarity", "enh-off") keeps the effect from running:
+        the repair that undoes it is started by itself, through the mic helper, and this
+        is the card meanwhile. Once per run: set again after that, somebody wants it so,
+        and the card with its Repair says what it does. None: the card says so now."""
+        mw = self.mw
+        if self._unblock_tried or self._declined or not michelper.known():
+            return None
+        QTimer.singleShot(0, mw, lambda: self._unblock(why))
+        return ("warn", "reload", _("Fixing your mic…"), _("Fixing…"),
+                _("Windows took Onion Board off your mic. It's going back on: your sound "
+                  "drops out for a second."), None)
+
+    def _unblock(self, why: str):
+        mw = self.mw
+        blocks = directmic.clarity_blocks if why == "clarity" else directmic.enh_off_blocks
+        if (self._unblock_tried or mw._shut_down or mw._attaching or mw.cfg.route != "mic"
+                or not michelper.known() or not blocks(mw.cfg.mic_device)):
+            return
+        log.info("a Windows setting (%s) stops the mic effect: undoing it by itself", why)
+        self._unblock_tried = True
+        self._unblocked = why
+        usage.used(f"mic-effect-unblock-{why}")
+        self.attach_mic(auto=True)
 
     def _auto_fix(self, direct: str):
         """Windows took the effect off the mic (a driver or Windows update): put it back
@@ -706,6 +781,7 @@ class MicControl(Controller):
         mw._done_toast = None
         updating, self._mic_updating = self._mic_updating, False
         auto, self._autofixing = self._autofixing, False
+        unblocked, self._unblocked = self._unblocked, ""
         directmic.forget_status()
         # on the mic, but the mic itself came back from the audio restart sending
         # nothing: the effect still sends the sounds on that silence (the card says
@@ -726,15 +802,15 @@ class MicControl(Controller):
             if mw._attach_release is not None:
                 release, mw._attach_release = mw._attach_release, None
                 release(_("✗ Didn't work"))
-            log.log(logging.INFO if err == directmic.declined() else logging.WARNING,
+            # another app's mic, and the box asks which way on: nothing was tried, so it's
+            # no failed set-up and has no log to send (the box counts itself)
+            asked = self._blocked is not None
+            log.log(logging.INFO if asked or err == directmic.declined() else logging.WARNING,
                     "not put on the mic: %s", err)
             # an older mic part can still be working (the optional update failed): the
             # status then reads fine, but this attempt didn't work, so Bun mustn't cheer
             mw.setup_show.finish(False)
             kind, self._mic_fail_kind = self._mic_fail_kind or "code-other", ""
-            # another app's mic, and the box asks which way on: nothing was tried, so it's
-            # no failed set-up and has no log to send (the box counts itself)
-            asked = self._blocked is not None
             if not asked:
                 usage.used("mic-effect-fix-failed" if auto else
                            "mic-effect-said-no" if err == directmic.declined() else
@@ -827,7 +903,9 @@ class MicControl(Controller):
             # said once it works (_update_flow), with the card turning green and Bun
             # cheering: said now, it came while the card still read "starting…" and Bun
             # was still hammering, and Windows can still fail to load it
-            mw._done_toast = ("updated" if updating else "fixed" if auto else
+            mw._done_toast = ("updated" if updating else
+                                "clarity" if unblocked == "clarity" else
+                                "fixed" if auto else
                                 None if isinstance(modal, SetupWizard) else "done")
             self._probe_due = True   # once it's running (statuscontrol: probe_mic)
         mw.routectl._show_route()

@@ -257,6 +257,10 @@ def _winerr(code: int) -> str:
     """Plain words for a Windows error number, or ""."""
     if code in (32, 33):
         return _("Another program is using that file. Close it and try again.")
+    from soundboard.win.winpath import CLOUD_ERRORS
+    if code in CLOUD_ERRORS:
+        return _("The file is only in the cloud (OneDrive or similar) and couldn't be "
+                 "downloaded. Check that OneDrive is running and online, then try again.")
     return {
         2: _("The file isn't there any more."),
         3: _("The folder isn't there any more."),

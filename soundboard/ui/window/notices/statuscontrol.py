@@ -373,6 +373,9 @@ class StatusControl(Controller):
                 mw.toast(_("Mic updated: games, calls and browsers hear your sounds.")
                            if said == "updated" else
                            _("Done: your sounds are back in your mic.") if said == "fixed" else
+                           _("Windows' <b>Voice Clarity</b> had stopped your sounds in this "
+                             "mic, so it was turned off. They're back now.")
+                           if said == "clarity" else
                            _("Done: Discord and games hear your sounds through your mic now."),
                            "ok")
         if route == "mic" and state == "ok" and not mic_busy:

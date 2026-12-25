@@ -347,7 +347,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `other`, and Windows' error number as `err-2`, `err-3`, `err-5`, `err-32`, `err-33`,
     `err-87`, `err-1224`, `err-1314`, `err-other` or `err-none`), and for exit code 6
     which of Windows' audio services wouldn't stop (`mic-effect-code-6-<which>`:
-    `audio`, `builder`, `both`, `other`): never the message or the mic's name; Settings' *Audio recovery* (`used/recovery-repair`, `recovery-remove`…, `recovery-said-no` for No to Windows'
+    `audio`, `builder`, `both`, `other`), a Windows setting that stopped it, undone by
+    itself (`mic-effect-unblock-clarity`: Voice Clarity, `mic-effect-unblock-enh-off`:
+    Audio enhancements switched off), and the check after a set-up: its quiet test sound
+    heard in the mic, missing or no telling (`mic-probe-heard`, `-missing`, `-unsure`),
+    and another app's mic silent since then, back after Voicemeeter was told to restart
+    its audio, or no telling (`mic-probe-app-cut-off`, `-restarted`, `-unsure`): never the
+    message, the mic's name or anything recorded; Settings' *Audio recovery* (`used/recovery-repair`, `recovery-remove`…, `recovery-said-no` for No to Windows'
     prompt, and `recovery-failed` with its reason word: `recovery-failed-code-8`,
     `-unverified`, `-leftovers`, `-not-removed`, `-error`…; never the message);
   - Onion Board's own update cancelled, failing to download or to start, its *Copy
@@ -391,8 +397,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `edit-splice-play`, `edit-splices-new`, `edit-splices-replace`: never the times or
     the sound), *On Air* switched off or on, a line of its card clicked and one of its
     groups folded or opened (`used/on-air-off`, `on-air-on`, `on-air-line`,
-    `on-air-fold`), a file import stopped or one that skipped files
-    (`used/import-stopped`, `import-skipped`), *Pause*, *Stop all* and the taskbar
+    `on-air-fold`), a file import stopped, one that skipped files or one with sounds
+    already on the board (`used/import-stopped`, `import-skipped`, `import-dupes`), *Pause*, *Stop all* and the taskbar
     preview's buttons (`used/pause`, `stop-all`, `taskbar-buttons`), the pop-up saying
     unticking *Others hear it* can't mute your mic yet and its *Set it up*
     (`used/mute-warning-shown`, `mute-warning-setup`);
@@ -594,12 +600,16 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   or `windows`), never which keys. The lines about a sound device that
   won't open add what it's for (`dev`: `send`, `headphones`, `stream`, `copy` or `mic`), why, as
   one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
-  `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`),
-  never which device. The lines about a sound device that stopped add which of the app's
+  `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`);
+  one that plays another way after all, which (`way`: `bigger-buffer`, `directsound`, `winmm`,
+  `alsa`, `exclusive` or `default`); never which device. The lines about a sound device that stopped add which of the app's
   streams it was (`lane`: `main`, `mon`, `mic`, `obs` or `copy`), how it stopped (`why`:
   `stopped`, `silent` or `never`, it never started) and whether the PC `slept` or stood still
   (`held`) just before (`after`); the one about a slow device job, which job (`work`) and
-  roughly how long (`took`). Never the device's name. Every line also says the thread it was
+  roughly how long (`took`). Never the device's name. The line about a file that wasn't
+  imported adds why, as one word from a fixed list (`locked`, `no-access`, `cloud`, `damaged`,
+  `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
+  name or folder. Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
   `painter`, `clipboard`..., or `other`; the list is `soundboard/core/diagnostics/qtsaid.py`)

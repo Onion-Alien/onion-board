@@ -29,8 +29,8 @@ from soundboard.sounds import paths
 from soundboard.sounds.storage.cachefiles import (_NPY_HEAD, _refused, cache_path, load_cached,
                                                   store_cached)
 from soundboard.sounds.config import SoundMeta
-from soundboard.sounds.decode.levels import (I16, _block_rms, _gain, _i16, level_gain, peaks,
-                                             to_int16)
+from soundboard.sounds.decode.levels import (I16, _block_rms, _gain, _i16, import_limiter,
+                                             level_gain, peaks, to_int16)
 from soundboard.sounds.decode.sfread import SoundReader
 
 log = logging.getLogger("soundboard.sounds.library")
@@ -87,6 +87,10 @@ def _ffmpeg() -> str | None:
     return None
 
 
+def _needs_ffmpeg() -> str:
+    return _("This file needs FFmpeg to play. Get it in Settings > Updates.")
+
+
 def _ffmpeg_words(stderr: str) -> str:
     """ffmpeg's error as words for people ("[out#0/f32le @ 0000…] Output file does not
     contain any stream" was shown as is); the original goes to the log."""
@@ -125,6 +129,40 @@ class DecodeError(RuntimeError):
             self.kind = kind
 
 
+# how files that never hold a sound start: pictures, programs, MIDI notes, zips
+_NOT_SOUND = (b"\xff\xd8\xff", b"\x89PNG", b"GIF8", b"MZ", b"MThd", b"PK\x03\x04", b"%PDF",
+              b"Rar!", b"7z\xbc\xaf")
+
+
+def not_a_sound(path: str) -> bool:
+    """Plainly not sound or video, by how it starts: a picture, a program, or only text (a
+    web page saved as "song.mp3", a playlist). FFmpeg wouldn't help with one."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(512)
+    except OSError:
+        return False
+    if head.startswith(_NOT_SOUND) or not head.strip(b"\0"):
+        return True
+    text = head.removeprefix(b"\xef\xbb\xbf")
+    return all(b >= 32 or b in b"\t\r\n" for b in text) and text.lstrip()[:1] in b"<#[{"
+
+
+def _is_aac(path: str) -> bool:
+    """Bare AAC, whatever its name: libsndfile takes it for a broken MP3 and gives a bit of
+    it. Its header is an MP3's but for the layer, which is 0."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(10)
+            if head[:3] == b"ID3" and len(head) == 10:   # tags first: past them
+                a, b, c, d = head[6:]
+                f.seek(10 + (a << 21 | b << 14 | c << 7 | d))
+                head = f.read(2)
+    except OSError:
+        return False
+    return len(head) >= 2 and head[0] == 0xFF and head[1] & 0xF6 == 0xF0
+
+
 class _SourceError(Exception):
     """libsndfile couldn't open or read the file: ffmpeg gets a go (m4a/aac/video etc.)."""
 
@@ -150,6 +188,8 @@ def _sf_pieces(f, left: int):
 @contextlib.contextmanager
 def _sf_source(path: str):
     """(rate, pieces) of the file's first MAX_SECONDS, by libsndfile."""
+    if _is_aac(path):
+        raise _SourceError from ValueError("AAC")
     try:
         f = SoundReader(path)
     except Exception as e:  # noqa: BLE001
@@ -214,7 +254,9 @@ def _ffmpeg_pieces(path: str, p: subprocess.Popen, err, watch: _Stopwatch):
             dl_why, kind = "", f"ffmpeg-exit-{code & 0xFFFFFFFF}"
         else:
             dl_why, kind = "", ""
-        raise DecodeError(_ffmpeg_words(msg), dl_why=dl_why, kind=kind)
+        # (one that ends with no word of why is itself broken or blocked)
+        words = _needs_ffmpeg() if kind else _ffmpeg_words(msg)
+        raise DecodeError(words, dl_why=dl_why, kind=kind)
 
 
 @contextlib.contextmanager
@@ -223,10 +265,12 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
     its output at once). The process is gone when this ends, however it ends."""
     ff = _ffmpeg()
     if not ff:
+        if not_a_sound(path):
+            raise DecodeError(_("It isn't a sound file that can be read, or it's damaged."),
+                              dl_why="unsupported") from cause
         from soundboard.core.reports import usage  # the name only, never the file
         usage.used_once("needs-ffmpeg")   # once a run: every pad and file asks again
-        raise NeedsFFmpeg(_("This file needs FFmpeg to play. Get it in "
-                            "Settings > Updates.")) from cause
+        raise NeedsFFmpeg(_needs_ffmpeg()) from cause
     with tempfile.TemporaryFile() as err:
         try:
             p = subprocess.Popen([ff, "-v", "error", "-format_whitelist", FORMATS,
@@ -235,7 +279,8 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except OSError as e:   # a broken ffmpeg: about the file's format, not the disk
-            raise RuntimeError(str(e)) from e
+            log.warning("FFmpeg wouldn't start: %s", e)
+            raise NeedsFFmpeg(_needs_ffmpeg()) from e
         out = p.stdout
         assert out is not None   # stdout=PIPE
         watch = _Stopwatch(p, out)
@@ -337,14 +382,13 @@ def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool,
     its level, the stored copy and its waveform file (wave_path)."""
     if not cache:
         return _measure(pieces, rate, sid, store, via_ffmpeg)
-    from engine.dsp.sendfx import Limiter
     rs = soxr.ResampleStream(rate, SR, 2, dtype="float32", quality="VHQ") if rate != SR else None
     paths.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     dest = cache_path(sid)
     tag = uuid.uuid4().hex[:8]   # unique: another thread may be writing this sound's cache
     tmp = {False: dest.with_name(f"{sid}.{tag}.tmp.npy"),
            True: dest.with_name(f"{sid}.{tag}.lim.tmp.npy")}
-    lim = Limiter(SR, ceiling_db=-0.05)
+    lim = import_limiter()
     st = {"n": 0, "lim_n": 0, "skip": lim.la, "peak": 0.0}
     rms: list[np.ndarray] = []
     try:

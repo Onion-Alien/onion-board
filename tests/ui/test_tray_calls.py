@@ -1,12 +1,16 @@
 """A tray change waits for Explorer off the window: with Explorer hung, each one held every
 thread of the app for 21 s (a freeze report in _tell_tray)."""
+import json
 import threading
 import time
+from types import SimpleNamespace
 
+import pytest
 from PySide6.QtCore import QObject
 
 from conftest import process_events
 from soundboard.win import traycalls
+from test_mainwindow import window  # noqa: F401
 
 
 class Tray(QObject):
@@ -66,3 +70,28 @@ def test_every_tray_message_goes_through_it():
               if ".showMessage(" in p.read_text(encoding="utf-8")}
     # (discordnotify: a process of its own, with nothing to hold up)
     assert direct == {"traycalls.py", "discordnotify.py"}
+
+
+@pytest.mark.parametrize("how", ["close", "end task"])
+def test_a_hung_explorer_never_holds_the_quit(window, monkeypatch, how):  # noqa: F811
+    """tray.hide() waited 7-21 s for it, before anything was saved."""
+    from soundboard.core import app
+    from soundboard.sounds import library
+    monkeypatch.setattr(traycalls, "_native", lambda: True, raising=False)
+    asked, hid, ended = [], [], []
+    monkeypatch.setattr(traycalls, "explorer_answers", lambda ms: asked.append(ms))
+    monkeypatch.setattr(window, "tray", SimpleNamespace(
+        hide=lambda: hid.append(1), isVisible=lambda: True))
+    monkeypatch.setattr(window, "_quitting", True)
+    monkeypatch.setattr(app, "end_process", ended.append)
+    window.cfg.mon_vol = 0.37
+    if how == "close":
+        window.close()
+    else:
+        window.end_now()
+    assert not hid and len(asked) == 1 and asked[0] <= 300   # (End task leaves ~400 ms)
+    assert json.loads(library.CONFIG_PATH.read_text("utf-8"))["mon_vol"] == 0.37
+    assert ended == ([0] if how == "end task" else [])
+    monkeypatch.setattr(traycalls, "explorer_answers", lambda ms: True)
+    traycalls.hide_to_quit(window.tray)
+    assert hid   # Explorer is fine: the icon goes

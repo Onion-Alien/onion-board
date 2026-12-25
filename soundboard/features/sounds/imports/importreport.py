@@ -7,6 +7,7 @@ in a small window that *See why* opens, with each file's own reason and a copy b
 """
 from __future__ import annotations
 
+import errno
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,11 +17,14 @@ from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QMenu
                                QVBoxLayout, QWidget)
 
 from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usagelog
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import BADGE, GAP, GLYPH, ModalFrame
 from soundboard.ui.kit.panels.panel import BREAK, icon_button, wraps
+from soundboard.sounds.decode import decoding
+from soundboard.win import winpath
 
 LONG = 140   # a reason longer than this is a tool's log: say it plainly instead
 
@@ -52,22 +56,81 @@ class Skipped:
     reason: str    # plain words
     group: str     # a GROUPS key
     had: str = ""  # a dupe: the name it already has on the board
+    why: str = ""  # why_word(), for the count
+    again: bool = False   # it only needs FFmpeg: tried again once that's here
 
     def line(self) -> str:
         return f"{self.file}: {self.reason}" if self.reason else self.file
 
 
+class EmptyFile(ValueError):
+    """Nothing in it (0 bytes)."""
+
+    def __init__(self):
+        super().__init__(_("That file is empty."))
+
+
+# why a file couldn't be decoded (DecodeError.dl_why) -> usagelog.EXTRA["why"]
+_DECODE_WHYS = {"no-ffmpeg": "no-ffmpeg", "no-formats": "no-audio", "timeout": "timeout"}
+
+
+def why_word(file: str, e: BaseException | str | None) -> str:
+    """Why `file` wasn't imported, as one of usagelog.EXTRA["why"]: all the count is told."""
+    if isinstance(e, OSError) and isinstance(e.__cause__, OSError):
+        e = e.__cause__   # import_file's own words around Windows' error
+    if isinstance(e, OSError):
+        code = getattr(e, "winerror", None) or 0
+        if code in (32, 33):
+            return "locked"
+        if code in winpath.CLOUD_ERRORS:
+            return "cloud"
+        if code == 5 or isinstance(e, PermissionError):
+            return "no-access"
+        if isinstance(e, FileNotFoundError):
+            return "gone"
+        return "disk-full" if code == 112 or e.errno == errno.ENOSPC else "system"
+    if isinstance(e, EmptyFile):
+        return "empty"
+    if isinstance(e, MemoryError):
+        return "memory"
+    if type(e).__name__ in ("Missing", "NativeMissing"):   # an audio DLL isn't loaded
+        return "no-dsp"
+    if (getattr(e, "kind", "").startswith("ffmpeg-exit")   # it's there and won't run
+            or isinstance(e, decoding.NeedsFFmpeg) and isinstance(e.__cause__, OSError)):
+        return "ffmpeg-broken"
+    if (known := _DECODE_WHYS.get(getattr(e, "dl_why", ""))) is not None:
+        return known
+    if isinstance(e, decoding.DecodeError):
+        return "not-sound" if decoding.not_a_sound(file) else "damaged"
+    return "other"
+
+
+def kind_word(file: str) -> str:
+    """The kind of file, as one of usagelog.EXTRA["kind"]: a known ending, else "other"."""
+    ext = Path(file).suffix.lower().removeprefix(".") or "none"
+    return ext if ext in usagelog.EXTRA["kind"] else "other"
+
+
 def classify(file: str, e: BaseException | str) -> Skipped:
+    s = _classify(file, e)
+    if s.group != "dupe" and not isinstance(e, str):
+        s.why = why_word(file, e)
+    return s
+
+
+def _classify(file: str, e: BaseException | str) -> Skipped:
     name = Path(file).name
     if isinstance(e, AlreadyAdded):
         return Skipped(name, str(e), "dupe", e.name)
     try:
-        gone = not Path(file).exists()   # moved or deleted since (the decoder says so in its words)
+        # moved or deleted since (the decoder says so in its words)
+        gone = not Path(winpath.long(file)).exists()
     except OSError:   # there, but Windows can't look at it
         gone = False
     if gone:
         return Skipped(name, _("The file isn't there any more."), "unreadable")
-    if isinstance(e, OSError):    # locked, no permission, no room
+    # locked, no permission, no room; or nothing wrong with it but FFmpeg isn't here
+    if isinstance(e, (OSError, EmptyFile, decoding.NeedsFFmpeg)):
         return Skipped(name, errors.plain(e), "unreadable")
     reason = errors.plain(e)
     if len(reason) > LONG or "\n" in reason:   # a decoder's log, not words for people

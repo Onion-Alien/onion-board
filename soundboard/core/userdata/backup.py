@@ -42,7 +42,7 @@ from soundboard.voices import savedvoices
 from soundboard.sounds import library, paths
 from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.sounds.boards import videos
-from soundboard.sounds.library import (AUDIO_EXTS, Config, SoundMeta, clean_fade,
+from soundboard.sounds.library import (AUDIO_EXTS, IMPORT_EXTS, Config, SoundMeta, clean_fade,
                                        clean_setting, clean_tags, clean_volume_line,
                                        fits_type)
 from soundboard.sounds.decode.sfread import SoundReader
@@ -473,7 +473,7 @@ def loose_audio(path: str | Path) -> list[str]:
         if any(n == MANIFEST or n == SOUND_JSON or n.endswith("/" + SOUND_JSON)
                for n in names):
             return []
-        return sorted((n for n in names if PurePosixPath(n).suffix.lower() in AUDIO_EXTS
+        return sorted((n for n in names if PurePosixPath(n).suffix.lower() in IMPORT_EXTS
                        and not _is_junk(n)), key=str.lower)
     finally:
         src.close()

@@ -16,7 +16,8 @@ import threading
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QFileSystemWatcher, Qt, QTimer, QUrl, QVariantAnimation, Signal
+from PySide6.QtCore import (QFileInfo, QFileSystemWatcher, Qt, QTimer, QUrl, QVariantAnimation,
+                            Signal)
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QFileDialog
 
@@ -26,12 +27,13 @@ from soundboard.core.reports import usage
 from soundboard.ui.bun.draw import bunny
 from soundboard import otherboards
 from soundboard.sounds import library
+from soundboard.sounds.decode import decoding
 from soundboard.sounds.boards import thumbs, videos
 from soundboard.online.youtube import ytdl
 from soundboard.win import winpath
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import (
-    AUDIO_EXTS,
+    IMPORT_EXTS,
     PAD_COLORS,
     clean_tags,
     fingerprint,
@@ -55,6 +57,13 @@ log = logging.getLogger(__name__)
 SHORT_SOUND_S = 0.3   # an added sound shorter than this gets a "very short" note
 LOOSE_WAIT_MS = 1500   # a file dragged into the sounds folder is looked at again (ms)
 LOOSE_EMPTY_LOOKS = 20   # an empty file that long (~30 s) waits for the folder to change
+
+
+def _pointed_at(file: str) -> str:
+    """The file a dropped shortcut (.lnk) points at; anything else as it is."""
+    if not file.lower().endswith(".lnk"):
+        return file
+    return QFileInfo(file).symLinkTarget() or file
 
 
 class ImportControl(BackupImport, PackImport, Controller):
@@ -105,6 +114,9 @@ class ImportControl(BackupImport, PackImport, Controller):
         # sound id -> the file on the PC it was copied from, in this batch: the "Your
         # library is full" pop-up can link to it instead (features/sounds/library/libraryfull.py)
         self._import_src: dict[str, str] = {}
+        # files that need FFmpeg, which wasn't here: tried again once it is (ffmpeg_came).
+        # File -> its entry from another soundboard, if it's from one
+        self._need_ffmpeg: dict[str, otherboards.Entry | None] = {}
         # the pads come in a few at a time while a big import runs, each playable at once
         # (the first one at once, as the card says; the ones landing right after it
         # wait for this, so a big import doesn't rebuild the board for every sound)
@@ -224,7 +236,7 @@ class ImportControl(BackupImport, PackImport, Controller):
 
     def add_dialog(self):
         mw = self.mw
-        exts = " ".join(f"*{e}" for e in sorted(AUDIO_EXTS))
+        exts = " ".join(f"*{e}" for e in sorted(IMPORT_EXTS))
         files, __ = QFileDialog.getOpenFileNames(
             mw, _("Add sounds"), str(Path.home()),
             _("Sounds and zips ({exts} *.zip);;Audio ({exts});;Zip of sounds, backup or "
@@ -261,12 +273,18 @@ class ImportControl(BackupImport, PackImport, Controller):
         A folder opens up into the sounds in it (and its subfolders) on the worker: a
         whole drive or a big Music folder froze the window while it was looked through."""
         from soundboard.core.userdata import backup
-        files = [f for f in files if f]
+        files = [_pointed_at(f) for f in files if f]
         extras = extras or {}
         if any(os.path.isdir(f) and not self._is_package(f) for f in files):
             def opened(found, err):
                 if err is not None:
                     log.warning("couldn't look through %s: %r", files, err)
+                elif not found:
+                    mw = self.mw
+                    mw.toast(html.escape(_(
+                        "{name} has no sound files in it, and isn't an Onion Board backup "
+                        "or sound pack.", name=Path(files[0]).name or files[0])), "warn",
+                        on_window=True)
                 # (only sounds and backup folders left: this doesn't come back here)
                 self.import_files(found if found is not None
                                   else [f for f in files if not os.path.isdir(f)], extras)
@@ -359,13 +377,18 @@ class ImportControl(BackupImport, PackImport, Controller):
                     emit(None, None, None)
                     continue
                 f = shown   # read through any folder link Windows won't follow
+                fp, taken = "", False
                 try:
                     f = str(winpath.usable(shown))
+                    winpath.check_readable(f)
+                    if not os.path.getsize(f):
+                        raise importreport.EmptyFile
                     fp = fingerprint(f)
                     with lock:   # taken here, before it's read in: the other import skips it
                         had = known.get(fp) if fp else None
                         if fp and had is None:
                             known[fp] = Path(shown).stem
+                            taken = True
                     if had is not None:
                         if shown in extras:
                             emit(None, None, None)   # already moved over
@@ -388,8 +411,11 @@ class ImportControl(BackupImport, PackImport, Controller):
                         meta.tags = clean_tags(x.tags)
                         if x.hotkey:
                             self._import_keys[meta.id] = x.hotkey
-                    meta.image = thumbs.extract_art(f, meta.id)   # cover art / first frame
-                    videos.link_import(meta.id, f)   # the player can show a video file
+                    try:   # (it's in already: never lost over its picture)
+                        meta.image = thumbs.extract_art(f, meta.id)   # cover / first frame
+                        videos.link_import(meta.id, f)   # the player can show a video file
+                    except OSError:
+                        log.warning("couldn't keep the picture of %s", f, exc_info=True)
                     if fp:
                         known[fp] = meta.name   # the same file twice in one drop
                     mw.engine.prepare(meta.id, data)
@@ -399,9 +425,20 @@ class ImportControl(BackupImport, PackImport, Controller):
                         except OSError as e:   # the import itself worked: keep it
                             log.warning("couldn't remove %s after adding it: %s", f, e)
                     emit(meta, data, None)
-                except Exception as e:  # noqa: BLE001
-                    log.warning("can't import %s: %s", f, e)
+                except importreport.AlreadyAdded as e:   # nothing went wrong
+                    log.info("not importing %s: %s", f, e)
                     emit(None, None, importreport.classify(shown, e))
+                except Exception as e:  # noqa: BLE001
+                    if taken:   # it isn't in after all: a copy of it isn't "already added"
+                        with lock:
+                            known.pop(fp, None)
+                    skipped = importreport.classify(shown, e)
+                    log.warning("can't import %s: %s", f, e, extra={
+                        "why": skipped.why, "kind": importreport.kind_word(shown)})
+                    if isinstance(e, decoding.NeedsFFmpeg) and shown in local_files:
+                        self._need_ffmpeg[shown] = extras.get(shown)
+                        skipped.again = True
+                    emit(None, None, skipped)
         worker.run(run, mw.bridge.imported, "import", error=failed)
         busy.set_busy(mw.btn_add, True)   # back in on_imported, when they're all in
         self._import_total += count
@@ -488,6 +525,9 @@ class ImportControl(BackupImport, PackImport, Controller):
                 usage.used("add-files")
             usage.step(mw.cfg, "added-sound")
         elif err:
+            if err.again and (mw.ffctl.getting or mw.ffctl.checking or mw.ffctl.retrying()):
+                err.reason = _("It needs FFmpeg, which is still being downloaded. It's added "
+                               "by itself as soon as that's done.")
             self._import_errors.append(err)
         if self._pending_imports > 0:
             if meta is not None:
@@ -528,6 +568,8 @@ class ImportControl(BackupImport, PackImport, Controller):
                      name=html.escape(boards[0]))
         if skipped:
             usage.used("import-skipped")
+            if any(s.group == "dupe" for s in skipped):
+                usage.used("import-dupes")
             action = (_("See why"), lambda: self._show_skipped(skipped))
         else:
             action = (_("Undo"), lambda: mw.rmctl.remove_sounds(ids))
@@ -538,6 +580,18 @@ class ImportControl(BackupImport, PackImport, Controller):
             mw.toast(_("A sound you added is very short, so it may be barely "
                          "heard."), "warn", on_window=True)
         mw.soundctl.check_library_limit(ids, sources)
+
+    def ffmpeg_came(self):
+        """FFmpeg is here and works: the files that couldn't be added without it (an
+        import at the first start is there before it is) are tried again."""
+        again, self._need_ffmpeg = self._need_ffmpeg, {}
+        if not again:
+            return
+        log.info("FFmpeg is here: adding %d file(s) that needed it", len(again))
+        extras = {f: x for f, x in again.items() if x is not None}
+        for board in dict.fromkeys(x.tags[0] for x in extras.values() if x.tags):
+            self._show_board(board)
+        self.import_files(list(again), extras)
 
     def _show_board(self, name: str):
         """Another soundboard's sounds are on their way in: its category is made and

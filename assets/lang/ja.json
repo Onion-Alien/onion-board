@@ -6299,5 +6299,8 @@
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "リモート操作は<b>オン</b>です (ほかのデバイスからも): この PC と自分の Tailscale ネットワークにあるスクリプトやボタンが、キーを使ってサウンドを再生できます。",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "自分で貼り付ける手間が省けます。キーはパスワードです: AI に見せたくない場合はオフのままにしてください",
   "Your other devices can too, over Tailscale ({address}).": "ほかのデバイスからも Tailscale 経由で操作できます ({address})。",
-  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "そのサイトはウェブブラウザーからしか利用できないため、Onion Board はサウンドを取得できません。"
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "そのサイトはウェブブラウザーからしか利用できないため、Onion Board はサウンドを取得できません。",
+  "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg が必要ですが、まだダウンロード中です。終わりしだい自動で追加されます。",
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "ファイルはクラウド（OneDrive など）にしかなく、ダウンロードできませんでした。OneDrive が起動していてオンラインか確認してから、もう一度お試しください。",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows の <b>Voice Clarity</b> がこのマイクでサウンドを止めていたため、オフにしました。サウンドは元に戻りました。"
 }

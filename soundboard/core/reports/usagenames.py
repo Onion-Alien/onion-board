@@ -298,8 +298,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"recovery-{k}" for k in RECOVERY), "recovery-said-no", "recovery-failed",
             *(f"recovery-failed-{k}" for k in (*MIC_FAILS, *RECOVERY_FAILS)),
             *(f"recovery-code-8-{k}" for k in MIC_UNSTARTED),
-            # a file import stopped from its card; an import that skipped some files
-            "import-stopped", "import-skipped",
+            # a file import stopped from its card; one that skipped some files; one with
+            # sounds that were on the board already
+            "import-stopped", "import-skipped", "import-dupes",
             # Pause and Stop all (the side menu, a hotkey), and the taskbar preview's
             # buttons; a sound set to a press mode other than the default one at a time
             # (features_now, SoundMeta.mode)
@@ -373,8 +374,12 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # (also right after a set-up)
             "mic-unplugged", "mic-silent", "mic-silent-after-setup",
             # the mic check after a set-up (micprobe): its test sound heard in the mic,
-            # missing, can't tell; another app's mic cut off by the set-up
+            # missing, can't tell; another app's mic cut off by the set-up, back after
+            # that app was told to restart its audio, or no answer (nobody talked)
             "mic-probe-heard", "mic-probe-missing", "mic-probe-unsure", "mic-probe-app-cut-off",
+            "mic-probe-app-restarted", "mic-probe-app-unsure",
+            # Voice Clarity or "Audio enhancements off" stopping the effect, undone by itself
+            "mic-effect-unblock-clarity", "mic-effect-unblock-enh-off",
             # the setup guide's mic test, as it stood when its step was left (MIC_TESTS)
             *(f"mic-test-{k}" for k in MIC_TESTS),
             # a sound played at 0% Sounds volume (the warning), its Set to 100%; a

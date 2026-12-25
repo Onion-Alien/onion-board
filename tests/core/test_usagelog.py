@@ -362,6 +362,16 @@ def test_a_line_can_add_one_of_our_own_words_and_nothing_else(counting):
     assert SECRET_NAME not in str(list(counting.waiting.values()))
 
 
+def test_how_a_device_plays_after_all_is_one_fixed_word(counting):
+    for way, sent in (("exclusive", "exclusive"), (SECRET_NAME, None)):
+        counting.waiting.clear()
+        r = record(msg="%s plays another way", args=(SECRET_NAME,))
+        r.way = way
+        counting.emit(r)
+        [e] = counting.waiting.values()
+        assert e["attrs"].get("way") == sent and SECRET_NAME not in str(e)
+
+
 def test_qts_line_says_its_word_and_where_our_code_was(counting):
     r = record("qt")
     r.said, r.at = "wrong-thread", ("soundboard/ui/kit/toast.py", 12, "show")

@@ -8,6 +8,7 @@ folder (or %APPDATA%) sat behind such a link, or when the file did. The fix:
 spell the path out through the links' targets, so nothing is traversed."""
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 from pathlib import Path
@@ -69,15 +70,44 @@ def first_link(p: str | Path) -> tuple[Path, str] | None:
     return None
 
 
+CLOUD_ERRORS = (*range(358, 405), 426)   # ERROR_CLOUD_FILE_*
+
+
+def check_readable(p: str | Path) -> None:
+    """Raise what Windows says when `p` can't be read: held by another program, no access,
+    only in the cloud and not to be fetched. Python's own open() says only "denied" or
+    "invalid argument" for those; the decoders, that it isn't a sound. A cloud file is
+    downloaded here."""
+    if os.name != "nt":
+        with open(p, "rb") as f:
+            f.read(1)
+        return
+    import _winapi
+    generic_read, share_all, open_existing = 0x80000000, 7, 3
+    h = _winapi.CreateFile(str(p), generic_read, share_all, 0, open_existing, 0, 0)
+    try:
+        _winapi.ReadFile(h, 1)
+    except OSError as e:
+        if getattr(e, "winerror", None) != 38:   # ERROR_HANDLE_EOF: only empty
+            raise
+    finally:
+        _winapi.CloseHandle(h)
+
+
 def usable(p: str | Path) -> Path:
     """`p` as it is, unless Windows won't go through a link on its way: then the
-    same place, spelled out through the links' targets."""
+    same place, spelled out through the links' targets. Nor past 260 letters, with its
+    setting for that off (as it comes): then in the spelling that goes."""
     p = Path(p)
     try:
         os.stat(p)
         return p
     except OSError as e:
         if not is_untrusted(e):
+            if len(str(p)) >= 248:
+                with contextlib.suppress(OSError):
+                    os.stat(long(p))
+                    return Path(long(p))
             return p   # missing etc.: whoever uses it says so
     real = without_links(p)
     log.info("Windows won't follow a link in %s; using %s", p, real)
