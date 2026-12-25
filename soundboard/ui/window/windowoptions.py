@@ -2,10 +2,14 @@
 EQ, pad width, single click, and the master switch (set_sending)."""
 from __future__ import annotations
 
+import html
 import logging
 
 from engine.dsp import voicefx
+from soundboard.core.diagnostics import errors
+from soundboard.sounds import saving
 from soundboard.ui.rail import sidebar
+from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.widgets import Pad
 from soundboard.i18n import _
 
@@ -28,6 +32,15 @@ def _log_option(attr: str, old, v, quiet: bool) -> None:
         say("setting %s: %r -> %r", attr, old, v)
     else:   # a whole dict or list (speech, data...), or private: only that it changed
         say("setting %s changed", attr)
+
+
+def _not_saved() -> str:
+    return _("Couldn't save your settings, see the log in %APPDATA%\\OnionBoard.")
+
+
+def _why_not_saved() -> str:
+    """Why the last save failed, in plain words ("The disk is full."), or ""."""
+    return errors.known(saving.last_error) if saving.last_error is not None else ""
 
 
 class WindowOptions(WindowParts):
@@ -106,19 +119,21 @@ class WindowOptions(WindowParts):
         if not self._quiet_save.isActive():
             self._quiet_save.start()
 
-    def _save_now(self, then=None):
+    def _save_now(self, then=None, first=None):
         """The debounced save: the settings are copied now and written on the saver's
         thread (library.Saver), then _on_saved says how it went. `then(ok)` is called on
-        the UI thread once this copy (or a newer one) is written, or failed to be."""
+        the UI thread once this copy (or a newer one) is written, or failed to be.
+        `first()`: disk work to do on the saver's thread before it's written."""
         self._quiet_save.stop()   # (this copy has it)
         self._saver.cfg = self.cfg
-        self._saver.save(then)
+        self._saver.save(then, first)
 
     def _on_saved(self, ok: bool):
         """A failure (disk full, another program has the file open) is logged by the
         writer. It's saved again every SAVE_AGAIN_MS until it works: nothing else would
         until the next change. Shown once, if SAVE_TRIES in a row failed: a file held for
-        a few seconds sorts itself out."""
+        a few seconds sorts itself out. In the tray nobody would see it: the first try that
+        fails with the window open says it."""
         for then, was_ok in self._saver.finished():   # _save_now(then)s now on disk (or not)
             try:
                 then(was_ok)
@@ -131,10 +146,26 @@ class WindowOptions(WindowParts):
         self._save_fails += 1
         if not self.cfg.read_only and not self._quitting:
             self._save_again.start()
-        if (self._save_fails >= SAVE_TRIES or self.cfg.read_only) and not self._save_failed_shown:
+        if ((self._save_fails >= SAVE_TRIES or self.cfg.read_only)
+                and not self._save_failed_shown and self._toast_seen_now()):
             self._save_failed_shown = True
-            self.toast(_("Couldn't save your settings, see the log in %APPDATA%\\OnionBoard."),
+            self.toast(html.escape(f"{_not_saved()} {_why_not_saved()}".strip(), quote=False),
                        "error")
+
+    def _toast_seen_now(self) -> bool:
+        return self.bunctl.bun_up() or (self.isVisible() and not self.isMinimized())
+
+    def _ok_to_quit_unsaved(self) -> bool:
+        """Quitting while the newest changes may not be on the disk (saves are failing, or one
+        is still trying): save them now, else ask whether to close and lose them."""
+        if (self.cfg.read_only or not (self._save_fails or self._saver.busy())
+                or self.cfg.save(0.5 if self._save_fails else None)):
+            return True
+        return modalframe.confirm(
+            self, _("Your last changes aren't saved"),
+            f"{_why_not_saved() or _not_saved()}\n\n"
+            + _("If you close now, they're lost. Close anyway?"), _("Close anyway"),
+            danger=True, keep_open=True)
 
     def on_level_toggle(self, b):
         self.set_option("level_volumes", b)

@@ -5,9 +5,10 @@ A log line's text never leaves this PC: not its message, not the message's argum
 (they can hold paths, sound names, device names). An event says which logger, and for our
 own code the file, line and function, plus the error's type, its whole stack (usagetrace.py:
 library frames as module and function, never a path) and the exceptions that led to it when
-it carried one. A line can add words of ours (`extra={"why": word}`: only EXTRA's), and for a
-sound device that doesn't open the error's number (for a file, `kind`: its ending, never its
-name). Every line says the thread it came from.
+it carried one, and a system error's number (`errno`, `win_error`). A line can add words of
+ours (`extra={"why": word}`: only EXTRA's), and for a sound device that doesn't open the
+error's number (for a file, `kind`: its ending, never its name). Every line says the thread
+it came from.
 One of Qt's own messages is a fixed word for what it was about (qtsaid.py) and the line of
 ours that was running. Anything else logged (add-ons, libraries) is its logger's name and
 thread.
@@ -112,6 +113,11 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
     if not (exc and exc[0]):
         return attrs, None
     attrs["type"] = _word(exc[0].__name__)
+    if isinstance(exc[1], OSError):   # which one it was: a full disk, access denied...
+        for key, num in (("errno", exc[1].errno),
+                         ("win_error", getattr(exc[1], "winerror", None))):
+            if type(num) is int and num:
+                attrs[key] = num & 0xFFFFFFFF
     attrs.update(place(_tb_frames(exc[2])))
     attrs.update({k: v for k, v in exc_trace(exc[1]).items() if k != "thread"})
     return attrs, (exc[0].__name__, *(_last_line(exc[2]) if exc[2] is not None else ("", 0)))

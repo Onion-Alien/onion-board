@@ -419,6 +419,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         Pad.single_click = self.cfg.single_click
         Pad.drag_to_reorder = self.cfg.pad_sort == "custom"
         self._quitting = False            # a real quit (not "close to the tray")
+        self._session_ending = False      # ...because Windows or an installer asked: no questions
         self._window_bounds_ready = False # start saving bounds once the window has shown
         self._tray_told = False           # the "still running in the tray" note was shown
         self._close_ask = None            # the first ✕'s question, while it's open
@@ -1099,6 +1100,12 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                       "Close anyway?"), _("Close anyway"), danger=True)):
             ev.ignore()
             self._quitting = False
+            return
+        if (not hiding and not self._shut_down and not self._session_ending
+                and not self._ok_to_quit_unsaved()):
+            ev.ignore()
+            self._quitting = False
+            self._save_again.start()   # (keeps trying)
             return
         if self.tray is not None and traycalls.shown(self.tray) and self.cfg.tray \
                 and not self._quitting:
