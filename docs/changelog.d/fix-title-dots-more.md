@@ -1,0 +1,1 @@
+- Fixed: big titles in the setup guide, the sound packs window and on cards lost the dots and accents on their capitals (Ä, É, Ü) in some languages.

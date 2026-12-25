@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushBut
                                QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
+from soundboard.ui.kit.controls.titletext import TitleText
 
 log = logging.getLogger(__name__)
 
@@ -103,7 +104,7 @@ class OopsPanel(QFrame):
             v.setSpacing(8)
             v.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignHCenter)
         align = Qt.AlignmentFlag.AlignLeft if compact else Qt.AlignmentFlag.AlignCenter
-        self.title = QLabel()
+        self.title = TitleText()
         self.title.setObjectName("oopstitle")
         self.title.setWordWrap(True)
         self.title.setAlignment(align)

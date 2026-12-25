@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.controls.choicetile import ChoiceTile
+from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.dialogs.modalframe import BADGE, GAP, SHADOW, ModalDialog, ModalFrame
 from soundboard.i18n import _
 
@@ -138,7 +139,7 @@ def scrolled(inner: QWidget) -> QScrollArea:
 
 
 def _label(text: str, css: str = BODY_CSS) -> QLabel:
-    lbl = QLabel(text)
+    lbl = TitleText(text, rich=True) if css is TITLE_CSS else QLabel(text)
     lbl.setWordWrap(True)
     lbl.setTextFormat(Qt.TextFormat.RichText)
     lbl.setStyleSheet(css)
