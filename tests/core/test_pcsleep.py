@@ -12,6 +12,7 @@ from conftest import process_events
 from soundboard.core.diagnostics import applog, hangwatch, nativewhere, pcsleep
 from soundboard.core.diagnostics.hangwatch import HangWatch
 from soundboard.core.reports import usagereports
+from soundboard.win import screenkeep
 from test_hangwatch import HANG_S, beat_for, frozen_in_a_long_wait, settle
 
 windows = pytest.mark.skipif(sys.platform != "win32", reason="Windows stops the process")
@@ -83,6 +84,25 @@ def test_an_app_stopped_from_outside_says_nothing_of_it_ran(qapp, watch):
     frozen_in_a_long_wait(watch, 0)
     a = attrs(watch)
     assert a.get("all_held") and a.get("no_cpu") and a.get("paused") and not a.get("just_woke")
+
+
+@windows
+def test_a_freeze_report_says_how_often_the_screens_changed_meanwhile(qapp, watch, monkeypatch):
+    """Windows holds every window up while it changes the screens (8 s with the real app, the
+    screens changing all the time), and that report looked like another program's doing."""
+    beat_for(qapp, HANG_S / 2)
+    now = time.monotonic()
+    monkeypatch.setattr(screenkeep, "_changes", [now - 600, now, now + 0.01])
+    frozen_in_a_long_wait(watch, HANG_S * 2)
+    assert attrs(watch).get("screen_changes") == 2   # (not the one of ten minutes ago)
+
+
+@windows
+def test_a_freeze_without_a_screen_change_says_nothing_of_one(qapp, watch, monkeypatch):
+    beat_for(qapp, HANG_S / 2)
+    monkeypatch.setattr(screenkeep, "_changes", [time.monotonic() - 600])
+    frozen_in_a_long_wait(watch, HANG_S * 2)
+    assert "screen_changes" not in attrs(watch)
 
 
 @windows

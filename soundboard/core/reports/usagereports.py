@@ -109,6 +109,15 @@ _NATIVE = re.compile(r"^Window is in: ([a-z0-9_.\-]{1,45}(?:, [a-z0-9_.\-]{1,45}
 _NATIVE_CALL = re.compile(r"^Window waits in: ([A-Za-z0-9]{1,60})$", re.M)
 
 
+# hangwatch.SCREENS_NOTE: a count
+_SCREENS = re.compile(r"^Screens changed meanwhile: (\d{1,4})$", re.M)
+
+
+def _screen_changes(window: str) -> int | None:
+    m = _SCREENS.search(window)
+    return int(m.group(1)) if m else None
+
+
 def _native(window: str) -> list[str] | None:
     m = _NATIVE.search(window)
     return m.group(1).split(", ") if m else None
@@ -222,6 +231,7 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
             "just_woke": AWOKE_MARK in window,
             "native": _native(window),             # the files the window was in
             "native_call": _native_call(window),   # the Windows call it waited in
+            "screen_changes": _screen_changes(window),   # Windows was busy changing the screens
             "lasted": _lasted(head).removeprefix("lasted-"), "lasted_s": _lasted_s(head),
             "busy": who, "busy_at": at, "trace": text_trace(window), "thread": "MainThread",
             "memory": next((int(m[4:]) for m in mem if m.startswith("mem-")), None),
