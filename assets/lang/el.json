@@ -6427,5 +6427,7 @@
   "Windows blocked a part of Onion Board": "Τα Windows μπλόκαραν ένα μέρος του Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Γι' αυτό οι ήχοι σου δεν μπορούν να παίξουν. Η επανεγκατάσταση δεν το αλλάζει.",
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Οι ήχοι, το μικρόφωνο και οι φωνές σου λειτουργούν ακόμα, αλλά δεν μπορείς να προσθέσεις εφέ σε ήχο. Η επανεγκατάσταση δεν το αλλάζει.",
-  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Κάτι στο δίκτυό σου μπλοκάρει το ραδιόφωνο, όπως ένα φίλτρο ιστού, ένα πρόγραμμα αποκλεισμού διαφημίσεων ή ένα VPN. Δοκίμασε άλλο δίκτυο ή επίτρεψέ το εκεί."
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Κάτι στο δίκτυό σου μπλοκάρει το ραδιόφωνο, όπως ένα φίλτρο ιστού, ένα πρόγραμμα αποκλεισμού διαφημίσεων ή ένα VPN. Δοκίμασε άλλο δίκτυο ή επίτρεψέ το εκεί.",
+  "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Ίσως κάποιο άλλο πρόγραμμα χρησιμοποιεί τα αρχεία του Onion Board. Κάνε επανεκκίνηση του υπολογιστή σου και πάτα ξανά Επισκευή.",
+  "The repair didn't finish": "Η επισκευή δεν ολοκληρώθηκε"
 }

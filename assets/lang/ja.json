@@ -6309,5 +6309,7 @@
   "Windows blocked a part of Onion Board": "Windows が Onion Board の一部をブロックしました",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "そのためサウンドを再生できません。再インストールしても変わりません。",
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "サウンド、マイク、ボイスは引き続き使えますが、サウンドにエフェクトを追加できません。再インストールしても変わりません。",
-  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "ネットワーク上の何か（Webフィルター、広告ブロッカー、VPNなど）がラジオをブロックしています。別のネットワークを試すか、そちらで許可してください。"
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "ネットワーク上の何か（Webフィルター、広告ブロッカー、VPNなど）がラジオをブロックしています。別のネットワークを試すか、そちらで許可してください。",
+  "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "別のプログラムが Onion Board のファイルを使っている可能性があります。PC を再起動してから、もう一度「修復」を押してください。",
+  "The repair didn't finish": "修復が完了しませんでした"
 }

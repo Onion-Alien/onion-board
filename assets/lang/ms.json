@@ -6309,5 +6309,7 @@
   "Windows blocked a part of Onion Board": "Windows menyekat sebahagian daripada Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Oleh sebab itu, bunyi anda tidak boleh dimainkan. Memasang semula tidak mengubahnya.",
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Bunyi, mikrofon dan suara anda masih berfungsi, tetapi anda tidak boleh menambah kesan pada bunyi. Memasang semula tidak mengubahnya.",
-  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Sesuatu pada rangkaian anda menyekat radio, seperti penapis web, penyekat iklan atau VPN. Cuba rangkaian lain, atau benarkannya di situ."
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Sesuatu pada rangkaian anda menyekat radio, seperti penapis web, penyekat iklan atau VPN. Cuba rangkaian lain, atau benarkannya di situ.",
+  "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Mungkin program lain sedang menggunakan fail Onion Board. Mulakan semula PC anda, kemudian tekan Baiki sekali lagi.",
+  "The repair didn't finish": "Pembaikan tidak selesai"
 }

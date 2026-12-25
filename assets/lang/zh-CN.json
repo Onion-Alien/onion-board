@@ -6309,5 +6309,7 @@
   "Windows blocked a part of Onion Board": "Windows 阻止了 Onion Board 的一部分",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "因此你的声音无法播放。重新安装也没有用。",
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "你的声音、麦克风和语音仍然可以使用，但无法给声音添加效果。重新安装也没有用。",
-  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "你的网络中有东西在屏蔽电台，比如网页过滤器、广告拦截器或 VPN。换个网络试试，或在那里允许它。"
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "你的网络中有东西在屏蔽电台，比如网页过滤器、广告拦截器或 VPN。换个网络试试，或在那里允许它。",
+  "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "可能有其他程序正在使用 Onion Board 的文件。请重启电脑，然后再按一次“修复”。",
+  "The repair didn't finish": "修复没有完成"
 }

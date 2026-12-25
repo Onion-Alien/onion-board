@@ -6427,5 +6427,7 @@
   "Windows blocked a part of Onion Board": "A Windows letiltotta az Onion Board egy részét",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Emiatt a hangjaid nem tudnak szólni. Az újratelepítés ezen nem változtat.",
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "A hangjaid, a mikrofonod és a beszédhangok továbbra is működnek, de nem adhatsz effektet egy hanghoz. Az újratelepítés ezen nem változtat.",
-  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Valami a hálózatodon blokkolja a rádiót, például egy webszűrő, egy reklámblokkoló vagy egy VPN. Próbálj másik hálózatot, vagy engedélyezd ott."
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Valami a hálózatodon blokkolja a rádiót, például egy webszűrő, egy reklámblokkoló vagy egy VPN. Próbálj másik hálózatot, vagy engedélyezd ott.",
+  "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Lehet, hogy egy másik program használja az Onion Board fájljait. Indítsd újra a gépedet, majd nyomd meg újra a Javítás gombot.",
+  "The repair didn't finish": "A javítás nem fejeződött be"
 }

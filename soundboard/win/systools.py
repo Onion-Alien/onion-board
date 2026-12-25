@@ -31,6 +31,16 @@ def no_current_folder_lookup() -> None:
         os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
 
 
+def no_error_boxes() -> None:
+    """A damaged DLL fails to load with an error the app can answer, not Windows' own
+    "Bad Image" box: that one stood over the loading screen and held up the start."""
+    try:
+        k = ctypes.windll.kernel32
+        k.SetErrorMode(k.GetErrorMode() | 1)   # SEM_FAILCRITICALERRORS; children inherit it
+    except (AttributeError, OSError):
+        pass
+
+
 def tool(name: str) -> str:
     """`name` (netsh, taskkill…) in System32; off Windows, the bare name."""
     if os.name != "nt":
