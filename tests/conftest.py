@@ -836,9 +836,14 @@ def _test_servers_stand_in_for_the_internet(monkeypatch, request):
 @pytest.fixture(autouse=True)
 def _switches_back_on():
     """Settings > Privacy & security's switches (soundboard.online.network.net) are process-wide: a
-    test that switches something off doesn't leave it off for the next one."""
-    yield
+    test that switches something off doesn't leave it off for the next one.
+    Before the test too: the first time in a process starts the relay's thread. Only after
+    it, that came while a test's stand-in for Thread.start was still on: a test_worker test
+    failed when it came first, and one that swallows the start left a relay that never
+    answers to every test after it."""
     from soundboard.online.network import net
+    net.configure_features()
+    yield
     net.configure_features()
 
 
