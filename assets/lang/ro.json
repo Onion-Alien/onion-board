@@ -5665,7 +5665,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Modelul tău RVC. Rulează pe PC-ul tău, doar pentru sunete.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}” e gata: folosește-o la un sunet (Editează sunetul → Efecte → Voce).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "S-a convertit, dar nu a putut spune o frază de test pe acest PC. Încearcă din nou sau alege alt model.",
-  "The audio engine didn't start": "Motorul audio nu a pornit",
   "Exact": "Exact",
   "Exact volume": "Volum exact",
   "Louder": "Mai tare",
@@ -5789,7 +5788,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” ocupă {size}, așa că sunetele tale ocupă acum {used}: mai mult decât limita ta de {limit}. E deja pe panoul tău. Cum să încapă?",
   "Over your limit: each new sound you add asks what to do with it.": "Peste limită: fiecare sunet nou pe care îl adaugi te întreabă ce să facă cu el.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Când un sunet nou duce biblioteca ta peste limita asta, Onion Board îl păstrează și te întreabă ce să facă.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Sunetele tale nu se pot auzi până nu pornește. Reinstalarea Onion Board rezolvă de obicei asta.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Apasă pe Descrie o voce în Voce ca să creezi o voce dintr-o scurtă descriere, încearcă 20 de voci AI noi și 21 de preseturi offline și vezi tot traseul semnalului în Editare voce.",
   "Repeat": "Repetă",
   "Highest pitch": "Cel mai înalt ton",
@@ -6539,5 +6537,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Fișierul este doar în cloud (OneDrive sau similar) și nu a putut fi descărcat. Verifică dacă OneDrive rulează și e online, apoi încearcă din nou.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> din Windows îți oprise sunetele în acest microfon, așa că a fost dezactivat. Acum au revenit.",
   "Took {name} off the overlay": "Am scos {name} din overlay",
-  "Click one with a tick to take its sounds off again.": "Dă clic pe una bifată ca să-i scoți sunetele."
+  "Click one with a tick to take its sounds off again.": "Dă clic pe una bifată ca să-i scoți sunetele.",
+  "If you close now, they're lost. Close anyway?": "Dacă închizi acum, se pierd. Închizi oricum?",
+  "Your last changes aren't saved": "Ultimele tale modificări nu sunt salvate",
+  "One of Onion Board's files is missing or damaged": "Un fișier al Onion Board lipsește sau este deteriorat",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Repară descarcă din nou Onion Board și pune fișierul la loc. Sunetele și setările tale rămân.",
+  "Windows blocked a part of Onion Board": "Windows a blocat o parte din Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Din cauza asta, sunetele tale nu se pot auzi. Reinstalarea nu schimbă nimic.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Sunetele, microfonul și vocile tale funcționează în continuare, dar nu poți adăuga efecte la un sunet. Reinstalarea nu schimbă nimic.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ceva din rețeaua ta blochează radioul, cum ar fi un filtru web, un blocator de reclame sau un VPN. Încearcă altă rețea sau permite-l acolo."
 }

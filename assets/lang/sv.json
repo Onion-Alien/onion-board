@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Din RVC-modell. Görs på din dator, bara för ljud.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ”{name}” är klar: använd den på ett ljud (Redigera ljud → Effekter → Röst).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Den konverterades, men kunde inte säga en testmening på den här datorn. Försök igen eller välj en annan modell.",
-  "The audio engine didn't start": "Ljudmotorn startade inte",
   "Exact": "Exakt",
   "Exact volume": "Exakt volym",
   "Louder": "Högre",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "”{name}” tar {size}, så dina ljud tar nu {used}: mer än din gräns på {limit}. Det ligger redan på ditt board. Hur ska det få plats?",
   "Over your limit: each new sound you add asks what to do with it.": "Över gränsen: varje nytt ljud du lägger till frågar vad som ska hända med det.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "När ett nytt ljud tar ditt bibliotek över detta behåller Onion Board det och frågar vad som ska hända.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dina ljud kan inte spelas förrän den startar. Att installera om Onion Board brukar lösa det.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klicka på Beskriv en röst i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst.",
   "Repeat": "Upprepa",
   "Highest pitch": "Högsta tonhöjd",
@@ -6421,5 +6419,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Filen finns bara i molnet (OneDrive eller liknande) och kunde inte laddas ner. Kolla att OneDrive är igång och online och försök igen.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows <b>Voice Clarity</b> hade stoppat dina ljud i den här mikrofonen, så det stängdes av. Nu är de tillbaka.",
   "Took {name} off the overlay": "Tog bort {name} från overlayen",
-  "Click one with a tick to take its sounds off again.": "Klicka på en med bock för att ta bort dess ljud igen."
+  "Click one with a tick to take its sounds off again.": "Klicka på en med bock för att ta bort dess ljud igen.",
+  "If you close now, they're lost. Close anyway?": "Om du stänger nu går de förlorade. Stänga ändå?",
+  "Your last changes aren't saved": "Dina senaste ändringar är inte sparade",
+  "One of Onion Board's files is missing or damaged": "En av Onion Boards filer saknas eller är skadad",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Reparera laddar ner Onion Board igen och lägger tillbaka filen. Dina ljud och inställningar blir kvar.",
+  "Windows blocked a part of Onion Board": "Windows blockerade en del av Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Därför kan dina ljud inte spelas. Att installera om ändrar inte det.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Dina ljud, din mikrofon och dina röster fungerar fortfarande, men du kan inte lägga till effekter på ett ljud. Att installera om ändrar inte det.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Något i ditt nätverk blockerar radion, till exempel ett webbfilter, en annonsblockerare eller ett VPN. Prova ett annat nätverk, eller tillåt den där."
 }

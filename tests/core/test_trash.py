@@ -1,5 +1,6 @@
 """Recently deleted: removed sounds, forgotten programs, removed destination modes
 and a hand-made voice mix can all be brought back."""
+import json
 import os
 import threading
 import time
@@ -275,7 +276,11 @@ def test_a_crash_while_the_undo_bar_is_up_still_bins_the_removed_sound(window, q
 def test_undo_and_the_undo_bar_closing_leave_nothing_to_finish(window, qapp):  # noqa: F811
     window.rmctl.remove_sound("s1")
     window.rmctl.undo_remove()
-    assert not (trash.folder() / "removing.json").exists()
+    end = time.monotonic() + 10   # (once it's saved back on the board)
+    while (trash.folder() / "removing.json").exists() or window._saver.busy():
+        assert time.monotonic() < end
+        qapp.processEvents()
+        time.sleep(0.005)
     window.rmctl.remove_sound("s0")
     window.rmctl._finish_removals()
     window.rmctl._wait_bin()
@@ -285,7 +290,7 @@ def test_undo_and_the_undo_bar_closing_leave_nothing_to_finish(window, qapp):  #
 
 def test_finish_held_skips_sounds_still_on_the_board_or_already_binned(app_dir):
     a, b, c = (_sound(app_dir, s) for s in ("h1", "h2", "h3"))
-    trash.hold([(a, 0), (b, 1), (c, 2)])
+    trash.hold([(a, 0), (b, 1), (c, 2)])()
     trash.put_sound(b, 1)   # it stopped while the bar's sounds were going in
     assert trash.finish_held({"h1"}) == 1   # h1: the settings weren't saved yet
     assert sorted(i.data["id"] for i in trash.items()) == ["h2", "h3"]
@@ -293,10 +298,37 @@ def test_finish_held_skips_sounds_still_on_the_board_or_already_binned(app_dir):
     assert trash.finish_held(set()) == 0   # done: the note is gone
 
 
+def test_a_removal_written_down_after_it_reached_the_bin_leaves_nothing(app_dir):
+    a, b = _sound(app_dir, "l1"), _sound(app_dir, "l2")
+    late = trash.hold([(a, 0), (b, 1)])   # a slow disk: its write comes last
+    trash.release(["l1", "l2"])
+    late()
+    assert not (trash.folder() / "removing.json").exists()
+    trash.hold([(a, 0)])()   # removed again
+    assert (trash.folder() / "removing.json").exists()
+
+
+def test_removing_a_sound_never_waits_for_the_disk(window, monkeypatch):  # noqa: F811
+    """The note for the next start was written on the UI thread: 13 s of a frozen window
+    while something held the file."""
+    on = []
+    real = trash._write_held
+    monkeypatch.setattr(trash, "_write_held", lambda held: (
+        on.append((threading.current_thread() is threading.main_thread(),
+                   json.loads(library.CONFIG_PATH.read_text(encoding="utf-8"))["sounds"])),
+        real(held)))
+    window._save_now()
+    assert window._saver.flush()
+    window.rmctl.remove_sound("s1")
+    assert window._saver.flush()
+    main_thread, on_disk = on[0]
+    assert not main_thread and len(on_disk) == 2   # and before the settings lose the sound
+
+
 def test_a_second_removal_doesnt_drop_the_first_still_going_into_the_bin(app_dir):
     a, b = _sound(app_dir, "r1"), _sound(app_dir, "r2")
-    trash.hold([(a, 0)])
-    trash.hold([(b, 1)])        # removed while r1 was still on its way to the bin
+    trash.hold([(a, 0)])()
+    trash.hold([(b, 1)])()      # removed while r1 was still on its way to the bin
     trash.put_sounds([(a, 0)])
     trash.release(["r1"])       # r1's worker is done: r2 is still noted
     assert trash.finish_held(set()) == 1

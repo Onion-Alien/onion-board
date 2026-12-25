@@ -672,6 +672,40 @@ class UpdateControl(Controller):
                             ""),
                    mw.bridge.update_ready, "update-download", error=failed, owner=mw)
 
+    def repair(self):
+        """Repair, on the card about one of the app's own files missing or damaged: the
+        newest version, downloaded and installed over this one (the same one, mostly). A
+        copy that can't install itself gets the download page."""
+        mw = self.mw
+        if self._downloading or self._installing:
+            return
+        usage.used("app-repair")
+        if not updates.can_install():
+            QDesktopServices.openUrl(QUrl(updates.RELEASES))
+            return
+        netlog.cause(updates.FEATURE, "You clicked Repair")
+        from soundboard import __version__
+
+        def find():
+            rel = updates.latest()
+            if rel is None or not rel.asset_url or updates.newer(__version__, rel.version):
+                raise updates.UpdateError(_("the download failed"))
+            return rel
+        mw.impctl._on_worker(find, self._on_repair, "repair-check")
+
+    def _on_repair(self, rel, e):
+        mw = self.mw
+        if rel is None:
+            mw.tell(_("Couldn't update"), errors.plain(e), "error",
+                    action=(_("Open the download page"),
+                            lambda: QDesktopServices.openUrl(QUrl(updates.RELEASES))))
+            return
+        if self._downloading or self._installing:
+            return
+        self.release, self._update_file = rel, None
+        self._update_err, self._update_fails = "", 0
+        self.download_update()
+
     def _on_update_progress(self, done, total):
         mw = self.mw
         if self._downloading and qt_valid(mw):

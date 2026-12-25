@@ -18,13 +18,20 @@ from PySide6.QtMultimedia import QAudioBufferOutput, QAudioFormat, QMediaMetaDat
 from soundboard.core.runtime import quitclock
 from soundboard.online.network import quality
 from soundboard.online.network import net, netlog
-from soundboard.i18n import _
+from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.features.radio.radiostation import (CONNECT_S, FEATURE, RETRIES, STALL_S, STEADY_S,
-    Station, TOR_CONNECT_S, TOR_RETRIES, _name_is_local, _refused, station_off_air)
+    Station, TOR_CONNECT_S, TOR_RETRIES, _name_trouble, _refused, name_trouble_words,
+    station_off_air)
 from soundboard.features.radio.radiodir import _patience, _start_for
 
 log = logging.getLogger("soundboard.features.radio.radio")
+
+# _retry()'s reasons as words for the usage count ("error" for Qt's own text, which only
+# says it couldn't: what the server answered is counted by radiodead's look)
+_WHY = {"the station didn't answer": "no-answer", "the station stopped sending": "stopped",
+        "the stream can't be played": "cant-play"}
+
 
 
 # --------------------------------------------------------------------------- player
@@ -190,7 +197,7 @@ class RadioPlayer(QObject):
     state = Signal(str)          # connecting | playing | stopped | error
     error = Signal(str)
     now_playing = Signal(str)    # the stream's own title (song / show), when it sends one
-    _looked_up = Signal(int, bool)   # (play generation, the host is local): lookup thread
+    _looked_up = Signal(int, str)    # (play generation, _name_trouble's word): lookup thread
     _first_audio = Signal(int)       # play generation: decoding thread -> UI thread
     _to_player = Signal(object)      # a callable, run on the player's thread, in order
     _status = Signal(int, object)    # (stream, Qt's media status): player thread -> UI
@@ -298,22 +305,24 @@ class RadioPlayer(QObject):
             self._set_state("connecting")
             gen = self._gen
             from soundboard.ui.kit import busy  # (emitted on the UI thread, as above)
-            _start_for(self, lambda: busy.emit(self._looked_up, gen, _name_is_local(host)),
+            _start_for(self, lambda: busy.emit(self._looked_up, gen, _name_trouble(host)),
                        "radio-lookup")
             return
         self._open()
 
-    def _on_looked_up(self, gen: int, local: bool):
+    def _on_looked_up(self, gen: int, trouble: str):
         if gen != self._gen or self.station is None:
             return
-        if not local:
+        if not trouble:
             self._open()
             return
-        log.warning("radio: refused %s, its address is on this PC / home network",
-                    self.station.url)
+        # (a line in the log, not a warning: one for every station tried was 60 reports
+        # of one thing, and none said what. The count says it once.)
+        log.info("radio: didn't open %s, its name leads to: %s", self.station.url, trouble)
+        usage.failed("radio-station", "name", trouble)
         self.station = None
         self._set_state("error")
-        self.error.emit(_("This station points into your home network, so it isn't played."))
+        self.error.emit(name_trouble_words(trouble))
 
     def _open(self):
         self._got_audio = False
@@ -502,7 +511,10 @@ class RadioPlayer(QObject):
         self._watch.stop()
         self._halt()
         self._set_state("error")
-        log.warning("radio: gave up on %s (%s)", url, msg)
+        log.info("radio: gave up on %s (%s)", url, msg)
+        relay = net.relay_failure(FEATURE, self._opened)
+        usage.failed("radio-station", _WHY.get(msg, "error"),
+                     relay.kind if relay is not None else "")
         # the proxy's / a switch's reason if that's what failed it, else plain words
         self.error.emit(net.last_failure(self._opened) or station_off_air())
 

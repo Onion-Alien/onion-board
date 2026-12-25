@@ -167,7 +167,7 @@ def mono_tune() -> tuple:
     global _MONO
     if _MONO is None:
         from engine.dsp.sendfx import SmartMono
-        b = SmartMono(RATE)._bank
+        b = SmartMono.bank(RATE)
         coef = np.ascontiguousarray((b / b[:, :, 3:4])[:, :, [0, 1, 2, 4, 5]], np.float64)
         _MONO = (coef.ravel(), (SmartMono.FLIP_BELOW, SmartMono.UNFLIP_ABOVE, SmartMono.MAX_GAIN))
     return _MONO
@@ -300,7 +300,9 @@ def load(path: Path | None = None) -> tuple[Any, Any] | None:
     except (OSError, AttributeError) as ex:
         global _WHY, FAULT
         _WHY, FAULT = str(ex) or type(ex).__name__, nativedsp.fault(path, ex)
-        log.error("native playback engine not loaded (%s): no sound plays", ex)
+        # (counted with its reason by usage.audio_dlls, not as a log line too)
+        log.error("native playback engine not loaded (%s): no sound plays", ex,
+                  extra={"counted": True})
         return None
     return lib, hold
 

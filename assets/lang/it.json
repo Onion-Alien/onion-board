@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Il tuo modello RVC. Funziona sul tuo PC, solo per i suoni.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” è pronta: usala su un suono (Modifica suono → Effetti → Voce).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "È stato convertito, ma su questo PC non riesce a dire una frase di prova. Riprova o scegli un altro modello.",
-  "The audio engine didn't start": "Il motore audio non è partito",
   "Exact": "Esatto",
   "Exact volume": "Volume esatto",
   "Louder": "Più forte",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” occupa {size}, quindi i tuoi suoni ora occupano {used}: più del tuo limite di {limit}. È già sulla tua board. Come deve starci?",
   "Over your limit: each new sound you add asks what to do with it.": "Oltre il limite: ogni nuovo suono che aggiungi ti chiede cosa farne.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Quando un nuovo suono porta la tua libreria oltre questo limite, Onion Board lo tiene e ti chiede cosa fare.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Finché non parte, i tuoi suoni non possono essere riprodotti. Reinstallare Onion Board di solito risolve.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Fai clic su Descrivi una voce in Voce per creare una voce da una breve descrizione, prova 20 nuove voci IA e 21 preset offline e guarda l'intero flusso del segnale in Modifica voce.",
   "Repeat": "Ripeti",
   "Highest pitch": "Tono più alto",
@@ -6421,5 +6419,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Il file è solo nel cloud (OneDrive o simile) e non è stato possibile scaricarlo. Controlla che OneDrive sia aperto e online, poi riprova.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> di Windows aveva bloccato i tuoi suoni in questo microfono, quindi è stato disattivato. Ora sono tornati.",
   "Took {name} off the overlay": "Tolto dall'overlay: {name}",
-  "Click one with a tick to take its sounds off again.": "Clicca su una con la spunta per togliere i suoi suoni."
+  "Click one with a tick to take its sounds off again.": "Clicca su una con la spunta per togliere i suoi suoni.",
+  "If you close now, they're lost. Close anyway?": "Se chiudi ora, andranno perse. Chiudere comunque?",
+  "Your last changes aren't saved": "Le ultime modifiche non sono salvate",
+  "One of Onion Board's files is missing or damaged": "Un file di Onion Board manca o è danneggiato",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Ripara scarica di nuovo Onion Board e rimette a posto il file. I tuoi suoni e le impostazioni restano.",
+  "Windows blocked a part of Onion Board": "Windows ha bloccato una parte di Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Per questo i tuoi suoni non possono essere riprodotti. Reinstallare non cambia nulla.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "I tuoi suoni, il microfono e le voci funzionano ancora, ma non puoi aggiungere effetti a un suono. Reinstallare non cambia nulla.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Qualcosa sulla tua rete blocca la radio, come un filtro web, un blocco pubblicità o una VPN. Prova un'altra rete, o consentila lì."
 }

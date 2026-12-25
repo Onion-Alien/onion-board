@@ -92,7 +92,7 @@ normal looks like when auditing it:
 | You press *Share* in the *Share a sound* window (or *Share to the store* on a downloaded sound's right-click menu) | the same server | uploads the file you picked, the name and tags you typed and that you ticked the agreement (it's yours, CC0); or, for *A link*, only the link (to a video or sound site), name and tags. Both include a preset cover number and optional category. It waits to be checked before anyone else sees it | `sound_store` |
 | A YouTube look-up or download whose player challenge yt-dlp has to solve | nothing: a JavaScript engine on this PC (Deno, Node or Bun when one is installed at a version yt-dlp supports, else the app's own QuickJS, `qjs.exe`) | yt-dlp hands it the YouTube player script it already downloaded and reads back the answer. The engine is started as a local program with a script file only; it makes no connections of its own | `sounds_web` (it only runs as part of a YouTube request) |
 | You click *Connect Twitch* (Settings → Remote; nothing until you do), and from then on while the app runs and you're connected | `id.twitch.tv`, `api.twitch.tv`, `eventsub.wss.twitch.tv` | signing in uses Twitch's device code: you say yes on twitch.tv, so your password never goes through the app; Twitch hands back a token for what the card needs (channel point rewards and redemptions, bits, subs, follows, hype trains, reading chat and posting a chat command's reply), stored in `config.json`, never exported with a backup or logged. While connected the app keeps one socket open to Twitch's event service (EventSub) for your channel's redemptions, cheers, follows, subs, raids, hype trains and chat lines, and asks Twitch's API who you are, your rewards' names, to send those events, to post a reply in your chat, and once an hour whether the sign-in still works. Your channel's name is never sent anywhere else unless you tick the card's *Let the Onion Board developer see this channel's name* (see [the usage count](#the-anonymous-usage-count-count-me-in)). *Disconnect* asks Twitch to revoke the token and forgets it. Its own switch in Settings > Privacy & security; Offline mode, the proxy and Tor apply | `twitch` |
-| When you click *Update now* / *Reinstall* (Settings → Updates → *Helper programs*) or *Update downloader* (on a link that failed to download), or — unless you untick *Update automatically*, on by default — once a day and after an *Add as sound* that failed | `raw.githubusercontent.com`, `files.pythonhosted.org` | reads this project's list of approved `yt-dlp` versions (`pins/yt-dlp.json`: each version with the address and SHA-256 of its `yt-dlp` and `yt-dlp-ejs` wheels). A version gets on it through a reviewed pull request, opened by a weekly job once the wheels' PyPI attestations show they were built and uploaded by yt-dlp's own GitHub release workflows. The app takes the newest listed version that runs on its Python, has been on PyPI for at least 3 days and is newer than what it has (never older than the built-in copy); if there is one, it downloads those two wheels from PyPI's file server, checks each against the list's SHA-256 (not PyPI's), and unpacks them into `%APPDATA%\OnionBoard\yt-dlp\`. That code then runs inside the app, like the bundled copy it replaces. `pypi.org` itself isn't asked | `ytdlp_update` |
+| When you click *Update now* / *Reinstall* (Settings → Updates → *Helper programs*) or *Update downloader* (on a link that failed to download), or — unless you untick *Update automatically*, on by default — once a day (again after 1 and 10 minutes when the connection dropped) and after an *Add as sound* that failed | `raw.githubusercontent.com`, `files.pythonhosted.org` | reads this project's list of approved `yt-dlp` versions (`pins/yt-dlp.json`: each version with the address and SHA-256 of its `yt-dlp` and `yt-dlp-ejs` wheels). A version gets on it through a reviewed pull request, opened by a weekly job once the wheels' PyPI attestations show they were built and uploaded by yt-dlp's own GitHub release workflows. The app takes the newest listed version that runs on its Python, has been on PyPI for at least 3 days and is newer than what it has (never older than the built-in copy); if there is one, it downloads those two wheels from PyPI's file server, checks each against the list's SHA-256 (not PyPI's), and unpacks them into `%APPDATA%\OnionBoard\yt-dlp\`. That code then runs inside the app, like the bundled copy it replaces. `pypi.org` itself isn't asked | `ytdlp_update` |
 | You click *Force update* (Settings → Updates, yt-dlp) and then *Install anyway* in its warning | `pypi.org`, `files.pythonhosted.org` | for when downloads broke and no approved version fixes them yet: asks PyPI for its newest final `yt-dlp` release that runs on the app's Python (not on the approved list, not 3 days old), downloads its wheel and the `yt-dlp-ejs` wheel it pins, checks each against PyPI's own SHA-256 only, and unpacks them into `%APPDATA%\OnionBoard\yt-dlp\`. Never older than the copy in use. *Reinstall* goes back to an approved version | `ytdlp_update` |
 | Unless you untick *Check for updates* (Settings → Updates): as the app starts (installed app with *Install updates by themselves* ticked) or 45 s after start, then about every hour; or when you click *Check now* | `api.github.com` | asks for this project's latest release (version number, release page, the first lines of its notes, and its installer's download link and SHA-256). If it isn't an urgent fix, it also asks for the last 10 releases, to see whether one you skipped was urgent. The automatic check offers a release once it's been out 30 minutes (an urgent fix right away). With *Install updates by themselves* (Settings → Updates; **on by default** in the installed app) a newer version is downloaded and installed as the app starts, or while it runs when no sound is playing, the same checked way as *Update now* below; untick it and a newer version is only announced, and nothing is downloaded until you click *Update now* | `app_update` |
 | You click *Update now* on a newer version, or *Install updates by themselves* (on by default) installs it (installed app only; a copy running from source only opens the release page) | `github.com` → GitHub's release download server (`release-assets.githubusercontent.com`) | downloads that release's `OnionBoardSetup.exe` (only from this project's own `github.com/…/releases/download/` link, HTTPS only) into `%APPDATA%\OnionBoard\updates\` and checks it against the SHA-256 GitHub lists for it; a file that doesn't match is deleted. When you click *Restart now* the app closes and runs it silently over the installed copy (never the virtual cable, FFmpeg or live-voice extras), then the installer opens the app again. Downloaded installers are removed on the next start | `app_update` |
@@ -364,11 +364,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   - Onion Board's own update cancelled, failing to download or to start, its *Copy
     error*, *Later*, one that didn't finish, one installing itself as the app started
     (`used/update-cancelled`, `update-download-failed`, `update-install-failed`,
-    `update-copy-error`, `update-later`, `update-didnt-finish`, `update-auto`), the version clicked for What's new
-    (`used/whats-new`), a restore point saved before an update and one put back
+    `update-copy-error`, `update-later`, `update-didnt-finish`, `update-auto`), *Repair* on the
+    card about a missing or damaged file of its own (`used/app-repair`), the version clicked
+    for What's new (`used/whats-new`), a restore point saved before an update and one put back
     (`used/restore-point-update`, `restore-point-used`); and for any update that failed
     (the app, one of our add-ons, yt-dlp): which one, the version it was going to, the step
-    (`download`, `launch`, `swap`…) and why as one word from a fixed list
+    (`lookup`, `download`, `launch`, `swap`…) and why as one word from a fixed list
     (`http-timeout`, `disk-full`, `process-locked`, `av-blocked`…), never the message or a path;
   - add-ons: one set up, failing to (and at which step, from a fixed list:
     `addon-failed-live-voice-pip`, `-download`, `-timeout`…; never the error itself),
@@ -601,7 +602,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
 - `log.warning` and `log.error`: a line the app wrote to its own log as a warning or an
   error, as the logger's name and, for Onion Board's own code, the file, line and function,
   plus the error's type, our own lines and the whole stack (as for a crash above) when it
-  carried one. The line about hotkeys that don't work adds why, as one word (`unreadable`
+  carried one, and for a system error its number (`errno`, `win_error`: 28 is a full disk). The line about hotkeys that don't work adds why, as one word (`unreadable`
   or `windows`), never which keys. The lines about a sound device that
   won't open add what it's for (`dev`: `send`, `headphones`, `stream`, `copy` or `mic`), why, as
   one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
@@ -614,7 +615,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   roughly how long (`took`). Never the device's name. The line about a file that wasn't
   imported adds why, as one word from a fixed list (`locked`, `no-access`, `cloud`, `damaged`,
   `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
-  name or folder. Every line also says the thread it was
+  name or folder. The line about a voice's recordings that couldn't be downloaded (Cat, Farm,
+  Drum kit…) adds why, as one of the words a failed download has (`offline`, `timeout`, `tls`…).
+  Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
   `painter`, `clipboard`..., or `other`; the list is `soundboard/core/diagnostics/qtsaid.py`)
@@ -660,7 +663,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   type or number) and at which step (`start`, `classic`, `list`, `new`). For *Describe a
   voice* (`voice-describe`), the service's name from the app's own list and the web status
   or error. For a file in the custom voices folder that can't be used (`custom-voice`),
-  the error's type, or `no-piper`. Never the message, a link, a path or a title.
+  the error's type, or `no-piper`. For a radio station that
+  wouldn't play (`radio-station`) or the station list not loading (`radio-list`): a web
+  status or one word for why (`no-answer`, `stopped`, `tls`, `dns`), what the station's
+  server answered when asked once more (`server` with `http-404`…), or that the station's
+  name led to this PC or the home network and to what sort of address (`name` with
+  `offline`, `nowhere`, `this-pc`, `lan`, `shared`…). Never which station or address, and
+  never the message, a link, a path or a title.
 - `unclean-exit/<version>/<why>` when the last run ended without the app closing
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as
@@ -787,7 +796,10 @@ In Direct mode the relay still carries FFmpeg's and Qt's connections (that's whe
 their switches are enforced). There, names are looked up on this PC anyway, so the
 relay looks a name up first and refuses one that leads to this PC or the home network:
 a radio station (or a stream redirect) whose name resolves to `127.0.0.1` or a router
-address isn't played. FFmpeg's environment has no `no_proxy` list, so a redirect to
+address isn't played. Two kinds of answer only look like that and are allowed: a VPN
+app's stand-in addresses (`198.18.0.0/15`, which only the app itself answers), and the
+addresses an IPv6-only connection makes for an IPv4 site (`64:ff9b::/96`), judged by the
+IPv4 address inside. FFmpeg's environment has no `no_proxy` list, so a redirect to
 `127.0.0.1` or `localhost` goes through the relay too instead of straight to this PC,
 and the relay refuses it in every mode: every station comes from Radio Browser, so
 nothing the radio plays lives on this PC. (For the other features, Direct mode keeps

@@ -296,6 +296,11 @@ def _errno(code: int) -> str:
     }.get(code, "")
 
 
+def known(e: OSError) -> str:
+    """Plain words for a system error whose number we have words for, or ""."""
+    return _winerr(getattr(e, "winerror", None) or 0) or _errno(e.errno or 0)
+
+
 def _match(table, text: str) -> str:
     for pat, words in table:
         if re.search(pat, text, re.I):
@@ -327,7 +332,7 @@ def _os_error(e: OSError) -> str:
                      "“{target}”). Copy the file to a normal folder (like Desktop) and try "
                      "again, or make that folder a real folder instead of a link.",
                      link=link[0], target=link[1])
-    words = _winerr(getattr(e, "winerror", None) or 0) or _errno(e.errno or 0)
+    words = known(e)
     if words:
         return words
     if isinstance(e, ConnectionError):
@@ -379,6 +384,8 @@ def _describe(e: BaseException | str | None, downloader: bool) -> Problem:
         return known
     mod = _module(e)
     cleaned = clean(raw)
+    if raw == "Windows blocked a part of Onion Board":   # (nativedsp.BLOCKED_SAYS)
+        return Problem(_("Windows blocked a part of Onion Board"), detail)
     if _ours(e) and not downloader:
         # our own messages are written for people; ours to report only if asked
         return Problem(cleaned or _("Something went wrong."), detail,

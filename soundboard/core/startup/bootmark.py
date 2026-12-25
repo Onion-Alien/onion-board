@@ -29,6 +29,10 @@ from pathlib import Path
 from soundboard.core import profile
 from soundboard.win import winpath
 
+# In a folder that refuses new files, Windows' "access denied" makes tempfile try this many
+# names: 2 billion, so the app never got any further. Set here as main.py loads this first.
+tempfile.TMP_MAX = min(tempfile.TMP_MAX, 1000)
+
 NAME = "starting.txt"
 
 # the installer's mark and the one-off commands: soundboard/core/upkeep/installmark.py (main.py

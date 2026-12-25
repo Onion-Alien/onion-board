@@ -195,21 +195,20 @@ def test_copying_a_big_library_stays_cheap(app_dir):
 def test_saving_retries_transient_temp_file_permission_error(app_dir, monkeypatch):
     from soundboard.sounds import saving
 
-    real_mkstemp = saving.tempfile.mkstemp
-    home = library.CONFIG_PATH.parent
+    real = saving._new_tmp
     tries = 0
 
-    def flaky_mkstemp(*args, **kw):
+    def flaky(path):
         nonlocal tries
         # (only this save's config.json: a thread left from another test may write too)
-        if kw["prefix"] != "config.json." or kw["dir"] != home:
-            return real_mkstemp(*args, **kw)
+        if path != library.CONFIG_PATH:
+            return real(path)
         tries += 1
         if tries < 3:
             raise PermissionError("locked by scanner")
-        return real_mkstemp(*args, **kw)
+        return real(path)
 
-    monkeypatch.setattr(saving.tempfile, "mkstemp", flaky_mkstemp)
+    monkeypatch.setattr(saving, "_new_tmp", flaky)
     monkeypatch.setattr(saving.time, "sleep", lambda _s: None)
     cfg = Config(theme="Light")
     assert cfg.save()

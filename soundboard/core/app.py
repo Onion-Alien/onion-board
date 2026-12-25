@@ -287,7 +287,7 @@ def start_ytdlp_check(cfg):
     from soundboard.online.youtube import ytdl
     netlog.cause(ytdl.UPDATE_FEATURE, "Automatic daily check for a newer downloader "
                                       "(yt-dlp), after start-up")
-    threading.Thread(target=ytdl.auto_update, args=(cfg.ytdlp_auto,), daemon=True,
+    threading.Thread(target=ytdl.auto_update, args=(lambda: cfg.ytdlp_auto,), daemon=True,
                      name="ytdlp-update").start()
     threading.Thread(target=helpers_follow_app, daemon=True, name="helpers-update").start()
 
@@ -1010,6 +1010,8 @@ def main():
     from soundboard.core.diagnostics.hangwatch import HangWatch
     # a frozen window gets its stack logged
     app.hangwatch = HangWatch(parent=app)   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
+    from soundboard.core.runtime import keepram
+    keepram.start()   # a PC short of memory: what the app uses isn't moved out to the disk
     from soundboard.core.runtime.uigc import UiCollector
     # garbage collection on this thread only
     app.collector = UiCollector(parent=app, quiet=w.engine.quiet)   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app

@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "RVC modelin. Bilgisayarında çalışır, yalnızca sesler için.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” hazır: bir seste kullan (Sesi düzenle → Efektler → Ses).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Dönüştürüldü, ancak bu bilgisayarda bir deneme cümlesi söyleyemedi. Tekrar dene ya da başka bir model seç.",
-  "The audio engine didn't start": "Ses motoru başlamadı",
   "Exact": "Tam",
   "Exact volume": "Tam ses düzeyi",
   "Louder": "Daha yüksek",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” {size} yer kaplıyor, yani sesleriniz artık {used} tutuyor: {limit} sınırınızdan fazla. Zaten panonuzda. Nasıl sığdıralım?",
   "Over your limit: each new sound you add asks what to do with it.": "Sınır aşıldı: eklediğiniz her yeni ses için ne yapılacağı sorulur.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Yeni bir ses kitaplığınızı bunun ötesine taşıdığında Onion Board onu tutar ve ne yapacağını sorar.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "O başlayana kadar seslerin çalamaz. Onion Board'u yeniden kurmak genelde bunu düzeltir.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kısa bir tarifle ses oluşturmak için Ses sekmesindeki \"Bir ses tarif et\" seçeneğini kullan, 20 yeni yapay zekâ sesini ve 21 yeni çevrimdışı ön ayarı dene, Sesi düzenle ekranında tüm sinyal akışını gör.",
   "Repeat": "Tekrarla",
   "Highest pitch": "En yüksek perde",
@@ -6421,5 +6419,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Dosya yalnızca bulutta (OneDrive veya benzeri) ve indirilemedi. OneDrive'ın çalıştığından ve çevrimiçi olduğundan emin olup tekrar dene.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows'un <b>Voice Clarity</b> özelliği bu mikrofonda seslerinizi durdurmuştu, bu yüzden kapatıldı. Sesleriniz geri geldi.",
   "Took {name} off the overlay": "Katmandan çıkarıldı: {name}",
-  "Click one with a tick to take its sounds off again.": "Seslerini kaldırmak için işaretli olana tıkla."
+  "Click one with a tick to take its sounds off again.": "Seslerini kaldırmak için işaretli olana tıkla.",
+  "If you close now, they're lost. Close anyway?": "Şimdi kapatırsanız kaybolurlar. Yine de kapatılsın mı?",
+  "Your last changes aren't saved": "Son değişiklikleriniz kaydedilmedi",
+  "One of Onion Board's files is missing or damaged": "Onion Board'un bir dosyası eksik veya hasarlı",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Onar, Onion Board'u yeniden indirip dosyayı yerine koyar. Seslerin ve ayarların kalır.",
+  "Windows blocked a part of Onion Board": "Windows, Onion Board'un bir parçasını engelledi",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Bu yüzden seslerin çalamaz. Yeniden kurmak bunu değiştirmez.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Seslerin, mikrofonun ve ses filtrelerin hâlâ çalışıyor ama bir sese efekt ekleyemezsin. Yeniden kurmak bunu değiştirmez.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ağınızdaki bir şey radyoyu engelliyor, örneğin bir web filtresi, reklam engelleyici veya VPN. Başka bir ağ deneyin ya da orada izin verin."
 }

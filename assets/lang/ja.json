@@ -5459,7 +5459,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "あなたの RVC モデル。お使いの PC で動き、サウンド専用です。",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓「{name}」の準備ができました：サウンドで使ってください（サウンドを編集 → エフェクト → ボイス）。",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "変換はできましたが、この PC でテスト文を話せませんでした。もう一度試すか、別のモデルを選んでください。",
-  "The audio engine didn't start": "オーディオエンジンが起動しませんでした",
   "Exact": "正確",
   "Exact volume": "正確な音量",
   "Louder": "大きく",
@@ -5557,7 +5556,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "「{name}」は {size} あり、サウンドの合計が {used} になって、上限の {limit} を超えました。すでにボードには入っています。どうしますか？",
   "Over your limit: each new sound you add asks what to do with it.": "上限を超えています。新しいサウンドを追加するたびに、どうするか確認します。",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "新しいサウンドでライブラリがこの容量を超えたときは、Onion Board がそれを残したまま、どうするか聞きます。",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "起動するまでサウンドは再生できません。Onion Board を再インストールすると、たいてい直ります。",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブの「ボイスを説明」から短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。",
   "Repeat": "リピート",
   "Highest pitch": "いちばん高いピッチ",
@@ -6303,5 +6301,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "ファイルはクラウド（OneDrive など）にしかなく、ダウンロードできませんでした。OneDrive が起動していてオンラインか確認してから、もう一度お試しください。",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows の <b>Voice Clarity</b> がこのマイクでサウンドを止めていたため、オフにしました。サウンドは元に戻りました。",
   "Took {name} off the overlay": "{name} をオーバーレイから外しました",
-  "Click one with a tick to take its sounds off again.": "チェックの付いたカテゴリをクリックすると、そのサウンドを外します。"
+  "Click one with a tick to take its sounds off again.": "チェックの付いたカテゴリをクリックすると、そのサウンドを外します。",
+  "If you close now, they're lost. Close anyway?": "今閉じると失われます。それでも閉じますか？",
+  "Your last changes aren't saved": "最後の変更が保存されていません",
+  "One of Onion Board's files is missing or damaged": "Onion Board のファイルが見つからないか、破損しています",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "「修復」を押すと Onion Board をもう一度ダウンロードして、ファイルを元に戻します。サウンドと設定はそのまま残ります。",
+  "Windows blocked a part of Onion Board": "Windows が Onion Board の一部をブロックしました",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "そのためサウンドを再生できません。再インストールしても変わりません。",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "サウンド、マイク、ボイスは引き続き使えますが、サウンドにエフェクトを追加できません。再インストールしても変わりません。",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "ネットワーク上の何か（Webフィルター、広告ブロッカー、VPNなど）がラジオをブロックしています。別のネットワークを試すか、そちらで許可してください。"
 }

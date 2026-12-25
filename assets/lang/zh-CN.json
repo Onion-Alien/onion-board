@@ -5459,7 +5459,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "你的 RVC 模型。在你的电脑上运行，仅用于音效。",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}”已就绪：在音效中使用它（编辑音效 → 效果 → 变声）。",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "已转换，但在这台电脑上无法说出测试语句。请重试，或换一个模型。",
-  "The audio engine didn't start": "音频引擎没有启动",
   "Exact": "精确",
   "Exact volume": "精确音量",
   "Louder": "调大",
@@ -5557,7 +5556,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}”占 {size}，你的音效现在共占 {used}：超过了 {limit} 的上限。它已经在你的面板上了。该怎么处理？",
   "Over your limit: each new sound you add asks what to do with it.": "已超出上限：你每添加一个新音效，都会先问你怎么处理。",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "当新音效让你的音效库超过这个大小时，Onion Board 会先保留它，再问你怎么处理。",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它启动之前，你的声音无法播放。重新安装 Onion Board 通常可以解决。",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "点击声音页的“描述一个声线”即可用简短描述生成声音，试试 20 个新 AI 声音和 21 个新离线预设，并在编辑声音中查看完整信号流。",
   "Repeat": "重复",
   "Highest pitch": "最高音调",
@@ -6303,5 +6301,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "该文件只在云端（OneDrive 或类似服务），无法下载。请确认 OneDrive 正在运行并已联网，然后重试。",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows 的 <b>Voice Clarity</b> 阻止了你在这个麦克风里的音效，所以已将它关闭。现在音效回来了。",
   "Took {name} off the overlay": "已从悬浮窗移除 {name}",
-  "Click one with a tick to take its sounds off again.": "点击打勾的分类，即可移除它的音效。"
+  "Click one with a tick to take its sounds off again.": "点击打勾的分类，即可移除它的音效。",
+  "If you close now, they're lost. Close anyway?": "现在关闭的话它们会丢失。仍要关闭吗？",
+  "Your last changes aren't saved": "你最近的更改还没保存",
+  "One of Onion Board's files is missing or damaged": "Onion Board 的一个文件丢失或已损坏",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "“修复”会重新下载 Onion Board 并把文件放回去。你的声音和设置都会保留。",
+  "Windows blocked a part of Onion Board": "Windows 阻止了 Onion Board 的一部分",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "因此你的声音无法播放。重新安装也没有用。",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "你的声音、麦克风和语音仍然可以使用，但无法给声音添加效果。重新安装也没有用。",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "你的网络中有东西在屏蔽电台，比如网页过滤器、广告拦截器或 VPN。换个网络试试，或在那里允许它。"
 }

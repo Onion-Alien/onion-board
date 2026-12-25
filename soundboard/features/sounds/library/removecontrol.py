@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -106,8 +107,7 @@ class RemoveControl(Controller):
                 mw._set_np_name(_("Pick a sound"))
                 mw.np_name.setToolTip(_("Select a sound pad to use these playback controls."))
         # written down first: a crash before the Undo bar goes still bins them next start
-        trash.hold([(m, i) for m, i, _d in self._removed])
-        mw._save_now()
+        mw._save_now(first=trash.hold([(m, i) for m, i, _d in self._removed]))
         mw._rebuild_pads()
         mw.playctl._update_chips(mw.engine.playing())
         mw.catctl._fill_categories()
@@ -129,8 +129,10 @@ class RemoveControl(Controller):
         if not self._removed:
             return
         done, self._removed = self._removed, []
-        self._put_back(done)
-        trash.release([m.id for m, *_rest in done])   # after the save: back on the board
+        ids = [m.id for m, *_rest in done]
+        # after the save: back on the board (off the UI thread, it's disk work)
+        self._put_back(done, lambda ok: ok and worker.run(lambda: trash.release(ids),
+                                                          name="undo-remove"))
         # Ctrl+Z, not its button: its card goes too (after the sounds are back, so its
         # on_close finds their pack still in use)
         toastmod.close(mw, UNDO_KEY)
@@ -144,9 +146,11 @@ class RemoveControl(Controller):
     def _short_name(self, m: SoundMeta) -> str:
         return self.mw.fontMetrics().elidedText(m.name, Qt.TextElideMode.ElideRight, 260)
 
-    def _put_back(self, entries: list[tuple[SoundMeta, int, np.ndarray | None]]):
+    def _put_back(self, entries: list[tuple[SoundMeta, int, np.ndarray | None]],
+                  then: Callable[[bool], object] | None = None):
         """Put removed sounds back on the board: (meta, the index it had, its audio or
-        None to load it). The last one goes in first, so each lands where it was."""
+        None to load it). The last one goes in first, so each lands where it was. `then(ok)`:
+        once that's saved."""
         mw = self.mw
         entries = list(entries)
         while entries:
@@ -164,7 +168,7 @@ class RemoveControl(Controller):
                 mw.audio[m.id] = data
                 worker.run(lambda m=m, data=data: mw.engine.prepare(m.id, data),
                            name="prepare")
-        mw._save_now()
+        mw._save_now(then)
         mw._rebuild_pads()
         mw.catctl._fill_categories()
         if any(m.id not in mw.audio for m in mw.cfg.sounds):

@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Το μοντέλο RVC σου. Τρέχει στον υπολογιστή σου, μόνο για ήχους.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Η «{name}» είναι έτοιμη: χρησιμοποίησέ τη σε έναν ήχο (Επεξεργασία ήχου → Εφέ → Φωνή).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Μετατράπηκε, αλλά δεν μπόρεσε να πει μια δοκιμαστική φράση σε αυτόν τον υπολογιστή. Δοκίμασε ξανά ή διάλεξε άλλο μοντέλο.",
-  "The audio engine didn't start": "Η μηχανή ήχου δεν ξεκίνησε",
   "Exact": "Ακριβώς",
   "Exact volume": "Ακριβής ένταση",
   "Louder": "Πιο δυνατά",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» πιάνει {size}, οπότε οι ήχοι σου πιάνουν τώρα {used}: περισσότερο από το όριό σου των {limit}. Είναι ήδη στον πίνακά σου. Πώς να χωρέσει;",
   "Over your limit: each new sound you add asks what to do with it.": "Πάνω από το όριο: κάθε νέος ήχος που προσθέτεις ρωτά τι να γίνει.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Όταν ένας νέος ήχος ξεπερνά αυτό το όριο της βιβλιοθήκης σου, το Onion Board τον κρατά και ρωτά τι να κάνει.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Πάτα «Περίγραψε μια φωνή» στη Φωνή για να φτιάξεις φωνή από μια σύντομη περιγραφή, δοκίμασε 20 νέες φωνές AI και 21 νέα offline presets και δες όλη τη ροή σήματος στην Επεξεργασία φωνής.",
   "Repeat": "Επανάληψη",
   "Highest pitch": "Υψηλότερος τόνος",
@@ -6421,5 +6419,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Το αρχείο υπάρχει μόνο στο cloud (OneDrive ή παρόμοιο) και δεν ήταν δυνατή η λήψη του. Έλεγξε ότι το OneDrive εκτελείται και είναι συνδεδεμένο και δοκίμασε ξανά.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Το <b>Voice Clarity</b> των Windows είχε σταματήσει τους ήχους σου σε αυτό το μικρόφωνο, γι' αυτό απενεργοποιήθηκε. Τώρα επέστρεψαν.",
   "Took {name} off the overlay": "Βγήκε από την επικάλυψη: {name}",
-  "Click one with a tick to take its sounds off again.": "Κάνε κλικ σε μία με τικ για να βγουν ξανά οι ήχοι της."
+  "Click one with a tick to take its sounds off again.": "Κάνε κλικ σε μία με τικ για να βγουν ξανά οι ήχοι της.",
+  "If you close now, they're lost. Close anyway?": "Αν κλείσεις τώρα, θα χαθούν. Κλείσιμο παρόλα αυτά;",
+  "Your last changes aren't saved": "Οι τελευταίες αλλαγές σου δεν αποθηκεύτηκαν",
+  "One of Onion Board's files is missing or damaged": "Ένα αρχείο του Onion Board λείπει ή έχει καταστραφεί",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Η Επισκευή κατεβάζει ξανά το Onion Board και επαναφέρει το αρχείο. Οι ήχοι και οι ρυθμίσεις σου μένουν.",
+  "Windows blocked a part of Onion Board": "Τα Windows μπλόκαραν ένα μέρος του Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Γι' αυτό οι ήχοι σου δεν μπορούν να παίξουν. Η επανεγκατάσταση δεν το αλλάζει.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Οι ήχοι, το μικρόφωνο και οι φωνές σου λειτουργούν ακόμα, αλλά δεν μπορείς να προσθέσεις εφέ σε ήχο. Η επανεγκατάσταση δεν το αλλάζει.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Κάτι στο δίκτυό σου μπλοκάρει το ραδιόφωνο, όπως ένα φίλτρο ιστού, ένα πρόγραμμα αποκλεισμού διαφημίσεων ή ένα VPN. Δοκίμασε άλλο δίκτυο ή επίτρεψέ το εκεί."
 }

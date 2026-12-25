@@ -5459,7 +5459,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "내 RVC 모델. 내 PC에서 실행되며 사운드 전용이에요.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” 준비 완료: 사운드에 써 보세요(사운드 편집 → 효과 → 음성).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "변환은 됐지만 이 PC에서 테스트 문장을 말하지 못했어요. 다시 시도하거나 다른 모델을 고르세요.",
-  "The audio engine didn't start": "오디오 엔진이 시작되지 않았어요",
   "Exact": "정확히",
   "Exact volume": "정확한 볼륨",
   "Louder": "크게",
@@ -5557,7 +5556,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}”은(는) {size}라서 사운드가 총 {used}가 되어 제한 {limit}을(를) 넘었습니다. 이미 보드에는 들어 있습니다. 어떻게 할까요?",
   "Over your limit: each new sound you add asks what to do with it.": "제한을 넘었습니다. 새 사운드를 추가할 때마다 어떻게 할지 물어봅니다.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "새 사운드 때문에 라이브러리가 이 크기를 넘으면 Onion Board가 사운드를 그대로 두고 어떻게 할지 물어봅니다.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "엔진이 시작될 때까지 사운드를 재생할 수 없어요. Onion Board를 다시 설치하면 대개 해결돼요.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "음성 탭의 '목소리 설명하기'로 짧은 설명만으로 음성을 만들고, 새 AI 음성 20종과 오프라인 프리셋 21종을 써 보세요. 음성 편집에서 전체 신호 흐름도 볼 수 있어요.",
   "Repeat": "반복",
   "Highest pitch": "가장 높은 피치",
@@ -6303,5 +6301,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "파일이 클라우드(OneDrive 등)에만 있어서 다운로드하지 못했어요. OneDrive가 실행 중이고 온라인인지 확인한 뒤 다시 시도하세요.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows의 <b>Voice Clarity</b>가 이 마이크에서 사운드를 막고 있어서 껐어요. 이제 사운드가 다시 들어가요.",
   "Took {name} off the overlay": "오버레이에서 뺐습니다: {name}",
-  "Click one with a tick to take its sounds off again.": "체크된 카테고리를 클릭하면 그 사운드를 다시 빼요."
+  "Click one with a tick to take its sounds off again.": "체크된 카테고리를 클릭하면 그 사운드를 다시 빼요.",
+  "If you close now, they're lost. Close anyway?": "지금 닫으면 사라집니다. 그래도 닫으시겠습니까?",
+  "Your last changes aren't saved": "마지막 변경 사항이 저장되지 않았습니다",
+  "One of Onion Board's files is missing or damaged": "Onion Board 파일 하나가 없거나 손상됐어요",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "복구를 누르면 Onion Board를 다시 다운로드해서 파일을 되돌려 놓아요. 사운드와 설정은 그대로 남아요.",
+  "Windows blocked a part of Onion Board": "Windows가 Onion Board의 일부를 차단했어요",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "그래서 사운드를 재생할 수 없어요. 다시 설치해도 달라지지 않아요.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "사운드, 마이크, 음성은 계속 작동하지만 사운드에 효과를 추가할 수 없어요. 다시 설치해도 달라지지 않아요.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "네트워크의 무언가(웹 필터, 광고 차단기, VPN 등)가 라디오를 차단하고 있습니다. 다른 네트워크를 사용하거나 거기서 허용해 주세요."
 }

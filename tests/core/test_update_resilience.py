@@ -2,6 +2,11 @@
 import hashlib
 import io
 import os
+import socket
+import ssl
+import subprocess
+import sys
+import urllib.error
 
 import pytest
 
@@ -130,6 +135,7 @@ def folder(path, text):
 
 
 def test_a_folder_swap_leaves_no_copy_and_a_failed_one_restores(tmp_path, monkeypatch):
+    monkeypatch.setattr(updates, "HELD_WAIT_S", ())
     dest = folder(tmp_path / "voice", "old")
     updates.swap_folder(folder(tmp_path / "new", "new"), dest)
     assert (dest / "f").read_text() == "new"
@@ -270,3 +276,63 @@ def test_opened_again_while_the_installer_starts_it_waits(tmp_path, monkeypatch,
     assert earlystart.wait_for_setup("1.0.0", tmp_path, sleep) is installs
     assert len(slept) == 3
     assert earlystart.wait_for_setup("2.0.0", tmp_path, sleep) is False and len(slept) == 3
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows locks a folder in use")
+def test_a_folder_swap_waits_for_a_program_that_is_closing(tmp_path):
+    """A program still running in the old folder (its working folder) refused the swap,
+    even when it was gone a second later."""
+    dest = folder(tmp_path / "voice", "old")
+    p = subprocess.Popen([sys.executable, "-c",
+                          "import time; print('in', flush=True); time.sleep(1.2)"],
+                         cwd=dest, stdout=subprocess.PIPE,
+                         creationflags=subprocess.CREATE_NO_WINDOW)
+    try:
+        assert p.stdout.readline().strip() == b"in"
+        with pytest.raises(OSError) as err:       # it really is refused now
+            os.replace(dest, tmp_path / "elsewhere")
+        assert updates.failure_reason(err.value) in ("process-locked", "access-denied")
+        updates.swap_folder(folder(tmp_path / "new", "new"), dest)
+    finally:
+        p.kill()
+        p.communicate()
+    assert (dest / "f").read_text() == "new"
+
+
+def test_only_a_folder_in_use_is_waited_for(tmp_path, monkeypatch):
+    waits = []
+    monkeypatch.setattr(updates.time, "sleep", waits.append)
+    with pytest.raises(FileNotFoundError):
+        updates.when_free(os.replace, tmp_path / "missing", tmp_path / "to")
+    assert waits == []
+
+    def held(src, to):
+        raise PermissionError(5, "Access is denied")
+    with pytest.raises(PermissionError):
+        updates.when_free(held, tmp_path / "a", tmp_path / "b")
+    assert waits == list(updates.HELD_WAIT_S)
+
+
+def windows_error(number, cls=OSError):
+    e = cls("trouble")
+    e.winerror = number
+    return e
+
+
+@pytest.mark.parametrize("why, reason", [
+    (socket.gaierror(11001, "getaddrinfo failed"), "dns"),
+    (ConnectionRefusedError("refused"), "refused"),
+    (ConnectionResetError("reset"), "reset"),
+    (ssl.SSLCertVerificationError("bad certificate"), "cert"),
+    (ssl.SSLError("handshake"), "tls"),
+    (windows_error(10013, PermissionError), "net-blocked"),
+    (windows_error(10051), "unreachable"),
+    (TimeoutError("timed out"), "http-timeout"),
+    (OSError("something else"), "io-error")])
+def test_a_connection_that_failed_says_how(why, reason):
+    """All of these but the time-out were "io-error" or "access-denied"."""
+    assert updates.failure_reason(urllib.error.URLError(why)) == reason
+    try:
+        raise RuntimeError("in the user's words") from why
+    except RuntimeError as e:
+        assert updates.failure_reason(e) == reason

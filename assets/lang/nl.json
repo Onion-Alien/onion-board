@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Je RVC-model. Gemaakt op je pc, alleen voor geluiden.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ‘{name}’ is klaar: gebruik hem bij een geluid (Geluid bewerken → Effecten → Stem).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Het is omgezet, maar het kon op deze pc geen testzin zeggen. Probeer het opnieuw of kies een ander model.",
-  "The audio engine didn't start": "De audio-engine is niet gestart",
   "Exact": "Exact",
   "Exact volume": "Exact volume",
   "Louder": "Harder",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” neemt {size} in, dus je geluiden nemen nu {used} in: meer dan je limiet van {limit}. Het staat al op je board. Hoe moet het passen?",
   "Over your limit: each new sound you add asks what to do with it.": "Over je limiet: elk nieuw geluid dat je toevoegt, vraagt wat ermee moet gebeuren.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Als een nieuw geluid je bibliotheek over deze limiet tilt, houdt Onion Board het en vraagt wat ermee moet gebeuren.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Je geluiden kunnen pas spelen als hij draait. Onion Board opnieuw installeren lost dit meestal op.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik op Beschrijf een stem in Stem om een stem te maken op basis van een korte beschrijving, probeer 20 nieuwe AI-stemmen en 21 nieuwe offline presets, en bekijk de volledige signaalweg in Stem bewerken.",
   "Repeat": "Herhalen",
   "Highest pitch": "Hoogste toonhoogte",
@@ -6421,5 +6419,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Het bestand staat alleen in de cloud (OneDrive of iets dergelijks) en kon niet worden gedownload. Controleer of OneDrive draait en online is en probeer het opnieuw.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> van Windows hield je geluiden in deze mic tegen, dus het is uitgezet. Ze zijn nu terug.",
   "Took {name} off the overlay": "{name} van de overlay gehaald",
-  "Click one with a tick to take its sounds off again.": "Klik op een met een vinkje om de geluiden er weer af te halen."
+  "Click one with a tick to take its sounds off again.": "Klik op een met een vinkje om de geluiden er weer af te halen.",
+  "If you close now, they're lost. Close anyway?": "Als je nu sluit, gaan ze verloren. Toch sluiten?",
+  "Your last changes aren't saved": "Je laatste wijzigingen zijn niet opgeslagen",
+  "One of Onion Board's files is missing or damaged": "Een bestand van Onion Board ontbreekt of is beschadigd",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Repareren downloadt Onion Board opnieuw en zet het bestand terug. Je geluiden en instellingen blijven.",
+  "Windows blocked a part of Onion Board": "Windows heeft een deel van Onion Board geblokkeerd",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Daardoor kunnen je geluiden niet spelen. Opnieuw installeren verandert dat niet.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Je geluiden, microfoon en stemmen werken nog, maar je kunt geen effecten aan een geluid toevoegen. Opnieuw installeren verandert dat niet.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Iets op je netwerk blokkeert de radio, zoals een webfilter, een adblocker of een VPN. Probeer een ander netwerk, of sta de radio daar toe."
 }

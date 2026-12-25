@@ -225,7 +225,7 @@ def test_waiting_for_a_locked_file_counts_the_tries_themselves(tmp_path, monkeyp
     with pytest.raises(PermissionError):
         saving.retry_locked(locked, 0.5)
     assert time.monotonic() - t0 < 1.0 and len(tries) >= 2
-    monkeypatch.setattr(saving.tempfile, "mkstemp", locked)
+    monkeypatch.setattr(saving, "_new_tmp", locked)
     t0 = time.monotonic()
     with pytest.raises(PermissionError):
         saving._durable_tmp(tmp_path / "x.json", "{}", 0.5)

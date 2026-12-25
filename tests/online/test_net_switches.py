@@ -83,7 +83,7 @@ def try_ytdlp_update(sites, mode, monkeypatch):
         ytdl.reset()
     with pytest.raises(net.FeatureOff, match="yt-dlp"):
         ytdl._get(url(sites, mode, "pypi", "/pins/yt-dlp.json"), 1000)
-    ytdl.auto_update(True)            # the daily check skips itself, silently
+    ytdl.auto_update(lambda: True)            # the daily check skips itself, silently
 
 
 def try_app_update(sites, mode, monkeypatch):

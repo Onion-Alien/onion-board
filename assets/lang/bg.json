@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Твоят RVC модел. Работи на твоя компютър, само за звуци.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}“ е готов: използвай го за звук (Редактирай звука → Ефекти → Глас).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Преобразуван е, но не успя да каже тестово изречение на този компютър. Опитай пак или избери друг модел.",
-  "The audio engine didn't start": "Аудио двигателят не стартира",
   "Exact": "Точно",
   "Exact volume": "Точна сила на звука",
   "Louder": "По-силно",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}“ заема {size}, така че звуците ти вече заемат {used}: повече от лимита ти от {limit}. Вече е на таблото ти. Как да се събере?",
   "Over your limit: each new sound you add asks what to do with it.": "Над лимита: всеки нов звук, който добавиш, пита какво да се прави с него.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Когато нов звук надвиши този размер на библиотеката ти, Onion Board го запазва и пита какво да прави.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Звуците ти не могат да се пускат, докато не стартира. Преинсталирането на Onion Board обикновено оправя това.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни „Опиши глас“ в Глас, за да създадеш глас от кратко описание, опитай 20 нови AI гласа и 21 нови офлайн шаблона и виж пълния поток на сигнала в Редактиране на глас.",
   "Repeat": "Повторение",
   "Highest pitch": "Най-висок тон",
@@ -6421,5 +6419,13 @@
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Файлът е само в облака (OneDrive или подобен) и не можа да бъде изтеглен. Провери дали OneDrive работи и е онлайн, после опитай пак.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> на Windows спираше звуците ти в този микрофон, затова беше изключено. Сега те отново са тук.",
   "Took {name} off the overlay": "Махнах {name} от овърлея",
-  "Click one with a tick to take its sounds off again.": "Щракни на отметната, за да махнеш звуците ѝ."
+  "Click one with a tick to take its sounds off again.": "Щракни на отметната, за да махнеш звуците ѝ.",
+  "If you close now, they're lost. Close anyway?": "Ако затвориш сега, ще се загубят. Да затворя ли все пак?",
+  "Your last changes aren't saved": "Последните ти промени не са запазени",
+  "One of Onion Board's files is missing or damaged": "Един от файловете на Onion Board липсва или е повреден",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "„Поправи“ изтегля Onion Board отново и връща файла. Звуците и настройките ти остават.",
+  "Windows blocked a part of Onion Board": "Windows блокира част от Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Заради това звуците ти не могат да се пускат. Преинсталирането не променя нищо.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Звуците, микрофонът и гласовете ти още работят, но не можеш да добавяш ефекти към звук. Преинсталирането не променя нищо.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Нещо в мрежата ти блокира радиото, например уеб филтър, блокер на реклами или VPN. Пробвай друга мрежа или го разреши там."
 }

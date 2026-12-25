@@ -17,11 +17,12 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 
 from soundboard.online.network import quality
 from soundboard.online.network import net, netlog
+from soundboard.core.reports import usage
 from soundboard.features.radio.radiostation import (
     API_BASES, ASSET_DIR, CACHE_S, COUNTRIES, FEATURE,
     GLOBE_FIRST, GLOBE_LIMIT, SEARCH_LIMIT, Station, TIMEOUT_MS, USER_AGENT, _refused,
-    _server_down, _stations, directory_down, directory_silent_over_tor, directory_unreachable,
-    loads_gently, radio_dir, search_text)
+    _server_down, _stations, directory_blocked, directory_down, directory_silent_over_tor,
+    directory_unreachable, loads_gently, radio_dir, search_text)
 from soundboard.online.youtube.ytsites import TOR_TRIES
 from soundboard.features.radio.mapdata import outline_labels, outline_rings
 
@@ -99,6 +100,20 @@ def _new_route(since: float) -> None:
             return
         tor.new_identity()
         _newnym_at = time.monotonic()
+
+
+def answer_word(reply: QNetworkReply, status, since: float) -> str:
+    """What a server (the directory's, a station's) answered, or why it didn't, as a fixed
+    word for the usage count: `http-404`, `tls`, `dns`…"""
+    relay = net.relay_failure(FEATURE, since)
+    if relay is not None and relay.host == reply.url().host():   # never got as far as it
+        return relay.kind
+    if isinstance(status, int) and status > 0:
+        return f"http-{status}"
+    Error = QNetworkReply.NetworkError
+    return {Error.SslHandshakeFailedError: "tls", Error.OperationCanceledError: "no-answer",
+            Error.TimeoutError: "no-answer", Error.RemoteHostClosedError: "closed"}.get(
+        reply.error(), "error")
 
 
 class RadioDirectory(QObject):
@@ -184,18 +199,24 @@ class RadioDirectory(QObject):
                 ours = reply.hasRawHeader(net.RELAY_HEADER)
                 tor_said = net.last_failure(started)   # Tor itself failed: it says why
                 down = _server_down(status) and not ours
+                why = answer_word(reply, status, started)
+                # (through a proxy or Tor, what's refused there isn't this network's doing)
+                blocked = directory_blocked(why) if direct or not net.active() else ""
                 retry(f"{reply.errorString()} (HTTP {status}{', relay' if ours else ''})",
-                      tor_said or (directory_down() if down else directory_unreachable()),
-                      dropped=not (tor_said or down or direct) and _on_tor())
+                      blocked or tor_said or (directory_down() if down
+                                              else directory_unreachable()),
+                      dropped=not (tor_said or down or direct) and _on_tor(), why=why)
                 return
             raw = reply.readAll().data()
             # a maintenance page or a captive portal, say, raises in parse
             self._off_thread(lambda: parse(raw), done, lambda: retry(
-                "the directory sent something that isn't station data", directory_down()))
+                "the directory sent something that isn't station data", directory_down(),
+                why="not-json"))
 
-        def retry(err, words, dropped=False):
+        def retry(err, words, dropped=False, why="error"):
             """`err` for the log (Qt's words, with the address); `words` for people.
-            `dropped`: the connection failed over Tor although Tor works."""
+            `dropped`: the connection failed over Tor although Tor works. `why`: the
+            usage count's word for it."""
             if attempt + 1 < len(self.bases):
                 log.info("radio directory %s failed (%s); trying another mirror", base, err)
                 self._get(path, done, fail, attempt + 1, parse, direct, tor_tries)
@@ -208,6 +229,7 @@ class RadioDirectory(QObject):
                     lambda: fail(directory_silent_over_tor()))
             else:
                 log.info("radio directory %s failed (%s), the last mirror", base, err)
+                usage.failed("radio-list", why)
                 fail(directory_silent_over_tor() if dropped else words)
         reply.finished.connect(finished)
         return reply
@@ -249,7 +271,7 @@ class RadioDirectory(QObject):
 
         def done(stations):
             if not stations:
-                fail("the directory sent no stations")
+                fail(directory_down())
                 return
             got["full"] = True
             self.globe_stale = ""
@@ -258,7 +280,7 @@ class RadioDirectory(QObject):
             self.globe_ready.emit(stations)
 
         def fail(msg):
-            log.warning("radio directory unavailable: %s", msg)
+            log.info("radio directory unavailable: %s", msg)
             if quiet or got["first"]:   # the old list (or the first few) is up already
                 self.globe_stale = msg or "no answer"
             elif cached is not None:   # an old list beats none

@@ -123,9 +123,15 @@ def get(base: Path | None = None, progress: Callable[[int, int], None] | None = 
     add-on's info, or None when anything went wrong (logged, never raised). Call off
     the UI thread."""
     try:
-        offer = offer or latest(cancelled)
         if offer is None:
-            raise updates.UpdateError("no Onion Pocket release the app can check")
+            try:
+                offer = latest(cancelled)
+                if offer is None:
+                    raise updates.UpdateError("no Onion Pocket release the app can check",
+                                              "missing-digest")
+            except Exception as e:   # (fetch and install count their own)
+                updates.report_failure(MODULE_ID, "", "lookup", updates.failure_reason(e))
+                raise
         with addonmarks.running(addonmarks.POCKET):
             return install(fetch(offer, progress, cancelled), base)
     except Exception as e:  # noqa: BLE001 - optional: any failure just means no card

@@ -23,6 +23,7 @@ from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtNetwork import QNetworkReply, QNetworkRequest
 from shiboken6 import isValid as qt_valid
 
+from soundboard.core.reports import usage
 from soundboard.online.network import net
 from soundboard.features.radio.radiostation import FEATURE, Station, radio_dir
 
@@ -147,6 +148,7 @@ class DeadCheck(QObject):
         super().__init__(parent)
         self._queue: list[Station] = []
         self._busy: dict[QNetworkReply, Station] = {}
+        self._since = 0.0      # time.monotonic() of the newest check()
         self._closed = False
         # Replies belong to the shared manager. A tab can be deleted before shutdown.
         self.destroyed.connect(partial(_cancel, self._busy))
@@ -166,6 +168,7 @@ class DeadCheck(QObject):
         if self._closed or not net.allowed(FEATURE) or failed.uuid in self._asked:
             return
         self._then[failed.uuid] = [s for s in others or () if s.uuid != failed.uuid]
+        self._since = time.monotonic()
         self._ask([failed])
 
     def _ask(self, stations: list[Station]):
@@ -205,6 +208,10 @@ class DeadCheck(QObject):
         if 300 <= status < 400 and not reply.isFinished() and not gave_up:
             return   # a redirect being followed: the next server answers
         del self._busy[reply]
+        if s.uuid in self._then:   # the one that wouldn't play, not its neighbours
+            from soundboard.features.radio.radiodir import answer_word
+            usage.failed("radio-station", "server",
+                         "no-answer" if gave_up else answer_word(reply, status, self._since))
         others = self._then.pop(s.uuid, [])
         if refused(status):
             log.info("radio: %s answered %d", s.url, status)
