@@ -199,15 +199,18 @@ def _memory(window: str) -> list[str]:
     return out
 
 
-def _app_memory(window: str) -> dict:
-    """The app's own memory in a freeze report (hangwatch._app_memory), in MB: then
-    (`app_mb`), how much of it was in RAM (`app_ram_mb`) and once started
-    (`app_start_mb`); its open `handles` and `threads`. Only what the report has."""
+def app_use(window: str) -> dict:
+    """The app's own memory in a report (hangwatch.app_use), in MB: then (`app_mb`), how
+    much of it was in RAM (`app_ram_mb`) and, for a freeze, once started (`app_start_mb`);
+    its open `handles` and `threads` (`py_threads` of them Python's), and the memory
+    Windows had left for any app (`left_mb`). Only what the report has."""
     out = {}
     for pattern, keys in (
             (r"^App memory: (\d+) MB(?:, (\d+) MB of it in RAM)?", ("app_mb", "app_ram_mb")),
             (r"^App memory once started: (\d+) MB", ("app_start_mb",)),
-            (r"^App handles: (\d+), threads: (\d+)", ("handles", "threads"))):
+            (r"^App handles: (\d+), threads: (\d+)(?:, (\d+) of them Python's)?",
+             ("handles", "threads", "py_threads")),
+            (r"^Memory left on the PC: (\d+) MB", ("left_mb",))):
         m = re.search(pattern, window, re.M)
         if m:
             out.update({k: int(v) for k, v in zip(keys, m.groups()) if v is not None})
@@ -235,7 +238,7 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
             "lasted": _lasted(head).removeprefix("lasted-"), "lasted_s": _lasted_s(head),
             "busy": who, "busy_at": at, "trace": text_trace(window), "thread": "MainThread",
             "memory": next((int(m[4:]) for m in mem if m.startswith("mem-")), None),
-            "paging": "paging" in mem, **_app_memory(window)}
+            "paging": "paging" in mem, **app_use(window)}
 
 
 def _error_type(stack: str) -> str:
@@ -287,7 +290,7 @@ def _report_event(path: Path, at: float | None = None) -> dict | None:
     if "froze for" in head.split("\n", 1)[0]:
         return event("freeze", at=at, version=ver, **_freeze_attrs(head, stack, "".join(others)))
     kind = "crash" if re.search(r"^Fatal:", head, re.M) else "error"
-    attrs = _error_attrs(stack, report_thread(head))
+    attrs = {**_error_attrs(stack, report_thread(head)), **app_use(text.split("\n\n", 1)[0])}
     if not attrs["type"] and not attrs.get("file"):
         attrs["type"] = UNREAD_TYPE   # never a blank error/<version>: say it wasn't read
     return event(kind, at=at, version=ver, **attrs)

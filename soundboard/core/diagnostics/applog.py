@@ -316,7 +316,7 @@ def report(exc_info=None, where: str = "", fatal: bool = False) -> Report | None
         rep.path = _save(rep)
         if rep.path is None:   # no file for the usage count to read: this line counts instead
             log.error("that crash report couldn't be saved", exc_info=exc_info,
-                      extra={"unsaved": True})
+                      extra={"unsaved": True, "use": rep.text.split("\n\n", 1)[0]})
         else:
             # that saved report is the trace of a start that died while loading: the
             # next start won't also count a startup-failed for the same crash
@@ -433,11 +433,22 @@ def build_report(exc_info, where: str = "", fatal: bool = False) -> Report:
         lines.append(f"Where:    {where}")
     if fatal:
         lines.append("Fatal:    yes (the app could not continue)")
+    lines += _app_use().splitlines()
     lines += ["", "Error", "-----", "".join(traceback.format_exception(t, v, tb)).rstrip()]
     tail = _scrub_owner_names(_log_tail(_state["log_path"], LOG_TAIL_LINES))
     if tail:
         lines += ["", f"Last {LOG_TAIL_LINES} log lines", "-------------------", tail]
     return Report(title=title, text=scrub("\n".join(lines)), fatal=fatal)
+
+
+def _app_use() -> str:
+    """The app's memory, handles and threads now (hangwatch.app_use): an error from a PC out
+    of memory ("can't start new thread") says nothing of whose. "" when it can't be read."""
+    try:
+        from soundboard.core.diagnostics import hangwatch
+        return hangwatch.app_use()
+    except Exception:  # noqa: BLE001 - the report matters more
+        return ""
 
 
 # -- privacy -----------------------------------------------------------------------

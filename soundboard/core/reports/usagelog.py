@@ -29,7 +29,7 @@ from soundboard.core.diagnostics import qtsaid
 from soundboard.core.reports.usageevents import (LOG_ERROR, LOG_WARNING, RUN_END, RUN_START, event,
                                                  place)
 from soundboard.core.reports.usagenames import DL_FAILS
-from soundboard.core.reports.usagereports import _OUR_FILE, _tb_frames
+from soundboard.core.reports.usagereports import _OUR_FILE, _tb_frames, app_use
 from soundboard.core.reports.usagetrace import exc_trace, thread_tag
 from soundboard.core.reports.usagetags import open_bucket
 
@@ -137,6 +137,9 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
                 attrs[key] = num & 0xFFFFFFFF
     attrs.update(place(_tb_frames(exc[2])))
     attrs.update({k: v for k, v in exc_trace(exc[1]).items() if k != "thread"})
+    use = getattr(record, "use", None)   # applog: the report it couldn't save had these
+    if isinstance(use, str):
+        attrs.update(app_use(use))
     return attrs, (exc[0].__name__, *(_last_line(exc[2]) if exc[2] is not None else ("", 0)))
 
 

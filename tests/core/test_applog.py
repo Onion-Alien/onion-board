@@ -402,3 +402,26 @@ def test_a_missing_file_is_still_a_bug_worth_a_report(fresh):
     _log_path, shown = fresh
     assert applog.report(_raise(FileNotFoundError(2, "No such file"))) is not None
     assert len(applog.recent()) == 1
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own counters")
+def test_an_error_says_how_many_threads_the_app_had_and_the_memory_left(fresh, monkeypatch):
+    """"can't start new thread" after 5 and 16 hours: a pile of our own threads, or a PC out
+    of memory? The report had neither number; one that can't be saved says them too."""
+    from soundboard.core.reports import usagelog, usagereports
+    rep = applog.report(_raise(RuntimeError("can't start new thread")))
+    want = {"app_mb", "handles", "threads", "py_threads", "left_mb"}
+    a = usagereports._report_event(rep.path)["attrs"]
+    assert a["type"] == "RuntimeError" and want <= set(a)
+    assert a["threads"] >= a["py_threads"] >= 1
+
+    counter = usagelog._Counter()
+    applog.log.addHandler(counter)
+    try:
+        monkeypatch.setattr(applog, "_save", lambda _rep: None)
+        applog._state["saved"].clear()
+        assert applog.report(_raise(RuntimeError("can't start new thread"))) is not None
+    finally:
+        applog.log.removeHandler(counter)
+    (one,) = [p for p in counter.waiting.values() if p["attrs"].get("type") == "RuntimeError"]
+    assert want <= set(one["attrs"])
