@@ -254,8 +254,13 @@ def started(cfg) -> None:
     """At start: count this launch for the next daily count's `launches/`, and when
     another version ran here last, keep `updated/<from>-to-<to>` for the next send
     (however it was updated: *Update now*, the installer, a download). Nothing piles
-    up while the count is off; the version is noted either way."""
+    up while the count is off; the version is noted either way. What that version left
+    waiting is marked as its own first (usageevents.after_update)."""
     old, cfg.stats_version = cfg.stats_version, __version__
+    if old != __version__ and isinstance(cfg.stats_events, list):
+        cfg.stats_events = usageevents.after_update(
+            [e for e in cfg.stats_events if isinstance(e, dict)],
+            old if re.fullmatch(VERSION_RE, old or "") else "")
     if not enabled() or not net.allowed(FEATURE):
         return
     cfg.stats_launches = max(0, int(cfg.stats_launches or 0)) + 1

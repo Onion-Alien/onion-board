@@ -226,6 +226,47 @@ def test_a_kept_event_says_its_run_unless_it_goes_with_that_run():
         usageevents.RUN
 
 
+def test_an_event_sent_by_a_later_version_says_the_version_it_came_from(monkeypatch):
+    """The bug: what a run left waiting was sent after an update with the new version on it,
+    naming files the new version doesn't have."""
+    monkeypatch.setattr(usageevents, "__version__", "2.15.1")
+    old = usageevents.kept(event("error", type="KeyError"))
+    monkeypatch.setattr(usageevents, "__version__", "2.16.0")
+    now = usageevents.kept(event("error", type="KeyError"))
+    monkeypatch.setattr(usageevents, "RUN", "r-000000000000")
+    now["from_run"] = usageevents.RUN
+    both = usageevents.merged([old, now])
+    assert len(both) == 2                     # never one error of two versions
+    sent = usageevents.message(both, "u-0", usageevents.RUN)
+    assert sent["version"] == "2.16.0"
+    assert [e["attrs"].get("version") for e in sent["events"]] == ["2.15.1", None]
+    assert not any("from_version" in e for e in sent["events"])   # (config.json's own word)
+    # a report says the version that saved it: that stays
+    report = usageevents.kept(event("freeze", version="2.14.0"))
+    assert usageevents.message([report], "u-0", "r-1")["events"][0]["attrs"]["version"] == "2.14.0"
+
+
+def test_what_an_older_version_left_waiting_is_marked_after_the_update(counting, monkeypatch):
+    """Versions before this kept events without their version: the first start of a new one
+    knows which ran last (cfg.stats_version) and writes it on them, once."""
+    from soundboard.sounds.config import Config
+    monkeypatch.setattr(usage.net, "allowed", lambda _f: True)
+    last = "r-0123456789ab"
+    left = {"name": "log.error", "seq": 1, "from_run": last, "attrs": {"line": 9}}
+    for noted, said in (("2.9.0", "2.9.0"), ("not a version!", "unknown"), ("", "unknown")):
+        cfg = Config(stats_version=noted, stats_events=[dict(left), {"name": "x"}])
+        usage.started(cfg)
+        cfg.stats_version = "2.9.1"       # another start later: what's written stays
+        usage.started(cfg)
+        sent = usageevents.message(cfg.stats_events, "u-0", usageevents.RUN)["events"]
+        assert sent[0]["attrs"] == {"line": 9, "version": said}
+        assert "attrs" not in sent[1]     # from no run it names: nothing made up
+    cfg = Config(stats_version=usage.__version__, stats_events=[dict(left)])
+    usage.started(cfg)                    # no update: this version's own, as they were
+    sent = usageevents.message(cfg.stats_events, "u-0", usageevents.RUN)["events"]
+    assert sent[0]["attrs"] == {"line": 9}
+
+
 def test_timings_are_summed_and_sent_once(counting):
     for s in (1.0, 3.0, 2.0):
         usage.timed("download", s, site="youtube", ok="yes")

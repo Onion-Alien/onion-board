@@ -225,7 +225,9 @@ this start of the app says its place in it (`seq`: 1, 2, 3...) and how many seco
 the app started it happened (`since_start_s`), so one run's events can be read in order
 and how long things took can be seen. An event that waits in `config.json` for a later
 start says which start it came from (`from_run`, the random ID below), and so does a
-crash or freeze report the last start saved but never got to count. None of these go
+crash or freeze report the last start saved but never got to count. When the app was
+updated in between, it also says the version it came from (`version` in its fields, or
+`unknown`), as the send itself carries the new one. None of these go
 with an opt-out or Send feedback's picks. Errors and warnings (and `run.ready`, `run.end`)
 also say what the app was doing, as `ctx`: the tab on screen (`screen`), whether Lite mode
 was on, where sounds go (`route`), how full the PC's memory was in tens of percent (`mem`)

@@ -16,7 +16,9 @@ event made during this run says how far into the run it was (`since_start_s`, se
 since the app's process started) and its place in the run (`seq`, 1 for the first), so
 one run's events read in order; a problem also says what the app was doing (`ctx`: the
 tab on screen, Lite mode, where sounds go, how full the PC's memory was, the add-ons
-loaded). An event kept for a later run says which run it came from (`from_run`).
+loaded). An event kept for a later run says which run it came from (`from_run`), and after
+an update which version that was (its `version` attribute): the message's own `version` is
+the one sending it.
 An attribute is a word we made, a number, a yes or a list of words: never a message, a
 path outside this app's own code, or anything typed (except what usagetags.other_tag
 tidied). Whole stacks: usagetrace.py. Pure functions: nothing here sends anything."""
@@ -37,6 +39,7 @@ TIME_STEP_S = 600
 MAX_STACK = 16   # frames of our own code per error, the deepest ones
 MAX_COUNT = 1_000_000
 RUN = "r-" + uuid.uuid4().hex[:12]   # this start of the app; never saved
+UNKNOWN = "unknown"   # the version of an event nobody noted one for
 
 # what a count can say; the server takes any name of this shape
 DAILY = "daily"
@@ -193,11 +196,13 @@ def place(frames: list[str]) -> dict:
 
 
 def merged(events: list[dict]) -> list[dict]:
-    """The same event twice as one with a count: a bug in a loop is one line, "3 times".
-    The first one's time, place in the run and context stay."""
+    """The same event twice as one with a count: a bug in a loop is one line, "3 times"
+    (one of two versions is two lines). The first one's time, place in the run and context
+    stay."""
     out: dict[str, dict] = {}
     for e in events:
-        key = json.dumps([e.get("name"), e.get("attrs")], sort_keys=True)
+        key = json.dumps([e.get("name"), e.get("attrs"), e.get("from_version") or __version__],
+                         sort_keys=True)
         have = out.get(key)
         if have is None:
             out[key] = dict(e)
@@ -208,20 +213,32 @@ def merged(events: list[dict]) -> list[dict]:
 
 def kept(e: dict) -> dict:
     """Event `e` about to wait in config.json, maybe for a later run: it says which run it
-    came from, so its `seq` still reads in order with that run's."""
+    came from, so its `seq` still reads in order with that run's, and which version that
+    was (`from_version`), as an update may come before the send."""
     if "seq" in e and "from_run" not in e:
-        return {**e, "from_run": RUN}
+        return {**e, "from_run": RUN, "from_version": __version__}
     return e
+
+
+def after_update(events: list[dict], old: str) -> list[dict]:
+    """The waiting events, at the first start after version `old` ("" when that isn't
+    known): the ones versions before `from_version` left get it, never this version's."""
+    return [{**e, "from_version": old or UNKNOWN}
+            if e.get("from_run") and "from_version" not in e else e for e in events]
 
 
 def _for(e: dict, run: str) -> dict:
     """`e` as the message for `run` sends it: none of RUN_FIELDS with no run (they'd tie an
-    opt-out to a time in a run), and no `from_run` when it's this one."""
+    opt-out to a time in a run), and no `from_run` when it's this one. One another version
+    left says so in its `version` attribute (a saved report has its own there already)."""
+    out = {k: v for k, v in e.items() if k != "from_version"}
     if not run:
-        return {k: v for k, v in e.items() if k not in RUN_FIELDS}
+        return {k: v for k, v in out.items() if k not in RUN_FIELDS}
     if e.get("from_run") == run:
-        return {k: v for k, v in e.items() if k != "from_run"}
-    return e
+        del out["from_run"]
+    elif (was := e.get("from_version")) and was != __version__:
+        out["attrs"] = {"version": was, **(e.get("attrs") or {})}
+    return out
 
 
 def message(events: list[dict], install: str = "", run: str = "") -> dict:
