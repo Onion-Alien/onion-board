@@ -8,7 +8,12 @@ from PySide6.QtWidgets import QMenu
 from soundboard.i18n import _
 from soundboard.ui.kit.controls.hotkeypick import pretty_key
 from soundboard.ui.kit.visuals import icons
-from soundboard.features.sounds.overlays.overlayeditor import open_editor
+
+
+def _edit(mw):
+    # imported when it's opened: the editor is nearly 1 MB of code most starts never need
+    from soundboard.features.sounds.overlays.overlayeditor import open_editor
+    open_editor(mw)
 
 
 def fill(menu: QMenu, mw):
@@ -17,7 +22,7 @@ def fill(menu: QMenu, mw):
     menu.clear()
     key = pretty_key(mw.cfg.overlay_hotkey) or _("not set")
     icons.set_icon(menu.addAction(f"{_('Open overlay')}\t{key}", ov.open_by_click), "gamepad")
-    icons.set_icon(menu.addAction(_("Edit overlay"), lambda: open_editor(mw)), "edit")
+    icons.set_icon(menu.addAction(_("Edit overlay"), lambda: _edit(mw)), "edit")
     icons.set_icon(menu.addAction(_("Overlay builder"),
                                   lambda: mw.setctl.show_settings("overlay")), "apps")
     menu.addSeparator()

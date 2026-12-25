@@ -637,6 +637,9 @@ def finish(t: dict[str, str]) -> dict[str, str]:
 
 for _t in THEMES.values():
     finish(_t)
+# the 4,000 shades tried above aren't asked for again: 1 MB held for as long as the app runs
+_rgb.cache_clear()
+_luminance.cache_clear()
 
 DEFAULT = "Dark"
 # How the Settings window groups the theme cards. Every theme is in exactly one group.

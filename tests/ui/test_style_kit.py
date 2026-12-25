@@ -104,7 +104,7 @@ def test_cards_side_by_side_start_a_big_texture_in_different_places(qapp):
     fireworks = dict(theme.THEMES["Fireworks"])
     css = textures.texture_style("QFrame#card, QFrame#setcard", fireworks)
     assert css.count("background-image") == len(textures.SHIFTS)
-    assert 'QFrame#setcard[texshift="3"]' in css
+    assert 'QFrame#setcard[texshift="2"]' in css
     scanlines = dict(theme.THEMES["Amber Terminal"])   # a 3 px tile can't line up
     assert textures.texture_style("QFrame#card", scanlines).count("background-image") == 1
     a, b = QFrame(), QFrame()
@@ -171,7 +171,7 @@ def test_paint_glow_cache_keeps_to_its_size_after_a_resize(qapp):
     img = QImage(8, 8, QImage.Format.Format_ARGB32_Premultiplied)
     p = QPainter(img)
     try:
-        for w in range(1700, 1300, -40):   # ~6.5 MB a size
+        for w in range(2500, 1300, -40):   # ~0.5 MB a size
             textures.paint_glow(p, QRectF(0, 0, 8, 8), QPointF(0, 0), w, 1000, tk)
     finally:
         p.end()
@@ -196,6 +196,42 @@ def test_paint_glow_keeps_one_theme_per_window_size(qapp, monkeypatch):
     textures._glow_pixmap(60, 40, 1.0, False, dark)
     textures._glow_pixmap(60, 40, 1.0, True, light)
     assert sum(k[:2] == (60, 40) for k in textures._glow_cache) == 2
+
+
+def test_a_windows_glow_is_small_in_ram_and_looks_the_same(qapp, monkeypatch):
+    """A window's glow picture was kept whole (8 MB in a 1080p window): kept small and
+    stretched, it's the same to the eye, and pieces painted one by one meet unseen."""
+    from collections import OrderedDict
+
+    from PySide6.QtCore import QPointF, QRectF
+    from PySide6.QtGui import QColor, QImage, QPainter
+
+    from soundboard.style import textures
+
+    monkeypatch.setattr(textures, "_glow_cache", OrderedDict())
+    w, h = 1001, 703   # (no multiple of the shrink)
+    tk = dict(palettes.THEMES["Christmas"])
+
+    def render(rects):
+        img = QImage(w, h, QImage.Format.Format_RGB32)
+        img.fill(QColor(tk["bg"]))
+        p = QPainter(img)
+        for rect in rects:
+            textures.paint_glow(p, rect, QPointF(0, 0), w, h, tk)
+        p.end()
+        return bytes(img.constBits())
+
+    def furthest(a, b):
+        return max(abs(x - y) for x, y in zip(a, b, strict=True))
+
+    whole = render([QRectF(0, 0, w, h)])
+    pieces = render([QRectF(x, y, min(97, w - x), min(61, h - y))
+                     for x in range(0, w, 97) for y in range(0, h, 61)])
+    assert furthest(whole, pieces) <= 2
+    kept = sum(textures._pixmap_bytes(pm) for pm in textures._glow_cache.values())
+    assert kept <= w * h * 4 / 15
+    monkeypatch.setattr(textures, "_GLOW_MAX_SIDE", 0)   # force direct paint
+    assert furthest(whole, render([QRectF(0, 0, w, h)])) <= 4
 
 
 def test_window_resize_releases_old_background_and_keeps_preview(qapp, monkeypatch):
