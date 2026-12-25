@@ -96,6 +96,7 @@ BUSY = 0.3   # a thread using this share of a core or more was working, not wait
 IN_DIALOG_MARK = "inside a window's own event loop"   # hangwatch.IN_DIALOG_NOTE
 ALL_HELD_MARK = "every thread was held up"   # hangwatch.ALL_HELD_NOTE
 GC_SWEEP_MARK = "a full garbage sweep over the whole app"   # hangwatch.GC_SWEEP_NOTE
+_GC_SWEEP_S = re.compile(rf"{GC_SWEEP_MARK} ran meanwhile: (\d{{1,5}}\.\d) s")
 NO_CPU_MARK = "the app used no CPU meanwhile"   # hangwatch.NO_CPU_NOTE
 
 
@@ -117,6 +118,12 @@ _SCREENS = re.compile(r"^Screens changed meanwhile: (\d{1,4})$", re.M)
 def _screen_changes(window: str) -> int | None:
     m = _SCREENS.search(window)
     return int(m.group(1)) if m else None
+
+
+def _gc_sweep_s(window: str) -> float | None:
+    """How long that sweep took; 0.1 also for less (an event leaves a 0 out)."""
+    m = _GC_SWEEP_S.search(window)
+    return max(0.1, float(m.group(1))) if m else None
 
 
 def _native(window: str) -> list[str] | None:
@@ -228,7 +235,8 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
     return {**place(_frames(window)), "stuck_in": _blocked_in(window),
             "in_dialog": IN_DIALOG_MARK in window,
             "all_held": ALL_HELD_MARK in window,   # the whole app, not the window alone
-            "gc_sweep": GC_SWEEP_MARK in window,   # uigc's deep sweep held it
+            "gc_sweep": GC_SWEEP_MARK in window,   # uigc's deep sweep ran meanwhile...
+            "gc_sweep_s": _gc_sweep_s(window),     # ...for this long: it held it, or not
             "no_cpu": NO_CPU_MARK in window,       # nobody was busy: Windows wasn't running it
             "paused": PAUSED_MARK in window,       # nothing of the app ran, Python or not
             "modern_standby": STANDBY_MARK in window,

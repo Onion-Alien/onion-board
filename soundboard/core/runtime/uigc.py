@@ -42,6 +42,7 @@ tray or behind a game, most of it can still be on disk, and the
 sweep, long overdue by then, ran on the first tick (2.7.1's freeze reports: `gc-sweep`,
 `paging`, no `mem-80`). So back in front after AWAY_S or more, the clock starts again:
 the next deep sweep is a full DEEP_S later, once the app is used and back in RAM.
+The same for one that started in the tray or behind another window: away from the start.
 Even in front, with memory to spare by then, much of the app could still be on disk
 (12 s freezes in the sweep, `paging`): so `warm` also asks how much of the app's own
 memory is in RAM, and waits while it's under RESIDENT.
@@ -247,6 +248,8 @@ class UiCollector(QObject):
         self._away_at: float | None = None   # when the app left the front, while away
         app = QGuiApplication.instance()
         if isinstance(app, QGuiApplication):
+            if QGuiApplication.applicationState() != Qt.ApplicationState.ApplicationActive:
+                self._away_at = self._deep_at   # (no change of state will say so)
             app.applicationStateChanged.connect(self.state_changed)
         hand_threads_to_ui()
         overridepin.pin()

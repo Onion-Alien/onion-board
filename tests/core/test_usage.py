@@ -613,6 +613,11 @@ def test_a_freeze_says_its_caller_what_it_waited_in_how_long_and_who_was_busy(tm
     _freeze(f, "12 s", 0, "", inner="\n(every thread was held up, this watch too)\n"
             "\n(a full garbage sweep over the whole app ran meanwhile: 11.8 s)\n")
     assert name(usage._report_event(f)).endswith("/all-held/gc-sweep/lasted-10-30s/idle")
+    assert usage._report_event(f)["attrs"]["gc_sweep_s"] == 11.8   # ...and how long it took
+    # a short one came first and something else held the window: said too, never left out
+    _freeze(f, "19 s", 0, "", inner="\n(a full garbage sweep over the whole app ran "
+            "meanwhile: 0.0 s)\n")
+    assert usage._report_event(f)["attrs"]["gc_sweep_s"] == 0.1
     # ...with nobody on the CPU (hangwatch.NO_CPU_NOTE)
     _freeze(f, "12 s", 0, "", inner="\n(every thread was held up, this watch too)\n"
             "\n(the app used no CPU meanwhile)\n")
