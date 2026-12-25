@@ -1,0 +1,1 @@
+- Your headphones and mic come back within about 2 seconds of a mic set-up or repair (it could take many seconds). When another app has your headphones to itself, the app now says so (it used to show them as playing, in silence) and gets them back within 5 seconds of that app letting go.

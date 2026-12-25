@@ -202,12 +202,13 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # cable / copy devices already logged as failing to open: retried every RETRY_S,
         # but warned about once until they open again (a log line every 5 s, on the UI
         # thread, for hours while a cable is missing)
-        self._open_warned: set[str] = set()
+        self._open_warned: dict[str, dict[str, int]] = {}   # tag -> why -> level said at
         self.rates = {"main": SR, "mon": SR, "mic": SR, "obs": SR}
         # the mic device's own rate: rates["mic"] is the mic effect's while its clean
         # mic feeds the board, and goes back to this when that stops
         self._mic_dev_rate = SR
         self.errors: dict[str, str] = {}
+        self.whys: dict[str, str] = {}   # output -> why it didn't open (openwhy)
         # the watchdog's reopens run here (check_streams), and so do the window's
         # re-scans: one at a time, never on the UI thread
         self.devices = DeviceWorker()

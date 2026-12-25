@@ -21,7 +21,7 @@ import logging
 import sys
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from ctypes import c_char_p, c_double, c_float, c_int, c_int64, c_uint32, c_void_p
 from pathlib import Path
 from typing import Any
@@ -29,10 +29,11 @@ from typing import Any
 import numpy as np
 
 from engine.dsp import nativedsp
+from engine.playback import openwhy
 
 log = logging.getLogger(__name__)
 
-ABI = 24
+ABI = 25
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -45,6 +46,7 @@ LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 LANE_COPY, MAX_COPIES = 3, 8
 NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
+KEY_OF = {lane: key for key, lane in LANES.items()}   # (any other lane: a copy)
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
 RING_SENT = RING_AUX + 32   # what's sent, for headphones that hear it (Hear what they hear)
 WHERE_ENDED, WHERE_QUEUED = -1.0, -2.0   # (where())
@@ -234,6 +236,7 @@ def _declare(lib):
         ("ob_mp_voice", [vp], i),
         ("ob_eng_sound_voice", [i, vp], i),
         ("ob_eng_open_way", [i], i),
+        ("ob_eng_open_err", [i], i),
         ("ob_eng_open_ways", [vp, i], i),
         ("ob_eng_open_fail", [u], None),
         ("ob_mp_voice_blocks", [], i64),
@@ -358,7 +361,12 @@ class NativeEngine:
         self._page_lock = threading.Lock()
         self._paged: dict[int, list] = {}
         self._retired: list[tuple[np.ndarray, list[int]]] = []
-        self._open_logged: dict[tuple[int, str], tuple[int, int]] = {}
+        self._open_logged: dict[tuple[int, str], tuple] = {}
+        # each lane's last failed open: (openwhy's word, miniaudio's number)
+        self.open_why: list[tuple[str, int]] = [(openwhy.OTHER, 0)] * NLANES
+        # how bad a failed open is right now (Engine: only info while Windows' audio
+        # restarts for the mic effect, as no device opens then)
+        self.fault_level: Callable[[], int] = lambda: logging.WARNING
 
     # ------------------------------------------------------------------ devices
     def open(self, lane: int, name: str | None, null: bool = False) -> bool:
@@ -373,18 +381,27 @@ class NativeEngine:
             with self.lock:
                 self._done((lane,), (name or "") if r == 0 else None)
         way = self.open_way(lane) if r == 0 else -1
+        err = int(self.hold.ob_eng_open_err(lane))
+        why = openwhy.native(r, err)
+        self.open_why[lane] = (why, err)
         # the watchdog tries a failing device again and again: each outcome is a warning
         # the first time in a row, then quiet till the device opens as asked
         key = (lane, name or "")
-        quiet = self._open_logged.get(key) == (r, way)
-        self._open_logged[key] = (r, way)
-        lvl = logging.DEBUG if quiet else logging.WARNING
+        # (r -2, unplugged: nothing is wrong, it's opened once it's back)
+        lvl = logging.INFO if r == -2 else self.fault_level()
+        was = self._open_logged.get(key)
+        if was is not None and was[:2] == (r, way) and was[2] >= lvl:
+            lvl = logging.DEBUG
+        else:
+            self._open_logged[key] = (r, way, lvl)
+        extra = openwhy.extra(KEY_OF.get(lane, "copy"), why, err)
         if r == -4:
             log.log(lvl, "native engine lane %d: more than one device is called %r; not "
-                    "guessing which", lane, name)
+                    "guessing which", lane, name, extra=extra)
             return False
         if r:
-            log.log(lvl, "native engine lane %d: can't open %r any way (%d)", lane, name, r)
+            log.log(lvl, "native engine lane %d: can't open %r any way (%d): %s %d", lane, name,
+                    r, why, err, extra=extra)
             return False
         ways = self.open_ways()
         if name and lane != LANE_HEAR and way == len(ways) - 1:
@@ -393,11 +410,11 @@ class NativeEngine:
             # engine refuses that itself: this is for a DLL that doesn't)
             self.close(lane)
             log.log(lvl, "native engine lane %d: %r won't open; not playing it on the default "
-                    "device instead", lane, name)
+                    "device instead", lane, name, extra=extra)
             return False
         if way > 0:   # (the engine tried again itself: say how it got there)
-            log.log(lvl, "native engine lane %d: %r didn't open as asked; it plays with %s",
-                    lane, name or "default", ways[way])
+            log.log(lvl, "native engine lane %d: %r didn't open as asked (%s %d); it plays with "
+                    "%s", lane, name or "default", why, err, ways[way], extra=extra)
         else:
             del self._open_logged[key]
         log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
