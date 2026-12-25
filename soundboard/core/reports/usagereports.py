@@ -181,6 +181,21 @@ def _memory(window: str) -> list[str]:
     return out
 
 
+def _app_memory(window: str) -> dict:
+    """The app's own memory in a freeze report (hangwatch._app_memory), in MB: then
+    (`app_mb`), how much of it was in RAM (`app_ram_mb`) and once started
+    (`app_start_mb`); its open `handles` and `threads`. Only what the report has."""
+    out = {}
+    for pattern, keys in (
+            (r"^App memory: (\d+) MB(?:, (\d+) MB of it in RAM)?", ("app_mb", "app_ram_mb")),
+            (r"^App memory once started: (\d+) MB", ("app_start_mb",)),
+            (r"^App handles: (\d+), threads: (\d+)", ("handles", "threads"))):
+        m = re.search(pattern, window, re.M)
+        if m:
+            out.update({k: int(v) for k, v in zip(keys, m.groups()) if v is not None})
+    return out
+
+
 def _freeze_attrs(head: str, window: str, others: str) -> dict:
     """What a freeze report says: where it was stuck (place), the library call it was
     stuck in, how long, who was busy and how full the PC's memory was. Each only when
@@ -200,7 +215,7 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
             "lasted": _lasted(head).removeprefix("lasted-"), "lasted_s": _lasted_s(head),
             "busy": who, "busy_at": at, "trace": text_trace(window), "thread": "MainThread",
             "memory": next((int(m[4:]) for m in mem if m.startswith("mem-")), None),
-            "paging": "paging" in mem}
+            "paging": "paging" in mem, **_app_memory(window)}
 
 
 def _error_type(stack: str) -> str:

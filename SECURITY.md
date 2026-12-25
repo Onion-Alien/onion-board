@@ -563,7 +563,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (with its line of Onion Board's code), other parts only waited for Python's lock
   meanwhile, or nothing was (`busy-window`, `busy-thread@…`, `busy-waiting`, `idle`),
   with its length in whole seconds when the report says it
-  (`lasted_s`). Also, as yes or nothing: whether every part of the app stood still
+  (`lasted_s`), and in plain numbers how much memory Onion Board itself was using
+  (`app_mb`, `app_ram_mb` of it in RAM, `app_start_mb` once it had started) and its open
+  `handles` and `threads`. Also, as yes or nothing: whether every part of the app stood still
   (`all_held`), used no CPU (`no_cpu`) and wasn't run by Windows at all meanwhile
   (`paused`), whether the PC sleeps in Modern Standby (`modern_standby`) and had just woken
   (`just_woke`); and the names of up to 6 of Windows' or Onion Board's own files the window

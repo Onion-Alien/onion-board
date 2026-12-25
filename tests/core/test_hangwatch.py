@@ -320,6 +320,71 @@ def test_a_freeze_report_says_how_full_the_pcs_memory_was(qapp, tmp_path, monkey
         hw.stop()
 
 
+def test_a_freeze_report_says_how_much_memory_the_app_itself_used(qapp, tmp_path, monkeypatch):
+    """"The PC was short of memory" says nothing of whose: a report now has the app's own
+    memory then and once it had started (did it grow?), how much of it was in RAM, not
+    out on disk, and its open handles and threads."""
+    from soundboard.core.diagnostics import applog, hangwatch
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    monkeypatch.setattr(hangwatch, "SETTLED_S", 0.0)
+    sizes = [hangwatch.OwnMemory(161 * 2**20, 150 * 2**20, 600)]
+    monkeypatch.setattr(hangwatch, "own_memory", lambda: sizes[-1])
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    try:
+        beat_for(qapp, HANG_S * 2)      # its size once started is noted
+        sizes.append(hangwatch.OwnMemory(412 * 2**20, 95 * 2**20, 1234))
+        frozen_in_a_long_wait(hw, HANG_S * 2)
+        text = hw.saved.read_text(encoding="utf-8")
+        assert re.search(r"^App memory: 412 MB, 95 MB of it in RAM$", text, re.M)
+        assert re.search(r"^App memory once started: 161 MB$", text, re.M)
+        assert re.search(r"^App handles: 1234, threads: [1-9]\d*$", text, re.M)
+    finally:
+        hw.stop()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own counters")
+def test_own_memory_reads_this_process():
+    from soundboard.core.diagnostics import hangwatch
+    now = hangwatch.own_memory()
+    assert now is not None and now.private > 10 * 2**20 and now.handles > 10
+    assert now.in_ram is None or 0 < now.in_ram <= now.private * 1.1
+    held = bytearray(64 * 2**20)
+    after = hangwatch.own_memory()
+    assert after is not None and after.private - now.private > 60 * 2**20
+    del held
+
+
+def test_a_freeze_report_lets_go_of_the_stuck_code_on_the_ui_thread(qapp, tmp_path, monkeypatch):
+    """The watch kept every thread's stack frames, with all their variables, until the next
+    freeze: a closed window's pictures and lists stayed in memory, and then went on the
+    watch's own thread, where freeing a Qt object corrupts the heap."""
+    from soundboard.core.diagnostics import applog
+    from soundboard.core.runtime import uigc
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    gone = []
+
+    class Held:
+        def __del__(self):
+            gone.append(threading.get_ident())
+
+    def stuck_code(hw):
+        held = Held()
+        frozen_in_a_long_wait(hw, HANG_S * 2)
+        assert held is not None
+
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    try:
+        stuck_code(hw)
+        assert hw.reports == 1
+        beat_for(qapp, HANG_S * 2)
+        uigc.let_go()
+        assert gone == [threading.get_ident()]
+    finally:
+        hw.stop()
+
+
 def test_a_freeze_report_names_a_deep_garbage_sweep(monkeypatch):
     """A deep sweep that ended while the window was stuck held it (the stack names only
     app.exec() by the time the watch looks): the report says so, with how long it took;
