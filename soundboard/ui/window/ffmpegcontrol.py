@@ -226,6 +226,8 @@ class FfmpegControl(Controller):
             else:
                 mw.toast(_("FFmpeg works now."), "ok")
         self.news()
+        if h is not None and h.state == ffmpegget.OK and not mw._shut_down:
+            mw.impctl.ffmpeg_came()
 
     def may_retry(self, err) -> bool:
         return (self.retries < len(RETRY_WAITS_S) and ffmpegget.worth_retrying(err)

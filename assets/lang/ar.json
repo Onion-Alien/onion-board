@@ -6888,5 +6888,7 @@
   "On for your other devices: {host}:{port}.": "مفعّل لأجهزتك الأخرى: {host}:{port}.",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "التحكم عن بُعد <b>مفعّل</b>، لأجهزتك الأخرى أيضًا: السكربتات والأزرار على هذا الحاسوب وعلى شبكة Tailscale الخاصة بك يمكنها تشغيل الأصوات بمفتاحه.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "يوفّر عليك لصقه بنفسك. المفتاح كلمة مرور: اترك هذا متوقفًا إن كنت تفضّل ألا يراه الذكاء الاصطناعي أبدًا",
-  "Your other devices can too, over Tailscale ({address}).": "أجهزتك الأخرى يمكنها ذلك أيضًا عبر Tailscale ({address})."
+  "Your other devices can too, over Tailscale ({address}).": "أجهزتك الأخرى يمكنها ذلك أيضًا عبر Tailscale ({address}).",
+  "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "يحتاج إلى FFmpeg الذي لا يزال قيد التنزيل. سيُضاف تلقائيًا فور انتهاء التنزيل.",
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "الملف موجود في السحابة فقط (OneDrive أو ما شابه) وتعذّر تنزيله. تأكد من أن OneDrive يعمل ومتصل بالإنترنت، ثم حاول مرة أخرى."
 }

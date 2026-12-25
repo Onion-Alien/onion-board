@@ -14,7 +14,7 @@ from soundboard.sounds import paths
 from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
-from soundboard.sounds.library import AUDIO_EXTS
+from soundboard.sounds.library import IMPORT_EXTS
 from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
@@ -598,7 +598,7 @@ def expand_dropped(files: list[str]) -> list[str]:
             expanded.append(f)
         elif os.path.isdir(pth):
             expanded += [str(x) for x in sorted(pth.rglob("*"))
-                         if x.suffix.lower() in AUDIO_EXTS | {".zip"} and paths.readable_file(x)]
+                         if x.suffix.lower() in IMPORT_EXTS | {".zip"} and paths.readable_file(x)]
         else:
             expanded.append(f)
     return expanded

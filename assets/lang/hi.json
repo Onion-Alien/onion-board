@@ -6416,5 +6416,7 @@
   "On for your other devices: {host}:{port}.": "आपके दूसरे डिवाइस के लिए चालू: {host}:{port}।",
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "रिमोट कंट्रोल <b>चालू</b> है, आपके दूसरे डिवाइस के लिए भी: इस PC पर और आपके अपने Tailscale नेटवर्क पर स्क्रिप्ट और बटन इसकी की से साउंड चला सकते हैं।",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "इससे आपको ख़ुद पेस्ट नहीं करना पड़ता। की एक पासवर्ड है: अगर आप नहीं चाहते कि AI इसे कभी देखे तो इसे बंद रहने दें",
-  "Your other devices can too, over Tailscale ({address}).": "आपके दूसरे डिवाइस भी कर सकते हैं, Tailscale से ({address})।"
+  "Your other devices can too, over Tailscale ({address}).": "आपके दूसरे डिवाइस भी कर सकते हैं, Tailscale से ({address})।",
+  "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "इसे FFmpeg चाहिए, जो अभी डाउनलोड हो रहा है। वह पूरा होते ही यह अपने आप जुड़ जाएगी।",
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "फ़ाइल सिर्फ़ क्लाउड में है (OneDrive या ऐसा ही कुछ) और डाउनलोड नहीं हो सकी। देखें कि OneDrive चल रहा है और ऑनलाइन है, फिर दोबारा कोशिश करें।"
 }

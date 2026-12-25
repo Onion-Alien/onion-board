@@ -48,6 +48,11 @@ BASIC_TABS_OFF = ("radio", "apps", "triggers", "pocket")
 
 AUDIO_EXTS = {".wav", ".mp3", ".ogg", ".flac", ".opus", ".m4a", ".aac", ".wma",
               ".aiff", ".aif", ".webm", ".mp4", ".mkv", ".mov"}
+# what a folder or a zip is looked through for: also kinds the library doesn't keep as they
+# are (they come in converted, as from FFmpeg)
+IMPORT_EXTS = AUDIO_EXTS | {".oga", ".weba", ".mka", ".m4b", ".m4r", ".m4v", ".3gp", ".amr",
+                            ".avi", ".wmv", ".flv", ".mpg", ".mpeg", ".mp2", ".ac3", ".au",
+                            ".caf", ".aifc"}
 
 PAD_COLORS = ["#7c5cff", "#ff5c8a", "#1fb6ff", "#13ce66", "#ffb020", "#ff7849",
               "#00c2b2", "#e056fd", "#5c7cfa", "#94a3b8"]
