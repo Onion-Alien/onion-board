@@ -6305,5 +6305,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Nút Sửa sẽ tải lại Onion Board và đặt tệp về chỗ cũ. Âm thanh và cài đặt của bạn vẫn còn.",
   "Windows blocked a part of Onion Board": "Windows đã chặn một phần của Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Vì vậy âm thanh của bạn không thể phát. Cài lại cũng không thay đổi được điều này.",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Âm thanh, micro và giọng của bạn vẫn hoạt động, nhưng bạn không thể thêm hiệu ứng vào âm thanh. Cài lại cũng không thay đổi được điều này."
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Âm thanh, micro và giọng của bạn vẫn hoạt động, nhưng bạn không thể thêm hiệu ứng vào âm thanh. Cài lại cũng không thay đổi được điều này.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Có gì đó trong mạng của bạn đang chặn radio, như bộ lọc web, trình chặn quảng cáo hoặc VPN. Hãy thử mạng khác, hoặc cho phép radio ở đó."
 }

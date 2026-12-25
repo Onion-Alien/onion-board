@@ -6423,5 +6423,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Reparar baixa o Onion Board de novo e coloca o arquivo de volta. Seus sons e configurações continuam.",
   "Windows blocked a part of Onion Board": "O Windows bloqueou uma parte do Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Por isso seus sons não podem tocar. Reinstalar não muda isso.",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Seus sons, o microfone e as vozes ainda funcionam, mas você não pode adicionar efeitos a um som. Reinstalar não muda isso."
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Seus sons, o microfone e as vozes ainda funcionam, mas você não pode adicionar efeitos a um som. Reinstalar não muda isso.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Algo na sua rede está bloqueando o rádio, como um filtro da web, um bloqueador de anúncios ou uma VPN. Tente outra rede ou libere o rádio nela."
 }

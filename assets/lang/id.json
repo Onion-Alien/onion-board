@@ -6305,5 +6305,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Perbaiki mengunduh Onion Board lagi dan mengembalikan file itu. Suara dan pengaturanmu tetap ada.",
   "Windows blocked a part of Onion Board": "Windows memblokir sebagian Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Karena itu suaramu tidak bisa diputar. Menginstal ulang tidak mengubahnya.",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Suara, mikrofon, dan vokalmu tetap berfungsi, tetapi kamu tidak bisa menambahkan efek ke suara. Menginstal ulang tidak mengubahnya."
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Suara, mikrofon, dan vokalmu tetap berfungsi, tetapi kamu tidak bisa menambahkan efek ke suara. Menginstal ulang tidak mengubahnya.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ada sesuatu di jaringan Anda yang memblokir radio, seperti filter web, pemblokir iklan, atau VPN. Coba jaringan lain, atau izinkan di sana."
 }

@@ -6423,5 +6423,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "„Поправи“ изтегля Onion Board отново и връща файла. Звуците и настройките ти остават.",
   "Windows blocked a part of Onion Board": "Windows блокира част от Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Заради това звуците ти не могат да се пускат. Преинсталирането не променя нищо.",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Звуците, микрофонът и гласовете ти още работят, но не можеш да добавяш ефекти към звук. Преинсталирането не променя нищо."
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Звуците, микрофонът и гласовете ти още работят, но не можеш да добавяш ефекти към звук. Преинсталирането не променя нищо.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Нещо в мрежата ти блокира радиото, например уеб филтър, блокер на реклами или VPN. Пробвай друга мрежа или го разреши там."
 }

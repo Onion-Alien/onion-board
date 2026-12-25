@@ -6541,5 +6541,6 @@
   "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Repară descarcă din nou Onion Board și pune fișierul la loc. Sunetele și setările tale rămân.",
   "Windows blocked a part of Onion Board": "Windows a blocat o parte din Onion Board",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Din cauza asta, sunetele tale nu se pot auzi. Reinstalarea nu schimbă nimic.",
-  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Sunetele, microfonul și vocile tale funcționează în continuare, dar nu poți adăuga efecte la un sunet. Reinstalarea nu schimbă nimic."
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Sunetele, microfonul și vocile tale funcționează în continuare, dar nu poți adăuga efecte la un sunet. Reinstalarea nu schimbă nimic.",
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ceva din rețeaua ta blochează radioul, cum ar fi un filtru web, un blocator de reclame sau un VPN. Încearcă altă rețea sau permite-l acolo."
 }
