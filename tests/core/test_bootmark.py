@@ -186,12 +186,24 @@ def test_two_setups_never_replace_the_files_at_once():
     prepare = body("function PrepareToInstall")
     assert prepare.index("if not TakeInstallLock") < prepare.index("StopDiscordHelper")
     assert "DLLGetLastError = 183" in body("function TakeInstallLock")
+    # and the refused one never opens the app in the middle of the other's copying
+    lock = body("function TakeInstallLock")
+    said = [lock.index(s) for s in ("OtherSetup := False", "NewMutex(", "OtherSetup := True")]
+    assert said == sorted(said)
+    assert "Relaunch and not FilesIn and not OtherSetup and" in body("procedure DeinitializeSetup")
     # let go of with the mark, and never the mark of the setup that came after
     end = body("procedure EndInstallingMark")
     assert "InstallingMark := ''" in end and "CloseHandle(InstallLock)" in end
     # what one cut off half-way left would fail every later update
     check = body("procedure CheckInternalNotInUse")
     assert check.index("_internal.chk") < check.index("InternalFree(Tries)")
+    # with no _internal beside it, it's the only copy: put back, before "nothing there, done"
+    left = check[check.index("if DirExists(ExpandConstant('{app}\\_internal.chk'))"):]
+    both, only = left[:left.index("InternalFree(Tries)")].split("else if RenameFile(", 1)
+    assert "if DirExists(ExpandConstant('{app}\\_internal')) then" in both and "DelTree(" in both
+    assert "DelTree(" not in only
+    assert (check.index("RenameFile(")
+            < check.index("if not DirExists(ExpandConstant('{app}\\_internal'))"))
 
 
 def test_the_uninstaller_removes_the_app_folder_the_mark_made():
