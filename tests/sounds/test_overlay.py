@@ -1131,7 +1131,7 @@ def test_a_category_comes_off_again(make, monkeypatch):
     its = {f"s{i}" for i in range(20)}
     assert not its & set(p["slots"]) and "s30" in p["slots"]    # the others stay
     assert (p["cols"], p["rows"]) == (before["cols"], before["rows"])
-    assert said[-1][0] == "Took 20 sounds out of Memes" and not row().isChecked()
+    assert said[-1][0] == "Took Memes off the overlay" and not row().isChecked()
     assert seen == ["overlay-preset-category", "overlay-preset-category-off"]
     said[-1][1]["action"][1]()
     assert ov.preset() == before and row().isChecked()
