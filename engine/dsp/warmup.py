@@ -39,14 +39,21 @@ def _rester() -> Callable[[], None]:
     return rest
 
 
+def _noise(frames: int, channels: int) -> np.ndarray:
+    """Something hiss-like for the effects to chew on. Not numpy.random: its nine DLLs were
+    loaded for this alone, right after every start, and Windows lets no new thread run
+    while a DLL loads: on a busy disk that was 11 s of nothing new getting going."""
+    ramp = np.arange(frames * channels, dtype=np.float64)
+    return (np.sin(ramp * ramp) * 0.1).astype(np.float32).reshape(frames, channels)
+
+
 def _warm(rest: Callable[[], None] = lambda: None) -> None:
     import soxr
 
     from engine.dsp import nativefx
     from engine.playback.engineparts import CH, SR
 
-    block = np.ascontiguousarray(
-        (np.random.default_rng(0).standard_normal((1024, CH)) * 0.1).astype(np.float32))
+    block = _noise(1024, CH)
 
     # the same NumPy warnings a real toggle would raise (a filter design's divide), but
     # on this thread only, so warming up doesn't print them at every start
@@ -92,8 +99,7 @@ def _warm_voices(rest: Callable[[], None] = lambda: None) -> None:
         cls = voicefx.REGISTRY.get(etype)
         return cls is not None and cls.prepare.__func__ is base
 
-    mic = np.ascontiguousarray(
-        (np.random.default_rng(1).standard_normal((480, 2)) * 0.1).astype(np.float32))
+    mic = _noise(480, 2)
     chain = voicefx.VoiceChain()
     done: set[str] = set()
     for spec in presets.PRESETS.values():

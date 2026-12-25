@@ -81,6 +81,8 @@ SETTLE_S = 30 * 60       # how long any other release is out before it's offered
 LIMIT = 1 << 20          # the API's answer is a few KB
 MAX_SIZE = 400 << 20     # the installer is ~180 MB
 CHUNK = 1 << 20
+PROGRESS_S = 0.1         # between two progress() calls: each one is work for the window
+STUCK_S = 10             # a download with nothing new for this long is stuck
 RETRY_DELAYS = (1, 2, 4)
 RETRYABLE_HTTP = {408, 429, 500, 502, 503, 504}
 # failure_reason()'s words for what may be gone a moment later: worth another try
@@ -269,7 +271,7 @@ def _get(url: str, feature: str = FEATURE,
             if attempt or e.code not in (502, 503, 504):
                 raise
             if cancelled is not None and cancelled():
-                raise UpdateError(_("cancelled")) from e
+                raise UpdateError(_("cancelled"), "cancelled") from e
     raise AssertionError("release lookup exhausted without a result")
 
 
@@ -631,11 +633,13 @@ def _fetch_part(url: str, feature: str, part: Path, sha256: str, size: int, limi
             raise net.TooBig(total)
         if total and shutil.disk_usage(part.parent).free < total - offset:
             raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
-        done = offset
+        done, shown = offset, float("-inf")
         with part.open("ab" if offset else "wb") as f:
             while True:
                 check()
-                data = r.read(CHUNK)
+                # what has arrived, not a whole CHUNK: on a slow line that was half a
+                # minute with no progress and a Cancel nobody listened to
+                data = r.read1(CHUNK)
                 check()
                 if not data:
                     break
@@ -643,7 +647,9 @@ def _fetch_part(url: str, feature: str, part: Path, sha256: str, size: int, limi
                 if done > limit:
                     raise net.TooBig()
                 f.write(data)
-                if progress is not None:
+                now = time.monotonic()
+                if progress is not None and (now - shown >= PROGRESS_S or done == total):
+                    shown = now
                     progress(done, total)
     if done < total:
         raise http.client.IncompleteRead(b"", total - done)
@@ -677,8 +683,9 @@ def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str
                 progress: Callable[[int, int], object] | None = None,
                 cancelled: Callable[[], bool] | None = None, feature: str = "addons") -> Path:
     """An add-on offer's zip on this PC: its local zip (local_env), or downloaded into
-    UPDATES_DIR and checked against its SHA-256. Raises UpdateError. Call off the UI
-    thread."""
+    UPDATES_DIR and checked against its SHA-256. Raises UpdateError; one that stopped is
+    counted with its reason, also when it was cancelled (`cancelled-stuck`: nothing had
+    arrived for STUCK_S, so the connection was why). Call off the UI thread."""
     if offer.local is not None:
         if not offer.local.is_file():
             log.warning("add-on %s: the local zip from %s isn't there", asset, local_env)
@@ -687,13 +694,24 @@ def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str
         return offer.local
     dest = UPDATES_DIR / f"{asset.removesuffix('.zip')}-{offer.version}.zip"
     log.info("add-on %s %s: downloading (%s bytes)", asset, offer.version, offer.size or "?")
+    heard = time.monotonic()
+
+    def arrived(done: int, total: int) -> None:
+        nonlocal heard
+        heard = time.monotonic()
+        if progress is not None:
+            progress(done, total)
     try:
         return fetch(offer.url, offer.sha256, dest, (downloads,), max_size, "add-on",
-                     offer.size, progress, cancelled, feature, resilient=True)
+                     offer.size, arrived, cancelled, feature, resilient=True)
     except UpdateError as e:
-        if e.reason not in {"cancelled", "disabled"}:
-            report_failure(OWN_ADDONS.get(asset, "add-on"), offer.version, "download", e.reason)
-        log.warning("add-on %s %s: download failed: %s", asset, offer.version, e)
+        stuck = e.reason == "cancelled" and time.monotonic() - heard >= STUCK_S
+        reason = "cancelled-stuck" if stuck else e.reason
+        report_failure(OWN_ADDONS.get(asset, "add-on"), offer.version, "download", reason)
+        if e.reason in {"cancelled", "disabled"}:   # the user's choice: nothing went wrong
+            log.info("add-on %s %s: download stopped (%s)", asset, offer.version, reason)
+        else:
+            log.warning("add-on %s %s: download failed: %s", asset, offer.version, e)
         raise
 
 

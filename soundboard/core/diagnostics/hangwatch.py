@@ -47,7 +47,9 @@ IN_DIALOG_NOTE = ("(it was inside a window's own event loop; the stall was in Qt
 ALL_HELD_NOTE = "(every thread was held up, this watch too)"
 # A deep garbage sweep (uigc) ended while the window was stuck: by the time the watch
 # could look, the window was often back in the event loop, so its stack named only
-# app.exec(). This says what held it.
+# app.exec(). This says it ran, and for how long: a sweep keeps Python's lock, so one that
+# held the window for HANG_S held this watch too (ALL_HELD_NOTE). A short one only came
+# first (often on coming back to the app), and something else held the window.
 GC_SWEEP_NOTE = "(a full garbage sweep over the whole app ran meanwhile: {took:.1f} s)"
 # All held up and no thread used the CPU in that time either: no Python thread was busy
 # holding the rest up. Windows wasn't running the app, or was reading it back from disk.

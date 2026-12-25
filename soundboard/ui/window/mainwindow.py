@@ -1154,6 +1154,13 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         from soundboard.core import app
         app.end_process(0)
 
+    def _finish_clips(self):
+        """A recording still being saved gets in before the app ends (its tab may be off
+        by now). Nothing to load for it if none was."""
+        saving = sys.modules.get("soundboard.features.apps.clipsaving")
+        if saving is not None:
+            saving.finish()
+
     def shutdown(self):
         """Everything a real quit must do, once: from closeEvent, or from aboutToQuit
         when Windows ends the session while the window is hidden in the tray. Each
@@ -1194,7 +1201,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                  self.linkbar.shutdown, ytworker.drop_all,
                  self.livesetups.shutdown,
                  self.voice.shutdown, self._shut_engine, shellicon.detach,
-                 self.thumbbar.close,
+                 self.thumbbar.close, self._finish_clips,
                  self.alertctl.discord_quit,   # (it had all of the above to get there)
                  netlog.flush,   # what's still open, once the rest closed
                  self._mark_stopped)   # last: this run ended cleanly (usage.py)

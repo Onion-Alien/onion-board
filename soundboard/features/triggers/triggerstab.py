@@ -109,6 +109,7 @@ class TriggersTab(QWidget):
         self._busy = False
         self._closed = False
         self._cancel = False
+        self._turn = threading.Lock()      # the running get's: who takes it ends it (get)
         self._compact: dict[str, bool] = {}          # fit steps applied (see fit_steps)
         self._progress.connect(self._on_progress)
         self._step.connect(self._on_step)
@@ -462,11 +463,16 @@ class TriggersTab(QWidget):
     # ------------------------------------------------------------------ getting it
     def get(self):
         """Get Onion Watch (the newest release, or the one offered as an update),
-        on a thread; the tab loads it when it's in."""
+        on a thread; the tab loads it when it's in.
+
+        A download that's stuck only notices Cancel when its wait runs out (up to 30 s), so
+        Cancel doesn't wait for it: whoever takes the get's `turn` first, Cancel or the
+        thread (about to install, or failed), ends it, and the other does nothing more."""
         if self._busy:
             return
         self.ensure_loaded()   # not shown yet: what's installed now is what's updated
         self._busy, self._cancel = True, False
+        turn = self._turn = threading.Lock()
         update = self.panel is not None
         offer = self.offer
         busy.set_busy(self.btn_get, True)
@@ -475,33 +481,45 @@ class TriggersTab(QWidget):
         self.error.hide()
         netlog.cause(watchaddon.FEATURE, "You clicked to get Onion Watch (Triggers tab)")
         self._on_step("Finding the newest…" if offer is None else "Downloading…")
-        busy.set_busy(self.btn_cancel, False)
-        self.btn_cancel.setText(_("Cancel"))
 
         def run():
+            mine = False
+
+            def tell(signal, *a):
+                if mine or not turn.locked():   # (cancelled: the tab moved on)
+                    busy.emit(signal, *a)
             try:
-                o = offer or watchaddon.latest(lambda: self._cancel)
-                if o is None:
-                    raise updates.UpdateError(_(
-                        "there's no Onion Watch release the app can check. Try again later."))
-                busy.emit(self._step, "Downloading…")
-                path = watchaddon.fetch(o, lambda *a: busy.emit(self._progress, *a),
-                                        lambda: self._cancel)
-                if self._cancel:   # clicked as it finished (or a local zip: no download)
-                    raise updates.UpdateError(_("cancelled"))
-                busy.emit(self._step, "Installing…")
+                try:
+                    o = offer or watchaddon.latest(turn.locked)
+                    if o is None:
+                        raise updates.UpdateError(_(
+                            "there's no Onion Watch release the app can check. Try again "
+                            "later."), "missing-digest")
+                except Exception as e:   # (the download and the install count their own)
+                    updates.report_failure(watchaddon.MODULE_ID, "", "lookup",
+                                           updates.failure_reason(e))
+                    raise
+                tell(self._step, "Downloading…")
+                path = watchaddon.fetch(o, lambda *a: tell(self._progress, *a), turn.locked)
+                mine = turn.acquire(blocking=False)
+                if not mine:   # cancelled as it finished (or a local zip: no download)
+                    return
+                tell(self._step, "Installing…")
                 info = watchaddon.install(path, self._base())
-                busy.emit(self._finished, info, "", update)
+                tell(self._finished, info, "", update)
             except Exception as e:  # noqa: BLE001 - offline, 404, bad zip…
                 log.info("getting Onion Watch failed: %s", e)
-                busy.emit(self._finished, None, watchaddon.friendly(e), update)
+                if mine or turn.acquire(blocking=False):
+                    mine = True
+                    tell(self._finished, None, watchaddon.friendly(e), update)
         threading.Thread(target=addonmarks.marked(addonmarks.WATCH, run), daemon=True,
                          name="onion-watch").start()
 
     def cancel(self):
-        self._cancel = True
-        busy.set_busy(self.btn_cancel, True)   # the download notices between chunks
-        self.btn_cancel.setText(_("Cancelling…"))
+        """Stop getting it, at once; too late once it installs (that can't stop half-way)."""
+        if self._busy and self._turn.acquire(blocking=False):
+            self._cancel = True
+            self._finish(None, _("Cancelled."), self.panel is not None)
 
     def _busy_label(self, text: str):
         """What the button that started it says while it runs (the bar and Cancel are
@@ -731,6 +749,7 @@ class TriggersTab(QWidget):
         self.logo_duel.stop()
         self._closed = True
         self._cancel = True
+        self._turn.acquire(blocking=False)   # a get still downloading stops
         if self.panel is not None:
             try:
                 self.panel.shutdown()

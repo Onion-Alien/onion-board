@@ -407,6 +407,7 @@ class Hotkeys(QObject):
     _died = Signal(str)   # from the hotkey thread as it ends: why (see _loop)
     RESTARTS = 3
     RETRY_MS = 30_000
+    UP_S = 2.0         # how long the window waits for the thread to come up
     STEADY_S = 60.0
     _typing_combos: frozenset[tuple[int, int]] = frozenset()   # (set in __init__)
     _typing_box = None
@@ -439,7 +440,8 @@ class Hotkeys(QObject):
         if isinstance(app, QGuiApplication):
             app.focusObjectChanged.connect(self._focus_changed)
         self._lock = threading.Lock()
-        self._ready = threading.Event()
+        self._ready = threading.Event()   # the thread is up, or it ended
+        self._ready.set()                 # (none is on its way)
         self._tid = 0
         self._last: tuple[dict[str, str], bool, set[str]] | None = None   # put back on a restart
         self._stopping = False
@@ -450,24 +452,32 @@ class Hotkeys(QObject):
         self._since = 0.0          # when the thread last started (time.monotonic)
         self._died.connect(self._revive)   # queued: emitted on the hotkey thread
         if not self._start():
-            log.error("hotkey thread didn't start; global hotkeys won't work this session")
+            if self._ready.is_set():
+                log.error("hotkey thread didn't start; global hotkeys won't work this session")
+            else:
+                log.warning("hotkey thread isn't up yet: it takes the keys when it is")
 
     def _start(self) -> bool:
-        """Start the hotkey thread and wait (2 s at most) for its message queue."""
+        """Start the hotkey thread and wait (UP_S at most) for its message queue. One still
+        on its way up (Windows can take long to let a new thread run) is never joined by a
+        second: it takes the last keys itself."""
+        if not self._ready.is_set():
+            return False
         self._ready.clear()
         self._since = time.monotonic()
         try:
             threading.Thread(target=self._loop, daemon=True, name="hotkeys").start()
         except RuntimeError as e:   # "can't start new thread": Windows has no room for one
             log.warning("no hotkey thread: %s", e)
+            self._ready.set()
             return False
-        return self._ready.wait(2) and self._tid != 0
+        return self._ready.wait(self.UP_S) and self._tid != 0
 
     def _revive(self, why: str = "") -> bool:
         """The hotkey thread is gone while the app still runs: start it again and put
         the last keys back. True if it runs. After RESTARTS quick tries (a thread that
         keeps dying would spin) `broken` is emitted once, and it's tried every RETRY_MS."""
-        if self._tid or self._stopping:
+        if self._tid or self._stopping or not self._ready.is_set():
             return bool(self._tid)
         if time.monotonic() - self._since > self.STEADY_S:
             self._restarts, self._broken = 0, False   # it worked: this is a new problem
@@ -478,6 +488,8 @@ class Hotkeys(QObject):
             if self._start():
                 self._put_back()
                 return True
+            if not self._ready.is_set():   # on its way: nothing is broken
+                return False
         if not self._broken:
             self._broken = True
             log.error("hotkey thread couldn't be started again; trying every %d s",
@@ -670,6 +682,13 @@ class Hotkeys(QObject):
             user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)   # create the queue
             self._tid = kernel32.GetCurrentThreadId()
             self._ready.set()
+            if self._stopping:   # stop() came before this thread did
+                return
+            with self._lock:   # up late: nobody could post it the keys (_start gave up)
+                if self._pending is None:
+                    self._pending = self._last
+                if self._pending is not None:
+                    user32.PostThreadMessageW(self._tid, WM_APP, 0, 0)
             while True:
                 if peek:
                     got = self._next_message(msg) and msg.message != WM_QUIT

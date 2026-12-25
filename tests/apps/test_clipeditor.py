@@ -18,6 +18,7 @@ from soundboard.features.apps import clipeditor
 from soundboard.features.apps.appspanel import AppsTab
 from soundboard.features.apps.clipeditor import ClipEditor, columns
 from soundboard.ui.kit.widgets import Meter
+from conftest import clips_saved
 from tests.apps.test_appspanel import FakeCapture, music
 
 
@@ -151,6 +152,7 @@ def test_drag_selects_and_save_adds_just_that_bit(tab, qapp):
     assert t.has_selection and (t.b - t.a) / SR == pytest.approx(2.0, abs=0.15)
     assert not ed.timer.isActive()   # frozen and quiet: no redraws
     QTest.keyClick(w, Qt.Key_Return)
+    clips_saved()
     assert not tab.clips   # not straight into Sounds: into Saved clips, under the cards
     (c,) = tab.shelf.shelf.clips
     assert len(c.audio()) == t.b - t.a and c.name.startswith(c.src) and c.src
@@ -162,6 +164,7 @@ def test_saving_the_whole_take_trims_dead_air(tab, qapp):
     row.capture.sink(np.concatenate([np.zeros((SR, 2), np.float32), tone(1.0),
                                      np.zeros((SR, 2), np.float32)]))
     row.editor.save()
+    clips_saved()
     data = tab.shelf.shelf.clips[0].audio()
     # the silence before it was never kept; after it, the pad trim_silence leaves
     assert len(data) / SR == pytest.approx(1.05, abs=0.02)
@@ -172,11 +175,14 @@ def test_saving_again_with_nothing_new_says_so(tab, qapp):
     row = opened(tab, qapp)
     row.capture.sink(tone(1.0))
     row.editor.save()
+    clips_saved()
     row.editor.save()
+    clips_saved()
     assert len(tab.shelf.shelf.clips) == 1
     assert "Nothing new" in row.editor.info.text()
     row.capture.sink(tone(1.0, freq=660))   # something new: it saves
     row.editor.save()
+    clips_saved()
     assert len(tab.shelf.shelf.clips) == 2
 
 
@@ -340,6 +346,7 @@ def saved(tab, qapp, seconds=1.0):
     row.editor.freeze()
     row.editor.select_all()
     row.editor.save()
+    clips_saved()
     return row
 
 
@@ -372,6 +379,7 @@ def test_saved_clips_are_kept_for_next_time(tab, qapp):
     ed.freeze()
     ed.take.select(0, SR // 2)
     ed.save()                                        # a second clip: half of it
+    clips_saved()
     gone = tab.shelf.shelf.clips[0]
     assert gone.seconds == pytest.approx(0.5, abs=0.01)
     tab.shelf.list.setCurrentItem(tab.shelf._item(gone.id))
@@ -474,6 +482,7 @@ def test_save_returns_to_live_and_new_audio_appears_without_reopening(tab, qapp)
     ed.take.select(0, SR)
     row.capture.sink(tone(3.0))
     ed.save()
+    clips_saved()
     assert ed.take is None and ed.timer.isActive()
     assert row.btn_clip.isChecked() and row.capture is not None
     row.capture.sink(tone(1.0))
@@ -491,8 +500,9 @@ def test_failed_save_preserves_the_edit(tab, qapp, monkeypatch):
     take = ed.freeze()
     def fail(*args):
         raise OSError("disk full")
-    monkeypatch.setattr(tab.shelf, "add", fail)
+    monkeypatch.setattr(tab.shelf.shelf, "add", fail)
     ed.save()
+    clips_saved()
     assert ed.take is take
 
 
@@ -557,7 +567,7 @@ def test_empty_saved_clips_cannot_resize_and_undo_restores_height(tab, qapp):
     sh.delete_picked()
     sh.undo_bar.finish()
     assert not sh.isVisible()
-    sh.add(tone(1), "New clip")
+    sh.shelf.add(tone(1), "New clip")
     qapp.processEvents()
     assert sh.isVisible() and handle.isVisible() and sh.list.height() == 400
 
@@ -583,7 +593,7 @@ def test_large_shelf_groups_searches_and_cancels_stale_batches(tab, qapp):
     import time
     from dataclasses import replace
     sh = tab.shelf
-    seed = sh.add(tone(0.1), "Example", "Music")
+    seed = sh.shelf.add(tone(0.1), "Example", "Music")
     now = time.time()
     if sh._worker is not None:   # the tab's first clean-up wrote back its own list
         sh._worker.join(5)
@@ -722,6 +732,7 @@ def test_save_destination_is_explicit_and_show_clips_reveals_a_folded_shelf(tab,
     tab.shelf.title.setChecked(False)
     row.capture.sink(tone(1))
     row.editor.save()
+    clips_saved()
     assert not tab.shelf.body.isVisible() and len(tab.shelf.shelf.clips) == 1
     from soundboard.ui.kit import toast
     cards = [t for t in toast.shown(tab) if "Kept" in t.words()]

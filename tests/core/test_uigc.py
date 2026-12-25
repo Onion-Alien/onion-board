@@ -214,6 +214,34 @@ def test_a_deep_sweep_waits_after_the_app_comes_back(qapp, monkeypatch):
         gc.unfreeze()
 
 
+def test_a_start_behind_another_window_counts_as_away(qapp, monkeypatch):
+    """Started in the tray or behind a game, no change of state ever says the app is away:
+    the first look at it after DEEP_S ran the deep sweep at once, reading the app back
+    from disk. It's a full DEEP_S after coming to the front, as after any time away."""
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QGuiApplication
+    active = Qt.ApplicationState.ApplicationActive
+    now, state = [1000.0], [Qt.ApplicationState.ApplicationInactive]
+    monkeypatch.setattr(uigc, "time", SimpleNamespace(monotonic=lambda: now[0]))
+    monkeypatch.setattr(uigc, "last_deep", uigc.last_deep)   # (put back: this clock is made up)
+    monkeypatch.setattr(QGuiApplication, "applicationState", lambda: state[0])
+    c = uigc.UiCollector(interval_ms=10**6, warm=lambda: state[0] == active)
+    try:
+        now[0] += uigc.DEEP_S + 60
+        assert c.check() != 3                          # behind: it waits
+        state[0] = active
+        c.state_changed(active)
+        assert c.check() != 3                          # the first look: not yet
+        now[0] += uigc.DEEP_S + 1
+        assert c.check() == 3                          # DEEP_S later: swept
+    finally:
+        c._timer.stop()
+        c.deleteLater()
+        gc.unfreeze()
+
+
 def test_warm_means_in_front_with_memory_to_spare(qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QGuiApplication

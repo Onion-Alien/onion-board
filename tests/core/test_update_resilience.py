@@ -128,6 +128,76 @@ def test_a_dropped_download_says_why(tmp_path, monkeypatch):
     assert err.value.reason == "incomplete-download"
 
 
+class Trickle(Response):
+    """A slow line: 10 bytes at a time, and read(n) waits for all n of them."""
+    def read1(self, n=-1):
+        return self.read(10)
+
+
+def test_a_slow_download_shows_progress_and_stops_when_told(tmp_path, monkeypatch):
+    """It read whole MBs: an add-on's 1.4 MB showed nothing for half a minute on a slow
+    line, and only then noticed Cancel."""
+    data = bytes(range(100))
+    monkeypatch.setattr(updates, "_open",
+                        lambda *a: Trickle(data, headers={"Content-Length": "100"}))
+    monkeypatch.setattr(updates, "PROGRESS_S", 0)
+    seen = []
+
+    def get(cancelled):
+        return updates.fetch("https://example.com/x", hashlib.sha256(data).hexdigest(),
+                             tmp_path / "payload", ("https://example.com/",), 100, "add-on",
+                             progress=lambda done, total: seen.append(done), cancelled=cancelled)
+    with pytest.raises(updates.UpdateError):
+        get(lambda: bool(seen))
+    assert seen == [10]
+    seen.clear()
+    assert get(None).read_bytes() == data
+    assert seen == list(range(10, 101, 10))
+
+
+def test_progress_is_told_a_few_times_a_second_and_at_the_end(tmp_path, monkeypatch):
+    data = bytes(1000)
+    monkeypatch.setattr(updates, "_open",
+                        lambda *a: Trickle(data, headers={"Content-Length": "1000"}))
+    monkeypatch.setattr(updates, "PROGRESS_S", 3600)
+    seen = []
+    updates.fetch("https://example.com/x", hashlib.sha256(data).hexdigest(), tmp_path / "x",
+                  ("https://example.com/",), 1000, "add-on",
+                  progress=lambda done, total: seen.append(done))
+    assert seen == [10, 1000]
+
+
+@pytest.mark.parametrize("ends, wait, reason, warns", [
+    ("cancelled", 10, "cancelled", False), ("cancelled", 0, "cancelled-stuck", False),
+    ("disabled", 0, "disabled", False), ("http-timeout", 0, "http-timeout", True)])
+def test_an_addon_download_always_says_why_it_ended(monkeypatch, caplog, ends, wait, reason,
+                                                    warns):
+    """A cancelled one was a "download failed" warning with no reason anywhere."""
+    from types import SimpleNamespace
+    seen = []
+    monkeypatch.setattr(updates, "STUCK_S", wait)
+    monkeypatch.setattr(updates, "report_failure", lambda *a: seen.append(a))
+
+    def fetch(*a, **k):
+        raise updates.UpdateError("words", ends)
+    monkeypatch.setattr(updates, "fetch", fetch)
+    offer = SimpleNamespace(local=None, version="1.2.3", url="", sha256="", size=1)
+    with caplog.at_level("INFO"), pytest.raises(updates.UpdateError):
+        updates.fetch_addon(offer, "OnionWatch-module.zip", "", 100, "NOPE")
+    assert seen == [("onion-watch", "1.2.3", "download", reason)]
+    assert any(r.levelname == "WARNING" for r in caplog.records) is warns
+
+
+def test_a_cut_off_download_is_said_in_plain_words(tmp_path, monkeypatch):
+    monkeypatch.setattr(updates, "RETRY_DELAYS", ())
+    monkeypatch.setattr(updates, "_open",
+                        lambda *a: Response(b"abcd", headers={"Content-Length": "8"}))
+    with pytest.raises(updates.UpdateError) as err:
+        fetch(tmp_path, b"abcdefgh")
+    assert "cut off before the end. Try again" in str(err.value)
+    assert "IncompleteRead" not in str(err.value)
+
+
 def folder(path, text):
     path.mkdir()
     (path / "f").write_text(text)

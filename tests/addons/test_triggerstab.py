@@ -6,6 +6,7 @@ the board host plays, rings and adds sounds through the board. A made-up add-on 
 a stand-in board; no network, nothing heard."""
 import gc
 import sys
+import threading
 import types
 import weakref
 import zipfile
@@ -20,6 +21,7 @@ from soundboard.core.upkeep import updates
 from soundboard.addons import watchaddon
 from soundboard.sounds.library import SoundMeta
 from soundboard.features.triggers import triggershost
+from soundboard.ui.kit import busy
 from soundboard.ui.window.tabs.livedot import is_tab_live
 from soundboard.ui.rail.tabinfo import TAB_INDEX
 from soundboard.features.triggers.triggershost import BoardHost
@@ -818,7 +820,8 @@ def test_addon_download_keeps_focus(qapp, tmp_path, monkeypatch):
     class Thread:
         def __init__(self, target, **kw): self.target = target
         def start(self): workers.append(self.target)
-    monkeypatch.setattr(triggerstab, "threading", type("Threads", (), {"Thread": Thread}))
+    monkeypatch.setattr(triggerstab, "threading", type("Threads", (), {
+        "Thread": Thread, "Lock": threading.Lock}))
     tab.show()
     qapp.processEvents()
     tab.btn_get.setFocus()
@@ -857,18 +860,95 @@ def test_cancel_after_the_download_installs_nothing(qapp, tmp_path, addon_zip, m
     tab = TriggersTab(FakeHost(), [tmp_path / "modules"])
     tab.offer = watchaddon.Offer("0.2.0", local=zip_path)
 
+    there, go_on, left = threading.Event(), threading.Event(), threading.Event()
+
     def fetch(offer, progress=None, cancelled=None):
-        tab.cancel()                      # the click, between the download and installing
+        there.set()
+        go_on.wait(10)
+        left.set()
         return zip_path
     monkeypatch.setattr(watchaddon, "fetch", fetch)
     tab.show()
     assert process_events(qapp, tab.btn_get.isVisible)
     tab.btn_get.click()
-    assert process_events(qapp, lambda: not tab._busy)
+    assert there.wait(10)
+    tab.btn_cancel.click()                # the click, between the download and installing
+    go_on.set()
+    assert left.wait(10)
+    assert process_events(qapp, lambda: not any(t.name == "onion-watch"
+                                                for t in threading.enumerate()))
+    assert not tab._busy
     assert watchaddon.installed([tmp_path / "modules"]) is None
     assert tab.panel is None and tab.stack.currentWidget() is tab.get_page
     assert tab.error.text() == "Cancelled."
     tab.shutdown()
+
+
+def test_cancel_on_a_stuck_download_works_at_once(qapp, tmp_path, addon_zip, monkeypatch):
+    """It said "Cancelling…" until the connection gave up, up to 30 s. And getting it again
+    meanwhile isn't disturbed by the first one, ending late."""
+    zip_path = addon_zip()
+    tab = TriggersTab(FakeHost(), [tmp_path / "modules"])
+    tab.offer = watchaddon.Offer("0.2.0", local=zip_path)
+    there, unstick, told = threading.Event(), threading.Event(), []
+
+    def stuck(offer, progress=None, cancelled=None):
+        there.set()
+        unstick.wait(10)
+        progress(1, 2)
+        told.append(cancelled())
+        raise updates.UpdateError("cancelled", "cancelled")
+    monkeypatch.setattr(watchaddon, "fetch", stuck)
+    tab.show()
+    try:
+        assert process_events(qapp, tab.btn_get.isVisible)
+        tab.btn_get.click()
+        assert there.wait(10)
+        qapp.processEvents()
+        assert tab.btn_cancel.isVisible() and busy.is_busy(tab.btn_get)
+        tab.btn_cancel.click()
+        assert not tab._busy and tab.error.text() == "Cancelled."
+        assert not busy.is_busy(tab.btn_get) and not tab.btn_cancel.isVisible()
+
+        go_on = threading.Event()
+
+        def again(offer, progress=None, cancelled=None):
+            go_on.wait(10)
+            return zip_path
+        monkeypatch.setattr(watchaddon, "fetch", again)
+        tab.btn_get.click()
+        unstick.set()                     # the first one ends while the second runs
+        assert process_events(qapp, lambda: sum(t.name == "onion-watch"
+                                                for t in threading.enumerate()) == 1)
+        qapp.processEvents()
+        assert told == [True] and tab._busy and tab.error.isHidden()
+        assert tab.bar.isHidden()         # (its progress isn't this one's)
+        go_on.set()
+        assert process_events(qapp, lambda: not tab._busy)
+        assert watchaddon.installed([tmp_path / "modules"]) is not None
+    finally:
+        unstick.set()
+        tab.shutdown()
+
+
+@pytest.mark.parametrize("answer, reason", [(TimeoutError("timed out"), "http-timeout"),
+                                            (None, "missing-digest")])
+def test_a_failed_look_for_the_newest_is_counted(qapp, tmp_path, monkeypatch, answer, reason):
+    seen = []
+    monkeypatch.setattr(updates, "report_failure", lambda *a: seen.append(a))
+
+    def latest(cancelled=None):
+        if answer is not None:
+            raise answer
+    monkeypatch.setattr(watchaddon, "latest", latest)
+    tab = TriggersTab(FakeHost(), [tmp_path / "modules"])
+    try:
+        tab.get()
+        assert process_events(qapp, lambda: not tab._busy)
+        assert seen == [("onion-watch", "", "lookup", reason)]
+        assert not tab.error.isHidden() and not busy.is_busy(tab.btn_get)   # and try again
+    finally:
+        tab.shutdown()
 
 
 def test_cancel_is_hidden_once_it_installs(qapp, tmp_path):

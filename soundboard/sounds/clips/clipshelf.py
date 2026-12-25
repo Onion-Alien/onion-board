@@ -11,9 +11,12 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import threading
 import time
 import uuid
+import weakref
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import ClassVar
@@ -21,7 +24,7 @@ from typing import ClassVar
 import numpy as np
 import soundfile as sf
 
-from soundboard.sounds import library
+from soundboard.sounds import library, saving
 from engine.playback.engine import SR
 
 log = logging.getLogger(__name__)
@@ -32,6 +35,13 @@ DAY = 24 * 60 * 60
 
 PEAKS = 48   # bars in a clip's waveform picture
 
+# A clip can still be being written when its tab is switched off and on again, and the new
+# tab reads the same folder. So a folder's lists share a lock, a finished clip goes in the
+# newest one, and a new list leaves the files being written alone.
+_locks: dict[Path, threading.RLock] = {}   # a folder's index.json -> its lists' lock
+_newest: weakref.WeakValueDictionary[Path, Shelf] = weakref.WeakValueDictionary()
+_writing: set[str] = set()   # names of the files being written now
+
 
 def clips_dir(folder: str = "clips") -> Path:
     return library.APP_DIR / folder
@@ -40,12 +50,12 @@ def clips_dir(folder: str = "clips") -> Path:
 def peaks_of(data: np.ndarray, n: int = PEAKS) -> list[float]:
     """A clip's waveform picture: n loudness bars from 0 to 1 (the loudest is 1),
     small enough to keep in the index."""
-    a = np.abs(np.asarray(data, np.float32))
-    if a.ndim == 2:
-        a = a.max(axis=1)
+    a = np.asarray(data, np.float32)
     if not len(a):
         return []
-    bars = np.array([part.max() if len(part) else 0.0 for part in np.array_split(a, n)])
+    # (abs() of it all was a copy as big as the clip: 5 s and 1.4 GB for an hour)
+    bars = np.array([max(part.max(), -part.min()) if len(part) else 0.0
+                     for part in np.array_split(a, n)])
     top = float(bars.max())
     if top <= 1e-6:
         return [0.0] * n
@@ -91,10 +101,13 @@ class Shelf:
     def __init__(self, kind: type[Clip] = Clip):
         self.kind = kind
         self.clips: list[Clip] = []
-        self._lock = threading.RLock()
+        self._lock = _locks.setdefault(self._index(), threading.RLock())
         self._dirty = False
         self.pruned = False   # prune_missing dropped some since the UI last looked
-        self.load()
+        self.on_added: Callable[[Clip], object] | None = None   # told of each new clip
+        with self._lock:
+            self.load()
+            _newest[self._index()] = self
 
     def _index(self) -> Path:
         return clips_dir(self.kind.folder) / "index.json"
@@ -178,10 +191,12 @@ class Shelf:
         self._dirty = True
 
     def _tidy(self):
-        """Files no clip points at (deleted ones, from an earlier run) go."""
-        keep = {c.file for c in self.clips}
+        """Files no clip points at (deleted ones, from an earlier run) go, and ones a
+        crash left half written."""
+        keep = {c.file for c in self.clips} | _writing
+        folder = clips_dir(self.kind.folder)
         try:
-            for f in clips_dir(self.kind.folder).glob("*.flac"):
+            for f in (*folder.glob("*.flac"), *folder.glob("*.part")):
                 if f.name not in keep:
                     f.unlink(missing_ok=True)
         except OSError:
@@ -196,17 +211,43 @@ class Shelf:
                                       json.dumps([asdict(c) for c in self.clips], indent=1))
             self._dirty = False
 
-    def add(self, data: np.ndarray, name: str, src: str = "") -> Clip:
+    def add(self, data: np.ndarray, name: str, src: str = "", made: float = 0.0) -> Clip:
+        """Write a clip and put it in the list (the folder's newest one). Takes about 16 s
+        for an hour of sound on a fast PC, so the app only does it on a worker
+        (features.apps.clipsaving). Raises if it can't; nothing is left behind then."""
         d = clips_dir(self.kind.folder)
         d.mkdir(parents=True, exist_ok=True)
         cid = uuid.uuid4().hex[:10]
         now = time.time()
         c = self.kind(id=cid, name=name.strip()[:60] or "Clip", file=f"{cid}.flac", src=src,
-                 seconds=len(data) / SR, made=now, last_used=now, peaks=peaks_of(data))
-        sf.write(str(c.path), np.asarray(data, np.float32), SR, subtype="PCM_16")
-        with self._lock:
-            self.clips.insert(0, c)
-            self.save()
+                 seconds=len(data) / SR, made=made or now, last_used=now, peaks=peaks_of(data))
+        part = c.path.with_suffix(".part")
+        _writing.add(part.name)
+        try:
+            with open(part, "wb") as f:
+                sf.write(f, np.asarray(data, np.float32), SR, format="FLAC", subtype="PCM_16")
+                f.flush()
+                os.fsync(f.fileno())   # (here, not while the list is locked below)
+            with self._lock:
+                saving.retry_locked(lambda: part.replace(c.path))
+                shelf = _newest.get(self._index(), self)
+                shelf.clips.insert(0, c)
+                try:
+                    shelf.save()
+                except BaseException:
+                    shelf.clips.remove(c)
+                    raise
+        except BaseException:
+            for f in (part, c.path):
+                try:
+                    f.unlink(missing_ok=True)
+                except OSError:
+                    log.warning("could not remove a clip that wasn't saved")
+            raise
+        finally:
+            _writing.discard(part.name)
+        if shelf.on_added is not None:
+            shelf.on_added(c)
         return c
 
     def fill_peaks(self, limit: int = 50) -> int:

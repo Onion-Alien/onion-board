@@ -1,4 +1,7 @@
-"""Gives each Python thread its name in Windows too (SetThreadDescription), so a
+"""What every Python thread's start goes through: its name in Windows, and no wait for it
+on the window's thread.
+
+The name (SetThreadDescription) is there so a
 profiler, a crash dump or Task Manager-style tools tell the app's threads apart.
 Python 3.13 doesn't do it itself: every thread shows up as an unnamed ucrtbase thread,
 and the only way to find the Who's listening worker among 30 others was its wake rate.
@@ -6,7 +9,17 @@ and the only way to find the Who's listening worker among 30 others was its wake
 `install()` wraps threading.Thread.start once: a thread started after it gives
 itself its Python name ("voicesdk-listeners", "tts-speaker"...) as it begins to
 run. It never fails a start: off Windows, on an old Windows without the call, or if
-anything goes wrong, the thread just runs unnamed as before."""
+anything goes wrong, the thread just runs unnamed as before.
+
+The wait: Thread.start returns once the new thread runs, however long that takes. Windows
+lets no new thread run while any other thread of the app is loading a DLL, and a DLL takes
+as long as its file does: with a slow or busy disk, or a virus scan of it, the window
+stood still for 10 s and more in every kind of small background job (freeze reports from
+26 PCs). Started from the window's thread, a thread is now left to come up by itself:
+is_alive() and join() work at once, only `ident` and `native_id` are None until it runs.
+It covers every Thread.start in the app and its libraries, so there's nothing to remember
+in new code, except: a thread that must have answered within a time may not be running
+yet. Other threads wait as before."""
 from __future__ import annotations
 
 import sys
@@ -57,7 +70,8 @@ def name_native(native_id: int | None, name: str) -> bool:
 
 def install():
     """Name every thread started from now on (from inside it, as it begins to run),
-    and the ones already running."""
+    and the ones already running; and the window's thread (the one main.py runs on)
+    never waits for one it starts."""
     start = threading.Thread.start
     if getattr(start, "_names_native", False):
         return
@@ -69,7 +83,17 @@ def install():
             name_native(threading.get_native_id(), self.name)
             run()
         self.run = named_run   # (the instance's: Thread._bootstrap_inner calls self.run)
-        start(self, *args, **kwargs)
+        if threading.current_thread() is not threading.main_thread():
+            start(self, *args, **kwargs)
+            return
+        # Thread.start ends in self._started.wait(). Setting it there instead says
+        # "started" now; the thread sets it again as it comes up, which changes nothing.
+        going = self._started   # pyright: ignore[reportAttributeAccessIssue]
+        going.wait = going.set   # pyright: ignore[reportAttributeAccessIssue]
+        try:
+            start(self, *args, **kwargs)
+        finally:
+            del going.wait
     named_start._names_native = True
     named_start.__doc__ = start.__doc__
     threading.Thread.start = named_start
