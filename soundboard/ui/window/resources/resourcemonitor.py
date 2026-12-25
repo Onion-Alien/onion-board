@@ -134,6 +134,7 @@ class ResourceControl(Controller):
         super().__init__(window)
         self._monitor = None
         self.releasing = False
+        self._auto = False   # the release running now was started by its timer
         self._before_ram: int | None = None
         self._before_spans: list[tuple[int, int, bool]] = []
         self._released_at: float | None = None
@@ -147,9 +148,6 @@ class ResourceControl(Controller):
         self._idle.setTimerType(Qt.TimerType.PreciseTimer)   # never check before the cutoff
         self._idle.setInterval(int(tabcontrol.DROP_AFTER_S * 1000))
         self._idle.timeout.connect(self.idle_release)
-        # Collect cycles after Qt processes the discarded pages' deferred deletes.
-        self._collect = QTimer(self, singleShot=True, interval=100)
-        self._collect.timeout.connect(uigc.collect_all)
         self._retry_tabs = QTimer(self, singleShot=True, interval=30_000)
         self._retry_tabs.timeout.connect(self._release_tabs)
         self._work_done.connect(self._on_work_done)
@@ -206,10 +204,13 @@ class ResourceControl(Controller):
         """Retry a busy tab without repeatedly flushing the picture caches."""
         if self.mw._shut_down:
             return []
+        if uigc.on_disk():
+            self._idle.start()
+            return []
         tabs = self.mw.tabctl
         dropped = [] if self.releasing else tabs.drop_idle_tabs(tabcontrol.DROP_AFTER_S)
         if dropped:
-            self._collect.start()
+            uigc.sweep_soon()   # (not here and now: long unused, the app can be on disk)
         if tabs.background_tabs():
             self._retry_tabs.start()
         return dropped
@@ -217,9 +218,14 @@ class ResourceControl(Controller):
     def idle_release(self):
         """Free what's out of sight without touching sounds: built tabs left a while ago
         (drop_idle_tabs skips one playing, recording or voting), closed dialogs kept for
-        reuse, and cached pictures. Each is made again when next needed."""
+        reuse, and cached pictures. Each is made again when next needed. With the app
+        moved out to disk by then there's no RAM to win, and touching it all to let it go
+        would hold the window while it's read back: looked at again later."""
         mw = self.mw
         if mw._shut_down:
+            return
+        if uigc.on_disk():
+            self._idle.start()
             return
         dropped = self._release_tabs()
         if self.releasing:
@@ -242,7 +248,7 @@ class ResourceControl(Controller):
         if not auto:
             usage.used("resource-ram-released")
         self._timer.stop()
-        self.releasing = True
+        self.releasing, self._auto = True, auto
         self.started.emit()
         if (self._released_at is not None
                 and time.monotonic() - self._released_at < RELEASE_AGAIN_S):
@@ -295,7 +301,10 @@ class ResourceControl(Controller):
             return
         # Deferred widget deletes and deep GC must run on the UI thread (uigc).
         QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
-        uigc.collect_all()
+        if self._auto and not uigc.safe():
+            uigc.sweep_soon()   # nobody pressed anything: no freeze for it (see uigc)
+        else:
+            uigc.collect_all()
         QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         # the animal and drum recordings no voice plays now (once its effects are gone):
         # read again from the cache on disk when one is picked
@@ -484,7 +493,7 @@ class ResourceMonitor(QWidget):
             art.release()   # the pictures it read, kept for a tab that's gone
             QPixmapCache.clear()
             linecache.clearcache()   # (see release_ram)
-            self._control._collect.start()
+            uigc.sweep_soon()
         self._sample()
 
     def _sync_tabs(self):

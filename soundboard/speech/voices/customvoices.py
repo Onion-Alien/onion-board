@@ -556,10 +556,12 @@ class VoiceSet(SapiTTS):
                 log.info("couldn't load the language voice yet: %s", e)
 
     def close(self):
-        super().close()
-        self.reader.close()
+        # the clip voices' engine is shared, so it goes first: with this on a thread, the
+        # others' waits could have it end one that the next Voice tab just started
         if self.clip_voices:
             pocketttsvoices.reader().close()
+        super().close()
+        self.reader.close()
 
     def _start(self):
         super()._start()        # a restarted Windows engine relists only its own voices

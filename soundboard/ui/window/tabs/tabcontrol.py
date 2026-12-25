@@ -10,7 +10,7 @@ from __future__ import annotations
 import linecache
 import logging
 import time
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from typing import TYPE_CHECKING, Any, cast
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
@@ -148,6 +148,7 @@ class TabControl(Controller):
         self.made: dict[str, Any] = {}
         self._make_start: dict[str, tuple[float, float]] = {}   # (began, longest piece)
         self._opened_at: dict[str, float] = {}   # when each one's circle came up
+        self._wanted: dict[str, list[Callable[[], None]]] = {}   # when_made's, called once in
         self._shown_key = ""                     # the tab on screen (note_tab)...
         self._left_at: dict[str, float] = {}     # ...and when each other one was left
 
@@ -438,6 +439,7 @@ class TabControl(Controller):
         # the source of the modules this tab imported (resourcemonitor.release_ram says
         # why it's kept): let go now, before what's made next lands around it and pins it
         linecache.clearcache()
+        self._tell_wanted(key)
         took = (time.perf_counter() - t0) * 1000
         began = self._make_start.pop(key, None)
         if began is None:
@@ -524,6 +526,23 @@ class TabControl(Controller):
             if mw.isVisible():
                 mw.fitctl._refit()
 
+    def when_made(self, key: str, then: Callable[[], None]) -> bool:
+        """Something out of sight needs the `key` tab (a phone's request): made a piece at
+        a time, as an opened one is, and `then` is called once it's in. False, and `then`
+        never called: nothing to wait for (it's made, or switched off)."""
+        if key not in self.LAZY or not isinstance(getattr(self.mw, key, None),
+                                                  taboff.TabLoading):
+            return False
+        self._wanted.setdefault(key, []).append(then)
+        if key not in self._making and key not in self.made:
+            self._making[key] = self._make_steps(key)
+            QTimer.singleShot(0, self.mw, lambda: self._first_step(key))
+        return True
+
+    def _tell_wanted(self, key: str):
+        for then in self._wanted.pop(key, []):
+            QTimer.singleShot(0, self.mw, then)
+
     def _open_lazy(self, i: int):
         """A tab opened: one not made yet (LAZY) shows its circle for a moment, then is
         made a piece at a time (_make_steps), its circle turning in between."""
@@ -581,9 +600,13 @@ class TabControl(Controller):
         except Exception:   # (reported as any other) opening the tab again tries again,
             for d in (self._making, self._make_start, self._opened_at, self.made):
                 d.pop(key, None)   # where its circle would have gone round for good
+            self._tell_wanted(key)   # (they try it themselves, and say what's wrong)
             raise
         began, longest = self._make_start[key]
         self._make_start[key] = (began, max(longest, time.perf_counter() - start))
+        if key in self._wanted and key in self.made:   # (what Radio still waits for, a
+            self.load_tab(key)                          # request doesn't need)
+            return
         if done is not True:
             QTimer.singleShot(WAIT_MS if done is WAITING else 0, mw, lambda: self._step(key))
             return
@@ -602,6 +625,7 @@ class TabControl(Controller):
         if isinstance(getattr(mw, key), taboff.TabLoading):
             self.load_tab(key)
         else:   # switched off while it was made
+            self._tell_wanted(key)
             self._make_start.pop(key, None)
             tab = self.made.pop(key, None)
             if tab is not None:

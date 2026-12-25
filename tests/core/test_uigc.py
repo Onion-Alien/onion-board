@@ -308,3 +308,41 @@ def test_collection_is_on_the_ui_thread_from_the_start(qapp):
         gc.set_threshold(*old)
         uigc._end_startup()
         gc.disable()
+
+
+def test_a_sweep_asked_for_waits_till_nothing_plays_and_its_safe(qapp, monkeypatch):
+    """What a tab let go of is swept out soon, not at once: ten minutes after it was last
+    used the app can be on disk, and the sweep read it all back (16 s, every thread stuck)."""
+    quiet, safe, looks = [False], [False], []
+    c = uigc.UiCollector(interval_ms=10**6, quiet=lambda: quiet[0], warm=lambda: False,
+                         safe=lambda: looks.append(1) or safe[0])
+    try:
+        old = dropped_cycle()
+        gc.freeze()
+        uigc.sweep_soon()
+        assert old() is not None                      # asked for only
+        assert c.check() != 3 and not looks           # a sound playing
+        quiet[0] = True
+        assert c.check() != 3 and old() is not None   # on disk
+        assert c.check() != 3 and len(looks) == 1     # (not looked at again right away)
+        safe[0] = True
+        c._look_at = 0.0
+        assert c.check() == 3 and old() is None
+        assert c.check() != 3                         # once per ask
+    finally:
+        monkeypatch.setattr(uigc, "_asked", False)
+        c._timer.stop()
+        c.deleteLater()
+        gc.unfreeze()
+
+
+def test_behind_another_program_a_sweep_is_safe_only_while_the_app_is_in_ram(monkeypatch):
+    from soundboard.core.diagnostics import hangwatch
+    share = [0.95]
+    monkeypatch.setattr(uigc, "warm", lambda: False)   # not the one in front
+    monkeypatch.setattr(hangwatch, "resident_share", lambda: share[0])
+    assert uigc.safe() and uigc.on_disk() is False
+    share[0] = 0.4
+    assert not uigc.safe() and uigc.on_disk()
+    share[0] = None                                    # unknown: not safe
+    assert not uigc.safe() and uigc.on_disk() is None
