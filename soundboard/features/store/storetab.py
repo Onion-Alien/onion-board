@@ -648,7 +648,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             button.setMinimumWidth(wide[key] if key in bare else 0)
             button.setMaximumWidth(wide[key] if key in bare else QWIDGETSIZE_MAX)
         # a language with a long order in the smallest window: it ends in "…"
-        left = room - sum(wide.values()) - gap * len(chips) - (rest - order)
+        left = max(0, room - sum(wide.values()) - gap * len(chips) - (rest - order))
         if left < order:
             self.sort_pick.setMinimumWidth(left)
             self.country_pick.setFixedWidth(left)

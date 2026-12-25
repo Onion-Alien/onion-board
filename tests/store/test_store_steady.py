@@ -323,3 +323,24 @@ def test_no_empty_band_in_the_banner_at_any_width(main_window, qapp, monkeypatch
             assert all(c.width() >= 28 for c in t.sources.values() if c.isVisible()), width
     # (the list starts at the same height whichever is picked)
     assert all(len(h) == 1 for h in heights.values()), heights
+
+
+def test_a_squeezed_tab_never_asks_for_less_than_nothing(main_window, qapp, monkeypatch):  # noqa: F811
+    """A tab squeezed for a moment (the side bar makes room as the window shrinks) had less
+    than no room left for the order: Qt got a width of -6 and warned three times a step."""
+    from PySide6.QtCore import qInstallMessageHandler
+    monkeypatch.setattr(store, "_request", _Store())
+    main_window.tabctl.load_tab("store")
+    t = main_window.store
+    said = []
+    before = qInstallMessageHandler(
+        lambda _k, _c, msg: said.append(msg) if "Negative sizes" in msg else None)
+    try:
+        for source in ("", "myinstants"):
+            t.set_source(source)
+            for width in range(120, 520, 10):
+                t.resize(width, 600)
+                t._fit_toolbar()
+    finally:
+        qInstallMessageHandler(before)
+    assert said == []

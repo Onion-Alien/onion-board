@@ -185,6 +185,18 @@ def keep(on: bool) -> None:
     log.info("app log %s", "kept in onionboard.log" if on else "in memory only")
 
 
+def _qt_level(kind, said: str) -> int:
+    """How one of Qt's messages is logged: a warning known to be harmless is only info."""
+    from PySide6.QtCore import QtMsgType
+
+    from soundboard.core.diagnostics import qtsaid
+    if kind == QtMsgType.QtWarningMsg and said in qtsaid.FINE:
+        return logging.INFO
+    return {QtMsgType.QtDebugMsg: logging.DEBUG, QtMsgType.QtInfoMsg: logging.DEBUG,
+            QtMsgType.QtCriticalMsg: logging.ERROR,
+            QtMsgType.QtFatalMsg: logging.CRITICAL}.get(kind, logging.WARNING)
+
+
 def install_hooks(log_path: Path, version: str):
     """Route unhandled exceptions (main thread, worker threads, `__del__`s) and Qt's
     own messages into the log; offer a crash report for the first two kinds."""
@@ -217,10 +229,8 @@ def install_hooks(log_path: Path, version: str):
         from PySide6.QtCore import QtMsgType, qInstallMessageHandler
     except ImportError:   # tests without Qt
         return
+    from soundboard.core.diagnostics import qtsaid
     qlog = logging.getLogger("qt")
-    levels = {QtMsgType.QtDebugMsg: logging.DEBUG, QtMsgType.QtInfoMsg: logging.DEBUG,
-              QtMsgType.QtWarningMsg: logging.WARNING, QtMsgType.QtCriticalMsg: logging.ERROR,
-              QtMsgType.QtFatalMsg: logging.CRITICAL}
 
     def qt_handler(kind, ctx, msg):
         if kind == QtMsgType.QtFatalMsg and _state["log_path"] is not None:
@@ -229,7 +239,9 @@ def install_hooks(log_path: Path, version: str):
             from soundboard.core.diagnostics import exitwatch
             exitwatch.note_qt_fatal(Path(_state["log_path"]).parent, scrub(str(msg)),
                                     str(getattr(ctx, "category", "") or ""))
-        qlog.log(levels.get(kind, logging.WARNING), "%s", msg)
+        said = qtsaid.word(str(msg))
+        qlog.log(_qt_level(kind, said), "%s", msg,
+                 extra={"said": said, "at": qtsaid.our_line()})
 
     qInstallMessageHandler(qt_handler)
 
