@@ -6,7 +6,7 @@ import time
 import numpy as np
 import pytest
 
-from conftest import process_events, said
+from conftest import clips_saved, process_events, said
 from engine.capture.replay import MAX_BACKOFF_S, ReplayBuffer
 from soundboard.features.apps import replay as rp
 from engine.playback.engine import SR
@@ -91,9 +91,11 @@ def test_instant_replay_runs_only_while_its_hotkey_is_set(window, qapp, monkeypa
     cap.sink(noise(1.0))
     n = len(w.cfg.sounds)
     w.hkctl.on_hotkey("__replay__")
+    clips_saved()   # (written on a worker)
     assert len(w.cfg.sounds) == n + 1
     new = w.cfg.sounds[-1]
     assert new.name.startswith("Replay") and 0.9 < new.duration <= 1.05
+    assert len(toasts) == 2 and "Added" in toasts[1] and "Replay" in toasts[1]
     w.hkctl.set_global_hotkey("replay_hotkey", "")
     assert not w.replay.enabled
     assert process_events(qapp, lambda: cap.stopped)
