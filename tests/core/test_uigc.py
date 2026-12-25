@@ -8,6 +8,10 @@ from PySide6.QtCore import QObject, QTimer
 
 from soundboard.core.runtime import uigc
 
+# for DEEP_S / DEEP_MAX_S: due at once. Not 0: before Python 3.13 time.monotonic() moves only
+# every 15.6 ms on Windows, and with no time passed yet nothing was due
+OVERDUE = -1
+
 
 def dropped_cycle():
     """A QObject with a running timer, kept alive only by a reference cycle."""
@@ -138,14 +142,14 @@ def test_full_collections_skip_whats_set_aside_till_its_quiet(qapp, monkeypatch)
         c.check()
         gc.collect(2)                          # even a full collection (not a deep one)...
         assert new() is None and old() is not None   # ...goes through what's new only
-        monkeypatch.setattr(uigc, "DEEP_S", 0)
+        monkeypatch.setattr(uigc, "DEEP_S", OVERDUE)
         c.check()                              # a sound playing: still no deep sweep
         assert old() is not None
         quiet[0] = True
         assert c.check() == 3 and old() is None   # quiet: everything gone through
         assert gc.get_freeze_count() > 0       # ...and set aside again
         quiet[0] = False
-        monkeypatch.setattr(uigc, "DEEP_MAX_S", 0)
+        monkeypatch.setattr(uigc, "DEEP_MAX_S", OVERDUE)
         old = dropped_cycle()
         gc.freeze()
         assert c.check() == 3 and old() is None   # never quiet: after DEEP_MAX_S anyway
@@ -163,8 +167,8 @@ def test_a_deep_sweep_waits_till_the_app_is_in_ram(qapp, monkeypatch):
     warm = [False]
     c = uigc.UiCollector(interval_ms=10**6, warm=lambda: warm[0])
     try:
-        monkeypatch.setattr(uigc, "DEEP_S", 0)
-        monkeypatch.setattr(uigc, "DEEP_MAX_S", 0)
+        monkeypatch.setattr(uigc, "DEEP_S", OVERDUE)
+        monkeypatch.setattr(uigc, "DEEP_MAX_S", OVERDUE)
         old = dropped_cycle()
         gc.freeze()
         assert c.check() != 3 and old() is not None   # cold: no deep sweep
