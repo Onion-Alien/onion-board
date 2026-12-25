@@ -300,6 +300,54 @@ def test_a_thread_that_ran_a_while_gets_its_quick_tries_back(qapp, monkeypatch):
         h.stop()
 
 
+@pytest.mark.windows   # RegisterHotKey
+def test_a_thread_that_comes_up_late_takes_the_keys_itself(qapp, monkeypatch):
+    """Windows can hold a new thread up for 10 s and more (a DLL loading from a slow
+    disk). The keys set meanwhile are its to take: no second thread, no "broken"."""
+    import threading
+
+    from conftest import process_events
+    up, loops, real = threading.Event(), [], wk.Hotkeys._loop
+
+    def late(self):
+        loops.append(1)
+        up.wait(10)
+        real(self)
+    monkeypatch.setattr(wk.Hotkeys, "_loop", late)
+    monkeypatch.setattr(wk.Hotkeys, "UP_S", 0.05, raising=False)
+    h = wk.Hotkeys()
+    got, broken = [], []
+    h.failed_changed.connect(got.append)
+    h.broken.connect(lambda: broken.append(1))
+    try:
+        h.register({"ctrl+shift+f21": "a"})
+        h._try_again()
+        assert not h.alive and not broken and loops == [1]
+        up.set()
+        assert process_events(qapp, lambda: got, 5)
+        assert h.alive and list(got[-1]) == ["ctrl+shift+f21"] and loops == [1]
+    finally:
+        up.set()
+        h.stop()
+
+
+@pytest.mark.windows
+def test_one_that_comes_up_after_stop_ends_by_itself(qapp, monkeypatch):
+    import threading
+    up, ended, real = threading.Event(), threading.Event(), wk.Hotkeys._loop
+
+    def late(self):
+        up.wait(10)
+        real(self)
+        ended.set()
+    monkeypatch.setattr(wk.Hotkeys, "_loop", late)
+    monkeypatch.setattr(wk.Hotkeys, "UP_S", 0.05, raising=False)
+    h = wk.Hotkeys()
+    h.stop()
+    up.set()
+    assert ended.wait(5) and not h.alive
+
+
 @pytest.mark.windows
 def test_a_windows_function_with_a_jump_in_front_is_seen():
     import ctypes
