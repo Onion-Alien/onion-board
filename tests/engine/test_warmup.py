@@ -15,6 +15,19 @@ def test_warm_runs_every_path_without_error():
     warmup._warm()
 
 
+def test_the_warm_up_loads_no_dlls_of_its_own_for_noise():
+    """numpy.random is nine DLLs, loaded for two short noises right after each start. On a
+    busy disk they took 11 s, and Windows runs no new thread while a DLL loads."""
+    import subprocess
+    import sys
+    root = Path(__file__).resolve().parents[2]
+    done = subprocess.run(
+        [sys.executable, "-c", "import sys\nfrom engine.dsp import warmup\nwarmup._warm()\n"
+                               "print('numpy.random' in sys.modules)"],
+        cwd=root, capture_output=True, text=True, timeout=60)
+    assert done.stdout.split()[-1:] == ["False"], done.stdout + done.stderr
+
+
 def test_warm_up_runs_on_a_daemon_thread_once():
     warmup._started = False
     warmup.warm_up()

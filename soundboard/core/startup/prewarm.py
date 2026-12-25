@@ -55,6 +55,7 @@ PHASE_APP = (
     "dsp/obdsp.dll",
     "PySide6/Qt6Network.dll",
     "PySide6/QtNetwork.pyd",
+    "PySide6/plugins/tls/qschannelbackend.dll",
     "engine/*.dll",
     "rnnoise/rnnoise.dll",
 )
