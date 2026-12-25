@@ -6418,5 +6418,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Megspórolja, hogy magad illeszd be. A kulcs jelszó: hagyd ezt kikapcsolva, ha nem akarod, hogy az AI valaha lássa",
   "Your other devices can too, over Tailscale ({address}).": "A többi eszközöd is, Tailscale-en át ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg kell hozzá, ami még letöltődik. Amint kész, magától bekerül.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "A fájl csak a felhőben van (OneDrive vagy hasonló), és nem sikerült letölteni. Nézd meg, hogy a OneDrive fut-e és online van-e, majd próbáld újra."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "A fájl csak a felhőben van (OneDrive vagy hasonló), és nem sikerült letölteni. Nézd meg, hogy a OneDrive fut-e és online van-e, majd próbáld újra.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "A Windows <b>Voice Clarity</b> funkciója leállította a hangjaidat ennél a mikrofonnál, ezért ki lett kapcsolva. Most újra működnek."
 }

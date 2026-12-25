@@ -6245,6 +6245,54 @@ def test_enh_off_switched_on_later_is_named_on_the_card(window, monkeypatch):  #
     assert w.mic_line.text() == "Your sounds go into your mic" and w.btn_install.isHidden()
 
 
+@pytest.mark.parametrize("why, blocks", [("clarity", "clarity_blocks"),
+                                         ("enh-off", "enh_off_blocks")])
+def test_a_windows_setting_that_stops_it_is_undone_by_itself(window, monkeypatch, why, blocks):  # noqa: F811
+    """Voice Clarity picked (or Audio enhancements switched off) in Windows' Sound
+    settings: with the mic helper there, nobody has to find the card and click Repair.
+    Once per run: picked again, the card says what Repair would do."""
+    from soundboard.core.reports import usage, usagenames
+    from soundboard.features.routing import miccontrol
+    w = window
+    _routes(w, monkeypatch, "ready")
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(w.engine, "main_stream", object())
+    monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: True)
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: False)
+    monkeypatch.setattr(dm, "clarity_blocks", lambda name: False)
+    monkeypatch.setattr(dm, "enh_off_blocks", lambda name: False)
+    monkeypatch.setattr(dm, blocks, lambda name: True)
+    later, jobs, counted = [], [], []
+    helper = [False]
+    monkeypatch.setattr(miccontrol.michelper, "known", lambda *a: helper[0])
+    monkeypatch.setattr(miccontrol.QTimer, "singleShot", lambda ms, owner, fn=None:
+                        later.append(fn) if ms == 0 else None)
+    monkeypatch.setattr(miccontrol.worker, "run",
+                        lambda fn, sig=None, name="", **k: jobs.append((name, k.get("args"))))
+    monkeypatch.setattr(usage, "used", counted.append)
+
+    def card():
+        later.clear()
+        w.statusctl._update_flow()
+        for fn in [f for f in later if f is not None]:
+            fn()
+    card()                                    # no helper: Windows would ask, so the card does
+    assert jobs == [] and w.btn_install.text() == "Repair (one click)"
+    helper[0] = True
+    card()
+    (name, args), = [j for j in jobs if j[0] == "mic-attach"]
+    assert args[2] is True                    # auto: never Windows' prompt
+    assert w.mic_line.text() == "Fixing your mic…" and w.btn_install.isHidden()
+    assert counted.count(f"mic-effect-unblock-{why}") == 1
+    assert f"mic-effect-unblock-{why}" in usagenames.FEATURES
+    w.micctl._mic_attached("My mic", "")
+    assert w._done_toast == ("clarity" if why == "clarity" else "fixed")
+    w._settle_until, w._done_toast = 0.0, None
+    card()                                    # set again after that: left to the card
+    assert len([j for j in jobs if j[0] == "mic-attach"]) == 1
+    assert w.btn_install.text() == "Repair (one click)" and not w.btn_install.isHidden()
+
+
 def test_the_fix_never_asks_windows_by_itself(monkeypatch):
     """The app's own fix goes through the helper only: no helper answer, no prompt."""
     monkeypatch.setattr(dm, "endpoint_for", lambda name: "{G}")

@@ -6418,5 +6418,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Σε γλιτώνει από το να το επικολλήσεις μόνος σου. Το κλειδί είναι κωδικός: άφησέ το κλειστό αν προτιμάς να μην το δει ποτέ το AI",
   "Your other devices can too, over Tailscale ({address}).": "Μπορούν και οι άλλες συσκευές σου, μέσω Tailscale ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Χρειάζεται το FFmpeg, που κατεβαίνει ακόμα. Θα προστεθεί μόνο του μόλις ολοκληρωθεί.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Το αρχείο υπάρχει μόνο στο cloud (OneDrive ή παρόμοιο) και δεν ήταν δυνατή η λήψη του. Έλεγξε ότι το OneDrive εκτελείται και είναι συνδεδεμένο και δοκίμασε ξανά."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Το αρχείο υπάρχει μόνο στο cloud (OneDrive ή παρόμοιο) και δεν ήταν δυνατή η λήψη του. Έλεγξε ότι το OneDrive εκτελείται και είναι συνδεδεμένο και δοκίμασε ξανά.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Το <b>Voice Clarity</b> των Windows είχε σταματήσει τους ήχους σου σε αυτό το μικρόφωνο, γι' αυτό απενεργοποιήθηκε. Τώρα επέστρεψαν."
 }

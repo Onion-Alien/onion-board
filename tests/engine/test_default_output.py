@@ -288,16 +288,24 @@ def test_a_rescan_finding_the_same_devices_keeps_the_rows(window):
 
 
 CABLE = "CABLE Input (VB-Audio Virtual Cable)"
+SONAR = "SteelSeries Sonar - Gaming (SteelSeries Sonar Virtual Audio Device)"
 
 
 @pytest.fixture
 def on_cable(window, monkeypatch):
     """The sounds go into VB-Cable; Windows' default output is recorded, not changed."""
-    from engine.mic import cableformat
+    from engine.mic import cableformat, micstate
     window.cfg.main_device = CABLE
     window.cfg.mon_device = OUTS[1]
     window._default_out = "Speakers (Realtek Audio)"
     window.set_default = []
+    monkeypatch.setattr(cableformat, "_win", True)
+    monkeypatch.setattr(appaudio, "_co_init", lambda: False)
+    window.there = list(OUTS)   # plugged in now
+    monkeypatch.setattr(cableformat, "_devices", lambda flow: [(n, n) for n in window.there])
+    monkeypatch.setattr(micstate, "render_endpoints", lambda: [
+        {"name": n, "active": n in window.there, "enum": "USB" if n in OUTS[:2] else "ROOT"}
+        for n in [*OUTS, SONAR]])
     monkeypatch.setattr(cableformat, "set_default_output",
                         lambda n: window.set_default.append(n) or window.set_works)
     window.set_works = True
@@ -344,6 +352,32 @@ def test_a_failed_switch_says_how_and_isnt_tried_again(on_cable, qapp):
     assert "sound settings" in said(on_cable)
     windows_answers(on_cable, qapp, CABLE)
     assert len(on_cable.set_default) == 1
+
+
+def test_the_headset_just_unplugged_isnt_what_it_goes_back_to(on_cable, qapp, caplog):
+    """Pulling the headset out is what makes Windows pick the cable: the headset can't be
+    the default then, and trying it once and giving up left the whole PC's sound in the
+    call. Another real output takes over, never an app's virtual one."""
+    on_cable._default_out = on_cable.cfg.mon_device = OUTS[0]
+    on_cable.there = [CABLE, SONAR, OUTS[1]]
+    with caplog.at_level("INFO"):
+        windows_answers(on_cable, qapp, CABLE)
+    assert on_cable.set_default == [OUTS[1]] and "back on Speakers" in said(on_cable)
+    assert not [r for r in caplog.records if r.levelname == "WARNING"]
+
+
+def test_with_nothing_plugged_in_it_waits_for_an_output(on_cable, qapp, monkeypatch):
+    """The only headset unplugged: said once, and put back once it's plugged in again."""
+    toasts = []
+    monkeypatch.setattr(on_cable, "toast", lambda text, *a, **k: toasts.append(text))
+    on_cable._default_out = on_cable.cfg.mon_device = OUTS[0]
+    on_cable.there = [CABLE, SONAR]
+    for _ in range(3):
+        windows_answers(on_cable, qapp, CABLE)
+    assert on_cable.set_default == [] and len(toasts) == 1 and "sound settings" in toasts[0]
+    on_cable.there.append(OUTS[0])
+    windows_answers(on_cable, qapp, CABLE)
+    assert on_cable.set_default == [OUTS[0]] and "back on" in toasts[-1]
 
 
 def test_which_devices_are_the_cable():
