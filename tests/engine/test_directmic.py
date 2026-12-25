@@ -5956,6 +5956,88 @@ def test_windows_taking_it_off_is_fixed_by_itself(window, monkeypatch):  # noqa:
     assert "Your sounds go into your mic" in w.mic_line.text()
 
 
+@pytest.fixture
+def one_mic(monkeypatch, tmp_path):
+    """Windows' mics and our notes, for status(): the effect works on "My mic" as {old}."""
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"dll")
+    mics = [{"guid": "{old}", "name": "My mic", "active": True, "out": False}]
+    on = ["{old}"]
+    monkeypatch.setattr(dm.micstate, "_worked_on", {})
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [dict(m) for m in mics])
+    monkeypatch.setattr(dm, "installed_on", lambda: list(on))
+    monkeypatch.setattr(dm, "effect_in_place", lambda guid: guid in on)
+    monkeypatch.setattr(dm, "registered_dll", lambda: dll)
+    monkeypatch.setattr(dm, "bundled_dll", lambda: dll)
+    monkeypatch.setattr(dm, "make_ring", lambda: True)
+    monkeypatch.setattr(dm, "installed_slot", lambda guid: 7)
+    monkeypatch.setattr(dm, "_engine_name", lambda name: name)
+    for look in ("clownfish_in", "voice_clarity_on", "enh_off_on"):
+        monkeypatch.setattr(dm, look, lambda guid: False)
+    dm.forget_status()
+    yield mics, on
+    dm.forget_status()
+
+
+def _again(name="My mic"):
+    dm.forget_status()
+    return dm.status(name)
+
+
+@pytest.mark.parametrize("left", [False, True])
+def test_a_mic_back_under_a_new_id_needs_the_repair(one_mic, left):
+    """The same driver put on again: Windows makes the mic anew, with another id and none
+    of its effects, and the old one is gone (or left as unplugged). It read as "on another
+    mic", which waits for a click; it's the mic Windows took the effect off."""
+    mics, on = one_mic
+    assert _again() == "ready"
+    mics.append({**mics[0], "guid": "{new}"})
+    if left:
+        mics[0].update(active=False, out=True)
+    else:
+        del mics[0]
+    assert _again() == "wiped"
+    on.append("{new}")   # put back: our notes still name the old one too
+    assert _again() == "ready" and dm.worked_on("My mic") == "{new}"
+
+
+def test_only_the_same_mic_counts_as_back_under_a_new_id(one_mic):
+    """Taken off by the user, another mic picked, two mics with one name, or a mic the
+    effect was never seen working on: nothing is put on by itself."""
+    mics, on = one_mic
+    assert _again() == "ready"
+    mics.append({**mics[0], "guid": "{b}", "name": "Webcam"})
+    assert _again("Webcam") == "other"
+    mics[0]["guid"] = "{new}"
+    on[:] = ["{b}"]   # Remove was clicked on it: its note is gone
+    assert _again() == "other"
+    on[:] = ["{old}"]
+    assert _again() == "wiped"
+    mics.append({**mics[0], "guid": "{old}", "name": "My mic 2"})   # the old one is there
+    assert _again() == "other"
+    del mics[-1]
+    dm.micstate._worked_on.clear()
+    assert _again() == "other"
+
+
+def test_the_mic_it_worked_on_is_kept_for_the_next_start(window, monkeypatch, one_mic):  # noqa: F811
+    """The driver is often put on while the app is closed: the next start still knows."""
+    w = window
+    mics, _on = one_mic
+    w.cfg.route, w.cfg.mic_device = "mic", "My mic"
+    saved = []
+    monkeypatch.setattr(w, "_save_now", lambda *a: saved.append(list(w.cfg.mic_worked)))
+    w.statusctl._update_flow()
+    w.statusctl._update_flow()
+    assert saved == [["My mic", "{old}"]]   # once, not on every redraw
+    dm.micstate._worked_on.clear()   # a new start
+    mics[0]["guid"] = "{new}"
+    dm.remember_worked(saved[0])
+    assert _again() == "wiped"
+    for bad in ([], ["My mic"], ["My mic", 3]):   # a hand-edited file
+        dm.remember_worked(bad)
+
+
 def test_a_mic_sending_only_silence_still_sends_the_sounds(window, monkeypatch):  # noqa: F811
     """Set up and working, but the mic itself has sent nothing but exact zeros for a
     while (switched off, muted, or a headset with its boom mic pulled out): the effect

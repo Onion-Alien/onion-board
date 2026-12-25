@@ -1,0 +1,1 @@
+- When a driver update gives your mic a new id in Windows, Onion Board now puts itself back on it, instead of saying your sounds are on another mic.

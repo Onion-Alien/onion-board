@@ -549,6 +549,9 @@ class Config:
     # the mic helper: admin steps of the mic effect without Windows asking each time
     # (Settings > Audio > Mic effect; off: removed, Windows asks: directmic.set_helper)
     mic_helper: bool = True
+    # [mic name, its id in Windows] the mic effect last worked on: the same mic back under
+    # a new id (a driver put on again) is repaired by itself (directmic.remember_worked)
+    mic_worked: list[str] = field(default_factory=list)
     discord_talk: dict = field(default_factory=dict)   # Discord folder -> how you talk there
     # what you hear calls on: "headphones" lets Discord's set-up turn its echo
     # cancellation off; "speakers" or "" (never asked) keep it on (discordtalk.sound)
