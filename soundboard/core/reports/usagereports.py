@@ -5,10 +5,11 @@ here sends anything."""
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 from soundboard import __version__
-from soundboard.core.reports.usageevents import event, place
+from soundboard.core.reports.usageevents import event, place, since_start
 from soundboard.core.reports.usagetrace import SOURCE_FILE, report_thread, text_attrs, text_trace
 
 RUNNING = "running.txt"     # in the app folder while the app runs (mark_running)
@@ -384,7 +385,7 @@ def _prev_log_error(prev_log: str) -> str:
 
 def startup_failed(app_dir: Path, version: str, pid: int = 0, native: str = "",
                    started: float = 0.0, why: str = "", state: dict | None = None,
-                   stall: str = "") -> dict | None:
+                   stall: str = "", file: str = "") -> dict | None:
     """A `startup_failed` event for a run that died before it started (bootmark.py's
     breadcrumb was left behind): a crash while Qt or a module loaded, which left no
     report and no running.txt. Adds what ended it when it's known -- a Python error,
@@ -402,7 +403,7 @@ def startup_failed(app_dir: Path, version: str, pid: int = 0, native: str = "",
     from soundboard.core.startup import bootmark
     from soundboard.core.diagnostics import exitwatch
     if why and not why.startswith(bootmark.STAGE_PREFIX):   # it died of a Python error
-        return event("startup_failed", version=version, detail=why)
+        return event("startup_failed", version=version, detail=why, file=file)
     if isinstance(state, dict) and isinstance(state.get("qt_fatal"), dict):
         qt_attrs = exitwatch.qt_fatal_attrs(state)
         where = qt_attrs.get("qt_where", "")
@@ -418,15 +419,20 @@ def startup_failed(app_dir: Path, version: str, pid: int = 0, native: str = "",
                          detail="@".join(p for p in (ev["code"], ev["module"]) if p))
     if any(ev["kind"] == "not-responding" for ev in events):
         return event("startup_failed", version=version, detail="not-responding")
-    if started and exitwatch.boot_time() > started:
+    if started and max(exitwatch.boot_time(), exitwatch.logon_time()) > started:
         return None   # like an unclean exit's pc-restarted: not the app's problem
+    # nothing says what ended it: would Windows have logged a crash, and how soon after was
+    # the app opened again (someone who ended it by hand does that at once)
+    more: dict = {"crash_log": exitwatch.crash_log()}
+    if started and (again := time.time() - since_start() - started) >= 0:
+        more["again_s"] = min(int(again), 86400)
     frame = bootmark.stall_frame(stall)
     if frame:
-        return event("startup_failed", version=version, detail=f"stalled@{frame}")
+        return event("startup_failed", version=version, detail=f"stalled@{frame}", **more)
     log_err = _prev_log_error(exitwatch._prev_log(Path(app_dir)))
     if log_err:
-        return event("startup_failed", version=version, detail=log_err)
-    return event("startup_failed", version=version, detail=why or NO_TRACE)
+        return event("startup_failed", version=version, detail=log_err, **more)
+    return event("startup_failed", version=version, detail=why or NO_TRACE, **more)
 
 
 NO_TRACE = "no-trace"   # a start that died leaving nothing that says why (an older breadcrumb)

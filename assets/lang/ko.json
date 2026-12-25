@@ -6311,5 +6311,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "사운드, 마이크, 음성은 계속 작동하지만 사운드에 효과를 추가할 수 없어요. 다시 설치해도 달라지지 않아요.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "네트워크의 무언가(웹 필터, 광고 차단기, VPN 등)가 라디오를 차단하고 있습니다. 다른 네트워크를 사용하거나 거기서 허용해 주세요.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "다른 프로그램이 Onion Board 파일을 사용 중일 수 있어요. PC를 다시 시작한 다음 복구를 다시 눌러 주세요.",
-  "The repair didn't finish": "복구가 끝나지 않았어요"
+  "The repair didn't finish": "복구가 끝나지 않았어요",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board의 파일 하나가 없거나 손상되어 열 수 없습니다. OK를 눌러 다운로드 페이지를 연 다음 Onion Board를 다시 설치하세요. 사운드와 설정은 그대로 남습니다.\n\n또 이런 일이 생기면 백신 프로그램이 파일을 지우고 있을 수도 있습니다."
 }

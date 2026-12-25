@@ -16,7 +16,7 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.runtime import quitclock
 from soundboard.sounds import saving
-from soundboard.core.startup import earlystart
+from soundboard.core.startup import bootmark, earlystart
 from soundboard.core.diagnostics import exitwatch
 from soundboard.core.community import achievements
 from soundboard.core.startup import autostart
@@ -364,6 +364,7 @@ class WindowLife(WindowParts):
         open would fail with "Setup was unable to close all applications"."""
         self._quitting = self._session_ending = True
         exitwatch.closed_by_windows()   # ended before the quit finishes: not a crash
+        bootmark.clear(library.APP_DIR)   # still starting up: not a start that failed
 
     def set_autostart(self, on: bool) -> bool:
         return autostart.set_enabled(on, self.cfg.autostart_hidden)

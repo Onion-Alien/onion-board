@@ -867,14 +867,17 @@ def main():
         log.debug("notice warm-up skipped", exc_info=True)
     from soundboard.core.upkeep import updates
     from soundboard.core.reports import usage
+    from soundboard.core.startup import brokenstart
     unclean = usage.mark_running(APP_DIR)   # the last run ended without closing itself?
     usage.started(w.cfg)   # this launch, and updated/<from>-to-<to> after an update
+    if brokenstart.came_back:   # a file of the app was missing for a moment (main.py)
+        usage.used("start-file-back")
     if splash.rare():   # a rare loading screen came up (Golden Bun and the rest)
         usage.used(f"splash-{splash.rare()}")
     failed_ver, failed_pid = bootmark.previous()   # a start that never got this far
     failed_at = bootmark.previous_at()
     failed_why = bootmark.previous_why()   # its error or how far it got: never blank
-    failed_stall = bootmark.previous_stall()
+    failed_stall, failed_file = bootmark.previous_stall(), bootmark.previous_file()
     bootmark.clear(APP_DIR)   # running.txt (just written) is the marker from here on
     if unclean:   # work out why (Windows' log, the native-crash stacks) off this thread
         def why(unclean=unclean):
@@ -889,10 +892,11 @@ def main():
     elif failed_ver:   # died while loading, before running.txt or the window existed
         last_state, native = last_run[0], last_run[1]
         def why_failed(ver=failed_ver, pid=failed_pid, native=native, at=failed_at,
-                       said=failed_why, state=last_state, stall=failed_stall):
+                       said=failed_why, state=last_state, stall=failed_stall,
+                       file=failed_file):
             try:
                 ev = usage.startup_failed(APP_DIR, ver, pid, native, at, said,
-                                          state=state, stall=stall)
+                                          state=state, stall=stall, file=file)
             except Exception:  # noqa: BLE001 - still count it, with what the breadcrumb said
                 log.warning("couldn't tell why the last start failed", exc_info=True)
                 ev = usage.event("startup_failed", version=ver,

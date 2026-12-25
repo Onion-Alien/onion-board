@@ -6311,5 +6311,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Suara, mikrofon, dan vokalmu tetap berfungsi, tetapi kamu tidak bisa menambahkan efek ke suara. Menginstal ulang tidak mengubahnya.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ada sesuatu di jaringan Anda yang memblokir radio, seperti filter web, pemblokir iklan, atau VPN. Coba jaringan lain, atau izinkan di sana.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Mungkin program lain sedang memakai file Onion Board. Mulai ulang PC-mu, lalu tekan Perbaiki lagi.",
-  "The repair didn't finish": "Perbaikan tidak selesai"
+  "The repair didn't finish": "Perbaikan tidak selesai",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board tidak bisa dibuka karena salah satu filenya hilang atau rusak. Tekan OK untuk membuka halaman unduhan, lalu instal Onion Board lagi. Suara dan pengaturan Anda tetap ada.\n\nJika terjadi lagi, mungkin antivirus Anda menghapus file itu."
 }

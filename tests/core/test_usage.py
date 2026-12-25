@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -750,6 +751,7 @@ def test_a_start_cut_short_by_the_pc_restarting_isnt_counted(monkeypatch):
     from soundboard.core.diagnostics import exitwatch
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     monkeypatch.setattr(exitwatch, "boot_time", lambda: 2000.0)
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: 0.0)
     assert name(usage.startup_failed("/x", "1.9.28", 42, started=1000.0)) == ""
     # left after Windows started (or no date known): still counted
     assert name(usage.startup_failed("/x", "1.9.28", 42, started=3000.0)) == (
@@ -758,6 +760,42 @@ def test_a_start_cut_short_by_the_pc_restarting_isnt_counted(monkeypatch):
     # a crash it left a trace of is still counted, restart or not
     assert name(usage.startup_failed("/x", "1.9.28", 42, _NATIVE, started=1000.0)).startswith(
         "startup-failed/1.9.28/access-violation@")
+
+
+def test_a_start_cut_short_by_signing_out_isnt_counted(monkeypatch):
+    """Signed out while the app loaded, or shut down with Fast Startup (Windows' clock
+    then goes on, so boot_time is older than the start): counted as a start that died."""
+    from soundboard.core.diagnostics import exitwatch
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 500.0)
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: 2000.0)
+    assert usage.startup_failed("/x", "2.16.0", 42, started=1000.0, why="stage-window") is None
+    assert usage.startup_failed("/x", "2.16.0", 42, started=3000.0, why="stage-window")
+
+
+@pytest.mark.windows
+def test_windows_says_when_the_user_signed_in():
+    from soundboard.core.diagnostics import exitwatch
+    at = exitwatch.logon_time()
+    # 0 where nobody is signed in (a service); else after Windows started, and not ahead
+    assert at == 0.0 or exitwatch.boot_time() - 5 <= at <= time.time() + 5
+
+
+def test_a_start_that_died_silently_says_what_would_tell_a_crash_from_a_kill(monkeypatch):
+    from soundboard.core.diagnostics import exitwatch
+    from soundboard.core.reports import usagereports
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "crash_log", lambda: "on")
+    monkeypatch.setattr(usagereports, "since_start", lambda: 5.0)
+    attrs = usage.startup_failed("/x", "2.16.0", 42, started=time.time() - 65,
+                                 why="stage-window")["attrs"]
+    assert attrs["crash_log"] == "on" and 59 <= attrs["again_s"] <= 61
+    # a file that didn't load says what was up with it instead
+    attrs = usage.startup_failed("/x", "2.16.0", 42, file="gone",
+                                 why="ModuleNotFoundError@soundboard/core/app.py:1")["attrs"]
+    assert attrs["file"] == "gone" and "again_s" not in attrs
 
 
 def test_a_handled_problem_is_counted_once_with_our_line_never_the_message():

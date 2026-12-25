@@ -6429,5 +6429,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Gumagana pa rin ang mga sound, mic, at voice mo, pero hindi ka makakapagdagdag ng effects sa isang sound. Hindi ito mababago ng pag-reinstall.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "May humaharang sa radyo sa network mo, tulad ng web filter, ad blocker o VPN. Sumubok ng ibang network, o payagan ito roon.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Baka may ibang program na gumagamit ng mga file ng Onion Board. I-restart ang PC mo, tapos pindutin ulit ang Ayusin.",
-  "The repair didn't finish": "Hindi natapos ang pag-aayos"
+  "The repair didn't finish": "Hindi natapos ang pag-aayos",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Hindi mabuksan ang Onion Board dahil may nawawala o sirang file nito. Pindutin ang OK para buksan ang download page, tapos i-install ulit ang Onion Board. Mananatili ang mga sound at settings mo.\n\nKung maulit ito, baka tinatanggal ng antivirus mo ang file."
 }

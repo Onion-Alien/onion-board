@@ -6429,5 +6429,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Dina ljud, din mikrofon och dina röster fungerar fortfarande, men du kan inte lägga till effekter på ett ljud. Att installera om ändrar inte det.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Något i ditt nätverk blockerar radion, till exempel ett webbfilter, en annonsblockerare eller ett VPN. Prova ett annat nätverk, eller tillåt den där.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Ett annat program kanske använder Onion Boards filer. Starta om datorn och tryck sedan på Reparera igen.",
-  "The repair didn't finish": "Reparationen blev inte klar"
+  "The repair didn't finish": "Reparationen blev inte klar",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board kan inte öppnas eftersom en av dess filer saknas eller är skadad. Tryck på OK för att öppna nedladdningssidan och installera sedan Onion Board igen. Dina ljud och inställningar finns kvar.\n\nOm det händer igen kanske ditt antivirusprogram tar bort filen."
 }

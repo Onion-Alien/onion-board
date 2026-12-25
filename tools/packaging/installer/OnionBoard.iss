@@ -1608,7 +1608,9 @@ end;
 // Python): how many, and with Kill, closed first. Only what CloseApplications couldn't
 // close gets here: an Onion Board in another Windows session (a second account signed
 // in, a remote session), or one that's stuck. Its black box is told it was closed on
-// purpose, like Windows closing it, so its next start doesn't count it as a crash.
+// purpose, like Windows closing it, so its next start doesn't count it as a crash. One
+// still loading (opened while its update got going) has only its start-up note
+// (soundboard/core/startup/bootmark.py): taken away, or that counts as a failed start.
 function BoardProcesses(Kill: Boolean): Integer;
 var
   Script, CountFile, Lines: String;
@@ -1635,6 +1637,9 @@ begin
       ' [IO.File]::WriteAllText($f, ($j | ConvertTo-Json -Depth 8 -Compress)) } catch {}' + #13#10 +
       '  $p | Stop-Process -Force -ErrorAction SilentlyContinue' + #13#10 +
       '  $p | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue' + #13#10 +
+      '  $f = Join-Path $env:APPDATA ''OnionBoard\starting.txt''' + #13#10 +
+      '  try { $j = [IO.File]::ReadAllText($f) | ConvertFrom-Json;' +
+      ' if ($p.Id -contains $j.pid) { Remove-Item -LiteralPath $f -Force } } catch {}' + #13#10 +
       '}' + #13#10;
   Lines := Lines + 'Set-Content -LiteralPath ' + PsQuote(CountFile) + ' -Value $p.Count' + #13#10;
   SaveStringToFile(Script, Lines, False);

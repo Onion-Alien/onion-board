@@ -493,6 +493,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "voice-search", "remote-stream-deck", "store-play-next", "pad-effects-reset",
             # Windows started the app again after it crashed or hung
             "crash-restarted",
+            # one of the app's own files couldn't be loaded, and could a moment later
+            "start-file-back",
             # the onion on Settings > About: poked, ate the window, given back early
             "egg-onion-poked", "egg-onion-eaten", "egg-onion-please",
             # Settings > About's Star on GitHub; the mic helper switched off (Don't ask for
