@@ -1151,14 +1151,15 @@ class Config:
                 s["image"] = _stored_path(s["image"], paths.THUMBS_DIR, False)
         return d
 
-    def save(self) -> bool:
+    def save(self, wait_s: float | None = None) -> bool:
         """Write atomically, keeping the last CONFIG_BACKUPS good copies. Returns
         False (and logs) instead of raising. Blocks while the disk is slow (an
-        antivirus scan can take seconds): the window saves through Saver instead."""
+        antivirus scan can take seconds): the window saves through Saver instead.
+        `wait_s`: how long to try while the file is locked, when not as long as usual."""
         if self.read_only:
             log.warning("not saving settings: config.json was locked at startup")
             return False
-        return saving._write(self.snapshot())
+        return saving._write(self.snapshot(), wait_s)
 
     def snapshot(self) -> tuple[int, dict, str]:
         """Everything save() writes, copied now (on the thread that changes the config)

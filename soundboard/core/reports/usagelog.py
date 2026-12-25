@@ -5,11 +5,11 @@ A log line's text never leaves this PC: not its message, not the message's argum
 (they can hold paths, sound names, device names). An event says which logger, and for our
 own code the file, line and function, plus the error's type, its whole stack (usagetrace.py:
 library frames as module and function, never a path) and the exceptions that led to it when
-it carried one. A line can add one word of ours saying why (`extra={"why": word}`, one of
-WHYS; for a sound device, also what it's for and the error's number). Every line says the
-thread it came from. One of Qt's own messages is a fixed word for what it was about
-(qtsaid.py) and the line of ours that was running. Anything else logged (add-ons,
-libraries) is its logger's name and thread.
+it carried one. A line can add words of ours (`extra={"why": word}`: only EXTRA's), and for a
+sound device that doesn't open the error's number. Every line says the thread it came from.
+One of Qt's own messages is a fixed word for what it was about (qtsaid.py) and the line of
+ours that was running. Anything else logged (add-ons, libraries) is its logger's name and
+thread.
 
 The same place again only adds to a count, so a loop is one line, and a run counts at most
 MAX_PLACES different ones. Only a `log.error` makes a send of its own; the rest wait for
@@ -31,9 +31,18 @@ from soundboard.core.reports.usagetags import open_bucket
 
 MAX_PLACES = 20   # different places per run: fewer than a send's MAX_PROBLEMS, so reports fit
 OUR_LOGGERS = ("crash",)   # ours besides soundboard.* and engine.*
-# the words a line may give as its `why`: a hotkey that doesn't work (winkeys), a sound
-# device that doesn't open (openwhy, with its `dev` and the error's number, `code`)
-WHYS = frozenset(("unreadable", "windows")) | openwhy.WHYS
+# the words a line may add, each from its own fixed list
+EXTRA = {
+    # a hotkey that doesn't work (winkeys); a sound device that doesn't open (openwhy, with
+    # its `dev` and the error's number, `code`); how one stopped (enginedevices): it ended
+    # the stream, it's open but asks for nothing, or it never once did
+    "why": frozenset(("unreadable", "windows", "stopped", "silent", "never")) | openwhy.WHYS,
+    "dev": openwhy.DEVS,
+    "lane": frozenset(("main", "mon", "mic", "obs", "copy")),   # which of our streams
+    "after": frozenset(("slept", "held")),   # the PC slept, or the app stood still, just before
+    "work": frozenset(("reopen", "rescan", "open", "pick", "close", "other")),   # a device job
+    "took": frozenset(("under-5s", "5-15s", "15s-plus")),   # ...and how long
+}
 MAX_CODE = 1 << 32   # an error's number (`code`): Windows' own are 32 bits
 _LOGGER = re.compile(r"[A-Za-z_][\w.\-]{0,60}", re.ASCII)
 _WORD = re.compile(r"[A-Za-z_<][\w<>.]{0,60}", re.ASCII)
@@ -78,14 +87,13 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
     found = _OUR_FILE.search(record.pathname.replace(chr(92), "/"))
     if found:
         attrs.update(file=found.group(0), line=record.lineno, func=_word(record.funcName))
-    why = getattr(record, "why", None)
-    if isinstance(why, str) and why in WHYS:
-        attrs["why"] = why
-        dev, code = getattr(record, "dev", None), getattr(record, "code", None)
-        if isinstance(dev, str) and dev in openwhy.DEVS:
-            attrs["dev"] = dev
-        if type(code) is int and code and abs(code) < MAX_CODE:
-            attrs["code"] = code
+    for key, words in EXTRA.items():
+        word = getattr(record, key, None)
+        if isinstance(word, str) and word in words:
+            attrs[key] = word
+    code = getattr(record, "code", None)
+    if "why" in attrs and type(code) is int and code and abs(code) < MAX_CODE:
+        attrs["code"] = code
     exc = record.exc_info
     if not (exc and exc[0]):
         return attrs, None

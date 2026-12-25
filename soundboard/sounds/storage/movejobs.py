@@ -362,7 +362,8 @@ class Mover:
         self._switch_ok = False
         self._switch_done.set()
         self.wait(timeout)
-        self.save()
+        if self.jobs or self.path.exists():   # (never a move: nothing to write at each quit)
+            self.save()
 
     def switched(self, ok: bool) -> None:
         self._switch_ok = ok

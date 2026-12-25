@@ -23,6 +23,7 @@ def test_native_copy_last_cb_grace_and_closed():
     nat.is_open.side_effect = lambda lane: lane != 3
     nat.open.return_value = True
     nat.alive.return_value = True
+    nat.since.return_value = 0.01
 
     copy = NativeCopy(nat, "Speakers")
     nat.is_open.side_effect = lambda lane: lane == copy.lane
@@ -31,6 +32,11 @@ def test_native_copy_last_cb_grace_and_closed():
     t1 = copy.last_cb
     assert abs(time.monotonic() - t1) < 1.0
     assert copy._down_since is None
+
+    # It says it plays, but has asked for no block for 5 s: stalled since then
+    nat.since.return_value = 5.0
+    assert 4.5 < time.monotonic() - copy.last_cb < 6.0
+    nat.since.return_value = 0.01
 
     # Temporarily not alive while still open: records first down time instead of 0.0
     nat.alive.return_value = False

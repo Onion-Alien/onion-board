@@ -127,10 +127,11 @@ class DeviceControl(Controller):
             self.mw.engine.close_streams()
             return eng.rescan()
 
-    def _off_ui(self, work, then, failed=None):
+    def _off_ui(self, work, then, failed=None, what: str = "other"):
         """work() on the engine's device thread, then then(its result) back on the UI
         thread. The caller holds the device thread's claim (engine.devices.claim());
-        if then() raises it's released, and failed() runs (a button to take back)."""
+        if then() raises it's released, and failed() runs (a button to take back).
+        what: the job's word in a report (DeviceWorker.run)."""
         mw = self.mw
         # emptied on the UI thread: the device thread keeps its last job till the next one,
         # and a closed setup guide only `then` still held was freed there (a native crash)
@@ -151,7 +152,7 @@ class DeviceControl(Controller):
                 mw.device_step.emit(step)
             except RuntimeError:   # the window is gone (quitting)
                 mw.engine.devices.release()
-        mw.engine.devices.run(work, done)
+        mw.engine.devices.run(work, done, what)
 
     def _refresh_off_ui(self, then=None, quiet: bool = False, failed=None):
         """refresh_devices without the slow part on the UI thread: closing every
@@ -169,7 +170,7 @@ class DeviceControl(Controller):
             self._pick_devices()
             plan = self._device_plan()
             self._off_ui(lambda: self._open_devices(plan),
-                         lambda ends: opened(ends, rescanned), failed)
+                         lambda ends: opened(ends, rescanned), failed, "open")
 
         def opened(ends, rescanned):
             self._devices_opened(ends or [])
@@ -178,7 +179,7 @@ class DeviceControl(Controller):
             if then is not None:
                 then(msg)
 
-        self._off_ui(self._close_and_rescan, scanned, failed)
+        self._off_ui(self._close_and_rescan, scanned, failed, "rescan")
 
     def _when_devices_free(self, start):
         """start() on the UI thread once it holds the device thread's claim: a
@@ -230,7 +231,7 @@ class DeviceControl(Controller):
                 e.devices.release()
                 if then is not None and not getattr(mw, "_shut_down", False):
                     then(result)
-            self._off_ui(guarded, finish)
+            self._off_ui(guarded, finish, what="pick")
         self._when_devices_free(start)
 
     def _rescanned(self, rescanned: bool, quiet: bool = False) -> str:

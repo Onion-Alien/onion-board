@@ -381,3 +381,15 @@ def test_only_our_own_words_and_files_go_out_for_qt(counting):
     counting.handle(r)
     usagelog.flush(cfg(), closing=True)
     assert [set(e["attrs"]) for e in noted(LOG_WARNING)] == [{"logger", "thread"}] * 2
+
+
+def test_a_stopped_device_s_words_are_only_the_fixed_ones(counting):
+    r = record(msg="%s stopped", args=(SECRET_NAME,))
+    r.lane, r.why, r.after = "mic", "silent", "slept"
+    r.work, r.took = SECRET_NAME, "15s-plus"
+    counting.emit(r)
+    [e] = counting.waiting.values()
+    got = {k: e["attrs"].get(k) for k in ("lane", "why", "after", "work", "took")}
+    assert got == {"lane": "mic", "why": "silent", "after": "slept", "work": None,
+                   "took": "15s-plus"}
+    assert SECRET_NAME not in str(e)

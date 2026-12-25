@@ -593,7 +593,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   won't open add what it's for (`dev`: `send`, `headphones`, `stream`, `copy` or `mic`), why, as
   one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
   `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`),
-  never which device. Every line also says the thread it was
+  never which device. The lines about a sound device that stopped add which of the app's
+  streams it was (`lane`: `main`, `mon`, `mic`, `obs` or `copy`), how it stopped (`why`:
+  `stopped`, `silent` or `never`, it never started) and whether the PC `slept` or stood still
+  (`held`) just before (`after`); the one about a slow device job, which job (`work`) and
+  roughly how long (`took`). Never the device's name. Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
   `painter`, `clipboard`..., or `other`; the list is `soundboard/core/diagnostics/qtsaid.py`)
@@ -615,7 +619,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   site's name from the fixed list, `link` or `search`, and `yes` or the fixed reason it
   failed) and how long putting the mic effect on a mic took (`what: mic-setup`, `install`
   or `reinstall`, and `yes` or the fixed reason it failed): how many since the last send
-  and the average, longest and shortest in seconds. Never the link, title or mic.
+  and the average, longest and shortest in seconds. Also how long a sound device that
+  stopped was gone until it played again (`what: device-gone`, with the same fixed words,
+  and `at-once` or `later`: whether opening it again failed first). Never the link, title,
+  mic or device.
 - `failed/<version>/<what>/<detail>`: a download, search, FFmpeg get or check, mic effect
   set-up or add-on install that failed for a reason the count's fixed words don't
   cover, with what was known where it failed: the error's type (yt-dlp's own, for a
@@ -642,7 +649,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   displays changed (never a monitor's name, size or ID). When Windows closed it as Not
   Responding, also what Windows says it hung on, as one of a few fixed words (`hang_type`,
   such as `cross-thread`), and how many seconds the app had been silent by then
-  (`silent_s`). For `ended` (no crash was found), only what is known about it: whether
+  (`silent_s`).
+  When it was closing, how that went, in seconds: how long it had been
+  closing (`closing_s`, `closing_ran_s`), which step of closing it was on, as Onion
+  Board's own name for it (such as `Config.save`), and how long that and each slow step
+  before it took (`closing_step`, `closing_step_s`, `closing_slow`), and whether Task
+  Manager asked it to close (`closed_by`).
+  For `ended` (no crash was found), only what is known about it: whether
   Windows logs crashes on this PC (`crash_log`: `on`, `off` or `unread`), whether the app's
   own note of the run was lost (`box`: `missing`, `blank`, `damaged` or `unreadable`) and
   whether the app ended by itself without a quit (`exited`). The app works this out on your

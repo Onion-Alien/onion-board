@@ -677,7 +677,7 @@ def tab_opened(cfg, key: str) -> None:
         cfg.stats_tabs = [*tabs, key]
 
 
-TIMED = ("download", "mic-setup")   # what timed() measures
+TIMED = ("download", "mic-setup", "device-gone")   # what timed() measures
 MAX_TIMED = 40   # different (what, words) per send: past it, more of the same only
 _timed: dict[tuple, list[float]] = {}   # (what, words) -> [n, total s, longest s, shortest s]
 

@@ -1,6 +1,7 @@
 """The main window: pads, transport, web search, the audio panel."""
 from __future__ import annotations
 
+import functools
 import logging
 import sys
 from typing import Any
@@ -360,6 +361,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             self.cfg.live_color = theme.live_override
             app.commitDataRequest.connect(self._on_session_end)   # log-off / installer
         self.engine = Engine()
+        self.engine.device_back = functools.partial(usage.timed, "device-gone")
         # what changes your mic before it goes out (Clean mic, then the voices): the
         # window's, so Clean mic cleans with the Voice tab switched off too
         self.voice_chain = voicefx.VoiceChain()
@@ -1108,6 +1110,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         here, not after the event loops of any open dialogs."""
         log.info("closed from Task Manager")
         exitwatch.task_manager()   # (the reason for a hang Windows logs from here on)
+        quitclock.hurry()
         self._quitting = True
         if self.tray is not None:
             self.tray.hide()   # (Windows leaves the icon of an app that just ends)
@@ -1131,6 +1134,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if hangwatch is not None:
             hangwatch.stop()
         exitwatch.quitting()   # a run that dies from here on died closing (exitwatch.py)
+        exitwatch.quitting_step("MainWindow.hide")
         self.hide()
         if self.bunctl.bun_mode is not None:   # (cfg.bun["on"] stays: it starts as Bun next time)
             self.bunctl.bun_mode.close()
