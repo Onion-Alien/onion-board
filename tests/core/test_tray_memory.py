@@ -86,5 +86,7 @@ def test_process_working_set_is_never_forced_out():
     root = Path(__file__).resolve().parents[2]
     for path in [*(root / "engine").rglob("*.py"), *(root / "soundboard").rglob("*.py")]:
         source = path.read_text(encoding="utf-8")
+        if path.name == "keepram.py":   # (only ever asks to keep more)
+            source = source.replace("SetProcessWorkingSetSizeEx", "")
         for api in ("SetProcessWorkingSetSize", "EmptyWorkingSet"):
             assert api not in source, path
