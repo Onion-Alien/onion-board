@@ -6536,5 +6536,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Nemusíš ho vkládat ručně. Klíč je heslo: nech to vypnuté, pokud nechceš, aby ho AI kdy viděla",
   "Your other devices can too, over Tailscale ({address}).": "Tvoje další zařízení taky, přes Tailscale ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Potřebuje FFmpeg, který se ještě stahuje. Přidá se sám, jakmile to bude hotové.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Soubor je jen v cloudu (OneDrive nebo podobném) a nepodařilo se ho stáhnout. Zkontroluj, že OneDrive běží a je online, a zkus to znovu."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Soubor je jen v cloudu (OneDrive nebo podobném) a nepodařilo se ho stáhnout. Zkontroluj, že OneDrive běží a je online, a zkus to znovu.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Funkce Windows <b>Voice Clarity</b> blokovala tvoje zvuky v tomto mikrofonu, takže byla vypnuta. Teď jsou zpátky."
 }

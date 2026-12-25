@@ -6536,5 +6536,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Nie musisz wklejać go sam. Klucz to hasło: zostaw to wyłączone, jeśli wolisz, żeby AI nigdy go nie widziała",
   "Your other devices can too, over Tailscale ({address}).": "Twoje inne urządzenia też mogą, przez Tailscale ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Potrzebuje FFmpeg, który wciąż się pobiera. Doda się sam, gdy tylko to się skończy.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Plik jest tylko w chmurze (OneDrive lub podobnej) i nie udało się go pobrać. Sprawdź, czy OneDrive działa i jest online, a potem spróbuj ponownie."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Plik jest tylko w chmurze (OneDrive lub podobnej) i nie udało się go pobrać. Sprawdź, czy OneDrive działa i jest online, a potem spróbuj ponownie.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Funkcja Windows <b>Voice Clarity</b> zatrzymała twoje dźwięki w tym mikrofonie, więc została wyłączona. Teraz są z powrotem."
 }

@@ -6418,5 +6418,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Onu kendiniz yapıştırmanıza gerek kalmaz. Anahtar bir paroladır: yapay zekânın onu hiç görmemesini istiyorsanız bunu kapalı bırakın",
   "Your other devices can too, over Tailscale ({address}).": "Diğer cihazlarınız da Tailscale üzerinden yapabilir ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg gerekiyor ve o hâlâ indiriliyor. Biter bitmez kendiliğinden eklenir.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Dosya yalnızca bulutta (OneDrive veya benzeri) ve indirilemedi. OneDrive'ın çalıştığından ve çevrimiçi olduğundan emin olup tekrar dene."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Dosya yalnızca bulutta (OneDrive veya benzeri) ve indirilemedi. OneDrive'ın çalıştığından ve çevrimiçi olduğundan emin olup tekrar dene.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows'un <b>Voice Clarity</b> özelliği bu mikrofonda seslerinizi durdurmuştu, bu yüzden kapatıldı. Sesleriniz geri geldi."
 }

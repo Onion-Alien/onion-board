@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections.abc import Sequence
 from ctypes import POINTER, byref, c_int, c_uint, c_ulong, c_void_p, c_wchar_p, cast
 from dataclasses import dataclass
 
@@ -180,6 +181,32 @@ def set_default_output(name: str) -> bool:
     finally:
         if owned:
             _ole32.CoUninitialize()
+
+
+def leave_cable(wanted: Sequence[str]) -> str | None:
+    """Make Windows' default output a real one again: the first of `wanted` that's there
+    now, else any other one that's a real device. Its name; "" when there's none
+    (the headset just unplugged was the only one); None when Windows refused."""
+    if not _win:
+        return None
+    from engine.capture.appaudio import _co_init, _ole32
+    from engine.mic import directmic, micstate
+    owned = False
+    try:
+        owned = _co_init()
+        there = [n for _id, n in _devices(E_RENDER) if n]
+    except (OSError, ValueError):   # (ComError is an OSError)
+        log.warning("couldn't list the outputs", exc_info=True)
+        return None
+    finally:
+        if owned:
+            _ole32.CoUninitialize()
+    real = [e["name"] for e in micstate.render_endpoints()
+            if e["active"] and e.get("enum", "").upper() not in (*directmic.VIRTUAL_ENUMS, "")]
+    name = next((n for w in (*wanted, *real) for n in there if _same_device(n, w)), "")
+    if not name:
+        return ""
+    return name if set_default_output(name) else None
 
 
 def pair(ends: list[CableEnd], render_name: str | None,

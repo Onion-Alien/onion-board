@@ -6418,5 +6418,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Poupa-te de a colares tu. A chave é uma palavra-passe: deixa isto desligado se preferires que a IA nunca a veja",
   "Your other devices can too, over Tailscale ({address}).": "Os teus outros dispositivos também podem, pelo Tailscale ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Precisa do FFmpeg, que ainda está a ser transferido. É adicionado sozinho assim que terminar.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "O ficheiro está só na nuvem (OneDrive ou semelhante) e não foi possível transferi-lo. Verifica se o OneDrive está aberto e online e tenta de novo."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "O ficheiro está só na nuvem (OneDrive ou semelhante) e não foi possível transferi-lo. Verifica se o OneDrive está aberto e online e tenta de novo.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "O <b>Voice Clarity</b> do Windows tinha parado os teus sons neste microfone, por isso foi desligado. Agora já voltaram."
 }

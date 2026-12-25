@@ -6418,5 +6418,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Hindi mo na kailangang i-paste ito. Password ang key: iwanang off kung ayaw mong makita ito ng AI",
   "Your other devices can too, over Tailscale ({address}).": "Kaya rin ng iba mong device, sa Tailscale ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Kailangan nito ang FFmpeg, na dina-download pa. Kusa itong idadagdag kapag tapos na iyon.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Nasa cloud lang ang file (OneDrive o katulad nito) at hindi ma-download. Tingnan kung tumatakbo at online ang OneDrive, saka subukan ulit."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Nasa cloud lang ang file (OneDrive o katulad nito) at hindi ma-download. Tingnan kung tumatakbo at online ang OneDrive, saka subukan ulit.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Pinahinto ng <b>Voice Clarity</b> ng Windows ang mga sound mo sa mic na ito, kaya in-off ito. Bumalik na sila ngayon."
 }

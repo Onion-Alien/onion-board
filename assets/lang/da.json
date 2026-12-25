@@ -6418,5 +6418,6 @@
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Sparer dig for selv at indsætte den. Nøglen er en adgangskode: lad det være slået fra, hvis du helst vil have, at AI'en aldrig ser den",
   "Your other devices can too, over Tailscale ({address}).": "Det kan dine andre enheder også via Tailscale ({address}).",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Den kræver FFmpeg, som stadig er ved at blive hentet. Den tilføjes af sig selv, så snart det er færdigt.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Filen ligger kun i skyen (OneDrive eller lignende) og kunne ikke hentes. Tjek, at OneDrive kører og er online, og prøv igen."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Filen ligger kun i skyen (OneDrive eller lignende) og kunne ikke hentes. Tjek, at OneDrive kører og er online, og prøv igen.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows' <b>Voice Clarity</b> havde stoppet dine lyde i denne mikrofon, så det blev slået fra. Nu er de tilbage."
 }
