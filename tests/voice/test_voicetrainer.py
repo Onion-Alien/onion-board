@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -185,6 +187,30 @@ def test_prune_keeps_the_newest_checkpoint_while_training(train_py, tmp_path):
 def test_the_trainer_download_stays_inside_its_folder(train_py, tmp_path):
     assert train_py._inside(tmp_path, "beatrice_trainer/__main__.py") is not None
     assert train_py._inside(tmp_path, "../evil.py") is None
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the Windows build script")
+def test_the_copy_the_build_ships_can_make_the_voice(tmp_path):
+    """The build's add-ons step, run for real: the shipped trainer lacked the export tools,
+    so every Make the voice ended in "[WinError 267] The directory name is invalid"."""
+    build = (ROOT / "tools" / "build.ps1").read_text(encoding="utf-8")
+    step = build[build.index("    foreach ($m in Get-ChildItem addons -Directory"):
+                 build.index("    # Licences travel with the binaries")]
+    assert "dist\\OnionBoard" in step
+    script = tmp_path / "step.ps1"
+    script.write_text(step.replace("dist\\OnionBoard", str(tmp_path / "app")),
+                      encoding="utf-8-sig")
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                    str(script)], cwd=ROOT, check=True, timeout=120,
+                   creationflags=subprocess.CREATE_NO_WINDOW)
+    shipped = tmp_path / "app" / "modules" / "voice-trainer"
+    spec = importlib.util.spec_from_file_location("vt_shipped", shipped / "train.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    tools = ROOT / "addons" / "ai-voices" / "tools"
+    assert mod.tools_dir() == shipped.resolve() / "tools"
+    assert ({f.name for f in mod.tools_dir().iterdir()}
+            == {f.name for f in tools.glob("*.py")})
 
 
 def test_driver_refuses_to_train_without_the_trainer(train_py, tmp_path, monkeypatch, capsys):
