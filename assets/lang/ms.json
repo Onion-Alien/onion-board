@@ -6302,5 +6302,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Fail ini perlukan FFmpeg, yang masih dimuat turun. Ia ditambah sendiri sebaik sahaja selesai.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Fail ini hanya ada dalam awan (OneDrive atau seumpamanya) dan tidak dapat dimuat turun. Pastikan OneDrive berjalan dan dalam talian, kemudian cuba lagi.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> Windows telah menghentikan bunyi anda dalam mikrofon ini, jadi ia dimatikan. Bunyi anda sudah kembali sekarang.",
+  "Took {name} off the overlay": "{name} dikeluarkan dari overlay",
   "Click one with a tick to take its sounds off again.": "Klik yang bertanda untuk mengeluarkan semula bunyinya."
 }

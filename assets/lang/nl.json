@@ -6420,5 +6420,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Het heeft FFmpeg nodig, dat nog wordt gedownload. Zodra dat klaar is, wordt het vanzelf toegevoegd.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Het bestand staat alleen in de cloud (OneDrive of iets dergelijks) en kon niet worden gedownload. Controleer of OneDrive draait en online is en probeer het opnieuw.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> van Windows hield je geluiden in deze mic tegen, dus het is uitgezet. Ze zijn nu terug.",
+  "Took {name} off the overlay": "{name} van de overlay gehaald",
   "Click one with a tick to take its sounds off again.": "Klik op een met een vinkje om de geluiden er weer af te halen."
 }

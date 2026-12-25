@@ -6420,5 +6420,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Necesita FFmpeg, que todavía se está descargando. Se agrega solo en cuanto termine.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "El archivo está solo en la nube (OneDrive o similar) y no se pudo descargar. Revisa que OneDrive esté abierto y conectado, y vuelve a intentarlo.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> de Windows había detenido tus sonidos en este micrófono, así que se desactivó. Ya están de vuelta.",
+  "Took {name} off the overlay": "{name}: fuera de la superposición",
   "Click one with a tick to take its sounds off again.": "Haz clic en una marcada para quitar sus sonidos."
 }

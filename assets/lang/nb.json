@@ -6420,5 +6420,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Den trenger FFmpeg, som fortsatt lastes ned. Den legges til av seg selv så snart det er ferdig.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Filen ligger bare i skyen (OneDrive eller lignende) og kunne ikke lastes ned. Sjekk at OneDrive kjører og er på nett, og prøv igjen.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> i Windows hadde stoppet lydene dine i denne mikrofonen, så det ble slått av. Nå er de tilbake.",
+  "Took {name} off the overlay": "Tok {name} av overlayet",
   "Click one with a tick to take its sounds off again.": "Klikk på en med hake for å fjerne lydene igjen."
 }

@@ -35,7 +35,6 @@ from soundboard.ui.kit.dialogs import modalframe, modals
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.features.sounds.library.padbatch import count
 from soundboard.features.sounds.overlays import overlaypad
 from soundboard.features.sounds.overlays.overlaylook import look
 from soundboard.features.sounds.overlays.overlayface import (
@@ -857,8 +856,7 @@ class PresetsCard(QWidget):
         self._commit(presets, p["id"])
         log.info("overlay preset %s: a category's %d sounds taken off", p["id"], gone)
         usage.used("overlay-preset-category-off")
-        busy.toast(self.window(), _("Took {count} out of {name}", count=count(gone),
-                                    name=html.escape(name)),
+        busy.toast(self.window(), _("Took {name} off the overlay", name=html.escape(name)),
                    "ok", action=(_("Undo"), lambda: self._put_back(before)))
 
     def _put_back(self, before: dict):

@@ -6302,5 +6302,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg が必要ですが、まだダウンロード中です。終わりしだい自動で追加されます。",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "ファイルはクラウド（OneDrive など）にしかなく、ダウンロードできませんでした。OneDrive が起動していてオンラインか確認してから、もう一度お試しください。",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows の <b>Voice Clarity</b> がこのマイクでサウンドを止めていたため、オフにしました。サウンドは元に戻りました。",
+  "Took {name} off the overlay": "{name} をオーバーレイから外しました",
   "Click one with a tick to take its sounds off again.": "チェックの付いたカテゴリをクリックすると、そのサウンドを外します。"
 }

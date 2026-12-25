@@ -6420,5 +6420,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Kailangan nito ang FFmpeg, na dina-download pa. Kusa itong idadagdag kapag tapos na iyon.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Nasa cloud lang ang file (OneDrive o katulad nito) at hindi ma-download. Tingnan kung tumatakbo at online ang OneDrive, saka subukan ulit.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Pinahinto ng <b>Voice Clarity</b> ng Windows ang mga sound mo sa mic na ito, kaya in-off ito. Bumalik na sila ngayon.",
+  "Took {name} off the overlay": "Inalis ang {name} sa overlay",
   "Click one with a tick to take its sounds off again.": "I-click ang may tsek para alisin ulit ang mga sound nito."
 }

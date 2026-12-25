@@ -6420,5 +6420,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg kell hozzá, ami még letöltődik. Amint kész, magától bekerül.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "A fájl csak a felhőben van (OneDrive vagy hasonló), és nem sikerült letölteni. Nézd meg, hogy a OneDrive fut-e és online van-e, majd próbáld újra.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "A Windows <b>Voice Clarity</b> funkciója leállította a hangjaidat ennél a mikrofonnál, ezért ki lett kapcsolva. Most újra működnek.",
+  "Took {name} off the overlay": "Levéve az overlayről: {name}",
   "Click one with a tick to take its sounds off again.": "Kattints egy kipipáltra, és a hangjai lekerülnek."
 }

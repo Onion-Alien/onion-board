@@ -6892,5 +6892,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "يحتاج إلى FFmpeg الذي لا يزال قيد التنزيل. سيُضاف تلقائيًا فور انتهاء التنزيل.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "الملف موجود في السحابة فقط (OneDrive أو ما شابه) وتعذّر تنزيله. تأكد من أن OneDrive يعمل ومتصل بالإنترنت، ثم حاول مرة أخرى.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "أوقفت ميزة <b>Voice Clarity</b> في Windows أصواتك في هذا الميكروفون، لذلك تم إيقافها. عادت أصواتك الآن.",
+  "Took {name} off the overlay": "أُزيلت {name} من التراكب",
   "Click one with a tick to take its sounds off again.": "انقر على فئة عليها علامة لإزالة أصواتها."
 }

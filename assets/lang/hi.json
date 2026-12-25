@@ -6420,5 +6420,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "इसे FFmpeg चाहिए, जो अभी डाउनलोड हो रहा है। वह पूरा होते ही यह अपने आप जुड़ जाएगी।",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "फ़ाइल सिर्फ़ क्लाउड में है (OneDrive या ऐसा ही कुछ) और डाउनलोड नहीं हो सकी। देखें कि OneDrive चल रहा है और ऑनलाइन है, फिर दोबारा कोशिश करें।",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows के <b>Voice Clarity</b> ने इस माइक में आपके साउंड रोक दिए थे, इसलिए उसे बंद कर दिया गया। अब वे वापस आ गए हैं।",
+  "Took {name} off the overlay": "{name} को ओवरले से हटाया",
   "Click one with a tick to take its sounds off again.": "टिक लगी कैटेगरी पर क्लिक करें तो उसके साउंड हट जाएँगे।"
 }

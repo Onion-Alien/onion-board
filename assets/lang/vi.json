@@ -6302,5 +6302,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Tệp này cần FFmpeg, hiện vẫn đang tải xuống. Tệp sẽ tự được thêm ngay khi tải xong.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Tệp chỉ có trên đám mây (OneDrive hoặc tương tự) và không tải xuống được. Hãy kiểm tra OneDrive đang chạy và có mạng, rồi thử lại.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> của Windows đã chặn âm thanh của bạn trong mic này nên đã được tắt. Giờ âm thanh đã trở lại.",
+  "Took {name} off the overlay": "Đã bỏ {name} khỏi lớp phủ",
   "Click one with a tick to take its sounds off again.": "Bấm vào danh mục có dấu tích để bỏ âm thanh của nó ra."
 }

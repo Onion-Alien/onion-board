@@ -6302,5 +6302,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "FFmpeg가 필요한데 아직 다운로드 중이에요. 끝나는 대로 저절로 추가돼요.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "파일이 클라우드(OneDrive 등)에만 있어서 다운로드하지 못했어요. OneDrive가 실행 중이고 온라인인지 확인한 뒤 다시 시도하세요.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows의 <b>Voice Clarity</b>가 이 마이크에서 사운드를 막고 있어서 껐어요. 이제 사운드가 다시 들어가요.",
+  "Took {name} off the overlay": "오버레이에서 뺐습니다: {name}",
   "Click one with a tick to take its sounds off again.": "체크된 카테고리를 클릭하면 그 사운드를 다시 빼요."
 }

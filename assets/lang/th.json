@@ -6302,5 +6302,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "ไฟล์นี้ต้องใช้ FFmpeg ซึ่งยังดาวน์โหลดอยู่ จะถูกเพิ่มให้เองทันทีที่เสร็จ",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "ไฟล์นี้อยู่บนคลาวด์เท่านั้น (OneDrive หรือที่คล้ายกัน) และดาวน์โหลดไม่ได้ ตรวจดูว่า OneDrive ทำงานและออนไลน์อยู่ แล้วลองอีกครั้ง",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> ของ Windows หยุดเสียงของคุณในไมค์นี้ จึงถูกปิดไปแล้ว ตอนนี้เสียงกลับมาแล้ว",
+  "Took {name} off the overlay": "เอา {name} ออกจากโอเวอร์เลย์แล้ว",
   "Click one with a tick to take its sounds off again.": "คลิกหมวดหมู่ที่มีเครื่องหมายถูกเพื่อเอาเสียงออก"
 }

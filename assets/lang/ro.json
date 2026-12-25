@@ -6538,5 +6538,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Are nevoie de FFmpeg, care încă se descarcă. Se adaugă singur imediat ce e gata.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Fișierul este doar în cloud (OneDrive sau similar) și nu a putut fi descărcat. Verifică dacă OneDrive rulează și e online, apoi încearcă din nou.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> din Windows îți oprise sunetele în acest microfon, așa că a fost dezactivat. Acum au revenit.",
+  "Took {name} off the overlay": "Am scos {name} din overlay",
   "Click one with a tick to take its sounds off again.": "Dă clic pe una bifată ca să-i scoți sunetele."
 }

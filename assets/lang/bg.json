@@ -6420,5 +6420,6 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Нужен му е FFmpeg, който още се изтегля. Ще се добави сам, щом това приключи.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Файлът е само в облака (OneDrive или подобен) и не можа да бъде изтеглен. Провери дали OneDrive работи и е онлайн, после опитай пак.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> на Windows спираше звуците ти в този микрофон, затова беше изключено. Сега те отново са тук.",
+  "Took {name} off the overlay": "Махнах {name} от овърлея",
   "Click one with a tick to take its sounds off again.": "Щракни на отметната, за да махнеш звуците ѝ."
 }
