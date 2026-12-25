@@ -99,6 +99,7 @@ LOCAL_SETTINGS = {"version", "sounds", "categories", "category", "main_device", 
                   # was sent about it, and this PC's Discord as it was
                   "store_id", "netlog_keep", "app_log", "stats_ffmpeg_failed",
                   "discord_talk", "discord_restore", "discord_off", "hear_on", "mic_helper",
+                  "mic_worked",
                   # who in Twitch chat may make it speak or post as you (and what): set
                   # here, by hand, never by a file
                   "hotkeys_share", "api_stream"}

@@ -351,6 +351,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         lite.set_on(self.cfg.lite_mode)   # (before anything that animates is built)
         voicefx.set_light(self.light_voice_on())
         directmic.set_helper(self.cfg.mic_helper)   # (before anything asks for admin)
+        directmic.remember_worked(self.cfg.mic_worked)
         # before the UI is built, so everything polishes in-theme
         if isinstance(app, QApplication):
             theme.textures_on = self.cfg.theme_texture and not self.cfg.lite_mode

@@ -323,6 +323,7 @@ _sound_only_on: dict = {}   # mic name -> its Bluetooth headset, on for sound on
 _clownfish_on: dict = {}   # mic name -> Clownfish Voice Changer is on it too
 _clarity_on: dict = {}   # mic name -> Windows' Voice Clarity is on, so the effect can't run
 _enh_off_on: dict = {}   # mic name -> Windows' Audio enhancements are off, so it can't run
+_worked_on: dict = {}   # mic name -> the endpoint the effect last worked on for it
 STATUS_S = 2.0
 
 
@@ -342,7 +343,8 @@ def status(mic_name: str | None = None) -> str:
       'missing'   not attached to any mic
       'other'     attached, but to another mic
       'wiped'     attached, but Windows (a driver or Windows update) took the effect off,
-                  or its DLL file (or that file's registration) is gone
+                  or its DLL file (or that file's registration) is gone, or the mic came
+                  back without it under a new id (_new_id)
       'outdated'  attached, but with another version of the effect than this app's
       'ready'     attached and working
     'wiped' and 'outdated' need the one-click repair (attaching again).
@@ -441,7 +443,35 @@ def _status(mic_name: str | None) -> str:
     _enh_off_on[mic_name] = guid is not None and guid in on and enh_off_on(guid)
     if not on:
         return "missing"
-    return _state(guid, on)
+    state = _state(guid, on)
+    if guid is not None:
+        if works(state):
+            _worked_on[mic_name] = guid
+        elif state == "other" and _new_id(mic_name, on):
+            return "wiped"
+    return state
+
+
+def _new_id(mic_name: str, on: list[str]) -> bool:
+    """The mic called `mic_name`, which the effect isn't on, is one it worked on: a driver
+    put on again (or another USB port) gives a mic a new endpoint, without its effects.
+    Only while the old one isn't there and is still in our notes: taken off by the user,
+    or two mics with one name, isn't this."""
+    old = _worked_on.get(mic_name)
+    return old in on and not any(e["guid"] == old and e["active"]
+                                 for e in capture_endpoints())
+
+
+def worked_on(mic_name: str) -> str | None:
+    """The endpoint GUID the effect last worked on for this mic (as status() found: no
+    I/O). The app keeps it for the next start (remember_worked)."""
+    return _worked_on.get(mic_name)
+
+
+def remember_worked(kept: list):
+    """worked_on() of an earlier run: [mic name, endpoint GUID] ([]: none kept)."""
+    if len(kept) == 2 and all(isinstance(x, str) for x in kept):
+        _worked_on[kept[0]] = kept[1].lower()
 
 
 def _best_state(on: list[str]) -> str:

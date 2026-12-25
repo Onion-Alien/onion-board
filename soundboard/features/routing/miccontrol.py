@@ -249,6 +249,7 @@ class MicControl(Controller):
 
         if directmic.works(direct):
             self._autofix_tried = False   # working: the next time it's off is fixed again
+            self._keep_worked()
         no_mic = not mw.cfg.mic_device
         # set up, its stream open, the effect never ran, and Smart App Control on
         sac = (state == "unrouted" and e.main_stream is not None and not mw._attaching
@@ -590,6 +591,16 @@ class MicControl(Controller):
         self._unblocked = why
         usage.used(f"mic-effect-unblock-{why}")
         self.attach_mic(auto=True)
+
+    def _keep_worked(self):
+        """Which mic the effect works on, kept for the next start: that mic back under a
+        new id is the same one, and is repaired (micstate._new_id)."""
+        mw = self.mw
+        mic = mw.cfg.mic_device
+        guid = directmic.worked_on(mic) if mic else None
+        if mic and guid and mw.cfg.mic_worked != [mic, guid]:
+            mw.cfg.mic_worked = [mic, guid]
+            mw._save_now()
 
     def _auto_fix(self, direct: str):
         """Windows took the effect off the mic (a driver or Windows update): put it back
