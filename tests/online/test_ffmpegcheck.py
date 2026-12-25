@@ -4,6 +4,7 @@ its switch, Low data mode) or it failed, the bar says what stops working, with F
 Never the real ffmpeg, winget or a download."""
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from conftest import process_events, said
@@ -254,12 +255,30 @@ def _flaky(monkeypatch, faults: list[str]):
     return calls
 
 
+def test_the_start_checks_ffmpeg_only_once_the_window_is_up(window, qapp,  # noqa: F811
+                                                            monkeypatch):
+    """Started behind the loading screen, it read ffmpeg.exe (100 MB) off the disk while
+    the app itself was still loading from it. Building the window doesn't ask by itself:
+    its timer went off behind the loading screen on a slow start."""
+    from soundboard.core import app
+    checks, asked = [], []
+    monkeypatch.setattr(ffmpegget, "start_check", lambda: checks.append(1))
+    monkeypatch.setattr(window, "check_ffmpeg", lambda: asked.append(1))
+    monkeypatch.setattr(app, "FF_CHECK_MS", 1)
+    app.check_ffmpeg_soon(window)
+    assert checks == [1] and asked == []
+    process_events(qapp, lambda: bool(asked))
+    assert asked == [1]
+    text = Path(app.__file__).read_text(encoding="utf-8")
+    assert text.count("check_ffmpeg_soon(") == 2 and "ffmpegget.start_check()" in text
+    assert text.index("splash.close(goodbye") < text.index("        check_ffmpeg_soon(w)")
+
+
 @pytest.fixture
 def quick_retries(monkeypatch, window):  # noqa: F811
     monkeypatch.setattr(ffmpegcontrol, "RETRY_WAITS_S", (0.05, 0.05, 0.05))
     monkeypatch.setattr(ffmpegget, "connected", lambda: True)
-    # The window's own check, 1.5 s after it opened (FF_CHECK_MS), answered "it works"
-    # in the middle of the tries on a slow PC and hid the bar.
+    # a check answering "it works" in the middle of the tries would hide the bar
     monkeypatch.setattr(window.ffctl, "check", lambda: None)
 
 

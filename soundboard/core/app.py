@@ -614,6 +614,7 @@ def ui_scale_startup(app_dir: Path) -> int:
 
 LOAD_WAIT_S = 3.0    # longest the loading screen waits for the sounds (a big first load)
 PAINT_WAIT_S = 0.5   # ...and for Windows to put the window on screen for its first paint
+FF_CHECK_MS = 1500   # the FFmpeg check's answer is taken this long after the window is up
 LITE_HINT_MS = 40_000     # a slower PC is told about lite mode this long after start
 
 
@@ -630,6 +631,16 @@ def wait_for_sounds(app, w, cap_s: float = LOAD_WAIT_S):
         app.processEvents()
         loader.join(0.01)   # (not a busy loop: the loader gets Python meanwhile)
     app.processEvents()   # the last sounds' results
+
+
+def check_ffmpeg_soon(w):
+    """Is FFmpeg there, and does it start? Asked once the window is up: running it reads a
+    100 MB program (and has it virus-checked), which a slow disk had to do in the middle
+    of loading the app. The window takes the answer FF_CHECK_MS later."""
+    from PySide6.QtCore import QTimer
+    from soundboard.online.tools import ffmpegget
+    ffmpegget.start_check()   # (on a thread, never waited on)
+    QTimer.singleShot(FF_CHECK_MS, w, w.check_ffmpeg)
 
 
 def first_paint(app, w, cap_s: float = PAINT_WAIT_S):
@@ -796,8 +807,6 @@ def main():
     if TRAY_ARG not in sys.argv and not earlystart.shown():
         bootmark.watch_stall(APP_DIR)   # a slow one writes down where it waited
         splash.show()
-    from soundboard.online.tools import ffmpegget
-    ffmpegget.start_check()   # meanwhile: is FFmpeg there and does it start? (never waited on)
     from soundboard.ui.kit.wheelguard import AppStyle
     app.setStyle(AppStyle("Fusion"))   # also: the wheel never changes a dropdown or tab
     same_colours_unfocused(app)
@@ -924,6 +933,8 @@ def main():
     linecache.clearcache()   # (what was imported since)
     splash.close(goodbye=bool(show))   # Bun waves as the window comes up
     took["shown_s"] = _time.monotonic() - at
+    from soundboard.core.startup import prewarm
+    took["read_s"] = prewarm.read_s()   # (beside the other parts, not one of them)
     stalled, stall = bootmark.stop_stall()
     usage.ready(bool(show), updating, **took)   # how long the start took, for the usage count
     if not updating and bootmark.update_ready(APP_DIR):
@@ -932,6 +943,8 @@ def main():
             from soundboard.features.settings.resetguide import RestorePoints
             w.toast(_("The update didn't finish"), "warn",
                     action=(_("Restore points"), lambda: RestorePoints(w).exec()))
+    if not updating:
+        check_ffmpeg_soon(w)
     log.info("start: %.1f s (%s)", usageevents.since_start(),
              ", ".join(f"{k[:-2]} {v:.1f}" for k, v in took.items()))
     if stall is not None:
