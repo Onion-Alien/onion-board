@@ -818,3 +818,128 @@ def test_a_quit_windows_ended_as_not_responding_says_which_step_it_was_on():
         "not-responding", "soundboard/core/app.py:12")
     assert exitwatch.diagnose({"quit_step": "Engine.shutdown"}, "", events, 0) == (
         "not-responding", "")   # (a step from a quit that wasn't on: not trusted)
+
+
+# ------------------------------------------------- what "ended" used to hide
+
+def _ran(app_dir, **state):
+    """A run that left its marks behind: running.txt and (with `state`) the black box."""
+    (app_dir / usage.RUNNING).write_text("9.9.9", encoding="utf-8")
+    now = time.time()
+    (app_dir / exitwatch.STATE).write_text(json.dumps(
+        {"version": "9.9.9", "pid": 42, "started": now - 600, "alive": now - 500,
+         "stuck_s": 0, "quitting": False, "run": "r-0123456789ab", **state}), encoding="utf-8")
+
+
+def _quiet_windows(monkeypatch, log="on", booted=0.0):
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: booted)
+    monkeypatch.setattr(exitwatch, "crash_log", lambda: log, raising=False)
+
+
+def _why(app_dir):
+    state, native = exitwatch.read_last(app_dir)
+    event, _ = exitwatch.check_last(app_dir, state, native,
+                                    usage.event("unclean_exit", version="9.9.9"))
+    return event and event["attrs"]
+
+
+@pytest.mark.parametrize("left", ["zeros", "nothing"])
+def test_a_power_cut_that_took_the_black_box_is_not_ended(app_dir, monkeypatch, left):
+    """A real power cut (2.16.0, in a virtual PC): running.txt was there, and last-run.json
+    came back as zeros (or not at all), written just before the PC started again. It was
+    counted as "ended", with nothing else known."""
+    _ran(app_dir)
+    box = app_dir / exitwatch.STATE
+    box.write_bytes(bytes(221)) if left == "zeros" else box.unlink()
+    _quiet_windows(monkeypatch, booted=time.time() + 5)
+    assert _why(app_dir) is None
+
+
+def test_a_lost_black_box_without_a_restart_says_so(app_dir, monkeypatch):
+    _ran(app_dir)
+    import os
+    now = time.time()
+    (app_dir / exitwatch.STATE).write_bytes(bytes(221))
+    os.utime(app_dir / usage.RUNNING, (now - 90, now - 90))
+    os.utime(app_dir / exitwatch.STATE, (now - 60, now - 60))
+    monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0, raising=False)
+    _quiet_windows(monkeypatch, booted=now - 9000)
+    assert _why(app_dir) == {"version": "9.9.9", "why": "ended", "box": "blank",
+                             "crash_log": "on", "lasted_s": 30}
+
+
+def test_a_qt_fatal_windows_never_logged_is_a_crash(app_dir, monkeypatch):
+    """With Windows' error reporting service off nothing is logged, and Qt's own last
+    words were sent under "ended"."""
+    _ran(app_dir)
+    (app_dir / exitwatch.QT_FATAL).write_text(
+        "message: Cannot create window: no screens available\nthread: MainThread\n"
+        "frame: soundboard/ui/kit/toast.py:12:show\n", encoding="utf-8")
+    _quiet_windows(monkeypatch, log="off")
+    attrs = _why(app_dir)
+    assert (attrs["why"], attrs["detail"]) == ("native-crash",
+                                              "qt-fatal@soundboard/ui/kit/toast.py:12")
+
+
+@pytest.mark.parametrize("log", ["on", "off", "unread"])
+def test_ended_says_whether_windows_would_have_logged_a_crash(app_dir, monkeypatch, log):
+    _ran(app_dir)
+    _quiet_windows(monkeypatch, log=log)
+    attrs = _why(app_dir)
+    assert (attrs["why"], attrs["crash_log"]) == ("ended", log)
+    assert "box" not in attrs and "exited" not in attrs
+
+
+def test_a_crash_windows_logs_a_moment_later_is_found(app_dir, monkeypatch):
+    """Opened again at once after a crash: Windows' entry can come a second later."""
+    _ran(app_dir, alive=time.time() - 3)
+    _quiet_windows(monkeypatch)
+    answers = [[], [{"kind": "windows-error", "code": "fast-fail", "module": "Qt6Core.dll"}]]
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: answers.pop(0))
+    monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0, raising=False)
+    assert _why(app_dir)["why"] == "windows-error"
+
+
+DYING_APP = r'''
+import ctypes, faulthandler, sys
+sys.path.insert(0, sys.argv[1])
+from pathlib import Path
+from soundboard.core.diagnostics import exitwatch
+from soundboard.core.reports import usagereports
+d = Path(sys.argv[2])
+exitwatch.read_last(d); exitwatch.arm_early(d)
+usagereports.mark_running(d); exitwatch.start(d)
+if sys.argv[3] == "python-fatal":
+    ctypes.pythonapi.Py_FatalError(b"a made up one")
+if sys.argv[3] == "clean":
+    usagereports.mark_stopped(d); exitwatch.stopped()
+'''
+
+
+def _dies(app_dir, way):
+    exe = Path(sys.base_prefix) / "pythonw.exe"   # no console: as the built app
+    subprocess.run([str(exe), "-c", DYING_APP, str(Path(exitwatch.__file__).parents[3]),
+                    str(app_dir), way], timeout=60, creationflags=0x00000008)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own C library")
+def test_a_python_fatal_error_is_kept(app_dir, monkeypatch):
+    """Python switches faulthandler off, writes its last words to an error stream a
+    windowed app doesn't have, and aborts with nothing in Windows' log: always "ended"."""
+    _dies(app_dir, "python-fatal")
+    _quiet_windows(monkeypatch)
+    attrs = _why(app_dir)
+    assert (attrs["why"], attrs["detail"]) == ("native-crash", "a-made-up-one")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own C library")
+def test_python_ending_without_a_quit_says_so_and_a_clean_one_leaves_nothing(
+        app_dir, monkeypatch):
+    _quiet_windows(monkeypatch)
+    monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0, raising=False)
+    _dies(app_dir, "return")
+    attrs = _why(app_dir)
+    assert (attrs["why"], attrs["exited"]) == ("ended", "yes")
+    _dies(app_dir, "clean")
+    assert list(app_dir.glob("*.txt")) == [] and not (app_dir / exitwatch.STATE).exists()

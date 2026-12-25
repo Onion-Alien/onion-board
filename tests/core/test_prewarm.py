@@ -24,6 +24,8 @@ def _fake_install(root: Path) -> Path:
         "_soundfile_data/libsndfile_x64.dll",
         "libcrypto-3.dll",
         "dsp/obdsp.dll",
+        "engine/obengine.dll",
+        "rnnoise/rnnoise.dll",
         "unused/other.txt",
     ):
         p = internal / rel
@@ -32,30 +34,69 @@ def _fake_install(root: Path) -> Path:
     return root
 
 
-def test_startup_files_separates_early_and_app_phases(tmp_path):
-    app_dir = _fake_install(tmp_path)
-    all_files = prewarm.startup_files(app_dir, include_early=True)
-    app_only = prewarm.startup_files(app_dir, include_early=False)
+def test_startup_files_come_in_the_order_a_start_needs_them(tmp_path):
+    names = [p.name for p in prewarm.startup_files(_fake_install(tmp_path))]
+    # every Python module is in the exe: read first, then Qt, then the audio and the rest
+    assert names[0] == "OnionBoard.exe"
+    assert (names.index("Qt6Core.dll") < names.index("libscipy_openblas64.dll")
+            < names.index("libportaudio64bit.dll"))
+    assert {"libsndfile_x64.dll", "obengine.dll", "rnnoise.dll"} <= set(names)
+    assert "other.txt" not in names
 
-    all_names = {p.name for p in all_files}
-    app_names = {p.name for p in app_only}
 
-    assert "OnionBoard.exe" in all_names
-    assert "Qt6Core.dll" in all_names
-    assert "libscipy_openblas64.dll" in all_names
-    assert "libportaudio64bit.dll" in all_names
-    assert "other.txt" not in all_names
+def test_a_start_reads_the_exe_and_qt_too_one_file_at_a_time(tmp_path, monkeypatch):
+    """The exe and Qt's files were left out, so a hard disk fetched them in ~1,500 jumps;
+    and four files read at once made it jump between them."""
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(_fake_install(tmp_path) / "OnionBoard.exe"))
+    monkeypatch.setattr(prewarm, "_bg_started", False)
+    monkeypatch.setattr(prewarm, "_began", 0.0)
+    monkeypatch.setattr(prewarm, "_ended", 0.0)
+    read, busy, at_once = [], [], []
+    real = prewarm._read_file
 
-    assert "OnionBoard.exe" not in app_names
-    assert "Qt6Core.dll" not in app_names
-    assert "libscipy_openblas64.dll" in app_names
-    assert "libportaudio64bit.dll" in app_names
-    assert "libsndfile_x64.dll" in app_names
+    def spy(path, deadline):
+        busy.append(path)
+        at_once.append(len(busy))
+        read.append(path.name)
+        try:
+            return real(path, deadline)
+        finally:
+            busy.remove(path)
+    monkeypatch.setattr(prewarm, "_read_file", spy)
+    monkeypatch.setattr(prewarm, "FAST_BPS", 1e15)   # a disk that isn't fast
+    assert prewarm.read_s() == 0.0
+    thread = prewarm.start_background()
+    assert thread is not None
+    thread.join(5)
+    assert read[0] == "OnionBoard.exe" and "Qt6Core.dll" in read and "libcrypto-3.dll" in read
+    assert max(at_once) == 1
+    took = prewarm.read_s()
+    assert 0.0 <= took < 5.0 and prewarm.read_s() == took   # stops with the reading
+
+
+def test_a_start_stops_reading_when_the_files_are_cached(tmp_path, monkeypatch):
+    """Read in no time: Windows has the files in memory (or the disk is quick), and
+    reading 95 MB again would only slow a start on a weak PC. The exe says nothing: the
+    virus scanner reads it as it starts, so it's always cached."""
+    files = prewarm.startup_files(_fake_install(tmp_path))
+    read = []
+    monkeypatch.setattr(prewarm, "_read_file", lambda p, _end: read.append(p.name) or True)
+    monkeypatch.setattr(prewarm, "FAST_BPS", 1)
+    prewarm._read_in_order(files, prewarm.time.monotonic() + 5)
+    assert read == ["OnionBoard.exe", "Qt6Core.dll"]
+
+
+def test_main_reads_the_files_before_the_first_qt_import():
+    """Behind the loading screen it came too late: showing that loads most of Qt."""
+    text = (Path(__file__).parents[2] / "main.py").read_text(encoding="utf-8")
+    assert text.index("prewarm.start_background()") < text.index("import bootmark")
+    assert text.index("import bootmark") < text.index("earlystart.show(")
 
 
 def test_warm_files_reads_all_and_cli_exits_zero(tmp_path):
     app_dir = _fake_install(tmp_path)
-    files = prewarm.startup_files(app_dir, include_early=True)
+    files = list(prewarm.startup_files(app_dir))
     assert prewarm.warm_files(files, timeout_s=5.0, workers=2) == len(files)
     assert prewarm.cli([str(app_dir)]) == 0
     assert prewarm.cli([]) == 0

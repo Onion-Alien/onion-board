@@ -190,13 +190,12 @@ def check() -> Health:
     return h
 
 
-_early: threading.Thread | None = None   # start_check's, behind the loading screen
+_early: threading.Thread | None = None   # start_check's, as the window comes up
 
 
 def start_check() -> None:
-    """Tidy up after a fix cut short, then check FFmpeg, on a worker while the loading
-    screen is up (app.py): its answer is ready when the window is, and nothing waits
-    for it."""
+    """Tidy up after a fix cut short, then check FFmpeg, on a worker as soon as the
+    window is up (app.check_ffmpeg_soon): nothing waits for it."""
     global _early
 
     def run():

@@ -604,7 +604,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   a send of its own; `log.warning` waits for the next one.
 - `run.start`, `run.ready` (the window, or only the tray icon, is up: `startup_s`, how many
   seconds the start took, and how many of them each part took: `boot_s`, `imports_s`,
-  `window_s`, `devices_s`, `update_s`, `sounds_s`, `preload_s`, `shown_s`; `update` when
+  `window_s`, `devices_s`, `update_s`, `sounds_s`, `preload_s`, `shown_s`; `read_s`, how long reading the
+  app's own files off the disk took, meanwhile; `update` when
   the start installed a newer version instead of opening) and `run.end` (a clean quit, with how long it ran: `under-15m`,
   `15m-1h`, `1-3h`, `3-8h` or `8h-plus`, and in whole seconds as `lasted_s`), with a random
   ID for this start of the app, so one run's events can be read together. The ID is kept
@@ -645,8 +646,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   displays changed (never a monitor's name, size or ID). When Windows closed it as Not
   Responding, also what Windows says it hung on, as one of a few fixed words (`hang_type`,
   such as `cross-thread`), and how many seconds the app had been silent by then
-  (`silent_s`). The app works this out on your
-  PC, from its own notes and Windows' Application log.
+  (`silent_s`). For `ended` (no crash was found), only what is known about it: whether
+  Windows logs crashes on this PC (`crash_log`: `on`, `off` or `unread`), whether the app's
+  own note of the run was lost (`box`: `missing`, `blank`, `damaged` or `unreadable`) and
+  whether the app ended by itself without a quit (`exited`). The app works this out on your
+  PC, from its own notes, Windows' Application log and whether Windows' error reporting
+  service is switched off.
 - `startup-failed/<version>/<why>`, once, for a run that died before it got that far
   (a crash while a module or Qt loaded), with the same kind of detail when it's there
   (the native stacks faulthandler caught, or Windows' own error for that run's process),
