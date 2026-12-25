@@ -61,6 +61,7 @@ def test_a_save_blocked_for_a_moment_is_saved_again_and_says_nothing(window, qap
 
 def test_a_save_that_keeps_failing_says_so_once(window, qapp, locked):  # noqa: F811
     window._save_again.setInterval(10 ** 7)
+    window.show()   # (in the tray it waits until somebody can see it)
     for n in range(1, windowoptions.SAVE_TRIES + 3):
         window._on_saved(False)
         assert len(window.told) == (n >= windowoptions.SAVE_TRIES)

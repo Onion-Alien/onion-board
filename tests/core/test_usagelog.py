@@ -80,6 +80,17 @@ def test_a_line_says_its_place_and_nothing_of_its_text(counting):
                           "file": "engine/playback/engine.py", "line": 12, "func": "play"}
 
 
+def test_a_system_error_says_its_number(counting):
+    for e in (OSError(28, SECRET_NAME, SECRET_PATH), PermissionError(13, SECRET_NAME)):
+        try:
+            raise e
+        except OSError as x:
+            counting.handle(record(exc_info=(type(x), x, x.__traceback__)))
+    usagelog.flush(cfg(), closing=True)
+    assert [e["attrs"]["errno"] for e in noted(LOG_WARNING)] == [28, 13]
+    assert "secret" not in str(noted(LOG_WARNING)).lower()
+
+
 def test_a_message_with_a_path_and_a_name_never_reaches_the_wire(counting, monkeypatch):
     """The real way out: a real log call, with the exception's message too, through at_quit
     to the bytes of the request."""

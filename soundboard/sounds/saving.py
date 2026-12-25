@@ -3,14 +3,16 @@ copy, on a background thread (`Saver`) so a slow disk never freezes the window."
 from __future__ import annotations
 
 import collections
+import contextlib
+import errno
 import json
 import logging
 import os
 import shutil
-import tempfile
 import threading
 import time
-from collections.abc import Callable
+import uuid
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -30,6 +32,9 @@ ROTATE_EVERY_S = 3600   # ...at most once an hour (the first change of a session
 
 _write_lock = threading.Lock()   # one writer at a time: Saver's thread or a direct save()
 _written_seq = 0    # the newest snapshot written (config.Config.snapshot numbers them)
+last_error: OSError | None = None   # why the last write of config.json failed (None: it didn't)
+
+TMP_TRIES = 20   # names tried for a temp file, each one taken
 
 
 def _write_privacy(text: str):
@@ -53,6 +58,19 @@ def _unlink_quiet(path: Path):
         pass
 
 
+def _new_tmp(path: Path) -> tuple[int, Path]:
+    """A new, empty file next to `path`, open for writing: (fd, its path). Not
+    tempfile.mkstemp: on Windows it takes "access denied" for a name that's taken and
+    tries up to 2 billion names, so in a folder that refuses new files (a read-only
+    drive, a blocked folder) the save never ended, and nor did quitting."""
+    for _n in range(TMP_TRIES):
+        tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex[:8]}.tmp")
+        with contextlib.suppress(FileExistsError):
+            return os.open(tmp, os.O_RDWR | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0),
+                           0o600), tmp
+    raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), str(path))
+
+
 def _durable_tmp(path: Path, text: str, wait_s: float = 0.0) -> Path:
     """`text` in a new temp file next to `path`, flushed to the disk (fsync) before it
     returns: renamed over `path` without that, a power cut could leave `path` empty or
@@ -61,8 +79,7 @@ def _durable_tmp(path: Path, text: str, wait_s: float = 0.0) -> Path:
     waited, i, t0 = 0.0, 0, time.monotonic()
     while True:
         try:
-            fd, name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
-            tmp = Path(name)
+            fd, tmp = _new_tmp(path)
             try:
                 f = os.fdopen(fd, "w", encoding="utf-8", newline="\n")
             except BaseException:
@@ -131,12 +148,72 @@ def _replace(tmp: Path, path: Path, wait_s: float = 0.75):
     retry_locked(lambda: tmp.replace(path), wait_s)
 
 
+def disk_full(e: BaseException | None) -> bool:
+    return isinstance(e, OSError) and (e.errno == errno.ENOSPC
+                                       or getattr(e, "winerror", None) == 112)
+
+
+def _give_way(need: int, raw: dict) -> Iterator[str]:
+    """The disk is full: let go of files of ours the settings matter more than, and yield
+    (what went) each time there may be room to try again. First unpacked audio, the least
+    lately used first (it's made again from the sounds' own files: one whose file isn't
+    there keeps it; one in use can't go), then the two oldest settings backups. `raw`: the
+    settings being saved."""
+    sources = {s.get("id"): s.get("file") for s in raw.get("sounds", []) if isinstance(s, dict)}
+    files: list[tuple[float, int, Path]] = []
+    with contextlib.suppress(OSError):
+        for p in paths.CACHE_DIR.glob("*.npy"):
+            if not p.name.endswith(".tmp.npy"):   # (one being written)
+                with contextlib.suppress(OSError):
+                    st = p.stat()
+                    files.append((st.st_mtime, st.st_size, p))
+    freed = 0
+    for _t, size, p in sorted(files):
+        with contextlib.suppress(OSError):
+            source = sources.get(p.name.split(".")[0])
+            if source and not (paths.SOUNDS_DIR / source).exists():
+                continue
+            p.unlink()
+            freed += size
+        if freed >= need:
+            yield "unpacked audio"
+            freed = 0
+    if freed:
+        yield "unpacked audio"
+    for i in range(CONFIG_BACKUPS, 1, -1):
+        old = paths.CONFIG_PATH.with_name(f"config.json.{i}")
+        with contextlib.suppress(OSError):
+            old.unlink()
+            yield old.name
+
+
+def _config_tmp(text: str, wait_s: float, raw: dict) -> Path:
+    """_durable_tmp for config.json, making room for it when the disk is full."""
+    try:
+        return _durable_tmp(paths.CONFIG_PATH, text, wait_s)
+    except OSError as e:
+        if not disk_full(e):
+            raise
+        full = e
+    for gone in _give_way(2 * len(text.encode("utf-8")) + 65536, raw):
+        try:
+            tmp = _durable_tmp(paths.CONFIG_PATH, text, wait_s)
+        except OSError as e:
+            if not disk_full(e):
+                raise
+            full = e
+        else:
+            log.info("the disk is full: deleted %s to save the settings", gone)
+            return tmp
+    raise full
+
+
 def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
     """Write a Config.snapshot() to config.json (+ privacy.json), unless a newer one
     is already there. `wait_s`: how long to try while it's locked (CONFIG_LOCK_WAIT_S)."""
     if wait_s is None:
         wait_s = CONFIG_LOCK_WAIT_S
-    global _written_seq
+    global _written_seq, last_error
     seq, raw, privacy = snap
     with _write_lock:
         if seq < _written_seq:
@@ -149,7 +226,7 @@ def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
             try:
                 old = paths.CONFIG_PATH.read_text(encoding="utf-8-sig")
                 if old == text:
-                    _written_seq = seq
+                    _written_seq, last_error = seq, None
                     return True   # nothing changed: don't churn the backups
                 # a damaged file that couldn't be set aside isn't a backup: rotating it
                 # in would push out a good one
@@ -159,7 +236,7 @@ def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
                 damaged = True
             except OSError:
                 pass
-            tmp = _durable_tmp(paths.CONFIG_PATH, text, wait_s)
+            tmp = _config_tmp(text, wait_s, raw)
             try:
                 if paths.CONFIG_PATH.exists() and not damaged and _rotate_due():
                     try:
@@ -174,11 +251,12 @@ def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
                                 ", ".join(filelock.holders(paths.CONFIG_PATH)) or "unknown")
                 _unlink_quiet(tmp)
                 raise
-            _written_seq = seq
+            _written_seq, last_error = seq, None
             if isinstance(was, dict):   # (each sound's own log of changes: Edit sound's History)
                 edithistory.note(was, raw)
             return True
-        except OSError:
+        except OSError as e:
+            last_error = e
             log.exception("couldn't save settings to %s", paths.CONFIG_PATH)
             return False
 
@@ -188,7 +266,8 @@ class Saver:
     the new file took 2-7 s) doesn't freeze the window. save() copies the settings
     right away; the newest copy is the one written, and `done(ok)` is called on the
     saver's thread after each write. save(then) keeps `then` until a write covers that
-    copy; finished() hands it back with how that write went."""
+    copy; finished() hands it back with how that write went. save(first=) is called on the
+    saver's thread before that copy (or a newer one) is written."""
 
     def __init__(self, cfg: Config, done=None):
         self.cfg = cfg
@@ -198,15 +277,19 @@ class Saver:
         self._pending_n = 0                  # the save() that copy is from
         self._count = 0                      # save() calls so far
         self._then: list[tuple[int, Callable[[bool], None]]] = []
+        self._first: list[Callable[[], None]] = []
         self._written: collections.deque[tuple[int, bool]] = collections.deque(maxlen=64)
         self._busy = False
         self._thread: threading.Thread | None = None
         self._ending = False
 
-    def save(self, then: Callable[[bool], None] | None = None):
+    def save(self, then: Callable[[bool], None] | None = None,
+             first: Callable[[], None] | None = None):
         with self._cond:
             self._count += 1
             n = self._count
+            if first is not None and not self.cfg.read_only:
+                self._first.append(first)
             if then is not None:
                 self._then.append((n, then))
         if self.cfg.read_only:   # logs it; nothing to write
@@ -238,6 +321,12 @@ class Saver:
                         return
                     self._cond.wait()
                 snap, n, self._pending, self._busy = self._pending, self._pending_n, None, True
+                first, self._first = self._first, []
+            for fn in first:
+                try:
+                    fn()
+                except Exception:  # noqa: BLE001 - the settings are saved all the same
+                    log.exception("before saving settings")
             try:
                 ok = _write(snap)
             except Exception:  # noqa: BLE001 - a save must never kill the saver
@@ -275,6 +364,11 @@ class Saver:
             self._then = keep
             return out
 
+    def busy(self) -> bool:
+        """Is something handed to save() still being written?"""
+        with self._cond:
+            return self._pending is not None or self._busy
+
     def flush(self, timeout: float = 10.0) -> bool:
         """Wait until everything handed to save() is written. True when it is."""
         end = time.monotonic() + timeout
@@ -304,12 +398,18 @@ def _rotate_due() -> bool:
 
 
 def _rotate_backups():
-    """config.json -> .1, .1 -> .2, … (the oldest falls off)."""
-    for i in range(CONFIG_BACKUPS, 0, -1):
-        src = paths.CONFIG_PATH if i == 1 else paths.CONFIG_PATH.with_name(f"config.json.{i - 1}")
-        dst = paths.CONFIG_PATH.with_name(f"config.json.{i}")
-        if src.exists():
-            if i == 1:
-                shutil.copy2(src, dst)   # keep config.json in place for the atomic replace
-            else:
-                src.replace(dst)
+    """config.json -> .1, .1 -> .2, … (the oldest falls off). The new .1 is copied whole
+    before any other moves: with no room for it, each save moved them up and left no .1,
+    until one old backup was all there was."""
+    names = [paths.CONFIG_PATH.with_name(f"config.json.{i}") for i in range(CONFIG_BACKUPS + 1)]
+    fd, tmp = _new_tmp(names[1])
+    os.close(fd)
+    try:
+        shutil.copy2(paths.CONFIG_PATH, tmp)   # config.json stays, for the atomic replace
+        for i in range(CONFIG_BACKUPS, 1, -1):
+            if names[i - 1].exists():
+                names[i - 1].replace(names[i])
+        tmp.replace(names[1])
+    except BaseException:
+        _unlink_quiet(tmp)
+        raise

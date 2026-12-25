@@ -362,7 +362,7 @@ class WindowLife(WindowParts):
         app to close (the Restart Manager sends the same message). Closing then really
         quits: hiding to the tray would veto it, and an upgrade run while the app is
         open would fail with "Setup was unable to close all applications"."""
-        self._quitting = True
+        self._quitting = self._session_ending = True
         exitwatch.closed_by_windows()   # ended before the quit finishes: not a crash
 
     def set_autostart(self, on: bool) -> bool:

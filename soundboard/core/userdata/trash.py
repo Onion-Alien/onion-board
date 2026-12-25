@@ -22,6 +22,7 @@ import shutil
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -278,6 +279,9 @@ def _read_held() -> list[dict]:
     return [e for e in held if isinstance(e, dict)] if isinstance(held, list) else []
 
 
+_let_go: set[str] = set()   # released already: a hold() still to be written leaves these out
+
+
 def _write_held(held: list[dict]) -> None:
     try:
         if not held:
@@ -289,21 +293,28 @@ def _write_held(held: list[dict]) -> None:
         log.warning("couldn't write %s", _held(), exc_info=True)
 
 
-def hold(entries: list[tuple[SoundMeta, int]]) -> None:
+def hold(entries: list[tuple[SoundMeta, int]]) -> Callable[[], None]:
     """Sounds on the Undo bar: off the board but not in the bin yet. Written down
     before the settings are saved without them, so a crash or power cut before they
     reach the bin doesn't lose their pads (finish_held() bins them on the next start).
-    Added to any still on their way to the bin from an earlier removal."""
+    Added to any still on their way to the bin from an earlier removal. Returns the disk
+    work, never for the UI thread (one write there held a window for 13 s)."""
     new = [{"index": i, "data": library._with_raw(asdict(m), m)} for m, i in entries]
     ids = {m.id for m, _i in entries}
-    with _lock:
-        _write_held([e for e in _read_held() if _held_id(e) not in ids] + new)
+    _let_go.difference_update(ids)
+
+    def write():
+        with _lock:
+            _write_held([e for e in _read_held() if _held_id(e) not in ids]
+                        + [e for e in new if _held_id(e) not in _let_go])
+    return write
 
 
 def release(ids: list[str]) -> None:
     """These held sounds were put back (Undo) or are in the bin now."""
     gone = set(ids)
     with _lock:
+        _let_go.update(gone)
         held = _read_held()
         kept = [e for e in held if _held_id(e) not in gone]
         if len(kept) != len(held):
