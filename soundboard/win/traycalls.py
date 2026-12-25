@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 ANSWER_MS = 1000    # Explorer's tray has this long to answer
 RETRY_S = 2.0       # it didn't: asked again this much later...
 GIVE_UP_S = 20.0    # ...until this long after the change was wanted
+QUIT_ANSWER_MS = 200   # the app is closing: End task leaves about 0.4 s for all of it
 WM_NULL, SMTO_ABORTIFHUNG = 0x0000, 0x0002
 
 
@@ -42,7 +43,7 @@ _back: _Back | None = None
 
 def explorer_answers(timeout_ms: int = ANSWER_MS) -> bool:
     """Explorer's tray handles its messages (or there's none: nothing to wait for).
-    Waits up to timeout_ms without Python's lock: not on the UI thread."""
+    Waits up to timeout_ms without Python's lock: not on the UI thread (but to quit)."""
     if sys.platform != "win32":
         return True
     import ctypes
@@ -62,11 +63,16 @@ def explorer_answers(timeout_ms: int = ANSWER_MS) -> bool:
                                         ctypes.byref(out)))
 
 
+def _native() -> bool:
+    return (QGuiApplication.instance() is not None
+            and QGuiApplication.platformName() == "windows")
+
+
 def run(tray: QSystemTrayIcon, change: Callable[[], object]) -> None:
     """change() on the UI thread once Explorer answers, if `tray` is still there then.
     Call it on the UI thread. Without Windows' tray (another system, tests): right away."""
     global _back
-    if QGuiApplication.instance() is None or QGuiApplication.platformName() != "windows":
+    if not _native():
         change()
         return
     if _back is None:
@@ -92,3 +98,13 @@ def say(tray: QSystemTrayIcon, title: str, body: str,
         ms: int = 10_000) -> None:
     """tray.showMessage(), as run()."""
     run(tray, lambda: tray.showMessage(title, body, icon, ms))
+
+
+def hide_to_quit(tray: QSystemTrayIcon) -> None:
+    """tray.hide() as the app closes, unless Explorer is hung: that held the quit for
+    7-21 s with nothing saved yet. The icon of an app that has ended goes by itself, once
+    Explorer is back and the mouse passes over it."""
+    if not _native() or explorer_answers(QUIT_ANSWER_MS):
+        tray.hide()
+    else:
+        log.info("Explorer doesn't answer: closing without taking the tray icon down")
