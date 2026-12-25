@@ -186,6 +186,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "store-heard", "store-added", "store-voted", "store-shared",
             # its Voices: a community voice taken into yours, or one of yours shared
             "store-voice-added", "store-voice-shared",
+            # its Overlays: a layout added to yours, or one of yours shared (or that failing)
+            "store-overlay-added", "store-overlay-shared", "store-overlay-failed",
             # the tabs the first start's last step started with, as the old "What's it
             # for?" answers (lookstep.use_for: "custom" for any other mix), or the
             # guide closed before that step; its "Set up Discord" ticked at Finish
@@ -552,6 +554,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "overlay-view-deleted", "overlay-preset-added", "overlay-preset-duplicated",
             "overlay-preset-deleted", "overlay-preset-category",
             "overlay-preset-category-off", "overlay-gamepad",
+            # ... a layout copied as a share code, one added from a code, a code that wasn't one
+            "overlay-code-shared", "overlay-code-imported", "overlay-code-failed",
             *(f"overlay-do-{k}" for k in OVERLAY_BUTTONS),
             "overlay-has-presets", "overlay-has-views", "overlay-has-layout", "overlay-hold",
             "gamepad-hotkeys",

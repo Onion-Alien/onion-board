@@ -322,6 +322,13 @@ class TabControl(Controller):
             usage.used("tab-keys")
             b.click()
 
+    def show_store(self, mode: str):
+        """The Store tab, on one of its lists ("sounds", "voices" or "overlays")."""
+        self.mw.tabs.setCurrentIndex(TAB_INDEX["store"])
+        page = self.load_tab("store")
+        if hasattr(page, "set_mode"):   # (switched off: a stand-in)
+            page.set_mode(mode)
+
     def set_tab_key(self, key: str, combo: str | None = None):
         """Tab `key`'s own key (asks for it unless given; "" = none, not even Ctrl+n).
         One key opens one tab: another tab that had it loses it."""

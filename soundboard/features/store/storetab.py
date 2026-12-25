@@ -115,13 +115,16 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                  link: Callable[[str, str, str], None] = lambda url, name, kind: None,
                  voices=None, link_state: Callable[[str], str] = lambda url: "",
                  play_file: Callable[[object, float, str, str, bool], bool]
-                 = lambda data, gain, name, key, now: False, steps: bool = False):
+                 = lambda data, gain, name, key, now: False, steps: bool = False,
+                 overlays=None):
         """With `steps`, only begun: the rest is made a piece at a time by driving
         `build_steps` (kit.steps, a tab's first open)."""
         super().__init__()
         self.cfg = cfg
         self.voices = voices   # ui.storevoices.VoiceHooks: the Voices list (None: Sounds only)
-        self._mode = "sounds"  # or "voices": community voices instead of sounds
+        self.overlays = overlays   # storeoverlays.OverlayHooks: the Overlays list, the same way
+        # or "voices" / "overlays": community voices, or overlay layouts, instead of sounds
+        self._mode = "sounds"
         self._kind = ""        # the Voices list's kind ("" all)
         self._save = save
         # (url, name, kind): the window's link downloader and player. "now" plays it over
@@ -202,7 +205,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         title_row.addWidget(beta, 0, Qt.AlignmentFlag.AlignVCenter)
         title_row.addStretch(1)
         words.addLayout(title_row)
-        # (one line for Sounds and Voices: the same words as the tab's tooltip)
+        # (one line for every list: the same words as the tab's tooltip)
         self.tagline = hint_label(_("Sounds and voices players share, voted on by everyone: "
                                     "add them to your board or share your own"))
         words.addWidget(self.tagline)
@@ -213,7 +216,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.history.setToolTip(self.history.text())
         self.history.setAccessibleName(self.history.text())
         icons.set_icon(self.history, "history")
-        # (hidden for Voices, its room kept: the tagline never rewraps on the switch)
+        # (only for Sounds, its room kept: the tagline never rewraps on the switch)
         keep = self.history.sizePolicy()
         keep.setRetainSizeWhenHidden(True)
         self.history.setSizePolicy(keep)
@@ -221,7 +224,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         top.addWidget(self.history)
         hv.addLayout(top)
         yield
-        # a wide tab: My submissions and Share by the title, then Sounds or Voices, the
+        # a wide tab: My submissions and Share by the title, then Sounds, Voices or Overlays, the
         # search and Refresh, then every filter on one row. A narrow one puts Share and
         # the category in the toolbar, on two rows, so the card fits the smallest window
         # (wider, a narrow window became the mini player)
@@ -230,10 +233,15 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         modes = QHBoxLayout(self.modes_box)
         modes.setContentsMargins(0, 0, 0, 0)
         modes.setSpacing(4)
+        lists = [("sounds", _("Sounds"), "sounds")]
         if self.voices is not None:
-            for key, text, icon in (("sounds", _("Sounds"), "sounds"),
-                                    ("voices", _("Voices"), "voice")):
+            lists.append(("voices", _("Voices"), "voice"))
+        if self.overlays is not None:
+            lists.append(("overlays", _("Overlays"), "layers"))
+        if len(lists) > 1:
+            for key, text, icon in lists:
                 b = QPushButton(text)
+                b.setAccessibleName(text)
                 b.setCheckable(True)
                 b.setAutoExclusive(True)
                 b.setChecked(key == "sounds")
@@ -263,8 +271,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.btn_share.setObjectName("primary")
         self._share_words = True   # (a narrow tab: its icon only, the words its tooltip)
         icons.set_icon(self.btn_share, "upload", "on_accent", "on_accent")
-        self.btn_share.clicked.connect(lambda: self.share_voice() if self._mode == "voices"
-                                       else self.share())
+        self.btn_share.clicked.connect(lambda: {
+            "voices": self.share_voice, "overlays": self.share_overlay}.get(
+                self._mode, self.share)())
         self.btn_reload = icon_button("reload", _("Refresh"), quiet=False)
         self.btn_reload.clicked.connect(lambda: self.reload(fresh=True))
         # (in a box that only asks for the two rows' width: asking for one row's, a
@@ -629,7 +638,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             button.setText(button.toolTip())
         # another site has no categories: the box goes, but beside the search it's only
         # greyed out (the search would grow and shrink on every click)
-        self.cat_pick.setVisible(not self._one_row or not self._site())
+        self.cat_pick.setVisible(not self._one_row or self._has_cats())
         wide = {key: button.sizeHint().width() for key, button in chips.items()}
         bare: list[str] = []   # the chips with only their icon
         for key in ("links", "members", "", *sites.NAMES):
@@ -729,17 +738,19 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             self.set_cat(key)
 
     def set_mode(self, mode: str):
-        """Sounds or Voices: the list, its chips and the Share button change with it."""
-        self._mode = "voices" if mode == "voices" and self.voices is not None else "sounds"
+        """Sounds, Voices or Overlays: the list, its chips and the Share button change with
+        it."""
+        there = {"voices": self.voices, "overlays": self.overlays}.get(mode)
+        self._mode = mode if there is not None else "sounds"
         if self._mode in self.mode_btns:
             self.mode_btns[self._mode].setChecked(True)
-        voices = self._mode == "voices"
+        sounds = self._mode == "sounds"
         self._share_look()
         # (the row stays, with its order: only the sounds' own chips go, so the list
         # never jumps up or down on the switch)
         for chip in self.sources.values():
-            chip.setVisible(not voices)
-        self.history.setVisible(not voices)
+            chip.setVisible(sounds)
+        self.history.setVisible(sounds)
         self._show_cats()
         self.reload()
 
@@ -754,6 +765,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if self._mode == "sounds":
             self._fill_cats([])
             self._fetch_cats()
+            return
+        if self._mode == "overlays":   # (none: the box goes, or is greyed out)
+            self._fill_cats([])
             return
         from soundboard.features.store.storevoices import kind_chips
         self._fill_cats([(key, text, storelook.KIND_ICON.get(key, storelook.ALL_ICON))
@@ -903,6 +917,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         """The other site listed (sites.NAMES), or "" for the store's own lists."""
         return self._source if self._mode == "sounds" and self._source in sites.NAMES else ""
 
+    def _has_cats(self) -> bool:
+        """Can what's listed be narrowed down to a category (or a kind of voice)?"""
+        return self._mode != "overlays" and not self._site()
+
     def _feature(self) -> str:
         """The Privacy switch what's listed is under."""
         site = self._site()
@@ -924,6 +942,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         site = self._site()
         self.search.setPlaceholderText(
             _("Search the voices") if self._mode == "voices"
+            else _("Search the layouts") if self._mode == "overlays"
             else _("Search {site}, then press Enter", site=sites.NAMES[site]) if site
             else _("Search sounds"))
         instants = site == "myinstants"
@@ -933,7 +952,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.sort_pick.setVisible(not site)
         self.country_pick.setVisible(instants)
         self.country_pick.setEnabled(not self.search.text().strip())   # (a search is worldwide)
-        self.cat_pick.setEnabled(not site)   # (or gone: _fit_sources)
+        self.cat_pick.setEnabled(self._has_cats())   # (or gone: _fit_sources)
         self._fit_sources()
 
     def _list_key(self) -> tuple:
@@ -975,7 +994,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                                             0 if replace else self._offset, self._cat)
         source, country = self._source, self.country_pick.currentData()
         page = 0 if replace else self._pages.get(key, 0) + 1
-        install, voices, kind = self.install(), self._mode == "voices", self._kind
+        install, mode, kind = self.install(), self._mode, self._kind
         if replace:
             # the cards shown stay as they are until the new ones take their place: the
             # whole list going to "Loading" and back flashed on every category picked,
@@ -983,16 +1002,19 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             if not (self._rows and self.stack.currentWidget() is self.list_area):
                 self._strip_for_list()
                 self._say_loading()
-            if not self._have_cats and not voices:
+            if not self._have_cats and mode == "sounds":
                 self._fetch_cats()
         else:
             busy.set_busy(self.btn_more, True)
 
         def run():
             try:
-                if voices:
+                if mode == "voices":
                     from soundboard.online.services import storevoices
                     found, more = storevoices.browse(install, kind, sort, query, offset)
+                elif mode == "overlays":
+                    from soundboard.features.sounds.overlays import overlayshare
+                    found, more = overlayshare.browse(install, sort, query, offset)
                 elif site:
                     found, more = sites.browse(site, query, page, country)
                 else:
@@ -1065,6 +1087,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             if isinstance(s, Voice):
                 r = VoiceRow(s, self, body)
                 r.set_where("", s.created)   # (its kind starts its second line)
+            elif getattr(s, "kind", "") == "overlay":
+                from soundboard.features.store.storeoverlays import OverlayRow
+                r = OverlayRow(s, self, body)
+                r.set_where("", s.created)
             else:
                 r = SoundRow(s, self, body)
                 r.set_where(store.cat_name(s.cat), s.created)
@@ -1112,6 +1138,13 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                     self._say("voice", _("No voices here yet"),
                               _("Be the first: share a voice you made."), _("Share a voice"),
                               self.share_voice)
+            elif self._mode == "overlays":
+                if store.is_down():
+                    self._say("layers", _("No layouts here yet"), store.down_share())
+                else:
+                    self._say("layers", _("No layouts here yet"),
+                              _("Be the first: share how you laid out your overlay."),
+                              _("Share a layout"), self.share_overlay)
             elif self._source and not self._cat:
                 self._say("search", _("Nothing matches"), "", _("All sounds"),
                           lambda: self.set_source(""))
@@ -1224,6 +1257,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             usage.used("store-voice-added")
             busy.toast(self.window(), html.escape(said), "ok")
             return
+        if self._is_overlay(row):
+            assert self.overlays is not None
+            self.overlays.take(row.sound)
+            return
         if row.sound.is_link:   # downloaded from its site, as a pasted link is
             usage.used("store-added")
             self.bun.cheer()
@@ -1253,7 +1290,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
 
         def run():
             try:
-                if self._is_voice(row):
+                if not self._is_link(row):   # (an overlay layout is voted on as a voice is)
                     from soundboard.online.services import storevoices
                     busy.emit(self._voted, row, storevoices.vote(install, s.id, value), "")
                 else:
@@ -1297,7 +1334,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         m = QMenu(self)
         m.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         reasons = ((("offensive", _("It's offensive")), ("broken", _("It doesn't work")),
-                    ("other", _("Something else"))) if self._is_voice(row) else
+                    ("other", _("Something else"))) if not self._is_link(row) else
                    (("copyright", _("It's someone else's sound")),
                     ("offensive", _("It's offensive")),
                     ("broken", _("It doesn't play")),
@@ -1309,11 +1346,11 @@ class StoreTab(StoreFit, StorePlay, QWidget):
     def report(self, row: SoundRow, reason: str):
         s, install = row.sound, self.install()
 
-        voice = self._is_voice(row)
+        voice, layout = self._is_voice(row), self._is_overlay(row)
 
         def run():
             try:
-                if voice:
+                if voice or layout:
                     from soundboard.online.services import storevoices
                     storevoices.report(install, s.id, reason)
                 else:
@@ -1322,8 +1359,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                 busy.emit(self._voted, row, (s.up, s.down, s.mine), "")
             except Exception as e:  # noqa: BLE001
                 busy.emit(self._voted, row, (s.up, s.down, s.mine), error_text(e))
-        busy.toast(self.window(), html.escape(_("Thanks: the voice will be checked.") if voice
-                                              else _("Thanks: the sound will be checked.")), "ok")
+        said = (_("Thanks: the voice will be checked.") if voice
+                else _("Thanks: the layout will be checked.") if layout
+                else _("Thanks: the sound will be checked."))
+        busy.toast(self.window(), html.escape(said), "ok")
         threading.Thread(target=run, daemon=True, name="store-report").start()
 
     # ------------------------------------------------------------------ sharing
@@ -1352,4 +1391,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if dlg is not None:
             dlg.accepted.connect(lambda: self._mode == "voices" and self.reload(fresh=True))
 
-
+    def share_overlay(self):
+        """The Share a layout window, on the overlay's first view that was changed."""
+        if self.overlays is None:
+            return
+        dlg = self.overlays.share(self)
+        if dlg is not None:
+            dlg.accepted.connect(lambda: self._mode == "overlays" and self.reload(fresh=True))

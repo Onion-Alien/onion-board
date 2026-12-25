@@ -44,6 +44,7 @@ class StoreFit(_Base):
         btn_share: QPushButton
         cat_pick: QComboBox
         list_area: QScrollArea
+        mode_btns: dict[str, QPushButton]
         modes_box: QWidget
         search: QLineEdit
         sort_pick: QComboBox
@@ -70,6 +71,7 @@ class StoreFit(_Base):
         words, else two."""
         room = self.width() - 28   # (the banner's side margins)
         full = self._share_full()
+        self._mode_words(True)
         for chip in self.sources.values():
             chip.setText(chip.toolTip())   # (_fit_sources takes them off again)
         parts = [*self.sources.values(), self.cat_pick, self.sort_pick]
@@ -81,10 +83,18 @@ class StoreFit(_Base):
         if words != self._share_words:
             self._share_words = words
             self._share_look()
+        self._mode_words(bool(self._one_row) or room >= self._modes_w() + 8 + self._share_w(""))
         self._fit_sources()
 
+    def _mode_words(self, on: bool):
+        """Sounds, Voices and Overlays with their words, or (the narrowest) their icons only."""
+        for b in self.mode_btns.values():
+            b.setText(b.accessibleName() if on else "")
+            b.setToolTip("" if on else b.accessibleName())
+
     def _share_label(self) -> str:
-        return _("Share a voice") if self._mode == "voices" else _("Share a sound")
+        return {"voices": _("Share a voice"),
+                "overlays": _("Share a layout")}.get(self._mode, _("Share a sound"))
 
     def _share_look(self):
         """Share's words on it, or (narrow) its icon only with the words as its tooltip.
@@ -111,8 +121,9 @@ class StoreFit(_Base):
         return w
 
     def _share_full(self) -> int:
-        """The Share button's width with its words, the longer of Sounds' and Voices'."""
-        return max(self._share_w(_("Share a sound")), self._share_w(_("Share a voice")))
+        """The Share button's width with its words, the longest of the lists'."""
+        return max(self._share_w(text) for text in (_("Share a sound"), _("Share a voice"),
+                                                    _("Share a layout")))
 
     def _bar_room(self) -> int:
         """The scroll bar's width while it's hidden (0 while it shows): the room kept
@@ -129,7 +140,19 @@ class StoreFit(_Base):
             lay.activate()   # (now: a frame drew the list wider for a moment)
 
     def _modes_w(self) -> int:
-        return self.modes_box.sizeHint().width() * (not self.modes_box.isHidden())
+        """The lists' buttons side by side, as they are now."""
+        shown = [b.sizeHint().width() for b in self.mode_btns.values()]
+        return sum(shown) + 4 * max(0, len(shown) - 1)
+
+    def _modes_least(self) -> int:
+        """... with their icons only."""
+        was = [(b, b.text()) for b in self.mode_btns.values()]
+        for b, _text in was:
+            b.setText("")
+        least = self._modes_w()
+        for b, text in was:
+            b.setText(text)
+        return least
 
     def _cat_floor(self) -> int:
         """The category dropdown's narrowest: room for the names in _cat_short (the
@@ -151,7 +174,7 @@ class StoreFit(_Base):
         floor = self._cat_floor()
         self.cat_pick.setMinimumWidth(floor)
         # the box asks for the two rows' width, whichever is shown
-        rows = (self._modes_w() + 8 + self._share_w(""),
+        rows = (self._modes_least() + 8 + self._share_w(""),
                 self.search.minimumSizeHint().width() + floor
                 + self.btn_reload.sizeHint().width() + 16)
         self.toolbar.setMinimumWidth(max(rows))

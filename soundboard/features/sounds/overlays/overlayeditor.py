@@ -9,7 +9,9 @@ Sounds tab's overlay icon (`open_editor`). Three tabs share its top bar:
 Layout and Position are for the view picked at the top. The first view is the overlay on its
 own hotkey; more views show the same sounds their own way, each on a key of its own.
 
-Changes apply at once. The layout has Undo, and deleting a view offers it."""
+Changes apply at once. The layout has Undo, and deleting a view offers it. One that isn't the
+usual one any more can be shared (the Share button beside Undo): on the store, or as a code
+(overlayshare.py); the views' menu adds one from either."""
 from __future__ import annotations
 
 import copy
@@ -57,7 +59,7 @@ SIDE_W, SIDE_H = 296, 236     # the panel beside the picture, or under it
 BESIDE = 540                  # from this wide it's beside it
 LOW = 560                     # a window lower than this gives it the bottom bars' room too
 FIELD_W = 236                 # a control of the Position tab's, under its name
-ONE_ROW = 700                 # from this wide the top bar is one row
+ONE_ROW = 700                 # from this wide the top bar is one row, if it all fits
 UNDO_STEPS = 50
 NAME_MAX = 24   # a view's name at the top, cut after this many letters
 
@@ -196,7 +198,12 @@ class OverlayEditor(QWidget):
             b.setProperty("tight", True)
             b.setFixedSize(28, 28)
         self.leave.setFixedSize(BACK, BACK)
-        self.steps = _row(self.back_btn, self.again_btn, gap=4)
+        self.share_btn = QPushButton()   # (only once there's something to share)
+        self.share_btn.setAccessibleName(_("Share a layout"))
+        self.share_btn.setToolTip(_("Share a layout"))
+        icons.set_icon(self.share_btn, "upload")
+        self.share_btn.clicked.connect(self.share)
+        self.steps = _row(self.share_btn, self.back_btn, self.again_btn, gap=4)
         self.which = QPushButton()
         self.which.setToolTip(_("A view is how the overlay looks. Make more, each with its own "
                                 "hotkey: they all show the same sounds."))
@@ -205,7 +212,8 @@ class OverlayEditor(QWidget):
         self.key.clicked.connect(self.capture)
         icons.set_icon(self.key, "keyboard")
         self.view_box = _row(self.which, self.key)
-        for box in (self.steps, self.view_box):   # hidden, it keeps its room: nothing moves
+        # hidden, each keeps its room: nothing moves
+        for box in (self.steps, self.view_box, self.share_btn):
             keep = box.sizePolicy()
             keep.setRetainSizeWhenHidden(True)
             box.setSizePolicy(keep)
@@ -219,8 +227,15 @@ class OverlayEditor(QWidget):
     def _lay_bar(self):
         side = self._page.contentsMargins()
         wide = self.width() - side.left() - side.right()
-        one = wide >= ONE_ROW
+        parts = self.leave, self.title, self.tabs, self.steps, self.view_box
+
+        def fits(word: str, row: tuple[QWidget, ...], gaps: int) -> bool:
+            self.share_btn.setText(word)   # (its icon alone where there's no room for more)
+            return sum(w.sizeHint().width() for w in row) + gaps <= wide
+        one = wide >= ONE_ROW and fits("", parts, 50)
         self.title.setVisible(wide >= 560)
+        if not fits(_("Share"), parts if one else (self.tabs, self.steps), 50 if one else 12):
+            self.share_btn.setText("")
         if one == self._one_row:
             return
         self._one_row = one
@@ -426,11 +441,19 @@ class OverlayEditor(QWidget):
 
     def _show_view(self):
         name, key = self._name(self.view), pretty_key(self.ov.view_key(self.view))
+        self.share_btn.setVisible(self._shareable())
         short = name if len(name) <= NAME_MAX else name[:NAME_MAX - 1].rstrip() + "…"
         self.which.setText(short.replace("&", "&&") + " ▾")
         self.which.setAccessibleName(_("View: {name}", name=name))
         self.key.setText(key or _("Set hotkey"))
         self.key.setAccessibleName(_("{label} hotkey", label=name))
+        if self._one_row is not None:   # (its name may leave less room)
+            self._lay_bar()
+
+    def _shareable(self) -> bool:
+        """Is the view picked laid out its own way, or was anything taken off it?"""
+        look = self.ov.look(self.view)
+        return self.tabs.view() == "layout" and bool(look.layout or look.hidden)
 
     def _show_place(self):
         ov, look = self.ov, self.ov.look(self.view)
@@ -637,6 +660,11 @@ class OverlayEditor(QWidget):
         icons.set_icon(new, "plus")
         if len(self.ov.s.views) >= MAX_VIEWS:
             new.setEnabled(False)
+        code = m.addAction(_("Import a layout code"), self.import_code)
+        icons.set_icon(code, "download")
+        if self.mw.tabctl.tab_shown("store"):
+            icons.set_icon(m.addAction(_("Layouts people shared"), self.browse), "store")
+        m.addSeparator()
         if self.view:
             icons.set_icon(m.addAction(_("Rename view"), self.rename), "edit")
         if self.ov.view_key(self.view):
@@ -815,6 +843,39 @@ class OverlayEditor(QWidget):
         log.info("overlay view %s added (%d now)", v.id, len(self.ov.s.views))
         usage.used("overlay-view-added")
         return True
+
+    # ---- shared layouts (overlayshare.py)
+    def share(self):
+        """The Share a layout window, on the view picked."""
+        from soundboard.features.store.storeoverlays import OverlayHooks
+        OverlayHooks(self.mw).share(self.mw, self.view)
+
+    def browse(self):
+        """The Store tab's Overlays, in this page's place."""
+        self.close_editor()
+        self.mw.tabctl.show_store("overlays")
+
+    def import_code(self) -> bool:
+        """A share code someone sent, as one more view, picked."""
+        from soundboard.features.sounds.overlays import overlayshare
+        from soundboard.features.store.storeoverlays import OverlayHooks
+        from soundboard.voices.savedvoices import CodeError
+        text = modalframe.ask_text(self, _("Import a layout code"),
+                                   _("Paste the code someone sent you:"), verb=_("Import"))
+        if text is None:
+            return False
+        try:
+            shared = overlayshare.read_code(text)
+        except CodeError as e:
+            log.info("overlay layout code not read")
+            usage.used("overlay-code-failed")
+            busy.toast(self.mw, html.escape(str(e)), "warn")
+            return False
+        view = OverlayHooks(self.mw).take(shared, "overlay-code-imported")
+        if view:
+            self.tabs.set_view("layout")
+            self.pick(view)
+        return bool(view)
 
     def rename(self):
         look = self.ov.look(self.view)

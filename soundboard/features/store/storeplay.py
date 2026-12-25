@@ -57,6 +57,11 @@ class StorePlay(_Base):
         from soundboard.online.services.storevoices import Voice
         return isinstance(row.sound, Voice)
 
+    @staticmethod
+    def _is_overlay(row) -> bool:
+        """A shared overlay layout: something to look at, with nothing to play."""
+        return getattr(row.sound, "kind", "") == "overlay"
+
     def _hear_voice(self, row: SoundRow):
         """A community voice's sample: the line said through it, made off the UI thread."""
         serial, v = self._hear_serial, row.sound
@@ -74,8 +79,9 @@ class StorePlay(_Base):
         threading.Thread(target=run, daemon=True, name="store-voice-sample").start()
 
     def _is_link(self, row) -> bool:
-        """A sound (a link or an upload): it plays in the board's player. Not a voice."""
-        return not self._is_voice(row)
+        """A sound (a link or an upload): it plays in the board's player. Not a voice, nor an
+        overlay layout."""
+        return not self._is_voice(row) and not self._is_overlay(row)
 
     @staticmethod
     def _key(s) -> str:
