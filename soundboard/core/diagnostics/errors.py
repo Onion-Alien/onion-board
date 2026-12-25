@@ -379,6 +379,8 @@ def _describe(e: BaseException | str | None, downloader: bool) -> Problem:
         return known
     mod = _module(e)
     cleaned = clean(raw)
+    if raw == "Windows blocked a part of Onion Board":   # (nativedsp.BLOCKED_SAYS)
+        return Problem(_("Windows blocked a part of Onion Board"), detail)
     if _ours(e) and not downloader:
         # our own messages are written for people; ours to report only if asked
         return Problem(cleaned or _("Something went wrong."), detail,

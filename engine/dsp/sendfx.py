@@ -110,24 +110,30 @@ class SmartMono:
     UNFLIP_ABOVE = -0.10   # ...and back above this (hysteresis: no flapping)
     MAX_GAIN = 1.4125      # +3 dB at most for power lost to decorrelation
 
-    def __init__(self, rate: int):
-        self.rate = int(rate)
+    @classmethod
+    def bank(cls, rate: int) -> np.ndarray:
+        """The crossovers' filters at `rate`, (4, 4, 6). Only numbers: the native engine's
+        own downmix takes them too, and has to where this one's DLL didn't load."""
         nyq = rate / 2
-        lo = butter(2, self.SPLITS[0] / nyq, "low")
-        hi = butter(2, self.SPLITS[0] / nyq, "high")
-        lo2 = butter(2, self.SPLITS[1] / nyq, "low")
-        hi2 = butter(2, self.SPLITS[1] / nyq, "high")
+        lo = butter(2, cls.SPLITS[0] / nyq, "low")
+        hi = butter(2, cls.SPLITS[0] / nyq, "high")
+        lo2 = butter(2, cls.SPLITS[1] / nyq, "low")
+        hi2 = butter(2, cls.SPLITS[1] / nyq, "high")
         # LR4 = the Butterworth pair run twice; the low band also runs through the
         # upper split's all-pass (its LP + HP) so all three bands stay in phase.
         # Four cascades of four sections, run side by side in one call (five
         # separate filter calls cost four times as much on the audio thread):
         # low = [0] + [1] (its LP and HP halves of that all-pass), mid, high.
-        self._bank = np.stack([
+        return np.stack([
             np.vstack([lo, lo, lo2, lo2]),
             np.vstack([lo, lo, hi2, hi2]),
             np.vstack([hi, hi, lo2, lo2]),
             np.vstack([hi, hi, hi2, hi2]),
         ])
+
+    def __init__(self, rate: int):
+        self.rate = int(rate)
+        self._bank = self.bank(self.rate)
         _need_dsp()
         self._native = nativedsp.SmartMono(self._bank, self.FLIP_BELOW, self.UNFLIP_ABOVE,
                                            self.MAX_GAIN)

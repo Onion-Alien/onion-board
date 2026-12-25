@@ -549,7 +549,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if self.cfg.load_note:   # settings came from a backup or the defaults: say so
             QTimer.singleShot(1200, self._show_load_note)
         usage.audio_dlls()
-        if nativeengine.failed() or nativedsp.LIB is None:   # an audio DLL didn't load: no sound
+        if nativeengine.failed() or nativedsp.LIB is None:   # an audio DLL didn't load
             QTimer.singleShot(1500, self, self._tell_engine_failed)
         QTimer.singleShot(TLS_WARM_MS, self, self._warm_tls)
         QTimer.singleShot(TLS_WARM_MS, self, self._precompile_addons)
@@ -600,12 +600,29 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                           lambda: busy.open_folder(library.CONFIG_PATH.parent, window=self)))
 
     def _tell_engine_failed(self):
-        """The native audio engine wouldn't load (a damaged or blocked install): the app
-        opens, but no sound plays; a card that stays until it's closed."""
-        self.tell(_("The audio engine didn't start"),
-                  _("Your sounds can't play until it does. Reinstalling Onion Board "
-                    "usually fixes this."), "warn", 0,
-                  key="engine-failed")
+        """One of the app's audio DLLs didn't load: one card, that stays until it's closed.
+        Blocked by Windows, a new copy is blocked too: it says what doesn't work (once a
+        version, when that's only adding effects to sounds). Missing or damaged: Repair."""
+        from soundboard import __version__
+        no_sound = nativeengine.failed() is not None
+        if nativedsp.blocked(nativeengine.FAULT if no_sound else nativedsp.FAULT):
+            if no_sound:
+                text = _("Your sounds can't play because of that. Reinstalling doesn't "
+                         "change it.")
+            elif self.cfg.blocked_told == __version__:
+                return
+            else:
+                text = _("Your sounds, mic and voices still work, but you can't add effects "
+                         "to a sound. Reinstalling doesn't change it.")
+                self.cfg.blocked_told = __version__
+                self._save_later()
+            self.tell(_("Windows blocked a part of Onion Board"), text, "warn", 0,
+                      key="engine-failed")
+            return
+        self.tell(_("One of Onion Board's files is missing or damaged"),
+                  _("Repair downloads Onion Board again and puts the file back. Your sounds "
+                    "and settings stay."), "warn", 0, key="engine-failed",
+                  action=(_("Repair"), self.updctl.repair))
 
     # ------------------------------------------------------------------ UI build
     def _on_download_started(self, url: str, title: str, kind: str, secs: float = 0.0):

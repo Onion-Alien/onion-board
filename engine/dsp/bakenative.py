@@ -2,7 +2,9 @@
 the ob_bake_* calls): the keep-pitch stretch and the per-sample steps around a render
 (int16 <-> float, gain and clip, the ramps where splices meet, a splice's volume line,
 the effects' tail, a copied splice's fades). soundfx, sounds.stream and the splice panel
-call these; there is no Python version.
+call these. Only the steps a trim, a cut or a volume needs (to_float, to_i16, scale, ramp)
+have a numpy version, for a PC where Windows blocks the DLL: a sound cut to length plays
+there too. The rest raises Missing.
 
 Every call takes C-contiguous float32 (or int16) arrays and works on the array it's
 given where it says "in place"."""
@@ -50,7 +52,7 @@ def lib():
         return _ready
     got = nativedsp.LIB
     if got is None:
-        raise Missing("the audio maths library (obdsp) isn't loaded: reinstall Onion Board")
+        raise Missing(nativedsp.missing_words())
     try:
         _declare(got)
     except AttributeError as e:
@@ -82,6 +84,8 @@ def to_float(x: np.ndarray, scale: bool = True) -> np.ndarray:
     same numbers (scale=False). Float audio comes back as float32 (a new array)."""
     if x.dtype != np.int16:
         return np.array(x, F32)
+    if nativedsp.LIB is None:
+        return x.astype(F32) * F32(1 / 32767.0) if scale else x.astype(F32)
     src = np.ascontiguousarray(x)
     y = np.empty(src.shape, F32)
     _check(lib().ob_bake_i16(src.ctypes.data, y.ctypes.data, src.size, F32(1 / 32767.0),
@@ -91,6 +95,8 @@ def to_float(x: np.ndarray, scale: bool = True) -> np.ndarray:
 
 def to_i16(x: np.ndarray) -> np.ndarray:
     """float32 audio at int16's scale as int16: clipped to its range, rounded."""
+    if nativedsp.LIB is None:
+        return np.rint(np.clip(np.nan_to_num(x), -32768.0, 32767.0)).astype(np.int16)
     src = np.ascontiguousarray(x, F32)
     y = np.empty(src.shape, np.int16)
     _check(lib().ob_bake_to_i16(src.ctypes.data, y.ctypes.data, src.size))
@@ -106,6 +112,12 @@ def scale(x: np.ndarray, mul: float | np.floating | None = None,
     mode = (1 if mul is not None else 0) | (2 if div is not None else 0) | (4 if clip else 0)
     if mode and y.size:
         g = mul if mul is not None else div
+        if nativedsp.LIB is None:
+            if mul is not None:
+                y *= F32(mul)
+            elif div is not None:
+                y /= F32(div)
+            return np.clip(y, -1.0, 1.0, out=y) if clip else y
         _check(lib().ob_bake_scale(y.ctypes.data, y.size, F32(1.0 if g is None else g), mode))
     return y
 
@@ -119,7 +131,11 @@ def ramp(x: np.ndarray, length: int, pos: int = 0, down: bool = False) -> None:
     """In place: the frames of x times np.linspace(0, 1, length, endpoint=False)[pos:]
     (rising from silence), or that ramp reversed (down: falling to it)."""
     _in_place(x)
-    if len(x):
+    if len(x) and nativedsp.LIB is None:
+        r = np.linspace(0, 1, int(length), endpoint=False)
+        r = (r[::-1] if down else r)[int(pos):int(pos) + len(x)].astype(F32)
+        x[:len(r)] *= r if x.ndim == 1 else r[:, None]
+    elif len(x):
         _check(lib().ob_bake_ramp(x.ctypes.data, len(x), _ch(x), int(length), int(pos),
                                   int(down)))
 

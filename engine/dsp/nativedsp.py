@@ -4,10 +4,11 @@
 can cost more than a short filter does (another thread may hold it for a whole switch
 interval), so calls that take a few microseconds hold it, and only a long one lets go.
 
-The app needs it: every sample goes through it, and there's no Python version to fall
-back on. A copy without it (a broken install) plays nothing and says to reinstall; dsp's
-filters raise (need()). From source, tools/buildtools/build_dsp.py builds it (the tests
-do that themselves, tests/conftest.py)."""
+There's no Python version of its filters to fall back on: without it dsp's filters raise
+(need()), so effects can't be added to a sound. Sounds, the mic and the voices still
+play: they run in the engine's own DLL (nativeengine). It's missing on a damaged install,
+which the app offers to repair, and where Windows blocks it (`blocked`). From source,
+tools/buildtools/build_dsp.py builds it (the tests do that themselves, tests/conftest.py)."""
 from __future__ import annotations
 
 import ctypes
@@ -68,6 +69,17 @@ def fault(path: Path, ex: Exception) -> str:
     return "other"
 
 
+# Windows' own words for "not allowed to run here": Smart App Control or a policy (4551,
+# 0xC0E90002), the PC's rules (1260), its antivirus (225). A new copy is blocked the same.
+BLOCKED_SAYS = "Windows blocked a part of Onion Board"
+BLOCKED = frozenset(("err-4551", "err-3236495362", "err-1260", "err-225"))
+
+
+def blocked(why: str) -> bool:
+    """`why` (a fault()) is Windows refusing the file, not a missing or damaged one."""
+    return why in BLOCKED
+
+
 def _declare(lib):
     i64, vp, ci = c_int64, c_void_p, c_int
     for name, args, res in (
@@ -124,8 +136,10 @@ def _load():
             raise OSError(f"it's version {lib.ob_abi()}, this app needs {ABI}")
     except (OSError, AttributeError) as ex:
         FAULT = fault(path, ex)
-        log.error("native audio maths not loaded (%s): no sound until it's there (from "
-                  "source: tools/buildtools/build_dsp.py; installed: reinstall)", ex)
+        # (counted with its reason by usage.audio_dlls, not as a log line too)
+        log.error("native audio maths not loaded (%s): no effects added to sounds until "
+                  "it's there (from source: tools/buildtools/build_dsp.py)", ex,
+                  extra={"counted": True})
         return None, None
     return lib, hold
 
@@ -139,11 +153,19 @@ class Missing(RuntimeError):
     """The DLL isn't loaded, so there's nothing to run the samples."""
 
 
+def missing_words() -> str:
+    """Why there's no audio maths, for what needed it to raise (errors.describe says a
+    blocked one in the app's language)."""
+    if blocked(FAULT):
+        return BLOCKED_SAYS
+    return (f"the audio maths ({NAME}) isn't loaded: reinstall Onion Board, or "
+            "from source run tools/buildtools/build_dsp.py")
+
+
 def need() -> None:
     """Raise Missing unless the DLL is loaded."""
     if LIB is None:
-        raise Missing(f"the audio maths ({NAME}) isn't loaded: reinstall Onion Board, or "
-                      "from source run tools/buildtools/build_dsp.py")
+        raise Missing(missing_words())
 
 
 def check(code: int) -> None:

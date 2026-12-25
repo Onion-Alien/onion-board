@@ -5665,7 +5665,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Ваша модель RVC. Працює на вашому ПК, лише для звуків.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ «{name}» готовий: використайте його для звуку («Редагувати звук → Ефекти → Голос»).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Модель перетворено, але вона не змогла сказати тестову фразу на цьому ПК. Спробуйте ще раз або виберіть іншу модель.",
-  "The audio engine didn't start": "Аудіорушій не запустився",
   "Exact": "Точно",
   "Exact volume": "Точна гучність",
   "Louder": "Гучніше",
@@ -5789,7 +5788,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» займає {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Він уже доданий. Як його вмістити?",
   "Over your limit: each new sound you add asks what to do with it.": "Ліміт перевищено: для кожного нового звуку застосунок спитає, що з ним робити.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Коли новий звук виводить бібліотеку за цю межу, Onion Board зберігає його й питає, що робити.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Поки він не запуститься, твої звуки не можуть грати. Перевстановлення Onion Board зазвичай це виправляє.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни «Опиши голос» у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу.",
   "Repeat": "Повтор",
   "Highest pitch": "Найвища висота",
@@ -6538,5 +6536,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Йому потрібен FFmpeg, який ще завантажується. Файл додасться сам, щойно це завершиться.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Файл є лише в хмарі (OneDrive чи подібній), і завантажити його не вдалося. Перевір, чи OneDrive запущено і чи він онлайн, і спробуй ще раз.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Функція Windows <b>Voice Clarity</b> зупиняла ваші звуки в цьому мікрофоні, тому її вимкнено. Тепер вони знову працюють.",
-  "Click one with a tick to take its sounds off again.": "Натисни позначену, щоб прибрати її звуки."
+  "Click one with a tick to take its sounds off again.": "Натисни позначену, щоб прибрати її звуки.",
+  "One of Onion Board's files is missing or damaged": "Один із файлів Onion Board зник або пошкоджений",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "«Полагодити» завантажить Onion Board знову й поверне файл на місце. Твої звуки й налаштування залишаться.",
+  "Windows blocked a part of Onion Board": "Windows заблокувала частину Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Через це твої звуки не можуть грати. Перевстановлення цього не змінить.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Твої звуки, мікрофон і голоси й далі працюють, але додати ефекти до звуку не можна. Перевстановлення цього не змінить."
 }

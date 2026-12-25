@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "आपका RVC मॉडल। आपके PC पर चलता है, सिर्फ़ साउंड के लिए।",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” तैयार है: इसे किसी साउंड पर इस्तेमाल करें (साउंड एडिट करें → इफ़ेक्ट → वॉइस)।",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "कन्वर्ट हो गया, पर इस PC पर टेस्ट लाइन नहीं बोल पाया। फिर से कोशिश करें, या कोई दूसरा मॉडल चुनें।",
-  "The audio engine didn't start": "ऑडियो इंजन शुरू नहीं हुआ",
   "Exact": "सटीक",
   "Exact volume": "सटीक वॉल्यूम",
   "Louder": "तेज़",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” {size} लेता है, इसलिए आपके साउंड अब {used} लेते हैं: आपकी {limit} की लिमिट से ज़्यादा। यह आपके बोर्ड पर पहले से है। इसे कैसे रखें?",
   "Over your limit: each new sound you add asks what to do with it.": "लिमिट पार हो गई: आप जो भी नया साउंड जोड़ेंगे, उसके लिए पूछा जाएगा कि क्या करना है।",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "जब कोई नया साउंड आपकी लाइब्रेरी को इस लिमिट से आगे ले जाता है, Onion Board उसे रखता है और पूछता है कि क्या करना है।",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "जब तक यह शुरू नहीं होता, तुम्हारे साउंड नहीं चल सकते। Onion Board दोबारा इंस्टॉल करने से यह आमतौर पर ठीक हो जाता है।",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "छोटे विवरण से आवाज़ बनाने के लिए वॉइस में \"आवाज़ बताएँ\" पर क्लिक करें, 20 नई AI आवाज़ें और 21 नए ऑफ़लाइन प्रीसेट आज़माएँ, और आवाज़ संपादित करें में पूरा सिग्नल फ़्लो देखें।",
   "Repeat": "दोहराएँ",
   "Highest pitch": "सबसे ऊँची पिच",
@@ -6420,5 +6418,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "इसे FFmpeg चाहिए, जो अभी डाउनलोड हो रहा है। वह पूरा होते ही यह अपने आप जुड़ जाएगी।",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "फ़ाइल सिर्फ़ क्लाउड में है (OneDrive या ऐसा ही कुछ) और डाउनलोड नहीं हो सकी। देखें कि OneDrive चल रहा है और ऑनलाइन है, फिर दोबारा कोशिश करें।",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows के <b>Voice Clarity</b> ने इस माइक में आपके साउंड रोक दिए थे, इसलिए उसे बंद कर दिया गया। अब वे वापस आ गए हैं।",
-  "Click one with a tick to take its sounds off again.": "टिक लगी कैटेगरी पर क्लिक करें तो उसके साउंड हट जाएँगे।"
+  "Click one with a tick to take its sounds off again.": "टिक लगी कैटेगरी पर क्लिक करें तो उसके साउंड हट जाएँगे।",
+  "One of Onion Board's files is missing or damaged": "Onion Board की एक फ़ाइल गायब या खराब है",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "“ठीक करें” Onion Board को दोबारा डाउनलोड करके फ़ाइल वापस लगा देता है। तुम्हारे साउंड और सेटिंग्स बनी रहती हैं।",
+  "Windows blocked a part of Onion Board": "Windows ने Onion Board के एक हिस्से को ब्लॉक कर दिया",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "इस वजह से तुम्हारे साउंड नहीं चल सकते। दोबारा इंस्टॉल करने से यह नहीं बदलता।",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "तुम्हारे साउंड, माइक और आवाज़ें अब भी चलती हैं, लेकिन तुम किसी साउंड में इफ़ेक्ट नहीं जोड़ सकते। दोबारा इंस्टॉल करने से यह नहीं बदलता।"
 }

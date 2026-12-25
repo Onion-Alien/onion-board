@@ -364,8 +364,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   - Onion Board's own update cancelled, failing to download or to start, its *Copy
     error*, *Later*, one that didn't finish, one installing itself as the app started
     (`used/update-cancelled`, `update-download-failed`, `update-install-failed`,
-    `update-copy-error`, `update-later`, `update-didnt-finish`, `update-auto`), the version clicked for What's new
-    (`used/whats-new`), a restore point saved before an update and one put back
+    `update-copy-error`, `update-later`, `update-didnt-finish`, `update-auto`), *Repair* on the
+    card about a missing or damaged file of its own (`used/app-repair`), the version clicked
+    for What's new (`used/whats-new`), a restore point saved before an update and one put back
     (`used/restore-point-update`, `restore-point-used`); and for any update that failed
     (the app, one of our add-ons, yt-dlp): which one, the version it was going to, the step
     (`lookup`, `download`, `launch`, `swap`…) and why as one word from a fixed list
@@ -614,7 +615,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   roughly how long (`took`). Never the device's name. The line about a file that wasn't
   imported adds why, as one word from a fixed list (`locked`, `no-access`, `cloud`, `damaged`,
   `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
-  name or folder. Every line also says the thread it was
+  name or folder. The line about a voice's recordings that couldn't be downloaded (Cat, Farm,
+  Drum kit…) adds why, as one of the words a failed download has (`offline`, `timeout`, `tls`…).
+  Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
   `painter`, `clipboard`..., or `other`; the list is `soundboard/core/diagnostics/qtsaid.py`)

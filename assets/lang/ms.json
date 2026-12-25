@@ -5459,7 +5459,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Model RVC anda. Berjalan pada PC anda, untuk bunyi sahaja.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” sedia: gunakannya pada bunyi (Edit bunyi → Kesan → Suara).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Sudah ditukar, tetapi tidak dapat menyebut ayat ujian pada PC ini. Cuba lagi atau pilih model lain.",
-  "The audio engine didn't start": "Enjin audio tidak bermula",
   "Exact": "Tepat",
   "Exact volume": "Kelantangan tepat",
   "Louder": "Lebih kuat",
@@ -5557,7 +5556,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” memakan {size}, jadi bunyi anda kini memakan {used}: melebihi had {limit} anda. Ia sudah ada pada papan anda. Bagaimana ia patut dimuatkan?",
   "Over your limit: each new sound you add asks what to do with it.": "Melebihi had: setiap bunyi baharu yang anda tambah akan bertanya apa yang perlu dibuat.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Apabila bunyi baharu membuat pustaka anda melepasi had ini, Onion Board menyimpannya dan bertanya apa yang perlu dibuat.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Bunyi anda tidak boleh dimainkan sehingga ia bermula. Memasang semula Onion Board biasanya membetulkannya.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik Terangkan suara di Suara untuk bina suara daripada penerangan ringkas, cuba 20 suara AI baharu dan 21 pratetap luar talian, dan lihat aliran isyarat penuh dalam Edit suara.",
   "Repeat": "Ulang",
   "Highest pitch": "Pic paling tinggi",
@@ -6302,5 +6300,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Fail ini perlukan FFmpeg, yang masih dimuat turun. Ia ditambah sendiri sebaik sahaja selesai.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Fail ini hanya ada dalam awan (OneDrive atau seumpamanya) dan tidak dapat dimuat turun. Pastikan OneDrive berjalan dan dalam talian, kemudian cuba lagi.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> Windows telah menghentikan bunyi anda dalam mikrofon ini, jadi ia dimatikan. Bunyi anda sudah kembali sekarang.",
-  "Click one with a tick to take its sounds off again.": "Klik yang bertanda untuk mengeluarkan semula bunyinya."
+  "Click one with a tick to take its sounds off again.": "Klik yang bertanda untuk mengeluarkan semula bunyinya.",
+  "One of Onion Board's files is missing or damaged": "Salah satu fail Onion Board hilang atau rosak",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Baiki memuat turun Onion Board sekali lagi dan mengembalikan fail itu. Bunyi dan tetapan anda kekal.",
+  "Windows blocked a part of Onion Board": "Windows menyekat sebahagian daripada Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Oleh sebab itu, bunyi anda tidak boleh dimainkan. Memasang semula tidak mengubahnya.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Bunyi, mikrofon dan suara anda masih berfungsi, tetapi anda tidak boleh menambah kesan pada bunyi. Memasang semula tidak mengubahnya."
 }

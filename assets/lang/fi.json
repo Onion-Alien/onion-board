@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Oma RVC-mallisi. Toimii PC:lläsi, vain äänille.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ”{name}” on valmis: käytä sitä äänessä (Muokkaa ääntä → Efektit → Puhe).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Muunnos onnistui, mutta testilausetta ei saatu sanottua tällä PC:llä. Yritä uudelleen tai valitse toinen malli.",
-  "The audio engine didn't start": "Äänimoottori ei käynnistynyt",
   "Exact": "Tarkka",
   "Exact volume": "Tarkka äänenvoimakkuus",
   "Louder": "Kovemmalle",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” vie {size}, joten äänesi vievät nyt {used}: enemmän kuin rajasi {limit}. Se on jo boardillasi. Miten sen pitäisi mahtua?",
   "Over your limit: each new sound you add asks what to do with it.": "Raja ylitetty: jokainen uusi ääni, jonka lisäät, kysyy, mitä sille tehdään.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kun uusi ääni vie kirjastosi tämän rajan yli, Onion Board pitää sen ja kysyy, mitä tehdään.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Äänesi eivät voi soida ennen kuin se käynnistyy. Onion Boardin uudelleenasennus yleensä korjaa tämän.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden Kuvaile ääni -kohdasta, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa.",
   "Repeat": "Toista",
   "Highest pitch": "Korkein sävel",
@@ -6420,5 +6418,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Se tarvitsee FFmpegin, jota ladataan vielä. Se lisätään itsestään heti, kun lataus on valmis.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Tiedosto on vain pilvessä (OneDrive tai vastaava), eikä sitä voitu ladata. Tarkista, että OneDrive on käynnissä ja verkossa, ja yritä uudelleen.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windowsin <b>Voice Clarity</b> oli pysäyttänyt äänesi tässä mikissä, joten se kytkettiin pois päältä. Nyt ne ovat taas mukana.",
-  "Click one with a tick to take its sounds off again.": "Napsauta valittua, niin sen äänet poistuvat."
+  "Click one with a tick to take its sounds off again.": "Napsauta valittua, niin sen äänet poistuvat.",
+  "One of Onion Board's files is missing or damaged": "Yksi Onion Boardin tiedostoista puuttuu tai on vioittunut",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Korjaa lataa Onion Boardin uudelleen ja palauttaa tiedoston. Äänesi ja asetuksesi säilyvät.",
+  "Windows blocked a part of Onion Board": "Windows esti osan Onion Boardista",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Siksi äänesi eivät voi soida. Uudelleenasennus ei auta.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Äänesi, mikrofonisi ja puheäänet toimivat yhä, mutta ääneen ei voi lisätä efektejä. Uudelleenasennus ei auta."
 }

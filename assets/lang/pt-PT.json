@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "O teu modelo RVC. Dito no teu PC, só para sons.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” está pronta: usa-a num som (Editar som → Efeitos → Voz).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Foi convertido, mas não conseguiu dizer uma frase de teste neste PC. Tenta de novo ou escolhe outro modelo.",
-  "The audio engine didn't start": "O motor de áudio não arrancou",
   "Exact": "Exato",
   "Exact volume": "Volume exato",
   "Louder": "Mais alto",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” ocupa {size}, por isso os teus sons ocupam agora {used}: mais do que o teu limite de {limit}. Já está no teu painel. Como deve caber?",
   "Over your limit: each new sound you add asks what to do with it.": "Acima do limite: cada som novo que adicionares pergunta o que fazer com ele.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Quando um som novo leva a tua biblioteca para lá deste valor, o Onion Board guarda-o e pergunta o que fazer.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Os teus sons não podem tocar até ele arrancar. Reinstalar o Onion Board costuma resolver.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Clica em Descreve uma voz em Voz para criar uma voz a partir de uma breve descrição, experimenta 20 novas vozes de IA e 21 predefinições offline e vê todo o fluxo de sinal em Editar voz.",
   "Repeat": "Repetir",
   "Highest pitch": "Tom mais agudo",
@@ -6420,5 +6418,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Precisa do FFmpeg, que ainda está a ser transferido. É adicionado sozinho assim que terminar.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "O ficheiro está só na nuvem (OneDrive ou semelhante) e não foi possível transferi-lo. Verifica se o OneDrive está aberto e online e tenta de novo.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "O <b>Voice Clarity</b> do Windows tinha parado os teus sons neste microfone, por isso foi desligado. Agora já voltaram.",
-  "Click one with a tick to take its sounds off again.": "Clica numa marcada para tirar os sons dela."
+  "Click one with a tick to take its sounds off again.": "Clica numa marcada para tirar os sons dela.",
+  "One of Onion Board's files is missing or damaged": "Um ficheiro do Onion Board está em falta ou danificado",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Reparar transfere o Onion Board outra vez e repõe o ficheiro. Os teus sons e definições ficam.",
+  "Windows blocked a part of Onion Board": "O Windows bloqueou uma parte do Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Por isso os teus sons não podem tocar. Reinstalar não muda isso.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Os teus sons, o microfone e as vozes ainda funcionam, mas não podes adicionar efeitos a um som. Reinstalar não muda isso."
 }
