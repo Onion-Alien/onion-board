@@ -726,6 +726,97 @@ def test_a_speech_model_download_cut_short_leaves_no_parts_behind(helper_with_fa
     assert busy.exists() and old_style.exists() and whole.exists()
 
 
+GOOD_MODEL = {"config.json": b"{}", "model.bin": b"all of the model"}
+
+
+@pytest.fixture
+def helper_with_a_model(helper_with_fake_libs, monkeypatch):
+    """The helper with base.en in its cache. As with the real libraries: a download only
+    fetches the files that aren't there, and a model.bin that isn't right won't load."""
+    import hashlib
+
+    import faster_whisper
+    import faster_whisper.utils
+    import huggingface_hub
+    h, folder = helper_with_fake_libs
+    snap = folder / "snapshots" / "3d3d"
+    snap.mkdir(parents=True)
+    hub = SimpleNamespace(online=True, fetched=[], loads=True, snap=snap)
+    for name, data in GOOD_MODEL.items():
+        (snap / name).write_bytes(data)
+
+    def download_model(name, local_files_only=False):
+        for f, data in GOOD_MODEL.items():
+            if hub.online and not local_files_only and not (snap / f).exists():
+                hub.fetched.append(f)
+                (snap / f).write_bytes(data)
+        return str(snap)      # offline too, whole or not
+
+    def whisper_model(path, **kw):
+        model = Path(path, "model.bin")
+        if not hub.loads or not model.exists() or model.read_bytes() != GOOD_MODEL["model.bin"]:
+            raise RuntimeError("File model.bin is incomplete")
+        return "loaded"
+
+    def model_info(repo, **kw):
+        if not hub.online:
+            raise ConnectionError("offline")
+        git = hashlib.sha1(b"blob 2\0{}").hexdigest()
+        big = GOOD_MODEL["model.bin"]
+        return SimpleNamespace(siblings=[
+            SimpleNamespace(rfilename="README.md", size=9, blob_id="0", lfs=None),
+            SimpleNamespace(rfilename="config.json", size=2, blob_id=git, lfs=None),
+            SimpleNamespace(rfilename="model.bin", size=len(big), blob_id="0",
+                            lfs=SimpleNamespace(sha256=hashlib.sha256(big).hexdigest()))])
+
+    monkeypatch.setattr(h, "DOWNLOAD_WAIT_S", (0, 0))
+    monkeypatch.setattr(faster_whisper.utils, "download_model", download_model)
+    monkeypatch.setattr(faster_whisper, "WhisperModel", whisper_model)
+    monkeypatch.setattr(huggingface_hub, "HfApi",
+                        lambda: SimpleNamespace(model_info=model_info), raising=False)
+    return h, hub
+
+
+@pytest.mark.parametrize("damaged", [b"", b"all of the m", b"all of the \0\0\0\0\0"],
+                         ids=["empty", "cut short", "zeros at the end"])
+def test_a_damaged_speech_model_is_downloaded_again(helper_with_a_model, damaged):
+    # a power cut or a bad disk: the file is there, so huggingface_hub never fetched it
+    # again, and every Install and Start failed the same way (RuntimeError)
+    h, hub = helper_with_a_model
+    (hub.snap / "model.bin").write_bytes(damaged)
+    assert h.download("base.en") == 0                      # Install
+    (hub.snap / "model.bin").write_bytes(damaged)
+    assert h.WhisperTranscriber("base.en", "en", "cpu").model == "loaded"     # Start
+    assert hub.fetched == ["model.bin", "model.bin"]       # only the damaged file
+
+
+def test_a_speech_model_that_wont_load_but_is_whole_is_kept(helper_with_a_model):
+    h, hub = helper_with_a_model
+    hub.loads = False
+    with pytest.raises(RuntimeError):
+        h.download("base.en")
+    assert hub.fetched == [] and (hub.snap / "model.bin").exists()
+
+
+def test_a_damaged_speech_model_stays_while_theres_no_internet(helper_with_a_model):
+    h, hub = helper_with_a_model
+    hub.online = False
+    (hub.snap / "model.bin").write_bytes(b"all")
+    with pytest.raises(RuntimeError, match="incomplete"):     # what's wrong, not "offline"
+        h.download("base.en")
+    assert (hub.snap / "model.bin").exists()
+
+
+def test_half_a_speech_model_and_no_internet_says_check_the_internet(helper_with_a_model,
+                                                                    capsys):
+    # offline, huggingface_hub can hand over a folder model.bin never made it into
+    h, hub = helper_with_a_model
+    hub.online = False
+    (hub.snap / "model.bin").unlink()
+    assert h.download("base.en") == 1
+    assert "Check your internet connection" in capsys.readouterr().out
+
+
 def test_a_failed_speech_model_download_says_check_the_internet(tmp_path):
     # the internet dropped (or was off) while Start fetched the model: not "try another
     # Recognition model", and not huggingface_hub's own paragraph

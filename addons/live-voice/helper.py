@@ -26,6 +26,7 @@ speech-recognition libraries never touch the app itself.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import os
 import queue
@@ -154,6 +155,9 @@ class FakeTranscriber:
 # each speech model's download, for its progress (the files as they land on disk)
 MODEL_BYTES = {"tiny": 75_500_000, "tiny.en": 75_500_000, "base": 147_400_000,
                "base.en": 147_400_000, "small": 485_800_000, "small.en": 485_800_000}
+# the files download_model fetches (a repo's README and such aren't among them)
+MODEL_FILES = ("config.json", "preprocessor_config.json", "model.bin", "tokenizer.json",
+               "vocabulary.txt", "vocabulary.json")
 
 
 def have_model(name: str) -> bool:
@@ -211,16 +215,80 @@ def clean_parts(name: str) -> int:
     return gone
 
 
-def fetch_model(name: str, progress) -> str:
-    """The speech model's folder, downloaded first when it isn't on this PC yet;
-    `progress(done, total)` (bytes) every half second meanwhile. The download's own
+def file_sum(path: str, big: bool) -> str:
+    """A file's checksum as Hugging Face lists it: SHA-256 for a big file, the name git
+    gives its contents for a small one."""
+    h = hashlib.sha256() if big else hashlib.sha1(
+        b"blob %d\0" % os.path.getsize(path), usedforsecurity=False)
+    with open(path, "rb") as f:
+        while block := f.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
+def drop_damaged(name: str, folder: str) -> bool:
+    """After a model wouldn't load: is a file in its folder missing or damaged (a power
+    cut, a bad disk, a download that never finished)? The damaged ones are deleted:
+    huggingface_hub only looks whether a file is there, so it would never fetch them
+    again. Compared with Hugging Face's own list, so a good model that can't load for
+    another reason is kept. Raises when the list can't be had or a file is in use."""
+    from faster_whisper.utils import _MODELS
+    from huggingface_hub import HfApi
+    listed = HfApi().model_info(_MODELS.get(name, name), revision=os.path.basename(folder),
+                                files_metadata=True, timeout=60).siblings or []
+    bad = False
+    for f in listed:
+        if f.rfilename not in MODEL_FILES:
+            continue
+        path = os.path.join(folder, f.rfilename)
+        if os.path.exists(path):
+            want = f.lfs.sha256 if f.lfs else f.blob_id
+            if os.path.getsize(path) == f.size and file_sum(path, bool(f.lfs)) == want:
+                continue
+            # where Windows allows links it's one to the real file in blobs\: both go
+            for p in {os.path.realpath(path), path}:
+                if os.path.lexists(p):
+                    os.remove(p)
+        log.warning("the speech model's %s is missing or damaged", f.rfilename)
+        bad = True
+    return bad
+
+
+def load_model(name: str, folder: str, again, **kw):
+    """The speech model in `folder`, loaded. When it won't load because its files are
+    damaged or not all there, they're downloaded once more: `again()` does that and
+    returns the folder."""
+    from faster_whisper import WhisperModel
+    try:
+        return WhisperModel(folder, **kw)
+    except (MemoryError, ImportError):    # not the files' fault
+        raise
+    except Exception as e:  # noqa: BLE001 - RuntimeError, or tokenizers' plain Exception
+        log.warning("the speech model didn't load: %s", e)
+        try:
+            bad = drop_damaged(name, folder)
+        except Exception as why:  # noqa: BLE001 - no internet, a file in use
+            log.warning("couldn't check the speech model's files: %s", why)
+            if not os.path.exists(os.path.join(folder, "model.bin")):
+                raise DownloadFailed(str(why)) from why   # it never came down whole
+            raise e from None
+        if not bad:
+            raise
+    return WhisperModel(again(), **kw)
+
+
+def fetch_model(name: str, progress, again: bool = False) -> str:
+    """The speech model's folder, downloaded first when it isn't on this PC yet (or
+    `again`: some of its files are gone, load_model); `progress(done, total)` (bytes)
+    every half second meanwhile. The download's own
     progress bars belong to huggingface_hub (unpinned, they change), so this counts
     the model's cache folder instead: its files and the parts still coming in."""
     from faster_whisper.utils import download_model
-    try:
-        return download_model(name, local_files_only=True)
-    except Exception:  # noqa: BLE001  (not there yet, or not whole)
-        pass
+    if not again:
+        try:
+            return download_model(name, local_files_only=True)
+        except Exception:  # noqa: BLE001  (not there yet, or not whole)
+            pass
     folder = model_folder(name)
     clean_parts(name)
     total = MODEL_BYTES.get(name, 0)
@@ -259,11 +327,12 @@ class WhisperTranscriber:
 
     def __init__(self, model: str, language: str | None, device: str,
                  task: str = "transcribe", progress=lambda done, total: None):
-        from faster_whisper import WhisperModel
         self.language = language or None
         self.task = task
-        self.model = WhisperModel(fetch_model(model, progress), device=device,
-                                  compute_type="int8" if device == "cpu" else "float16")
+        self.model = load_model(model, fetch_model(model, progress),
+                                lambda: fetch_model(model, progress, again=True),
+                                device=device,
+                                compute_type="int8" if device == "cpu" else "float16")
 
     def __call__(self, audio: np.ndarray) -> str:
         segs, _ = self.model.transcribe(audio, language=self.language, task=self.task,
@@ -328,29 +397,41 @@ class Link:
             pass
 
 
-def download(name: str) -> int:
-    """The install's step: the speech model downloaded (tried again when the connection
-    drops) and loaded once to check it. Returns the exit code."""
-    print(f"Downloading the speech model {name} (about 150 MB)...", flush=True)
-    from faster_whisper import WhisperModel
+def download_tries(name: str) -> str:
+    """The speech model's folder, downloaded: tried again when the connection drops,
+    then DownloadFailed."""
     from faster_whisper.utils import download_model
     clean_parts(name)
-    for attempt in range(DOWNLOAD_TRIES):
+    attempt = 0
+    while True:
         try:
-            folder = download_model(name)
-            break
+            return download_model(name)
         except ValueError:            # not a model name: trying again won't help
             raise
         except Exception as e:  # noqa: BLE001 - a dropped connection, a server error
             log.warning("speech model download failed: %s", e)
-            if attempt + 1 == DOWNLOAD_TRIES:
-                print(f"Couldn't download the speech model ({e}). Check your internet "
-                      "connection and press Install again.", flush=True)
-                return 1
-            wait = DOWNLOAD_WAIT_S[min(attempt, len(DOWNLOAD_WAIT_S) - 1)]
+            attempt += 1
+            if attempt == DOWNLOAD_TRIES:
+                raise DownloadFailed(str(e)) from e
+            wait = DOWNLOAD_WAIT_S[min(attempt, len(DOWNLOAD_WAIT_S)) - 1]
             print(f"The download stopped ({e}); trying again in {wait} s...", flush=True)
             time.sleep(wait)
-    WhisperModel(folder, device="cpu", compute_type="int8")
+
+
+def download(name: str) -> int:
+    """The install's step: the speech model downloaded and loaded once to check it.
+    Returns the exit code."""
+    def again() -> str:
+        print("The speech model's files were damaged; downloading them again...", flush=True)
+        return download_tries(name)
+
+    print(f"Downloading the speech model {name} (about 150 MB)...", flush=True)
+    try:
+        load_model(name, download_tries(name), again, device="cpu", compute_type="int8")
+    except DownloadFailed as e:
+        print(f"Couldn't download the speech model ({e}). Check your internet "
+              "connection and press Install again.", flush=True)
+        return 1
     print("Speech model ready.", flush=True)
     return 0
 
