@@ -9,6 +9,7 @@ it carried one, and a system error's number (`errno`, `win_error`). A line can a
 ours (`extra={"why": word}`: only EXTRA's), and for a sound device that doesn't open the
 error's number (for a file, `kind`: its ending, never its name). Every line says the thread
 it came from.
+The line about a native error that was caught says which (`native`) and its stack.
 One of Qt's own messages is a fixed word for what it was about (qtsaid.py) and the line of
 ours that was running. Anything else logged (add-ons, libraries) is its logger's name and
 thread.
@@ -58,6 +59,13 @@ EXTRA = {
     "work": frozenset(("reopen", "rescan", "open", "pick", "close", "other")),   # a device job
     "took": frozenset(("under-5s", "5-15s", "15s-plus")),   # ...and how long
 }
+# a native error someone caught (exitwatch.caught_attrs), as `native`: faulthandler's names
+# and exitwatch's for Windows' codes, or the code itself
+NATIVE = re.compile(r"access-violation|float-divide-by-zero|float-overflow|int-divide-by-zero"
+                    r"|integer-overflow|page-error|stack-overflow|fast-fail|heap-corruption"
+                    r"|breakpoint|illegal-instruction|divide-by-zero|cpp-exception|assertion"
+                    r"|abort|0x[0-9a-f]{8}")
+_FRAME = re.compile(r"(?:[\w./]{1,120}:\d{1,7}:[\w<>.?]{1,82}|<outside>|~\d{1,4})", re.ASCII)
 MAX_CODE = 1 << 32   # an error's number (`code`): Windows' own are 32 bits
 _LOGGER = re.compile(r"[A-Za-z_][\w.\-]{0,60}", re.ASCII)
 _WORD = re.compile(r"[A-Za-z_<][\w<>.]{0,60}", re.ASCII)
@@ -109,6 +117,11 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
     code = getattr(record, "code", None)
     if "why" in attrs and type(code) is int and code and abs(code) < MAX_CODE:
         attrs["code"] = code
+    native, frames = getattr(record, "native", None), getattr(record, "native_trace", None)
+    if isinstance(native, str) and NATIVE.fullmatch(native):
+        attrs["native"] = native
+        if frames and all(isinstance(f, str) and _FRAME.fullmatch(f) for f in frames):
+            attrs["trace"] = list(frames)
     exc = record.exc_info
     if not (exc and exc[0]):
         return attrs, None
