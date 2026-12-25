@@ -20,6 +20,7 @@ from engine.playback.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
 from engine.capture.recorder import BothTake, MicTake
 from soundboard.ui.bun.alive import bunacts
+from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalFrame
@@ -72,7 +73,7 @@ class RecordDialog(QDialog):
     last_source = "mic"   # what the window offers first: the last one used
 
     def __init__(self, engine, voice_on: Callable[[], bool], names: Callable[[], list],
-                 save: Callable[..., bool], open_devices: Callable[[], None],
+                 save: Callable[..., bool | None], open_devices: Callable[[], None],
                  parent=None, playing_name: Callable[[], str] | None = None,
                  playing_picture: Callable[[], str] | None = None):
         super().__init__(parent)
@@ -87,6 +88,7 @@ class RecordDialog(QDialog):
         self.take: MicTake | BothTake | None = None
         self.data: np.ndarray | None = None   # the finished take, (n, 2) float32 at SR
         self.saved = 0                        # pads added from this window
+        self.saving = False   # `save` has it on a worker (its answer: saved_later)
         self.setWindowTitle(_("Record a sound"))
         self.setObjectName("recorddialog")
         self.frame = ModalFrame(_("Record a sound"), _(
@@ -406,16 +408,34 @@ class RecordDialog(QDialog):
 
     def save(self) -> bool:
         data = self.kept()
-        if not len(data):
+        if self.saving or not len(data):
             return False
         name = self.name.text().strip() or next_name(self._names())
         self.engine.stop(PREVIEW)
-        if not (self._save(data, name, self._taken_pic) if self._taken_pic
-                else self._save(data, name)):
+        ok = (self._save(data, name, self._taken_pic) if self._taken_pic
+              else self._save(data, name))
+        if ok is None:   # a worker has it: the answer comes to saved_later
+            self._set_saving(True)
+            return True
+        if not ok:
             return False
         self.saved += 1
         self.accept_take()
         return True
+
+    def _set_saving(self, on: bool):
+        self.saving = on
+        for b in (self.btn_save, self.btn_again):
+            busy.set_busy(b, on)
+        self.status.setText(_("Saving the clip…") if on else
+                            _("Drag the ends to cut it, then Save."))
+
+    def saved_later(self, ok: bool):
+        """What `save` handed to a worker is saved, or isn't: then the take is still here."""
+        self._set_saving(False)
+        if ok and self.data is not None:   # (closed meanwhile: nothing left to do)
+            self.saved += 1
+            self.accept_take()
 
     def accept_take(self):
         """Saved: done with this window."""
@@ -423,7 +443,7 @@ class RecordDialog(QDialog):
         self.accept()
 
     def _unsaved(self) -> bool:
-        return self.take is not None or self.data is not None
+        return self.take is not None or (self.data is not None and not self.saving)
 
     def _to_devices(self):
         self.discard()

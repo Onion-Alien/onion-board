@@ -332,6 +332,7 @@ class ClipEditor(QWidget):
         self._peaks: np.ndarray | None = None   # the take's waveform, made once per edit
         self._live_total = -1
         self._saved_total = -1   # buf.total when all of it was last saved from live
+        self._saving: tuple | None = None   # what's being saved now (_state)
         self._play: tuple[str, int, int] | None = None   # (sid, start, end) while playing
         self._msg = ""
         self._msg_timer = QTimer(self)
@@ -704,7 +705,28 @@ class ClipEditor(QWidget):
         sid, a, b = self._play
         return a + st[0] * (b - a)
 
+    def _state(self) -> tuple:
+        """What Save would keep: the take as it is now and what's picked in it."""
+        t = self.take
+        return (t, t.data, t.a, t.b) if t is not None else (None,)
+
+    def saving(self, on: bool, ok: bool = False):
+        """Its audio is being saved (the card does it, on a worker), or that's over: then
+        back to live, unless the take was worked on meanwhile."""
+        if on:
+            self._saving = self._state()
+            return
+        was, self._saving = self._saving, None
+        if not ok:
+            self._saved_total = -1   # not in Saved clips: Save works again
+        elif was is not None and all(a is b or (isinstance(a, int) and a == b)
+                                     for a, b in zip(was, self._state(), strict=False)):
+            self.go_live()
+
     def save(self):
+        if self._saving is not None:
+            self.flash(_("Saving the clip…"))
+            return
         buf = self.buf if self.take is None else None   # live
         if buf is not None and buf.total == self._saved_total:   # in Saved clips already
             self.flash(_("Nothing new since the last save: play something in the "

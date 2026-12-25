@@ -488,7 +488,7 @@ class AppsTab(QWidget):
         self.shelf.shutdown()
         for row in list(self.rows.values()):
             row.close_view()
-            self.capctl._stop_capture(row, save=False)
+            self.capctl._stop_capture(row, closing=True)
             if row.editor is not None:
                 row.editor.shutdown()
         end = time.monotonic() + quitclock.left(3.0)   # all of them together, not 3 s each

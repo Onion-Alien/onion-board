@@ -304,17 +304,20 @@ class SoundsControl(Controller):
         if recs is not None:
             names = lambda: [c.name for c in recs.shelf.snapshot()]  # noqa: E731
 
-            def save(data, name, picture: str = "") -> bool:
-                """The Voice tab's Record keeps it in the tab's Recordings."""
-                try:
-                    recs.add(data, name, _("My changed voice")
-                             if RecordDialog.last_source == "fx" else _("My voice"))
-                except OSError as e:
-                    errors.warn(mw, _("Couldn't save clip"), e)
-                    return False
-                recs.title.setChecked(True)
-                recs.list.setFocus()
-                return True
+            def save(data, name, picture: str = "") -> bool | None:
+                """The Voice tab's Record keeps it in the tab's Recordings, on a worker:
+                the window with the take in it closes once it's really saved."""
+                def done(clip, error):
+                    if d is not None and qt_valid(d):
+                        d.saved_later(clip is not None)
+                    if clip is None:
+                        errors.warn(mw, _("Couldn't save clip"), error)
+                    elif qt_valid(recs):   # (its tab may be switched off by now)
+                        recs.title.setChecked(True)
+                        recs.list.setFocus()
+                recs.keep(lambda: data, name, _("My changed voice")
+                          if RecordDialog.last_source == "fx" else _("My voice"), done)
+                return None   # (`done` says)
         else:
             names, save = (lambda: [m.name for m in mw.cfg.sounds]), self.add_recording
         d = RecordDialog(mw.engine, voice_on, names, save, open_devices, mw,

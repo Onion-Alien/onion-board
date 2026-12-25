@@ -55,7 +55,7 @@ def test_lengths_and_dates_read_like_people_say_them():
 
 def test_the_round_button_plays_and_keys_play_send_and_stop(window, monkeypatch):  # noqa: F811
     recs, played = _recs(window, monkeypatch)
-    c = recs.add(np.full((SR // 2, 2), 0.2, np.float32), "Take", "My voice")
+    c = recs.shelf.add(np.full((SR // 2, 2), 0.2, np.float32), "Take", "My voice")
     window.resize(1200, 800)
     window.show()
     window.tabs.setCurrentWidget(window.voice)
@@ -85,8 +85,8 @@ def test_the_round_button_plays_and_keys_play_send_and_stop(window, monkeypatch)
 
 def test_clicking_a_row_then_delete_removes_it_with_an_undo(window, monkeypatch):  # noqa: F811
     recs, _played = _recs(window, monkeypatch)
-    a = recs.add(np.full((SR // 2, 2), 0.2, np.float32), "First", "My voice")
-    recs.add(np.full((SR // 2, 2), 0.2, np.float32), "Second", "My voice")
+    a = recs.shelf.add(np.full((SR // 2, 2), 0.2, np.float32), "First", "My voice")
+    recs.shelf.add(np.full((SR // 2, 2), 0.2, np.float32), "Second", "My voice")
     window.resize(1200, 800)
     window.show()
     window.activateWindow()
@@ -121,7 +121,7 @@ def _double_click(widget, pos):
 
 def test_a_double_click_on_the_play_button_plays_once(window, monkeypatch):  # noqa: F811
     recs, played = _recs(window, monkeypatch)
-    c = recs.add(np.full((SR // 2, 2), 0.2, np.float32), "Take", "My voice")
+    c = recs.shelf.add(np.full((SR // 2, 2), 0.2, np.float32), "Take", "My voice")
     window.resize(1200, 800)
     window.show()
     window.tabs.setCurrentWidget(window.voice)
@@ -139,8 +139,8 @@ def test_a_double_click_on_the_play_button_plays_once(window, monkeypatch):  # n
 
 def test_row_buttons_follow_the_hovered_row_and_the_waveform_gives_way(window, monkeypatch):  # noqa: F811
     recs, _played = _recs(window, monkeypatch)
-    a = recs.add(np.full((SR, 2), 0.2, np.float32), "One", "My voice")
-    b = recs.add(np.full((SR, 2), 0.2, np.float32), "Two", "My voice")
+    a = recs.shelf.add(np.full((SR, 2), 0.2, np.float32), "One", "My voice")
+    b = recs.shelf.add(np.full((SR, 2), 0.2, np.float32), "Two", "My voice")
     window.resize(1200, 800)
     window.show()
     window.tabs.setCurrentWidget(window.voice)
