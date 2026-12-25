@@ -66,7 +66,8 @@ def test_voice_key_loads_once_without_switching_tabs(window, monkeypatch):  # no
     assert isinstance(w.voice, taboff.VoiceLoading)
     before = w.tabs.currentIndex()
     w.hkctl.on_hotkey(registered["ctrl+7"])
-    assert w.voice.fx.btn_power.isChecked() and w.voice.fx.preset == "Robot"
+    _wait(lambda: w.voice.fx.btn_power.isChecked(), 15)   # (made a piece at a time first)
+    assert w.voice.fx.preset == "Robot"
     assert w.tabctl.loaded("voice") and w.tabs.currentIndex() == before
     assert w.tabctl.load_tab("voice") is w.voice
 

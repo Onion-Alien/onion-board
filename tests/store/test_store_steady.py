@@ -82,6 +82,8 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
     win.tabctl.load_tab("store")
     win.tabs.setCurrentIndex(TAB_INDEX["store"])
     t = win.store
+    came, made = [], t._cards_made   # the lists that are in, by the number each was asked with
+    monkeypatch.setattr(t, "_cards_made", lambda new: (made(new), came.append(new.serial)))
 
     def settle():
         process_events(qapp, lambda: False, timeout=0.4)
@@ -89,7 +91,7 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
     def cat(key):
         return lambda: t.cat_pick.activated.emit(t.cat_pick.findData(key))
 
-    assert process_events(qapp, lambda: len(t._rows) == 30 and t.highlights.rows, timeout=10)
+    assert process_events(qapp, lambda: len(t._rows) == 30 and t.highlights.rows, timeout=30)
     settle()
     first = _fixed(win, t)
     clicks = [("Community uploads", lambda: t.sources["members"].click()),
@@ -107,7 +109,11 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
               ("All sounds again", lambda: t.sources[""].click())]
     sound_cards = set()
     for name, click in clicks:
+        had = t._serial
         click()
+        # (the members' strip comes and goes with the list: a busy PC takes over 0.4 s for one)
+        assert process_events(qapp, lambda had=had: t._serial > had and t._serial in came,
+                              timeout=30), name
         settle()
         now = _fixed(win, t)
         voices = name in ("Voices", "AI voices", "All voices")
