@@ -7166,6 +7166,51 @@ def test_effect_running_per_its_ring_is_never_not_running(window, monkeypatch,  
     assert bool(sent) is dead
 
 
+@pytest.mark.parametrize("why", ["sac", "clarity", "enh-off", "never-ran", "stopped"])
+@pytest.mark.parametrize("repaired", [False, True])
+def test_not_running_is_counted_with_its_reason(window, monkeypatch, tmp_path,  # noqa: F811
+                                                why, repaired):
+    """Windows not running the effect on an open mic sent a log and was never counted, so
+    the counts said nobody had it: it counts once, with the one word why, and once more
+    when it runs again (after a repair, or by itself)."""
+    import struct
+
+    from engine.mic import micring
+    from soundboard.core.reports import usage, usagenames
+    from soundboard.online.services import micreport
+    w = window
+    ring = tmp_path / "ring2.bin"
+    raw = bytearray(micring.new_ring_bytes())
+    if why != "never-ran":
+        struct.pack_into("<Q", raw, 72, max(1, micring._tick() - 90_000))
+    ring.write_bytes(bytes(raw))
+    monkeypatch.setattr(micring, "ring_path", lambda: ring)
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(dm, "status", lambda name=None: "ready")
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: why == "sac")
+    monkeypatch.setattr(dm, "clarity_blocks", lambda name: why == "clarity")
+    monkeypatch.setattr(dm, "enh_off_blocks", lambda name: why == "enh-off")
+    monkeypatch.setattr(w.engine, "effect_alive", lambda: False)
+    monkeypatch.setattr(w.engine, "mic_stream", object())
+    monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
+    monkeypatch.setattr(micreport, "send", lambda *a, **k: True)
+    counted = []
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(w.micctl, "_not_running_sent", False)
+    w.micctl._direct_dead_since = time.monotonic() - w.DIRECT_GRACE_S - 1
+    for _ in range(3):   # (the card asks every second)
+        assert w.micctl._direct_not_running() is True
+    assert counted == ["mic-effect-not-running", f"mic-effect-not-running-{why}"]
+    if repaired:
+        w.micctl._repair_since = True   # (attach_mic sets it)
+    struct.pack_into("<Q", raw, 72, micring._tick())   # it runs again
+    ring.write_bytes(bytes(raw))
+    for _ in range(3):
+        assert w.micctl._direct_not_running() is False
+    assert counted[2:] == ["mic-effect-ran-again-" + ("repair" if repaired else "itself")]
+    assert set(counted) <= set(usagenames.FEATURES)
+
+
 def test_a_not_running_log_waits_to_see_the_effect_still_off(window, monkeypatch,  # noqa: F811
                                                              tmp_path):
     """Its stream restarting, the effect really stops for a few seconds and the card says

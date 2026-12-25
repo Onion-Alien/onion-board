@@ -93,6 +93,10 @@ DL_FAILS = ("private", "age", "bot", "members", "region", "gone", "no-formats", 
 # (statuscontrol._no_load_why): sent elsewhere since, Windows took it off, not on the
 # mic, the board's sending into it not open, or open but the effect never ran
 MIC_NO_LOAD = ("off-route", "wiped", "not-on", "no-stream", "not-running")
+# why Windows isn't running the mic effect while the mic is open (miccontrol.
+# _not_running_why): Smart App Control on, Voice Clarity or "Audio enhancements: off" on
+# that mic, none of those and it never ran on this PC, or none and it did run before
+MIC_NOT_RUNNING = ("sac", "clarity", "enh-off", "never-ran", "stopped")
 # how the setup guide's mic test went when its step was left (features/setup/wizard/setupwizard.py):
 # the level bar heard them, the mic opened but picked up no more than a room (or they said
 # nothing), more than that but under talking (too quiet), nothing at all (muted, switched
@@ -269,6 +273,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "mic-effect-failed", *(f"mic-effect-failed-{k}" for k in MIC_FAILS),
             "mic-effect-fix-failed", *(f"mic-effect-fix-failed-{k}" for k in MIC_FAILS),
             "mic-effect-no-load", *(f"mic-effect-no-load-{k}" for k in MIC_NO_LOAD),
+            "mic-effect-not-running",
+            *(f"mic-effect-not-running-{k}" for k in MIC_NOT_RUNNING),
+            "mic-effect-ran-again-repair", "mic-effect-ran-again-itself",
             "mic-effect-taken-off", "mic-helper",
             *(f"mic-effect-code-1-{k}" for k in MIC_RAISED),
             *(f"mic-effect-code-6-{k}" for k in MIC_STUCK),

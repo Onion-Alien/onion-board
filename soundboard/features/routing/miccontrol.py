@@ -61,6 +61,8 @@ class MicControl(Controller):
     _autofix_err = ""       # that repair failed: the card asks for a click until it works
     fail_code = ""          # the last set-up failed: its short code, for the report button
     _not_running_sent = False   # "Not running" on the mic card: its log went this launch
+    _ran_again = True       # ...and it runs again since (or never stopped): counted once
+    _repair_since = False   # a set-up or repair was started since it stopped
     _no_sound_since: float | None = None   # mic_no_sound: the mic is open, nothing comes
     _sound_since: float | None = None      # ...and since when it does again
     _log_sent = False       # a log of a failure is on its way: the card says so
@@ -710,6 +712,7 @@ class MicControl(Controller):
             mw.statusctl._update_flow()   # (the switch, clicked to Driver, goes back)
             return
         mw._attaching = True
+        self._repair_since = True
         mw.routectl._show_route()   # the switch says Driver while it's set up
         self._autofixing = auto
         self._probe_missing = False   # (checked again once this one works)
@@ -1103,6 +1106,8 @@ class MicControl(Controller):
         # (nor a mic no sound comes from: the effect only runs on sound, see mic_no_sound)
         if e.mic_stream is None or e.effect_alive() or mw._attaching or e.mic_stalled():
             self._direct_dead_since = None
+            if not self._ran_again and e.effect_alive():
+                self._count_ran_again()
             return False
         # the cached status, not endpoint_for / installed_on: those walk the registry,
         # and this runs every second on the UI thread
@@ -1114,6 +1119,8 @@ class MicControl(Controller):
         # effect_alive only sees the ring through that stream
         if micring.effect_ran_lately():
             self._direct_dead_since = None
+            if not self._ran_again:
+                self._count_ran_again()
             return False
         now = time.monotonic()
         since = getattr(self, "_direct_dead_since", None) or now
@@ -1121,12 +1128,34 @@ class MicControl(Controller):
         dead = now - since > mw.DIRECT_GRACE_S
         if dead and not self._not_running_sent:   # (once a launch: the card asks each second)
             self._not_running_sent = True
+            self._ran_again = self._repair_since = False
+            usage.used("mic-effect-not-running")
+            usage.used(f"mic-effect-not-running-{self._not_running_why()}")
             # (the effect running again by the time the log is built: its stream
             # restarting, over by itself, not one to send)
             self._log_sent = micreport.send(mw.cfg, "not-running", mw.cfg.mic_device,
                                             still=lambda: not micring.effect_ran_lately()) \
                 or self._log_sent
         return dead
+
+    def _not_running_why(self) -> str:
+        """Why Windows isn't running the effect, as one of usage.MIC_NOT_RUNNING: what is
+        known to stop it, else whether it ever ran on this PC."""
+        mic = self.mw.cfg.mic_device
+        if directmic.smart_app_control_on():
+            return "sac"
+        if directmic.clarity_blocks(mic):
+            return "clarity"
+        if directmic.enh_off_blocks(mic):
+            return "enh-off"
+        return "stopped" if micring.effect_ever_ran() else "never-ran"
+
+    def _count_ran_again(self):
+        """It was counted as not running, and runs again in the same launch: once, and
+        whether a set-up or repair was started in between."""
+        self._ran_again = True
+        usage.used("mic-effect-ran-again-repair" if self._repair_since else
+                   "mic-effect-ran-again-itself")
 
     def install_cable(self):
         """The guide's cable step, installing it: quietly, with its checklist (no
