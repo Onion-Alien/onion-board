@@ -435,12 +435,23 @@ class NativeEngine:
                 return True
             if at is None:
                 continue
-            if not at or not name or self.open_way(k) == stand_in or at == name:
-                return True
-            # (a name one list cut short, as the engine matches them)
-            if min(len(at), len(name)) >= 24 and (at.startswith(name) or name.startswith(at)):
+            if not at or not name or self.open_way(k) == stand_in or self._same(at, name):
                 return True
         return False
+
+    @staticmethod
+    def _same(a: str, b: str) -> bool:
+        """One device's name, or that and one a list cut short (as the engine matches them)."""
+        return a == b or (min(len(a), len(b)) >= 24 and (a.startswith(b) or b.startswith(a)))
+
+    def alone_on(self, name: str) -> list[int]:
+        """The lanes that have the device `name` to themselves (exclusive mode): no other
+        output opens on it till they let go."""
+        ways = self.open_ways()
+        with self.lock:
+            return [k for k, at in enumerate(self.device)
+                    if at and at != "pulled" and self._same(at, name)
+                    and ways[max(self.open_way(k), 0)] == "exclusive mode"]
 
     def open_way(self, lane: int) -> int:
         """How the lane's device opened: 0 as asked, else an index into open_ways(); -1 not

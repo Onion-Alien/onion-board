@@ -382,6 +382,20 @@ class EngineDevices:
         self.rates[key] = rate
         self._resume_voices(key, rate)
 
+    def _let_go(self, name: str):
+        """An output is about to open on `name`: another of ours that has it to itself stops
+        first. The settings never give two outputs one device, so that one is on its way off
+        it (your headphones picked on a device "Also play on" had). Left there, it kept the
+        new one out: headphones went to Windows' default device and stayed on it."""
+        for lane in self.native.alone_on(name) if self.native is not None else ():
+            log.info("lane %d lets go of %s for another output", lane, name)
+            for key, at in nativeengine.LANES.items():
+                if at == lane:
+                    self._set_out(key, None, "")
+            gone = {t.name for t in self.copies if t.lane == lane}
+            if gone:
+                self.set_copy_devices([n for n in self.copy_names if n not in gone])
+
     def _set_out(self, key: str, name: str | None, what: str):
         prev = self.names.get(key)
         self._close(f"{key}_stream")
@@ -396,6 +410,7 @@ class EngineDevices:
             self.main_direct = name == directmic.DEVICE
         self._last_try[key] = time.monotonic()
         if name:
+            self._let_go(name)
             try:
                 setattr(self, f"{key}_stream", self._open_out(key, name))
             except Exception as e:  # noqa: BLE001
