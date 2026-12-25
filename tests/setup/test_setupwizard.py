@@ -1,6 +1,7 @@
 """The quick-setup guide, on Qt's offscreen platform with fake devices: picks reach
 the config and engine, the cable page reacts to the cable being there or not, and
 finishing marks setup done (only when the cable exists)."""
+import os
 import sys
 import time
 
@@ -332,6 +333,29 @@ def test_install_that_still_needs_a_restart_stops_bun(wizard, devices, monkeypat
     assert "open by itself" in wiz.cable_status.text()
     # the installer already tried waking it, so only the restart is offered
     assert not wiz.btn_restart.isHidden() and wiz.btn_cable.isHidden()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="needs Windows")
+def test_the_cable_install_starts_with_powershell_gone_from_path(wizard, devices, monkeypatch):
+    """A PC whose PATH has lost PowerShell's folder: "couldn't start the cable installer"."""
+    devices["cable"] = False
+    _w, wiz = wizard
+    wiz.go(1)
+    monkeypatch.setenv("PATH", os.pathsep.join(
+        p for p in os.environ["PATH"].split(os.pathsep) if "powershell" not in p.lower()))
+    popen, asked = setupwizard.subprocess.Popen, []
+    monkeypatch.setattr(cablestep, "_installer", None)   # (both put back afterwards)
+    monkeypatch.setattr(wiz, "_proc", None)
+    monkeypatch.setattr(setupwizard.subprocess, "Popen",
+                        lambda a, **kw: asked.append(a) or _RunningProc())
+    wiz.install_cable()
+    # the program it picked, started for real, with nothing to install
+    with popen([asked[0][0], "-NoProfile", "-Command", "exit 7"],
+               creationflags=setupwizard.subprocess.CREATE_NO_WINDOW) as p:
+        assert p.wait(30) == 7
+    assert asked[0][1:5] == ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+    assert asked[0][5].endswith("install-vbcable.ps1")
+    assert asked[0][6:8] == ["-Silent", "-StatusFile"]
 
 
 def test_restart_needed_reopens_the_guide_after_it_then_clears(wizard, devices, resume):
