@@ -1,5 +1,7 @@
 """The card the main window shows when the native audio engine didn't load."""
+import socket
 import time
+import urllib.error
 
 import pytest
 from conftest import said
@@ -75,16 +77,66 @@ def test_repair_downloads_this_version_again(qapp, window, monkeypatch):  # noqa
     assert window.updctl.release is rel
 
 
-def test_repair_with_no_connection_gives_the_download_page(qapp, window,  # noqa: F811
-                                                           monkeypatch):
+def test_repair_with_no_connection_can_be_tried_again(qapp, window, monkeypatch,  # noqa: F811
+                                                      caplog):
+    """The card is gone once Repair is pressed: with only the download page offered, the
+    next try was at the next start. No internet isn't a bug, so no error in the log."""
     def no(*_a, **_k):
-        raise updates.UpdateError("no internet")
+        raise urllib.error.URLError(socket.gaierror(11001, "getaddrinfo failed"))
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "latest", no)
     monkeypatch.setattr(window.updctl, "download_update", lambda: pytest.fail("no release"))
+    told = []
+    monkeypatch.setattr(window, "tell", lambda *a, **k: told.append((a, k)))
     window.updctl.repair()
-    settle(qapp, lambda: "Couldn't update" in said(window))
-    assert "no internet" in said(window)
+    settle(qapp, lambda: told)
+    assert told[0][0][0] == "Couldn't update" and "internet" in told[0][0][1]
+    word, press = told[0][1]["action"]
+    assert word == "Try again" and press == window.updctl.repair
+    assert not [r for r in caplog.records if r.levelname == "ERROR"]
+
+
+def test_a_version_that_isnt_out_is_never_replaced_by_an_older_one(qapp, window,  # noqa: F811
+                                                                  monkeypatch):
+    monkeypatch.setattr(updates, "can_install", lambda: True)
+    monkeypatch.setattr(updates, "latest", lambda *a, **k: updates.Release(
+        "0.0.1", "", "", "https://example.com/setup.exe"))
+    monkeypatch.setattr(window.updctl, "download_update", lambda: pytest.fail("older"))
+    told = []
+    monkeypatch.setattr(window, "tell", lambda *a, **k: told.append((a, k)))
+    window.updctl.repair()
+    settle(qapp, lambda: told)
+    assert told[0][1]["action"][0] == "Open the download page"
+
+
+def after_a_repair(window, monkeypatch, log: str):  # noqa: F811
+    """The start after Repair, its installer having left `log`: what was said."""
+    window.cfg.setup_done, window.cfg.whats_new_seen = True, __version__
+    window.show()
+    window.cfg.update_pending = __version__
+    updates.INSTALL_LOG.parent.mkdir(parents=True, exist_ok=True)
+    updates.INSTALL_LOG.write_text(log, encoding="utf-8")
+    window.updctl.after_update()
+    window._tell_engine_failed()   # (the start's own card, whichever comes first)
+    return said(window)
+
+
+def test_a_repair_that_couldnt_install_says_so(window, monkeypatch):  # noqa: F811
+    """Another program held a file: the installer changed nothing, and the app said it was
+    up to date next to the same card as before."""
+    broken(monkeypatch, dsp="missing")
+    text = after_a_repair(window, monkeypatch, "A file in _internal is in use; stopping before "
+                                               "anything is deleted")
+    assert "up to date" not in text and DAMAGED not in text
+    assert text.count("The repair didn't finish") == 1 and "Restart your PC" in text
+    assert "Repair" in text
+
+
+def test_a_repair_that_worked_is_up_to_date(window, monkeypatch):  # noqa: F811
+    broken(monkeypatch)
+    monkeypatch.setattr(window, "_tell_engine_failed", lambda: None)   # (nothing's broken)
+    text = after_a_repair(window, monkeypatch, "Installation process succeeded.")
+    assert "up to date" in text and "didn't finish" not in text
 
 
 def test_no_card_while_the_engine_runs_or_before_it_is_tried(monkeypatch):

@@ -620,9 +620,15 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             self.tell(_("Windows blocked a part of Onion Board"), text, "warn", 0,
                       key="engine-failed")
             return
-        self.tell(_("One of Onion Board's files is missing or damaged"),
-                  _("Repair downloads Onion Board again and puts the file back. Your sounds "
-                    "and settings stay."), "warn", 0, key="engine-failed",
+        if self.updctl.repair_stuck:   # it was tried, and the installer changed nothing
+            title = _("The repair didn't finish")
+            text = _("Another program may be using Onion Board's files. Restart your PC, then "
+                     "press Repair again.")
+        else:
+            title = _("One of Onion Board's files is missing or damaged")
+            text = _("Repair downloads Onion Board again and puts the file back. Your sounds "
+                     "and settings stay.")
+        self.tell(title, text, "warn", 0, key="engine-failed",
                   action=(_("Repair"), self.updctl.repair))
 
     # ------------------------------------------------------------------ UI build

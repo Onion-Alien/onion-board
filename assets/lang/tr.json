@@ -6427,5 +6427,7 @@
   "Windows blocked a part of Onion Board": "Windows, Onion Board'un bir parçasını engelledi",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Bu yüzden seslerin çalamaz. Yeniden kurmak bunu değiştirmez.",
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Seslerin, mikrofonun ve ses filtrelerin hâlâ çalışıyor ama bir sese efekt ekleyemezsin. Yeniden kurmak bunu değiştirmez.",
-  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ağınızdaki bir şey radyoyu engelliyor, örneğin bir web filtresi, reklam engelleyici veya VPN. Başka bir ağ deneyin ya da orada izin verin."
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ağınızdaki bir şey radyoyu engelliyor, örneğin bir web filtresi, reklam engelleyici veya VPN. Başka bir ağ deneyin ya da orada izin verin.",
+  "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Başka bir program Onion Board'un dosyalarını kullanıyor olabilir. Bilgisayarını yeniden başlat, sonra tekrar Onar'a bas.",
+  "The repair didn't finish": "Onarım bitmedi"
 }

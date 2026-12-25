@@ -1,0 +1,1 @@
+- Repair, for a missing or damaged file: a damaged file no longer stops Onion Board from opening with a Windows error, a repair that couldn't finish says so instead of "up to date", and with no internet you can try again.

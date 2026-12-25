@@ -6427,5 +6427,7 @@
   "Windows blocked a part of Onion Board": "Windows hat einen Teil von Onion Board blockiert",
   "Your sounds can't play because of that. Reinstalling doesn't change it.": "Deshalb können deine Sounds nicht spielen. Neu installieren ändert daran nichts.",
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Deine Sounds, dein Mikro und die Stimmen funktionieren weiter, aber du kannst einem Sound keine Effekte hinzufügen. Neu installieren ändert daran nichts.",
-  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Etwas in deinem Netzwerk blockiert das Radio, z. B. ein Webfilter, ein Werbeblocker oder ein VPN. Versuch ein anderes Netzwerk oder erlaube es dort."
+  "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Etwas in deinem Netzwerk blockiert das Radio, z. B. ein Webfilter, ein Werbeblocker oder ein VPN. Versuch ein anderes Netzwerk oder erlaube es dort.",
+  "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Vielleicht benutzt ein anderes Programm die Dateien von Onion Board. Starte deinen PC neu und drück dann noch mal auf Reparieren.",
+  "The repair didn't finish": "Die Reparatur wurde nicht abgeschlossen"
 }

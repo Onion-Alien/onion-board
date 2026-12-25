@@ -20,6 +20,8 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QPushButton, QSystemTrayIcon
 from shiboken6 import isValid as qt_valid
 
+from engine.dsp import nativedsp
+from engine.playback import nativeengine
 from soundboard.core import tips
 from soundboard.core.diagnostics import errors, exitwatch
 from soundboard.core.upkeep import updates
@@ -94,6 +96,7 @@ class UpdateControl(Controller):
         self._next_start = False     # it was too slow for the loading screen: installs next time
         self._quiet_tries = 0        # _install_hidden: how often it wasn't a good moment
         self._installing = False     # the installer is being started (start_install's thread)
+        self.repair_stuck = False    # the last Repair changed nothing (_repair_failed)
         self._addons_auto = False    # the start's check: newer add-ons install themselves
         self._early: dict | None = None   # check_early's answer ("rel"/"err"), once asked
         self._early_done: threading.Event | None = None   # ...set when it's in
@@ -687,18 +690,24 @@ class UpdateControl(Controller):
         from soundboard import __version__
 
         def find():
-            rel = updates.latest()
+            try:
+                rel = updates.latest()
+            except OSError as e:   # no internet: theirs to put right, not an error of ours
+                raise updates.UpdateError(errors.plain(e), updates.failure_reason(e)) from e
             if rel is None or not rel.asset_url or updates.newer(__version__, rel.version):
-                raise updates.UpdateError(_("the download failed"))
+                raise updates.UpdateError(_("the download failed"), "no-release")
             return rel
         mw.impctl._on_worker(find, self._on_repair, "repair-check")
 
     def _on_repair(self, rel, e):
         mw = self.mw
         if rel is None:
-            mw.tell(_("Couldn't update"), errors.plain(e), "error",
-                    action=(_("Open the download page"),
-                            lambda: QDesktopServices.openUrl(QUrl(updates.RELEASES))))
+            # (its card is gone, and the next one only comes at the next start)
+            action = (_("Try again"), self.repair)
+            if getattr(e, "reason", "") == "no-release":
+                action = (_("Open the download page"),
+                          lambda: QDesktopServices.openUrl(QUrl(updates.RELEASES)))
+            mw.tell(_("Couldn't update"), errors.plain(e), "error", action=action)
             return
         if self._downloading or self._installing:
             return
@@ -895,6 +904,8 @@ class UpdateControl(Controller):
             if not updates.finished(pending):
                 self._update_failed(pending)
                 return
+            if self._repair_failed(pending):
+                return
             mw.cfg.update_failures.pop(pending, None)
             log.info("updated to %s", __version__)
         self.whats_new(updated=bool(pending))
@@ -950,6 +961,21 @@ class UpdateControl(Controller):
         if page:
             usage.used("whats-new-page")
             mw.setctl.show_settings(page)
+
+    def _repair_failed(self, pending: str) -> bool:
+        """The same version was put over itself (Repair) and its file still doesn't load:
+        an installer that stopped is said on the file's card, not as "up to date"."""
+        mw = self.mw
+        if not (nativeengine.failed() or nativedsp.FAULT):
+            return False
+        why = updates.install_failure()
+        if why == "installed-elsewhere":   # it finished: the plain card says what's wrong
+            return False
+        log.warning("the repair of %s didn't finish: %s", pending, why)
+        self.repair_stuck = True
+        self._remember_failure(pending, "restart", why)
+        mw._tell_engine_failed()
+        return True
 
     def _update_failed(self, pending: str):
         mw = self.mw
