@@ -339,6 +339,21 @@ def test_dropped_folders_open_up_into_sounds_and_zips(tmp_path):
     assert [Path(f).name for f in got] == ["a.mp3", "c.zip", "b.wav", "x.wav"]
 
 
+def test_a_dropped_folder_opens_up_past_260_letters(tmp_path):
+    """With Windows' setting for long paths off (as it comes), what's in there wasn't seen."""
+    from soundboard.ui.kit.widgets import expand_dropped
+    from soundboard.win import winpath
+    d = tmp_path / "pack"
+    deep = d / ("artist " * 14).strip() / ("album " * 16).strip() / ("disc " * 16).strip()
+    Path(winpath.long(deep)).mkdir(parents=True)
+    for f in (d / "a.mp3", deep / "b.wav"):
+        Path(winpath.long(f)).write_bytes(b"x")
+    assert len(str(deep)) > 260
+    got = expand_dropped([str(d)])
+    assert sorted(got) == sorted([str(d / "a.mp3"), str(deep / "b.wav")])
+    assert all(winpath.usable(f).read_bytes() == b"x" for f in got)   # as an import opens it
+
+
 def test_a_dropped_folder_skips_an_entry_windows_cant_read(tmp_path, monkeypatch, caplog):
     from soundboard.ui.kit.widgets import expand_dropped
     d = tmp_path / "pack"
