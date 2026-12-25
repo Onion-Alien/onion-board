@@ -119,8 +119,8 @@ class _Asker:
             done, box = threading.Event(), []
             self._open = done
             self._q.put((fn, done, box))
-            if self._thread is None:   # (started without waiting for it)
-                self._thread = pollthread.start(self._loop, "device-list")
+        if not self._ensure():   # no memory for a thread: answered once it could start
+            return False, None
         slow = time.monotonic() < self._slow_until
         if not done.wait(0 if slow else ASK_WAIT_S):
             if not slow:
@@ -132,6 +132,15 @@ class _Asker:
         if not ok:
             raise val
         return True, val
+
+    def _ensure(self) -> bool:
+        try:
+            with self._lock:
+                if self._thread is None:   # (started without waiting for it)
+                    self._thread = pollthread.start(self._loop, "device-list")
+        except RuntimeError as e:
+            pollthread.refused(e, "device-list", self._ensure)
+        return self._thread is not None
 
     def _loop(self):
         while True:

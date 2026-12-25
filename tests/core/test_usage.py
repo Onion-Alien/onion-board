@@ -1641,6 +1641,10 @@ def test_a_freeze_says_how_much_memory_the_app_itself_used(tmp_path):
     a = usage._report_event(f)["attrs"]
     assert {k: a[k] for k in ("app_mb", "app_ram_mb", "app_start_mb", "handles", "threads")} == {
         "app_mb": 412, "app_ram_mb": 95, "app_start_mb": 161, "handles": 1234, "threads": 21}
+    _freeze(f, "12 s", 0, "", inner="\nApp handles: 1234, threads: 81, 21 of them Python's\n"
+            "Memory left on the PC: 7 MB\n")
+    a = usage._report_event(f)["attrs"]
+    assert (a["threads"], a["py_threads"], a["left_mb"]) == (81, 21, 7)
     _freeze(f, "12 s", 0, "", inner="\nPC memory in use: 55%\nApp memory: 180 MB\n")
     a = usage._report_event(f)["attrs"]
     assert a["app_mb"] == 180 and "app_ram_mb" not in a and "app_start_mb" not in a

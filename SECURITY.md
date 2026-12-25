@@ -583,9 +583,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   with its length in whole seconds when the report says it
   (`lasted_s`), and in plain numbers how much memory Onion Board itself was using
   (`app_mb`, `app_ram_mb` of it in RAM, `app_start_mb` once it had started) and its open
-  `handles` and `threads`. Also, as yes or nothing: whether every part of the app stood still
-  (`all_held`), used no CPU (`no_cpu`) and wasn't run by Windows at all meanwhile
-  (`paused`), whether the PC sleeps in Modern Standby (`modern_standby`) and had just woken
+  `handles` and `threads` (`py_threads` of them Python's), and how much memory Windows had
+  left for any app (`left_mb`); an error says these last ones too. Also, as yes or nothing:
+  whether every part of the app stood still (`all_held`), used no CPU (`no_cpu`) and wasn't
+  run by Windows at all meanwhile (`paused`), whether the PC sleeps in Modern Standby (`modern_standby`) and had just woken
   (`just_woke`); and the names of up to 6 of Windows' or Onion Board's own files the window
   was stuck in (`native`, such as `dxgi.dll`; a file of any other program is only `other`),
   with the name of the Windows call it waited in (`native_call`, such as `NtUserPeekMessage`),

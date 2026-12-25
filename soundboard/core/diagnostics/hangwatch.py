@@ -381,16 +381,10 @@ class HangWatch(QObject):
         """How much memory the app itself was using, how much of that was in RAM (the
         rest: moved out to disk) and how much it used once started, so a leak of ours can
         be told from a PC other programs filled. "" when unknown."""
-        own = own_memory()
-        if own is None:
-            return ""
-        out = f"App memory: {own.private / 2**20:.0f} MB"
-        if own.in_ram is not None:
-            out += f", {own.in_ram / 2**20:.0f} MB of it in RAM"
-        out += "\n"
-        if self._start_memory is not None:
+        out = app_use()
+        if out and self._start_memory is not None:
             out += f"App memory once started: {self._start_memory.private / 2**20:.0f} MB\n"
-        return out + f"App handles: {own.handles}, threads: {threading.active_count()}\n"
+        return out
 
     def _others(self, stacks: dict[int, str], cpu=None, waiting: Set[int] = frozenset()) -> str:
         """Every other thread's stack: a UI thread stuck in native code is often
@@ -714,6 +708,24 @@ def own_memory() -> OwnMemory | None:
     except (OSError, AttributeError, ValueError):
         pass
     return OwnMemory(private, None if share is None else int(private * share), handles)
+
+
+def app_use() -> str:
+    """The lines a problem report says about this app's own use of the PC: its memory, open
+    handles and threads (Python's and everyone else's: a pile of ours shows), and how much
+    memory Windows had left for any app. "" when unknown."""
+    own = own_memory()
+    if own is None:
+        return ""
+    from soundboard.core.diagnostics import procdetail   # (it needs this module)
+    out = f"App memory: {own.private / 2**20:.0f} MB"
+    if own.in_ram is not None:
+        out += f", {own.in_ram / 2**20:.0f} MB of it in RAM"
+    py = threading.active_count()
+    out += f"\nApp handles: {own.handles}, threads: {procdetail.thread_count() or py}, "
+    out += f"{py} of them Python's\n"
+    left = memory_left()
+    return out + (f"Memory left on the PC: {left // 2**20} MB\n" if left is not None else "")
 
 
 _ws_ex = None   # (QueryWorkingSetEx, this process), False if missing

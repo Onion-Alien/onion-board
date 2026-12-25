@@ -14,6 +14,7 @@ import threading
 from collections.abc import Callable
 from typing import Any
 
+from soundboard.core.runtime import pollthread
 from soundboard.ui.kit import busy
 
 log = logging.getLogger(__name__)
@@ -78,8 +79,16 @@ def _go(fn, signal, name, error, owner, args) -> Job:
             call(*a, **k)
         finally:
             job._done.set()
-    _spawn(then_done, (fn, signal, name), {"error": error, "owner": owner, "args": args},
-           name)
+    how = {"error": error, "owner": owner, "args": args}
+    try:
+        _spawn(then_done, (fn, signal, name), how, name)
+    except RuntimeError as e:   # no memory for a thread: the error goes out, as if fn failed
+        why = e
+        pollthread.refused(why, name)
+
+        def no_thread(*_a):
+            raise why
+        then_done(no_thread, signal, name, **how)
     return job
 
 

@@ -337,7 +337,10 @@ def test_a_freeze_report_says_how_much_memory_the_app_itself_used(qapp, tmp_path
         text = hw.saved.read_text(encoding="utf-8")
         assert re.search(r"^App memory: 412 MB, 95 MB of it in RAM$", text, re.M)
         assert re.search(r"^App memory once started: 161 MB$", text, re.M)
-        assert re.search(r"^App handles: 1234, threads: [1-9]\d*$", text, re.M)
+        assert (re.search(r"^Memory left on the PC: \d+ MB$", text, re.M)
+                or sys.platform != "win32")
+        assert re.search(r"^App handles: 1234, threads: [1-9]\d*, [1-9]\d* of them Python's$",
+                         text, re.M)
     finally:
         hw.stop()
 
@@ -822,3 +825,28 @@ def test_every_drag_in_the_app_is_told_to_the_watch():
                 safe = path.name == "dragging.py" and "hangwatch.dragging()" in lines[n - 1]
                 (told if safe else bare).append(f"{path.name}:{n + 1}")
     assert bare == [] and len(told) == 1
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own thread list")
+def test_the_thread_count_has_the_threads_python_doesnt_know():
+    """Qt, the radio's decoder and the sound drivers start their own: a pile of those was
+    not in the report, which only had Python's."""
+    import ctypes
+    import threading
+
+    from soundboard.core.diagnostics import hangwatch, procdetail
+    k32 = ctypes.WinDLL("kernel32")
+    k32.CreateThread.restype = k32.GetModuleHandleW.restype = ctypes.c_void_p
+    k32.GetProcAddress.restype = ctypes.c_void_p
+    k32.GetProcAddress.argtypes = (ctypes.c_void_p, ctypes.c_char_p)
+    k32.CreateThread.argtypes = (ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p,
+                                 ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p)
+    k32.CloseHandle.argtypes = (ctypes.c_void_p,)
+    sleep = k32.GetProcAddress(k32.GetModuleHandleW("kernel32.dll"), b"Sleep")
+    before, py = procdetail.thread_count(), threading.active_count()
+    for _ in range(40):   # (each ends by itself)
+        k32.CloseHandle(k32.CreateThread(None, 0, sleep, 3000, 0, None))
+    now = procdetail.thread_count()
+    assert before and now and now >= before + 30 and threading.active_count() < py + 10
+    said = re.search(r"threads: (\d+), (\d+) of them Python's$", hangwatch.app_use(), re.M)
+    assert said and int(said[1]) >= int(said[2]) + 30

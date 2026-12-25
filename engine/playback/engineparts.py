@@ -136,8 +136,15 @@ class DeviceWorker:
         of usagelog's EXTRA words)."""
         with self._lock:
             self._q.put((fn, done, what))
-            if self._thread is None:   # (started without waiting for it: pollthread.start)
-                self._thread = pollthread.start(self._loop, self.name)
+        self._ensure()
+
+    def _ensure(self):
+        try:
+            with self._lock:
+                if self._thread is None:   # (started without waiting for it: pollthread.start)
+                    self._thread = pollthread.start(self._loop, self.name)
+        except RuntimeError as e:   # no memory for a thread: the job stays queued
+            pollthread.refused(e, self.name, self._ensure)
 
     def stop(self):
         """The thread ends after the jobs handed over so far (without waiting for it).

@@ -11,6 +11,7 @@ from __future__ import annotations
 import _thread
 import logging
 import queue
+import sys
 import threading
 from collections.abc import Callable
 
@@ -48,6 +49,30 @@ def start(fn: Callable[[], object], name: str) -> Started:
     return started
 
 
+_waiting: list[Callable[[], object]] = []   # starts Windows refused, for try_again()
+
+
+def refused(e: RuntimeError, name: str, again: Callable[[], object] | None = None) -> None:
+    """Windows had no memory left for the new thread ``name`` ("can't start new thread"):
+    saved as a problem report (with the numbers that say whose memory it was), never
+    raised, as whoever asked had already noted that it's being done and would never ask
+    again. ``again()`` runs at the window's next tick (try_again)."""
+    if sys.is_finalizing():   # (Python itself refuses while the app closes)
+        return
+    if again is not None and again not in _waiting:
+        _waiting.append(again)
+    from soundboard.core.diagnostics import applog
+    applog.report(e, where=f"background task '{name}'")
+
+
+def try_again() -> None:
+    """The window's tick, about once a second: the refused starts, once more."""
+    if _waiting:
+        now, _waiting[:] = _waiting[:], []
+        for again in now:
+            again()
+
+
 class PollThread:
     def __init__(self, name: str):
         self.name = name
@@ -64,8 +89,15 @@ class PollThread:
             if self._stopped:
                 return
             self._q.put(fn)
-            if self._thread is None:
-                self._thread = start(self._loop, self.name)
+        self._ensure()
+
+    def _ensure(self) -> None:
+        try:
+            with self._lock:
+                if self._thread is None and not self._stopped:
+                    self._thread = start(self._loop, self.name)
+        except RuntimeError as e:   # the job stays queued
+            refused(e, self.name, self._ensure)
 
     def stop(self) -> None:
         """The thread ends after the job it's on (without waiting for it)."""

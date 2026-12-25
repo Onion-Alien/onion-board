@@ -15,6 +15,7 @@ from PySide6.QtGui import QGuiApplication
 from shiboken6 import isValid
 
 from soundboard.core.community import achievements
+from soundboard.core.runtime import pollthread
 from soundboard.sounds.boards import thumbs
 from engine.dsp.groove import Groove
 from engine.dsp.sendfx import CEILING_DB
@@ -149,6 +150,7 @@ class TickControl(Controller):
         e.check_direct()   # straight into the mic: a stopped feed, every tick
         e.native_tick()    # the sounds' places, the meters, a take: what the lanes did
         if self._tick_n % max(1, 1000 // mw.timer.interval()) == 0:   # about once a second
+            pollthread.try_again()   # threads Windows had no memory for
             if mw.cfg.route == "mic":
                 mw.micctl._follow_mic_effect()
             mw.micctl.keep_sonar()

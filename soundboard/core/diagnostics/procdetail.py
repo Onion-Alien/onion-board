@@ -242,6 +242,19 @@ def _python_threads() -> dict[int, str]:
     return out
 
 
+def thread_count() -> int | None:
+    """How many threads this app has, Qt's, the audio's and Windows' own too (Python only
+    knows its own); None where unknown."""
+    api = _win()
+    if api is None:
+        return None
+    try:
+        return sum(e.owner == api["pid"] for e in _walk(
+            api, TH32CS_SNAPTHREAD, api["Thread"], "Thread32First", "Thread32Next")) or None
+    except OSError:
+        return None
+
+
 def snapshot() -> Snapshot:
     """Everything above, now. Call from a worker thread (a few ms on Windows)."""
     snap = Snapshot(when=time.monotonic(), python_blocks=sys.getallocatedblocks())
