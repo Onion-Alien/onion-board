@@ -476,29 +476,9 @@ def test_the_apps_own_event_loop_is_no_dialog(qapp, tmp_path, monkeypatch):
         hw.stop()
 
 
-def test_windows_file_window_is_logged_not_reported(qapp, caplog, tmp_path, monkeypatch):
-    """Opening it stalls in Windows' shell, on our thread: nothing of ours to fix."""
-    from soundboard.core.diagnostics import applog
-    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
-    settle(qapp)
-    hw = HangWatch(hang_s=HANG_S)
-    try:
-        with caplog.at_level(logging.INFO, logger="soundboard.core.diagnostics.hangwatch"):
-            # (the arguments call things too: it's the outer call that counts)
-            _no_source("def run(q, s):\n"
-                       "    files = q.getOpenFileNames(\n"
-                       "        float('{}'.format(s)))\n"
-                       )(FileDialog, HANG_S * 2.5)
-            assert hw.reports == 0 and hw.saved is None
-            assert "file window" in caplog.text
-    finally:
-        hw.stop()
-
-
-def test_closed_while_stuck_in_the_file_window_the_next_start_knows_where(
-        qapp, tmp_path, monkeypatch):
-    """No freeze report for it, but an app ended in it left no line at all. Once the file
-    window answers again the note goes, and so a later exit isn't blamed on it."""
+def test_a_freeze_in_windows_file_window_is_reported_too(qapp, tmp_path, monkeypatch):
+    """It was only logged once ("nothing of ours to fix"): app versions whose sound engine
+    broke every file window on some PCs never told."""
     from soundboard.core.diagnostics import applog, exitwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     noted = []
@@ -508,9 +488,10 @@ def test_closed_while_stuck_in_the_file_window_the_next_start_knows_where(
     hw = HangWatch(hang_s=HANG_S)
     try:
         _no_source("def run(q, s):\n    q.getOpenFileNames(s)\n")(FileDialog, HANG_S * 2.5)
-        assert noted == ["stuck"]
-        process_events(qapp, lambda: len(noted) > 1, timeout=5)
-        assert noted == ["stuck", "answered"] and hw.reports == 0
+        frozen_in_a_long_wait(hw, 0)
+        assert hw.reports == 1 and hw.saved.is_file()
+        # closed while stuck in it, the next start knows where; once it answers the note goes
+        assert process_events(qapp, lambda: noted == ["stuck", "answered"], timeout=5)
     finally:
         hw.stop()
 

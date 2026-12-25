@@ -736,7 +736,7 @@ def test_picture_dialog_waits_for_menu_and_ignores_deleted_tile(qapp, monkeypatc
         QCoreApplication.sendPostedEvents(tile, QEvent.Type.DeferredDelete)
         return "picture.png", ""
 
-    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName", choose)
+    monkeypatch.setattr(picture.filewindow.QFileDialog, "getOpenFileName", choose)
     monkeypatch.setattr(tile, "_get", lambda *a: calls.append("read"))
     menu = tile.menu()
     menu.actions()[0].trigger()
@@ -764,7 +764,8 @@ def test_its_own_picture_from_a_file_or_a_link(board, monkeypatch, tmp_path):  #
     a = add(w)
     tile = w.autoplay.cards[0].art
     f = picture_file(tmp_path)
-    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName", lambda *a, **k: (str(f), ""))
+    monkeypatch.setattr(picture.filewindow.QFileDialog, "getOpenFileName",
+                        lambda *a, **k: (str(f), ""))
     tile.from_file()
     until(lambda: a.pic)
     first = picture.path(a.pic)
@@ -791,7 +792,8 @@ def test_a_bad_picture_says_so_and_changes_nothing(board, monkeypatch, tmp_path)
     tile = w.autoplay.cards[0].art
     f = tmp_path / "x.png"
     f.write_bytes(b"not a picture")
-    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName", lambda *a, **k: (str(f), ""))
+    monkeypatch.setattr(picture.filewindow.QFileDialog, "getOpenFileName",
+                        lambda *a, **k: (str(f), ""))
     monkeypatch.setattr(picture.busy, "toast", lambda _w, text, *a, **k: said.append(text))
     tile.from_file()
     until(lambda: said)
@@ -803,7 +805,7 @@ def test_a_bad_picture_says_so_and_changes_nothing(board, monkeypatch, tmp_path)
 def test_duplicates_and_undo_keep_the_picture(board, monkeypatch, tmp_path):  # noqa: F811
     w = board
     a = add(w)
-    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName",
+    monkeypatch.setattr(picture.filewindow.QFileDialog, "getOpenFileName",
                         lambda *a, **k: (str(picture_file(tmp_path)), ""))
     w.autoplay.cards[0].art.from_file()
     until(lambda: a.pic)

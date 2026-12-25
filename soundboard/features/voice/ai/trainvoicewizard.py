@@ -20,7 +20,7 @@ import threading
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialog, QFrame,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QProgressBar, QPushButton,
                                QVBoxLayout, QWidget)
@@ -33,6 +33,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.meters import LoadingBar
+from soundboard.ui.kit.dialogs import filewindow
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.panels.panel import Flow, hint_label, section_label
 
@@ -243,7 +244,7 @@ class TrainVoiceDialog(QDialog):
         return page
 
     def _add_files(self):
-        files, _f = QFileDialog.getOpenFileNames(
+        files = filewindow.open_files(
             self, _("Add clips"), "",
             _("Audio files") + " (" + " ".join("*" + e for e in AUDIO) + ")")
         self.add_clips(files)

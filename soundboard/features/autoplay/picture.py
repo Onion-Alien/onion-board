@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
-from PySide6.QtWidgets import QApplication, QFileDialog, QLabel
+from PySide6.QtWidgets import QApplication, QLabel
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core.diagnostics import errors
@@ -21,7 +21,7 @@ from soundboard.sounds.boards import thumbs
 from soundboard.features.autoplay.model import clean_pic
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.dialogs import filewindow, modalframe
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.widgets import DropdownMenu
 from soundboard.ui.kit.visuals import art
@@ -173,7 +173,7 @@ class PictureTile(QLabel):
         self.picked.emit("")
 
     def from_file(self):
-        f, __ = QFileDialog.getOpenFileName(
+        f = filewindow.open_file(
             self.window(), _("Pick a picture"), str(Path.home()),
             _("Pictures ({patterns})",
               patterns=" ".join(f"*{x}" for x in sorted(thumbs.IMAGE_EXTS))))

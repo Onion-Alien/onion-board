@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QApplication,
     QColorDialog,
     QDialog,
-    QFileDialog,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -28,7 +27,7 @@ from engine.dsp import soundfx
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.dialogs import filewindow, modalframe
 from soundboard.online.network import net
 from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.sounds.boards import thumbs
@@ -362,7 +361,7 @@ class EditDialogParts(_Base):
         self._show_picture()
 
     def _picture_from_file(self):
-        f, __ = QFileDialog.getOpenFileName(
+        f = filewindow.open_file(
             self, _("Pick a picture"), str(Path.home()),
             _("Pictures ({patterns})",
               patterns=" ".join(f"*{x}" for x in sorted(thumbs.IMAGE_EXTS))))

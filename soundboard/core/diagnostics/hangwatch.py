@@ -40,11 +40,6 @@ THREAD_QUERY_LIMITED_INFORMATION = 0x0800
 # A modal dialog's exec() runs its own event loop, which still beats our timer: a
 # freeze with exec() as the last Python frame was in native Qt or another thread.
 EXECS = {"exec", "exec_"}
-# Windows' own file window, on our thread: the same, but all of it is Windows' (the shell,
-# its add-ons, the folder it opens). Written to the log, not reported: nothing here to fix.
-FILE_DIALOGS = {"getOpenFileName", "getOpenFileNames", "getOpenFileUrl", "getOpenFileUrls",
-                "getSaveFileName", "getSaveFileUrl", "getExistingDirectory",
-                "getExistingDirectoryUrl"}
 IN_DIALOG_NOTE = ("(it was inside a window's own event loop; the stall was in Qt "
                   "or another thread)")
 # The watch's own thread was held up as long: not the window alone but the whole app
@@ -232,17 +227,11 @@ class HangWatch(QObject):
             since = self.beat
             ui, calling, in_main, others = self._read_stacks()
             stack = "".join(ui.format()) if ui else "(no stack)"
-            try:   # before the file window's way out: closed while stuck in it, the next
-                # start's report says where it was
+            try:   # closed while stuck: the next start's report says where it was
                 from soundboard.core.diagnostics import exitwatch
                 exitwatch.note_stuck(_own_where(ui), stuck)
             except Exception:  # noqa: BLE001 - extra detail for exitwatch only
                 pass
-            if calling in FILE_DIALOGS:
-                log.info("the window waited %.0f s on Windows' file window", stuck)
-                self._wait_end(since, None)
-                woke, cpu_was = self._clock(), time.process_time()
-                continue
             if ui and calling in EXECS and not in_main:   # (not app.exec)
                 stack += f"\n{IN_DIALOG_NOTE}\n"
             if held:

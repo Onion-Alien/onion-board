@@ -17,7 +17,7 @@ import threading
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
 
@@ -33,6 +33,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.dialogs import filewindow
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.features.voice.ai.aivoicecards import ServerTile
@@ -130,7 +131,7 @@ class MakeVoiceDialog(QDialog):
         fit.watch(self)
 
     def _pick(self):
-        path, _f = QFileDialog.getOpenFileName(
+        path = filewindow.open_file(
             self, _("Choose a clip"), "", _("Audio clips ({patterns})", patterns=CLIP_FILTER))
         if path:
             self.set_clip(Path(path))

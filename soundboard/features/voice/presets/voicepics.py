@@ -9,13 +9,14 @@ from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QGuiApplication, QIcon, QImage, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QLabel,
+from PySide6.QtWidgets import (QDialog, QGridLayout, QLabel,
                                QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget)
 
 from engine.dsp import voicefx
 from soundboard.i18n import _
 from soundboard.sounds.boards import thumbs
 from soundboard.speech.ai import aivoicelist as avl
+from soundboard.ui.kit.dialogs import filewindow
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit import busy, toast
 from soundboard.ui.kit.layout import fit
@@ -132,7 +133,7 @@ class PicturePicker(QDialog):
         self._done(None if key == DEFAULT else art_image(key))
 
     def _pick_file(self):
-        f, __ = QFileDialog.getOpenFileName(
+        f = filewindow.open_file(
             self, _("Pick a picture"), str(Path.home()),
             _("Pictures ({patterns})",
               patterns=" ".join(f"*{x}" for x in sorted(thumbs.IMAGE_EXTS))))
