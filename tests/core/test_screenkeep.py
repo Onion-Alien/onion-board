@@ -40,6 +40,8 @@ def change():
     app.processEvents()
 ctypes.memmove(addr, b"\xb8\x01\x00\x00\x00\xc3", 6)   # mov eax, 1; ret
 change()
+if "keep" in sys.argv:   # (each change of the screens is counted once, for freeze reports)
+    assert screenkeep.changes_within(30) == (0 if "setting" in sys.argv else 1)
 print("screens", len(app.screens()), flush=True)
 x = QWidget(); x.winId()
 print("made", flush=True)

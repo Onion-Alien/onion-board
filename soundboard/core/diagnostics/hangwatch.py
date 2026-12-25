@@ -62,6 +62,10 @@ NATIVE_NOTE = "Window is in: {files}\n"   # nativewhere.where, the innermost fir
 # ...and what it asked of Windows there. NtUserPeekMessage never waits by itself: stuck in
 # it, the window waits for another program's keyboard or mouse hook, and that one hung
 CALL_NOTE = "Window waits in: {call}\n"
+# ...or for the screens: Windows holds every window up while it changes them, also in
+# NtUserPeekMessage. Once: that one change took long; many: they kept changing
+SCREENS_NOTE = "Screens changed meanwhile: {times}\n"
+SCREENS_LEAD_S = 1.0   # a change this long before the window's last sign of life counts too
 NO_CPU_SHARE = 0.02   # of one core, over the time it was held up
 # A thread waiting for Python's lock (the GIL) can look busy while the thread holding it
 # (often the window itself, in native code) is the stuck one: it spins a full core with a
@@ -259,7 +263,8 @@ class HangWatch(QObject):
                 stack += f"\nWindow CPU: {cpu[self._ui]:.0%}\n"
             if self.late >= LATE_S:
                 stack += LATE_NOTE.format(ms=self.late * 1000)
-            stack += self._pc_memory(faults) + self._app_memory() + self._native()
+            stack += (self._pc_memory(faults) + self._app_memory() + self._native()
+                      + self._screens(self._clock() - since))
             self.saved = applog.save_freeze(stuck, stack + self._others(others, cpu,
                                                                         self.waiting))
             self.reports += 1           # last: a report counts once it's logged and saved
@@ -362,6 +367,15 @@ class HangWatch(QObject):
         files, call = nativewhere.where(tid) if tid else ([], "")
         return ((NATIVE_NOTE.format(files=", ".join(files)) if files else "")
                 + (CALL_NOTE.format(call=call) if call else ""))
+
+    def _screens(self, stuck: float) -> str:
+        """How often the screens changed while the window was stuck; "" if they didn't."""
+        try:
+            from soundboard.win import screenkeep
+            times = screenkeep.changes_within(stuck + SCREENS_LEAD_S)
+        except Exception:  # noqa: BLE001 - extra detail only
+            return ""
+        return SCREENS_NOTE.format(times=times) if times else ""
 
     def _app_memory(self) -> str:
         """How much memory the app itself was using, how much of that was in RAM (the

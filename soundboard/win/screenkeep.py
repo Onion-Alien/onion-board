@@ -44,6 +44,8 @@ _pinned_cbs: list[Any] = []   # ctypes trampolines kept alive past uninstall() f
 # own count got the stand-in for, and when Windows last said the displays changed
 # (time.monotonic(); 0: not this run)
 _seen = {"held": 0, "stood_in": 0, "changed": 0.0, "standing_in": False}
+_changes: list[float] = []   # when the screens last changed (time.monotonic(); CHANGES at most)
+CHANGES = 200
 _ready: dict[str, Any] = {}   # made once: the MONITORINFO struct, status()'s own user32
 
 
@@ -64,6 +66,13 @@ def status() -> dict:
     if _seen["changed"]:
         out["change_s"] = max(0, round(time.monotonic() - _seen["changed"]))
     return out
+
+
+def changes_within(seconds: float) -> int:
+    """How often Windows said the screens changed in the last `seconds`, for a freeze report:
+    screens that keep changing hold every window up, as long as they do. Any thread."""
+    since = time.monotonic() - seconds
+    return sum(at >= since for at in list(_changes))
 
 
 def _user32():
@@ -294,6 +303,9 @@ def _install() -> bool:
         return False
 
     def proc(h, msg, wp, lp):
+        if msg == WM_DISPLAYCHANGE:   # (here and not in hold_back: each change once)
+            _changes.append(time.monotonic())
+            del _changes[:-CHANGES]
         if hold_back(msg):
             return 0
         return u.CallWindowProcW(qts["proc"], h, msg, wp, lp)
