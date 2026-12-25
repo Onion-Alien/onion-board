@@ -43,6 +43,7 @@ class Quieter:
     then still imports, a little quiet, instead of not at all."""
 
     la = 0
+    ceiling = 0.0   # (every sample is turned down, from the first: decoding._stream)
 
     def __init__(self, peak: float):
         self.gain = np.float32(0.99 / peak)
