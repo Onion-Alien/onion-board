@@ -597,7 +597,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self._meter_timer.stop()
         if getattr(self, "recordings", None) is not None:
             self.recordings.shutdown()
-        self.speech.installs._dl_cancel = True
+        self.speech.installs.shutdown()
         self.ai.shutdown()
         self.controller.shutdown(wait=quitclock.quitting())
         self.backdrop.close()

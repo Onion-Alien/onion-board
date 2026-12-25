@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import logging
 import shutil
+import threading
 import urllib.request
 import zipfile
 from collections.abc import Callable
@@ -44,6 +45,7 @@ TIMEOUT_S = 30
 DEFAULT_CAP = 300_000_000   # when module.json lists no size (the models are ~100 MB)
 MODEL_FILES = ("model.bin", "config.json", "shared_vocabulary.json", "shared_vocabulary.txt")
 VOICE_FILE = "voice.onnx"
+_transfers: dict[Path, threading.Lock] = {}   # a language's folder -> its download's turn
 
 
 class Cancelled(Exception):
@@ -135,7 +137,20 @@ def download(info, on_progress: Callable[[int, int], object] = lambda done, tota
              cancelled: Callable[[], bool] = lambda: False) -> None:
     """Fetch, check and unpack what a language still lacks: its model, its voice or
     both. Blocking: call from a worker thread. Raises RuntimeError (with a message for
-    the user) or Cancelled."""
+    the user) or Cancelled. One at a time for a language: after a Cancel the one before
+    may still hold its files, till its connection gives up."""
+    stop = _stop_if(cancelled)
+    lock = _transfers.setdefault(model_dir(info), threading.Lock())
+    while not lock.acquire(timeout=0.2):
+        stop()
+    try:
+        _download(info, on_progress, cancelled)
+    finally:
+        lock.release()
+
+
+def _download(info, on_progress: Callable[[int, int], object],
+              cancelled: Callable[[], bool]) -> None:
     todo = _parts(info)
     total = sum(n for _u, _s, n, _p in todo)
     before = 0
@@ -160,14 +175,16 @@ def download(info, on_progress: Callable[[int, int], object] = lambda done, tota
                 raise ConnectionAbortedError("the download stopped part-way")
             if got != want.lower():
                 raise RuntimeError("the download didn't match its checksum, so it wasn't used")
+            _stop_if(cancelled)()
             if model:
-                _unpack(tmp, model_dir(info))
+                _unpack(tmp, model_dir(info), _stop_if(cancelled))
             else:
                 tmp.replace(dest)
         except net.TooBig:
             updates.report_failure("translation", "", "download", "size-limit")
             raise RuntimeError(_("the download is far bigger than it should be")) from None
         except OSError as e:
+            _stop_if(cancelled)()   # (a stuck one, cancelled before its wait ran out)
             updates.report_failure("translation", "", "download", updates.failure_reason(e))
             raise RuntimeError(f"download failed: {errors.plain(e)}") from e
         finally:
@@ -186,7 +203,7 @@ def _stop_if(cancelled: Callable[[], bool]) -> Callable[[], None]:
     return check
 
 
-def _unpack(zip_path: Path, dest: Path) -> None:
+def _unpack(zip_path: Path, dest: Path, check: Callable[[], object] = lambda: None) -> None:
     """Take the model files out of the package (whatever its top folder is called)."""
     tmp = dest.with_name(dest.name + ".new")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -195,6 +212,7 @@ def _unpack(zip_path: Path, dest: Path) -> None:
     try:
         with zipfile.ZipFile(zip_path) as z:
             for member in z.infolist():
+                check()
                 parts = PurePosixPath(member.filename).parts
                 if member.is_dir() or len(parts) < 2:
                     continue
@@ -216,6 +234,7 @@ def _unpack(zip_path: Path, dest: Path) -> None:
             voice = dest.with_name(dest.name + ".voice")
         if voice.is_dir():
             shutil.copytree(voice, tmp / "voice")
+        check()
         updates.swap_folder(tmp, dest)
     except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError, NotImplementedError) as e:
         raise RuntimeError("the download isn't a translation model") from e

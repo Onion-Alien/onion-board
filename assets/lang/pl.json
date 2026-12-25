@@ -1471,7 +1471,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Rozmowy w przeglądarce (Google Meet, Discord albo Guilded w przeglądarce, gry przeglądarkowe), Zoom i Microsoft Teams. Mono, z własnym tłumieniem szumów i kontrolą wzmocnienia aplikacji: zmniejsz tłumienie szumów.",
   "Can't add a live stream, use Record instead.": "Nie można dodać transmisji na żywo, użyj zamiast tego Nagraj.",
   "Cancelled.": "Anulowano.",
-  "Cancelling…": "Anulowanie…",
   "Canyon Relay": "Echo kanionu",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Przechwytywanie dźwięku programu wymaga Windows 11 albo Windows 10 zaktualizowanego do wersji 2004 lub nowszej (to jest kompilacja {build}).",
   "Capturing a program's audio needs Windows.": "Przechwytywanie dźwięku programu wymaga systemu Windows.",

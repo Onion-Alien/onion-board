@@ -1429,7 +1429,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Böngészős hívások (Google Meet, Discord vagy Guilded böngészőben, webes játékok), Zoom és Microsoft Teams. Mono, az app saját zajszűrésével és erősítésvezérlésével: vedd lejjebb a zajszűrést.",
   "Can't add a live stream, use Record instead.": "Élő adást nem lehet hozzáadni, használd inkább a Felvételt.",
   "Cancelled.": "Megszakítva.",
-  "Cancelling…": "Megszakítás…",
   "Canyon Relay": "Kanyonvisszhang",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Egy program hangjának rögzítéséhez Windows 11 kell, vagy 2004-es vagy újabb verzióra frissített Windows 10 (ez a {build} build).",
   "Capturing a program's audio needs Windows.": "Egy program hangjának rögzítéséhez Windows szükséges.",

@@ -1420,7 +1420,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Cuộc gọi trên trình duyệt web (Google Meet, Discord hoặc Guilded trên trình duyệt, game web), Zoom và Microsoft Teams. Mono, kèm khử tiếng ồn và kiểm soát khuếch đại riêng của ứng dụng đó: hãy giảm khử tiếng ồn xuống.",
   "Can't add a live stream, use Record instead.": "Không thể thêm luồng trực tiếp, hãy dùng Ghi thay thế.",
   "Cancelled.": "Đã hủy.",
-  "Cancelling…": "Đang hủy…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Thu âm thanh của một chương trình cần Windows 11, hoặc Windows 10 đã cập nhật lên phiên bản 2004 trở lên (máy này là bản dựng {build}).",
   "Capturing a program's audio needs Windows.": "Thu âm thanh của một chương trình cần Windows.",
   "Card size": "Kích thước thẻ",

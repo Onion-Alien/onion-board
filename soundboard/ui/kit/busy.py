@@ -7,6 +7,7 @@
 - ``hold(btn, "Checking…")`` for work that finishes later (a thread, a timer): it
   returns a ``release(text=None)`` to call when it's over.
 - ``flash(btn, "✓ Copied")`` just swaps the label for a moment.
+- ``Get()`` for a download on a thread whose Cancel works at once.
 - ``toast(window, "✓ Added 3 sounds")`` for a result that isn't about one button: a
   card in the bottom corner of the window (or of the dialog in front) for a few
   seconds (``ui/kit/toast.py``). A child widget, so it never takes focus from a game.
@@ -26,6 +27,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.ui.kit import toast as toastmod
+from soundboard.ui.kit.visuals import icons
 
 FLASH_MS = 2200
 _IDLE = "_busy_idle_text"
@@ -148,6 +150,10 @@ def set_busy(btn, on: bool):
             btn.setDown(False)
         btn.style().unpolish(btn)
         btn.style().polish(btn)
+        hidden = btn.property("icon_before") is not None   # (a "✓ done" stands in for it)
+        if icons.redraw(btn) and hidden:   # grey with the words, or its own colour again
+            btn.setProperty("icon_before", btn.icon())
+            btn.setIcon(QIcon())
 
 
 def is_busy(btn) -> bool:
@@ -280,6 +286,37 @@ def emit(signal, *args, owner=None) -> bool:
         _forget_carrier()
         return False
     return True
+
+
+class Get:
+    """One download on a thread, with a Cancel that works at once. A stuck download only
+    notices a Cancel when its wait runs out (up to 30 s), so Cancel doesn't wait for it:
+    whoever is first, Cancel or the thread (it's here, or it failed), ends it, and the
+    other does nothing more. The thread downloads with `cancelled`, then asks `keep()`
+    before it installs or says how it went, and tells its widget through `emit`."""
+
+    def __init__(self):
+        self._first = threading.Lock()   # taken once, by the one that ends it
+        self._kept = False
+
+    def cancel(self) -> bool:
+        """Cancel, on the UI thread: False when it's too late (it ended by itself)."""
+        return self._first.acquire(blocking=False)
+
+    def keep(self) -> bool:
+        """The thread, done downloading: False when it was cancelled, else it's too late
+        to cancel from now on."""
+        self._kept = self._kept or self._first.acquire(blocking=False)
+        return self._kept
+
+    def cancelled(self) -> bool:
+        """For the thread only: Cancel was first."""
+        return self._first.locked() and not self._kept
+
+    def emit(self, signal, *args) -> None:
+        """`emit`, unless it was cancelled: the widget moved on."""
+        if not self.cancelled():
+            emit(signal, *args)
 
 
 def _forget_carrier():

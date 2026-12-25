@@ -52,7 +52,7 @@ class SpeechInstalls(QObject):
     def __init__(self, panel: SpeechPanel):
         super().__init__(panel)
         self.p = panel
-        self._dl_cancel = False
+        self._get = busy.Get()   # the running download: its Cancel
         self._dl_busy: mods.ModuleInfo | None = None
         self._installing = False
         self._voice_installing: mods.ModuleInfo | None = None
@@ -303,7 +303,8 @@ class SpeechInstalls(QObject):
         m = m or p._lang()
         if m is None or self._dl_busy is not None:
             return
-        self._dl_busy, self._dl_cancel = m, False
+        self._dl_busy = m
+        get = self._get = busy.Get()
         log.info("translation: downloading %s%s", m.language, " (by itself)" if why else "")
         busy.set_busy(self.b_dl, True)
         _enable(p.cb_lang, False, _("Waiting for the download to finish"))
@@ -316,30 +317,34 @@ class SpeechInstalls(QObject):
 
         def work():
             try:
-                translation.download(m, lambda *a: busy.emit(self._dl_progress, *a),
-                                     lambda: self._dl_cancel)
-                busy.emit(self._dl_done, "")
+                translation.download(m, lambda *a: get.emit(self._dl_progress, *a),
+                                     get.cancelled)
+                err = ""
             except translation.Cancelled:
-                busy.emit(self._dl_done, "cancelled")
+                return   # (the panel moved on as it was clicked)
             except RuntimeError as e:
-                busy.emit(self._dl_done, errors.plain(e))
+                err = errors.plain(e)
             except Exception as e:  # noqa: BLE001 - the UI must never stay on "Downloading…"
                 applog.report(where="translation download")
-                busy.emit(self._dl_done, errors.plain(e))
+                err = errors.plain(e)
+            if get.keep():
+                get.emit(self._dl_done, err)
 
         threading.Thread(target=addonmarks.marked(addonmarks.TRANSLATION + m.id, work),
                          name="translation-download", daemon=True).start()
 
     def _cancel_download(self):
-        log.info("translation: download cancelled")
-        self._dl_cancel = True
-        busy.set_busy(self.b_dl_cancel, True)
-        if self._dl_busy is not None:
-            self.p.lbl_tr.setText(_("Cancelling…"))
+        """Stop it, at once (unless it just ended: _on_dl_done is on its way)."""
+        if self._dl_busy is not None and self._get.cancel():
+            self._on_dl_done("cancelled")
+
+    def shutdown(self):
+        """The panel closes: a download still running stops."""
+        self._get.cancel()
 
     def _on_dl_progress(self, done: int, total: int):
         m = self._dl_busy
-        if m is not None and not self._dl_cancel:
+        if m is not None:
             self.p.lbl_tr.setText(
                 _("Downloading {language}… {percent}%", language=langnames.of(m),
                   percent=done * 100 // total) if total else
@@ -353,7 +358,6 @@ class SpeechInstalls(QObject):
         _enable(p.cb_lang, not p.ctl.live, _("Stop the computer voice to change this"))
         _enable(p.livevoice.b_live, not self._installing,
                 _("Waiting for the install to finish"))
-        busy.set_busy(self.b_dl_cancel, False)
         p._fill_langs()
         if m is not None:
             if err and err != "cancelled":

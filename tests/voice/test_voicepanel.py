@@ -2423,9 +2423,55 @@ def test_speech_install_and_cancel_keep_focus(panel, qapp, monkeypatch):
     s._refresh_translation()
     s.installs.b_dl_cancel.setFocus()
     QTest.mouseClick(s.installs.b_dl_cancel, Qt.LeftButton)
-    assert busy.is_busy(s.installs.b_dl_cancel) and p.focusWidget() is s.installs.b_dl_cancel
-    s.installs._on_dl_done("cancelled")
-    assert not busy.is_busy(s.installs.b_dl_cancel)
+    assert s.installs._dl_busy is None and s.installs.b_dl_cancel.isHidden()
+
+
+def test_cancel_on_a_stuck_translation_download_works_at_once(panel, qapp, monkeypatch):
+    """It said "Cancelling…" till the connection gave up, up to 30 s. And the first one,
+    ending late, doesn't end the one started after it."""
+    import threading
+    from soundboard.online.network import net
+    from soundboard.speech.realtime import translation
+    from soundboard.ui.kit import busy
+    monkeypatch.setattr(net, "allowed", lambda key: True)
+    monkeypatch.setattr(net, "offline", lambda: False)
+    monkeypatch.setattr(translation, "is_downloaded", lambda info: False)
+    p, _ = panel
+    s = p.speech
+    i = s.installs
+    assert process_events(qapp, lambda: not i._loading())
+    said = []
+    monkeypatch.setattr(busy, "toast", lambda w, text, *a, **k: said.append(text))
+    there, unstick, second, runs = (threading.Event(), threading.Event(), threading.Event(), [])
+
+    def download(m, on_progress, cancelled):
+        runs.append(m)
+        if len(runs) == 1:
+            there.set()
+            unstick.wait(10)
+            on_progress(1, 2)
+            raise RuntimeError("download failed: timed out")
+        second.wait(10)
+    monkeypatch.setattr(translation, "download", download)
+    m = next(x for x in s.langs if translation.has_model(x))
+    try:
+        i._download(m)
+        assert there.wait(10) and busy.is_busy(i.b_dl)
+        i.b_dl_cancel.click()
+        assert i._dl_busy is None and not busy.is_busy(i.b_dl)
+        assert said == ["Download cancelled."]
+        i._download(m)
+        unstick.set()                 # the first one gives up while the second runs
+        assert process_events(qapp, lambda: len(runs) == 2 and sum(
+            t.name == "translation-download" for t in threading.enumerate()) == 1)
+        qapp.processEvents()
+        assert i._dl_busy is m and said == ["Download cancelled."] and "50" not in s.lbl_tr.text()
+        second.set()
+        assert process_events(qapp, lambda: i._dl_busy is None)
+        assert said == ["Download cancelled."]
+    finally:
+        unstick.set()
+        second.set()
 
 
 def test_translation_download_keeps_focus(panel, qapp, monkeypatch):

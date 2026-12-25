@@ -109,7 +109,7 @@ class TriggersTab(QWidget):
         self._busy = False
         self._closed = False
         self._cancel = False
-        self._turn = threading.Lock()      # the running get's: who takes it ends it (get)
+        self._get = busy.Get()             # the running one: its Cancel
         self._compact: dict[str, bool] = {}          # fit steps applied (see fit_steps)
         self._progress.connect(self._on_progress)
         self._step.connect(self._on_step)
@@ -464,15 +464,12 @@ class TriggersTab(QWidget):
     def get(self):
         """Get Onion Watch (the newest release, or the one offered as an update),
         on a thread; the tab loads it when it's in.
-
-        A download that's stuck only notices Cancel when its wait runs out (up to 30 s), so
-        Cancel doesn't wait for it: whoever takes the get's `turn` first, Cancel or the
-        thread (about to install, or failed), ends it, and the other does nothing more."""
+        Cancel works at once, till it installs (busy.Get)."""
         if self._busy:
             return
         self.ensure_loaded()   # not shown yet: what's installed now is what's updated
         self._busy, self._cancel = True, False
-        turn = self._turn = threading.Lock()
+        get = self._get = busy.Get()
         update = self.panel is not None
         offer = self.offer
         busy.set_busy(self.btn_get, True)
@@ -483,14 +480,9 @@ class TriggersTab(QWidget):
         self._on_step("Finding the newest…" if offer is None else "Downloading…")
 
         def run():
-            mine = False
-
-            def tell(signal, *a):
-                if mine or not turn.locked():   # (cancelled: the tab moved on)
-                    busy.emit(signal, *a)
             try:
                 try:
-                    o = offer or watchaddon.latest(turn.locked)
+                    o = offer or watchaddon.latest(get.cancelled)
                     if o is None:
                         raise updates.UpdateError(_(
                             "there's no Onion Watch release the app can check. Try again "
@@ -499,25 +491,24 @@ class TriggersTab(QWidget):
                     updates.report_failure(watchaddon.MODULE_ID, "", "lookup",
                                            updates.failure_reason(e))
                     raise
-                tell(self._step, "Downloading…")
-                path = watchaddon.fetch(o, lambda *a: tell(self._progress, *a), turn.locked)
-                mine = turn.acquire(blocking=False)
-                if not mine:   # cancelled as it finished (or a local zip: no download)
+                get.emit(self._step, "Downloading…")
+                path = watchaddon.fetch(o, lambda *a: get.emit(self._progress, *a),
+                                        get.cancelled)
+                if not get.keep():   # cancelled as it finished (or a local zip: no download)
                     return
-                tell(self._step, "Installing…")
+                get.emit(self._step, "Installing…")
                 info = watchaddon.install(path, self._base())
-                tell(self._finished, info, "", update)
+                get.emit(self._finished, info, "", update)
             except Exception as e:  # noqa: BLE001 - offline, 404, bad zip…
                 log.info("getting Onion Watch failed: %s", e)
-                if mine or turn.acquire(blocking=False):
-                    mine = True
-                    tell(self._finished, None, watchaddon.friendly(e), update)
+                if get.keep():
+                    get.emit(self._finished, None, watchaddon.friendly(e), update)
         threading.Thread(target=addonmarks.marked(addonmarks.WATCH, run), daemon=True,
                          name="onion-watch").start()
 
     def cancel(self):
         """Stop getting it, at once; too late once it installs (that can't stop half-way)."""
-        if self._busy and self._turn.acquire(blocking=False):
+        if self._busy and self._get.cancel():
             self._cancel = True
             self._finish(None, _("Cancelled."), self.panel is not None)
 
@@ -749,7 +740,7 @@ class TriggersTab(QWidget):
         self.logo_duel.stop()
         self._closed = True
         self._cancel = True
-        self._turn.acquire(blocking=False)   # a get still downloading stops
+        self._get.cancel()   # one still downloading stops
         if self.panel is not None:
             try:
                 self.panel.shutdown()
