@@ -1458,7 +1458,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "वेब ब्राउज़र में कॉल (ब्राउज़र में Google Meet, Discord या Guilded, वेब गेम), Zoom और Microsoft Teams। मोनो, ऐप के अपने noise suppression और gain control के साथ: noise suppression कम करें।",
   "Can't add a live stream, use Record instead.": "लाइव स्ट्रीम नहीं जोड़ी जा सकती, इसकी जगह रिकॉर्ड इस्तेमाल करें।",
   "Cancelled.": "रद्द किया गया।",
-  "Cancelling…": "रद्द हो रहा है…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "किसी प्रोग्राम का ऑडियो लेने के लिए Windows 11, या 2004 या उसके बाद के वर्शन तक अपडेट किया Windows 10 चाहिए (यह बिल्ड {build} है)।",
   "Capturing a program's audio needs Windows.": "किसी प्रोग्राम का ऑडियो लेने के लिए Windows चाहिए।",
   "Card size": "कार्ड का साइज़",

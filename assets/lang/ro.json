@@ -1467,7 +1467,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Apeluri într-un browser web (Google Meet, Discord sau Guilded în browser, jocuri web), Zoom și Microsoft Teams. Mono, cu suprimarea zgomotului și controlul amplificării proprii aplicației: redu suprimarea zgomotului.",
   "Can't add a live stream, use Record instead.": "Nu se poate adăuga un stream live, folosește Înregistrare în schimb.",
   "Cancelled.": "Anulat.",
-  "Cancelling…": "Se anulează…",
   "Canyon Relay": "Ecou de canion",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Capturarea sunetului unui program cere Windows 11, sau Windows 10 actualizat la versiunea 2004 sau mai nouă (asta e versiunea {build}).",
   "Capturing a program's audio needs Windows.": "Capturarea sunetului unui program cere Windows.",

@@ -1422,7 +1422,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Samtaler i en nettleser (Google Meet, Discord eller Guilded i en nettleser, nettspill), Zoom og Microsoft Teams. Mono, med appens egen støydemping og forsterkningskontroll: skru ned støydempingen.",
   "Can't add a live stream, use Record instead.": "Kan ikke legge til en direktesending, bruk Ta opp i stedet.",
   "Cancelled.": "Avbrutt.",
-  "Cancelling…": "Avbryter…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Å fange opp lyden fra et program krever Windows 11, eller Windows 10 oppdatert til versjon 2004 eller nyere (dette er build {build}).",
   "Capturing a program's audio needs Windows.": "Å fange opp lyden fra et program krever Windows.",
   "Card size": "Kortstørrelse",

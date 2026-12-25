@@ -57,6 +57,7 @@ NOISE = (discordcfg.ISOLATION, discordcfg.KRISP, discordcfg.SUPPRESSION)
 
 
 DISCORD_QUIT_S = 4.0   # the longest quitting waits for Discord's settings to be put back
+HELPER_START_S = 2.0   # ...and then for the helper to start, when they took too long
 
 
 def _talk_snapshots(found: list, seen: set) -> dict:
@@ -324,7 +325,8 @@ class AlertControl(Controller):
 
     def discord_quit(self):
         """The end of start_discord_quit: files that take too long go to the helper too,
-        which looks once this app has ended."""
+        which looks once this app has ended. A disk too slow for that as well (writing its
+        job, starting a program) isn't waited out: the next quit puts Discord back."""
         if self._quit_restore is None:
             self.start_discord_quit()
         if self._quit_restore is None:   # nothing to put back
@@ -335,7 +337,10 @@ class AlertControl(Controller):
         t.join(quitclock.left(DISCORD_QUIT_S, least=0.5))   # normally done long ago
         if not out:
             log.warning("Discord's settings weren't put back in time: the helper does it")
-            discordtalk.start_helper(APP_DIR, saved, ours, quiet=True)
+            t = threading.Thread(target=discordtalk.start_helper, args=(APP_DIR, saved, ours),
+                                 kwargs={"quiet": True}, daemon=True, name="discord-helper")
+            t.start()
+            t.join(quitclock.left(HELPER_START_S, least=1.0))
 
     def _show_urgent(self):
         mw = self.mw

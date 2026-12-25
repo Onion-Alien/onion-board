@@ -22,6 +22,7 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.network import net
+from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals.meters import Meter
@@ -160,7 +161,7 @@ class CleanMicPanel(QWidget):
         dr.addStretch(1)
         sv.addLayout(dr)
         self._getting = False
-        self._stop_get = False
+        self._get = busy.Get()   # the running download: its Cancel
         self._got.connect(self._on_got)
         self._got_done.connect(self._on_got_done)
 
@@ -368,9 +369,9 @@ class CleanMicPanel(QWidget):
     def _download(self):
         if self._getting:
             return
-        self._getting, self._stop_get = True, False
+        self._getting = True
+        get = self._get = busy.Get()
         self.b_get.hide()
-        self.b_cancel.setEnabled(True)
         self.b_cancel.show()
         self.get_bar.setValue(0)
         self.get_bar.show()
@@ -379,17 +380,18 @@ class CleanMicPanel(QWidget):
 
         def work():
             try:
-                deepfilter.download(lambda done, total: self._got.emit(done, total),
-                                    lambda: self._stop_get)
+                deepfilter.download(lambda *a: get.emit(self._got, *a), get.cancelled)
                 why = ""
             except Exception as ex:  # noqa: BLE001 - said on the card
-                why = "-" if self._stop_get else deepfilter.friendly(ex)
-            self._got_done.emit(why)
+                why = deepfilter.friendly(ex)
+            if get.keep():
+                get.emit(self._got_done, why)
         threading.Thread(target=work, daemon=True, name="clean-mic-strong-get").start()
 
     def _cancel_download(self):
-        self._stop_get = True
-        self.b_cancel.setEnabled(False)
+        """Stop it, at once (unless it just ended: _on_got_done is on its way)."""
+        if self._getting and self._get.cancel():
+            self._on_got_done("-")
 
     def _on_got(self, done: int, total: int):
         if not self._getting:
@@ -625,7 +627,7 @@ class CleanMicPanel(QWidget):
         theme.set_tone(self.lbl_test, tone)
 
     def shutdown(self):
-        self._stop_get = True
+        self._get.cancel()
         self._meters.stop()
         self._retest.stop()
         if self._take is not None:

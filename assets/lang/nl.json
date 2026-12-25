@@ -1426,7 +1426,6 @@
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Gesprekken in een webbrowser (Google Meet, Discord of Guilded in een browser, webgames), Zoom en Microsoft Teams. Mono, met eigen ruisonderdrukking en versterkingsregeling van de app: zet de ruisonderdrukking lager.",
   "Can't add a live stream, use Record instead.": "Een livestream kan niet worden toegevoegd, gebruik in plaats daarvan Opnemen.",
   "Cancelled.": "Geannuleerd.",
-  "Cancelling…": "Annuleren…",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Om het geluid van een programma op te nemen heb je Windows 11 nodig, of Windows 10 vanaf versie 2004 (dit is build {build}).",
   "Capturing a program's audio needs Windows.": "Om het geluid van een programma op te nemen heb je Windows nodig.",
   "Card size": "Kaartgrootte",

@@ -657,7 +657,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   ID for this start of the app, so one run's events can be read together. The ID is kept
   on this PC only while the app runs (in `last-run.json`, deleted at a normal quit; after
   a crash it's read once at the next start, so that run's reports count as its own, and
-  replaced). They wait for a send that's going anyway, and closing the app sends `run.end`.
+  replaced; which run that was stays in `last-told.txt` until the next normal quit, so it's
+  never reported twice). They wait for a send that's going anyway, and closing the app sends `run.end`.
 - `timing`: how long a download from a link or a web search took (`what: download`, the
   site's name from the fixed list, `link` or `search`, and `yes` or the fixed reason it
   failed) and how long putting the mic effect on a mic took (`what: mic-setup`, `install`
@@ -719,11 +720,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   When it was closing, how that went, in seconds: how long it had been
   closing (`closing_s`, `closing_ran_s`), which step of closing it was on, as Onion
   Board's own name for it (such as `Config.save`), and how long that and each slow step
-  before it took (`closing_step`, `closing_step_s`, `closing_slow`), and whether Task
-  Manager asked it to close (`closed_by`).
+  before it took (`closing_step`, `closing_step_s`, `closing_slow`), whether Task
+  Manager asked it to close (`closed_by`), and whether the PC was started or signed in to
+  again since (`pc_restarted`).
   For `ended` (no crash was found), only what is known about it: whether
   Windows logs crashes on this PC (`crash_log`: `on`, `off` or `unread`), whether the app's
-  own note of the run was lost (`box`: `missing`, `blank`, `damaged` or `unreadable`) and
+  own note of the run was lost (`box`: `missing`, `blank`, `damaged`, `unreadable`, or `old`
+  when an earlier run's was still there) and
   whether the app ended by itself without a quit (`exited`). The app works this out on your
   PC, from its own notes, Windows' Application log and whether Windows' error reporting
   service is switched off.

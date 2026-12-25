@@ -1463,6 +1463,66 @@ def test_download_can_be_cancelled(tmp_path):
     assert not info.installed and not list(translation.base_dir().glob("*"))
 
 
+def test_a_download_after_a_cancelled_stuck_one_waits_for_its_files(tmp_path, monkeypatch):
+    """Cancel gives the panel back at once, the stuck one may hold its .part up to 30 s
+    more: the next download starts when it let go, and only then. The stuck one's
+    time-out isn't a failure to count: it was cancelled."""
+    from soundboard.online.network import net
+    from soundboard.speech.realtime import translation
+    sha, size = model_package(tmp_path / "pkg.argosmodel")
+    info = translation_info(tmp_path, sha, size)
+    counted = []
+    monkeypatch.setattr(translation.updates, "report_failure", lambda *a: counted.append(a))
+    real, there, unstick, off, opened = (net.urlopen, threading.Event(), threading.Event(),
+                                         threading.Event(), [])
+
+    def urlopen(*a, **k):
+        opened.append(1)
+        if len(opened) == 1:
+            there.set()
+            unstick.wait(10)
+            raise TimeoutError("timed out")
+        return real(*a, **k)
+    monkeypatch.setattr(net, "urlopen", urlopen)
+    ended = []
+
+    def first():
+        try:
+            translation.download(info, cancelled=off.is_set)
+        except Exception as e:  # noqa: BLE001 - what it was is checked below
+            ended.append(type(e))
+    one = threading.Thread(target=first, daemon=True)
+    two = threading.Thread(target=lambda: translation.download(info), daemon=True)
+    one.start()
+    assert there.wait(10)
+    off.set()
+    two.start()
+    time.sleep(0.3)
+    assert opened == [1] and two.is_alive()
+    with pytest.raises(translation.Cancelled):   # (Cancel works while it waits, too)
+        translation.download(info, cancelled=lambda: True)
+    unstick.set()
+    one.join(10)
+    two.join(10)
+    assert ended == [translation.Cancelled] and counted == []
+    assert info.installed and not list(translation.base_dir().glob("*.part"))
+
+
+def test_cancel_while_it_unpacks_leaves_nothing(tmp_path, monkeypatch):
+    from soundboard.speech.realtime import translation
+    sha, size = model_package(tmp_path / "pkg.argosmodel")
+    info = translation_info(tmp_path, sha, size)
+    off, real = threading.Event(), translation.shutil.copyfileobj
+
+    def copy(*a):
+        real(*a)
+        off.set()           # Cancel, as its first file comes out of the package
+    monkeypatch.setattr(translation.shutil, "copyfileobj", copy)
+    with pytest.raises(translation.Cancelled):
+        translation.download(info, cancelled=off.is_set)
+    assert not info.installed and not list(translation.base_dir().glob("*"))
+
+
 
 class _CutShort:
     """A reply whose connection drops half way: urllib just sees the end of the data."""

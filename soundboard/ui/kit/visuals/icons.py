@@ -199,10 +199,21 @@ def set_icon(widget, name: str, color: str | None = None, checked_color: str | N
     has_text = (hasattr(widget, "setIconSize") and not widget.property("noTextGap")
                 and bool(getattr(widget, "text", str)()))
     pad = TEXT_GAP - 4 if has_text else 0
-    widget.setIcon(icon(name, color, checked_color, pad=pad))
+    _applied[widget] = (name, color, checked_color, pad)
+    redraw(widget)
     if hasattr(widget, "setIconSize"):   # a QAction takes its menu's size
         widget.setIconSize(QSize(size + pad, size))
-    _applied[widget] = (name, color, checked_color, pad)
+
+
+def redraw(widget) -> bool:
+    """Paint `widget`'s live icon again; False if it has none. On a busy button
+    (busy.set_busy) it's muted like the words: its own colour, on_accent on a main
+    button, would all but vanish on the grey."""
+    if (e := _applied.get(widget)) is None:
+        return False
+    name, color, checked, pad = e
+    widget.setIcon(icon(name, "muted" if widget.property("busy") else color, checked, pad=pad))
+    return True
 
 
 def close_button(btn, side: int, color: str = "muted"):
@@ -485,10 +496,10 @@ def retheme_live():
     """Re-draw only the icons in the live colour (a live tab's, the mic pill's) or on it
     (a switched-on button's, in on_live) after the user picks a new one: retheme()
     re-draws every icon in the app."""
-    for w, (name, color, checked, pad) in list(_applied.items()):
+    for w, (_name, color, checked, _pad) in list(_applied.items()):
         if {color, checked} & LIVE_TOKENS:
             try:
-                w.setIcon(icon(name, color, checked, pad=pad))
+                redraw(w)
             except RuntimeError:   # the C++ widget is gone
                 pass
     for ref, index, name, tint, badge in _tabs:
@@ -503,9 +514,9 @@ def retheme_live():
 def retheme():
     _cache.clear()
     _tab_cache.clear()
-    for w, (name, color, checked, pad) in list(_applied.items()):
+    for w in list(_applied):
         try:
-            w.setIcon(icon(name, color, checked, pad=pad))
+            redraw(w)
         except RuntimeError:   # the C++ widget is gone
             _applied.pop(w, None)
     for combo, names in list(_items.items()):

@@ -1406,7 +1406,6 @@
   "Call only": "Только звонок",
   "Calls in a web browser (Google Meet, Discord or Guilded in a browser, web games), Zoom and Microsoft Teams. Mono, with the app's own noise suppression and gain control: turn the noise suppression down.": "Звонки в браузере (Google Meet, Discord или Guilded в браузере, браузерные игры), Zoom и Microsoft Teams. Моно, со своим шумоподавлением и регулировкой усиления: убавь шумоподавление.",
   "Cancelled.": "Отменено.",
-  "Cancelling…": "Отменяю…",
   "Canyon Relay": "Эхо каньона",
   "Capturing a program's audio needs Windows 11, or Windows 10 updated to version 2004 or newer (this is build {build}).": "Для захвата звука программы нужна Windows 11 или Windows 10 версии 2004 или новее (у тебя сборка {build}).",
   "Capturing a program's audio needs Windows.": "Для захвата звука программы нужна Windows.",
