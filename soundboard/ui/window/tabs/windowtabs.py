@@ -227,7 +227,7 @@ class WindowTabs(WindowParts):
 
     def _overlay_hooks(self):
         """What the Store's Overlays use of the in-game overlay."""
-        from soundboard.features.store.storeoverlays import OverlayHooks
+        from soundboard.features.sounds.overlays.overlaystore import OverlayHooks
         return OverlayHooks(self)  # pyright: ignore[reportArgumentType]
 
     def share_voice(self, pick: str = ""):

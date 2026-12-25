@@ -847,7 +847,7 @@ class OverlayEditor(QWidget):
     # ---- shared layouts (overlayshare.py)
     def share(self):
         """The Share a layout window, on the view picked."""
-        from soundboard.features.store.storeoverlays import OverlayHooks
+        from soundboard.features.sounds.overlays.overlaystore import OverlayHooks
         OverlayHooks(self.mw).share(self.mw, self.view)
 
     def browse(self):
@@ -858,7 +858,7 @@ class OverlayEditor(QWidget):
     def import_code(self) -> bool:
         """A share code someone sent, as one more view, picked."""
         from soundboard.features.sounds.overlays import overlayshare
-        from soundboard.features.store.storeoverlays import OverlayHooks
+        from soundboard.features.sounds.overlays.overlaystore import OverlayHooks
         from soundboard.voices.savedvoices import CodeError
         text = modalframe.ask_text(self, _("Import a layout code"),
                                    _("Paste the code someone sent you:"), verb=_("Import"))

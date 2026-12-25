@@ -10,7 +10,7 @@ from test_mainwindow import window  # noqa: F401
 from soundboard.core.reports import usage
 from soundboard.features.sounds.overlays import overlayshare
 from soundboard.features.sounds.overlays.overlaysettings import ONLY_TILES
-from soundboard.features.store.storeoverlays import OverlayHooks, OverlayRow, ShareLayoutDialog
+from soundboard.features.sounds.overlays.overlaystore import OverlayHooks, OverlayRow, ShareLayoutDialog
 from soundboard.online.services import store
 
 

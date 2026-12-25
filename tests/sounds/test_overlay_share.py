@@ -81,7 +81,7 @@ def test_browse_and_share_ask_the_store(monkeypatch):
 
 
 def test_one_taken_is_a_new_view_and_the_others_stay(window):  # noqa: F811
-    from soundboard.features.store.storeoverlays import OverlayHooks
+    from soundboard.features.sounds.overlays.overlaystore import OverlayHooks
     ov, told = window.overlay, []
     ov.apply({"monitor": "primary", "hidden": ["mic"],
               "views": [{"id": "v", "name": "Bar", "key": "f6"}]})
@@ -105,7 +105,7 @@ def test_one_taken_is_a_new_view_and_the_others_stay(window):  # noqa: F811
 
 
 def test_what_the_window_offers_is_whats_changed(window):  # noqa: F811
-    from soundboard.features.store.storeoverlays import OverlayHooks
+    from soundboard.features.sounds.overlays.overlaystore import OverlayHooks
     hooks = OverlayHooks(window)
     window.overlay.apply({"views": [{"id": "v", "name": "Same", "key": ""}]})
     assert hooks.shareable() == [] and hooks.share(window) is None

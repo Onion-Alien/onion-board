@@ -122,7 +122,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         super().__init__()
         self.cfg = cfg
         self.voices = voices   # ui.storevoices.VoiceHooks: the Voices list (None: Sounds only)
-        self.overlays = overlays   # storeoverlays.OverlayHooks: the Overlays list, the same way
+        self.overlays = overlays   # overlaystore.OverlayHooks: the Overlays list, the same way
         # or "voices" / "overlays": community voices, or overlay layouts, instead of sounds
         self._mode = "sounds"
         self._kind = ""        # the Voices list's kind ("" all)
@@ -995,6 +995,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         source, country = self._source, self.country_pick.currentData()
         page = 0 if replace else self._pages.get(key, 0) + 1
         install, mode, kind = self.install(), self._mode, self._kind
+        overlays = self.overlays
         if replace:
             # the cards shown stay as they are until the new ones take their place: the
             # whole list going to "Loading" and back flashed on every category picked,
@@ -1012,9 +1013,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                 if mode == "voices":
                     from soundboard.online.services import storevoices
                     found, more = storevoices.browse(install, kind, sort, query, offset)
-                elif mode == "overlays":
-                    from soundboard.features.sounds.overlays import overlayshare
-                    found, more = overlayshare.browse(install, sort, query, offset)
+                elif mode == "overlays" and overlays is not None:
+                    found, more = overlays.browse(install, sort, query, offset)
                 elif site:
                     found, more = sites.browse(site, query, page, country)
                 else:
@@ -1087,9 +1087,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             if isinstance(s, Voice):
                 r = VoiceRow(s, self, body)
                 r.set_where("", s.created)   # (its kind starts its second line)
-            elif getattr(s, "kind", "") == "overlay":
-                from soundboard.features.store.storeoverlays import OverlayRow
-                r = OverlayRow(s, self, body)
+            elif getattr(s, "kind", "") == "overlay" and self.overlays is not None:
+                r = self.overlays.row(s, self, body)
                 r.set_where("", s.created)
             else:
                 r = SoundRow(s, self, body)

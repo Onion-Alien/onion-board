@@ -80,7 +80,8 @@ class StoreFit(_Base):
         # the first of two rows, Sounds / Voices and Share, wanted 487 px with Share's
         # words: wider than the mini player's cut-off, so the window went mini on it
         words = bool(self._one_row) or room >= self._modes_w() + 8 + full
-        if words != self._share_words:
+        # (its width from the start: set when the store first answered, Share grew where it was)
+        if words != self._share_words or self.btn_share.minimumWidth() != (full if words else 0):
             self._share_words = words
             self._share_look()
         self._mode_words(bool(self._one_row) or room >= self._modes_w() + 8 + self._share_w(""))

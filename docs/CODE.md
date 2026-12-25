@@ -451,6 +451,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/overlays/overlayeditor.py` | the overlay editor, a page beside the tab rail with its heading where Settings has its own: its Layout, Sounds and Position tabs, and the views with their hotkeys |
 | `soundboard/features/sounds/overlays/overlayshare.py` | sharing a layout: its share code (`OBL1-…`), the store's list of them, and one taken as a new view |
 | `soundboard/features/sounds/overlays/overlaypicture.py` | a small picture of the overlay in some look, for a shared layout's card and the window that shares one |
+| `soundboard/features/sounds/overlays/overlaystore.py` | the Store tab's *Overlays*: a card with its picture per shared layout, taking one, and the *Share a layout* window |
 | `soundboard/features/sounds/overlays/viewkeys.py` | Settings → Overlay → Hotkeys: a row for each more view, and *New view*; and → Gamepad: a row for each with its button |
 | `soundboard/features/sounds/overlays/overlaypad.py` | the overlay driven with a gamepad: the outline, where each direction goes, play and close, a tile's own button; and when Settings shows its gamepad parts (`PadWatch`) |
 | `soundboard/features/sounds/overlays/overlaylook.py` | the overlay's colours: the theme's or picked ones (a preset's own, or the whole overlay's), with words that read on them |
@@ -471,7 +472,6 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/store/storeplay.py` | `StorePlay`, a mixin of `StoreTab`: *Play* / *Stop* / *Play next*, hearing a sound first in your headphones, a shared link's card following the player |
 | `soundboard/features/store/storelook.py` | the *Store* tab's pictures: a sound's emoji tile (from its name, tags and category; bars bounce while it plays), the banner with Bun |
 | `soundboard/features/store/storevoices.py` | the Store tab's *Voices*: a row per community voice and the *Share a voice* window |
-| `soundboard/features/store/storeoverlays.py` | the Store tab's *Overlays*: a card with its picture per shared layout, taking one, and the *Share a layout* window |
 
 ### Triggers
 

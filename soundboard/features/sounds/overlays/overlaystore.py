@@ -82,6 +82,14 @@ class OverlayHooks:
     def __init__(self, mw: MainWindow):
         self.mw = mw
 
+    def browse(self, *asked) -> tuple[list[share.SharedLook], bool]:
+        """A page of the shared layouts (overlayshare.browse; may take a moment)."""
+        return share.browse(*asked)
+
+    def row(self, s: share.SharedLook, tab: StoreTab, parent: QWidget) -> OverlayRow:
+        """The card of one of them."""
+        return OverlayRow(s, tab, parent)
+
     def shareable(self) -> list[tuple[str, str, Look]]:
         """The overlay's views that were laid out or had something taken off: (id, name,
         look)."""
