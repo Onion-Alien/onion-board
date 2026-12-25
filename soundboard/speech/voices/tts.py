@@ -11,6 +11,9 @@ it's used: after IDLE_CLOSE_S without a line it is closed (it holds ~85 MB), and
 next line starts it again. The voice list it gives is remembered in the settings
 (remember_voices), so a launch with the same Windows voices needn't start it at all.
 
+PowerShell can't do it on every PC (locked down, .NET's speech part broken, no answer):
+the app's own helper then reads the lines (sapidirect.py), the line that found out too.
+
 `Speaker` queues sentences and plays them one after another through a callback,
 so a second line never talks over the first.
 """
@@ -32,33 +35,48 @@ import numpy as np
 import soundfile as sf
 
 from soundboard.core.diagnostics import errors
-from soundboard.core.runtime import quitclock
+from soundboard.core.reports import usage
+from soundboard.core.runtime import helperexe, quitclock
+from soundboard.speech.voices import sapidirect
+from soundboard.win import systools
 
 log = logging.getLogger(__name__)
 
 TTS_RATE = 22050
-START_TIMEOUT_S = 30.0      # PowerShell + loading the speech APIs; a cold start is slow
+START_TIMEOUT_S = 30.0      # one step of a helper's start; a cold start is slow
+START_MAX_S = 60.0          # ...and the whole start, while its steps keep coming
 LINE_TIMEOUT_S = 30.0       # one sentence to a WAV file takes well under a second
 IDLE_CLOSE_S = 300.0        # the helper unused this long is closed until the next line
 IDLE_CHECK_S = 30.0         # how often that's looked at
 
 _SCRIPT = r"""
+# a PC whose rules lock PowerShell down can't load the speech engine here: say so (this
+# is all it may still do)
+if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
+    'FAIL locked-down'; exit 1
+}
 # stdout as UTF-8 without a BOM (a pipe otherwise gets the OEM code page, e.g. IBM437)
 $o = New-Object IO.StreamWriter([Console]::OpenStandardOutput(),
     (New-Object Text.UTF8Encoding $false))
 $o.AutoFlush = $true
 [Console]::SetOut($o)
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Speech
-$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-# the Windows default voice, put back for a line with no voice named (SelectVoice sticks)
-$def = ''
-try { $def = $s.Voice.Name } catch {}
-$list = @($s.GetInstalledVoices() | Where-Object { $_.Enabled } |
-    ForEach-Object { $_.VoiceInfo.Name + "`t" + $_.VoiceInfo.Culture.Name })
-$desk = @{}
-foreach ($v in $s.GetInstalledVoices()) { $desk[$v.VoiceInfo.Name] = 1 }
+# each AT line names the step that starts: where it stopped, when it does. The two kinds
+# of voice don't need each other: one kind failing leaves the other
+[Console]::Out.WriteLine('AT classic')
+$s = $null; $def = ''; $list = @(); $desk = @{}; $why = ''
+try {
+    Add-Type -AssemblyName System.Speech
+    $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+    # the Windows default voice, put back for a line with no voice named (SelectVoice sticks)
+    try { $def = $s.Voice.Name } catch {}
+    [Console]::Out.WriteLine('AT list')
+    $list = @($s.GetInstalledVoices() | Where-Object { $_.Enabled } |
+        ForEach-Object { $_.VoiceInfo.Name + "`t" + $_.VoiceInfo.Culture.Name })
+    foreach ($v in $s.GetInstalledVoices()) { $desk[$v.VoiceInfo.Name] = 1 }
+} catch { $s = $null; $list = @(); $desk = @{}; $why = $_.Exception.GetType().Name }
 # the newer voices, where Windows has them; one already listed as "<name> Desktop" is skipped
+[Console]::Out.WriteLine('AT new')
 $w = $null; $wv = @{}; $asTask = $null
 try {
     $ns = 'Windows.Media.SpeechSynthesis'
@@ -75,7 +93,14 @@ try {
         $wv[$n] = $v
         $list += $n + "`t" + $v.Language
     }
-} catch { $w = $null }
+} catch { $w = $null; $wv = @{} }
+if (-not $s -and -not $wv.Count) { [Console]::Out.WriteLine('FAIL ' + $why); exit 1 }
+# no classic voice to be the default: the newer ones' own default is
+$dw = ''
+if (-not $desk.Count -and $wv.Count) {
+    $dw = $w.Voice.DisplayName
+    if (-not $wv.ContainsKey($dw)) { $dw = @($wv.Keys)[0] }
+}
 [Console]::Out.WriteLine('READY ' + ($list -join '|'))
 [Console]::Out.Flush()
 $utf8 = [Text.Encoding]::UTF8
@@ -88,6 +113,7 @@ while ($true) {
         if ($f[0] -ne '-') { $name = $utf8.GetString([Convert]::FromBase64String($f[0])) }
         $out = $utf8.GetString([Convert]::FromBase64String($f[2]))
         $text = $utf8.GetString([Convert]::FromBase64String($f[3]))
+        if (-not $name) { $name = $dw }
         if ($name -and $wv.ContainsKey($name)) {
             $w.Voice = $wv[$name]
             try { $w.Options.SpeakingRate = [Math]::Pow(2, [int]$f[1] / 10.0) } catch {}
@@ -97,6 +123,8 @@ while ($true) {
             $in = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($st)
             $fs = [System.IO.File]::Create($out)
             try { $in.CopyTo($fs) } finally { $fs.Close(); $in.Close(); $st.Dispose() }
+        } elseif (-not $s) {
+            throw 'no such voice on this PC'
         } else {
             if ($name) { $s.SelectVoice($name) } elseif ($def) { $s.SelectVoice($def) }
             $s.Rate = [int]$f[1]
@@ -109,7 +137,7 @@ while ($true) {
         }
         [Console]::Out.WriteLine('OK')
     } catch {
-        $s.SetOutputToNull()
+        if ($s) { $s.SetOutputToNull() }
         [Console]::Out.WriteLine('ERR ' + ($_.Exception.Message -replace "`r?`n", ' '))
     }
     [Console]::Out.Flush()
@@ -161,7 +189,31 @@ def _b64(s: str) -> str:
     return base64.b64encode(s.encode("utf-8")).decode("ascii")
 
 
+POWERSHELL, DIRECT = "powershell", "direct"
+WAYS = (POWERSHELL, DIRECT)     # the helpers that can read, in the order they're tried
+
+
+class _NoStart(RuntimeError):
+    """A helper didn't start, or stopped answering. str() says it to the user; `why`: up
+    to two fixed words for the count (usage.failed "speech-start")."""
+
+    def __init__(self, text: str, *why: str):
+        super().__init__(text)
+        self.why = why
+
+
+def _ps_command() -> list[str]:
+    enc = base64.b64encode(_SCRIPT.encode("utf-16-le")).decode("ascii")
+    # by its full path: a PC whose PATH has lost PowerShell's folder still has it there
+    return [systools.tool("powershell"), "-NoProfile", "-NonInteractive",
+            "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc]
+
+
 class SapiTTS:
+    # the way that works on this PC, for the whole run: one that failed isn't waited for
+    # again by every line and every Hear it (each makes a SapiTTS of its own)
+    _first = POWERSHELL
+
     def __init__(self):
         self._proc: subprocess.Popen | None = None
         self._out: queue.Queue[str | None] = queue.Queue()   # the process's stdout lines
@@ -173,34 +225,79 @@ class SapiTTS:
         self._clock = time.monotonic
         self._used = 0.0                    # when the helper last started or spoke
         self._idle_thread: threading.Thread | None = None
+        self._way = POWERSHELL              # the helper running (or last run): WAYS
+        self._closes = 0                    # close() calls: one ends a start on its way
 
     def _start(self):
         if self._proc is not None and self._proc.poll() is None:
             return
-        enc = base64.b64encode(_SCRIPT.encode("utf-16-le")).decode("ascii")
-        self._proc = subprocess.Popen(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-             "-EncodedCommand", enc],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            # errors="replace": one odd byte must never kill the reader thread
-            text=True, encoding="utf-8", errors="replace", bufsize=1,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        # read on a thread so a hung PowerShell can't hold the lock (and every line) forever
-        self._out = queue.Queue()
-        threading.Thread(target=_pump, args=(self._proc.stdout, self._out),
-                         name="tts-stdout", daemon=True).start()
-        line = self._readline(START_TIMEOUT_S)
-        if not line.startswith("READY"):
-            self.close()
-            raise RuntimeError(f"Windows speech didn't start: {line or 'no answer'}")
+        closes = self._closes
+        first = SapiTTS._first
+        said: _NoStart | None = None
+        for way in (first, *(w for w in WAYS if w != first)):
+            try:
+                line = self._start_way(way)
+            except _NoStart as e:
+                if self._closes != closes:   # the app closed it: nothing's wrong
+                    raise
+                said = said or e
+                log.info("Windows speech (%s) didn't start: %s", way, " ".join(e.why))
+                usage.failed("speech-start", way, *e.why)
+                continue
+            SapiTTS._first = way
+            break
+        else:
+            SapiTTS._first = POWERSHELL
+            assert said is not None
+            raise said
         self.voices, self.voice_langs = parse_voices(line[5:])
         self.listed = (list(self.voices), dict(self.voice_langs))
         log.info("Windows speech ready: %s", ", ".join(self.voices) or "no voices")
         self._used = self._clock()
+        self._way = way
         if self._idle_thread is None:   # (the lock is held: see close_if_idle)
             self._idle_thread = threading.Thread(target=self._idle_loop, name="tts-idle",
                                                  daemon=True)
             self._idle_thread.start()
+
+    def _start_way(self, way: str) -> str:
+        """Start the helper `way` and wait for its READY line. Raises _NoStart."""
+        try:
+            self._proc = p = subprocess.Popen(
+                _ps_command() if way == POWERSHELL else helperexe.command(sapidirect.ARG),
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                # errors="replace": one odd byte must never kill the reader thread
+                text=True, encoding="utf-8", errors="replace", bufsize=1,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except OSError as e:
+            self._proc = None
+            code = getattr(e, "winerror", None)
+            raise _NoStart(f"Windows speech didn't start: {errors.plain(e)}",
+                           f"err-{code}" if code else f"errno-{e.errno or 0}") from None
+        # read on a thread so a hung helper can't hold the lock (and every line) forever
+        self._out = queue.Queue()
+        threading.Thread(target=_pump, args=(p.stdout, self._out),
+                         name="tts-stdout", daemon=True).start()
+        step, end = "start", time.monotonic() + START_MAX_S
+        while True:
+            try:
+                line = self._readline(max(0.0, min(START_TIMEOUT_S, end - time.monotonic())))
+            except RuntimeError as e:
+                raise _NoStart(str(e), "no-answer", step) from None
+            if not line.startswith("AT "):
+                break
+            step = line[3:]
+        if line.startswith("READY"):
+            return line
+        code = getattr(p, "returncode", None) if p.poll() is not None else None
+        self._drop()
+        said = line[5:].strip() if line.startswith("FAIL ") else ""
+        if said:
+            raise _NoStart("Windows speech didn't start: it isn't working on this PC", said, step)
+        if code is None:
+            code = getattr(p, "returncode", None)
+        raise _NoStart("Windows speech didn't start: it stopped right away",
+                       f"exit-{(code or 0) & 0xFFFFFFFF}", step)
 
     def _idle_loop(self):
         while True:
@@ -265,10 +362,14 @@ class SapiTTS:
 
     def warm_up(self) -> list[str]:
         with self._lock:
+            closes = self._closes
             try:
                 self._start()
                 self.error = ""
             except (OSError, RuntimeError) as e:
+                if self._closes != closes:   # let go while it started: nothing's wrong
+                    log.info("Windows speech was closed while it started")
+                    return self.voices
                 self.error = errors.plain(e)
                 log.warning("text-to-speech unavailable: %s", e)
             return self.voices
@@ -288,23 +389,56 @@ class SapiTTS:
         os.close(fd)
         try:
             with self._lock:
-                self._start()
-                req = " ".join([_b64(voice) if voice else "-", str(int(max(-10, min(10, rate)))),
-                                _b64(path), _b64(text)])
-                p = self._proc
-                assert p is not None and p.stdin is not None   # _start: stdin=PIPE
-                p.stdin.write(req + "\n")
-                p.stdin.flush()
-                ans = self._readline(LINE_TIMEOUT_S)
-                self._used = self._clock()
+                try:
+                    ans = self._ask(path, text, voice, rate)
+                except _NoStart as e:
+                    # it stopped or hung on this line: read by the other way, once
+                    closes = self._closes
+                    way = self._way
+                    if not e.why or e.why[0] != "line":
+                        raise
+                    log.warning("Windows speech (%s) lost a line: %s", way, " ".join(e.why))
+                    usage.failed("speech-start", way, *e.why)
+                    SapiTTS._first = next(w for w in WAYS if w != way)
+                    try:
+                        ans = self._ask(path, text, voice, rate)
+                    except _NoStart:
+                        if self._closes == closes:
+                            SapiTTS._first = POWERSHELL
+                        raise e from None
             if ans != "OK":
-                if not ans:
-                    self.close()
                 raise RuntimeError(ans[4:] if ans.startswith("ERR") else "speech engine stopped")
             data, sr = sf.read(path, dtype="float32", always_2d=False)
             return np.ascontiguousarray(data, np.float32), int(sr)
         finally:
             _remove(path)
+
+    def _ask(self, path: str, text: str, voice: str, rate: int) -> str:
+        """The helper's answer to one line. Raises _NoStart ("line", …) when it stopped or
+        hung on it, unless the app closed it. (The lock is held.)"""
+        self._start()
+        closes = self._closes
+        words = [_b64(voice) if voice else "-", str(int(max(-10, min(10, rate)))),
+                 _b64(path), _b64(text)]
+        if self._way == DIRECT:
+            words.append(str(TTS_RATE))
+        p = self._proc
+        if p is None or p.stdin is None:   # closed under us
+            raise _NoStart("speech engine stopped")
+        try:
+            p.stdin.write(" ".join(words) + "\n")
+            p.stdin.flush()
+            ans = self._readline(LINE_TIMEOUT_S)
+        except (OSError, ValueError):   # its pipe is gone
+            ans = ""
+        except RuntimeError as e:
+            raise _NoStart(str(e), "line", "no-answer") from None
+        self._used = self._clock()
+        if not ans:
+            self._drop()
+            raise _NoStart("speech engine stopped",
+                           *(("line", "ended") if self._closes == closes else ()))
+        return ans
 
     def _readline(self, timeout: float) -> str:
         """The process's next line; "" if it ended. A process that doesn't answer in
@@ -327,9 +461,13 @@ class SapiTTS:
             finally:
                 self._lock.release()
 
-    def close(self):
+    def _drop(self):
         p, self._proc = self._proc, None
         _stop_proc(p, gentle=True)
+
+    def close(self):
+        self._closes += 1
+        self._drop()
 
 
 def _stop_proc(p, *, gentle: bool = False):

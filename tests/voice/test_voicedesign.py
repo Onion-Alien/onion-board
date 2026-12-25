@@ -2,10 +2,12 @@
 reply mocked), and what comes back goes on as the voice changer's own mix."""
 import io
 import json
-from urllib.error import HTTPError
+from types import SimpleNamespace
+from urllib.error import HTTPError, URLError
 
 import pytest
 
+from soundboard.core.reports import usage
 from soundboard.online.services import aichat
 from soundboard.features.voice.effects import describe
 from engine.dsp.voicefx import layers
@@ -465,3 +467,57 @@ def test_usage_counts_open_success_and_failures(  # noqa: F811
             f"case {expected_kind}: got {seen}"
         d.reject()
         qapp.processEvents()
+
+
+@pytest.fixture(autouse=True)
+def no_wait_between_tries(monkeypatch):
+    monkeypatch.setattr(aichat, "AGAIN_S", 0, raising=False)
+
+
+@pytest.fixture
+def flaky(monkeypatch):
+    """A service that fails with each of `errors` first, then answers."""
+    waits, counted = [], []
+    monkeypatch.setattr(aichat, "time", SimpleNamespace(sleep=waits.append), raising=False)
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+
+    def start(*errors):
+        left, asked = list(errors), []
+
+        def urlopen(request, *, timeout, feature):
+            asked.append(request)
+            if left:
+                e = left.pop(0)
+                raise (HTTPError(request.full_url, e, "", {}, io.BytesIO(b""))
+                       if isinstance(e, int) else e)
+            return io.BytesIO(reply("gemini", ANSWER))
+        monkeypatch.setattr(aichat.net, "urlopen", urlopen)
+        return asked, waits, counted
+    return start
+
+
+@pytest.mark.parametrize("error", [503, 500, ConnectionResetError(10054, "reset"),
+                                   URLError(OSError(11001, "getaddrinfo failed"))])
+def test_a_busy_service_or_a_dropped_connection_is_asked_once_more(flaky, error):
+    asked, waits, counted = flaky(error)
+    assert describe.make("a pirate", "gemini", KEY)[1] == SUMMARY
+    assert len(asked) == 2 and len(waits) == 1 and not counted
+
+
+def test_a_service_that_stays_busy_says_so_after_the_second_try(flaky):
+    asked, _waits, counted = flaky(503, 503)
+    with pytest.raises(aichat.AskError, match="HTTP 503") as e:
+        describe.make("a pirate", "gemini", KEY)
+    assert e.value.kind == "5xx" and len(asked) == 2
+    assert counted == [("voice-describe", "gemini", "http-503")]
+
+
+@pytest.mark.parametrize("error, kind, said", [
+    (429, "429", "HTTP 429"), (401, "auth", "API key"),
+    (TimeoutError("timed out"), "network", "timed out"),      # it waited a minute already
+    (URLError(TimeoutError("timed out")), "network", "timed out")])
+def test_what_another_try_cant_help_is_said_at_once(flaky, error, kind, said):
+    asked, waits, _counted = flaky(error)
+    with pytest.raises(aichat.AskError, match=said) as e:
+        describe.make("a pirate", "gemini", KEY)
+    assert e.value.kind == kind and len(asked) == 1 and not waits
