@@ -6104,7 +6104,6 @@
   "Voice Clarity blocks it": "Voice Clarity memblokirnya",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> dari Windows aktif untuk mic ini, dan Onion Board tidak bisa berjalan dengannya. Klik <b>Perbaiki</b> untuk mematikan Voice Clarity dan mengembalikan suara Anda ke mic Anda.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} menghalangi pemasangan bagian mic Onion Board. Izinkan Onion Board di {app}, lalu coba lagi, atau pakai kabel saja.",
-  "Add category": "Tambah kategori",
   "Added {n} sound from {category}.": [
     "Menambahkan {n} suara dari {category}."
   ],
@@ -6302,5 +6301,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Situs itu hanya mengizinkan browser web, jadi Onion Board tidak bisa mengambil suara dari sana.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "File ini butuh FFmpeg, yang masih diunduh. File akan ditambahkan sendiri begitu selesai.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "File ini hanya ada di cloud (OneDrive atau sejenisnya) dan tidak bisa diunduh. Pastikan OneDrive berjalan dan online, lalu coba lagi.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> dari Windows menghentikan suara Anda di mic ini, jadi fitur itu dimatikan. Sekarang suara Anda sudah kembali."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> dari Windows menghentikan suara Anda di mic ini, jadi fitur itu dimatikan. Sekarang suara Anda sudah kembali.",
+  "Click one with a tick to take its sounds off again.": "Klik yang bercentang untuk menghapus lagi suaranya."
 }

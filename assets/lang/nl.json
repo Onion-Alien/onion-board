@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Voice Clarity blokkeert het",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> van Windows staat aan voor deze mic, en daarmee kan Onion Board niet werken. Klik op <b>Repareren</b> om Voice Clarity uit te zetten en je geluiden weer in je mic te krijgen.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hield tegen dat het mic-deel van Onion Board werd ingesteld. Sta Onion Board toe in {app} en probeer het opnieuw, of gebruik in plaats daarvan de kabel.",
-  "Add category": "Categorie toevoegen",
   "Added {n} sound from {category}.": [
     "{n} geluid uit {category} toegevoegd.",
     "{n} geluiden uit {category} toegevoegd."
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Die site laat alleen webbrowsers binnen, dus Onion Board kan er geen geluiden ophalen.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Het heeft FFmpeg nodig, dat nog wordt gedownload. Zodra dat klaar is, wordt het vanzelf toegevoegd.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Het bestand staat alleen in de cloud (OneDrive of iets dergelijks) en kon niet worden gedownload. Controleer of OneDrive draait en online is en probeer het opnieuw.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> van Windows hield je geluiden in deze mic tegen, dus het is uitgezet. Ze zijn nu terug."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> van Windows hield je geluiden in deze mic tegen, dus het is uitgezet. Ze zijn nu terug.",
+  "Click one with a tick to take its sounds off again.": "Klik op een met een vinkje om de geluiden er weer af te halen."
 }

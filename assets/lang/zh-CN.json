@@ -6104,7 +6104,6 @@
   "Voice Clarity blocks it": "Voice Clarity 阻止了它",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "这个麦克风开启了 Windows 的 <b>Voice Clarity</b>，Onion Board 无法与它同时运行。点 <b>修复</b> 关闭 Voice Clarity，让你的音效回到麦克风里。",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} 阻止了 Onion Board 麦克风组件的设置。请在 {app} 中允许 Onion Board，然后重试，或改用音频线。",
-  "Add category": "添加分类",
   "Added {n} sound from {category}.": [
     "已从“{category}”添加 {n} 个音效。"
   ],
@@ -6302,5 +6301,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "该网站只允许网页浏览器访问，所以 Onion Board 无法从中获取音效。",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "它需要 FFmpeg，而 FFmpeg 仍在下载。下载完成后会自动添加。",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "该文件只在云端（OneDrive 或类似服务），无法下载。请确认 OneDrive 正在运行并已联网，然后重试。",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows 的 <b>Voice Clarity</b> 阻止了你在这个麦克风里的音效，所以已将它关闭。现在音效回来了。"
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows 的 <b>Voice Clarity</b> 阻止了你在这个麦克风里的音效，所以已将它关闭。现在音效回来了。",
+  "Click one with a tick to take its sounds off again.": "点击打勾的分类，即可移除它的音效。"
 }

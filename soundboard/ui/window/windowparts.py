@@ -62,6 +62,7 @@ class WindowParts(_Window):
     apps: Any
     _attach_release: Any
     _attaching: bool
+    _body: QWidget
     _body_lay: Any
     btn_about: QPushButton
     btn_add: QPushButton

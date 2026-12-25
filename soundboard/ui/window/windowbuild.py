@@ -76,7 +76,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw._full_row = QHBoxLayout(root)   # the tab rail (ui/rail/sidebar.py), then the rest
         mw._full_row.setContentsMargins(0, 0, 0, 0)
         mw._full_row.setSpacing(0)
-        body = QWidget()
+        body = mw._body = QWidget()   # all there is beside the rail
         mw._full_row.addWidget(body, 1)
         rv = QVBoxLayout(body)
         mw._body_lay = rv

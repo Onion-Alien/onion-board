@@ -92,6 +92,8 @@ class SettingsControl(Controller):
         while it's up. [Done], Escape or any tab on the rail goes back to the tab you
         were on. Asked for again while up: the same page, on `page` if one is named."""
         mw = self.mw
+        if mw._overlay_editor is not None:   # (it lies over this page)
+            mw._overlay_editor.make_way()
         if self._making is not None:   # wanted at once: the rest of it now
             making, self._making = self._making, None
             finish(making)

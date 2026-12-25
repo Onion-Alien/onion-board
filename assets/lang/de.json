@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Voice Clarity blockiert es",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> von Windows ist für dieses Mikro an, und damit kann Onion Board nicht laufen. Klick <b>Reparieren</b>, um Voice Clarity auszuschalten und deine Sounds wieder in dein Mikro zu bringen.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} hat verhindert, dass der Mikro-Teil von Onion Board eingerichtet wird. Erlaube Onion Board in {app} und versuch es dann noch mal, oder nutze stattdessen das Kabel.",
-  "Add category": "Kategorie hinzufügen",
   "Added {n} sound from {category}.": [
     "{n} Sound aus {category} hinzugefügt.",
     "{n} Sounds aus {category} hinzugefügt."
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Diese Seite lässt nur Webbrowser rein, deshalb kann Onion Board dort keine Sounds holen.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Sie braucht FFmpeg, das noch heruntergeladen wird. Sobald das fertig ist, wird sie von selbst hinzugefügt.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Die Datei liegt nur in der Cloud (OneDrive oder ähnlich) und konnte nicht heruntergeladen werden. Prüfe, ob OneDrive läuft und online ist, und versuch es noch mal.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> von Windows hatte deine Sounds in diesem Mikro gestoppt und wurde deshalb ausgeschaltet. Jetzt sind sie wieder da."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> von Windows hatte deine Sounds in diesem Mikro gestoppt und wurde deshalb ausgeschaltet. Jetzt sind sie wieder da.",
+  "Click one with a tick to take its sounds off again.": "Klick auf eine mit Haken, um ihre Sounds wieder zu entfernen."
 }

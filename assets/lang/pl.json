@@ -6338,7 +6338,6 @@
   "Voice Clarity blocks it": "Blokuje to Voice Clarity",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Dla tego mikrofonu włączona jest funkcja Windows <b>Voice Clarity</b>, a Onion Board nie może z nią działać. Kliknij <b>Napraw</b>, żeby wyłączyć Voice Clarity i przywrócić swoje dźwięki w mikrofonie.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Aplikacja {app} nie pozwoliła skonfigurować części mikrofonu Onion Board. Zezwól na Onion Board w aplikacji {app} i spróbuj ponownie albo zamiast tego użyj kabla.",
-  "Add category": "Dodaj kategorię",
   "Added {n} sound from {category}.": [
     "Dodano {n} dźwięk z {category}.",
     "Dodano {n} dźwięki z {category}.",
@@ -6538,5 +6537,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Ta strona wpuszcza tylko przeglądarki, więc Onion Board nie może pobrać z niej dźwięków.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Potrzebuje FFmpeg, który wciąż się pobiera. Doda się sam, gdy tylko to się skończy.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Plik jest tylko w chmurze (OneDrive lub podobnej) i nie udało się go pobrać. Sprawdź, czy OneDrive działa i jest online, a potem spróbuj ponownie.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Funkcja Windows <b>Voice Clarity</b> zatrzymała twoje dźwięki w tym mikrofonie, więc została wyłączona. Teraz są z powrotem."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Funkcja Windows <b>Voice Clarity</b> zatrzymała twoje dźwięki w tym mikrofonie, więc została wyłączona. Teraz są z powrotem.",
+  "Click one with a tick to take its sounds off again.": "Kliknij zaznaczoną, aby usunąć jej dźwięki."
 }

@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Voice Clarity го блокира",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> на Windows е включено за този микрофон и Onion Board не може да работи с него. Кликни <b>Поправи</b>, за да изключиш Voice Clarity и да върнеш звуците си в микрофона.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} попречи на настройването на частта с микрофона на Onion Board. Разреши Onion Board в {app} и опитай пак, или ползвай кабела вместо това.",
-  "Add category": "Добави категория",
   "Added {n} sound from {category}.": [
     "Добавен е {n} звук от {category}.",
     "Добавени са {n} звука от {category}."
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Този сайт пуска само уеб браузъри, затова Onion Board не може да взема звуци от него.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Нужен му е FFmpeg, който още се изтегля. Ще се добави сам, щом това приключи.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Файлът е само в облака (OneDrive или подобен) и не можа да бъде изтеглен. Провери дали OneDrive работи и е онлайн, после опитай пак.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> на Windows спираше звуците ти в този микрофон, затова беше изключено. Сега те отново са тук."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> на Windows спираше звуците ти в този микрофон, затова беше изключено. Сега те отново са тук.",
+  "Click one with a tick to take its sounds off again.": "Щракни на отметната, за да махнеш звуците ѝ."
 }

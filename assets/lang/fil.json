@@ -6221,7 +6221,6 @@
   "Voice Clarity blocks it": "Bina-block ito ng Voice Clarity",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "Naka-on ang <b>Voice Clarity</b> ng Windows para sa mic na ito, at hindi gagana ang Onion Board kasabay nito. I-click ang <b>I-repair</b> para i-off ang Voice Clarity at maibalik ang mga sound mo sa mic mo.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "Hinarang ng {app} ang pag-set up ng mic part ng Onion Board. Payagan ang Onion Board sa {app}, tapos subukan ulit, o gamitin na lang ang cable.",
-  "Add category": "Magdagdag ng kategorya",
   "Added {n} sound from {category}.": [
     "Naidagdag ang {n} sound mula sa {category}.",
     "Naidagdag ang {n} sound mula sa {category}."
@@ -6420,5 +6419,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Mga web browser lang ang pinapapasok ng site na 'yan, kaya hindi makakakuha ng sound doon ang Onion Board.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Kailangan nito ang FFmpeg, na dina-download pa. Kusa itong idadagdag kapag tapos na iyon.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Nasa cloud lang ang file (OneDrive o katulad nito) at hindi ma-download. Tingnan kung tumatakbo at online ang OneDrive, saka subukan ulit.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Pinahinto ng <b>Voice Clarity</b> ng Windows ang mga sound mo sa mic na ito, kaya in-off ito. Bumalik na sila ngayon."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Pinahinto ng <b>Voice Clarity</b> ng Windows ang mga sound mo sa mic na ito, kaya in-off ito. Bumalik na sila ngayon.",
+  "Click one with a tick to take its sounds off again.": "I-click ang may tsek para alisin ulit ang mga sound nito."
 }

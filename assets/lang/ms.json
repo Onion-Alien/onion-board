@@ -6104,7 +6104,6 @@
   "Voice Clarity blocks it": "Voice Clarity menyekatnya",
   "Windows' <b>Voice Clarity</b> is on for this mic, and Onion Board can't run with it. Click <b>Repair</b> to turn Voice Clarity off and get your sounds back in your mic.": "<b>Voice Clarity</b> Windows dihidupkan untuk mikrofon ini, dan Onion Board tidak boleh berjalan dengannya. Klik <b>Baiki</b> untuk mematikan Voice Clarity dan mengembalikan bunyi anda ke dalam mikrofon anda.",
   "{app} stopped Onion Board's mic part from being set up. Allow Onion Board in {app}, then try again, or use the cable instead.": "{app} menghalang bahagian mikrofon Onion Board daripada dipasang. Benarkan Onion Board dalam {app}, kemudian cuba lagi, atau gunakan kabel sebaliknya.",
-  "Add category": "Tambah kategori",
   "Added {n} sound from {category}.": [
     "{n} bunyi ditambah daripada {category}."
   ],
@@ -6302,5 +6301,6 @@
   "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Laman itu hanya membenarkan pelayar web, jadi Onion Board tidak boleh mendapatkan bunyi daripadanya.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Fail ini perlukan FFmpeg, yang masih dimuat turun. Ia ditambah sendiri sebaik sahaja selesai.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Fail ini hanya ada dalam awan (OneDrive atau seumpamanya) dan tidak dapat dimuat turun. Pastikan OneDrive berjalan dan dalam talian, kemudian cuba lagi.",
-  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> Windows telah menghentikan bunyi anda dalam mikrofon ini, jadi ia dimatikan. Bunyi anda sudah kembali sekarang."
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> Windows telah menghentikan bunyi anda dalam mikrofon ini, jadi ia dimatikan. Bunyi anda sudah kembali sekarang.",
+  "Click one with a tick to take its sounds off again.": "Klik yang bertanda untuk mengeluarkan semula bunyinya."
 }
