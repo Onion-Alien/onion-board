@@ -13,9 +13,10 @@ import logging
 import os
 import threading
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QTimer, Signal
 from shiboken6 import isValid as qt_valid
@@ -39,7 +40,7 @@ from soundboard.sounds.library import (
     save_clip,
 )
 from soundboard.ui.kit.dialogs import modalframe
-from soundboard.ui.kit import toast, worker
+from soundboard.ui.kit import slowsave, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.controls.seek import SHORT_S, fmt_time
@@ -60,18 +61,13 @@ def load_workers(count: int) -> int:
     return max(1, min(3, (os.cpu_count() or 1) // 4, count))
 
 
-LONG_CLIP_S = 20.0   # a saved clip this long takes a moment to write: a card says so
-
-
 class SoundsControl(Controller):
     """Loading and adding the sounds of one MainWindow (``mw``)."""
     combined = Signal(object, object, str, str)   # the new sound|None, its audio, error, after
-    shelf_saved = Signal(object, object, str, object)   # the new sound|None, its audio, error, from
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
         self.combined.connect(self._combined)
-        self.shelf_saved.connect(self._shelf_saved)
         self._load_thread: worker.Job | None = None
         self.sounds_in = threading.Event()   # its sounds are in (it tidies files after that)
         self._loading: set[str] = set()   # sids a load thread is decoding right now
@@ -229,55 +225,55 @@ class SoundsControl(Controller):
         self._added_toast(meta)
         self.check_library_limit([meta.id])
 
-    def on_clip(self, data, name) -> SoundMeta | None:
-        """A clip recorded in the Radio or Apps tab (or with the mic) becomes a normal
-        sound pad."""
-        mw = self.mw
-        try:
-            meta, data = save_clip(data, name, PAD_COLORS[len(mw.cfg.sounds) % len(PAD_COLORS)])
-        except Exception as e:  # noqa: BLE001
-            log.exception("can't save clip")
-            src = self.sender()
-            if src is not None and hasattr(src, "clip_error"):
-                src.clip_error = errors.plain(e)   # pyright: ignore[reportAttributeAccessIssue]  # the tab says so on its row (hasattr)
-            else:
-                errors.warn(mw, _("Couldn't save clip"), e)
-            return None
-        worker.run(lambda: mw.engine.prepare(meta.id, data), name="prepare")
-        self._clip_added(meta, data)
-        return meta
+    def on_clip(self, data, name, done: Callable[[SoundMeta | None, str], None] | None = None,
+                picture: str = ""):
+        """A clip (from the Radio, Apps or Voice tab, the mic, instant replay or Ctrl+V)
+        becomes a normal sound pad. `data`: its audio, or a function that gives it. It's
+        written on a worker, a quit waits for it (ui/kit/slowsave.py): a 10-minute one took
+        10 s to encode, and the window stood still meanwhile. `picture`: one to copy onto
+        its pad. `done(the sound, "")` says it's on the board, `done(None, why)` that it
+        isn't ("" if there was no sound in it); without `done`, whoever sent it is told
+        with its clip_done(error, sound)."""
+        mw, src = self.mw, self.sender()
+
+        def work():
+            audio: Any = data() if callable(data) else data
+            if not len(audio):
+                return None
+            meta, stored = save_clip(audio, name, PAD_COLORS[0])
+            if not mw._shut_down:
+                mw.engine.prepare(meta.id, stored)
+            return meta, stored
+
+        def saved(out, error: str):
+            meta = None
+            if out is not None:
+                meta, stored = out
+                meta.color = PAD_COLORS[len(mw.cfg.sounds) % len(PAD_COLORS)]
+                if picture:
+                    thumbs.set_image(meta, picture)
+                self._clip_added(meta, stored)
+            if done is not None:
+                done(meta, error)
+            elif src is not None and qt_valid(src) and hasattr(src, "clip_done"):
+                src.clip_done(error, meta)   # pyright: ignore[reportAttributeAccessIssue]  # (hasattr)
+            elif error:   # (its tab may be switched off by now)
+                errors.warn(mw, _("Couldn't save clip"), error)
+        slowsave.start(mw, work, saved)
 
     def _clip_added(self, meta: SoundMeta, data):
         mw = self.mw
         mw.audio[meta.id] = data
         usage.used("clip")
         usage.step(mw.cfg, "added-sound")
+        if mw._shut_down:   # saved while the app closes: there's only the list to put it in
+            mw.catctl._tag_new(meta)
+            mw.cfg.sounds.append(meta)
+            mw.cfg.save()
+            return
         self.add_to_board(meta)
         self._added_toast(meta)
         self.check_library_limit([meta.id])
-
-    def on_shelf_clip(self, data, name):
-        """A saved clip (Apps tab, the Voice tab's recordings) becomes a sound too. It's
-        written on a worker: a 5-minute one takes seconds to encode, and the window stood
-        still meanwhile. Whoever sent it is told with its clip_done(error)."""
-        mw, src = self.mw, self.sender()
-        if len(data) >= LONG_CLIP_S * SR:
-            mw.toast(_("Saving the clip…"), "busy", key="save-clip", on_window=True)
-
-        def run():
-            meta, audio = save_clip(data, name, PAD_COLORS[0])
-            mw.engine.prepare(meta.id, audio)
-            return meta, audio, "", src
-        worker.run(run, self.shelf_saved, "save-clip", owner=mw,
-                   error=lambda e: (None, None, errors.plain(e), src))
-
-    def _shelf_saved(self, meta: SoundMeta | None, data, err: str, src):
-        toast.close(self.mw, "save-clip")
-        if meta is not None:
-            meta.color = PAD_COLORS[len(self.mw.cfg.sounds) % len(PAD_COLORS)]
-            self._clip_added(meta, data)
-        if src is not None and qt_valid(src):   # (its tab may be switched off by now)
-            src.clip_done(err)
 
     def record_dialog(self, quick: bool = False):
         """Sounds tab → Record: record a sound with the mic, or a bit of what's playing.
@@ -300,16 +296,18 @@ class SoundsControl(Controller):
         def open_devices():
             mw.tabs.setCurrentWidget(mw.setup_page)
 
+        def told(ok: bool):   # the window with the take in it closes once it's really saved
+            if d is not None and qt_valid(d):
+                d.saved_later(ok)
+
         recs = getattr(voice, "recordings", None) if quick else None
         if recs is not None:
             names = lambda: [c.name for c in recs.shelf.snapshot()]  # noqa: E731
 
             def save(data, name, picture: str = "") -> bool | None:
-                """The Voice tab's Record keeps it in the tab's Recordings, on a worker:
-                the window with the take in it closes once it's really saved."""
+                """The Voice tab's Record keeps it in the tab's Recordings."""
                 def done(clip, error):
-                    if d is not None and qt_valid(d):
-                        d.saved_later(clip is not None)
+                    told(clip is not None)
                     if clip is None:
                         errors.warn(mw, _("Couldn't save clip"), error)
                     elif qt_valid(recs):   # (its tab may be switched off by now)
@@ -317,9 +315,13 @@ class SoundsControl(Controller):
                         recs.list.setFocus()
                 recs.keep(lambda: data, name, _("My changed voice")
                           if RecordDialog.last_source == "fx" else _("My voice"), done)
-                return None   # (`done` says)
+                return None   # (`told` says)
         else:
-            names, save = (lambda: [m.name for m in mw.cfg.sounds]), self.add_recording
+            names = lambda: [m.name for m in mw.cfg.sounds]  # noqa: E731
+
+            def save(data, name, picture: str = "") -> bool | None:
+                self.add_recording(data, name, picture, told)
+                return None
         d = RecordDialog(mw.engine, voice_on, names, save, open_devices, mw,
                          playing_name=self._playing_name,
                          playing_picture=self._playing_picture)
@@ -358,27 +360,30 @@ class SoundsControl(Controller):
         m = mw.meta(sid) if st is not None and not st[1] else None
         return m.image if m is not None and m.image and Path(m.image).is_file() else ""
 
-    def add_recording(self, data, name, picture: str = "") -> bool:
+    def add_recording(self, data, name, picture: str = "",
+                      told: Callable[[bool], None] | None = None):
         """A mic recording becomes a pad: selected and scrolled to (on_clip's toast says
         so: one, never a second "Added" on top of it). `picture`: the picture of the pad
-        it was recorded from (copied onto it)."""
+        it was recorded from (copied onto it). `told(ok)` once it's saved, or isn't."""
         mw = self.mw
-        meta = self.on_clip(data, name)
-        if meta is None:
-            return False
-        if picture and thumbs.set_image(meta, picture):
-            mw._save_now()
-            if meta.id in mw.pads:
-                mw.pads[meta.id].update()
-        usage.used("record")
-        mw.playctl.select(meta.id)
 
-        def reveal():   # once the grid has laid the new pad out
-            pad = mw.pads.get(meta.id)
-            if pad is not None:
-                mw._pads_scroll.ensureWidgetVisible(pad)
-        QTimer.singleShot(0, mw._pads_scroll, reveal)   # not after the window's gone
-        return True
+        def done(meta, error: str):
+            if told is not None:
+                told(meta is not None)
+            if meta is None:
+                errors.warn(mw, _("Couldn't save clip"), error)
+                return
+            usage.used("record")
+            if mw._shut_down:
+                return
+            mw.playctl.select(meta.id)
+
+            def reveal():   # once the grid has laid the new pad out
+                pad = mw.pads.get(meta.id)
+                if pad is not None:
+                    mw._pads_scroll.ensureWidgetVisible(pad)
+            QTimer.singleShot(0, mw._pads_scroll, reveal)   # not after the window's gone
+        self.on_clip(data, name, done, picture)
 
     def on_downloaded(self, meta, data):
         """"Add as sound" (link bar / web search) finished: already decoded, stored and

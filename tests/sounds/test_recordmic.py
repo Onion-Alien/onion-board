@@ -10,7 +10,7 @@ from engine.capture.recorder import MicTake
 from soundboard.features.sounds.imports import recordmic
 from soundboard.features.sounds.imports.recordmic import RecordDialog, next_name, quiet_bounds
 
-from conftest import clips_saved, process_events
+from conftest import clip_read, clips_saved, process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 from enginemix import block
 
@@ -228,7 +228,8 @@ def test_the_window_adds_a_recording_as_a_selected_pad(window, monkeypatch):  # 
         n = len(window.cfg.sounds)
         record(d, e)
         assert window.cfg.to_raw() == before   # a take changes no setting
-        assert d.save()
+        d.save()   # (window.soundctl tells it how that went once it's on the board)
+        clips_saved()
         assert len(window.cfg.sounds) == n + 1
         m = window.cfg.sounds[-1]
         assert m.name == "Recording 1" and window.current == m.id and m.id in window.pads
@@ -258,7 +259,9 @@ def test_a_recording_of_a_playing_pad_gets_its_picture(window, tmp_path):  # noq
         e._play_take.append(np.full((BLOCK, 2), 0.3, np.float32))
     d._tick()
     d.stop()
-    assert d.save() and saved[0][2] == src.image
+    d.save()
+    clips_saved()
+    assert saved[0][2] == src.image
     m = window.cfg.sounds[-1]
     assert m.name == "Airhorn" and m.image and m.image != src.image   # its own copy
     assert library.Path(m.image).is_file()
@@ -459,7 +462,9 @@ def test_recordings_play_for_me_through_mic_and_add_to_sounds(window, monkeypatc
     assert all(b.toolTip() and b.accessibleName() for b in row.values())
     assert not recs.btn_add.isVisibleTo(recs)                   # no bar above the list
     recs.toggle_play(it)                                        # the round play button
+    clip_read(recs)
     row["mic"].click()
+    clip_read(recs)
     assert played == [("voiceclips:preview", True), ("voiceclips-send", False)]
     sounds = len(window.cfg.sounds)
     row["add"].click()

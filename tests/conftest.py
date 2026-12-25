@@ -538,10 +538,17 @@ def process_events(app, until, timeout=8.0, step=0.02):
 
 
 def clips_saved(timeout=20.0):
-    """Until the clips being saved on a worker are in their list, or said why not."""
+    """Until the clips being saved on a worker are in their list or on the board, or said
+    why not."""
     from PySide6.QtWidgets import QApplication
-    from soundboard.features.apps import clipsaving
-    assert process_events(QApplication.instance(), lambda: not clipsaving._saves, timeout)
+    from soundboard.ui.kit import slowsave
+    assert process_events(QApplication.instance(), lambda: not slowsave._saves, timeout)
+
+
+def clip_read(shelf, timeout=20.0):
+    """Until the saved clips a list is reading (to play or copy) are in, or said why not."""
+    from PySide6.QtWidgets import QApplication
+    assert process_events(QApplication.instance(), lambda: not shelf._reading, timeout)
 
 
 def devices_done(win, timeout=8.0):

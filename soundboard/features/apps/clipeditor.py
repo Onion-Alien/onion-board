@@ -44,11 +44,12 @@ clipboard: np.ndarray | None = None   # Ctrl+C in one card, Ctrl+V in any other
 MIME = "application/x-onionboard-clip"   # on the system clipboard while `clipboard` is the copy
 
 
-def set_clipboard(data: np.ndarray):
+def set_clipboard(data: np.ndarray, own: bool = False):
     """Copy audio: for any card's editor, and (marked on the system clipboard, so
-    the newest copy wins over a picture) for Ctrl+V on the Sounds tab."""
+    the newest copy wins over a picture) for Ctrl+V on the Sounds tab. `own`: nobody else
+    has `data`, so it isn't copied (an hour is 1.4 GB)."""
     global clipboard
-    clipboard = np.array(data, np.float32)
+    clipboard = data if own else np.array(data, np.float32)
     md = QMimeData()
     md.setData(MIME, b"1")
     md.setText(_("Onion Board clip ({length})", length=fmt(len(clipboard))))

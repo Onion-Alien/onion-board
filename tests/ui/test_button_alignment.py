@@ -2,17 +2,20 @@
 and no row of its own for one button."""
 from types import SimpleNamespace
 
+import pytest
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
 
 from engine.capture import appaudio
 from engine.playback import engine as eng
 from engine.capture.appaudio import App
+from soundboard import i18n
+from soundboard.i18n import _
 from soundboard.ui.rail.tabinfo import TAB_INDEX
 
 
 def pump():
-    for _ in range(6):
+    for _turn in range(6):
         QApplication.processEvents()
 
 
@@ -127,6 +130,52 @@ def test_app_card_send_and_record_line_up(window, monkeypatch):  # noqa: F811
     row._label_send()
     assert not row.btn_send.text() and not has_gap(row.btn_send)
     assert (row.btn_forget.width(), row.btn_forget.height()) == (28, 28)
+
+
+@pytest.mark.parametrize("lang", ["en", "de", "el", "fr"])
+def test_app_card_buttons_are_never_cut_off(request, qapp, app_dir, monkeypatch, lang):
+    """Send and Record in every state and at every width: all of their words, or fewer
+    words. They were squeezed instead, cutting "Aufnehmen" and "Waiting for sound…" off."""
+    i18n.set_language(lang)
+    try:
+        w = request.getfixturevalue("window")
+        music = App(100, "music.exe", r"C:\P\music.exe", "Music Thing", True, 0.3, ["Speakers"])
+        monkeypatch.setattr(appaudio, "AppCapture", _Capture)
+        monkeypatch.setattr(appaudio, "list_apps", lambda strict=False, **_: [music])
+        w.resize(1180, 720)
+        w.show()
+        w.tabs.setCurrentIndex(TAB_INDEX["apps"])
+        w.apps._on_apps([music])
+        row = w.apps.rows["music.exe"]
+        cut, said = [], set()
+
+        def look(state):
+            pump()
+            said.add(row.btn_rec.text())
+            for b in (row.btn_send, row.btn_rec):
+                if b.width() < b.sizeHint().width() - 3:   # (a digit wider or narrower)
+                    cut.append((width, listed, state, b.text(), b.width(), b.sizeHint().width()))
+        for listed in (False, True):
+            row.set_listed(listed)
+            for width in (1180, 1700, 1400, 1000, 900, 800, 700, 600, 520, 480, 440, 1180):
+                w.resize(width, 720)
+                look("idle")
+                row.set_recording(True)
+                row.show_rec_time(None)
+                look("waiting")
+                row.show_rec_time(2)
+                look("recording")
+                row.show_rec_time(754)
+                look("long")
+                row.set_sending(True)
+                look("sending too")
+                row.set_recording(False)
+                row.set_sending(False)
+        assert not cut
+        assert _("Record") in said and _("Stop  {time}", time="0:02") in said   # with room
+        assert said & {_("Waiting for sound…"), "0:00"}   # (too long at any width in some fonts)
+    finally:
+        i18n.set_language("en")
 
 
 def test_get_onion_watch_icon_has_its_gap(window):  # noqa: F811

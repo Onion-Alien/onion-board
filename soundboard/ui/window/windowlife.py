@@ -2,16 +2,19 @@
 ending the session, starting with Windows, and the usage count."""
 from __future__ import annotations
 
+import ctypes
 import logging
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from ctypes import c_uint, wintypes
 
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 from shiboken6 import isValid as qt_valid
 
+from soundboard.ui.kit import slowsave
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.runtime import quitclock
@@ -49,6 +52,20 @@ def from_task_manager() -> bool:
     message as the taskbar, so: Task Manager is the window in front (after a click on our
     ✕ we are, after one on the taskbar it's the taskbar)."""
     return adminfront.exe_name(adminfront.front_pid()).lower() == "taskmgr.exe"
+
+
+def say_after_closing(text: str):
+    """A plain Windows message once the window has shut down: what went wrong with the last
+    of it. On a thread of its own, so nothing in the closed window runs meanwhile."""
+    log.warning("said after closing: %s", text)
+    if sys.platform != "win32" or "pytest" in sys.modules:
+        return
+    import threading
+    # MB_ICONERROR | MB_SETFOREGROUND
+    box = threading.Thread(target=lambda: ctypes.windll.user32.MessageBoxW(
+        None, text, "Onion Board", 0x10 | 0x10000), name="lost-clip", daemon=True)
+    box.start()
+    box.join()
 
 
 class _LeftMenu(QMenu):
@@ -341,12 +358,24 @@ class WindowLife(WindowParts):
             del args[i:i + 2]
         return [*args, "--restart-after", str(os.getpid())]
 
+    def after_clips(self, then: Callable[[], object]) -> bool:
+        """For what ends this app from outside if it takes long to close (the installer, a
+        new copy): recordings that are running end, and `then()` is called once they and
+        any others being saved are. False if there are none: then the caller goes on."""
+        for tab in (self.apps, self.radio):
+            finish = getattr(tab, "finish_recording", None)   # (not on a tab not made yet)
+            if finish is not None:
+                finish()
+        return slowsave.after(then)
+
     def restart_app(self):
         """Quit and start again (a reset or restore point runs at start-up: see
         soundboard.core.userdata.reset). The new copy waits for this one to be gone first."""
         for w in QApplication.topLevelWidgets():   # Settings, the guide
             if isinstance(w, QDialog) and w.isVisible():
                 w.reject()
+        if self.after_clips(self.restart_app):   # (the new copy only waits 30 s for this one)
+            return
         try:
             subprocess.Popen([sys.executable, *self.restart_args()],
                              creationflags=0x00000008 | 0x00000200,   # detached, own group

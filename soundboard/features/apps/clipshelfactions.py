@@ -5,24 +5,27 @@ from __future__ import annotations
 
 import logging
 import html
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import numpy as np
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QMenu, QTreeWidgetItem, QWidget
 
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
-from soundboard.sounds.clips.clipshelf import Clip
 from soundboard.sounds.library import level_gain
 from soundboard.features.apps import clipeditor
 from soundboard.features.apps.cliprows import ID
-from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit import busy, toast, worker
 from soundboard.ui.kit.visuals import icons
 
 log = logging.getLogger("soundboard.features.apps.clipshelf")
+
+READ_SAY_MS = 400   # reading a clip for longer than this says so
+READ_KEY = "read-clip"   # its card
 
 if TYPE_CHECKING:
     from typing import Any
@@ -40,13 +43,16 @@ class ClipShelfActions(_Base):
         _items: Any
         _picked: Any
         _place_actions: Any
+        _opening: Any
         _preview_sid: Any
+        _reading: Any
         _send_sid: Any
         _tick: Any
         _to_add: Any
         add_to_sounds: Any
         cfg: Any
         cleanup_finished: Any
+        clip_read: Any
         engine: Any
         list: Any
         reload: Any
@@ -56,13 +62,27 @@ class ClipShelfActions(_Base):
         voice: Any
 
     # ------------------------------------------------------------------ actions
-    def _audio(self, c: Clip) -> np.ndarray | None:
-        try:
-            return c.audio()
-        except Exception as e:  # noqa: BLE001 - the file went missing or is damaged
-            log.warning("can't read clip %s: %s", c.file, e)
-            errors.warn(self, _("Couldn't open that clip"), e)
-            return None
+    def _read(self, work: Callable[[], Any], then: Callable[[Any], None]):
+        """Read a clip with `work()` on a worker (an hour of sound takes 3 s or more, and the
+        window stood still meanwhile), then `then(what it gave)`. One that takes a moment
+        says "Loading…"; one that can't be read (gone, damaged) says why instead."""
+        ask = then
+        self._reading.append(ask)
+        worker.start(lambda: (ask, work(), None), self.clip_read, "read-clip",
+                     error=lambda e: (ask, None, e), owner=self)
+        QTimer.singleShot(READ_SAY_MS, self, lambda: ask in self._reading and busy.toast(
+            self, _("Loading…"), "busy", key=READ_KEY))
+
+    def _read_done(self, ask, out, error: Exception | None):
+        self._reading.remove(ask)
+        if not self._reading:
+            toast.close(self.window(), READ_KEY)
+        if self._closed:
+            return
+        if error is not None:
+            errors.warn(self, _("Couldn't open that clip"), error)
+        else:
+            ask(out)
 
     def _count(self, what: str):
         """For the usage count: the Voice tab's recordings or the Apps tab's saved clips,
@@ -76,16 +96,30 @@ class ClipShelfActions(_Base):
         it = it or self.list.currentItem()
         cid = it.data(0, ID) if it is not None else None
         sid = self._send_sid if send else self._preview_sid
-        again = self._playing == (sid, cid) and self.engine.state(sid) is not None
+        again = self._opening == (sid, cid) or (
+            self._playing == (sid, cid) and self.engine.state(sid) is not None)
         self.stop()
         c = self.shelf.get(cid) if cid else None
         if again or c is None or not cid:
             return
-        data = self._audio(c)
-        if data is None or not len(data):
+        want = self._opening = (sid, cid)
+        self.shelf.touch(cid)
+
+        def read():
+            data = c.audio()
+            return data, self._gain(data)
+
+        def play(out):
+            if self._opening == want:   # (else: stopped, or another one picked, meanwhile)
+                self._opening = None
+                self._play(sid, cid, *out)
+        self._read(read, play)
+
+    def _play(self, sid: str, cid: str, data: np.ndarray, gain: float):
+        send = sid == self._send_sid
+        if not len(data):
             return
-        if self.engine.play(sid, data, self._gain(data), mode="restart",
-                            preview=not send) is None:
+        if self.engine.play(sid, data, gain, mode="restart", preview=not send) is None:
             busy.toast(self, html.escape(
                 _("Nowhere to send it: pick where your sounds go on the Setup tab.") if send
                 else _("No headphones to play it in: pick them on the Setup tab.")), "error")
@@ -93,7 +127,6 @@ class ClipShelfActions(_Base):
         self._count("mic" if send else "play")
         self._playing = (sid, cid)
         self._progress = 0.0
-        self.shelf.touch(cid)
         self._tick.start()
         self._repaint(cid)
 
@@ -117,6 +150,7 @@ class ClipShelfActions(_Base):
         self._place_actions()
 
     def stop(self):
+        self._opening = None
         if self._playing is not None:
             cid = self._playing[1]
             self.engine.stop(self._playing[0])
@@ -149,9 +183,13 @@ class ClipShelfActions(_Base):
         if self._adding is None:
             self._add_next()
 
-    def clip_done(self, error: str):
+    def clip_done(self, error: str, _sound=None):
         """The window made a sound of the clip sent last, or couldn't (`error`)."""
-        self._adding = None
+        damaged, self._unreadable, self._adding = self._unreadable, False, None
+        if error and damaged:   # only this one: the others still come
+            errors.warn(self, _("Couldn't open that clip"), error)
+            self._add_next()
+            return
         if error:
             self._to_add.clear()
             self._added = 0
@@ -161,14 +199,18 @@ class ClipShelfActions(_Base):
         self._add_next()
 
     def _add_next(self):
-        while self._to_add:
-            c = self._to_add.pop(0)
-            data = self._audio(c)
-            if data is not None:
-                self._adding = c
-                self.shelf.touch(c.id)
-                self.add_to_sounds.emit(data, c.name)
-                return
+        if self._to_add:
+            c = self._adding = self._to_add.pop(0)
+            self.shelf.touch(c.id)
+
+            def audio():   # (called on the worker that saves it)
+                try:
+                    return c.audio()
+                except Exception:   # the file went missing or is damaged
+                    self._unreadable = True
+                    raise
+            self.add_to_sounds.emit(audio, c.name)
+            return
         added, self._added = self._added, 0
         if added:
             self._count("add")
@@ -180,18 +222,20 @@ class ClipShelfActions(_Base):
         picked = self._picked()
         if not picked:
             return
-        data = self._audio(picked[0])
-        if data is not None:
+        c = picked[0]
+        self.shelf.touch(c.id)
+
+        def copied(data):
             self._count("copy")
-            clipeditor.set_clipboard(data)
-            self.shelf.touch(picked[0].id)
+            clipeditor.set_clipboard(data, own=True)
             busy.toast(self, _("Copied “{name}”: Ctrl+V pastes it in an editor or on the "
-                               "Sounds tab", name=html.escape(picked[0].name)), "ok")
+                               "Sounds tab", name=html.escape(c.name)), "ok")
+        self._read(c.audio, copied)
 
     def delete_picked(self):
         picked = self._picked()
         for c in picked:
-            if self._playing is not None and self._playing[1] == c.id:
+            if c.id in ((self._playing or self._opening or ("", ""))[1],):
                 self.stop()
         gone = self.shelf.remove_many({c.id for c in picked})
         if not gone:

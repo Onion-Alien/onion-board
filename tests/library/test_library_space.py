@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from conftest import process_events
+from conftest import clips_saved, process_events
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.online.network import quality
@@ -137,7 +137,10 @@ def test_storage_is_shown_offline_and_found_by_search(window, monkeypatch):  # n
 # ---------------------------------------------------------------- the pop-up
 
 def _add_clip(window, secs=2.0):  # noqa: F811
-    return window.soundctl.on_clip(_noise(secs), "Clip")
+    before = len(window.cfg.sounds)
+    window.soundctl.on_clip(_noise(secs), "Clip")
+    clips_saved()
+    return window.cfg.sounds[-1] if len(window.cfg.sounds) > before else None
 
 
 def _full(monkeypatch, window, used=3 * space.GIB):  # noqa: F811

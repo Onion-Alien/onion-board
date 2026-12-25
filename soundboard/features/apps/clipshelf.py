@@ -62,7 +62,7 @@ SAVE_LEAST_S = 0.3       # quitting: the list's last save gets this even at the 
 
 class ClipShelf(ClipShelfActions, QWidget):
     """The saved clips list. `add_to_sounds(audio, name)` asks the window to make
-    one a sound (AppsTab passes it on as clip_ready)."""
+    one a sound (AppsTab passes it on as clip_ready); `audio()` reads it, on a worker."""
     add_to_sounds = Signal(object, str)
     layout_changed = Signal()
     size_changed = Signal()
@@ -70,6 +70,7 @@ class ClipShelf(ClipShelfActions, QWidget):
     restore_finished = Signal(str, object)
     peaks_ready = Signal()
     clip_added = Signal(object)
+    clip_read = Signal(object, object, object)   # its ask (_read), what was read|None, why not
 
     def __init__(self, engine, cfg, parent=None, voice: bool = False):
         """`voice`: the Voice tab's Recordings (its own folder, newest first, kept
@@ -94,10 +95,13 @@ class ClipShelf(ClipShelfActions, QWidget):
         self._pending: list[Clip] = []
         self._to_add: list[Clip] = []   # picked for Sounds, waiting for the one before
         self._adding: Clip | None = None   # the one the window is making a sound of
+        self._unreadable = False   # ...and its file couldn't be read
         self._added = 0
         self._pick = ""
         self._visible_count = 0
         self._playing: tuple[str, str] | None = None   # (engine sid, clip id)
+        self._opening: tuple[str, str] | None = None   # what to play once it's read
+        self._reading: list[object] = []
         self._progress = 0.0
         self._hover: QTreeWidgetItem | None = None
         name = _("Recordings") if voice else _("Saved clips")
@@ -232,6 +236,7 @@ class ClipShelf(ClipShelfActions, QWidget):
         self.cleanup_finished.connect(self._cleanup_done)
         self.restore_finished.connect(self._restored)
         self.clip_added.connect(self._show_added)
+        self.clip_read.connect(self._read_done)
         self.peaks_ready.connect(lambda: self.list.viewport().update())
         self._cleanup_timer = QTimer(self)
         self._cleanup_timer.setInterval(60_000)

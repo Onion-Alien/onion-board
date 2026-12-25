@@ -420,7 +420,7 @@ class PadControl(Controller):
         mw = self.mw
         clip = clipeditor.pasted_clip()
         if clip is not None:
-            mw.soundctl.on_clip(clip.copy(), _("Clip {time}", time=time.strftime('%H.%M.%S')))
+            mw.soundctl.on_clip(clip, _("Clip {time}", time=time.strftime('%H.%M.%S')))
             return
         sids = [m.id for m in mw.selection.sounds()] or (
             [mw.current] if mw.current in mw.pads else [])
