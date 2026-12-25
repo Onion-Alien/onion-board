@@ -257,8 +257,9 @@ class SoundPanel(QObject):
             lambda x: self.speed.set_value(x) or self.tuning_edited.emit(), narrow))
         # with keep pitch off the speed moves the pitch too (Nightcore's +4.5 st): said
         # under the slider, which only holds the shift on top. Its line is kept while
-        # hidden, so nothing jumps under a speed drag
-        self.pitch_note = QLabel()
+        # hidden, so nothing jumps under a speed drag (some text from the start: a label
+        # never written in is a few px taller, and the panel shrank at the first Nightcore)
+        self.pitch_note = QLabel(" ")
         self.pitch_note.setObjectName("hint")
         keep_line = self.pitch_note.sizePolicy()
         keep_line.setRetainSizeWhenHidden(has_speed)
