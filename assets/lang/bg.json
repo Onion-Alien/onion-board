@@ -6417,6 +6417,8 @@
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "Дистанционното управление е <b>включено</b>, и за другите ти устройства: скриптове и бутони на този компютър и в твоята мрежа в Tailscale могат да пускат звуци с ключа му.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Спестява ти да го поставяш сам. Ключът е парола: остави това изключено, ако не искаш изкуственият интелект изобщо да го вижда",
   "Your other devices can too, over Tailscale ({address}).": "Другите ти устройства също могат, през Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Този сайт пуска само уеб браузъри, затова Onion Board не може да взема звуци от него.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Нужен му е FFmpeg, който още се изтегля. Ще се добави сам, щом това приключи.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Файлът е само в облака (OneDrive или подобен) и не можа да бъде изтеглен. Провери дали OneDrive работи и е онлайн, после опитай пак."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Файлът е само в облака (OneDrive или подобен) и не можа да бъде изтеглен. Провери дали OneDrive работи и е онлайн, после опитай пак.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> на Windows спираше звуците ти в този микрофон, затова беше изключено. Сега те отново са тук."
 }

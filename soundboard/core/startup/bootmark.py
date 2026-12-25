@@ -463,21 +463,33 @@ def _stall_loop(stop, path: Path, seconds: float) -> None:
             return
 
 
+def traceback_of(frame, frames: int) -> str:
+    """`frame`'s stack as text, its `frames` innermost."""
+    import traceback
+    return "".join(traceback.format_stack(frame, limit=frames))
+
+
 def _stacks(frames: int = STALL_FRAMES) -> str:
     """Every other thread's stack (its `frames` innermost), innermost frame last, as
-    faulthandler's dump named them. Also the audio watchdog's dump at a stall."""
+    faulthandler's dump named them. The UI thread lets go of the frames
+    (uigc.let_go_on_ui): one holds all its code's variables, and a Qt object freed on
+    this thread corrupts the heap."""
     import sys
     import threading
-    import traceback
+    from soundboard.core.runtime import uigc
     names = {t.ident: t.name for t in threading.enumerate()}
     me = threading.get_ident()
-    out = []
-    for ident, frame in sys._current_frames().items():
-        if ident == me:
-            continue
-        out.append(f"Thread {ident:#x} ({names.get(ident, '?')}):\n")
-        out.extend(traceback.format_stack(frame, limit=frames))
-        out.append("\n")
+    out, frame, now = [], None, sys._current_frames()
+    try:
+        for ident, frame in now.items():
+            if ident == me:
+                continue
+            out.append(f"Thread {ident:#x} ({names.get(ident, '?')}):\n")
+            out.append(traceback_of(frame, frames))
+            out.append("\n")
+    finally:
+        with uigc.let_go_on_ui(now):
+            del now, frame
     return "".join(out)
 
 

@@ -6417,6 +6417,8 @@
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "O controle remoto está <b>ligado</b>, para seus outros dispositivos também: scripts e botões neste PC e na sua própria rede Tailscale podem tocar sons com a chave dele.",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "Poupa você de colar ela. A chave é uma senha: deixe isto desligado se prefere que a IA nunca a veja",
   "Your other devices can too, over Tailscale ({address}).": "Seus outros dispositivos também podem, pelo Tailscale ({address}).",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "Esse site só deixa entrar navegadores, então o Onion Board não consegue pegar sons dele.",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Ele precisa do FFmpeg, que ainda está sendo baixado. É adicionado sozinho assim que terminar.",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "O arquivo está só na nuvem (OneDrive ou parecido) e não pôde ser baixado. Veja se o OneDrive está aberto e on-line e tente de novo."
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "O arquivo está só na nuvem (OneDrive ou parecido) e não pôde ser baixado. Veja se o OneDrive está aberto e on-line e tente de novo.",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "O <b>Voice Clarity</b> do Windows tinha parado seus sons neste microfone, então foi desligado. Agora eles voltaram."
 }

@@ -155,8 +155,9 @@ def test_the_probe_result_reaches_the_card_and_names_a_cut_off_mic(window, monke
         {"guid": APP, "name": "Some App - Microphone (Virtual Audio)", "active": True,
          "device": "Virtual Audio"}])
     w.micctl._probing = True
-    w.micctl._mic_probed(mp.Result(real=False, dead=[APP]))
+    w.micctl._mic_probed(mp.Result(real=False))
     assert w.micctl._probe_missing and not w.micctl._probing
+    w.micctl._cut_off_told(([], [APP], []))
     assert [k for t, k in said if "<b>Some App - Microphone</b>" in t] == ["warn"]
     assert counted == ["mic-probe-missing", "mic-probe-app-cut-off"]
     said.clear()
@@ -176,8 +177,8 @@ def test_for_now_the_probe_is_only_counted(window, monkeypatch, real, count):  #
     said, counted = [], []
     monkeypatch.setattr(w, "toast", lambda *a, **k: said.append(a))
     monkeypatch.setattr(usage, "used", counted.append)
-    w.micctl._mic_probed(mp.Result(real=real, dead=[APP]))
-    assert counted == [count, "mic-probe-app-cut-off"]
+    w.micctl._mic_probed(mp.Result(real=real))
+    assert counted == [count]
     assert said == [] and not w.micctl._probe_missing
 
 
@@ -319,3 +320,168 @@ def test_the_probe_plays_through_the_real_mixer():
     out = np.concatenate([block(e, "main") for _ in range(30)])
     assert out.shape == (30 * 480, 2) and np.abs(out).max() > 0
     assert np.array_equal(out[:, 0], out[:, 1])   # the same in both channels
+
+
+# ------------------------------------------------- is another app's mic really cut off?
+
+def test_a_voice_over_the_probe_is_no_verdict(monkeypatch):
+    """Somebody talking buries the quiet probe: "can't tell", never "missing". (2.16.0
+    said "missing" on two PCs whose mic worked.)"""
+    talk = _room(1.8, -22)
+    assert mp.score(_with_probe(talk, 20000)) < mp.FOUND and not mp.would_show(talk)
+    played = _fake_mics(monkeypatch, {REAL: (_with_probe(talk, 20000), mp.SR)})
+    assert mp.check(lambda: played.append(1), REAL).real is None
+
+
+def _looks(monkeypatch, looks):
+    """settle()'s recordings, look by look: {guid: samples}."""
+    left = iter(looks)
+    monkeypatch.setattr(mp.time, "sleep", lambda s: None)
+
+    def record(guids, seconds, play=None):
+        now = next(left)
+        return {g: None if now.get(g) is None else (now[g], mp.SR) for g in guids}
+    monkeypatch.setattr(mp, "_record_all", record)
+
+
+ZEROS = np.zeros(4800, np.float32)
+TALK, HUSH = _room(0.1, -22), _room(0.1, -70)
+
+
+def _settle(quiet=lambda: True, stop=lambda: False):
+    return mp.settle(REAL, [APP], stop, quiet)
+
+
+def test_only_zeros_while_you_talk_is_cut_off(monkeypatch):
+    _looks(monkeypatch, [{REAL: HUSH, APP: ZEROS}] + [{REAL: TALK, APP: ZEROS}] * mp.SURE)
+    assert _settle() == ([APP], [])
+
+
+def test_a_mic_that_is_silent_between_words_isnt_cut_off(monkeypatch):
+    """Another app's noise removal sends exact zeros while nobody talks."""
+    _looks(monkeypatch, [{REAL: HUSH, APP: ZEROS}] * 5 + [{REAL: TALK, APP: TALK}])
+    assert _settle() == ([], [])
+
+
+@pytest.mark.parametrize("mic, quiet", [(HUSH, True), (TALK, False), (None, True)])
+def test_nobody_talking_is_no_answer(monkeypatch, mic, quiet):
+    """...nor is a sound the board plays, which such an app takes out as noise."""
+    _looks(monkeypatch, [{REAL: mic, APP: ZEROS}] * mp.LOOKS)
+    assert _settle(quiet=lambda: quiet) == ([], [APP])
+
+
+def test_the_looks_end_with_the_app(monkeypatch):
+    _looks(monkeypatch, [])
+    assert _settle(stop=lambda: True) == ([], [APP])
+
+
+MIXER = "{44444444-5555-6666-7777-888888888888}"
+
+
+@pytest.fixture
+def cut_off(window, monkeypatch):  # noqa: F811
+    """A set-up left Some App's and Voicemeeter's mics on zeros: (run, state)."""
+    from soundboard.features.routing import miccontrol
+    w = window
+    _on_the_mic(w, monkeypatch)
+    state = {"sound": set(), "restarts": 0, "cured": True, "sure": [APP]}
+    monkeypatch.setattr(miccontrol.time, "sleep", lambda s: None)
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [
+        {"guid": APP, "name": "Some App - Microphone", "active": True},
+        {"guid": MIXER, "name": "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)",
+         "active": True}])
+    monkeypatch.setattr(mp, "alive", lambda guids: state["sound"] & set(guids))
+
+    def restart():
+        state["restarts"] += 1
+        if state["cured"]:
+            state["sound"].add(MIXER)
+        return True
+    monkeypatch.setattr(miccontrol.voicemeeter, "restart_audio", restart)
+    monkeypatch.setattr(mp, "settle", lambda real, dead, stop, quiet: (
+        [g for g in dead if g in state["sure"]],
+        [g for g in dead if g not in state["sure"]]))
+    w.micctl._alive_before = frozenset([APP, MIXER])
+    return lambda dead: w.micctl._cut_off_work(REAL, dead), state
+
+
+def test_voicemeeter_is_brought_back_by_itself(cut_off):
+    """Its audio engine doesn't survive Windows' audio restarting (seen for real: only
+    zeros until it was restarted), so the call heard nothing after a set-up."""
+    run, state = cut_off
+    assert run([MIXER]) == ([MIXER], [], []) and state["restarts"] == 1
+
+
+def test_another_apps_mic_never_restarts_voicemeeter(cut_off):
+    run, state = cut_off
+    assert run([APP]) == ([], [APP], []) and state["restarts"] == 0
+
+
+def test_a_mic_with_sound_again_is_left_alone(cut_off):
+    run, state = cut_off
+    state["sound"] = {APP, MIXER}
+    assert run([APP, MIXER]) == ([], [], []) and state["restarts"] == 0
+
+
+def test_voicemeeter_that_stays_silent_is_looked_at_like_any_other(cut_off):
+    run, state = cut_off
+    state["cured"], state["sure"] = False, [MIXER]
+    assert run([MIXER]) == ([], [MIXER], [])
+
+
+def test_a_new_set_up_meanwhile_ends_the_old_check(cut_off, window):  # noqa: F811
+    run, state = cut_off
+    window._attaching = True
+    try:
+        assert run([MIXER]) is None and state["restarts"] == 0
+    finally:
+        window._attaching = False
+
+
+def test_only_a_sure_cut_off_is_told(window, monkeypatch):  # noqa: F811
+    """Counted each way, and a toast only for the one that's sure."""
+    from soundboard.core.reports import usage, usagenames
+    w = window
+    _on_the_mic(w, monkeypatch)
+    said, counted = [], []
+    monkeypatch.setattr(w, "toast", lambda text, *a, **k: said.append(text))
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [
+        {"guid": APP, "name": "Some App", "active": True}])
+    w.micctl._cut_off_told(([MIXER], [], [APP]))
+    w.micctl._cut_off_told(None)
+    assert said == [] and counted == ["mic-probe-app-restarted", "mic-probe-app-unsure"]
+    w.micctl._cut_off_told(([], [APP], []))
+    assert len(said) == 1 and "Some App" in said[0]
+    assert counted[-1] == "mic-probe-app-cut-off" and set(counted) <= set(usagenames.FEATURES)
+
+
+def test_the_cable_the_app_played_into_isnt_a_cut_off_mic(window, monkeypatch):  # noqa: F811
+    """The sounds went into VB-Cable until the set-up moved them into the mic: its mic end
+    is silent afterwards, and that was reported as another app's mic cut off."""
+    w = window
+    _on_the_mic(w, monkeypatch)
+    cable = "{55555555-6666-7777-8888-999999999999}"
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [
+        {"guid": REAL, "name": "My mic", "active": True},
+        {"guid": cable, "name": "CABLE Output (VB-Audio Virtual Cable)", "active": True},
+        {"guid": APP, "name": "Some App", "active": True}])
+    monkeypatch.setattr(mp, "alive", frozenset)
+    monkeypatch.setitem(w.engine.names, "main", "CABLE Input (VB-Audio Virtual Cable)")
+    assert w.micctl._other_mics_alive("My mic") == {APP}
+    monkeypatch.setitem(w.engine.names, "main", None)   # not ours: somebody else's sound
+    assert w.micctl._other_mics_alive("My mic") == {APP, cable}
+
+
+def test_another_apps_mic_picked_is_no_warning(window, monkeypatch, caplog):  # noqa: F811
+    """The box asks which way on, nothing was tried: it came in as a failed set-up."""
+    from soundboard.features.routing import miccontrol
+    w = window
+    _on_the_mic(w, monkeypatch)
+    monkeypatch.setattr(miccontrol.virtualmicbox, "ask", lambda *a, **k: None)
+    w.micctl._blocked = ("Voicemod", [])
+    w.micctl._mic_fail_kind = "virtual-mic"
+    with caplog.at_level("INFO"):
+        w.micctl._mic_attached("My mic", "It's Voicemod's mic")
+    said, = [r for r in caplog.records if "not put on the mic" in r.getMessage()]
+    assert said.levelname == "INFO"

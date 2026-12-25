@@ -23,6 +23,8 @@ HEARD_DETAIL_MAX, HEARD_DETAIL_WORDS = 32, 4
 # the sites a downloaded sound is counted under (download_site); anything else is "other"
 DL_SITES = ("youtube", "tiktok", "soundcloud", "instagram", "x", "reddit", "twitch",
             "myinstants", "other")
+# the web search's sites (ytdl.SOURCES)
+SEARCH_SITES = ("youtube", "ytmusic", "soundcloud", "tiktok", "myinstants")
 _DL_HOSTS = (("youtube", ("youtube.com", "youtu.be", "youtube-nocookie.com")),
              ("tiktok", ("tiktok.com",)), ("soundcloud", ("soundcloud.com", "snd.sc")),
              ("instagram", ("instagram.com",)), ("x", ("x.com", "twitter.com")),

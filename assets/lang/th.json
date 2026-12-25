@@ -6299,6 +6299,8 @@
   "Remote control is <b>on</b>, for your other devices too: scripts and buttons on this PC and on your own Tailscale network can play sounds with its key.": "การควบคุมระยะไกล <b>เปิด</b>อยู่ สำหรับอุปกรณ์อื่นของคุณด้วย: สคริปต์และปุ่มบนพีซีเครื่องนี้และในเครือข่าย Tailscale ของคุณเองเล่นเสียงได้ด้วยคีย์ของมัน",
   "Saves pasting it in yourself. The key is a password: leave this off if you'd rather the AI never sees it": "ไม่ต้องวางคีย์เอง คีย์คือรหัสผ่าน: ปิดไว้ถ้าคุณไม่อยากให้ AI เห็นคีย์เลย",
   "Your other devices can too, over Tailscale ({address}).": "อุปกรณ์อื่นของคุณก็ทำได้ ผ่าน Tailscale ({address})",
+  "That site only lets web browsers in, so Onion Board can't get sounds from it.": "เว็บไซต์นั้นให้เข้าได้เฉพาะเว็บเบราว์เซอร์ Onion Board จึงดึงเสียงจากที่นั่นไม่ได้",
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "ไฟล์นี้ต้องใช้ FFmpeg ซึ่งยังดาวน์โหลดอยู่ จะถูกเพิ่มให้เองทันทีที่เสร็จ",
-  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "ไฟล์นี้อยู่บนคลาวด์เท่านั้น (OneDrive หรือที่คล้ายกัน) และดาวน์โหลดไม่ได้ ตรวจดูว่า OneDrive ทำงานและออนไลน์อยู่ แล้วลองอีกครั้ง"
+  "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "ไฟล์นี้อยู่บนคลาวด์เท่านั้น (OneDrive หรือที่คล้ายกัน) และดาวน์โหลดไม่ได้ ตรวจดูว่า OneDrive ทำงานและออนไลน์อยู่ แล้วลองอีกครั้ง",
+  "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> ของ Windows หยุดเสียงของคุณในไมค์นี้ จึงถูกปิดไปแล้ว ตอนนี้เสียงกลับมาแล้ว"
 }

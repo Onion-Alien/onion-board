@@ -347,7 +347,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `other`, and Windows' error number as `err-2`, `err-3`, `err-5`, `err-32`, `err-33`,
     `err-87`, `err-1224`, `err-1314`, `err-other` or `err-none`), and for exit code 6
     which of Windows' audio services wouldn't stop (`mic-effect-code-6-<which>`:
-    `audio`, `builder`, `both`, `other`): never the message or the mic's name; Settings' *Audio recovery* (`used/recovery-repair`, `recovery-remove`…, `recovery-said-no` for No to Windows'
+    `audio`, `builder`, `both`, `other`), a Windows setting that stopped it, undone by
+    itself (`mic-effect-unblock-clarity`: Voice Clarity, `mic-effect-unblock-enh-off`:
+    Audio enhancements switched off), and the check after a set-up: its quiet test sound
+    heard in the mic, missing or no telling (`mic-probe-heard`, `-missing`, `-unsure`),
+    and another app's mic silent since then, back after Voicemeeter was told to restart
+    its audio, or no telling (`mic-probe-app-cut-off`, `-restarted`, `-unsure`): never the
+    message, the mic's name or anything recorded; Settings' *Audio recovery* (`used/recovery-repair`, `recovery-remove`…, `recovery-said-no` for No to Windows'
     prompt, and `recovery-failed` with its reason word: `recovery-failed-code-8`,
     `-unverified`, `-leftovers`, `-not-removed`, `-error`…; never the message);
   - Onion Board's own update cancelled, failing to download or to start, its *Copy
@@ -460,7 +466,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     "didn't work" card's *Try again* and *Report a problem* (`oops-retry`,
     `oops-report`); the Community tab's "store's down" or "down for maintenance" page and
     a web search's site being down (`store-down`, `store-maintenance`,
-    `search-site-down`); the setup guide's "almost done" note, the virtual cable's "only
+    `search-site-down`), and the site a web search or a pasted link failed on
+    (`search-failed-on-youtube`…, `link-failed-on-youtube`…: its name, or `other`, never
+    the search or the link); the setup guide's "almost done" note, the virtual cable's "only
     if you need it" box and its mic button (`setup-wait-note`, `cable-confirm`,
     `cable-confirm-mic`); the Voice tab saying no mic is open, a voice bar chip's close
     button, a background sound heard before adding it, the mini player's *Full board*

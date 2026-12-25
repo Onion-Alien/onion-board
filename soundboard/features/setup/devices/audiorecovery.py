@@ -153,6 +153,9 @@ class Recovery(QObject):
         err, state, why = "", "", ""
         guid = target["guid"] if target else None
         try:
+            if action in INSTALLS:   # Windows' audio restarts: checked after, as a set-up is
+                micctl = self.mw.micctl
+                micctl._alive_before = micctl._other_mics_alive(mic)
             if action == "cleanup" and target is not None and guid:   # on a picked mic
                 if not directmic.leftovers(guid):
                     action = "cleanup-none"   # nothing there: no admin prompt at all
@@ -210,6 +213,8 @@ class Recovery(QObject):
                            getattr(self, "_report_mic", None),
                            guid=target["guid"] if target else None)
         self.mw._attaching = False
+        if not err and action in INSTALLS:
+            self.mw.micctl._probe_due = True
         target, self.target = getattr(self, "target", None), None
         pa = target and target.get("pa")
         cb = getattr(self.mw, "cb_mic", None)

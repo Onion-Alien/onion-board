@@ -5,7 +5,7 @@ them."""
 from __future__ import annotations
 
 from soundboard.core.community import achievements
-from soundboard.core.reports.usagetags import DL_SITES
+from soundboard.core.reports.usagetags import DL_SITES, SEARCH_SITES
 
 
 # the tabs whose use is counted (tabinfo.TAB_KEYS); anything else is never sent
@@ -374,8 +374,12 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # (also right after a set-up)
             "mic-unplugged", "mic-silent", "mic-silent-after-setup",
             # the mic check after a set-up (micprobe): its test sound heard in the mic,
-            # missing, can't tell; another app's mic cut off by the set-up
+            # missing, can't tell; another app's mic cut off by the set-up, back after
+            # that app was told to restart its audio, or no answer (nobody talked)
             "mic-probe-heard", "mic-probe-missing", "mic-probe-unsure", "mic-probe-app-cut-off",
+            "mic-probe-app-restarted", "mic-probe-app-unsure",
+            # Voice Clarity or "Audio enhancements off" stopping the effect, undone by itself
+            "mic-effect-unblock-clarity", "mic-effect-unblock-enh-off",
             # the setup guide's mic test, as it stood when its step was left (MIC_TESTS)
             *(f"mic-test-{k}" for k in MIC_TESTS),
             # a sound played at 0% Sounds volume (the warning), its Set to 100%; a
@@ -432,6 +436,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # and why (DL_FAILS, as a download's)
             "store-down", "store-maintenance", "search-site-down",
             "search-failed", *(f"search-failed-why-{k}" for k in DL_FAILS),
+            # ...and where: the site searched, or the site a pasted link is on (its name only)
+            *(f"search-failed-on-{k}" for k in SEARCH_SITES),
+            *(f"link-failed-on-{k}" for k in DL_SITES),
             # the setup guide's "almost done" note (closed while the mic is set up); the
             # cable's "only if you need it" box, and its Use my mic instead
             "setup-wait-note", "cable-confirm", "cable-confirm-mic",
