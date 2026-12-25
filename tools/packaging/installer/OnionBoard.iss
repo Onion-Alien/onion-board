@@ -1653,7 +1653,12 @@ end;
 // purpose, like Windows closing it, so its next start doesn't count it as a crash. One
 // still loading (opened while its update got going) has only its start-up note
 // (soundboard/core/startup/bootmark.py): taken away, or that counts as a failed start.
-function BoardProcesses(Kill: Boolean): Integer;
+// They get up to Secs to end by themselves first; with Ask, asked to quit like the tray's
+// Quit, so the settings are saved (soundboard/core/startup/singleinstance.py; again every
+// 5 s, as one still loading doesn't hear it). All in one PowerShell: starting one takes
+// 1-2 s on a slower PC, and a look each made a 5 s wait take 35 s. Not `--quit-running`: on
+// a broken install an older version of it waits in an error box.
+function WaitForBoard(Secs: Integer; Ask, Kill: Boolean): Integer;
 var
   Script, CountFile, Lines: String;
   S: AnsiString;
@@ -1667,9 +1672,24 @@ begin
     '$app = ' + PsQuote(ExpandConstant('{app}') + '\') + #13#10 +
     // not the uninstaller's own first half (unins000.exe, in {app} and waiting for the
     // second): ending it made every uninstall return -1 to whatever started it (winget)
-    '$p = @(Get-Process | Where-Object { $_.Path -and ' +
+    'function Look { Get-Process | Where-Object { $_.Path -and ' +
     '$_.Path.StartsWith($app, [StringComparison]::OrdinalIgnoreCase) -and ' +
-    '$_.ProcessName -notlike ''unins*'' })' + #13#10;
+    '$_.ProcessName -notlike ''unins*'' } }' + #13#10 +
+    '$p = @(Look)' + #13#10 +
+    '$t = [Diagnostics.Stopwatch]::StartNew(); $next = 0; $said = @()' + #13#10 +
+    'while ($p.Count -and $t.Elapsed.TotalSeconds -lt ' + IntToStr(Secs) + ') {' + #13#10;
+  if Ask then
+    Lines := Lines +
+      '  if ($t.Elapsed.TotalSeconds -ge $next) { $next += 5; try {' + #13#10 +
+      '    $c = New-Object IO.Pipes.NamedPipeClientStream ' +
+      '''.'', ''OnionBoard.App'', ''InOut'', ''Asynchronous''' + #13#10 +
+      // not waited for: one that hangs never reads it, and this waited with it for ever.
+      // Kept open: hanging up at once can lose it
+      '    $c.Connect(500); $said += $c' + #13#10 +
+      '    $said += $c.WriteAsync([Text.Encoding]::ASCII.GetBytes(''quit''), 0, 4)' + #13#10 +
+      '    } catch {} }' + #13#10;
+  Lines := Lines +
+    '  Start-Sleep -Milliseconds 200; $p = @(Look) }' + #13#10;
   if Kill then
     Lines := Lines +
       'if ($p.Count) {' + #13#10 +
@@ -1688,6 +1708,11 @@ begin
   if Exec(PowerShellExe, '-NoProfile -ExecutionPolicy Bypass -File "' + Script + '"',
           '', SW_HIDE, ewWaitUntilTerminated, Code) and LoadStringFromFile(CountFile, S) then
     Result := StrToIntDef(Trim(String(S)), 0);
+end;
+
+function BoardProcesses(Kill: Boolean): Integer;
+begin
+  Result := WaitForBoard(0, False, Kill);
 end;
 
 // Just before OnionBoard.exe is replaced (last, see [Files]): close any copy running from
@@ -1771,16 +1796,12 @@ end;
 procedure CheckInternalNotInUse;
 var
   Moved: Boolean;
-  Attempt, Tries: Integer;
+  Open, Tries: Integer;
 begin
-  // an update's own Onion Board is still saving and closing: give it ~5 s by itself
+  // an update's own Onion Board is still saving and closing: give it 5 s by itself
+  Open := 0;
   if Relaunch then
-    for Attempt := 1 to 20 do
-    begin
-      if BoardProcesses(False) = 0 then
-        break;
-      Sleep(250);
-    end;
+    Open := WaitForBoard(5, False, False);
   // left by a setup that ended in the middle of InternalFree: with that name taken the
   // rename can't work, so every later update said a file was in use. With no _internal
   // beside it, it's the only copy of the app: put back, never deleted
@@ -1798,15 +1819,20 @@ begin
   Tries := 20;
   if Relaunch then
     Tries := 60;
-  Moved := (BoardProcesses(False) = 0) and InternalFree(Tries);
-  if not Moved and (BoardProcesses(False) > 0) then
+  if not Relaunch then
+    Open := BoardProcesses(False);
+  Moved := (Open = 0) and InternalFree(Tries);
+  if not Moved and (Open = 0) then   // opened meanwhile?
+    Open := BoardProcesses(False);
+  if not Moved and (Open > 0) then
   begin
     Log('Onion Board is still running from ' + ExpandConstant('{app}'));
     if SuppressibleMsgBox('Onion Board is still open, so it can''t be updated. Close it ' +
          'now and carry on?' + #13#10#13#10 + 'Your sounds and settings are kept.',
          mbConfirmation, MB_YESNO, IDYES) = IDYES then
     begin
-      Log('Closing it: ' + IntToStr(BoardProcesses(True)) + ' process(es)');
+      Log('Asking it to quit');
+      Log('Ended by setup: ' + IntToStr(WaitForBoard(15, True, True)) + ' process(es)');
       Moved := (BoardProcesses(False) = 0) and InternalFree(Tries);
     end;
   end;

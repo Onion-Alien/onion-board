@@ -2,6 +2,7 @@
 front instead of saying "already open, look in the tray"."""
 import ctypes
 import os
+import sys
 import uuid
 
 import pytest
@@ -123,9 +124,84 @@ def test_uninstaller_spares_its_own_first_half():
     from pathlib import Path
     iss = (Path(__file__).resolve().parents[2] / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
-    procs = iss[iss.index("function BoardProcesses(Kill: Boolean): Integer;\nvar"):]
+    procs = iss[iss.index(WAIT):]
     procs = procs[:procs.index("\nend;")]
     assert "-notlike ''unins*''" in procs
+
+
+WAIT = "function WaitForBoard(Secs: Integer; Ask, Kill: Boolean): Integer;\nvar"
+
+
+def _said(pascal: str) -> str:
+    """The PowerShell that a piece of the installer's Pascal writes."""
+    import re
+    return "".join(m.replace("''", "'") + ("\n" if line.rstrip().rstrip(";").endswith("#10") or
+                                            "#13#10" in line else "")
+                   for line in pascal.splitlines()
+                   for m in re.findall(r"'((?:[^']|'')*)'", line))
+
+
+@pytest.mark.windows
+@pytest.mark.parametrize("hung", [False, True])
+def test_the_installer_asks_an_open_copy_to_quit_and_waits(tmp_path, hung):
+    """It looked 20 times "for 5 s", each time in a PowerShell of its own (35 s), then ended
+    the app by force. Its own script is run here, on a stand-in with the app's own server. One
+    that hangs doesn't hold it up: that's left for the installer to end."""
+    import shutil
+    import subprocess
+    import time
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    iss = (root / "tools" / "packaging" / "installer" / "OnionBoard.iss").read_text("utf-8")
+    body = iss[iss.index(WAIT):]
+    body = body[body.index("'$p = @(Look)'"):body.index("if Kill then")]
+    assert "'OnionBoard.App'" in _said(body)   # (the app's own name for it)
+    name = f"obtest-{os.getpid()}"
+    script = (_said(body.replace("IntToStr(Secs)", "'3'" if hung else "'15'"))
+              .replace("OnionBoard.App", name))
+    saved = tmp_path / "saved.txt"
+    app = subprocess.Popen([sys.executable, "-c", """
+import sys, pathlib, time
+from PySide6.QtWidgets import QApplication
+from soundboard.core.startup import singleinstance as si
+class Window:
+    def quit_app(self):
+        pathlib.Path(sys.argv[1]).write_text("settings")
+        app.quit()
+app = QApplication([])
+server = si.listen_for_second_launch(app, Window)
+print("up", flush=True)
+if len(sys.argv) > 2:
+    time.sleep(60)
+app.exec()
+""", str(saved), *["hung"] * hung], cwd=root, stdout=subprocess.PIPE, text=True,
+                           env=dict(os.environ, ONIONBOARD_INSTANCE=name,
+                                    QT_QPA_PLATFORM="offscreen"))
+    try:
+        assert app.stdout.readline().strip() == "up"
+        t = time.monotonic()
+        out = subprocess.run([shutil.which("powershell"), "-NoProfile", "-Command",
+                              f"function Look {{ Get-Process -Id {app.pid} -ErrorAction "
+                              f"SilentlyContinue }}\n{script}\n\"left $($p.Count)\""],
+                             capture_output=True, text=True, timeout=25)
+        assert out.stdout.split() == ["left", str(int(hung))], out.stderr
+        if hung:
+            return
+        assert saved.read_text() == "settings"   # quit by itself, not ended
+        assert app.wait(10) == 0 and time.monotonic() - t < 14
+    finally:
+        app.kill()
+
+
+def test_the_installer_waits_for_the_app_in_one_go():
+    from pathlib import Path
+    iss = (Path(__file__).resolve().parents[2] / "tools" / "packaging" / "installer"
+           / "OnionBoard.iss").read_text("utf-8")
+    check = iss[iss.index("procedure CheckInternalNotInUse;\nvar"):]
+    check = check[:check.index("\nend;")]
+    assert " do\n" not in check   # no loop: each look is a PowerShell of its own
+    assert (check.index("WaitForBoard(5, False, False)")
+            < check.index("WaitForBoard(15, True, True)"))
 
 
 @pytest.mark.windows
@@ -134,18 +210,14 @@ def test_a_copy_the_installer_ends_while_it_loads_leaves_no_failed_start(tmp_pat
     its breadcrumb stayed, and the new version counted a start that had failed. The
     installer's own script is run here, on a stand-in for the app."""
     import json
-    import re
     import shutil
     import subprocess
     from pathlib import Path
     iss = (Path(__file__).resolve().parents[2] / "tools" / "packaging" / "installer"
            / "OnionBoard.iss").read_text("utf-8")
-    body = iss[iss.index("function BoardProcesses(Kill: Boolean): Integer;\nvar"):]
+    body = iss[iss.index(WAIT):]
     body = body[body.index("if Kill then"):body.index("Lines := Lines + 'Set-Content")]
-    script = "".join(m.replace("''", "'") + ("\n" if line.rstrip().rstrip(";").endswith("#10") or
-                                            "#13#10" in line else "")
-                     for line in body.splitlines()
-                     for m in re.findall(r"'((?:[^']|'')*)'", line))
+    script = _said(body)
     (tmp_path / "OnionBoard").mkdir()
     crumb = tmp_path / "OnionBoard" / "starting.txt"
     shell = shutil.which("powershell")
