@@ -6547,5 +6547,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Sunetele, microfonul și vocile tale funcționează în continuare, dar nu poți adăuga efecte la un sunet. Reinstalarea nu schimbă nimic.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ceva din rețeaua ta blochează radioul, cum ar fi un filtru web, un blocator de reclame sau un VPN. Încearcă altă rețea sau permite-l acolo.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Poate că alt program folosește fișierele Onion Board. Repornește PC-ul, apoi apasă din nou Repară.",
-  "The repair didn't finish": "Repararea nu s-a terminat"
+  "The repair didn't finish": "Repararea nu s-a terminat",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board nu se poate deschide, pentru că unul dintre fișierele sale lipsește sau este deteriorat. Apasă OK ca să deschizi pagina de descărcare, apoi instalează din nou Onion Board. Sunetele și setările tale rămân.\n\nDacă se întâmplă din nou, poate că antivirusul tău șterge fișierul."
 }

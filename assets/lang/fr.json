@@ -6429,5 +6429,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Tes sons, ton micro et les voix marchent toujours, mais tu ne peux pas ajouter d'effets à un son. Réinstaller n'y change rien.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Quelque chose sur ton réseau bloque la radio, comme un filtre web, un bloqueur de pub ou un VPN. Essaie un autre réseau, ou autorise-la dessus.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Un autre programme utilise peut-être les fichiers d'Onion Board. Redémarre ton PC, puis appuie de nouveau sur Réparer.",
-  "The repair didn't finish": "La réparation ne s'est pas terminée"
+  "The repair didn't finish": "La réparation ne s'est pas terminée",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board ne peut pas s'ouvrir, car un de ses fichiers est manquant ou abîmé. Appuie sur OK pour ouvrir la page de téléchargement, puis réinstalle Onion Board. Tes sons et paramètres restent.\n\nSi ça recommence, ton antivirus supprime peut-être le fichier."
 }

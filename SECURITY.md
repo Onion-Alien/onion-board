@@ -505,7 +505,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     the recording); a voice searched for (`used/voice-search`: never the words); the
     Stream Deck plugin answered (`remote-stream-deck`); *Play next* on a Community card
     (`store-play-next`); *Reset effects* in Edit sound (`pad-effects-reset`); the app
-    started again by Windows after it crashed or hung (`crash-restarted`); the onion on
+    started again by Windows after it crashed or hung (`crash-restarted`); a start that found
+    one of the app's own files missing, and back a moment later (`start-file-back`); the onion on
     Settings > About poked, eating the window, or given back early (`egg-onion-poked`,
     `egg-onion-eaten`, `egg-onion-please`); *Star Onion Board on GitHub* in Settings >
     About (`github-star`);
@@ -725,7 +726,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   else the name of a Python error and the line of Onion Board's code it happened in
   (such as `AttributeError@soundboard/core/app.py:650`), else how far the start got
   (`stage-boot`, `stage-setup`, `stage-qt`, `stage-restart-wait`, `stage-loading`,
-  `stage-window`, `stage-ready`), or `no-trace` when there's nothing at all.
+  `stage-window`, `stage-ready`), or `no-trace` when there's nothing at all. When one of the
+  app's own files didn't load: whether it was `gone`, `held`, `refused` or `there` (`file`:
+  never its name or folder). With no error found: whether Windows logs crashes on this PC
+  (`crash_log`) and how many seconds later the app was opened again (`again_s`).
 - More than 10 problems in one send are cut to 10 plus one `problems-dropped/<bucket>`
   (`1-10`, `11-50`, `51-plus`).
 

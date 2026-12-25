@@ -6547,5 +6547,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Tvoje zvuky, mikrofon a hlasy pořád fungují, ale ke zvuku nejde přidat efekty. Přeinstalování na tom nic nezmění.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Něco v tvé síti blokuje rádio, třeba webový filtr, blokátor reklam nebo VPN. Zkus jinou síť, nebo ho tam povol.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Soubory Onion Board možná používá jiný program. Restartuj počítač a pak znovu stiskni Opravit.",
-  "The repair didn't finish": "Oprava se nedokončila"
+  "The repair didn't finish": "Oprava se nedokončila",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board se nedá otevřít, protože jeden z jeho souborů chybí nebo je poškozený. Stiskni OK, otevře se stránka ke stažení, a nainstaluj Onion Board znovu. Tvoje zvuky a nastavení zůstanou.\n\nPokud se to stane znovu, možná ten soubor odstraňuje tvůj antivirus."
 }

@@ -108,6 +108,17 @@ def test_a_real_quit_never_asks(window, monkeypatch, qapp):
         window.cfg.close_asked = True
 
 
+def test_closed_by_windows_while_it_loads_is_no_failed_start(window, monkeypatch, tmp_path):
+    """Signing out, or an installer, during a slow start: the next start counted it."""
+    from soundboard.core.startup import bootmark
+    from soundboard.sounds import library
+    monkeypatch.setattr(library, "APP_DIR", tmp_path)
+    bootmark.mark("2.16.0", tmp_path)
+    window._on_session_end()
+    window._quitting = window._session_ending = False
+    assert not (tmp_path / bootmark.NAME).exists()
+
+
 def test_no_question_while_windows_has_no_screen(window, monkeypatch, qapp):
     """Every monitor off or unplugged for a moment: Qt has no screen, so a window's
     screen() and the primary screen are both None. The ✕ then hides to the tray without

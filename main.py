@@ -101,12 +101,30 @@ except Exception as exc:
     if __name__ == "__main__" and installmark.installing():
         bootmark.clear()   # stepped aside on purpose: not a start that failed
         sys.exit(0)
-    bootmark.failed(exc)   # the next start says what ended this one
-    raise
+    from soundboard.core.startup import brokenstart
+
+    def load():
+        from soundboard.core.app import main
+        return main
+    # a file of the app missing or held, by a virus scanner say: it may be back in a moment
+    main = (brokenstart.try_again(exc, load, installmark.installing)
+            if __name__ == "__main__" else None)
+    if main is None:
+        if __name__ == "__main__" and installmark.installing():
+            bootmark.clear()
+            sys.exit(0)
+        bootmark.failed(exc)   # the next start says what ended this one
+        if __name__ == "__main__" and brokenstart.explain(exc, bootmark.app_dir()):
+            sys.exit(1)
+        raise
 
 if __name__ == "__main__":
     try:
         main()
     except BaseException as exc:
+        from soundboard.core.startup import brokenstart
+        starting = bootmark.starting()
         bootmark.failed(exc)   # one before the crash reporter is in leaves no report
+        if starting and brokenstart.explain(exc, bootmark.app_dir()):
+            sys.exit(1)
         raise

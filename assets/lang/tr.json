@@ -6429,5 +6429,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Seslerin, mikrofonun ve ses filtrelerin hâlâ çalışıyor ama bir sese efekt ekleyemezsin. Yeniden kurmak bunu değiştirmez.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Ağınızdaki bir şey radyoyu engelliyor, örneğin bir web filtresi, reklam engelleyici veya VPN. Başka bir ağ deneyin ya da orada izin verin.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Başka bir program Onion Board'un dosyalarını kullanıyor olabilir. Bilgisayarını yeniden başlat, sonra tekrar Onar'a bas.",
-  "The repair didn't finish": "Onarım bitmedi"
+  "The repair didn't finish": "Onarım bitmedi",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board açılamıyor, çünkü dosyalarından biri eksik ya da bozuk. İndirme sayfasını açmak için OK düğmesine basın, sonra Onion Board'u yeniden kurun. Sesleriniz ve ayarlarınız kalır.\n\nYine olursa, antivirüsünüz dosyayı siliyor olabilir."
 }

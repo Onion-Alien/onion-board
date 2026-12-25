@@ -6311,5 +6311,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "你的聲音、麥克風和語音仍然可以使用，但無法為聲音加上效果。重新安裝也沒有用。",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "你的網路中有東西在封鎖電台，例如網頁過濾器、廣告攔截器或 VPN。換個網路試試，或在那裡允許它。",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "可能有其他程式正在使用 Onion Board 的檔案。請重新啟動電腦，然後再按一次「修復」。",
-  "The repair didn't finish": "修復沒有完成"
+  "The repair didn't finish": "修復沒有完成",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Onion Board 打不開，因為它的一個檔案遺失或損壞了。按 OK 開啟下載頁面，然後重新安裝 Onion Board。你的音效和設定都會保留。\n\n如果再次發生，可能是防毒軟體刪除了這個檔案。"
 }

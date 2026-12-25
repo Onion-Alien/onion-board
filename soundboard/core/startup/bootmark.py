@@ -50,6 +50,7 @@ _STALL_FRAME_RE = re.compile(r'File "(?:[^"]*[\\/])?(' + _OURS + r')", line (\d+
 _OWN_FILE_RE = re.compile(r"(?:.*/)?(" + _OURS + r")")
 STAGE_PREFIX = "stage-"   # previous_why() for a start that died with no Python error
 LOG_NAME = "onionboard.log"
+FILE_STATES = ("gone", "held", "refused", "there")   # brokenstart.file_state's words
 
 
 def app_dir() -> Path:
@@ -63,13 +64,14 @@ _previous: tuple[str, int] = ("", 0)
 _previous_at = 0.0
 _previous_why = ""
 _previous_stall = ""
+_previous_file = ""
 
 
 def start(version: str, directory: Path | None = None) -> None:
     """Read the last run's breadcrumb, then leave this run's: call once, at the top of
     main.py, for a normal launch (not the one-off helper commands). `previous()` then
     says what the last run left behind, and `previous_at()` when."""
-    global _previous, _previous_at, _previous_why, _previous_stall
+    global _previous, _previous_at, _previous_why, _previous_stall, _previous_file
     # No automatic garbage collection from here on: uigc.UiCollector runs it on the UI
     # thread once the window is up, and until then a collection could run on whichever
     # thread allocated past the threshold (the stall watch below, a loader, the audio)
@@ -87,6 +89,7 @@ def start(version: str, directory: Path | None = None) -> None:
         _previous, _previous_why = ("", 0), ""
     _previous_at = written(path) if _previous[0] else 0.0
     _previous_stall = _read_stall(path) if _previous[0] else ""
+    _previous_file = _file(path) if _previous[0] else ""
     mark(version, path)
 
 
@@ -214,8 +217,11 @@ def update_ready(directory: Path) -> bool:
 
 def _read_stall(directory: Path) -> str:
     """Read any startup-stall.txt left by a previous failed start before watch_stall
-    unlinks it."""
+    unlinks it. Not one older than that start: a slow start that went fine leaves its own
+    behind, and a copy that died before its watch began was said to have stalled there."""
     try:
+        if (directory / STALL_NAME).stat().st_mtime < _began(directory):
+            return ""
         return (directory / STALL_NAME).read_text(encoding="utf-8", errors="replace")[:64_000]
     except OSError:
         return ""
@@ -271,6 +277,12 @@ def previous_why() -> str:
     return _previous_why
 
 
+def previous_file() -> str:
+    """What was up with the file the last start couldn't load (brokenstart.file_state),
+    or ""."""
+    return _previous_file
+
+
 def previous_at() -> float:
     """When the last run left its breadcrumb (time.time() scale), or 0 with none."""
     return _previous_at
@@ -310,7 +322,7 @@ _mine: dict = {}   # this run's breadcrumb as last written (stage() and failed()
 def mark(version: str, directory: Path | None = None) -> Path | None:
     """Leave this run's breadcrumb (best effort: it never stops or slows a start)."""
     _mine.clear()
-    _mine.update(version=version, pid=os.getpid(), stage="boot")
+    _mine.update(version=version, pid=os.getpid(), stage="boot", at=int(time.time()))
     return _write(directory)
 
 
@@ -332,6 +344,11 @@ def _still_mine(directory: Path | None) -> bool:
         return False
     path = Path(directory) if directory is not None else app_dir()
     return read(path)[1] == os.getpid()
+
+
+def starting(directory: Path | None = None) -> bool:
+    """This run is still on its way up: its breadcrumb is there."""
+    return _still_mine(directory)
 
 
 def stage(name: str, directory: Path | None = None) -> None:
@@ -364,6 +381,9 @@ def failed(exc: BaseException, directory: Path | None = None) -> None:
         err = text if _ERROR_RE.fullmatch(text) else (
             name if _ERROR_RE.fullmatch(name) else "Unnamed")
         _mine["error"] = err
+        from soundboard.core.startup import brokenstart
+        if state := brokenstart.file_state(exc):
+            _mine["file"] = state
         _write(directory)
         _log_failure(directory, err)
     except Exception:  # noqa: BLE001 - never hide the error being raised
@@ -396,6 +416,24 @@ def read(directory: Path) -> tuple[str, int]:
         return version, int(data.get("pid") or 0)
     except (OSError, ValueError, AttributeError, TypeError):
         return ("", 0)
+
+
+def _began(directory: Path) -> float:
+    """When the start that left `directory`'s breadcrumb began, or 0 (older versions
+    didn't write it down)."""
+    try:
+        return float(json.loads((Path(directory) / NAME).read_text(encoding="utf-8"))["at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0.0
+
+
+def _file(directory: Path) -> str:
+    """previous_file's word from `directory`'s breadcrumb."""
+    try:
+        said = json.loads((Path(directory) / NAME).read_text(encoding="utf-8")).get("file")
+    except (OSError, ValueError, AttributeError):
+        return ""
+    return said if said in FILE_STATES else ""
 
 
 def why(directory: Path) -> str:

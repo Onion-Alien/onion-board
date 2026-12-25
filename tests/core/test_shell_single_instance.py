@@ -128,6 +128,44 @@ def test_uninstaller_spares_its_own_first_half():
     assert "-notlike ''unins*''" in procs
 
 
+@pytest.mark.windows
+def test_a_copy_the_installer_ends_while_it_loads_leaves_no_failed_start(tmp_path):
+    """The old version opened again while its update got going is ended by the installer:
+    its breadcrumb stayed, and the new version counted a start that had failed. The
+    installer's own script is run here, on a stand-in for the app."""
+    import json
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    iss = (Path(__file__).resolve().parents[2] / "tools" / "packaging" / "installer"
+           / "OnionBoard.iss").read_text("utf-8")
+    body = iss[iss.index("function BoardProcesses(Kill: Boolean): Integer;\nvar"):]
+    body = body[body.index("if Kill then"):body.index("Lines := Lines + 'Set-Content")]
+    script = "".join(m.replace("''", "'") + ("\n" if line.rstrip().rstrip(";").endswith("#10") or
+                                            "#13#10" in line else "")
+                     for line in body.splitlines()
+                     for m in re.findall(r"'((?:[^']|'')*)'", line))
+    (tmp_path / "OnionBoard").mkdir()
+    crumb = tmp_path / "OnionBoard" / "starting.txt"
+    shell = shutil.which("powershell")
+
+    def end(pid_in_note):
+        crumb.write_text(json.dumps({"version": "2.15.1", "pid": pid_in_note(app.pid)}), "utf-8")
+        subprocess.run([shell, "-NoProfile", "-Command",
+                        f"$p = @(Get-Process -Id {app.pid})\n{script}"],
+                       env=dict(os.environ, APPDATA=str(tmp_path)), timeout=60, check=True)
+        assert app.wait(10) is not None
+    app = subprocess.Popen([shutil.which("ping"), "-n", "60", "127.0.0.1"],
+                           stdout=subprocess.DEVNULL)
+    end(lambda pid: pid)
+    assert not crumb.exists()
+    app = subprocess.Popen([shutil.which("ping"), "-n", "60", "127.0.0.1"],
+                           stdout=subprocess.DEVNULL)
+    end(lambda pid: pid + 1)   # another copy's, left before: that one did die
+    assert crumb.exists()
+
+
 def test_behind_a_pinned_window_goes_under_it_not_pinned():
     """Coming up behind an always-on-top window must not pin the board on top too."""
     assert si.behind(1234, pinned=False) == 1234

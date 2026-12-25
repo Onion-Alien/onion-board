@@ -120,11 +120,16 @@ def test_started_while_the_installer_replaces_files_it_quits_quietly(monkeypatch
 
 
 def test_files_replaced_while_it_loads_quit_quietly_too(monkeypatch, tmp_path):
-    """The mark came while the heavy import ran: its error isn't shown either (without
-    the mark, it is: a real broken install must still say so)."""
+    """The mark came while the heavy import ran: nothing is shown either (without the
+    mark, the box says what to do: a real broken install must still say so)."""
     import types
 
     import pytest
+
+    from soundboard.core.startup import brokenstart
+    boxes = []
+    monkeypatch.setattr(brokenstart, "_message_box", lambda text: boxes.append(text) or False)
+    monkeypatch.setattr(brokenstart, "WAIT_S", 0.0)
 
     class Half(types.ModuleType):   # its import fails half-way, like half-copied Qt
         def __getattr__(self, name):
@@ -143,11 +148,12 @@ def test_files_replaced_while_it_loads_quit_quietly_too(monkeypatch, tmp_path):
     main_py = str(Path(__file__).resolve().parent.parent.parent / "main.py")
     with pytest.raises(SystemExit) as out:
         runpy.run_path(main_py, run_name="__main__")
-    assert out.value.code == 0
+    assert out.value.code == 0 and boxes == []
     (tmp_path / bootmark.INSTALLING).unlink()
     monkeypatch.setattr(bootmark, "start", lambda *a, **k: None)
-    with pytest.raises(ImportError):
+    with pytest.raises(SystemExit) as out:
         runpy.run_path(main_py, run_name="__main__")
+    assert out.value.code == 1 and len(boxes) == 1 and "install Onion Board again" in boxes[0]
 
 
 def test_the_installer_marks_the_files_and_clears_it_before_opening_the_app():
@@ -569,6 +575,32 @@ def test_failed_appends_safe_summary_to_local_log(tmp_path):
     expected = "Startup failed (stage=window): RuntimeError@soundboard/ui/window/mainwindow.py:1"
     assert expected in log_text
     assert "secret user path" not in log_text
+
+
+def test_an_older_starts_stall_file_isnt_the_last_ones(tmp_path):
+    """A slow start that went fine leaves startup-stall.txt behind. The next copy, ended
+    before its own watch began, was then counted as stalled where that older one waited."""
+    stall = tmp_path / bootmark.STALL_NAME
+    stall.write_text('Thread 0x1 (MainThread):\n  File "soundboard/ui/window/updatecontrol.py"'
+                     ', line 332, in _wait_for\n', encoding="utf-8")
+    old = stall.stat().st_mtime - 60
+    os.utime(stall, (old, old))
+    bootmark.start("2.14.1", tmp_path)
+    bootmark.stage("window", tmp_path)
+    bootmark.start("2.15.1", tmp_path)
+    assert bootmark.previous()[0] == "2.14.1" and bootmark.previous_stall() == ""
+    bootmark.clear(tmp_path)
+
+
+def test_a_file_that_didnt_load_says_what_was_up_with_it(tmp_path):
+    bootmark.start("2.16.0", tmp_path)
+    bootmark.failed(ModuleNotFoundError("no", name="x", path=str(tmp_path / "x.pyd")), tmp_path)
+    bootmark.start("2.16.0", tmp_path)
+    assert bootmark.previous_file() == "gone"
+    (tmp_path / bootmark.NAME).write_text('{"version": "1.0", "file": "C:/me"}', encoding="utf-8")
+    bootmark.start("2.16.0", tmp_path)
+    assert bootmark.previous_file() == ""   # only its own few words
+    bootmark.clear(tmp_path)
 
 
 def test_start_captures_previous_stall_before_watch_clears_it(tmp_path):

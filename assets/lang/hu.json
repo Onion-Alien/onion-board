@@ -6429,5 +6429,6 @@
   "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "A hangjaid, a mikrofonod és a beszédhangok továbbra is működnek, de nem adhatsz effektet egy hanghoz. Az újratelepítés ezen nem változtat.",
   "Something on your network is blocking the radio, like a web filter, an ad blocker or a VPN. Try another network, or allow it there.": "Valami a hálózatodon blokkolja a rádiót, például egy webszűrő, egy reklámblokkoló vagy egy VPN. Próbálj másik hálózatot, vagy engedélyezd ott.",
   "Another program may be using Onion Board's files. Restart your PC, then press Repair again.": "Lehet, hogy egy másik program használja az Onion Board fájljait. Indítsd újra a gépedet, majd nyomd meg újra a Javítás gombot.",
-  "The repair didn't finish": "A javítás nem fejeződött be"
+  "The repair didn't finish": "A javítás nem fejeződött be",
+  "Onion Board can't open because one of its files is missing or damaged. Press OK to open the download page, then install Onion Board again. Your sounds and settings stay.\n\nIf it happens again, your antivirus may be removing the file.": "Az Onion Board nem tud megnyílni, mert az egyik fájlja hiányzik vagy sérült. Nyomd meg az OK gombot a letöltési oldal megnyitásához, aztán telepítsd újra az Onion Boardot. A hangjaid és beállításaid megmaradnak.\n\nHa újra előfordul, lehet, hogy a vírusirtód távolítja el a fájlt."
 }

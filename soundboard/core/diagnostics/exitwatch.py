@@ -661,6 +661,41 @@ def boot_time() -> float:
         return 0.0
 
 
+def logon_time() -> float:
+    """When this user signed in to Windows (time.time() scale), or 0. Newer than boot_time
+    after a sign-out, and after a normal shutdown with Fast Startup, where Windows' clock
+    goes on as if the PC had never been off."""
+    if sys.platform != "win32":
+        return 0.0
+    from ctypes import wintypes as wt
+
+    class Info(ctypes.Structure):   # WTSINFOW; only the sign-in time is read
+        _fields_ = [("state", ctypes.c_int), ("session", wt.DWORD), ("traffic", wt.DWORD * 6),
+                    ("names", wt.WCHAR * (32 + 17 + 21)), ("connect", ctypes.c_longlong),
+                    ("disconnect", ctypes.c_longlong), ("last_input", ctypes.c_longlong),
+                    ("logon", ctypes.c_longlong), ("now", ctypes.c_longlong)]
+    try:
+        wts = ctypes.WinDLL("wtsapi32")
+        wts.WTSQuerySessionInformationW.argtypes = (
+            wt.HANDLE, wt.DWORD, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p),
+            ctypes.POINTER(wt.DWORD))
+        wts.WTSFreeMemory.argtypes = (ctypes.c_void_p,)
+        buf, size = ctypes.c_void_p(), wt.DWORD()
+        # no server handle: this PC; -1: this session; 24: WTSSessionInfo
+        if not wts.WTSQuerySessionInformationW(None, 0xFFFFFFFF, 24, ctypes.byref(buf),
+                                               ctypes.byref(size)):
+            return 0.0
+        try:
+            if size.value < ctypes.sizeof(Info):
+                return 0.0
+            logon = ctypes.cast(buf, ctypes.POINTER(Info)).contents.logon
+        finally:
+            wts.WTSFreeMemory(buf)
+        return logon / 1e7 - 11644473600 if logon > 0 else 0.0   # (100 ns since 1601)
+    except (AttributeError, OSError):
+        return 0.0
+
+
 _log_read = True   # windows_events got an answer the last time it asked
 
 
