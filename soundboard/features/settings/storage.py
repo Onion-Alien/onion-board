@@ -303,10 +303,10 @@ class StoragePage(Page):
             relocate._norm(paths.SOUNDS_DIR) != relocate._norm(paths.default_sounds_dir()))
 
     def _pick_library(self) -> None:
-        from PySide6.QtWidgets import QFileDialog
         from soundboard.sounds import paths
-        folder = QFileDialog.getExistingDirectory(self.dlg, _("Sounds folder"),
-                                                  str(paths.SOUNDS_DIR))
+        from soundboard.ui.kit.dialogs import filewindow
+        folder = filewindow.pick_folder(self.dlg, _("Sounds folder"),
+                                        str(paths.SOUNDS_DIR))
         if folder:
             self._move_library(folder)
 

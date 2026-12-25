@@ -688,6 +688,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/dialogs/crashdialog.py` | the "Onion Board hit a problem" dialog (when start-up fails, or *See report* in Settings → About): the report, *Copy report*, *Report on GitHub* (copies it, opens a new issue in the browser), *Open folder* |
 | `soundboard/ui/kit/dialogs/failreport.py` | "Didn't work? Send us a report" under a mic failure (the setup guide's mic test, the mic effect's set-up): opens *Report a problem* with the error code |
 | `soundboard/ui/kit/dialogs/feedbackdialog.py` | *Send feedback*: "What would you improve?" picks (also sent with the usage count, `usage.improve`) and a text box |
+| `soundboard/ui/kit/dialogs/filewindow.py` | every open, save and folder window (`open_file`, `open_files`, `save_file`, `pick_folder`; never `QFileDialog` directly): Windows' own on a thread of its own, and Qt's when that one is stuck, so the app never hangs with it |
 | `soundboard/ui/kit/dialogs/messagedialog.py` | what *Send feedback* and *Report a problem* share: the text box, the reply line, sending, the thank you with the Discord |
 | `soundboard/ui/kit/dialogs/reportdialog.py` | *Report a problem*: with the app's log or without it (*See what's in it* shows it), then the report's number and an optional GitHub issue |
 | `soundboard/ui/kit/dialogs/modalframe.py` | the one look of pop-up cards and small modals: `ModalFrame` (rounded raised panel: mascot, title, subtitle and ✕ in the header, points with an icon, one main button), `InfoCard`, the ready-made pop-up around it, and the small modals in place of message boxes: `confirm`, `ask_text`, `ask_choice`, `notice` |
@@ -1053,6 +1054,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 
 | file | what it does |
 |---|---|
+| `soundboard/win/filedialog.py` | Windows' open, save and folder window (`IFileDialog`) on the thread that asks; used only by `ui/kit/dialogs/filewindow.py` |
 | `soundboard/win/filelock.py` | which programs have a file open (Windows' Restart Manager), for the log when `config.json` can't be replaced |
 | `soundboard/win/shellicon.py` | the app icon in the theme's colours outside its windows: writes `%APPDATA%\OnionBoard\icons\onionboard-<hash>.ico`, puts it on the main window's relaunch properties (taskbar right-click menu, a pin) and on this copy's own *Onion Board* Desktop / Start menu / taskbar-pin shortcuts |
 | `soundboard/win/thumbbar.py` | the buttons in the taskbar's hover preview of the main window (play last, pause, stop all, random, Live / Muted), through `ITaskbarList3`; the window's `nativeEvent` hands it the clicks |

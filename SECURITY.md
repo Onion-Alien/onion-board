@@ -678,8 +678,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   status or one word for why (`no-answer`, `stopped`, `tls`, `dns`), what the station's
   server answered when asked once more (`server` with `http-404`…), or that the station's
   name led to this PC or the home network and to what sort of address (`name` with
-  `offline`, `nowhere`, `this-pc`, `lan`, `shared`…). Never which station or address, and
-  never the message, a link, a path or a title.
+  `offline`, `nowhere`, `this-pc`, `lan`, `shared`…), never which station or address. For
+  Windows' own open, save or folder window that got stuck (`file-window`), how
+  (`not-shown`, `silent`, `closing`, with `-back` when it answered again), and the Windows
+  function and the program file it was stuck in (`NtWaitForSingleObject`, `shell32.dll`),
+  never the folder or the files in it. Never the message, a link, a path or a title.
 - `unclean-exit/<version>/<why>` when the last run ended without the app closing
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as

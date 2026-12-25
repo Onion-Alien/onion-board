@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import (QFileInfo, QFileSystemWatcher, Qt, QTimer, QUrl, QVariantAnimation,
                             Signal)
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide6.QtWidgets import QApplication
 
 from soundboard.core.diagnostics import errors
 from soundboard.core.userdata import trash
@@ -43,6 +43,7 @@ from soundboard.sounds.library import (
 from soundboard.ui.kit import busy, worker
 from soundboard.features.sounds.imports import importreport
 from soundboard.ui.kit import toast as toastmod
+from soundboard.ui.kit.dialogs import filewindow
 from soundboard.ui.window.controller import Controller
 from soundboard.features.sounds.imports.importbackup import BackupImport
 from soundboard.features.sounds.imports.importpacks import (
@@ -237,7 +238,7 @@ class ImportControl(BackupImport, PackImport, Controller):
     def add_dialog(self):
         mw = self.mw
         exts = " ".join(f"*{e}" for e in sorted(IMPORT_EXTS))
-        files, __ = QFileDialog.getOpenFileNames(
+        files = filewindow.open_files(
             mw, _("Add sounds"), str(Path.home()),
             _("Sounds and zips ({exts} *.zip);;Audio ({exts});;Zip of sounds, backup or "
               "sound pack (*.zip);;All files (*)", exts=exts))
@@ -247,7 +248,7 @@ class ImportControl(BackupImport, PackImport, Controller):
     def add_folder_dialog(self):
         """Add every sound in a folder (and its subfolders), as a drop of it would."""
         mw = self.mw
-        folder = QFileDialog.getExistingDirectory(mw, _("Add sounds"), str(Path.home()))
+        folder = filewindow.pick_folder(mw, _("Add sounds"), str(Path.home()))
         if folder:
             self.import_files([folder])   # opened up on the worker
 
@@ -721,7 +722,7 @@ class ImportControl(BackupImport, PackImport, Controller):
             self._queued_done(src.key)
             return   # its board went away since the install
         if not path:
-            path, __ = QFileDialog.getOpenFileName(
+            path = filewindow.open_file(
                 mw, _("{title}: pick a saved board", title=title), str(Path.home()),
                 _("{name} board ({patterns})", name=src.name,
                   patterns=" ".join("*" + x for x in src.suffixes)))

@@ -21,7 +21,7 @@ import threading
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, QSize, Qt, Signal
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
@@ -33,6 +33,7 @@ from soundboard.speech.ai import rvcvoices
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.dialogs import filewindow
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
 from soundboard.ui.kit.dialogs.modals import keep_open
 from soundboard.ui.kit.visuals.meters import LoadingBar
@@ -406,7 +407,7 @@ class ImportSection(SourceSection):
             self.start(Path(urls[0].toLocalFile()))
 
     def choose(self):
-        f, __ = QFileDialog.getOpenFileName(
+        f = filewindow.open_file(
             self.window(), _("Import a voice model"), "",
             _("Voice models ({patterns})", patterns=FILE_TYPES))
         if f:

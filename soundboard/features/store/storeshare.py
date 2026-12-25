@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QGridLayout,
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
@@ -17,6 +17,7 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.online.services import store
 from soundboard.i18n import _
+from soundboard.ui.kit.dialogs import filewindow
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit import busy, wheelguard
 from soundboard.ui.kit.layout import fit
@@ -202,7 +203,7 @@ class ShareDialog(QDialog):
         return QSize(564, super().sizeHint().height())
 
     def choose(self):
-        path, _f = QFileDialog.getOpenFileName(
+        path = filewindow.open_file(
             self, _("Choose a sound to share"), str(Path.home()),
             _("Sounds") + " (*.mp3 *.ogg *.wav *.flac)")
         if path:

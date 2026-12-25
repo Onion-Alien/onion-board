@@ -11,7 +11,6 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtWidgets import QFileDialog
 
 from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
@@ -26,7 +25,7 @@ from soundboard.sounds.library import (
     clean_tags,
 )
 from soundboard.ui.kit.controls.hotkeypick import HOTKEY_ACTIONS, pretty_key
-from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.dialogs import filewindow, modalframe
 from soundboard.ui.kit import worker
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.features.sounds.imports import importreport
@@ -88,7 +87,7 @@ class BackupImport(_Ctl):
         mw = self.mw
         docs = Path.home() / "Documents"
         start = (docs if docs.is_dir() else Path.home()) / name
-        f, __ = QFileDialog.getSaveFileName(mw, title, str(start), _("Zip file (*.zip)"))
+        f = filewindow.save_file(mw, title, str(start), _("Zip file (*.zip)"))
         if f and not f.lower().endswith(".zip"):
             f += ".zip"
         return f
@@ -164,7 +163,7 @@ class BackupImport(_Ctl):
 
     def import_dialog(self):
         mw = self.mw
-        files, __ = QFileDialog.getOpenFileNames(
+        files = filewindow.open_files(
             mw, _("Import a backup, sound pack or zip of sounds"), str(Path.home()),
             _("Zip file (*.zip)"))
         if files:
