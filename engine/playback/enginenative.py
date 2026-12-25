@@ -30,11 +30,12 @@ from __future__ import annotations
 import logging
 import threading
 import time
+import weakref
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from engine.playback import nativeengine
+from engine.playback import nativeengine, openwhy
 from engine.dsp.dsp import butter
 from engine.dsp import liveknobs, volumeline
 from engine.playback.engineparts import _aa_taps
@@ -163,6 +164,8 @@ class EngineNative:
         _last_cb: dict[str, float]
         obs_stream: Any
 
+        def _fault_level(self) -> int: ...
+
         copies: tuple
         main_tap: Any
         _rec_buf: Any
@@ -196,6 +199,9 @@ class EngineNative:
         # the native playback engine (nativeengine: None when its DLL didn't load, and
         # then nothing plays)
         self.native = nativeengine.get()
+        if self.native is not None:   # (weakly: the native engine outlives this one in tests)
+            level = weakref.WeakMethod(self._fault_level)
+            self.native.fault_level = lambda: f() if (f := level()) else logging.WARNING
         self._nat_sig: dict[str, tuple] = {}     # what each lane's Params were made from
         self._nat_lowcut = 0                     # the low cut the send lane's sounds have
         # (voice, out) -> the lane's mixing count when a seek was sent: its place is the
@@ -1414,7 +1420,8 @@ class NativeCopy:
         self._rs: StreamResampler | None = None
         self._down_since: float | None = None
         if not nat.open(self.lane, name, null=null):
-            raise RuntimeError(f"the native engine can't open {name!r}")
+            raise openwhy.WontOpen(f"the native engine can't open {name!r}",
+                                   *nat.open_why[self.lane])
         try:
             nat.params(self.lane, nativeengine.Params(sent=1.0, send=1.0, out=1.0))
             nat.active(self.lane, True)

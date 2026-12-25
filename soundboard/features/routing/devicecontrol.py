@@ -18,6 +18,7 @@ from engine.capture import appaudio
 from soundboard.ui.kit.appearance import theme
 from engine.mic import cableformat, directmic
 from engine.playback import engine as eng
+from engine.playback import openwhy
 from engine.playback.engine import is_virtual as is_virtual_cable
 from engine.playback.engineparts import LITE_BLOCK_S
 from soundboard.i18n import _, ngettext
@@ -436,7 +437,10 @@ class DeviceControl(Controller):
         failing: list[tuple[str, str]] = [
             (k, name) for k in ("main", "mon", "mic", "obs")
             if (name := e.names.get(k)) and getattr(e, f"{k}_stream") is None
-            and k in e.errors_snapshot()]
+            and k in e.errors_snapshot()
+            # (another app has it to itself: a re-scan can't help, and it cuts every
+            # other device's sound. The engine's own retries get it once it's free)
+            and e.whys.get(k) != openwhy.IN_USE]
         if not failing:
             self._recover_n = self._gone_n = 0
             return
@@ -489,8 +493,11 @@ class DeviceControl(Controller):
             log.info("%s device %r is gone, the same cable's %r is there: re-scanning",
                      key, name, twin)
         else:
-            log.info("%s device %r is listed by Windows but won't open: re-scanning",
-                     key, name)
+            # (the first re-scan is the cure; needed again, something is wrong with it)
+            again = self._recover_n == 2 and mw.engine._fault_level() >= logging.WARNING
+            log.log(logging.WARNING if again else logging.INFO,
+                    "%s device %r is listed by Windows but won't open: re-scanning",
+                    key, name, extra=openwhy.extra(key, openwhy.LISTED))
         self._refresh_off_ui()
 
     def _inputs_tick(self):
