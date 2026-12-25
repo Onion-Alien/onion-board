@@ -35,7 +35,7 @@ from soundboard.online.network import net, netlog
 from engine.mic import profiles
 from soundboard.online.network import quality
 from soundboard.core.reports import usage
-from soundboard.win import shellicon, thumbbar
+from soundboard.win import shellicon, thumbbar, traycalls
 from soundboard.addons import watchaddon
 from soundboard.features.apps.replay import InstantReplay
 from soundboard.sounds.library import Config, SoundMeta
@@ -1095,10 +1095,10 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                     tray = self.tray
                     if (tray is not None and qt_valid(tray) and tray.isVisible()
                             and not self._shut_down):
-                        tray.showMessage(
-                            _("Onion Board is still running"),
+                        traycalls.say(
+                            tray, _("Onion Board is still running"),
                             _("Your hotkeys keep working. Right-click this icon to quit."),
-                            QSystemTrayIcon.MessageIcon.Information, 5000)
+                            ms=5000)
                 QTimer.singleShot(0, self, _tell_tray)
             return
         if self.tray is not None:

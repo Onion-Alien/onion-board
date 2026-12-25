@@ -525,7 +525,7 @@ def test_a_refresh_twitch_refuses_mid_stream_says_signed_out(qapp, window, monke
     monkeypatch.setattr(twitchlink.busy, "toast", lambda mw, text, kind: told.append(text))
     with monkeypatch.context() as m:   # (closing the window needs the real one back)
         m.setattr(w, "tray", types.SimpleNamespace(
-            showMessage=lambda title, text: told.append(text)))
+            showMessage=lambda title, text, *a: told.append(text)))
         t.link.handle(chat_line("!sounds", badges=("moderator",)))
         assert process_events(qapp, lambda: t.link.state == twitchlink.PROBLEM)
     assert told == [t.link.message]

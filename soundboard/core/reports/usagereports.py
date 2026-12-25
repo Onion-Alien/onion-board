@@ -98,6 +98,18 @@ GC_SWEEP_MARK = "a full garbage sweep over the whole app"   # hangwatch.GC_SWEEP
 NO_CPU_MARK = "the app used no CPU meanwhile"   # hangwatch.NO_CPU_NOTE
 
 
+PAUSED_MARK = "nothing in the app could run meanwhile"   # hangwatch.PAUSED_NOTE
+STANDBY_MARK = "this PC sleeps in Modern Standby"   # hangwatch.STANDBY_NOTE
+AWOKE_MARK = "the PC had just woken from sleep"   # hangwatch.AWOKE_NOTE
+# hangwatch.NATIVE_NOTE: names nativewhere.said_name let through, and nothing else
+_NATIVE = re.compile(r"^Window is in: ([a-z0-9_.\-]{1,45}(?:, [a-z0-9_.\-]{1,45}){0,5})$", re.M)
+
+
+def _native(window: str) -> list[str] | None:
+    m = _NATIVE.search(window)
+    return m.group(1).split(", ") if m else None
+
+
 def _blocked_in(stack: str) -> str:
     frames = [ln for ln in stack.splitlines() if _ANY_FRAME.match(ln)]
     if not frames or _OUR_FRAME.match(frames[-1]):
@@ -196,6 +208,10 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
             "all_held": ALL_HELD_MARK in window,   # the whole app, not the window alone
             "gc_sweep": GC_SWEEP_MARK in window,   # uigc's deep sweep held it
             "no_cpu": NO_CPU_MARK in window,       # nobody was busy: Windows wasn't running it
+            "paused": PAUSED_MARK in window,       # nothing of the app ran, Python or not
+            "modern_standby": STANDBY_MARK in window,
+            "just_woke": AWOKE_MARK in window,
+            "native": _native(window),             # the files the window was in
             "lasted": _lasted(head).removeprefix("lasted-"), "lasted_s": _lasted_s(head),
             "busy": who, "busy_at": at, "trace": text_trace(window), "thread": "MainThread",
             "memory": next((int(m[4:]) for m in mem if m.startswith("mem-")), None),

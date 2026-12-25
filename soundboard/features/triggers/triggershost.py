@@ -227,5 +227,5 @@ class BoardHost:
         tray = getattr(self.win, "tray", None)
         if tray is None or not tray.isVisible() or self.win.isActiveWindow():
             return
-        from PySide6.QtWidgets import QSystemTrayIcon
-        tray.showMessage(title, body, QSystemTrayIcon.MessageIcon.Information, 8000)
+        from soundboard.win import traycalls
+        traycalls.say(tray, title, body, ms=8000)

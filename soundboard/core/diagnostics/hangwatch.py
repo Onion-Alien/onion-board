@@ -10,7 +10,8 @@ shown or sent (usage.py counts it, with only where in our code it was).
 Time is counted only while the PC is awake (awake_clock): with the app open over a
 sleep, every thread stops, and on waking it looked like the window had frozen for the
 whole sleep, stuck wherever it happened to be (2.0.4's "freezes" in the event loop, idle,
-lasting minutes)."""
+lasting minutes). In Modern Standby the PC counts as awake but Windows stops the app all
+the same: it says so (pcsleep.py), and that's no freeze either."""
 from __future__ import annotations
 
 import dis
@@ -26,6 +27,7 @@ from typing import NamedTuple
 from PySide6.QtCore import QCoreApplication, QObject, QTimer
 
 from engine.clock import awake_clock
+from soundboard.core.diagnostics import nativewhere, pcsleep
 
 log = logging.getLogger(__name__)
 
@@ -55,6 +57,13 @@ GC_SWEEP_NOTE = "(a full garbage sweep over the whole app ran meanwhile: {took:.
 # All held up and no thread used the CPU in that time either: no Python thread was busy
 # holding the rest up. Windows wasn't running the app, or was reading it back from disk.
 NO_CPU_NOTE = "(the app used no CPU meanwhile)"
+# ...and it wasn't Python's lock: not even Windows' own timer ran in the app (pcsleep.
+# RunCheck). Another program stopped it, or its memory was being read back from disk.
+PAUSED_NOTE = "(nothing in the app could run meanwhile, not only Python)"
+STANDBY_NOTE = "(this PC sleeps in Modern Standby)"
+AWOKE_NOTE = "(the PC had just woken from sleep, {ago:.0f} s before)"
+AWOKE_S = 60.0        # this long after waking counts as "just"
+NATIVE_NOTE = "Window is in: {files}\n"   # nativewhere.modules_of, the innermost first
 NO_CPU_SHARE = 0.02   # of one core, over the time it was held up
 # A thread waiting for Python's lock (the GIL) can look busy while the thread holding it
 # (often the window itself, in native code) is the stuck one: it spins a full core with a
@@ -88,6 +97,8 @@ class HangWatch(QObject):
         self._dragging = False          # in QDrag.exec, the mouse button not let go yet
         self.waiting: set[int] = set()  # threads likely waiting for the GIL (_cpu_use)
         self.late = 0.0                 # the watch's typical wait for the GIL (_cpu_use)
+        self._told = pcsleep.notices    # Windows' sleep notices seen so far (_slept)
+        self._awoke: float | None = None   # when the PC last woke
         self._start_memory: OwnMemory | None = None   # once SETTLED_S have gone by
         self._stop = threading.Event()
         self._timer = QTimer(self)
@@ -135,16 +146,45 @@ class HangWatch(QObject):
         self._stop.set()
         self._timer.stop()
 
+    def _slept(self, gap: float, ran: bool | None = None) -> bool:
+        """Since the watch's last look, `gap` seconds ago, the PC went to sleep or woke:
+        that time is no freeze. (Told that it goes to sleep, the app still runs for
+        seconds; and on waking the watch can be ahead of the notice.) `ran`: the app did
+        run in the gap (RunCheck), so only its Python was held up: no sleep."""
+        told, before = pcsleep.notices, self._told
+        self._told = told
+        if told == before and not (pcsleep.asleep and gap >= self.hang_s
+                                      and ran is not True):
+            return False
+        if gap >= self.hang_s or not pcsleep.asleep:
+            self._awoke = self._clock()
+        return True
+
     def _watch(self):
+        woke, used = self._clock(), time.process_time()   # (first: a hold right away counts)
+        pcsleep.listen()
+        runs = pcsleep.RunCheck(2 * min(1.0, self.hang_s / 4))
+        try:
+            self._look(runs, woke, used)
+        finally:
+            runs.close()
+
+    def _look(self, runs: pcsleep.RunCheck, woke: float, cpu_was: float):
         reported = False
-        woke = began = self._clock()
-        cpu = time.process_time()
+        runs.arm()
+        began = woke
         while not self._stop.wait(min(1.0, self.hang_s / 4)):
             now = self._clock()
             cpu_now = time.process_time()
-            gap, used = now - woke, cpu_now - cpu
-            woke, cpu = now, cpu_now
+            gap, used = now - woke, cpu_now - cpu_was
+            woke, cpu_was = now, cpu_now
             held = gap >= self.hang_s   # this thread was stuck as long
+            ran = runs.ran() if held else None
+            runs.arm()
+            if self._slept(gap, ran):
+                self.beat = now   # (stuck from here on still counts)
+                if held:
+                    log.info("the PC slept: the app stood still for %.0f s", gap)
             stuck = 0.0 if self._held_in_drag() else now - self.beat
             if stuck < self.hang_s:
                 reported = False
@@ -166,7 +206,7 @@ class HangWatch(QObject):
             if calling in FILE_DIALOGS:
                 log.info("the window waited %.0f s on Windows' file window", stuck)
                 self._wait_end(since, None)
-                woke, cpu = self._clock(), time.process_time()
+                woke, cpu_was = self._clock(), time.process_time()
                 continue
             if ui and calling in EXECS and not in_main:   # (not app.exec)
                 stack += f"\n{IN_DIALOG_NOTE}\n"
@@ -174,6 +214,12 @@ class HangWatch(QObject):
                 stack += f"\n{ALL_HELD_NOTE}\n"
                 if used < NO_CPU_SHARE * gap:
                     stack += f"\n{NO_CPU_NOTE}\n"
+                if ran is False:
+                    stack += f"\n{PAUSED_NOTE}\n"
+                    if pcsleep.modern_standby():
+                        stack += f"\n{STANDBY_NOTE}\n"
+            if self._awoke is not None and since - self._awoke < AWOKE_S:
+                stack += "\n" + AWOKE_NOTE.format(ago=max(0.0, since - self._awoke)) + "\n"
             took = deep_sweep_within(stuck)
             if took is not None:
                 stack += "\n" + GC_SWEEP_NOTE.format(took=took) + "\n"
@@ -189,12 +235,12 @@ class HangWatch(QObject):
                 stack += f"\nWindow CPU: {cpu[self._ui]:.0%}\n"
             if self.late >= LATE_S:
                 stack += LATE_NOTE.format(ms=self.late * 1000)
-            stack += self._pc_memory(faults) + self._app_memory()
+            stack += self._pc_memory(faults) + self._app_memory() + self._native()
             self.saved = applog.save_freeze(stuck, stack + self._others(others, cpu,
                                                                         self.waiting))
             self.reports += 1           # last: a report counts once it's logged and saved
             self._wait_end(since, self.saved)
-            woke, cpu = self._clock(), time.process_time()
+            woke, cpu_was = self._clock(), time.process_time()
 
     def _read_stacks(self) -> tuple[traceback.StackSummary | None, str, bool, dict[int, str]]:
         """Where every thread is now: the window's stack, what it's calling, whether that
@@ -220,11 +266,16 @@ class HangWatch(QObject):
 
     def _wait_end(self, since: float, saved):
         """Once the window beats again, note in the report (`saved`, if this freeze has
-        one) how long it was stuck."""
+        one) how long it was stuck, without the time the PC slept meanwhile."""
+        woke, slept = self._clock(), 0.0
         while not self._stop.wait(min(1.0, self.hang_s / 4)):
+            now = self._clock()
+            if self._slept(now - woke):
+                slept += now - woke
+            woke = now
             if self.beat != since:
                 from soundboard.core.diagnostics import applog, exitwatch
-                applog.note_freeze_end(saved, self.beat - since)
+                applog.note_freeze_end(saved, max(0.0, self.beat - since - slept))
                 try:
                     exitwatch.note_unstuck()
                 except Exception:  # noqa: BLE001 - extra detail for exitwatch only
@@ -279,6 +330,12 @@ class HangWatch(QObject):
         if faults_before is not None and after is not None:
             out += f"Page faults: {round(max(0, after - faults_before) / CPU_SAMPLE_S)}/s\n"
         return out
+
+    def _native(self) -> str:
+        """The Windows or Qt files the window is in right now; "" when unknown."""
+        tid = next((t.native_id for t in threading.enumerate() if t.ident == self._ui), None)
+        files = nativewhere.modules_of(tid) if tid else []
+        return NATIVE_NOTE.format(files=", ".join(files)) if files else ""
 
     def _app_memory(self) -> str:
         """How much memory the app itself was using, how much of that was in RAM (the
