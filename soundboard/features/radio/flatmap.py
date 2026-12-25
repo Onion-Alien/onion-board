@@ -47,6 +47,7 @@ from soundboard.features.radio.mapparts import (LAT_BOTTOM, LAT_TOP, SPREAD_S, _
                                           _Loading, _mix, plan_points)
 from soundboard.features.radio.maptiles import SLICE_GAP_MS, MapTiles
 from soundboard.features.radio.maplabels import MapLabels
+from soundboard.features.radio.radiostation import directory_blocked
 # (callers import these from here too)
 from soundboard.features.radio.mapparts import (FILL_PX, HOT_MIN, HOT_R, HOT_SHARE,  # noqa: F401
                                           LOADING_TEXT, QUIET_R)
@@ -294,11 +295,13 @@ class FlatMap(MapTiles, MapLabels, QWidget):
 
     def show_message(self, text: str):
         """Why there are no stations (the list can't be fetched): the red card with sad
-        Bun says it, with Try again (`retry`); "" takes it away."""
+        Bun says it, with Try again (`retry`); "" takes it away. Something on the network
+        in the way isn't fixed by closing the app or reporting it: no advice to."""
         self._msg = text
         if text:
             self.oops.show_problem(_("The radio couldn't connect"),
-                                   html.escape(text, quote=False), self.retry.emit)
+                                   html.escape(text, quote=False), self.retry.emit,
+                                   fixable=text not in map(directory_blocked, ("tls", "home")))
             self._loading.hide()
         self.oops.setVisible(bool(text))
         self._place_loading()

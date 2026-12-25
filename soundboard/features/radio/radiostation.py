@@ -3,11 +3,15 @@ station (`Station`) and what may be played from it, searching text, reading the
 directory's answers gently, and what to say when it can't be reached."""
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import json
+import logging
 import re
 import socket
+import time
 import unicodedata
+import urllib.request
 from dataclasses import asdict, dataclass, field
 from functools import cached_property
 
@@ -18,6 +22,7 @@ from soundboard.sounds import library
 from soundboard.online.network import net, netlog
 from soundboard.i18n import _
 
+log = logging.getLogger("soundboard.features.radio.radio")
 
 # Radio Browser's servers. `all.` is whichever they point it at; then its two servers by
 # name (/json/servers lists them). de2 is de1 under another name, so with `all.` there too
@@ -36,6 +41,7 @@ USER_AGENT = "OnionBoard"   # Radio Browser asks apps to name themselves; no ver
 FEATURE = "radio"  # its switch in Settings > Privacy & security (soundboard.online.network.net)
 RETRIES = 3                # a dropped stream is reopened this many times in a row
 CONNECT_S = 20.0           # a station that sends no audio this long after opening is dead
+PLAYLIST_S, PLAYLIST_BYTES = 8.0, 8 * 1024   # reading a playlist file (_first_listed)
 STALL_S = 8.0              # ...and one that goes quiet this long while playing is reopened
 # A reopen only counts as having worked once the station plays this long without
 # dropping: one that sends a few seconds and dies each time is given up on, not
@@ -164,6 +170,57 @@ def _name_trouble(host: str) -> str:
         except OSError:
             return OFFLINE
     return ""
+
+
+def is_playlist(url: str) -> bool:
+    """A short text file that lists the stream, which FFmpeg can't open. (The directory
+    follows these itself, but some servers sent it the file again.)"""
+    return QUrl(url).path().lower().endswith((".m3u", ".pls"))
+
+
+def _looked_up_here(url: str) -> bool:
+    """Is `url`'s name looked up on this PC before it plays? Not an address (already
+    checked: _http), nor through a proxy or Tor: this PC's DNS server would hear which
+    station it is, the proxy finds the name, and the relay refuses local addresses."""
+    if net.active():
+        return False
+    try:
+        ipaddress.ip_address(QUrl(url).host())
+    except ValueError:
+        return True
+    return False
+
+
+def _look_up(url: str) -> tuple[str, str]:
+    """(_name_trouble's word or "", the address to play): `url` itself, or the first one a
+    playlist lists, checked the same way. Blocks: never on the UI thread."""
+    trouble = _name_trouble(QUrl(url).host()) if _looked_up_here(url) else ""
+    if trouble or not is_playlist(url):
+        return trouble, url
+    listed = _first_listed(url)
+    if not listed:
+        return "", url   # as before: it fails to play, and says so
+    return (_name_trouble(QUrl(listed).host()) if _looked_up_here(listed) else ""), listed
+
+
+def _first_listed(url: str) -> str:
+    """The first web address in a playlist file, or "" (none, no answer, or it leads home)."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        until, got = time.monotonic() + PLAYLIST_S, b""
+        with net.urlopen(req, timeout=PLAYLIST_S, feature=FEATURE) as r:
+            # (a stream under a playlist's name never ends)
+            while len(got) < PLAYLIST_BYTES and time.monotonic() < until and (
+                    more := r.read1(4096)):
+                got += more
+        text = got.decode("utf-8", "replace")
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        log.info("radio: couldn't read the playlist %s: %s", url, e)
+        return ""
+    if "#EXT-X-" in text:   # HLS under the wrong name: FFmpeg reads that itself
+        return ""
+    found = re.search(r"^\s*(?:file\d+\s*=\s*)?(https?://\S+)", text, re.I | re.M)
+    return _http(found.group(1)) if found else ""
 
 
 def _num(v, lo: float, hi: float) -> float | None:

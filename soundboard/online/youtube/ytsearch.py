@@ -16,7 +16,8 @@ from soundboard.i18n import _
 from soundboard.online.youtube.ytsites import (BROWSER_HEADERS, FEATURE, FetchError, MYINSTANTS,
                                                PLAYLIST, Result, RETRY_PAUSE_S, SOURCES,
                                                SwitchedOff, TIKTOK_SUFFIX, _gate, _over_tor)
-from soundboard.online.youtube.ytfetch import _extract, _opts, _worth_another_try
+from soundboard.online.youtube.ytfetch import (_extract, _led_home, _opts, _worth_another_try,
+                                                blocked_on_the_way)
 
 log = logging.getLogger(__name__)
 
@@ -84,6 +85,8 @@ def _myinstants(query: str, count: int, direct: bool = False) -> list[Result]:
 
 
 def _no_answer(e: Exception) -> FetchError:
+    if _led_home(e):
+        return blocked_on_the_way(e)
     out = FetchError(_("Myinstants didn't answer ({error})", error=errors.plain(e)))
     out.raw = str(e)   # errors.download_reason: the words above are translated
     return out

@@ -103,8 +103,11 @@ class RadioInfo(_Base):
 
     def _no_stations_text(self) -> str:
         if self._globe_error:   # said once: by sad Bun on the map when it's showing
-            return "" if self._map_says_it() else (self._globe_error + " "
-                                                   + _("Press ↻ to try again."))
+            if self._map_says_it():
+                return ""
+            # (a narrow window has no ↻: the line under the list has Try again)
+            return self._globe_error + ("" if self.btn_refresh.isHidden() else
+                                        " " + _("Press ↻ to try again."))
         return _("Finding stations…") if self._started else ""
 
     def _map_says_it(self) -> bool:
@@ -135,9 +138,12 @@ class RadioInfo(_Base):
                     else self._no_stations_text())
             if not n and self._globe_error:
                 red = theme.status("error")
-                text = (f"<span style='color:{red}'>" + html.escape(
-                    _("Press ↻ to try again.") if self._map_says_it()
-                    else self._no_stations_text()) + "</span>")
+                said = self._map_says_it() or self._globe_error in self.list.empty_text()
+                text = "" if said else html.escape(self._globe_error) + " "
+                text += (f"<a href='again' style='color:{red}'>{html.escape(_('Try again'))}</a>"
+                         if self.btn_refresh.isHidden() else
+                         html.escape(_("Press ↻ to try again.")))
+                text = f"<span style='color:{red}'>{text}</span>"
         else:
             name = html.escape(st.name)
             where = html.escape(st.country) if st.country else ""
@@ -239,7 +245,17 @@ class RadioInfo(_Base):
         def no_map(compact):
             hide_map(compact)
             self._search_hint()    # the hints stop pointing at a map that isn't there
+            if self._globe_error:
+                self.listctl._show_list()   # says why there's no list, when the map can't
             self._refresh_info()
+
+        hide_more = r.hide(*self._clip_group, self.btn_fav, self.btn_refresh)
+
+        def fewer_buttons(compact):
+            hide_more(compact)
+            if self._globe_error:   # no ↻ to point at
+                self.listctl._show_list()
+                self._refresh_info()
 
         def squeeze_info(compact):
             self._info_squeezed = compact
@@ -260,7 +276,7 @@ class RadioInfo(_Base):
                 (40, "w", r.hide(*self._vol_group)),
                 (45, "w", r.hide(self.fx_btn)),
                 (46, "w", no_map),                      # narrow: just the list
-                (50, "w", r.hide(*self._clip_group, self.btn_fav, self.btn_refresh)),
+                (50, "w", fewer_buttons),
                 (54, "w", r.hide(self.now)),
                 (20, "h", squeeze_info)]
 

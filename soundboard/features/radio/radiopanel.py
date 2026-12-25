@@ -293,7 +293,8 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self.info.setTextFormat(Qt.TextFormat.RichText)
         self.info.setObjectName("muted")
         self.info.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
-        self.info.linkActivated.connect(lambda _link: self._on_live(True))   # Send to others
+        self.info.linkActivated.connect(   # Try again, or Send to others
+            lambda link: self._reload() if link == "again" else self._on_live(True))
         v.addWidget(self.info)
 
         # Who hears the radio: asked once, on the first station, then remembered

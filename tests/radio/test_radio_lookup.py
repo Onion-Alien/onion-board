@@ -9,7 +9,7 @@ from soundboard.core.reports import usage
 from soundboard.features.radio import radio, radiostation
 from soundboard.features.radio.radio import RadioDirectory, RadioPlayer, Station
 from soundboard.online.network import net, netconnect
-from test_radio import dead_base, server  # noqa: F401
+from test_radio import dead_base, server, tab  # noqa: F401
 
 SITE = "93.184.216.34"        # an ordinary address on the internet
 FAKE = "198.18.0.5"           # a VPN app's stand-in ("fake IP" mode)
@@ -34,6 +34,22 @@ def answers(monkeypatch, *ips, only=None):
         return [(socket.AF_INET6 if ":" in ip else socket.AF_INET, socket.SOCK_STREAM, 6, "",
                  (ip, port or 0)) for ip in ips]
     monkeypatch.setattr(socket, "getaddrinfo", look)
+
+
+def on_the_internet(monkeypatch, ip=SITE):
+    """station.example answers `ip`, and a connection to that reaches the test's server.
+    The addresses connected to."""
+    answers(monkeypatch, ip, only="station.example")
+    real, dialled = socket.create_connection, []
+
+    def dial(at, *a, **k):
+        if at[0] == ip:
+            dialled.append(at[0])
+            at = ("127.0.0.1", at[1])
+        return real(at, *a, **k)
+    monkeypatch.setattr(socket, "create_connection", dial)
+    net.configure(net.DIRECT)
+    return dialled
 
 
 @pytest.fixture
@@ -85,16 +101,7 @@ def test_beside_a_vpns_stand_in_only_that_one_is_connected_to(monkeypatch):
 def test_a_station_plays_through_a_vpns_or_ipv6_only_answer(qapp, server, monkeypatch, ip):  # noqa: F811
     """The whole way: the look-up, FFmpeg, the relay and its own look-up, then sound. The
     connection to `ip` goes to the test's server, as the VPN app carries it to the site."""
-    answers(monkeypatch, ip, only="station.example")
-    real, dialled = socket.create_connection, []
-
-    def dial(at, *a, **k):
-        if at[0] == ip:
-            dialled.append(at[0])
-            at = ("127.0.0.1", at[1])
-        return real(at, *a, **k)
-    monkeypatch.setattr(socket, "create_connection", dial)
-    net.configure(net.DIRECT)
+    dialled = on_the_internet(monkeypatch, ip)
     p, sound, errors = RadioPlayer(), [], []
     p.audio.connect(sound.append)
     p.error.connect(errors.append)
@@ -201,3 +208,119 @@ def test_a_list_blocked_on_the_network_isnt_blamed_on_the_internet(qapp, tmp_pat
                                        ("http-503", False)])
 def test_only_a_block_is_called_one(why, said):
     assert bool(radio.directory_blocked(why)) is said
+
+
+# --------------------------------------------------------------------------- playlists
+
+@pytest.fixture
+def lists(server):  # noqa: F811
+    """The test's server, answering `/x.m3u`-like paths with what's put in the dict."""
+    files, handler = {}, server.httpd.RequestHandlerClass
+    get = handler.do_GET
+
+    def do_GET(self):
+        text = files.get(self.path)
+        if text is None:
+            return get(self)
+        server.hits.append(self.path)
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(text)))
+        self.end_headers()
+        self.wfile.write(text.encode())
+    handler.do_GET = do_GET
+    return files
+
+
+def played(qapp, url):
+    """(sound came, what was said) for a station at `url`."""
+    p, sound, errors = RadioPlayer(), [], []
+    p.audio.connect(sound.append)
+    p.error.connect(errors.append)
+    try:
+        p.play(Station(uuid="u", name="S", url=url))
+        assert process_events(qapp, lambda: sound or errors, timeout=20)
+        return bool(sound), errors
+    finally:
+        p.shutdown()
+
+
+@pytest.mark.parametrize("name, text", [
+    ("/play.m3u", "{0}/stream.wav\n{0}/gone\n"),
+    ("/play.m3u", "#EXTM3U\r\n#EXTINF:-1,See https://site.example\r\n{0}/stream.wav\r\n"),
+    ("/tune.pls?id=1", "[playlist]\nNumberOfEntries=1\nFile1={0}/stream.wav\nTitle1=S\n"),
+])
+def test_a_station_whose_address_is_a_playlist_plays(qapp, server, lists, monkeypatch,  # noqa: F811
+                                                     name, text):
+    """The directory lists a few stations by their playlist file: FFmpeg can't open one,
+    so they said "This station isn't on the air right now"."""
+    on_the_internet(monkeypatch)
+    base = server.base.replace("127.0.0.1", "station.example")
+    lists[name] = text.format(base)
+    assert played(qapp, base + name) == (True, [])
+    assert "/gone" not in server.hits
+
+
+@pytest.mark.parametrize("ip", [LAN, "::1"])
+def test_a_playlist_that_leads_home_isnt_followed(qapp, server, lists, monkeypatch,  # noqa: F811
+                                                  counted, ip):
+    """The address in the list is checked as a station's own is."""
+    answers(monkeypatch, ip, only="inside.example")
+    lists["/play.m3u"] = "http://inside.example/stream.wav"
+    sound, errors = played(qapp, server.base + "/play.m3u")
+    assert not sound and len(errors) == 1 and "/stream.wav" not in server.hits
+    assert counted and counted[0][:2] == ("radio-station", "name")
+
+
+@pytest.mark.parametrize("text", [
+    "", "nothing here", f"http://{LAN}/admin", "http://localhost/x", "file:///c:/x.mp3",
+    "#EXTM3U\n#EXT-X-TARGETDURATION:6\nhttps://cdn.example/1.ts\n",
+])
+def test_a_playlist_with_nothing_to_follow_is_opened_as_it_was(server, lists, text):  # noqa: F811
+    lists["/play.m3u"] = text
+    url = server.base + "/play.m3u"
+    assert radiostation._look_up(url) == ("", url)
+
+
+def test_a_playlist_that_never_ends_is_given_up_on(server, lists, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(radiostation, "PLAYLIST_BYTES", 4096)
+    lists["/play.m3u"] = "x" * 200_000 + f"\n{server.base}/stream.wav"
+    url = server.base + "/play.m3u"
+    assert radiostation._look_up(url) == ("", url)
+
+
+def test_through_a_proxy_no_name_is_looked_up_here(server, lists, monkeypatch):  # noqa: F811
+    lists["/play.m3u"] = "http://station.example/live"
+    monkeypatch.setattr(radiostation, "_name_trouble", lambda h: pytest.fail(h))
+    monkeypatch.setattr(net, "active", lambda: True)
+    assert radiostation._look_up(server.base + "/play.m3u") == ("", "http://station.example/live")
+
+
+# --------------------------------------------------------------------------- what's shown
+
+@pytest.mark.parametrize("why, advice", [("home", False), ("tls", False), ("", True)])
+def test_a_blocked_list_isnt_told_to_close_the_app(tab, why, advice):  # noqa: F811
+    tab._globe_list = []
+    tab._make_flat()
+    tab._on_failed("globe", radiostation.directory_blocked(why) or radio.directory_unreachable())
+    card = tab.flat.oops
+    assert card.line.text() and not card.btn_retry.isHidden()
+    assert card.what.isHidden() is not advice and card.btn_report.isHidden() is not advice
+
+
+def test_a_narrow_window_says_it_once_with_a_way_to_try_again(tab, monkeypatch):  # noqa: F811
+    """No ↻ there: it said the reason twice and "Press ↻", which wasn't on the screen."""
+    tab._globe_list = []
+    tab._on_failed("globe", radio.radio_blocked())
+    [step] = [f for at, _way, f in tab.fit_steps() if at == 50]
+    step(True)
+    said = tab.list.empty_text()
+    assert said == radio.radio_blocked() and said not in tab.info.text()
+    assert "↻" not in said + tab.info.text() and "Try again" in tab.info.text()
+    reloads = []
+    monkeypatch.setattr(tab.dir, "load_globe",
+                        lambda force=False, direct=False: reloads.append(force))
+    tab.info.linkActivated.emit("again")
+    assert reloads == [True] and not tab._globe_error
+    tab._on_failed("globe", radio.radio_blocked())
+    step(False)
+    assert "↻" in tab.list.empty_text() and "↻" in tab.info.text()

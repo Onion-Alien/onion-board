@@ -165,8 +165,8 @@ def download_audio(url: str, dest: Path | None = None,
             if robot and feature == f"{FEATURE}.youtube" and _reusable(direct):
                 robot_passed(_won_with())
             return done
-    if (isinstance(e, TorBlocked) or not auto_update or not due(RETRY_CHECK_AFTER)
-            or not net.allowed(UPDATE_FEATURE)):
+    if (isinstance(e, TorBlocked) or getattr(e, "proxy", False) or not auto_update
+            or not due(RETRY_CHECK_AFTER) or not net.allowed(UPDATE_FEATURE)):
         raise e
     before = override_version()
     try:
@@ -549,6 +549,8 @@ def _download_direct(url, dest, progress, direct: bool = False) -> tuple[Path, s
         raise SwitchedOff(str(e)) from None
     except Exception as e:  # noqa: BLE001 - network: show why
         drop()
+        if _led_home(e):
+            raise blocked_on_the_way(e) from e
         out = DownloadError(_("Download failed ({error})", error=errors.plain(e)))
         out.raw = str(e)   # errors.download_reason: the words above are translated
         raise out from e
@@ -702,12 +704,45 @@ def _live_link(e: Exception) -> FetchError:
     return out
 
 
+# the relay's own refusal as yt-dlp passes it on (its OpenSSL and its curl words)
+_RELAY_SAID_NO = re.compile(r"tunnel connection failed: 403|connect tunnel failed, response 403",
+                            re.I)
+
+
+def _led_home(e: BaseException) -> bool:
+    """The site's name leads to this PC or the home network (a web filter's or an ad
+    blocker's answer), so the app itself refused the connection: the relay with a 403
+    that read as the site's own, net.urlopen with LeadsHome."""
+    reason = getattr(e, "reason", None)   # urllib's URLError around it
+    if isinstance(e, net.LeadsHome) or isinstance(reason, net.LeadsHome):
+        return True
+    if not _RELAY_SAID_NO.search(str(e)):
+        return False
+    said = net.relay_failure(FEATURE, time.monotonic() - 60)
+    return said is not None and said.kind == "home"
+
+
+def blocked_on_the_way(e: BaseException) -> FetchError:
+    """The error for a site that _led_home. Nothing to try again or report, and no newer
+    yt-dlp fixes it (.proxy)."""
+    out = FetchError(_(
+        "Something blocked the secure connection to the site, often antivirus web "
+        "protection, a school or work network, or a Wi-Fi sign-in page."))
+    out.problem = errors.Problem(str(out), errors.describe(e, downloader=True).detail)
+    out.raw = str(e)
+    out.dl_why = "home"   # errors.download_reason: the words are translated
+    out.proxy = True
+    return out
+
+
 def _readable(e: Exception) -> FetchError:
     """yt-dlp's error in plain words (errors.describe): no "[youtube] id:" prefix,
     command-line tips or "report this on yt-dlp's GitHub"; one we can't explain is
     marked for reporting to us. The original text stays in `.raw`."""
     if _not_live(e):
         return _live_link(e)
+    if _led_home(e):
+        return blocked_on_the_way(e)
     p = errors.describe(e, downloader=True)
     text = p.text
     # through a proxy / Tor, "check your internet" was wrong when it's the proxy that
