@@ -75,6 +75,9 @@ def test_left_header_drag_has_threshold_and_buttons_are_not_drag_handles(tab, mo
         def __init__(self, source):
             drags.append(source)
 
+        def setParent(self, app):
+            pass
+
         def setMimeData(self, mime):
             assert bytes(mime.data(appspanel.APP_DRAG_MIME)) == b"firefox.exe"
 

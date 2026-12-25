@@ -656,6 +656,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/deleted.py` | the Recently deleted window (Bring back / Delete for good) |
 | `soundboard/ui/kit/librarysize.py` | Library size, usage bar and limit slider shared by Sounds, Setup and Settings |
 | `soundboard/ui/kit/lite.py` | lite mode (Settings > General): the switch the animations, Bun, the logo and the textures ask, and whether this PC looks slow enough to suggest it |
+| `soundboard/ui/kit/dragging.py` | `run(drag, source)`: every drag in the app goes through it, so what's dragged can be deleted, or its window closed, while the button is still held |
 | `soundboard/ui/kit/pad.py` | one sound's pad (`Pad`): the hand-painted button on the board (picture, how far it has played), its sizes and colours |
 | `soundboard/ui/kit/padgrid.py` | the board: `PadGrid`, the grid that lays out the pads (the empty board's Bun, dropped files) |
 | `soundboard/ui/kit/plaintext.py` | `plain_tip`: text from outside the app (web titles, names from boards, backups and packs) as rich text that says exactly that text, for tooltips and message boxes (Qt reads HTML-looking text as HTML) |

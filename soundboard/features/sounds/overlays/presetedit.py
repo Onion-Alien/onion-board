@@ -22,11 +22,10 @@ from PySide6.QtWidgets import (QApplication, QBoxLayout, QDialog, QGridLayout,
                                QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
 
 from soundboard.control.hotkeys import pads
-from soundboard.core.diagnostics import hangwatch
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.boards import tags, thumbs
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, dragging
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.choicetile import FoldPill
 from soundboard.ui.kit.controls.cutcombo import CutCombo
@@ -240,8 +239,7 @@ class SlotButton(QPushButton):
                                               Qt.AspectRatioMode.KeepAspectRatio,
                                               Qt.TransformationMode.SmoothTransformation))
             drag.setHotSpot(QPoint(self.width() // 4, self.height() // 4))
-            with hangwatch.dragging():   # a held drag isn't a freeze
-                drag.exec(Qt.DropAction.MoveAction)
+            dragging.run(drag, self)
             return
         super().mouseMoveEvent(e)
 
