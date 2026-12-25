@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication
 
 from soundboard.core.community import achievements
 from soundboard.core.reports import usage
-from soundboard.win import shellicon
+from soundboard.win import shellicon, traycalls
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
@@ -172,6 +172,6 @@ class ThemeControl(Controller):
         mw.setWindowIcon(icon)
         tray = getattr(mw, "tray", None)
         if tray is not None:
-            tray.setIcon(icon)
+            traycalls.run(tray, lambda: tray.setIcon(icon))
         shellicon.follow_theme(mw, theme.T["accent"], theme.T["accent2"])
         shellicon.paint_background(mw, theme.T["bg"])   # fast resizes: no white edge

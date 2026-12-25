@@ -563,7 +563,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (with its line of Onion Board's code), other parts only waited for Python's lock
   meanwhile, or nothing was (`busy-window`, `busy-thread@…`, `busy-waiting`, `idle`),
   with its length in whole seconds when the report says it
-  (`lasted_s`). Each also has its **whole stack** (`trace`, up to 32 frames, the
+  (`lasted_s`). Also, as yes or nothing: whether every part of the app stood still
+  (`all_held`), used no CPU (`no_cpu`) and wasn't run by Windows at all meanwhile
+  (`paused`), whether the PC sleeps in Modern Standby (`modern_standby`) and had just woken
+  (`just_woke`); and the names of up to 6 of Windows' or Onion Board's own files the window
+  was stuck in (`native`, such as `dxgi.dll`; a file of any other program is only `other`).
+  Each also has its **whole stack** (`trace`, up to 32 frames, the
   outermost and the deepest when it's longer): Onion Board's own frames as above, a
   library's as its module, line and function only (`numpy.core.fromnumeric:42:sum`,
   never its file or folder, which can hold your Windows user name), and a frame from any
