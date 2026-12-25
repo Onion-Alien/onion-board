@@ -3,6 +3,7 @@ blip, a fart or a drum hit. They listen the way the animals do (animals._Critter
 from __future__ import annotations
 
 import numpy as np
+from engine.dsp import nativedsp
 from engine.dsp.dsp import butter, sosfilt
 from engine.dsp.voicefx import Param, critters, register
 
@@ -11,7 +12,10 @@ from engine.dsp.voicefx.builtin.parts import F32
 
 
 def _filtered(sos, x) -> np.ndarray:
-    """x through a filter, from scratch (a drum made whole)."""
+    """x through a filter, from scratch (a drum made whole). As it is without the audio
+    maths: these drums only stand in for the recordings, and the kit plays those."""
+    if nativedsp.LIB is None:
+        return x
     y = sosfilt(sos, x)
     assert isinstance(y, np.ndarray)
     return y

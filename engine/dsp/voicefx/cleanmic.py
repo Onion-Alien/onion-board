@@ -153,7 +153,8 @@ class Tidy:
     def run(self, y: np.ndarray) -> np.ndarray:
         if not len(y):
             return y
-        y = self._hp.run(y, self._sos).astype(np.float32, copy=False)
+        if self._native is not None:   # (without the DLL: the gate below, no low cut)
+            y = self._hp.run(y, self._sos).astype(np.float32, copy=False)
         return self._gate(y)
 
     def _gate(self, x: np.ndarray) -> np.ndarray:

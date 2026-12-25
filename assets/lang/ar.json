@@ -5974,7 +5974,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "نموذج RVC الخاص بك. يعمل على جهازك، للأصوات فقط.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ «{name}» جاهز: استخدمه على أحد الأصوات (تعديل الصوت ← المؤثرات ← الصوت).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "تم التحويل، لكنه لم يستطع نطق جملة اختبار على هذا الجهاز. حاول مرة أخرى، أو اختر نموذجًا آخر.",
-  "The audio engine didn't start": "لم يبدأ محرك الصوت",
   "Exact": "بالضبط",
   "Exact volume": "مستوى صوت دقيق",
   "Louder": "أعلى",
@@ -6137,7 +6136,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» حجمه {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هو على لوحتك بالفعل. ماذا نفعل به؟",
   "Over your limit: each new sound you add asks what to do with it.": "تجاوزت الحدّ: كل صوت جديد تضيفه يسألك ماذا تفعل به.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "عندما يتجاوز صوت جديد هذا الحدّ في مكتبتك، يحتفظ به Onion Board ويسألك ماذا يفعل.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "لا يمكن تشغيل أصواتك حتى يبدأ. إعادة تثبيت Onion Board تحل هذا عادةً.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "انقر «صِف صوتًا» في الصوت لإنشاء صوت من وصف قصير، وجرّب 20 صوتاً جديداً بالذكاء الاصطناعي و21 إعداداً مسبقاً بلا إنترنت، وشاهد مسار الإشارة الكامل في تعديل الصوت.",
   "Repeat": "تكرار",
   "Highest pitch": "أعلى حدّة",
@@ -6892,5 +6890,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "يحتاج إلى FFmpeg الذي لا يزال قيد التنزيل. سيُضاف تلقائيًا فور انتهاء التنزيل.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "الملف موجود في السحابة فقط (OneDrive أو ما شابه) وتعذّر تنزيله. تأكد من أن OneDrive يعمل ومتصل بالإنترنت، ثم حاول مرة أخرى.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "أوقفت ميزة <b>Voice Clarity</b> في Windows أصواتك في هذا الميكروفون، لذلك تم إيقافها. عادت أصواتك الآن.",
-  "Click one with a tick to take its sounds off again.": "انقر على فئة عليها علامة لإزالة أصواتها."
+  "Click one with a tick to take its sounds off again.": "انقر على فئة عليها علامة لإزالة أصواتها.",
+  "One of Onion Board's files is missing or damaged": "أحد ملفات Onion Board مفقود أو تالف",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "يؤدي «إصلاح» إلى تنزيل Onion Board من جديد وإعادة الملف إلى مكانه. تبقى أصواتك وإعداداتك كما هي.",
+  "Windows blocked a part of Onion Board": "حظر Windows جزءًا من Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "لا يمكن تشغيل أصواتك بسبب ذلك. إعادة التثبيت لا تغيّر شيئًا.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "ما زالت أصواتك والميكروفون وأصوات الشخصيات تعمل، لكن لا يمكنك إضافة مؤثرات إلى صوت. إعادة التثبيت لا تغيّر شيئًا."
 }

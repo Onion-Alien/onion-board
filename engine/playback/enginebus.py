@@ -15,6 +15,7 @@ import numpy as np
 
 from engine.mic import directmic
 from engine.dsp.howl import HowlGuard
+from engine.dsp import nativedsp
 from engine.dsp.sendfx import CEILING_DB, SAFETY_DB, VoiceLeveler
 from soundboard.core.diagnostics import errors
 from engine.playback.engineparts import MIC_RING_S, is_xrun, AuxSource
@@ -287,7 +288,9 @@ class EngineBus:
         chain = self.voice_chain
         if chain is not None:   # after the meter: that judges the real mic
             x = chain.process(x, self.rates["mic"])
-        if self.voice_level:   # after the voice changer: it levels what's sent
+        # after the voice changer: it levels what's sent (as it is, where the DLL that
+        # levels it didn't load: raising here cut your voice off altogether)
+        if self.voice_level and nativedsp.HOLD is not None:
             lv = self._leveler
             if lv is None or lv.rate != self.rates["mic"]:
                 lv = self._leveler = VoiceLeveler(self.rates["mic"])

@@ -26,6 +26,7 @@ from engine.playback import openwhy
 from soundboard.core.diagnostics import qtsaid
 from soundboard.core.reports.usageevents import (LOG_ERROR, LOG_WARNING, RUN_END, RUN_START, event,
                                                  place)
+from soundboard.core.reports.usagenames import DL_FAILS
 from soundboard.core.reports.usagereports import _OUR_FILE, _tb_frames
 from soundboard.core.reports.usagetrace import exc_trace, thread_tag
 from soundboard.core.reports.usagetags import open_bucket
@@ -37,11 +38,13 @@ EXTRA = {
     # a hotkey that doesn't work (winkeys); a sound device that doesn't open (openwhy, with
     # its `dev` and the error's number, `code`); how one stopped (enginedevices): it ended
     # the stream, it's open but asks for nothing, or it never once did; a file that wasn't
-    # imported (importreport.why_word, with its `kind`)
+    # imported (importreport.why_word, with its `kind`); a voice's recordings that didn't
+    # download (critters._why: a download's reasons)
     "why": frozenset(("unreadable", "windows", "stopped", "silent", "never",
                       "locked", "no-access", "cloud", "gone", "disk-full", "system", "empty",
                       "no-ffmpeg", "ffmpeg-broken", "no-audio", "not-sound", "damaged",
-                      "timeout", "no-dsp", "memory", "other")) | openwhy.WHYS,
+                      "timeout", "no-dsp", "memory", "switched-off", "other"))
+           | openwhy.WHYS | frozenset(DL_FAILS),
     # the kind of file: its ending when it's one of these, else "other" ("none" without one)
     "kind": frozenset(("wav mp3 ogg oga opus flac m4a m4b m4r aac wma aiff aif aifc webm weba "
                        "mp4 m4v mkv mka mov avi wmv flv mpg mpeg ts 3gp amr mp2 ac3 dts au caf "

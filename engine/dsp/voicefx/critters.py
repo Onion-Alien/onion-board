@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 import weakref
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,6 +36,7 @@ RATE = 48000
 CALL_RMS = 0.1          # every call made this loud (about -20 dBFS)
 FADE_IN_S, FADE_OUT_S = 0.004, 0.04
 TIMEOUT_S = 30
+RETRY_S = 1.0           # one more try, after this, for a file that failed on the way
 MAX_BYTES = 2 << 20     # the most one file may be (they're all under 1.5 MB)
 
 
@@ -450,17 +452,65 @@ def progress(kinds) -> float:
     return min(1.0, done / total)
 
 
+# why a file couldn't be had that the next one from the same place can't be either: no
+# connection, a proxy that's down, a secure connection that's refused or a site that doesn't
+# answer. Asking for each of 13 files then took up to 30 seconds a file, and logged each
+_ALL_FAIL = frozenset(("offline", "proxy", "tls", "timeout", "switched-off"))
+# ...and what trying again can't change
+_NO_RETRY = _ALL_FAIL | {"changed", "disk-full", "403", "gone"}
+
+
+class Changed(RuntimeError):
+    """Not the file this version of the app was made with."""
+
+
+def _why(ex: BaseException) -> str:
+    """Why a file couldn't be used, as one of usagelog.EXTRA's words."""
+    from soundboard.online.network import net
+    if isinstance(ex, net.FeatureOff):
+        return "switched-off"
+    if isinstance(ex, Changed):
+        return "changed"
+    if isinstance(ex, PermissionError):   # (a virus scanner still reading the new file)
+        return "no-access"
+    if type(ex).__name__ == "LibsndfileError":
+        return "damaged"
+    if isinstance(getattr(ex, "reason", ex), (ConnectionResetError, ConnectionAbortedError)):
+        return "cut-off"   # (it got through: another try can too)
+    return errors.download_reason(ex)
+
+
+def _got(src: Source) -> np.ndarray:
+    """The source's sound, tried once more when it failed on the way (a connection cut off,
+    a virus scanner holding the new file)."""
+    try:
+        return _read(_file(src))
+    except Exception as ex:  # noqa: BLE001 - tried again, or raised
+        if _why(ex) in _NO_RETRY:
+            raise
+        log.info("%s failed (%s); trying once more", src.url, errors.plain(ex))
+    time.sleep(RETRY_S)
+    return _read(_file(src))
+
+
 def _load(kind: str):
-    why = ""
+    why, word, lost = "", "", 0
     try:
         cut: list[np.ndarray] = []
         for src in SOURCES[kind]:
             try:
-                cut += _cut(_read(_file(src)), src.cuts)
+                if word not in _ALL_FAIL or _path(src).is_file():   # (one that's here still does)
+                    cut += _cut(_got(src), src.cuts)
+                else:
+                    lost += 1
             except Exception as ex:  # noqa: BLE001 - the others may still do
-                why = errors.plain(ex)
-                log.warning("%s sounds: %s couldn't be used: %s", kind, src.url, why)
+                why, word = errors.plain(ex), _why(ex)
+                lost += 1
             _done[kind] = _done.get(kind, 0) + 1
+        if lost:   # (once for them all, not once a file)
+            log.log(logging.INFO if word == "switched-off" else logging.WARNING,
+                    "%s sounds: %d of %d files couldn't be used: %s", kind, lost,
+                    len(SOURCES[kind]), why, extra={"why": word})
         if cut:
             _calls[kind] = tuple(cut)   # one write: the audio thread sees all or none
             log.info("%s sounds ready: %d calls", kind, len(cut))
@@ -476,10 +526,14 @@ def _load(kind: str):
         stretch_later(kind, _want[kind])
 
 
+def _path(src: Source) -> Path:
+    return cache_dir() / (src.sha256[:16] + Path(src.url).suffix)
+
+
 def _file(src: Source) -> Path:
     """The source's file in the cache, downloaded (and checked) if it isn't there."""
     import hashlib
-    dest = cache_dir() / (src.sha256[:16] + Path(src.url).suffix)
+    dest = _path(src)
     if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == src.sha256:
         return dest
     from soundboard.online.network import net
@@ -491,7 +545,7 @@ def _file(src: Source) -> Path:
         with net.urlopen(req, timeout=TIMEOUT_S, feature="voices") as r, open(tmp, "wb") as f:
             got = net.read_capped(r, f, MAX_BYTES)
         if got != src.sha256:
-            raise RuntimeError("the file has changed since this version of the app was made")
+            raise Changed("the file has changed since this version of the app was made")
         tmp.replace(dest)
     finally:
         tmp.unlink(missing_ok=True)

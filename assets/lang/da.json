@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Din RVC-model. Laves på din pc, kun til lyde.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” er klar: brug den på en lyd (Redigér lyd → Effekter → Stemme).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Den blev konverteret, men kunne ikke sige en testsætning på denne pc. Prøv igen, eller vælg en anden model.",
-  "The audio engine didn't start": "Lydmotoren startede ikke",
   "Exact": "Præcis",
   "Exact volume": "Præcis lydstyrke",
   "Louder": "Højere",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” fylder {size}, så dine lyde fylder nu {used}: mere end din grænse på {limit}. Den er allerede på dit board. Hvordan skal den passe ind?",
   "Over your limit: each new sound you add asks what to do with it.": "Over din grænse: hver ny lyd, du tilføjer, spørger, hvad der skal ske med den.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Når en ny lyd får dit bibliotek over denne grænse, beholder Onion Board den og spørger, hvad der skal ske.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dine lyde kan ikke spille, før den starter. Geninstaller Onion Board, så plejer det at blive løst.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik på Beskriv en stemme i Stemme for at lave en stemme ud fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye offline-forudindstillinger, og se hele signalvejen i Rediger stemme.",
   "Repeat": "Gentag",
   "Highest pitch": "Højeste tonehøjde",
@@ -6420,5 +6418,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Den kræver FFmpeg, som stadig er ved at blive hentet. Den tilføjes af sig selv, så snart det er færdigt.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Filen ligger kun i skyen (OneDrive eller lignende) og kunne ikke hentes. Tjek, at OneDrive kører og er online, og prøv igen.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Windows' <b>Voice Clarity</b> havde stoppet dine lyde i denne mikrofon, så det blev slået fra. Nu er de tilbage.",
-  "Click one with a tick to take its sounds off again.": "Klik på en med flueben for at fjerne dens lyde igen."
+  "Click one with a tick to take its sounds off again.": "Klik på en med flueben for at fjerne dens lyde igen.",
+  "One of Onion Board's files is missing or damaged": "En af Onion Boards filer mangler eller er beskadiget",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Reparér henter Onion Board igen og lægger filen tilbage. Dine lyde og indstillinger bliver.",
+  "Windows blocked a part of Onion Board": "Windows blokerede en del af Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Derfor kan dine lyde ikke spille. Det hjælper ikke at geninstallere.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Dine lyde, din mikrofon og dine stemmer virker stadig, men du kan ikke føje effekter til en lyd. Det hjælper ikke at geninstallere."
 }

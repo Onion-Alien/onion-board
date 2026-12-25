@@ -343,10 +343,10 @@ class _Reader:
 
     def run(self, k: int) -> Generator[np.ndarray, None, None]:
         """The stream from frame k to its end, in pieces of any size."""
-        from engine.dsp import bakenative, dsp
+        from engine.dsp import bakenative, dsp, nativedsp
         p = self.plan
         k = min(max(int(k), 0), p.n)
-        if p.sos is not None:
+        if p.sos is not None and nativedsp.LIB is not None:   # (blocked: without its EQ)
             k0 = max(0, k - int(EQ_PRE_S * SR))
             eq = dsp.SosRun(p.sos)
             skip = k - k0

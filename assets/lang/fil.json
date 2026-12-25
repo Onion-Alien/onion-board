@@ -5562,7 +5562,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Ang RVC model mo. Tumatakbo sa PC mo, para sa sounds lang.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Handa na ang “{name}”: gamitin ito sa isang sound (I-edit ang sound → Effects → Voice).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Na-convert na, pero hindi nito masabi ang test line sa PC na ito. Subukan ulit, o pumili ng ibang model.",
-  "The audio engine didn't start": "Hindi nagsimula ang audio engine",
   "Exact": "Eksakto",
   "Exact volume": "Eksaktong volume",
   "Louder": "Mas malakas",
@@ -5673,7 +5672,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "Ang “{name}” ay kumukuha ng {size}, kaya {used} na ang kinukuha ng mga sound mo: lampas sa limitasyon mong {limit}. Nasa board mo na ito. Paano ito ipagkakasya?",
   "Over your limit: each new sound you add asks what to do with it.": "Lampas na sa limitasyon: bawat bagong sound na idaragdag mo ay magtatanong kung ano ang gagawin dito.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kapag lumampas sa limitasyong ito ang library mo dahil sa bagong sound, itatabi ito ng Onion Board at tatanungin ka kung ano ang gagawin.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Hindi tutugtog ang mga sound mo hangga't hindi ito nagsisimula. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "I-click ang Ilarawan ang boses sa Boses para bumuo ng boses mula sa maikling paglalarawan, subukan ang 20 bagong AI na boses at 21 bagong offline preset, at tingnan ang buong signal flow sa I-edit ang boses.",
   "Repeat": "Ulitin",
   "Highest pitch": "Pinakamataas na pitch",
@@ -6420,5 +6418,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "Kailangan nito ang FFmpeg, na dina-download pa. Kusa itong idadagdag kapag tapos na iyon.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "Nasa cloud lang ang file (OneDrive o katulad nito) at hindi ma-download. Tingnan kung tumatakbo at online ang OneDrive, saka subukan ulit.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "Pinahinto ng <b>Voice Clarity</b> ng Windows ang mga sound mo sa mic na ito, kaya in-off ito. Bumalik na sila ngayon.",
-  "Click one with a tick to take its sounds off again.": "I-click ang may tsek para alisin ulit ang mga sound nito."
+  "Click one with a tick to take its sounds off again.": "I-click ang may tsek para alisin ulit ang mga sound nito.",
+  "One of Onion Board's files is missing or damaged": "May file ng Onion Board na nawawala o sira",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Dina-download ulit ng Ayusin ang Onion Board at ibinabalik ang file. Mananatili ang mga sound at setting mo.",
+  "Windows blocked a part of Onion Board": "Hinarang ng Windows ang isang bahagi ng Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Dahil doon, hindi matugtog ang mga sound mo. Hindi ito mababago ng pag-reinstall.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Gumagana pa rin ang mga sound, mic, at voice mo, pero hindi ka makakapagdagdag ng effects sa isang sound. Hindi ito mababago ng pag-reinstall."
 }

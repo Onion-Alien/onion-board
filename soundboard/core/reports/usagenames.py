@@ -287,9 +287,11 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"mic-effect-helper-code-1-{k}" for k in MIC_RAISED),
             # Onion Board's own update: the download cancelled or failed, the installer
             # wouldn't start, Copy error, Later at "Restart now", one that didn't finish,
-            # one installing itself as the app started
+            # one installing itself as the app started; Repair, on the card about one of
+            # the app's own files missing or damaged
             "update-cancelled", "update-download-failed", "update-install-failed",
             "update-copy-error", "update-later", "update-didnt-finish", "update-auto",
+            "app-repair",
             # On Air switched off / on by a click, a line of the On Air card clicked; a
             # proxy, Tor or Offline mode set (features_now)
             "on-air-off", "on-air-on", "on-air-line", "net-proxy", "net-tor", "net-offline",

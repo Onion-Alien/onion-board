@@ -5459,7 +5459,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Model RVC Anda. Berjalan di PC Anda, hanya untuk suara.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” siap: gunakan pada sebuah suara (Edit suara → Efek → Suara).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Sudah dikonversi, tetapi tidak bisa mengucapkan kalimat uji di PC ini. Coba lagi, atau pilih model lain.",
-  "The audio engine didn't start": "Mesin audio tidak berjalan",
   "Exact": "Tepat",
   "Exact volume": "Volume tepat",
   "Louder": "Lebih keras",
@@ -5557,7 +5556,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” memakai {size}, jadi suara Anda sekarang memakai {used}: melebihi batas {limit}. Sudah ada di board Anda. Bagaimana agar muat?",
   "Over your limit: each new sound you add asks what to do with it.": "Melebihi batas: setiap suara baru yang Anda tambahkan akan menanyakan apa yang harus dilakukan.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Saat suara baru membuat pustaka Anda melewati batas ini, Onion Board menyimpannya dan menanyakan apa yang harus dilakukan.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Suaramu tidak bisa diputar sampai mesin ini berjalan. Menginstal ulang Onion Board biasanya memperbaikinya.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik Jelaskan suara di Suara untuk membuat suara dari deskripsi singkat, coba 20 suara AI baru dan 21 preset offline baru, lalu lihat alur sinyal lengkap di Edit suara.",
   "Repeat": "Ulangi",
   "Highest pitch": "Nada tertinggi",
@@ -6302,5 +6300,10 @@
   "It needs FFmpeg, which is still being downloaded. It's added by itself as soon as that's done.": "File ini butuh FFmpeg, yang masih diunduh. File akan ditambahkan sendiri begitu selesai.",
   "The file is only in the cloud (OneDrive or similar) and couldn't be downloaded. Check that OneDrive is running and online, then try again.": "File ini hanya ada di cloud (OneDrive atau sejenisnya) dan tidak bisa diunduh. Pastikan OneDrive berjalan dan online, lalu coba lagi.",
   "Windows' <b>Voice Clarity</b> had stopped your sounds in this mic, so it was turned off. They're back now.": "<b>Voice Clarity</b> dari Windows menghentikan suara Anda di mic ini, jadi fitur itu dimatikan. Sekarang suara Anda sudah kembali.",
-  "Click one with a tick to take its sounds off again.": "Klik yang bercentang untuk menghapus lagi suaranya."
+  "Click one with a tick to take its sounds off again.": "Klik yang bercentang untuk menghapus lagi suaranya.",
+  "One of Onion Board's files is missing or damaged": "Salah satu file Onion Board hilang atau rusak",
+  "Repair downloads Onion Board again and puts the file back. Your sounds and settings stay.": "Perbaiki mengunduh Onion Board lagi dan mengembalikan file itu. Suara dan pengaturanmu tetap ada.",
+  "Windows blocked a part of Onion Board": "Windows memblokir sebagian Onion Board",
+  "Your sounds can't play because of that. Reinstalling doesn't change it.": "Karena itu suaramu tidak bisa diputar. Menginstal ulang tidak mengubahnya.",
+  "Your sounds, mic and voices still work, but you can't add effects to a sound. Reinstalling doesn't change it.": "Suara, mikrofon, dan vokalmu tetap berfungsi, tetapi kamu tidak bisa menambahkan efek ke suara. Menginstal ulang tidak mengubahnya."
 }
