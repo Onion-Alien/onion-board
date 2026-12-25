@@ -63,7 +63,10 @@ PAUSED_NOTE = "(nothing in the app could run meanwhile, not only Python)"
 STANDBY_NOTE = "(this PC sleeps in Modern Standby)"
 AWOKE_NOTE = "(the PC had just woken from sleep, {ago:.0f} s before)"
 AWOKE_S = 60.0        # this long after waking counts as "just"
-NATIVE_NOTE = "Window is in: {files}\n"   # nativewhere.modules_of, the innermost first
+NATIVE_NOTE = "Window is in: {files}\n"   # nativewhere.where, the innermost first
+# ...and what it asked of Windows there. NtUserPeekMessage never waits by itself: stuck in
+# it, the window waits for another program's keyboard or mouse hook, and that one hung
+CALL_NOTE = "Window waits in: {call}\n"
 NO_CPU_SHARE = 0.02   # of one core, over the time it was held up
 # A thread waiting for Python's lock (the GIL) can look busy while the thread holding it
 # (often the window itself, in native code) is the stuck one: it spins a full core with a
@@ -95,6 +98,7 @@ class HangWatch(QObject):
         self.saved = None               # the last freeze report's file
         self._ui = threading.get_ident()
         self._dragging = False          # in QDrag.exec, the mouse button not let go yet
+        self._no_hold = 0.0             # a beat no held button excuses (_on_title_button)
         self.waiting: set[int] = set()  # threads likely waiting for the GIL (_cpu_use)
         self.late = 0.0                 # the watch's typical wait for the GIL (_cpu_use)
         self._told = pcsleep.notices    # Windows' sleep notices seen so far (_slept)
@@ -113,7 +117,7 @@ class HangWatch(QObject):
         """Seconds since the window last beat, on this watch's own (awake) clock. Read
         `beat` only through this: time.monotonic() - beat was the PC's whole sleep time
         since it booted, and every unclean exit after a sleep looked frozen."""
-        if self._held_in_drag():
+        if self._held_by_mouse():
             return 0.0
         return max(0.0, self._clock() - self.beat)
 
@@ -141,6 +145,37 @@ class HangWatch(QObject):
             return False
         self.beat = self._clock()
         return True
+
+    def _held_by_mouse(self) -> bool:
+        return self._held_in_drag() or self._on_title_button()
+
+    def _on_title_button(self) -> bool:
+        """Someone is holding the mouse button down on the title bar's minimise, maximise
+        or close button: Windows then waits for the mouse alone, in a loop of its own where
+        our timer doesn't beat, and goes on once it's let go. Counts as a beat, like a held
+        drag; and as there, once it was seen let go, a click on the stuck window doesn't
+        start the time over."""
+        beat, now = self.beat, self._clock()
+        if now - beat < 2 * BEAT_MS / 1000 or beat == self._no_hold:
+            return False
+        if not mouse_held() or not has_mouse(self._ui):
+            self._no_hold = beat
+            return False
+        if not self._in_event_loop():   # (our own code, or Qt's under it, has the window)
+            return False
+        self.beat = now
+        return True
+
+    def _in_event_loop(self) -> bool:
+        """The window's innermost Python call is an exec() (see _read_stacks on frames)."""
+        from soundboard.core.runtime import uigc
+        frames = sys._current_frames()
+        frame = frames.get(self._ui)
+        try:
+            return frame is not None and called_name(frame) in EXECS
+        finally:
+            with uigc.let_go_on_ui(frames):
+                del frames, frame
 
     def stop(self):
         self._stop.set()
@@ -185,7 +220,7 @@ class HangWatch(QObject):
                 self.beat = now   # (stuck from here on still counts)
                 if held:
                     log.info("the PC slept: the app stood still for %.0f s", gap)
-            stuck = 0.0 if self._held_in_drag() else now - self.beat
+            stuck = 0.0 if self._held_by_mouse() else now - self.beat
             if stuck < self.hang_s:
                 reported = False
                 if self._start_memory is None and now - began >= SETTLED_S:
@@ -332,10 +367,12 @@ class HangWatch(QObject):
         return out
 
     def _native(self) -> str:
-        """The Windows or Qt files the window is in right now; "" when unknown."""
+        """The Windows or Qt files the window is in right now, and the call it waits in; ""
+        when unknown."""
         tid = next((t.native_id for t in threading.enumerate() if t.ident == self._ui), None)
-        files = nativewhere.modules_of(tid) if tid else []
-        return NATIVE_NOTE.format(files=", ".join(files)) if files else ""
+        files, call = nativewhere.where(tid) if tid else ([], "")
+        return ((NATIVE_NOTE.format(files=", ".join(files)) if files else "")
+                + (CALL_NOTE.format(call=call) if call else ""))
 
     def _app_memory(self) -> str:
         """How much memory the app itself was using, how much of that was in RAM (the
@@ -377,6 +414,29 @@ def mouse_held() -> bool:
         return False
     from soundboard.control.hotkeys import winkeys
     return winkeys.is_down(VK_LBUTTON) or winkeys.is_down(VK_RBUTTON)
+
+
+def has_mouse(ident: int) -> bool:
+    """A window of thread `ident` has the mouse to itself (SetCapture), as while a button
+    pressed on it is held."""
+    if sys.platform != "win32":
+        return False
+    tid = next((t.native_id for t in threading.enumerate() if t.ident == ident), None)
+    if tid is None:
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    class Info(ctypes.Structure):   # GUITHREADINFO
+        _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD),
+                    *((n, wintypes.HWND) for n in ("active", "focus", "capture", "menu",
+                                                   "move", "caret")),
+                    ("caret_at", wintypes.RECT)]
+    info = Info()
+    info.cbSize = ctypes.sizeof(Info)
+    ask = ctypes.WinDLL("user32").GetGUIThreadInfo
+    ask.argtypes = (wintypes.DWORD, ctypes.c_void_p)
+    return bool(ask(tid, ctypes.byref(info)) and info.capture)
 
 
 @contextmanager

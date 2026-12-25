@@ -727,6 +727,83 @@ def test_a_drag_stuck_after_the_button_is_let_go_is_reported(qapp, tmp_path, mon
         hw.stop()
 
 
+class TitleButton:
+    """What app.exec() is while the ✕ (or minimise, maximise) is held down: a loop of
+    Windows' own that takes mouse messages only, so no timer beats."""
+    exec = staticmethod(time.sleep)
+
+
+def test_holding_a_title_bar_button_is_no_freeze(qapp, tmp_path, monkeypatch):
+    from soundboard.core.diagnostics import applog, hangwatch
+
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    monkeypatch.setattr(hangwatch, "mouse_held", lambda: True)
+    monkeypatch.setattr(hangwatch, "has_mouse", lambda ident: True, raising=False)
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    try:
+        TitleButton.exec(HANG_S * 3)
+        assert hw.stuck() < HANG_S * 2
+        assert hw.reports == 0 and hw.saved is None
+        beat_for(qapp, HANG_S)
+        assert hw.reports == 0
+        frozen_in_a_long_wait(hw, HANG_S * 2)   # held too, but our own code has the window
+        assert hw.reports == 1
+    finally:
+        hw.stop()
+
+
+@pytest.mark.parametrize("held, captured", [(False, True), (True, False)])
+def test_a_stuck_window_is_reported_whatever_the_mouse_does(qapp, tmp_path, monkeypatch,
+                                                            held, captured):
+    """The button let go, or held somewhere else: a freeze. Also when someone then clicks
+    on the stuck window."""
+    from soundboard.core.diagnostics import applog, hangwatch
+
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    now = [held, captured]
+    monkeypatch.setattr(hangwatch, "mouse_held", lambda: now[0])
+    monkeypatch.setattr(hangwatch, "has_mouse", lambda ident: now[1], raising=False)
+    settle(qapp)
+    # (long enough that the watch has looked, past the first second, before the click)
+    hw = HangWatch(hang_s=HANG_S * 3)
+    clicked = threading.Timer(HANG_S * 2.5, lambda: now.__setitem__(slice(None), (True, True)))
+    clicked.start()
+    try:
+        TitleButton.exec(HANG_S * 4)
+        deadline = time.monotonic() + 10
+        while not hw.reports and time.monotonic() < deadline:
+            TitleButton.exec(0.05)
+        assert hw.reports == 1
+    finally:
+        clicked.cancel()
+        hw.stop()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own mouse capture")
+def test_the_window_that_has_the_mouse_is_told_apart():
+    import ctypes
+    from ctypes import wintypes
+
+    from soundboard.core.diagnostics import hangwatch
+    u32 = ctypes.WinDLL("user32")
+    u32.CreateWindowExW.restype = wintypes.HWND
+    u32.CreateWindowExW.argtypes = [wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR,
+                                    wintypes.DWORD, *[ctypes.c_int] * 4, wintypes.HWND,
+                                    wintypes.HMENU, wintypes.HINSTANCE, ctypes.c_void_p]
+    u32.SetCapture.argtypes = u32.DestroyWindow.argtypes = [wintypes.HWND]
+    hwnd = u32.CreateWindowExW(0, "Static", "", 0, 0, 0, 10, 10, None, None, None, None)
+    me = threading.get_ident()
+    try:
+        assert not hangwatch.has_mouse(me)
+        u32.SetCapture(hwnd)
+        assert hangwatch.has_mouse(me)
+        u32.ReleaseCapture()
+        assert not hangwatch.has_mouse(me)
+    finally:
+        u32.DestroyWindow(hwnd)
+
+
 def test_a_drag_that_fails_is_over_and_needs_no_watch(qapp, monkeypatch):
     from soundboard.core.diagnostics import hangwatch
 
