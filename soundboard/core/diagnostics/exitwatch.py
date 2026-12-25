@@ -71,6 +71,7 @@ PY_FATAL = "python-fatal.txt"
 PY_FATAL_MAX = 64_000   # other libraries print there too: started afresh past this
 HEARTBEAT_S = 30.0
 QUITTING_BEAT_S = 1.0   # faster check-in while shutting down, to capture a hung step
+SAVE_TRIES, SAVE_AGAIN_S = 25, 0.02   # _save: a virus scan has the file open for a moment
 SLOW_STEP_S = 0.3       # a quit's step that took this long is kept with its time...
 SLOW_STEPS_MAX = 5      # ...the slowest this many
 FROZEN_S = 5.0          # the window stuck this long at a heartbeat counts as frozen
@@ -242,16 +243,25 @@ class ExitWatch:
             log.warning("a native error was caught and survived:\n%s",
                         applog.scrub(text[:4000].strip()), extra=caught_attrs(text))
 
-    def _write(self):
+    def _save(self):
+        """_write on the heartbeat thread, tried again while something else has the file
+        open: Windows won't replace it then, and the app may not live to the next check-in."""
+        for _ in range(SAVE_TRIES):
+            if self._write() or self._stop.wait(SAVE_AGAIN_S):
+                return
+
+    def _write(self) -> bool:
+        """The state saved now (False: it couldn't be)."""
         with self._writing:
             if self._done:   # the quit finished (stopped): a late note mustn't bring it back
-                return
+                return True
             try:
                 tmp = self.dir / (STATE + ".tmp")
                 tmp.write_text(json.dumps(self.state), encoding="utf-8")
                 os.replace(tmp, self.dir / STATE)
             except OSError:
-                pass
+                return False
+        return True
 
     def _note_memory(self):
         """What Windows still had for the app, the least it had this run and what the app
@@ -280,7 +290,7 @@ class ExitWatch:
                 if self.state.get("quitting") and self._quit_step:
                     self._note_step()
                     self.state["alive"] = time.time()   # (the wait began again: checked in)
-                    self._write()
+                    self._save()
                 continue
             try:
                 self.state["stuck_s"] = round(float(self.ui_stuck()), 1)
@@ -293,7 +303,7 @@ class ExitWatch:
             self._note_memory()
             self._survived()
             self.state["alive"] = time.time()
-            self._write()
+            self._save()
 
     def _note_step(self):
         """The quit's step, how long it has run and the slow ones before it, for the

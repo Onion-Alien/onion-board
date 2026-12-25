@@ -854,6 +854,23 @@ def test_a_quit_step_is_on_disk_at_once_not_at_the_next_check_in(app_dir, monkey
     w.stopped()
 
 
+def test_a_quit_step_is_saved_though_a_scanner_has_the_file_open(app_dir, monkeypatch):
+    """Windows won't replace a file something has open (a virus scan, a backup): that save
+    was dropped, and an app ended before the next check-in never said where its quit was."""
+    monkeypatch.setattr(exitwatch, "QUITTING_BEAT_S", 30.0)
+    w = exitwatch.start(app_dir)
+    exitwatch.quitting()
+    with open(app_dir / exitwatch.STATE, encoding="utf-8"):
+        exitwatch.quitting_step("cfg.save")
+        time.sleep(0.2)
+    seen, deadline = "", time.time() + 2
+    while seen != "cfg.save" and time.time() < deadline:
+        time.sleep(0.05)
+        seen = exitwatch.read_last(app_dir)[0].get("quit_step", "")
+    w.stopped()
+    assert seen == "cfg.save"
+
+
 def test_a_quit_windows_ended_as_not_responding_says_which_step_it_was_on():
     """A hang Windows logs mid-quit names the quit's step (the window's hang watch is
     off by then, so there's never a stuck line); a stuck line still comes first."""
