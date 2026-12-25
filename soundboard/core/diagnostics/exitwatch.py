@@ -6,8 +6,9 @@ why, in the usage count (`unclean-exit/<version>/<why>`) and in a report saved b
 the crash reports:
 
 - `last-run.json`: when this run started, a heartbeat every HEARTBEAT_S, whether the
-  window was frozen at that moment, whether a quit had started, and the run's random ID
-  for the usage count (gone with the file at a clean quit or the next start).
+  window was frozen at that moment, whether a quit had started, how much memory Windows
+  had left for the app (Qt crashes when there's none), and the run's random ID for the
+  usage count (gone with the file at a clean quit or the next start).
 - `native-crash.txt`: Python's faulthandler writes the crashing thread's stack here if
   the process dies in native code (an access violation in Qt, PortAudio, a DLL) -- the
   kind of crash that never reaches applog's Python hooks. Emptied at a clean quit.
@@ -252,7 +253,23 @@ class ExitWatch:
             except OSError:
                 pass
 
+    def _note_memory(self):
+        """What Windows still had for the app, the least it had this run and what the app
+        itself used, in MB, for the next write (the heartbeat thread)."""
+        try:
+            from soundboard.core.diagnostics import hangwatch
+            left, own = hangwatch.memory_left(), hangwatch.own_memory()
+        except Exception:  # noqa: BLE001 - the black box must never take the app down
+            return
+        if left is None:
+            return
+        now = left >> 20
+        low = min(now, self.state.get("memory", {}).get("low", now))
+        self.state["memory"] = {"left": now, "low": low,
+                                **({"app": own.private >> 20} if own else {})}
+
     def _beat(self):
+        self._note_memory()   # (a crash before the first heartbeat: with the next write)
         while not self._stop.is_set():
             interval = QUITTING_BEAT_S if self.state.get("quitting") else HEARTBEAT_S
             woke = self._wake.wait(interval)
@@ -273,6 +290,7 @@ class ExitWatch:
                 self._note_step()
             if screens := screen_status():
                 self.state["screens"] = screens
+            self._note_memory()
             self._survived()
             self.state["alive"] = time.time()
             self._write()
@@ -549,6 +567,22 @@ def screen_attrs(state: dict) -> dict:
         val = screens.get(key)
         if isinstance(val, int) and not isinstance(val, bool) and 0 <= val < 10**9:
             out[f"screen_{key}"] = val
+    return out
+
+
+def memory_attrs(state: dict) -> dict:
+    """For the usage event: how much memory Windows still had for the app at the last
+    heartbeat (`left_mb`), the least it had that run (`left_low_mb`) and what the app
+    itself used (`app_mb`). With none left Qt ends the app: an access violation in
+    Qt6Gui.dll when it paints, else a `cpp-exception`."""
+    memory = state.get("memory")
+    if not isinstance(memory, dict):
+        return {}
+    out = {}
+    for key, name in (("left", "left_mb"), ("low", "left_low_mb"), ("app", "app_mb")):
+        val = memory.get(key)
+        if isinstance(val, int) and not isinstance(val, bool) and 0 <= val < 10**9:
+            out[name] = val
     return out
 
 
@@ -953,6 +987,8 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
     if screens := screen_attrs(state):
         lines.append("Screens:  " + ", ".join(f"{k.removeprefix('screen_')} {v}"
                                               for k, v in screens.items()))
+    if memory := memory_attrs(state):
+        lines.append("Memory:   " + ", ".join(f"{k} {v}" for k, v in memory.items()))
     if where := _safe_stuck_where(state):
         lines.append(f"Window stuck at: {where}")
     if step := _safe_quit_step(state):
@@ -1022,6 +1058,7 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
     attrs.update(hang_attrs(state, events))
     attrs.update(qt_fatal_attrs(state))
     attrs.update(screen_attrs(state))
+    attrs.update(memory_attrs(state))
     try:   # how long it ran (to its last heartbeat): crashed on start, or hours in?
         attrs["lasted_s"] = max(0, round(float(state["alive"]) - float(state["started"])))
     except (KeyError, TypeError, ValueError):

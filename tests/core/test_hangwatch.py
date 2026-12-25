@@ -419,6 +419,7 @@ def test_the_memory_figures_read_on_windows():
     from soundboard.core.diagnostics import hangwatch
     load, faults = hangwatch.memory_load(), hangwatch.page_faults()
     assert 0 <= load <= 100 and faults > 0
+    assert 0 < hangwatch.memory_left() < 2 ** 50   # (bytes)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own figures")

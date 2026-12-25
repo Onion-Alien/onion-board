@@ -1033,3 +1033,34 @@ def test_a_quit_cut_off_says_how_long_each_slow_step_took(app_dir, monkeypatch):
     assert exitwatch.quit_attrs({"quit_slow": {"C:/x y": 2, "Config.save": "z"},
                                  "quit_step": "Config.save", "quit_step_s": "9",
                                  "quit_at": "?", "alive": 1}) == {}
+
+
+# ------------------------------------------------------------------- the PC's memory
+
+def test_a_crash_says_how_much_memory_was_left(app_dir, monkeypatch):
+    """Qt ends the app when Windows has no memory left (Qt6Gui.dll, or a C++ exception):
+    without these numbers it looks the same as a bug of ours."""
+    from soundboard.core.diagnostics import hangwatch
+    left = [900 << 20, 3 << 20, 40 << 20]
+    monkeypatch.setattr(hangwatch, "memory_left",
+                        lambda: left.pop(0) if len(left) > 1 else left[0])
+    monkeypatch.setattr(hangwatch, "own_memory",
+                        lambda: hangwatch.OwnMemory(310 << 20, None, 0))
+    monkeypatch.setattr(exitwatch, "HEARTBEAT_S", 0.02)
+    exitwatch.start(app_dir)
+    state, deadline = {}, time.time() + 5
+    while state.get("memory", {}).get("left") != 40 and time.time() < deadline:
+        time.sleep(0.02)
+        state, _ = exitwatch.read_last(app_dir)
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [
+        {"kind": "windows-error", "code": "cpp-exception", "module": "KERNELBASE.dll",
+         "offset": "0xc56ca"}])
+    event, path = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    attrs = event["attrs"]
+    assert (attrs["left_mb"], attrs["left_low_mb"], attrs["app_mb"]) == (40, 3, 310)
+    assert "Memory:   left_mb 40, left_low_mb 3, app_mb 310" in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("memory", [None, "full", {}, {"left": "C:\\x", "low": -1, "app": True}])
+def test_memory_numbers_that_make_no_sense_are_left_out(memory):
+    assert exitwatch.memory_attrs({"memory": memory}) == {}
