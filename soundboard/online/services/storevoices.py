@@ -291,11 +291,11 @@ def _why(code: int, err: str) -> str:
     return _("The sound store had a problem. Try again in a bit.")
 
 
-def _call(method: str, path: str, install: str, body: dict | None = None) -> dict:
+def _call(method: str, path: str, install: str, body: dict | None = None, why=_why) -> dict:
     try:
         data = store._request(method, path, install,   # noqa: SLF001 - the store's client
                               json.dumps(body).encode() if body is not None else None,
-                              "application/json" if body is not None else "", why=_why)
+                              "application/json" if body is not None else "", why=why)
     except store.StoreError as e:
         log.warning("store voices: %s %s failed: %s", method, path.split("?")[0], e)
         raise

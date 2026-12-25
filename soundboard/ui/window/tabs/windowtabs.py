@@ -78,7 +78,8 @@ class WindowTabs(WindowParts):
             tab = StoreTab(self.cfg, lambda path: self.impctl.import_files([path]),
                            self._store_sample, lambda: self.setctl.show_settings("privacy"),
                            self._save_later, self._store_link, self._voice_hooks(),
-                           self._store_link_state, self.linkbar.play_audio, steps=True)
+                           self._store_link_state, self.linkbar.play_audio, steps=True,
+                           overlays=self._overlay_hooks())
         self._home_tab(key, tab)
         yield from tab.build_steps
         del tab.build_steps
@@ -223,6 +224,11 @@ class WindowTabs(WindowParts):
         from soundboard.features.store.storevoices import VoiceHooks
         return VoiceHooks(lambda: (
             self.voice if type(getattr(self, "voice", None)).__name__ == "VoicePanel" else None))
+
+    def _overlay_hooks(self):
+        """What the Store's Overlays use of the in-game overlay."""
+        from soundboard.features.sounds.overlays.overlaystore import OverlayHooks
+        return OverlayHooks(self)  # pyright: ignore[reportArgumentType]
 
     def share_voice(self, pick: str = ""):
         """The Voice tab's "Share to the store…": the Share a voice window on that voice."""

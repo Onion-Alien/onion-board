@@ -151,6 +151,10 @@ The full list. The [README](../README.md) has the short version and how to get s
     drag it to the spot where it should always open. **Views**, at the top (or *New view*
     under Hotkeys): more looks for the same sounds, each with its own parts, size, spot and
     hotkey; pressing another view's key while it's open switches to it.
+    **Share a layout:** once a view isn't the usual one any more, *Share* in the editor puts it
+    in Community → **Overlays**, or copies it as a code for a friend. The views' menu has
+    *Import a layout code*. A layout you add is one more view: yours stay as they are.
+    Only the layout goes along, never your sounds or hotkeys.
     **Overlay builder:** choose a starter grid or
     **Custom** (1 × 1 to 10 × 10). Name it to create your own editable preset.
     It copies as many sounds as fit from the current Sounds category in display order.

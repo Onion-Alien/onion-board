@@ -77,15 +77,17 @@ class SoundRow(HoverCard):
                     _("Report this sound"), line=True)
 
     def _build(self, s, tab, meta: str, play_tip: str, add_tip: str, report_tip: str,
-               line: bool = False):
+               line: bool = False, tile=None):
+        """`tile`: its picture, instead of the usual one."""
         self.sound = s
         self.state = ""   # its link in the player: "", "loading", "playing", "paused"
         self.line = line
         self._compact = False
         self._play_tip = play_tip
         # a card's picture: an emoji for what it is, on its category's colour (a click plays)
-        self.tile = None if line else storelook.SoundTile(s, lambda: self.btn_play.click())
-        if self.tile is not None:
+        self.tile = tile or (None if line else
+                             storelook.SoundTile(s, lambda: self.btn_play.click()))
+        if self.tile is not None and tile is None:
             self.tile.setToolTip(play_tip)
         # the name and the votes; where it's from, then its category and when it came
         # (one line each, ending in "…" when the card is narrow: the whole text on hover)

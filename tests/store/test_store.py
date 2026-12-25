@@ -1269,6 +1269,15 @@ def test_closed_while_a_list_is_being_made(qapp, fake, monkeypatch):
     process_events(qapp, lambda: False, timeout=0.1)   # (its next go finds nothing to do)
 
 
+def test_share_has_its_width_before_the_store_answers(qapp, fake):
+    """Room for the longest of its texts from the start: it grew, past the row's end, when
+    the first answer came."""
+    t = _tab(qapp, [], [])
+    assert t._share_words
+    assert t.btn_share.minimumWidth() == t._share_full()
+    t.shutdown()
+
+
 def test_header_rows_end_on_one_line(qapp, fake):
     """Every row of the Community header ends at the same right edge, in a wide tab and
     a narrow one, with one height for its buttons; no row is wider than the tab."""

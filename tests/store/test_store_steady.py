@@ -104,6 +104,7 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
               ("Music", cat("music")), ("All categories", cat("")),
               ("Voices", lambda: t.mode_btns["voices"].click()),
               ("AI voices", cat("ai")), ("All voices", cat("")),
+              ("Overlays", lambda: t.mode_btns["overlays"].click()),
               ("Sounds", lambda: t.mode_btns["sounds"].click()),
               ("Community uploads again", lambda: t.sources["members"].click()),
               ("All sounds again", lambda: t.sources[""].click())]
@@ -116,7 +117,7 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
                               timeout=30), name
         settle()
         now = _fixed(win, t)
-        voices = name in ("Voices", "AI voices", "All voices")
+        voices = name in ("Voices", "AI voices", "All voices", "Overlays")
         assert t.highlights.isVisible() != voices   # (it holds sounds)
         for part in first:
             if part in ("card width", "card x") or voices and part in ("members", "list starts"):
