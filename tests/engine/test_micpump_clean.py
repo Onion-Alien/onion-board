@@ -200,6 +200,7 @@ class _FakeLadspa:
         self.scale = scale
         self.delay_s = delay_s
         self.hang = hang
+        self.hang_s = 5.0
         self.runs = 0
         self._in = None
         self._out = None
@@ -222,7 +223,7 @@ class _FakeLadspa:
 
         def run(h, n):
             if self.hang is not None and self.runs >= 3:
-                self.hang.wait(5.0)
+                self.hang.wait(self.hang_s)
             if self.delay_s > 0.0:
                 time.sleep(self.delay_s)
             self.runs += 1
@@ -343,12 +344,135 @@ def test_slow_strong_plugin_drops_to_normal_without_stalling_pump(nat, ring):  #
         nat.mic_flags(False, False, None)   # (the pump's flags outlive the test)
     st = nat.mic_stats()
     assert st["late"] == 0 and st["inserted"] == 0
-    assert err == 4   # DF_STALLED
+    assert err == 5   # DF_AGAIN: Normal till it's tried again
     assert nat.mic_voice_blocks() >= 60
     # After dropping to Normal (RNNoise), the pump keeps emitting finite cleaned audio
     tail = ring.data[max(B, ring.write_pos - 4800):ring.write_pos]
     assert np.all(np.isfinite(tail)) and float(np.max(np.abs(tail))) > 0.0
     assert nat.mic_clean_meter()[0] > 0.0
+
+
+@needs_rn
+def test_strong_comes_back_after_one_stall(nat, ring):  # noqa: F811
+    """The bug: held up for half a second once (a busy PC), Strong stayed off until
+    Clean mic was set again, though its plugin answered straight after."""
+    assert hand_rnnoise(nat)
+    go = threading.Event()
+    fake = _FakeLadspa(hang=go)
+    assert nat.mic_deepfilter(fake.addr)
+    nat.mic_flags(True, False, None)
+    nat.mic_clean(True, 3, 1.0)
+    mic = Effect(ring)
+    try:
+        started(nat, ring)
+        mic.t.start()
+        assert wait_for(lambda: nat.mic_clean_strong_err() != 0)   # stalled
+        go.set()                                                   # answers again
+        runs = fake.runs
+        back = wait_for(lambda: nat.mic_clean_strong_err() == 0 and fake.runs > runs + 50, 6)
+        mic.stop.set()
+        mic.t.join()
+        nat.mic_stop()
+    finally:
+        go.set()
+        mic.stop.set()
+        nat.mic_clean(False)
+        nat.mic_deepfilter(None)
+        nat.mic_flags(False, False, None)
+    assert back
+    tail = ring.data[np.arange(ring.write_pos - 4800, ring.write_pos) % dm.CAPACITY]
+    assert 0.08 < float(np.max(np.abs(tail))) < 0.22   # the plugin's half of the 0.3 sine
+
+
+class _Strong:
+    """Strong through mic_clean_run (no pump: mic time as fast as it's fed)."""
+
+    def __init__(self, n):
+        self.n, self.go = n, threading.Event()
+        self.go.set()
+        self.fake = _FakeLadspa(hang=self.go)
+        assert hand_rnnoise(n) and n.mic_deepfilter(self.fake.addr)
+        self.fresh = True
+
+    def feed(self, seconds: float):
+        for _ in range(round(seconds * 100)):
+            assert self.n.mic_clean_run(np.full(480, 0.1, np.float32), 480, self.fresh, 3)
+            self.fresh = False
+
+    def until(self, what, most: float = 60.0) -> float:
+        """Fed (the plugin's thread keeping up) until what(): the mic time it took."""
+        for k in range(round(most * 100)):
+            if what():
+                return k / 100
+            self.feed(0.01)
+            time.sleep(0.0005)
+        raise AssertionError("not in time")
+
+    def works(self, seconds: float = 0.2):
+        until = self.fake.runs + seconds * 100
+        for _ in range(round(seconds * 100) + 1000):
+            if self.fake.runs >= until:
+                break
+            self.feed(0.08)
+            time.sleep(0.0005)
+        assert self.fake.runs >= until
+        assert self.n.mic_clean_strong_err() == 0
+
+    def stall(self) -> int:
+        """Hold the plugin up until Strong stops: why it says it did."""
+        self.go.clear()
+        self.until(lambda: self.n.mic_clean_strong_err() != 0, 5)
+        self.go.set()
+        return self.n.mic_clean_strong_err()
+
+    def close(self):
+        self.go.set()
+        time.sleep(0.05)   # (its thread out of our Python before it's stopped)
+        self.n.mic_clean(False)
+        self.n.mic_deepfilter(None)
+
+
+@pytest.fixture
+def strong(nat):  # noqa: F811
+    s = _Strong(nat)
+    yield s
+    s.close()
+
+
+@needs_rn
+def test_strong_that_keeps_stalling_stays_off_after_three_tries(strong):
+    for wait in (2, 10, 30):
+        strong.works()
+        assert strong.stall() == 5   # DF_AGAIN: not said on the card, it's tried again
+        took = strong.until(lambda: strong.n.mic_clean_strong_err() == 0)
+        assert wait - 0.1 <= took < wait + 3
+    strong.works()
+    assert strong.stall() == 4       # DF_STALLED: for good
+    runs = strong.fake.runs
+    strong.feed(60)
+    assert strong.n.mic_clean_strong_err() == 4 and strong.fake.runs <= runs + 1
+
+
+@needs_rn
+def test_strong_that_never_answers_again_is_given_up(strong):
+    strong.works()
+    strong.go.clear()
+    strong.until(lambda: strong.n.mic_clean_strong_err() != 0, 5)
+    strong.fake.hang_s = 60.0
+    strong.feed(2 + 10 + 10 + 10 + 30)
+    assert strong.n.mic_clean_strong_err() == 5
+    strong.feed(11)
+    assert strong.n.mic_clean_strong_err() == 4
+
+
+@needs_rn
+def test_five_good_minutes_give_strong_its_tries_back(strong):
+    for _ in range(3):
+        strong.works()
+        assert strong.stall() == 5
+        strong.until(lambda: strong.n.mic_clean_strong_err() == 0)
+    strong.works(305)
+    assert strong.stall() == 5
 
 
 def _real_df_path():

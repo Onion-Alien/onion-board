@@ -899,7 +899,7 @@ static void mic_side(uint64_t seed) {
                 float cm[3];
                 mp_clean_meter(r.below(20) ? cm : nullptr);
                 int se = mp_clean_strong_err();
-                if (se < 0 || se > 4)
+                if (se < 0 || se > 5)
                     fail("mp_clean_strong_err out of range");
                 if (r.below(10) == 0)
                     mp_deepfilter(r.below(2) ? (void *)fake_df_desc : nullptr);

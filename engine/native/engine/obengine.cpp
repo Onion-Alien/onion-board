@@ -3763,7 +3763,13 @@ constexpr int DF_PRIME = 2 * CL_FRAME;  // 20 ms silence prime for worker thread
 constexpr int DF_GIVE_UP = 40;          // late runs before we stop (plugin panics at ~100)
 constexpr double DF_STALL_S = 0.5;      // shortfall with nothing back -> stopped answering
 constexpr double DF_START_S = 10.0;     // wait to start -> didn't start
-constexpr int DF_OK = 0, DF_NO_DLL = 1, DF_NO_START = 2, DF_TOO_SLOW = 3, DF_STALLED = 4;
+// A stall may be one hold-up of a busy PC: Normal cleans, and Strong is tried again after so
+// much mic time, unless it has used its tries up (it gets them back after a good while).
+constexpr double DF_AGAIN_S[] = {2.0, 10.0, 30.0};
+constexpr int DF_TRIES = 3;
+constexpr double DF_GOOD_S = 300.0;
+constexpr int DF_OK = 0, DF_NO_DLL = 1, DF_NO_START = 2, DF_TOO_SLOW = 3, DF_STALLED = 4,
+              DF_AGAIN = 5;   // (stalled, and it's tried again)
 
 struct DeepWorker {
     std::atomic<LadspaDescriptorFn> desc_fn{nullptr};
@@ -4033,6 +4039,8 @@ struct Clean {
     i64 df_gen = 0;
     int df_ready = 0;
     double df_start_t = 0.0, df_short_s = 0.0;
+    int df_stalls = 0;                  // stalls since it was picked (or worked for DF_GOOD_S)
+    double df_wait_s = 0.0, df_good_s = 0.0;   // mic time: waited since a stall, good since
     float df_have[8 * CL_FRAME];
     int df_have_n = 0;
     std::atomic<float> level{0.0f};     // the cleaned voice's peak (the card's meter)
@@ -4150,6 +4158,19 @@ void clean_send(Clean &c, const CleanCfg &cf, float *y) {
     }
 }
 
+// Strong gave nothing back for too long, or didn't get going again after that: Normal cleans
+void df_stalled(Clean &c) {
+    if (c.df_good_s >= DF_GOOD_S)
+        c.df_stalls = 0;
+    g_deep.err.store(c.df_stalls++ < DF_TRIES ? DF_AGAIN : DF_STALLED, std::memory_order_release);
+    g_deep.active.store(0, std::memory_order_release);
+    df_wake();
+    c.df_gen = 0;
+    c.df_ready = 0;
+    c.df_wait_s = 0.0;
+    c.df_good_s = 0.0;
+}
+
 // A block of n mono samples (n <= BLOCK) cleaned in place (Cleaner.process)
 void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
     if (c.fresh)
@@ -4164,14 +4185,21 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
             c.df_short_s = 0.0;
         }
     } else {
+        c.df_wait_s += (double)n / RATE;
         if (!c.df_gen) {
             if (!g_deep.desc_fn.load(std::memory_order_acquire)) {
                 g_deep.err.store(DF_NO_DLL, std::memory_order_release);
             } else {
                 int brk = g_deep.broken.load(std::memory_order_acquire);
+                const int err = g_deep.err.load(std::memory_order_acquire);
+                if (err == DF_OK)   // just picked
+                    c.df_stalls = 0;
                 if (brk != DF_OK) {
                     g_deep.err.store(brk, std::memory_order_release);
-                } else if (g_deep.err.load(std::memory_order_acquire) == DF_OK) {
+                } else if (err == DF_OK ||
+                           (err == DF_AGAIN &&
+                            c.df_wait_s >= DF_AGAIN_S[c.df_stalls > 0 && c.df_stalls <= DF_TRIES
+                                                           ? c.df_stalls - 1 : 0])) {
                     i64 ng = g_deep.want_gen.load(std::memory_order_relaxed) + 1;
                     g_deep.want_gen.store(ng, std::memory_order_release);
                     g_deep.active.store(1, std::memory_order_release);
@@ -4179,13 +4207,17 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
                     c.df_gen = ng;
                     c.df_ready = 0;
                     c.df_start_t = now_s();
+                    c.df_wait_s = 0.0;
                     c.df_short_s = 0.0;
+                    c.df_good_s = 0.0;
                     c.df_have_n = 0;
                 }
             }
         }
         if (c.df_gen) {
-            if (g_deep.err.load(std::memory_order_acquire) != DF_OK) {
+            int err = g_deep.err.load(std::memory_order_acquire);
+            const bool again = err == DF_AGAIN && !c.df_ready;
+            if (err != DF_OK && !again) {
                 g_deep.active.store(0, std::memory_order_release);
                 df_wake();
                 c.df_gen = 0;
@@ -4200,6 +4232,11 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
                     c.df_have_n = DF_PRIME;
                     c.df_ready = 1;
                     c.df_short_s = 0.0;
+                    if (again)   // (unless its thread has just said it's too slow)
+                        g_deep.err.compare_exchange_strong(err, DF_OK);
+                } else if (again) {   // still held up: that was one of its tries
+                    if (c.df_wait_s > DF_START_S)
+                        df_stalled(c);
                 } else if (now_s() - c.df_start_t > DF_START_S) {
                     g_deep.err.store(DF_NO_START, std::memory_order_release);
                     g_deep.active.store(0, std::memory_order_release);
@@ -4244,6 +4281,7 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
                 if (c.df_have_n > 0)
                     memmove(c.df_have, c.df_have + CL_FRAME, sizeof(float) * (size_t)c.df_have_n);
                 c.df_short_s = 0.0;
+                c.df_good_s += (double)CL_FRAME / RATE;
             } else {
                 int have = c.df_have_n, lead = CL_FRAME - have;
                 memset(c.y, 0, sizeof(float) * (size_t)lead);
@@ -4251,13 +4289,8 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
                     memcpy(c.y + lead, c.df_have, sizeof(float) * (size_t)have);
                 c.df_have_n = 0;
                 c.df_short_s += (double)lead / RATE;
-                if (c.df_short_s > DF_STALL_S) {
-                    g_deep.err.store(DF_STALLED, std::memory_order_release);
-                    g_deep.active.store(0, std::memory_order_release);
-                    df_wake();
-                    c.df_gen = 0;
-                    c.df_ready = 0;
-                }
+                if (c.df_short_s > DF_STALL_S)
+                    df_stalled(c);
             }
         } else if (net) {
             bool silent = true;
@@ -5824,7 +5857,8 @@ OB_API void ob_df_starting(int on) {
 }
 
 // Strong (DeepFilterNet) status in the pump: 0 OK, 1 no DLL / bad plugin, 2 didn't start,
-// 3 too slow on this PC, 4 stopped answering (stalled).
+// 3 too slow on this PC, 4 stopped answering (stalled) for good, 5 stalled: Normal cleans and
+// it's tried again.
 OB_API int ob_mp_clean_strong_err() {
     return mp::g_deep.err.load(std::memory_order_acquire);
 }
@@ -5882,7 +5916,9 @@ OB_API int ob_mp_clean_run(float *x, int n, int block, int fresh, int strength, 
     }
     if (fresh)
         c.fresh = 1;
-    CleanCfg cf{strength < 0 ? 0 : (strength > 2 ? 2 : strength), volume, sense, agc != 0};
+    // (one user of Strong's worker at a time: not while the pump may be it)
+    const int most = g_pump.state.load(std::memory_order_acquire) == RUNNING ? CL_NORMAL : CL_STRONG;
+    CleanCfg cf{strength < 0 ? 0 : (strength > most ? most : strength), volume, sense, agc != 0};
     for (int i = 0; i < n; i += block)
         clean_run(c, cf, x + i, n - i < block ? n - i : block);
     return 0;

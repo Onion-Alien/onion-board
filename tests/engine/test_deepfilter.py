@@ -320,6 +320,43 @@ def test_stream_that_stalls_gives_up(monkeypatch):
         s.close()
 
 
+def test_the_python_cleaner_tries_a_stalled_strong_again(monkeypatch):
+    """One hold-up kept Strong off until Clean mic was set again; now it's tried again
+    three times before the card says it stopped."""
+    if not cleanmic.available():
+        pytest.skip("no RNNoise here")
+    go = threading.Event()
+    go.set()
+    p = FakePlugin(go)
+    monkeypatch.setattr(deepfilter, "plugin", lambda use: p)
+    monkeypatch.setattr(deepfilter, "AGAIN_S", (0.2, 0.2, 0.2), raising=False)
+    monkeypatch.setattr(cleanmic, "STRONG_AFTER_S", 0.1)
+    c = cleanmic.Cleaner(48000, "strong")
+
+    def until(what):
+        for _ in range(3000):
+            c.process(np.full(480, 0.1, np.float32))
+            if what():
+                return
+            time.sleep(0.001)
+        raise AssertionError("not in time")
+    try:
+        for left in (3, 2, 1, 0):
+            until(lambda: c._deep is not None and c._deep.ready)
+            until(lambda enough=p.runs + 5: p.runs > enough)
+            go.clear()
+            until(lambda: c._deep is None)
+            go.set()
+            assert c.note == ("" if left else "it stopped answering")
+        for _ in range(100):
+            c.process(np.full(480, 0.1, np.float32))
+        assert c._deep is None   # for good
+    finally:
+        go.set()
+        if c._deep is not None:
+            c._deep.close()
+
+
 def test_clip_is_lined_up_with_the_recording(fake_plugin, monkeypatch):
     monkeypatch.setattr(deepfilter, "time", types.SimpleNamespace(
         perf_counter=time.perf_counter, sleep=lambda s: None))
@@ -579,6 +616,9 @@ def test_when_strong_stops_in_the_mic_pump_the_card_says_so(card):
     c.b_strength["strong"].click()
     p.chain.pump_strong_err = lambda: 0       # the pump cleans, Strong running
     c._tick()
+    assert c.s["strength"] == "strong" and c.lbl_fallback.isHidden()
+    p.chain.pump_strong_err = lambda: deepfilter.TRIED_AGAIN   # it may come back:
+    c._tick()                                                  # the choice stays
     assert c.s["strength"] == "strong" and c.lbl_fallback.isHidden()
     p.chain.pump_strong_err = lambda: 4
     c._tick()

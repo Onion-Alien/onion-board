@@ -1011,7 +1011,8 @@ class NativeEngine:
             self.lib.ob_df_starting(0)
 
     def mic_clean_strong_err(self) -> int:
-        """Strong status in the pump: 0 OK, 1 no DLL, 2 didn't start, 3 too slow, 4 stalled."""
+        """Strong status in the pump: 0 OK, 1 no DLL, 2 didn't start, 3 too slow, 4 stalled
+        for good, 5 stalled and tried again (deepfilter.TRIED_AGAIN)."""
         return int(self.hold.ob_mp_clean_strong_err())
 
     def mic_clean(self, on: bool, strength: int = 2, volume: float = 1.0,

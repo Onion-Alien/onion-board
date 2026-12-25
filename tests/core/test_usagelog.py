@@ -117,6 +117,22 @@ def test_clean_mic_strong_going_back_to_normal_says_why(counting, code, why):
     assert one["attrs"]["why"] == why
 
 
+def test_clean_mic_strong_tried_again_is_no_warning(counting, caplog):
+    from engine.playback.enginenative import EngineNative
+    codes = [5, 5, 0, 0]   # deepfilter.TRIED_AGAIN, then it's back
+    native = types.SimpleNamespace(mic_clean_meter=lambda: 0.0,
+                                   mic_clean_strong_err=lambda: codes.pop(0))
+    e = types.SimpleNamespace(native=native, _nat_clean=True, _nat_strong_err=0,
+                              _nat_strong_warned=set())
+    with caplog.at_level(logging.INFO):
+        while codes:
+            EngineNative._native_pump_clean(e, None, True)   # pyright: ignore[reportArgumentType]
+    usagelog.flush(cfg(), closing=True)
+    assert noted(LOG_WARNING) == []
+    assert [r.message for r in caplog.records if "Strong" in r.message] == [
+        "Clean mic Strong stopped answering: Normal cleans until it's back"]
+
+
 def test_a_message_with_a_path_and_a_name_never_reaches_the_wire(counting, monkeypatch):
     """The real way out: a real log call, with the exception's message too, through at_quit
     to the bytes of the request."""
