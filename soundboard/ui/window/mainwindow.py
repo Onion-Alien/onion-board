@@ -1070,7 +1070,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             QTimer.singleShot(0, lambda: self.impctl.import_files(files))
 
     def closeEvent(self, ev):
-        hiding = (self.tray is not None and self.tray.isVisible() and self.cfg.tray
+        hiding = (self.tray is not None and traycalls.shown(self.tray) and self.cfg.tray
                   and not self._quitting)
         if hiding and self._ask_how_to_close():
             ev.ignore()   # its answer closes the window again
@@ -1083,7 +1083,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             ev.ignore()
             self._quitting = False
             return
-        if self.tray is not None and self.tray.isVisible() and self.cfg.tray \
+        if self.tray is not None and traycalls.shown(self.tray) and self.cfg.tray \
                 and not self._quitting:
             ev.ignore()   # keep running in the tray: hotkeys, overlay and sounds go on
             self._remember_window_bounds(save=True)

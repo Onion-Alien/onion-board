@@ -1,4 +1,4 @@
-"""Tray notifications and icon changes that never wait for a hung Explorer.
+"""The tray icon, its notifications and changes, that never wait for a hung Explorer.
 
 Every change to a tray icon is a message to Explorer that Windows waits for. With
 Explorer hung, one tray.showMessage() took 21 s here, and as Qt keeps Python's lock over
@@ -24,7 +24,8 @@ log = logging.getLogger(__name__)
 ANSWER_MS = 1000    # Explorer's tray has this long to answer
 RETRY_S = 2.0       # it didn't: asked again this much later...
 GIVE_UP_S = 20.0    # ...until this long after the change was wanted
-QUIT_ANSWER_MS = 200   # the app is closing: End task leaves about 0.4 s for all of it
+UI_ANSWER_MS = 200     # asked on the window's own thread, as the app starts and closes
+#                        (End task leaves about 0.4 s for all of the closing)
 WM_NULL, SMTO_ABORTIFHUNG = 0x0000, 0x0002
 
 
@@ -39,11 +40,12 @@ class _Back(QObject):
 
 _asker = PollThread("tray-asker")
 _back: _Back | None = None
+_coming: list[QSystemTrayIcon] = []   # show() waits for Explorer (the UI thread's)
 
 
 def explorer_answers(timeout_ms: int = ANSWER_MS) -> bool:
     """Explorer's tray handles its messages (or there's none: nothing to wait for).
-    Waits up to timeout_ms without Python's lock: not on the UI thread (but to quit)."""
+    Waits up to timeout_ms without Python's lock: not on the UI thread (bar UI_ANSWER_MS)."""
     if sys.platform != "win32":
         return True
     import ctypes
@@ -68,9 +70,11 @@ def _native() -> bool:
             and QGuiApplication.platformName() == "windows")
 
 
-def run(tray: QSystemTrayIcon, change: Callable[[], object]) -> None:
+def run(tray: QSystemTrayIcon, change: Callable[[], object],
+        give_up: Callable[[], bool] | None = None) -> None:
     """change() on the UI thread once Explorer answers, if `tray` is still there then.
-    Call it on the UI thread. Without Windows' tray (another system, tests): right away."""
+    Asked until give_up() says so (without it: for GIVE_UP_S). Call it on the UI thread.
+    Without Windows' tray (another system, tests): right away."""
     global _back
     if not _native():
         change()
@@ -85,7 +89,7 @@ def run(tray: QSystemTrayIcon, change: Callable[[], object]) -> None:
 
     def ask():
         while not explorer_answers():
-            if time.monotonic() >= until:
+            if give_up() if give_up is not None else time.monotonic() >= until:
                 log.info("Explorer doesn't answer: a change to the tray icon was left out")
                 return
             time.sleep(RETRY_S)
@@ -100,11 +104,45 @@ def say(tray: QSystemTrayIcon, title: str, body: str,
     run(tray, lambda: tray.showMessage(title, body, icon, ms))
 
 
+def _waits(tray: QSystemTrayIcon) -> bool:
+    return any(t is tray for t in _coming)
+
+
+def show(tray: QSystemTrayIcon, look: Callable[[], object]) -> None:
+    """look(), which gives the tray its picture and tooltip, and tray.show(), as the app
+    starts. With Explorer hung these held the start for up to 28 s (Qt tells it of the first two
+    as well, for an icon never shown): then they wait until it answers, however long that
+    takes, as the icon is the way back to a hidden window."""
+    if not _native() or explorer_answers(UI_ANSWER_MS):
+        look()
+        tray.show()
+        return
+    log.info("Explorer doesn't answer: the tray icon comes once it does")
+    _coming.append(tray)
+
+    def up():
+        if _waits(tray):   # (the app isn't closing)
+            _forget(tray)
+            look()
+            tray.show()
+    run(tray, up, give_up=lambda: not (_waits(tray) and qt_valid(tray)))
+
+
+def shown(tray: QSystemTrayIcon) -> bool:
+    """Its icon is up, or on its way."""
+    return _waits(tray) or tray.isVisible()
+
+
+def _forget(tray: QSystemTrayIcon) -> None:
+    _coming[:] = [t for t in _coming if t is not tray]
+
+
 def hide_to_quit(tray: QSystemTrayIcon) -> None:
     """tray.hide() as the app closes, unless Explorer is hung: that held the quit for
     7-21 s with nothing saved yet. The icon of an app that has ended goes by itself, once
     Explorer is back and the mouse passes over it."""
-    if not _native() or explorer_answers(QUIT_ANSWER_MS):
+    _forget(tray)
+    if not _native() or explorer_answers(UI_ANSWER_MS):
         tray.hide()
     else:
         log.info("Explorer doesn't answer: closing without taking the tray icon down")

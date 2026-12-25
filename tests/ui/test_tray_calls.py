@@ -61,6 +61,65 @@ def test_a_change_is_dropped_when_explorer_stays_hung_or_the_tray_goes(qapp, mon
     assert done == ["ok"]
 
 
+class Icon(QObject):
+    def __init__(self):
+        super().__init__()
+        self.up = False
+
+    def show(self):
+        self.up = True
+
+    hide = lambda self: setattr(self, "up", False)   # noqa: E731
+    isVisible = lambda self: self.up   # noqa: E731, N815 - Qt API
+
+
+def test_a_hung_explorer_never_holds_the_start(window, qapp, monkeypatch):  # noqa: F811
+    """The tray icon's first show() waited 7 s for it. The icon comes once Explorer is
+    back, however long that takes, and until then the app may still hide to the tray."""
+    from soundboard.ui.window import windowlife
+    monkeypatch.setattr(traycalls, "RETRY_S", 0.01)
+    monkeypatch.setattr(traycalls, "GIVE_UP_S", 0.02)
+    up, asked = [], []
+    monkeypatch.setattr(traycalls, "explorer_answers",
+                        lambda ms=1000: asked.append(ms) or bool(up))
+    monkeypatch.setattr(traycalls, "_native", lambda: True)
+    icon, told = Icon(), []
+    icon.setContextMenu = lambda menu: None
+    icon.setIcon = icon.setToolTip = told.append   # (Qt tells Explorer of these too)
+    icon.activated = icon.messageClicked = SimpleNamespace(connect=lambda fn: None)
+    made = type("Tray", (), {"__new__": lambda cls, *a: told.extend(a[:-1]) or icon,
+                             "isSystemTrayAvailable": staticmethod(lambda: True)})
+    monkeypatch.setattr(windowlife, "QSystemTrayIcon", made)
+    monkeypatch.setattr(window, "tray", None)
+    window.cfg.setup_done = window.cfg.tray = window.cfg.close_asked = True
+    window._init_tray()
+    assert not icon.up and not told
+    assert asked[0] <= 300   # (on the window's thread: a moment, no more)
+    assert window.can_hide()
+    window.show()
+    window.close()   # to the tray, as ever: not a quit
+    assert not window.isVisible() and not window._shut_down
+    process_events(qapp, lambda: len(asked) > 8, timeout=10)   # (past GIVE_UP_S)
+    assert len(asked) > 8 and not icon.up
+    up.append(1)
+    assert process_events(qapp, lambda: icon.up, timeout=10)
+    assert len(told) == 2
+
+
+def test_an_icon_still_on_its_way_never_comes_once_the_app_closes(qapp, monkeypatch):
+    monkeypatch.setattr(traycalls, "_native", lambda: True)
+    monkeypatch.setattr(traycalls, "RETRY_S", 0.01)
+    up = []
+    monkeypatch.setattr(traycalls, "explorer_answers", lambda ms=1000: bool(up))
+    icon = Icon()
+    traycalls.show(icon, lambda: None)
+    assert traycalls.shown(icon) and not icon.up
+    traycalls.hide_to_quit(icon)
+    up.append(1)
+    process_events(qapp, lambda: icon.up, timeout=0.3)
+    assert not icon.up and not traycalls.shown(icon)
+
+
 def test_every_tray_message_goes_through_it():
     from pathlib import Path
 

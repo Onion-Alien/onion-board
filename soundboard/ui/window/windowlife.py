@@ -28,6 +28,7 @@ from soundboard.ui.kit.dialogs import closeask
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.brand.logowidget import glow_icon
 from soundboard.i18n import _
+from soundboard.win import traycalls
 
 from soundboard.ui.window.windowparts import WindowParts
 log = logging.getLogger("soundboard.ui.window.mainwindow")
@@ -88,8 +89,7 @@ class WindowLife(WindowParts):
         there, unless turned off in Settings. No tray (some desktops): close quits."""
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
-        t = self.tray = QSystemTrayIcon(glow_icon(theme.T["accent"], theme.T["accent2"], 0.0), self)
-        t.setToolTip(self.title)
+        t = self.tray = QSystemTrayIcon(self)   # (its picture and tooltip: _look, below)
         menu = QMenu(self)
         icons.set_icon(menu.addAction(_("Open Onion Board"), self.show_from_tray), "sounds")
         icons.set_icon(menu.addAction(_("Stop everything"), self.playctl.stop_all), "stop")
@@ -111,7 +111,11 @@ class WindowLife(WindowParts):
         t.setContextMenu(menu)
         t.activated.connect(self._on_tray)
         t.messageClicked.connect(self.show_from_tray)
-        t.show()
+
+        def _look():
+            t.setIcon(glow_icon(theme.T["accent"], theme.T["accent2"], 0.0))
+            t.setToolTip(self.title)
+        traycalls.show(t, _look)
         QApplication.setQuitOnLastWindowClosed(False)
 
     def _fill_tray_voices(self):
@@ -289,7 +293,7 @@ class WindowLife(WindowParts):
     def can_hide(self) -> bool:
         """Whether the window may start hidden (--tray): only with a tray icon to get
         it back, and once the setup guide is done."""
-        return self.tray is not None and self.tray.isVisible() and self.cfg.setup_done
+        return self.tray is not None and traycalls.shown(self.tray) and self.cfg.setup_done
 
     def _ask_how_to_close(self) -> bool:
         """The first ✕ ever: keep running in the tray, or close fully? True while that
