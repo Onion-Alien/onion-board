@@ -3,6 +3,7 @@ second at a time), loading a library sound as it plays, and writing the library'
 copies (FLAC or MP3)."""
 from __future__ import annotations
 
+import codecs
 import contextlib
 import itertools
 import logging
@@ -145,7 +146,15 @@ def not_a_sound(path: str) -> bool:
     if head.startswith(_NOT_SOUND) or not head.strip(b"\0"):
         return True
     text = head.removeprefix(b"\xef\xbb\xbf")
-    return all(b >= 32 or b in b"\t\r\n" for b in text) and text.lstrip()[:1] in b"<#[{"
+    if not all(b >= 32 or b in b"\t\r\n" for b in text):
+        return False
+    if text.lstrip()[:1] in b"<#[{":   # in an older encoding too
+        return True
+    try:   # (not `final`: the last letter may be cut in half)
+        codecs.getincrementaldecoder("utf-8")().decode(text)
+        return True
+    except UnicodeDecodeError:
+        return False
 
 
 def _is_aac(path: str) -> bool:

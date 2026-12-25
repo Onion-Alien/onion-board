@@ -151,6 +151,18 @@ def test_what_isnt_a_sound_never_asks_for_ffmpeg(add, tmp_path, monkeypatch):
     assert {s.why for s in skipped} == {"not-sound"}
 
 
+@pytest.mark.parametrize("start, plain", (
+    (b"not audio" * 50, True), (b"404: Not Found", True),
+    (("Привет, это не звук. " * 60).encode(), True),
+    (b"\xff\xfb\x90\x64" + bytes(60), False), (GARBAGE, False), (b"#!AMR\n\x3c\x91\x17", False),
+    (b"\xff\xf1\x50\x80\x2e\x7f\xfc", False)))
+def test_text_is_no_sound_whatever_its_called(tmp_path, start, plain):
+    """"Not found" saved as song.mp3 said it needed FFmpeg, on a PC without it."""
+    f = tmp_path / "song.mp3"
+    f.write_bytes(start)
+    assert decoding.not_a_sound(str(f)) is plain
+
+
 @ffmpeg
 def test_an_aac_file_named_mp3_comes_in_whole(add, tmp_path):
     """libsndfile took it for a broken MP3 and gave a tenth of a second of it."""
