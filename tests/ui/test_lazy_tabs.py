@@ -144,6 +144,18 @@ def test_stop_all_also_stops_what_still_waits_for_its_tab(window, monkeypatch, k
     _wait(lambda: order == ["asked", "stopped"], 2)
 
 
+def test_one_waiting_call_that_fails_is_reported_and_the_rest_still_go_on(window, monkeypatch):  # noqa: F811
+    w, done, told = window, [], []
+    monkeypatch.setattr("sys.excepthook", lambda kind, e, tb: told.append((kind, str(e), bool(tb))))
+
+    def fails():
+        raise ValueError("no such voice")
+    for call in (fails, lambda: done.append("next")):
+        assert w.tabctl.when_made("voice", call)
+    _all_done(w)
+    assert done == ["next"] and told == [(ValueError, "no such voice", True)]
+
+
 def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F811
     """A first open makes the tab over many short turns of the event loop, after its
     circle is drawn, so the circle keeps turning: in one go it held the window for
