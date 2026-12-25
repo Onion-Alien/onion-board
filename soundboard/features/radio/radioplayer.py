@@ -3,7 +3,6 @@ decodes, a `QAudioBufferOutput` hands 48 kHz PCM to the engine; dropped streams 
 reopened, and the decoder's DLLs preload on a thread when the tab first opens."""
 from __future__ import annotations
 
-import ipaddress
 import logging
 import random
 import threading
@@ -21,8 +20,8 @@ from soundboard.online.network import net, netlog
 from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.features.radio.radiostation import (CONNECT_S, FEATURE, RETRIES, STALL_S, STEADY_S,
-    Station, TOR_CONNECT_S, TOR_RETRIES, _name_trouble, _refused, name_trouble_words,
-    station_off_air)
+    Station, TOR_CONNECT_S, TOR_RETRIES, _look_up, _looked_up_here, _refused, is_playlist,
+    name_trouble_words, station_off_air)
 from soundboard.features.radio.radiodir import _patience, _start_for
 
 log = logging.getLogger("soundboard.features.radio.radio")
@@ -197,7 +196,8 @@ class RadioPlayer(QObject):
     state = Signal(str)          # connecting | playing | stopped | error
     error = Signal(str)
     now_playing = Signal(str)    # the stream's own title (song / show), when it sends one
-    _looked_up = Signal(int, str)    # (play generation, _name_trouble's word): lookup thread
+    # (play generation, _name_trouble's word, the address to play): lookup thread
+    _looked_up = Signal(int, str, str)
     _first_audio = Signal(int)       # play generation: decoding thread -> UI thread
     _to_player = Signal(object)      # a callable, run on the player's thread, in order
     _status = Signal(int, object)    # (stream, Qt's media status): player thread -> UI
@@ -207,6 +207,7 @@ class RadioPlayer(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.station: Station | None = None
+        self._url = ""               # what's opened for it (a playlist's stream: _look_up)
         # made and used on the player's thread only (_make)
         self._player: QMediaPlayer | None = None
         self._out: QAudioBufferOutput | None = None
@@ -289,36 +290,31 @@ class RadioPlayer(QObject):
         if self._host is None:
             self._make()
         self.station = station
+        self._url = station.url
         self._retries = 0
         self._reconnecting = self._reopen_pending = False
         self._gen += 1
         self._conn = net.generation()
-        host = QUrl(station.url).host()
-        if net.active():
-            # a lookup here would tell this PC's DNS server which station it is; the
-            # proxy resolves the name, and the relay refuses local addresses itself
-            self._open()
-            return
-        try:
-            ipaddress.ip_address(host)   # an address was already checked (_http)
-        except ValueError:   # a name: where it leads is looked up first, off the UI thread
+        if is_playlist(station.url) or _looked_up_here(station.url):
+            # off the UI thread: where the name leads, and what a playlist lists
             self._set_state("connecting")
             gen = self._gen
             from soundboard.ui.kit import busy  # (emitted on the UI thread, as above)
-            _start_for(self, lambda: busy.emit(self._looked_up, gen, _name_trouble(host)),
+            _start_for(self, lambda: busy.emit(self._looked_up, gen, *_look_up(station.url)),
                        "radio-lookup")
             return
         self._open()
 
-    def _on_looked_up(self, gen: int, trouble: str):
+    def _on_looked_up(self, gen: int, trouble: str, url: str):
         if gen != self._gen or self.station is None:
             return
+        self._url = url
         if not trouble:
             self._open()
             return
         # (a line in the log, not a warning: one for every station tried was 60 reports
         # of one thing, and none said what. The count says it once.)
-        log.info("radio: didn't open %s, its name leads to: %s", self.station.url, trouble)
+        log.info("radio: didn't open %s, its name leads to: %s", url, trouble)
         usage.failed("radio-station", "name", trouble)
         self.station = None
         self._set_state("error")
@@ -332,7 +328,7 @@ class RadioPlayer(QObject):
         self._set_state("connecting")
         assert self._host is not None and self.station is not None   # play() made and set them
         self._src += 1
-        src, url, host = self._src, QUrl(self.station.url), self._host
+        src, url, host = self._src, QUrl(self._url), self._host
 
         def go():   # on the player's thread, once the old stream has stopped
             host.src = src

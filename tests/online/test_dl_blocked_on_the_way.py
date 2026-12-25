@@ -1,0 +1,76 @@
+"""A site whose name leads to this PC or the home network (a web filter's or an ad blocker's
+answer): the app's relay refuses it with a 403, which was said and counted as the site's."""
+import socket
+import urllib.error
+
+import pytest
+
+from soundboard.core.diagnostics import errors
+from soundboard.core.reports import usage
+from soundboard.online.network import net
+from soundboard.online.youtube import ytdl, ytfetch, ytsearch
+
+LAN = ".".join(map(str, (192, 168, 1, 1)))
+
+
+@pytest.fixture
+def filtered(monkeypatch):
+    """Every site's name answers `ip`, as a filter's DNS does; the relay itself is reached."""
+    real = socket.getaddrinfo
+
+    def set_to(ip):
+        def look(host, port=None, *a, **k):
+            if host in ("127.0.0.1", "localhost"):
+                return real(host, port, *a, **k)
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port or 0))]
+        monkeypatch.setattr(socket, "getaddrinfo", look)
+    monkeypatch.setattr(ytfetch.ytworker, "enabled", False)
+    monkeypatch.setattr(ytdl, "RETRY_PAUSE_S", 0, raising=False)
+    net.configure(net.DIRECT)
+    return set_to
+
+
+def is_our_refusal(e):
+    assert errors.download_reason(e) == "home" and "home" in usage.DL_FAILS
+    assert "blocked the secure connection" in str(e) and "403" not in str(e)
+    assert "Report it" not in errors.html(e)
+    assert not ytfetch._worth_another_try(e)
+
+
+@pytest.mark.parametrize("ip", ["0.0.0.0", "127.0.0.1", LAN])
+def test_yt_dlp_told_403_by_our_own_relay_isnt_the_sites_refusal(filtered, ip):
+    """The whole way: yt-dlp, the relay, its look-up, the words and the count."""
+    filtered(ip)
+    with pytest.raises(ytdl.FetchError) as got:
+        ytfetch._extract("https://soundcloud.com/someone/some-song",
+                         ytfetch._opts(feature="sounds_web.soundcloud"))
+    is_our_refusal(got.value)
+
+
+def test_a_download_isnt_tried_again_and_no_newer_yt_dlp_is_fetched(filtered, tmp_path,
+                                                                    monkeypatch):
+    filtered("0.0.0.0")
+    monkeypatch.setattr(ytfetch, "update", lambda *a, **k: pytest.fail("updated"))
+    monkeypatch.setattr(ytfetch, "due", lambda *a: True)
+    asked = len(net.relay_seen())
+    with pytest.raises(ytdl.FetchError) as got:
+        ytfetch.download_audio("https://soundcloud.com/someone/some-song", tmp_path)
+    is_our_refusal(got.value)
+    assert {s[2] for s in net.relay_seen()[asked:]} <= {"local"}
+
+
+def test_myinstants_too_for_its_search_and_its_sounds(filtered, tmp_path):
+    filtered(LAN)
+    with pytest.raises(ytdl.FetchError) as got:
+        ytsearch._myinstants("horn", 5)
+    is_our_refusal(got.value)
+    with pytest.raises(ytdl.DownloadError) as got2:
+        ytfetch.download_audio("https://www.myinstants.com/media/sounds/horn.mp3", tmp_path)
+    is_our_refusal(got2.value)
+
+
+def test_a_sites_own_403_still_is_one():
+    e = ytfetch._readable(ytdl.DownloadError("ERROR: HTTP Error 403: Forbidden"))
+    assert errors.download_reason(e) == "403" and "(403)" in str(e)
+    e = ytsearch._no_answer(urllib.error.HTTPError("https://x.example", 403, "Forbidden", {}, None))
+    assert errors.download_reason(e) == "403"

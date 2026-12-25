@@ -410,14 +410,14 @@ def relay_url(feature: str, direct: bool = False) -> str:
 
 
 def relay_failure(feature: str, since: float) -> RelayFailure | None:
-    """The last connection the relay couldn't make for `feature` since `since`
-    (time.monotonic()), or None."""
+    """The last connection the relay couldn't make for `feature` (or one of its sites,
+    "sounds_web.youtube") since `since` (time.monotonic()), or None."""
     if _relay is None:
         return None
     for f in reversed(list(_relay.failures)):
         if f.when < since:
             return None
-        if f.feature == feature:
+        if f.feature.partition(".")[0] == feature or f.feature == feature:
             return f
     return None
 

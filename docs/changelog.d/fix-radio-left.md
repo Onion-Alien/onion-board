@@ -1,0 +1,3 @@
+- A download, link or web search that a web filter or ad blocker on your network stops now says so. It said the site refused it (403), tried again and could fetch a newer downloader for nothing.
+- Radio stations that are listed by a playlist file (.m3u, .pls) now play.
+- When something on your network blocks the radio, its card no longer says to close Onion Board, and a narrow window says it once, with a Try again to click.
