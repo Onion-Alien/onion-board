@@ -116,7 +116,8 @@ _CRASHED_STACK = re.compile(r"^(?:Current thread|Stack)[^\n]*\n((?:[ \t]+[^\n]*\
 # a line of one: `  File "threading.py", line 359 in wait`
 _DUMP_FRAME = re.compile(r'^[ \t]+File "([^"\n]*)", line (\d+) in ([^\n]+?)[ \t]*$', re.M)
 _DLL = re.compile(r"^[A-Za-z0-9_.\-]{1,40}\.(?:dll|exe|pyd)$", re.I)
-_OFFSET = re.compile(r"^0x[0-9a-f]{1,16}$", re.I)
+# Windows writes it as 16 hex digits with no 0x (`0000000000157469`)
+_OFFSET = re.compile(r"^(?:0x)?[0-9a-f]{1,16}$", re.I)
 _STUCK_WHERE = re.compile("^" + SOURCE_PATH + r":\d{1,6}$")
 _STUCK_FRAME = re.compile("^" + SOURCE_PATH + r":\d{1,6}:[\w<>]{1,60}$")   # ...and its function
 # What Windows says the window hung on (an Application Hang's HangType), as we count it
@@ -316,6 +317,22 @@ class ExitWatch:
         if slow := self._slow:   # (quitting_step makes a new dict: never changed here)
             self.state["quit_slow"] = slow
 
+    def reading_table(self, size: int):
+        """One of Discord's tables (discordcfg) is about to be decoded: PCs crashed in
+        there. Counted, with the biggest one's size; a new biggest is saved at once (the
+        crash may come before the next heartbeat), which few tables are."""
+        was = self.state.get("discord", {})
+        kb = size >> 10
+        self.state["discord"] = {**was, "tables": was.get("tables", 0) + 1,
+                                 "kb": max(kb, was.get("kb", 0))}
+        if kb > was.get("kb", -1):
+            self._write()
+
+    def bad_table(self):
+        """That table couldn't be decoded."""
+        was = self.state.get("discord", {})
+        self.state["discord"] = {**was, "bad": was.get("bad", 0) + 1}
+
     def quitting(self):
         """A real quit has started (MainWindow.shutdown)."""
         self.state["quitting"] = True
@@ -422,6 +439,16 @@ def start(app_dir: Path, ui_stuck=lambda: 0.0) -> ExitWatch:
 def _exited():
     for w in _current:
         w.exited()
+
+
+def reading_table(size: int):
+    for w in _current:
+        w.reading_table(size)
+
+
+def bad_table():
+    for w in _current:
+        w.bad_table()
 
 
 def quitting():
@@ -590,6 +617,22 @@ def screen_attrs(state: dict) -> dict:
     return out
 
 
+def discord_attrs(state: dict) -> dict:
+    """For a native crash's usage event: how many of Discord's tables that run decoded
+    (`discord_tables`), how many it couldn't (`discord_bad`) and the biggest one's size
+    (`discord_kb`). Five crashes on one PC were all in that reader, on tables that
+    didn't decode in two of them."""
+    seen = state.get("discord")
+    if not isinstance(seen, dict):
+        return {}
+    out = {}
+    for key, name in (("tables", "discord_tables"), ("bad", "discord_bad"), ("kb", "discord_kb")):
+        val = seen.get(key, 0)
+        if isinstance(val, int) and not isinstance(val, bool) and 0 <= val < 10**9:
+            out[name] = val
+    return out
+
+
 def memory_attrs(state: dict) -> dict:
     """For the usage event: how much memory Windows still had for the app at the last
     heartbeat (`left_mb`), the least it had that run (`left_low_mb`) and what the app
@@ -751,7 +794,7 @@ def crash_log() -> str:
 def windows_events(pid: int) -> list[dict]:
     """Windows' "Application Error" / "Application Hang" events for process `pid` of
     Onion Board in the last two weeks: [{"kind", "code", "module", "offset"}], newest
-    first (`offset`: where in the module, for the report only, never counted)."""
+    first (`offset`: where in the module, `0x157469`; beside the count, never in its tag)."""
     global _log_read
     if not pid or sys.platform != "win32":
         return []
@@ -797,9 +840,10 @@ def parse_events(xml_text: str, pid: int) -> list[dict]:
         # offset…
         module = data[3] if len(data) > 3 and _DLL.match(data[3]) else ""
         code = data[6] if len(data) > 6 else ""
-        offset = data[7] if module and len(data) > 7 and _OFFSET.match(data[7]) else ""
+        offset = (f"0x{int(data[7], 16):x}" if module and len(data) > 7
+                  and _OFFSET.match(data[7]) else "")
         found.append({"kind": "windows-error", "code": code_name(code), "module": module,
-                      "offset": offset.lower()})
+                      "offset": offset})
     return found
 
 
@@ -1101,6 +1145,9 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
                                               for k, v in screens.items()))
     if memory := memory_attrs(state):
         lines.append("Memory:   " + ", ".join(f"{k} {v}" for k, v in memory.items()))
+    if tables := discord_attrs(state):
+        lines.append("Discord:  " + ", ".join(f"{k.removeprefix('discord_')} {v}"
+                                              for k, v in tables.items()))
     if where := _safe_stuck_where(state):
         lines.append(f"Window stuck at: {where}")
         lines += [f"  {f}" for f in reversed(_safe_stuck_stack(state))]
@@ -1168,7 +1215,9 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
         offset = next((ev.get("offset", "") for ev in events
                        if ev["kind"] == "windows-error" and ev.get("offset")), "")
         if offset and _OFFSET.match(offset):
-            attrs["offset"] = offset.lower()
+            attrs["offset"] = offset
+    if kind == "native-crash":
+        attrs.update(discord_attrs(state))
     if kind == "ended":
         attrs.update(ended_attrs(state))
     if kind == "frozen":

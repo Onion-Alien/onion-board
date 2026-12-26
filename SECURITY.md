@@ -704,7 +704,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as
   `access-violation`) and the Windows file or the line of Onion Board's code it
-  happened in (such as `Qt6Core.dll`), and whether the app was closing then. When Qt
+  happened in (such as `Qt6Core.dll`), how far into that file (`offset`, such as
+  `0x157469`: which of its functions it was), and whether the app was closing then. For a
+  native crash also three plain numbers about Onion Board's look at Discord's voice
+  settings: how many of Discord's data files it had read, how many it couldn't make sense
+  of and the size of the biggest (`discord_tables`, `discord_bad`, `discord_kb`), never
+  what's in them. When Qt
   itself ended the app, also Qt's own words with every name, path and number taken out
   (such as `qthread-destroyed-while-thread-is-still-running`), the kind of thread
   (`MainThread`, or `Dummy-N` for one Qt started) and the line of Onion Board's code

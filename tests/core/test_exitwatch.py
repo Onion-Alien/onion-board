@@ -360,13 +360,59 @@ def test_a_thread_that_was_only_running_is_never_blamed():
 
 def test_the_report_says_where_in_the_dll():
     """The fault's offset in the DLL goes in the saved report (to look the function
-    up), never in the count."""
+    up), never in the count's tag."""
     events = [{"kind": "windows-error", "code": "access-violation", "module": "Qt6Gui.dll",
                "offset": "0x1c8d8"}]
     kind, tag = exitwatch.diagnose({}, _native(), events, 0.0)
     assert "0x1c8d8" not in tag
     text = exitwatch.report_text({}, _native(), events, kind, tag, "")
     assert "Qt6Gui.dll+0x1c8d8" in text
+
+
+def test_where_in_the_dll_is_read_from_windows_own_words(app_dir, monkeypatch):
+    """Windows writes the offset as 16 hex digits with no 0x. Only 0x... was taken, so no
+    crash ever said where in the DLL it was."""
+    data = ["OnionBoard.exe", "2.15.0.0", "6849acf5", "python313.dll", "3.13.5150.1013",
+            "6849ac8c", "c0000005", "0000000000157469", "0x1f40", "0x1dd94e0f9fca40d"]
+    events = exitwatch.parse_events(_events(("Application Error", data)), 0x1F40)
+    assert [(e["module"], e["offset"]) for e in events] == [("python313.dll", "0x157469")]
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: events)
+    event, path = exitwatch.check_last(app_dir, {}, _native(), usage.event("unclean_exit"))
+    assert event["attrs"]["offset"] == "0x157469"
+    assert "python313.dll+0x157469" in path.read_text(encoding="utf-8")
+
+
+def test_a_native_crash_says_what_was_read_of_discords_files(app_dir, monkeypatch, tmp_path):
+    from soundboard.features.setup import discordcfg
+    monkeypatch.setattr(discordcfg, "_TABLES", {})
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    exitwatch.start(app_dir)
+    try:
+        # the second one's index block (100 bytes at 0, compressed) is damaged
+        broken = (b"\xff" * 100 + b"\x01" * 4900 + b"\0\0\0\x64" + b"\0" * 36
+                  + bytes.fromhex("57fb808b247547db"))
+        for name, body in (("1.ldb", b"x" * 3000), ("2.ldb", broken)):
+            f = tmp_path / name
+            f.write_bytes(body)
+            for _ in range(2):   # (a table read before isn't read again)
+                discordcfg.file_store(f)
+        # saved by itself: the crash can come while a table is being read
+        assert exitwatch.read_last(app_dir)[0]["discord"]["kb"] == 4
+        state = dict(exitwatch._current[0].state)
+    finally:
+        exitwatch.stopped()
+    event, path = exitwatch.check_last(app_dir, state, _native(), usage.event("unclean_exit"))
+    assert {k: v for k, v in event["attrs"].items() if k.startswith("discord")} == {
+        "discord_tables": 2, "discord_bad": 1, "discord_kb": 4}
+    assert "Discord:  tables 2, bad 1, kb 4" in path.read_text(encoding="utf-8")
+    # only a native crash's
+    event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    assert not [k for k in event["attrs"] if k.startswith("discord")]
+
+
+@pytest.mark.parametrize("seen", [None, "full", {"tables": "C:\\x", "bad": -1, "kb": True}])
+def test_discord_numbers_that_make_no_sense_are_left_out(seen):
+    assert exitwatch.discord_attrs({"discord": seen}) == {}
 
 
 def test_a_dump_of_a_harmless_code_cut_off_by_a_crash_is_a_crash():
