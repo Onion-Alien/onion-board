@@ -76,6 +76,8 @@ def _bun() -> dict[str, tuple[str, ...]]:
                       _("my broom's parked outside")),
         "Christmas": (_("ho ho hop!"), _("been good this year?"), _("is that a present for me?"),
                       _("jingle all the way!")),
+        "Northern Lights": (_("look up, look up!"), _("the sky is dancing!"),
+                            _("my ears are glowing!"), _("so warm in this hood")),
         "Fireworks": (_("ooh, pretty!"), _("light it up!"), _("cover your ears!"),
                       _("my sparkler's still going")),
         "Brainrot": (_("no cap!"), _("this is so real"), _("bro is clicking me"),
@@ -122,6 +124,8 @@ def _hoot() -> dict[str, tuple[str, ...]]:
         "Comic Sans": (_("hoo's there?"), _("owl be watching!"), _("whooo's laughing?")),
         "Halloween": (_("hoo goes there?!"), _("I saw a ghost!"), _("spooky season, hoo!")),
         "Christmas": (_("hoo hoo hoo!"), _("I'm on the nice list"), _("I see snow!")),
+        "Northern Lights": (_("best night sky ever"), _("what a light show!"),
+                            _("I could watch all night")),
         "Fireworks": (_("ooh! aah!"), _("best seat in the sky"), _("boom goes the night!")),
         "Brainrot": (_("watching brainrot"), _("ok that's crazy"), _("no thoughts, just eyes")),
     }

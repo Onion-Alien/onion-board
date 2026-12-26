@@ -161,7 +161,7 @@ below aren't in it.
 
 When the mic effect can't be put on your mic, or Windows won't run it there, the app sends one log so we can see why. **This is not anonymous in the way the count is:** it names your mic and its device, because a driver is usually what's wrong.
 
-- **What's in it:** the app's version; Windows' build and edition; your mic's name, how it's connected, its hardware model id (not its serial number) and its driver's name and version, and how long ago that driver and the mic's effect settings last changed; the mic's effect settings at each stage, with the names of other effects on it; the effect file's size, hash and access rights; what Windows' Code Integrity, AppLocker, Defender and application logs say about the effect; Smart App Control and memory integrity on or off; the names of your virus scanners and of non-Windows files loaded in the audio engine; what Windows answered when the mic was opened, and whether any sound came from it (how much, never the sound); whether the app itself listens to that mic or another one, and how long ago its last sound came; how many copies of the app run, how long ago this one and Windows started, and whether Windows is shutting down; each step's timing; the effect's own log.
+- **What's in it:** the app's version; Windows' build and edition; your mic's name, how it's connected, its hardware model id (not its serial number) and its driver's name and version, and how long ago that driver and the mic's effect settings last changed; the mic's effect settings at each stage, with the names of other effects on it; the effect file's size, hash and access rights; what Windows' Code Integrity, AppLocker, Defender and application logs say about the effect; crashes of Windows' audio engine in the last week: when, in which file, how long it had run, whether the mic effect was in it or running, and the names of the effects loaded in it; Smart App Control and memory integrity on or off; the names of your virus scanners and of non-Windows files loaded in the audio engine; what Windows answered when the mic was opened, and whether any sound came from it (how much, never the sound); whether the app itself listens to that mic or another one, and how long ago its last sound came; how many copies of the app run, how long ago this one and Windows started, and whether Windows is shutting down; each step's timing; the effect's own log.
 - **What isn't:** your user name, home folder, PC name and e-mail addresses are taken out before it's sent. No sounds, no audio, no install ID: it can't be linked to the daily count. The server keeps a salted hash of your address (to limit how many it takes), never the address.
 - **Who sees it, how long:** only the project's owner, through a password-protected page. Deleted after 90 days.
 - **Switching it off:** untick *Count me in*, or use Offline mode. A copy running from source never sends one. The code: `engine/mic/micdiag.py`, `soundboard/online/services/micreport.py`.
@@ -707,7 +707,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as
   `access-violation`) and the Windows file or the line of Onion Board's code it
-  happened in (such as `Qt6Core.dll`), and whether the app was closing then. When Qt
+  happened in (such as `Qt6Core.dll`), how far into that file (`offset`, such as
+  `0x157469`: which of its functions it was), and whether the app was closing then. For a
+  native crash also three plain numbers about Onion Board's look at Discord's voice
+  settings: how many of Discord's data files it had read, how many it couldn't make sense
+  of and the size of the biggest (`discord_tables`, `discord_bad`, `discord_kb`), never
+  what's in them. When Qt
   itself ended the app, also Qt's own words with every name, path and number taken out
   (such as `qthread-destroyed-while-thread-is-still-running`), the kind of thread
   (`MainThread`, or `Dummy-N` for one Qt started) and the line of Onion Board's code

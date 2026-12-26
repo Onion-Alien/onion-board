@@ -6571,5 +6571,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Dlouhý kód, který si vytvoříš na webu služby, ne tvoje heslo ani přihlášení do chatu. Google Gemini je má zdarma.",
   "Check your API key. One you just made can take a minute to start working.": "Zkontroluj klíč API. Právě vytvořený klíč může začít fungovat až za minutu.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Tohle nevypadá jako klíč API. Heslo ani přihlášení do chatu tu nefunguje: klikni na „Získat klíč“ a vytvoř si ho.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} to nepovoluje. Možná to nefunguje ve tvé zemi nebo tvůj účet tam potřebuje nastavené placení."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} to nepovoluje. Možná to nefunguje ve tvé zemi nebo tvůj účet tam potřebuje nastavené placení.",
+  "I could watch all night": "Koukal bych celou noc",
+  "best night sky ever": "Nejhezčí noční obloha",
+  "look up, look up!": "koukni nahoru!",
+  "my ears are glowing!": "uši mi září!",
+  "so warm in this hood": "v té kapuci je tak teplo",
+  "the sky is dancing!": "obloha tančí!",
+  "what a light show!": "To je ale světelná show!"
 }

@@ -6335,5 +6335,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "โค้ดยาวๆ ที่คุณสร้างบนเว็บไซต์ของบริการ ไม่ใช่รหัสผ่านหรือบัญชีแชตของคุณ Google Gemini มีคีย์ฟรี",
   "Check your API key. One you just made can take a minute to start working.": "ตรวจสอบคีย์ API ของคุณ คีย์ที่เพิ่งสร้างอาจใช้เวลาหนึ่งนาทีกว่าจะใช้ได้",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "นี่ดูไม่เหมือนคีย์ API รหัสผ่านหรือบัญชีแชตของคุณใช้ที่นี่ไม่ได้ กด “รับคีย์” เพื่อสร้างคีย์",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} ไม่อนุญาต อาจใช้ไม่ได้ในประเทศของคุณ หรือบัญชีของคุณที่นั่นอาจต้องตั้งค่าการชำระเงิน"
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} ไม่อนุญาต อาจใช้ไม่ได้ในประเทศของคุณ หรือบัญชีของคุณที่นั่นอาจต้องตั้งค่าการชำระเงิน",
+  "I could watch all night": "ดูได้ทั้งคืนเลย",
+  "best night sky ever": "ท้องฟ้ายามคืนที่สวยที่สุด",
+  "look up, look up!": "มองขึ้นไปสิ!",
+  "my ears are glowing!": "หูเรืองแสงแล้ว!",
+  "so warm in this hood": "ฮู้ดนี้อุ่นจัง",
+  "the sky is dancing!": "ท้องฟ้ากำลังเต้นรำ!",
+  "what a light show!": "โชว์แสงสุดอลังการ!"
 }

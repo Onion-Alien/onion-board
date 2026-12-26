@@ -6453,5 +6453,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Ένας μεγάλος κωδικός που φτιάχνεις στον ιστότοπο της υπηρεσίας, όχι ο κωδικός πρόσβασης ή η σύνδεσή σου στο chat. Το Google Gemini έχει δωρεάν.",
   "Check your API key. One you just made can take a minute to start working.": "Έλεγξε το κλειδί API σου. Ένα που μόλις έφτιαξες μπορεί να θέλει ένα λεπτό για να λειτουργήσει.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Αυτό δεν μοιάζει με κλειδί API. Ο κωδικός πρόσβασης ή η σύνδεσή σου στο chat δεν λειτουργεί εδώ: πάτα «Πάρε κλειδί» για να φτιάξεις ένα.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "Το {name} δεν το επιτρέπει. Ίσως δεν λειτουργεί στη χώρα σου ή ο λογαριασμός σου εκεί χρειάζεται ρύθμιση πληρωμής."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "Το {name} δεν το επιτρέπει. Ίσως δεν λειτουργεί στη χώρα σου ή ο λογαριασμός σου εκεί χρειάζεται ρύθμιση πληρωμής.",
+  "I could watch all night": "Θα κοιτούσα όλη νύχτα",
+  "best night sky ever": "Ο καλύτερος νυχτερινός ουρανός",
+  "look up, look up!": "κοίτα ψηλά!",
+  "my ears are glowing!": "λάμπουν τα αυτιά μου!",
+  "so warm in this hood": "τι ζεστή κουκούλα",
+  "the sky is dancing!": "ο ουρανός χορεύει!",
+  "what a light show!": "Τι σόου με φώτα!"
 }

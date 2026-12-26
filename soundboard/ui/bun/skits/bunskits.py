@@ -136,6 +136,35 @@ def _rocket(p: QPainter, t, x, top, col):
     burst(p, t - rise, x, top, 22, 26, 0.95, spark, gravity=14, salt=int(x) + 7, up=0.0)
 
 
+def northern_lights(kit: Kit, t: float):
+    """Northern Lights: a shooting star flies past his ears, the lights flare up and
+    sway, he goes "ooh", then hops."""
+    kit.world.append(lambda p: mark(p, 92, 24, "!", held(t, 0.3, 1.1, 0.12)))
+    fly = seg(t, 0.35, 1.05)
+    if 0 < fly < 1:
+        kit.world.append(lambda p: _shooting_star(p, fly))
+    glow = held(t, 1.0, 3.2, 0.5)
+    if glow:   # a second layer of light over his own, waving
+        kit.behind.append(lambda p: piece(p, "aurora", 3 * math.sin(t * 4), 0, alpha=glow))
+    kit.world.append(lambda p: _sparkles(p, t - 1.05, 86, 26, n=7, salt=23,
+                                         cols=("#5cf5b8", "#dff3ff", "#a274ff")))
+    kit.most(mouth=0.7 * held(t, 1.1, 2.3, 0.2), blink=held(t, 2.6, 3.1, 0.05))
+    kit.add(nod=-3 * held(t, 0.4, 2.4, 0.3), dy=-7 * bump(t, 2.5, 2.95),
+            ears=6 * bump(t, 2.5, 2.95))
+
+
+def _shooting_star(p: QPainter, k):
+    """A white streak from the top left to the right, its tail fading out behind it."""
+    x, y = lerp(4, 90, k), lerp(4, 26, k)
+    fade = math.sin(math.pi * min(1.0, 0.1 + k * 0.9))
+    for i in range(6):
+        c = QColor("#eafff6")
+        c.setAlphaF(fade * (1 - i / 6))
+        p.setPen(QPen(c, 3.4 - i * 0.45, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.drawLine(QPointF(x - i * 4, y - i), QPointF(x - (i + 1) * 4, y - (i + 1)))
+    bunnyfit._star(p, x, y, 5.5, QColor("#eafff6"), _ink(1.3))
+
+
 def present(kit: Kit, t: float):
     """Christmas: he holds up a present and gives it a shake; the lid pops off and a
     gold star flies out past his ear in a shower of sparkles; "ooh", then a happy hop."""
@@ -533,6 +562,7 @@ SKITS: dict[str, tuple[float, Callable[[Kit, float], None]]] = {
     "Dark": (3.9, dj),
     "Fireworks": (3.4, fireworks),
     "Christmas": (3.5, present),
+    "Northern Lights": (3.4, northern_lights),
 }
 GENERIC = (4.0, juggle)
 

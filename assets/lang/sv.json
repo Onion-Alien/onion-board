@@ -6453,5 +6453,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "En lång kod som du skapar på tjänstens webbplats, inte ditt lösenord eller din chattinloggning. Google Gemini har gratis nycklar.",
   "Check your API key. One you just made can take a minute to start working.": "Kontrollera din API-nyckel. En du nyss skapat kan behöva en minut innan den fungerar.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Det ser inte ut som en API-nyckel. Ditt lösenord eller din chattinloggning fungerar inte här: tryck på ”Skaffa en nyckel” för att skapa en.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} tillåter inte det här. Det kanske inte fungerar i ditt land, eller så behöver ditt konto där ett betalsätt."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} tillåter inte det här. Det kanske inte fungerar i ditt land, eller så behöver ditt konto där ett betalsätt.",
+  "I could watch all night": "Jag kan titta hela natten",
+  "best night sky ever": "Bästa natthimlen någonsin",
+  "look up, look up!": "titta upp, titta upp!",
+  "my ears are glowing!": "mina öron lyser!",
+  "so warm in this hood": "så varmt i den här luvan",
+  "the sky is dancing!": "himlen dansar!",
+  "what a light show!": "Vilken ljusshow!"
 }

@@ -6453,5 +6453,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Un long code que tu crées sur le site du service, pas ton mot de passe ni ton compte de chat. Google Gemini en propose des gratuites.",
   "Check your API key. One you just made can take a minute to start working.": "Vérifie ta clé API. Une clé que tu viens de créer peut mettre une minute à fonctionner.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Ça ne ressemble pas à une clé API. Ton mot de passe ou ton compte de chat ne marche pas ici : clique sur « Obtenir une clé » pour en créer une.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} ne l'autorise pas. Ça ne marche peut-être pas dans ton pays, ou ton compte là-bas a besoin d'un moyen de paiement."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} ne l'autorise pas. Ça ne marche peut-être pas dans ton pays, ou ton compte là-bas a besoin d'un moyen de paiement.",
+  "I could watch all night": "Je regarderais ça toute la nuit",
+  "best night sky ever": "Le plus beau ciel nocturne",
+  "look up, look up!": "regarde en l’air !",
+  "my ears are glowing!": "mes oreilles brillent !",
+  "so warm in this hood": "trop chaud, cette capuche",
+  "the sky is dancing!": "le ciel danse !",
+  "what a light show!": "Quel spectacle de lumière !"
 }

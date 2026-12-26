@@ -6335,5 +6335,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "サービスのサイトで作る長いコードです。パスワードやチャットのログインではありません。Google Geminiなら無料で取得できます。",
   "Check your API key. One you just made can take a minute to start working.": "APIキーを確認してください。作ったばかりのキーは、使えるようになるまで1分ほどかかることがあります。",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "APIキーではないようです。パスワードやチャットのログインはここでは使えません。「キーを取得」を押して作ってください。",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name}に許可されませんでした。お住まいの国では使えないか、アカウントに支払い設定が必要なのかもしれません。"
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name}に許可されませんでした。お住まいの国では使えないか、アカウントに支払い設定が必要なのかもしれません。",
+  "I could watch all night": "一晩中見ていられるよ",
+  "best night sky ever": "最高の夜空だね",
+  "look up, look up!": "見て、上、上！",
+  "my ears are glowing!": "耳が光ってる！",
+  "so warm in this hood": "このフード、あったかい",
+  "the sky is dancing!": "空が踊ってる！",
+  "what a light show!": "すごい光のショー！"
 }

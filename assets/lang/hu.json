@@ -6453,5 +6453,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Egy hosszú kód, amit a szolgáltatás oldalán hozol létre, nem a jelszavad vagy a chat-fiókod. A Google Gemininél van ingyenes.",
   "Check your API key. One you just made can take a minute to start working.": "Ellenőrizd az API-kulcsodat. Egy most létrehozott kulcsnak kellhet egy perc, mire működik.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Ez nem API-kulcsnak tűnik. A jelszavad vagy a chat-fiókod itt nem működik: kattints a „Kulcs szerzése” gombra, és hozz létre egyet.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "A(z) {name} ezt nem engedi. Lehet, hogy az országodban nem működik, vagy az ottani fiókodhoz fizetési mód kell."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "A(z) {name} ezt nem engedi. Lehet, hogy az országodban nem működik, vagy az ottani fiókodhoz fizetési mód kell.",
+  "I could watch all night": "Egész éjjel nézném",
+  "best night sky ever": "A valaha volt legszebb éjszakai ég",
+  "look up, look up!": "nézz fel, nézz fel!",
+  "my ears are glowing!": "világítanak a füleim!",
+  "so warm in this hood": "de meleg ez a kapucni",
+  "the sky is dancing!": "táncol az ég!",
+  "what a light show!": "Micsoda fényshow!"
 }

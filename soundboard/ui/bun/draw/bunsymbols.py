@@ -35,6 +35,8 @@ MIXES: dict[str, tuple[tuple[str, str], ...]] = {
                   ("star", "#5fdc8c")),
     "Fireworks": (("sparkle", "#ffc94d"), ("star", "#ff5fae"), ("note", "#ffb627"),
                   ("sparkle", "#ff8cc6"), ("burst", "#ffc94d"), ("burst", "#6fd3ff")),
+    "Northern Lights": (("star", "#5cf5b8"), ("snowflake", "#dff3ff"), ("note", "#a274ff"),
+                        ("sparkle", "#5cf5b8")),
     "Hacker": (("digit", "#3cff6e"), ("digit", "#28c850"), ("note", "#3cff6e"),
                ("digit", "#9bffb5")),
     "Dark": (("wave", "#7859f7"), ("wave", "#ff4d8d"), ("note", "#7859f7"),

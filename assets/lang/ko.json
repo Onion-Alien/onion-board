@@ -6335,5 +6335,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "서비스 웹사이트에서 만드는 긴 코드예요. 비밀번호나 채팅 로그인이 아니에요. Google Gemini에서 무료로 받을 수 있어요.",
   "Check your API key. One you just made can take a minute to start working.": "API 키를 확인하세요. 방금 만든 키는 작동하기까지 1분쯤 걸릴 수 있어요.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "API 키가 아닌 것 같아요. 비밀번호나 채팅 로그인은 여기서 안 돼요. “키 받기”를 눌러 키를 만드세요.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name}에서 허용하지 않아요. 사용 중인 국가에서 안 되거나, 그 계정에 결제 설정이 필요할 수 있어요."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name}에서 허용하지 않아요. 사용 중인 국가에서 안 되거나, 그 계정에 결제 설정이 필요할 수 있어요.",
+  "I could watch all night": "밤새 볼 수 있겠어",
+  "best night sky ever": "최고의 밤하늘이야",
+  "look up, look up!": "위를 봐, 위를!",
+  "my ears are glowing!": "내 귀가 빛나!",
+  "so warm in this hood": "이 후드 정말 따뜻해",
+  "the sky is dancing!": "하늘이 춤춰!",
+  "what a light show!": "멋진 빛의 쇼다!"
 }

@@ -6453,5 +6453,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Hizmetin sitesinde oluşturduğun uzun bir kod; şifren ya da sohbet girişin değil. Google Gemini'de ücretsiz olanlar var.",
   "Check your API key. One you just made can take a minute to start working.": "API anahtarını kontrol et. Yeni oluşturduğun bir anahtarın çalışması bir dakika sürebilir.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Bu bir API anahtarına benzemiyor. Şifren ya da sohbet girişin burada işe yaramaz: oluşturmak için “Anahtar al” düğmesine bas.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} buna izin vermiyor. Ülkende çalışmıyor olabilir ya da oradaki hesabına ödeme yöntemi eklemen gerekebilir."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} buna izin vermiyor. Ülkende çalışmıyor olabilir ya da oradaki hesabına ödeme yöntemi eklemen gerekebilir.",
+  "I could watch all night": "Bütün gece izleyebilirim",
+  "best night sky ever": "Gelmiş geçmiş en güzel gece göğü",
+  "look up, look up!": "yukarı bak, yukarı!",
+  "my ears are glowing!": "kulaklarım parlıyor!",
+  "so warm in this hood": "bu kapüşon sıcacık",
+  "the sky is dancing!": "gökyüzü dans ediyor!",
+  "what a light show!": "Ne ışık gösterisi ama!"
 }

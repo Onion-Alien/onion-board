@@ -6571,5 +6571,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Довгий код, який створюють на сайті сервісу, а не твій пароль чи вхід у чат. Google Gemini має безкоштовні.",
   "Check your API key. One you just made can take a minute to start working.": "Перевір свій ключ API. Щойно створений може запрацювати за хвилину.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Це не схоже на ключ API. Пароль чи вхід у чат тут не підійде: натисни «Отримати ключ», щоб створити ключ.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} цього не дозволяє. Можливо, сервіс не працює у твоїй країні або в акаунті там треба налаштувати оплату."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} цього не дозволяє. Можливо, сервіс не працює у твоїй країні або в акаунті там треба налаштувати оплату.",
+  "I could watch all night": "Дивитися б усю ніч",
+  "best night sky ever": "Найкраще нічне небо",
+  "look up, look up!": "глянь угору!",
+  "my ears are glowing!": "вуха світяться!",
+  "so warm in this hood": "як тепло в капюшоні",
+  "the sky is dancing!": "небо танцює!",
+  "what a light show!": "Оце світлове шоу!"
 }

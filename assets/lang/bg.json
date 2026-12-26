@@ -6453,5 +6453,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Дълъг код, който създаваш на сайта на услугата, а не паролата ти или входът ти за чата. Google Gemini има безплатни.",
   "Check your API key. One you just made can take a minute to start working.": "Провери ключа за API. Току-що създаден ключ може да заработи чак след минута.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Това не прилича на ключ за API. Паролата ти или входът ти за чата няма да свършат работа тук: натисни „Вземи ключ“, за да си направиш.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} не позволява това. Може да не работи в твоята държава или профилът ти там да има нужда от настроено плащане."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} не позволява това. Може да не работи в твоята държава или профилът ти там да има нужда от настроено плащане.",
+  "I could watch all night": "Мога да гледам цяла нощ",
+  "best night sky ever": "Най-хубавото нощно небе",
+  "look up, look up!": "погледни нагоре!",
+  "my ears are glowing!": "ушите ми светят!",
+  "so warm in this hood": "топло ми е в тази качулка",
+  "the sky is dancing!": "небето танцува!",
+  "what a light show!": "Какво светлинно шоу!"
 }

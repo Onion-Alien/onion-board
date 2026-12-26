@@ -6925,5 +6925,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "رمز طويل تنشئه على موقع الخدمة، وليس كلمة مرورك أو حساب الدردشة. لدى Google Gemini مفاتيح مجانية.",
   "Check your API key. One you just made can take a minute to start working.": "تحقّق من مفتاح API. المفتاح الذي أنشأته للتو قد يحتاج دقيقة حتى يبدأ العمل.",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "هذا لا يبدو مفتاح API. كلمة مرورك أو حساب الدردشة لن يعملا هنا: اضغط «احصل على مفتاح» لإنشاء مفتاح.",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} لا يسمح بهذا. قد لا يعمل في بلدك، أو قد يحتاج حسابك هناك إلى إعداد الدفع."
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} لا يسمح بهذا. قد لا يعمل في بلدك، أو قد يحتاج حسابك هناك إلى إعداد الدفع.",
+  "I could watch all night": "يمكنني المشاهدة طوال الليل",
+  "best night sky ever": "أجمل سماء ليلية على الإطلاق",
+  "look up, look up!": "انظر للأعلى!",
+  "my ears are glowing!": "أذناي تتوهجان!",
+  "so warm in this hood": "القلنسوة دافئة جدًا",
+  "the sky is dancing!": "السماء ترقص!",
+  "what a light show!": "يا له من عرض أضواء!"
 }

@@ -6453,5 +6453,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "एक लंबा कोड जो आप सेवा की वेबसाइट पर बनाते हैं, आपका पासवर्ड या चैट लॉगिन नहीं। Google Gemini पर मुफ़्त मिलता है।",
   "Check your API key. One you just made can take a minute to start working.": "अपनी API कुंजी जाँचें। अभी-अभी बनाई कुंजी को काम शुरू करने में एक मिनट लग सकता है।",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "यह API कुंजी जैसी नहीं लगती। आपका पासवर्ड या चैट लॉगिन यहाँ काम नहीं करेगा: नई कुंजी बनाने के लिए “कुंजी पाएँ” दबाएँ।",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} इसकी अनुमति नहीं देता। हो सकता है यह आपके देश में काम न करे, या वहाँ आपके खाते में बिलिंग की ज़रूरत हो।"
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} इसकी अनुमति नहीं देता। हो सकता है यह आपके देश में काम न करे, या वहाँ आपके खाते में बिलिंग की ज़रूरत हो।",
+  "I could watch all night": "मैं पूरी रात देख सकता हूँ",
+  "best night sky ever": "रात का सबसे सुंदर आसमान",
+  "look up, look up!": "ऊपर देखो, ऊपर!",
+  "my ears are glowing!": "मेरे कान चमक रहे हैं!",
+  "so warm in this hood": "इस हुड में कितनी गर्माहट है",
+  "the sky is dancing!": "आसमान नाच रहा है!",
+  "what a light show!": "क्या लाइट शो है!"
 }

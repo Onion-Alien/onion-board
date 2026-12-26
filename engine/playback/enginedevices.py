@@ -163,6 +163,32 @@ class EngineDevices:
         log.info("opened %s output: %s @ %d Hz", key, name, rate)
         return LaneOut()
 
+    def _other_ends(self, name: str, e: Exception, key: str = "") -> list[str]:
+        """`name` won't open (`e`): the other ends of its cable to play into instead, when it's
+        another program on one of them that keeps it out. What others hear comes out of the
+        same mic. Never one that another output of ours is on."""
+        if openwhy.of(e)[0] != openwhy.IN_USE:
+            return []
+        ours = {n for k, n in self.names.items() if k != key} | set(self.copy_names)
+        return [n for n in _eng.other_ends(name) if n not in ours]
+
+    def _open_end(self, key: str, name: str):
+        """_open_out, or the other end of the same cable while another program keeps `name`
+        out: nobody heard anything until that program stopped."""
+        try:
+            return self._open_out(key, name)
+        except openwhy.WontOpen as e:
+            for end in self._other_ends(name, e, key):
+                self._close(f"{key}_stream")   # (its sounds wait for the end that opens)
+                try:
+                    s = self._open_out(key, end)
+                except Exception:  # noqa: BLE001 - `name`'s own error is the one to show
+                    log.debug("%s won't open either", end, exc_info=True)
+                    continue
+                log.info("%s is in use: playing into %s, the same cable", name, end)
+                return s
+            raise
+
     def _new_direct(self, callback, **kw) -> directmic.DirectMicStream:
         """The stream itself."""
         return directmic.DirectMicStream(callback, **kw)
@@ -244,11 +270,27 @@ class EngineDevices:
     def _retry_clear(self, tag: str):
         self._retry_counts().pop(tag, None)
 
+    def _new_copy(self, name: str) -> NativeCopy:
+        """The copy on `name`, or on the other end of its cable (see _open_end)."""
+        try:
+            return NativeCopy(self.native, name)
+        except openwhy.WontOpen as e:
+            for end in self._other_ends(name, e, "copy"):
+                try:
+                    t = NativeCopy(self.native, end)
+                except Exception:  # noqa: BLE001
+                    log.debug("%s won't open either", end, exc_info=True)
+                    continue
+                t.name = name   # (the one that was picked: what it's kept and shown by)
+                log.info("%s is in use: playing into %s, the same cable", name, end)
+                return t
+            raise
+
     def _open_copy(self, name: str):
         self._copy_try[name] = time.monotonic()
         try:
             if self.native is not None:   # a lane of the native engine's, fed in C++
-                t = NativeCopy(self.native, name)   # (past MAX_COPIES: refused, logged)
+                t = self._new_copy(name)   # (past MAX_COPIES: refused, logged)
             else:
                 raise RuntimeError("no native playback engine")
         except Exception as e:  # noqa: BLE001 - the rest still works; retried
@@ -412,7 +454,7 @@ class EngineDevices:
         if name:
             self._let_go(name)
             try:
-                setattr(self, f"{key}_stream", self._open_out(key, name))
+                setattr(self, f"{key}_stream", self._open_end(key, name))
             except Exception as e:  # noqa: BLE001
                 self.whys[key] = openwhy.of(e)[0]
                 self._retry_bump(key, self.whys[key])

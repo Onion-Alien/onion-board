@@ -6335,5 +6335,12 @@
   "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "在该服务的网站上创建的一长串代码，不是你的密码或聊天账号。Google Gemini 有免费的。",
   "Check your API key. One you just made can take a minute to start working.": "请检查你的 API 密钥。刚创建的密钥可能要等一分钟才能用。",
   "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "这看起来不是 API 密钥。你的密码或聊天账号在这里不能用：点“获取密钥”创建一个。",
-  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} 不允许这样做。可能在你的国家无法使用，或者你在那里的账号需要设置付款。"
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} 不允许这样做。可能在你的国家无法使用，或者你在那里的账号需要设置付款。",
+  "I could watch all night": "我能看一整晚",
+  "best night sky ever": "最美的夜空",
+  "look up, look up!": "快看天上！",
+  "my ears are glowing!": "我的耳朵在发光！",
+  "so warm in this hood": "这兜帽真暖和",
+  "the sky is dancing!": "天空在跳舞！",
+  "what a light show!": "好棒的灯光秀！"
 }
