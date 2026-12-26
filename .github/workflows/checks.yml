@@ -296,12 +296,13 @@ jobs:
       # --reruns 2: a failed test gets two more tries, a crashed worker's test too
       # (pytest-rerunfailures), so a flake doesn't hold up a merge; a real break fails
       # all three. The tests that needed a rerun are listed on the run's summary page.
+      # --rerun-show-tracebacks prints why each first try failed, near the end of the log.
       # TESTS: this job's share of the files the pick job chose. junit.xml: each test's
       # time, kept to split the next runs evenly (pick_tests.py --refresh-times).
       - shell: bash
         run: |
           set -o pipefail
-          .venv/Scripts/python -m pytest --durations=20 --reruns 2 -rfER --junitxml=junit.xml $QUICK $TESTS | tee pytest.log
+          .venv/Scripts/python -m pytest --durations=20 --reruns 2 --rerun-show-tracebacks -rfER --junitxml=junit.xml $QUICK $TESTS | tee pytest.log
         env:
           QT_QPA_PLATFORM: offscreen
           TESTS: ${{ fromJSON(needs.pick.outputs.shard_tests)[matrix.shard] }}
@@ -408,7 +409,7 @@ jobs:
         if: matrix.part == 'tests'
         env:
           QT_QPA_PLATFORM: offscreen
-        run: .venv\Scripts\python -m pytest -n 0 -m host --durations=10 --reruns 2 -rfER tests/engine/test_directmic.py
+        run: .venv\Scripts\python -m pytest -n 0 -m host --durations=10 --reruns 2 --rerun-show-tracebacks -rfER tests/engine/test_directmic.py
       # the audio maths in C++ against the Python versions, with the DLL built: side by
       # side (no real time here: one at a time took ~5 min)
       - name: Tests (the audio maths in C++)
@@ -581,7 +582,7 @@ jobs:
           .venv/bin/python tools/buildtools/build_dsp.py
       - run: |
           set -o pipefail
-          .venv/bin/python -m pytest --durations=20 --reruns 2 -rfER $QUICK $TESTS | tee pytest.log
+          .venv/bin/python -m pytest --durations=20 --reruns 2 --rerun-show-tracebacks -rfER $QUICK $TESTS | tee pytest.log
         env:
           QT_QPA_PLATFORM: offscreen
           TESTS: ${{ fromJSON(needs.pick.outputs.shard_tests)[matrix.shard] }}
