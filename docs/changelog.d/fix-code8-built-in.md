@@ -1,0 +1,1 @@
+- **"Straight into my mic" works on a new mic again when an older one can't run it.** The set-up looked at every mic Onion Board had ever been put on: if Windows never started it on one of them, setting up another mic took over two minutes and said it failed, even though it was working there. Only the mic you picked counts now, and the same goes for taking it off one.

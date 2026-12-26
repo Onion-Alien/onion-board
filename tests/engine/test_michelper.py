@@ -94,7 +94,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                60: "1164179f7e8f6b7d84c5b2e717344bf4e7cd2613dce9ccd55952e8be9b994ead",
                61: "06aa9293aa79f398a018487a33195ad7e2f960dd7474a3a7e2a1bbf7101505b8",
                62: "6ba60d61fc8a49aabc23f8d698807a76725d56039208189c92ce08c741ec698c",
-                63: "176218fe9af043ad106948e1101a1145889689d50ddc8bbeda24e3d5d4c4fa8b"}
+                63: "176218fe9af043ad106948e1101a1145889689d50ddc8bbeda24e3d5d4c4fa8b",
+                64: "082fadd9df3d0756fde1d79c8a0507f414ae321f85f7600519e7a072686a4ff9"}
 
 
 def _queue():
@@ -1017,6 +1018,28 @@ def test_an_older_helper_never_sets_up_a_list_that_cant_start(monkeypatch, have,
     monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: 9)
     monkeypatch.setattr(mh, "for_user", lambda args: [])
     assert REAL_ELEVATED(["reinstall", GUID], ask_windows=True) == want
+
+
+@pytest.mark.parametrize("have, others, want", [
+    (63, ["{dead}"], 9), (64, ["{dead}"], 8), (63, ["{off}"], 8), (63, [], 8)])
+def test_an_older_helper_isnt_used_with_the_effect_on_another_mic(monkeypatch, have, others,
+                                                                  want):
+    """It calls the set-up failed when the effect doesn't start on that other mic."""
+    from engine.mic import micstate
+    monkeypatch.setattr(mh, "_read_stamp", lambda folder: f"{have} aaaa")
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: False)
+    monkeypatch.setattr(micstate, "skips_calls", lambda guid: False)
+    monkeypatch.setattr(micstate, "list_stops_it", lambda guid: False)
+    monkeypatch.setattr(micstate, "installed_on", lambda: [GUID.lower(), *others])
+    monkeypatch.setattr(micstate, "capture_endpoints", lambda: [
+        {"guid": GUID.lower(), "active": True}, {"guid": "{dead}", "active": True},
+        {"guid": "{off}", "active": False}])
+    monkeypatch.setattr(dm, "mark_logs", lambda: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda via="": True)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: 8)
+    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: 9)
+    monkeypatch.setattr(mh, "for_user", lambda args: [])
+    assert REAL_ELEVATED(["install", GUID], ask_windows=True) == want
 
 
 def test_a_reinstall_makes_the_ring_folder_again(monkeypatch):

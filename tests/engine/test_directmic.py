@@ -1657,6 +1657,56 @@ def test_a_plain_stream_effect_beside_an_effect_list_keeps_its_slot():
     assert dm._joins_stream_list({15: ["{E}"]})
 
 
+DEAD = "{99999999-8888-7777-6666-555555555555}"   # another mic the effect is on
+
+
+def _a_dead_mic_too(reg, monkeypatch, tmp_path, picked_runs=True):
+    """The effect is already on DEAD, a mic Windows never starts it on (a set-up that failed
+    leaves it there), and starts on GUID as `picked_runs` says."""
+    calls = _after_kit(reg, monkeypatch, tmp_path, [], [{GUID.lower(), DEAD}] * 9)
+    _slots_read_from(reg, monkeypatch)
+    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark, **kw: all(
+        picked_runs and g.lower() == GUID.lower() for g in guids))
+    dm._install_endpoint(DEAD, None)
+    assert reg.installed_on() == [DEAD]
+    return calls
+
+
+@pytest.mark.parametrize("step", ["install", "reinstall"])
+def test_a_dead_mic_doesnt_fail_the_set_up_of_another(fake_reg, monkeypatch, tmp_path, step):
+    """The effect stays on every mic it was put on, one Windows never started it on
+    included. Every one of them had to run it: the next mic's set-up restarted Windows' audio
+    four times and said "Windows didn't start Onion Board on your mic", though it ran there."""
+    calls = _a_dead_mic_too(fake_reg, monkeypatch, tmp_path)
+    fx = rf"{dm.CAPTURE_KEY}\{DEAD}\FxProperties".lower()
+    dead = dict(fake_reg.keys[fx])
+    assert getattr(dm, f"admin_{step}")(GUID) == 0
+    assert calls.count((False, ())) == 1   # one restart: the step's own
+    assert sorted(fake_reg.installed_on()) == sorted([GUID.lower(), DEAD])
+    assert fake_reg.keys[fx] == dead
+
+
+def test_taking_it_off_a_mic_isnt_failed_by_a_dead_one(fake_reg, monkeypatch, tmp_path):
+    """"Removing failed (code 8)" after four restarts, though it had come off."""
+    calls = _a_dead_mic_too(fake_reg, monkeypatch, tmp_path)
+    dm._install_endpoint(GUID, None)
+    calls.clear()
+    assert dm.admin_uninstall(GUID.lower()) == 0
+    assert calls.count((False, ())) == 1 and fake_reg.installed_on() == [DEAD]
+
+
+def test_only_the_mic_set_up_is_moved_to_the_stream_slot(fake_reg, monkeypatch, tmp_path):
+    """The picked mic doesn't start it: that one gets the other slot and the failure, and
+    the effect on another mic stays in the slot it's in."""
+    calls = _a_dead_mic_too(fake_reg, monkeypatch, tmp_path, picked_runs=False)
+    wrote = []
+    real = dm._install_endpoint
+    monkeypatch.setattr(dm, "_install_endpoint",
+                        lambda g, s: (wrote.append(g.lower()), real(g, s))[1])
+    assert dm.admin_install(GUID) == dm.EFFECT_NOT_STARTED
+    assert calls.count((False, ())) == 4 and set(wrote) == {GUID.lower()}
+
+
 def _virtual_mic(monkeypatch, enum="ROOT"):
     """The test mic GUID found by `enum` (ROOT: a virtual mic another app makes)."""
     monkeypatch.setattr(dm, "capture_endpoints", lambda: [
