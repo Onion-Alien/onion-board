@@ -268,19 +268,13 @@ class ExitWatch:
         return True
 
     def _note_memory(self):
-        """What Windows still had for the app, the least it had this run and what the app
-        itself used, in MB, for the next write (the heartbeat thread)."""
-        try:
-            from soundboard.core.diagnostics import hangwatch
-            left, own = hangwatch.memory_left(), hangwatch.own_memory()
-        except Exception:  # noqa: BLE001 - the black box must never take the app down
-            return
-        if left is None:
-            return
-        now = left >> 20
-        low = min(now, self.state.get("memory", {}).get("low", now))
-        self.state["memory"] = {"left": now, "low": low,
-                                **({"app": own.private >> 20} if own else {})}
+        """What `memory_now` says and the least memory Windows had this run, for the next
+        write (the heartbeat thread)."""
+        now = memory_now()
+        if "left" in now:
+            now["low"] = min(now["left"], self.state.get("memory", {}).get("low", now["left"]))
+        if now:
+            self.state["memory"] = now
 
     def _beat(self):
         self._note_memory()   # (a crash before the first heartbeat: with the next write)
@@ -519,6 +513,25 @@ def own_frames(stack) -> list[str]:
     return out
 
 
+def memory_now() -> dict:
+    """What Windows still has for the app and what the app itself uses, in MB (`left`,
+    `app`), and its open GDI and USER objects (`gdi`, `user`: Windows gives a program
+    10,000 of each). Without one of these Qt can't draw a window and ends the app. What
+    can't be told is left out. Any thread."""
+    out = {}
+    try:
+        from soundboard.core.diagnostics import hangwatch, procdetail
+        if (left := hangwatch.memory_left()) is not None:
+            out["left"] = left >> 20
+        if (own := hangwatch.own_memory()) is not None:
+            out["app"] = own.private >> 20
+        if (objects := procdetail.gui_objects()) is not None:
+            out["gdi"], out["user"] = objects
+    except Exception:  # noqa: BLE001 - the black box must never take the app down
+        pass
+    return out
+
+
 def note_qt_fatal(app_dir: Path, msg: str, category: str = "") -> None:
     """Qt is about to end the app (QtFatalMsg reached applog's handler): keep what it
     said, on which thread and from which of our lines, for the next start. Written and
@@ -532,6 +545,8 @@ def note_qt_fatal(app_dir: Path, msg: str, category: str = "") -> None:
              f"thread: {thread}"]
     if screens := screen_status():   # as they were the moment Qt gave up
         lines.append(f"screens: {json.dumps(screens)}")
+    if memory := memory_now():   # (the last heartbeat's can be 30 s old)
+        lines.append(f"memory: {json.dumps(memory)}")
     lines += [f"frame: {f}" for f in frames[-12:]]
     try:
         with open(Path(app_dir) / QT_FATAL, "w", encoding="utf-8") as f:
@@ -542,20 +557,20 @@ def note_qt_fatal(app_dir: Path, msg: str, category: str = "") -> None:
 
 def read_qt_fatal(text: str) -> dict:
     """qt-fatal.txt read back: {"message", "category", "thread", "frames"}, and
-    "screens" when it says ({} for none)."""
+    "screens" and "memory" when it says ({} for none)."""
     out: dict = {}
     frames = []
     for line in text.splitlines():
         key, _, val = line.partition(": ")
         if key == "frame":
             frames.append(val.strip())
-        elif key == "screens" and key not in out:
+        elif key in ("screens", "memory") and key not in out:
             try:
-                screens = json.loads(val)
+                said = json.loads(val)
             except ValueError:
                 continue
-            if isinstance(screens, dict):
-                out["screens"] = screens
+            if isinstance(said, dict):
+                out[key] = said
         elif key in ("message", "category", "thread") and key not in out:
             out[key] = val.strip()
     if out or frames:
@@ -573,9 +588,22 @@ def qt_fatal_key(msg: str) -> str:
     return "-".join(words)[:60].strip("-")
 
 
+def _buffer_size(msg: str) -> dict:
+    """How big a drawing buffer Qt couldn't get ("createDIB: CreateDIBSection failed
+    (1900x1000, format: 6)"), to the nearest 100 pixels: a size far past any screen is a
+    window gone wrong, an ordinary one means Windows had nothing left to give. {} when
+    that isn't what Qt said."""
+    m = re.search(r"CreateDIBSection failed \((\d{1,9})x(\d{1,9}), format", msg)
+    if not m:
+        return {}
+    return {name: (int(n) + 50) // 100 * 100
+            for name, n in zip(("buffer_w", "buffer_h"), m.groups(), strict=True)}
+
+
 def qt_fatal_attrs(state: dict) -> dict:
     """For the usage event, when Qt ended the last run: what it said (qt_fatal_key), on
-    which kind of thread, and our deepest line on it (`soundboard/x.py:12`)."""
+    which kind of thread, our deepest line on it (`soundboard/x.py:12`), and the size of
+    a drawing buffer it couldn't get (_buffer_size)."""
     qt = state.get("qt_fatal")
     if not isinstance(qt, dict):
         return {}
@@ -587,7 +615,7 @@ def qt_fatal_attrs(state: dict) -> dict:
     if frames:
         file, line = (frames[-1].split(":") + [""])[:2]
         out["qt_where"] = f"{file}:{line}"
-    return {k: v for k, v in out.items() if v}
+    return {**{k: v for k, v in out.items() if v}, **_buffer_size(str(qt.get("message") or ""))}
 
 
 def screen_status() -> dict:
@@ -634,15 +662,18 @@ def discord_attrs(state: dict) -> dict:
 
 
 def memory_attrs(state: dict) -> dict:
-    """For the usage event: how much memory Windows still had for the app at the last
-    heartbeat (`left_mb`), the least it had that run (`left_low_mb`) and what the app
-    itself used (`app_mb`). With none left Qt ends the app: an access violation in
-    Qt6Gui.dll when it paints, else a `cpp-exception`."""
+    """For the usage event, at the last heartbeat or when Qt ended the app: how much memory
+    Windows still had for it (`left_mb`), the least it had that run (`left_low_mb`), what
+    the app itself used (`app_mb`) and its GDI and USER objects (`gdi_objects`,
+    `user_objects`). With no memory left Qt ends the app: an access violation in
+    Qt6Gui.dll when it paints, a `cpp-exception`, or "CreateDIBSection failed", which it
+    also says at 10,000 GDI objects."""
     memory = state.get("memory")
     if not isinstance(memory, dict):
         return {}
     out = {}
-    for key, name in (("left", "left_mb"), ("low", "left_low_mb"), ("app", "app_mb")):
+    for key, name in (("left", "left_mb"), ("low", "left_low_mb"), ("app", "app_mb"),
+                      ("gdi", "gdi_objects"), ("user", "user_objects")):
         val = memory.get(key)
         if isinstance(val, int) and not isinstance(val, bool) and 0 <= val < 10**9:
             out[name] = val
@@ -672,6 +703,12 @@ def read_last(app_dir: Path) -> tuple[dict, str]:
         if qt:
             if "screens" in qt:   # the moment Qt gave up, not the last heartbeat's
                 state["screens"] = qt.pop("screens")
+            if memory := qt.pop("memory", None):
+                was = state.get("memory")
+                was = {**(was if isinstance(was, dict) else {}), **memory}
+                if isinstance(low := was.get("low"), int) and isinstance(was.get("left"), int):
+                    was["low"] = min(low, was["left"])
+                state["memory"] = was
             state["qt_fatal"] = qt
     except OSError:
         pass

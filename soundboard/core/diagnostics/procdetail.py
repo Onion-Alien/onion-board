@@ -67,9 +67,11 @@ def _win():
     global _api
     if _api is not None:
         return _api or None
-    _api = False
     if sys.platform != "win32":
+        _api = False
         return None
+    # (nothing is noted until it's done: a second thread asking meanwhile, as when Qt ends
+    # the app, looks the calls up itself and isn't told there are none)
     try:
         import ctypes
         from ctypes import wintypes as w
@@ -139,6 +141,7 @@ def _win():
                 "Process": ProcessEntry, "Thread": ThreadEntry, "Module": ModuleEntry,
                 "Io": Io, "Counters": Counters}
     except (OSError, AttributeError):
+        _api = False
         return None
     return _api
 
@@ -253,6 +256,16 @@ def thread_count() -> int | None:
             api, TH32CS_SNAPTHREAD, api["Thread"], "Thread32First", "Thread32Next")) or None
     except OSError:
         return None
+
+
+def gui_objects() -> tuple[int, int] | None:
+    """(GDI objects, USER objects) this app has open; None where unknown. Windows gives a
+    program 10,000 of each: Qt ends the app when it can't get one more for a window."""
+    api = _win()
+    if api is None:
+        return None
+    count, me = api["u32"].GetGuiResources, api["me"]
+    return int(count(me, 0)), int(count(me, 1))
 
 
 def snapshot() -> Snapshot:
