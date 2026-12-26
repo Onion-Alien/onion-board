@@ -125,6 +125,77 @@ def test_voice_clarity_on_the_effects_mic_is_noted(monkeypatch):
     micstate.forget_status()
 
 
+class _Keys:
+    """winreg over {path: {name: value}}, for the looks that only read."""
+    HKEY_LOCAL_MACHINE = None
+
+    def __init__(self, keys):
+        self.keys = {k.lower(): v for k, v in keys.items()}
+
+    def OpenKey(self, root, path):
+        path = path.lower()
+        if not any(k == path or k.startswith(path + "\\") for k in self.keys):
+            raise FileNotFoundError(path)
+        return _Opened(self, path)
+
+    def _parts(self, k):
+        cut = len(k.path) + 1
+        return sorted({p[cut:].partition("\\")[0] for p in self.keys
+                       if p.startswith(k.path + "\\")})
+
+    def QueryInfoKey(self, k):
+        return len(self._parts(k)), 0, 0
+
+    def EnumKey(self, k, i):
+        return self._parts(k)[i]
+
+    def QueryValueEx(self, k, name):
+        try:
+            return self.keys.get(k.path, {})[name], 1
+        except KeyError:
+            raise FileNotFoundError(name) from None
+
+
+class _Opened:
+    def __init__(self, reg, path):
+        self.reg, self.path = reg, path
+
+    def Close(self):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        pass
+
+
+@pytest.mark.parametrize("driver, now, stops", [
+    ("{APP}", "own", False),        # registered by an app
+    ("{PART}", "own", False),       # ...or with a driver's own part, as Voice Clarity's is
+    ("{GONE}", "own", True),        # only named in the mic's settings
+    ("{APP}", "clarity", True),     # Windows went back to Voice Clarity by itself
+    (None, "clarity", False)])      # nobody beside this effect
+def test_a_list_windows_cant_start(monkeypatch, driver, now, stops):
+    """Shown on a test PC: with an effect in the list that isn't on the PC, Windows starts
+    none of it, and with nothing left it uses Voice Clarity though it was switched off."""
+    import uuid
+    from engine.mic import micbase
+    mic = rf"{micstate.CAPTURE_KEY}\{NEW}"
+    used = micbase.VOICE_CLARITY if now == "clarity" else micbase.OWN_EFFECTS
+    monkeypatch.setattr(micstate, "winreg", _Keys({
+        mic + r"\Properties": {micbase.EFFECT_SET: micbase.OWN_EFFECTS,
+                               micbase.EFFECT_SET_NOW: b"A" * 8 + uuid.UUID(used).bytes_le},
+        mic + r"\FxProperties": {micbase.FX % 15: [micbase.CLSID, *([driver] if driver else [])]},
+        r"SOFTWARE\Classes\CLSID\{APP}": {},
+        micstate._EFFECT_CLASSES[0] + r"\0003\Classes\CLSID\{PART}": {}}))
+    assert micstate.clarity_kept(NEW) is (now == "clarity")
+    assert not micstate.voice_clarity_on(NEW)   # (it isn't chosen: a repair by itself
+    #                                              every launch wouldn't change it)
+    assert micstate.list_stops_it(NEW) is stops
+    assert not micstate.list_stops_it(NEW, (13,)) and not micstate.list_stops_it(OLD)
+
+
 def test_enh_off_on_the_effects_mic_is_noted(monkeypatch):
     """Windows' Audio enhancements switched off (DISABLE_SYSFX) on the effect's mic:
     noted with its status, handling int, str and binary values safely."""

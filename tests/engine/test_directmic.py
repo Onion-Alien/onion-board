@@ -1566,6 +1566,90 @@ def test_a_mic_with_an_effect_list_goes_back_in_it_when_no_slot_starts(fake_reg,
     assert fx[dm.FX % 15][0] == [dm.CLSID, "{E1}"] and dm.FX % 13 not in fx
 
 
+def _windows_runs_whole_lists(reg, monkeypatch, tmp_path, missing, slots=(13, 15)):
+    """Windows as a test PC's was, with the mic settings of a set-up that failed: it starts
+    the effect only in a list whose effects are all on the PC (`missing` isn't), and in the
+    list slots `slots`."""
+    calls = _after_kit(reg, monkeypatch, tmp_path, [], [{GUID}] * 6)
+    slot, _only = _slots_read_from(reg, monkeypatch)
+
+    def the_list(pid):
+        return reg.keys[FXKEY.lower()].get(dm.FX % pid, ([], MULTI))[0]
+    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark, **kw: not guids or (
+        slot(GUID) in slots and missing not in the_list(slot(GUID))))
+    monkeypatch.setattr(dm, "list_stops_it", lambda guid, slots=(13, 15): any(
+        missing in the_list(p) for p in slots), raising=False)
+    return calls, slot
+
+
+def test_an_effect_missing_beside_it_is_left_out_of_the_list(fake_reg, monkeypatch, tmp_path):
+    """A Realtek mic: its driver's effect in the list wasn't on the PC, so Windows
+    ran none of the list, went back to Voice Clarity whatever was chosen, and the set-up
+    failed (exit code 8) after four restarts. Alone in the list it starts, at the second
+    restart; the lists it isn't in stay. Taking it off puts the whole list back."""
+    calls, slot = _windows_runs_whole_lists(fake_reg, monkeypatch, tmp_path, "{GONE}")
+    driver = {dm.FX % 13: (["{GONE}"], MULTI), dm.FX % 14: (["{GONE2}"], MULTI),
+              dm.FX % 15: (["{GONE}"], MULTI)}
+    fake_reg.keys[FXKEY.lower()] = dict(driver)
+    assert dm.admin_install(GUID) == 0
+    assert slot(GUID) == dm.COMPOSITE_EFX and calls.count((False, ())) == 2
+    fx = fake_reg.keys[FXKEY.lower()]
+    assert fx[dm.FX % 15] == ([dm.CLSID], MULTI)
+    assert fx[dm.FX % 13][0] == ["{GONE}"] and fx[dm.FX % 14][0] == ["{GONE2}"]
+
+    monkeypatch.setattr(dm, "_mics_open", lambda guids: {g.lower() for g in guids})
+    assert dm.admin_uninstall() == 0
+    assert fake_reg.keys[FXKEY.lower()] == driver
+
+
+def test_an_effect_missing_in_the_stream_list_is_left_out_too(fake_reg, monkeypatch, tmp_path):
+    calls, slot = _windows_runs_whole_lists(fake_reg, monkeypatch, tmp_path, "{GONE}", (13,))
+    fake_reg.keys[FXKEY.lower()] = {dm.FX % 13: (["{GONE}"], MULTI),
+                                    dm.FX % 15: (["{GONE}"], MULTI)}
+    assert dm.admin_install(GUID) == 0
+    fx = fake_reg.keys[FXKEY.lower()]
+    assert slot(GUID) == dm.COMPOSITE_SFX and fx[dm.FX % 13][0] == [dm.CLSID]
+    assert fx[dm.FX % 15][0] == ["{GONE}"]   # the driver's own, as it was
+
+
+def test_a_set_up_that_fails_anyway_leaves_the_drivers_list_whole(fake_reg, monkeypatch,
+                                                                  tmp_path):
+    _calls, slot = _windows_runs_whole_lists(fake_reg, monkeypatch, tmp_path, "{GONE}", ())
+    fake_reg.keys[FXKEY.lower()] = {dm.FX % 15: (["{GONE}"], MULTI)}
+    assert dm.admin_install(GUID) == dm.EFFECT_NOT_STARTED
+    fx = fake_reg.keys[FXKEY.lower()]
+    assert slot(GUID) == dm.COMPOSITE_EFX and fx[dm.FX % 15][0] == [dm.CLSID, "{GONE}"]
+
+
+def test_a_drivers_effect_that_is_there_keeps_its_place(fake_reg, monkeypatch, tmp_path):
+    """Not started for another reason (a slow PC, a scan): the second restart is a plain
+    one, and the driver's own effect goes on running beside this one."""
+    calls = _after_kit(fake_reg, monkeypatch, tmp_path, [False, True], [{GUID}] * 4)
+    _slots_read_from(fake_reg, monkeypatch)
+    monkeypatch.setattr(dm, "list_stops_it", lambda guid, slots=(): False, raising=False)
+    fake_reg.keys[FXKEY.lower()] = {dm.FX % 15: (["{E1}"], MULTI)}
+    assert dm.admin_install(GUID) == 0
+    assert fake_reg.keys[FXKEY.lower()][dm.FX % 15][0] == [dm.CLSID, "{E1}"]
+    assert calls.count((False, ())) == 2
+
+
+def test_a_mic_windows_refuses_isnt_asked_hundreds_of_times_a_second(monkeypatch, tmp_path):
+    """With Windows' microphone access off a try fails at once: 9,000 to 11,000 of them in
+    20 s, each logged, pushed the set-up's own lines out of the admin log."""
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm, "capture_endpoints",
+                        lambda: [{"guid": "{aaaa}", "name": "Mic", "active": True}])
+    monkeypatch.setattr(dm, "_silent_how", lambda guids: "silent")
+    monkeypatch.setattr(dm, "_unwritten", lambda: "")
+    now, tries = [0.0], []
+    monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(dm.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    monkeypatch.setattr(dm, "_mics_open", lambda guids: (
+        tries.append(1), now.__setitem__(0, now[0] + 0.002)) and set())
+    assert not _REAL_EFFECT_RUNS(["{aaaa}"], 0)
+    assert 20 <= len(tries) <= 100
+
+
 def test_a_plain_stream_effect_beside_an_effect_list_keeps_its_slot():
     assert not dm._joins_stream_list({15: ["{E}"], 5: "{S}"})
     assert not dm._joins_stream_list({15: ["{E}"], 13: b"odd"})

@@ -218,8 +218,8 @@ def _helper_too_old(args: list[str]) -> bool:
     from engine.mic import michelper
     if args[0] not in ("install", "reinstall") or michelper.can_start_on(args[1]):
         return False
-    log.info("the mic helper is too old for this mic (Voice Clarity or voice calls): "
-             "asking Windows")
+    log.info("the mic helper is too old for this mic (Voice Clarity, voice calls or a "
+             "missing effect): asking Windows")
     return True
 
 
