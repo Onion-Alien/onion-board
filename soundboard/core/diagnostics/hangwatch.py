@@ -233,6 +233,9 @@ class HangWatch(QObject):
             since = self.beat
             ui, calling, in_main, others = self._read_stacks()
             stack = "".join(ui.format()) if ui else "(no stack)"
+            # now, not with the rest below: on a PC out of memory each step can take minutes,
+            # and by then the memory is free again
+            load, app_memory = memory_load(), self._app_memory()
             try:   # closed while stuck: the next start's report says where it was
                 from soundboard.core.diagnostics import exitwatch
                 exitwatch.note_stuck(_own_where(ui), stuck)
@@ -265,7 +268,7 @@ class HangWatch(QObject):
                 stack += f"\nWindow CPU: {cpu[self._ui]:.0%}\n"
             if self.late >= LATE_S:
                 stack += LATE_NOTE.format(ms=self.late * 1000)
-            stack += (self._pc_memory(faults) + self._app_memory() + self._native()
+            stack += (self._pc_memory(load, faults) + app_memory + self._native()
                       + self._screens(self._clock() - since))
             self.saved = applog.save_freeze(stuck, stack + self._others(others, cpu,
                                                                         self.waiting))
@@ -349,12 +352,11 @@ class HangWatch(QObject):
         self.waiting = set(ids) if self.late >= LATE_S else set()
         return {i: max(0.0, after[i] - before[i]) / dt for i in before if i in after}
 
-    def _pc_memory(self, faults_before: int | None) -> str:
-        """How full the PC's memory is, and how fast this app page-faulted over the CPU
-        sample: an idle window stuck at random lines for 10-30 s, over and over on one
-        PC (2.6.1), looked like Windows swapping the app out to disk. "" when unknown."""
+    def _pc_memory(self, load: int | None, faults_before: int | None) -> str:
+        """How full the PC's memory was (`load`), and how fast this app page-faulted over
+        the CPU sample: an idle window stuck at random lines for 10-30 s, over and over on
+        one PC (2.6.1), looked like Windows swapping the app out to disk. "" when unknown."""
         out = ""
-        load = memory_load()
         if load is not None:
             out += f"PC memory in use: {load}%\n"
         after = page_faults()
