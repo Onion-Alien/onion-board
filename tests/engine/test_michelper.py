@@ -92,7 +92,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                # changed, so installed helpers needn't update (no UAC prompt)
                59: "d13024f558798a83ad35d638efbda30d1a93a2e8e9aefaa9366200e86a0f6526",
                60: "1164179f7e8f6b7d84c5b2e717344bf4e7cd2613dce9ccd55952e8be9b994ead",
-               61: "06aa9293aa79f398a018487a33195ad7e2f960dd7474a3a7e2a1bbf7101505b8"}
+               61: "06aa9293aa79f398a018487a33195ad7e2f960dd7474a3a7e2a1bbf7101505b8",
+               62: "6ba60d61fc8a49aabc23f8d698807a76725d56039208189c92ce08c741ec698c"}
 
 
 def _queue():

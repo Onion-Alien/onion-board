@@ -8,23 +8,28 @@ import time
 import weakref
 
 import pytest
+from PySide6.QtCore import QEvent
 
 from conftest import devices_done, process_events
 from engine.mic import directmic
 from engine.playback import engine as eng
+from engine.playback import openwhy
+from soundboard.features.routing import devicecontrol
 from soundboard.features.setup.wizard import cablestep, setupwizard, wizardkit
-from test_setupwizard import devices, resume, wizard  # noqa: F401  (fake devices)
+from test_setupwizard import devices, main, resume, wizard  # noqa: F401  (fake devices)
 
 CABLE = "CABLE Input (VB-Audio Virtual Cable)"
 OTHER = "Voicemeeter In 1 (VB-Audio Voicemeeter VAIO)"
 QUICK_S = 0.5   # what the UI thread may spend on it
+START_HOLD_S = 20   # longer than a busy PC takes to build the window
 
 
 class Held:
     """The devices, held by another thread until let go (or, on code that waits for
     them, long enough to fail the test)."""
 
-    def __init__(self):
+    def __init__(self, most_s: float = 2):
+        self.most_s = most_s
         self.go, self.held = threading.Event(), threading.Event()
         self.t = threading.Thread(target=self._hold, daemon=True)
         self.t.start()
@@ -33,20 +38,18 @@ class Held:
     def _hold(self):
         with eng.DEVICES:
             self.held.set()
-            self.go.wait(2)
+            self.go.wait(self.most_s)
 
     def let_go(self):
         self.go.set()
         self.t.join(5)
 
 
-@pytest.fixture
-def opened(wizard, monkeypatch):  # noqa: F811
-    """What was opened, by engine methods that, like the real ones, hold the devices."""
-    w, _wiz = wizard
-    devices_done(w)
+def openers(monkeypatch):
+    """(what was opened, the devices that don't open), by engine methods that, like the
+    real ones, hold the devices."""
     log = []
-    fails = set()   # these devices don't open
+    fails = set()
 
     def opener(key):
         def set_device(self, name):
@@ -64,7 +67,14 @@ def opened(wizard, monkeypatch):  # noqa: F811
                         ("mon", "set_mon_device"), ("obs", "set_obs_device"),
                         ("copies", "set_copy_devices")):
         monkeypatch.setattr(eng.Engine, method, opener(key))
-    log.clear()
+    return log, fails
+
+
+@pytest.fixture
+def opened(wizard, monkeypatch):  # noqa: F811
+    w, _wiz = wizard
+    devices_done(w)
+    log, fails = openers(monkeypatch)
     monkeypatch.setattr(w, "toast", lambda *a, **k: None)
     w.opened, w.fails = log, fails
     return log
@@ -246,3 +256,119 @@ def test_the_device_thread_never_keeps_what_the_answer_holds(wizard, opened):  #
     del guide
     devices_done(w)
     assert got == [("done", Guide)] and ref() is None
+
+
+@pytest.fixture
+def start(qapp, app_dir, devices, monkeypatch):  # noqa: F811
+    """start(): the app's window, built and closed again."""
+    windows = []
+
+    def start():
+        windows.append(main.MainWindow())
+        return windows[-1]
+    yield start
+    for w in windows:
+        w.soundctl._load_thread.join(15)
+        w.close()
+        w.deleteLater()
+    qapp.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_a_start_never_waits_for_a_driver_that_holds_the_devices(start, monkeypatch):
+    """PortAudio's list, read on its own thread, holds them for as long as a slow driver
+    takes: the window came up only after that."""
+    monkeypatch.setattr(devicecontrol, "START_WAIT_S", 0.1, raising=False)
+    log, _fails = openers(monkeypatch)
+    h = Held(START_HOLD_S)
+    try:
+        w = start()
+        assert w.devctl.start_s < QUICK_S, f"the start waited {w.devctl.start_s:.1f}s"
+        assert log == []
+    finally:
+        h.let_go()
+    devices_done(w)
+    assert {"mic", "main", "mon"} <= {key for key, _name in log}   # opened once it let go
+    assert w.engine.names["mic"] == w.cfg.mic_device and w.cfg.mic_device
+    assert w.engine.devices.claim()   # nothing kept the device thread
+    w.engine.devices.release()
+
+
+def test_a_start_never_waits_for_a_driver_that_s_slow_to_open(start, monkeypatch):
+    """The driver answered nobody while it opened the first device, on the window's thread."""
+    monkeypatch.setattr(devicecontrol, "START_WAIT_S", 0.1, raising=False)
+    openers(monkeypatch)
+    go, real = threading.Event(), eng.Engine.set_mic_device
+
+    def slow(self, name):
+        with eng.DEVICES:
+            go.wait(START_HOLD_S)
+            real(self, name)
+    monkeypatch.setattr(eng.Engine, "set_mic_device", slow)
+    try:
+        w = start()
+        assert w.devctl.start_s < QUICK_S, f"the start waited {w.devctl.start_s:.1f}s"
+        assert not w.engine.names["mic"]
+    finally:
+        go.set()
+    devices_done(w)
+    assert w.engine.names["mic"] == w.cfg.mic_device and w.cfg.mic_device
+
+
+def test_a_start_with_the_devices_free_opens_them_once(start, monkeypatch):
+    log, _fails = openers(monkeypatch)
+    w = start()
+    assert [key for key, _name in log].count("mic") == 1   # before the window shows
+    devices_done(w)
+    assert [key for key, _name in log].count("mic") == 1
+
+
+def test_a_quit_before_the_devices_let_go_opens_nothing(start, monkeypatch, qapp):
+    monkeypatch.setattr(devicecontrol, "START_WAIT_S", 0.1, raising=False)
+    log, _fails = openers(monkeypatch)
+    h = Held(START_HOLD_S)
+    try:
+        w = start()
+        w._shut_down = True
+    finally:
+        h.let_go()
+    assert process_events(qapp, lambda: not w.engine.devices.busy, 8)
+    assert log == []
+    w._shut_down = False              # (the fixture closes it)
+
+
+def test_a_pick_never_waits_while_the_cable_s_other_end_is_tried(wizard, opened, monkeypatch):  # noqa: F811
+    """A cable another program keeps us out of is tried by its other end too, all of it
+    holding the devices: with a slow driver that's twice as long, off the window's thread."""
+    w, wiz = wizard
+    other_end, tried = "CABLE In 16ch (VB-Audio Virtual Cable)", []
+    trying, go = threading.Event(), threading.Event()
+
+    def open_out(self, key, name):
+        tried.append(name)
+        if name == CABLE:
+            raise openwhy.WontOpen("in use", openwhy.IN_USE)
+        trying.set()
+        go.wait(START_HOLD_S)
+        raise openwhy.WontOpen("in use", openwhy.IN_USE)
+
+    def set_main(self, name):
+        with eng.DEVICES:
+            if name != CABLE:
+                w.opened.append(("main", name))
+                self.names["main"] = name
+                return
+            with pytest.raises(openwhy.WontOpen):
+                self._open_end("main", name)
+    monkeypatch.setattr(eng.Engine, "_open_out", open_out)
+    monkeypatch.setattr(eng.Engine, "set_main_device", set_main)
+    monkeypatch.setattr(eng, "other_ends", lambda name: [other_end])
+    w.cfg.route = "off"
+    try:
+        quick(wiz._pick_route, "cable")
+        assert trying.wait(5) and tried == [CABLE, other_end]
+        quick(wiz._pick_route, OTHER)          # ...and the next pick, while it still tries
+        quick(w.routectl.set_also_send_at, 0, "Speakers")
+    finally:
+        go.set()
+    devices_done(w)
+    assert w.engine.names["main"] == OTHER

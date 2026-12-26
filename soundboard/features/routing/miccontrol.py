@@ -56,7 +56,8 @@ class MicControl(Controller):
     """The mic effect and the virtual cable of one MainWindow (``mw``)."""
 
     _mic_updating = False   # attach_mic was started from it (its own result messages)
-    _blocked: tuple[str, list[str]] | None = None   # the app whose mic it is, the real mics
+    # the app whose mic it is and the real mics, or a brand and None (blocking_driver)
+    _blocked: tuple[str, list[str] | None] | None = None
     _autofixing = False     # attach_mic(auto=True): the app's own repair, nobody clicked
     _autofix_err = ""       # that repair failed: the card asks for a click until it works
     fail_code = ""          # the last set-up failed: its short code, for the report button
@@ -776,9 +777,11 @@ class MicControl(Controller):
         self._mic_fail_kind = directmic.fail_kind(err) if err else ""
         self._blocked = None
         if self._mic_fail_kind == "virtual-mic" and not auto:
-            app = directmic.blocking_app(directmic.endpoint_for(mic))
-            if app:
+            guid = directmic.endpoint_for(mic)
+            if app := directmic.blocking_app(guid):
                 self._blocked = app, directmic.real_mics(n for n in names if n != mic)
+            elif brand := directmic.blocking_driver(guid):
+                self._blocked = brand, None   # (a real mic: the cable is the way on)
         # the admin step raised: where, what and Windows' error number; or the audio
         # wouldn't stop: which service. From its log (read here, off the UI thread)
         self._raised = directmic.last_raised() if self._mic_fail_kind == "code-1" else None
@@ -820,8 +823,8 @@ class MicControl(Controller):
             if mw._attach_release is not None:
                 release, mw._attach_release = mw._attach_release, None
                 release(_("✗ Didn't work"))
-            # another app's mic, and the box asks which way on: nothing was tried, so it's
-            # no failed set-up and has no log to send (the box counts itself)
+            # another app's mic (or a brand's), and the box asks which way on: nothing was
+            # tried, so it's no failed set-up and has no log to send (the box counts itself)
             asked = self._blocked is not None
             log.log(logging.INFO if asked or err == directmic.declined() else logging.WARNING,
                     "not put on the mic: %s", err)
@@ -871,15 +874,21 @@ class MicControl(Controller):
                 # No to the optional update: the old part keeps working, no box needed
                 mw.toast(_("Update cancelled. Your mic part is still the old one: "
                              "update it from the Setup tab."), "warn")
-            elif blocked:   # another app's mic: which one, and what to do about it
+            elif blocked:   # another app's mic, or a brand's: which, and what to do about it
                 mw.unsay(MIC_FAILED)
                 app, real = blocked
-                virtualmicbox.ask(
-                    QApplication.activeModalWidget() or mw, app, mic, real,
-                    use_mic=mw.routectl.use_real_mic,
-                    again=lambda: self.attach_mic(again=True),
-                    anyway=lambda: self.attach_mic(force=True),
-                    cable=mw.routectl.use_cable)
+                over = QApplication.activeModalWidget() or mw
+                if real is None:   # a brand whose mics don't run it
+                    virtualmicbox.ask_driver(
+                        over, app, anyway=lambda: self.attach_mic(force=True),
+                        cable=mw.routectl.use_cable)
+                else:
+                    virtualmicbox.ask(
+                        over, app, mic, real,
+                        use_mic=mw.routectl.use_real_mic,
+                        again=lambda: self.attach_mic(again=True),
+                        anyway=lambda: self.attach_mic(force=True),
+                        cable=mw.routectl.use_cable)
             else:
                 # the route stays on the mic: until it's set up, the cable carries the
                 # sounds meanwhile (_main_name), and the one-click stays on offer
@@ -887,7 +896,9 @@ class MicControl(Controller):
                 # got "Try again" tried again (the same failure) and uninstalled
                 # (blocked each time, or never ran on this PC: trying again won't help)
                 if not err.startswith((directmic.smart_app_blocks(),
-                                       directmic.effect_never_ran())):
+                                       directmic.effect_never_ran(),
+                                       *map(directmic.driver_mic,
+                                            directmic.NO_EFFECT_DRIVERS.values()))):
                     err = _("{error}\n\nTry again any time from the Setup tab.", error=err)
                 mw.tell(_("Couldn't put Onion Board on your mic"), err, "error",
                         action=(_("Use the cable"), mw.routectl.use_cable),

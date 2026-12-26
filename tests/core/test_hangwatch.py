@@ -509,7 +509,7 @@ def test_a_freeze_in_windows_file_window_is_reported_too(qapp, tmp_path, monkeyp
     from soundboard.core.diagnostics import applog, exitwatch
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     noted = []
-    monkeypatch.setattr(exitwatch, "note_stuck", lambda where, s: noted.append("stuck"))
+    monkeypatch.setattr(exitwatch, "note_stuck", lambda *a: noted.append("stuck"))
     monkeypatch.setattr(exitwatch, "note_unstuck", lambda: noted.append("answered"))
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
@@ -620,21 +620,27 @@ def test_hangwatch_notifies_exitwatch_of_stuck_and_unstuck(qapp, tmp_path, monke
     from types import SimpleNamespace
     from soundboard.core.diagnostics import applog, exitwatch, hangwatch
 
-    assert hangwatch._own_where([
-        SimpleNamespace(filename=r"C:\app\soundboard\core\app.py", lineno=899),
-        SimpleNamespace(filename=r"C:\app\soundboard\ui\window\mainwindow.py", lineno=606),
-        SimpleNamespace(filename=r"C:\Python313\Lib\threading.py", lineno=359),
-    ]) == "soundboard/ui/window/mainwindow.py:606"
+    ui = [
+        SimpleNamespace(filename=r"C:\app\soundboard\core\app.py", lineno=899, name="main"),
+        SimpleNamespace(filename=r"C:\app\soundboard\ui\window\mainwindow.py", lineno=606,
+                        name="play"),
+        SimpleNamespace(filename=r"C:\Python313\Lib\threading.py", lineno=359, name="wait"),
+    ]
+    assert hangwatch._own_where(ui) == "soundboard/ui/window/mainwindow.py:606"
+    assert hangwatch._own_stack(ui) == ["soundboard/core/app.py:899:main",
+                                        "soundboard/ui/window/mainwindow.py:606:play"]
+    assert hangwatch._own_where(None) == "" and hangwatch._own_stack(None) == []
 
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     notes = []
-    monkeypatch.setattr(exitwatch, "note_stuck", lambda w, s: notes.append(("stuck", w, s)))
+    monkeypatch.setattr(exitwatch, "note_stuck", lambda *a: notes.append(("stuck", *a)))
     monkeypatch.setattr(exitwatch, "note_unstuck", lambda: notes.append(("unstuck",)))
     settle(qapp)
     hw = HangWatch(hang_s=HANG_S)
     try:
         frozen_in_a_long_wait(hw, HANG_S * 2)
-        assert any(n[0] == "stuck" for n in notes)
+        _stuck, where, _s, stack = next(n for n in notes if n[0] == "stuck")
+        assert (stack[-1].rsplit(":", 1)[0] if stack else "") == where
         beat_for(qapp, HANG_S)
         deadline = time.monotonic() + 3.0
         while not any(n[0] == "unstuck" for n in notes) and time.monotonic() < deadline:

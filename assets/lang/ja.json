@@ -6029,7 +6029,6 @@
   "Clean mic on / off": "マイクのノイズ除去 オン / オフ",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "マイクで楽器を演奏したり歌ったりする間はオフにすると、音楽がノイズとして消されません。終わったらオンに戻してください。Onion Board のサウンドにノイズ除去がかかることはありません。",
   "Get a key": "キーを取得",
-  "No key yet? Google Gemini has free ones.": "まだキーがありませんか？Google Geminiなら無料で取得できます。",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Stream Deck のキー。</b><a href='{url}'>Stream Deck 用の Onion Board プラグイン</a>を入手して、ファイルをダブルクリックします。Stream Deck がインストールします。次に <b>Onion Board → Play sound</b> をキーにドラッグし、リストからサウンドを選びます。コピーは不要です。キーはサウンドの色になり、再生中は光ります。ほかにもいろいろなキーがあります: すべて停止、ランダムなサウンド、切り替え（ライブ / ミュート、マイク、ボイスチェンジャーなど）、特定のボイス、セリフの読み上げ、エフェクト、ラジオ、プログラムの音、パッドが自動で並ぶページ、Stream Deck + のダイヤル。",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>緊急ボタン。</b> <b>緊急ミュート</b>のリンクでキーを作ります（Stream Deck では <b>Switch → Live / Muted</b>）: 1回押すとあなたのサウンドはほかの人に一切聞こえなくなり、もう一度押すとライブに戻ります。加工していないマイクの声はそのまま届きます。ただし、ボイスチェンジャーがオンのとき、または「マイクを送る」がオフのときは届きません。<b>すべて停止</b>はサウンドを止めるだけです。",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: チャンネルポイント、アラート、チャットコマンド。</b> 設定 → リモートで <b>Twitch に接続</b>をクリックし、開いたページで許可します。次に、報酬、フォロー、サブスク、チア、レイドのそれぞれにサウンドを選び、<b>!sound</b> を使うにはチャットコマンドにチェックを入れます。ボットは不要です。",
@@ -6335,5 +6334,17 @@
   "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "VB-Cable のセットアップは終わりましたが、Windows にはまだケーブルが表示されています。PC を再起動してもう一度お試しください。だめなら、VB-Cable をもう一度インストールしてから削除してください。",
   "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "VB-Cable のセットアップがまだ動いています。数分待ってから PC を再起動してください。その後もケーブルが残っていたら、もう一度「削除」を押してください。",
   "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Windows が VB-Cable のセットアッププログラムを起動できませんでした。PC を再起動してもう一度お試しください。だめなら、VB-Cable をもう一度インストールしてから削除してください。",
-  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows の確認画面が拒否されたか閉じられたため、何も変わっていません。もう一度「削除」を押して「はい」をクリックしてください。画面には「Installer」と出ますが、ケーブルの削除もこれで行います。"
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows の確認画面が拒否されたか閉じられたため、何も変わっていません。もう一度「削除」を押して「はい」をクリックしてください。画面には「Installer」と出ますが、ケーブルの削除もこれで行います。",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "サービスのサイトで作る長いコードです。パスワードやチャットのログインではありません。Google Geminiなら無料で取得できます。",
+  "Check your API key. One you just made can take a minute to start working.": "APIキーを確認してください。作ったばかりのキーは、使えるようになるまで1分ほどかかることがあります。",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "APIキーではないようです。パスワードやチャットのログインはここでは使えません。「キーを取得」を押して作ってください。",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name}に許可されませんでした。お住まいの国では使えないか、アカウントに支払い設定が必要なのかもしれません。",
+  "I could watch all night": "一晩中見ていられるよ",
+  "best night sky ever": "最高の夜空だね",
+  "look up, look up!": "見て、上、上！",
+  "my ears are glowing!": "耳が光ってる！",
+  "so warm in this hood": "このフード、あったかい",
+  "the sky is dancing!": "空が踊ってる！",
+  "what a light show!": "すごい光のショー！",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows はふつう、{brand} のマイクで Onion Board を動かしません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。"
 }

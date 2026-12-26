@@ -135,6 +135,101 @@ def test_a_mic_the_effect_never_started_on_is_warned_about(mics, name, app):
     assert dm.blocking_app("e") == ""
 
 
+FOCUSRITE = "Analogue 1 + 2 (Focusrite USB Audio)"
+
+
+@pytest.fixture
+def focusrite(mics, monkeypatch, tmp_path):
+    """A Focusrite mic on its own driver; returns the effect's log file (not there yet)."""
+    mics.append(_endpoint("{f0c}", FOCUSRITE, "FOCUSRITEUSB"))
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm, "installed_on", lambda: [])
+    return tmp_path / "apo.log"
+
+
+def _starts(*guids):
+    """A whole log (never full) with a start on each of `guids`."""
+    lines = ["dll loaded in AUDIODG.EXE",
+             *(f"initialize: endpoint {g}, 56 bytes" for g in guids)]
+    return "".join(f"2026-01-01 00:00:00 pid 1: {x}\r\n" for x in lines)
+
+
+def test_a_focusrite_gets_the_cable_box_with_nothing_tried(window, focusrite,  # noqa: F811
+                                                           monkeypatch):
+    """The set-up took 2 minutes and up to five audio restarts to fail on all of them."""
+    from soundboard.core.reports import usage
+    from soundboard.online.services import micreport
+    w, ran, used, sent, went = window, [], [], [], []
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: ran.append(a) or 0)
+    monkeypatch.setattr(usage, "used", lambda name, *a: used.append(name))
+    monkeypatch.setattr(micreport, "send", lambda cfg, kind, mic, **k: sent.append(kind) or True)
+    monkeypatch.setattr(w.routectl, "use_cable", lambda *a: went.append("cable"))
+    monkeypatch.setattr(w.micctl, "attach_mic", lambda **k: went.append(k))
+    boxes, real_ask = [], virtualmicbox.ask_driver
+    monkeypatch.setattr(virtualmicbox, "ask_driver",
+                        lambda *a, **k: boxes.append(real_ask(*a, **k)) or boxes[-1])
+
+    def failed():
+        w.micctl._mic_attached(*w.micctl._attach_mic_work(FOCUSRITE, names=(FOCUSRITE, REAL)))
+    failed()
+    box = boxes[-1]
+    said = " ".join(lbl.text() for lbl in box.findChildren(QLabel))
+    assert "Focusrite" in said and "virtual cable" in said and "real mic" not in said
+    assert box.cable_button.isDefault() and not ran
+    box.cable_button.click()
+    failed()
+    boxes[-1].anyway_button.click()
+    assert went == ["cable", {"force": True}]
+    assert [n for n in used if n.startswith("driver-mic")] == [
+        "driver-mic-warning", "driver-mic-use-cable",
+        "driver-mic-warning", "driver-mic-try-anyway"]
+    assert not sent and not [n for n in used if "failed" in n]
+
+
+def test_try_anyway_on_a_focusrite_runs_the_set_up(focusrite, monkeypatch):
+    ran = []
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: ran.append(a) or dm.EFFECT_NOT_STARTED)
+    err = dm.install(FOCUSRITE, force=True)
+    assert len(ran) == 1 and dm.fail_kind(err) == "code-8"
+    assert err.startswith(dm.driver_mic("Focusrite"))
+
+
+def test_a_focusrite_the_effect_has_run_on_is_set_up_as_ever(focusrite, monkeypatch):
+    """One it does work on: an update or a repair isn't stopped by the box."""
+    assert dm.blocking_driver("{F0C}") == "Focusrite"
+    focusrite.write_text(_starts("{other}"), "utf-8")   # it ran, on another mic
+    monkeypatch.setattr(dm, "installed_on", lambda: ["{f0c}"])
+    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: True)
+    assert dm.blocking_driver("{f0c}") == "Focusrite"
+    focusrite.write_text(_starts("{other}", "{F0C}"), "utf-8")
+    assert dm.blocking_driver("{f0c}") == ""
+    focusrite.write_text("", "utf-8")   # a new log: on it, and it has run
+    assert dm.blocking_driver("{f0c}") == ""
+    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: False)
+    assert dm.blocking_driver("{f0c}") == "Focusrite"
+
+
+def test_a_log_that_started_afresh_doesnt_say_it_never_ran(focusrite, monkeypatch):
+    """The effect's log starts afresh once it's full: with only another mic named since, a
+    Focusrite it does run on got the box, and its repairs stopped."""
+    monkeypatch.setattr(dm, "installed_on", lambda: ["{f0c}", "{other}"])
+    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: True)
+    whole = _starts("{other}")
+    afresh = whole.partition("\n")[2]
+    focusrite.write_text(afresh + whole, "utf-8")   # (loaded again since)
+    assert dm.blocking_driver("{f0c}") == ""
+    focusrite.write_text(whole, "utf-8")
+    assert dm.blocking_driver("{f0c}") == "Focusrite"
+    focusrite.write_text(afresh, "utf-8")   # not on it: nothing to keep going
+    monkeypatch.setattr(dm, "installed_on", lambda: ["{other}"])
+    assert dm.blocking_driver("{f0c}") == "Focusrite"
+
+
+def test_a_focusrite_on_windows_own_driver_is_set_up(focusrite, mics):
+    mics.append(_endpoint("{f0d}", "Microphone (Scarlett Solo USB)", "USB"))
+    assert dm.blocking_driver("{f0d}") == "" and dm.blocking_driver("nope") == ""
+
+
 def test_again_with_the_apps_mic_gone_sets_up_windows_default(window, mics,  # noqa: F811
                                                                monkeypatch):
     """They turned the app off and its mic went with it: no dead end about a mic that's off."""

@@ -6029,7 +6029,6 @@
   "Clean mic on / off": "麦克风降噪 开 / 关",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "对着麦克风演奏乐器或唱歌时把它关掉，音乐就不会被当成噪音去除，之后再打开。Onion Board 的声音永远不会被降噪。",
   "Get a key": "获取密钥",
-  "No key yet? Google Gemini has free ones.": "还没有密钥？Google Gemini 有免费的。",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Stream Deck 按键。</b>下载<a href='{url}'>适用于 Stream Deck 的 Onion Board 插件</a>，双击这个文件，Stream Deck 就会安装它。然后把 <b>Onion Board → Play sound</b> 拖到一个按键上，从列表里选一个音效。不用复制任何东西：按键会变成音效的颜色，播放时会亮起。还有更多功能的按键：全部停止、随机音效、开关（开麦 / 已静音、你的麦克风、变声器…）、变声器的某个声音、朗读一句话、效果、电台、某个程序的声音、会自动填满你的音效按钮的页面，以及 Stream Deck + 上的旋钮。",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>紧急按钮。</b>用 <b>紧急静音</b> 链接做一个按键（在 Stream Deck 上：<b>Switch → Live / Muted</b>）：按一下，别人就听不到你的任何音效；再按一下恢复开麦。你未经处理的麦克风声音仍会传出去，除非变声器开着，或者“发送我的麦克风”关着。<b>全部停止</b> 只停止音效。",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch：频道积分、提醒和聊天命令。</b>在 设置 → 远程 里点击 <b>连接 Twitch</b>，并在打开的页面上同意。然后为每个奖励、关注、订阅、Cheer 和 Raid 选一个音效，再勾选聊天命令来使用 <b>!sound</b>。不需要机器人。",
@@ -6335,5 +6334,17 @@
   "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "VB-Cable 的安装程序已结束，但 Windows 里仍然有这条音频线。请重启电脑后再试一次。还是不行？重新安装 VB-Cable，然后再移除。",
   "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "VB-Cable 的安装程序还在运行。等几分钟，然后重启电脑。重启后音频线还在吗？请再按一次“移除”。",
   "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Windows 无法启动 VB-Cable 的安装程序。请重启电脑后再试一次。还是不行？重新安装 VB-Cable，然后再移除。",
-  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows 的提示被拒绝或关闭了，所以什么都没变。请再按一次“移除”，然后点“是”：提示里写的是“Installer”，但移除音频线用的也是它。"
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows 的提示被拒绝或关闭了，所以什么都没变。请再按一次“移除”，然后点“是”：提示里写的是“Installer”，但移除音频线用的也是它。",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "在该服务的网站上创建的一长串代码，不是你的密码或聊天账号。Google Gemini 有免费的。",
+  "Check your API key. One you just made can take a minute to start working.": "请检查你的 API 密钥。刚创建的密钥可能要等一分钟才能用。",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "这看起来不是 API 密钥。你的密码或聊天账号在这里不能用：点“获取密钥”创建一个。",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} 不允许这样做。可能在你的国家无法使用，或者你在那里的账号需要设置付款。",
+  "I could watch all night": "我能看一整晚",
+  "best night sky ever": "最美的夜空",
+  "look up, look up!": "快看天上！",
+  "my ears are glowing!": "我的耳朵在发光！",
+  "so warm in this hood": "这兜帽真暖和",
+  "the sky is dancing!": "天空在跳舞！",
+  "what a light show!": "好棒的灯光秀！",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows 通常不会在 {brand} 麦克风上运行 Onion Board。请改用虚拟音频线：在游戏和语音聊天里把它选为麦克风。你的声音也会经过它。"
 }

@@ -22,9 +22,10 @@ from soundboard.i18n import _
 from soundboard.style import hooks, palettes, textures
 from soundboard.ui.kit import lite
 # the colours and textures are in the style kit, shared with Onion Watch
-from soundboard.style.palettes import (DEFAULT, FONT, GROUPS, LIMITED, LIVE_NAMES,  # noqa: F401
-                                       LIVE_STYLE, TEXT_ON, THEMES, _add_live_tokens, _contrast,
-                                       _mix, font_families, is_light_colour, mix, valid_colour)
+from soundboard.style.palettes import (DEFAULT, FONT, GROUPS, LIMITED, LIMITED_FROM,  # noqa: F401
+                                       LIVE_NAMES, LIVE_STYLE, TEXT_ON, THEMES, _add_live_tokens,
+                                       _contrast, _mix, font_families, is_light_colour, mix,
+                                       valid_colour)
 from soundboard.style.textures import (AURORA, TEXTURE_TILE, TEXTURES, texture_image)  # noqa: F401
 from soundboard.ui.kit.appearance.themesheet import (OUTLINE_STYLE, POLISH_STYLE, STYLE)  # noqa: F401
 from soundboard.ui.kit.visuals.indicators import _check_url, _chevron_url, _radio_url
@@ -47,9 +48,11 @@ def _today() -> datetime.date:
 
 
 def on_offer(name: str, today: datetime.date | None = None) -> bool:
-    """Whether limited-edition theme `name` can still be picked by anyone (False for an
-    everyday theme: it has no offer to end)."""
-    return name in LIMITED and (today or _today()) <= LIMITED[name]
+    """Whether limited-edition theme `name` can be picked by anyone: from its first day
+    (LIMITED_FROM, if it has one) to its last (False for an everyday theme: it has no
+    offer to end)."""
+    day = today or _today()
+    return name in LIMITED and LIMITED_FROM.get(name, day) <= day <= LIMITED[name]
 
 
 def offered(name: str, today: datetime.date | None = None) -> bool:

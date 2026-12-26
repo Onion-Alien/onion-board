@@ -236,7 +236,99 @@ def test_a_windows_report_that_isnt_a_crash_isnt_called_one(monkeypatch):
     for real in (crash, error):
         monkeypatch.setattr(micdiag, "_events", events([leak, real]))
         lines, causes = micdiag.event_lines()
-        assert "audio-engine-crashed" in causes and "audio engine crashes this week: 1" in lines
+        assert any(c.startswith("audio-engine-crashed") for c in causes)
+        assert "audio engine crashes this week: 1" in lines
+
+
+# Windows' own words for one crash of the audio engine: event 1000, then two reports of it
+_CRASH_TEXT = ("AUDIODG.EXE | 10.0.26100.1 | a8202546 | {module} | 10.0.26100.1 | 363d4cb0 | "
+               "{code} | 0000000000112f75 | 0xcc0 | 0x1dd916e80455fb2 | "
+               "C:\\WINDOWS\\system32\\AUDIODG.EXE | C:\\WINDOWS\\SYSTEM32\\{module} | 01b4f74e")
+_REPORT_TEXT = "0 | APPCRASH | Not available | 0 | AUDIODG.EXE | 10.0.26100.1 | c0000374"
+
+
+def _crash_log(monkeypatch, tmp_path, effect_log, module="ntdll.dll", code="c0000374",
+               reports=("2026-12-25T01:40:51", "2026-12-25T01:40:52")):
+    """event_lines() on a PC whose audio engine (process 3264, started 2026-12-21 17:12:47)
+    crashed at 2026-12-25 01:40:49, with that log of the effect's."""
+    events = [{"id": 1001, "time": t, "text": _REPORT_TEXT} for t in reversed(reports)]
+    events.append({"id": 1000, "time": "2026-12-25T01:40:49",
+                   "text": _CRASH_TEXT.format(module=module, code=code)})
+    monkeypatch.setattr(micdiag, "_events", lambda channel, query, count: (
+        events if "EventID=1000" in query else [], ""))
+    monkeypatch.setattr(micdiag, "data_dir", lambda: tmp_path)
+    monkeypatch.setenv("ProgramData", str(tmp_path))
+    if effect_log is not None:
+        (tmp_path / micdiag.APO_LOG).write_text(effect_log, encoding="utf-8")
+    return micdiag.event_lines()
+
+
+_LOADED = ("2026-12-21 02:55:10 pid 22684: unlock\n"
+           "2026-12-21 17:13:23 pid 3264: dll loaded in AUDIODG.EXE\n"
+           "2026-12-21 17:13:35 pid 3264: lock: 48000 Hz, 2 ch, float32\n")
+
+
+def test_one_audio_engine_crash_is_counted_once(monkeypatch, tmp_path):
+    """Windows writes up to three events about one crash: the log said "3 crashes"."""
+    lines, causes = _crash_log(monkeypatch, tmp_path, _LOADED)
+    assert "audio engine crashes this week: 1" in lines
+    # with no event 1000 (cleared, or cut off) its reports still count, once
+    monkeypatch.setattr(micdiag, "_events", lambda channel, query, count: (
+        [{"id": 1001, "time": t, "text": _REPORT_TEXT}
+         for t in ("2026-12-25T09:00:00", "2026-12-25T01:40:52", "2026-12-25T01:40:51")]
+        if "EventID=1000" in query else [], ""))
+    lines, causes = micdiag.event_lines()
+    assert "audio engine crashes this week: 2" in lines and causes == ["audio-engine-crashed"]
+
+
+@pytest.mark.parametrize("effect_log, cause, said", [
+    (_LOADED, "audio-engine-crashed-effect-running", "running then"),
+    (_LOADED + "2026-12-21 22:12:25 pid 3264: unlock\n", "audio-engine-crashed-effect-stopped",
+     "loaded there but stopped, its last line there 75.5 h before"),
+    ("2026-12-21 02:55:10 pid 22684: unlock\n", "audio-engine-crashed-without-effect",
+     "never loaded there"),
+    # the same process number, but before that process started: another one
+    ("2026-12-20 01:00:00 pid 3264: dll loaded in AUDIODG.EXE\n",
+     "audio-engine-crashed-without-effect", "never loaded there"),
+    ("2026-12-26 02:34:50 pid 3360: dll loaded in AUDIODG.EXE\n", "audio-engine-crashed",
+     "can't tell (its log starts later)"),
+    (None, "audio-engine-crashed", "can't tell (FileNotFoundError)")])
+def test_an_audio_engine_crash_says_if_the_effect_was_in_it(monkeypatch, tmp_path, effect_log,
+                                                            cause, said):
+    """Damaged memory is always noticed in ntdll.dll, whoever did it. The log said only that
+    the audio engine crashed, not whether the effect was even in that process."""
+    lines, causes = _crash_log(monkeypatch, tmp_path, effect_log)
+    assert causes == [cause]
+    line = next(x for x in lines if "c0000374 in ntdll.dll" in x and "the effect:" in x)
+    assert said in line and "ran 80.5 h" in line
+
+
+def test_an_audio_engine_crash_in_our_own_file_says_so(monkeypatch, tmp_path):
+    _lines, causes = _crash_log(monkeypatch, tmp_path, _LOADED, "obmic-5f176815cecf.dll",
+                                "c0000005")
+    assert causes == ["audio-engine-crashed-in-effect"]
+
+
+def test_an_audio_engine_crash_names_the_effects_in_it(monkeypatch, tmp_path):
+    """From Windows' own report of it, which only an admin may read."""
+    import os
+    died = 1798162849   # 2026-12-25 01:40:49
+    report = tmp_path / "Microsoft" / "Windows" / "WER" / "ReportArchive" / "AppCrash_AUDIODG.EXE_1"
+    report.mkdir(parents=True)
+    windows = os.environ["SystemRoot"]
+    (report / "Report.wer").write_text(
+        "Version=1\nEventType=APPCRASH\n"
+        f"LoadedModule[0]={windows}\\system32\\AUDIODG.EXE\n"
+        f"LoadedModule[1]={windows}\\SYSTEM32\\ntdll.dll\n"
+        "LoadedModule[2]=C:\\Program Files\\Onion Board Mic\\obmic-5f176815cecf.dll\n"
+        f"LoadedModule[3]={windows}\\System32\\DriverStore\\FileRepository\\x\\RltkAPOU642.dll\n",
+        encoding="utf-16")
+    os.utime(report, (died + 5, died + 5))
+    lines, _causes = _crash_log(monkeypatch, tmp_path, _LOADED)
+    assert "    loaded in it: obmic-5f176815cecf.dll, RltkAPOU642.dll" in lines
+    os.utime(report, (died - 86400, died - 86400))   # another crash's
+    lines, _causes = _crash_log(monkeypatch, tmp_path, _LOADED)
+    assert "    loaded in it: Windows kept no report" in lines
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' byte-range locks")

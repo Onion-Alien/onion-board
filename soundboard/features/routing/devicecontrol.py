@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import logging
 import sys
+import threading
 import time
 from typing import TYPE_CHECKING
 
@@ -75,6 +76,7 @@ def _listen_outputs(names) -> list[str]:
     return [n for n in names if not _is_cable(n)]
 
 
+START_WAIT_S = 2.0   # how long the start waits for the devices: past it, open_late
 LITE_SWAP_MS = 300   # the window's repaint for lite mode is over by then, or the timer waits for it
 
 
@@ -88,6 +90,7 @@ class DeviceControl(Controller):
         self._dev_retry = QTimer(mw, singleShot=True, interval=100, timeout=self._dev_pump)   # pyright: ignore[reportCallIssue]
         self._lite_swap = QTimer(mw, singleShot=True, interval=LITE_SWAP_MS)   # pyright: ignore[reportCallIssue]
         self._lite_swap.timeout.connect(self._lite_swap_due)
+        self._late = False   # the start went on without the devices (open_late)
         self._recover_n, self._recover_at = 0, 0.0   # see _recover_devices
         self._default_at = 0.0   # when Windows' default was last looked at (_default_tick)
         self._default_asking = False   # ...and a thread is asking it now
@@ -321,10 +324,42 @@ class DeviceControl(Controller):
             mw.toast(_("Your sounds are back on your mic."), "ok")
 
     def _init_devices(self):
+        """At start, on the UI thread: pick the devices, and have the device thread open
+        them. A driver slow to open one, or to read PortAudio's list (that thread holds the
+        devices meanwhile), took the window with it, on some PCs for half a minute: now the
+        start waits START_WAIT_S for them at most, and open_late sees to the rest."""
         t0 = time.monotonic()
         self._pick_devices()
-        self._devices_opened(self._open_devices(self._device_plan()))
+        e, plan = self.mw.engine, self._device_plan()
+        opened, got = threading.Event(), []
+
+        def done(ends):   # (on the device thread)
+            got.extend(ends or [])
+            e.devices.release()
+            opened.set()
+        if e.devices.claim():
+            e.devices.run(lambda: self._open_devices(plan), done, "open")
+            self._late = not opened.wait(START_WAIT_S)
+        else:
+            self._late = True
+        if self._late:
+            log.warning("the sound devices are slow to open: the window doesn't wait for them")
+        else:
+            self._devices_opened(got)
         self.start_s = time.monotonic() - t0   # (the start's devices_s, usage.ready)
+
+    def open_late(self):
+        """The window is built: once the device thread is done with what _init_devices gave
+        it, pick again (the lists may have been empty) and open only what's missing."""
+        if not self._late:
+            return
+        self._late = False
+
+        def plan():
+            self._pick_devices()
+            devices = self._device_plan()
+            return lambda: self._open_devices(devices, changed_only=True)
+        self._device_job(plan, lambda ends: self._devices_opened(ends or []))
 
     def _reopen_devices(self):
         """_init_devices for a click (the setup guide closing): the boxes now, the

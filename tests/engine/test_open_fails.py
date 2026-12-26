@@ -188,3 +188,110 @@ def test_one_another_app_has_is_tried_every_few_seconds(board, lib):
     lib.result = 0
     board.set_mon_device(SPEAKERS)
     assert board.whys == {}
+
+
+CABLE, CABLE_16 = "CABLE Input (VB-Audio Virtual Cable)", "CABLE In 16ch (VB-Audio Virtual Cable)"
+STRIPS = ("Voicemeeter Input (VB-Audio Voicemeeter VAIO)",
+          "Voicemeeter In 2 (VB-Audio Voicemeeter VAIO)")
+LINES = ("Line 1 (Virtual Audio Cable)", "Line 2 (Virtual Audio Cable)")
+MICS = ("CABLE Output (VB-Audio Virtual Cable)",
+        "Voicemeeter Output (VB-Audio Voicemeeter VAIO)", *LINES)
+
+
+@pytest.fixture
+def cable(board, lib, monkeypatch):
+    """The board on a PC with VB-Cable, Voicemeeter and speakers. `busy`: the ones Windows says
+    are in use; `on`: what each lane plays into."""
+    names = [SPEAKERS, CABLE_16, CABLE, *STRIPS, *LINES]
+    monkeypatch.setattr(eng, "list_devices", lambda kind: [
+        {"index": i, "name": n} for i, n in enumerate(names if kind == "output" else MICS)])
+    monkeypatch.setattr(eng, "find_device", lambda kind, name: names.index(name)
+                        if name in names else None)
+    monkeypatch.setattr(enginedevices.sd, "query_devices", lambda i: {
+        "name": names[i], "max_output_channels": 2, "default_samplerate": 48000.0})
+    board.busy, board.on = set(), {}
+
+    def opens(lane, name, *_a):
+        name = name.decode()
+        lib.result, lib.err = (-3, -19) if name in board.busy else (0, 0)
+        if not lib.result:
+            board.on[lane] = name
+        return lib.result
+    lib.ob_eng_open = opens
+    return board
+
+
+SEND = nativeengine.LANES["main"]
+
+
+@pytest.mark.parametrize("picked, other", [(CABLE_16, CABLE), (CABLE, CABLE_16)])
+def test_a_cables_other_end_plays_when_another_program_is_on_it(cable, picked, other):
+    """VB-Cable plays from one of its two ends at a time: with another program's sound on
+    one, the other is "in use", and nobody heard the app until that program stopped."""
+    cable.busy = {picked}
+    cable.set_main_device(picked)
+    assert cable.main_stream is not None and cable.on[SEND] == other
+    assert not cable.errors and not cable.whys
+    assert cable.names["main"] == picked   # (still the one that was picked)
+    cable.busy = set()
+    cable.set_main_device(picked)   # opened again later: back on it
+    assert cable.on[SEND] == picked
+
+
+def test_one_more_device_at_most_is_tried(cable, monkeypatch):
+    """(each is opened while DEVICES is held)"""
+    more = [CABLE, CABLE_16, "CABLE In 8ch (VB-Audio Virtual Cable)"]
+    monkeypatch.setattr(eng, "list_devices", lambda kind: [
+        {"index": i, "name": n} for i, n in enumerate(more if kind == "output" else MICS)])
+    monkeypatch.setattr(eng, "find_device", lambda kind, name: more.index(name))
+    assert eng.other_ends(CABLE) == [CABLE_16]
+
+
+def test_a_sound_playing_goes_on_in_the_other_end(cable):
+    import numpy as np
+    cable.set_main_device(CABLE)
+    cable.play("a", np.zeros((48000 * 5, 2), np.float32), 1.0)
+    (v,) = cable.voices
+    cable.busy = {CABLE}
+    cable.set_main_device(CABLE)
+    assert cable.on[SEND] == CABLE_16 and "main" not in v.done and "main" not in v.cut
+
+
+def test_both_ends_in_use_is_still_said_and_tried_again(cable):
+    cable.busy = {CABLE, CABLE_16}
+    cable.set_main_device(CABLE)
+    assert cable.main_stream is None and cable.whys == {"main": "in-use"}
+    assert cable._retry_wait("main") == RETRY_S
+    cable.busy = {CABLE}
+    cable._last_try["main"] = time.monotonic() - RETRY_S - 0.1
+    cable._watch(time.monotonic())
+    assert not cable.errors and cable.on[SEND] == CABLE_16
+
+
+def test_only_the_same_cable_stands_in(cable, lib):
+    """Never another device: not Voicemeeter's next strip or Virtual Audio Cable's next line
+    (another cable: its sounds come out of another mic), nor one the app is on already; and
+    only when it's in use, not for a cable that's broken."""
+    for picked in (STRIPS[0], LINES[0], SPEAKERS):
+        cable.busy = {picked}
+        cable.set_main_device(picked)
+        assert cable.main_stream is None and cable.whys == {"main": "in-use"}
+    cable.busy = {CABLE_16}
+    cable.set_mon_device(CABLE)
+    cable.set_main_device(CABLE_16)   # (your own headphones there: you'd be sent twice)
+    assert cable.main_stream is None
+    cable.set_mon_device(None)
+    lib.ob_eng_open = lambda *_a: -3
+    lib.err = -401
+    cable.on.clear()
+    cable.set_main_device(CABLE)
+    assert cable.whys == {"main": "driver"} and not cable.on
+
+
+def test_also_play_on_uses_the_other_end_too(cable, lib):
+    lib.ob_eng_params = lambda *_a: 1   # (taken)
+    cable.set_main_device(SPEAKERS)
+    cable.busy = {CABLE}
+    cable.set_copy_devices((CABLE,))
+    (t,) = cable.copies
+    assert cable.on[t.lane] == CABLE_16 and t.name == CABLE and not cable.copies_down()

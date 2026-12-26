@@ -6029,7 +6029,6 @@
   "Clean mic on / off": "마이크 잡음 제거 켜기 / 끄기",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "마이크에 대고 악기를 연주하거나 노래할 때 끄면 음악이 잡음으로 지워지지 않아요. 끝나면 다시 켜세요. Onion Board의 소리에는 잡음 제거가 절대 적용되지 않아요.",
   "Get a key": "키 받기",
-  "No key yet? Google Gemini has free ones.": "아직 키가 없나요? Google Gemini에서 무료로 받을 수 있어요.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Stream Deck 키.</b> <a href='{url}'>Stream Deck용 Onion Board 플러그인</a>을 받아 파일을 더블클릭하세요. Stream Deck이 설치해 줍니다. 그다음 <b>Onion Board → Play sound</b>를 키로 끌어다 놓고 목록에서 사운드를 고르세요. 복사할 것은 없습니다. 키가 사운드의 색을 띠고 재생 중에는 불이 켜집니다. 다른 키도 많습니다: 모두 정지, 랜덤 사운드, 스위치(라이브 / 음소거, 내 마이크, 보이스 체인저…), 특정 목소리 하나, 말할 문장, 효과, 라디오, 프로그램의 소리, 내 패드로 저절로 채워지는 페이지, 그리고 Stream Deck +의 다이얼까지.",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>패닉 버튼.</b> <b>패닉 음소거</b> 링크로 키를 만드세요(Stream Deck에서는 <b>Switch → Live / Muted</b>). 한 번 누르면 다른 사람에게 내 사운드가 전혀 들리지 않습니다. 다시 누르면 라이브로 돌아갑니다. 보이스 체인저가 켜져 있거나 내 마이크 보내기가 꺼져 있지 않으면, 효과 없는 원래 마이크 소리는 계속 나갑니다. <b>모두 정지</b>는 사운드만 멈춥니다.",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: 채널 포인트, 알림, 채팅 명령어.</b> 설정 → 원격에서 <b>Twitch 연결</b>을 클릭하고, 열리는 페이지에서 허용하세요. 그다음 보상, 팔로우, 구독, 응원, 레이드마다 사운드를 고르고, <b>!sound</b>를 쓰려면 채팅 명령어에 체크하세요. 봇은 필요 없습니다.",
@@ -6335,5 +6334,17 @@
   "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "VB-Cable 설치 프로그램은 끝났지만 Windows에 케이블이 아직 보입니다. PC를 다시 시작하고 다시 시도하세요. 그래도 안 되나요? VB-Cable을 다시 설치한 다음 제거하세요.",
   "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "VB-Cable 설치 프로그램이 아직 작업 중입니다. 몇 분 기다린 다음 PC를 다시 시작하세요. 그 후에도 케이블이 남아 있나요? 삭제를 다시 누르세요.",
   "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Windows가 VB-Cable 설치 프로그램을 시작하지 못했습니다. PC를 다시 시작하고 다시 시도하세요. 그래도 안 되나요? VB-Cable을 다시 설치한 다음 제거하세요.",
-  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows 확인 창이 거절되었거나 닫혀서 바뀐 것이 없습니다. 삭제를 다시 누르고 예를 클릭하세요. 창에는 “Installer”라고 나오지만 케이블 제거도 이 프로그램이 합니다."
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows 확인 창이 거절되었거나 닫혀서 바뀐 것이 없습니다. 삭제를 다시 누르고 예를 클릭하세요. 창에는 “Installer”라고 나오지만 케이블 제거도 이 프로그램이 합니다.",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "서비스 웹사이트에서 만드는 긴 코드예요. 비밀번호나 채팅 로그인이 아니에요. Google Gemini에서 무료로 받을 수 있어요.",
+  "Check your API key. One you just made can take a minute to start working.": "API 키를 확인하세요. 방금 만든 키는 작동하기까지 1분쯤 걸릴 수 있어요.",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "API 키가 아닌 것 같아요. 비밀번호나 채팅 로그인은 여기서 안 돼요. “키 받기”를 눌러 키를 만드세요.",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name}에서 허용하지 않아요. 사용 중인 국가에서 안 되거나, 그 계정에 결제 설정이 필요할 수 있어요.",
+  "I could watch all night": "밤새 볼 수 있겠어",
+  "best night sky ever": "최고의 밤하늘이야",
+  "look up, look up!": "위를 봐, 위를!",
+  "my ears are glowing!": "내 귀가 빛나!",
+  "so warm in this hood": "이 후드 정말 따뜻해",
+  "the sky is dancing!": "하늘이 춤춰!",
+  "what a light show!": "멋진 빛의 쇼다!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows는 보통 {brand} 마이크에서 Onion Board를 실행하지 않아요. 대신 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다. 목소리도 이걸로 함께 나가요."
 }
