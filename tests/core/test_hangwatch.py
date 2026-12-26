@@ -299,6 +299,30 @@ def test_a_freeze_that_held_every_thread_says_so(qapp, tmp_path, monkeypatch):
         hw.stop()
 
 
+def test_the_memory_in_a_freeze_report_is_from_when_it_was_noticed(qapp, tmp_path, monkeypatch):
+    """With the PC out of memory and its disk slow, the watch's own steps took minutes: by
+    the time it read the memory the other program had let go, and the report said 75%."""
+    from soundboard.core.diagnostics import applog, hangwatch
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    now = {"load": 97, "app": "App memory: 300 MB, 4 MB of it in RAM\n"}
+    monkeypatch.setattr(hangwatch, "memory_load", lambda: now["load"])
+    monkeypatch.setattr(hangwatch, "app_use", lambda: now["app"])
+    sample = HangWatch._cpu_use
+
+    def slow_sample(self):
+        now.update(load=75, app="App memory: 300 MB, 250 MB of it in RAM\n")
+        return sample(self)
+    monkeypatch.setattr(HangWatch, "_cpu_use", slow_sample)
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    try:
+        frozen_in_a_long_wait(hw, HANG_S * 2)
+        text = hw.saved.read_text(encoding="utf-8")
+    finally:
+        hw.stop()
+    assert "PC memory in use: 97%" in text and "4 MB of it in RAM" in text
+
+
 def test_a_freeze_report_says_how_full_the_pcs_memory_was(qapp, tmp_path, monkeypatch):
     """An idle window stuck at random lines for 10-30 s, over and over on one PC, looked
     like Windows swapping the app to disk: the report now says how full memory was and
