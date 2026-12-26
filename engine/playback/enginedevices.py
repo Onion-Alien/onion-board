@@ -223,6 +223,14 @@ class EngineDevices:
         except Exception:  # noqa: BLE001 - the effect then runs on every mic it's on
             log.warning("couldn't tell the mic effect which mic to use", exc_info=True)
 
+    def watch_mic_effect(self, name: str | None):
+        """What others hear goes elsewhere: the ring says when the effect runs on the mic
+        called `name`, whatever other mics it's on (micring.watch_mic)."""
+        try:
+            directmic.watch_mic(directmic.endpoint_for(name))
+        except Exception:  # noqa: BLE001 - the effect on another mic then counts too
+            log.warning("couldn't tell the mic effect which mic to watch", exc_info=True)
+
     def effect_alive(self) -> bool:
         """The mic effect is running: a program is recording the mic it's on."""
         s = self.main_stream

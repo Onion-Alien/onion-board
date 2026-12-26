@@ -224,7 +224,8 @@ class StatusControl(Controller):
                      colour=warn)
         elif route == "mic" and e.main_stream is not None and mw.micctl.mic_no_sound():
             state, step = "unrouted", ""   # (_show_mic_status says it: nothing to repair)
-        elif route == "mic" and e.main_stream is not None and mw.micctl._direct_not_running():
+        elif route == "mic" and e.main_stream is not None and (
+                mw.micctl._direct_not_running() or mw.micctl.effect_not_run()):
             state = "unrouted"
             step = _("Windows isn't running Onion Board on this mic. Click <b>Repair</b>. "
                      "If it still doesn't run, use the virtual cable: your voice and sounds "

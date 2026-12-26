@@ -76,7 +76,9 @@ def test_sounds_go_to_the_mic_after_the_headset_got_a_new_endpoint(monkeypatch):
 
     _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "ready"}, live={NEW})
     cfg = SimpleNamespace(route="mic", mic_device=None, mon_device="Headphones")
-    route = SimpleNamespace(mw=SimpleNamespace(cfg=cfg), _spare_cable_out=lambda: None)
+    mic = SimpleNamespace(effect_not_run=lambda: False)
+    route = SimpleNamespace(mw=SimpleNamespace(cfg=cfg, micctl=mic),
+                            _spare_cable_out=lambda: None)
     assert RouteControl._main_name(route) == directmic.DEVICE
     micstate.forget_status()
 
