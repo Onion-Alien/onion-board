@@ -67,13 +67,13 @@ def window(qapp, app_dir, monkeypatch, request):
         w.close()
     finally:
         modalframe._opened = guard
-    w.soundctl._load_thread.join(15)   # a test may have started another load (e.g. Undo) just now
+        w.soundctl._load_thread.join(15)   # a test may have started another load (Undo) just now
+        # a closed top-level window isn't freed by Qt; left alive, every later test's
+        # theme / stylesheet change restyles all of them and the suite crawls
+        from PySide6.QtCore import QEvent
+        w.deleteLater()
+        qapp.sendPostedEvents(None, QEvent.DeferredDelete)
     assert not w.soundctl._load_thread.is_alive()
-    # a closed top-level window isn't freed by Qt; left alive, every later test's
-    # theme / stylesheet change restyles all of them and the suite crawls
-    from PySide6.QtCore import QEvent
-    w.deleteLater()
-    qapp.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 def test_triggers_timer_during_start_up(qapp, app_dir, monkeypatch):

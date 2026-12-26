@@ -56,6 +56,29 @@ def let_go_of_posted():
         wheelguard._refit_pending()
 
 
+def free_windows(windows):
+    """Close and delete all of `windows`, also when closing one raises; the first such
+    error is raised once they're gone. Stopping there left the main window alive with its
+    timers running while its cards without a parent (Discord's, the custom voices) were
+    deleted, so every later test failed on "Switch already deleted"."""
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from shiboken6 import isValid
+    first = None
+    for w in windows:
+        if not isValid(w):   # already gone on the C++ side
+            continue
+        try:
+            w.close()
+        except Exception as e:  # noqa: BLE001 - raised below
+            if isValid(w):
+                first = first or e
+        if isValid(w):
+            w.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
+    if first is not None:
+        raise first
+
+
 left: list[tuple] = []   # (weakref, class name, test) of what the tests so far made of these
 LEFT_MOST, THREADS_MOST = 120, 60   # (a clean run stays well under both)
 
