@@ -89,6 +89,7 @@ LITE_SWAP_MS = 300   # the window's repaint for lite mode is over by then, or th
 
 class DeviceControl(Controller):
     """The audio devices of one MainWindow (``mw``)."""
+    cables = staticmethod(cables)   # (for the set-up guide, which can't import this module)
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
