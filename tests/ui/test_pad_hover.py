@@ -94,7 +94,12 @@ def test_the_window_hears_every_pad_through_one_relay(window):  # noqa: F811
 
 def test_a_leave_on_an_unlit_pad_starts_nothing(qapp):
     lite.set_on(False)
+    (gone,) = _pads(1)   # another board's pad, deleted mid-fade: let go on the next tick
+    _enter(gone)
+    shiboken6.delete(gone)
     pads = _pads(50)
     for p in pads:   # (showing a board sends every pad a Leave)
         _leave(p)
-    assert not HoverFades.get()._busy
+    fades = HoverFades.get()
+    assert not any(p in fades._busy for p in pads)
+    assert process_events(qapp, lambda: not fades._busy, 2)
