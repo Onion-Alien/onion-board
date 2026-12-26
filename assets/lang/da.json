@@ -6460,5 +6460,6 @@
   "my ears are glowing!": "mine ører lyser!",
   "so warm in this hood": "så varmt i den her hætte",
   "the sky is dancing!": "himlen danser!",
-  "what a light show!": "Sikke et lysshow!"
+  "what a light show!": "Sikke et lysshow!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows kører som regel ikke Onion Board på mikrofoner fra {brand}. Brug det virtuelle kabel i stedet: vælg det som mikrofon i dine spil og din stemmechat. Din stemme går også igennem det."
 }

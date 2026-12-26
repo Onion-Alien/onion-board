@@ -6342,5 +6342,6 @@
   "my ears are glowing!": "หูเรืองแสงแล้ว!",
   "so warm in this hood": "ฮู้ดนี้อุ่นจัง",
   "the sky is dancing!": "ท้องฟ้ากำลังเต้นรำ!",
-  "what a light show!": "โชว์แสงสุดอลังการ!"
+  "what a light show!": "โชว์แสงสุดอลังการ!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "ปกติ Windows จะไม่เรียกใช้ Onion Board บนไมค์ {brand} ให้ใช้สายเสมือนแทน: เลือกมันเป็นไมค์ในเกมและแชตเสียงของคุณ เสียงของคุณก็ผ่านสายนี้ด้วย"
 }

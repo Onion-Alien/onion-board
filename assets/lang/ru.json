@@ -6578,5 +6578,6 @@
   "my ears are glowing!": "уши светятся!",
   "so warm in this hood": "как тепло в капюшоне",
   "the sky is dancing!": "небо танцует!",
-  "what a light show!": "Вот это световое шоу!"
+  "what a light show!": "Вот это световое шоу!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows обычно не запускает Onion Board на микрофонах {brand}. Используй вместо этого виртуальный кабель: выбери его как микрофон в играх и голосовом чате. Твой голос тоже идёт через него."
 }

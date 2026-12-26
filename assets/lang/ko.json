@@ -6342,5 +6342,6 @@
   "my ears are glowing!": "내 귀가 빛나!",
   "so warm in this hood": "이 후드 정말 따뜻해",
   "the sky is dancing!": "하늘이 춤춰!",
-  "what a light show!": "멋진 빛의 쇼다!"
+  "what a light show!": "멋진 빛의 쇼다!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows는 보통 {brand} 마이크에서 Onion Board를 실행하지 않아요. 대신 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다. 목소리도 이걸로 함께 나가요."
 }

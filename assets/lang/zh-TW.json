@@ -6342,5 +6342,6 @@
   "my ears are glowing!": "我的耳朵在發光！",
   "so warm in this hood": "這兜帽真暖和",
   "the sky is dancing!": "天空在跳舞！",
-  "what a light show!": "好棒的燈光秀！"
+  "what a light show!": "好棒的燈光秀！",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows 通常不會在 {brand} 麥克風上執行 Onion Board。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。"
 }

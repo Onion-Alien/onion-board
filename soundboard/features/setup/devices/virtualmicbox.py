@@ -1,5 +1,6 @@
-"""The picked mic is one another app makes (Voicemod's, NVIDIA Broadcast's, Steam's...) and
-Onion Board almost never works in it: which app, and the ways on."""
+"""The picked mic is one another app makes (Voicemod's, NVIDIA Broadcast's, Steam's...), or
+a real one of a brand whose driver doesn't run mic effects (Focusrite), and Onion Board
+almost never works in it: which app or brand, and the ways on."""
 from __future__ import annotations
 
 import html
@@ -7,6 +8,7 @@ from collections.abc import Callable, Sequence
 
 from PySide6.QtWidgets import QComboBox, QPushButton
 
+from engine.mic import directmic
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
@@ -42,6 +44,40 @@ class VirtualMicBox(ModalDialog):
         self.anyway_button = f.add_button(_("Try anyway"))
         self.cable_button = f.add_button(_("Use the cable"), left=True)
         self.focus_first(self.mic_button or self.again_button)
+
+
+class DriverMicBox(ModalDialog):
+    """A real mic of `brand` (directmic.blocking_driver): the cable first."""
+
+    def __init__(self, parent, brand: str):
+        super().__init__(parent, _("{app}'s mic probably won't work", app=brand),
+                         mascot="bun", width=SMALL_W)
+        self.setObjectName("drivermicbox")
+        f = small_ask(self)
+        rich(f, html.escape(directmic.driver_mic(brand), quote=False))
+        rich(f, _("Trying anyway can take 2 minutes, cuts your PC's sound a few times and "
+                  "usually fails."), hint=True)
+        self.cable_button = f.add_button(_("Use the cable"), primary=True)
+        self.anyway_button = f.add_button(_("Try anyway"))
+        self.focus_first(self.cable_button)
+
+
+def ask_driver(parent, brand: str, *, anyway: Callable[[], None],
+               cable: Callable[[], None]) -> DriverMicBox:
+    """Open the box for a mic of `brand`. Runs what was picked. Returns it, open."""
+    d = DriverMicBox(parent, brand)
+    usage.used("driver-mic-warning")
+
+    def choose(key: str, action: Callable[[], None]):
+        usage.used(key)
+        d.accept()
+        action()
+
+    d.cable_button.clicked.connect(lambda: choose("driver-mic-use-cable", cable))
+    d.anyway_button.clicked.connect(lambda: choose("driver-mic-try-anyway", anyway))
+    d.finished.connect(d.deleteLater)
+    d.open()
+    return d
 
 
 def ask(parent, app: str, mic: str, real: Sequence[str], *, use_mic: Callable[[str], None],

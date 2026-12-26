@@ -6342,5 +6342,6 @@
   "my ears are glowing!": "耳が光ってる！",
   "so warm in this hood": "このフード、あったかい",
   "the sky is dancing!": "空が踊ってる！",
-  "what a light show!": "すごい光のショー！"
+  "what a light show!": "すごい光のショー！",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows はふつう、{brand} のマイクで Onion Board を動かしません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。"
 }

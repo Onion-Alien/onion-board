@@ -6460,5 +6460,6 @@
   "my ears are glowing!": "Meine Ohren leuchten!",
   "so warm in this hood": "So warm in der Kapuze",
   "the sky is dancing!": "Der Himmel tanzt!",
-  "what a light show!": "Was für eine Lichtshow!"
+  "what a light show!": "Was für eine Lichtshow!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows startet Onion Board auf Mikros von {brand} meistens nicht. Nutze stattdessen das virtuelle Kabel: Wähl es in deinen Spielen und im Voice-Chat als Mikro. Deine Stimme geht auch darüber."
 }

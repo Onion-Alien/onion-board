@@ -6460,5 +6460,6 @@
   "my ears are glowing!": "λάμπουν τα αυτιά μου!",
   "so warm in this hood": "τι ζεστή κουκούλα",
   "the sky is dancing!": "ο ουρανός χορεύει!",
-  "what a light show!": "Τι σόου με φώτα!"
+  "what a light show!": "Τι σόου με φώτα!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Τα Windows συνήθως δεν τρέχουν το Onion Board σε μικρόφωνα {brand}. Χρησιμοποίησε αντί γι' αυτό το εικονικό καλώδιο: διάλεξέ το ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία. Η φωνή σου περνάει κι αυτή από εκεί."
 }

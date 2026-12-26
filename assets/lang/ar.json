@@ -6932,5 +6932,6 @@
   "my ears are glowing!": "أذناي تتوهجان!",
   "so warm in this hood": "القلنسوة دافئة جدًا",
   "the sky is dancing!": "السماء ترقص!",
-  "what a light show!": "يا له من عرض أضواء!"
+  "what a light show!": "يا له من عرض أضواء!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "عادةً لا يشغّل Windows برنامج Onion Board على ميكروفونات {brand}. استخدم الكابل الافتراضي بدلًا من ذلك: اختره كميكروفون في ألعابك والدردشة الصوتية. صوتك يمر عبره أيضًا."
 }

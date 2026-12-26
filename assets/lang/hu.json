@@ -6460,5 +6460,6 @@
   "my ears are glowing!": "világítanak a füleim!",
   "so warm in this hood": "de meleg ez a kapucni",
   "the sky is dancing!": "táncol az ég!",
-  "what a light show!": "Micsoda fényshow!"
+  "what a light show!": "Micsoda fényshow!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "A Windows általában nem futtatja az Onion Boardot {brand} mikrofonokon. Használd inkább a virtuális kábelt: válaszd ki mikrofonként a játékaidban és a hangos csevegésben. A hangod is ezen megy át."
 }
