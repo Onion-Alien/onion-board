@@ -238,7 +238,7 @@ class HangWatch(QObject):
             load, app_memory = memory_load(), self._app_memory()
             try:   # closed while stuck: the next start's report says where it was
                 from soundboard.core.diagnostics import exitwatch
-                exitwatch.note_stuck(_own_where(ui), stuck)
+                exitwatch.note_stuck(_own_where(ui), stuck, _own_stack(ui))
             except Exception:  # noqa: BLE001 - extra detail for exitwatch only
                 pass
             if ui and calling in EXECS and not in_main:   # (not app.exec)
@@ -487,16 +487,19 @@ def held_wait_late() -> float | None:
         return None
 
 
-def _own_where(ui) -> str:
-    """Our deepest `soundboard/...:line` frame in `ui` (a StackSummary), or ""."""
+def _own_stack(ui) -> list[str]:
+    """Our own frames in `ui` (a StackSummary), outermost first, as
+    `soundboard/x.py:12:play`."""
     if not ui:
-        return ""
+        return []
     from soundboard.core.diagnostics import exitwatch
-    for fr in reversed(ui):
-        m = exitwatch._OWN_FILE.search(fr.filename or "")
-        if m:
-            return f"{m.group(1).replace(chr(92), '/')}:{fr.lineno}"
-    return ""
+    return exitwatch.own_frames(ui)
+
+
+def _own_where(ui) -> str:
+    """Our deepest `soundboard/...:line` frame in `ui`, or ""."""
+    frames = _own_stack(ui)
+    return frames[-1].rsplit(":", 1)[0] if frames else ""
 
 
 def called_name(frame) -> str:

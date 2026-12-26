@@ -1149,3 +1149,38 @@ def test_only_a_frozen_run_says_how_long_the_window_was_stuck(app_dir, monkeypat
     state = {"pid": 1, "started": 100.0, "alive": 1000.0, "stuck_s": 0.0}
     event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
     assert event["attrs"]["why"] == "ended" and "stuck_s" not in event["attrs"]
+
+
+STUCK = ["soundboard/features/routing/routecontrol.py:86:set_route",
+         "engine/playback/engineparts.py:181:held"]
+
+
+@pytest.mark.parametrize("events, why", [([], "frozen"), (
+    [{"kind": "not-responding", "code": "", "module": "", "offset": ""}], "not-responding")])
+def test_a_run_that_ended_frozen_says_what_led_there(app_dir, monkeypatch, events, why):
+    """The line alone was the lock every device call waits at: never who had called it."""
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: events)
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: 0.0)
+    w = exitwatch.start(app_dir)
+    many = [f"soundboard/x.py:{n}:f" for n in range(30)]
+    w.note_stuck("engine/playback/engineparts.py:181", 6.0, many + STUCK)
+    state, _ = exitwatch.read_last(app_dir)
+    event, text = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    assert event["attrs"]["why"] == why
+    assert event["attrs"]["stack"] == (many + STUCK)[-usage.usageevents.MAX_STACK:]
+    w.note_unstuck()   # it answered again: a later end isn't about this
+    assert "stuck_stack" not in exitwatch.read_last(app_dir)[0]
+    w.stopped()
+
+
+@pytest.mark.parametrize("stack", [
+    None, "soundboard/x.py:1:f", 7, STUCK[-1:],
+    [r"D:\private\x.py:1:f", "other/x.py:1:f", 5, None, "soundboard/x.py:1:f Bob's"]])
+def test_only_our_own_lines_are_sent_as_the_way_there(app_dir, monkeypatch, stack):
+    """last-run.json is a file anyone can edit: nothing but our files, lines and functions."""
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    state = {"pid": 1, "started": 100.0, "alive": 1000.0, "stuck_s": 95.4,
+             "stuck_where": "engine/playback/engineparts.py:181", "stuck_stack": stack}
+    event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    assert event["attrs"]["why"] == "frozen" and "stack" not in event["attrs"]

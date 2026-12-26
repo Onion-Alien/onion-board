@@ -75,6 +75,7 @@ def _listen_outputs(names) -> list[str]:
     return [n for n in names if not _is_cable(n)]
 
 
+START_WAIT_S = 1.0   # how long the start waits for the devices: past it, open_late
 LITE_SWAP_MS = 300   # the window's repaint for lite mode is over by then, or the timer waits for it
 
 
@@ -88,6 +89,7 @@ class DeviceControl(Controller):
         self._dev_retry = QTimer(mw, singleShot=True, interval=100, timeout=self._dev_pump)   # pyright: ignore[reportCallIssue]
         self._lite_swap = QTimer(mw, singleShot=True, interval=LITE_SWAP_MS)   # pyright: ignore[reportCallIssue]
         self._lite_swap.timeout.connect(self._lite_swap_due)
+        self._late = False   # the start went on without the devices (open_late)
         self._recover_n, self._recover_at = 0, 0.0   # see _recover_devices
         self._default_at = 0.0   # when Windows' default was last looked at (_default_tick)
         self._default_asking = False   # ...and a thread is asking it now
@@ -321,10 +323,28 @@ class DeviceControl(Controller):
             mw.toast(_("Your sounds are back on your mic."), "ok")
 
     def _init_devices(self):
+        """At start, on the UI thread: pick the devices and open them. The device list's own
+        thread holds them while it reads PortAudio's list, on a slow driver for minutes: then
+        the window comes up without them, and open_late opens them."""
         t0 = time.monotonic()
         self._pick_devices()
-        self._devices_opened(self._open_devices(self._device_plan()))
+        if eng.DEVICES.acquire(timeout=START_WAIT_S):
+            try:
+                ends = self._open_devices(self._device_plan())
+            finally:
+                eng.DEVICES.release()
+            self._devices_opened(ends)
+        else:
+            log.warning("the sound devices are held up: they open once they answer")
+            self._late = True
         self.start_s = time.monotonic() - t0   # (the start's devices_s, usage.ready)
+
+    def open_late(self):
+        """The window is built: what _init_devices couldn't open yet, on the device thread.
+        Re-scanned first, as the lists it picked from were empty too."""
+        if self._late:
+            self._late = False
+            self._when_devices_free(lambda: self._refresh_off_ui(quiet=True))
 
     def _reopen_devices(self):
         """_init_devices for a click (the setup guide closing): the boxes now, the

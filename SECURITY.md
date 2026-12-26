@@ -720,6 +720,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (`silent_s`).
   When its window was frozen, how many seconds it had been when the app last checked in
   (`stuck_s`), and whether the PC was started or signed in to again since (`pc_restarted`).
+  For that and for Not Responding, also the lines of Onion Board's own code that led to
+  where it was stuck (file, line and function, 16 at most, `stack`).
   When it was closing, how that went, in seconds: how long it had been
   closing (`closing_s`, `closing_ran_s`), which step of closing it was on, as Onion
   Board's own name for it (such as `Config.save`), and how long that and each slow step
