@@ -1,10 +1,11 @@
-"""Limited-edition themes (Halloween, Fireworks, Christmas): on offer until their last
-day, kept for good by whoever used one in time, gone for everyone else after; their tag
-and lantern logo."""
+"""Limited-edition themes (Halloween, Fireworks, Christmas, Northern Lights): on offer
+from their first day (if they have one) until their last, kept for good by whoever used
+one in time, gone for everyone else after; their tag and lantern logo."""
 import datetime
 
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
+from soundboard.style import palettes
 from soundboard.ui.kit.appearance import theme
 
 DAY = datetime.timedelta(days=1)
@@ -15,8 +16,8 @@ def _last():
 
 
 def test_the_limited_ones_are_the_first_cards():
-    assert theme.GROUPS[0][1][:3] == ["Christmas", "Fireworks", "Halloween"]
-    assert {"Christmas", "Fireworks", "Halloween"} <= set(theme.LIMITED)
+    assert theme.GROUPS[0][1][:4] == ["Northern Lights", "Christmas", "Fireworks", "Halloween"]
+    assert {"Northern Lights", "Christmas", "Fireworks", "Halloween"} <= set(theme.LIMITED)
 
 
 def test_fireworks_is_on_all_november_then_gone(monkeypatch):
@@ -37,6 +38,25 @@ def test_christmas_is_on_all_december_then_gone(monkeypatch):
     assert not theme.offered("Christmas", dec31 + DAY)
     assert not theme.offered("Fireworks", dec1)   # one season gives way to the next
     assert theme.keep("Christmas", dec31) and theme.offered("Christmas", dec31 + 365 * DAY)
+
+
+def test_northern_lights_takes_over_from_christmas_on_new_years_day(monkeypatch):
+    monkeypatch.setattr(theme, "kept", set())
+    monkeypatch.setattr(theme, "LIMITED_FROM", palettes.LIMITED_FROM)   # (off in other tests)
+    jan1, jan31 = datetime.date(2027, 1, 1), datetime.date(2027, 1, 31)
+
+    def limited(day):
+        return [n for __, ns in theme.groups(day) for n in ns if n in theme.LIMITED]
+    assert limited(jan1 - DAY) == ["Christmas"]   # shipped in December, but not shown yet
+    assert not theme.keep("Northern Lights", jan1 - DAY)
+    assert limited(jan1) == limited(jan31) == ["Northern Lights"]
+    assert limited(jan31 + DAY) == []
+    monkeypatch.setattr(theme, "_today", lambda: jan1 - DAY)
+    assert theme.set_current("Northern Lights") == theme.DEFAULT
+    monkeypatch.setattr(theme, "_today", lambda: jan1)
+    assert theme.set_current("Northern Lights") == "Northern Lights"
+    assert theme.keep("Christmas", jan1 - DAY)   # whoever used Christmas in time keeps it
+    assert limited(jan1) == ["Northern Lights", "Christmas"]
 
 
 def test_on_offer_until_its_last_day_then_gone(monkeypatch):

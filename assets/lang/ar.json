@@ -6923,5 +6923,12 @@
   "The store can't take that layout. Change something on it first.": "لا يمكن للمتجر قبول هذا التخطيط. غيّر شيئًا فيه أولًا.",
   "Your overlay has the most views there can be: delete one first.": "وصل تراكبك إلى أقصى عدد من طرق العرض: احذف واحدة أولًا.",
   "Description (optional)": "الوصف (اختياري)",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "عادةً لا يشغّل Windows برنامج Onion Board على ميكروفونات {brand}. استخدم الكابل الافتراضي بدلًا من ذلك: اختره كميكروفون في ألعابك والدردشة الصوتية. صوتك يمر عبره أيضًا."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "عادةً لا يشغّل Windows برنامج Onion Board على ميكروفونات {brand}. استخدم الكابل الافتراضي بدلًا من ذلك: اختره كميكروفون في ألعابك والدردشة الصوتية. صوتك يمر عبره أيضًا.",
+  "I could watch all night": "يمكنني المشاهدة طوال الليل",
+  "best night sky ever": "أجمل سماء ليلية على الإطلاق",
+  "look up, look up!": "انظر للأعلى!",
+  "my ears are glowing!": "أذناي تتوهجان!",
+  "so warm in this hood": "القلنسوة دافئة جدًا",
+  "the sky is dancing!": "السماء ترقص!",
+  "what a light show!": "يا له من عرض أضواء!"
 }

@@ -11,6 +11,7 @@ Everything here is a look: it never changes anything, and never fails the step.
 Audio callbacks never come near it."""
 from __future__ import annotations
 
+import calendar
 import ctypes
 import functools
 import hashlib
@@ -602,12 +603,112 @@ def event_lines() -> tuple[list[str], list[str]]:
     crashes, why = _events("Application",
                            f"*[System[(EventID=1000 or EventID=1001) and {_RECENT}]]", 100)
     hits = [e for e in mentions(crashes, "audiodg", DLL_MARK) if _is_crash(e)]
-    lines.append(f"audio engine crashes this week: {why or len(hits)}")
-    for e in hits[:5]:
-        lines.append(f"  {e['time']} event {e['id']}: {e['text'][:300]}")
-    if hits:
-        causes.append("audio-engine-crashed")
-    return lines, causes
+    died = _crashes(hits)
+    lines.append(f"audio engine crashes this week: {why or len(died)}")
+    for e in died[:5]:
+        said, cause = _crash_said(e)
+        lines += [f"  {e['time']} event {e['id']}: {e['text'][:300]}", *(f"    {x}" for x in said)]
+        causes.append(cause)
+    return lines, list(dict.fromkeys(causes))
+
+
+_SAME_CRASH_S = 120   # Windows' own reports of a crash (1001) come this soon after its 1000
+
+
+def _utc(text: str) -> float:
+    """Unix seconds of "2026-12-25T01:40:49" (an event) or with a space (the effect's log),
+    both UTC; 0 if it isn't one."""
+    try:
+        return calendar.timegm(time.strptime(text[:19].replace(" ", "T"), "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return 0
+
+
+def _crashes(events: list[dict]) -> list[dict]:
+    """One event for each crash in `events`: Windows logs one crash as an event 1000 and up
+    to two 1001s, and three events of one crash were counted as three."""
+    out = [e for e in events if e["id"] != 1001]
+    for e in reversed(events):   # (oldest first: a crash with no 1000 keeps its first 1001)
+        if e["id"] == 1001 and not any(-2 <= _utc(e["time"]) - _utc(k["time"]) <= _SAME_CRASH_S
+                                       for k in out):
+            out.append(e)
+    return sorted(out, key=lambda e: e["time"], reverse=True)
+
+
+def _crash_said(event: dict) -> tuple[list[str], str]:
+    """What's known of one crash of the audio engine: (lines, cause). The file Windows names
+    is where it was noticed: damaged memory (c0000374) is always noticed in ntdll.dll,
+    whoever did it. So this says too whether the effect was in that process, whether it
+    was running there, and which other effects were."""
+    fields = [f.strip() for f in event["text"].split("|")]
+    died = _utc(event["time"])
+    lines, cause = [], "audio-engine-crashed"
+    if event["id"] == 1000 and len(fields) >= 10:
+        try:   # event 1000: ..., module, version, stamp, code, offset, process, its start
+            pid, began = int(fields[8], 16), _unix(int(fields[9], 16))
+        except ValueError:
+            pid, began = 0, 0
+        if pid and 0 < began <= died:
+            text, word = _effect_in(pid, began, died)
+            lines.append(f"{fields[6]} in {fields[3]}, the process ran {(died - began) / 3600:.1f}"
+                         f" h; the effect: {text}")
+            cause += word
+        if DLL_MARK in fields[3].lower():
+            cause = "audio-engine-crashed-in-effect"
+    files, why = _crash_files(died)
+    lines.append(f"loaded in it: {', '.join(files) or why or 'no effects'}")
+    return lines, cause
+
+
+def _effect_in(pid: int, began: float, died: float) -> tuple[str, str]:
+    """What the effect's log says of the audio engine's process `pid`, which ran from `began`
+    to `died`: (text, the end of the cause's name). Windows uses a process number again, so
+    lines outside that time are another process's."""
+    try:
+        text = (data_dir() / APO_LOG).read_text("utf-8", "replace")
+    except OSError as e:
+        return f"can't tell ({type(e).__name__})", ""
+    first, last, locked = 0.0, 0.0, 0
+    for s in text.splitlines():
+        m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) pid (\d+): (.*)", s)
+        if not m or not (t := _utc(m.group(1))):
+            continue
+        first = first or t   # (the log starts afresh when it's full)
+        if int(m.group(2)) != pid or not began - 2 <= t <= died + 2:
+            continue
+        last = t
+        if m.group(3).startswith("lock: "):
+            locked += 1
+        elif m.group(3).startswith("unlock"):
+            locked = max(0, locked - 1)
+    if not last:
+        if not first or first > began:
+            return "can't tell (its log starts later)", ""
+        return "never loaded there", "-without-effect"
+    ago = f"its last line there {(died - last) / 3600:.1f} h before"
+    return (f"running then, {ago}", "-effect-running") if locked else \
+        (f"loaded there but stopped, {ago}", "-effect-stopped")
+
+
+def _crash_files(died: float) -> tuple[list[str], str]:
+    """The files in the audio engine that say which effects ran there (_worth_naming), from
+    Windows' own report of its crash at `died`: (names, why not). Only an admin may read
+    those reports."""
+    base = Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "Microsoft" / "Windows" / "WER"
+    windows = os.environ.get("SystemRoot", r"C:\Windows").lower()
+    why = "Windows kept no report"
+    for folder in (base / "ReportArchive", base / "ReportQueue"):
+        try:
+            for report in folder.glob("AppCrash_audiodg*"):
+                if not -60 <= report.stat().st_mtime - died <= 3600:
+                    continue
+                with open(report / "Report.wer", "rb") as f:
+                    text = f.read(1 << 20).decode("utf-16", "replace")
+                paths = re.findall(r"^LoadedModule\[\d+\]=(.+?)\s*$", text, re.M)
+                return [p.rpartition("\\")[2] for p in paths if _worth_naming(p, windows)][:40], ""
+        except OSError as e:
+            why = f"can't read Windows' report ({type(e).__name__})"
+    return [], why
 
 
 # Windows Error Reporting's event 1001 is any report it made, not only a crash's: a

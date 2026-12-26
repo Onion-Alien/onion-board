@@ -358,6 +358,17 @@ def same_cable(a: str | None, b: str | None) -> bool:
     return pa is not None and pa == pb
 
 
+def other_ends(name: str) -> list[str]:
+    """The other playback ends of `name`'s virtual cable, plugged in now. VB-Cable plays from
+    one of its two at a time: with another program's sound on one, Windows says the other is
+    in use. Not Voicemeeter's: those are different strips of someone's mixer."""
+    if "voicemeeter" in name.lower() or not is_virtual(name):
+        return []
+    itself = find_device("output", name)
+    return [d["name"] for d in list_devices("output")
+            if d["index"] != itself and same_cable(d["name"], name)]
+
+
 def virtual_pairs() -> list[tuple[str, str | None]]:
     """(playback device, its mic end or None) of every virtual cable, best (has a mic
     side) first. The device lists are read once: Voicemeeter adds ~18 virtual devices,
