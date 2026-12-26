@@ -373,10 +373,15 @@ class EngineDevices:
         return s.apps() if s is not None else 0
 
     def direct_mic_silent_s(self) -> float:
-        """How long the mic has sent nothing but exact zeros into the mic effect (see
+        """How long the mic has sent nothing but silence into the mic effect (see
         DirectMicStream.mic_silent_s); 0 when it hasn't, or nothing to tell."""
         s = self.direct_stream()
         return s.mic_silent_s() if s is not None else 0.0
+
+    def direct_mic_heard(self) -> bool:
+        """Sound has come from the mic through the mic effect (DirectMicStream.mic_heard)."""
+        s = self.direct_stream()
+        return s is not None and s.mic_heard()
 
     def _resume_voices(self, key: str, rate: int):
         """Output `key` was reopened: sounds still playing on another output pick

@@ -3014,7 +3014,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "A programok, amelyekkel az alkalmazás hangokat tölt le és játszik le. Az alkalmazással együtt frissülnek, pontosan azokra a verziókra, amelyekkel tesztelték. Csak a yt-dlp frissülhet hamarabb, ha engeded.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Akkor használja, ha a Kapcsolat Torra van állítva. Naprakész, és az alkalmazással együtt frissül.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "A letöltő (yt-dlp) nincs telepítve, Beállítások → Frissítések → Segédprogramok → yt-dlp → Újratelepítés.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "A mikrofonod most nem küld hangot (ki van kapcsolva, le van némítva, vagy nincs bedugva mikrofon), így mások csak a hangjaidat hallják. Szeretnéd, hogy téged is halljanak? Kapcsold be, vagy oldd fel a némítást.",
   "Delete the {language} download": "A(z) {language} letöltés törlése",
   "Don't translate": "Nincs fordítás",
   "Said by": "Ki mondja",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "de meleg ez a kapucni",
   "the sky is dancing!": "táncol az ég!",
   "what a light show!": "Micsoda fényshow!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "A Windows általában nem futtatja az Onion Boardot {brand} mikrofonokon. Használd inkább a virtuális kábelt: válaszd ki mikrofonként a játékaidban és a hangos csevegésben. A hangod is ezen megy át."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "A Windows általában nem futtatja az Onion Boardot {brand} mikrofonokon. Használd inkább a virtuális kábelt: válaszd ki mikrofonként a játékaidban és a hangos csevegésben. A hangod is ezen megy át.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Még nem jött hang a mikrofonodból, így mások csak a hangjaidat hallják. Ez rendben van, ha csendben marad, amíg meg nem szólalsz. Le van némítva vagy ki van kapcsolva? Kapcsold be, és téged is hallanak."
 }

@@ -2961,7 +2961,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "アプリがサウンドのダウンロードと再生に使うプログラムです。アプリと一緒に、テスト済みのバージョンへ更新されます。許可すれば、yt-dlpだけはそれより早く更新できます。",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "接続がTorに設定されているときに使います。最新の状態で、アプリと一緒に更新されます。",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "ダウンローダー (yt-dlp) がインストールされていません。設定 → アップデート → 補助プログラム → yt-dlp → 再インストール。",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "今マイクから音が届いていません（電源オフ、ミュート、またはマイク未接続）。そのため、ほかの人にはサウンドだけが聞こえます。自分の声も届けたいときは、電源を入れるかミュートを解除してください。",
   "Delete the {language} download": "{language}のダウンロードを削除",
   "Don't translate": "翻訳しない",
   "Said by": "話す声",
@@ -6346,5 +6345,6 @@
   "so warm in this hood": "このフード、あったかい",
   "the sky is dancing!": "空が踊ってる！",
   "what a light show!": "すごい光のショー！",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows はふつう、{brand} のマイクで Onion Board を動かしません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。"
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows はふつう、{brand} のマイクで Onion Board を動かしません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "まだマイクから音が来ていないため、ほかの人にはサウンドだけが聞こえます。話すまで無音になるマイクなら問題ありません。ミュートか電源オフになっていませんか？オンにすれば、自分の声も届きます。"
 }

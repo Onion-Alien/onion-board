@@ -3014,7 +3014,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Uygulamanın ses indirmek ve çalmak için kullandığı programlar. Uygulamayla birlikte, test edildiği tam sürümlere güncellenirler. İzin verirseniz sadece yt-dlp daha erken güncellenebilir.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Bağlantı Tor olarak ayarlıyken kullanılır. Güncel ve uygulamayla birlikte güncellenir.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "İndirici (yt-dlp) kurulu değil: Ayarlar → Güncellemeler → Yardımcı programlar → yt-dlp → Yeniden kur.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Mikrofonunuz şu anda ses göndermiyor (kapalı, susturulmuş ya da takılı mikrofon yok), bu yüzden diğerleri sadece seslerinizi duyuyor. Sizi de duysunlar mı? Açın ya da susturmayı kaldırın.",
   "Delete the {language} download": "{language} indirmesini sil",
   "Don't translate": "Çevirme",
   "Said by": "Söyleyen",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "bu kapüşon sıcacık",
   "the sky is dancing!": "gökyüzü dans ediyor!",
   "what a light show!": "Ne ışık gösterisi ama!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows genelde Onion Board'u {brand} mikrofonlarında çalıştırmaz. Bunun yerine sanal kabloyu kullan: oyunlarında ve sesli sohbette onu mikrofon olarak seç. Sesin de onun üzerinden gider."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows genelde Onion Board'u {brand} mikrofonlarında çalıştırmaz. Bunun yerine sanal kabloyu kullan: oyunlarında ve sesli sohbette onu mikrofon olarak seç. Sesin de onun üzerinden gider.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Mikrofonunuzdan henüz ses gelmedi, bu yüzden diğerleri sadece seslerinizi duyuyor. Siz konuşana kadar sessiz kalıyorsa bu normal. Susturulmuş ya da kapalı mı? Açın, sizi de duysunlar."
 }

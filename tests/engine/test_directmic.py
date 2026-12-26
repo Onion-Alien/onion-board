@@ -2980,6 +2980,49 @@ def test_stream_knows_how_long_the_mic_sent_only_silence(ring_file, monkeypatch)
         s.close()
 
 
+@pytest.mark.parametrize("gone_s, heard", [(0.3, True), (5.0, False)])
+def test_stream_knows_the_mic_gave_sound(ring_file, monkeypatch, gone_s, heard):
+    """A mic muted in Windows (or at 0% there) comes as about 1e-10, not as zeros: silence
+    too, never heard. Sound marks it as working, also through the zeros its noise removal
+    sends after and a hiccup in Windows' audio, until another mic is picked or it's gone
+    for longer (Windows' audio restarted: it can come back stuck)."""
+    clock = [100.0]
+    monkeypatch.setattr(dm.time, "perf_counter", lambda: clock[0])
+    s = RingFeeder(lambda out, *a: out.fill(0), ring_file)
+    w = dm.RingWriter(ring_file)
+
+    def send(level, secs=0.0):
+        _publish(w, np.full((480, 2), level, np.float32))
+        s.pump()
+        clock[0] += secs
+
+    try:
+        s.active = True
+        s.only_mic("{a}")
+        send(1e-10)   # (finds where the mic is)
+        send(1e-10, 25.0)
+        send(1e-10)
+        assert s.mic_silent_s() == pytest.approx(25.0) and not s.mic_heard()
+        send(0.1)
+        assert s.mic_silent_s() == 0.0 and s.mic_heard()
+        send(0.0, 25.0)
+        assert s.mic_silent_s() == pytest.approx(25.0) and s.mic_heard()
+        s.only_mic("{a}")   # (its stream opened again: the same mic)
+        w.h[0]["mic_tick"] = dm._tick() - 10 * dm.MIC_LIVE_MS
+        s.pump()
+        assert not s.mic_heard()   # nothing comes: nothing to tell
+        clock[0] += gone_s
+        send(0.0)
+        send(0.0)
+        assert s.mic_heard() is heard
+        send(0.1)
+        s.only_mic("{b}")
+        assert not s.mic_heard()
+    finally:
+        w.close()
+        s.close()
+
+
 def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
     """The clean mic from the mic effect switched the board's mic to the effect's rate,
     and nothing switched it back: once it stopped, the mic device's 44.1 kHz blocks were
@@ -6311,9 +6354,48 @@ def test_a_mic_sending_only_silence_still_sends_the_sounds(window, monkeypatch):
     assert w.btn_install.isHidden()
     assert not w.mic_reason.isHidden() and "only your sounds" in w.mic_reason.text()
     assert not [t for t, k in said if k == "warn"]
+    assert "stays silent until you talk" in w.mic_reason.text()   # (noise removal does that)
     silent[0] = 0.0
     w.statusctl._update_flow()
     assert w.mic_reason.isHidden()
+
+
+def test_a_mic_that_gave_sound_is_not_called_muted_at_each_pause(window, monkeypatch):  # noqa: F811
+    """A headset's noise removal sends exact zeros whenever nobody talks: the card said
+    "switched off, muted" at every pause, hundreds of times a day on some PCs. Said only
+    while no sound has come from the mic yet; the sound coming is counted, and so is a mic
+    going silent later, which isn't said."""
+    from types import SimpleNamespace
+    from soundboard.core.reports import usage
+    w = window
+    _routes(w, monkeypatch, "ready")
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(w.engine, "main_stream", object())
+    monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: False)
+    monkeypatch.setattr(type(w.engine), "effect_alive", lambda self: True)
+    mic = SimpleNamespace(silent=w.MIC_SILENT_S + 1, heard=False, mic_silent_s=lambda: mic.silent,
+                          mic_heard=lambda: mic.heard, apps=lambda: 1)
+    monkeypatch.setattr(w.engine, "direct_stream", lambda: mic)
+    counted = []
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(usage, "_showing", set())
+
+    def look(silent, heard):
+        mic.silent, mic.heard = silent, heard
+        if w.micctl._direct_health() != w._direct_shown:   # (the once-a-second check)
+            w.statusctl._update_flow()
+        return not w.mic_reason.isHidden()
+
+    w.statusctl._update_flow()
+    assert not w.mic_reason.isHidden() and counted == ["mic-silent"]
+    assert not look(0.0, True) and counted == ["mic-silent", "mic-silent-back"]
+    for _pause in range(2):
+        assert not look(w.MIC_SILENT_S + 1, True)
+        assert not look(0.0, True)
+    assert counted[2:] == ["mic-silent-later"] * 2
+    assert look(w.MIC_SILENT_S + 1, False)   # Windows' audio restarted: not heard since
+    w.cfg.mic_device = "Another mic"
+    assert not look(0.0, True) and counted.count("mic-silent-back") == 1   # not that one
 
 
 @pytest.mark.parametrize("reopened", [False, True])
@@ -6340,6 +6422,10 @@ def test_a_mic_with_no_sound_coming_is_not_called_not_running(window, monkeypatc
     sent = []
     monkeypatch.setattr(micreport, "send", lambda *a, **k: sent.append(a) or True)
     monkeypatch.setattr(w.micctl, "_not_running_sent", False)
+    from soundboard.core.reports import usage
+    counted = []
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(usage, "_showing", set())
     clock = [time.monotonic()]
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
     monkeypatch.setitem(e._last_cb, "mic", clock[0] - (0.1 if reopened else 60))
@@ -6358,6 +6444,7 @@ def test_a_mic_with_no_sound_coming_is_not_called_not_running(window, monkeypatc
     assert "Is your headset switched off" in w.mic_reason.text()
     assert w.btn_install.isHidden() and w.btn_mic_cable.isHidden()
     assert not sent
+    assert "mic-no-sound" in counted and "mic-silent" not in counted   # a count of its own
     # nor is an app recording it named as skipping Onion Board: no sound reaches either
     polled = []
     with monkeypatch.context() as m:
