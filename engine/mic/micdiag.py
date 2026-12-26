@@ -27,8 +27,9 @@ from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
 from engine.mic.micbase import (CAPTURE_KEY, CLSID, DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW, FX,
-                                MODES_KEY, OWN_EFFECTS, VOICE_CLARITY, _CREATE_NO_WINDOW,
-                                bundled_dll, data_dir, install_dir, ring_path)
+                                MODES_KEY, OWN_EFFECTS, RAW_OFFERED, VOICE_CLARITY,
+                                _CREATE_NO_WINDOW, bundled_dll, data_dir, install_dir,
+                                ring_path)
 from engine.mic.micring import MAGIC
 from soundboard.win import systools
 
@@ -333,6 +334,10 @@ def device_lines(guid: str) -> list[str]:
     chosen = str(props.get(EFFECT_SET, ""))
     lines.append(f"  audio enhancements: {effects.get(chosen.upper(), chosen) or 'not chosen'}, "
                  f"in use: {_shown(props.get(EFFECT_SET_NOW, '?'))}")
+    raw = props.get(RAW_OFFERED)   # (bytes: its kind, 1, then the flag)
+    lines.append("  raw streams (no effects in them): " + (
+        "doesn't say" if not isinstance(raw, bytes) else
+        "offered" if any(raw[8:10]) else "not offered"))
     instance = str(props.get("{b3f8fa53-0004-438e-9003-51a46e139bfc},2", ""))
     instance = re.sub(r"^\{[^}]*\}\.", "", instance)
     if not instance:

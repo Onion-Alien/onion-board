@@ -4105,6 +4105,62 @@ def test_a_gaming_headset_gets_it_in_the_endpoint_effect(fake_reg):
     assert state["Original"][0] == "{E}" and state["Slot"][0] == 7
 
 
+def _read_from(reg, monkeypatch):
+    """micstate's own reads of the registry, from `reg`."""
+    from contextlib import nullcontext
+
+    def open_key(_root, path, *a):
+        if path.lower() not in reg.keys:
+            raise FileNotFoundError(path)
+        return nullcontext(reg.keys[path.lower()])
+    monkeypatch.setattr(dm.winreg, "OpenKey", open_key)
+    monkeypatch.setattr(dm.winreg, "QueryValueEx", lambda k, name: k[name] if name in k else
+                        (_ for _ in ()).throw(FileNotFoundError(name)))
+
+
+COMMUNICATIONS = "{98951333-B9CD-48B1-A0A3-FF40682D73F7}"   # what a voice chat's stream is
+MEDIA = "{4780004E-7133-41D8-8C74-660DADD2C0EE}"            # ...and game chat's
+
+
+def test_the_stream_slot_covers_voice_calls(fake_reg):
+    """In the stream slot of a mic with no effects of its own, the effect was listed for the
+    default kind of stream only: on a test PC's virtual mic Windows then left it out of
+    every stream opened as a voice call or game chat, while the set-up said done."""
+    dm._install_endpoint(GUID, "sfx")
+    modes = fake_reg.keys[FXKEY.lower()][dm.MODES_KEY % 5][0]
+    assert modes[0] == dm.MODE_DEFAULT and {COMMUNICATIONS, MEDIA} <= set(modes)
+    dm._uninstall_endpoint(GUID)
+    assert not fake_reg.mics().get(FXKEY.lower())
+
+
+def test_a_drivers_own_list_of_streams_stays(fake_reg):
+    """The driver's own stream effect runs inside this one: only where its driver says."""
+    _mic(fake_reg, MICS["a stream effect"])
+    dm._install_endpoint(GUID, "sfx")
+    assert fake_reg.keys[FXKEY.lower()][dm.MODES_KEY % 5][0] == [dm.MODE_DEFAULT]
+
+
+@pytest.mark.parametrize("mic, old, expected", [
+    ("no effects at all", True, "outdated"), ("no effects at all", False, "ready"),
+    ("a stream effect", True, "ready")])   # (the driver's own short list: nothing to update)
+def test_a_mic_whose_voice_calls_skip_the_effect_gets_the_update(fake_reg, monkeypatch, mic,
+                                                                 old, expected):
+    """Set up by an older version in the stream slot: it said it worked, and voice chats
+    got the plain mic. The update writes the whole list, once."""
+    from engine.mic import micadmin
+    if old:
+        monkeypatch.setattr(micadmin, "STREAM_MODES", (dm.MODE_DEFAULT,), raising=False)
+    _mic(fake_reg, MICS[mic])
+    dm._install_endpoint(GUID, "sfx")
+    _read_from(fake_reg, monkeypatch)
+    monkeypatch.setattr(dm, "stream_only", lambda guid: True)
+    monkeypatch.setattr(dm, "effect_in_place", lambda guid: True)
+    monkeypatch.setattr(dm, "same_dll", lambda a, b: True)
+    monkeypatch.setattr(dm, "registered_dll", lambda: Path(__file__))
+    monkeypatch.setattr(dm, "make_ring", lambda path=None: True)
+    assert dm.status_on(GUID) == expected
+
+
 def test_a_mic_without_effects_gets_the_endpoint_modes(fake_reg):
     dm._install_endpoint(GUID, None)
     fx = fake_reg.keys[FXKEY.lower()]
@@ -5327,6 +5383,26 @@ def test_a_set_up_in_the_stream_slot_is_counted(window, monkeypatch):  # noqa: F
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
     w.micctl._mic_attached("My mic", "")
     assert "mic-effect-on" in counted and "mic-effect-stream-slot" in counted
+    assert "mic-effect-on-virtual" not in counted
+
+
+def test_a_set_up_on_a_virtual_mic_is_counted(window, monkeypatch):  # noqa: F811
+    """Only the failed ones on virtual mics were counted: no telling how many work."""
+    from soundboard.core.reports import usage, usagenames
+    w = window
+    _routes(w, monkeypatch, "missing")
+    w.cfg.mic_device = "My mic"
+    _no_threads(monkeypatch)
+    counted = []
+    monkeypatch.setattr(w, "tell", lambda *a, **k: None)
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(dm, "install", lambda *a, **k: None)
+    monkeypatch.setattr(dm, "installed_on", lambda: ["{a}"])
+    monkeypatch.setattr(dm, "mic_kind", lambda name: "virtual")
+    w.micctl._attach_mic_work("My mic")
+    monkeypatch.setattr(dm, "status", lambda name=None: "ready")
+    w.micctl._mic_attached("My mic", "")
+    assert "mic-effect-on-virtual" in counted and set(counted) <= set(usagenames.FEATURES)
 
 
 def test_a_failed_mic_update_never_cheers(window, monkeypatch):  # noqa: F811
@@ -7346,6 +7422,49 @@ def test_a_mic_windows_took_it_off_is_not_logged_as_not_running(window, monkeypa
         w.micctl._direct_not_running()
     assert sent == [kind]
     assert ("mic-effect-not-running" in counted) is (state == "ready")
+
+
+@pytest.mark.parametrize("how", ["set-up", "recovery"])
+def test_a_set_up_that_didnt_start_sends_one_log(window, monkeypatch, tmp_path, how):  # noqa: F811
+    """Seen on one PC: a set-up ended with code 8 (Windows never started the effect),
+    and 6 seconds later the card's "not running" sent the same log again. It works after
+    another try and then stops: that's a new one, and goes."""
+    from engine.mic import micring
+    from soundboard.features.setup.devices import audiorecovery
+    from soundboard.online.services import micreport
+    w = window
+    ring = tmp_path / "ring2.bin"
+    ring.write_bytes(bytes(micring.new_ring_bytes()))
+    monkeypatch.setattr(micring, "ring_path", lambda: ring)
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(w, "tell", lambda *a, **k: None)
+    monkeypatch.setattr(dm, "status", lambda name=None: "ready")
+    monkeypatch.setattr(w.engine, "effect_alive", lambda: False)
+    monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
+    sent = []
+    monkeypatch.setattr(micreport, "send", lambda cfg, k, *a, **kw: sent.append(k) or True)
+    monkeypatch.setattr(w.micctl, "_not_running_sent", False)
+
+    def ended(why):
+        if how == "set-up":
+            w.micctl._mic_fail_kind = why
+            w.micctl._mic_attached("My mic", why and "It didn't start")
+        else:
+            r = audiorecovery.recovery_of(w)
+            r._why = why
+            r._finished("reinstall", why and "It didn't start", "ready")
+
+    def dead():   # (recovery opens the devices again: the mic is open here)
+        monkeypatch.setattr(w.engine, "mic_stream", object())
+        w._attaching = False
+        w.micctl._direct_dead_since = time.monotonic() - w.DIRECT_GRACE_S - 1
+        return w.micctl._direct_not_running()
+    ended("code-8")
+    assert dead() is True   # (the card still says so)
+    assert len(sent) == 1 and sent[0].endswith("code-8")
+    ended("")
+    assert dead() is True
+    assert sent[1:] == ["not-running"]
 
 
 def test_a_not_running_log_waits_to_see_the_effect_still_off(window, monkeypatch,  # noqa: F811

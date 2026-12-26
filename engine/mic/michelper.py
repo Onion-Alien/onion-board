@@ -57,6 +57,7 @@ MIN_HELPER_VERSION = 50   # 36: a mic that never starts the effect in its endpoi
 #                           49: an old-style LFX beside an endpoint effect list
 #                           50: check the restored endpoint slot and log start attempts
 VOICE_CLARITY_SINCE = 58   # helpers from this version on turn Windows' Voice Clarity off
+CALLS_SINCE = 61           # ...and put it on voice calls too, in a mic's stream slot
 TASK = r"\Onion Board\Mic helper"
 EXE_NAME = "obmichelper.exe"
 STAMP = "stamp.txt"
@@ -217,10 +218,12 @@ def _version_of(stamp: str | None) -> int:
 
 def can_start_on(guid: str) -> bool:
     """The helper that's there can make the effect start on the mic `guid`: an older one
-    leaves Windows' Voice Clarity on, and the effect never starts with it."""
+    leaves Windows' Voice Clarity on, and the effect never starts with it, or leaves it
+    out of voice calls again (micstate.skips_calls)."""
     from engine.mic import micstate
-    return _version_of(_read_stamp(helper_dir())) >= VOICE_CLARITY_SINCE \
-        or not micstate.voice_clarity_on(guid)
+    have = _version_of(_read_stamp(helper_dir()))
+    return (have >= VOICE_CLARITY_SINCE or not micstate.voice_clarity_on(guid)) \
+        and (have >= CALLS_SINCE or not micstate.skips_calls(guid))
 
 
 def _check() -> dict[bool, bool]:

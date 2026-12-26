@@ -124,6 +124,17 @@ def test_virtual_desktops_mic_is_warned_about(mics):
     assert dm.blocking_app("d") == "Virtual Desktop"
 
 
+@pytest.mark.parametrize("name, app", [("Microphone (Iriun Webcam)", "Iriun Webcam"),
+                                       ("AI Noise-cancelling Input (ASUS Utility)",
+                                        "ASUS Utility")])
+def test_a_mic_the_effect_never_started_on_is_warned_about(mics, name, app):
+    """Their set-ups took 98 s and more and three audio restarts to say it didn't work."""
+    mics.append(_endpoint("d", name, "ROOT"))
+    assert dm.blocking_app("d") == app
+    mics.append(_endpoint("e", name, "USB"))   # a real device that's called the same
+    assert dm.blocking_app("e") == ""
+
+
 def test_again_with_the_apps_mic_gone_sets_up_windows_default(window, mics,  # noqa: F811
                                                                monkeypatch):
     """They turned the app off and its mic went with it: no dead end about a mic that's off."""
