@@ -359,14 +359,21 @@ def same_cable(a: str | None, b: str | None) -> bool:
 
 
 def other_ends(name: str) -> list[str]:
-    """The other playback ends of `name`'s virtual cable, plugged in now. VB-Cable plays from
-    one of its two at a time: with another program's sound on one, Windows says the other is
-    in use. Not Voicemeeter's: those are different strips of someone's mixer."""
+    """The other playback end of `name`'s virtual cable, if it's plugged in now. VB-Cable plays
+    from one of its two at a time: with another program's sound on one, Windows says the other
+    is in use. Only one that comes out of the same mic: Virtual Audio Cable calls each of its
+    cables "Line N (Virtual Audio Cable)", and Voicemeeter's are different strips of someone's
+    mixer. One at most: each is another device opened while DEVICES is held."""
     if "voicemeeter" in name.lower() or not is_virtual(name):
         return []
     itself = find_device("output", name)
-    return [d["name"] for d in list_devices("output")
+    ends = [d["name"] for d in list_devices("output")
             if d["index"] != itself and same_cable(d["name"], name)]
+    if not ends:
+        return []
+    ins = [d["name"] for d in list_devices("input")]
+    mic = virtual_mic_for(name, ins)
+    return [n for n in ends if mic is not None and virtual_mic_for(n, ins) == mic][:1]
 
 
 def virtual_pairs() -> list[tuple[str, str | None]]:
