@@ -154,3 +154,19 @@ def test_a_hung_explorer_never_holds_the_quit(window, monkeypatch, how):  # noqa
     monkeypatch.setattr(traycalls, "explorer_answers", lambda ms: True)
     traycalls.hide_to_quit(window.tray)
     assert hid   # Explorer is fine: the icon goes
+
+
+@pytest.mark.parametrize("answers", [True, False])
+def test_a_hung_explorer_never_holds_the_loading_screens_last_step(monkeypatch, answers):
+    """Taking its taskbar button away waits for Explorer with no limit: a start beside a
+    frozen one stood there until it was back, 69 s in the one measured."""
+    from soundboard.ui.bun.brand import splash
+    dropped, waited = [], []
+    monkeypatch.setattr(splash, "drop_taskbar_button", dropped.append)
+    monkeypatch.setattr(traycalls, "explorer_answers", lambda ms: waited.append(ms) or answers)
+    s = splash.NativeSplash.__new__(splash.NativeSplash)   # (no window of its own)
+    s._hwnd = 1234
+    monkeypatch.setattr(splash, "_splash", s)
+    splash.off_taskbar()
+    assert dropped == ([1234] if answers else [])
+    assert waited == [traycalls.UI_ANSWER_MS]

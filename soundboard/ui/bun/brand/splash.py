@@ -497,9 +497,15 @@ class NativeSplash:
 
     def off_taskbar(self):
         """Take its taskbar button away, so the main window's comes up alone instead of
-        next to it while the window shows and he waves."""
-        if self._hwnd:
+        next to it while the window shows and he waves. Not with Explorer hung: Windows
+        waits for it there, however long that takes, and the main window with it."""
+        if not self._hwnd:
+            return
+        from soundboard.win import traycalls
+        if traycalls.explorer_answers(traycalls.UI_ANSWER_MS):
             drop_taskbar_button(self._hwnd)
+        else:
+            log.info("Explorer doesn't answer: the loading screen keeps its taskbar button")
 
     def deleteLater(self):
         pass
