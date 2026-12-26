@@ -53,11 +53,12 @@ import sys
 import threading
 import time
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
 from soundboard import __version__
-from soundboard.core.reports import usagetrace
+from soundboard.core.reports import usageevents, usagetrace
 from soundboard.core.reports.usagetrace import SOURCE_FILE, SOURCE_PATH
 from soundboard.win import systools
 
@@ -118,6 +119,7 @@ _DLL = re.compile(r"^[A-Za-z0-9_.\-]{1,40}\.(?:dll|exe|pyd)$", re.I)
 # Windows writes it as 16 hex digits with no 0x (`0000000000157469`)
 _OFFSET = re.compile(r"^(?:0x)?[0-9a-f]{1,16}$", re.I)
 _STUCK_WHERE = re.compile("^" + SOURCE_PATH + r":\d{1,6}$")
+_STUCK_FRAME = re.compile("^" + SOURCE_PATH + r":\d{1,6}:[\w<>]{1,60}$")   # ...and its function
 # What Windows says the window hung on (an Application Hang's HangType), as we count it
 _HANG_TYPES = {"unknown", "cross-thread", "cross-process", "quiesce",
                "top-level-window-is-idle"}
@@ -352,17 +354,20 @@ class ExitWatch:
             if self.state.get("quitting"):
                 self._wake.set()
 
-    def note_stuck(self, where: str, stuck_s: float):
+    def note_stuck(self, where: str, stuck_s: float, stack: Sequence[str] = ()):
         """Called from hangwatch's background thread when the UI thread freezes, so a
-        Not Responding kill before the next 30 s heartbeat still records where it hung."""
+        Not Responding kill before the next 30 s heartbeat still records where it hung
+        (`stack`: our own frames that led there, outermost first)."""
         self.state["stuck_s"] = round(float(stuck_s), 1)
         if _STUCK_WHERE.fullmatch(where):
             self.state["stuck_where"] = where
+            self.state["stuck_stack"] = list(stack)[-usageevents.MAX_STACK:]
         self.state["alive"] = time.time()
         self._write()
 
     def note_unstuck(self):
         """Called from hangwatch's background thread once the UI thread responds again."""
+        self.state.pop("stuck_stack", None)
         changed = self.state.pop("stuck_where", None) is not None or self.state.get("stuck_s", 0.0)
         self.state["stuck_s"] = 0.0
         if changed:
@@ -456,9 +461,9 @@ def quitting_step(name: str):
         w.quitting_step(name)
 
 
-def note_stuck(where: str, stuck_s: float):
+def note_stuck(where: str, stuck_s: float, stack: Sequence[str] = ()):
     for w in _current:
-        w.note_stuck(where, stuck_s)
+        w.note_stuck(where, stuck_s, stack)
 
 
 def note_unstuck():
@@ -500,14 +505,17 @@ def _own_frames() -> list[str]:
     """This thread's frames in our own code, outermost first (`soundboard/x.py:12:f`),
     without the message handler's own (applog, this file)."""
     import traceback
+    return [f for f in own_frames(traceback.extract_stack())
+            if f.split(":", 1)[0] not in _HANDLER_FILES]
+
+
+def own_frames(stack) -> list[str]:
+    """The frames in our own code of `stack` (a StackSummary), in its order, as
+    `soundboard/x.py:12:play`."""
     out = []
-    for fr in traceback.extract_stack():
-        m = _OWN_FILE.search(fr.filename or "")
-        if not m:
-            continue
-        f = m.group(1).replace("\\", "/")
-        if f not in _HANDLER_FILES:
-            out.append(f"{f}:{fr.lineno}:{fr.name}")
+    for fr in stack:
+        if m := _OWN_FILE.search(fr.filename or ""):
+            out.append(f"{m.group(1).replace(chr(92), '/')}:{fr.lineno}:{fr.name}")
     return out
 
 
@@ -1006,6 +1014,16 @@ def _safe_stuck_where(state: dict) -> str:
     return val if isinstance(val, str) and _STUCK_WHERE.fullmatch(val) else ""
 
 
+def _safe_stuck_stack(state: dict) -> list[str]:
+    """How the window got to where it was stuck: our own frames, outermost first ([] when
+    there's no more to say than _safe_stuck_where)."""
+    val = state.get("stuck_stack")
+    if not _safe_stuck_where(state) or not isinstance(val, list):
+        return []
+    out = [f for f in val if isinstance(f, str) and _STUCK_FRAME.fullmatch(f)]
+    return out[-usageevents.MAX_STACK:] if len(out) > 1 else []
+
+
 def _safe_quit_step(state: dict) -> str:
     val = state.get("quit_step")
     return val if isinstance(val, str) and _QUIT_STEP.fullmatch(val) else ""
@@ -1132,6 +1150,7 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
                                               for k, v in tables.items()))
     if where := _safe_stuck_where(state):
         lines.append(f"Window stuck at: {where}")
+        lines += [f"  {f}" for f in reversed(_safe_stuck_stack(state))]
     if step := _safe_quit_step(state):
         lines.append(f"Closing step: {step}")
     if kind == "ended":
@@ -1203,6 +1222,8 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
         attrs.update(ended_attrs(state))
     if kind == "frozen":
         attrs.update(frozen_attrs(state))
+    if kind in ("frozen", "not-responding") and (stack := _safe_stuck_stack(state)):
+        attrs["stack"] = stack   # who led to `detail`: the freeze's own report can be missing
     attrs.update(hang_attrs(state, events))
     attrs.update(qt_fatal_attrs(state))
     attrs.update(screen_attrs(state))
