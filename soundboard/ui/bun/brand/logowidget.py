@@ -59,7 +59,9 @@ def _mix(a: QColor, b: QColor, t: float) -> QColor:
                   round(a.blue() + (b.blue() - a.blue()) * t))
 
 
-@lru_cache(maxsize=64)
+# only the look in use is kept: one icon is 0.4 MB of pictures, and trying the themes on
+# kept one for each (13 MB for them all). Drawing it again takes about 3 ms.
+@lru_cache(maxsize=2)
 def glow_icon(c1: str, c2: str, amount: float) -> QIcon:
     """The app icon for the title bar, taskbar and tray, glowing warm by `amount`
     (0..1) the way the header logo does while something plays. At 0 it's the plain
