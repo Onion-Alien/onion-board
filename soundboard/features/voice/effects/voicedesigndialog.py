@@ -71,7 +71,9 @@ class VoiceDesignDialog(QDialog):
         key_box = QVBoxLayout()
         key_box.setSpacing(4)
         key_box.addLayout(key_row)
-        key_box.addWidget(hint_label(_("No key yet? Google Gemini has free ones.")))
+        key_box.addWidget(hint_label(_(
+            "A long code you make on the service's website, not your password or chat "
+            "login. Google Gemini has free ones.")))
         form.addRow(_("API key"), key_box)
         self.description = QLineEdit()
         self.description.setMaxLength(describe.LIMIT)

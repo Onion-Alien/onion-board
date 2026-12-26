@@ -6031,7 +6031,6 @@
   "Clean mic on / off": "麥克風降噪 開啟／關閉",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "對著麥克風演奏樂器或唱歌時把它關掉，音樂就不會被當成雜音去除，之後再開啟。Onion Board 的音效永遠不會被降噪。",
   "Get a key": "取得金鑰",
-  "No key yet? Google Gemini has free ones.": "還沒有金鑰？Google Gemini 有免費的。",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Stream Deck 按鍵。</b>下載<a href='{url}'>Stream Deck 用的 Onion Board 外掛</a>，按兩下這個檔案，Stream Deck 就會安裝它。然後把 <b>Onion Board → Play sound</b> 拖到一個按鍵上，從清單裡選一個音效。不用複製任何東西：按鍵會變成音效的顏色，播放時會亮起。還有更多功能的按鍵：全部停止、隨機音效、開關（傳送中 / 已靜音、你的麥克風、變聲器……）、變聲器的某個聲音、唸出一句話、效果、電台、某個程式的聲音、會自動填滿你的音效按鈕的頁面，以及 Stream Deck + 上的旋鈕。",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>緊急按鈕。</b>用<b>緊急靜音</b>連結做一個按鍵（在 Stream Deck 上：<b>Switch → Live / Muted</b>）：按一下，別人就聽不到你的任何音效；再按一次就恢復傳送。你未經處理的麥克風聲音仍會傳出去，除非變聲器開著，或「傳送我的麥克風」關著。<b>全部停止</b>只會停止音效。",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch：頻道點數、通知和聊天指令。</b>在 設定 → 遠端 裡按一下<b>連接 Twitch</b>，並在開啟的頁面上同意。然後為每個獎勵、追隨、訂閱、Cheer 和 Raid 選一個音效，再勾選聊天指令來使用 <b>!sound</b>。不需要機器人。",
@@ -6332,5 +6331,9 @@
   "That layout isn't in the store any more.": "這個版面配置已經不在商店裡了。",
   "The store can't take that layout. Change something on it first.": "商店無法接受這個版面配置。請先改動一下。",
   "Your overlay has the most views there can be: delete one first.": "你的覆蓋畫面檢視已達上限：請先刪除一個。",
-  "Description (optional)": "說明（選填）"
+  "Description (optional)": "說明（選填）",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "在該服務的網站上建立的一長串代碼，不是你的密碼或聊天帳號。Google Gemini 有免費的。",
+  "Check your API key. One you just made can take a minute to start working.": "請檢查你的 API 金鑰。剛建立的金鑰可能要等一分鐘才能用。",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "這看起來不是 API 金鑰。你的密碼或聊天帳號在這裡不能用：按「取得金鑰」建立一個。",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} 不允許這樣做。可能在你的國家無法使用，或者你在那裡的帳號需要設定付款。"
 }

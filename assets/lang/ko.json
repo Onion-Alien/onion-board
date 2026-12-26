@@ -6031,7 +6031,6 @@
   "Clean mic on / off": "마이크 잡음 제거 켜기 / 끄기",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "마이크에 대고 악기를 연주하거나 노래할 때 끄면 음악이 잡음으로 지워지지 않아요. 끝나면 다시 켜세요. Onion Board의 소리에는 잡음 제거가 절대 적용되지 않아요.",
   "Get a key": "키 받기",
-  "No key yet? Google Gemini has free ones.": "아직 키가 없나요? Google Gemini에서 무료로 받을 수 있어요.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Stream Deck 키.</b> <a href='{url}'>Stream Deck용 Onion Board 플러그인</a>을 받아 파일을 더블클릭하세요. Stream Deck이 설치해 줍니다. 그다음 <b>Onion Board → Play sound</b>를 키로 끌어다 놓고 목록에서 사운드를 고르세요. 복사할 것은 없습니다. 키가 사운드의 색을 띠고 재생 중에는 불이 켜집니다. 다른 키도 많습니다: 모두 정지, 랜덤 사운드, 스위치(라이브 / 음소거, 내 마이크, 보이스 체인저…), 특정 목소리 하나, 말할 문장, 효과, 라디오, 프로그램의 소리, 내 패드로 저절로 채워지는 페이지, 그리고 Stream Deck +의 다이얼까지.",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>패닉 버튼.</b> <b>패닉 음소거</b> 링크로 키를 만드세요(Stream Deck에서는 <b>Switch → Live / Muted</b>). 한 번 누르면 다른 사람에게 내 사운드가 전혀 들리지 않습니다. 다시 누르면 라이브로 돌아갑니다. 보이스 체인저가 켜져 있거나 내 마이크 보내기가 꺼져 있지 않으면, 효과 없는 원래 마이크 소리는 계속 나갑니다. <b>모두 정지</b>는 사운드만 멈춥니다.",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: 채널 포인트, 알림, 채팅 명령어.</b> 설정 → 원격에서 <b>Twitch 연결</b>을 클릭하고, 열리는 페이지에서 허용하세요. 그다음 보상, 팔로우, 구독, 응원, 레이드마다 사운드를 고르고, <b>!sound</b>를 쓰려면 채팅 명령어에 체크하세요. 봇은 필요 없습니다.",
@@ -6332,5 +6331,9 @@
   "That layout isn't in the store any more.": "그 레이아웃은 더 이상 스토어에 없습니다.",
   "The store can't take that layout. Change something on it first.": "스토어에서 그 레이아웃을 받을 수 없습니다. 먼저 뭔가 바꿔 보세요.",
   "Your overlay has the most views there can be: delete one first.": "오버레이 보기가 최대 개수입니다: 먼저 하나를 삭제하세요.",
-  "Description (optional)": "설명 (선택 사항)"
+  "Description (optional)": "설명 (선택 사항)",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "서비스 웹사이트에서 만드는 긴 코드예요. 비밀번호나 채팅 로그인이 아니에요. Google Gemini에서 무료로 받을 수 있어요.",
+  "Check your API key. One you just made can take a minute to start working.": "API 키를 확인하세요. 방금 만든 키는 작동하기까지 1분쯤 걸릴 수 있어요.",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "API 키가 아닌 것 같아요. 비밀번호나 채팅 로그인은 여기서 안 돼요. “키 받기”를 눌러 키를 만드세요.",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name}에서 허용하지 않아요. 사용 중인 국가에서 안 되거나, 그 계정에 결제 설정이 필요할 수 있어요."
 }

@@ -16,6 +16,9 @@ from tests.conftest import process_events
 from test_voicepanel import panel as voice_panel_fixture  # noqa: F401
 
 KEY = "k" * 24   # (a stand-in, not a real key)
+KEYS = {"gemini": "AIza" + "k" * 35, "openai": "sk-proj-" + "k" * 40,
+        "anthropic": "sk-ant-api03-" + "k" * 90, "openrouter": "sk-or-v1-" + "k" * 64}
+NOT_A_KEY = "That doesn't look like an API key"
 SUMMARY = "An old sea dog. Lower pitch and a little room."
 ANSWER = {"summary": SUMMARY, "effects": [
     {"type": "pitch", "settings": [{"name": "semitones", "value": -5},
@@ -124,14 +127,15 @@ def test_an_answer_it_cannot_use_says_so(answer, monkeypatch):
 def test_bad_keys_and_errors(monkeypatch):
     fake_service(monkeypatch, fail=401)
     with pytest.raises(aichat.AskError, match="Check your API key"):
-        describe.make("pirate", "gemini", KEY)
+        describe.make("pirate", "gemini", KEYS["gemini"])
     fake_service(monkeypatch, fail=500)
     with pytest.raises(aichat.AskError, match="HTTP 500"):
         describe.make("pirate", "gemini", KEY)
     sent = fake_service(monkeypatch)
     for bad in ("short", f"{KEY}\r\nX-Evil: 1", "has space key value"):
-        with pytest.raises(aichat.AskError, match="Check your API key"):
+        with pytest.raises(aichat.AskError, match=NOT_A_KEY) as err:
             describe.make("pirate", "openai", bad)
+        assert err.value.kind == "key-not-sent"
     assert not sent
 
 
@@ -139,8 +143,110 @@ def test_gemini_says_a_wrong_key_with_a_400(monkeypatch):
     said = {"error": {"code": 400, "message": "API key not valid. Please pass a valid API key."}}
     fake_service(monkeypatch, fail=400, fail_body=json.dumps(said).encode())
     with pytest.raises(aichat.AskError, match="Check your API key") as err:
-        describe.make("pirate", "gemini", KEY)
+        describe.make("pirate", "gemini", KEYS["gemini"])
     assert err.value.kind == "auth"
+
+
+def refusal(monkeypatch, service, code, body, key=None):
+    """(what the user reads, its kind, what was counted) when `service` answers so."""
+    counted = []
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    fake_service(monkeypatch, fail=code, fail_body=json.dumps(body).encode())
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", service, key or KEYS[service])
+    return str(err.value), err.value.kind, counted
+
+
+# what each service really answers to a made-up key (asked 2026-12-26)
+WRONG_KEY = [
+    ("gemini", 400, {"error": {"code": 400, "status": "INVALID_ARGUMENT", "message":
+                               "API key not valid. Please pass a valid API key."}}),
+    ("gemini", 401, {"error": {"code": 401, "status": "UNAUTHENTICATED", "message":
+                               "API key not valid. Please pass a valid API key."}}),
+    ("openai", 401, {"error": {"code": "invalid_api_key", "message":
+                               "Incorrect API key provided: sk-proj-****0000."}}),
+    ("anthropic", 401, {"type": "error", "error": {"type": "authentication_error",
+                                                   "message": "invalid x-api-key"}}),
+    ("openrouter", 401, {"error": {"message": "User not found.", "code": 401}})]
+
+
+@pytest.mark.parametrize("service, code, body", WRONG_KEY)
+def test_a_refused_key_is_counted_by_service_status_and_shape(monkeypatch, service, code, body):
+    text, kind, counted = refusal(monkeypatch, service, code, body)
+    assert text.startswith("Check your API key.") and kind == "auth"
+    assert counted == [("voice-describe", service, f"http-{code}", "key")]
+    text, kind, counted = refusal(monkeypatch, service, code, body, key="hunter2hunter2")
+    assert text.startswith(NOT_A_KEY) and "password" in text and kind == "auth"
+    assert counted == [("voice-describe", service, f"http-{code}", "not-a-key")]
+
+
+def test_a_new_gemini_key_is_told_to_wait_a_minute(monkeypatch):
+    """Google's docs: a key made a moment ago answers 401 for up to a minute."""
+    new = "AQ." + "k" * 50
+    assert "take a minute" in refusal(monkeypatch, "gemini", 401, WRONG_KEY[1][2], new)[0]
+    assert "minute" not in refusal(monkeypatch, "gemini", 400, WRONG_KEY[0][2])[0]
+    assert "minute" not in refusal(monkeypatch, "openai", 401, WRONG_KEY[2][2])[0]
+
+
+@pytest.mark.parametrize("service, said", [
+    ("openai", "Country, region, or territory not supported"),
+    ("gemini", "Your project has been denied access"),
+    ("gemini", "Generative Language API has not been used in project 1 or it is disabled."),
+    ("anthropic", "Your API key does not have permission to use the specified resource."),
+    ("openrouter", "Key limit exceeded")])
+def test_a_403_that_isnt_about_the_key_doesnt_blame_it(monkeypatch, service, said):
+    text, kind, counted = refusal(monkeypatch, service, 403, {"error": {"message": said}})
+    assert "Check your API key" not in text and NOT_A_KEY not in text
+    assert "country" in text and said in text and kind == "403"
+    assert counted == [("voice-describe", service, "http-403")]
+
+
+def test_a_403_about_a_leaked_key_does(monkeypatch):
+    said = "Your API key was reported as leaked. Please use another API key."
+    text, kind, counted = refusal(monkeypatch, "gemini", 403, {"error": {"message": said}})
+    assert text.startswith("Check your API key.") and kind == "auth"
+    assert counted == [("voice-describe", "gemini", "http-403", "key")]
+
+
+def test_a_key_that_isnt_sent_and_a_timeout_are_counted_apart(monkeypatch):
+    counted = []
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    sent = fake_service(monkeypatch)
+    with pytest.raises(aichat.AskError):
+        describe.make("pirate", "anthropic", "short")
+    assert not sent and counted == [("voice-describe", "anthropic", "key-not-sent")]
+
+    def slow(*a, **k):
+        raise URLError(TimeoutError("timed out"))
+    monkeypatch.setattr(aichat.net, "urlopen", slow)
+    with pytest.raises(aichat.AskError):
+        describe.make("pirate", "gemini", KEYS["gemini"])
+    assert counted[1:] == [("voice-describe", "gemini", "timed-out")]
+
+
+def test_the_counts_are_fixed_words_without_the_key(monkeypatch):
+    """What really leaves the PC, through usage.failed() itself."""
+    notes = []
+    monkeypatch.setattr(usage, "_failed", set())
+    monkeypatch.setattr(usage, "note", notes.append)
+    typed = "hunter2hunter2"
+    fake_service(monkeypatch, fail=401, fail_body=json.dumps(
+        {"error": {"message": f"Incorrect API key provided: {typed}"}}).encode())
+    for key in (typed, "tiny"):
+        with pytest.raises(aichat.AskError):
+            describe.make("my secret pirate", "openai", key)
+    assert [n["attrs"]["detail"] for n in notes] == [
+        ["openai", "http-401", "not-a-key"], ["openai", "key-not-sent"]]
+    assert not any(w in str(notes) for w in (typed, "tiny", "pirate", "Incorrect"))
+
+
+def test_an_error_inside_a_200_says_what_it_was(monkeypatch):
+    body = {"error": {"code": 502, "message": "Provider returned error"}}
+    monkeypatch.setattr(aichat.net, "urlopen",
+                        lambda *a, **k: io.BytesIO(json.dumps(body).encode()))
+    with pytest.raises(aichat.AskError, match="HTTP 502: Provider returned error") as err:
+        describe.make("pirate", "openrouter", KEYS["openrouter"])
+    assert err.value.kind == "5xx"
 
 
 REST = "a" * 40
@@ -158,6 +264,21 @@ def test_a_key_says_which_service_it_is_for(key, service):
 def test_a_pasted_key_loses_what_came_with_it(pasted):
     key = "sk-proj-" + REST
     assert aichat.clean_key(pasted.format(key)) == key
+
+
+@pytest.mark.parametrize("pasted", [
+    "OPENAI_API_KEY={}", 'export ANTHROPIC_API_KEY="{}"', "$env:GEMINI_API_KEY = '{}'",
+    '"api_key": "{}",', "my key: {}", "Authorization: Bearer {}", "{} (work)"])
+@pytest.mark.parametrize("service", list(KEYS))
+def test_a_key_pasted_with_its_name_is_found(pasted, service):
+    assert aichat.clean_key(pasted.format(KEYS[service])) == KEYS[service]
+
+
+def test_text_without_one_clear_key_stays_as_it_is():
+    for text in (REST, "sk-", "my-task-sk-is-a-long-word-here", "hunter2", "a b c",
+                 KEYS["openai"] + "+/=x", f"x={KEYS['openai']}~more",   # never half a key
+                 f"{KEYS['openai']} {KEYS['gemini']}"):   # two: no telling which
+        assert aichat.clean_key(text) == text
 
 
 def test_pasting_a_key_picks_its_service(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
@@ -190,11 +311,12 @@ def test_errors_show_the_services_own_reason(monkeypatch):
         describe.make("pirate", "openai", KEY)
     assert str(err.value) == "OpenAI · HTTP 429: You have no credits remaining. Add credits."
     # a refused key says so in our words, then theirs, without ever echoing the key
-    wrong = {"error": {"message": f"Incorrect API key provided: {KEY}"}}
+    key = KEYS["openai"]
+    wrong = {"error": {"message": f"Incorrect API key provided: {key}"}}
     fake_service(monkeypatch, fail=401, fail_body=json.dumps(wrong).encode())
     with pytest.raises(aichat.AskError, match="Check your API key") as err:
-        describe.make("pirate", "openai", KEY)
-    assert KEY not in str(err.value) and "Incorrect API key" in str(err.value)
+        describe.make("pirate", "openai", key)
+    assert key not in str(err.value) and "Incorrect API key" in str(err.value)
     # Gemini's list form, a long reason cut short, and a reply that isn't JSON
     long = [{"error": {"message": "x" * 1000}}]
     fake_service(monkeypatch, fail=400, fail_body=json.dumps(long).encode())
@@ -216,7 +338,7 @@ def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # no
 
     def urlopen(request, *, timeout, feature):
         if fail.pop() if fail else False:
-            raise HTTPError(request.full_url, 403, "", {}, None)
+            raise HTTPError(request.full_url, 401, "", {}, None)
         return io.BytesIO(reply("openai", ANSWER))
 
     monkeypatch.setattr(aichat.net, "urlopen", urlopen)
@@ -231,7 +353,7 @@ def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # no
     assert not dialog.make.isEnabled()
     dialog.service.setCurrentIndex(dialog.service.findData("openai"))
     assert dialog.key.text() == ""
-    dialog.key.setText(KEY)
+    dialog.key.setText(KEYS["openai"])
     dialog.description.setText("A raspy old pirate")
     dialog.make.click()
     assert process_events(qapp, dialog.make.isEnabled)
@@ -240,7 +362,7 @@ def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # no
     dialog.make.click()
     fx = voice_panel.fx
     assert process_events(qapp, fx.btn_power.isChecked)   # (the dialog closed itself)
-    assert keys["openai"] == KEY
+    assert keys["openai"] == KEYS["openai"]
     assert fx.preset == "Custom"
     assert fx.dlg.isVisible()   # Edit voice open on it, on Advanced, saying what it made
     assert fx.editor_modes.currentIndex() == 1
@@ -443,6 +565,7 @@ def test_usage_counts_open_success_and_failures(  # noqa: F811
     # Failures log voice-describe-failed and the failure kind
     cases = [
         ("auth", lambda: fake_service(monkeypatch, fail=401)),
+        ("403", lambda: fake_service(monkeypatch, fail=403)),
         ("429", lambda: fake_service(monkeypatch, fail=429)),
         ("5xx", lambda: fake_service(monkeypatch, fail=503)),
         ("http", lambda: fake_service(monkeypatch, fail=400)),
