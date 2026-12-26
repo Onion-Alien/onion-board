@@ -1,9 +1,11 @@
 """The sound library's space limit (sounds.space): Settings > Storage, the setup guide's
 slider, and the "Your library is full" pop-up when an added sound goes over it."""
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import shiboken6
 import soundfile as sf
 from conftest import clips_saved, process_events
 from test_mainwindow import window  # noqa: F401
@@ -303,6 +305,34 @@ def test_save_it_as_a_small_mp3(window, monkeypatch, tmp_path, qapp):  # noqa: F
     if again is not None:
         assert libraryfull.SMALL not in again.buttons
         again.reject()
+
+
+def _still_full(window, monkeypatch):  # noqa: F811
+    """The small MP3 didn't make enough room: the second pop-up, due to open."""
+    _full(monkeypatch, window)
+    _add_clip(window)
+    first = window._library_full
+    first._small_done(SimpleNamespace(cancelled=False, shrunk=0, saved=0))
+    again = window._library_full
+    assert again is not None and again is not first and not again.isVisible()
+    return again
+
+
+def test_still_over_after_the_small_mp3_asks_again(window, monkeypatch, qapp):  # noqa: F811
+    again = _still_full(window, monkeypatch)
+    assert process_events(qapp, again.isVisible, 5)
+    assert libraryfull.SMALL not in again.buttons
+    again.reject()
+
+
+def test_the_second_pop_up_isnt_opened_once_its_window_is_gone(
+        window, monkeypatch, qapp, _fail_on_swallowed_exceptions):  # noqa: F811
+    """The app closed just then: "LibraryFullDialog already deleted"."""
+    again = _still_full(window, monkeypatch)
+    window._library_full = None
+    shiboken6.delete(again)   # (as its window does)
+    process_events(qapp, lambda: bool(_fail_on_swallowed_exceptions), 0.3)
+    assert _fail_on_swallowed_exceptions == []
 
 
 def test_the_bar_shows_in_every_theme():
