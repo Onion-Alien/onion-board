@@ -6332,5 +6332,6 @@
   "That layout isn't in the store any more.": "그 레이아웃은 더 이상 스토어에 없습니다.",
   "The store can't take that layout. Change something on it first.": "스토어에서 그 레이아웃을 받을 수 없습니다. 먼저 뭔가 바꿔 보세요.",
   "Your overlay has the most views there can be: delete one first.": "오버레이 보기가 최대 개수입니다: 먼저 하나를 삭제하세요.",
-  "Description (optional)": "설명 (선택 사항)"
+  "Description (optional)": "설명 (선택 사항)",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows는 보통 {brand} 마이크에서 Onion Board를 실행하지 않아요. 대신 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다. 목소리도 이걸로 함께 나가요."
 }

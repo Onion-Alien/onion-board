@@ -6332,5 +6332,6 @@
   "That layout isn't in the store any more.": "这个布局已经不在商店里了。",
   "The store can't take that layout. Change something on it first.": "商店无法接受这个布局。请先改动一下。",
   "Your overlay has the most views there can be: delete one first.": "你的悬浮窗视图已达上限：请先删除一个。",
-  "Description (optional)": "描述（可选）"
+  "Description (optional)": "描述（可选）",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows 通常不会在 {brand} 麦克风上运行 Onion Board。请改用虚拟音频线：在游戏和语音聊天里把它选为麦克风。你的声音也会经过它。"
 }

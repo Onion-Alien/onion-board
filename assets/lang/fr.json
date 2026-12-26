@@ -6450,5 +6450,6 @@
   "That layout isn't in the store any more.": "Cette disposition n'est plus dans la boutique.",
   "The store can't take that layout. Change something on it first.": "La boutique ne peut pas prendre cette disposition. Change d'abord quelque chose dessus.",
   "Your overlay has the most views there can be: delete one first.": "Ton overlay a déjà le maximum de vues : supprimes-en une d'abord.",
-  "Description (optional)": "Description (facultatif)"
+  "Description (optional)": "Description (facultatif)",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "En général, Windows ne fait pas tourner Onion Board sur les micros {brand}. Utilise plutôt le câble virtuel : choisis-le comme micro dans tes jeux et ton chat vocal. Ta voix passe aussi par lui."
 }

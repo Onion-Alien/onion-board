@@ -6568,5 +6568,6 @@
   "That layout isn't in the store any more.": "Цього розташування вже немає в магазині.",
   "The store can't take that layout. Change something on it first.": "Магазин не може прийняти це розташування. Спершу змініть у ньому щось.",
   "Your overlay has the most views there can be: delete one first.": "Ваш оверлей уже має максимум виглядів: спершу видаліть один.",
-  "Description (optional)": "Опис (необов'язково)"
+  "Description (optional)": "Опис (необов'язково)",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows зазвичай не запускає Onion Board на мікрофонах {brand}. Використайте натомість віртуальний кабель: виберіть його як мікрофон в іграх і голосовому чаті. Ваш голос теж іде через нього."
 }
