@@ -6,6 +6,7 @@ from soundboard import i18n
 from soundboard.features.sounds.youtube.ytcard import ResultRow
 from soundboard.online.youtube import ytdl
 from soundboard.ui.kit import busy
+from soundboard.ui.kit.appearance import theme
 
 STATES = {
     "looking it up": lambda c: c.set_busy("add"),
@@ -89,3 +90,28 @@ def test_a_failure_is_said_on_the_picture_and_the_button_works_again(qapp, monke
     assert card.thumb.note == "Didn't add" and not busy.is_busy(card.btn_add)
     qapp.processEvents()
     assert card.thumb.note == "" and card.btn_add.accessibleName() == "Add"
+
+
+@pytest.mark.parametrize("light, dark", [
+    (lambda c: c._hover(True), lambda c: c._hover(False)),
+    (lambda c: c.set_now("playing"), lambda c: c.set_now(""))], ids=["hovered", "playing"])
+def test_buttons_have_an_edge_on_a_lit_up_card(qapp, light, dark):
+    """In every theme: a lit card's colour is nearly its buttons' (Dark: 1.01 to 1), so the
+    icons sat on nothing."""
+    was = theme.current_name
+    try:
+        for name in theme.THEMES:
+            theme.set_current(name)
+            card = ResultRow(_hit())
+            edge = f"border:1px solid {theme.T['border_hi']}"
+            quiet = (card.btn_preview, card.btn_add)
+            assert theme._contrast(theme.T["border_hi"], theme.T["card_hi"]) >= 1.7, name
+            light(card)
+            assert all(edge in b.styleSheet() for b in quiet), name
+            card.set_busy("add")   # a busy one too
+            assert edge in card.btn_add.styleSheet(), name
+            dark(card)
+            if theme.polished():
+                assert not any(edge in b.styleSheet() for b in quiet), name
+    finally:
+        theme.set_current(was)

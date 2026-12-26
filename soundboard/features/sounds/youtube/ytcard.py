@@ -295,8 +295,10 @@ class ResultRow(HoverCard):
         """The card's buttons: Play the one filled with the accent, the others quiet. One
         that's busy or done changes colour and icon, never its size."""
         T = theme.T
-        # High Contrast draws outlines, not fills: there the quiet ones have an edge too
-        edge = "transparent" if theme.polished() else T["border_hi"]
+        # High Contrast draws outlines, not fills: there the quiet ones have an edge too.
+        # So do they on a card that's lit up: its colour is nearly a button's own
+        lit = self.property("hovered") or bool(self.now) or self.hasFocus()
+        edge = T["border_hi"] if lit or not theme.polished() else "transparent"
         base = "border-radius:8px; padding:0px 8px; font-weight:600;"
         quiet = (f"QPushButton {{ {base} background:{T['btn']}; border:1px solid {edge};"
                  f" color:{T['text_hi']}; }}"
@@ -486,7 +488,21 @@ class ResultRow(HoverCard):
         self.setProperty("playing", bool(now))
         self.style().unpolish(self)
         self.style().polish(self)
-        self._words()
+        self._style()   # (the card lit up or not: its buttons' edges, and the words)
+
+    def _hover(self, on: bool):
+        was = self.property("hovered")
+        super()._hover(on)
+        if was != on and self._ready:
+            self._style()
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        self._style()
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        self._style()
 
     def _hold(self, kind: str, stage: str, tip: str):
         self._busy.add(kind)
