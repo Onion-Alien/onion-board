@@ -184,7 +184,7 @@ class StatusControl(Controller):
         vm = self.virtual_mic
         route = mw.cfg.route
         dev = mw.routectl._main_name()
-        any_cable = not mw._cable_gone and bool(eng.virtual_outputs())
+        any_cable = mw.routectl._cable_out() is not None
         direct = directmic.status(mw.cfg.mic_device) if route == "mic" else ""
         ok, warn = theme.status("ok"), theme.status("warn")
         # just set up: until Windows has it running, say so (not "Repair" straight away)

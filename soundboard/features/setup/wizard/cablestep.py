@@ -16,6 +16,7 @@ from engine.playback import engine as eng
 from soundboard.sounds import library
 from soundboard.online.network import net
 from soundboard.sounds.library import RESOURCE_DIR
+from soundboard.features.routing.devicecontrol import cables
 from soundboard.features.setup.devices import cableconfirm
 from soundboard.ui.kit.visuals.glow import Glow
 from soundboard.ui.kit import busy
@@ -367,7 +368,8 @@ class CableStep(WizardStep):
     _opening: object | None = None   # the device picked, while it's being opened
 
     def cable_ok(self) -> bool:
-        return bool(eng.virtual_outputs())
+        # (Voicemeeter alone is no cable: the step said Installed with nothing to install)
+        return bool(cables()) or self.win.routectl._cable_out() is not None
 
     def route_ok(self) -> bool:
         """Step 3 is done: the cable is there, the mic effect is on the mic, another
@@ -579,7 +581,7 @@ class CableStep(WizardStep):
             self.btn_recheck.hide()
         elif self.cable_ok():
             if not eng.is_virtual(self.win.cfg.main_device):
-                self.win.cfg.main_device = eng.virtual_outputs()[0]
+                self.win.cfg.main_device = cables()[0]
             self._open_cable()
             self.status_card.set_state("ok", _("Installed"))
             resume_after_restart(False)

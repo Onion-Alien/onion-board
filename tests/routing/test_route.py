@@ -16,6 +16,7 @@ from test_setupwizard import devices, resume, wizard  # noqa: F401  (fake device
 CABLE = "CABLE Input (VB-Audio Virtual Cable)"
 PHONES = "Headphones (USB)"
 VM_IN = "Voicemeeter In 1 (VB-Audio Voicemeeter VAIO)"
+VM_IN2 = "Voicemeeter AUX Input (VB-Audio Voicemeeter AUX VAIO)"
 
 
 class _Stream:
@@ -315,23 +316,111 @@ def test_remove_on_the_cable_tab(win, opened, monkeypatch):
     assert not win._cable_gone and used == [1]
 
 
-def test_back_on_the_cable_after_removing_it_never_sends_into_the_gone_one(
-        win, opened, monkeypatch, devices):  # noqa: F811
-    """VB-Cable removed and the PC restarted, Voicemeeter still there: Virtual cable kept
-    the saved "CABLE Input" (its name reads as a cable), so the card said "Not sending"
-    and pointed at the switch already picked. It goes into a virtual output that's there."""
+@pytest.fixture
+def voicemeeter(monkeypatch, devices):  # noqa: F811
+    """Voicemeeter is installed too (two of its inputs, neither with a mic end)."""
+    from engine.playback import devicelist
     real = engine.list_devices
-    monkeypatch.setattr(engine, "list_devices", lambda kind: real(kind) + (
-        [{"name": VM_IN, "index": 90}] if kind == "output" else []))
+
+    def both(kind):
+        return real(kind) + ([{"name": VM_IN, "index": 90}, {"name": VM_IN2, "index": 91}]
+                             if kind == "output" else [])
+    monkeypatch.setattr(engine, "list_devices", both)
+    monkeypatch.setattr(devicelist, "list_devices", both)
+
+
+def _offers_the_cable(win):
+    """The card says it's not installed, with its Install button, and nothing is sent."""
+    win.statusctl._update_status()
+    assert win.cfg.route == "cable" and win.routectl._main_name() is None
+    assert win.statusctl.setup_state == "missing"
+    assert not win.btn_install.isHidden()
+    assert win.btn_install.text() == "Install the free virtual cable"
+    assert "Voicemeeter" not in win.mic_line.text()
+
+
+@pytest.mark.parametrize("saved", [None, CABLE, PHONES])
+def test_voicemeeter_is_never_picked_as_the_cable(
+        win, opened, voicemeeter, devices, saved):  # noqa: F811
+    """Voicemeeter installed, no VB-Cable: Virtual cable sent into "Voicemeeter In 1" and
+    said Connected, while nobody in a call heard it, and never offered the cable. The same
+    with a saved cable that's gone since."""
     win.routectl.set_route("off")
     devices_done(win)
-    devices["cable"] = False   # gone after the restart
+    devices["cable"], win.cfg.main_device = False, saved
+    opened["main"].clear()
     win.seg_cable.click()
     devices_done(win)
-    win.statusctl._update_status()
-    assert win.cfg.route == "cable" and win.cfg.main_device == VM_IN
-    assert opened["main"][-1] == VM_IN
-    assert "Not sending" not in win.mic_line.text()
+    _offers_the_cable(win)
+    assert VM_IN not in opened["main"] and VM_IN2 not in opened["main"]
+    # its inputs are still there to pick, and none of them looks picked
+    assert win.cb_route.currentIndex() == -1 and win.cb_route.count() == 2
+    assert win.cb_route.placeholderText() == "Pick a device" and not win.route_pick.isHidden()
+    win.devctl._pick_devices()   # the next start
+    assert win.cfg.main_device != VM_IN
+    _offers_the_cable(win)
+    devices["cable"] = True      # installed now: found and used
+    win.devctl._pick_devices()
+    assert win.cfg.main_device == CABLE and win.routectl._main_name() == CABLE
+
+
+def test_use_the_cable_installs_it_with_only_voicemeeter(
+        win, opened, voicemeeter, devices, monkeypatch):  # noqa: F811
+    """A mic the effect won't run on (Focusrite): its box's "Use the cable"."""
+    asked = []
+    monkeypatch.setattr(win.micctl, "install_cable", lambda: asked.append(1))
+    win.cfg.route, win.cfg.main_device, devices["cable"] = "mic", None, False
+    win.micctl.use_cable_instead()
+    assert asked == [1]
+    _offers_the_cable(win)
+    devices["cable"], win.cfg.route = True, "mic"   # it's there: used, Voicemeeter or not
+    win.micctl.use_cable_instead()
+    devices_done(win)
+    assert asked == [1] and win.cfg.main_device == CABLE and opened["main"][-1] == CABLE
+
+
+def test_a_voicemeeter_input_picked_by_hand_stays(
+        win, opened, voicemeeter, devices, monkeypatch):  # noqa: F811
+    """Picked in Send to: kept through another route and a restart, cable or not. As Other
+    device it's no answer to Virtual cable, which means the cable."""
+    cb, said = win.cb_route, []
+    monkeypatch.setattr(win, "toast", lambda text, *a, **k: said.append(text))
+    for there in (True, False):
+        devices["cable"] = there
+        win.routectl.set_route("cable", VM_IN2)
+        devices_done(win)
+        win.routectl.set_route("off")
+        devices_done(win)
+        win.seg_cable.click()
+        devices_done(win)
+        win.devctl._pick_devices()
+        win.statusctl._update_status()
+        assert win.cfg.main_device == VM_IN2 == opened["main"][-1]
+        assert cb.currentData() == ROUTE_DEVICE + VM_IN2
+        assert win.statusctl.setup_state == "ok"
+    assert not said   # never "Sending through the virtual cable"
+    win.routectl.set_route("device", VM_IN2)
+    devices_done(win)
+    assert win.statusctl.setup_state == "ok"
+    win.seg_cable.click()
+    devices_done(win)
+    _offers_the_cable(win)
+    devices["cable"] = True
+    win.routectl.set_route("device", VM_IN2)
+    win.seg_cable.click()
+    devices_done(win)
+    assert win.cfg.main_device == CABLE == opened["main"][-1]
+
+
+def test_the_guide_offers_the_cable_beside_voicemeeter(
+        wizard, voicemeeter, devices):  # noqa: F811
+    w, wiz = wizard
+    w.cfg.main_device, devices["cable"] = None, False
+    assert not wiz.cable_ok()
+    devices["cable"] = True
+    wiz.go(wiz.send_index)
+    wiz.recheck_cable(rescan=False)
+    assert wiz.cable_ok() and w.cfg.main_device == CABLE
 
 
 def test_the_guide_only_offers_what_others_can_hear(wizard, devices):  # noqa: F811

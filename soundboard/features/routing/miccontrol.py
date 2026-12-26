@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QApplication, QPushButton
 
 from engine.mic import directmic, michelper, micprobe, micring, sonarkeep, voicemeeter
 from soundboard.core.community import achievements
+from soundboard.features.routing.devicecontrol import cables
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
@@ -986,10 +987,11 @@ class MicControl(Controller):
             # button; the switch stays where it was clicked
             mw.routectl.set_route("cable")
             return
-        if eng.virtual_outputs():
+        if mw.routectl._cable_out():
             mw.routectl.set_route("cable")
-            mw.toast(_("Sending through the virtual cable. Pick it as the mic in Discord and "
-                         "games (Setup tab)."), "ok")
+            if mw.cfg.main_device in cables():   # (Voicemeeter picked by hand: the card says it)
+                mw.toast(_("Sending through the virtual cable. Pick it as the mic in Discord and "
+                             "games (Setup tab)."), "ok")
         else:
             mw.cfg.route = "cable"
             mw.routectl._show_route()
