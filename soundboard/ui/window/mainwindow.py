@@ -259,7 +259,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     mic_found = Signal(int, object)     # use_mic: its number, the mic Onion Board is on (str|None)
     mic_probed = Signal(object)         # probe_mic finished: micprobe.Result | None
     helper_checked = Signal()           # michelper.ready() asked again (on a thread)
-    cable_removed = Signal(str)         # remove_cable finished: error ("" = done)
+    cable_removed = Signal(str, str)    # remove_cable finished: why not (cableremove.FAILS,
+                                        # "" = done), what to say
     remote_changed = Signal()           # a remote control server started or stopped
     cable_setup_found = Signal(bool)    # VB-Cable's setup program is on this PC (asked on a thread)
     video_found = Signal(str, object)   # a sound's video (Path|None), looked up on a thread

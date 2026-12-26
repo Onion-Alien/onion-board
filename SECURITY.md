@@ -484,8 +484,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     (`search-failed-on-youtube`…, `link-failed-on-youtube`…: its name, or `other`, never
     the search or the link); the setup guide's "almost done" note, the virtual cable's "only
     if you need it" box and its mic button (`setup-wait-note`, `cable-confirm`,
-    `cable-confirm-mic`); the Voice tab saying no mic is open, a voice bar chip's close
-    button, a background sound heard before adding it, the mini player's *Full board*
+    `cable-confirm-mic`); the virtual cable removed from the Setup tab, or that failing and
+    why as one word (`cable-removed`, `cable-remove-failed`, `cable-remove-failed-<why>`:
+    `no-setup` (VB-Audio's setup program isn't there), `declined` or `unanswered` (the
+    admin prompt), `no-start`, `unfinished`, `still-there` or `error`); the Voice tab
+    saying no mic is open, a voice bar chip's close button, a background sound heard before adding it, the
+    mini player's *Full board*
     (`voice-no-mic`, `voice-chip-off`, `voice-background-hear`, `mini-full-board`); the
     Voice tab's *Voices* switch and a voice bar chip clicked on or off (`voices-master`,
     `voice-chip-toggle`); a

@@ -1106,16 +1106,21 @@ class MicControl(Controller):
         from engine.mic import cableremove
         self._rmcable_release = busy.hold(btn or mw.btn_rmcable_on,
                                           _("Removing… click Yes when Windows asks"))
-        worker.run(lambda: cableremove.remove() or "", mw.cable_removed, "cable-remove",
-                   error=lambda e: errors.plain(e) or type(e).__name__, owner=mw)
+        worker.run(lambda: tuple(cableremove.remove() or ("", "")), mw.cable_removed,
+                   "cable-remove", owner=mw,
+                   error=lambda e: ("error", errors.plain(e) or type(e).__name__))
 
-    def _cable_removed(self, err: str):
+    def _cable_removed(self, why: str, err: str = ""):
+        """remove_cable finished: `why` it didn't work (cableremove.FAILS), "" when it did."""
         mw = self.mw
-        if err:
-            log.warning("virtual cable not removed: %s", err)
+        if why:
+            log.warning("virtual cable not removed (%s): %s", why, err)
+            usage.used("cable-remove-failed")
+            usage.used(f"cable-remove-failed-{why}")
             self._rmcable_release(_("✗ Not removed"))
             mw.toast(_("The virtual cable wasn't removed: {err}", err=html.escape(err)), "warn")
             return
+        usage.used("cable-removed")
         self._rmcable_release()
         mw._cable_gone = True   # stop sending into it now (Windows lists it till a restart)
         if mw.cfg.route == "cable":   # removed from under the sounds: on to the mic

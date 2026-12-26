@@ -97,6 +97,11 @@ MIC_NO_LOAD = ("off-route", "wiped", "not-on", "no-stream", "not-running")
 # _not_running_why): Smart App Control on, Voice Clarity or "Audio enhancements: off" on
 # that mic, none of those and it never ran on this PC, or none and it did run before
 MIC_NOT_RUNNING = ("sac", "clarity", "enh-off", "never-ran", "stopped")
+# why "Remove the virtual cable" failed (engine/mic/cableremove.FAILS): its setup program
+# isn't there, a No at Windows' prompt, nobody answered it, Windows couldn't start it, it
+# didn't finish in time, Windows still lists the cable, or an error in the app itself
+CABLE_REMOVE_FAILS = ("no-setup", "declined", "unanswered", "no-start", "unfinished",
+                      "still-there", "error")
 # how the setup guide's mic test went when its step was left (features/setup/wizard/setupwizard.py):
 # the level bar heard them, the mic opened but picked up no more than a room (or they said
 # nothing), more than that but under talking (too quiet), nothing at all (muted, switched
@@ -456,6 +461,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # the setup guide's "almost done" note (closed while the mic is set up); the
             # cable's "only if you need it" box, and its Use my mic instead
             "setup-wait-note", "cable-confirm", "cable-confirm-mic",
+            # the virtual cable removed from the Setup tab, or that failing (and why)
+            "cable-removed", "cable-remove-failed",
+            *(f"cable-remove-failed-{k}" for k in CABLE_REMOVE_FAILS),
             # the Voice tab saying no mic is open; one voice bar chip's close button
             "voice-no-mic", "voice-chip-off",
             # the Voice tab's Voices ON / OFF switch; a voice bar chip clicked on or off

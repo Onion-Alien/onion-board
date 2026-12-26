@@ -275,12 +275,14 @@ def _file_mark(path: Path | None) -> tuple[int, int] | None:
 
 
 def run_elevated(exe: str, params: str, wait_s: float = 90.0,
-                 progress: Path | None = None) -> int | None:
+                 progress: Path | None = None, own_box: bool = True) -> int | None:
     """Run `exe` as admin, hidden (Windows asks first). Its exit code; None if the
     prompt was turned down (ERROR_CANCELLED: a No, or a PC that denies admin rights to
     this account); one of UNFINISHED_CODES if it couldn't start otherwise (NOT_STARTED)
     or didn't finish (silent for `wait_s`: the log `progress` didn't change either;
-    NO_ANSWER if it never changed, the prompt may still be open: nobody clicked No)."""
+    NO_ANSWER if it never changed, the prompt may still be open: nobody clicked No).
+    `own_box`: a program Windows can't start gets Windows' own error box, and closing that
+    reads as turned down too (1223); without it, it's NOT_STARTED."""
     from ctypes import wintypes
 
     class SHELLEXECUTEINFOW(ctypes.Structure):
@@ -293,7 +295,8 @@ def run_elevated(exe: str, params: str, wait_s: float = 90.0,
                     ("dwHotKey", wintypes.DWORD), ("hIcon", wintypes.HANDLE),
                     ("hProcess", wintypes.HANDLE)]
 
-    info = SHELLEXECUTEINFOW(cbSize=ctypes.sizeof(SHELLEXECUTEINFOW), fMask=0x40,
+    info = SHELLEXECUTEINFOW(cbSize=ctypes.sizeof(SHELLEXECUTEINFOW),
+                             fMask=0x40 if own_box else 0x440,   # (0x400: FLAG_NO_UI)
                              lpVerb="runas", lpFile=exe, lpParameters=params, nShow=0)
     shell32 = ctypes.WinDLL("shell32", use_last_error=True)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
