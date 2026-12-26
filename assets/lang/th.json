@@ -2961,7 +2961,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "โปรแกรมที่แอปใช้ดาวน์โหลดและเล่นเสียง อัปเดตไปพร้อมกับแอป เป็นเวอร์ชันที่แอปทดสอบมาแล้วพอดี มีแค่ yt-dlp ที่อัปเดตก่อนได้ ถ้าคุณอนุญาต",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "ใช้เมื่อการเชื่อมต่อตั้งเป็น Tor เป็นเวอร์ชันล่าสุดและอัปเดตไปพร้อมกับแอป",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "ไม่ได้ติดตั้งตัวดาวน์โหลด (yt-dlp) ไปที่ การตั้งค่า → อัปเดต → โปรแกรมช่วยเหลือ → yt-dlp → ติดตั้งใหม่",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "ตอนนี้ไมค์ของคุณไม่ส่งเสียงเลย (ปิดอยู่ ปิดเสียงอยู่ หรือไม่ได้เสียบไมค์) คนอื่นจึงได้ยินแค่เสียงเอฟเฟกต์ของคุณ อยากให้เขาได้ยินคุณด้วยไหม? เปิดไมค์หรือเลิกปิดเสียง",
   "Delete the {language} download": "ลบไฟล์ดาวน์โหลดภาษา{language}",
   "Don't translate": "ไม่แปล",
   "Said by": "ผู้พูด",
@@ -6346,5 +6345,6 @@
   "so warm in this hood": "ฮู้ดนี้อุ่นจัง",
   "the sky is dancing!": "ท้องฟ้ากำลังเต้นรำ!",
   "what a light show!": "โชว์แสงสุดอลังการ!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "ปกติ Windows จะไม่เรียกใช้ Onion Board บนไมค์ {brand} ให้ใช้สายเสมือนแทน: เลือกมันเป็นไมค์ในเกมและแชตเสียงของคุณ เสียงของคุณก็ผ่านสายนี้ด้วย"
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "ปกติ Windows จะไม่เรียกใช้ Onion Board บนไมค์ {brand} ให้ใช้สายเสมือนแทน: เลือกมันเป็นไมค์ในเกมและแชตเสียงของคุณ เสียงของคุณก็ผ่านสายนี้ด้วย",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "ยังไม่มีเสียงจากไมค์ของคุณ คนอื่นจึงได้ยินแค่เสียงเอฟเฟกต์ของคุณ ไม่เป็นไรถ้าไมค์เงียบจนกว่าคุณจะพูด ไมค์ปิดเสียงหรือปิดอยู่หรือเปล่า? เปิดไมค์แล้วเขาจะได้ยินคุณด้วย"
 }

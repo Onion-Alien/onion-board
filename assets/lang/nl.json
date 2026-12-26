@@ -2996,7 +2996,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "De programma's die de app gebruikt om geluiden te downloaden en af te spelen. Ze worden bijgewerkt met de app, naar precies de versies waarmee die getest is. Alleen yt-dlp kan eerder bijwerken, als je dat toestaat.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Gebruikt als Verbinding op Tor staat. Hij is up-to-date en wordt bijgewerkt met de app.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "De downloader (yt-dlp) is niet geïnstalleerd, Instellingen → Updates → Hulpprogramma's → yt-dlp → Opnieuw installeren.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Je mic stuurt nu geen geluid (uit, gedempt of geen mic aangesloten), dus anderen horen alleen je geluiden. Wil je dat ze jou ook horen? Zet hem aan of zet dempen uit.",
   "Delete the {language} download": "Download {language} verwijderen",
   "Don't translate": "Niet vertalen",
   "Said by": "Gezegd door",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "zo warm in deze capuchon",
   "the sky is dancing!": "de lucht danst!",
   "what a light show!": "Wat een lichtshow!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows draait Onion Board meestal niet op mics van {brand}. Gebruik in plaats daarvan de virtuele kabel: kies hem als mic in je games en voicechat. Je stem gaat er ook doorheen."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows draait Onion Board meestal niet op mics van {brand}. Gebruik in plaats daarvan de virtuele kabel: kies hem als mic in je games en voicechat. Je stem gaat er ook doorheen.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Nog geen geluid van je mic, dus anderen horen alleen je geluiden. Dat is prima als hij stil blijft tot je praat. Is hij gedempt of uit? Zet hem aan en ze horen jou ook."
 }

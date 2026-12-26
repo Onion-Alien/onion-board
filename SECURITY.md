@@ -445,8 +445,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `settings-page-privacy`…); yt-dlp's *Update now*, *Reinstall*, *Force update* and
     one failing (`used/ytdlp-update`, `ytdlp-reinstall`, `ytdlp-force`, `ytdlp-failed`:
     never the error); the mic card asking whether your headset is plugged in or on
-    (`used/mic-unplugged`, `mic-silent`, `mic-silent-after-setup`: never the mic's
-    name); how the setup guide's mic test went when its step was left (`used/mic-test-heard`,
+    (`used/mic-unplugged`) or saying no sound comes from your mic (`mic-silent`, `mic-no-sound`,
+    `mic-silent-after-setup`), sound coming after that (`mic-silent-back`,
+    `mic-no-sound-back`), and a mic that worked going silent for a while (`mic-silent-later`):
+    never the mic's name or what it hears; how the setup guide's mic test went when its
+    step was left (`used/mic-test-heard`,
     `mic-test-silent`, `mic-test-quiet`, `mic-test-no-sound`, `mic-test-no-open`, `mic-test-no-mic`, or `mic-test-blocked` when
     Windows' microphone privacy switch keeps apps off it: never the mic's name); a sound played at 0% Sounds volume and its *Set to 100%*
     (`used/sound-vol-0`, `sound-vol-0-fixed`); a hotkey that was refused

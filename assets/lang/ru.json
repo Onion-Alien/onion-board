@@ -3081,7 +3081,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Программы, с помощью которых приложение скачивает и воспроизводит звуки. Они обновляются вместе с приложением, ровно до тех версий, с которыми его проверяли. Только yt-dlp может обновиться раньше, если ты разрешишь.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Используется, когда в «Соединение» выбран Tor. Он актуален и обновляется вместе с приложением.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "Загрузчик (yt-dlp) не установлен, Настройки → Обновления → Вспомогательные программы → yt-dlp → Переустановить.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Твой микрофон сейчас не передаёт звук (выключен, заглушён или не подключён), поэтому другие слышат только твои звуки. Хочешь, чтобы слышали и тебя? Включи его или сними заглушку.",
   "Delete the {language} download": "Удалить загрузку: {language}",
   "Don't translate": "Не переводить",
   "Said by": "Говорит",
@@ -6582,5 +6581,6 @@
   "so warm in this hood": "как тепло в капюшоне",
   "the sky is dancing!": "небо танцует!",
   "what a light show!": "Вот это световое шоу!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows обычно не запускает Onion Board на микрофонах {brand}. Используй вместо этого виртуальный кабель: выбери его как микрофон в играх и голосовом чате. Твой голос тоже идёт через него."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows обычно не запускает Onion Board на микрофонах {brand}. Используй вместо этого виртуальный кабель: выбери его как микрофон в играх и голосовом чате. Твой голос тоже идёт через него.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "С твоего микрофона пока нет звука, поэтому другие слышат только твои звуки. Это нормально, если он молчит, пока ты не заговоришь. Он заглушён или выключен? Включи его, и тебя тоже услышат."
 }

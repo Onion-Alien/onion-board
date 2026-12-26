@@ -2996,7 +2996,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "De programmer, appen bruger til at downloade og afspille lyde. De opdateres med appen, til præcis de versioner, den blev testet med. Kun yt-dlp kan opdatere før, hvis du lader den.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Bruges, når Forbindelse er sat til Tor. Den er opdateret og opdateres med appen.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "Downloaderen (yt-dlp) er ikke installeret, Indstillinger → Opdateringer → Hjælpeprogrammer → yt-dlp → Geninstallér.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Din mikrofon sender ingen lyd lige nu (slukket, slået fra eller ingen mikrofon sat i), så andre hører kun dine lyde. Vil du have, at de også hører dig? Tænd den, eller slå lyden til.",
   "Delete the {language} download": "Slet {language}-downloaden",
   "Don't translate": "Oversæt ikke",
   "Said by": "Siges af",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "så varmt i den her hætte",
   "the sky is dancing!": "himlen danser!",
   "what a light show!": "Sikke et lysshow!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows kører som regel ikke Onion Board på mikrofoner fra {brand}. Brug det virtuelle kabel i stedet: vælg det som mikrofon i dine spil og din stemmechat. Din stemme går også igennem det."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows kører som regel ikke Onion Board på mikrofoner fra {brand}. Brug det virtuelle kabel i stedet: vælg det som mikrofon i dine spil og din stemmechat. Din stemme går også igennem det.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Ingen lyd fra din mikrofon endnu, så andre hører kun dine lyde. Det er fint, hvis den er stille, indtil du taler. Er den slået fra eller slukket? Tænd den, så hører de også dig."
 }

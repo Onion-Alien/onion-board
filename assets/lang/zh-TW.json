@@ -2961,7 +2961,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "程式用來下載和播放音效的輔助程式。它們會跟著程式一起更新，更新到測試過的確切版本。只有 yt-dlp 可以提早更新，前提是你允許。",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "「連線」設為 Tor 時使用。它是最新版本，並會跟著程式一起更新。",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "下載工具（yt-dlp）沒有安裝，請到 設定 → 更新 → 輔助程式 → yt-dlp → 重新安裝。",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "你的麥克風現在沒有傳出任何聲音（已關閉、已靜音或沒插麥克風），所以別人只聽得到你的音效。想讓他們也聽到你？打開它或取消靜音。",
   "Delete the {language} download": "刪除{language}下載",
   "Don't translate": "不翻譯",
   "Said by": "由誰說",
@@ -6346,5 +6345,6 @@
   "so warm in this hood": "這兜帽真暖和",
   "the sky is dancing!": "天空在跳舞！",
   "what a light show!": "好棒的燈光秀！",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows 通常不會在 {brand} 麥克風上執行 Onion Board。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。"
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows 通常不會在 {brand} 麥克風上執行 Onion Board。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "你的麥克風還沒有聲音，所以別人只聽得到你的音效。如果它在你說話前一直靜音，那很正常。它被靜音或關閉了嗎？打開它，別人也能聽到你。"
 }

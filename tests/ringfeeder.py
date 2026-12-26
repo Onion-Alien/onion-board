@@ -102,8 +102,10 @@ class RingFeeder(DirectMicStream):
         self._fed_period = BLOCK_S
         self._fed_here = True
         self._due_at: float | None = None
-        # since when (perf_counter) the clean mic has been nothing but exact zeros
-        self._zeros_since: float | None = None
+        self._zeros_since: float | None = None   # (these four: see DirectMicStream)
+        self._only: str | None = None
+        self._heard = False
+        self._gone_at: float | None = None
         # what has failed on the feed's thread and been logged: once each, not every block
         self._logged: set[str] = set()
 
@@ -175,14 +177,6 @@ class RingFeeder(DirectMicStream):
             return self._ring.late()
         except (ValueError, KeyError, AttributeError):
             return 0
-
-    def mic_silent_s(self) -> float:
-        """How long the clean mic has been nothing but exact zeros: a mic stuck that way
-        after an audio restart (every app hears nothing). A quiet room still has noise,
-        so a working mic is never at it long. 0 at the first real sample, and without
-        any clean mic (nobody records the mic: nothing to tell)."""
-        since = self._zeros_since
-        return 0.0 if since is None or not self.mic_live else time.perf_counter() - since
 
     def pump(self) -> bool:
         """Take whatever clean mic came in and send the same stretch out. Safe from any
@@ -348,10 +342,10 @@ class RingFeeder(DirectMicStream):
             if not self.mic_live or rate != self.mic_rate:   # (it started over on the mic)
                 self.mic_live, self.mic_rate = True, rate
                 self._publisher = int(self._ring._get("publisher"))
-                self._zeros_since = None
+                self._mic_came()
         elif self.mic_live:
             self.mic_live = False
-            self._zeros_since = None
+            self._mic_went()
             self._fed_at = None
             self._stopped()
 
@@ -366,10 +360,7 @@ class RingFeeder(DirectMicStream):
                 self._render(n, BLOCK, write=False)
                 continue
             x = buf[:n].copy()
-            if x.any():
-                self._zeros_since = None
-            elif self._zeros_since is None:
-                self._zeros_since = time.perf_counter()
+            self._mic_level(float(np.abs(x).max()))
             self._fed_at, self._fed_period = time.perf_counter(), BLOCK_S
             y = None
             if self._mic_callback is not None:
@@ -415,7 +406,7 @@ class RingFeeder(DirectMicStream):
                 self._publisher = publisher
                 self._mic_pos, self.mic_rate, self._acc = wp, rate, 0.0   # (re)start here
                 self.mic_live = True
-                self._zeros_since = None
+                self._mic_came()
                 self._catch_up()
                 ring.heartbeat()
                 return
@@ -430,10 +421,7 @@ class RingFeeder(DirectMicStream):
                 return
             x = ring.read_mic(self._mic_pos, gap)
             self._mic_pos = wp
-            if x.any():
-                self._zeros_since = None
-            elif self._zeros_since is None:
-                self._zeros_since = time.perf_counter()
+            self._mic_level(float(np.abs(x).max()))
             # (never counted as more than a block: after a hiccup two can come at once,
             # and the next one is still only a block away)
             self._fed_at, self._fed_period = time.perf_counter(), min(gap / rate, BLOCK_S)
@@ -460,7 +448,7 @@ class RingFeeder(DirectMicStream):
             return
         if self.mic_live:   # the mic stopped: keep time from here on our own
             self.mic_live = False
-            self._zeros_since = None
+            self._mic_went()
             self._fed_at = None
             ring.clear_sync()
             self._stopped()

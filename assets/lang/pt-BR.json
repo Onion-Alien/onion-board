@@ -2996,7 +2996,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Os programas que o app usa para baixar e tocar sons. Eles atualizam junto com o app, nas versões exatas com que ele foi testado. Só o yt-dlp pode atualizar antes, se você deixar.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Usado quando Conexão está em Tor. Está atualizado e atualiza junto com o app.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "O baixador (yt-dlp) não está instalado, Configurações → Atualizações → Programas auxiliares → yt-dlp → Reinstalar.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Seu microfone não está mandando som agora (desligado, mudo ou nenhum microfone conectado), então os outros ouvem só os seus sons. Quer que ouçam você também? Ligue ou tire do mudo.",
   "Delete the {language} download": "Excluir o download de {language}",
   "Don't translate": "Não traduzir",
   "Said by": "Falado por",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "que quentinho neste capuz",
   "the sky is dancing!": "o céu está dançando!",
   "what a light show!": "Que show de luzes!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "O Windows geralmente não roda o Onion Board em microfones {brand}. Use o cabo virtual em vez disso: escolha-o como microfone nos jogos e no chat de voz. Sua voz também passa por ele."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "O Windows geralmente não roda o Onion Board em microfones {brand}. Use o cabo virtual em vez disso: escolha-o como microfone nos jogos e no chat de voz. Sua voz também passa por ele.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Ainda nenhum som do seu microfone, então os outros ouvem só os seus sons. Tudo bem se ele fica em silêncio até você falar. Está mudo ou desligado? Ligue e eles ouvem você também."
 }

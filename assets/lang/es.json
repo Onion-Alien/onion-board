@@ -2996,7 +2996,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Los programas que usa la app para descargar y reproducir sonidos. Se actualizan con la app, a las versiones exactas con las que se probó. Solo yt-dlp puede actualizarse antes, si lo permites.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Se usa cuando Conexión está en Tor. Está al día y se actualiza con la app.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "El descargador (yt-dlp) no está instalado, Ajustes → Actualizaciones → Programas auxiliares → yt-dlp → Reinstalar.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Tu micrófono no envía sonido ahora (apagado, silenciado o sin micrófono conectado), así que los demás solo oyen tus sonidos. ¿Quieres que también te oigan? Enciéndelo o quítale el silencio.",
   "Delete the {language} download": "Borrar la descarga de {language}",
   "Don't translate": "No traducir",
   "Said by": "Lo dice",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "qué calentita esta capucha",
   "the sky is dancing!": "¡el cielo está bailando!",
   "what a light show!": "¡Menudo espectáculo de luces!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows normalmente no ejecuta Onion Board en los micros {brand}. Usa el cable virtual en su lugar: elígelo como micro en tus juegos y en el chat de voz. Tu voz también pasa por él."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows normalmente no ejecuta Onion Board en los micros {brand}. Usa el cable virtual en su lugar: elígelo como micro en tus juegos y en el chat de voz. Tu voz también pasa por él.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Tu micro aún no envía sonido, así que los demás solo oyen tus sonidos. Es normal si se queda en silencio hasta que hablas. ¿Está silenciado o apagado? Enciéndelo y también te oirán."
 }
