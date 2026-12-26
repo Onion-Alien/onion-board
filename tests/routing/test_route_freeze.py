@@ -20,13 +20,15 @@ from test_setupwizard import devices, main, resume, wizard  # noqa: F401  (fake 
 CABLE = "CABLE Input (VB-Audio Virtual Cable)"
 OTHER = "Voicemeeter In 1 (VB-Audio Voicemeeter VAIO)"
 QUICK_S = 0.5   # what the UI thread may spend on it
+START_HOLD_S = 20   # longer than a busy PC takes to build the window
 
 
 class Held:
     """The devices, held by another thread until let go (or, on code that waits for
     them, long enough to fail the test)."""
 
-    def __init__(self):
+    def __init__(self, most_s: float = 2):
+        self.most_s = most_s
         self.go, self.held = threading.Event(), threading.Event()
         self.t = threading.Thread(target=self._hold, daemon=True)
         self.t.start()
@@ -35,7 +37,7 @@ class Held:
     def _hold(self):
         with eng.DEVICES:
             self.held.set()
-            self.go.wait(2)
+            self.go.wait(self.most_s)
 
     def let_go(self):
         self.go.set()
@@ -276,7 +278,7 @@ def test_a_start_never_waits_for_a_driver_that_holds_the_devices(start, monkeypa
     """PortAudio's list, read on its own thread, holds them for as long as a slow driver
     takes: the window came up only after that."""
     log, _fails = openers(monkeypatch)
-    h = Held()
+    h = Held(START_HOLD_S)
     try:
         w = start()
         assert w.devctl.start_s < QUICK_S, f"the start waited {w.devctl.start_s:.1f}s"
@@ -300,7 +302,7 @@ def test_a_start_with_the_devices_free_opens_them_once(start, monkeypatch):
 
 def test_a_quit_before_the_devices_let_go_opens_nothing(start, monkeypatch, qapp):
     log, _fails = openers(monkeypatch)
-    h = Held()
+    h = Held(START_HOLD_S)
     try:
         w = start()
         w._shut_down = True
