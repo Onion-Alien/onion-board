@@ -35,6 +35,8 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 
+from soundboard.core.diagnostics import exitwatch
+
 log = logging.getLogger(__name__)
 
 # the desktop clients, each with its own settings: (folder under %APPDATA%, name)
@@ -313,9 +315,11 @@ def _table_store(f: Path, data: bytes, st) -> dict | None:
     key = (str(f), st.st_size, st.st_mtime)
     if key not in _TABLES:
         found = None
+        exitwatch.reading_table(len(data))
         try:
             found = _newest_store(table_blocks(data))
         except (ValueError, IndexError):
+            exitwatch.bad_table()
             log.debug("couldn't read %s", f, exc_info=True)
         _TABLES[key] = found
     return _TABLES[key]
