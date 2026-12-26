@@ -2997,7 +2997,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Die Programme, mit denen die App Sounds herunterlädt und abspielt. Sie werden mit der App aktualisiert, auf genau die Versionen, mit denen sie getestet wurde. Nur yt-dlp kann früher aktualisiert werden, wenn du es lässt.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Wird genutzt, wenn Verbindung auf Tor steht. Es ist aktuell und wird mit der App aktualisiert.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "Der Downloader (yt-dlp) ist nicht installiert, Einstellungen → Updates → Hilfsprogramme → yt-dlp → Neu installieren.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Dein Mikro sendet gerade keinen Ton (aus, stummgeschaltet oder kein Mikro eingesteckt), deshalb hören andere nur deine Sounds. Sie sollen dich auch hören? Schalte es ein oder heb die Stummschaltung auf.",
   "Delete the {language} download": "Download für {language} löschen",
   "Don't translate": "Nicht übersetzen",
   "Said by": "Gesprochen von",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "So warm in der Kapuze",
   "the sky is dancing!": "Der Himmel tanzt!",
   "what a light show!": "Was für eine Lichtshow!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows startet Onion Board auf Mikros von {brand} meistens nicht. Nutze stattdessen das virtuelle Kabel: Wähl es in deinen Spielen und im Voice-Chat als Mikro. Deine Stimme geht auch darüber."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows startet Onion Board auf Mikros von {brand} meistens nicht. Nutze stattdessen das virtuelle Kabel: Wähl es in deinen Spielen und im Voice-Chat als Mikro. Deine Stimme geht auch darüber.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Noch kein Ton von deinem Mikro, deshalb hören andere nur deine Sounds. Das ist in Ordnung, wenn es stumm bleibt, bis du sprichst. Ist es stummgeschaltet oder aus? Schalte es ein, dann hören sie dich auch."
 }

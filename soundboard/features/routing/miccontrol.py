@@ -65,6 +65,8 @@ class MicControl(Controller):
     not_started = False     # the last set-up said the effect didn't start: logged already
     _ran_again = True       # ...and it runs again since (or never stopped): counted once
     _repair_since = False   # a set-up or repair was started since it stopped
+    # the card said no sound comes from the mic: (its count's name, the mic), or None
+    _said_silent: tuple[str, str | None] | None = None
     _no_sound_since: float | None = None   # mic_no_sound: the mic is open, nothing comes
     _sound_since: float | None = None      # ...and since when it does again
     _log_sent = False       # a log of a failure is on its way: the card says so
@@ -343,15 +345,16 @@ class MicControl(Controller):
                         "it. Click <b>Repair</b> to put it on again.")),
                     _("Repair (one click)"))
         elif state == "ok" and self._mic_sends_nothing():
-            # the mic itself sends exact zeros: a wireless headset switched off (its
-            # dongle stays plugged in), the mic's own mute or its boom mic pulled out.
+            # no sound from the mic since it was picked: a wireless headset switched off (its
+            # dongle stays plugged in), muted, its boom mic pulled out, or its noise removal
+            # shutting it until the first word, so the text says that can be fine too.
             # The effect still sends the sounds on that silence, so nothing is broken:
             # others hear just the sounds (a mic stuck after an audio restart: Reinstall)
             said = "mic-silent"
             look = ("ok", "check", _("Your sounds go into your mic"), _("Connected"), _(
-                "Your mic sends no sound right now (switched off, muted or no mic plugged "
-                "in), so others hear only your sounds. Want them to hear you too? Turn it "
-                "on or unmute it."), None)
+                "No sound from your mic yet, so others hear only your sounds. That's fine if "
+                "it stays silent until you talk. Is it muted or switched off? Turn it on and "
+                "they hear you too."), None)
         elif state == "ok" and directmic.clownfish(mw.cfg.mic_device):
             # another app's effect on the same mic. Only "can": it may work with both
             said = "mic-clownfish"
@@ -363,7 +366,7 @@ class MicControl(Controller):
         elif no_sound:
             # open, with the effect on it, and nothing comes from the mic: the sounds have
             # nothing to go out on, and a repair can't change that
-            said = "mic-silent"
+            said = "mic-no-sound"
             look = ("warn", "mic", _("No sound from your mic"), _("Mic off"),
                     directmic.mic_silent(), None)
         elif sac:
@@ -395,7 +398,8 @@ class MicControl(Controller):
                     _("Not running") if state == "unrouted" and e.main_stream is not None
                     else _("Can't reach it"), _("Not working"), needed(step),
                     _("Repair (one click)"))
-        for k in ("mic-unplugged", "mic-silent", "mic-clownfish", "mic-sac-blocked",
+        self._count_mic_back(said)
+        for k in ("mic-unplugged", "mic-silent", "mic-no-sound", "mic-clownfish", "mic-sac-blocked",
                   "mic-voice-clarity", "mic-enh-off"):
             usage.shown(k, said == k)
         tone, icon, headline, pill, reason, button = look
@@ -1000,7 +1004,9 @@ class MicControl(Controller):
         h = (directmic.status(mw.cfg.mic_device), e.main_stream is not None,
              self._direct_not_running(), self.effect_not_run(), bool(e.direct_apps()),
              time.monotonic() < mw._settle_until and e.effect_alive(),   # "starting…" ends
-             self._mic_sends_nothing(), self.mic_unplugged(), self.mic_no_sound(),
+             self._mic_sends_nothing(), self._quiet_again(), self.mic_unplugged(),
+             self._said_silent is not None and e.direct_mic_heard(),
+             self.mic_no_sound(),
              directmic.sound_only(mw.cfg.mic_device),
              directmic.clownfish(mw.cfg.mic_device),
              directmic.clarity_blocks(mw.cfg.mic_device),
@@ -1039,9 +1045,29 @@ class MicControl(Controller):
         return not micring.effect_ran_lately()   # (another app's sound from it)
 
     def _mic_sends_nothing(self) -> bool:
-        """The mic, with the effect on it, has sent only exact zeros for MIC_SILENT_S."""
-        mw = self.mw
-        return mw.engine.direct_mic_silent_s() >= mw.MIC_SILENT_S
+        """The mic, with the effect on it, has been silent for MIC_SILENT_S and no sound has
+        come from it since it was picked. One that did give sound works: a headset's noise
+        removal sends exact zeros whenever nobody talks, and "muted?" came up at each pause."""
+        e = self.mw.engine
+        return not e.direct_mic_heard() and e.direct_mic_silent_s() >= self.mw.MIC_SILENT_S
+
+    def _quiet_again(self) -> bool:
+        """The mic gave sound, and has been silent for MIC_SILENT_S since (only counted)."""
+        e = self.mw.engine
+        return e.direct_mic_heard() and e.direct_mic_silent_s() >= self.mw.MIC_SILENT_S
+
+    def _count_mic_back(self, said: str):
+        """The usage counts next to what the card says (`said`): sound came from the mic after
+        the card said there was none, and a mic that gave sound went silent (not said)."""
+        mic = self.mw.cfg.mic_device
+        if said in ("mic-silent", "mic-no-sound"):
+            self._said_silent = said, mic
+        elif self._said_silent and self._said_silent[1] != mic:   # another one was picked
+            self._said_silent = None
+        elif self._said_silent and self.mw.engine.direct_mic_heard():
+            usage.used(f"{self._said_silent[0]}-back")
+            self._said_silent = None
+        usage.shown("mic-silent-later", self._quiet_again())
 
     def effect_not_run(self) -> bool:
         """The effect is on the picked mic, but Windows didn't run it when that could last be

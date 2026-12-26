@@ -104,7 +104,7 @@ class ActivityTable(QTableWidget):
         # how far each column may shrink when the table is narrower than all of them
         # (Settings' default width): cut text ends in "…" and is whole in the cell's
         # tooltip, while a column pushed out behind a scroll bar was just missing
-        self._mins = ([70, 64, 64, 72, 110, 72] if stretch == 1 else
+        self._mins = ([60, 56, 64, 64, 110, 72] if stretch == 1 else
                       [64] * len(self._widths))
         # Tab leaves the table (the arrow keys move between its cells): otherwise a
         # keyboard user with any rows in it is stuck stepping through every cell
@@ -118,13 +118,17 @@ class ActivityTable(QTableWidget):
     def fitted_widths(self, room: int) -> list[int]:
         """The columns' widths in `room` px: they share any spare room; short of it,
         each gives up the same share of what it has above its minimum, and only below
-        all the minimums does the table scroll."""
-        total = sum(self._widths)
+        all the minimums does the table scroll. A heading is never cut off
+        ("Connections" read "Connectio")."""
+        h = self.horizontalHeader()
+        mins = [max(m, h.sectionSizeHint(i)) for i, m in enumerate(self._mins)]
+        widths = [max(w, m) for w, m in zip(self._widths, mins)]
+        total = sum(widths)
         if room >= total:
-            return [int(w * room / total) for w in self._widths]
-        least = sum(self._mins)
-        f = max(0.0, (room - least) / (total - least))
-        return [int(m + (w - m) * f) for w, m in zip(self._widths, self._mins)]
+            return [int(w * room / total) for w in widths]
+        least = sum(mins)
+        f = max(0.0, (room - least) / max(1, total - least))
+        return [int(m + (w - m) * f) for w, m in zip(widths, mins)]
 
 
 def _table(headers: list[str], stretch: int) -> QTableWidget:
@@ -145,7 +149,7 @@ def _table(headers: list[str], stretch: int) -> QTableWidget:
     t.setMaximumHeight(320)
     t.verticalHeader().setDefaultSectionSize(34)
     h = t.horizontalHeader()
-    h.setMinimumSectionSize(64)
+    h.setMinimumSectionSize(56)
     h.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
     h.setStretchLastSection(True)
     h.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)

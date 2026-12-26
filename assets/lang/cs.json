@@ -3081,7 +3081,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Programy, které aplikace používá ke stahování a přehrávání zvuků. Aktualizují se s aplikací, přesně na verze, se kterými byla otestovaná. Jen yt-dlp se může aktualizovat dřív, pokud mu to dovolíš.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Používá se, když je Připojení nastavené na Tor. Je aktuální a aktualizuje se s aplikací.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "Stahovač (yt-dlp) není nainstalovaný, Nastavení → Aktualizace → Pomocné programy → yt-dlp → Přeinstalovat.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Tvůj mikrofon teď neposílá žádný zvuk (vypnutý, ztlumený nebo žádný mikrofon nepřipojený), takže ostatní slyší jen tvoje zvuky. Chceš, aby slyšeli i tebe? Zapni ho nebo zruš ztlumení.",
   "Delete the {language} download": "Smazat stažený jazyk {language}",
   "Don't translate": "Nepřekládat",
   "Said by": "Říká to",
@@ -6582,5 +6581,6 @@
   "so warm in this hood": "v té kapuci je tak teplo",
   "the sky is dancing!": "obloha tančí!",
   "what a light show!": "To je ale světelná show!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows na mikrofonech {brand} Onion Board většinou nespustí. Použij místo toho virtuální kabel: vyber ho jako mikrofon ve hrách a hlasovém chatu. Tvůj hlas jde přes něj taky."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows na mikrofonech {brand} Onion Board většinou nespustí. Použij místo toho virtuální kabel: vyber ho jako mikrofon ve hrách a hlasovém chatu. Tvůj hlas jde přes něj taky.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Z tvého mikrofonu zatím nejde zvuk, takže ostatní slyší jen tvoje zvuky. To je v pořádku, pokud mlčí, dokud nezačneš mluvit. Je ztlumený nebo vypnutý? Zapni ho a uslyší i tebe."
 }

@@ -2961,7 +2961,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Các chương trình ứng dụng dùng để tải và phát âm thanh. Chúng cập nhật cùng ứng dụng, đúng các phiên bản ứng dụng đã được thử. Chỉ yt-dlp có thể cập nhật sớm hơn, nếu bạn cho phép.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Dùng khi Kết nối đặt là Tor. Nó đã là bản mới nhất, và cập nhật cùng ứng dụng.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "Trình tải xuống (yt-dlp) chưa được cài, vào Cài đặt → Cập nhật → Chương trình hỗ trợ → yt-dlp → Cài đặt lại.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Mic của bạn hiện không gửi âm thanh (đang tắt, đang tắt tiếng hoặc chưa cắm mic), nên người khác chỉ nghe thấy âm thanh của bạn. Muốn họ nghe cả giọng bạn? Bật mic lên hoặc bỏ tắt tiếng.",
   "Delete the {language} download": "Xóa bản tải tiếng {language}",
   "Don't translate": "Không dịch",
   "Said by": "Người nói",
@@ -6346,5 +6345,6 @@
   "so warm in this hood": "mũ trùm này ấm ghê",
   "the sky is dancing!": "bầu trời đang nhảy múa!",
   "what a light show!": "Màn trình diễn ánh sáng đỉnh quá!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows thường không chạy Onion Board trên mic {brand}. Hãy dùng cáp ảo thay thế: chọn nó làm mic trong game và trò chuyện thoại. Giọng của bạn cũng đi qua nó."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows thường không chạy Onion Board trên mic {brand}. Hãy dùng cáp ảo thay thế: chọn nó làm mic trong game và trò chuyện thoại. Giọng của bạn cũng đi qua nó.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Chưa có âm thanh từ mic của bạn, nên người khác chỉ nghe thấy âm thanh của bạn. Không sao nếu mic im lặng cho đến khi bạn nói. Mic đang tắt tiếng hoặc đang tắt? Bật lên để họ nghe cả giọng bạn."
 }

@@ -94,7 +94,7 @@ def test_an_app_leaving_forgets_it():
 def window(main_window, monkeypatch):  # noqa: F811
     w = main_window
     w.alertctl.raw_watch = rawmic.BypassWatch(me=ME)
-    stream = SimpleNamespace(mic_silent_s=lambda: 0.0)   # a working mic
+    stream = SimpleNamespace(mic_silent_s=lambda: 0.0, mic_heard=lambda: True)   # a working mic
     monkeypatch.setattr(w.engine, "direct_stream", lambda: stream)
     return w
 

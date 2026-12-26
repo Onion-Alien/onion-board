@@ -2961,7 +2961,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Program yang digunakan aplikasi untuk memuat turun dan memainkan bunyi. Ia dikemas kini bersama aplikasi, kepada versi tepat yang digunakan semasa aplikasi diuji. Hanya yt-dlp boleh dikemas kini lebih awal, jika anda benarkan.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Digunakan apabila Sambungan ditetapkan kepada Tor. Ia terkini dan dikemas kini bersama aplikasi.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "Pemuat turun (yt-dlp) tidak dipasang, Tetapan → Kemas kini → Program pembantu → yt-dlp → Pasang semula.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Mikrofon anda tidak menghantar bunyi sekarang (dimatikan, disenyapkan atau tiada mikrofon dipasang), jadi orang lain hanya mendengar bunyi anda. Mahu mereka dengar anda juga? Hidupkannya atau nyahsenyapkannya.",
   "Delete the {language} download": "Padam muat turun {language}",
   "Don't translate": "Jangan terjemah",
   "Said by": "Disebut oleh",
@@ -6346,5 +6345,6 @@
   "so warm in this hood": "hangatnya dalam hud ini",
   "the sky is dancing!": "langit menari!",
   "what a light show!": "Hebatnya pertunjukan cahaya!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows biasanya tidak menjalankan Onion Board pada mikrofon {brand}. Gunakan kabel maya sebagai ganti: pilihnya sebagai mikrofon dalam permainan dan sembang suara. Suara anda juga melaluinya."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows biasanya tidak menjalankan Onion Board pada mikrofon {brand}. Gunakan kabel maya sebagai ganti: pilihnya sebagai mikrofon dalam permainan dan sembang suara. Suara anda juga melaluinya.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Belum ada bunyi daripada mikrofon anda, jadi orang lain hanya mendengar bunyi anda. Tidak mengapa jika ia senyap sehingga anda bercakap. Adakah ia disenyapkan atau dimatikan? Hidupkannya dan mereka dengar anda juga."
 }

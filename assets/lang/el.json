@@ -3014,7 +3014,6 @@
   "The programs the app uses to download and play sounds. They update with the app, to the exact versions it was tested with. Only yt-dlp can update sooner, if you let it.": "Τα προγράμματα που χρησιμοποιεί η εφαρμογή για να κατεβάζει και να παίζει ήχους. Ενημερώνονται μαζί με την εφαρμογή, ακριβώς στις εκδόσεις με τις οποίες δοκιμάστηκε. Μόνο το yt-dlp μπορεί να ενημερωθεί νωρίτερα, αν το αφήσεις.",
   "Used when Connection is set to Tor. It's up to date, and updates with the app.": "Χρησιμοποιείται όταν η Σύνδεση είναι ρυθμισμένη σε Tor. Είναι ενημερωμένο και ενημερώνεται μαζί με την εφαρμογή.",
   "The downloader (yt-dlp) isn't installed, Settings → Updates → Helper programs → yt-dlp → Reinstall.": "Το πρόγραμμα λήψης (yt-dlp) δεν είναι εγκατεστημένο, Ρυθμίσεις → Ενημερώσεις → Βοηθητικά προγράμματα → yt-dlp → Επανεγκατάσταση.",
-  "Your mic sends no sound right now (switched off, muted or no mic plugged in), so others hear only your sounds. Want them to hear you too? Turn it on or unmute it.": "Το μικρόφωνό σου δεν στέλνει ήχο αυτή τη στιγμή (κλειστό, σε σίγαση ή δεν είναι συνδεδεμένο), οπότε οι άλλοι ακούν μόνο τους ήχους σου. Θες να ακούν και εσένα; Άνοιξέ το ή βγάλ' το από τη σίγαση.",
   "Delete the {language} download": "Διαγραφή της λήψης για {language}",
   "Don't translate": "Χωρίς μετάφραση",
   "Said by": "Το λέει",
@@ -6464,5 +6463,6 @@
   "so warm in this hood": "τι ζεστή κουκούλα",
   "the sky is dancing!": "ο ουρανός χορεύει!",
   "what a light show!": "Τι σόου με φώτα!",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Τα Windows συνήθως δεν τρέχουν το Onion Board σε μικρόφωνα {brand}. Χρησιμοποίησε αντί γι' αυτό το εικονικό καλώδιο: διάλεξέ το ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία. Η φωνή σου περνάει κι αυτή από εκεί."
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Τα Windows συνήθως δεν τρέχουν το Onion Board σε μικρόφωνα {brand}. Χρησιμοποίησε αντί γι' αυτό το εικονικό καλώδιο: διάλεξέ το ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία. Η φωνή σου περνάει κι αυτή από εκεί.",
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Κανένας ήχος ακόμα από το μικρόφωνό σου, οπότε οι άλλοι ακούν μόνο τους ήχους σου. Αυτό είναι εντάξει αν μένει σιωπηλό μέχρι να μιλήσεις. Είναι σε σίγαση ή κλειστό; Άνοιξέ το και θα ακούν κι εσένα."
 }

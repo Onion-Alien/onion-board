@@ -292,8 +292,11 @@ def test_activity_columns_stay_bounded_and_last_column_is_reachable(qapp):
     for width in (580, 462):
         table.resize(width, 260)
         qapp.processEvents()
-        assert table.horizontalScrollBar().maximum() == 0, width
-        assert all(table.columnWidth(c) >= 64 for c in range(6))
+        # (0 in Windows' font; CI's is much wider, and so are its headings)
+        least = sum(table.fitted_widths(0))
+        over = max(0, least - table.viewport().width())
+        assert table.horizontalScrollBar().maximum() == over, width
+        assert all(table.columnWidth(c) >= 56 for c in range(6))
     table.resize(380, 260)   # narrower than even that: it scrolls instead
     qapp.processEvents()
     assert table.horizontalScrollBar().maximum() > 0
@@ -303,3 +306,23 @@ def test_activity_columns_stay_bounded_and_last_column_is_reachable(qapp):
     assert table.viewport().rect().intersects(rect)
     assert table.textElideMode() == Qt.ElideRight
     table.close()
+
+
+@pytest.mark.parametrize("language", ["en", "de", "ru"])
+def test_activity_headings_are_never_cut_off(qapp, language):
+    """ "Connections" read "Connectio" in Settings' default width."""
+    from soundboard import i18n
+    from soundboard.features.settings.netactivity import NetActivity
+    i18n.set_language(language)
+    try:
+        panel = NetActivity()
+        for table in (panel.servers, panel.conns):
+            h = table.horizontalHeader()
+            for room in range(240, 1300, 20):
+                widths = table.fitted_widths(room)
+                assert all(w >= h.sectionSizeHint(i) for i, w in enumerate(widths)), room
+                # and it only scrolls when no column can give way any more
+                assert sum(widths) <= max(room, sum(table.fitted_widths(0))), room
+        panel.deleteLater()
+    finally:
+        i18n.set_language("en")

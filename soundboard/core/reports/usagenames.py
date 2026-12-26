@@ -391,9 +391,12 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "settings-advanced", *(f"settings-page-{k}" for k in SETTINGS_PAGES),
             # yt-dlp's Update now, Reinstall, Force update, and one failing
             "ytdlp-update", "ytdlp-reinstall", "ytdlp-force", "ytdlp-failed",
-            # the mic card saying the headset is unplugged, or the mic sends silence
-            # (also right after a set-up)
-            "mic-unplugged", "mic-silent", "mic-silent-after-setup",
+            # the mic card saying the headset is unplugged, no sound came from the mic yet
+            # (silent), it's open and nothing comes at all (no-sound); sound coming after
+            # either; a mic that gave sound silent for a while (later: not said); and
+            # silence right after a set-up
+            "mic-unplugged", "mic-silent", "mic-silent-back", "mic-no-sound",
+            "mic-no-sound-back", "mic-silent-later", "mic-silent-after-setup",
             # the mic check after a set-up (micprobe): its test sound heard in the mic,
             # missing, can't tell; another app's mic cut off by the set-up, back after
             # that app was told to restart its audio, or no answer (nobody talked)
