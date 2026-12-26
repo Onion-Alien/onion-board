@@ -6333,6 +6333,7 @@
   "The store can't take that layout. Change something on it first.": "ストアはそのレイアウトを受け付けられません。先に何か変えてください。",
   "Your overlay has the most views there can be: delete one first.": "オーバーレイのビューが上限に達しています: 先に1つ削除してください。",
   "Description (optional)": "説明（任意）",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows はふつう、{brand} のマイクで Onion Board を動かしません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。",
   "I could watch all night": "一晩中見ていられるよ",
   "best night sky ever": "最高の夜空だね",
   "look up, look up!": "見て、上、上！",

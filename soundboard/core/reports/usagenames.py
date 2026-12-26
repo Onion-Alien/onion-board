@@ -271,6 +271,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # Virtual mic advice: which way forward was chosen, never the mic name.
             "virtual-mic-warning", "virtual-mic-use-real", "virtual-mic-retry",
             "virtual-mic-try-anyway", "virtual-mic-use-cable",
+            # The same for a mic whose own driver doesn't run the mic effect.
+            "driver-mic-warning", "driver-mic-try-anyway", "driver-mic-use-cable",
             "mic-effect-fixed", "mic-effect-updated", "mic-effect-said-no",
             "mic-effect-failed", *(f"mic-effect-failed-{k}" for k in MIC_FAILS),
             "mic-effect-fix-failed", *(f"mic-effect-fix-failed-{k}" for k in MIC_FAILS),
