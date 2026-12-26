@@ -1465,9 +1465,9 @@ def _settings_writers(monkeypatch) -> list:
     from soundboard.sounds import saving
     real, threads = saving._write, []
 
-    def write(snap):
+    def write(snap, **kw):
         threads.append(threading.current_thread())
-        return real(snap)
+        return real(snap, **kw)
     monkeypatch.setattr(saving, "_write", write)
     return threads
 

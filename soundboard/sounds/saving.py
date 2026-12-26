@@ -208,9 +208,11 @@ def _config_tmp(text: str, wait_s: float, raw: dict) -> Path:
     raise full
 
 
-def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
+def _write(snap: tuple[int, dict, str], wait_s: float | None = None,
+           skipped: list[list[dict]] | None = None) -> bool:
     """Write a Config.snapshot() to config.json (+ privacy.json), unless a newer one
-    is already there. `wait_s`: how long to try while it's locked (CONFIG_LOCK_WAIT_S)."""
+    is already there. `wait_s`: how long to try while it's locked (CONFIG_LOCK_WAIT_S).
+    `skipped`: what changed in between and was never written (edithistory.note)."""
     if wait_s is None:
         wait_s = CONFIG_LOCK_WAIT_S
     global _written_seq, last_error
@@ -227,6 +229,8 @@ def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
                 old = paths.CONFIG_PATH.read_text(encoding="utf-8-sig")
                 if old == text:
                     _written_seq, last_error = seq, None
+                    if skipped:   # (changed and changed back)
+                        edithistory.note(raw, raw, skipped)
                     return True   # nothing changed: don't churn the backups
                 # a damaged file that couldn't be set aside isn't a backup: rotating it
                 # in would push out a good one
@@ -253,12 +257,15 @@ def _write(snap: tuple[int, dict, str], wait_s: float | None = None) -> bool:
                 raise
             _written_seq, last_error = seq, None
             if isinstance(was, dict):   # (each sound's own log of changes: Edit sound's History)
-                edithistory.note(was, raw)
+                edithistory.note(was, raw, skipped or ())
             return True
         except OSError as e:
             last_error = e
             log.exception("couldn't save settings to %s", paths.CONFIG_PATH)
             return False
+
+
+KEEP_SKIPPED = 100   # Saver: changes kept for the sounds' History while the disk is busy
 
 
 class Saver:
@@ -267,7 +274,8 @@ class Saver:
     right away; the newest copy is the one written, and `done(ok)` is called on the
     saver's thread after each write. save(then) keeps `then` until a write covers that
     copy; finished() hands it back with how that write went. save(first=) is called on the
-    saver's thread before that copy (or a newer one) is written."""
+    saver's thread before that copy (or a newer one) is written. What a copy that's never
+    written had changed in the sounds is still logged in their History."""
 
     def __init__(self, cfg: Config, done=None):
         self.cfg = cfg
@@ -275,6 +283,8 @@ class Saver:
         self._cond = threading.Condition()
         self._pending: tuple | None = None
         self._pending_n = 0                  # the save() that copy is from
+        self._failed: tuple | None = None    # the last copy, if it couldn't be written
+        self._skipped: list[list[dict]] = []   # (edithistory.replaced) of copies never written
         self._count = 0                      # save() calls so far
         self._then: list[tuple[int, Callable[[bool], None]]] = []
         self._first: list[Callable[[], None]] = []
@@ -301,13 +311,21 @@ class Saver:
             return
         snap = self.cfg.snapshot()
         with self._cond:
-            self._pending, self._pending_n = snap, n
+            if (never := self._pending or self._failed) is not None:
+                self._skip(never, snap)
+            self._pending, self._pending_n, self._failed = snap, n, None
             self._ending = False
             if self._thread is None or not self._thread.is_alive():
                 self._thread = threading.Thread(target=self._run, name="config-save",
                                                 daemon=True)
                 self._thread.start()
             self._cond.notify_all()
+
+    def _skip(self, never: tuple, newer: tuple, first: bool = False):
+        """(holding _cond) The copy `never` isn't written: `newer` is, in its place."""
+        if sounds := edithistory.replaced(never[1], newer[1]):
+            self._skipped.insert(0 if first else len(self._skipped), sounds)
+            del self._skipped[:-KEEP_SKIPPED]
 
     def _run(self):
         while True:
@@ -322,18 +340,25 @@ class Saver:
                     self._cond.wait()
                 snap, n, self._pending, self._busy = self._pending, self._pending_n, None, True
                 first, self._first = self._first, []
+                skipped, self._skipped = self._skipped, []
             for fn in first:
                 try:
                     fn()
                 except Exception:  # noqa: BLE001 - the settings are saved all the same
                     log.exception("before saving settings")
             try:
-                ok = _write(snap)
+                ok = _write(snap, skipped=skipped)
             except Exception:  # noqa: BLE001 - a save must never kill the saver
                 log.exception("saving settings failed")
                 ok = False
             with self._cond:
                 self._busy = False
+                if not ok:   # (the next one written has these changes too)
+                    if self._pending is None:
+                        self._failed = snap
+                    else:
+                        self._skip(snap, self._pending, first=True)
+                    self._skipped = (skipped + self._skipped)[-KEEP_SKIPPED:]
                 self._written.append((n, ok))   # every save() up to n is in this one
                 self._cond.notify_all()
             if self._done:
