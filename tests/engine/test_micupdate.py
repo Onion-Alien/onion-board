@@ -16,7 +16,7 @@ def outdated(window, monkeypatch):  # noqa: F811
     w.cfg.route, w.cfg.mic_device = "mic", "My mic"
     state = {"status": "outdated", "tried": [], "toasts": []}
     monkeypatch.setattr(dm, "status", lambda name=None: state["status"])
-    monkeypatch.setattr(w.cfg, "save", lambda: True)
+    monkeypatch.setattr(w.cfg, "save", lambda wait_s=None: True)
     monkeypatch.setattr(w.micctl, "attach_mic", lambda clean=False: state["tried"].append(
         (w.cfg.mic_device, clean)))
     monkeypatch.setattr(w, "toast", lambda text, kind="", *a, **kw: state["toasts"].append(
@@ -38,6 +38,16 @@ def test_rechecked_when_accepted(outdated, change):
     w.btn_micupdate.click()
     assert state["tried"] == [] and not w.micctl._mic_updating
     assert state["toasts"]
+
+
+def test_the_window_closes_while_a_save_is_still_running(outdated, monkeypatch):
+    """On a slow disk the last save is still being written as a test ends: closing saves
+    again, with how long to try. The stand-in for save() didn't take that, so the window
+    never closed, and every test after it failed."""
+    w, _state = outdated
+    monkeypatch.setattr(w._saver, "busy", lambda: True)
+    w.close()
+    assert w._shut_down
 
 
 def test_cancel_and_failure_and_success_feedback(outdated, monkeypatch):

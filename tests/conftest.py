@@ -1214,16 +1214,10 @@ def _free_test_windows():
     app = QApplication.instance()
     if app is None:
         return
-    from PySide6.QtCore import QEvent
-    for w in app.topLevelWidgets():
-        if key(w) not in before:
-            try:
-                w.close()
-                w.deleteLater()
-            except RuntimeError:   # already gone on the C++ side
-                pass
-    app.sendPostedEvents(None, QEvent.DeferredDelete)
-    leftovers.let_go_of_posted()
+    try:
+        leftovers.free_windows([w for w in app.topLevelWidgets() if key(w) not in before])
+    finally:
+        leftovers.let_go_of_posted()
 
 
 @pytest.fixture(autouse=True)
