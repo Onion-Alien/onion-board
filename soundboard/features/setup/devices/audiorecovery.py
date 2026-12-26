@@ -213,6 +213,8 @@ class Recovery(QObject):
                            getattr(self, "_report_mic", None),
                            guid=target["guid"] if target else None)
         self.mw._attaching = False
+        if action in INSTALLS and why != "said-no":   # (its log went: no "not running" too)
+            self.mw.micctl.not_started = why == "code-8"
         if not err and action in INSTALLS:
             self.mw.micctl._probe_due = True
         target, self.target = getattr(self, "target", None), None

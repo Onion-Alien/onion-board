@@ -213,11 +213,13 @@ def _helper_check(via: str = "check") -> bool:
 
 def _helper_too_old(args: list[str]) -> bool:
     """The mic helper there would set this mic up without turning Windows' Voice Clarity
-    off, so the effect would never start: Windows' prompt does it (and updates the helper)."""
+    off, so the effect would never start, or leave it out of voice calls again: Windows'
+    prompt does it (and updates the helper)."""
     from engine.mic import michelper
     if args[0] not in ("install", "reinstall") or michelper.can_start_on(args[1]):
         return False
-    log.info("Voice Clarity is on and the mic helper is an older one: asking Windows")
+    log.info("the mic helper is too old for this mic (Voice Clarity or voice calls): "
+             "asking Windows")
     return True
 
 
@@ -744,16 +746,18 @@ def app_mic(app: str) -> str:
 
 # virtual mics of apps that do the voice work in their own process and hand the result to
 # a driver Windows never runs a mic effect in: on every PC that sent a mic log with one
-# (NVIDIA Broadcast's on two, Voicemod's, AudioRelay's, Krisp's, EaseUS VoiceWave's), the
-# effect started in neither slot, after 70-150 s and up to five audio restarts. Matched in
-# the mic's device name (beside it, the app's own name to tell the user). Other virtual mics
-# still get the set-up: a test PC's ran the effect in the stream slot.
+# (NVIDIA Broadcast's on two, Voicemod's, AudioRelay's, Krisp's, EaseUS VoiceWave's, Iriun
+# Webcam's, ASUS Utility's), the effect started in neither slot, after 70-150 s and up to
+# five audio restarts. Matched in the mic's device name (beside it, the app's own name to
+# tell the user). Other virtual mics still get the set-up: a test PC's ran the effect in the
+# stream slot.
 NO_EFFECT_MICS = {"nvidia broadcast": "NVIDIA Broadcast", "voicemod": "Voicemod",
                   "audiorelay": "AudioRelay", "krisp": "Krisp", "easeus": "EaseUS",
                   "steam streaming microphone": "Steam", "droidcam audio": "DroidCam",
                   "mixline record": "MIXLINE", "maono ai microphone": "Maono",
                   "nvidia rtx voice": "NVIDIA RTX Voice", "ivcam": "iVCam",
-                  "virtual desktop audio": "Virtual Desktop"}
+                  "virtual desktop audio": "Virtual Desktop",
+                  "iriun webcam": "Iriun Webcam", "asus utility": "ASUS Utility"}
 # how Windows found a virtual mic: software (ROOT, SW, SWD), or Krisp's own bus
 VIRTUAL_ENUMS = ("ROOT", "SW", "SWD", "KRISPVUSB")
 

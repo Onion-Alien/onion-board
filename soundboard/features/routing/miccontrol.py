@@ -61,6 +61,7 @@ class MicControl(Controller):
     _autofix_err = ""       # that repair failed: the card asks for a click until it works
     fail_code = ""          # the last set-up failed: its short code, for the report button
     _not_running_sent = False   # "Not running" on the mic card: its log went this launch
+    not_started = False     # the last set-up said the effect didn't start: logged already
     _ran_again = True       # ...and it runs again since (or never stopped): counted once
     _repair_since = False   # a set-up or repair was started since it stopped
     _no_sound_since: float | None = None   # mic_no_sound: the mic is open, nothing comes
@@ -75,6 +76,7 @@ class MicControl(Controller):
     _unstarted = ""         # exit code 8: directmic.unstarted_why() of that set-up
     _unstarted_on = ""      # ...and directmic.mic_kind() of its mic
     _stream_slot = False    # set up in the mic's stream slot: its endpoint slot never ran
+    _on_virtual = False     # set up on a virtual mic another app makes
     _fell_back = False      # the picked mic was gone: Windows' default one was set up
     _helper_checking = False
     _helper_failed = False  # the last check raised: the next waits HELPER_RETRY_S
@@ -787,6 +789,7 @@ class MicControl(Controller):
         # failed, which the prompt's own result doesn't tell
         self._fallback = directmic.helper_fallback()
         self._stream_slot = not err and any(map(directmic.stream_only, directmic.installed_on()))
+        self._on_virtual = not err and directmic.mic_kind(mic) == "virtual"
         return mic, err
 
     def _mic_attached(self, mic: str, err: str):
@@ -803,6 +806,7 @@ class MicControl(Controller):
         silent = err == directmic.mic_silent()
         fallback, self._fallback = self._fallback, None
         stream_slot, self._stream_slot = self._stream_slot, False
+        on_virtual, self._on_virtual = self._on_virtual, False
         fell_back, self._fell_back = self._fell_back, False
         if fallback:
             where, what, num = fallback
@@ -825,6 +829,8 @@ class MicControl(Controller):
             # status then reads fine, but this attempt didn't work, so Bun mustn't cheer
             mw.setup_show.finish(False)
             kind, self._mic_fail_kind = self._mic_fail_kind or "code-other", ""
+            if not asked and err != directmic.declined():   # (those changed nothing)
+                self.not_started = kind == "code-8"
             if not asked:
                 usage.used("mic-effect-fix-failed" if auto else
                            "mic-effect-said-no" if err == directmic.declined() else
@@ -891,8 +897,11 @@ class MicControl(Controller):
             mw.unsay(MIC_FAILED)   # (an earlier try's error is over)
             usage.used("mic-effect-updated" if updating else
                        "mic-effect-fixed" if auto else "mic-effect-on")
+            self.not_started = False
             if stream_slot:
                 usage.used("mic-effect-stream-slot")
+            if on_virtual:
+                usage.used("mic-effect-on-virtual")
             if fell_back and mic != mw.cfg.mic_device:
                 # the picked mic was gone: set up on Windows' default one instead
                 mw.cfg.mic_device = mic
@@ -1137,7 +1146,9 @@ class MicControl(Controller):
         since = getattr(self, "_direct_dead_since", None) or now
         self._direct_dead_since = since
         dead = now - since > mw.DIRECT_GRACE_S
-        if dead and not self._not_running_sent:   # (once a launch: the card asks each second)
+        # (once a launch: the card asks each second. Not after a set-up that already said it
+        # didn't start: one failure sent two logs, seconds apart)
+        if dead and not self._not_running_sent and not self.not_started:
             self._not_running_sent = True
             # Windows took it off the mic: the card says so and it's put back
             # (_show_mic_status, _auto_fix), so it isn't one Windows won't run, and its log

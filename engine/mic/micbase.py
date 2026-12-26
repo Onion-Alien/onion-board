@@ -60,8 +60,17 @@ EFFECT_SET = "{c876062a-a276-4ed6-b15b-3962e69007f8},2"       # the chosen one (
 EFFECT_SET_NOW = "{c876062a-a276-4ed6-b15b-3962e69007f8},3"   # the one in use (raw bytes)
 OWN_EFFECTS = "{00D5B26C-4D0F-4A83-BB69-C2F12DC5FB10}"        # "Device Default Effects"
 VOICE_CLARITY = "{348C62B2-0B77-466D-A7DB-E2AB84498212}"
+RAW_OFFERED = "{8943b373-388c-4395-b557-bc6dbaffafdb},2"      # RawProcessingSupported (Properties)
 MODES_KEY = "{d3993a3f-99c2-4402-b5ec-a92a0367664b},%d"     # PKEY_*_ProcessingModes_...
 MODE_DEFAULT = "{C18E2F7E-933D-4965-B7D1-1EEF228D2AF3}"     # AUDIO_SIGNALPROCESSINGMODE_DEFAULT
+# The kinds of stream Windows runs an effect in the stream slot for, on a mic whose driver
+# lists none. With only the default one, an app that opens the mic as a voice call (what
+# voice chats do) or as game chat got the plain mic, on a test PC's virtual mic: the set-up
+# said done and nobody heard the sounds. Raw isn't one: Windows never runs it there.
+STREAM_MODES = (MODE_DEFAULT,
+                "{98951333-B9CD-48B1-A0A3-FF40682D73F7}",    # ..._COMMUNICATIONS
+                "{FC1CFC9B-B9D6-4CFA-B5E0-4BB2166878B2}",    # ..._SPEECH
+                "{4780004E-7133-41D8-8C74-660DADD2C0EE}")    # ..._MEDIA (game chat)
 NAME_DESC = "{a45c254e-df1c-4efd-8020-67d146a850e0},2"       # "Microphone"
 NAME_IFACE = "{b3f8fa53-0004-438e-9003-51a46e139bfc},6"      # "Realtek Audio"
 NAME_ENUM = "{a45c254e-df1c-4efd-8020-67d146a850e0},24"      # "USB", "BTHHFENUM" (Bluetooth)

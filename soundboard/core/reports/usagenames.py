@@ -267,7 +267,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # it off (found by the app); and the mic helper set up (features_now); and
             # why a set-up or the fix-by-itself failed (MIC_FAILS: a fixed word, never
             # the message)
-            "mic-effect-on", "mic-effect-stream-slot",
+            "mic-effect-on", "mic-effect-stream-slot", "mic-effect-on-virtual",
             # Virtual mic advice: which way forward was chosen, never the mic name.
             "virtual-mic-warning", "virtual-mic-use-real", "virtual-mic-retry",
             "virtual-mic-try-anyway", "virtual-mic-use-cable",

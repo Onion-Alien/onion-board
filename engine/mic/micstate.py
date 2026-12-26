@@ -15,10 +15,10 @@ from pathlib import Path
 from soundboard.core.runtime.pollthread import PollThread
 from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_SFX, DISABLE_SYSFX,
                                 EAPO_CLSIDS, EAPO_KEY, EAPO_NONE, EFFECT_SET, EFFECT_SET_NOW,
-                                ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, NAME_DESC, NAME_ENUM,
-                                NAME_IFACE, OUR_SLOTS, RENDER_KEY, SFX, STREAM_ONLY_KEY,
-                                UNPLUGGED_STATES, VOICE_CLARITY, _old_install_dirs, bundled_dll,
-                                install_dir, log)
+                                ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, MODES_KEY, MODE_DEFAULT,
+                                NAME_DESC, NAME_ENUM, NAME_IFACE, OUR_SLOTS, RENDER_KEY, SFX,
+                                STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY,
+                                _old_install_dirs, bundled_dll, install_dir, log)
 from engine.mic.micring import make_ring
 
 
@@ -511,7 +511,8 @@ def _state(guid: str | None, on: list[str]) -> str:
         return "wiped"
     if not same_dll(dll, bundled_dll()) \
             or (installed_slot(guid) in (SFX, COMPOSITE_SFX)   # raw streams skip it
-                and not stream_only(guid)):   # (the one slot that works on this mic)
+                and not stream_only(guid)) \
+            or skips_calls(guid):   # (stream_only: the one slot that works on this mic)
         return "outdated"
     return "ready"
 
@@ -568,6 +569,24 @@ def stream_only(guid: str) -> bool:
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, STREAM_ONLY_KEY) as k:
             return bool(winreg.QueryValueEx(k, guid.lower())[0])
+    except OSError:
+        return False
+
+
+def skips_calls(guid: str) -> bool:
+    """The effect is in the mic's stream slot with an older version's list of streams, only
+    the default kind: Windows leaves it out of the ones opened as a voice call
+    (STREAM_MODES). A set-up again writes the whole list; the driver's own list stays."""
+    if installed_slot(guid) not in (SFX, COMPOSITE_SFX):
+        return False
+    name = MODES_KEY % SFX
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\FxProperties") as k:
+            if _value(k, name) != [MODE_DEFAULT]:
+                return False
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, rf"{ENDPOINTS_KEY}\{guid}") as k:
+            return f"{name}=" in (_value(k, "Before") or [])   # (it had none: that one is ours)
     except OSError:
         return False
 

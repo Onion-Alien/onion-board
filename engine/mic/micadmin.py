@@ -29,8 +29,9 @@ from engine.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX, CO
                                 DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW, EFX, ENDPOINTS_KEY,
                                 ENDPOINT_SLOTS, FX, GFX, LEGACY, LFX, MODERN, MODES_KEY,
                                 MODE_DEFAULT, OUR_SLOTS, OWN_EFFECTS, SFX, SLOTS_FX, STATE_KEY,
-                                STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID, _old_install_dirs,
-                                bundled_dll, data_dir, install_dir, log, program_data, ring_path)
+                                STREAM_MODES, STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID,
+                                _old_install_dirs, bundled_dll, data_dir, install_dir, log,
+                                program_data, ring_path)
 from engine.mic.micring import make_ring_ok, new_ring_bytes
 from engine.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo, _is_ours,
                                  anything_installed, capture_endpoints, eapo_runs_us, endpoint_kind,
@@ -615,7 +616,8 @@ def _install_endpoint(guid: str, slot: str | None):
             fx.set(FX % pid, winreg.REG_SZ, CLSID)
         if modes is not None:
             if not fx.get(MODES_KEY % modes):
-                fx.set(MODES_KEY % modes, winreg.REG_MULTI_SZ, [MODE_DEFAULT])
+                fx.set(MODES_KEY % modes, winreg.REG_MULTI_SZ,
+                       list(STREAM_MODES) if modes == SFX else [MODE_DEFAULT])
             # a modern effect on the mic switches the old-style ones off anyway
             fx.delete(FX % LFX)
             fx.delete(FX % GFX)

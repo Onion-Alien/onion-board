@@ -92,7 +92,7 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                # changed, so installed helpers needn't update (no UAC prompt)
                59: "d13024f558798a83ad35d638efbda30d1a93a2e8e9aefaa9366200e86a0f6526",
                60: "1164179f7e8f6b7d84c5b2e717344bf4e7cd2613dce9ccd55952e8be9b994ead",
-               61: "3fb70284e84243156b6fc63173665a045c13aa35188f2691231a6e60d6e0bf26"}
+               61: "06aa9293aa79f398a018487a33195ad7e2f960dd7474a3a7e2a1bbf7101505b8"}
 
 
 def _queue():
@@ -984,6 +984,21 @@ def test_an_older_helper_never_sets_up_a_mic_with_voice_clarity(
     monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: 9)
     monkeypatch.setattr(mh, "for_user", lambda args: [])
     assert REAL_ELEVATED(["reinstall", GUID], ask_windows=ask) == want
+
+
+@pytest.mark.parametrize("have, skips, want", [(60, True, 9), (60, False, 8), (61, True, 8)])
+def test_an_older_helper_never_leaves_voice_calls_out_again(monkeypatch, have, skips, want):
+    """It would write the same short list, and the update would be offered for ever."""
+    from engine.mic import micstate
+    monkeypatch.setattr(mh, "_read_stamp", lambda folder: f"{have} aaaa")
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: False)
+    monkeypatch.setattr(micstate, "skips_calls", lambda guid: skips, raising=False)
+    monkeypatch.setattr(dm, "mark_logs", lambda: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda via="": True)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: 8)
+    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: 9)
+    monkeypatch.setattr(mh, "for_user", lambda args: [])
+    assert REAL_ELEVATED(["reinstall", GUID], ask_windows=True) == want
 
 
 def test_a_reinstall_makes_the_ring_folder_again(monkeypatch):

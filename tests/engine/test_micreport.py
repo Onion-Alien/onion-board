@@ -688,6 +688,16 @@ def test_the_look_says_when_the_mics_settings_and_driver_last_changed(monkeypatc
                      rf"{micdiag.CLASS_KEY}\{{4d36}}\0001"]
 
 
+@pytest.mark.parametrize("flag, said", [(b"\xff\xff", "offered"), (b"\0\0", "not offered"),
+                                        (None, "doesn't say")])
+def test_the_look_says_if_the_mic_offers_raw_streams(monkeypatch, flag, said):
+    props = {} if flag is None else {"{8943b373-388c-4395-b557-bc6dbaffafdb},2":
+                                     b"\x0b\0\0\0\x01\0\0\0" + flag + b"\0\0"}
+    monkeypatch.setattr(micdiag, "_key_values", lambda root, path:
+                        props if path.endswith("Properties") else {})
+    assert f"  raw streams (no effects in them): {said}" in micdiag.device_lines(GUID)
+
+
 def test_when_a_registry_key_last_changed():
     said = micdiag._changed(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
     assert said.endswith(" s ago") and float(said.split()[0]) > -5, said
