@@ -717,6 +717,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   Responding, also what Windows says it hung on, as one of a few fixed words (`hang_type`,
   such as `cross-thread`), and how many seconds the app had been silent by then
   (`silent_s`).
+  When its window was frozen, how many seconds it had been when the app last checked in
+  (`stuck_s`), and whether the PC was started or signed in to again since (`pc_restarted`).
   When it was closing, how that went, in seconds: how long it had been
   closing (`closing_s`, `closing_ran_s`), which step of closing it was on, as Onion
   Board's own name for it (such as `Config.save`), and how long that and each slow step

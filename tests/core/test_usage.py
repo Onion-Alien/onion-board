@@ -1695,6 +1695,17 @@ def test_a_freeze_says_how_much_memory_the_app_itself_used(tmp_path):
     assert not {"app_mb", "app_ram_mb", "handles"} & set(usage._report_event(f)["attrs"])
 
 
+def test_a_freeze_says_how_long_a_wait_for_pythons_lock_was(tmp_path):
+    """Another thread taking the lock again and again, and Windows running the window too
+    slowly (its memory on the disk), were both only "idle" at some random line."""
+    from soundboard.core.diagnostics import hangwatch
+    f = tmp_path / "crash-x.txt"
+    _freeze(f, "12 s", 0, "", inner="\n" + hangwatch.LATE_NOTE.format(ms=279.6))
+    assert usage._report_event(f)["attrs"]["lock_wait_ms"] == 280
+    _freeze(f, "12 s", 0, "", inner="\nWindow CPU: 0%\n")
+    assert "lock_wait_ms" not in usage._report_event(f)["attrs"]
+
+
 def test_a_rare_loading_screen_is_counted_by_its_tier(monkeypatch):
     """Golden, Ice, Galaxy and Rainbow Bun: each has its name in FEATURES (one per key of
     splashacts.RARES), and a launch that showed one notes it; a plain one notes none."""
