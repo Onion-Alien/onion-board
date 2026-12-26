@@ -16,6 +16,14 @@ from soundboard.core.diagnostics import applog, exitwatch
 from soundboard.core.reports import usage
 
 
+@pytest.fixture(autouse=True)
+def this_pc(monkeypatch):
+    """Never this PC's own Windows log (pc_attrs' tests put the real one back)."""
+    real = exitwatch.pc_attrs
+    monkeypatch.setattr(exitwatch, "pc_attrs", dict)
+    return real
+
+
 @pytest.fixture
 def app_dir(tmp_path, monkeypatch):
     monkeypatch.setitem(applog._state, "log_path", tmp_path / applog.LOG_NAME)
@@ -220,7 +228,10 @@ def test_check_last_counts_it_and_saves_a_report_not_counted_twice(app_dir, monk
         app_dir, state, native, usage.event("unclean_exit", version="1.9.8"))
     assert event["attrs"] == {"version": "1.9.8", "why": "native-crash",
                               "detail": "access-violation@engine/playback/engine.py:1090",
-                              "closing": "yes", "lasted_s": 60}
+                              "closing": "yes", "lasted_s": 60,
+                              "trace": ["soundboard/core/app.py:500:main",
+                                        "engine/playback/engine.py:1090:_callback",
+                                        "PySide6.QtCore:3:exec"]}
     # read with the run that crashed (it came in with no run, so its events couldn't
     # be matched), not with this fresh start's place and screen
     assert event["from_run"] == "r-0123456789ab"
@@ -1330,3 +1341,120 @@ def test_only_our_own_lines_are_sent_as_the_way_there(app_dir, monkeypatch, stac
              "stuck_where": "engine/playback/engineparts.py:181", "stuck_stack": stack}
     event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
     assert event["attrs"]["why"] == "frozen" and "stack" not in event["attrs"]
+
+
+def _event(provider, number, *data, at="2026-12-26T19:00:29.0000000Z"):
+    d = "".join(f"<Data>{x}</Data>" for x in data)
+    return ('<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">'
+            f"<System><Provider Name='{provider}'/><EventID>{number}</EventID>"
+            f"<TimeCreated SystemTime='{at}'/></System><EventData>{d}</EventData></Event>")
+
+
+def test_a_native_crash_says_its_whole_stack(app_dir, monkeypatch):
+    """`detail` is our deepest line. One PC's crash there was in what that line had called
+    (the log, Windows' audio), and nothing said which."""
+    native = ("Windows fatal exception: access violation\n\n"
+              "Stack (most recent call first):\n"
+              '  File "logging\\__init__.py", line 1777 in isEnabledFor\n'
+              '  File "soundboard\\core\\app.py", line 278 in modules_prune\n'
+              '  File "threading.py", line 994 in run\n'
+              r'  File "D:\\Other\\bob\\secret.py", line 3 in mine' "\n")
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    event, _ = exitwatch.check_last(app_dir, {}, native, usage.event("unclean_exit"))
+    assert event["attrs"]["detail"] == "access-violation@soundboard/core/app.py:278"
+    assert event["attrs"]["trace"] == ["<outside>", "threading:994:run",
+                                       "soundboard/core/app.py:278:modules_prune",
+                                       "logging:1777:isEnabledFor"]
+    assert "bob" not in json.dumps(event)
+
+
+def test_a_crash_between_two_heartbeats_says_when_it_was(app_dir, monkeypatch):
+    """A crash 29 s in was counted as "0 s": only the heartbeats' time was looked at."""
+    data = ["OnionBoard.exe", "2.16.0.0", "0", "python313.dll", "3.13", "0", "c0000005",
+            "0000000000157469", "0x1f40"]
+    events = exitwatch.parse_events(_event("Application Error", 1000, *data), 0x1F40)
+    crashed = events[0]["at"]
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: events)
+
+    def lasted(started, alive):
+        state = {"started": crashed - started, "alive": crashed - alive}
+        event, _ = exitwatch.check_last(app_dir, state, _native(), usage.event("unclean_exit"))
+        return event["attrs"]["lasted_s"]
+    assert lasted(29, 29) == 29
+    assert lasted(330, 12) == 330
+    assert lasted(900, 600) == 300   # another time's: the heartbeat is what's known
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    assert lasted(60, 30) == 30
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own log")
+def test_a_native_crash_says_if_the_pc_itself_is_in_trouble(app_dir, monkeypatch, this_pc):
+    logs = {"Application": "".join((
+                _event("Application Error", 1000, "OnionBoard.exe", "2.16.0"),
+                _event("Application Error", 1000, "secretgame.exe", "1"),
+                _event("Application Error", 1000, "SecretGame.exe", "1"),
+                _event("Application Error", 1000, "firefox.exe", "1"))),
+            "System": "".join((
+                _event("Microsoft-Windows-WHEA-Logger", 19, "x"),
+                _event("Microsoft-Windows-WHEA-Logger", 47, "x"),
+                _event("Microsoft-Windows-WER-SystemErrorReporting", 1001, "0x1a")))}
+    monkeypatch.setattr(exitwatch, "_event_log", lambda name, which, most: logs[name])
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "pc_attrs", this_pc)
+    state = {"other_dlls": 3}
+    event, path = exitwatch.check_last(app_dir, state, _native(), usage.event("unclean_exit"))
+    assert {k: v for k, v in event["attrs"].items() if k.startswith(("pc_", "other_"))} == {
+        "other_dlls": 3, "pc_crashes": 3, "pc_crashed_apps": 2, "pc_blue_screens": 1,
+        "pc_hw_errors": 2}
+    assert "secretgame" not in json.dumps(event).lower()
+    assert "Other programs' files inside it: 3" in path.read_text(encoding="utf-8")
+    # only a native crash's
+    event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    assert not [k for k in event["attrs"] if k.startswith(("pc_", "other_"))]
+    # a log that doesn't answer says nothing, rather than none
+    monkeypatch.setattr(exitwatch, "_event_log", lambda name, which, most: None)
+    assert this_pc() == {}
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own log")
+def test_windows_understands_what_its_log_is_asked(this_pc):
+    """The real wevtutil: a question it can't read is an error, not "no crashes"."""
+    said = this_pc()
+    assert set(said) == {"pc_crashes", "pc_crashed_apps", "pc_blue_screens", "pc_hw_errors"}
+    assert all(isinstance(v, int) and 0 <= v <= exitwatch.PC_EVENTS for v in said.values())
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' list of loaded files")
+def test_only_other_programs_files_are_counted(tmp_path, monkeypatch):
+    import ctypes
+    import shutil
+
+    from soundboard.core.diagnostics import nativewhere
+    before = nativewhere.others(tmp_path / "app")
+    copy = tmp_path / "their" / "overlay.dll"
+    copy.parent.mkdir()
+    shutil.copy(Path(os.environ["SystemRoot"]) / "System32" / "version.dll", copy)
+    dll = ctypes.WinDLL(str(copy))
+    try:
+        assert nativewhere.others(tmp_path / "app") == before + 1
+        assert nativewhere.others(tmp_path / "their") == before   # the app's own folder
+        w = SimpleNamespace(dir=tmp_path, state={}, _beats=0)   # (no heartbeat thread)
+        note = exitwatch.ExitWatch._note_others
+        note(w)
+        assert exitwatch.other_dlls_attrs(w.state)["other_dlls"] >= before
+        asked = []   # it takes a while: at the start, the first heartbeat, then now and then
+        monkeypatch.setattr(nativewhere, "others", lambda _dir: asked.append(w._beats) or 7)
+        for _ in range(3 * exitwatch.OTHERS_EVERY):
+            note(w)
+        assert asked == [2, 11, 21, 31]
+    finally:
+        free = ctypes.WinDLL("kernel32").FreeLibrary
+        free.argtypes = (ctypes.c_void_p,)
+        free(dll._handle)
+
+
+def test_the_security_page_lists_every_number_a_native_crash_sends():
+    said = (Path(__file__).resolve().parents[2] / "SECURITY.md").read_text(encoding="utf-8")
+    for name in ("trace", "other_dlls", "pc_crashes", "pc_crashed_apps", "pc_blue_screens",
+                 "pc_hw_errors", "offset", "discord_tables", "lasted_s"):
+        assert f"`{name}`" in said, name

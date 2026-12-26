@@ -728,7 +728,13 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   native crash also three plain numbers about Onion Board's look at Discord's voice
   settings: how many of Discord's data files it had read, how many it couldn't make sense
   of and the size of the biggest (`discord_tables`, `discord_bad`, `discord_kb`), never
-  what's in them. When Qt
+  what's in them; the whole stack of the part that crashed (`trace`, written as for a crash
+  above); how many files of other programs, such as an overlay, were loaded inside
+  Onion Board (`other_dlls`); and four numbers that tell a fault of the PC from one of the app:
+  how many times other programs crashed on it in the last two weeks and how many different
+  ones (`pc_crashes`, `pc_crashed_apps`), how many blue screens it had (`pc_blue_screens`) and
+  how many errors Windows logged from the processor or the memory (`pc_hw_errors`), 200 at
+  most of each. Only ever the numbers, never which programs. When Qt
   itself ended the app, also Qt's own words with every name, path and number taken out
   (such as `qthread-destroyed-while-thread-is-still-running`), the kind of thread
   (`MainThread`, or `Dummy-N` for one Qt started) and the line of Onion Board's code

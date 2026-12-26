@@ -10,6 +10,10 @@ from __future__ import annotations
 
 import re
 import sys
+import typing
+
+if typing.TYPE_CHECKING:
+    from pathlib import Path
 
 STACK_BYTES = 32 * 1024
 MAX_MODULES = 6
@@ -138,8 +142,22 @@ def _call_at(base: int, address: int) -> str:
     return said if address - base - start <= CALL_SIZE and _CALL.match(said) else ""
 
 
-def _loaded() -> list[tuple[int, int, str]]:
-    """(address, size, name to say) of every file loaded in the app, by address."""
+def others(app_dir: Path) -> int | None:
+    """How many files of other programs are loaded inside the app (an overlay, a screen
+    recorder, an antivirus): the number, never which. None where it can't be told. The
+    app's own add-ons and downloads (`app_dir`) aren't another program's."""
+    if sys.platform != "win32":
+        return None
+    try:
+        loaded = _loaded(str(app_dir))
+    except (OSError, AttributeError, ValueError, MemoryError):
+        return None
+    return sum(name == OTHER for _at, _size, name in loaded) if loaded else None
+
+
+def _loaded(*also: str) -> list[tuple[int, int, str]]:
+    """(address, size, name to say) of every file loaded in the app, by address (`also`:
+    more folders that are its own)."""
     import ctypes
     from ctypes import wintypes
     k32 = ctypes.WinDLL("kernel32")
@@ -156,7 +174,7 @@ def _loaded() -> list[tuple[int, int, str]]:
         return []
     info = (ctypes.c_size_t * 3)()   # MODULEINFO: base, size (a DWORD), entry point
     path = ctypes.create_unicode_buffer(1024)
-    ours, out = _our_folders(), []
+    ours, out = _our_folders(*also), []
     for h in handles[:min(2048, need.value // ctypes.sizeof(ctypes.c_void_p))]:
         if (k32.K32GetModuleInformation(me, h, info, ctypes.sizeof(info))
                 and k32.K32GetModuleFileNameExW(me, h, path, 1024)):
@@ -164,12 +182,13 @@ def _loaded() -> list[tuple[int, int, str]]:
     return sorted(out)
 
 
-def _our_folders() -> tuple[str, ...]:
+def _our_folders(*also: str) -> tuple[str, ...]:
     """Where the app's own files are, and Windows' (a graphics driver's are there too)."""
     import os
     from pathlib import Path
     here = [sys.base_prefix, sys.prefix, getattr(sys, "_MEIPASS", ""),
-            str(Path(__file__).resolve().parents[3]), os.environ.get("SystemRoot", "")]
+            str(Path(__file__).resolve().parents[3]), os.environ.get("SystemRoot", ""),
+            *also]
     return tuple(p.replace("/", "\\").rstrip("\\").lower() + "\\" for p in here if p)
 
 
