@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # fails until it is. A newer helper is
 # put in place by the next admin step that asks anyway: only another effect DLL makes
 # the app ask (so the helper never adds a prompt the app wouldn't have had).
-HELPER_VERSION = 62
+HELPER_VERSION = 63
 # The oldest helper the app still uses. Raise it (to HELPER_VERSION) only when the
 # helpers out there have a bug that matters: the app then asks Windows once more, and
 # that prompt puts this version's helper in place.
@@ -58,6 +58,7 @@ MIN_HELPER_VERSION = 50   # 36: a mic that never starts the effect in its endpoi
 #                           50: check the restored endpoint slot and log start attempts
 VOICE_CLARITY_SINCE = 58   # helpers from this version on turn Windows' Voice Clarity off
 CALLS_SINCE = 61           # ...and put it on voice calls too, in a mic's stream slot
+ALONE_SINCE = 63           # ...and start it beside a driver's effect that isn't on the PC
 TASK = r"\Onion Board\Mic helper"
 EXE_NAME = "obmichelper.exe"
 STAMP = "stamp.txt"
@@ -218,12 +219,14 @@ def _version_of(stamp: str | None) -> int:
 
 def can_start_on(guid: str) -> bool:
     """The helper that's there can make the effect start on the mic `guid`: an older one
-    leaves Windows' Voice Clarity on, and the effect never starts with it, or leaves it
-    out of voice calls again (micstate.skips_calls)."""
+    leaves Windows' Voice Clarity on, and the effect never starts with it, leaves it out
+    of voice calls again (micstate.skips_calls), or in an effect list that can't start
+    (micstate.list_stops_it)."""
     from engine.mic import micstate
     have = _version_of(_read_stamp(helper_dir()))
     return (have >= VOICE_CLARITY_SINCE or not micstate.voice_clarity_on(guid)) \
-        and (have >= CALLS_SINCE or not micstate.skips_calls(guid))
+        and (have >= CALLS_SINCE or not micstate.skips_calls(guid)) \
+        and (have >= ALONE_SINCE or not micstate.list_stops_it(guid))
 
 
 def _check() -> dict[bool, bool]:

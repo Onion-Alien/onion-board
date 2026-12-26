@@ -13,12 +13,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from soundboard.core.runtime.pollthread import PollThread
-from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_SFX, DISABLE_SYSFX,
-                                EAPO_CLSIDS, EAPO_KEY, EAPO_NONE, EFFECT_SET, EFFECT_SET_NOW,
-                                ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, MODES_KEY, MODE_DEFAULT,
-                                NAME_DESC, NAME_ENUM, NAME_IFACE, OUR_SLOTS, RENDER_KEY, SFX,
-                                STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY,
-                                _old_install_dirs, bundled_dll, install_dir, log)
+from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_EFX, COMPOSITE_SFX,
+                                DISABLE_SYSFX, EAPO_CLSIDS, EAPO_KEY, EAPO_NONE, EFFECT_SET,
+                                EFFECT_SET_NOW, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, MODES_KEY,
+                                MODE_DEFAULT, NAME_DESC, NAME_ENUM, NAME_IFACE, OUR_SLOTS,
+                                OWN_EFFECTS, RENDER_KEY, SFX, STREAM_ONLY_KEY, UNPLUGGED_STATES,
+                                VOICE_CLARITY, _old_install_dirs, bundled_dll, install_dir, log)
 from engine.mic.micring import make_ring
 
 
@@ -627,6 +627,68 @@ def is_voice_clarity(chosen, now) -> bool:
     if chosen:
         return isinstance(chosen, str) and chosen.upper() == VOICE_CLARITY
     return isinstance(now, bytes) and uuid.UUID(VOICE_CLARITY).bytes_le in now
+
+
+def clarity_kept(guid: str) -> bool:
+    """The mic's own effects are chosen, and Windows runs Voice Clarity all the same: it
+    does that when it can't start the mic's own, an effect in their list missing from the
+    PC (a test PC did it at every restart). Reads only: no admin."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\Properties") as k:
+            return str(_value(k, EFFECT_SET)).upper() == OWN_EFFECTS \
+                and is_voice_clarity(None, _value(k, EFFECT_SET_NOW))
+    except OSError:
+        return False
+
+
+# where drivers' effects are registered beside HKLM\SOFTWARE\Classes: with their own
+# part of the driver (the classes AudioProcessingObject and SoftwareComponent)
+_EFFECT_CLASSES = tuple(rf"SYSTEM\CurrentControlSet\Control\Class\{c}" for c in (
+    "{5989fce8-9cd0-467d-8a6a-5419e31529d4}", "{5c4c3332-344d-483c-8739-259e934c9cc8}"))
+
+
+def effect_registered(clsid: str) -> bool:
+    """The effect `clsid` is registered on this PC, by an app or by a driver's part. One
+    that's only named in a mic's settings can't be started. True when it can't tell."""
+    def there(path: str) -> bool:
+        try:
+            winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path).Close()
+        except FileNotFoundError:
+            return False
+        except OSError:   # (there, but not ours to read)
+            pass
+        return True
+    if there(rf"SOFTWARE\Classes\CLSID\{clsid}"):
+        return True
+    for base in _EFFECT_CLASSES:
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, base) as k:
+                parts = [winreg.EnumKey(k, i) for i in range(winreg.QueryInfoKey(k)[0])]
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return True
+        if any(there(rf"{base}\{p}\Classes\CLSID\{clsid}") for p in parts):
+            return True
+    return False
+
+
+def list_stops_it(guid: str, slots: Sequence[int] = (COMPOSITE_SFX, COMPOSITE_EFX)) -> bool:
+    """An effect list on this mic (in `slots`, the ones this effect joins) can't start as it
+    is, so neither can this effect in it: Windows runs a list whole or not at all. One of
+    the others in it isn't on this PC, or Windows went back to Voice Clarity
+    (clarity_kept). Reads only: no admin."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\FxProperties") as k:
+            lists = [_value(k, FX % p) for p in slots]
+    except OSError:
+        return False
+    others = [c for v in lists if isinstance(v, list) for c in v
+              if isinstance(c, str) and c and not _is_ours(c)]
+    return bool(others) and (clarity_kept(guid)
+                             or any(not effect_registered(c) for c in others))
 
 
 def is_enh_off(value) -> bool:

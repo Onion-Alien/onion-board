@@ -22,6 +22,7 @@ import struct
 import subprocess
 import sys
 import time
+import uuid
 import winreg
 from collections import deque
 from collections.abc import Callable, Iterable, Sequence
@@ -49,6 +50,7 @@ RING_FRESH_MS = 120_000    # the effect's last block this recent: it ran during 
 LOG_FRESH_S = 900          # the effect's log written this recent: about this set-up
 LOG_TAIL = 32 * 1024       # how much of the effect's log is read for what it says
 MIC_SHUT_UNDONE = 10       # micadmin's exit code: the effect came off a mic it shut
+ALONE = "alone in its effect list"   # micadmin's stage after _alone_in_list
 
 # what the mic check's Windows error means, for the ones worth naming
 HRESULTS = {
@@ -127,6 +129,7 @@ _written = 0
 _handler: _Lines | None = None
 _stages: dict[str, dict] = {}   # stage -> the mic's effect values there
 _last_seen: dict[str, dict] = {}   # mic -> its values at the stage before
+_last_set: dict[str, str] = {}     # mic -> set_line() at the stage before
 
 
 def report_path() -> Path:
@@ -147,10 +150,13 @@ def _write(line: str, *, force: bool = False):
 def begin(step: Sequence[str]):
     """An admin step starts: the report is started afresh, with what it is and on what."""
     global _path, _started, _written, _handler
-    _path, _started, _written = report_path(), time.monotonic(), 0
+    _path = None   # (until the file is there: a begin that fails leaves nothing open)
     _stages.clear()
     _last_seen.clear()
-    _path.write_text("", encoding="utf-8")
+    _last_set.clear()
+    path = report_path()
+    path.write_text("", encoding="utf-8")
+    _path, _started, _written = path, time.monotonic(), 0
     _write(f"step: {' '.join(step)}")
     for line in _about_this_pc():
         _write(line)
@@ -189,6 +195,10 @@ def stage(name: str, guids: Iterable[str] = ()):
         _stages.setdefault(name, {})[g] = now
         for line in fx_lines(now) if before is None else fx_changes(before, now):
             _write(f"  {g} {line}")
+        effects = set_line(g)
+        if effects != _last_set.get(g):
+            _write(f"  {g} {effects}")
+        _last_set[g] = effects
 
 
 def active() -> bool:
@@ -278,8 +288,19 @@ def _about_effects(name: str) -> bool:
 
 def _with_names(name: str, value: str) -> str:
     said = f"{name} = {value}"
-    names = [_effect_name(c) for c in re.findall(r"\{[0-9a-fA-F-]{36}\}", value)]
+    names = [_effect_name(c) or _missing(name, c)
+             for c in re.findall(r"\{[0-9a-fA-F-]{36}\}", value)]
     return said + "  (" + ", ".join(n or "?" for n in names) + ")" if any(names) else said
+
+
+def _missing(name: str, clsid: str) -> str:
+    """Says so when the effect `clsid` in the slot `name` isn't registered on this PC:
+    Windows then starts nothing in that list. "" for anything else."""
+    from engine.mic import micstate
+    fx, _, pid = name.lower().partition(",")
+    if fx != FX.split(",")[0].lower() or pid == "0" or micstate.effect_registered(clsid):
+        return ""   # (0: which kind of mic it's for, not an effect)
+    return "NOT ON THIS PC"
 
 
 def fx_lines(values: dict) -> list[str]:
@@ -297,7 +318,8 @@ def fx_changes(before: dict, now: dict, shown: int = 20) -> list[str]:
         if before.get(name) != now.get(name):
             lines.append(f"changed {name}: {before.get(name, '(none)')} -> "
                          + (_with_names(name, now[name]).partition(" = ")[2]
-                            if name in now else "(gone)"))
+                            if name in now else "(gone)")
+                         + ("" if _about_effects(name) else "  (the driver's own value)"))
     return lines[:shown] or ["no change"]
 
 
@@ -323,6 +345,21 @@ def ours_in(values: dict) -> bool:
                if k.lower().startswith(FX.split(",")[0].lower() + ","))
 
 
+_SETS = {OWN_EFFECTS: "Device Default Effects", VOICE_CLARITY: "Voice Clarity"}
+
+
+def set_line(guid: str, props: dict | None = None) -> str:
+    """Which set of effects is chosen for the mic and which one Windows uses: it can keep
+    Voice Clarity whatever was chosen (micstate.clarity_kept)."""
+    if props is None:
+        props = _key_values(winreg.HKEY_LOCAL_MACHINE, rf"{CAPTURE_KEY}\{guid}\Properties")
+    chosen, now = str(props.get(EFFECT_SET, "")), props.get(EFFECT_SET_NOW, "?")
+    used = next((word for clsid, word in _SETS.items() if isinstance(now, bytes)
+                 and uuid.UUID(clsid).bytes_le in now), _shown(now))
+    return (f"audio enhancements: {_SETS.get(chosen.upper(), chosen) or 'not chosen'}, "
+            f"in use: {used}")
+
+
 def device_lines(guid: str) -> list[str]:
     """What kind of device the mic is: its name, how it's connected (the enumerator),
     its hardware ids without the serial part, its driver's name and version."""
@@ -331,10 +368,7 @@ def device_lines(guid: str) -> list[str]:
     name = props.get("{b3f8fa53-0004-438e-9003-51a46e139bfc},6", "")
     desc = props.get("{a45c254e-df1c-4efd-8020-67d146a850e0},2", "")
     lines = [f"mic {guid}: {desc} ({name}), DeviceState {state}"]
-    effects = {OWN_EFFECTS: "Device Default Effects", VOICE_CLARITY: "Voice Clarity"}
-    chosen = str(props.get(EFFECT_SET, ""))
-    lines.append(f"  audio enhancements: {effects.get(chosen.upper(), chosen) or 'not chosen'}, "
-                 f"in use: {_shown(props.get(EFFECT_SET_NOW, '?'))}")
+    lines.append(f"  {set_line(guid, props)}")
     raw = props.get(RAW_OFFERED)   # (bytes: its kind, 1, then the flag)
     lines.append("  raw streams (no effects in them): " + (
         "doesn't say" if not isinstance(raw, bytes) else
@@ -1002,6 +1036,8 @@ def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]
         causes.append("effect-failed-to-load")
     elif got.get("opens") is False:
         causes.append("mic-wont-open")
+        if got.get("hr") == 0x80070005:
+            lines.append(f"  {_tried(access_line)[0]}")
     elif got.get("opens") is None:
         causes.append("mic-not-active")
     if "files" not in seen:   # (it never got as far as started)
@@ -1032,6 +1068,28 @@ def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]
         if not loaded and got.get("opens"):
             causes.append("engine-did-not-load-effect")
     return lines, causes
+
+
+MIC_ACCESS = (r"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager"
+              r"\ConsentStore\microphone")
+
+
+def access_line() -> str:
+    """Windows' microphone access settings and how long ago each was changed: with one off,
+    or a policy against it, every app's try to open a mic is refused (0x80070005)."""
+    said = []
+    for whose, root, path in (
+            ("this PC", winreg.HKEY_LOCAL_MACHINE, MIC_ACCESS),
+            ("this account", winreg.HKEY_CURRENT_USER, MIC_ACCESS),
+            ("desktop apps", winreg.HKEY_CURRENT_USER, MIC_ACCESS + r"\NonPackaged")):
+        v = _key_values(root, path)
+        when = v.get("LastSetTime")
+        said.append(f"{whose} {v.get('Value', '?')}" + (
+            f" (set {time.time() - _unix(when):.0f} s ago)" if isinstance(when, int) else ""))
+    policy = _key_values(winreg.HKEY_LOCAL_MACHINE,
+                         r"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy")
+    return ("Windows' microphone access: " + ", ".join(said)
+            + f", policy {policy.get('LetAppsAccessMicrophone', 'none')}")
 
 
 def _said(got: dict) -> str:
@@ -1090,6 +1148,8 @@ def findings(guids: Sequence[str], code: int | None = None) -> list[str]:
             causes.append("enhancements-off")
         if _voice_clarity_on(g):   # (Windows then runs none of the mic's own effects)
             causes.append("voice-clarity-on")
+        elif _clarity_kept(g):   # (chosen off, and Windows runs it all the same)
+            causes.append("voice-clarity-kept")
         if not ours_in(values) and not _run_by_eapo(g):
             causes.append("settings-lost")
             if any("equalizerapo" in _effect_name(c).lower().replace(" ", "")
@@ -1116,6 +1176,11 @@ def _voice_clarity_on(guid: str) -> bool:
     return micstate.voice_clarity_on(guid)
 
 
+def _clarity_kept(guid: str) -> bool:
+    from engine.mic import micstate
+    return micstate.clarity_kept(guid)
+
+
 def _run_by_eapo(guid: str) -> bool:
     from engine.mic import micstate
     try:
@@ -1135,8 +1200,9 @@ def _changed_by_restart(guid: str, now: dict) -> bool:
 
 
 def _moved_slot() -> bool:
-    """The step itself moved the effect to the stream slot after that stage."""
-    return "moved to the stream slot" in _stages
+    """The step itself moved the effect to the stream slot, or left the others out of its
+    list, after that stage."""
+    return "moved to the stream slot" in _stages or ALONE in _stages
 
 
 def ring_lines_causes() -> tuple[list[str], list[str]]:

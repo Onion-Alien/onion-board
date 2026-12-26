@@ -93,7 +93,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                59: "d13024f558798a83ad35d638efbda30d1a93a2e8e9aefaa9366200e86a0f6526",
                60: "1164179f7e8f6b7d84c5b2e717344bf4e7cd2613dce9ccd55952e8be9b994ead",
                61: "06aa9293aa79f398a018487a33195ad7e2f960dd7474a3a7e2a1bbf7101505b8",
-               62: "6ba60d61fc8a49aabc23f8d698807a76725d56039208189c92ce08c741ec698c"}
+               62: "6ba60d61fc8a49aabc23f8d698807a76725d56039208189c92ce08c741ec698c",
+                63: "176218fe9af043ad106948e1101a1145889689d50ddc8bbeda24e3d5d4c4fa8b"}
 
 
 def _queue():
@@ -994,6 +995,22 @@ def test_an_older_helper_never_leaves_voice_calls_out_again(monkeypatch, have, s
     monkeypatch.setattr(mh, "_read_stamp", lambda folder: f"{have} aaaa")
     monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: False)
     monkeypatch.setattr(micstate, "skips_calls", lambda guid: skips, raising=False)
+    monkeypatch.setattr(dm, "mark_logs", lambda: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda via="": True)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: 8)
+    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: 9)
+    monkeypatch.setattr(mh, "for_user", lambda args: [])
+    assert REAL_ELEVATED(["reinstall", GUID], ask_windows=True) == want
+
+
+@pytest.mark.parametrize("have, stops, want", [(62, True, 9), (62, False, 8), (63, True, 8)])
+def test_an_older_helper_never_sets_up_a_list_that_cant_start(monkeypatch, have, stops, want):
+    """It would fail the same way every time: the prompt's step starts it, and updates it."""
+    from engine.mic import micstate
+    monkeypatch.setattr(mh, "_read_stamp", lambda folder: f"{have} aaaa")
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: False)
+    monkeypatch.setattr(micstate, "skips_calls", lambda guid: False)
+    monkeypatch.setattr(micstate, "list_stops_it", lambda guid: stops, raising=False)
     monkeypatch.setattr(dm, "mark_logs", lambda: None)
     monkeypatch.setattr(dm, "_helper_check", lambda via="": True)
     monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: 8)

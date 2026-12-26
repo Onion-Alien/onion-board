@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import time
 
 import pytest
 
@@ -47,7 +48,7 @@ def looks(monkeypatch, **over):
     fine = {"dll_lines": ([], []), "log_lines": ([], []), "ring_lines_causes": ([], []),
             "service_lines": ([], []), "event_lines": ([], []), "protection_lines": [],
             "device_lines": [], "mic_check_lines": ([], []), "_run_by_eapo": False,
-            "_voice_clarity_on": False,
+            "_voice_clarity_on": False, "_clarity_kept": False,
             "ring_only_for_another": ([], [])}
     fx = over.pop("fx", lambda g: {micdiag.FX % 6: micdiag.CLSID})
     for name, value in {**fine, **over}.items():
@@ -59,6 +60,7 @@ def looks(monkeypatch, **over):
     ({"dll_lines": ([], ["effect-not-registered"])}, "effect-not-registered"),
     ({"dll_lines": (["effect file: not there"], ["effect-file-missing"])}, "effect-file-missing"),
     ({"_voice_clarity_on": True}, "voice-clarity-on"),
+    ({"_clarity_kept": True}, "voice-clarity-kept"),
     ({"log_lines": ([], ["log-file-denied"])}, "log-file-denied"),
     ({"event_lines": ([], ["blocked-by-code-integrity"])}, "blocked-by-code-integrity"),
     ({"mic_check_lines": ([], ["mic-held-exclusively"])}, "mic-held-exclusively"),
@@ -120,6 +122,9 @@ def test_a_look_never_fails_the_step(monkeypatch, tmp_path):
         raise PermissionError("denied")
     monkeypatch.setattr(micdiag, "report_path", boom)
     micdiag.begin(["install", GUID])   # no exception
+    assert not micdiag.active()
+    monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "no folder" / "r.log")
+    micdiag.begin(["install", GUID])
     assert not micdiag.active()
 
 
@@ -195,6 +200,54 @@ def test_later_stages_show_only_what_changed():
     assert len(said) == 2 and any("x -> y" in s for s in said)
     assert any("(none) -> 2" in s for s in said)
     assert "tuning" not in "\n".join(micdiag.fx_lines({a: "x", b: "1"}))
+
+
+def test_a_drivers_own_value_and_a_missing_effect_say_so(monkeypatch):
+    """A Realtek driver's own value going 0 -> 3 read as Voice Clarity coming back, and an
+    effect that isn't on the PC was only a "?"."""
+    monkeypatch.setattr(micdiag, "_effect_name", lambda c: "")
+    from engine.mic import micstate
+    gone = "{17AB05B2-E3B4-43FE-885B-06B84E251E5D}"
+    monkeypatch.setattr(micstate, "effect_registered", lambda c: c != gone, raising=False)
+    changed, = micdiag.fx_changes({"{00123682-6AD4},0": "0"}, {"{00123682-6AD4},0": "3"})
+    assert "0 -> 3" in changed and "the driver's own" in changed
+    lines = micdiag.fx_lines({micdiag.FX % 15: gone, micdiag.FX % 0: gone})
+    assert [("NOT ON THIS PC" in s) for s in lines] == [True, False, False]
+
+
+def test_each_stage_says_which_effects_windows_uses(monkeypatch, tmp_path):
+    import uuid
+    now = [micdiag.OWN_EFFECTS]
+    monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "r.log")
+    monkeypatch.setattr(micdiag, "findings", lambda g, code=None: [])
+    monkeypatch.setattr(micdiag, "fx_dump", lambda g: {micdiag.FX % 7: "b"})
+    monkeypatch.setattr(micdiag, "_key_values", lambda root, path: {
+        micdiag.EFFECT_SET: micdiag.OWN_EFFECTS,
+        micdiag.EFFECT_SET_NOW: b"A" * 8 + uuid.UUID(now[0]).bytes_le})
+    micdiag.begin(["install", GUID])
+    micdiag.stage("after the write", [GUID])
+    micdiag.stage("the same", [GUID])
+    now[0] = micdiag.VOICE_CLARITY
+    micdiag.stage("after the restart", [GUID])
+    micdiag.end(0)
+    said = [s for s in (tmp_path / "r.log").read_text(encoding="utf-8").splitlines()
+            if "in use:" in s]
+    assert len(said) == 2 and said[0].endswith("in use: Device Default Effects")
+    assert "Device Default Effects, in use: Voice Clarity" in said[1]
+
+
+def test_a_refused_mic_says_windows_microphone_access(monkeypatch):
+    from engine.capture import appaudio
+    monkeypatch.setattr(appaudio, "mic_open_report", lambda guid, during=None: {
+        "opens": False, "hr": 0x80070005, "call": "Initialize"})
+    monkeypatch.setattr(micdiag, "_audiodg_files", lambda: (None, "no"))
+    set_at = int((time.time() - 40 + 11644473600) * 1e7)
+    monkeypatch.setattr(micdiag, "_key_values", lambda root, path: {
+        "Value": "Deny", "LastSetTime": set_at} if path.endswith("NonPackaged") else {})
+    lines, causes = micdiag.mic_check_lines(GUID)
+    said, = [s for s in lines if "microphone access" in s]
+    assert "desktop apps Deny (set 4" in said and "policy none" in said
+    assert "mic-wont-open" in causes
 
 
 def test_source_runs_never_send(monkeypatch):
