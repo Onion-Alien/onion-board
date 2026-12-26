@@ -558,26 +558,62 @@ def test_a_mic_at_another_rate_goes_out_at_48k_in_step(nat, ring, rate):
 
 def test_a_very_fast_mic_that_arrives_in_big_pieces_goes_out_whole(nat, ring):
     # 384 kHz, 25 ms at a time: more than the resampler holds in one go (it once wrote past
-    # it), well under the half ring that makes the pump start over when it's late
+    # it), well under the half ring that makes the pump start over when it's late. Each piece
+    # comes once the last is taken: by the clock, a busy PC gave it two at once, over half
     rate = 384000
     nat.mic_flags(False, False, None)
     publish_at(ring, sine_at(0, rate // 100, rate), rate)
     pos = ring.mic_write_pos
+    skipped0 = nat.counters()["mic_skipped"]
     assert nat.mic_start(SEND, ring.address(), pos) == 0
-    t0 = time.perf_counter()
-    for k in range(1, 17):
-        while (d := t0 + k * 0.025 - time.perf_counter()) > 0:
-            time.sleep(d)
+    for _ in range(16):
         publish_at(ring, sine_at(ring.mic_write_pos, rate // 40, rate), rate)
-    time.sleep(0.1)
+        assert wait_for(lambda: taken(nat, ring), 10.0)
     end = nat.mic_stop()
     assert end == ring.mic_write_pos
-    out = sent(ring)
-    assert abs(len(out) - (end - pos) * SR / rate) < 0.01 * SR
+    out, st = sent(ring), nat.mic_stats()
+    skipped = nat.counters()["mic_skipped"] - skipped0
+    # all of it out, but for what it says it passed over
+    voice = len(out) - st["clock"] * B
+    assert abs(voice - (end - pos - skipped) * SR / rate) < 0.01 * SR
+    if st["clock"]:   # (the PC stood still for 150 ms: to the pump the mic had stopped)
+        return
+    assert skipped == 0
     mid = out[len(out) // 4: 3 * len(out) // 4]
     j0 = len(out) // 4
     t = pos / rate + (np.arange(len(mid)) + j0) / SR
     np.testing.assert_allclose(mid, 0.3 * np.sin(2 * np.pi * 300.0 * t), atol=0.01)
+
+
+def taken(nat, w: dm.RingWriter) -> bool:
+    """The pump took all the clean mic there is (the mic's heartbeat goes on meanwhile)."""
+    w.h[0]["mic_tick"] = dm._tick()
+    return nat.mic_stats()["mic_pos"] == w.mic_write_pos
+
+
+@pytest.mark.parametrize("over", [0, 1])
+@pytest.mark.parametrize("rate", [48000, 384000])
+def test_what_a_held_up_pump_passes_over_is_counted(nat, ring, rate, over):
+    """Held up for more than half the ring (341 ms of a 48 kHz mic, 43 ms of a 384 kHz one),
+    it goes on from the newest of the mic, and nothing showed that some never went out: not
+    its late or lost blocks, nor where it says it got to. Here the backlog is there when it
+    starts, so no timing."""
+    nat.mic_flags(False, False, None)
+    publish_at(ring, sine_at(0, B, rate), rate)
+    pos, behind = ring.mic_write_pos, dm.MIC_CAPACITY // 2 + over
+    publish_at(ring, sine_at(pos, behind, rate), rate)
+    skipped0 = nat.counters()["mic_skipped"]
+    assert nat.mic_start(SEND, ring.address(), pos) == 0
+    assert wait_for(lambda: taken(nat, ring), 10.0)
+    publish_at(ring, sine_at(ring.mic_write_pos, rate // 100, rate), rate)   # and it goes on
+    assert wait_for(lambda: taken(nat, ring), 10.0)
+    end, st = nat.mic_stop(), nat.mic_stats()
+    skipped = nat.counters()["mic_skipped"] - skipped0
+    assert end == ring.mic_write_pos and st["late"] == st["lost"] == 0
+    if not st["clock"]:   # (else the PC stood still for 150 ms: the mic had stopped to it)
+        assert skipped == (behind if over else 0)
+    voice = len(sent(ring)) - st["clock"] * B
+    assert abs(voice - (end - pos - skipped) * SR / rate) < 0.002 * SR
 
 
 def test_add_mode_keeps_the_mic_out_and_writes_its_gated_level(nat, ring):
@@ -979,6 +1015,30 @@ def test_the_stream_hands_the_pump_its_clock_with_no_clean_mic(ring_file, nat):
         s.close()
         w.close()
     assert nat.mic_state() == nativeengine.MIC_OFF
+
+
+def test_the_log_says_when_the_pump_passed_over_some_of_your_mic(ring_file, nat, caplog):
+    w = dm.RingWriter(ring_file)
+    stream = dm.DirectMicStream(lambda *a: None, path=ring_file, native=Link(nat))
+    try:
+        with caplog.at_level(logging.INFO, logger=dm.log.name):
+            with stream.lock:   # (its thread isn't started: each step is taken here)
+                stream._native_try()
+                assert stream._nat_on
+                publish(w, sine(0, B))
+                assert wait_for(lambda: taken(nat, w), 10.0)
+                stream._native_step()
+                assert "held up" not in caplog.text   # (the first of a mic isn't one)
+                publish(w, sine(B, dm.MIC_CAPACITY // 2 + 1))
+                assert wait_for(lambda: taken(nat, w), 10.0)
+                stream._skip_look = 0.0
+                stream._native_step()
+                stream._skip_look = 0.0
+                stream._native_step()
+        assert caplog.text.count("held up: it passed over 341 ms of the mic") == 1
+    finally:
+        stream.close()
+        w.close()
 
 
 def test_the_stream_closes_the_pump_before_the_ring(ring_file, nat):

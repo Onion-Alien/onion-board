@@ -65,6 +65,9 @@ BATCH_S = 0.03              # with the cushion on, the clean mic is taken this m
                             # dry. (Batched work is cheaper too: a sound block of 30 ms costs
                             # about half per ms of one of 10.)
 RENDER_MAX = 4 * BLOCK      # most frames rendered in one engine call (a batch)
+SKIP_LOOK_S = 5.0           # how often the feed asks the native pump what it passed over
+SKIP_SAID_S = 0.03          # ...and more than this of the mic is said in the log (less is
+                            # the first block or two when the mic comes back)
 NATIVE_RETRY_S = 1.0       # the native pump wouldn't start: not tried again for this long
 BATCH_REST_S = 3.0          # the effect said the board was late: each block as it comes for
                             # this long. A batch uses 20 ms of the cushion, and while the UI
@@ -458,6 +461,8 @@ class DirectMicStream:
         self._nat_on = False         # it runs the steady state now
         self._nat_retry = 0.0        # perf_counter: no new try before this
         self._nat_buf = np.zeros((BLOCK, 2), np.float32)
+        self._skip_look = 0.0        # perf_counter: when it's asked what it passed over
+        self._skipped = 0            # clean-mic frames it had passed over when last asked
         self._late_seen: int | None = None   # the effect's late count, all instances
         self._rest_until = 0.0      # perf_counter: no batches before this (BATCH_REST_S)
         if path is None:
@@ -644,6 +649,7 @@ class DirectMicStream:
                 self._nat_retry = time.perf_counter() + NATIVE_RETRY_S / 4
                 return
             link.engine.mic_flags(*link.flags())
+            self._skipped = self._native_skipped()
             # (-1: no clean mic, the pump keeps time itself until it comes)
             r = link.engine.mic_start(link.lane, self._ring.address(),
                                       self._mic_pos if self.mic_live else -1)
@@ -651,6 +657,7 @@ class DirectMicStream:
             self._log_once("native pump start")
         if r == 0:
             self._nat_on = True
+            self._skip_look = 0.0
             if "native pump on" not in self._logged:
                 self._logged.add("native pump on")
                 log.info("native mic pump runs what's sent")
@@ -687,6 +694,7 @@ class DirectMicStream:
         nat = link.engine
         self._native_drain(insert=True)
         self._native_live(nat.mic_live())
+        self._native_skips()
         ok = nat.mic_state() == 1   # nativeengine.MIC_RUNNING
         if ok:
             try:
@@ -700,6 +708,24 @@ class DirectMicStream:
             return True
         self._native_end()
         return False
+
+    def _native_skipped(self) -> int:
+        return int(self._link().engine.counters().get("mic_skipped", 0))
+
+    def _native_skips(self):
+        """Say in the log when the pump passed over some of the mic: held up for more than
+        half the ring, it goes on from the newest (the effect sent your plain voice
+        meanwhile, with no sounds), and nothing else showed it."""
+        now = time.perf_counter()
+        if now < self._skip_look:
+            return
+        self._skip_look = now + SKIP_LOOK_S
+        n, was = self._native_skipped(), self._skipped
+        self._skipped = n
+        secs = (n - was) / (self.mic_rate or RATE)
+        if secs > SKIP_SAID_S:
+            log.info("the native mic pump was held up: it passed over %.0f ms of the mic",
+                     secs * 1000)
 
     def _native_live(self, rate: int):
         """The native pump takes the clean mic at `rate`, or (0) it stopped coming and the

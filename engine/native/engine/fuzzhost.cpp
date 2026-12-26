@@ -985,7 +985,7 @@ static void audio_side(uint64_t seed) {
             running(lane);
             epoch(lane);
             i64 c[24];
-            if (counters(c, 24) != 7 || c[1] < 0 || c[1] > c[0] || c[0] > LANES)
+            if (counters(c, 24) != 8 || c[7] < 0 || c[1] < 0 || c[1] > c[0] || c[0] > LANES)
                 fail("engine counters");
             int m = lane_counters(lane, c, 24);
             if (m != 0 && (m != 24 || c[0] < 0 || c[0] > 2 || c[2] > c[1] || c[3] < 0))

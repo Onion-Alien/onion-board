@@ -833,7 +833,7 @@ class NativeEngine:
         return int(a[0]), int(a[1]), int(a[2])
 
     COUNTERS = ("lanes_made", "lanes_open", "big_blocks", "big_bytes", "pitch_bufs",
-                "pump_wakes", "pump_live_wakes")
+                "pump_wakes", "pump_live_wakes", "mic_skipped")
     LANE_COUNTERS = ("mode", "stage_slots", "stage_pitch_bufs", "callback_max_ns",
                      "late_callbacks", "aa_misses", "idle_skips", "limiter_skips")
     CALLBACK_BINS = 16

@@ -3159,6 +3159,7 @@ constexpr int QCAP = 128;            // blocks queued for Python / its answers (
 constexpr int PENDING = 64;          // blocks taken, waiting for their insert (0.64 s)
 constexpr i64 MIC_LIVE_MS = 150, ALIVE_MS = 250, AHEAD_MS = 50;   // micring's
 constexpr i64 POS_MAX = (i64)1 << 52;
+constexpr i64 GAP_MAX = (i64)1 << 30;   // the most one gap counts for: past it the position is junk
 constexpr int DECLICK = 120;         // 2.5 ms: the offset ramp when the voice's source changes
 constexpr double MIN_WAIT_S = 0.015; // an insert is waited for at least this long...
 constexpr double MAX_WAIT_S = 0.25;  // ...and never longer than this
@@ -3334,6 +3335,7 @@ struct Pump {
     Block cblk;                       // a block of the pump's own clock
     std::atomic<i64> st[ST_N];
     std::atomic<i64> wakes{0}, live_wakes{0};   // passes of its loop, ...with the clean mic coming
+    std::atomic<i64> skipped{0};      // clean-mic frames it never sent: it started over past them
 #if defined(_WIN32)
     HANDLE th = nullptr;
 #else
@@ -3485,6 +3487,10 @@ void restart(i64 wp, int rate, u32 pub) {
     Pump &P = g_pump;
     if (P.live_rate.load(std::memory_order_relaxed))
         emit_ready(true);
+    if (P.mic_rate && wp > P.mic_pos) {   // (it had a place in it: what came since is passed over)
+        i64 gap = wp - P.mic_pos;
+        P.skipped.fetch_add(gap < GAP_MAX ? gap : GAP_MAX, std::memory_order_relaxed);
+    }
     P.publisher = pub;
     P.mic_pos = P.mic0 = wp;
     P.mic_rate = rate;
@@ -5534,11 +5540,13 @@ OB_API void ob_eng_stats(int lane, i64 *out) {
 
 // Numbers for measuring (none of them change what plays), the first `n` of: [lanes made,
 // lanes open, big blocks held, their bytes, pitch buffers made, mic pump passes, ...with the
-// clean mic coming]. Returns how many it wrote.
+// clean mic coming, clean-mic frames the pump passed over (held up for more than half the
+// ring, or the mic stopped, changed or jumped: it goes on from the newest)]. Returns how many
+// it wrote.
 OB_API int ob_eng_counters(i64 *out, int n) {
     if (!out || n <= 0)
         return 0;
-    i64 v[7] = {0};
+    i64 v[8] = {0};
     for (int k = 0; k < LANES; ++k)
         if (Lane *L = lane_if(k)) {
             ++v[0];
@@ -5549,7 +5557,8 @@ OB_API int ob_eng_counters(i64 *out, int n) {
     v[4] = g_pitch_bufs.load(std::memory_order_relaxed);
     v[5] = mp::g_pump.wakes.load(std::memory_order_relaxed);
     v[6] = mp::g_pump.live_wakes.load(std::memory_order_relaxed);
-    int m = n < 7 ? n : 7;
+    v[7] = mp::g_pump.skipped.load(std::memory_order_relaxed);
+    int m = n < 8 ? n : 8;
     for (int k = 0; k < m; ++k)
         out[k] = v[k];
     return m;
