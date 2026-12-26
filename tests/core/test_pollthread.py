@@ -5,8 +5,11 @@ import threading
 
 import pytest
 
+from engine.mic import voicesdk
 from soundboard.core.runtime import pollthread
 from soundboard.core.runtime.pollthread import PollThread
+from soundboard.online.services.micreport import _spawn as mic_spawn   # (conftest's is a no-op)
+from soundboard.ui.kit import worker
 
 
 def test_every_job_runs_in_order_on_one_thread():
@@ -148,3 +151,31 @@ def test_a_window_action_that_got_no_thread_hears_that_it_failed(qapp, no_memory
     a.got.connect(got.append)
     job = worker.run(lambda: "ok", a.got, "test-job", error="failed")
     assert process_events(qapp, lambda: got) and got == ["failed"] and not job.is_alive()
+
+
+def test_a_thread_that_is_over_leaves_nothing_in_python():
+    """Python 3.12 (from source) kept a stand-in Thread, and its Windows handle, for every
+    background job that was over: one more for each sound played."""
+    import time
+
+    class Look(voicesdk._Kept):
+        IDLE_EXIT_S = 0.01
+
+        def _look_bg(self, want):
+            want()
+    for what, go in {"start": lambda f: pollthread.start(f, "test-over"),
+                     "worker": lambda f: worker._spawn(f, (), {}, "test-over"),
+                     "mic-log": mic_spawn,
+                     "voicesdk": lambda f: Look()._kick(f)}.items():
+        seen, ran = [], threading.Semaphore(0)
+
+        def job(seen=seen, ran=ran):
+            seen.append(threading.current_thread())   # (what each line in the log does)
+            ran.release()
+        for _ in range(5):
+            go(job)
+            assert ran.acquire(timeout=5), what
+        end = time.monotonic() + 5
+        while set(seen) & set(threading.enumerate()) and time.monotonic() < end:
+            time.sleep(0.01)
+        assert not set(seen) & set(threading.enumerate()), what

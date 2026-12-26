@@ -276,6 +276,7 @@ class _Kept:
                         with self._lock:
                             if self._thread == _thread.get_ident():
                                 self._thread = None
+                        threadnames.over()
                 self._thread = _thread.start_new_thread(body, ())
             self._wake.set()
 

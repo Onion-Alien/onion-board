@@ -15,6 +15,8 @@ import sys
 import threading
 from collections.abc import Callable
 
+from soundboard.core.runtime import threadnames
+
 log = logging.getLogger(__name__)
 
 
@@ -44,6 +46,7 @@ def start(fn: Callable[[], object], name: str) -> Started:
         try:
             fn()
         finally:
+            threadnames.over()
             started._done.set()
     started.ident = _thread.start_new_thread(body, ())
     return started
