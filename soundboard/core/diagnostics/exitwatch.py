@@ -79,6 +79,12 @@ SLOW_STEPS_MAX = 5      # ...the slowest this many
 FROZEN_S = 5.0          # the window stuck this long at a heartbeat counts as frozen
 EVENTS_MAX_AGE_MS = 14 * 24 * 3600 * 1000
 WEVTUTIL_TIMEOUT_S = 30   # (never waited for on the UI thread)
+CRASH_SEEN_S = 90.0     # Windows writes a crash this long after the last heartbeat, at most
+OTHERS_EVERY = 10       # heartbeats between two counts of other programs' files
+PC_EVENTS = 200         # of other programs' crashes, and of the PC's own errors, counted
+# Windows' WHEA-Logger errors that name the processor (18 to 21) or the memory (the others);
+# the rest are a PCIe device's (17: common on PCs that are fine) or no error at all
+HW_ERRORS = (18, 19, 20, 21, 22, 23, 46, 47, 48, 49)
 LOOK_AGAIN_S = 5        # Windows can log a crash a second or two after the app is gone...
 JUST_NOW_S = 90         # ...so a run last seen this recently is looked up twice
 LOG_LINES = 40          # of the last run's log, in the report
@@ -194,6 +200,7 @@ class ExitWatch:
         self._writing = threading.Lock()
         self._done = False
         self._quit_step = ""
+        self._beats = 0   # (_note_others)
         self._step_at = 0.0   # when it began (time.monotonic)
         self._slow: dict[str, float] = {}   # the quit's slow steps so far -> seconds
         self._native = None
@@ -276,8 +283,20 @@ class ExitWatch:
         if now:
             self.state["memory"] = now
 
+    def _note_others(self):
+        """How many files of other programs are inside the app, for the next write (the
+        heartbeat thread): at the start, at the first heartbeat (an overlay comes in with
+        the window) and every OTHERS_EVERY after. It takes 20 ms, so not at each."""
+        self._beats += 1
+        if (self._beats != 2 and self._beats % OTHERS_EVERY != 1) or self.state.get("quitting"):
+            return
+        from soundboard.core.diagnostics import nativewhere
+        if (others := nativewhere.others(self.dir)) is not None:
+            self.state["other_dlls"] = others
+
     def _beat(self):
         self._note_memory()   # (a crash before the first heartbeat: with the next write)
+        self._note_others()
         while not self._stop.is_set():
             interval = QUITTING_BEAT_S if self.state.get("quitting") else HEARTBEAT_S
             woke = self._wake.wait(interval)
@@ -299,6 +318,7 @@ class ExitWatch:
             if screens := screen_status():
                 self.state["screens"] = screens
             self._note_memory()
+            self._note_others()
             self._survived()
             self.state["alive"] = time.time()
             self._save()
@@ -661,6 +681,14 @@ def discord_attrs(state: dict) -> dict:
     return out
 
 
+def other_dlls_attrs(state: dict) -> dict:
+    """For a native crash's usage event: how many files of other programs were inside the
+    app at the last heartbeat (`other_dlls`, nativewhere.others)."""
+    val = state.get("other_dlls")
+    ok = isinstance(val, int) and not isinstance(val, bool) and 0 <= val < 10**4
+    return {"other_dlls": val} if ok else {}
+
+
 def memory_attrs(state: dict) -> dict:
     """For the usage event, at the last heartbeat or when Qt ended the app: how much memory
     Windows still had for it (`left_mb`), the least it had that run (`left_low_mb`), what
@@ -828,6 +856,21 @@ def crash_log() -> str:
     return "on" if _log_read else "unread"
 
 
+def _event_log(log_name: str, which: str, most: int) -> str | None:
+    """Windows' newest events in `log_name` of the last two weeks that match `which` (at
+    most `most`), as XML; None when the log didn't answer."""
+    query = (f"*[System[({which}) and "
+             f"TimeCreated[timediff(@SystemTime) <= {EVENTS_MAX_AGE_MS}]]]")
+    try:
+        out = subprocess.run([systools.tool("wevtutil"), "qe", log_name, f"/q:{query}",
+                              f"/c:{most}", "/rd:true", "/f:xml"], capture_output=True,
+                             timeout=WEVTUTIL_TIMEOUT_S,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.decode("utf-8", "replace") if out.returncode == 0 else None
+
+
 def windows_events(pid: int) -> list[dict]:
     """Windows' "Application Error" / "Application Hang" events for process `pid` of
     Onion Board in the last two weeks: [{"kind", "code", "module", "offset"}], newest
@@ -835,20 +878,51 @@ def windows_events(pid: int) -> list[dict]:
     global _log_read
     if not pid or sys.platform != "win32":
         return []
-    query = ("*[System[(Provider[@Name='Application Error'] or "
-             "Provider[@Name='Application Hang']) and "
-             f"TimeCreated[timediff(@SystemTime) <= {EVENTS_MAX_AGE_MS}]]]")
-    try:
-        out = subprocess.run([systools.tool("wevtutil"), "qe", "Application", f"/q:{query}",
-                              "/c:30", "/rd:true", "/f:xml"], capture_output=True,
-                             timeout=WEVTUTIL_TIMEOUT_S,
-                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        text = out.stdout.decode("utf-8", "replace")
-        _log_read = out.returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        _log_read = False
+    text = _event_log("Application", "Provider[@Name='Application Error'] or "
+                      "Provider[@Name='Application Hang']", 30)
+    _log_read = text is not None
+    if text is None:
         return []
     return parse_events(text, pid)
+
+
+def pc_attrs() -> dict:
+    """For a native crash's usage event: is it only this app? How many times other
+    programs crashed on this PC in the last two weeks (`pc_crashes`, at most PC_EVENTS)
+    and how many different ones (`pc_crashed_apps`), how many blue screens it had
+    (`pc_blue_screens`) and how many errors Windows logged from the processor or the
+    memory itself (`pc_hw_errors`). Numbers only: never which programs. Bad memory
+    crashes everything on a PC, a bug of ours only this app. A log that didn't
+    answer adds nothing."""
+    if sys.platform != "win32":
+        return {}
+    out: dict = {}
+    text = _event_log("Application", "Provider[@Name='Application Error'] and EventID=1000",
+                      PC_EVENTS)
+    if text is not None:
+        apps = [name for name, _id in _events_seen(text) if not name.startswith("onionboard")]
+        out.update(pc_crashes=len(apps), pc_crashed_apps=len(set(apps)))
+    text = _event_log("System", "(Provider[@Name='Microsoft-Windows-WHEA-Logger'] and ("
+                      + " or ".join(f"EventID={n}" for n in HW_ERRORS) + ")) or "
+                      "(Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and "
+                      "EventID=1001)", PC_EVENTS)
+    if text is not None:
+        ids = [number for _name, number in _events_seen(text)]
+        out.update(pc_blue_screens=ids.count(1001), pc_hw_errors=len(ids) - ids.count(1001))
+    return out
+
+
+def _events_seen(xml_text: str) -> list[tuple[str, int]]:
+    """(its first data field in small letters, its number) of each event in wevtutil's output."""
+    out = []
+    for chunk in re.findall(r"<Event[ >].*?</Event>", xml_text, re.S):
+        try:
+            ev = ET.fromstring(re.sub(r"""\sxmlns=(['"])[^'"]*\1""", "", chunk, count=1))
+            number = int(ev.findtext("System/EventID") or 0)
+        except (ET.ParseError, ValueError):
+            continue
+        out.append((next(((d.text or "").strip().lower() for d in ev.iter("Data")), ""), number))
+    return out
 
 
 def parse_events(xml_text: str, pid: int) -> list[dict]:
@@ -880,7 +954,7 @@ def parse_events(xml_text: str, pid: int) -> list[dict]:
         offset = (f"0x{int(data[7], 16):x}" if module and len(data) > 7
                   and _OFFSET.match(data[7]) else "")
         found.append({"kind": "windows-error", "code": code_name(code), "module": module,
-                      "offset": offset})
+                      "offset": offset, **_event_time(ev)})
     return found
 
 
@@ -893,13 +967,28 @@ def _hang_details(ev: ET.Element) -> dict:
                  if d.get("Name") == "HangType"), "")
     if slug := re.sub(r"[^a-z0-9]+", "-", said.lower()).strip("-"):
         out["hang_type"] = slug if slug in _HANG_TYPES else "other"
+    return {**out, **_event_time(ev)}
+
+
+def _event_time(ev: ET.Element) -> dict:
+    """`at`, when Windows wrote the event (epoch seconds); {} when it doesn't say."""
     made = ev.find("System/TimeCreated")
-    if made is not None:
-        try:
-            out["at"] = datetime.fromisoformat(made.get("SystemTime", "")).timestamp()
-        except ValueError:
-            pass
-    return out
+    try:
+        return ({} if made is None else
+                {"at": datetime.fromisoformat(made.get("SystemTime", "")).timestamp()})
+    except ValueError:
+        return {}
+
+
+def _lasted_s(state: dict, events: list[dict]) -> int:
+    """How long the run lasted: to the crash when Windows says when that was, else to the
+    last heartbeat. One only by heartbeats said "0 s" of a crash 29 s in, with every part
+    of the app long running. Raises what a state without its times does."""
+    started, end = float(state["started"]), float(state["alive"])
+    at = next((ev["at"] for ev in events if ev["kind"] == "windows-error" and ev.get("at")), 0)
+    if end <= at <= end + CRASH_SEEN_S:   # (later than that: not this check-in's)
+        end = at
+    return max(0, round(end - started))
 
 
 def hang_attrs(state: dict, events: list[dict]) -> dict:
@@ -1185,6 +1274,8 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
     if tables := discord_attrs(state):
         lines.append("Discord:  " + ", ".join(f"{k.removeprefix('discord_')} {v}"
                                               for k, v in tables.items()))
+    if others := other_dlls_attrs(state):
+        lines.append(f"Other programs' files inside it: {others['other_dlls']}")
     if where := _safe_stuck_where(state):
         lines.append(f"Window stuck at: {where}")
         lines += [f"  {f}" for f in reversed(_safe_stuck_stack(state))]
@@ -1255,6 +1346,10 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
             attrs["offset"] = offset
     if kind == "native-crash":
         attrs.update(discord_attrs(state))
+        if trace := caught_attrs(native)["native_trace"]:
+            attrs["trace"] = trace   # `detail` has our deepest line only: not what it called
+        attrs.update(other_dlls_attrs(state))
+        attrs.update(pc_attrs())
     if kind == "ended":
         attrs.update(ended_attrs(state))
     if kind == "frozen":
@@ -1265,8 +1360,8 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
     attrs.update(qt_fatal_attrs(state))
     attrs.update(screen_attrs(state))
     attrs.update(memory_attrs(state))
-    try:   # how long it ran (to its last heartbeat): crashed on start, or hours in?
-        attrs["lasted_s"] = max(0, round(float(state["alive"]) - float(state["started"])))
+    try:   # crashed on start, or hours in?
+        attrs["lasted_s"] = _lasted_s(state, events)
     except (KeyError, TypeError, ValueError):
         pass
     out = {**unclean_event, "attrs": attrs}
