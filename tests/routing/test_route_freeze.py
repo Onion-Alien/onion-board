@@ -13,6 +13,7 @@ from PySide6.QtCore import QEvent
 from conftest import devices_done, process_events
 from engine.mic import directmic
 from engine.playback import engine as eng
+from engine.playback import openwhy
 from soundboard.features.routing import devicecontrol
 from soundboard.features.setup.wizard import cablestep, setupwizard, wizardkit
 from test_setupwizard import devices, main, resume, wizard  # noqa: F401  (fake devices)
@@ -260,7 +261,6 @@ def test_the_device_thread_never_keeps_what_the_answer_holds(wizard, opened):  #
 @pytest.fixture
 def start(qapp, app_dir, devices, monkeypatch):  # noqa: F811
     """start(): the app's window, built and closed again."""
-    monkeypatch.setattr(devicecontrol, "START_WAIT_S", 0.1, raising=False)
     windows = []
 
     def start():
@@ -277,6 +277,7 @@ def start(qapp, app_dir, devices, monkeypatch):  # noqa: F811
 def test_a_start_never_waits_for_a_driver_that_holds_the_devices(start, monkeypatch):
     """PortAudio's list, read on its own thread, holds them for as long as a slow driver
     takes: the window came up only after that."""
+    monkeypatch.setattr(devicecontrol, "START_WAIT_S", 0.1, raising=False)
     log, _fails = openers(monkeypatch)
     h = Held(START_HOLD_S)
     try:
@@ -292,6 +293,27 @@ def test_a_start_never_waits_for_a_driver_that_holds_the_devices(start, monkeypa
     w.engine.devices.release()
 
 
+def test_a_start_never_waits_for_a_driver_that_s_slow_to_open(start, monkeypatch):
+    """The driver answered nobody while it opened the first device, on the window's thread."""
+    monkeypatch.setattr(devicecontrol, "START_WAIT_S", 0.1, raising=False)
+    openers(monkeypatch)
+    go, real = threading.Event(), eng.Engine.set_mic_device
+
+    def slow(self, name):
+        with eng.DEVICES:
+            go.wait(START_HOLD_S)
+            real(self, name)
+    monkeypatch.setattr(eng.Engine, "set_mic_device", slow)
+    try:
+        w = start()
+        assert w.devctl.start_s < QUICK_S, f"the start waited {w.devctl.start_s:.1f}s"
+        assert not w.engine.names["mic"]
+    finally:
+        go.set()
+    devices_done(w)
+    assert w.engine.names["mic"] == w.cfg.mic_device and w.cfg.mic_device
+
+
 def test_a_start_with_the_devices_free_opens_them_once(start, monkeypatch):
     log, _fails = openers(monkeypatch)
     w = start()
@@ -301,6 +323,7 @@ def test_a_start_with_the_devices_free_opens_them_once(start, monkeypatch):
 
 
 def test_a_quit_before_the_devices_let_go_opens_nothing(start, monkeypatch, qapp):
+    monkeypatch.setattr(devicecontrol, "START_WAIT_S", 0.1, raising=False)
     log, _fails = openers(monkeypatch)
     h = Held(START_HOLD_S)
     try:
@@ -311,3 +334,41 @@ def test_a_quit_before_the_devices_let_go_opens_nothing(start, monkeypatch, qapp
     assert process_events(qapp, lambda: not w.engine.devices.busy, 8)
     assert log == []
     w._shut_down = False              # (the fixture closes it)
+
+
+def test_a_pick_never_waits_while_the_cable_s_other_end_is_tried(wizard, opened, monkeypatch):  # noqa: F811
+    """A cable another program keeps us out of is tried by its other end too, all of it
+    holding the devices: with a slow driver that's twice as long, off the window's thread."""
+    w, wiz = wizard
+    other_end, tried = "CABLE In 16ch (VB-Audio Virtual Cable)", []
+    trying, go = threading.Event(), threading.Event()
+
+    def open_out(self, key, name):
+        tried.append(name)
+        if name == CABLE:
+            raise openwhy.WontOpen("in use", openwhy.IN_USE)
+        trying.set()
+        go.wait(START_HOLD_S)
+        raise openwhy.WontOpen("in use", openwhy.IN_USE)
+
+    def set_main(self, name):
+        with eng.DEVICES:
+            if name != CABLE:
+                w.opened.append(("main", name))
+                self.names["main"] = name
+                return
+            with pytest.raises(openwhy.WontOpen):
+                self._open_end("main", name)
+    monkeypatch.setattr(eng.Engine, "_open_out", open_out)
+    monkeypatch.setattr(eng.Engine, "set_main_device", set_main)
+    monkeypatch.setattr(eng, "other_ends", lambda name: [other_end])
+    w.cfg.route = "off"
+    try:
+        quick(wiz._pick_route, "cable")
+        assert trying.wait(5) and tried == [CABLE, other_end]
+        quick(wiz._pick_route, OTHER)          # ...and the next pick, while it still tries
+        quick(w.routectl.set_also_send_at, 0, "Speakers")
+    finally:
+        go.set()
+    devices_done(w)
+    assert w.engine.names["main"] == OTHER
