@@ -54,6 +54,7 @@ TEXTURES = {
     "embers": (96, "accent2"), "petals": (64, "accent2"), "dither": (2, "shade"),
     "halftone": (10, "shade"), "frost": (64, "lift"), "webs": (320, "lift"),
     "fireworks": (600, "accent"), "snow": (600, "lift"), "snow_bar": (240, "lift"),
+    "aurora": (600, "accent"),
 }
 TEXTURE_TILE = {k: v[0] for k, v in TEXTURES.items()}
 
@@ -137,6 +138,38 @@ def _snow_image(size: int, ink: str, alpha: float, mini: bool = False) -> QImage
     p = QPainter(out)
     p.setOpacity(alpha)
     p.drawImage(0, 0, img)
+    p.end()
+    return out
+
+
+def _aurora_image(size: int, alpha: float, stars) -> QImage:
+    """Northern Lights' curtains of light (aurora_art.py, in their own colours) as a `size`
+    tile, the brightest at `alpha`, with a few faint stars (`stars`, a random.Random)."""
+    import base64
+
+    from .aurora_art import AURORA_PNG
+    art = QImage.fromData(base64.b64decode("".join(AURORA_PNG)))
+    out = QImage(size, size, QImage.Format.Format_ARGB32)
+    out.fill(Qt.GlobalColor.transparent)
+    # stretched with a little of its other side round it, so its edges still meet
+    n, m = art.width(), 8
+    wide = QImage(n + 2 * m, n + 2 * m, QImage.Format.Format_ARGB32_Premultiplied)
+    wide.fill(Qt.GlobalColor.transparent)
+    p = QPainter(wide)
+    for x in (m - n, m, m + n):
+        for y in (m - n, m, m + n):
+            p.drawImage(x, y, art)
+    p.end()
+    p = QPainter(out)
+    p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+    p.setOpacity(alpha)
+    p.drawImage(QRectF(0, 0, size, size), wide, QRectF(m, m, n, n))
+    p.setOpacity(1.0)
+    p.setPen(Qt.PenStyle.NoPen)
+    for _ in range(46):
+        r = stars.choice((0.6, 0.6, 0.8, 1.1))
+        p.setBrush(_ink("#eaf4ff", stars.uniform(0.12, 0.38)))
+        p.drawEllipse(QPointF(stars.uniform(2, size - 2), stars.uniform(2, size - 2)), r, r)
     p.end()
     return out
 
@@ -238,6 +271,8 @@ def texture_image(kind: str, tk: dict[str, str] | None = None, size: int | None 
         snow_ink = "#eaf6ff" if (not light and ink_key == "lift") else ink
         mini = (kind == "snow_bar")
         p.drawImage(0, 0, _snow_image(size, snow_ink, (0.18 if mini else 0.20) * k, mini=mini))
+    elif kind == "aurora":      # curtains of light and a few stars (aurora_art.py)
+        p.drawImage(0, 0, _aurora_image(size, 0.34 * k, rng))
     elif kind == "dither":      # a 1-pixel checkerboard, like 256-colour dithering
         img.setPixelColor(0, 0, a(0.10))
         img.setPixelColor(1, 1, a(0.10))

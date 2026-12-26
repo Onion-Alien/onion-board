@@ -277,6 +277,16 @@ THEMES: dict[str, dict[str, str]] = {
         off="#2f4a3c", badge="#1d3829", badge_text="#e8f2ea",
         **_DARK_STATUS | dict(ok_text="#5fdc8c", error_text="#ff7a7c"),
     ),
+    "Northern Lights": dict(   # a polar night, aurora green and violet across the panels
+        bg="#070b1c", panel="#0c1229", card="#111936", card_hi="#182244",
+        btn="#151e3e", btn_hover="#1e294f", btn_press="#283561",
+        border="#263361", border_hi="#4a5f9e", groove="#212d55", inset="#050817",
+        text="#e8f1ff", text_hi="#ffffff", muted="#9fb0d6", faint="#697aa6", section="#b9a2ff",
+        accent="#3fe8a6", accent_hi="#69f2bd", accent2="#a274ff", on_accent="#03150e",
+        texture="aurora",
+        off="#34426f", badge="#1e294f", badge_text="#dfeaff",
+        **_DARK_STATUS | dict(error_text="#ff7a7c"),
+    ),
     "Fireworks": dict(   # a night sky lit gold and pink, bursts on the panels
         bg="#0a0c1a", panel="#10132a", card="#161a35", card_hi="#1d2241",
         btn="#1a1e3b", btn_hover="#242948", btn_press="#2e3456",
@@ -644,8 +654,8 @@ _luminance.cache_clear()
 DEFAULT = "Dark"
 # How the Settings window groups the theme cards. Every theme is in exactly one group.
 GROUPS: list[tuple[str, list[str]]] = [
-    ("Classic", ["Christmas", "Fireworks", "Halloween", "Dark", "Light", "Midnight", "Carbon",
-                 "Slate", "Arctic", "Paper", "High Contrast"]),
+    ("Classic", ["Northern Lights", "Christmas", "Fireworks", "Halloween", "Dark", "Light",
+                 "Midnight", "Carbon", "Slate", "Arctic", "Paper", "High Contrast"]),
     ("Colourful", ["Ocean", "Toxic", "Vampire", "Forest", "Mocha", "Sunset", "Royal", "Onion",
                    "Lilac", "Mint", "Cherry Blossom"]),
     ("Wild", ["Synthwave", "Vaporwave", "Blood Moon", "Lava", "Amber Terminal", "Hacker"]),
@@ -657,7 +667,10 @@ GROUPS: list[tuple[str, list[str]]] = [
 # then and it's yours for good (the app's `kept` list); after it, nobody else sees it.
 LIMITED: dict[str, datetime.date] = {"Halloween": datetime.date(2026, 10, 31),
                                      "Fireworks": datetime.date(2026, 11, 30),
-                                     "Christmas": datetime.date(2026, 12, 31)}
+                                     "Christmas": datetime.date(2026, 12, 31),
+                                     "Northern Lights": datetime.date(2027, 1, 31)}
+# ...and the first day, for one that ships before its season: nobody sees it until then.
+LIMITED_FROM: dict[str, datetime.date] = {"Northern Lights": datetime.date(2027, 1, 1)}
 
 
 FONT = "Bahnschrift"   # ships with Windows 10+; a theme can swap it with a `font` token

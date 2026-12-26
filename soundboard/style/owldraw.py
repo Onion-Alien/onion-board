@@ -195,7 +195,7 @@ OWN_PLACE = {"frog": (0, -10, 1.0), "mint_sprig": (2, -1, 1.0), "burst": (3, 2, 
              "sparkler": (25, 3, 0.7)}
 # pieces that don't fit an owl: a hoodie's drawstrings read as a second face on his
 # belly, and a turtleneck's ribbed roll as teeth under his beak
-NOT_ON_OWL = {"strings", "sweater", "turtleneck"}
+NOT_ON_OWL = {"strings", "parka", "sweater", "turtleneck"}
 
 
 def _fit(p: QPainter, fit, layer: str, ink: QPen, shut: bool = False):
