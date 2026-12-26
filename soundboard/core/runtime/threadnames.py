@@ -68,6 +68,16 @@ def name_native(native_id: int | None, name: str) -> bool:
         return False
 
 
+def over() -> None:
+    """The last thing a thread from ``_thread.start_new_thread`` does. Asked for its name,
+    Python made a stand-in Thread for it, and 3.12 (run from source) keeps that for good,
+    with a Windows handle: one for every sound played. 3.13 lets go of it by itself."""
+    if sys.version_info < (3, 13):
+        with threading._active_limbo_lock:   # pyright: ignore[reportAttributeAccessIssue]
+            threading._active.pop(   # pyright: ignore[reportAttributeAccessIssue]
+                threading.get_ident(), None)
+
+
 def install():
     """Name every thread started from now on (from inside it, as it begins to run),
     and the ones already running; and the window's thread (the one main.py runs on)

@@ -22,6 +22,7 @@ from typing import Any
 
 from soundboard import __version__
 from soundboard.core.reports import usage
+from soundboard.core.runtime import threadnames
 from soundboard.online.network import net
 from soundboard.sounds import paths
 
@@ -198,5 +199,8 @@ def _spawn(run):
     conftest swaps this out."""
     def body():
         threading.current_thread().name = "mic-log"
-        run()
+        try:
+            run()
+        finally:
+            threadnames.over()
     _thread.start_new_thread(body, ())
