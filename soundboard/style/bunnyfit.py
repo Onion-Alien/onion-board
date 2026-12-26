@@ -13,11 +13,13 @@ wears them too (owl.py). Part of the style kit (see __init__.py).
 """
 from __future__ import annotations
 
+import functools
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QColor,
+    QImage,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -53,6 +55,7 @@ OUTFITS: dict[str, tuple[str, ...]] = {
     "Halloween": ("witch_hat", "fangs"),
     "Fireworks": ("burst", "sparkler", "glow_necklace"),
     "Christmas": ("santa", "lights"),
+    "Northern Lights": ("aurora", "parka_hood", "parka"),
     "Lava": ("bandana",),
     "Amber Terminal": ("eyeshade", "pencil"),
     "Hacker": ("hood", "strings", "shades"),
@@ -83,6 +86,7 @@ NECK = {"bowtie", "scarf", "lei", "strings", "turtleneck", "badge", "glow_neckla
 GOLD, GOLD_DARK =QColor("#ffcf40"), QColor("#d99a1e")
 WHITE = QColor("#ffffff")
 DARK = QColor("#1c1a26")
+PARKA, FLEECE = QColor("#5b45b8"), QColor("#f4ecdf")
 
 
 def outfit(name: str | None = None) -> tuple[str, ...]:
@@ -167,6 +171,9 @@ LOOKS: dict[str, dict] = {
                   "inner": "#ffb3c0", "nose": "#e0353f", "belly": "#ffffff", "pads": "#e0353f"},
     "Fireworks": {"fur": "#3a4494", "ears": "up", "tail": "fluffy", "iris": "#ffc94d",
                   "inner": "#ff7fbe", "nose": "#ff4fa3", "belly": "#5560b4", "pads": "#ff7fbe"},
+    "Northern Lights": {"fur": "#eaf1ff", "ears": "up", "tail": "fluffy", "iris": "#22c890",
+                        "inner": "#6ff2bf", "nose": "#a274ff", "belly": "#ffffff",
+                        "pads": "#6ff2bf"},
     "Lava": {"ears": "right",
              "fur": "#f3cdae", "extras": ("bandaid", "chomp"), "tail": "tuft", "iris": "#ff5a1f",
              "inner": "#ff9a6b", "nose": "#e0482a", "pattern": ("patch",), "marks": "#3d2c2c",
@@ -208,6 +215,8 @@ def look(name: str | None = None) -> dict:
 def sleeve(pieces: tuple[str, ...]) -> QColor | None:
     """The colour of his little arms when `pieces` dress them (a sweater has sleeves),
     else None: bare fur."""
+    if "parka" in pieces:
+        return PARKA
     return _col("accent2") if "sweater" in pieces else None
 
 
@@ -302,6 +311,59 @@ def _moon(p, ink):
     _fill(p, _circle(50, 48, 37), grad, QPen(QColor("#6e170e"), 2))
     for x, y, r in ((27, 34, 5), (73, 28, 4), (80, 52, 5.5), (22, 58, 3.5), (58, 14, 3)):
         _fill(p, _circle(x, y, r), QColor(140, 30, 16, 120), None)
+
+
+@functools.lru_cache(maxsize=1)
+def _aurora_picture() -> QImage:
+    """The northern lights behind his ears (aurora_art.py), unpacked once."""
+    import base64
+
+    from .aurora_art import SKY_PNG
+    return QImage.fromData(base64.b64decode("".join(SKY_PNG))).convertToFormat(
+        QImage.Format.Format_ARGB32_Premultiplied)
+
+
+def _aurora(p, ink):
+    """Northern lights waving across the sky behind his ears."""
+    p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+    p.drawImage(QRectF(0, 0, 100, 60), _aurora_picture())
+
+
+def _parka_hood(p, ink):
+    """A parka's big hood behind his head, trimmed with thick fluffy fleece."""
+    rim = QPainterPath()
+    rim.setFillRule(Qt.FillRule.WindingFill)
+    rim.addEllipse(QRectF(11, 31, 78, 68))
+    for i in range(22):
+        a = 2 * math.pi * i / 22
+        rim.addEllipse(QPointF(50 + 38 * math.cos(a), 65 + 33 * math.sin(a)), 7.6, 7.6)
+    shell = QPainterPath()
+    shell.addEllipse(QRectF(3, 19, 94, 88))
+    _fill(p, shell, PARKA, ink)
+    _fill(p, rim.simplified(), FLEECE, QPen(FLEECE.darker(135), 1.4))
+
+
+def _parka(p, ink):
+    """The parka's body: a fleece hem, a zip with toggles and an aurora-green trim."""
+    whole = body_path()
+    cut = QPainterPath()
+    cut.addRect(QRectF(0, 0, 100, 112))
+    body = whole.intersected(cut).subtracted(_head())
+    _fill(p, body, PARKA, ink)
+    p.save()
+    p.setClipPath(body)
+    p.fillRect(QRectF(20, 106.5, 60, 6), FLEECE)
+    p.setPen(QPen(_col("accent"), 1.8))
+    p.drawLine(QPointF(20, 105.6), QPointF(80, 105.6))
+    p.setPen(QPen(PARKA.darker(140), 1.6))
+    p.drawLine(QPointF(50, 90), QPointF(50, 105))
+    p.restore()
+    p.setPen(QPen(FLEECE, 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    for y in (96, 101):
+        p.drawLine(QPointF(46.5, y), QPointF(53.5, y))
+    p.setPen(ink)
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.drawPath(body)
 
 
 def _burst(p, ink):
@@ -1007,6 +1069,8 @@ INK_COL = QColor("#2b2340")
 PIECES = {
     "moon": ("behind", _moon),
     "burst": ("behind", _burst),
+    "aurora": ("behind", _aurora),
+    "parka_hood": ("back", _parka_hood),
     "hood": ("back", lambda p, ink: _hood(p, ink, QColor("#2c323e"), _col("accent"))),
     "hazmat": ("back", lambda p, ink: _hood(p, ink, QColor("#f2c230"))),
     "collar": ("back", _collar),
@@ -1034,6 +1098,7 @@ PIECES = {
     "dizzy": ("over", _dizzy),
     "santa": ("over", _santa),
     "sweater": ("face", _sweater),
+    "parka": ("face", _parka),
     "shades": ("face", lambda p, ink: _lenses(p, ink, DARK)),
     "round_glasses": ("face", lambda p, ink: _lenses(p, ink, QColor(200, 230, 255, 60),
                                                       "round", QColor("#5a3a24"))),

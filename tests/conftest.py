@@ -404,6 +404,7 @@ def _limited_themes_on_offer(monkeypatch):
     if theme.LIMITED:
         day = min(theme.LIMITED.values())
         monkeypatch.setattr(theme, "_today", lambda: day)
+        monkeypatch.setattr(theme, "LIMITED_FROM", {})   # (none still waiting for its season)
 
 
 @pytest.fixture(autouse=True)

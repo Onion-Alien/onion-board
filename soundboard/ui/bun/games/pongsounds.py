@@ -27,6 +27,7 @@ STYLES: dict[str, str] = {
     "Cherry Blossom": "glass", "Vaporwave": "glass",
     "Paper": "wood", "Mocha": "wood", "Forest": "wood", "Swamp": "wood",
     "Halloween": "wood", "Christmas": "glass",
+    "Northern Lights": "glass",
     "Retro 98": "chip", "Hacker": "chip", "Amber Terminal": "chip", "High Contrast": "chip",
     "Synthwave": "neon", "Toxic": "neon", "Sunset": "neon", "Blood Moon": "neon",
     "Lava": "neon", "Brainrot": "neon", "Fireworks": "neon",
