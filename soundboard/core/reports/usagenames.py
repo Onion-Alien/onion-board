@@ -344,6 +344,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "voice-code-shared", "voice-code-imported",
             # the Random voice card (or its key) and a voice changer voice's Hear it
             "voice-roll", "voice-hear",
+            # a voice's recordings came from the backup, and why our site couldn't give them
+            # (critters.backup_why)
+            *(f"voice-sounds-backup-{k}" for k in DL_FAILS),
             # Describe a voice (AI): opened, succeeded (and which service: AI_SERVICES), or
             # failed (and why: VOICE_DESCRIBE_FAILS) — never the description or the key
             "voice-describe-opened", "voice-describe-made",

@@ -106,6 +106,12 @@ def site_side() -> tuple[str, ...]:
             _("The site is turning down too many requests. Try again in a few minutes."))
 
 
+def web_blocked() -> str:
+    """The words for something on the way breaking into a download, or answering for the site."""
+    return _("Something blocked the secure connection to the site, often antivirus web "
+             "protection, a school or work network, or a Wi-Fi sign-in page.")
+
+
 # (pattern on the cleaned message, plain words). First match wins. Functions, not
 # tables: this module is imported before the language is picked (app.main), so the
 # words are translated when they're used.
@@ -146,8 +152,7 @@ def _downloader() -> list[tuple[str, str]]:
         # handshake that only timed out is the line below
         (r"\[ssl[:\]]|certificate verify failed|eof occurred in violation of protocol|"
          r"(?:tlsv1|sslv3) alert|wrong version number",
-         _("Something blocked the secure connection to the site, often antivirus web "
-           "protection, a school or work network, or a Wi-Fi sign-in page.")),
+         web_blocked()),
         (r"timed? ?out", _("The connection timed out. Check your internet and try again.")),
         (r"downloaded \d+ bytes, expected \d+ bytes|incomplete ?read",
          _("The download was cut off before the end. Try again.")),

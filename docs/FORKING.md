@@ -38,7 +38,8 @@ single count or store request from a test run to find out (see *Check* below).
 - `soundboard/addons/*.py`: `REPO` for Onion Watch, Onion Pocket and the AI add-on.
 - `packs/catalog.json`: download links to our release assets.
 - `engine/dsp/voicefx/critters.py`: `_OURS` is our website's copy of the animal, Fart and
-  Drum kit voices' recordings. Host the same files yourself and point it there.
+  Drum kit voices' recordings, `_BACKUP` the same files in this repo's `packs/voice-sounds`.
+  Host them yourself and point both there.
 
 ## 4. Contact and feedback links
 

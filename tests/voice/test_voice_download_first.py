@@ -119,7 +119,7 @@ def test_progress_counts_files(dl):
 
 def test_load_records_why_it_failed(dl, monkeypatch):
     """The real loader: every file failing leaves the reason, not a voice with no calls."""
-    def broken(src):
+    def broken(src, kind, down):
         raise OSError("no route to host")
     monkeypatch.setattr(critters, "_file", broken)
     critters._busy.add("cow")
@@ -190,6 +190,17 @@ def test_switching_off_cancels(fx, dl):
     assert not fx.btn_power.isChecked()
 
 
+def test_sounds_from_the_backup_are_counted_with_why(fx, dl, monkeypatch):
+    from soundboard.core.reports import usage
+    seen = []
+    monkeypatch.setattr(usage, "used_once", seen.append)
+    monkeypatch.setattr(critters, "_backup", {"cat": "stalled"})
+    for voice, kind in (("Cat", "cat"), ("Dog", "dog")):
+        fx._tile[voice].click()
+        dl.finish(kind)
+    assert seen == ["voice-sounds-backup-stalled"] and seen[0] in usage.FEATURES
+
+
 def test_a_failed_download_turns_nothing_on(fx, dl, toasts):
     fx.pick("Robot")
     fx._tile["Cat"].click()
@@ -198,6 +209,11 @@ def test_a_failed_download_turns_nothing_on(fx, dl, toasts):
     assert fx._tile["Cat"].progress is None and fx.waiting == ""
     warn = [t for k, t in toasts if k == "warn"]
     assert warn and "Cat" in warn[-1] and "timed out" in warn[-1]
+    critters._failed["cat"] = "The disk is full."
+    fx._waiting = "Cat"
+    fx._wait_tick("Cat", ["cat"])
+    warn = [t for k, t in toasts if k == "warn"]
+    assert "The disk is full. Your voice" in warn[-1]   # (one full stop, not two)
     fx._tile["Cat"].click()                   # a click tries again
     assert dl.fetched == ["cat", "cat"]
     dl.finish("cat")
