@@ -47,6 +47,27 @@ def test_yt_dlp_told_403_by_our_own_relay_isnt_the_sites_refusal(filtered, ip):
     is_our_refusal(got.value)
 
 
+def test_a_plain_http_link_our_relay_refused_isnt_the_sites_refusal(filtered):
+    """No tunnel there, so yt-dlp only said "HTTP Error 403: Forbidden", as a site would."""
+    filtered(LAN)
+    with pytest.raises(ytdl.FetchError) as got:
+        ytfetch._extract("http://media.example/sound.mp3", ytfetch._opts())
+    is_our_refusal(got.value)
+
+
+@pytest.mark.parametrize("url", ["https://soundcloud.com/someone/some-song", None])
+def test_a_403_that_can_be_the_sites_isnt_blamed_on_an_https_refusal(filtered, monkeypatch, url):
+    """Only an http:// address our relay refused reads as a plain 403."""
+    monkeypatch.setattr(net._relay_start(), "failures", type(net._relay_start().failures)())
+    if url:
+        filtered(LAN)
+        with pytest.raises(ytdl.FetchError):
+            ytfetch._extract(url, ytfetch._opts(feature="sounds_web.soundcloud"))
+        assert net.relay_failure("sounds_web", 0.0).kind == "home"
+    e = ytfetch._readable(ytdl.DownloadError("ERROR: HTTP Error 403: Forbidden"))
+    assert errors.download_reason(e) == "403" and "(403)" in str(e)
+
+
 def test_a_download_isnt_tried_again_and_no_newer_yt_dlp_is_fetched(filtered, tmp_path,
                                                                     monkeypatch):
     filtered("0.0.0.0")

@@ -81,6 +81,7 @@ class RelayFailure:
     host: str
     kind: str          # "off", "home", "proxy", "dns", "conn-timeout", "refused", "no-connect"
     text: str
+    plain: bool = False   # an http:// address: the refusal reads as the site's own answer
 
 
 def _failure_kind(e: OSError) -> str:
@@ -221,12 +222,13 @@ class _Relay:
                          + "Connection: close\r\n\r\n").encode("latin-1") + rest
                 rest = b""
             host = host.strip("[]")
+            plain = method.upper() != "CONNECT"
             if not port.isdigit() or not host:
                 return self._refuse(c, 400, "bad target")
             if not allowed(feature):
                 # switched off: refused before anything is looked up or connected
                 self.seen.append((feature, host, "off"))
-                self._note_failure(feature, host, "off", off_message(feature))
+                self._note_failure(feature, host, "off", off_message(feature), plain)
                 netlog.blocked(feature, host, int(port), off_message(feature), netlog.RELAY)
                 return self._refuse(c, 403, str(_failed(off_message(feature))))
             if _local_target(host) and not (netconfig._mode == DIRECT and is_loopback(host)
@@ -238,7 +240,7 @@ class _Relay:
                 self.seen.append((feature, host, "local"))
                 why = _("Not connecting to {host}: it's on this PC or your home network",
                         host=host)
-                self._note_failure(feature, host, "home", why)
+                self._note_failure(feature, host, "home", why, plain)
                 netlog.blocked(feature, host, int(port), why, netlog.RELAY)
                 return self._refuse(c, 403, str(_failed(why)))
             try:
@@ -249,11 +251,11 @@ class _Relay:
                                              how=netlog.RELAY, away=True)
             except LeadsHome as e:
                 self.seen.append((feature, host, "local"))
-                self._note_failure(feature, host, "home", str(e))
+                self._note_failure(feature, host, "home", str(e), plain)
                 return self._refuse(c, 403, str(_failed(str(e))))
             except OSError as e:
                 self.seen.append((feature, host, "failed"))
-                self._note_failure(feature, host, _failure_kind(e), str(e))
+                self._note_failure(feature, host, _failure_kind(e), str(e), plain)
                 return self._refuse(c, 502, str(e))
             self.seen.append((feature, host, "ok"))
             self._track(feature, up)
@@ -275,8 +277,9 @@ class _Relay:
             if entry is not None:
                 entry.closed()
 
-    def _note_failure(self, feature: str, host: str, kind: str, text: str) -> None:
-        self.failures.append(RelayFailure(time.monotonic(), feature, host, kind, text))
+    def _note_failure(self, feature: str, host: str, kind: str, text: str,
+                      plain: bool) -> None:
+        self.failures.append(RelayFailure(time.monotonic(), feature, host, kind, text, plain))
 
     def _authorised(self, headers: list[str]) -> str | None:
         """The feature the login names, if it carries this launch's secret."""
