@@ -148,8 +148,10 @@ def focusrite(mics, monkeypatch, tmp_path):
 
 
 def _starts(*guids):
-    return "".join(f"2026-01-01 00:00:00 pid 1: initialize: endpoint {g}, 56 bytes\r\n"
-                   for g in guids)
+    """A whole log (never full) with a start on each of `guids`."""
+    lines = ["dll loaded in AUDIODG.EXE",
+             *(f"initialize: endpoint {g}, 56 bytes" for g in guids)]
+    return "".join(f"2026-01-01 00:00:00 pid 1: {x}\r\n" for x in lines)
 
 
 def test_a_focusrite_gets_the_cable_box_with_nothing_tried(window, focusrite,  # noqa: F811
@@ -204,6 +206,22 @@ def test_a_focusrite_the_effect_has_run_on_is_set_up_as_ever(focusrite, monkeypa
     focusrite.write_text("", "utf-8")   # a new log: on it, and it has run
     assert dm.blocking_driver("{f0c}") == ""
     monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: False)
+    assert dm.blocking_driver("{f0c}") == "Focusrite"
+
+
+def test_a_log_that_started_afresh_doesnt_say_it_never_ran(focusrite, monkeypatch):
+    """The effect's log starts afresh once it's full: with only another mic named since, a
+    Focusrite it does run on got the box, and its repairs stopped."""
+    monkeypatch.setattr(dm, "installed_on", lambda: ["{f0c}", "{other}"])
+    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: True)
+    whole = _starts("{other}")
+    afresh = whole.partition("\n")[2]
+    focusrite.write_text(afresh + whole, "utf-8")   # (loaded again since)
+    assert dm.blocking_driver("{f0c}") == ""
+    focusrite.write_text(whole, "utf-8")
+    assert dm.blocking_driver("{f0c}") == "Focusrite"
+    focusrite.write_text(afresh, "utf-8")   # not on it: nothing to keep going
+    monkeypatch.setattr(dm, "installed_on", lambda: ["{other}"])
     assert dm.blocking_driver("{f0c}") == "Focusrite"
 
 

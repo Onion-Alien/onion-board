@@ -817,16 +817,20 @@ def blocking_driver(guid: str | None) -> str:
 
 
 def _ran_on(guid: str) -> bool:
-    """The effect has started on the mic `guid`: its log names every mic it starts on. With
-    none named (a new log), it's on this mic and has run on some mic. Never fails."""
+    """The effect has started on the mic `guid`: its log names every mic it starts on. A log
+    that got full starts afresh (obmic.cpp logv), and only a whole one, which begins with
+    its first "dll loaded" line, says it never started on one. Else: it's on this mic and
+    has run on some mic. Never fails."""
     guid = guid.lower()
     try:
         text = (data_dir() / micadmin.APO_LOG).read_text("utf-8", "replace").lower()
     except OSError:
         text = ""
     started = re.findall(r"initialize: endpoint ([^,\s]+)", text)
-    if started:
-        return guid in started
+    if guid in started:
+        return True
+    if started and "dll loaded" in text.partition("\n")[0]:
+        return False
     try:
         return guid in installed_on() and micring.effect_ever_ran()
     except Exception:  # noqa: BLE001
