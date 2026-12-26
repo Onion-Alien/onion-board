@@ -74,7 +74,8 @@ STORED = {".mp3", ".ogg", ".opus", ".m4a", ".aac", ".flac", ".wma", ".webm", ".m
 # settings that belong to this PC, or that must only ever be switched on by hand
 # (they make the app go online / run downloaded code): never exported or imported
 LOCAL_SETTINGS = {"version", "sounds", "categories", "category", "main_device", "mon_device",
-                  "mic_device", "obs_device", "also_send", "route", "mic_first", "cable_tip_done",
+                  "mic_device", "obs_device", "output_ids", "also_send", "route", "mic_first",
+                  "cable_tip_done",
                   "lite_mode", "lite_hint_done", "light_voice", "cache_mode", "cache_cap_gb",
                   "cache_big_asked",
                   "duck_on", "duck_off", "mute_warning_off", "settings_advanced",

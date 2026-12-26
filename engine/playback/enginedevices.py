@@ -68,7 +68,8 @@ class EngineDevices:
         latency: str
         native: Any
 
-        def native_follow(self, out: str, name: str | None) -> bool: ...
+        def native_follow(self, out: str, name: str | None, endpoint: str | None = None,
+                          only: bool = False) -> bool: ...
         def native_down(self, out: str) -> bool: ...
         def native_quiet(self, out: str) -> float: ...
         block_s: float
@@ -156,12 +157,37 @@ class EngineDevices:
         # would, so it's shown and retried as a device that won't open, not left silent
         # (and "opened" only once it did: a retry of a switched-off device said it every try)
         if self.native is not None and not self.native_follow(
-                key, str(sd.query_devices(idx)["name"])):
+                key, str(sd.query_devices(idx)["name"]), *self._which(name, idx)):
+            why, code = self.native.open_why[nativeengine.LANES[key]]
             raise openwhy.WontOpen(_(
+                "Your PC has two devices called {device}, and the app can't tell which one is "
+                "yours. Give one of them another name in your PC's sound settings.",
+                device=_eng.copy_of(name)[0]) if why == openwhy.SAME_NAME else _(
                 "That audio device isn't available (unplugged, or another app has it to "
-                "itself)."), *self.native.open_why[nativeengine.LANES[key]])
+                "itself)."), why, code)
         log.info("opened %s output: %s @ %d Hz", key, name, rate)
         return LaneOut()
+
+    @staticmethod
+    def _which(name: str, idx: int) -> tuple[str | None, bool]:
+        """(nativeengine.open's `endpoint` and `only`) which of the devices of that name the
+        listed output `idx` is: the engine lists them itself, and refused to guess between two
+        of one name (silence, whichever was picked). It's never the other one instead, as long
+        as both are listed; one that came back under a new id is found by its name."""
+        return _eng.endpoint_of(idx), len(_eng.twins(name)) > 1
+
+    def _copy_on(self, name: str) -> NativeCopy:
+        """A copy lane on the listed output `name`."""
+        same = _eng.twins(name)
+        idx = _eng.find_device("output", name)
+        if idx is None or not any(d["index"] == idx for d in same):
+            if any(_eng.is_other_twin(name, d["name"]) for d in same):
+                raise openwhy.WontOpen(f"not plugged in: {name!r}", openwhy.UNPLUGGED)
+            return NativeCopy(self.native, name)   # (not listed yet: the engine looks itself)
+        endpoint, only = self._which(name, idx)
+        t = NativeCopy(self.native, _eng.copy_of(name)[0], endpoint=endpoint, only=only)
+        t.name = name   # (as it's listed and was picked)
+        return t
 
     def _other_ends(self, name: str, e: Exception, key: str = "") -> list[str]:
         """`name` won't open (`e`): the other ends of its cable to play into instead, when it's
@@ -281,11 +307,11 @@ class EngineDevices:
     def _new_copy(self, name: str) -> NativeCopy:
         """The copy on `name`, or on the other end of its cable (see _open_end)."""
         try:
-            return NativeCopy(self.native, name)
+            return self._copy_on(name)
         except openwhy.WontOpen as e:
             for end in self._other_ends(name, e, "copy"):
                 try:
-                    t = NativeCopy(self.native, end)
+                    t = self._copy_on(end)
                 except Exception:  # noqa: BLE001
                     log.debug("%s won't open either", end, exc_info=True)
                     continue

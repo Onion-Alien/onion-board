@@ -90,6 +90,8 @@ class RouteControl(Controller):
                 self.set_route(name)
             return
         setattr(mw.cfg, attr, name)
+        if attr != "mic_device":
+            eng.remember_output(name)
         if attr == "mic_device" and time.monotonic() < mw._settle_until \
                 and not directmic.works(directmic.status(name)):
             # still waiting for Windows to load it on the mic before: that wait (its
@@ -155,6 +157,7 @@ class RouteControl(Controller):
         mw.micctl._declined = False   # (a No said under the old route is over now)
         if device is not None:
             c.main_device = device
+            eng.remember_output(device)
         elif route == "cable":
             # a saved cable that's gone (VB-Cable removed, Voicemeeter still there) reads
             # as a cable by its name, but sending into it is "device not found". No cable
@@ -491,6 +494,7 @@ class RouteControl(Controller):
         row adds one; None removes that row)."""
         mw = self.mw
         c = mw.cfg
+        eng.remember_output(name)
         lst = list(c.also_send)
         if name is None:
             if i < len(lst):
@@ -521,6 +525,7 @@ class RouteControl(Controller):
         for streaming. None switches it off."""
         mw = self.mw
         mw.cfg.obs_device = name
+        eng.remember_output(name)
         self._show_route()            # the rows
         mw._save_now()
         e = mw.engine

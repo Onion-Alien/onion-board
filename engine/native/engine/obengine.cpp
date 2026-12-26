@@ -102,7 +102,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 27;
+constexpr int ABI = 28;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -4686,9 +4686,52 @@ bool open_failed(Lane *L, ma_result r) {
     return r != MA_SUCCESS;
 }
 
+#if defined(_WIN32)
+// "{76e2...}" as the 16 bytes of a GUID; false when it isn't one
+bool guid_of(const char *s, unsigned char out[16]) {
+    // (its first three numbers are stored low byte first)
+    static const int at[16] = {3, 2, 1, 0, 5, 4, 7, 6, 8, 9, 10, 11, 12, 13, 14, 15};
+    if (*s++ != '{')
+        return false;
+    int n = 0;
+    for (; n < 32 && *s; ++s) {
+        int v = *s >= '0' && *s <= '9' ? *s - '0' : (*s | 32) >= 'a' && (*s | 32) <= 'f'
+                    ? (*s | 32) - 'a' + 10 : -1;
+        if (v < 0) {
+            if (*s != '-')
+                return false;
+            continue;
+        }
+        unsigned char &b = out[at[n / 2]];
+        b = (unsigned char)(n % 2 ? b | v : v << 4);
+        ++n;
+    }
+    return n == 32 && *s == '}';
+}
+
+// `id` is the Windows endpoint `guid`: WASAPI's id ends in it ("{0.0.0.00000000}.{76e2...}"),
+// DirectSound's is it. (WinMM only numbers its devices: never.)
+bool is_endpoint(ma_backend backend, const ma_device_id &id, const unsigned char guid[16]) {
+    if (backend == ma_backend_dsound)
+        return memcmp(id.dsound, guid, 16) == 0;
+    if (backend != ma_backend_wasapi)
+        return false;
+    char tail[40] = {0};
+    size_t n = wcsnlen(id.wasapi, sizeof(id.wasapi) / sizeof(id.wasapi[0]));
+    if (n < 38)
+        return false;
+    for (int i = 0; i < 38; ++i)
+        tail[i] = (char)id.wasapi[n - 38 + i];
+    unsigned char got[16];
+    return guid_of(tail, got) && memcmp(got, guid, 16) == 0;
+}
+#endif
+
 // the lane's device opened one way: 0, -2 the named device isn't there, -3 it failed, -4 more
-// than one device has that name (which one is meant can't be told)
-int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int period_ms) {
+// than one device has that name (which one is meant can't be told). `endpoint`, `only`: see
+// ob_eng_open
+int open_way(Lane *L, const OpenWay &w, const char *name, const char *endpoint, int only,
+             int null_backend, int period_ms) {
     ma_backend nul[] = {ma_backend_null};
     ma_backend one[] = {(ma_backend)(w.backend - 1)};
     const ma_backend *be = null_backend ? nul : (w.backend ? one : nullptr);
@@ -4707,7 +4750,25 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
             return -3;
         }
         int found = -1, hits = 0;
-        for (ma_uint32 i = 0; i < n_out; ++i)
+#if defined(_WIN32)
+        unsigned char guid[16];
+        if (endpoint && guid_of(endpoint, guid)) {
+            for (ma_uint32 i = 0; i < n_out && !hits; ++i)
+                if (is_endpoint(L->ctx.backend, outs[i].id, guid)) {
+                    found = (int)i;
+                    hits = 1;
+                }
+            if (!hits && only) {   // (its name is another device's too: not that one)
+                ma_context_uninit(&L->ctx);
+                return -2;
+            }
+        }
+#else
+        (void)endpoint;
+        (void)only;
+#endif
+        const bool by_id = hits > 0;
+        for (ma_uint32 i = 0; i < n_out && !by_id; ++i)
             if (same_name(outs[i].name, name)) {
                 if (found < 0)
                     found = (int)i;
@@ -4781,8 +4842,11 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
 // stood in for (the app says so instead). `alone_ok` 0: never exclusive mode, another output
 // of ours may be on that device. 0 = playing; -2 = no such device; -3 = it didn't
 // open any way; -4 = more than one device has that name.
-OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms,
-                       int alone_ok) {
+// `endpoint` (Windows, else NULL): the device's endpoint GUID ("{76e2...}"), as two can share
+// a name. Not there (Windows gave the device a new one as it came back): the name finds it,
+// unless `only` (that name is known to be another device's too).
+OB_API int ob_eng_open(int lane, const char *name, const char *endpoint, int only,
+                       int null_backend, int period_ms, int alone_ok) {
     if (!lane_ok(lane))
         return -1;
     Lane *L = lane_get(lane);
@@ -4806,7 +4870,7 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
                 continue;
             // held for a moment only (the ways above take a while)? Then share it after all
             if ((!(fail & 1) || (fail & FAIL_ONCE)) &&
-                open_way(L, OPEN_WAYS[0], name, null_backend, period_ms) == 0) {
+                open_way(L, OPEN_WAYS[0], name, endpoint, only, null_backend, period_ms) == 0) {
                 L->open_err.store(err, std::memory_order_relaxed);
                 L->open_way.store(0, std::memory_order_relaxed);
                 return 0;
@@ -4821,8 +4885,8 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
 #endif
         bool refuse = (fail >> k) & 1;
         int got = refuse && !null_backend
-                      ? -3 : open_way(L, OPEN_WAYS[k], name, refuse ? NULL_REFUSES : null_backend,
-                                      period_ms);
+                      ? -3 : open_way(L, OPEN_WAYS[k], name, endpoint, only,
+                                      refuse ? NULL_REFUSES : null_backend, period_ms);
         if (got == -3 && !err)
             err = L->open_err.load(std::memory_order_relaxed);
         L->open_err.store(err, std::memory_order_relaxed);
@@ -4830,8 +4894,10 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
             L->open_way.store(k, std::memory_order_relaxed);
             return 0;
         }
-        if (got == -4)
-            return -4;   // (no other way can tell them apart either)
+        // no other way can tell them apart either. (WinMM alone can't, as it has no endpoint
+        // ids: then what the ways before it said stands)
+        if (got == -4 && k == 0)
+            return -4;
         if (got == -3)
             there = true;
         if (k == 0 || got == -3)

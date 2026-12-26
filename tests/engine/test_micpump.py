@@ -1210,7 +1210,7 @@ def test_also_play_on_opens_a_lane_of_the_native_engine(eng, monkeypatch):
     from engine.playback import enginedevices
     real = enginedevices.NativeCopy
     monkeypatch.setattr(enginedevices, "NativeCopy",
-                        lambda nat, name: real(nat, name, null=True))
+                        lambda nat, name, **_k: real(nat, name, null=True))
     eng.set_copy_devices(["Cable A"])
     assert isinstance(eng.copies[0], real)
     eng.native = None   # no native engine: nothing to play it, so no copy

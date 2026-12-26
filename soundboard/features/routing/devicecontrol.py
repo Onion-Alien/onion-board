@@ -417,6 +417,9 @@ class DeviceControl(Controller):
                                    or eng.find_device("output", c.main_device) is None):
             c.main_device = next(iter(cables()), None) or c.main_device
         if c.mon_follows_default:   # Windows' default now, not when PortAudio started
+            if mw._default_out and len(eng.twins(mw._default_out)) > 1:
+                # (asked before the devices were listed: which of the two wasn't known yet)
+                mw._default_out = appaudio.default_output_name() or mw._default_out
             c.mon_device = self._default_output() or c.mon_device
         if not c.mon_device:
             dflt = eng.default_device_name("output")
@@ -511,6 +514,9 @@ class DeviceControl(Controller):
                 if kind not in listed:
                     listed[kind] = appaudio.endpoint_names(kind)
                 if _listed(name, listed[kind] or ()):
+                    if kind == "output" and eng.is_told_apart(name) \
+                            and eng.unplugged_twin(name, appaudio.endpoints(kind) or []):
+                        continue   # (the other one of its name: a re-scan finds nothing new)
                     return key, name, ""
             # gone (switched off in Windows' sound settings), but another playback end
             # of the same cable is there (VB-Cable's "CABLE Input" next to "CABLE In

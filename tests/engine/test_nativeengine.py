@@ -339,7 +339,7 @@ def test_bad_calls_are_refused(nat):
     assert not h.ob_eng_seek(HEAR, 5, float("inf"))
     assert not h.ob_eng_kill(HEAR, 0)
     assert h.ob_eng_state(5000) == -1
-    assert h.ob_eng_open(nativeengine.NLANES + 2, None, 1, 10, 0) == -1
+    assert h.ob_eng_open(nativeengine.NLANES + 2, None, None, 0, 1, 10, 0) == -1
     assert not h.ob_eng_write(HEAR, 99, x.ctypes.data, 10)
     assert not h.ob_eng_params(HEAR, None, 4)
     p = nativeengine.Params()
@@ -1521,11 +1521,11 @@ def test_an_output_whose_lane_wont_open_says_so_and_is_tried_again(monkeypatch):
     # the lane plays the output: without it the stream would play silence and say nothing
     fake_driver(monkeypatch)
     e = engine_native()
-    e.native.open = lambda lane, name: False
+    e.native.open = lambda lane, name, **_k: False
     e.set_mon_device("Headphones")
     assert e.mon_stream is None and "isn't available" in e.errors["mon"]
     assert e._key_due("mon", time.monotonic() + 60) == "retry"
-    e.native.open = lambda lane, name: True   # (free again)
+    e.native.open = lambda lane, name, **_k: True   # (free again)
     e.set_mon_device("Headphones")
     assert e.mon_stream is not None and "mon" not in e.errors
 

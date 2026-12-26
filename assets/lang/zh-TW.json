@@ -6347,5 +6347,6 @@
   "what a light show!": "好棒的燈光秀！",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows 通常不會在 {brand} 麥克風上執行 Onion Board。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。",
   "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "你的麥克風還沒有聲音，所以別人只聽得到你的音效。如果它在你說話前一直靜音，那很正常。它被靜音或關閉了嗎？打開它，別人也能聽到你。",
-  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows 無法開啟 {devices}，所以它的按鈕無法使用。把它拔掉再重新插上。如果還是不行，請重新啟動電腦。</span>"
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows 無法開啟 {devices}，所以它的按鈕無法使用。把它拔掉再重新插上。如果還是不行，請重新啟動電腦。</span>",
+  "Your PC has two devices called {device}, and the app can't tell which one is yours. Give one of them another name in your PC's sound settings.": "你的電腦有兩個名為 {device} 的裝置，應用程式分不出哪個是你的。請到電腦的音效設定把其中一個改成別的名稱。"
 }

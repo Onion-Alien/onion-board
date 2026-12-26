@@ -33,7 +33,7 @@ from engine.playback import openwhy
 
 log = logging.getLogger(__name__)
 
-ABI = 27
+ABI = 28
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -186,7 +186,7 @@ def _declare(lib):
         ("ob_eng_params_size", [], i),
         ("ob_eng_lanes", [], i),
         ("ob_eng_max_aux", [], i),
-        ("ob_eng_open", [i, c_char_p, i, i, i], i),
+        ("ob_eng_open", [i, c_char_p, c_char_p, i, i, i, i], i),
         ("ob_eng_close", [i], None),
         ("ob_eng_pull", [i], i),
         ("ob_eng_running", [i], i),
@@ -372,15 +372,20 @@ class NativeEngine:
         self.fault_level: Callable[[], int] = lambda: logging.WARNING
 
     # ------------------------------------------------------------------ devices
-    def open(self, lane: int, name: str | None, null: bool = False) -> bool:
-        """Play `lane` on `name` (None: the default device; `null`: no real device, tests)."""
+    def open(self, lane: int, name: str | None, null: bool = False,
+             endpoint: str | None = None, only: bool = False) -> bool:
+        """Play `lane` on `name` (None: the default device; `null`: no real device, tests).
+        `endpoint`: that device's id (devicelist.endpoint_of), as two can have one name;
+        `only`: never another device of that name in its place."""
         with self.lock:
             self._claim((lane,))
             alone_ok = not self._maybe_used(lane, name or "")
         r = -3
         try:   # (the slow part: tries up to every way, without the lock)
-            r = self.lib.ob_eng_open(lane, (name or "").encode("utf-8"), 1 if null else 0,
-                                     PERIOD_MS, 1 if alone_ok else 0)
+            r = self.lib.ob_eng_open(lane, (name or "").encode("utf-8"),
+                                     (endpoint or "").encode("ascii", "ignore"),
+                                     1 if only else 0, 1 if null else 0, PERIOD_MS,
+                                     1 if alone_ok else 0)
         finally:
             with self.lock:
                 self._done((lane,), (name or "") if r == 0 else None)
