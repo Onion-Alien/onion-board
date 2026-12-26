@@ -26,8 +26,8 @@ import time
 
 from engine.playback import openwhy
 from soundboard.core.diagnostics import qtsaid
-from soundboard.core.reports.usageevents import (LOG_ERROR, LOG_WARNING, RUN_END, RUN_START, event,
-                                                 place)
+from soundboard.core.reports.usageevents import (LOG_ERROR, LOG_WARNING, RUN_END, RUN_START,
+                                                 context, event, place)
 from soundboard.core.reports.usagenames import DL_FAILS
 from soundboard.core.reports.usagereports import _OUR_FILE, _tb_frames, app_use
 from soundboard.core.reports.usagetrace import exc_trace, thread_tag
@@ -143,6 +143,15 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
     return attrs, (exc[0].__name__, *(_last_line(exc[2]) if exc[2] is not None else ("", 0)))
 
 
+def _memory_left() -> dict:
+    """For a MemoryError: how much memory Windows still had for any app and how much this
+    one used, in MB. The PC can have plenty of free RAM and none to give (`mem`)."""
+    from soundboard.core.diagnostics import hangwatch
+    left, own = hangwatch.memory_left(), hangwatch.own_memory()
+    out = {} if left is None else {"left_mb": left >> 20}
+    return out if own is None else {**out, "app_mb": own.private >> 20}
+
+
 class _Counter(logging.Handler):
     """Counts log lines by place in memory. It can run on an audio callback and on any
     thread: nothing here waits, so it takes no lock (not even logging's own: see handle)
@@ -172,8 +181,14 @@ class _Counter(logging.Handler):
                 have["count"] += 1
             elif key in self.seen or len(self.seen) < MAX_PLACES:
                 self.seen.add(key)
-                self.waiting[key] = {"name": name, "at": record.created, "count": 1,
-                                     "attrs": attrs, "error": error}
+                one = {"name": name, "at": record.created, "count": 1,
+                       "attrs": attrs, "error": error}
+                self.waiting[key] = one
+                # now, not at the flush: that can be hours later, with the PC's memory free
+                # again. After it's kept: out of memory, these can fail too
+                one["ctx"] = context()
+                if attrs.get("type") == "MemoryError":
+                    one["memory"] = _memory_left()
             else:
                 self.over += 1
         except Exception:  # noqa: BLE001 - logging must never raise, and this can't log it
@@ -241,7 +256,11 @@ def flush(cfg, closing: bool = False) -> None:
         _run_start = None
     for p in places:
         if not _covered(p):
-            usage.note(event(p["name"], at=p["at"], count=p["count"], **p["attrs"]))
+            one = event(p["name"], at=p["at"], count=p["count"],
+                        **{**p["attrs"], **p.get("memory", {})})
+            if "ctx" in one and p.get("ctx"):
+                one["ctx"] = p["ctx"]
+            usage.note(one)
     for one in usage.timings():
         usage.note(one)
     if over:

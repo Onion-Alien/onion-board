@@ -649,6 +649,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   `access-violation`…, or Windows' code) and its stack, as for a crash above.
   The line about Clean mic's Strong going back to Normal adds why (`not-installed`,
   `no-start`, `too-slow` or `no-answer`).
+  A line about memory running out (`MemoryError`) adds, in MB, how much memory Windows still
+  had for any app (`left_mb`) and how much Onion Board itself used (`app_mb`) at that moment.
   Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,

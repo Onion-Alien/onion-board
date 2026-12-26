@@ -11,6 +11,8 @@ come and go.
 So PortAudio is told there are no WDM-KS devices. Only that part of it asks Windows' set-up
 library (setupapi) for devices; the other three lists stay as they were.
 
+And a stream goes on after a block that failed in sounddevice's own code (_GoOn).
+
 Import sounddevice from here (`from engine.playback.portaudio import sd`): importing it
 already lists the devices once.
 """
@@ -21,6 +23,7 @@ import logging
 import os
 import struct
 import sysconfig
+import time
 from ctypes import wintypes
 from typing import Any
 
@@ -94,4 +97,42 @@ def _load() -> None:
 
 _load()
 
-import sounddevice as sd  # noqa: E402, F401 - after _load
+import sounddevice as sd  # noqa: E402 - after _load
+
+SAY_EVERY_S = 60.0   # blocks lost one after another are one line in the log
+_said_at = float("-inf")
+
+
+def _block_lost(kind, error, tb) -> None:
+    """An error in a stream's callback outside the engine's own guard (EngineBus._guard), on
+    the audio thread."""
+    global _said_at
+    now = time.monotonic()
+    if now - _said_at < SAY_EVERY_S:
+        return
+    _said_at = now
+    log.error("a block of sound was lost: the stream goes on", exc_info=(kind, error, tb))
+
+
+class _GoOn:
+    """Stands in for sounddevice's cffi: a stream goes on after a callback that failed.
+
+    sounddevice wraps every block in a few small objects before the engine's callback gets
+    it. With no memory left for one of them, its callback answered "stop the stream" and the
+    mic was dead until the watchdog opened it again (or longer: opening one takes memory
+    too). Only that block is lost now."""
+
+    def __init__(self, ffi: Any):
+        self._ffi = ffi
+        self.buffer, self.NULL = ffi.buffer, ffi.NULL   # (asked for every block)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ffi, name)
+
+    def callback(self, kind: str, *args: Any, **kw: Any) -> Any:
+        if kind == "PaStreamCallback":
+            kw.update(error=sd._lib.paContinue, onerror=_block_lost)
+        return self._ffi.callback(kind, *args, **kw)
+
+
+sd._ffi = _GoOn(sd._ffi)
