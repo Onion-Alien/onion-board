@@ -728,13 +728,16 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   itself ended the app, also Qt's own words with every name, path and number taken out
   (such as `qthread-destroyed-while-thread-is-still-running`), the kind of thread
   (`MainThread`, or `Dummy-N` for one Qt started) and the line of Onion Board's code
-  running then. About the screens, only counts, seconds and yes/no: whether the app's
-  guard for Windows having no monitor was on, how many times it held the screens through
-  one, how many monitors Windows listed and how many seconds since Windows last said the
-  displays changed (never a monitor's name, size or ID). About memory, three plain numbers
+  running then; when Windows wouldn't give it memory to draw a window in, also how big
+  that window was, to the nearest 100 pixels (`buffer_w`, `buffer_h`). About the screens,
+  only counts, seconds and yes/no: whether the app's guard for Windows having no monitor
+  was on, how many times it held the screens through one, how many monitors Windows
+  listed and how many seconds since Windows last said the displays changed (never a
+  monitor's name, size or ID). About memory, three plain numbers
   in MB: how much Windows still had for the app when it last checked in, the least it had
   while the app ran (`left_mb`, `left_low_mb`) and how much Onion Board itself used
-  (`app_mb`). When Windows closed it as Not
+  (`app_mb`). Beside them, how many drawing and window objects Onion Board had open
+  (`gdi_objects`, `user_objects`: Windows allows a program 10,000 of each). When Windows closed it as Not
   Responding, also what Windows says it hung on, as one of a few fixed words (`hang_type`,
   such as `cross-thread`), and how many seconds the app had been silent by then
   (`silent_s`).

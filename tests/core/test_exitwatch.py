@@ -1,6 +1,7 @@
 """exitwatch.py: why the last run ended without closing itself."""
 import json
 import logging
+import os
 import subprocess
 import sys
 import textwrap
@@ -1122,6 +1123,105 @@ def test_a_crash_says_how_much_memory_was_left(app_dir, monkeypatch):
     attrs = event["attrs"]
     assert (attrs["left_mb"], attrs["left_low_mb"], attrs["app_mb"]) == (40, 3, 310)
     assert "Memory:   left_mb 40, left_low_mb 3, app_mb 310" in path.read_text(encoding="utf-8")
+
+
+def _drawing_buffer(tmp_path, spoil: str) -> tuple[dict, str]:
+    """A real window whose drawing buffer Windows refuses after `spoil`, in a process of its
+    own with the app's own message handler and black box: (what the next start sends, the
+    saved report)."""
+    script = tmp_path / "buffer.py"
+    script.write_text(textwrap.dedent(f"""
+        import ctypes, pathlib, sys
+        sys.path.insert(0, {str(Path(exitwatch.__file__).parents[3])!r})
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication, QWidget
+        from soundboard.core.diagnostics import applog, exitwatch
+        folder = pathlib.Path({str(tmp_path)!r})
+        app = QApplication([])
+        applog.install_hooks(folder / applog.LOG_NAME, "9.9.9")
+        exitwatch.start(folder)
+        w = QWidget()
+        w.setWindowFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus)
+        w.setAttribute(Qt.WA_ShowWithoutActivating)
+        w.setAttribute(Qt.WA_TranslucentBackground)   # see-through and empty: nothing shows
+        w.move(-9000, -9000)
+        size = 300, 200
+        """) + textwrap.dedent(spoil) + textwrap.dedent("""
+        w.resize(*size)
+        w.show()
+        for _ in range(50):
+            app.processEvents()
+        """), encoding="utf-8")
+    r = subprocess.run([sys.executable, "-I", str(script)], timeout=60, capture_output=True,
+                       env={**os.environ, "QT_QPA_PLATFORM": "windows"})
+    assert r.returncode & 0xFFFFFFFF == 0xC0000409, (hex(r.returncode), r.stderr)
+    state, native = exitwatch.read_last(tmp_path)
+    event, path = exitwatch.check_last(tmp_path, state, native, usage.event("unclean_exit"))
+    assert event["attrs"]["qt_fatal"] == "createdib-createdibsection-failed"
+    return event["attrs"], path.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' drawing buffers")
+def test_a_window_qt_cant_draw_says_which_limit_was_hit(app_dir, tmp_path, monkeypatch):
+    """Qt says the same words, "CreateDIBSection failed", with no GDI objects left and for
+    a window of an impossible size: the numbers beside them tell the two apart."""
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [
+        {"kind": "windows-error", "code": "fast-fail", "module": "Qt6Core.dll"}])
+    full, huge = tmp_path / "full", tmp_path / "huge"
+    full.mkdir()
+    huge.mkdir()
+    out, text = _drawing_buffer(full, """
+        make = ctypes.windll.gdi32.CreateRectRgn
+        while make(0, 0, 1, 1):
+            pass
+        """)
+    assert out["gdi_objects"] > 9_000 and out["user_objects"] < 1_000
+    assert (out["buffer_w"], out["buffer_h"]) == (300, 200)
+    assert out["left_mb"] > 0 and out["app_mb"] > 0
+    assert f"gdi_objects {out['gdi_objects']}" in text
+    out, _text = _drawing_buffer(huge, "size = 40_000, 30_020")
+    assert out["gdi_objects"] < 1_000
+    assert (out["buffer_w"], out["buffer_h"]) == (40_000, 30_000)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' object counts")
+def test_a_second_thread_gets_the_object_counts_too(monkeypatch):
+    """Qt can end the app while the heartbeat's thread is still looking the Windows calls
+    up: the report then went without the counts."""
+    import ctypes
+    from soundboard.core.diagnostics import procdetail
+    monkeypatch.setattr(procdetail, "_api", None)
+    real, seen = ctypes.WinDLL, []
+
+    def slow(*a, **k):   # what another thread is told in the middle of it
+        if not seen:
+            seen.append(None)
+            seen[0] = procdetail.gui_objects()
+        return real(*a, **k)
+    monkeypatch.setattr(ctypes, "WinDLL", slow)
+    assert procdetail.gui_objects() is not None
+    assert seen[0] is not None
+
+
+def test_the_buffer_size_comes_only_from_qts_own_words():
+    size = exitwatch._buffer_size
+    assert size("createDIB: CreateDIBSection failed (1872x1057, format: 6)") == {
+        "buffer_w": 1900, "buffer_h": 1100}
+    assert size("Cannot create window (1872x1057)") == {} == size("")
+    assert exitwatch.qt_fatal_attrs({"qt_fatal": {
+        "message": "createDIB: CreateDIBSection failed (12x40, format: 6)"}}) == {
+        "qt_fatal": "createdib-createdibsection-failed", "buffer_w": 0, "buffer_h": 0}
+
+
+def test_the_numbers_at_the_end_win_over_the_last_heartbeats(app_dir, monkeypatch):
+    """A heartbeat is up to 30 s old: what was left when Qt gave up is what counts."""
+    monkeypatch.setattr(exitwatch, "memory_now", lambda: {"left": 2, "app": 900, "gdi": 9_990})
+    exitwatch.note_qt_fatal(app_dir, "createDIB: CreateDIBSection failed (9x9, format: 6)")
+    (app_dir / exitwatch.STATE).write_text(json.dumps({"run": "r-0123456789ab", "memory": {
+        "left": 800, "low": 700, "app": 300, "gdi": 60, "user": 70}}), "utf-8")
+    state, _ = exitwatch.read_last(app_dir)
+    assert exitwatch.memory_attrs(state) == {"left_mb": 2, "left_low_mb": 2, "app_mb": 900,
+                                             "gdi_objects": 9_990, "user_objects": 70}
 
 
 @pytest.mark.parametrize("memory", [None, "full", {}, {"left": "C:\\x", "low": -1, "app": True}])
