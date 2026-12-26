@@ -32,6 +32,7 @@ _REAL_ELEVATED = dm._elevated   # (before the conftest guard replaces it)
 _REAL_UNMARK, _REAL_MARKED = dm._unmark, dm._marked
 _REAL_EFFECT_RUNS, _REAL_MICS_OPEN = dm._effect_runs, dm._mics_open
 _REAL_UNWRITTEN = dm._unwritten
+_REAL_MIC_IS_SILENT = dm._mic_is_silent
 _REAL_SAC = getattr(dm, "smart_app_control_on", None)
 
 BUILD = Path(__file__).resolve().parent.parent.parent / "build" / "directmic"
@@ -2993,6 +2994,37 @@ def test_the_engines_clean_mic_failing_is_counted_not_fatal():
     e._mic_direct(block, e.rates["mic"])
     assert seen == [True, True]
     assert e.cb_errors["mic"] == 1 and "boom" in e.errors["mic"]
+
+
+@pytest.mark.parametrize("on,mic_sends,want", [
+    (GUID, True, False),       # your voice is switched off on the board: the mic works
+    (GUID, False, True),       # the mic itself sends nothing: silent, as before
+    ("{other}", True, True),   # the ring is another mic's: says nothing about this one
+    (None, True, True),        # no board on it: nor this
+])
+@pytest.mark.parametrize("start", [0, 3 * dm.MIC_CAPACITY - 700])   # (and going round)
+def test_a_mic_the_board_keeps_quiet_is_not_a_silent_mic(ring_file, monkeypatch, on,
+                                                         mic_sends, want, start):
+    """The set-up listens behind the effect. With "Others hear it" unticked on the board
+    that's exact zeros from a working mic, which then got three more restarts of all the
+    PC's sound and "Your mic sends no sound"."""
+    from engine.capture import appaudio
+    monkeypatch.setattr(dm.micdiag, "ring_path", lambda: ring_file)
+    w = dm.RingWriter(ring_file)
+    try:
+        w.set_only_mic(on)
+        w.h[0]["mic_write_pos"] = start
+        _publish(w, noise(480)[:, None].repeat(2, 1))   # sound from before the listen: old
+
+        def listen(guid):
+            _publish(w, np.full((960, 2), 1e-6 if mic_sends else 0.0, np.float32))
+            return True
+        monkeypatch.setattr(appaudio, "mic_is_silent", listen)
+        assert _REAL_MIC_IS_SILENT(GUID) is want
+        monkeypatch.setattr(appaudio, "mic_is_silent", lambda guid: None)
+        assert _REAL_MIC_IS_SILENT(GUID) is None   # can't tell stays can't tell
+    finally:
+        w.close()
 
 
 def test_stream_knows_how_long_the_mic_sent_only_silence(ring_file, monkeypatch):

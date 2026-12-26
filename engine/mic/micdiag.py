@@ -809,6 +809,34 @@ def _only_mic(f) -> int:
     return struct.unpack("<I", raw)[0] if len(raw) == 4 else 0
 
 
+def clean_mic(guid: str, since: int | None = None) -> tuple[int, bool] | None:
+    """The mic `guid` itself, as the effect on it takes it before the board's part goes in:
+    (frames so far, whether any of those after frame `since` was a real sample, not an
+    exact zero). None when it can't tell: no ring file, or the board isn't on this mic
+    (then another mic with the effect may be the one in the ring). Unbuffered, and never
+    over the bytes a running board locks (ring_lines)."""
+    from engine.mic import micring
+    try:
+        with open(ring_path(), "rb", buffering=0) as f:
+            if _only_mic(f) != micring.mic_hash(guid):
+                return None
+            f.seek(56)
+            frames = struct.unpack("<Q", f.read(8))[0]
+            if since is None or frames == since:
+                return frames, False
+            f.seek(micring.HEADER + micring.CAPACITY * 4)
+            mic = f.read(micring.MIC_CAPACITY * 8)
+    except (OSError, struct.error):
+        return None
+    # (a count under `since`: a new ring file, so all of it is new)
+    new = min(frames - since if frames > since else frames, micring.MIC_CAPACITY)
+    end = frames % micring.MIC_CAPACITY
+    late = mic[max(0, end - new) * 8:end * 8]
+    if new > end:   # it went round
+        late += mic[(end - new) * 8:]
+    return frames, any(late)
+
+
 def ring_only_for_another(guid: str) -> tuple[list[str], list[str]]:
     """Which mic the board told the effect to run on: (lines, causes). Another one than
     `guid` (Windows gave the headset a new ID, and the board still names the old one): the
