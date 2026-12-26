@@ -121,10 +121,19 @@ BY_ID = {s.id: s for s in SERVICES}
 WHOLE_KEY = 20   # characters: shorter is one still being typed ("sk-" may become "sk-ant-")
 
 
+# a whole key inside other text: `OPENAI_API_KEY=sk-…`, "my key: AIza…"
+# (up to a space, a quote or the like: one with characters we don't know is left alone)
+_KEY_IN_TEXT = re.compile(r"""(?<![\w-])(?:AIza|AQ\.|sk-)[\w.-]{17,}(?=[\s"'`”’,;)}\]]|$)""",
+                          re.ASCII)
+
+
 def clean_key(text: str) -> str:
-    """A pasted key without what gets copied along with it: spaces, quotes, "Bearer"."""
+    """A pasted key without what gets copied along with it: spaces, quotes, "Bearer",
+    its name in a settings file, words around it."""
     text = "".join(c for c in text if c.isprintable()).strip(" \t\"'`“”‘’,;")
-    return re.sub(r"^bearer\s+", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"^bearer\s+", "", text, flags=re.IGNORECASE)
+    found = _KEY_IN_TEXT.findall(text)
+    return found[0] if len(found) == 1 else text
 
 
 def service_of(key: str) -> str:
@@ -138,15 +147,14 @@ def service_of(key: str) -> str:
 MAX_REASON = 300   # characters of the service's own error text shown to the user
 
 
-def _service_reason(exc: urllib.error.HTTPError, key: str) -> str:
+def _service_reason(reply: Any, key: str) -> str:
     """The service's own words for why it refused ("You have no credits remaining..."),
     one tidy line, or "" when the reply has none. All four services put it in
     {"error": {"message": ...}} (Gemini sometimes inside a list)."""
     try:
-        data = json.loads(exc.read(64 * 1024) or b"null")
-        reply: Any = data[0] if isinstance(data, list) and data else data
+        reply = reply[0] if isinstance(reply, list) and reply else reply
         message = reply["error"]["message"]
-    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+    except (KeyError, IndexError, TypeError):
         return ""
     if not isinstance(message, str):
         return ""
@@ -154,6 +162,42 @@ def _service_reason(exc: urllib.error.HTTPError, key: str) -> str:
     if len(message) > MAX_REASON:
         message = message[:MAX_REASON - 1].rstrip() + "…"
     return message
+
+
+def _about_the_key(code: int, reason: str) -> bool:
+    """Whether the service refused the key itself. Gemini answers a key it doesn't know
+    with a 400. A 403 is about something else (the country, billing, a service that isn't
+    switched on), except Gemini's for a key somebody found online ("reported as leaked")."""
+    reason = reason.lower()
+    return (code == 401 or (code == 400 and "api key" in reason)
+            or (code == 403 and "leaked" in reason))
+
+
+def _refused(s: Service, key: str, code: int, reply: Any) -> AskError:
+    """The error for the user when `s` answered with the web status `code`, counted by
+    service, status and, for a refused key, whether it starts like that service's keys
+    (`key`) or not (`not-a-key`): never the key or the service's words."""
+    reason = _service_reason(reply, key)
+    if _about_the_key(code, reason):
+        ours = key.startswith(s.starts)
+        usage.failed("voice-describe", s.id, f"http-{code}", "key" if ours else "not-a-key")
+        text = _not_a_key() if not ours else _("Check your API key.")
+        if ours and s.id == "gemini" and code == 401:   # (Google's own docs say so)
+            text = _("Check your API key. One you just made can take a minute to start "
+                     "working.")
+        return AskError(f"{text} {s.name}: {reason}" if reason else text, kind="auth")
+    usage.failed("voice-describe", s.id, f"http-{code}")
+    if code == 403:
+        text = _("{name} doesn't allow this. It may not work in your country, or your "
+                 "account there may need billing.", name=s.name)
+        return AskError(f"{text} {s.name}: {reason}" if reason else text, kind="403")
+    kind = "429" if code == 429 else "5xx" if 500 <= code < 600 else "http"
+    return AskError(f"{s.name} · HTTP {code}" + (f": {reason}" if reason else ""), kind=kind)
+
+
+def _not_a_key() -> str:
+    return _("That doesn't look like an API key. Your password or chat login won't work "
+             "here: press “Get a key” to make one.")
 
 
 def _timed_out(exc: OSError) -> bool:
@@ -189,7 +233,8 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
     if s is None:
         raise AskError(_("Couldn't connect to {name}.", name=service), kind="error")
     if not KEY_RE.fullmatch(key):
-        raise AskError(_("Check your API key."), kind="auth")
+        usage.failed("voice-describe", s.id, "key-not-sent")
+        raise AskError(_not_a_key(), kind="key-not-sent")
     req = urllib.request.Request(s.url, json.dumps(s.body(system, question, schema)).encode(),
                                  {"Content-Type": "application/json"})
     for name, value in s.headers(key).items():
@@ -200,18 +245,14 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
     except net.FeatureOff as exc:
         raise AskError(str(exc), kind="offline") from None
     except urllib.error.HTTPError as exc:
-        reason = _service_reason(exc, key)
-        # (Gemini answers a key it doesn't know with a 400)
-        if exc.code in (401, 403) or (exc.code == 400 and "api key" in reason.lower()):
-            text = _("Check your API key.")
-            raise AskError(f"{text} {s.name}: {reason}" if reason else text,
-                           kind="auth") from None
-        kind = "429" if exc.code == 429 else "5xx" if 500 <= exc.code < 600 else "http"
-        usage.failed("voice-describe", s.id, f"http-{exc.code}")
-        raise AskError(f"{s.name} · HTTP {exc.code}" + (f": {reason}" if reason else ""),
-                       kind=kind) from None
+        try:
+            reply = json.loads(exc.read(64 * 1024) or b"null")
+        except (OSError, ValueError, AttributeError):   # (a web page, or nothing at all)
+            reply = None
+        raise _refused(s, key, exc.code, reply) from None
     except OSError as exc:
-        usage.failed("voice-describe", s.id, *usage.error_detail(exc))
+        usage.failed("voice-describe", s.id, *(["timed-out"] if _timed_out(exc) else
+                                               usage.error_detail(exc)))
         raise AskError(_("The connection timed out. Check your internet and try again.")
                        if _timed_out(exc) else
                        _("Couldn't connect to {name}.", name=s.name),
@@ -219,11 +260,18 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
     try:
         if len(raw) > MAX_RESPONSE:
             raise ValueError("too big")
-        answer = json.loads(s.answer(json.loads(raw)))
+        reply = json.loads(raw)
+        # (OpenRouter can put an error of the model it picked in a 200)
+        error = reply.get("error") if isinstance(reply, dict) else None
+        code = error.get("code") if isinstance(error, dict) else None
+        if isinstance(code, int) and 400 <= code < 600:
+            raise _refused(s, key, code, reply)
+        answer = json.loads(s.answer(reply))
         if isinstance(answer, dict):
             return answer
     except (KeyError, IndexError, TypeError, ValueError, AttributeError):
         pass
+    usage.failed("voice-describe", s.id, "bad-reply")
     raise AskError(_("{name} sent an answer the app can't read. Try again.", name=s.name),
                    kind="bad-reply")
 

@@ -687,7 +687,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (`powershell`, `direct`), how (`no-answer`, `ended`, `exit-1`, `locked-down`, an error's
   type or number) and at which step (`start`, `classic`, `list`, `new`). For *Describe a
   voice* (`voice-describe`), the service's name from the app's own list and the web status
-  or error. For a file in the custom voices folder that can't be used (`custom-voice`),
+  or error (`http-503`, `timed-out`, `bad-reply`), for a refused key whether it starts the
+  way that service's keys do (`key`) or not (`not-a-key`), or `key-not-sent` when what was
+  typed can't be a key and never left the PC; never the key, its length or your words. For
+  a file in the custom voices folder that can't be used (`custom-voice`),
   the error's type, or `no-piper`. For a free sound pack that didn't come (`pack`),
   whether it's a pack of links or one file, a word for why (as for a failed download) and
   the web status or error number, never which sounds. For a radio station that

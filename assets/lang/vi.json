@@ -6031,7 +6031,6 @@
   "Clean mic on / off": "Bật / tắt Mic sạch",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Tắt khi bạn chơi nhạc cụ hoặc hát vào mic, để nhạc không bị lọc mất như tiếng ồn, rồi bật lại. Âm thanh từ Onion Board không bao giờ bị lọc.",
   "Get a key": "Lấy khóa",
-  "No key yet? Google Gemini has free ones.": "Chưa có khóa? Google Gemini có khóa miễn phí.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Một phím Stream Deck.</b> Tải <a href='{url}'>plugin Onion Board cho Stream Deck</a> rồi nhấp đúp vào tệp: Stream Deck sẽ cài nó. Sau đó kéo <b>Onion Board → Play sound</b> vào một phím và chọn âm thanh trong danh sách. Không cần sao chép gì: phím lấy màu của âm thanh và sáng lên khi đang phát. Còn có phím cho nhiều thứ khác: dừng tất cả, một âm thanh ngẫu nhiên, các công tắc (Trực tiếp / Tắt tiếng, mic của bạn, bộ đổi giọng…), một giọng cụ thể, một câu được đọc lên, hiệu ứng, radio, âm thanh của một chương trình, các trang tự lấp đầy bằng pad của bạn, và núm xoay trên Stream Deck +.",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>Một nút khẩn cấp.</b> Tạo một phím bằng liên kết <b>Tắt tiếng khẩn cấp</b> (trên Stream Deck: <b>Switch → Live / Muted</b>): nhấn một lần là người khác không nghe thấy âm thanh nào bạn phát; nhấn lại để bật trở lại. Mic thường của bạn vẫn được gửi đi, trừ khi bộ đổi giọng đang bật hoặc “Gửi mic của tôi” đang tắt. <b>Dừng tất cả</b> chỉ dừng các âm thanh.",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: điểm kênh, thông báo và lệnh chat.</b> Trong Cài đặt → Từ xa, nhấp <b>Kết nối Twitch</b> và đồng ý trên trang vừa mở. Sau đó chọn âm thanh cho từng phần thưởng, lượt theo dõi, sub, cheer và raid, rồi đánh dấu chọn lệnh chat để dùng <b>!sound</b>. Không cần bot.",
@@ -6333,12 +6332,16 @@
   "The store can't take that layout. Change something on it first.": "Cửa hàng không nhận được bố cục đó. Hãy đổi gì đó trên nó trước.",
   "Your overlay has the most views there can be: delete one first.": "Lớp phủ của bạn đã có tối đa số kiểu hiển thị: hãy xóa bớt một kiểu trước.",
   "Description (optional)": "Mô tả (không bắt buộc)",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows thường không chạy Onion Board trên mic {brand}. Hãy dùng cáp ảo thay thế: chọn nó làm mic trong game và trò chuyện thoại. Giọng của bạn cũng đi qua nó.",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Một mã dài bạn tạo trên trang web của dịch vụ, không phải mật khẩu hay tài khoản chat của bạn. Google Gemini có khóa miễn phí.",
+  "Check your API key. One you just made can take a minute to start working.": "Hãy kiểm tra khóa API của bạn. Khóa vừa tạo có thể mất một phút mới dùng được.",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Đó có vẻ không phải khóa API. Mật khẩu hay tài khoản chat của bạn không dùng được ở đây: nhấn “Lấy khóa” để tạo khóa.",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} không cho phép việc này. Có thể nó không hoạt động ở nước bạn, hoặc tài khoản của bạn ở đó cần thiết lập thanh toán.",
   "I could watch all night": "Tớ xem cả đêm cũng được",
   "best night sky ever": "Bầu trời đêm đẹp nhất",
   "look up, look up!": "nhìn lên kìa!",
   "my ears are glowing!": "tai tớ phát sáng này!",
   "so warm in this hood": "mũ trùm này ấm ghê",
   "the sky is dancing!": "bầu trời đang nhảy múa!",
-  "what a light show!": "Màn trình diễn ánh sáng đỉnh quá!"
+  "what a light show!": "Màn trình diễn ánh sáng đỉnh quá!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows thường không chạy Onion Board trên mic {brand}. Hãy dùng cáp ảo thay thế: chọn nó làm mic trong game và trò chuyện thoại. Giọng của bạn cũng đi qua nó."
 }

@@ -6031,7 +6031,6 @@
   "Clean mic on / off": "Mic bersih nyala / mati",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Matikan saat kamu main alat musik atau bernyanyi ke mic, supaya musiknya tidak dibuang sebagai derau, lalu nyalakan lagi. Suara dari Onion Board tidak pernah dibersihkan.",
   "Get a key": "Dapatkan kunci",
-  "No key yet? Google Gemini has free ones.": "Belum punya kunci? Google Gemini punya yang gratis.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Tombol Stream Deck.</b> Ambil <a href='{url}'>plugin Onion Board untuk Stream Deck</a> lalu klik dua kali filenya: Stream Deck akan memasangnya. Lalu seret <b>Onion Board → Play sound</b> ke sebuah tombol dan pilih suara dari daftarnya. Tidak ada yang perlu disalin: tombolnya mengikuti warna suara dan menyala selama suara diputar. Ada tombol untuk banyak hal lain: hentikan semua, suara acak, sakelar (Live / Dibisukan, mic Anda, pengubah suara…), satu suara dari pengubah suara, kalimat yang diucapkan, efek, radio, suara sebuah program, halaman yang terisi sendiri dengan pad Anda, dan kenop di Stream Deck +.",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>Tombol darurat.</b> Buat tombol dengan tautan <b>Bisu darurat</b> (di Stream Deck: <b>Switch → Live / Muted</b>): sekali tekan, orang lain tidak mendengar satu pun suara yang Anda putar; tekan lagi untuk kembali live. Mic asli Anda tetap terdengar, kecuali pengubah suara aktif atau Kirim mic saya nonaktif. <b>Hentikan semua</b> hanya menghentikan suara.",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: poin channel, notifikasi, dan perintah chat.</b> Di Pengaturan → Jarak jauh, klik <b>Hubungkan Twitch</b> dan setujui di halaman yang terbuka. Lalu pilih suara untuk setiap reward, follow, sub, cheer, dan raid, dan centang perintah chat untuk <b>!sound</b>. Tidak perlu bot.",
@@ -6333,12 +6332,16 @@
   "The store can't take that layout. Change something on it first.": "Toko tidak bisa menerima tata letak itu. Ubah sesuatu dulu.",
   "Your overlay has the most views there can be: delete one first.": "Tampilan overlay Anda sudah mencapai batas: hapus satu dulu.",
   "Description (optional)": "Deskripsi (opsional)",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows biasanya tidak menjalankan Onion Board di mic {brand}. Pakai kabel virtual saja: pilih sebagai mic di game dan obrolan suara. Suaramu juga lewat situ.",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Kode panjang yang kamu buat di situs layanannya, bukan kata sandi atau login chat kamu. Google Gemini punya yang gratis.",
+  "Check your API key. One you just made can take a minute to start working.": "Periksa kunci API kamu. Kunci yang baru dibuat mungkin butuh semenit sampai berfungsi.",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Itu tidak terlihat seperti kunci API. Kata sandi atau login chat kamu tidak berfungsi di sini: tekan “Dapatkan kunci” untuk membuatnya.",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} tidak mengizinkan ini. Mungkin tidak berfungsi di negaramu, atau akunmu di sana perlu penagihan.",
   "I could watch all night": "Aku bisa nonton semalaman",
   "best night sky ever": "Langit malam terbaik",
   "look up, look up!": "lihat ke atas!",
   "my ears are glowing!": "telingaku bersinar!",
   "so warm in this hood": "hangat banget di tudung ini",
   "the sky is dancing!": "langitnya menari!",
-  "what a light show!": "Pertunjukan cahaya yang keren!"
+  "what a light show!": "Pertunjukan cahaya yang keren!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows biasanya tidak menjalankan Onion Board di mic {brand}. Pakai kabel virtual saja: pilih sebagai mic di game dan obrolan suara. Suaramu juga lewat situ."
 }

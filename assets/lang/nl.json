@@ -6148,7 +6148,6 @@
   "Clean mic on / off": "Schone mic aan / uit",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Zet het uit terwijl je een instrument speelt of in je mic zingt, zodat de muziek niet als ruis wordt weggehaald, en daarna weer aan. Geluiden van Onion Board worden nooit schoongemaakt.",
   "Get a key": "Sleutel ophalen",
-  "No key yet? Google Gemini has free ones.": "Nog geen sleutel? Google Gemini heeft gratis sleutels.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Een Stream Deck-toets.</b> Haal de <a href='{url}'>Onion Board-plug-in voor Stream Deck</a> op en dubbelklik op het bestand: Stream Deck installeert hem. Sleep dan <b>Onion Board → Play sound</b> naar een toets en kies een geluid uit de lijst. Niets te kopiëren: de toets krijgt de kleur van het geluid en licht op zolang het speelt. Er zijn toetsen voor nog veel meer: alles stoppen, een willekeurig geluid, schakelaars (Live / Gedempt, je mic, de stemvervormer…), één stem, een gesproken zin, effecten, de radio, het geluid van een programma, pagina's die zich vanzelf vullen met je pads, en draaiknoppen op een Stream Deck +.",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>Een paniekknop.</b> Maak een toets met de link <b>Paniekdemping</b> (op een Stream Deck: <b>Switch → Live / Muted</b>): één druk en anderen horen geen van je geluiden meer; druk nog eens om weer live te gaan. Je gewone mic is nog wel te horen, tenzij een stemvervormer aanstaat of Mijn mic sturen uitstaat. <b>Alles stoppen</b> stopt alleen de geluiden.",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: kanaalpunten, meldingen en chatcommando's.</b> Klik in Instellingen → Afstandsbediening op <b>Twitch koppelen</b> en zeg ja op de pagina die opent. Kies dan een geluid voor elke beloning, volger, abonnement, cheer en raid, en vink chatcommando's aan voor <b>!sound</b>. Geen bot nodig.",
@@ -6451,12 +6450,16 @@
   "The store can't take that layout. Change something on it first.": "De winkel kan die indeling niet aannemen. Verander er eerst iets aan.",
   "Your overlay has the most views there can be: delete one first.": "Je overlay heeft het maximale aantal weergaven: verwijder er eerst een.",
   "Description (optional)": "Beschrijving (optioneel)",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows draait Onion Board meestal niet op mics van {brand}. Gebruik in plaats daarvan de virtuele kabel: kies hem als mic in je games en voicechat. Je stem gaat er ook doorheen.",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Een lange code die je op de website van de dienst maakt, niet je wachtwoord of chat-login. Google Gemini heeft gratis sleutels.",
+  "Check your API key. One you just made can take a minute to start working.": "Controleer je API-sleutel. Een net gemaakte sleutel werkt soms pas na een minuut.",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Dat lijkt niet op een API-sleutel. Je wachtwoord of chat-login werkt hier niet: klik op “Sleutel ophalen” om er een te maken.",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} staat dit niet toe. Misschien werkt het niet in jouw land, of heeft je account daar een betaalmethode nodig.",
   "I could watch all night": "Ik kan hier de hele nacht naar kijken",
   "best night sky ever": "Mooiste nachthemel ooit",
   "look up, look up!": "kijk omhoog!",
   "my ears are glowing!": "mijn oren gloeien!",
   "so warm in this hood": "zo warm in deze capuchon",
   "the sky is dancing!": "de lucht danst!",
-  "what a light show!": "Wat een lichtshow!"
+  "what a light show!": "Wat een lichtshow!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows draait Onion Board meestal niet op mics van {brand}. Gebruik in plaats daarvan de virtuele kabel: kies hem als mic in je games en voicechat. Je stem gaat er ook doorheen."
 }

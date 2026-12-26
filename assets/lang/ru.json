@@ -6265,7 +6265,6 @@
   "Clean mic on / off": "Чистый микрофон вкл. / выкл.",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Выключи его, пока играешь на инструменте или поёшь в микрофон, чтобы музыка не убиралась как шум, а потом включи снова. Звуки из Onion Board никогда не очищаются.",
   "Get a key": "Получить ключ",
-  "No key yet? Google Gemini has free ones.": "Ещё нет ключа? У Google Gemini есть бесплатные.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>Клавиша Stream Deck.</b> Скачай <a href='{url}'>плагин Onion Board для Stream Deck</a> и дважды щёлкни по файлу: Stream Deck его установит. Потом перетащи <b>Onion Board → Play sound</b> на клавишу и выбери звук из списка. Ничего копировать не надо: клавиша берёт цвет звука и светится, пока он играет. Есть клавиши и для многого другого: остановить всё, случайный звук, переключатели (В эфире / Заглушено, твой микрофон, смена голоса…), один голос, фраза вслух, эффекты, радио, звук программы, страницы, которые сами заполняются твоими пэдами, и крутилки на Stream Deck +.",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>Тревожная кнопка.</b> Сделай клавишу со ссылкой <b>Тревожное глушение</b> (на Stream Deck: <b>Switch → Live / Muted</b>): одно нажатие, и другие не слышат ни одного твоего звука; нажми ещё раз, чтобы вернуться в эфир. Твой обычный микрофон по-прежнему слышно, если только не включена смена голоса или не выключено «Отправлять мой микрофон». <b>Остановить всё</b> только останавливает звуки.",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: баллы канала, оповещения и команды чата.</b> В Настройки → Пульт нажми <b>Подключить Twitch</b> и согласись на открывшейся странице. Потом выбери звук для каждой награды, фоллоу, подписки, cheer и рейда и отметь галочкой команды чата для <b>!sound</b>. Бот не нужен.",
@@ -6569,12 +6568,16 @@
   "The store can't take that layout. Change something on it first.": "Магазин не может принять это расположение. Сначала измени в нём что-нибудь.",
   "Your overlay has the most views there can be: delete one first.": "У твоего оверлея уже максимум видов: сначала удали один.",
   "Description (optional)": "Описание (необязательно)",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows обычно не запускает Onion Board на микрофонах {brand}. Используй вместо этого виртуальный кабель: выбери его как микрофон в играх и голосовом чате. Твой голос тоже идёт через него.",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Длинный код, который создаётся на сайте сервиса, а не твой пароль или вход в чат. У Google Gemini есть бесплатные.",
+  "Check your API key. One you just made can take a minute to start working.": "Проверь ключ API. Только что созданный может заработать через минуту.",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Это не похоже на ключ API. Пароль или вход в чат здесь не подойдёт: нажми «Получить ключ», чтобы создать ключ.",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} это не разрешает. Возможно, сервис не работает в твоей стране или в аккаунте там нужно настроить оплату.",
   "I could watch all night": "Смотреть бы всю ночь",
   "best night sky ever": "Лучшее ночное небо",
   "look up, look up!": "смотри вверх!",
   "my ears are glowing!": "уши светятся!",
   "so warm in this hood": "как тепло в капюшоне",
   "the sky is dancing!": "небо танцует!",
-  "what a light show!": "Вот это световое шоу!"
+  "what a light show!": "Вот это световое шоу!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows обычно не запускает Onion Board на микрофонах {brand}. Используй вместо этого виртуальный кабель: выбери его как микрофон в играх и голосовом чате. Твой голос тоже идёт через него."
 }

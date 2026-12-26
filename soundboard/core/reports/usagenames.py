@@ -121,11 +121,12 @@ PACKS = ("memes", "gaming", "tv-movies", "anime", "sports", "streamer", "esports
 VOICE_SERVERS = ("kokoro", "alltalk", "openedai", "other")
 # the AI services Describe a voice offers (online/services/aichat.py SERVICES ids)
 AI_SERVICES = ("openai", "anthropic", "gemini", "openrouter")
-# why Describe a voice failed (online/services/aichat.py AskError.kind): bad/refused key,
+# why Describe a voice failed (online/services/aichat.py AskError.kind): what was typed
+# can't be a key and wasn't sent, a key the service refused, a 403 about something else,
 # rate limit, 5xx, other HTTP status, connection error, offline/switch off,
 # unreadable or empty reply, or an unexpected error
-VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad-reply",
-                        "error")
+VOICE_DESCRIBE_FAILS = ("key-not-sent", "auth", "403", "429", "5xx", "http", "network",
+                        "offline", "bad-reply", "error")
 # Autoplay: presets (features/autoplay/tab.py), schedules (model.WHEN), events (model.EVENTS)
 AUTOPLAY_PRESETS = ("silence", "all", "times", "event", "scratch")
 AUTOPLAY_WHEN = ("random", "same", "times", "nonstop", "event")

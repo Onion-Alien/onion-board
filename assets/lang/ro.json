@@ -6265,7 +6265,6 @@
   "Clean mic on / off": "Microfon curat pornit / oprit",
   "Turn it off while you play an instrument or sing into your mic, so the music isn't taken out as noise, then back on. Sounds from Onion Board are never cleaned.": "Oprește-l cât timp cânți la un instrument sau cu vocea în microfon, ca muzica să nu fie scoasă ca zgomot, apoi pornește-l la loc. Sunetele din Onion Board nu sunt curățate niciodată.",
   "Get a key": "Obține o cheie",
-  "No key yet? Google Gemini has free ones.": "Nu ai încă o cheie? Google Gemini are chei gratuite.",
   "<b>A Stream Deck key.</b> Get the <a href='{url}'>Onion Board plugin for Stream Deck</a> and double-click the file: Stream Deck installs it. Then drag <b>Onion Board → Play sound</b> onto a key and pick a sound from its list. Nothing to copy: the key takes the sound's colour and lights up while it plays. There are keys for much more: stop all, a random sound, switches (Live / Muted, your mic, the voice changer…), one voice, a spoken line, effects, the radio, a program's sound, pages that fill up with your pads by themselves, and dials on a Stream Deck +.": "<b>O tastă Stream Deck.</b> Ia <a href='{url}'>pluginul Onion Board pentru Stream Deck</a> și dă dublu clic pe fișier: Stream Deck îl instalează. Apoi trage <b>Onion Board → Play sound</b> pe o tastă și alege un sunet din listă. Nimic de copiat: tasta ia culoarea sunetului și se aprinde cât timp se aude. Sunt taste pentru mult mai multe: oprește tot, un sunet la întâmplare, comutatoare (Live / Mut, microfonul tău, schimbătorul de voce…), o voce, o replică rostită, efecte, radioul, sunetul unui program, pagini care se umplu singure cu pad-urile tale și butoane rotative pe un Stream Deck +.",
   "<b>A panic button.</b> Make a key with the <b>Panic mute</b> link (on a Stream Deck: <b>Switch → Live / Muted</b>): one press and others hear none of your sounds; press it again to go live. Your plain mic still goes out, unless a voice changer is on or Send my mic is off. <b>Stop all</b> just stops the sounds.": "<b>Un buton de panică.</b> Fă o tastă cu linkul <b>Mut de panică</b> (pe un Stream Deck: <b>Switch → Live / Muted</b>): o apăsare și ceilalți nu mai aud niciunul dintre sunetele tale; apasă din nou ca să revii live. Microfonul tău normal se aude în continuare, în afară de cazul în care un schimbător de voce e pornit sau Trimite microfonul meu e oprit. <b>Oprește tot</b> doar oprește sunetele.",
   "<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound for each reward, follow, sub, cheer and raid, and tick chat commands for <b>!sound</b>. No bot needed.": "<b>Twitch: puncte de canal, alerte și comenzi în chat.</b> În Setări → Telecomandă, apasă <b>Conectează Twitch</b> și acceptă pe pagina care se deschide. Apoi alege un sunet pentru fiecare recompensă, follow, sub, cheer și raid și bifează comenzile în chat pentru <b>!sound</b>. Nu ai nevoie de niciun bot.",
@@ -6569,12 +6568,16 @@
   "The store can't take that layout. Change something on it first.": "Magazinul nu poate primi aranjarea asta. Schimbă întâi ceva la ea.",
   "Your overlay has the most views there can be: delete one first.": "Overlay-ul tău are deja numărul maxim de vizualizări: șterge întâi una.",
   "Description (optional)": "Descriere (opțional)",
-  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows de obicei nu rulează Onion Board pe microfoanele {brand}. Folosește în schimb cablul virtual: alege-l ca microfon în jocuri și în chatul vocal. Și vocea ta trece prin el.",
+  "A long code you make on the service's website, not your password or chat login. Google Gemini has free ones.": "Un cod lung pe care îl creezi pe site-ul serviciului, nu parola sau contul tău de chat. Google Gemini are chei gratuite.",
+  "Check your API key. One you just made can take a minute to start working.": "Verifică cheia API. Una abia creată poate avea nevoie de un minut ca să funcționeze.",
+  "That doesn't look like an API key. Your password or chat login won't work here: press “Get a key” to make one.": "Asta nu pare o cheie API. Parola sau contul tău de chat nu merge aici: apasă „Obține o cheie” ca să creezi una.",
+  "{name} doesn't allow this. It may not work in your country, or your account there may need billing.": "{name} nu permite asta. Poate nu merge în țara ta sau contul tău de acolo are nevoie de o metodă de plată.",
   "I could watch all night": "M-aș uita toată noaptea",
   "best night sky ever": "Cel mai frumos cer de noapte",
   "look up, look up!": "uită-te în sus!",
   "my ears are glowing!": "îmi strălucesc urechile!",
   "so warm in this hood": "ce cald e în gluga asta",
   "the sky is dancing!": "cerul dansează!",
-  "what a light show!": "Ce spectacol de lumini!"
+  "what a light show!": "Ce spectacol de lumini!",
+  "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows de obicei nu rulează Onion Board pe microfoanele {brand}. Folosește în schimb cablul virtual: alege-l ca microfon în jocuri și în chatul vocal. Și vocea ta trece prin el."
 }
