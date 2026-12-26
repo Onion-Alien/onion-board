@@ -19,6 +19,7 @@ from soundboard.core.reports import usage
 from soundboard.sounds import library
 from engine.playback import engine as eng
 from engine.playback.engine import is_virtual as is_virtual_cable
+from soundboard.features.routing.devicecontrol import cables
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.dialogs import modalframe
@@ -147,6 +148,7 @@ class RouteControl(Controller):
             self._show_route()   # not attached yet: the picker stays put until it is
             mw.micctl.attach_mic()
             return
+        cable = self._cable_out()   # (it looks at the route it was on)
         log.info("send to others through: %s -> %s (%s)", c.route, route,
                  device or c.main_device)
         c.route = route
@@ -154,11 +156,10 @@ class RouteControl(Controller):
         if device is not None:
             c.main_device = device
         elif route == "cable":
-            present = eng.virtual_outputs()
             # a saved cable that's gone (VB-Cable removed, Voicemeeter still there) reads
-            # as a cable by its name, but sending into it is "device not found"
-            if not is_virtual_cable(c.main_device) or (present and c.main_device not in present):
-                c.main_device = next(iter(present), None) or c.main_device
+            # as a cable by its name, but sending into it is "device not found". No cable
+            # at all: none is picked, and the card offers to install it
+            c.main_device = cable or (None if eng.virtual_outputs() else c.main_device)
         self._fill_combo(mw.cb_main, [d["name"] for d in eng.list_devices("output")],
                          c.main_device)
         self._show_route()
@@ -233,10 +234,13 @@ class RouteControl(Controller):
         shown.sort(key=lambda n: names.index(n) if n in names else len(names))
         for n in shown:
             cb.addItem(eng.virtual_mic_for(n, ins) or n, ROUTE_DEVICE + n)
-        cb.setCurrentIndex(max(0, cb.findData(ROUTE_DEVICE + (target or ""))))
+        # (nothing picked: only Voicemeeter's inputs there, and none of them is used)
+        cb.setCurrentIndex(cb.findData(ROUTE_DEVICE + target) if target else -1)
         cb.view().setMinimumWidth(cb.view().sizeHintForColumn(0) + 32)   # whole names
         cb.blockSignals(False)
-        mw.route_pick.setVisible(route in ("cable", "device") and not on_mic and cb.count() > 1)
+        # (none picked: one is enough to show it, or nobody could pick it)
+        mw.route_pick.setVisible(route in ("cable", "device") and not on_mic
+                                 and cb.count() > (1 if target else 0))
         for v in list(getattr(mw, "also_views", ())):   # (not built yet at start)
             v.rebuild()
         # Settings' copy of the boxes and its Mic effect card follow at once, not on
@@ -286,7 +290,7 @@ class RouteControl(Controller):
         if mw.cfg.route == "cable":
             self._show_route()
             mw.statusctl._update_flow()
-        elif mw._cable_gone or eng.virtual_outputs():
+        elif mw._cable_gone or self._cable_out():
             mw.micctl.use_cable_instead()
         else:
             self.set_route("cable")
@@ -380,7 +384,10 @@ class RouteControl(Controller):
 
     def _cable_out(self) -> str | None:
         """The virtual cable's input (what plays into it): the one picked, else the
-        first one installed. None once removed (Windows lists it till a restart)."""
+        first one installed. None once removed (Windows lists it till a restart), and
+        with only Voicemeeter there: "Use the cable" sent into its first input and said
+        Connected, while nobody in a call heard it. One of its inputs picked in Send to
+        still counts; one picked as Other device isn't the cable."""
         mw = self.mw
         c = mw.cfg
         if getattr(mw, "_cable_gone", False):
@@ -389,9 +396,10 @@ class RouteControl(Controller):
         # the picked one only while it's plugged in: a cable saved in the settings but
         # not installed (any more) was opened anyway, and "device not found: CABLE
         # Input" stood where "not in your mic yet" should have been the only news
-        if c.main_device and is_virtual_cable(c.main_device) and c.main_device in present:
+        if c.route != "device" and c.main_device and is_virtual_cable(c.main_device) \
+                and c.main_device in present:
             return c.main_device
-        return next(iter(present), None)
+        return next(iter(cables()), None)
 
     def _spare_cable_out(self) -> str | None:
         """The cable that stands in while the mic route isn't on the mic: a real cable
@@ -400,7 +408,7 @@ class RouteControl(Controller):
         out = self._cable_out()
         if out is None or "voicemeeter" not in out.lower():
             return out
-        return next((n for n in eng.virtual_outputs() if "voicemeeter" not in n.lower()), None)
+        return next(iter(cables()), None)
 
     def _apply_send_outputs(self, force_main: bool = False, then=None):
         """(Re)open what others hear and the stream output for the current devices and

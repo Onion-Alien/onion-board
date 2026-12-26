@@ -71,6 +71,13 @@ def _is_cable(name: str | None) -> bool:
     return is_virtual_cable(name) and "voicemeeter" not in (name or "").lower()
 
 
+def cables() -> list[str]:
+    """The virtual cables plugged in now (what plays into them), best first. Not
+    Voicemeeter's inputs: they're the strips of someone's mixer, so a sound sent into one
+    reaches a call only once it's set up there. They're for picking by hand (Send to)."""
+    return [n for n in eng.virtual_outputs() if _is_cable(n)]
+
+
 def _listen_outputs(names) -> list[str]:
     """What the Output box offers: every output but the virtual cables."""
     return [n for n in names if not _is_cable(n)]
@@ -82,6 +89,7 @@ LITE_SWAP_MS = 300   # the window's repaint for lite mode is over by then, or th
 
 class DeviceControl(Controller):
     """The audio devices of one MainWindow (``mw``)."""
+    cables = staticmethod(cables)   # (for the set-up guide, which can't import this module)
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
@@ -407,7 +415,7 @@ class DeviceControl(Controller):
         # picked by hand, even while it's unplugged (it's retried until it's back)
         if c.route == "cable" and (not c.main_device
                                    or eng.find_device("output", c.main_device) is None):
-            c.main_device = next(iter(eng.virtual_outputs()), None) or c.main_device
+            c.main_device = next(iter(cables()), None) or c.main_device
         if c.mon_follows_default:   # Windows' default now, not when PortAudio started
             c.mon_device = self._default_output() or c.mon_device
         if not c.mon_device:

@@ -253,6 +253,7 @@ class SetupPageBuild:
         rp.setContentsMargins(0, 0, 0, 0)
         rp.setSpacing(10)
         mw.cb_route = CutCombo(whole_names=True)
+        mw.cb_route.setPlaceholderText(_("Pick a device"))   # (no cable, only Voicemeeter)
         self._device_box(mw.cb_route)
         rp_label = QLabel(_("Send to"))
         rp_label.setBuddy(mw.cb_route)   # a screen reader reads the label as the box's name
