@@ -932,8 +932,8 @@ class MicControl(Controller):
                            mic=html.escape(mic)), "warn")
             if silent:
                 usage.used("mic-silent-after-setup")
-                mw.toast(_("Your sounds are in your mic, but your mic sends no sound itself "
-                           "right now. Is your headset switched off or muted?"), "warn")
+                from soundboard.features.setup.devices import audiorecovery
+                mw.toast(audiorecovery.silent_note(), "warn")
             # Windows takes a few seconds to load it: "starting…" meanwhile, then a
             # redraw when the wait is over (it works by then, or Repair comes back)
             mw._settle_until = time.monotonic() + mw.SETTLE_S

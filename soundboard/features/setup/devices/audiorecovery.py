@@ -112,6 +112,12 @@ def labels(mics):
     return out
 
 
+def silent_note():
+    """Set up, and the mic itself sends nothing right now."""
+    return _("Your sounds are in your mic, but your mic sends no sound itself "
+             "right now. Is your headset switched off or muted?")
+
+
 def has_effect(state):
     return state not in ("missing", "other", "unknown", "")
 
@@ -124,6 +130,7 @@ class Recovery(QObject):
         super().__init__(mw)
         self.mw = mw
         self.running = False
+        self.mic_silent = False   # the last one worked, but its mic sends no sound itself
         self.finished.connect(self._finished)
 
     def start(self, action, target=None, say_done=False):
@@ -150,7 +157,7 @@ class Recovery(QObject):
         return True
 
     def _work(self, action, mic, target=None):
-        err, state, why = "", "", ""
+        err, state, why, silent = "", "", "", False
         guid = target["guid"] if target else None
         try:
             if action in INSTALLS:   # Windows' audio restarts: checked after, as a set-up is
@@ -173,6 +180,10 @@ class Recovery(QObject):
                 err = directmic.install(mic, clean=action in ("reinstall", "update"))
             if err and not why:   # its reason word, while err is still install's Failure
                 why = "said-no" if err == directmic.declined() else directmic.fail_kind(err)
+            if why == "silent":
+                # done, but the mic itself sends nothing right now (switched off, muted):
+                # no failure, as in a set-up from the mic card (miccontrol._mic_attached)
+                err, why, silent = "", "", action in INSTALLS
             err = err or ""
             directmic.forget_status()
             state = directmic.status_on(guid) if guid else directmic.status(mic)
@@ -188,6 +199,7 @@ class Recovery(QObject):
             log.exception("audio recovery failed")
             err, why = errors.plain(exc), "error"
         self._why = why   # read by _finished (one run at a time; the signal carries str)
+        self.mic_silent = silent and not err   # (and by the card's _done)
         # Read the admin log here, before another step can mark it, off the UI thread.
         self._unstarted = directmic.unstarted_why() if why == "code-8" else ""
         busy.emit(self.finished, action, err, state)
@@ -229,6 +241,9 @@ class Recovery(QObject):
             self.mw.devctl._when_devices_free(lambda: self.mw.devctl._refresh_off_ui())
         if err:
             self.mw.toast(_("{error}", error=err), "warn")
+        elif self.mic_silent:
+            usage.used("mic-silent-after-setup")
+            self.mw.toast(silent_note(), "warn")
         elif getattr(self, "say_done", False):
             self.mw.toast(_("Driver removed") if action == "remove" else
                           _("Driver reinstalled. Test it in your voice chat."), "ok")
@@ -852,8 +867,11 @@ class RecoveryCard(QFrame):
         self._sync_busy()
         self.show_.finish(not err)
         name = getattr(self, "_target_name", None)
+        silent = not err and self.recovery.mic_silent
         if err:
             text = err
+        elif silent:
+            text = silent_note()
         elif action == "cleanup":
             text = _("Leftovers removed from {mic}.", mic=name)
         elif action == "cleanup-none":
@@ -870,6 +888,6 @@ class RecoveryCard(QFrame):
                     _("Driver reinstalled on {mic}. Test it in your voice chat.",
                       mic=name))
         self.note.setText(text)
-        theme.set_tone(self.note, "warn" if err else "ok")
+        theme.set_tone(self.note, "warn" if err or silent else "ok")
         self.note.show()
         self.check()   # every mic's state, fresh

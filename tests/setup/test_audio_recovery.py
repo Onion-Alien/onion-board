@@ -111,6 +111,45 @@ def test_failed_fix_counts_why(window, qapp, monkeypatch, result, state, counted
     assert set(sent) <= set(usage.FEATURES)
 
 
+@pytest.mark.parametrize('action,note', [
+    ('install', 'Your sounds are in your mic, but your mic sends no sound itself right now. '
+                'Is your headset switched off or muted?'),
+    ('remove', 'Driver removed')])
+def test_a_mic_that_only_sends_nothing_is_no_failure(window, qapp, monkeypatch,  # noqa: F811
+                                                     action, note):
+    """The effect went on, and the mic itself sends nothing right now (switched off,
+    muted): "Your mic sends no sound ... then try again" and a failed set-up on record,
+    where the same set-up from the mic card counted as done."""
+    from soundboard.core.reports import usage
+    from soundboard.online.services import micreport
+    sent, logs, said = [], [], []
+    monkeypatch.setattr(usage, 'used', sent.append)
+    monkeypatch.setattr(micreport, 'send', lambda *a, **k: logs.append(a))
+    window.cfg.mic_device = 'Test mic'
+    monkeypatch.setattr(window.devctl, '_when_devices_free', lambda fn: None)
+    monkeypatch.setattr(window, 'toast', lambda *a, **k: said.append(a))
+    quiet = dm.Failure(dm.mic_silent(), 'silent')
+    monkeypatch.setattr(dm, 'install', lambda *a, **kw: quiet)
+    monkeypatch.setattr(dm, 'uninstall', lambda *a: quiet)
+    monkeypatch.setattr(dm, 'status', lambda mic=None: 'ready')
+    monkeypatch.setattr(dm, 'anything_installed', lambda: False)
+    d = SettingsDialog(window, 'audio')
+    card = d.findChild(RecoveryCard)
+    sent.clear()
+    assert card.recovery.start(action)
+    wait(qapp, lambda: not card.recovery.running)
+    assert card.note.text() == note
+    assert not logs and 'recovery-failed' not in sent and f'recovery-{action}' in sent
+    assert ('mic-silent-after-setup' in sent) == (action == 'install')
+    assert [a[1] for a in said] == (['warn'] if action == 'install' else [])
+    # and it doesn't stick to the next one
+    monkeypatch.setattr(dm, 'install', lambda *a, **kw: None)
+    assert card.recovery.start('install')
+    wait(qapp, lambda: not card.recovery.running)
+    assert card.note.text() == 'Driver installed. Test it in your voice chat.'
+    d.close()
+
+
 @pytest.mark.parametrize('action', ['repair', 'reinstall', 'update'])
 @pytest.mark.parametrize('targeted', [False, True])
 def test_recovery_failure_sends_the_affected_mics_report(window, qapp, monkeypatch,  # noqa: F811

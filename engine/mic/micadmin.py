@@ -1989,9 +1989,21 @@ def _remember_silent(mics: Sequence[str]) -> None:
 
 
 def _mic_is_silent(guid: str) -> bool | None:
-    """appaudio.mic_is_silent: True when the mic sends only exact zeros."""
+    """appaudio.mic_is_silent: True when the mic sends only exact zeros. That listens
+    behind the effect, where a running board decides what comes out: with your voice
+    switched off there ("Others hear it" unticked) a working mic is exact zeros too. So
+    zeros only count when the mic itself, which the effect hands the board, was silent
+    as well."""
     from engine.capture import appaudio
-    return appaudio.mic_is_silent(guid)
+    before = micdiag.clean_mic(guid)
+    silent = appaudio.mic_is_silent(guid)
+    if silent and before is not None:
+        now = micdiag.clean_mic(guid, since=before[0])
+        if now is not None and now[1]:
+            log.info("mic %s works, but the board sends none of it on (your voice is "
+                     "switched off there): not a silent mic", guid)
+            return False
+    return silent
 
 
 def _silent(guid: str) -> bool:
