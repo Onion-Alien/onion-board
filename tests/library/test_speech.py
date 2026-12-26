@@ -453,9 +453,10 @@ def test_one_that_wont_quit_is_ended_and_counted(counted):
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows resets the link of a killed one")
 def test_a_killed_module_says_its_exit_code_not_a_dropped_connection(tmp_path, counted):
     """An antivirus, a crash, a CPU without an instruction: Windows resets the link, and
-    all anyone got was "The connection was dropped"."""
+    all anyone got was "The connection was dropped". (Its "ready" goes too if the app hadn't
+    read it by then, so this one lives until the app has.)"""
     events = []
-    mod = CONNECT_THEN + ("fr({'type':'ready'})\n"
+    mod = CONNECT_THEN + ("fr({'type':'ready'}); s.recv(100)\n"
                           "print('2026-01-02 03:04:05,678 INFO 2.0s of speech', flush=True)\n"
                           "import ctypes; k=ctypes.WinDLL('kernel32')\n"
                           "k.GetCurrentProcess.restype=ctypes.c_void_p\n"
@@ -465,6 +466,8 @@ def test_a_killed_module_says_its_exit_code_not_a_dropped_connection(tmp_path, c
                     log_path=tmp_path / "module.log")
     h.start()
     try:
+        assert wait_for(lambda: any(e["type"] == "ready" for e in events))
+        h.send_json({"type": "config"})   # (now it goes)
         assert wait_for(lambda: any(e["type"] == "stopped" for e in events), 20)
         assert events[-1]["text"] == "live-voice stopped (code 3221225501)"
         assert counted == [("helper", "live-voice", "running", "exit-3221225501")]
