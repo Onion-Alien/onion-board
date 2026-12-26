@@ -1,0 +1,1 @@
+- Closing the app right after "Save as a small MP3" no longer risks an error message.

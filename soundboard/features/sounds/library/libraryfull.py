@@ -271,7 +271,7 @@ class LibraryFullDialog(modalframe.ModalDialog):
             if still:   # what's left: link it, or raise the limit
                 dlg = LibraryFullDialog(self.mw, still, sources, skip=frozenset({SMALL}))
                 self.mw._library_full = dlg
-                QTimer.singleShot(0, dlg.open)
+                QTimer.singleShot(0, dlg, dlg.open)   # (not if the window goes first)
 
     def reject(self) -> None:
         if self._run is not None:   # Esc / ✕ while saving: stop it first
