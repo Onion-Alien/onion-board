@@ -1137,12 +1137,12 @@ def _audio_off(work, also: Sequence[str] = ()) -> int:
     """Run `work` (it returns an exit code) with Windows' audio stopped: the endpoint
     builder reads the mics' effect settings when it starts. The audio always starts
     again, however `work` ends; if it won't stop, nothing is touched (6). `work` done,
-    the audio back, and then checked (_after_restart): the effect has to start on its mic
-    (else EFFECT_NOT_STARTED) and every mic the step changed that apps could open before
-    has to open again (else MIC_SHUT), each given one more restart first. A mic still
-    sending only silence after every restart (_mics_come_back_live): MIC_SILENT. A mic
-    (the effect's, or `also`: the one it goes on) that was already silent before isn't
-    the step's doing: a headset that's switched off, or its mic muted, sends only zeros
+    the audio back, and then checked (_after_restart): the effect has to start on the mic
+    it goes on, `also` (else EFFECT_NOT_STARTED), and every mic the step changed that apps
+    could open before has to open again (else MIC_SHUT), each given one more restart
+    first. A mic still sending only silence after every restart (_mics_come_back_live):
+    MIC_SILENT. A mic (the effect's, or `also`) that was already silent before isn't the
+    step's doing: a headset that's switched off, or its mic muted, sends only zeros
     too, and restarting the audio for it only cut the sound."""
     _enable_privileges("SeBackupPrivilege", "SeRestorePrivilege")
     touched = [*installed_on(), *also]
@@ -1171,7 +1171,7 @@ def _audio_off(work, also: Sequence[str] = ()) -> int:
         if _sonar_fixed is False:   # before its mic is listened to: it's silent until then
             _mic_apps_back(apps_quiet)
         if code == 0:
-            checked = _after_restart(opened, mark)
+            checked = _after_restart(opened, mark, also)
         live = mics is None or _mics_come_back_live(mics, quiet)
         _mic_apps_back(apps_quiet)
     if code is None:   # (work raised: its exception goes on from the finally above)
@@ -1186,20 +1186,27 @@ MIC_SHUT = 9             # the step was done, but a mic apps could open before w
 MIC_SHUT_UNDONE = 10     # ...so the effect came off it again, and it opens (_off_shut_mics)
 
 
-def _after_restart(opened: Collection[str], mark: int) -> int:
-    """After a step's audio restart: the effect started on each mic it's on now
-    (_effect_runs; its log from `mark` on), and each mic in `opened` (apps could open it
-    before the step) opens again (_mics_open). Either not: all of Windows' audio restarts
-    once more and they're checked again; an effect still not started gets the mic's other
-    slot (_starts_in_stream_slot). 0 when all is fine (a check that can't tell counts as
-    fine), else EFFECT_NOT_STARTED or MIC_SHUT. On virtual mics only (_all_virtual) the
-    second restart is skipped: it never started the effect on one, it only cost 40 s.
-    An effect that didn't start in a list Windows can't start (list_stops_it) is alone in
-    it from the second restart on: on a test PC that started it, and nothing else did."""
+def _after_restart(opened: Collection[str], mark: int, step_on: Collection[str]) -> int:
+    """After a step's audio restart: the effect started on the mic the step put it on
+    (`step_on`, none when it came off; _effect_runs, its log from `mark` on), and each mic
+    in `opened` (apps could open it before the step) opens again (_mics_open). Either not:
+    all of Windows' audio restarts once more and they're checked again; an effect still
+    not started gets the mic's other slot (_starts_in_stream_slot). 0 when all is fine (a
+    check that can't tell counts as fine), else EFFECT_NOT_STARTED or MIC_SHUT. On virtual
+    mics only (_all_virtual) the second restart is skipped: it never started the effect on
+    one, it only cost 40 s. An effect that didn't start in a list Windows can't start
+    (list_stops_it) is alone in it from the second restart on: on a test PC that started
+    it, and nothing else did.
+    The other mics it's on (_put_on keeps it there) aren't judged or moved: one Windows
+    never starts it on failed every later set-up, on mics where it ran fine."""
+    wanted = {g.lower() for g in step_on}
+
+    def its_mics() -> list[str]:
+        return [g for g in installed_on() if g.lower() in wanted]
     shut: list[str] = []
     alone: list[str] = []
     for again in (False, True):
-        runs = _effect_runs(installed_on(), mark)
+        runs = _effect_runs(its_mics(), mark)
         micdiag.stage("after the second restart" if again else "after the restart",
                       installed_on())
         now = _mics_open(opened)
@@ -1212,18 +1219,18 @@ def _after_restart(opened: Collection[str], mark: int) -> int:
             log.warning("%s won't open after the audio restart", ", ".join(shut))
         if again:
             break
-        if not shut and _all_virtual(installed_on()):
+        if not shut and _all_virtual(its_mics()):
             log.warning("a virtual mic: no second restart, straight to the stream slot")
             break
         if not runs:
-            alone = [g for g in installed_on() if (slot := installed_slot(g)) in COMPOSITE
+            alone = [g for g in its_mics() if (slot := installed_slot(g)) in COMPOSITE
                      and list_stops_it(g, (slot,))]
         log.warning("restarting Windows' audio once more")
         mark = _log_mark()
         _restart_audio((lambda mics=alone: _leave_others_out(mics)) if alone else None)
     if shut:
         return _off_shut_mics(shut)
-    return 0 if _starts_in_stream_slot(alone) else EFFECT_NOT_STARTED
+    return 0 if _starts_in_stream_slot(its_mics(), alone) else EFFECT_NOT_STARTED
 
 
 def _leave_others_out(mics: Collection[str]):
@@ -1275,10 +1282,10 @@ def _off_shut_mics(shut: Collection[str]) -> int:
         return MIC_SHUT
 
 
-def _starts_in_stream_slot(alone: Collection[str] = ()) -> bool:
-    """Two restarts and the effect never started in the endpoint slot, on a mic that opens
-    fine: the mic's driver doesn't run endpoint effects (a virtual mic's did this on a test
-    PC: exit code 8 every time in EFX, started at once in SFX). So it goes in the stream
+def _starts_in_stream_slot(on: Collection[str], alone: Collection[str] = ()) -> bool:
+    """Two restarts and the effect never started in the endpoint slot of the mic `on`,
+    which opens fine: its driver doesn't run endpoint effects (a virtual mic's did this on
+    a test PC: exit code 8 every time in EFX, started at once in SFX). So it goes in the stream
     slot, what most apps' streams get (raw ones skip it), and stays there on this mic if it
     starts (stream_only). If it doesn't, it goes back in the endpoint slot, one more restart:
     nothing says that slot is the wrong one, and raw streams get it there. A mic whose
@@ -1286,7 +1293,7 @@ def _starts_in_stream_slot(alone: Collection[str] = ()) -> bool:
     tried but that list. On the mics `alone` it's alone in the stream list too; back in the
     endpoint slot, the driver's list is whole again. A check: never fails."""
     try:
-        was = {g: installed_slot(g) for g in installed_on()}
+        was = {g: installed_slot(g) for g in on}
         mics = [g for g in was if was[g] in ENDPOINT_SLOTS]
         mics = sorted(_mics_open(mics))   # one that won't open says nothing about its slot
         if not mics:

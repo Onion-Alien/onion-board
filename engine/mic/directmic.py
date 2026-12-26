@@ -213,13 +213,13 @@ def _helper_check(via: str = "check") -> bool:
 
 def _helper_too_old(args: list[str]) -> bool:
     """The mic helper there would set this mic up without turning Windows' Voice Clarity
-    off, so the effect would never start, or leave it out of voice calls again: Windows'
-    prompt does it (and updates the helper)."""
+    off, so the effect would never start, or leave it out of voice calls again, or fail it
+    for another mic the effect is on: Windows' prompt does it (and updates the helper)."""
     from engine.mic import michelper
     if args[0] not in ("install", "reinstall") or michelper.can_start_on(args[1]):
         return False
-    log.info("the mic helper is too old for this mic (Voice Clarity, voice calls or a "
-             "missing effect): asking Windows")
+    log.info("the mic helper is too old for this mic (Voice Clarity, voice calls, a "
+             "missing effect or a second mic): asking Windows")
     return True
 
 

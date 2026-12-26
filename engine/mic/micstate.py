@@ -311,6 +311,13 @@ def installed_on() -> list[str]:
     return out
 
 
+def on_another_mic(guid: str) -> bool:
+    """The effect is on another mic too, one Windows has on now. Reads only: no admin."""
+    others = set(installed_on()) - {guid.lower()}
+    return bool(others) and any(e["active"] and e["guid"].lower() in others
+                                for e in capture_endpoints())
+
+
 _status_cache: dict = {}
 _status_gen = [0]          # forget_status() bumps it: a refresh started before is dropped
 _status_busy: set = set()  # mic names being re-checked on a thread
