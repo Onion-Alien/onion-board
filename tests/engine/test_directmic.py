@@ -4884,7 +4884,10 @@ def test_sounds_follow_the_mic_effect_once_it_works(window, monkeypatch):  # noq
     """The effect started working after the app opened what others hear on the cable
     (Windows loaded it late): the next check switches to it, no restart needed. And
     back to the cable if Windows takes it off."""
+    from engine.mic import micring
     w = window
+    runs = [False]
+    monkeypatch.setattr(micring, "effect_ran_lately", lambda *a, **k: runs[0])
     _routes(w, monkeypatch, "missing")
     opened = []
     monkeypatch.setattr(w.engine, "set_main_device",
@@ -4895,6 +4898,7 @@ def test_sounds_follow_the_mic_effect_once_it_works(window, monkeypatch):  # noq
     w.micctl._follow_mic_effect()
     assert opened == []   # nothing changed: nothing reopened
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
+    runs[0] = True
     w.micctl._follow_mic_effect()
     assert opened == [dm.DEVICE]
     w.micctl._follow_mic_effect()

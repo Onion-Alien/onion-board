@@ -86,6 +86,8 @@ class MicControl(Controller):
     helper_removed = Signal(bool)    # (that job's answer: it's gone)
     helper_switched = Signal(bool)   # the helper's switch ended up on (True) or off
     _following_effect = False
+    _not_run_on: str | None = None   # the mic the effect is on, but not run by Windows
+    _cable_counted = False   # ...and the cable carries the sounds: counted once a launch
     _alive_before: frozenset = frozenset()   # other mics with sound before the set-up
     _probe_due = False      # a set-up worked: probe_mic once it's running
     _probing = False
@@ -834,6 +836,8 @@ class MicControl(Controller):
             kind, self._mic_fail_kind = self._mic_fail_kind or "code-other", ""
             if not asked and err != directmic.declined():   # (those changed nothing)
                 self.not_started = kind == "code-8"
+                if self.not_started:   # on the mic all the same: only the cable carries sounds
+                    self._not_run_on = mic
             if not asked:
                 usage.used("mic-effect-fix-failed" if auto else
                            "mic-effect-said-no" if err == directmic.declined() else
@@ -908,7 +912,7 @@ class MicControl(Controller):
             mw.unsay(MIC_FAILED)   # (an earlier try's error is over)
             usage.used("mic-effect-updated" if updating else
                        "mic-effect-fixed" if auto else "mic-effect-on")
-            self.not_started = False
+            self.not_started, self._not_run_on = False, None   # (it started just now)
             if stream_slot:
                 usage.used("mic-effect-stream-slot")
             if on_virtual:
@@ -994,7 +998,7 @@ class MicControl(Controller):
         mw = self.mw
         e = mw.engine
         h = (directmic.status(mw.cfg.mic_device), e.main_stream is not None,
-             self._direct_not_running(), bool(e.direct_apps()),
+             self._direct_not_running(), self.effect_not_run(), bool(e.direct_apps()),
              time.monotonic() < mw._settle_until and e.effect_alive(),   # "starting…" ends
              self._mic_sends_nothing(), self.mic_unplugged(), self.mic_no_sound(),
              directmic.sound_only(mw.cfg.mic_device),
@@ -1039,21 +1043,56 @@ class MicControl(Controller):
         mw = self.mw
         return mw.engine.direct_mic_silent_s() >= mw.MIC_SILENT_S
 
+    def effect_not_run(self) -> bool:
+        """The effect is on the picked mic, but Windows didn't run it when that could last be
+        told (_watch_effect): the cable, if there is one, carries the sounds until it does."""
+        return self._not_run_on is not None and self._not_run_on == self.mw.cfg.mic_device
+
+    def _watch_effect(self) -> bool:
+        """Does Windows run the effect that's on the mic (effect_not_run)? Being on the mic
+        doesn't say so. Seen running: yes. Not run while the app's own mic gets sound
+        (_direct_not_running), or put on a mic whose sounds are on the cable and not seen
+        running yet: no. Anything else (no sound from the mic, or it isn't open) can't tell,
+        so the last answer stays. Gives whether it's running right now."""
+        mw = self.mw
+        mic = mw.cfg.mic_device
+        if not mic or not directmic.works(directmic.status(mic)):
+            return False
+        if mw.engine.effect_alive() or micring.effect_ran_lately():
+            self._not_run_on = None
+            return True
+        if not self.effect_not_run() and (
+                mw.engine.names["main"] not in (None, directmic.DEVICE)
+                or (time.monotonic() >= mw._settle_until and self._direct_not_running())):
+            self._not_run_on = mic
+        return False
+
     def _follow_mic_effect(self):
-        """Sending into the mic, and the mic effect started (or stopped) working since
-        what others hear was opened: switch to it (or back to the cable) now. Before,
+        """Sending into the mic, and Windows started (or stopped) running the mic effect
+        since what others hear was opened: switch to it (or back to the cable) now. Before,
         sounds stayed on the cable until the app restarted, e.g. when Windows loaded the
         effect a while after the app started. Checked about once a second; the streams
         open on the device thread."""
         mw = self.mw
         if mw._attaching or self._following_effect:
             return
-        if mw.engine.names["main"] == mw.routectl._main_name():
+        runs = self._watch_effect()
+        main = mw.routectl._main_name()
+        if (not self._cable_counted and self.effect_not_run()
+                and main not in (None, directmic.DEVICE) and self._direct_not_running()):
+            self._cable_counted = True
+            usage.used("mic-effect-cable-instead")
+        if mw.engine.names["main"] == main:
             return
         self._following_effect = True
-        log.info("the mic effect %s: what others hear follows",
-                 "works now" if mw.routectl._main_name() == directmic.DEVICE
-                 else "stopped working")
+        on = directmic.works(directmic.status(mw.cfg.mic_device))
+        log.info("%s: what others hear goes %s",
+                 "the mic effect works now" if runs else
+                 "the mic effect is off the mic" if not on else
+                 "Windows isn't running the mic effect" if self.effect_not_run() else
+                 "the mic effect is on the mic, not seen running yet",
+                 "into the mic" if main == directmic.DEVICE else
+                 "into the cable" if main else "nowhere")
 
         def opened(ends):
             self._following_effect = False

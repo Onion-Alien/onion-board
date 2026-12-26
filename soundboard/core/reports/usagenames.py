@@ -286,6 +286,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "mic-effect-not-running",
             *(f"mic-effect-not-running-{k}" for k in MIC_NOT_RUNNING),
             "mic-effect-ran-again-repair", "mic-effect-ran-again-itself",
+            # ...and the virtual cable carries the sounds until it runs
+            "mic-effect-cable-instead",
             "mic-effect-taken-off", "mic-helper",
             *(f"mic-effect-code-1-{k}" for k in MIC_RAISED),
             *(f"mic-effect-code-6-{k}" for k in MIC_STUCK),

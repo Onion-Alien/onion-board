@@ -361,6 +361,12 @@ class RouteControl(Controller):
         c = mw.cfg
         if c.route == "mic":
             if directmic.works(directmic.status(c.mic_device)):
+                # on the mic isn't running: while Windows doesn't run it, nothing sent into
+                # it is heard, and a voice app set to the cable would hear nobody
+                cable = self._spare_cable_out() if mw.micctl.effect_not_run() else None
+                if cable and cable != c.mon_device and cable != c.obs_device \
+                        and not eng.same_cable(cable, c.obs_device):
+                    return cable
                 return directmic.DEVICE
             # not on the mic yet (or Windows took it off): the cable meanwhile, so
             # a voice app set to it still hears you
@@ -424,6 +430,8 @@ class RouteControl(Controller):
         main = self._main_name()
         if force_main or e.names["main"] != main:
             plan["main"], plan["vm"] = main, eng.virtual_mic_for(main)
+        if mw.cfg.route == "mic" and main != directmic.DEVICE:
+            plan["watch"] = mw.cfg.mic_device
         obs = self._obs_name(mw.cfg.obs_device)   # never the cable or headphones too
         if e.names["obs"] != obs:
             plan["obs"] = obs
@@ -443,6 +451,8 @@ class RouteControl(Controller):
             e.set_obs_device(plan["obs"])
         if "copies" in plan:
             e.set_copy_devices(plan["copies"])
+        if "watch" in plan:   # (after the ring's closed: closing it takes the note off)
+            e.watch_mic_effect(plan["watch"])
         return mw.micctl._cable_ends(plan["main"], plan["vm"]) if "main" in plan else None
 
     def _copy_names(self) -> list[str]:

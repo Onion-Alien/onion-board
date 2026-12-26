@@ -156,6 +156,23 @@ def effect_ran_lately(within_ms: int = 1000, path: Path | None = None) -> bool:
     return magic == MAGIC and last != 0 and 0 <= _tick() - last < within_ms
 
 
+def watch_mic(guid: str | None, path: Path | None = None):
+    """The board sends elsewhere and waits for the effect to run on the mic with endpoint
+    GUID `guid`: only that mic's effect marks its blocks then (effect_ran_lately). Without
+    it, the effect running on any other mic looked like this one's. Not while a board (a
+    second copy of the app) sends into a mic."""
+    try:
+        with open(path or ring_path(), "r+b", buffering=0) as f:
+            raw = f.read(88)
+            wrote, enabled = struct.unpack_from("<QI", raw, 24)   # board_tick, enabled
+            if struct.unpack_from("<2I", raw, 0) == (MAGIC, VERSION) and not (
+                    enabled and _recent(_tick() - wrote, OTHER_BOARD_MS)):
+                f.seek(112)   # only_mic
+                f.write(struct.pack("<I", mic_hash(guid)))
+    except (OSError, struct.error):   # (not made yet: nothing runs either)
+        log.debug("couldn't note which mic to watch", exc_info=True)
+
+
 def effect_ever_ran(path: Path | None = None) -> bool:
     """The effect ran a block on some mic since the ring file was made (its last-block tick,
     as effect_ran_lately reads it, but however long ago)."""

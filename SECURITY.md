@@ -344,7 +344,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     (`mic-effect-not-running`, `mic-effect-not-running-<why>`: `sac` (Smart App Control
     is on), `clarity` (Voice Clarity), `enh-off` (Audio enhancements off), `never-ran`
     or `stopped` (none of those: it never ran on this PC, or it did before);
-    `mic-effect-ran-again-repair` or `-itself`), and why a
+    `mic-effect-ran-again-repair` or `-itself`; `mic-effect-cable-instead`: the virtual
+    cable carries the sounds until it does), and why a
     set-up or fix failed as one word (`mic-effect-failed-<why>` /
     `mic-effect-fix-failed-<why>`: `unanswered` (the admin prompt left open),
     `no-start`, `stuck`, `silent`, `no-helper`, `no-mic`, `no-mic-off` (unplugged or
