@@ -426,12 +426,17 @@ def capture_mics() -> list[tuple[str, str]] | None:
     """Windows' active recording devices as [(endpoint GUID, name)], asked now: the
     names PortAudio's list shows, straight from Windows rather than from the registry
     (directmic.mic_lookup's last try). None if Windows can't be asked."""
+    return endpoints("input")
+
+
+def endpoints(kind: str) -> list[tuple[str, str]] | None:
+    """capture_mics for either kind of device ('input' or 'output')."""
     if not _win:
         return None
     own = _co_init()
     try:
         with _enumerator() as en:
-            devs = _render_devices(en, E_CAPTURE)
+            devs = _render_devices(en, E_CAPTURE if kind == "input" else E_RENDER)
         out = []
         try:
             for d in devs:
@@ -446,7 +451,7 @@ def capture_mics() -> list[tuple[str, str]] | None:
                 d.release()
         return out
     except ComError:
-        log.debug("listing recording devices failed", exc_info=True)
+        log.debug("listing %s devices failed", kind, exc_info=True)
         return None
     finally:
         if own:

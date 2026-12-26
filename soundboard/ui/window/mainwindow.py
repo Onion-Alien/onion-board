@@ -16,7 +16,7 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.appearance import theme
 from soundboard.online.youtube import ytworker
-from engine.playback.engine import Engine
+from engine.playback.engine import Engine, use_output_ids
 from engine.playback.engineparts import LITE_BLOCK_S
 from soundboard.core.diagnostics import exitwatch
 from soundboard.core.runtime import quitclock
@@ -364,6 +364,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             self.cfg.live_color = theme.live_override
             app.commitDataRequest.connect(self._on_session_end)   # log-off / installer
         self.engine = Engine()
+        use_output_ids(self.cfg.output_ids)
         self.engine.device_back = functools.partial(usage.timed, "device-gone")
         # what changes your mic before it goes out (Clean mic, then the voices): the
         # window's, so Clean mic cleans with the Voice tab switched off too

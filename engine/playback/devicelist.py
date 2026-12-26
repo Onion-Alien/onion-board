@@ -214,13 +214,96 @@ def number_copies(names: list[str]) -> list[str]:
     return out
 
 
+# Outputs of one name that were told apart by picking one: each one's listed name ->
+# Windows' own id of it (Config.output_ids; it stays on this PC). Windows lists them in any
+# order, and with one unplugged the other would take its name.
+_ids: dict[str, str] = {}
+
+
+def use_output_ids(ids: dict[str, str]):
+    """Name same-named outputs by `ids`, and keep new ones in it (remember_output)."""
+    global _ids
+    for n in [n for n, g in ids.items() if not isinstance(g, str)]:   # (edited by hand)
+        del ids[n]
+    _ids = ids
+
+
+def _name_outputs(found: list[tuple[int, str]]) -> list[str]:
+    """The listed names of the outputs [(index, Windows' name)]: number_copies, except that
+    one remembered by its id keeps the name it was picked under, alone or not."""
+    names = number_copies([n for _i, n in found])
+    kept = dict(_ids)   # (the window's thread adds to it)
+    for base in {copy_of(n)[0] for n in kept}.intersection(n for _i, n in found):
+        ids = {g: n for n, g in kept.items() if copy_of(n)[0] == base}
+        at = [k for k, (_i, n) in enumerate(found) if n == base]
+        mine = {k: ids[g] for k in at if (g := endpoint_of(found[k][0])) in ids}
+        free = (n for n in number_copies([base] * (len(at) + len(ids)))
+                if n not in mine.values())
+        for k in at:
+            names[k] = mine.get(k) or next(free)
+    return names
+
+
+def twins(name: str) -> list[dict]:
+    """The outputs Windows calls the same as the listed `name` (itself too)."""
+    base = copy_of(name)[0]
+    return [d for d in list_devices("output") if copy_of(d["name"])[0] == base]
+
+
+def remember_output(name: str | None):
+    """An output was picked by hand: with another of that name plugged in, which is which is
+    kept by Windows' id. (With one only, its name is enough, and a device that comes back
+    under a new id is still it.)"""
+    same = twins(name) if name else []
+    if len(same) < 2:
+        return
+    ids = {d["name"]: endpoint_of(d["index"]) for d in same}
+    if all(ids.values()):
+        _ids.update({n: g for n, g in ids.items() if g})
+
+
+def is_other_twin(name: str, listed: str) -> bool:
+    """The output listed as `listed` is known to be another one than `name`, for all that
+    Windows calls them the same."""
+    return name != listed and name in _ids and listed in _ids \
+        and copy_of(name)[0] == copy_of(listed)[0]
+
+
+def is_told_apart(name: str) -> bool:
+    """`name` is kept by Windows' id (remember_output)."""
+    return name in _ids
+
+
+def unplugged_twin(name: str, live: list[tuple[str, str]]) -> bool:
+    """`name` isn't listed and Windows' outputs now (`live`: (id, name) of each) have no new
+    one it could be: only the other one of that name is plugged in."""
+    same = twins(name)
+    if not any(is_other_twin(name, d["name"]) for d in same) \
+            or any(d["name"] == name for d in same):
+        return False
+    listed = {endpoint_of(d["index"]) for d in same}
+    return all(g in listed for g, n in live if n == copy_of(name)[0])
+
+
+def name_of_endpoint(name: str, endpoint: str) -> str:
+    """How the lists show the output `endpoint` that Windows calls `name` (as it is when
+    only one is called that, or nothing was listed yet: nobody waits for PortAudio here)."""
+    if _kept() is None:
+        return name
+    same = twins(name)
+    if len(same) < 2:
+        return name
+    return next((d["name"] for d in same if endpoint_of(d["index"]) == endpoint), name)
+
+
 def _query_list(kind: str) -> list[dict]:
     api = _wasapi_index()
     key = "max_input_channels" if kind == "input" else "max_output_channels"
     found = [(i, d["name"]) for i, d in enumerate(_listed()[0])
              if (api is None or d["hostapi"] == api) and d[key] > 0]
     out = [{"index": i, "name": n}
-           for (i, _raw), n in zip(found, number_copies([n for _i, n in found]))]
+           for (i, _raw), n in zip(found, _name_outputs(found) if kind == "output"
+                                   else number_copies([n for _i, n in found]))]
     _seen[kind] = out
     return out
 
@@ -314,6 +397,8 @@ def find_device(kind: str, name: str | None) -> int | None:
         if " ".join(d["name"].split()).lower() == squash:
             return d["index"]
     for d in devs:  # loose match (device renamed / number changed)
+        if kind == "output" and is_other_twin(name, d["name"]):
+            continue   # (that one's unplugged, and this one was told apart from it)
         if name.lower() in d["name"].lower() or d["name"].lower() in name.lower():
             return d["index"]
     return None

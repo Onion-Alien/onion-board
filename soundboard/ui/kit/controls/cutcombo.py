@@ -6,16 +6,28 @@ from PySide6.QtGui import QPalette
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QStyle, QStyleOptionComboBox, QStylePainter
 
+from engine.playback.devicelist import copy_of
+
 LIST_MAX = 480   # the open list grows to whole names, up to this wide
 
 
 class CutCombo(QComboBox):
-    """Squeezed below its words, the choice ends in "…". With ``whole_names`` its tooltip
+    """Squeezed below its words, the choice ends in "…" (a second device of one name in
+    "… #2": without it the two look the same). With ``whole_names`` its tooltip
     is the whole choice and the open list is as wide as the longest one."""
 
     def __init__(self, *args, whole_names: bool = False, **kw):
         super().__init__(*args, **kw)
         self._whole = whole_names
+
+    def _cut(self, text: str, room: int) -> str:
+        fm = self.fontMetrics()
+        if fm.horizontalAdvance(text) <= room:
+            return text
+        name, n = copy_of(text)
+        tail = f" #{n}" if n > 1 else ""
+        return fm.elidedText(name, Qt.TextElideMode.ElideRight,
+                             room - fm.horizontalAdvance(tail)) + tail
 
     def showPopup(self):
         if self._whole:
@@ -42,6 +54,5 @@ class CutCombo(QComboBox):
                                            QStyle.SubControl.SC_ComboBoxEditField, self).width()
         if not opt.currentIcon.isNull():
             room -= opt.iconSize.width() + 4   # (the style's gap after the icon)
-        opt.currentText = self.fontMetrics().elidedText(opt.currentText,
-                                                        Qt.TextElideMode.ElideRight, room)
+        opt.currentText = self._cut(opt.currentText, room)
         p.drawControl(QStyle.ControlElement.CE_ComboBoxLabel, opt)

@@ -260,9 +260,11 @@ class EngineNative:
         self._nat_sv_lock = threading.Lock()
 
     # ----------------------------------------------------------------- devices
-    def native_follow(self, out: str, name: str | None) -> bool:
-        """(device thread) Output `out`'s stream opened on `name` (None: closed): its lane
-        goes with it. False: the lane wouldn't open there (the output plays nothing)."""
+    def native_follow(self, out: str, name: str | None, endpoint: str | None = None,
+                      only: bool = False) -> bool:
+        """(device thread) Output `out`'s stream opened on `name` (None: closed; `endpoint`,
+        `only`: nativeengine.open): its lane goes with it. False: the lane wouldn't open
+        there (the output plays nothing)."""
         nat = self.native
         if nat is None or out not in LANES:
             return True
@@ -271,7 +273,7 @@ class EngineNative:
         if name is None:
             nat.close(lane)
             return True
-        return nat.open(lane, name)
+        return nat.open(lane, name, endpoint=endpoint, only=only)
 
     def native_down(self, out: str) -> bool:
         """Output `out`'s lane was opened but its device has stopped (unplugged, taken by
@@ -1424,7 +1426,8 @@ class NativeCopy:
     over in C++ (Params.copies) into its RING_SENT, which follows the drift between the two
     clocks."""
 
-    def __init__(self, nat: nativeengine.NativeEngine, name: str, null: bool = False):
+    def __init__(self, nat: nativeengine.NativeEngine, name: str, null: bool = False,
+                 endpoint: str | None = None, only: bool = False):
         free = [k for k in range(nativeengine.LANE_COPY, nativeengine.NLANES)
                 if not nat.is_open(k)]
         if not free:
@@ -1434,7 +1437,7 @@ class NativeCopy:
         self._rs: StreamResampler | None = None
         self._down_since: float | None = None
         self._made = time.monotonic()
-        if not nat.open(self.lane, name, null=null):
+        if not nat.open(self.lane, name, null=null, endpoint=endpoint, only=only):
             raise openwhy.WontOpen(f"the native engine can't open {name!r}",
                                    *nat.open_why[self.lane])
         try:

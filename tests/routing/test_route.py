@@ -591,7 +591,7 @@ def test_engine_copies_open_close_retry_and_get_the_send_mix(monkeypatch):
     made, fail = [], {"B"}
 
     class FakeTap:
-        def __init__(self, nat, name):   # (a NativeCopy: a lane of its own on that device)
+        def __init__(self, nat, name, **_k):   # (a NativeCopy: a lane of its own on that device)
             if name in fail:
                 raise RuntimeError("busy")
             self.name, self.closed = name, False
@@ -630,7 +630,7 @@ def test_a_missing_cable_is_warned_about_once_not_every_retry(monkeypatch, caplo
     fail = {"CABLE"}
 
     class FakeTap:
-        def __init__(self, nat, name):
+        def __init__(self, nat, name, **_k):
             if name in fail:
                 raise RuntimeError("busy")
             self.name, self.last_cb = name, engine.time.monotonic()

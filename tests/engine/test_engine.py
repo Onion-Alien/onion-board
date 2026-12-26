@@ -522,7 +522,7 @@ def test_an_output_whose_lane_wont_play_isnt_logged_as_opened(monkeypatch, caplo
     fake_devices(monkeypatch, rate=SR)
     e = Engine()
     plays = [False]
-    monkeypatch.setattr(e, "native_follow", lambda key, name: plays[0])
+    monkeypatch.setattr(e, "native_follow", lambda key, name, *_a: plays[0])
     caplog.set_level(logging.INFO, logger="engine.playback")
     opened = lambda: [r for r in caplog.records  # noqa: E731
                       if r.getMessage().startswith("opened main output")]

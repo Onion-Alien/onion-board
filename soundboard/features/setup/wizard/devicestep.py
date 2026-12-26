@@ -227,6 +227,7 @@ class DeviceStep(WizardStep):
     def _pick_headphones(self, name: str, by_user: bool = False):
         if by_user:
             self._user_picked.add("mon_device")
+            eng.remember_output(name)
         self.win.cfg.mon_device = name
         self._reopen("mon_device", self.win.engine.set_mon_device)
 

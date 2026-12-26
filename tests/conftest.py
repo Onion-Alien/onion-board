@@ -175,8 +175,8 @@ if (os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1"
         and not hasattr(_nativeengine.NativeEngine.open, "__wrapped__")):
     _real_open = _nativeengine.NativeEngine.open
 
-    def _null_open(self, lane, name, null=False):
-        return _real_open(self, lane, name, null=True)
+    def _null_open(self, lane, name, null=False, **which):
+        return _real_open(self, lane, name, null=True, **which)
 
     _null_open.__wrapped__ = _real_open   # (a test of opening a real device's refusal)
     _nativeengine.NativeEngine.open = _null_open

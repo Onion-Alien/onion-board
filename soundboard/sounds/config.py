@@ -470,6 +470,9 @@ class Config:
     settings_advanced: bool = False   # Settings shows its advanced pages (Show advanced)
     edit_advanced: bool = False   # Edit sound opens in its Advanced view
     main_device: str | None = None
+    # outputs of one name, told apart by a pick: listed name -> Windows' id of it
+    # (devicelist.remember_output). Never sent, logged or put in a backup
+    output_ids: dict[str, str] = field(default_factory=dict)
     mon_device: str | None = None
     # the headphones are Windows' default output, and move with it when it changes
     # (off once another device is picked for them)

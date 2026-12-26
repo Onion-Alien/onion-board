@@ -47,6 +47,13 @@ def quick(fn, *a):
     return out
 
 
+def one_kind_of_device(idx=None):
+    """sounddevice.query_devices where every device is the same one."""
+    dev = {"default_samplerate": 48000, "max_output_channels": 2, "max_input_channels": 1,
+           "name": "x", "hostapi": 0}
+    return dev if idx is not None else [dev]
+
+
 def hanging_driver(monkeypatch, gate, opened):
     """sounddevice whose streams hang on open and close until `gate` is set."""
     class Stream:
@@ -64,9 +71,7 @@ def hanging_driver(monkeypatch, gate, opened):
             pass
 
     monkeypatch.setattr(eng, "find_device", lambda kind, name: 3)
-    monkeypatch.setattr(eng.sd, "query_devices",
-                        lambda idx=None: {"default_samplerate": 48000, "max_output_channels": 2,
-                                          "max_input_channels": 1, "name": "x"})
+    monkeypatch.setattr(eng.sd, "query_devices", one_kind_of_device)
     monkeypatch.setattr(eng.sd, "OutputStream", Stream)
     monkeypatch.setattr(eng.sd, "InputStream", Stream)
     return Stream
@@ -179,9 +184,7 @@ def portaudio(monkeypatch):
 
     monkeypatch.setattr(Engine, "set_mic_device", SET_MIC)
     monkeypatch.setattr(eng, "find_device", lambda kind, name: 0)
-    monkeypatch.setattr(eng.sd, "query_devices",
-                        lambda idx=None: {"default_samplerate": 48000, "max_output_channels": 2,
-                                          "max_input_channels": 1, "name": "x"})
+    monkeypatch.setattr(eng.sd, "query_devices", one_kind_of_device)
     monkeypatch.setattr(eng.sd, "InputStream", Mic)
     monkeypatch.setattr(eng.sd, "_terminate", lambda: pa.restarts.append(list(pa.live)))
     monkeypatch.setattr(eng.sd, "_initialize", lambda: None)

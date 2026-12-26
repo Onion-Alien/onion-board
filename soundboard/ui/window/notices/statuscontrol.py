@@ -18,6 +18,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.core.reports import usage
 from soundboard.online.network import net
 from engine.playback import engine as eng
+from engine.playback import openwhy
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, reveal
 from soundboard.ui.kit.visuals import icons
@@ -102,7 +103,12 @@ class StatusControl(Controller):
                 if name and key in errs_now and getattr(e, f"{key}_stream", None) is None:
                     return f"<b>{html.escape(name)}</b>"
                 return None
-            if dev := gone("mon"):
+            if (dev := gone("mon")) and e.whys.get("mon") == openwhy.SAME_NAME:
+                # (it is plugged in, and it won't come by itself)
+                unplugged["mon"] = ("<br><span style='color:" + theme.status("warn") + "'>"
+                                    + html.escape(errs_now["mon"]) + "</span>")
+                dev_hint += unplugged["mon"]
+            elif dev:
                 unplugged["mon"] = _(
                     "<br><span style='color:{status}'>Can't open {devices} (My headphones). "
                     "Plugged in? It's tried again by itself.</span>",
