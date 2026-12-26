@@ -21,6 +21,7 @@ from engine.dsp.voicefx.layers import KEY as LAYERS
 from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
+from soundboard.core.reports.usagenames import DL_FAILS
 from soundboard.i18n import _
 from soundboard.online.network import net
 from soundboard.speech.ai import aipreview
@@ -190,12 +191,14 @@ class VoiceFxTiles(_Base):
         then = self._then
         self.cancel_wait()
         if st == critters.READY:
+            if why := critters.backup_why(kinds):   # our site couldn't be reached properly
+                usage.used_once(f"voice-sounds-backup-{why if why in DL_FAILS else 'other'}")
             then()
         else:
             busy.toast(self._parent(), html.escape(_(
                 "Couldn't download {voice}: {error}. Your voice didn't change; pick it "
                 "again to try again.", voice=self._title(name),
-                error=critters.error(kinds))), "warn")
+                error=critters.error(kinds).rstrip("."))), "warn")   # (its own full stop)
 
     def _show_wait(self, name: str, kinds: list[str]):
         tile = self._tile.get(name)

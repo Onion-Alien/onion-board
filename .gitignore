@@ -75,3 +75,6 @@ vendor/
 
 # Redistributable CC0 voice backgrounds, with source and license credits.
 !assets/backgrounds/*.ogg
+
+# The CC0 recordings the animal, Fart and Drum kit voices download, same.
+!packs/voice-sounds/**

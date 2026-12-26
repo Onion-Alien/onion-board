@@ -3,10 +3,11 @@ barks, bleats, quacks, oinks and moos (and the Farm voice's cowbell and donkey),
 the Fart and Drum kit voices' farts and drums (voicefx.builtin.syllables).
 
 They're public-domain (CC0) recordings, downloaded from copies on this project's
-website the first time a voice is used and kept in the app's cache: the app ships no
-audio of its own. Each file is pinned to its SHA-256 and cut into single calls at the
-times listed here, so a file that changed is never used (the voice keeps its made-up
-call instead, as it does until the download is in, or offline).
+website (or, when it can't give one, on its GitHub: packs/voice-sounds) the first time a
+voice is used and kept in the app's cache: the app ships no audio of its own. Each file
+is pinned to its SHA-256 and cut into single calls at the times listed here, so a file
+that changed is never used (the voice keeps its made-up call instead, as it does until
+the download is in, or offline).
 
 `fetch(kind)` (any thread but the audio one) starts the download in the background;
 `state(kinds)` says whether they're all in, still coming, or failed (a voice goes on
@@ -19,9 +20,13 @@ once they're made (the plain ones until then).
 """
 from __future__ import annotations
 
+import contextlib
+import http.client
+import io
 import logging
 import threading
 import time
+import urllib.parse
 import weakref
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,6 +41,7 @@ RATE = 48000
 CALL_RMS = 0.1          # every call made this loud (about -20 dBFS)
 FADE_IN_S, FADE_OUT_S = 0.004, 0.04
 TIMEOUT_S = 30
+FIRST_S = 10            # ...and for a place that isn't the last one there is to ask
 RETRY_S = 1.0           # one more try, after this, for a file that failed on the way
 MAX_BYTES = 2 << 20     # the most one file may be (they're all under 1.5 MB)
 
@@ -53,6 +59,10 @@ _OURS = "https://onionalien.com/voice-sounds/"
 _COMMONS = _OURS + "commons/"
 _BSB = _OURS + "bigsoundbank/"
 _FREESOUND = _OURS + "freesound/"
+# The same files in our GitHub repo (packs/voice-sounds), for a network our site can't get
+# through to: many of Russia's providers stop everything from its host, Cloudflare, after the
+# first 16 KB, so only the smallest files ever came. (BigSoundBank is on Cloudflare too.)
+_BACKUP = "https://raw.githubusercontent.com/Onion-Alien/onion-board/main/packs/voice-sounds/"
 SOURCES: dict[str, tuple[Source, ...]] = {
     "cat": (
         # Wikimedia Commons, CC0: "Meow of a Siamese cat - freemaster2.wav"
@@ -455,13 +465,21 @@ def progress(kinds) -> float:
 # why a file couldn't be had that the next one from the same place can't be either: no
 # connection, a proxy that's down, a secure connection that's refused or a site that doesn't
 # answer. Asking for each of 13 files then took up to 30 seconds a file, and logged each
-_ALL_FAIL = frozenset(("offline", "proxy", "tls", "timeout", "switched-off"))
-# ...and what trying again can't change
-_NO_RETRY = _ALL_FAIL | {"changed", "disk-full", "403", "gone"}
+_ALL_FAIL = frozenset(("offline", "proxy", "tls", "timeout"))
+# ...and what asking the same place again can't change ("stalled": it stopped partway, as it
+# will again, but a smaller file may still come)
+_NO_RETRY = _ALL_FAIL | {"stalled", "changed", "403", "gone"}
+_backup_first = False         # our site couldn't give a file and the backup could, this run
+_backup: dict[str, str] = {}  # {kind: why our site couldn't give it, but the backup could}
 
 
 class Changed(RuntimeError):
     """Not the file this version of the app was made with."""
+
+
+class Stalled(TimeoutError):
+    """The file started to come, then nothing more did."""
+    dl_why = "stalled"
 
 
 def _why(ex: BaseException) -> str:
@@ -480,37 +498,48 @@ def _why(ex: BaseException) -> str:
     return errors.download_reason(ex)
 
 
-def _got(src: Source) -> np.ndarray:
-    """The source's sound, tried once more when it failed on the way (a connection cut off,
-    a virus scanner holding the new file)."""
-    try:
-        return _read(_file(src))
-    except Exception as ex:  # noqa: BLE001 - tried again, or raised
-        if _why(ex) in _NO_RETRY:
-            raise
-        log.info("%s failed (%s); trying once more", src.url, errors.plain(ex))
-    time.sleep(RETRY_S)
-    return _read(_file(src))
+def _say(ex: BaseException) -> str:
+    """The same in plain words, with what may be behind it."""
+    return errors.web_blocked() if _why(ex) in ("tls", "changed") else errors.plain(ex)
+
+
+def backup_why(kinds) -> str:
+    """Why our site couldn't give a kind of `kinds` that the backup could ("" when it did)."""
+    return next((_backup[k] for k in kinds if k in _backup), "")
+
+
+def _places(src: Source) -> list[str]:
+    """Where the file is, the one to ask first first."""
+    if not src.url.startswith(_OURS):
+        return [src.url]
+    both = [src.url, _BACKUP + src.url[len(_OURS):]]
+    return both[::-1] if _backup_first else both
 
 
 def _load(kind: str):
     why, word, lost = "", "", 0
+    down: dict[str, Exception] = {}   # the places that can't give any file, and why
+    unkept: OSError | None = None
     try:
         cut: list[np.ndarray] = []
         for src in SOURCES[kind]:
             try:
-                if word not in _ALL_FAIL or _path(src).is_file():   # (one that's here still does)
-                    cut += _cut(_got(src), src.cuts)
-                else:
-                    lost += 1
+                data = _cached(src)
+                if data is None:
+                    data = _file(src, kind, down)
+                    unkept = _keep(src, data) or unkept
+                cut += _cut(_read(data), src.cuts)
             except Exception as ex:  # noqa: BLE001 - the others may still do
-                why, word = errors.plain(ex), _why(ex)
+                why, word = _say(ex), _why(ex)
                 lost += 1
             _done[kind] = _done.get(kind, 0) + 1
         if lost:   # (once for them all, not once a file)
             log.log(logging.INFO if word == "switched-off" else logging.WARNING,
                     "%s sounds: %d of %d files couldn't be used: %s", kind, lost,
                     len(SOURCES[kind]), why, extra={"why": word})
+        if unkept is not None:
+            log.warning("%s sounds: not kept for next time: %s", kind, errors.plain(unkept),
+                        extra={"why": _why(unkept)})
         if cut:
             _calls[kind] = tuple(cut)   # one write: the audio thread sees all or none
             log.info("%s sounds ready: %d calls", kind, len(cut))
@@ -530,32 +559,93 @@ def _path(src: Source) -> Path:
     return cache_dir() / (src.sha256[:16] + Path(src.url).suffix)
 
 
-def _file(src: Source) -> Path:
-    """The source's file in the cache, downloaded (and checked) if it isn't there."""
+def _cached(src: Source) -> bytes | None:
+    """The source's file from the cache; None when it isn't there, or isn't whole (it's
+    downloaded again then)."""
     import hashlib
+    try:
+        data = _path(src).read_bytes()
+    except OSError:
+        return None
+    return data if hashlib.sha256(data).hexdigest() == src.sha256 else None
+
+
+def _keep(src: Source, data: bytes) -> OSError | None:
+    """Put the file in the cache for next time. What stopped it, if something did (a full
+    disk, a virus scanner holding the new file): the voice works without."""
     dest = _path(src)
-    if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == src.sha256:
-        return dest
-    from soundboard.online.network import net
-    import urllib.request
-    dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")
     try:
-        req = urllib.request.Request(src.url, headers={"User-Agent": "OnionBoard"})
-        with net.urlopen(req, timeout=TIMEOUT_S, feature="voices") as r, open(tmp, "wb") as f:
-            got = net.read_capped(r, f, MAX_BYTES)
-        if got != src.sha256:
-            raise Changed("the file has changed since this version of the app was made")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_bytes(data)
         tmp.replace(dest)
-    finally:
-        tmp.unlink(missing_ok=True)
-    return dest
+    except OSError as ex:
+        with contextlib.suppress(OSError):
+            tmp.unlink(missing_ok=True)
+        return ex
+    return None
 
 
-def _read(path: Path) -> np.ndarray:
+def _file(src: Source, kind: str, down: dict[str, Exception]) -> bytes:
+    """The source's file, downloaded and checked: from our site, else the backup, and once
+    more round when it only failed on the way (a connection cut off)."""
+    global _backup_first
+    places = _places(src)
+    failed: Exception | None = next(reversed(down.values()), None)
+    ours = ""   # why our site couldn't
+    for again in (False, True):
+        retry = False
+        for url in places:
+            site = urllib.parse.urlsplit(url).netloc
+            if site in down:
+                continue
+            try:
+                data = _download(url, src.sha256, TIMEOUT_S if url == places[-1] else FIRST_S)
+            except Exception as ex:  # noqa: BLE001 - the next place may do, or raised
+                failed, word = ex, _why(ex)
+                if word == "switched-off":   # (it won't be for the next file either)
+                    down.update((urllib.parse.urlsplit(p).netloc, ex) for p in places)
+                    raise
+                log.info("%s failed (%s): %s", url, word, errors.plain(ex))
+                if word in _ALL_FAIL:
+                    down[site] = ex
+                if url == src.url:
+                    ours = word
+                retry = retry or word not in _NO_RETRY
+            else:
+                if url != src.url and ours:
+                    _backup_first = True
+                    _backup.setdefault(kind, ours)
+                return data
+        if again or not retry:
+            break
+        time.sleep(RETRY_S)
+    assert failed is not None   # (every place was tried, or is in `down`)
+    raise failed
+
+
+def _download(url: str, sha256: str, timeout: float) -> bytes:
+    from soundboard.online.network import net
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "OnionBoard"})
+    out = io.BytesIO()
+    with net.urlopen(req, timeout=timeout, feature="voices") as r:
+        try:
+            got = net.read_capped(r, out, MAX_BYTES)
+        except TimeoutError as ex:
+            raise Stalled(*ex.args) from ex
+        missing = net.content_length(r.headers) - out.tell()
+    if missing > 0:   # (a connection closed early reads as the end of the file)
+        raise http.client.IncompleteRead(b"", missing)
+    if got != sha256:
+        raise Changed("the file has changed since this version of the app was made")
+    return out.getvalue()
+
+
+def _read(data: bytes) -> np.ndarray:
     """The file as mono float32 at RATE."""
     import soundfile
-    x, rate = soundfile.read(str(path), dtype="float32", always_2d=True)
+    x, rate = soundfile.read(io.BytesIO(data), dtype="float32", always_2d=True)
     x = x.mean(axis=1)
     if rate != RATE:
         import soxr

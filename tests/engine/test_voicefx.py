@@ -1338,7 +1338,7 @@ def test_a_changed_download_is_never_used(monkeypatch, tmp_path):
     monkeypatch.setattr(critters, "cache_dir", lambda: tmp_path)
     critters._load("cat")
     assert critters.calls("cat") is None
-    assert len(seen) == len(critters.SOURCES["cat"])
+    assert len(seen) == 2 * len(critters.SOURCES["cat"])   # (our site, then the backup)
     assert all(f == "voices" and u.startswith("https://") for u, f in seen)
     assert list(tmp_path.iterdir()) == []              # nothing kept
 
