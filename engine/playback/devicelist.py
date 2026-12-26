@@ -153,6 +153,13 @@ class _Asker:
 
 
 _asker = _Asker()
+_unanswered = 0   # how often the UI thread got the last answer instead of one now
+
+
+def unanswered() -> int:
+    """How often the UI thread has asked in vain so far. The same number before and after
+    a few looks at the devices: every one of them was answered."""
+    return _unanswered
 
 
 def _ask(fn) -> tuple[bool, Any]:
@@ -163,6 +170,7 @@ def _ask(fn) -> tuple[bool, Any]:
     thread could never take it from there, so the engine got the last list, or none
     at all on start-up ("device not found", retried every few seconds).
     With the list kept since the last re-scan (_listing) nobody is asked or waited for."""
+    global _unanswered
     if _kept() is not None:
         return True, fn()
     def held():
@@ -175,6 +183,8 @@ def _ask(fn) -> tuple[bool, Any]:
     if threading.current_thread() is not threading.main_thread():
         return held()
     ok, val = _asker.ask(held)
+    if not ok or not val[0]:
+        _unanswered += 1
     return val if ok else (False, None)
 
 

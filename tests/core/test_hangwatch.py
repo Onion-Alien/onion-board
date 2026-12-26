@@ -122,13 +122,16 @@ def test_a_thread_spinning_for_pythons_lock_is_not_blamed(qapp, tmp_path, monkey
                                                           spinning_switch):
     """One thread keeps Python's lock in native calls (as the window does stuck in Qt or
     a page fault); another, a mic-feed-like loop, only waits for it and spins a core
-    doing so. The report marks it as waiting and the count doesn't blame its line."""
+    doing so. The report marks it as waiting and the count doesn't blame its line.
+    The window sleeps till the report is there: waking now and then, it spun for the lock
+    too (only at this switch interval, not at the app's), and a slower PC, whose report
+    takes longer than the freeze, said the window was busy."""
     import ctypes
 
     from soundboard.core.diagnostics import applog
     from soundboard.core.reports import usagereports
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
-    go = threading.Event()
+    go, reported = threading.Event(), threading.Event()
     keeps_lock = ctypes.PyDLL("kernel32").Sleep   # PyDLL: the call keeps the GIL
 
     def holder():
@@ -139,6 +142,8 @@ def test_a_thread_spinning_for_pythons_lock_is_not_blamed(qapp, tmp_path, monkey
     def feed():
         while not go.is_set():
             time.sleep(0.0005)
+            if hw.reports:
+                reported.set()
     workers = [threading.Thread(target=holder, name="holder", daemon=True),
                threading.Thread(target=feed, name="feed", daemon=True)]
     settle(qapp)
@@ -146,7 +151,7 @@ def test_a_thread_spinning_for_pythons_lock_is_not_blamed(qapp, tmp_path, monkey
     for w in workers:
         w.start()
     try:
-        frozen_in_a_long_wait(hw, HANG_S * 2)
+        assert reported.wait(20)
         text = hw.saved.read_text(encoding="utf-8")
         assert re.search(r"^Watch waited for Python's lock: \d+ ms a time$", text, re.M)
         head = re.search(r'^Thread "feed" .*$', text, re.M).group(0)
