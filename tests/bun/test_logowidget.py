@@ -58,6 +58,16 @@ def test_glow_icon_is_the_plain_icon_at_rest_and_glows_warm_with_sound(qapp):
     assert edge_loud.alpha() > 0 and edge_loud.red() > edge_loud.blue()   # loud: a warm halo
 
 
+def test_trying_the_themes_on_does_not_keep_an_icon_for_each(qapp):
+    """One icon is 0.4 MB of pictures: one kept for every theme tried was 13 MB."""
+    import weakref
+    from soundboard.style.palettes import THEMES
+    from soundboard.ui.bun.brand.logowidget import glow_icon
+    made = [weakref.ref(glow_icon(t["accent"], t["accent2"], 0.0)) for t in THEMES.values()]
+    assert len(made) > 20
+    assert sum(icon() is not None for icon in made) <= 2
+
+
 from test_mainwindow import window  # noqa: E402,F401  (the real MainWindow fixture)
 
 
