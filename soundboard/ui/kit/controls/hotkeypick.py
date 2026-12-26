@@ -3,6 +3,7 @@
 all use them; they live here so none of those has to load the Settings window."""
 from __future__ import annotations
 
+import html
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import Qt
@@ -117,6 +118,13 @@ def pretty_key(combo: str) -> str:
     return "+".join(part(p.strip()) for p in combo.split("+"))
 
 
+def midi_failed_text(devices: list[str]) -> str:
+    """MIDI devices that won't open (MidiIn.failed), in words."""
+    return _("<span style='color:{status}'>Windows can't open {devices}, so its pads don't "
+             "work. Unplug it and plug it back in. If that doesn't help, restart your "
+             "PC.</span>", status=theme.status("warn"), devices=html.escape(", ".join(devices)))
+
+
 if TYPE_CHECKING:   # (made by __getattr__ below, the first time it's asked for)
     HotkeyDialog: Any
 
@@ -187,6 +195,7 @@ def _make_dialog():
             if self._midi is not None:
                 self._midi.pressed.connect(self._on_pad)
                 self._midi.busy_changed.connect(self._show_pads)
+                self._midi.failed_changed.connect(self._show_pads)
                 self._midi.capture(True)
                 self.finished.connect(self._stop_pads)
             if self._pads is not None:
@@ -200,7 +209,8 @@ def _make_dialog():
         def _show_pads(self, *__):
             found = self._midi.devices() if self._midi is not None else []
             busy = set(self._midi.busy) if self._midi is not None else set()
-            free = [d for d in found if d not in busy]
+            failed = self._midi.failed if self._midi is not None else []
+            free = [d for d in found if d not in busy and d not in failed]
             lines = []
             if free:
                 lines.append(_("…or hit a pad on {devices}.", devices=", ".join(free)))
@@ -210,6 +220,8 @@ def _make_dialog():
                                "(a music app?), so its pads can't be used here. Close that "
                                "program and it's picked up in a few seconds.</span>",
                                warn=warn, devices=", ".join(sorted(busy))))
+            if failed:
+                lines.append(midi_failed_text(failed))
             if self._pad_down:
                 lines.append(_("<b>{buttons}</b>: let go to use it.",
                                buttons=gamepads.short(self._pad_combo())))
@@ -259,6 +271,7 @@ def _make_dialog():
             try:
                 midi.pressed.disconnect(self._on_pad)
                 midi.busy_changed.disconnect(self._show_pads)
+                midi.failed_changed.disconnect(self._show_pads)
             except (RuntimeError, TypeError):
                 pass
             midi.capture(False)

@@ -8,29 +8,34 @@ A pad is stored where a key combo would be, as `midi:<event>:<device>`:
     midi:cc 20:LPD8          a control change (pads in "CC" mode, buttons)
     midi:pc 3:LPD8           a program change
 
-Windows' own MIDI API (winmm, over ctypes: no extra packages). A MIDI input can only
+The devices come from winmidi.py (Windows' own MIDI API). A MIDI input can only
 be open in one program at a time on most Windows drivers, so a device is opened only
 while something needs it: a hotkey that uses it, or the hotkey dialog listening for a
-pad. One that another program (a DAW) already has shows up in `busy`.
+pad. One that another program (a DAW) already has shows up in `busy`, one that won't open
+for another reason in `failed`.
 
 winmm calls back on its own thread; the Qt signals queue the events to the UI thread.
 """
 from __future__ import annotations
 
-import ctypes
-import ctypes.wintypes as wt
 import logging
 import threading
 import time
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from soundboard.control.hotkeys.winmidi import NO_HELPER, Busy, Pending, Port, WinMM
+from soundboard.core.reports import usage
 from soundboard.core.runtime.pollthread import PollThread
 
 log = logging.getLogger(__name__)
 
 PREFIX = "midi:"
 KINDS = {"note": "note", "cc": "CC", "pc": "program"}
+# midiInOpen's errors (MMSYSERR_*) as the counts say them; 4 is `busy`, not a failure
+OPEN_FAILS = {NO_HELPER: "no-helper", 1: "error", 2: "bad-device", 3: "not-enabled",
+              5: "invalid-handle", 6: "no-driver", 7: "no-memory", 8: "not-supported",
+              9: "bad-number", 10: "invalid-flag", 11: "invalid-param", 68: "not-ready"}
 POLL_MS = 2000            # how often a missing / busy device is looked for again
 
 
@@ -88,87 +93,9 @@ def decode(msg: int) -> tuple[str, str, int] | None:
     return None
 
 
-class Busy(OSError):
-    """The device is open in another program."""
-
-
-# ---------------------------------------------------------------------- winmm
-MIM_OPEN, MIM_CLOSE, MIM_DATA = 0x3C1, 0x3C2, 0x3C3
-CALLBACK_FUNCTION = 0x30000
-MMSYSERR_ALLOCATED = 4
-
-_Proc = ctypes.WINFUNCTYPE(None, wt.HANDLE, wt.UINT, ctypes.c_size_t, ctypes.c_size_t,
-                           ctypes.c_size_t)
-
-
-class _MIDIINCAPSW(ctypes.Structure):
-    _fields_ = [("wMid", wt.WORD), ("wPid", wt.WORD), ("vDriverVersion", wt.UINT),
-                ("szPname", wt.WCHAR * 32), ("dwSupport", wt.DWORD)]
-
-
-class WinMM:
-    """The real devices. `open(index, key)` starts one; its messages go to
-    `on_message(key, msg)` and `on_closed(key)` on winmm's thread."""
-    slow = True   # MidiIn lists its devices on a thread
-
-    def __init__(self):
-        self.on_message = lambda key, msg: None
-        self.on_closed = lambda key: None
-        self._dll = None
-        self._proc = _Proc(self._callback)   # kept alive as long as we are
-
-    @property
-    def dll(self):
-        if self._dll is None:
-            d = ctypes.WinDLL("winmm")
-            d.midiInGetNumDevs.restype = wt.UINT
-            d.midiInGetDevCapsW.argtypes = (ctypes.c_size_t, ctypes.POINTER(_MIDIINCAPSW),
-                                            wt.UINT)
-            d.midiInOpen.argtypes = (ctypes.POINTER(wt.HANDLE), wt.UINT, ctypes.c_size_t,
-                                     ctypes.c_size_t, wt.DWORD)
-            for fn in ("midiInStart", "midiInStop", "midiInReset", "midiInClose"):
-                getattr(d, fn).argtypes = (wt.HANDLE,)
-            self._dll = d
-        return self._dll
-
-    def devices(self) -> list[str]:
-        """Input device names, in winmm's order (the index is what open() takes)."""
-        try:
-            n = self.dll.midiInGetNumDevs()
-        except OSError:
-            return []
-        names = []
-        for i in range(n):
-            caps = _MIDIINCAPSW()
-            ok = self.dll.midiInGetDevCapsW(i, ctypes.byref(caps), ctypes.sizeof(caps)) == 0
-            names.append(caps.szPname.strip() if ok else "")
-        return names
-
-    def open(self, index: int, key: int):
-        h = wt.HANDLE()
-        err = self.dll.midiInOpen(ctypes.byref(h), index,
-                                  ctypes.cast(self._proc, ctypes.c_void_p).value, key,
-                                  CALLBACK_FUNCTION)
-        if err == MMSYSERR_ALLOCATED:
-            raise Busy(err, "in use by another program")
-        if err:
-            raise OSError(err, f"midiInOpen failed ({err})")
-        self.dll.midiInStart(h)
-        return h
-
-    def close(self, handle):
-        self.dll.midiInStop(handle)
-        self.dll.midiInReset(handle)
-        self.dll.midiInClose(handle)
-
-    def _callback(self, _h, msg, key, p1, _p2):
-        try:
-            if msg == MIM_DATA:
-                self.on_message(key, p1)
-            elif msg == MIM_CLOSE:
-                self.on_closed(key)
-        except Exception:  # noqa: BLE001 - never let an exception into winmm's thread
-            log.exception("MIDI callback failed")
+def open_fail(err: int | None) -> str:
+    """Why a device wouldn't open, as a fixed word for the counts (OPEN_FAILS)."""
+    return OPEN_FAILS.get(err if err is not None else 0, "other")
 
 
 # ---------------------------------------------------------------------- MidiIn
@@ -176,10 +103,14 @@ class MidiIn(QObject):
     """Opens the MIDI inputs something needs and reports pad hits as combos.
 
     pressed(combo) / released(combo): a pad went down / up (UI thread).
-    busy_changed(list[str]): devices another program has open, when that changes."""
+    busy_changed(list[str]): devices another program has open, when that changes.
+    failed_changed(list[str]): devices that won't open for another reason, twice in a row
+    (one that only just came back can take a moment), when that changes."""
     pressed = Signal(str)
     released = Signal(str)
     busy_changed = Signal(list)
+    failed_changed = Signal(list)
+    _ready = Signal()         # the backend has the answer to an open() (its thread)
     _scanned = Signal(list)   # device names from the scan thread
 
     def __init__(self, backend=None):
@@ -187,7 +118,10 @@ class MidiIn(QObject):
         self.backend = backend or WinMM()
         self.backend.on_message = self._on_message
         self.backend.on_closed = self._on_closed
+        self.backend.on_ready = self._ready.emit
+        self._ready.connect(self._apply)
         self.busy: list[str] = []
+        self.failed: list[str] = []
         self._wanted: set[str] = set()
         self._capturing = False
         self._open: dict[str, tuple[int, object]] = {}   # name -> (key, handle)
@@ -217,6 +151,10 @@ class MidiIn(QObject):
         self._wanted = set(devices)
         self._retry_failed_now()
         self.sync()
+
+    def is_wanted(self, device: str) -> bool:
+        """Does a hotkey use this device?"""
+        return device in self._wanted
 
     def capture(self, on: bool):
         """Open every device while the hotkey dialog listens for a pad."""
@@ -281,11 +219,14 @@ class MidiIn(QObject):
             if name not in present or (needed is not None and name not in needed):
                 failed.pop(name, None)
         now = time.monotonic()
+        stuck = []
         for name, idx in present.items():
             if name in self._open or (needed is not None and name not in needed):
                 continue
             prev = failed.get(name)
             if prev is not None and now < prev[1]:
+                if name in self.failed:
+                    stuck.append(name)
                 continue
             key = self._next_key
             self._next_key += 1
@@ -295,18 +236,28 @@ class MidiIn(QObject):
                 self._open[name] = (key, self.backend.open(idx, key))
                 failed.pop(name, None)
                 log.info("MIDI: opened %s", name)
+                if isinstance(self._open[name][1], Port):
+                    usage.used_once("midi-helper")
             except OSError as e:
                 with self._lock:
                     self._names.pop(key, None)
-                if isinstance(e, Busy):
+                if isinstance(e, Pending):   # as it was, till _ready
+                    if name in self.busy:
+                        busy.append(name)
+                    if name in self.failed:
+                        stuck.append(name)
+                elif isinstance(e, Busy):
                     failed.pop(name, None)
                     busy.append(name)
                 else:
                     err_s = str(e)
                     wait = min(prev[2] * 2.0, 60.0) if prev is not None else 2.0
                     failed[name] = (err_s, now + wait, wait)
+                    if prev is not None:
+                        stuck.append(name)
                     if prev is None or prev[0] != err_s:
                         log.warning("MIDI: can't open %s: %s", name, e)
+                        usage.failed("midi-open", open_fail(e.errno))
                     else:
                         log.debug("MIDI: still can't open %s: %s", name, e)
         if busy != self.busy:
@@ -314,6 +265,12 @@ class MidiIn(QObject):
                 log.info("MIDI devices in use by another program: %s", busy)
             self.busy = busy
             self.busy_changed.emit(list(busy))
+        if stuck != self.failed:
+            self.failed = stuck
+            self.failed_changed.emit(list(stuck))
+        tidy = getattr(self.backend, "tidy", None)
+        if tidy is not None:   # (what was being opened isn't wanted any more)
+            tidy()
         if (self._capturing or self._wanted) and not self._timer.isActive():
             self._timer.start()
         elif not (self._capturing or self._wanted):
@@ -322,6 +279,9 @@ class MidiIn(QObject):
     def close_all(self):
         self._wanted, self._capturing = set(), False
         self.sync()
+        end = getattr(self.backend, "quit", None)
+        if end is not None:
+            end()
 
     def _close(self, name: str):
         key, h = self._open.pop(name)

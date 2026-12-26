@@ -6464,5 +6464,6 @@
   "the sky is dancing!": "de lucht danst!",
   "what a light show!": "Wat een lichtshow!",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows draait Onion Board meestal niet op mics van {brand}. Gebruik in plaats daarvan de virtuele kabel: kies hem als mic in je games en voicechat. Je stem gaat er ook doorheen.",
-  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Nog geen geluid van je mic, dus anderen horen alleen je geluiden. Dat is prima als hij stil blijft tot je praat. Is hij gedempt of uit? Zet hem aan en ze horen jou ook."
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Nog geen geluid van je mic, dus anderen horen alleen je geluiden. Dat is prima als hij stil blijft tot je praat. Is hij gedempt of uit? Zet hem aan en ze horen jou ook.",
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows kan {devices} niet openen, dus de pads werken niet. Haal het los en sluit het weer aan. Helpt dat niet, start dan je pc opnieuw op.</span>"
 }

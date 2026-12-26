@@ -6464,5 +6464,6 @@
   "the sky is dancing!": "gökyüzü dans ediyor!",
   "what a light show!": "Ne ışık gösterisi ama!",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows genelde Onion Board'u {brand} mikrofonlarında çalıştırmaz. Bunun yerine sanal kabloyu kullan: oyunlarında ve sesli sohbette onu mikrofon olarak seç. Sesin de onun üzerinden gider.",
-  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Mikrofonunuzdan henüz ses gelmedi, bu yüzden diğerleri sadece seslerinizi duyuyor. Siz konuşana kadar sessiz kalıyorsa bu normal. Susturulmuş ya da kapalı mı? Açın, sizi de duysunlar."
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Mikrofonunuzdan henüz ses gelmedi, bu yüzden diğerleri sadece seslerinizi duyuyor. Siz konuşana kadar sessiz kalıyorsa bu normal. Susturulmuş ya da kapalı mı? Açın, sizi de duysunlar.",
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows {devices} cihazını açamıyor, o yüzden pad'leri çalışmıyor. Çıkarıp yeniden tak. İşe yaramazsa bilgisayarını yeniden başlat.</span>"
 }

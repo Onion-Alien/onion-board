@@ -1,0 +1,1 @@
+- Fixed: MIDI pads stopped working after setting up your mic, until you restarted Onion Board. If Windows can't open a pad controller, Onion Board now says so and what to do.

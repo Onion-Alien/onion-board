@@ -6464,5 +6464,6 @@
   "the sky is dancing!": "небето танцува!",
   "what a light show!": "Какво светлинно шоу!",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows обикновено не пуска Onion Board на микрофони {brand}. Ползвай виртуалния кабел вместо това: избери го като микрофон в игрите и гласовия чат. Гласът ти също минава през него.",
-  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Още няма звук от микрофона ти, затова другите чуват само звуците ти. Това е нормално, ако той мълчи, докато не заговориш. Заглушен или изключен ли е? Включи го и ще чуват и теб."
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Още няма звук от микрофона ти, затова другите чуват само звуците ти. Това е нормално, ако той мълчи, докато не заговориш. Заглушен или изключен ли е? Включи го и ще чуват и теб.",
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows не може да отвори {devices}, затова бутоните му не работят. Извади го и го включи отново. Ако не помогне, рестартирай компютъра.</span>"
 }

@@ -710,7 +710,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   Windows' own open, save or folder window that got stuck (`file-window`), how
   (`not-shown`, `silent`, `closing`, with `-back` when it answered again), and the Windows
   function and the program file it was stuck in (`NtWaitForSingleObject`, `shell32.dll`),
-  never the folder or the files in it. Never the message, a link, a path or a title.
+  never the folder or the files in it. For a MIDI device a hotkey uses that Windows won't
+  open (`midi-open`), Windows' reason as one word (`error`, `bad-device`, `not-enabled`,
+  `invalid-handle`, `no-driver`, `no-memory`, `not-supported`, `bad-number`, `invalid-flag`,
+  `invalid-param`, `not-ready`, `other`, or `no-helper`: the MIDI helper didn't start), never
+  the device's name (`feature/midi-helper` counts that the helper opened one). Never the message, a link, a path or a title.
 - `unclean-exit/<version>/<why>` when the last run ended without the app closing
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as
@@ -1082,7 +1086,7 @@ use is plain Windows APIs that any desktop app can call:
 | *Straight into my mic* | an audio effect DLL that Windows loads into its own audio engine (`audiodg.exe`), not into the game ([details](#what-straight-into-my-mic-changes-on-your-pc)). It isn't code-signed | no |
 | Hotkeys | `RegisterHotKey`: Windows tells the app when one of its own key combos is pressed. No keyboard or mouse hook. With *Games get the key too* (Settings → Keys in games, on by default) the app also gets a copy of every key press through Windows' Raw Input (`RIDEV_INPUTSINK`), to spot its own combos without taking them from the game; key presses are never logged, stored or sent, only matched against your hotkeys. Untick it and only `RegisterHotKey` is used. A hotkey another program already took, or plain F12 (Windows keeps it for debuggers), is watched instead: 50 times a second the app asks Windows whether that one key is down (`GetAsyncKeyState`) | no |
 | Auto push-to-talk | `SendInput` holds the push-to-talk key you set, only while a sound is going out | sends that one key, like a keyboard would |
-| MIDI pads | reads the controller through Windows' MIDI API | no |
+| MIDI pads | reads the controller through Windows' MIDI API (in a helper process of the app's own once Windows' MIDI service has restarted) | no |
 | Overlay | a separate always-on-top window that never takes focus, drawn by the app itself | no (drawn on top, not inside) |
 | Onion Watch screen triggers (add-on) | copies the game window's picture (`PrintWindow`, or the screen through `BitBlt` / DXGI desktop duplication) and compares it with your pictures. It plays sounds; it never presses keys itself | reads pixels only |
 | App audio / game detection | Windows' per-app audio capture, and `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION` (the least access there is, as Task Manager uses) just to read a program's name and whether it's still running. A refused handle is treated as "running" | a name-only handle, closed at once |
