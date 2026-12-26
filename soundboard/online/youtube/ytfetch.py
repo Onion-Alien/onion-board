@@ -707,6 +707,8 @@ def _live_link(e: Exception) -> FetchError:
 # the relay's own refusal as yt-dlp passes it on (its OpenSSL and its curl words)
 _RELAY_SAID_NO = re.compile(r"tunnel connection failed: 403|connect tunnel failed, response 403",
                             re.I)
+# ... and for an http:// address, where nothing in the words says whose answer it was
+_PLAIN_NO = re.compile(r"http error 403", re.I)
 
 
 def _led_home(e: BaseException) -> bool:
@@ -716,10 +718,12 @@ def _led_home(e: BaseException) -> bool:
     reason = getattr(e, "reason", None)   # urllib's URLError around it
     if isinstance(e, net.LeadsHome) or isinstance(reason, net.LeadsHome):
         return True
-    if not _RELAY_SAID_NO.search(str(e)):
+    ours = _RELAY_SAID_NO.search(str(e))
+    if not ours and not _PLAIN_NO.search(str(e)):
         return False
     said = net.relay_failure(FEATURE, time.monotonic() - 60)
-    return said is not None and said.kind == "home"
+    # (a 403 that could be the site's is only the relay's if it refused an http:// one)
+    return said is not None and said.kind == "home" and (bool(ours) or said.plain)
 
 
 def blocked_on_the_way(e: BaseException) -> FetchError:
