@@ -219,6 +219,54 @@ def test_an_exception_says_its_type_and_our_own_stack(counting):
                                    "engine/playback/mixer.py:7:mix"]
 
 
+def test_a_line_says_what_the_app_did_then_not_at_the_send(counting, monkeypatch):
+    """A line waits for a send, hours later at times. "Memory 30% full" of a line was the
+    memory at the quit."""
+    from soundboard.core.diagnostics import hangwatch
+    from soundboard.core.reports import usageevents
+    monkeypatch.setattr(usageevents, "_context", {"screen": "sounds"})
+    monkeypatch.setattr(usageevents, "_memory", [None, None])
+    monkeypatch.setattr(hangwatch, "memory_load", lambda: 97)
+    counting.handle(record())
+    usageevents.set_context(screen="voice")
+    monkeypatch.setattr(usageevents, "_memory", [None, None])
+    monkeypatch.setattr(hangwatch, "memory_load", lambda: 31)
+    counting.handle(record())   # the same again: the first one's stay
+    usagelog.flush(cfg(), closing=True)
+    [e] = noted(LOG_WARNING)
+    assert e["ctx"] == {"screen": "sounds", "mem": 90} and e["count"] == 2
+
+
+def test_no_memory_says_how_much_was_left_then(counting, monkeypatch):
+    """Windows can have none left to give with most of the RAM free."""
+    from soundboard.core.diagnostics import hangwatch
+    left = [3 << 20]
+    monkeypatch.setattr(hangwatch, "memory_left", lambda: left[0])
+    monkeypatch.setattr(hangwatch, "own_memory", lambda: hangwatch.OwnMemory(310 << 20, None, 5))
+    for kind in (MemoryError, ValueError):
+        counting.handle(record(level=logging.ERROR, exc_info=(kind, kind(), None)))
+        left[0] = 9000 << 20
+    counting.handle(record(level=logging.ERROR, exc_info=(MemoryError, MemoryError(), None)))
+    unsaved = record(level=logging.ERROR, line=99, exc_info=(MemoryError, MemoryError(), None))
+    unsaved.use = "App memory: 200 MB\nMemory left on the PC: 5 MB\n"   # (applog's own numbers)
+    counting.handle(unsaved)
+    usagelog.flush(cfg(), closing=True)
+    first, other, had = noted(LOG_ERROR)
+    assert had["attrs"]["line"] == 99
+    assert (first["attrs"]["left_mb"], first["attrs"]["app_mb"], first["count"]) == (3, 310, 2)
+    assert not {"left_mb", "app_mb"} & set(other["attrs"])
+
+
+def test_no_memory_is_counted_even_when_the_rest_fails_too(counting, monkeypatch):
+    def none_left():
+        raise MemoryError
+    monkeypatch.setattr(usagelog, "context", none_left)
+    counting.handle(record(level=logging.ERROR, exc_info=(MemoryError, MemoryError(), None)))
+    usagelog.flush(cfg(), closing=True)
+    [e] = noted(LOG_ERROR)
+    assert e["attrs"]["type"] == "MemoryError"
+
+
 def test_the_same_place_is_one_event_with_a_count(counting):
     for _ in range(500):
         counting.handle(record())

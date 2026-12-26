@@ -73,3 +73,60 @@ import ctypes
 from engine.playback.portaudio import skip_wdmks
 print(skip_wdmks(ctypes.WinDLL("winmm")._handle))
 """) == "False"
+
+
+# An InputStream as the engine opens the mic, with no device: only PortAudio's own part of
+# opening it is faked, the callback is the one PortAudio would call.
+MIC = """
+import logging, types
+import engine.playback.portaudio as pa
+sd = pa.sd
+real = sd._lib
+class Lib:
+    def __getattr__(self, name):
+        return getattr(real, name)
+    def Pa_OpenStream(self, *a):
+        return 0
+    def Pa_GetStreamInfo(self, stream):
+        return types.SimpleNamespace(sampleRate=48000.0, inputLatency=0.0, outputLatency=0.0)
+sd._lib = Lib()
+sd._get_stream_parameters = lambda *a: (
+    sd._ffi.new("PaStreamParameters*", dict(channelCount=2)), "float32", 4, 48000)
+said, blocks = [], []
+class Hear(logging.Handler):
+    def emit(self, record):
+        said.append(record.exc_info[0].__name__)
+logging.getLogger().addHandler(Hear())
+mic = sd.InputStream(channels=2, callback=lambda data, *a: blocks.append(data.shape))
+sound = sd._ffi.new("float[]", 960)
+def block():
+    return mic._callback(sound, sd._ffi.NULL, 480, sd._ffi.NULL, 0, sd._ffi.NULL)
+array = sd._array
+def no_memory(*a):
+    raise MemoryError
+"""
+
+
+def test_the_mic_goes_on_after_a_block_there_was_no_memory_for():
+    """sounddevice answered "stop the stream" (2): the mic was dead until the watchdog
+    opened it again."""
+    assert _run(MIC + """
+got = [block()]
+sd._array = no_memory
+got += [block() for _ in range(3)]
+sd._array = array
+got.append(block())
+assert blocks == [(480, 2)] * 2, blocks
+assert said == ["MemoryError"], said   # once, not for every block
+print(*got, sep=",")
+""") == "0,0,0,0,0"
+
+
+def test_a_stream_can_still_end_itself():
+    assert _run(MIC + """
+def stop(*a):
+    raise sd.CallbackStop
+mic = sd.InputStream(channels=2, callback=stop)
+assert block() == sd._lib.paComplete
+print("ok")
+""") == "ok"
