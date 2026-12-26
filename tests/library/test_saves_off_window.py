@@ -87,10 +87,10 @@ def test_a_change_is_saved_but_not_on_the_window_thread(window, monkeypatch, cha
     assert window._saver.flush(30)
     real, writers = saving._write, []
 
-    def slow(snap):
+    def slow(snap, **kw):
         writers.append(threading.current_thread())
         time.sleep(0.2)   # (the disk: still busy with it when the app closes below)
-        return real(snap)
+        return real(snap, **kw)
     monkeypatch.setattr(saving, "_write", slow)
     kept = change(window, monkeypatch)
     in_use = list(writers)   # (closing saves on the window's thread on purpose)

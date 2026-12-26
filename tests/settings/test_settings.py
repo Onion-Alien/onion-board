@@ -509,11 +509,11 @@ def test_a_new_remote_key_says_made_only_once_it_is_saved(window, monkeypatch): 
     d = SettingsDialog(window, "remote")
     try:
         new = next(b for b in d.findChildren(QPushButton) if b.text() == "New key")
-        monkeypatch.setattr(library, "_write", lambda snap: False)   # disk full, say
+        monkeypatch.setattr(library, "_write", lambda snap, **_kw: False)   # disk full, say
         new.click()
         assert process_events(QApplication.instance(), lambda: "error" in toasts, 5)
         assert flashed == [] and window.cfg.api_token != "the-old-key"
-        monkeypatch.setattr(library, "_write", lambda snap: True)
+        monkeypatch.setattr(library, "_write", lambda snap, **_kw: True)
         new.click()
         assert process_events(QApplication.instance(), lambda: flashed, 5)
         assert flashed == ["✓ New key made"]

@@ -12,9 +12,10 @@ versions before it don't fit the file any more and can't be brought back.
 
 note() is called by the thread that writes config.json, with the settings as they were on
 the disk and as they are now, so a change is logged wherever it was made (Edit sound, the
-pad's menu, a rename) and never on the window's thread. The files together stay under
-MAX_BYTES: over it, the oldest changes of all the sounds go first. They never leave this
-PC: no backup, sound pack or report has them.
+pad's menu, a rename) and never on the window's thread. A change that the next one followed
+before it could be written is logged along with that one (replaced()). The files together
+stay under MAX_BYTES: over it, the oldest changes of all the sounds go first. They never
+leave this PC: no backup, sound pack or report has them.
 """
 from __future__ import annotations
 
@@ -84,10 +85,24 @@ def file_cut(sid: str, fingerprint: str) -> None:
     _cut.add((sid, fingerprint))
 
 
-def note(was: dict, now: dict) -> None:
+def replaced(before: dict, after: dict) -> list[dict]:
+    """The sounds in the settings `before` that are different in `after`: with `before` never
+    written, this is all note() needs to log them."""
+    new = {s["id"]: s for s in after.get("sounds") or []}
+    return [s for s in before.get("sounds") or [] if (n := new.get(s["id"])) != s and (
+        n is None or any(n.get(k) != s.get(k) for k in (*FIELDS, "fingerprint")))]
+
+
+def note(was: dict, now: dict, skipped: Iterable[list[dict]] = ()) -> None:
     """The settings `was` (config.json as it was) became `now`: log every sound whose own
-    settings changed. Never raises: a log that can't be written mustn't stop a save."""
+    settings changed. `skipped`: the replaced() of each settings in between that never got
+    to the disk. Never raises: a log that can't be written mustn't stop a save."""
     try:
+        for sounds in skipped:
+            _note(was, {"sounds": sounds})
+            theirs = {s["id"] for s in sounds}
+            was = {"sounds": [*sounds, *(s for s in was.get("sounds") or []
+                                         if isinstance(s, dict) and s.get("id") not in theirs)]}
         _note(was, now)
     except Exception:  # noqa: BLE001
         log.warning("couldn't log the changes to the sounds", exc_info=True)

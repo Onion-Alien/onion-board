@@ -1,13 +1,14 @@
 """The log of every saved change to a sound (soundboard/sounds/storage/edithistory.py), and
 Edit sound's History, which takes the sound back to any of them."""
 import json
+import threading
 
 import pytest
 from PySide6.QtWidgets import QApplication, QPushButton
 
 from soundboard.features.sounds.editor import historydialog
 from soundboard.features.sounds.editor.dialogs import EditDialog
-from soundboard.sounds import library
+from soundboard.sounds import library, saving
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.sounds.storage import edithistory
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
@@ -102,6 +103,112 @@ def test_logs_of_sounds_gone_for_good_are_deleted(log):
     assert edithistory.read("a")
     edithistory.tidy({"other"})
     assert not edithistory.read("a")
+
+
+class SlowDisk:
+    """The first save sits on the disk (an antivirus scan) until `go`; `fail`: it fails."""
+
+    def __init__(self, monkeypatch, fail=False):
+        self.on_it, self.go = threading.Event(), threading.Event()
+        real, first = saving._config_tmp, [True]
+
+        def config_tmp(*a):
+            if first:
+                first.clear()
+                self.on_it.set()
+                assert self.go.wait(10)
+                if fail:
+                    raise PermissionError("in use")
+            return real(*a)
+        monkeypatch.setattr(saving, "_config_tmp", config_tmp)
+
+
+@pytest.fixture
+def horn(log):
+    """(its sound, its saver): saved once, before the disk gets slow"""
+    cfg = Config(sounds=[SoundMeta(id="a", name="Horn", file="a.wav", fingerprint="1")])
+    assert cfg.save()
+    s = library.Saver(cfg)
+    yield cfg.sounds[0], s
+    s.stop()
+
+
+def _change(saver, m, **kw):
+    for k, v in kw.items():
+        setattr(m, k, v)
+    saver.save()
+
+
+def test_changes_made_while_a_save_is_on_the_disk_are_all_logged(horn, monkeypatch):
+    """Only the newest settings are written, and the ones before it weren't in History."""
+    m, saver = horn
+    disk = SlowDisk(monkeypatch)
+    _change(saver, m, volume=0.9)
+    assert disk.on_it.wait(10)
+    _change(saver, m, fx={"speed": 1.5})
+    _change(saver, m, fx={"speed": 2.0}, name="Loud horn")
+    _change(saver, m, fx={})
+    disk.go.set()
+    assert saver.flush()
+    got = [v.state for v in edithistory.read("a")]
+    assert [(v["volume"], v["name"], v["fx"].get("speed")) for v in got] == [
+        (1.0, "Horn", None), (0.9, "Horn", None), (0.9, "Horn", 1.5),
+        (0.9, "Loud horn", 2.0), (0.9, "Loud horn", None)]
+
+
+def test_a_change_taken_back_before_it_was_written_is_logged(horn, monkeypatch):
+    m, saver = horn
+    disk = SlowDisk(monkeypatch)
+    _change(saver, m, volume=0.9)
+    assert disk.on_it.wait(10)
+    _change(saver, m, volume=0.2)
+    _change(saver, m, volume=0.9)   # (the file is as it was: nothing to write)
+    disk.go.set()
+    assert saver.flush()
+    assert [v.state["volume"] for v in edithistory.read("a")] == [1.0, 0.9, 0.2, 0.9]
+
+
+def test_a_change_whose_save_failed_is_logged_with_the_next(horn, monkeypatch):
+    m, saver = horn
+    disk = SlowDisk(monkeypatch, fail=True)
+    _change(saver, m, volume=0.9)
+    assert disk.on_it.wait(10)
+    disk.go.set()
+    assert saver.flush()
+    assert not edithistory.read("a")
+    _change(saver, m, volume=0.2)
+    assert saver.flush()
+    assert [v.state["volume"] for v in edithistory.read("a")] == [1.0, 0.9, 0.2]
+
+
+def test_a_file_replaced_meanwhile_still_ends_the_older_versions(horn, monkeypatch):
+    """Saved over, then given the same speed again before that was on the disk: its older
+    versions (for the file that's gone) could be restored."""
+    m, saver = horn
+    _change(saver, m, fx={"speed": 1.5})
+    assert saver.flush()
+    disk = SlowDisk(monkeypatch)
+    _change(saver, m, loop=True)
+    assert disk.on_it.wait(10)
+    _change(saver, m, fx={}, fingerprint="2")
+    _change(saver, m, fx={"speed": 1.5})
+    disk.go.set()
+    assert saver.flush()
+    assert edithistory.usable(edithistory.read("a")) == [False] * 3 + [True] * 2
+
+
+def test_a_long_wait_for_the_disk_keeps_only_so_many(horn, monkeypatch):
+    m, saver = horn
+    disk = SlowDisk(monkeypatch)
+    _change(saver, m, volume=0.9)
+    assert disk.on_it.wait(10)
+    for i in range(saving.KEEP_SKIPPED + 30):
+        _change(saver, m, delay=i / 100)
+    disk.go.set()
+    assert saver.flush()
+    got = edithistory.read("a")
+    assert len(got) == saving.KEEP_SKIPPED + 3   # (the first state, 0.9 and the newest)
+    assert got[-1].state["delay"] == m.delay
 
 
 def test_saving_the_settings_logs_the_change(log):

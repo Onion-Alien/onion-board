@@ -88,10 +88,10 @@ def test_save_then_is_handed_back_once_its_copy_is_written(app_dir, monkeypatch)
     real = library._write
     results = iter([True, False])
 
-    def slow(snap):
+    def slow(snap, **kw):
         writing.set()
         gate.wait(5)
-        real(snap)
+        real(snap, **kw)
         return next(results)
     monkeypatch.setattr(library, "_write", slow)
     s = library.Saver(Config())
