@@ -113,10 +113,17 @@ _NATIVE_CALL = re.compile(r"^Window waits in: ([A-Za-z0-9]{1,60})$", re.M)
 
 # hangwatch.SCREENS_NOTE: a count
 _SCREENS = re.compile(r"^Screens changed meanwhile: (\d{1,4})$", re.M)
+# hangwatch.LATE_NOTE: how long, each time
+_LOCK_WAIT = re.compile(r"^Watch waited for Python's lock: (\d{1,6}) ms", re.M)
 
 
 def _screen_changes(window: str) -> int | None:
     m = _SCREENS.search(window)
+    return int(m.group(1)) if m else None
+
+
+def _lock_wait_ms(window: str) -> int | None:
+    m = _LOCK_WAIT.search(window)
     return int(m.group(1)) if m else None
 
 
@@ -243,6 +250,7 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
             "just_woke": AWOKE_MARK in window,
             "native": _native(window),             # the files the window was in
             "native_call": _native_call(window),   # the Windows call it waited in
+            "lock_wait_ms": _lock_wait_ms(window),   # other threads kept Python's lock
             "screen_changes": _screen_changes(window),   # Windows was busy changing the screens
             "lasted": _lasted(head).removeprefix("lasted-"), "lasted_s": _lasted_s(head),
             "busy": who, "busy_at": at, "trace": text_trace(window), "thread": "MainThread",

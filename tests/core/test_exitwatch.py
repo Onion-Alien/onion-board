@@ -1126,3 +1126,26 @@ def test_a_quit_cut_off_says_whether_the_pc_restarted(app_dir, monkeypatch, boot
     event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
     assert event["attrs"]["why"] == "while-closing"
     assert event["attrs"].get("pc_restarted") == said
+
+
+@pytest.mark.parametrize("boot, said", [(0, None), (5000, "yes")])
+def test_a_run_that_ended_frozen_says_for_how_long_and_whether_the_pc_restarted(
+        app_dir, monkeypatch, boot, said):
+    """Ended within seconds of the freeze, or after minutes of it, or by the PC going down:
+    all three read the same before."""
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: float(boot))
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: 0.0)
+    state = {"pid": 1, "started": 100.0, "alive": 1000.0, "stuck_s": 95.4}
+    event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    assert (event["attrs"]["why"], event["attrs"]["stuck_s"]) == ("frozen", 95)
+    assert event["attrs"].get("pc_restarted") == said
+
+
+def test_only_a_frozen_run_says_how_long_the_window_was_stuck(app_dir, monkeypatch):
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0)
+    state = {"pid": 1, "started": 100.0, "alive": 1000.0, "stuck_s": 0.0}
+    event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))
+    assert event["attrs"]["why"] == "ended" and "stuck_s" not in event["attrs"]

@@ -837,12 +837,26 @@ def hang_attrs(state: dict, events: list[dict]) -> dict:
 
 def _pc_restarted(state: dict) -> bool:
     """The PC started again, or the user signed in again, since the run was last seen: a
-    quit that never finished may have been cut off by that, not stuck."""
+    quit that never finished, or a frozen window, may have been cut off by that."""
     try:
         alive = float(state.get("alive") or 0)
     except (TypeError, ValueError):
         return False
     return alive > 0 and max(boot_time(), logon_time()) > alive
+
+
+def frozen_attrs(state: dict) -> dict:
+    """How long the window had been stuck at the last check-in (`stuck_s`: one as the freeze
+    is noticed, then every HEARTBEAT_S), and whether the PC went down since. A run ended
+    seconds after a freeze began and one stuck for minutes are both only "frozen"."""
+    out: dict = {}
+    try:
+        out["stuck_s"] = max(0, round(float(state["stuck_s"])))
+    except (KeyError, TypeError, ValueError):
+        pass
+    if _pc_restarted(state):
+        out["pc_restarted"] = "yes"
+    return out
 
 
 def ended_attrs(state: dict) -> dict:
@@ -1138,6 +1152,8 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
             attrs["offset"] = offset.lower()
     if kind == "ended":
         attrs.update(ended_attrs(state))
+    if kind == "frozen":
+        attrs.update(frozen_attrs(state))
     attrs.update(hang_attrs(state, events))
     attrs.update(qt_fatal_attrs(state))
     attrs.update(screen_attrs(state))
