@@ -1,5 +1,5 @@
 """The app's own helper processes (YouTube downloads, slow sound renders, the computer
-voice's lines) each run as their own named program, so Task Manager shows
+voice's lines, MIDI pads) each run as their own named program, so Task Manager shows
 "Onion Board download helper" and so on, not three more "Onion Board"s.
 
 build.ps1 makes them (tools/buildtools/helper_exes.py): a small launcher with its own
@@ -17,6 +17,7 @@ HELPERS: dict[str, tuple[str, str]] = {
     "--render-worker": ("OnionBoardSounds", "Onion Board sound helper"),
     "--line-helper": ("OnionBoardVoice", "Onion Board voice helper"),
     "--speech-helper": ("OnionBoardSpeech", "Onion Board speech helper"),
+    "--midi-helper": ("OnionBoardMidi", "Onion Board MIDI helper"),
 }
 
 

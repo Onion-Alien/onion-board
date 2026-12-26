@@ -6582,5 +6582,6 @@
   "the sky is dancing!": "niebo tańczy!",
   "what a light show!": "Co za pokaz świateł!",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows zwykle nie uruchamia Onion Board na mikrofonach {brand}. Zamiast tego użyj wirtualnego kabla: wybierz go jako mikrofon w grach i na czacie głosowym. Twój głos też przez niego przechodzi.",
-  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Z twojego mikrofonu nie ma jeszcze dźwięku, więc inni słyszą tylko twoje dźwięki. To normalne, jeśli milczy, dopóki nie zaczniesz mówić. Jest wyciszony albo wyłączony? Włącz go, a usłyszą też ciebie."
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Z twojego mikrofonu nie ma jeszcze dźwięku, więc inni słyszą tylko twoje dźwięki. To normalne, jeśli milczy, dopóki nie zaczniesz mówić. Jest wyciszony albo wyłączony? Włącz go, a usłyszą też ciebie.",
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows nie może otworzyć {devices}, więc jego pady nie działają. Odłącz je i podłącz ponownie. Jeśli to nie pomoże, uruchom komputer ponownie.</span>"
 }

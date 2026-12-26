@@ -554,7 +554,10 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # again to stop, category auto-switch by app, instant replay, MIDI hotkeys,
             # scoped hotkeys, EQ, ducking, mic gate
             "overlap-sounds", "press-again-stops", "category-auto-switch", "instant-replay",
-            "midi-hotkeys", "scoped-hotkeys", "eq-on", "ducking-on", "mic-gate",
+            "midi-hotkeys",
+            # pads opened by the MIDI helper, once Windows' MIDI service had restarted
+            "midi-helper",
+            "scoped-hotkeys", "eq-on", "ducking-on", "mic-gate",
             # Mic card notices: Clownfish Voice Changer on the same mic, Smart App Control,
             # Windows' Voice Clarity or Audio enhancements off keeping the effect from running
             "mic-clownfish", "mic-sac-blocked", "mic-voice-clarity", "mic-enh-off",

@@ -978,7 +978,8 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 | `soundboard/control/hotkeys/adminfront.py` | games run as admin: notices a full-screen admin window in front (Windows keeps its keys from the board) so the hotkeys can say why they're quiet and offer *Restart as admin* (`ui/window/hotkeycontrol.py`); starts the board again through Windows' admin prompt |
 | `soundboard/control/hotkeys/winkeys.py` | global hotkeys (`RegisterHotKey`, raw input, or watching the key when another program has it; and when each is let go, for hold-to-play) and key presses (`SendInput`), no hooks |
 | `soundboard/control/hotkeys/pads.py` | gamepads as hotkeys (`pad:view+rb`): XInput, and winmm for the rest, read on a thread that only runs while one is wanted; names, pairs, plugging in and out |
-| `soundboard/control/hotkeys/midi.py` | MIDI pad controllers as hotkeys (`midi:note 36:LPD8`): Windows' winmm over ctypes, a device opened only while a hotkey uses it, busy / unplugged devices retried |
+| `soundboard/control/hotkeys/midi.py` | MIDI pad controllers as hotkeys (`midi:note 36:LPD8`): a device opened only while a hotkey uses it, busy / unplugged devices retried, the ones that won't open said |
+| `soundboard/control/hotkeys/winmidi.py` | Windows' MIDI input (winmm over ctypes), and the `--midi-helper` process that opens the pads once Windows' MIDI service has restarted (setting up the mic does that): the app's own session with it is gone until the app restarts |
 
 ### Application services
 

@@ -255,3 +255,71 @@ def test_the_hotkey_dialog_takes_bare_f12(qapp):
         assert d.result_combo == "f12"
     finally:
         hk.stop()
+
+
+# --- devices that won't open
+
+class WontOpen(FakeWinMM):
+    """winmm lists it, and says error 1 when it's opened."""
+    error = 1
+
+    def open(self, index, key):
+        if self.error:
+            raise OSError(self.error, f"midiInOpen failed ({self.error})")
+        return super().open(index, key)
+
+
+def _again(m):
+    """The next try, without its wait."""
+    m._retry_failed_now()
+    m.sync()
+
+
+def test_a_device_that_wont_open_is_said_and_let_go_of(qapp):
+    fake = WontOpen(["LPD8"])
+    m = midi.MidiIn(fake)
+    seen = []
+    m.failed_changed.connect(seen.append)
+    m.want({"LPD8"})
+    assert seen == []                           # it may only just have been plugged in
+    _again(m)
+    assert m.failed == ["LPD8"] and seen == [["LPD8"]] and m.busy == []
+    m.sync()                                    # (waiting for its next try: still so)
+    _again(m)
+    assert seen == [["LPD8"]]                   # said once
+    fake.error = 0
+    _again(m)
+    assert m.failed == [] and seen[-1] == [] and list(fake.opened.values()) == ["LPD8"]
+
+
+def test_the_hotkey_dialog_says_when_a_pad_wont_open(qapp):
+    hk = winkeys.Hotkeys(midi.MidiIn(WontOpen(["LPD8 <b>"])))
+    try:
+        d = HotkeyDialog(hk)
+        _again(hk.midi)
+        text = d.pads_note.text()
+        assert "can't open LPD8 &lt;b&gt;" in text and "hit a pad" not in text
+        d.reject()
+    finally:
+        hk.stop()
+
+
+def test_why_it_wont_open_is_counted_as_a_fixed_word(qapp, monkeypatch):
+    from soundboard.core.reports import usage
+    sent = []
+    monkeypatch.setattr(midi.usage, "failed", lambda *a: sent.append(a))
+    fake = WontOpen(["My secret pad"])
+    m = midi.MidiIn(fake)
+    m.want({"My secret pad"})
+    _again(m)
+    fake.error = 7
+    _again(m)
+    fake.error = 1234
+    _again(m)
+    assert sent == [("midi-open", "error"), ("midi-open", "no-memory"), ("midi-open", "other")]
+    assert "midi-open" in usage.FAILED
+    assert all(usage._DETAIL.fullmatch(w) for w in midi.OPEN_FAILS.values())
+    from pathlib import Path
+    doc = (Path(__file__).parents[2] / "SECURITY.md").read_text(encoding="utf-8")
+    assert all(f"`{w}`" in doc or f"`{w}`:" in doc for w in ("midi-open", "other",
+                                                             *midi.OPEN_FAILS.values()))

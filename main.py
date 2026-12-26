@@ -50,6 +50,12 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--speech-helper"]:
     from soundboard.speech.voices.sapidirect import child_main as speech_main
     sys.exit(speech_main())
 
+if __name__ == "__main__" and sys.argv[1:2] == ["--midi-helper"]:
+    # the app's helper that opens MIDI pads once Windows' MIDI service has restarted
+    # (soundboard.control.hotkeys.winmidi)
+    from soundboard.control.hotkeys.winmidi import child_main as midi_main
+    sys.exit(midi_main())
+
 if __name__ == "__main__" and sys.argv[1:2] == ["--discord-restore"]:
     # the helper that waits, for hours, to put Discord back once it closes
     # (soundboard.features.setup.discordtalk): only what that needs, no Qt and no sound library

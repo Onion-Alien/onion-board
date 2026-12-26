@@ -6582,5 +6582,6 @@
   "the sky is dancing!": "obloha tančí!",
   "what a light show!": "To je ale světelná show!",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows na mikrofonech {brand} Onion Board většinou nespustí. Použij místo toho virtuální kabel: vyber ho jako mikrofon ve hrách a hlasovém chatu. Tvůj hlas jde přes něj taky.",
-  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Z tvého mikrofonu zatím nejde zvuk, takže ostatní slyší jen tvoje zvuky. To je v pořádku, pokud mlčí, dokud nezačneš mluvit. Je ztlumený nebo vypnutý? Zapni ho a uslyší i tebe."
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Z tvého mikrofonu zatím nejde zvuk, takže ostatní slyší jen tvoje zvuky. To je v pořádku, pokud mlčí, dokud nezačneš mluvit. Je ztlumený nebo vypnutý? Zapni ho a uslyší i tebe.",
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows nemůže otevřít {devices}, takže jeho pady nefungují. Odpoj ho a znovu připoj. Když to nepomůže, restartuj počítač.</span>"
 }

@@ -25,7 +25,8 @@ from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.kit.controls.hotkeypick import HOTKEY_ACTIONS, HotkeyDialog, pretty_key
+from soundboard.ui.kit.controls.hotkeypick import (HOTKEY_ACTIONS, HotkeyDialog,
+                                                    midi_failed_text, pretty_key)
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.window.controller import Controller
@@ -278,6 +279,12 @@ class HotkeyControl(Controller):
                        "that program lets go of it.</span>",
                        status=theme.status('warn'),
                        devices=html.escape(", ".join(busy))), "warn")
+
+    def on_midi_failed(self, failed: list[str]):
+        mw = self.mw
+        used = [d for d in failed if mw.hotkeys.midi.is_wanted(d)]
+        if used:   # (the others: only the hotkey dialog tried them, and says so)
+            mw.say(midi_failed_text(used), "warn")
 
     def on_replay_state(self):
         mw = self.mw

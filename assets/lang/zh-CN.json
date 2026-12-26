@@ -6346,5 +6346,6 @@
   "the sky is dancing!": "天空在跳舞！",
   "what a light show!": "好棒的灯光秀！",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows 通常不会在 {brand} 麦克风上运行 Onion Board。请改用虚拟音频线：在游戏和语音聊天里把它选为麦克风。你的声音也会经过它。",
-  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "你的麦克风还没有声音，所以别人只听得到你的音效。如果它在你说话前一直静音，那很正常。它被静音或关闭了吗？打开它，别人也能听到你。"
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "你的麦克风还没有声音，所以别人只听得到你的音效。如果它在你说话前一直静音，那很正常。它被静音或关闭了吗？打开它，别人也能听到你。",
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows 打不开 {devices}，所以它的按钮用不了。把它拔下来再插回去。如果还不行，就重启电脑。</span>"
 }

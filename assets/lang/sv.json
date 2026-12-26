@@ -6464,5 +6464,6 @@
   "the sky is dancing!": "himlen dansar!",
   "what a light show!": "Vilken ljusshow!",
   "Windows usually won't run Onion Board on {brand} mics. Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Windows kör oftast inte Onion Board på mikrofoner från {brand}. Använd den virtuella kabeln i stället: välj den som mikrofon i dina spel och din röstchatt. Din röst går också genom den.",
-  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Inget ljud från din mikrofon än, så andra hör bara dina ljud. Det är okej om den är tyst tills du pratar. Är den tystad eller avstängd? Slå på den så hör de dig också."
+  "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Inget ljud från din mikrofon än, så andra hör bara dina ljud. Det är okej om den är tyst tills du pratar. Är den tystad eller avstängd? Slå på den så hör de dig också.",
+  "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows kan inte öppna {devices}, så dess rutor funkar inte. Dra ur den och koppla in den igen. Om det inte hjälper, starta om datorn.</span>"
 }
