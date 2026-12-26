@@ -1871,7 +1871,6 @@
   "Updated yt-dlp to {version}.": "yt-dlp auf {version} aktualisiert.",
   "Updating the downloader (yt-dlp) is switched off in Settings > Privacy & security.": "Den Downloader (yt-dlp) zu aktualisieren ist unter Einstellungen > Privatsphäre & Sicherheit ausgeschaltet.",
   "Updating… (a few minutes)": "Wird aktualisiert… (ein paar Minuten)",
-  "VB-Cable's own setup program isn't on this PC, so it can't be removed here.": "Das eigene Setup-Programm von VB-Cable ist nicht auf diesem PC, also lässt es sich hier nicht entfernen.",
   "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 and other games on Vivox. Opus 32 kbps mono, full band, nothing under ~80 Hz (measured in a real game). Also suits TeamSpeak and Mumble.": "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 und andere Spiele mit Vivox. Opus 32 kbps Mono, volles Band, nichts unter ~80 Hz (in einem echten Spiel gemessen). Passt auch zu TeamSpeak und Mumble.",
   "Voice changer is OFF": "Stimmverzerrer ist AUS",
   "Voice changer is ON": "Stimmverzerrer ist AN",
@@ -4782,7 +4781,6 @@
   "<b style='color:{colour}'>One step left:</b> restart your PC, then you can install the virtual cable again. Or pick <b>Driver</b> above: nothing to install.": "<b style='color:{colour}'>Noch ein Schritt:</b> Starte deinen PC neu, dann kannst du das virtuelle Kabel wieder installieren. Oder wähle oben <b>Treiber</b>: nichts zu installieren.",
   "Plug one in. Or restart your PC and install the virtual cable again: it works without a mic.": "Schließ eins an. Oder starte deinen PC neu und installiere das virtuelle Kabel wieder: Das geht ohne Mikro.",
   "Restart your PC to finish removing the cable": "Starte deinen PC neu, um das Kabel fertig zu entfernen",
-  "VB-Cable's setup finished, but the cable is still installed. Restart your PC and try again.": "Das Setup von VB-Cable ist fertig, aber das Kabel ist noch installiert. Starte deinen PC neu und versuch es noch mal.",
   "Your PC will restart in a few seconds. Save anything you have open first.": "Dein PC startet in ein paar Sekunden neu. Speicher vorher alles, was du offen hast.",
   "Stop testing": "Test stoppen",
   "Stopped testing: your mic was picking up your speakers and started to squeal. Use headphones, or turn the speakers down.": "Test gestoppt: Dein Mikro hat deine Lautsprecher aufgenommen und angefangen zu pfeifen. Nimm Kopfhörer oder dreh die Lautsprecher leiser.",
@@ -6450,5 +6448,10 @@
   "That layout isn't in the store any more.": "Dieses Layout ist nicht mehr im Store.",
   "The store can't take that layout. Change something on it first.": "Der Store kann dieses Layout nicht annehmen. Ändere zuerst etwas daran.",
   "Your overlay has the most views there can be: delete one first.": "Dein Overlay hat schon so viele Ansichten wie möglich: Lösch zuerst eine.",
-  "Description (optional)": "Beschreibung (optional)"
+  "Description (optional)": "Beschreibung (optional)",
+  "VB-Cable's own setup program isn't on this PC. Get VB-Cable from vb-audio.com again: its setup has a button that removes it.": "Das eigene Setup-Programm von VB-Cable ist nicht auf diesem PC. Hol dir VB-Cable noch mal von vb-audio.com: Sein Setup hat einen Knopf, der es entfernt.",
+  "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Das Setup von VB-Cable ist fertig, aber Windows listet das Kabel noch auf. Starte deinen PC neu und versuch es noch mal. Klappt nicht? Installier VB-Cable noch mal und entfern es dann.",
+  "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "Das Setup von VB-Cable arbeitet noch. Gib ihm ein paar Minuten und starte dann deinen PC neu. Ist das Kabel danach noch da? Klick noch mal auf Entfernen.",
+  "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Windows konnte das Setup-Programm von VB-Cable nicht starten. Starte deinen PC neu und versuch es noch mal. Klappt nicht? Installier VB-Cable noch mal und entfern es dann.",
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Die Abfrage von Windows wurde abgelehnt oder geschlossen, also hat sich nichts geändert. Klick noch mal auf Entfernen und dann auf Ja: In der Abfrage steht „Installer“, aber er entfernt das Kabel auch."
 }

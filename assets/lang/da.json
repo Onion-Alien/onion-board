@@ -1870,7 +1870,6 @@
   "Updated yt-dlp to {version}.": "Opdaterede yt-dlp til {version}.",
   "Updating the downloader (yt-dlp) is switched off in Settings > Privacy & security.": "Opdatering af downloaderen (yt-dlp) er slået fra i Indstillinger > Privatliv og sikkerhed.",
   "Updating… (a few minutes)": "Opdaterer… (et par minutter)",
-  "VB-Cable's own setup program isn't on this PC, so it can't be removed here.": "VB-Cables eget opsætningsprogram er ikke på denne pc, så det kan ikke fjernes her.",
   "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 and other games on Vivox. Opus 32 kbps mono, full band, nothing under ~80 Hz (measured in a real game). Also suits TeamSpeak and Mumble.": "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 og andre spil på Vivox. Opus 32 kbps mono, fuldt bånd, intet under ~80 Hz (målt i et rigtigt spil). Passer også til TeamSpeak og Mumble.",
   "Voice changer is OFF": "Stemmeskifteren er FRA",
   "Voice changer is ON": "Stemmeskifteren er TIL",
@@ -4782,7 +4781,6 @@
   "<b style='color:{colour}'>One step left:</b> restart your PC, then you can install the virtual cable again. Or pick <b>Driver</b> above: nothing to install.": "<b style='color:{colour}'>Ét trin tilbage:</b> genstart din pc, så kan du installere det virtuelle kabel igen. Eller vælg <b>Driver</b> ovenfor: der er intet at installere.",
   "Plug one in. Or restart your PC and install the virtual cable again: it works without a mic.": "Sæt en i. Eller genstart din pc, og installér det virtuelle kabel igen: det virker uden mikrofon.",
   "Restart your PC to finish removing the cable": "Genstart din pc for at gøre fjernelsen af kablet færdig",
-  "VB-Cable's setup finished, but the cable is still installed. Restart your PC and try again.": "VB-Cables installation er færdig, men kablet er stadig installeret. Genstart din pc, og prøv igen.",
   "Your PC will restart in a few seconds. Save anything you have open first.": "Din pc genstarter om et par sekunder. Gem først alt, du har åbent.",
   "Stop testing": "Stop test",
   "Stopped testing: your mic was picking up your speakers and started to squeal. Use headphones, or turn the speakers down.": "Testen stoppede: din mikrofon opfangede dine højttalere og begyndte at hyle. Brug hovedtelefoner, eller skru ned for højttalerne.",
@@ -6450,5 +6448,10 @@
   "That layout isn't in the store any more.": "Det layout er ikke i butikken længere.",
   "The store can't take that layout. Change something on it first.": "Butikken kan ikke tage det layout. Lav noget om på det først.",
   "Your overlay has the most views there can be: delete one first.": "Dit overlay har så mange visninger, det kan have: slet en først.",
-  "Description (optional)": "Beskrivelse (valgfrit)"
+  "Description (optional)": "Beskrivelse (valgfrit)",
+  "VB-Cable's own setup program isn't on this PC. Get VB-Cable from vb-audio.com again: its setup has a button that removes it.": "VB-Cables eget opsætningsprogram er ikke på denne pc. Hent VB-Cable igen fra vb-audio.com: dets opsætning har en knap, der fjerner det.",
+  "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "VB-Cables opsætning er færdig, men Windows viser stadig kablet. Genstart din pc, og prøv igen. Virker det ikke? Installer VB-Cable igen, og fjern det så.",
+  "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "VB-Cables opsætning er stadig i gang. Giv den et par minutter, og genstart så din pc. Er kablet der stadig bagefter? Tryk på Fjern igen.",
+  "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Windows kunne ikke starte VB-Cables opsætningsprogram. Genstart din pc, og prøv igen. Virker det ikke? Installer VB-Cable igen, og fjern det så.",
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows' prompt blev afvist eller lukket, så intet blev ændret. Tryk på Fjern igen, og klik Ja: der står “Installer” i prompten, men den fjerner også kablet."
 }

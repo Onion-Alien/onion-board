@@ -1861,7 +1861,6 @@
   "Updated yt-dlp to {version}.": "已將 yt-dlp 更新到 {version}。",
   "Updating the downloader (yt-dlp) is switched off in Settings > Privacy & security.": "更新下載工具（yt-dlp）已在 設定 > 隱私與安全性 中關閉。",
   "Updating… (a few minutes)": "更新中…（要幾分鐘）",
-  "VB-Cable's own setup program isn't on this PC, so it can't be removed here.": "這台電腦上沒有 VB-Cable 自己的安裝程式，所以無法在這裡移除。",
   "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 and other games on Vivox. Opus 32 kbps mono, full band, nothing under ~80 Hz (measured in a real game). Also suits TeamSpeak and Mumble.": "Valorant、League of Legends、Rainbow Six Siege、Overwatch 2 和其他使用 Vivox 的遊戲。Opus 32 kbps 單聲道，全頻段，約 80 Hz 以下全部切掉（在實際遊戲中測量）。也適合 TeamSpeak 和 Mumble。",
   "Voice changer is OFF": "變聲器已關閉",
   "Voice changer is ON": "變聲器已開啟",
@@ -4721,7 +4720,6 @@
   "<b style='color:{colour}'>One step left:</b> restart your PC, then you can install the virtual cable again. Or pick <b>Driver</b> above: nothing to install.": "<b style='color:{colour}'>還差一步：</b>重新啟動電腦，然後就可以重新安裝虛擬音源線。或在上面選<b>驅動程式</b>：什麼都不用裝。",
   "Plug one in. Or restart your PC and install the virtual cable again: it works without a mic.": "插上一個。或者重新啟動電腦，重新安裝虛擬音源線：沒有麥克風也能用。",
   "Restart your PC to finish removing the cable": "重新啟動電腦以完成移除音源線",
-  "VB-Cable's setup finished, but the cable is still installed. Restart your PC and try again.": "VB-Cable 的安裝程式已結束，但音源線仍然裝著。請重新啟動電腦後再試一次。",
   "Your PC will restart in a few seconds. Save anything you have open first.": "你的電腦會在幾秒後重新啟動。請先儲存所有開著的東西。",
   "Stop testing": "停止測試",
   "Stopped testing: your mic was picking up your speakers and started to squeal. Use headphones, or turn the speakers down.": "測試已停止:麥克風收到了喇叭的聲音並開始嘯叫。請使用耳機,或調低喇叭音量。",
@@ -6332,5 +6330,10 @@
   "That layout isn't in the store any more.": "這個版面配置已經不在商店裡了。",
   "The store can't take that layout. Change something on it first.": "商店無法接受這個版面配置。請先改動一下。",
   "Your overlay has the most views there can be: delete one first.": "你的覆蓋畫面檢視已達上限：請先刪除一個。",
-  "Description (optional)": "說明（選填）"
+  "Description (optional)": "說明（選填）",
+  "VB-Cable's own setup program isn't on this PC. Get VB-Cable from vb-audio.com again: its setup has a button that removes it.": "這台電腦上沒有 VB-Cable 自己的安裝程式。請從 vb-audio.com 重新下載 VB-Cable：它的安裝程式裡有移除按鈕。",
+  "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "VB-Cable 的安裝程式已結束，但 Windows 裡仍然有這條音源線。請重新啟動電腦後再試一次。還是不行？重新安裝 VB-Cable，然後再移除。",
+  "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "VB-Cable 的安裝程式還在執行。等幾分鐘，然後重新啟動電腦。之後音源線還在嗎？請再按一次「移除」。",
+  "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Windows 無法啟動 VB-Cable 的安裝程式。請重新啟動電腦後再試一次。還是不行？重新安裝 VB-Cable，然後再移除。",
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "Windows 的提示被拒絕或關閉了，所以什麼都沒變。請再按一次「移除」，然後按「是」：提示上寫的是「Installer」，但移除音源線用的也是它。"
 }

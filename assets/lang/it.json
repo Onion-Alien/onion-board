@@ -1870,7 +1870,6 @@
   "Updated yt-dlp to {version}.": "yt-dlp aggiornato alla {version}.",
   "Updating the downloader (yt-dlp) is switched off in Settings > Privacy & security.": "L'aggiornamento del downloader (yt-dlp) è disattivato in Impostazioni > Privacy e sicurezza.",
   "Updating… (a few minutes)": "Aggiornamento… (pochi minuti)",
-  "VB-Cable's own setup program isn't on this PC, so it can't be removed here.": "Il programma di installazione di VB-Cable non è su questo PC, quindi non può essere rimosso qui.",
   "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 and other games on Vivox. Opus 32 kbps mono, full band, nothing under ~80 Hz (measured in a real game). Also suits TeamSpeak and Mumble.": "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 e altri giochi su Vivox. Opus 32 kbps mono, banda piena, niente sotto ~80 Hz (misurato in una partita vera). Va bene anche per TeamSpeak e Mumble.",
   "Voice changer is OFF": "Il modificatore di voce è SPENTO",
   "Voice changer is ON": "Il modificatore di voce è ATTIVO",
@@ -4782,7 +4781,6 @@
   "<b style='color:{colour}'>One step left:</b> restart your PC, then you can install the virtual cable again. Or pick <b>Driver</b> above: nothing to install.": "<b style='color:{colour}'>Manca un passo:</b> riavvia il PC, poi potrai reinstallare il cavo virtuale. Oppure scegli <b>Driver</b> qui sopra: niente da installare.",
   "Plug one in. Or restart your PC and install the virtual cable again: it works without a mic.": "Collegane uno. Oppure riavvia il PC e reinstalla il cavo virtuale: funziona anche senza microfono.",
   "Restart your PC to finish removing the cable": "Riavvia il PC per finire di rimuovere il cavo",
-  "VB-Cable's setup finished, but the cable is still installed. Restart your PC and try again.": "L'installazione di VB-Cable è finita, ma il cavo è ancora installato. Riavvia il PC e riprova.",
   "Your PC will restart in a few seconds. Save anything you have open first.": "Il PC si riavvierà tra pochi secondi. Prima salva tutto quello che hai aperto.",
   "Stop testing": "Ferma la prova",
   "Stopped testing: your mic was picking up your speakers and started to squeal. Use headphones, or turn the speakers down.": "Prova fermata: il microfono captava le casse e ha iniziato a fischiare. Usa le cuffie o abbassa le casse.",
@@ -6450,5 +6448,10 @@
   "That layout isn't in the store any more.": "Quella disposizione non è più nello store.",
   "The store can't take that layout. Change something on it first.": "Lo store non può accettare quella disposizione. Prima cambiaci qualcosa.",
   "Your overlay has the most views there can be: delete one first.": "Il tuo overlay ha già il massimo di viste: prima eliminane una.",
-  "Description (optional)": "Descrizione (facoltativa)"
+  "Description (optional)": "Descrizione (facoltativa)",
+  "VB-Cable's own setup program isn't on this PC. Get VB-Cable from vb-audio.com again: its setup has a button that removes it.": "Il programma di installazione di VB-Cable non è su questo PC. Scarica di nuovo VB-Cable da vb-audio.com: il suo programma di installazione ha un pulsante che lo rimuove.",
+  "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Il programma di installazione di VB-Cable ha finito, ma Windows mostra ancora il cavo. Riavvia il PC e riprova. Niente da fare? Installa di nuovo VB-Cable, poi rimuovilo.",
+  "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "Il programma di installazione di VB-Cable sta ancora lavorando. Dagli qualche minuto, poi riavvia il PC. Il cavo è ancora lì? Premi di nuovo Rimuovi.",
+  "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "Windows non è riuscito ad avviare il programma di installazione di VB-Cable. Riavvia il PC e riprova. Niente da fare? Installa di nuovo VB-Cable, poi rimuovilo.",
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "La richiesta di Windows è stata rifiutata o chiusa, quindi non è cambiato niente. Premi di nuovo Rimuovi e clicca Sì: nella richiesta c'è scritto “Installer”, ma rimuove anche il cavo."
 }

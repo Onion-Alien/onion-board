@@ -2066,7 +2066,6 @@
   "Updated yt-dlp to {version}.": "حُدّث yt-dlp إلى {version}.",
   "Updating the downloader (yt-dlp) is switched off in Settings > Privacy & security.": "تحديث أداة التنزيل (yt-dlp) متوقف في الإعدادات > الخصوصية والأمان.",
   "Updating… (a few minutes)": "جارٍ التحديث… (بضع دقائق)",
-  "VB-Cable's own setup program isn't on this PC, so it can't be removed here.": "برنامج إعداد VB-Cable نفسه غير موجود على هذا الحاسوب، لذا لا يمكن إزالته من هنا.",
   "Valorant, League of Legends, Rainbow Six Siege, Overwatch 2 and other games on Vivox. Opus 32 kbps mono, full band, nothing under ~80 Hz (measured in a real game). Also suits TeamSpeak and Mumble.": "Valorant وLeague of Legends وRainbow Six Siege وOverwatch 2 وألعاب أخرى على Vivox. Opus بـ 32 kbps أحادي، نطاق كامل، لا شيء تحت ~80 Hz (مقيس في لعبة حقيقية). يناسب أيضًا TeamSpeak وMumble.",
   "Voice changer is OFF": "مغيّر الصوت متوقف",
   "Voice changer is ON": "مغيّر الصوت مفعّل",
@@ -5186,7 +5185,6 @@
   "<b style='color:{colour}'>One step left:</b> restart your PC, then you can install the virtual cable again. Or pick <b>Driver</b> above: nothing to install.": "<b style='color:{colour}'>بقيت خطوة واحدة:</b> أعد تشغيل جهازك، ثم يمكنك تثبيت الكابل الافتراضي مرة أخرى. أو اختر <b>المشغّل</b> أعلاه: لا شيء لتثبيته.",
   "Plug one in. Or restart your PC and install the virtual cable again: it works without a mic.": "وصّل واحدًا. أو أعد تشغيل جهازك وثبّت الكابل الافتراضي مرة أخرى: يعمل بدون ميكروفون.",
   "Restart your PC to finish removing the cable": "أعد تشغيل جهازك لإنهاء إزالة الكابل",
-  "VB-Cable's setup finished, but the cable is still installed. Restart your PC and try again.": "انتهى إعداد VB-Cable، لكن الكابل ما زال مثبّتًا. أعد تشغيل جهازك وحاول مرة أخرى.",
   "Your PC will restart in a few seconds. Save anything you have open first.": "سيُعاد تشغيل جهازك خلال ثوانٍ. احفظ أي شيء مفتوح أولًا.",
   "Stop testing": "أوقف التجربة",
   "Stopped testing: your mic was picking up your speakers and started to squeal. Use headphones, or turn the speakers down.": "توقفت التجربة: التقط مايكك صوت السماعات الخارجية وبدأ بالصفير. استخدم سماعة رأس أو اخفض صوت السماعات.",
@@ -6922,5 +6920,10 @@
   "That layout isn't in the store any more.": "هذا التخطيط لم يعد في المتجر.",
   "The store can't take that layout. Change something on it first.": "لا يمكن للمتجر قبول هذا التخطيط. غيّر شيئًا فيه أولًا.",
   "Your overlay has the most views there can be: delete one first.": "وصل تراكبك إلى أقصى عدد من طرق العرض: احذف واحدة أولًا.",
-  "Description (optional)": "الوصف (اختياري)"
+  "Description (optional)": "الوصف (اختياري)",
+  "VB-Cable's own setup program isn't on this PC. Get VB-Cable from vb-audio.com again: its setup has a button that removes it.": "برنامج إعداد VB-Cable نفسه غير موجود على هذا الحاسوب. نزّل VB-Cable مرة أخرى من vb-audio.com: في برنامج إعداده زر يزيله.",
+  "VB-Cable's setup finished, but Windows still lists the cable. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "انتهى إعداد VB-Cable، لكن Windows ما زال يعرض الكابل. أعد تشغيل جهازك وحاول مرة أخرى. لم ينجح الأمر؟ ثبّت VB-Cable مرة أخرى، ثم أزله.",
+  "VB-Cable's setup is still busy. Give it a few minutes, then restart your PC. Is the cable still there after that? Press Remove again.": "ما زال إعداد VB-Cable يعمل. انتظر بضع دقائق، ثم أعد تشغيل جهازك. هل ما زال الكابل موجودًا بعد ذلك؟ اضغط إزالة مرة أخرى.",
+  "Windows couldn't start VB-Cable's setup program. Restart your PC and try again. No luck? Install VB-Cable again, then remove it.": "تعذّر على Windows تشغيل برنامج إعداد VB-Cable. أعد تشغيل جهازك وحاول مرة أخرى. لم ينجح الأمر؟ ثبّت VB-Cable مرة أخرى، ثم أزله.",
+  "Windows' prompt was turned down or closed, so nothing changed. Press Remove again and click Yes: the prompt says “Installer”, but it removes the cable too.": "رُفض طلب Windows أو أُغلق، لذا لم يتغيّر شيء. اضغط إزالة مرة أخرى ثم اضغط نعم: يظهر في الطلب “Installer”، لكنه يزيل الكابل أيضًا."
 }

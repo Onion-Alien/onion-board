@@ -5119,6 +5119,19 @@ def _fake_shell(monkeypatch, started: bool, error: int = 0, wait: int = 0, code:
     monkeypatch.setattr(dm.ctypes, "get_last_error", lambda: error)
 
 
+def test_run_elevated_can_ask_for_the_real_error(monkeypatch):
+    """With Windows' own error box, a program that can't start reads as a No once the box
+    is closed (1223); SEE_MASK_FLAG_NO_UI gives its error instead."""
+    masks = []
+    _fake_shell(monkeypatch, started=False, error=2)
+    lib = dm.ctypes.WinDLL("shell32")
+    lib.ShellExecuteExW.f = lambda info: masks.append(info._obj.fMask) or 0
+    monkeypatch.setattr(dm.ctypes, "WinDLL", lambda name, use_last_error=False: lib)
+    assert dm.run_elevated("x.exe", "", own_box=False) == dm.NOT_STARTED
+    dm.run_elevated("x.exe", "")
+    assert masks == [0x440, 0x40]
+
+
 def test_run_elevated_tells_a_no_from_no_answer(monkeypatch):
     _fake_shell(monkeypatch, started=False, error=1223)   # ERROR_CANCELLED: a No
     assert dm.run_elevated("x.exe", "") is None
@@ -5147,10 +5160,6 @@ def test_install_says_what_happened_to_the_prompt(monkeypatch, code):
     monkeypatch.setattr(dm, "_elevated", lambda *a, **k: code)
     assert dm.install_on(GUID) == dm.unfinished()
     assert dm.uninstall() == dm.unfinished() and dm.cleanup(GUID) == dm.unfinished()
-    from engine.mic import cableremove
-    monkeypatch.setattr(cableremove, "setup_exe", lambda: Path("x.exe"))
-    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: code)
-    assert cableremove.remove() == dm.unfinished()
 
 
 @pytest.mark.parametrize("code,ask,kind", [
@@ -5560,7 +5569,7 @@ def test_removing_the_cable(window, monkeypatch):  # noqa: F811
     said = []
     monkeypatch.setattr(w, "toast", lambda text, kind="": said.append((text, kind)))
     _no_threads(monkeypatch, run=True)
-    monkeypatch.setattr(cableremove, "remove", lambda: "Windows' admin prompt was turned down")
+    monkeypatch.setattr(cableremove, "remove", lambda: cableremove.Failed("declined", "No."))
     w.micctl.remove_cable()
     assert not w._cable_gone and not busy.is_busy(w.btn_rmcable_on)
     assert said[-1][1] == "warn"
@@ -5869,7 +5878,7 @@ def test_cable_remover_finds_vb_audios_setup(tmp_path, monkeypatch):
     monkeypatch.setenv("ProgramFiles", str(tmp_path))
     monkeypatch.setenv("ProgramFiles(x86)", str(tmp_path / "x86"))
     assert cableremove.setup_exe() is None
-    assert "isn't on this PC" in cableremove.remove()
+    assert cableremove.remove().why == "no-setup"
     exe = tmp_path / "VB" / "CABLE" / "VBCABLE_Setup_x64.exe"
     exe.parent.mkdir(parents=True)
     exe.write_bytes(b"")
@@ -5879,7 +5888,85 @@ def test_cable_remover_finds_vb_audios_setup(tmp_path, monkeypatch):
     monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: ran.append(a) or 0)
     assert cableremove.remove() is None and ran == [(str(exe), "-u -h")]
     monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: None)
-    assert "turned down" in cableremove.remove()
+    assert cableremove.remove().why == "declined"
+
+
+@pytest.mark.parametrize("code,listed,why", [
+    (None, True, "declined"), (dm.NOT_STARTED, True, "no-start"),
+    (dm.NO_ANSWER, True, "unfinished"), (dm.UNFINISHED, True, "unfinished"),
+    (0, True, "still-there"), (1, True, "still-there"),
+    (dm.NO_ANSWER, False, None), (0, False, None)])   # (gone by the time the wait ran out)
+def test_a_failed_cable_removal_says_which_way_it_failed(tmp_path, monkeypatch, code, listed,
+                                                         why):
+    """All a report said was "not removed". And the message for a slow setup asked for an
+    answer to a prompt that had been answered: the wait only starts after it."""
+    from engine.mic import cableremove
+    from soundboard.sounds import library
+    monkeypatch.setattr(library, "APP_DIR", tmp_path)
+    monkeypatch.setattr(cableremove, "setup_exe", lambda: Path("VBCABLE_Setup_x64.exe"))
+    monkeypatch.setattr(cableremove, "_GONE_WAIT_S", 0.0)
+    now = [True]
+    monkeypatch.setattr(cableremove, "_listed", lambda: now[0])
+    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: (now.__setitem__(0, listed), code)[1])
+    failed = cableremove.remove()
+    assert (failed and failed.why) == why
+    assert cableremove.removed_pending() == (why is None)
+    if failed:
+        assert failed.why in cableremove.FAILS and "answer it" not in failed.text
+
+
+@pytest.mark.parametrize("took,why", [(3.0, "declined"), (122.3, "unanswered")])
+def test_a_prompt_nobody_answers_is_not_a_no(monkeypatch, took, why):
+    """Windows closes its prompt after 2 minutes and calls it turned down."""
+    from engine.mic import cableremove
+    clock = [1000.0]
+    monkeypatch.setattr(cableremove.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(cableremove, "setup_exe", lambda: Path("VBCABLE_Setup_x64.exe"))
+    monkeypatch.setattr(cableremove, "_listed", lambda: True)
+
+    def prompt(*_a, **_k):
+        clock[0] += took
+    monkeypatch.setattr(dm, "run_elevated", prompt)
+    assert cableremove.remove().why == why
+
+
+def test_a_slow_removal_of_a_cable_windows_never_listed_is_not_called_done(tmp_path,
+                                                                           monkeypatch):
+    from engine.mic import cableremove
+    from soundboard.sounds import library
+    monkeypatch.setattr(library, "APP_DIR", tmp_path)
+    monkeypatch.setattr(cableremove, "setup_exe", lambda: Path("VBCABLE_Setup_x64.exe"))
+    monkeypatch.setattr(cableremove, "_listed", lambda: False)
+    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: dm.NO_ANSWER)
+    assert cableremove.remove().why == "unfinished" and not cableremove.removed_pending()
+
+
+def test_cable_removals_are_counted_with_the_reason(window, monkeypatch):  # noqa: F811
+    from engine.mic import cableremove
+    from soundboard.core.reports import usage, usagenames
+    assert usagenames.CABLE_REMOVE_FAILS == cableremove.FAILS
+    w = window
+    _working_on_the_mic(w, monkeypatch)
+    said, counted = [], []
+    monkeypatch.setattr(w, "toast", lambda text, kind="": said.append(text))
+    monkeypatch.setattr(usage, "used", counted.append)
+    _no_threads(monkeypatch, run=True)
+
+    def boom():
+        raise OSError("the uninstaller vanished")
+    for remove, why in ((lambda: cableremove.Failed("still-there", "Do this."), "still-there"),
+                        (boom, "error")):
+        counted.clear()
+        monkeypatch.setattr(cableremove, "remove", remove)
+        w.micctl.remove_cable()
+        assert counted == ["cable-remove-failed", f"cable-remove-failed-{why}"]
+        assert not w._cable_gone and set(counted) <= set(usagenames.FEATURES)
+    assert "Do this." in said[0]
+    counted.clear()
+    monkeypatch.setattr(cableremove, "remove", lambda: None)
+    w.micctl.remove_cable()
+    assert counted == ["cable-removed"] and w._cable_gone
+    assert set(counted) <= set(usagenames.FEATURES)
 
 
 def test_cable_removal_goes_by_windows_list_not_the_exit_code(tmp_path, monkeypatch):
@@ -5895,7 +5982,7 @@ def test_cable_removal_goes_by_windows_list_not_the_exit_code(tmp_path, monkeypa
     assert cableremove.remove() is None and cableremove.removed_pending()
     (library.APP_DIR / cableremove._MARKER).unlink()
     monkeypatch.setattr(cableremove, "_listed", lambda: True)
-    assert "still installed" in cableremove.remove()
+    assert cableremove.remove().why == "still-there"
     assert not cableremove.removed_pending()
 
 
