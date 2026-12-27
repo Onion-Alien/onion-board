@@ -6,6 +6,7 @@ The mic helper (michelper.py) runs a frozen copy of it: change it and
 michelper.HELPER_VERSION goes up (tests/test_michelper.py)."""
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import hashlib
 import json
@@ -151,19 +152,27 @@ def _powershell(script: str) -> list[str]:
 
 
 def _run(cmd: list[str], timeout: float = 60.0) -> int:
-    """Run a command, hidden. Its exit code; -1 if it hung (it's stopped after `timeout`).
+    """Run a command, hidden. Its exit code; -1 if it hung (it's stopped after `timeout`,
+    and nothing it started is waited for either).
     A bare tool name (net, pnputil) is Windows' own, from System32: never one found in
     a PATH folder someone else can write to (systools)."""
     run = [systools.tool(cmd[0]), *cmd[1:]] if os.sep not in cmd[0] else cmd
+    # Not subprocess.run: past its timeout it ends the command, then reads what it said to
+    # the end, with no limit. net hands its work to net1, which keeps that open for as long
+    # as the service says it is still stopping: the step hung there, with all sound off
+    p = subprocess.Popen(run, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         errors="replace", creationflags=_CREATE_NO_WINDOW)
     try:
-        r = subprocess.run(run, capture_output=True, text=True, errors="replace",
-                           timeout=timeout, creationflags=_CREATE_NO_WINDOW)
+        said, _none = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
+        p.kill()
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            p.wait(5.0)   # (only itself, not what it said)
         log.warning("%s: no answer in %.0f s, stopped", " ".join(cmd), timeout)
         return -1
-    if r.returncode:
-        log.warning("%s -> %s %s", " ".join(cmd), r.returncode, (r.stdout + r.stderr).strip())
-    return r.returncode
+    if p.returncode:
+        log.warning("%s -> %s %s", " ".join(cmd), p.returncode, said.strip())
+    return p.returncode
 
 
 AUDIO_SERVICES = ("AudioEndpointBuilder", "Audiosrv")
@@ -191,11 +200,15 @@ def _running_dependents() -> list[str]:
 
 def _audio_comes_back(dependents: Sequence[str] = ()):
     """A small helper that starts Windows' audio again once this process ends, however
-    it ends: killed half-way or crashed, the PC must never be left without sound.
+    it ends: killed half-way or crashed, the PC must never be left without sound. Windows
+    refuses to start audio that is still stopping, so it's tried for 10 minutes.
     (Starting a service that's already running does nothing.)"""
     names = [*AUDIO_SERVICES, *(n for n in dependents if _SERVICE_NAME.fullmatch(n))]
     script = (f"Wait-Process -Id {os.getpid()} -ErrorAction SilentlyContinue; "
-              + "; ".join(f"Start-Service '{n}' -ErrorAction SilentlyContinue" for n in names))
+              + "foreach ($i in 1..120) { "
+              + "; ".join(f"Start-Service '{n}' -ErrorAction SilentlyContinue" for n in names)
+              + f"; if ((Get-Service '{AUDIO_SERVICES[-1]}').Status -eq 'Running') {{ break }}"
+              "; Start-Sleep 5 }")
     cmd = _powershell(script)
     for flags in (_CREATE_NO_WINDOW | 0x01000000, _CREATE_NO_WINDOW):   # out of our job
         try:
@@ -294,30 +307,75 @@ def _audio_service(start: bool, dependents: Sequence[str] = ()) -> bool:
     True when the audio ended up in the state asked for (a stop that didn't take is
     logged: the effect's change may not be read until a restart)."""
     if start:
-        _run(["net", "start", "AudioEndpointBuilder"])
-        _run(["net", "start", "audiosrv"])
+        _start_audio()
         for name in dependents:
             if _SERVICE_NAME.fullmatch(name):
                 _run(["net", "start", name], timeout=30.0)
         return True
-    _run(["net", "stop", "audiosrv", "/y"])
-    _run(["net", "stop", "AudioEndpointBuilder", "/y"])
+    _stop_audio()
     if _stopped_soon():
         return True
     # a dependency held it, or net gave up while it was still stopping: once more, with
     # longer for a slow sound-card driver (exit code 6 came from PCs that only stopped
     # a little after the first wait)
     for name in _running_dependents():   # one that wouldn't stop with the rest: by itself
-        _run(["net", "stop", name, "/y"])
+        _run(["net", "stop", name, "/y"], timeout=NET_STOP_S)
     _end_stuck_dependents()
-    _run(["net", "stop", "audiosrv", "/y"])
-    _run(["net", "stop", "AudioEndpointBuilder", "/y"])
+    _stop_audio()
     if _stopped_soon(STOP_WAIT_S * 3):
         return True
+    if _end_stuck_audio():
+        _stop_audio()
+        if _stopped_soon():
+            return True
     # what was still up, for the app to count (stuck_why) and for the log's reader
     log.warning("Windows' audio wouldn't stop: the mic effect may need a restart to take")
     log.warning("%s %s", AUDIO_STUCK, _services_up() or "unknown")
     return False
+
+
+def _stop_audio():
+    """One try at stopping Windows' audio and what runs on it (_stopped_soon: did it)."""
+    _run(["net", "stop", "audiosrv", "/y"], timeout=NET_STOP_S)
+    _run(["net", "stop", "AudioEndpointBuilder", "/y"], timeout=NET_STOP_S)
+
+
+def _start_audio() -> bool:
+    """Start Windows' audio, again and again until it runs (START_WAIT_S): Windows refuses
+    while it is still stopping, and just after its process was ended (error 1067 on a test
+    PC, fine a few seconds later). One try left such a PC without sound. False if it still
+    doesn't run (_audio_comes_back goes on trying once this step is over)."""
+    give_up = time.monotonic() + START_WAIT_S
+    while True:
+        _run(["net", "start", "AudioEndpointBuilder"])
+        _run(["net", "start", "audiosrv"])
+        states = _service_states()
+        if states is None or all(s == "Running" for s in states.values()):
+            return True   # (can't tell: as good as it gets)
+        if time.monotonic() >= give_up:
+            log.warning("Windows' audio doesn't start again: %s", _services_up() or "stopped")
+            return False
+        time.sleep(3.0)
+
+
+def _end_stuck_audio() -> list[str]:
+    """End the process of Windows' own audio service when it hangs in its stop. It waits
+    for the audio engine (audiodg.exe) to go, for good when an effect or a driver has
+    frozen that one: no program has sound until the PC restarts, and nothing but ending it
+    helps. Only one still "stopping" and alone in its process, never a svchost shared with
+    other services of Windows. The names ended; never fails."""
+    states = _service_states() or {}
+    stopping = {n.lower() for n, s in states.items() if s == "StopPending"}
+    ended = []
+    for line in (_dependent_lines() or "").splitlines() if stopping else ():
+        name, pid, shared = line.split("|", 3)[:3]
+        if name.lower() not in stopping or shared != "1" or int(pid) <= 4:
+            continue
+        log.warning("%s hangs in its stop (audio engine still there: %s): ending its process",
+                    name, "yes" if micdiag.audio_engine_runs() else "no")
+        if _run(["taskkill", "/F", "/PID", pid], timeout=15.0) == 0:
+            ended.append(name)
+    return ended
 
 
 def _end_stuck_dependents() -> list[str]:
@@ -341,10 +399,11 @@ def _end_stuck_dependents() -> list[str]:
 
 
 def _dependent_lines() -> str | None:
-    """A "name|pid|services in that process|path" line for each service on Windows' audio
-    that hasn't stopped, asked of Windows' service manager itself; None if it can't tell.
-    It answers from its own list. PowerShell's Win32_Service asks the services too, so one
-    frozen service (Windows' own MIDI service) hung the look-up and was never ended."""
+    """A "name|pid|services in that process|path" line for each service of Windows' audio
+    and each one on it that hasn't stopped, asked of Windows' service manager itself; None
+    if it can't tell. It answers from its own list. PowerShell's Win32_Service asks the
+    services too, so one frozen service (Windows' own MIDI service) hung the look-up and was
+    never ended."""
     from ctypes import wintypes
 
     class STATUS(ctypes.Structure):   # SERVICE_STATUS_PROCESS
@@ -410,7 +469,7 @@ def _dependent_lines() -> str | None:
             return None
         pids = {s.name: s.st.pid for s in (SERVICE * count.value).from_buffer(buf)}
         shared = Counter(pids.values())
-        names: list[str] = []
+        names = list(AUDIO_SERVICES)
         for audio in AUDIO_SERVICES:
             h = advapi.OpenServiceW(scm, audio, 0x0008)   # SERVICE_ENUMERATE_DEPENDENTS
             if not h:
@@ -457,6 +516,8 @@ def _stuck_to_end(text: str) -> list[tuple[str, int]]:
     return out
 
 
+NET_STOP_S = 30.0    # one net stop; the service goes on stopping after it (_stopped_soon)
+START_WAIT_S = 60.0  # how long the audio is tried to be started again (_start_audio)
 STOP_WAIT_S = 10.0   # how long a service still "stopping" gets before it counts as stuck
 # the line logged when the audio wouldn't stop (directmic.stuck_why reads it)
 AUDIO_STUCK = "audio still up:"
@@ -2448,6 +2509,8 @@ def cli(args: list[str]) -> int:
             event(f"{micdiag.ADMIN_START_FAILED}: {e}")
             return 5
         log_to(data_dir().parent / "directmic-admin.log")
+        # the app sees this log grow: the prompt was answered (directmic.NO_ANSWER)
+        log.info("admin step started: %s", args[0])
         putting_on = args[0] in ("install", "reinstall")
         if putting_on:
             micdiag.begin(args)
