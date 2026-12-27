@@ -215,7 +215,6 @@ QFrame#sidebar QFrame#tabdivider { background:$border_hi; border:none; margin:6p
 QFrame#sidebar[compact="true"] QFrame#tabdivider { margin:0 4px; }
 QFrame#sidebar QWidget#railslot { background:transparent; }
 QFrame#railoutput { background:transparent; border:none; border-radius:12px; }
-QFrame#railoutput[expanded="false"] { background:transparent; }
 QFrame#railoutput QLabel#railoutputtitle { font-weight:700; color:$text_hi; }
 QFrame#railoutput QWidget#railpairrow { background:transparent; }
 QFrame#railoutput QPushButton#railpair { background:$btn; border:1px solid transparent;

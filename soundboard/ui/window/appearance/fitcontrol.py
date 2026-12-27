@@ -14,6 +14,7 @@ from PySide6.QtCore import QCoreApplication, QEvent, QObject, QSize, QTimer
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget, QWidgetItem
 
 from soundboard.core.community import achievements
+from soundboard.ui.kit.appearance import restyled
 from soundboard.ui.kit.layout import responsive
 from soundboard.ui.kit.layout.responsive import (
     BODY_END, BODY_FOOT, BODY_SIDE, BODY_SIDE_TIGHT, SEARCH_MAX_W, SEARCH_MIN_W, SEARCH_TIGHT_W,
@@ -142,6 +143,8 @@ class FitControl(Controller):
         # short window has no more room with it shut
         self._squeeze_step = self._squeeze_rail   # (a step is known by this object)
         f.add(63, "w", self._squeeze_step, cross=False)
+        f.set_least(self._squeeze_step, self._open_rail_need)
+        f.still = [mw.setup_page]   # (its columns: _refit_layout, before the fit)
         # the Sounds toolbar's steps (bar_step): the search box beside them must never
         # grow as the window narrows, see size_search below
         bar_tight: set[int] = set()
@@ -420,7 +423,8 @@ class FitControl(Controller):
             # settled: the rows' own layouts too (the player bar's buttons), not only the
             # window's. Left queued, the first frame at a new size (maximised, restored)
             # drew them at the old one, words cut off, then moved them a frame later
-            with responsive.settled(mw):
+            # held: the rail's looks once it's decided, not for every step tried
+            with responsive.settled(mw), restyled.held():
                 self._refit_layout()
             # the card stands on what was just laid out: in the same frame, never a
             # frame or more later at its old spot (MainWindow.resizeEvent's refit)
@@ -762,6 +766,13 @@ class FitControl(Controller):
         mw._body_lay.setContentsMargins(side[0], self._body_top(), side[1], BODY_FOOT)
         if getattr(mw, "_mixer_tight", False):   # its room changed: measure it again
             self._fit_mixer(True)
+
+    def _open_rail_need(self) -> int:
+        """The least width the window needs with the rail opened out again: the rail's own,
+        the gaps at the page's sides and the page."""
+        mw = self.mw
+        return (mw.rail.loose_width() + BODY_SIDE + BODY_END
+                + mw.tabs.minimumSizeHint().width())
 
     def setup_switching(self) -> bool:
         """Half-way into or out of Setup: the tab shows, _fit_setup_tab hasn't fitted

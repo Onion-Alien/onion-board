@@ -209,6 +209,15 @@ class Fitter:
         self._layouts: list[QLayout] | None = None
         self._hidden: list[QLayout] = []   # hidden parts' own layouts (_visible_layouts)
         self._known: QSize | None = None
+        # parts of the window no step changes anything in (the Setup page): measured
+        # afresh once a fit, then only if a step's touch() says so. Its cards took most
+        # of every measure while it showed. `_again`: the layouts each later need() of
+        # this fit measures afresh (None: the first one, all of them)
+        self.still: list[QWidget] = []
+        self._again: list[QLayout] | None = None
+        # a step (its apply function's id) -> the least room the window needs with it
+        # undone (set_least): not tried in _give_back when that's already too much
+        self._least: dict[int, Callable[[], int]] = {}
         # the window's edge is being dragged (FitControl.live): need() trusts the sizes
         # Qt has cached, a step's touch() having dropped those it changed. Walking and
         # invalidating every layout made Qt measure the whole window again on each
@@ -245,6 +254,11 @@ class Fitter:
             self._own_axis.add(id(apply))
         self.steps.append((priority, axis, apply))
         self.steps.sort(key=lambda s: s[0])   # stable: same priority keeps its order
+
+    def set_least(self, apply: Callable[[bool], object], least: Callable[[], int]):
+        """`least()`: along the step's axis, no less than this is needed with it undone.
+        For a step that's dear to undo and do again, only to see that it doesn't fit."""
+        self._least[id(apply)] = least
 
     def extend(self, steps: list[Step]):
         """A tab's steps. Its width steps give up width only: a page too tall for the
@@ -325,13 +339,18 @@ class Fitter:
         if self._known is not None:
             return QSize(self._known)
         if not self.live:
-            for lay in (self._layouts if self._layouts is not None
+            for lay in (self._again if self._again is not None
+                        else self._layouts if self._layouts is not None
                         else _visible_layouts(self.root)):
                 if qt_valid(lay):
                     lay.invalidate()
         need = self.root.minimumSizeHint()
         if self._layouts is not None:
             self._known = QSize(need)
+            if self._again is None:
+                still = {id(lay) for part in self.still if qt_valid(part)
+                         for lay in part.findChildren(QLayout)}
+                self._again = [lay for lay in self._layouts if id(lay) not in still]
         return need
 
     def _over(self, size: QSize, axis: str) -> bool:
@@ -353,6 +372,12 @@ class Fitter:
         was it, and the speed button, the radio's volume and Say's Stop went first for
         nothing, staying hidden until the window grew past 1100."""
         for i in reversed(new[:-1]):
+            _, axis, step = self.steps[i]
+            least = self._least.get(id(step))
+            if least is not None:
+                self.need()   # (its sizes fresh)
+                if least() > (size.width() if axis == "w" else size.height()):
+                    continue
             self._apply(i, False)
             if self._fits(size):
                 del self._at[i]
@@ -399,6 +424,7 @@ class Fitter:
         # shows, hides or retitles things, so the layouts stay the same meanwhile)
         self._hidden = []
         self._layouts = [] if self.live else _visible_layouts(self.root, self._hidden)
+        self._again = None
         self._known = None
         with hold_updates(self.root):
             keep_as = self._start_from_kept(size)
@@ -487,7 +513,7 @@ class Fitter:
                 self._kept[keep_as] = self.applied()
             return need
         finally:
-            self._layouts = self._known = None
+            self._layouts = self._known = self._again = None
             self._hidden = []
 
     def compact_count(self) -> int:

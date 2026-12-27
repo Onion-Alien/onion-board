@@ -14,6 +14,7 @@ LOGO = 30          # the onion: with its 5 px glow room, a tab button's width (B
 BUTTON_W = 40      # a button on the shut rail; open, its icon stays in this column too
 ROW_H = 40         # a row's height, with room...
 TIGHT_H = 34       # ...and in a short window
+PAD_LESS = 10      # a tab's padding there, over and under: this much less (themesheet.py)
 COMPACT_H = 27     # only genuinely short windows use smaller targets
 SIDE_SHUT = 8      # the rail's own side margins, shut (a 40 px button)...
 SIDE_OPEN = SIDE_SHUT   # ...and open: the same, so the onion and icons don't move
