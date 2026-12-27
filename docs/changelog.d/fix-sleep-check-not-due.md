@@ -1,1 +1,0 @@
-- A freeze report no longer says Windows had stopped the app when it was the app that held itself up, right as it started.

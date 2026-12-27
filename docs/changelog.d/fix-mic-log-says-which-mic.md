@@ -1,1 +1,0 @@
-- The log sent when the mic effect isn't running now says whether the mic gave any sound, and whether the app was listening to that same mic

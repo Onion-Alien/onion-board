@@ -1,1 +1,0 @@
-- The window no longer freezes while long sounds are checked on a drive that had gone to sleep.

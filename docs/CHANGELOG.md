@@ -2,6 +2,400 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.17.0 — 2026-12-27
+
+- Press the mouse wheel over anything that scrolls and move the mouse to scroll, as in a
+  browser: click once and it stays on until the next click, or hold it down.
+- Fixed: on a touchpad, some lists jumped a whole row at a time, the volume box
+  only went down, and zooming a sound's or clip's wave went far too fast.
+- Opening Live controls with a voice combo saved uses less memory: it no longer gets the
+  whole Voice tab ready or starts the computer voice. Those start when you open the tab
+  or have something said.
+- The Sounds page has its one-row toolbar back, and sound cards show their picture across
+  the whole card again. A sound whose picture file is gone gets a plain coloured card, not
+  an empty square.
+- The resource monitor is one icon beside Quick hotkeys, there at every window size.
+  Release RAM is inside it.
+- Resizing, maximising and snapping the window is smoother with the Setup tab open.
+- Sound names in Japanese, Chinese, Korean, Thai or Hindi, or with an emoji, are no longer cut
+  off on the new sound cards, and names in different alphabets line up.
+- YouTube songs start sooner when YouTube is asking for its robot check. The app now remembers
+  the way that got past it for three days, after a restart too, so the first song isn't
+  slowed by a try that fails.
+- Resting the mouse on a YouTube card (a search result, or one on the Community tab) looks
+  it up ahead, so *Play* and *Add* start sooner.
+- In a narrow window, the Tab key reaches the cards / list button again.
+- The Sounds page has a shared player and mixer panel.
+- More tabs stays in the sidebar in small windows, with a brighter label and
+  a plus sign in the theme's accent colour.
+- In Arabic, the Sounds page's toolbar, cards and player panel now line up at
+  both edges.
+- "Straight into my mic": when Windows' own sound service got stuck while it was being
+  restarted, the set-up hung for 5 minutes and the whole PC stayed silent. It now gets the
+  service going again within about a minute and finishes the set-up. If a step
+  does get stuck, it says so instead of asking you to answer Windows' prompt.
+- Fixed: the first click on an AI voice after an update could freeze the window for many
+  seconds on a slow disk. Its add-on is now got ready in the background, for the computer
+  voice's live mode and the voice trainer too.
+- Make your own voice starts with six voices to try, dials for pitch, size, growl,
+  robot, echo and reverb, and controls for the final blend and volume. Pick an effect
+  to change its settings or switch to Advanced to dial in exact values.
+- On a PC short of memory, the window no longer stops for seconds each time the app notes in its log that sound had skipped.
+- Apps: when the program you send closes and another process of it plays on, sending carries
+  on with that one. A program that crashed or hangs while closing no longer keeps a card
+  whose Send can only fail, and cards called "pid 1234" are gone.
+- Fixed: on a PC that ran out of memory, drawing the loading screen could close Onion Board, also in the middle of an update. Bun stands still then, and an update's loading screen needs less memory.
+- Trying on themes no longer uses more and more memory: the app kept its own icon in the
+  colours of every theme you tried, about 13 MB after going through them all.
+- Fixed: run from source on Python 3.12, every sound played left a little behind in Windows for as
+  long as Onion Board ran. The installed app was never affected.
+- Setting up your mic no longer calls a working mic silent, and no longer restarts your PC's
+  sound three more times, when your voice is switched off in Onion Board ("Others hear it"
+  unticked). A mic that is only switched off or muted no longer makes Settings' Audio
+  recovery say the set-up failed.
+- After a crash, the anonymous report can tell a fault of the PC (other programs crashing too,
+  blue screens) from a fault of Onion Board. Numbers only, never which programs.
+- Closing the app right after "Save as a small MP3" no longer risks an error message.
+- Edit sound's History has every change again: when the PC was slow to save (a virus scan, a
+  busy disk), changes made shortly after each other could be missing from it.
+- Two speakers or headphones with the same name in Windows (two monitors of one model, say)
+  both work again: pick either one and it plays, and the app remembers which was yours. A
+  headset that Windows lists twice for a moment while it comes back no longer goes silent.
+- When Windows runs out of memory for a moment, your mic no longer cuts out for seconds: only
+  that tiny bit of sound is lost, and it goes on by itself.
+- The animal, Fart and Drum kit voices now download on networks that cut our website off
+  partway through a file (common in Russia): their sounds come from GitHub instead. A full
+  disk or a virus scanner no longer keeps these voices from working either.
+- **Virtual cable** and **Use the cable** no longer pick a Voicemeeter input by themselves. With
+  Voicemeeter but no virtual cable on your PC, they said Connected while nobody in a call heard
+  your sounds; now they offer to install the free cable. A Voicemeeter input you picked yourself
+  in **Send to** stays.
+- If Windows won't give the app what it needs to draw a window, and that closes it, the
+  next crash report now says why: too many drawing objects, no memory left, or a window
+  of a wrong size.
+- **"Straight into my mic" works on a new mic again when an older one can't run it.** The set-up looked at every mic Onion Board had ever been put on: if Windows never started it on one of them, setting up another mic took over two minutes and said it failed, even though it was working there. Only the mic you picked counts now, and the same goes for taking it off one.
+- Fixed: MIDI pads stopped working after setting up your mic, until you restarted Onion Board. If Windows can't open a pad controller, Onion Board now says so and what to do.
+- Starting Onion Board while Windows Explorer is frozen no longer keeps you on the loading screen
+  until Explorer is back.
+- If Windows doesn't run "Straight into my mic" on your mic, your sounds and voice now keep going
+  through the virtual cable (if you have one) and move into the mic only once it really runs.
+  Before, they were sent into the mic anyway, where nobody heard them.
+- The mic card no longer says your mic is "switched off or muted" each time you stop talking,
+  which it did with mics and headsets whose noise removal goes fully silent between words. It
+  only says so while no sound has come from the mic yet, and now also when the mic is muted
+  in Windows or its volume there is at 0%.
+- Links: an `http://` link that something on your network blocks (antivirus, a school or work
+  network, a Wi-Fi sign-in page) now says so, instead of "The site refused the download (403)".
+- Web search: the headphones and + buttons keep a visible edge while the mouse is on a card or
+  it's playing. In Dark they melted into it.
+- Settings > Connection > Network activity: the column headings are no longer cut off
+  ("Connectio") in a smaller window.
+- "Straight into my mic" now works on mics whose driver names an effect that isn't on the PC any
+  more. Windows then ran none of the mic's effects, Onion Board's included, and went back to its
+  own Voice Clarity whatever was chosen, so the set-up failed.
+- When Windows is slow to list your sound devices while the app starts, your sounds still go
+  into your cable, and a first start still finds your mic and headphones.
+- When *Remove the virtual cable* fails, the message now says what went wrong and what to
+  do: click Yes at Windows' prompt (it says "Installer", but it removes the cable too), give a
+  slow setup time, or install the cable again first if Windows still lists it.
+- **Describe a voice** says what's wrong when an AI service turns you down: that a password
+  or chat login isn't an API key, that a key you just made can take a minute to work, or
+  that it may not be your key at all (your country, or billing). It also finds the key in
+  pasted text like `OPENAI_API_KEY=…`.
+- Crash reports now say exactly where in a Windows or Python file a crash happened. That spot was always lost before, which made rare crashes hard to track down.
+- When a sound driver is slow to answer at start, the window waits two seconds for it at
+  most: then it opens, and your sound devices follow as soon as the driver answers.
+- If the app is closed while its window is frozen, the anonymous count now also says which
+  lines of Onion Board's own code led there, so the cause can be found.
+- The mic set-up log now says whether the mic effect was running when Windows' audio engine crashed,
+  and counts one crash as one, not three.
+- On a Focusrite mic, Onion Board now offers the virtual cable straight away. Windows
+  usually won't run it on those mics, and the set-up took 2 minutes to say so. You can
+  still try anyway.
+- VB-Cable: another program playing into the cable's other input ("CABLE Input" and "CABLE In
+  16ch" are both the same cable) no longer silences Onion Board. It used to wait until that
+  program stopped; now it plays into the other input, and your friends hear it as usual.
+- New limited-edition Northern Lights theme for January: a polar night in aurora green and
+  violet with curtains of light across the panels. Bun and Hoot wear a parka with a fluffy
+  hood, and now and then Bun spots a shooting star. It shows up by itself on 1 January, when
+  Christmas goes. Use it before the end of January and it's yours to keep.
+- Reports of a frozen window now give the memory in use as the window froze, not minutes later.
+- *Straight into my mic*: on some virtual mics, voice chats got your voice without the
+  sounds although the set-up said it worked. They get both now; a mic set up before shows
+  *Update your mic part* once. Iriun Webcam's and ASUS Utility's mics are pointed out
+  right away instead of after a minute and a half of trying.
+- Reports of a frozen window now say how long it was stuck when the app ended, whether the PC
+  restarted, and whether another part of the app was holding it up.
+- The app takes less memory from the start: about 9 MB less in a 1080p window with most
+  themes, 14 MB with Christmas or Fireworks, and more on a bigger screen.
+- Fix: *Make the voice* works again after training a voice. It stopped at the last step
+  with "[WinError 267] The directory name is invalid"; a voice that's already trained
+  doesn't need training again.
+- Long recordings no longer freeze the window on their way to your Sounds: the Radio tab's
+  Record, the Sounds tab's Record, instant replay and a pasted clip are saved in the
+  background, with "Saving the clip…" while it takes a moment.
+- Playing, copying or adding a very long saved clip no longer freezes the window either.
+- Closing, restarting or updating Onion Board while a recording is being saved waits until it's
+  safe, and a small card says so. A radio recording still running when you close is kept too.
+- Apps tab: the Record button's words are never cut off, in any language or window size.
+- Share how you laid out the in-game overlay. Once a view isn't the usual one any more, the
+  overlay editor has a *Share* button: put it in Community, or copy it as a code for a
+  friend. Only the layout is shared, never your sounds or hotkeys.
+- Community has an *Overlays* list: layouts other people shared, each with its picture. *Add*
+  makes it one more view of your overlay; *Import a layout code* in the editor does the same
+  with a code. Your own views stay as they are.
+- Cancel works at once on a stuck download of a translation language or of Clean mic's Strong,
+  instead of waiting up to half a minute for the connection to give up.
+- The icon on a greyed-out button ("Downloading…") is grey like its words: in Light and most
+  other themes it all but vanished.
+- Closing Onion Board no longer hangs in the background when the disk is too slow to start the
+  helper that puts Discord's voice settings back: it waits a few seconds at most.
+- A problem report about the last run is only made once, also when another program keeps the
+  app from replacing its notes about that run.
+- Saving a long recording (Apps tab, clip editor, Voice tab) no longer freezes the window:
+  an hour of sound stood still for 25 seconds. It says "Saving the clip…" until it's saved.
+- A recording still running when you quit, or when its tab is switched off, is kept in
+  Saved clips instead of being thrown away.
+- Getting Onion Watch on a slow or stuck connection: the bar moves from the first moment
+  instead of after 1 MB, *Cancel* works at once (it could take 30 seconds), and a download
+  that was cut off says so in plain words.
+- Started in the tray or behind another window, Onion Board no longer tidies its memory at the
+  very moment you first open it, which could make the window hang for a moment on a slow PC.
+- Live controls no longer gets a little shorter the first time you pick Nightcore or another
+  preset that changes the speed.
+- The window no longer freezes for 10 seconds and more while Windows is slow to start a
+  background job, as right after signing in on a PC with a busy disk. Global hotkeys that
+  come up late still work.
+- Updating while Onion Board is open is much quicker: the installer asks it to quit and waits for
+  that, where it used to look for half a minute and then end it.
+- Fixed: opening Onion Board while its update installed could open it again half-way through the
+  copying. Now it opens once, when the update is done.
+- Fixed: an installer cut off while it checked the app's files could leave Onion Board without them.
+  The next one puts them back.
+- Fixed: every failed try to open a sound device (one another app keeps to itself, say) left a
+  little behind in Windows, which piled up for as long as Onion Board ran.
+- Fixed: two Onion Board installers running at once (opened twice, or the app opened while its
+  update installed) could leave the app with missing files, so it wouldn't open. Now the second
+  one stops before it touches anything.
+- Fixed: an update that was cut off could make every later one say a file was in use.
+- When a driver update gives your mic a new id in Windows, Onion Board now puts itself back on it, instead of saying your sounds are on another mic.
+- When one of Onion Board's own files is missing or held by another program (an antivirus, say),
+  it now waits a few seconds for it, and then says in plain words how to fix it, instead of
+  showing a page of code.
+- When Windows was out of memory for a moment, a check that couldn't start then could stay off until
+  you restarted Onion Board (your sounds could stay out of your mic, for one). It's tried again now.
+- A mic that Windows took Onion Board off is no longer reported as "not running", and its
+  log says what changed around then, so the cause can be found.
+- When the window stood still, its report now says how often the screens changed meanwhile, so
+  a monitor or graphics driver that holds it up can be told from other causes.
+- Hotkeys no longer stop working until you restart the app on the few PCs where that
+  happened. If they ever do stop, the app now keeps trying to bring them back by itself.
+- When your mic effect isn't running, only one log of it goes out, even with several copies
+  of the app open, and it now says whether the effect was really stopped.
+- When the app was ended while it was closing, the report no longer misses which step it was on
+  because a virus scanner had the file open.
+- Clean mic's Strong no longer turns itself off as "too slow on this PC" when it was only the
+  app that was busy for a moment.
+- A problem report that was still waiting when the app updated now says which version it came
+  from, instead of the new one.
+- Windows' open, save and pick-a-folder windows can no longer freeze the app: when Windows'
+  own gets stuck (a slow drive, another program's add-on), a plain one opens instead.
+- Clean mic: *Strong* comes back by itself after a busy PC held it up for a moment. It used to
+  switch to Normal and stay there. If it keeps stopping, Normal takes over and Clean mic says so.
+- Fixed: big titles in the setup guide, the sound packs window and on cards lost the dots and accents on their capitals (Ä, É, Ü) in some languages.
+- Repair, for a missing or damaged file: a damaged file no longer stops Onion Board from opening with a Windows error, a repair that couldn't finish says so instead of "up to date", and with no internet you can try again.
+- Dragging a pad, a program's card or an overlay tile no longer crashes the app when what
+  you drag goes away meanwhile (its program closes) or the app closes during the drag.
+- Crash reports now say how much memory the PC had left, so a crash because Windows ran out
+  of memory can be told from one that's the app's own fault.
+- The log sent when the mic effect isn't running now says whether the mic gave any sound, and whether the app was listening to that same mic
+- The window no longer waits a moment for the list of sound devices while the app is busy
+  (importing, downloading): the list is read once after a change, not on every look.
+- Fixed: a pop-up's title lost the dots and accents on its capital letters (the "Ä" in
+  "Änderungen" showed as "A").
+- When a free sound pack does not download, or Clean mic goes back from Strong to Normal, the
+  anonymous count now says why in one word, so the cause can be found.
+- The buttons in the taskbar's preview (play again, pause, stop, random, Live) come back by
+  themselves when Windows' taskbar was restarting as they were added or changed. They could
+  stay away, or keep saying Live after you muted, until the app was started again.
+- Holding the mouse button down on the window's own close, minimise or maximise button is no
+  longer noted down as a freeze, and a freeze report now says which Windows call the window
+  waited in, which tells another program's hung keyboard or mouse hook from the rest.
+- A download, link or web search that a web filter or ad blocker on your network stops now says so. It said the site refused it (403), tried again and could fetch a newer downloader for nothing.
+- Radio stations that are listed by a playlist file (.m3u, .pls) now play.
+- When something on your network blocks the radio, its card no longer says to close Onion Board, and a narrow window says it once, with a Try again to click.
+- When Windows or a library hits an error that the app catches and carries on from, the
+  anonymous count now says which error and where, so the cause can be found.
+- Installing the virtual cable from the app starts on PCs where Windows' PowerShell is
+  missing from PATH ("Couldn't start the cable installer").
+- **Settings on a full disk.** When your disk is full, Onion Board now clears some of its own
+  unpacked audio to save your settings, tells you why a save failed, and asks before closing if
+  your last changes aren't saved. Its backups of your settings no longer disappear when space is
+  short, and a folder that refuses new files no longer leaves a save (or closing) stuck for ever.
+- Removing a sound no longer waits for the disk.
+- Radio stations play again with a VPN app that gives every site a made-up address, and on a
+  connection without IPv4 (many phone hotspots). Every station was refused there with "This
+  station points into your home network".
+- The radio's station list has a real second server to fall back on, and the radio says so when
+  something on your network blocks it, or when there's no internet at all.
+- On PCs where Windows blocks one of the app's own files, sounds play and your voice goes out again
+  (both were silent). The app says once what doesn't work there, and a missing or damaged file gets
+  a **Repair** button.
+- **Shorter freezes on a PC that runs out of memory.** When a game or another program fills
+  the PC's memory, Windows moved Onion Board out to the disk, and the window could stop for
+  up to a minute while it was read back. The app now keeps the part it's using (up to 96 MB)
+  in memory until there's room again.
+- Fixed: a yt-dlp update that failed because the connection dropped wasn't tried again until the
+  next day. It's now tried again after a minute, after ten, and the next time you open the app.
+- Installing or updating an add-on, a downloaded voice or yt-dlp waits a few seconds when Windows
+  says a file is in use (an antivirus scan, a program that's just closing) instead of failing.
+- **Overlay editor**: opening and closing it no longer makes the window jump. The tab rail, the
+  player and the mixer stay where they are, and so do the back arrow and the heading.
+- **Overlay presets**: a category you added can be taken off again. **Categories** ticks the ones
+  whose sounds are on the overlay: click one to take them off (with Undo).
+- The computer voice works on PCs where it never started: when Windows' PowerShell is
+  missing from PATH, locked down, broken or doesn't answer, Onion Board now reads the lines
+  itself, starting with the line that ran into it.
+- AI voices updates itself again on PCs where a computer voice was reading as the app
+  started ("it couldn't be installed"), and gives a slow PC a full minute to load a voice.
+- Describe a voice asks once more when the AI service is busy or the connection drops.
+- The live voice and AI voices helpers go at once when you switch them off while they're still
+  starting, loading or downloading: they used to run on for 2 seconds or more, next to the one
+  you started after. One that crashes or is closed by an antivirus now says so with its exit
+  code, not "The connection was dropped", and live voice says when there isn't enough free
+  memory instead of telling you to pick another model. Getting Python for an add-on is tried
+  again when the connection drops.
+- When Windows stops running the mic effect, the anonymous count now says so and why
+  (Smart App Control, Voice Clarity, enhancements off or unknown), so it can be fixed.
+- Picking headphones that *Also play on* or the stream output was using on its own no longer
+  leaves you on Windows' default device: the other one lets go first.
+- Starting Onion Board while Windows Explorer is hung could take 20 seconds longer. Now it
+  starts at once, and the tray icon comes by itself once Explorer is back.
+- Dropping a folder also finds the sounds in very deep subfolders (paths over 260 letters).
+- Fixed: a WAV file with AAC sound inside came in as only its first moment.
+- Fewer freezes: the phone remote (or a hotkey) asking for a tab that isn't open yet, and tabs
+  tidied away while the app sits in the background, no longer make the window stand still.
+- Playing a long link takes about half the disk space while it's prepared, and none once it's stopped. A two-hour one used to leave 1.4 GB behind until the next start.
+- A freeze report no longer says Windows had stopped the app when it was the app that held itself up, right as it started.
+- Onion Board opens faster on PCs with a slow or busy processor: its loading screen no longer takes processor time away from loading the app, and warming up the sound effects waits until the window is open.
+- Links and searches fail less. A Myinstants search with no matches says so, instead of "didn't answer". Myinstants sounds with a very long name download. Videos longer than two hours work, even 10-hour ones: you get the first two hours. A YouTube channel's link shows its newest videos. A link that can never work no longer offers Try again, and a site that only lets web browsers in says so.
+- Closing a window at the wrong moment no longer leaves parts of it in memory until the board closed.
+- Noting down where a slow start waited (over 10 seconds) can no longer crash the app.
+- Setting up your mic no longer leaves Voicemeeter silent: Windows' sound restarts for it, and
+  Voicemeeter stays quiet after that, so the app tells it to restart its audio. If another app's
+  mic went silent, the app now says which one.
+- Windows' Voice Clarity, or Audio enhancements switched off, no longer keeps your sounds out of
+  your mic until you click Repair: the app undoes it by itself and says so.
+- When unplugging your headset made Windows play your PC's sound into the virtual cable, so your
+  whole call heard it, the app now moves it to another output, or waits until one is plugged in.
+- Onion Board takes a sound device for itself alone only when nothing else works: never while
+  another of its own outputs plays on it (that one went silent), and not when the device can be
+  shared again by then, so your other apps keep their sound.
+- Fixed: sounds that wouldn't import, or gave the wrong reason. Files added while FFmpeg is still downloading go in by themselves once it's here; loud and long sounds import on PCs where Windows blocks one of the app's audio parts; files in very deep folders are found; an AAC file named .mp3 comes in whole; dropped shortcuts add the sound they point at; folders and zips also bring in M4B, M4R, OGA, AVI, WMV, AMR and other less usual kinds.
+- *See why* now says when a file is open in another program, not allowed, empty, or only in the cloud (OneDrive), instead of calling it damaged. A text file or web page saved as a sound is no longer said to need FFmpeg, and a folder with no sounds in it says so.
+- Closing Onion Board while Windows Explorer is hung no longer takes 7 seconds or more:
+  the app saves and closes right away.
+- On Linux desktops with Wayland, the overlay now closes at once instead of staying up for a
+  moment waiting for a fade that Wayland can't show.
+- The Community tab no longer works out a width below zero for its order list while the window
+  is squeezed very narrow.
+- Ending Onion Board in Task Manager saves your settings and closes it at once. Closing it
+  is also quicker while another program holds its settings file.
+- Opening Settings no longer leaves a little memory in use each time, until the board closed.
+- Onion Board opens faster on PCs with a slow or busy disk: it reads its files in one go instead of thousands of small pieces, and checks FFmpeg after the window is up instead of while it loads.
+- If Onion Board stops without closing, its report the next time now tells a crash from a power cut and from being ended by you or another program. Some crashes used to be put down to Task Manager, and a power cut could count as a problem with the app.
+- Your headphones and mic come back within about 2 seconds of a mic set-up or repair (it could take many seconds). When another app has your headphones to itself, the app now says so (it used to show them as playing, in silence) and gets them back within 5 seconds of that app letting go.
+- A notification from the tray icon, or a theme change, no longer freezes the whole app (and
+  your sounds) for up to 20 seconds while Windows Explorer has hung.
+- A laptop asleep in Modern Standby with the app open is no longer noted down as a freeze of
+  hours, and a freeze report now says which Windows or Qt file the window was stuck in.
+- A sound device that stops without saying so (a headset pulled out while it played through
+  DirectSound) is noticed and opened again, instead of staying silent and keeping one CPU core
+  busy.
+- After the PC wakes from sleep or stood still for a moment, sound devices that still work
+  aren't closed and opened again, which only made a gap. A mic that takes a few seconds to
+  start (some wireless headsets) isn't cut off while it does.
+- After a freeze, the board lets go straight away of what the stuck code was using. It was
+  kept in memory until the next freeze, and freeing it then could crash the app. A freeze
+  report also says how much memory the board itself was using, to find out why some PCs
+  that are short of memory freeze.
+- A speech recognition model damaged on disk, by a power cut for example, is now found and
+  downloaded again. Before, installing Live voice-to-speech or pressing Start failed the
+  same way every time.
+- Live voice-to-speech and AI voices now install on PCs whose own Python their parts aren't
+  made for (such as the "free-threaded" 3.13t and 3.14t): the add-on gets its own Python
+  instead of failing every time.
+- A voice you paused can be turned back on however long you've been on another tab. After ten
+  minutes its red line on the On Air card did nothing, and the All voices key could turn on a
+  different voice. Switching the Voice tab off in Settings now takes its line off the card too.
+- Dragging the window's edge while the Community tab opens for the first time no longer
+  causes an error behind the scenes.
+- Picking where your sounds go (in the setup guide, under Also play on, or when the virtual
+  cable is removed) no longer freezes the window when a sound driver is slow or stuck.
+- The anonymous daily count now also says which of the overlay's settings aren't the default
+  (colours, position, monitor, size, opacity, hidden parts, keys, staying open, hiding by
+  itself), and whether it's customised at all: never what they're set to.
+- Fixing the virtual cable (both ends to 48 kHz) and checking for it in the setup guide no
+  longer freeze the window when a sound driver is slow or stuck.
+- The download card in the corner has a new look and moves properly: it rises into its corner
+  and fades away, folds to its pill and back in one smooth motion, and the sounds in the list
+  glide to their new places as one starts, finishes, joins or leaves.
+- Its progress line is thin and as long as the row, with a light running along it while the
+  link is looked up or converted; it turns green or red at the end, and shows in every theme.
+- Fixed a crash when a headset, mic or other sound device was plugged back in at the moment
+  the app was looking for sound devices.
+- Search results have a new look: one clear Play button, the length on the picture, and the
+  download shown in one place, with nothing jumping about or cut off while it runs.
+- **Overlay preview**: it opens on the monitor Onion Board is on, no longer on the main one, and
+  it no longer gets stuck on screen. Click **Preview** again to close it.
+- **Overlay builder**: *Appearance* now looks like what it is, a part that folds open, not a second
+  main button beside *Edit overlay*.
+- "Remove the voice trainer" only shows when the trainer is installed. It was there on every
+  PC, said the trainer was removed, and stayed. Removing an installed one now also deletes the
+  trainer's own download.
+- Quitting no longer takes a long time when something doesn't answer (Tor, the radio, a sound
+  device, Windows' Recycle Bin): the app is gone within a few seconds, with your settings and
+  sounds saved as always.
+- Onion Board now reads your newest Discord voice settings: it could go by older ones and warn
+  about something you'd already fixed, or miss something you'd just turned on.
+- Closing Onion Board waits less for Discord's settings to be put back the way you talk.
+- **Settings → Remote fits a narrow window again:** the *Let my other devices connect too* tick
+  box goes onto two lines instead of making the page wider than the window.
+- The window no longer freezes on a slow disk while the Voice tab opens with AI voices
+  installed: the voice model's file is read in the background.
+- Fixed a rare way the app could crash while looking for new sound devices, when the mic was
+  being opened or closed at the same moment.
+- Using Tab in the overlay editor no longer breaks the tray menu's Bun item once the editor
+  is closed.
+- The window no longer gets slow or stuck for a few seconds while Onion Board checks Discord's
+  voice settings, mostly on slower PCs.
+- Maximising, restoring or snapping the window changes it in one clean step: a double-click
+  on the title bar, the Maximise button and Windows+arrow keys used to show the old picture
+  shoved aside over black for a moment.
+- Dragging the window off maximised by its title bar no longer leaves the sound pads
+  squashed over each other.
+- **Remote control works from your other PCs too:** with the free app Tailscale on both, tick
+  *Let my other devices connect too* in Settings → Remote, and your buttons and scripts can play
+  sounds from another PC, at home or away. Off until you turn it on, and it still needs your key.
+- An update that couldn't finish is tried again by itself after an hour, instead of waiting for
+  a click for good, and the version you had opens again rather than nothing.
+- Opening Onion Board while an update is still getting ready now waits for it, instead of
+  opening the old version and saying the update didn't finish.
+- Updates cope better with a virus scanner that's still checking the new files.
+- **Your phone remote can work on mobile data, with Tailscale:** with that free app (from
+  another company) on your PC and phone, Onion Pocket's new *On mobile data* switch gives you
+  a code that works off your Wi-Fi. Off until you turn it on, and it needs Onion Pocket 0.7.0 or newer.
+- Updates now install by themselves when Onion Board starts hidden in the tray with
+  Windows. They used to download and then wait for a click in a window many people never
+  open. It waits until no game, sound or call is on, and goes back to the tray after.
+- **Keep my voice at one volume** no longer turns up a mic's hiss or static as if it was you
+  talking, and no longer clicks when you get loud all of a sudden.
+- Switching themes always finishes, even if the tray menu's Bun item has gone missing: the
+  window could stay half in the old colours.
+- The window no longer freezes while long sounds are checked on a drive that had gone to sleep.
+- Adding a long saved clip or voice recording to your Sounds no longer freezes the window
+  while it's being saved.
+
 ## 2.16.0 — 2026-12-23
 
 - The word over the mic switch in the closed sidebar is no longer cut off (Greek "On", "Muted"

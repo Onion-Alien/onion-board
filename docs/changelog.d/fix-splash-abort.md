@@ -1,1 +1,0 @@
-- Fixed: on a PC that ran out of memory, drawing the loading screen could close Onion Board, also in the middle of an update. Bun stands still then, and an update's loading screen needs less memory.
