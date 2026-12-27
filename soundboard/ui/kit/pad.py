@@ -9,8 +9,7 @@ from pathlib import Path
 from PySide6.QtCore import (QAbstractAnimation, QEasingCurve, QEvent, QMimeData, QObject,
                             QPoint, QPointF, QRectF, Qt, QVariantAnimation, Signal)
 from PySide6.QtGui import (QColor, QDrag, QFont, QFontMetrics, QPainter, QPainterPath, QPen,
-                           QRadialGradient,
-                           QPixmap)
+                           QPixmap, QRadialGradient)
 from PySide6.QtWidgets import QAbstractButton, QApplication, QToolTip, QWidget
 from shiboken6 import isValid as qt_valid
 
@@ -63,7 +62,6 @@ def pad_height(width: int) -> int:
     return int((width - 2 * padlook.EDGE) * padlook.CARD_RATIO) + 2 * padlook.EDGE
 
 
-_ERROR = QColor("#ff6b6b")   # a slim row's "can't load"
 PAD_RADIUS = 12      # a pad card's rounded corners
 
 
@@ -81,8 +79,6 @@ _PAD_COLOURS = ("card", "card_hi", "border", "border_hi", "accent", "on_accent",
 
 
 _pad_palette: list = [None, {}]   # (the theme's values, QColor for each) - see pad_colours
-
-
 
 
 PROGRESS_IN = 10     # the progress line starts and ends this far in from the card's sides
@@ -656,7 +652,7 @@ class Pad(QAbstractButton):
         self._paint_words(p, r, at, look, playing)
 
     @staticmethod
-    def _line_font(fm: QFontMetrics, mid: float) -> float:
+    def _baseline(fm: QFontMetrics, mid: float) -> float:
         """The baseline that centres a line's capitals on `mid`."""
         return round(mid + fm.capHeight() / 2)
 
@@ -711,13 +707,13 @@ class Pad(QAbstractButton):
         ready = self.look == "ready"
         p.setFont(f)
         p.setPen(look.name if ready else look.sub)
-        top = self._line_font(fm, at.name_y) - fm.ascent()
+        top = self._baseline(fm, at.name_y) - fm.ascent()
         p.drawText(QRectF(left, top, right - left, fm.height()), flags, name)
         # the last line: the length, or what the pad is waiting for
         f, words, badge = self._footer()
         p.setFont(f)
         fm = _pad_fonts(self.font())[3]
-        base_y = self._line_font(fm, at.foot_y)
+        base_y = self._baseline(fm, at.foot_y)
         foot = QRectF(left, base_y - fm.ascent(), right - left, fm.height())
         vcenter = (Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignAbsolute
                    | Qt.AlignmentFlag.AlignVCenter)
@@ -765,7 +761,8 @@ class Pad(QAbstractButton):
                 self._link_rect = box
                 x = box.right()
             if playing and self.paused:
-                _paint_pause(p, end, at.foot_y, 11, look.active)
+                if x + 6 + PAUSE_W <= end:   # (never over its words)
+                    _paint_pause(p, end, at.foot_y, 11, look.active)
             elif playing and x + 6 + WAVE_PX <= end:
                 p.drawPixmap(QPointF(end - WAVE_PX, round(at.foot_y - WAVE_PX / 2)),
                              _link_pixmap(look.active, self.devicePixelRatioF(), "wave",
@@ -804,7 +801,7 @@ class Pad(QAbstractButton):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         C = pad_colours()
-        accent = self._accent_colour()
+        look, accent = padlook.look(self.meta.color), self._accent_colour()
         base = _hover_mix(C["card"], C["card_hi"], self._hover_k)
         if self._down:
             base = base.darker(108)
@@ -815,7 +812,6 @@ class Pad(QAbstractButton):
         if playing:
             p.save()
             p.setClipPath(path)
-            look = padlook.look(self.meta.color)
             p.fillPath(path, look.fill_on)
             p.fillRect(QRectF(r.left(), r.bottom() - 2, r.width() * (self.progress or 0.0), 2),
                        look.active)
@@ -854,7 +850,7 @@ class Pad(QAbstractButton):
                      else _("saving…") if self.look == "saving" else _("loading…"))
             rc = C["muted"]
         elif self.look == "error":
-            right, rc = _("can't load"), _ERROR
+            right, rc = _("can't load"), look.error
         else:
             m = self.meta
             flags = ("⟳ " if m.loop else "") + \

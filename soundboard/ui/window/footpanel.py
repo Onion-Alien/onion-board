@@ -5,9 +5,13 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QPoint, QTimer
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QWidget
+from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.padlook import EDGE
+from soundboard.ui.kit.panels.panel import BAR_H
 
+ROW_H = BAR_H + 4   # each of the two rows: a bar's height and a little more air
 INSET = 16      # the line between the rows, in from the panel's sides
 SEP_H = 20      # the lines between a row's groups
 END_GAP = 12    # the foot ends level with the pads: their scroll bar is past it
@@ -27,7 +31,7 @@ class FootPanel(QWidget):
         self.line = QFrame(self)
         self.line.setObjectName("raildiv")
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(2, 0, END_GAP, 0)
+        lay.setContentsMargins(EDGE, 0, END_GAP, 0)
         lay.setSpacing(0)
         for w in (player, strip):
             w.setProperty("flat", True)   # (no surface of its own: the panel's)
@@ -63,6 +67,8 @@ class FootPanel(QWidget):
 
     def place(self):
         """The panel round what shows, the line between the two when both do."""
+        if not all(qt_valid(w) for w in (self.player, self.row, self.strip, self.back, self.line)):
+            return   # (the window is going: its parts are freed one by one)
         top_on, foot_on = not self.player.isHidden(), not self.strip.isHidden()
         self.back.setVisible(top_on or foot_on)
         self.line.setVisible(top_on and foot_on)

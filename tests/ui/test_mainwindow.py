@@ -500,7 +500,8 @@ def test_maximizing_doesnt_grow_what_the_window_needs(window, qapp):
         qapp.processEvents()
         assert not window.radio.genre_box.isHidden()   # (its tab isn't the one showing)
         assert page.minimumSizeHint().height() < small + 120
-        assert window._full.minimumSizeHint().height() <= 720
+        # (the pages: the side rail has a shorter layout of its own to go back to)
+        assert window.tabs.minimumSizeHint().height() <= 720
         window.resize(1180, 720)                   # ...and restore
         window.fitctl._refit()
         qapp.processEvents()

@@ -29,13 +29,12 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.features.apps.approw import ElidedLabel
 from soundboard.ui.window.buncontrol import BUN_TIP
-from soundboard.ui.window.footpanel import SEP_H
+from soundboard.ui.window.footpanel import ROW_H, SEP_H
 from soundboard.features.downloads.downloadbar import DownloadBar
 from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
 from soundboard.ui.kit.layout.responsive import touch
 from soundboard.ui.kit.controls.iconrow import CapIcon
 from soundboard.ui.kit.panels.panel import (
-    BAR_H,
     VolumeControl,
     steady_number,
     vsep,
@@ -281,7 +280,7 @@ class PlayerBuild:
         if (getattr(mw, "transport", None) is not None
                 and f.property("texshift") == mw.transport.property("texshift")):
             theme.vary_texture(f)
-        f.setMinimumHeight(BAR_H + 4)
+        f.setMinimumHeight(ROW_H)
         h = mw._mixer_layout = QHBoxLayout(f)
         h.setContentsMargins(12, 8, 12, 8)
         h.setSpacing(12)
@@ -418,7 +417,7 @@ class PlayerBuild:
         row.addWidget(mw.vol_mon, 1)
         row.addStretch(0)
         for vol in (mw.vol_mic, mw.vol_mon):   # no gap between the slider and its %
-            vol.slider.tone = "accent"
+            vol.slider.tone = "accent_text"
             vol.slider.setMinimumWidth(56)
             lay = vol.layout()
             assert lay is not None   # made in VolumeControl.__init__

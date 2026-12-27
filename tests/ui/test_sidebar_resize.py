@@ -161,7 +161,7 @@ def test_nothing_moves_when_it_opens_shuts_or_is_dragged(window, qapp, direction
     came out shorter until then), and all the way along a drag (the column slid with the
     edge, then jumped back when the rail opened)."""
     window.setLayoutDirection(direction)
-    window.resize(1180, 800)   # keep all nine tabs in the same layout throughout the drag
+    window.resize(1180, 840)   # keep all nine tabs in the same layout throughout the drag
     window.show()
     # the pointer off the rail: offscreen it stays wherever an earlier test in this process
     # left it, and a tab under it is filled in until the rail shuts away from it

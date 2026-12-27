@@ -822,7 +822,7 @@ class FitControl(Controller):
         """The toolbar spans the pads: in by the grid's margin on both sides, and by the
         scroll bar even when hidden (and the odd pixels a row can't split). The
         category tabs start on the same line as the toolbar and the first card, and
-        the hotkeys icon after them ends on the toolbar's."""
+        the view controls after them end on the toolbar's."""
         mw = self.mw
         if getattr(mw, "grid", None) is None or getattr(mw, "_pad_scroll", None) is None:
             return   # the category bar is built before the pads; they fit it once they exist
@@ -836,6 +836,8 @@ class FitControl(Controller):
         hold = mw._toolbar_hold.layout()
         if hold is None:
             return
+        if mw.isRightToLeft():   # the scroll bar is on the left there
+            left, right = right, left
         hold.setContentsMargins(left, 0, right, 0)
         mw.catctl.cat_outer.setContentsMargins(left, 0, right, 6)
         self._slack = slack
@@ -875,9 +877,7 @@ class FitControl(Controller):
             mw.vol_mon.spin.setVisible(show)
         # Keep the three controls together before replacing any with a tab. The
         # meter is useful at a glance; it doesn't need the whole strip's width.
-        side = mw._body_lay.contentsMargins()
-        room = (mw._pages.width() - mw.rail.minimumWidth() - side.left() - side.right()
-                - 2 - END_GAP)
+        room = self._mixer_room()
         mw.out_meter.setMaximumWidth(max(60, room // 4) if tight else 16777215)
         pair = (0, 1) if mw._mixer_focus != 2 else (1, 2)
         stages = [lambda: self._mixer_groups((0, 1, 2), titles=False),
@@ -899,11 +899,15 @@ class FitControl(Controller):
             self._touch_mixer()
 
     def _mixer_fits(self) -> bool:
+        return self.mw.mixer.minimumSizeHint().width() <= self._mixer_room()
+
+    def _mixer_room(self) -> int:
+        """The levels strip's width with the rail as narrow as it goes: what's left of
+        the window past the page's sides and the foot's (footpanel.py)."""
         mw = self.mw
         side = mw._body_lay.contentsMargins()
-        room = (mw._pages.width() - mw.rail.minimumWidth() - side.left() - side.right()
-                - 2 - END_GAP)
-        return mw.mixer.minimumSizeHint().width() <= room
+        return (mw._pages.width() - mw.rail.minimumWidth() - side.left() - side.right()
+                - EDGE - END_GAP)
 
     def _touch_mixer(self):
         mw = self.mw

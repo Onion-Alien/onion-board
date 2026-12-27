@@ -1,4 +1,4 @@
-"""The main window's two heights (panel.CONTROL_H / BAR_H) and the Interface size
+"""The main window's two heights (panel.CONTROL_H / footpanel.ROW_H) and the Interface size
 setting (Settings > Appearance, read before the app starts)."""
 import json
 import os
@@ -11,7 +11,8 @@ from PySide6.QtWidgets import QApplication, QFrame
 
 from soundboard.core import app
 from soundboard.core.startup import earlystart
-from soundboard.ui.kit.panels.panel import BAR_H, CONTROL_H
+from soundboard.ui.kit.panels.panel import CONTROL_H
+from soundboard.ui.window.footpanel import ROW_H
 from test_mainwindow import window  # noqa: F401
 
 
@@ -32,7 +33,7 @@ def test_sounds_bars_share_one_height(window, size):  # noqa: F811
     assert set(bars) == {"soundstoolbar", "transportrow", "deck"}
     # (the toolbar has no panel of its own: as tall as its controls)
     assert bars.pop("soundstoolbar") == CONTROL_H
-    assert set(bars.values()) == {BAR_H}, bars
+    assert set(bars.values()) == {ROW_H}, bars
     assert window.search.height() == CONTROL_H
     assert window.btn_pp.height() == window.btn_st.height() == CONTROL_H
 

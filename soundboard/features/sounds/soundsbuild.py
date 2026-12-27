@@ -353,7 +353,7 @@ class SoundsPageBuild:
         words.setObjectName("cardsize")
         il.addWidget(words)
         slide = mw.size_slider = CrispSlider(Qt.Orientation.Horizontal)
-        slide.tone = "accent"
+        slide.tone = "accent_text"
         slide.setRange(110, 240)
         slide.setValue(size.value())
         slide.setFixedWidth(96)
@@ -666,7 +666,7 @@ class SoundsPageBuild:
         mw.vol_sound.changed.connect(lambda v: mw.playctl.sound_volume_changed(v))
         # no wider than its slider and %: the spare room goes beside the bar's groups
         mw.vol_sound.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
-        mw.vol_sound.slider.tone = "accent"
+        mw.vol_sound.slider.tone = "accent_text"
         th.addWidget(mw.vol_sound)
         mw.chk_monitor = QCheckBox(_("Hear it myself"))
         mw.chk_monitor.setChecked(c.monitor_sounds)

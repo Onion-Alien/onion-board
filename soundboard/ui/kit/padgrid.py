@@ -263,6 +263,11 @@ class PadGrid(QWidget):
                         - area.verticalScrollBar().sizeHint().width())
         return width
 
+    def _page_left(self) -> int:
+        """Where that width starts: the kept room is past its end, so on the left when
+        the page is mirrored (Arabic)."""
+        return max(0, self.width() - self._page_width()) if self.isRightToLeft() else 0
+
     def relayout(self, force=False):
         m = self.grid.contentsMargins()
         room = self._page_width() - m.left() - m.right()
@@ -397,7 +402,9 @@ class PadGrid(QWidget):
                     <= view.height():
                 break
         self.empty_box.setMinimumHeight(self.DROP_HINT_HEIGHT if full else 0)
-        ev.setContentsMargins(0, top, max(0, self.width() - self._page_width()), EMPTY_FOOT)
+        left = self._page_left()
+        ev.setContentsMargins(left, top, max(0, self.width() - self._page_width() - left),
+                              EMPTY_FOOT)
         ev.setSpacing(gap)
         self.bun.setVisible(with_bun)
 
@@ -509,7 +516,7 @@ class PadGrid(QWidget):
         if not self.pads and not self.empty.isHidden():
             m = self.grid.contentsMargins()
             box = self.empty_box
-            return QRectF(m.left() + 2, self.empty.y() + box.y(),
+            return QRectF(self._page_left() + m.left() + 2, self.empty.y() + box.y(),
                           self._page_width() - m.left() - m.right() - 4, box.height())
         if not self._n_shown or self._shape is None or self.rows():
             return None
@@ -522,8 +529,8 @@ class PadGrid(QWidget):
             return None
         # the full width, whatever the pad size: as wide as the pads' columns, it
         # jumped about as Pad size moved
-        return QRectF(m.left() + 2, top, self._page_width() - m.left() - m.right() - 4,
-                      HINT_H)
+        return QRectF(self._page_left() + m.left() + 2, top,
+                      self._page_width() - m.left() - m.right() - 4, HINT_H)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)

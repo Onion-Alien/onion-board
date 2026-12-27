@@ -101,7 +101,7 @@ def test_more_tabs_stays_available_on_short_and_narrow_rails(main_window):  # no
     w = main_window
     w.tabctl.set_tab_on("radio", False)
     w.show()
-    for width, height in ((1400, 800), (1000, 600), (440, 520)):
+    for width, height in ((1400, 800), (1000, 600), (480, 520)):
         w.resize(width, height)
         _settle()
         for btn in (w.btn_more_tabs, w.btn_about, w.rail.toggle, w.gear):

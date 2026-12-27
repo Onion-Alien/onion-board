@@ -97,7 +97,7 @@ def record(tone: QColor, well: QColor, side: float, dpr: float) -> QPixmap:
     return _record(tone.name(), well.name(), round(side * dpr), dpr)
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=96)   # (dragging Card size makes one per size and colour)
 def _record(tone: str, well: str, px: int, dpr: float) -> QPixmap:
     pm = QPixmap(px, px)
     pm.fill(Qt.GlobalColor.transparent)

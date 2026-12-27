@@ -277,7 +277,7 @@ def stand_out(base: str, towards: tuple[str, ...], need: float,
                 _mix(base, tk["text"], 0.25))
 
 
-def rail_bg(tk: dict[str, str], outlined: bool) -> str:
+def rail_bg(tk: dict[str, str]) -> str:
     """The side rail's colour: the panels' own."""
     return tk["panel"]
 
@@ -286,7 +286,7 @@ def rail_tint() -> tuple[str, float]:
     """The rail's current tab's fill: the accent at a soft 16% where that shows, more
     where it would vanish, and the darker accent_text where even that can't (Flashbang's
     yellow on white was 1.07:1). (colour, alpha)"""
-    return _tint_on(rail_bg(T, current_name in OUTLINED), T, 16)
+    return _tint_on(rail_bg(T), T, 16)
 
 
 def _tint_on(base: str, tk: dict[str, str], least: int) -> tuple[str, float]:
@@ -302,9 +302,8 @@ def stylesheet(name: str | None = None) -> str:
     tk = tokens(name)
     tk.setdefault("font", FONT)
     outlined = (name or current_name) in OUTLINED
-    # Navigation belongs to the window background, with a quiet inner edge.
-    # Outlined themes keep their deliberate surface and strong divider.
-    tk["rail_bg"] = rail_bg(tk, outlined)
+    # the side rail is a panel of its own, with an edge towards the page
+    tk["rail_bg"] = rail_bg(tk)
     tk["rail_border"] = tk["border"]
     # card titles in the text colour; High Contrast keeps its yellow to scan by
     tk["heading"] = tk["section"] if outlined else tk["text_hi"]

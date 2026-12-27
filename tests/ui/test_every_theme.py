@@ -65,6 +65,19 @@ def test_sound_card_contrast_across_sound_colours(name):
                 assert theme._contrast(edge.name(), theme.T["bg"]) >= 3
 
 
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_the_current_tab_and_slider_marks_show_on_the_panels(name):
+    """The accent itself was 1.4:1 on Flashbang's white: the side rail's bar, the
+    category's line and the foot's sliders vanished there."""
+    import re
+    from soundboard.ui.kit.controls.seek import SeekSlider
+    t = theme.tokens(name)
+    line = re.search(r"#cattabs::tab:selected \{[^}]*3px solid (#\w+)", theme.stylesheet(name))[1]
+    assert theme._contrast(line, t["bg"]) >= 3
+    assert SeekSlider.tone == "accent_text"
+    assert theme._contrast(t[SeekSlider.tone], t["panel"]) >= 3
+
+
 def test_an_accent_icon_uses_the_readable_shade(qapp):
     theme.set_current("Flashbang")
     try:
@@ -135,6 +148,27 @@ def test_a_live_switch_leaves_no_old_theme_colours_in_icons(main_window):  # noq
                     bad.append((bar.tabText(i), hit))
         assert not bad, (name, bad)
         seen.append(name)
+
+
+def test_the_line_under_the_categories_has_no_gap(main_window):  # noqa: F811
+    """With Textured off (and in High Contrast) the tabs covered their part of it."""
+    w = main_window
+    w.resize(1360, 812)
+    w.show()
+    w.themectl.set_theme_texture(False)
+    w.themectl.apply_theme("High Contrast")
+    QApplication.processEvents()
+    tabs = w.catctl.cat_tabs
+    row = tabs.parentWidget()
+    while row.objectName() != "catrow":
+        row = row.parentWidget()
+    img, y = row.grab().toImage(), row.height() - 1
+    left = tabs.mapTo(row, QPoint()).x()
+    end = left + tabs.tabRect(tabs.currentIndex()).right()   # (past the current tab's own mark)
+    line = img.pixelColor(row.width() - 2, y)
+    assert line == QColor(theme.T["border"])
+    # the gap after the current tab, still inside the tab bar
+    assert img.pixelColor(end - 4, y) == line
 
 
 @pytest.mark.parametrize("name", ["Hacker", "Dark", "Light"])

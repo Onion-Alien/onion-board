@@ -13,7 +13,6 @@ else in the window folds it, as a click outside a dialog closes it (kit/modals.p
 the click still does what it does there (a pad still plays)."""
 from __future__ import annotations
 
-
 import shiboken6
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (QColor, QPainter, QPainterPath, QPen)
@@ -35,7 +34,6 @@ STACK_W = 470       # too narrow for the two cards side by side: one card's widt
 PILL_PAD = 4        # a chip's (and the hover's) room inside a pill, all four sides
 PILL_GAP = 8        # between the two pills, and between them and the player card
 TEXT_PAD = 12       # words' room inside a pill's round end (a text button's padding)
-CARD_R = 12         # the player card's corners (themesheet.py: QFrame#transport)
 BODY_PAD = 2        # the player row's controls as far from the card's top edge as its foot
 
 

@@ -106,6 +106,7 @@ class OutputBlock(QFrame):
                           # two halves of one row)...
     PAIR_GAP = 8          # ...this far apart, and from the lines under them
     PAIR_ICON = 18        # their icons
+    tight = False         # a short window: less room round the lines (_line_room)
     INK_DOWN = 1          # the switch's and Stop all's ink this far under their box's
                           # centre: on the title's cap-height centre (measured)
     MUTED_LONG_S = 60     # muted this long: a yellow ring round the card and how long
@@ -259,7 +260,6 @@ class OutputBlock(QFrame):
         self.panels = {key: _Panel(key) for key in (*GROUPS, "")}
         for panel in self.panels.values():
             box.addWidget(panel)
-        self.tight = False   # a short window: less room round the lines (_line_room)
         self._need_key: tuple | None = None   # what _needs was measured with (need)
         self._needs: dict[float, int] = {}
         self.refresh()
@@ -640,9 +640,8 @@ class OutputBlock(QFrame):
         # (a plain space after the waves; none after the stop square, whose ink has
         # more air round it: the same gap to the eye. One over the other, the words line up)
         stop = self.rail_stop.property("railtext") if self.rail_stop is not None else ""
-        beside = getattr(self, "tight", False)
         for b, words, lead in ((self.mute, self.names(), " "),
-                               (self.stop, (stop,), "" if beside else " ")):
+                               (self.stop, (stop,), "" if self.tight else " ")):
             if b is None:
                 continue
             # (Qt's 4 px after the icon, the border and a little air each side)

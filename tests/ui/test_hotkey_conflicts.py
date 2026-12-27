@@ -133,8 +133,14 @@ def test_the_hotkeys_icon_ends_the_categories_row_and_opens_the_menu(window, qap
         QTest.qWait(50)
         assert btn.isVisible() and (btn.width(), btn.height()) == (28, 36)
         add = window.catctl.btn_cat_add
-        assert left_of(add) + add.width() <= left_of(btn)
         assert left_of(btn) + btn.width() <= left_of(window.btn_view)   # before the order
+        tools, bar = window.view_tools, window.sounds_toolbar
+        if width == 1280:   # beside the tabs; in a narrow window on a line of their own
+            assert left_of(add) + add.width() <= left_of(btn)
+        else:
+            assert tools.mapTo(window, QPoint(0, 0)).y() >= \
+                add.mapTo(window, QPoint(0, 0)).y() + add.height()
+        assert left_of(tools) + tools.width() == left_of(bar) + bar.width()
     assert hold.isVisible()
     QTest.mouseClick(btn, Qt.MouseButton.LeftButton)
     try:

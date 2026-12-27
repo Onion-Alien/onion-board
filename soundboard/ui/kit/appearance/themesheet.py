@@ -218,8 +218,8 @@ QFrame#railoutput[expanded="false"] { background:transparent; }
 QFrame#railoutput QLabel#railoutputtitle { font-weight:700; color:$text_hi; }
 QFrame#railoutput QWidget#railpairrow { background:transparent; }
 QFrame#railoutput QPushButton#railpair { background:$btn; border:1px solid transparent;
-    border-radius:8px; padding:0; color:$text_hi; font-weight:600; }
-QFrame#railoutput QPushButton#railpair[stacked="true"] { text-align:left; padding-left:11px; }   /* checked (Live) too: no accent fill under it */
+    border-radius:8px; padding:0; color:$text_hi; font-weight:600; }   /* checked (Live) too: no accent fill under it */
+QFrame#railoutput QPushButton#railpair[stacked="true"] { text-align:left; padding-left:11px; }
 QFrame#railoutput QPushButton#railpair:hover { background:$btn_hover; }
 QFrame#railoutput QPushButton#railpair[muted="true"] { background:$danger_bg; }
 QFrame#railoutput QPushButton#railpair:pressed { background:$btn_press; }
@@ -440,7 +440,6 @@ QSlider::handle:hover, QSlider::handle:pressed { border-color:$border_hi; }
 QSlider::handle:disabled { background:$inset; }
 QSlider::sub-page:horizontal:disabled, QSlider::add-page:vertical:disabled { background:$off; }
 /* dim="true": a control that's live but does nothing right now (the EQ while it's off) */
-QSlider[dim="true"]::sub-page:horizontal,
 QSlider[dim="true"]::sub-page:horizontal, QSlider[dim="true"]::add-page:vertical { background:$off; }
 QComboBox[dim="true"] { color:$muted; }
 QCheckBox::indicator { width:16px; height:16px; border-radius:4px; border:1px solid $off; background:$card; }
@@ -510,8 +509,9 @@ QTabBar::tab { background:transparent; color:$muted; padding:8px 16px; margin-ri
     border:none; border-bottom:2px solid transparent; font-weight:600; }
 QTabBar::tab:selected { color:$text_hi; border-bottom:2px solid $text_hi; }
 QTabBar::tab:hover { color:$text; }
+QTabBar#cattabs { background:transparent; }   /* the row's line runs on under the tabs */
 QTabBar#cattabs::tab { font-weight:400; padding:9px 8px 10px 8px; margin-right:16px; border-bottom:3px solid transparent; }
-QTabBar#cattabs::tab:selected { color:$text_hi; border-bottom:3px solid $accent; }
+QTabBar#cattabs::tab:selected { color:$text_hi; border-bottom:3px solid $accent_text; }
 QTabBar::scroller { width:48px; }
 QTabBar QToolButton { background:$btn; border:none; border-radius:8px; margin:5px 0 5px 2px; }
 QTabBar QToolButton:hover { background:$btn_hover; }

@@ -51,7 +51,7 @@ size:
   dropdown_max_width: 360px
   icon_button: 28px square (24 dense rows, 36 = CONTROL_H in bars); nothing else
   control_height: 36px  # panel.CONTROL_H: toolbar buttons, search box, play/stop
-  bar_height: 48px      # panel.BAR_H: the Sounds toolbar and every bottom bar
+  bar_height: 48px      # panel.BAR_H: every bottom bar; the Sounds page's player and mixer rows are footpanel.ROW_H (52)
   interface_size: 80-150%  # Settings > Appearance; Qt scales it all, so sizes stay in px
   focus_ring: always visible on keyboard focus
 ---
@@ -130,7 +130,7 @@ Sizes (the theme gives them; don't override):
 | Guide button | about 38 px tall (padding 9/20 px, 11pt, 10 px corners): `b.setProperty("guide", True)` | a full-page guide's Back / Next only (setup, reset); the Large text role matches the guide's body |
 | Icon button, normal | `setFixedSize(28, 28)`, 18 px glyph (`set_icon`'s default) | cards, dialogs, menus' anchors |
 | Icon button, dense | `setFixedSize(24, 24)`, `set_icon(b, name, size=16)` | list rows, chips; 24 px is the WCAG minimum, never smaller |
-| Bar control | height `panel.CONTROL_H` (36) inside a `panel.BAR_H` (48) bar | the Sounds toolbar, player and bottom bars only |
+| Bar control | height `panel.CONTROL_H` (36) inside a `panel.BAR_H` (48) bar, or a `footpanel.ROW_H` (52) row | the Sounds toolbar, player, mixer and bottom bars only |
 
 Labels: one to three words, sentence case, a verb for actions ("Save", "Add sounds",
 "Delete"), never "OK" or "Yes"/"No".
@@ -429,12 +429,12 @@ These are the current reference points. Copy their structure before inventing a 
 
 | Screen | What it gets right |
 | --- | --- |
-| Sounds tab board (`ui/window/mainwindow.py`, pads) | Fixed-size tiles in a grid that scrolls down; picture, name, hotkey badge, length; one accent main button (*Add*, a menu of every way in), the rest quiet. |
+| Sounds tab board (`ui/window/mainwindow.py`, pads) | Fixed-size tiles in a grid that scrolls down; picture (or a vinyl record in the sound's colour), name, hotkey badge, length; one accent main button (*Add*, a menu of every way in), the rest quiet. |
 | Setup guide (`features/setup/wizard/setupwizard.py`) | One question per step in a big title, a short plain explanation, choices as large icon rows, the mascot for warmth, one main button. |
 | Setup tab cards | A grid: Your mic across the whole width, then Speakers and headphones beside Who's listening and the EQ beside Set up your voice apps (each pair the same height, titles on one line). Every card open, built with `card()` (heading from `heading_row()`): they fit the screen, so nothing folds away. |
-| Left tab rail (`ui/rail/sidebar.py`) | Icons only when closed, names when open, the selected tab a soft accent fill, settings at the foot. |
+| Left tab rail (`ui/rail/sidebar.py`) | Icons only when closed, names when open, the selected tab a soft accent fill with an `accent_text` bar at its edge, a thin divider before the last group, settings at the foot. |
 | Send feedback box (`ui/kit/dialogs/feedbackdialog.py`) | The small-dialog pattern: title question, hint, tick boxes, buttons bottom-right with the main one first, a second page instead of a second dialog. |
-| Bottom strip / player bar | One slim bar: icon, slider, steady number. No boxes around each part. |
+| Player and mixer (`ui/window/footpanel.py`) | One shared panel, lined up with the cards above it: two slim rows with a thin line between them. In a row: icon, slider, steady number. No boxes around each part. |
 
 ## 2. Layout
 
