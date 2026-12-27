@@ -180,10 +180,11 @@ class FitControl(Controller):
         # tall for the window can't take them; they hid for nothing, and stayed hidden)
         f.add(17, "w", bar_step(17, r.icon_only(mw.btn_yt)),   # "Search online": its words first
               cross=False)
-        f.add(18, "w", bar_step(18, r.icon_only(mw.btn_view)),   # its tooltip says what it is
-              cross=False)
-        # cards / list: only the other view's icon, one click away
-        f.add(19, "w", bar_step(19, lambda tight: (mw.pad_view_toggle.set_compact(tight),
+        # the order's words (its tooltip says what it is), and cards / list keeps only the
+        # other view's icon, one click away. One step: each more is tried many times a resize
+        sort = r.icon_only(mw.btn_view)
+        f.add(18, "w", bar_step(18, lambda tight: (sort(tight),
+                                                   mw.pad_view_toggle.set_compact(tight),
                                                    r.touch(mw.pad_view_toggle))), cross=False)
         # the category tabs keep room for a few of them until Overlay is down to its icon
         mw.catctl.cat_tabs.least = TABS_LEAST
