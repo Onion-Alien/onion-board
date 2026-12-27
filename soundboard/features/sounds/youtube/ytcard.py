@@ -18,6 +18,7 @@ from soundboard.ui.kit.panels.panel import HoverCard
 from soundboard.ui.kit.widgets import fmt_time, paint_now_playing
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
+from soundboard.ui.kit import ytahead
 from soundboard.features.sounds.youtube.ytlabels import ClampLabel, StatsLabel, TitleLabel
 
 THUMB_W, THUMB_H = 128, 72   # the pictures' shape (16:9); they fill the card's width
@@ -495,6 +496,7 @@ class ResultRow(HoverCard):
         super()._hover(on)
         if was != on and self._ready:
             self._style()
+            ytahead.hover(self, on and not self.now and not self._busy, self.result.url)
 
     def focusInEvent(self, event):
         super().focusInEvent(event)

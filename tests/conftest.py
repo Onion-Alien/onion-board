@@ -456,7 +456,11 @@ def _no_connection_failure_left_over():
     # ...and YouTube's robot check, remembered for a while (ytsites.robot_passed)
     ytsites = sys.modules.get("soundboard.online.youtube.ytsites")
     if ytsites is not None:
-        ytsites.robot_forget()
+        ytsites._robot = (0.0, ())   # (robot_forget() saves it too)
+    ytfetch = sys.modules.get("soundboard.online.youtube.ytfetch")
+    if ytfetch is not None:   # ...and its look-ups made ahead (look_ahead)
+        ytfetch._ahead_at.clear()
+        ytfetch._ahead_got.clear()
 
 
 @pytest.fixture(autouse=True)
