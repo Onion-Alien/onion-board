@@ -102,7 +102,7 @@ carries `now`, this PC's clock, so a phone whose clock is off can sign again.
 Onion Pocket signs from the version that sees `RemoteHost.signed_requests`; the plain
 key header still works for older ones.
 
-`away=True` as well makes it the phone remote's server for away from home: it listens
+`away=True` as well makes it the phone remote's server for off the Wi-Fi: it listens
 only on this PC's address on the user's own Tailscale network
 (soundboard.online.network.tailscale), answers only that network's addresses, and stops
 when Tailscale does. Everything else (the key, signatures, lock-out) is the same.
