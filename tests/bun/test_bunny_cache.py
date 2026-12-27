@@ -110,3 +110,12 @@ def test_shapes_are_kept_and_cleared(qapp):
     bunny._tail_shape.cache_clear()
     assert bunny._tail_shape("fluffy") is not a      # built again
     assert bunny._tail_shape("fluffy") == a          # the same shape
+
+
+def test_a_moving_bun_does_not_keep_every_shape(qapp):
+    """Each frame of a moving ear is a new shape: 512 of every kind were kept, 10 MB after
+    a minute of Bun mode."""
+    first = bunny._ear_shape(20.0, 40.0)
+    for i in range(40):
+        bunny._ear_shape(21.0 + i, 40.0)
+    assert bunny._ear_shape(20.0, 40.0) is not first   # let go of, built again

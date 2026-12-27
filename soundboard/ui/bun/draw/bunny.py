@@ -34,11 +34,15 @@ from soundboard.ui.bun.draw.bunprops import (_draw_prop, _music_note, music_note
 # unions) was a good part of each frame. They're only ever drawn or combined into new
 # paths, never changed. False: every frame builds them fresh (the tests compare).
 CACHE = True
+# How many of each. A pose held still asks for the same few again and again, one that moves
+# for a new one each frame, hardly ever used again: keeping 512 of each held 10 MB after a
+# minute of Bun mode and saved building under 1% more of them than 32 does.
+KEPT = 32
 
 
 def _kept(fn):
-    """fn, its results kept by its (hashable) arguments while CACHE is on."""
-    kept = functools.lru_cache(maxsize=512)(fn)
+    """fn, its last KEPT results kept by its (hashable) arguments while CACHE is on."""
+    kept = functools.lru_cache(maxsize=KEPT)(fn)
 
     @functools.wraps(fn)
     def get(*args):
