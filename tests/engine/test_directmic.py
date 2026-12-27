@@ -2479,6 +2479,7 @@ def test_a_stop_that_wont_take_is_retried_then_reported(monkeypatch):
     monkeypatch.setattr(dm, "_run", lambda cmd, timeout=60.0: ran.append(cmd) or 0)
     monkeypatch.setattr(dm, "_services_stopped", lambda: stopped[0])
     monkeypatch.setattr(dm, "_end_stuck_dependents", lambda: [])
+    monkeypatch.setattr(dm, "_end_stuck_engine", lambda: False)
     monkeypatch.setattr(dm, "_end_stuck_audio", lambda: [])
     monkeypatch.setattr(dm, "_running_dependents", lambda: [])
     monkeypatch.setattr(dm, "STOP_WAIT_S", 0.0)
@@ -2613,10 +2614,13 @@ def test_a_commands_answer_is_logged_when_it_fails(caplog):
 
 class _HungAudio:
     """Windows' audio service hanging in its stop, as on a test PC with its audio engine
-    frozen: every net command on it is refused until its process is ended, and the first
-    start after that fails. Time is faked."""
+    (process 77) frozen: every net command on it is refused until the engine is ended, or
+    its own process if `engine_helps` is False, and the first start after that fails. Time
+    is faked."""
 
-    def __init__(self, monkeypatch, shared=1, state="StopPending"):
+    def __init__(self, monkeypatch, shared=1, state="StopPending", engine_helps=True):
+        self.engine_helps, self.engines = engine_helps, [77]
+        monkeypatch.setattr(dm.micdiag, "audio_engines", lambda: list(self.engines))
         self.now, self.ran, self.starts = 0.0, [], 0
         self.states = {"AudioEndpointBuilder": "Running", "Audiosrv": "Running"}
         self.hangs = state
@@ -2632,7 +2636,10 @@ class _HungAudio:
     def run(self, cmd, timeout=60.0):
         self.ran.append(cmd)
         if cmd[0] == "taskkill":
-            self.states["Audiosrv"] = "Stopped"
+            if cmd[-1] == "77":
+                self.engines = []
+            if cmd[-1] != "77" or self.engine_helps:
+                self.states["Audiosrv"] = "Stopped"
             return 0
         verb, name = cmd[1], {"audiosrv": "Audiosrv"}.get(cmd[2], cmd[2])
         if verb == "stop":
@@ -2657,23 +2664,26 @@ class _HungAudio:
         return [c[-1] for c in self.ran if c[0] == "taskkill"]
 
 
-def test_windows_audio_hung_in_its_stop_is_ended_and_comes_back(monkeypatch, caplog):
+@pytest.mark.parametrize("engine_helps, killed", [(True, ["77"]), (False, ["77", "4242"])])
+def test_windows_audio_hung_in_its_stop_comes_back(monkeypatch, caplog, engine_helps, killed):
     """The state in all four logs: Audiosrv "StopPending", the endpoint builder running.
-    It never stopped by itself, and Windows refused to start it: no sound until a restart."""
-    pc = _HungAudio(monkeypatch)
+    It never stopped by itself, and Windows refused to start it: no sound until a restart.
+    The frozen engine goes first: with only the service ended, the mic stayed silent."""
+    pc = _HungAudio(monkeypatch, engine_helps=engine_helps)
     assert dm._audio_service(False) is True
-    assert pc.killed == ["4242"] and "hangs in its stop" in caplog.text
+    assert pc.killed == killed and "hangs in its stop" in caplog.text
     assert set(pc.states.values()) == {"Stopped"}
-    assert pc.now < 120   # (slow drivers got 65 s to stop before; that's still there)
+    assert pc.now < (60 if engine_helps else 120)
     dm._audio_service(True)
     assert set(pc.states.values()) == {"Running"}
 
 
-@pytest.mark.parametrize("shared, state", [(3, "StopPending"), (1, "Running")])
-def test_windows_audio_is_only_ended_alone_and_hung(monkeypatch, shared, state):
-    """A PC with little memory runs it in one svchost with other services of Windows."""
-    pc = _HungAudio(monkeypatch, shared, state)
-    assert dm._audio_service(False) is False and not pc.killed
+@pytest.mark.parametrize("shared, state, killed", [(3, "StopPending", ["77"]), (1, "Running", [])])
+def test_windows_audio_is_only_ended_alone_and_hung(monkeypatch, shared, state, killed):
+    """A PC with little memory runs it in one svchost with other services of Windows. One
+    that isn't stopping is left alone, its engine too."""
+    pc = _HungAudio(monkeypatch, shared, state, engine_helps=False)
+    assert dm._audio_service(False) is False and pc.killed == killed
     dm._audio_service(True)   # (it can't start: tried for a while, never for good)
     assert pc.now < 200
 
@@ -7527,6 +7537,7 @@ def test_audio_that_wont_stop_gets_a_longer_second_wait_and_is_logged(monkeypatc
     waits = []
     monkeypatch.setattr(dm, "_run", lambda cmd, timeout=60.0: 0)
     monkeypatch.setattr(dm, "_stopped_soon", lambda wait_s=None: waits.append(wait_s))
+    monkeypatch.setattr(dm, "_end_stuck_engine", lambda: False)
     monkeypatch.setattr(dm, "_end_stuck_audio", lambda: [])
     monkeypatch.setattr(dm, "_services_up", lambda: "Audiosrv=StopPending")
     with caplog.at_level("WARNING"):

@@ -968,12 +968,12 @@ def _audiodg_pids() -> list[int]:
     return pids
 
 
-def audio_engine_runs() -> bool:
-    """Windows' audio engine (audiodg.exe) is there. A check: never fails."""
+def audio_engines() -> list[int]:
+    """The processes of Windows' audio engine (audiodg.exe), [] if it can't tell."""
     try:
-        return bool(_audiodg_pids())
+        return _audiodg_pids()
     except Exception:  # noqa: BLE001
-        return False
+        return []
 
 
 def _audiodg_files() -> tuple[list[str] | None, str]:

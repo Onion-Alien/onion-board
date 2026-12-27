@@ -315,6 +315,7 @@ def _audio_service(start: bool, dependents: Sequence[str] = ()) -> bool:
     _stop_audio()
     if _stopped_soon():
         return True
+    _end_stuck_engine()
     # a dependency held it, or net gave up while it was still stopping: once more, with
     # longer for a slow sound-card driver (exit code 6 came from PCs that only stopped
     # a little after the first wait)
@@ -358,12 +359,31 @@ def _start_audio() -> bool:
         time.sleep(3.0)
 
 
+def _end_stuck_engine() -> bool:
+    """End Windows' audio engine (audiodg.exe) when the audio service hangs in its stop. The
+    service waits for it to go, for good when an effect or a driver has frozen it: no program
+    has sound until the PC restarts. On a test PC the service stopped by itself 0.1 s after
+    this. Ending the service instead left the frozen engine there: it ran again, but the mic
+    gave nothing. Only while the service is "stopping", when the engine has to go anyway.
+    True if one was ended; never fails."""
+    if (_service_states() or {}).get("Audiosrv") != "StopPending":
+        return False
+    ended = False
+    for pid in micdiag.audio_engines():
+        log.warning("Audiosrv hangs in its stop: ending the audio engine (audiodg)")
+        ended |= _run(["taskkill", "/F", "/PID", str(pid)], timeout=15.0) == 0
+    give_up = time.monotonic() + STOP_WAIT_S
+    while (ended and time.monotonic() < give_up
+           and (_service_states() or {}).get("Audiosrv") == "StopPending"):
+        time.sleep(0.2)
+    return ended
+
+
 def _end_stuck_audio() -> list[str]:
-    """End the process of Windows' own audio service when it hangs in its stop. It waits
-    for the audio engine (audiodg.exe) to go, for good when an effect or a driver has
-    frozen that one: no program has sound until the PC restarts, and nothing but ending it
-    helps. Only one still "stopping" and alone in its process, never a svchost shared with
-    other services of Windows. The names ended; never fails."""
+    """End the process of Windows' own audio service when it still hangs in its stop with
+    the audio engine ended (_end_stuck_engine). Only one still "stopping" and alone in its
+    process, never a svchost shared with other services of Windows. The names ended; never
+    fails."""
     states = _service_states() or {}
     stopping = {n.lower() for n, s in states.items() if s == "StopPending"}
     ended = []
@@ -372,7 +392,7 @@ def _end_stuck_audio() -> list[str]:
         if name.lower() not in stopping or shared != "1" or int(pid) <= 4:
             continue
         log.warning("%s hangs in its stop (audio engine still there: %s): ending its process",
-                    name, "yes" if micdiag.audio_engine_runs() else "no")
+                    name, "yes" if micdiag.audio_engines() else "no")
         if _run(["taskkill", "/F", "/PID", pid], timeout=15.0) == 0:
             ended.append(name)
     return ended
