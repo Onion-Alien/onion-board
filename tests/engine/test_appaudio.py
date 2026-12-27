@@ -130,6 +130,61 @@ def test_a_process_windows_wont_open_falls_back_to_the_full_snapshot(monkeypatch
     assert table.snapshots == 1                          # once, then it's all known
 
 
+class SessionOf:
+    """An audio session Windows says belongs to `pid`, playing (_read_session's calls)."""
+    def __init__(self, pid):
+        self.pid = pid
+
+    def qi(self, iid):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        pass
+
+    def call(self, i, types, *args, what=""):
+        if what == "GetState":
+            args[0]._obj.value = 1
+        elif what == "GetProcessId":
+            args[0]._obj.value = self.pid
+        elif what == "GetPeakValue":
+            args[0]._obj.value = 0.5
+        return 1   # not the system sounds
+
+
+def test_a_session_whose_process_has_exited_is_no_program(monkeypatch):
+    """Programs that share a session leave it naming the first of them, closed or not (a
+    card called "pid 100" that could never be captured), and one that hangs closing stays
+    in the process list. Its child that still plays is its own program then."""
+    table = {200: (1, "game.exe"), 300: (1, "app.exe"), 301: (300, "app.exe"), 1: (0, "x.exe")}
+    monkeypatch.setattr(appaudio, "is_running", lambda pid, started=None: pid in (301, 1))
+    monkeypatch.setattr(appaudio, "process_path", lambda pid, exe="": "C:\\" + exe)
+    monkeypatch.setattr(appaudio, "file_description", lambda path: "")
+    apps = {}
+    for pid in (100, 200, 301):
+        appaudio._read_session(SessionOf(pid), "Speakers", 1, table, apps)
+    assert [(a.pid, a.exe) for a in apps.values()] == [(301, "app.exe")]
+
+
+@pytest.mark.skipif(not WIN, reason="Windows processes")
+def test_another_copy_of_a_program_is_found_by_its_path():
+    first, second = (subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+                     for _ in range(2))
+    try:
+        path = appaudio.process_path(first.pid)
+        first.kill()
+        first.wait()
+        found = appaudio.another_copy(path, lambda p: p == path)
+        assert found and found != first.pid and appaudio.is_running(found)
+        assert appaudio.another_copy(path, lambda p: False) is None
+        assert appaudio.another_copy("", lambda p: True) is None
+    finally:
+        second.kill()
+        second.wait()
+
+
 @pytest.mark.skipif(not WIN, reason="Windows only")
 def test_list_apps_runs_and_never_lists_this_process():
     apps = appaudio.list_apps()

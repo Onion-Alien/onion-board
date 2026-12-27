@@ -124,12 +124,32 @@ class AppCapture(QObject):
         cap = appaudio.AppCapture(row.app.pid, lambda x, r=row: self._sink(r, x),
                                   name=row.app.name)
         if not cap.start(wait=False):   # opening it can take seconds: see _poll_capture
+            if cap.ended:
+                self._gone(row, cap.pid)
+                return False
             row.set_status(cap.error or _("Couldn't capture it."), error=True)
             log.warning("capturing %s failed: %s", row.exe, cap.error)
             return False
+        row.gone_pid = 0
         row.capture = cap
         log.info("capturing %s (pid %d)", row.exe, row.app.pid)
         return True
+
+    def _gone(self, row: AppRow, pid: int):
+        """The program closed since the last listing: nothing went wrong. Its card says so
+        until the next one, which picks up a new process of it (and sends that again)."""
+        if row.gone_pid == pid:   # listed again after that: the listing has it wrong
+            log.warning("%s is still listed, but it isn't running", row.exe)
+        else:
+            log.info("%s closed before it could be captured", row.exe)
+        row.gone_pid = pid
+        row.set_app(None)
+
+    def say_closed(self, row: AppRow):
+        """After a click on its card: the program had closed (_gone), so the card is about
+        to go or fade."""
+        if row.app is None:
+            busy.toast(self.tab, _("That program isn't running any more."), "warn")
 
     def _close_capture(self, row: AppRow):
         cap, row.capture = row.capture, None
@@ -197,6 +217,7 @@ class AppCapture(QObject):
         if not self._open_capture(row):
             row.rec = None
             row.set_recording(False)
+            self.say_closed(row)
             return
         row.show_rec_time(None)
         # also enforces the length cap while hidden
@@ -276,6 +297,7 @@ class AppCapture(QObject):
             row.listen = LiveBuffer()
             if not self._open_capture(row):
                 row.listen = None
+                self.say_closed(row)
         row.editor.set_buffer(row.listen)
         row.btn_forget.setVisible(False)
         self._poll_capture(row)

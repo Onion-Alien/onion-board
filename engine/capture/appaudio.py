@@ -279,6 +279,11 @@ def _read_session(c: Com, dname: str, me: int, table, apps: dict[int, App],
             return
         if (table.get(pid.value, (0, ""))[1] in SYSTEM_EXES):
             return
+        # A session can outlive its process: programs can share one, which keeps naming
+        # the first of them, and one that crashed or hangs closing stays in the process
+        # list. Neither can be captured.
+        if not is_running(pid.value):
+            return
         peak = c_float()
         try:
             with c2.qi(IID_IAudioMeterInformation) as meter:
@@ -286,7 +291,9 @@ def _read_session(c: Com, dname: str, me: int, table, apps: dict[int, App],
         except ComError:
             pass
     root = root_pid(pid.value, table)
-    if root == me:   # a child of ours (a test helper): don't fold it into this process
+    # a child of ours (a test helper) isn't folded into this process, nor one into a
+    # program that's closing
+    if root == me or not is_running(root):
         root = pid.value
     app = apps.get(root)
     if app is None:

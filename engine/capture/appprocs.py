@@ -10,6 +10,7 @@ import logging
 import os
 import threading
 import typing
+from collections.abc import Callable
 from ctypes import (Structure, byref, c_int, c_long, c_uint, c_ulong, c_ushort, c_void_p,
                     c_wchar_p, sizeof)
 
@@ -282,6 +283,22 @@ def root_pid(pid: int, table: dict[int, tuple[int, str]] | None = None) -> int:
             return pid
         seen.add(parent)
         pid = parent
+
+
+def another_copy(path: str, same: Callable[[str], bool]) -> int | None:
+    """The program at `path` still running as another process, now that the one it was
+    known by has gone: that one's root_pid, None if there's none. `same` says whether a
+    process's path is that program's (an update moves it to a new version folder)."""
+    exe = os.path.basename(path).lower()
+    if not _win or not exe:
+        return None
+    table = _process_table()
+    forget_dead_pids(table)
+    for pid, (_parent, name) in table.items():
+        if name == exe and is_running(pid) and same(process_path(pid, name)):
+            root = root_pid(pid, table)
+            return root if is_running(root) else pid
+    return None
 
 
 def window_titles() -> dict[int, str]:
