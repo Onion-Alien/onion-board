@@ -8,10 +8,13 @@ to Sounds raised "Internal C++ object (QSpacerItem) already deleted" in the tool
 from __future__ import annotations
 
 import re
+import sys
+import traceback
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QEvent
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QListWidget, QPushButton,
                                QScrollArea, QSystemTrayIcon, QTextEdit, QVBoxLayout, QWidget)
 from shiboken6 import Shiboken
@@ -125,6 +128,30 @@ def test_tab_in_the_overlay_editor(window, qapp, monkeypatch, forward):  # noqa:
     del page, first
     QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     assert Shiboken.isValid(window._tray_bun)
+
+
+def test_the_library_menu_after_tab_in_the_overlay_editor(window, qapp, monkeypatch):  # noqa: F811
+    """The same trap, one menu further: after Tab past the editor's last control and Esc,
+    Free sound packs and This category... counted as deleted, so each opening of the
+    Library menu was two errors, and what it shows no longer followed Offline mode or the
+    open category."""
+    errors = []
+    monkeypatch.setattr(sys, "excepthook", lambda kind, e, tb: errors.append(
+        (str(e), traceback.extract_tb(tb)[-1].name)))
+    window.show()
+    page = open_editor(window, "sounds")
+    first = page.focusWidget()
+    for _ in range(300):   # all the way round, with the key itself
+        QTest.keyClick(page.focusWidget() or page, Qt.Key.Key_Tab)
+        if page.focusWidget() is first:
+            break
+    QTest.keyClick(page, Qt.Key.Key_Escape)
+    del page, first
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    window.cfg.category = ""
+    window.btn_more.menu().aboutToShow.emit()
+    assert errors == []
+    assert window._packs_act.isVisible() and not window._act_export_cat.isEnabled()
 
 
 def test_the_focus_chain_is_only_walked_through_focuschain():
