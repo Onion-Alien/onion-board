@@ -117,6 +117,7 @@ QWidget#storebar QPushButton#primary:disabled, QWidget#overlaybuilder QPushButto
 QFrame#soundstoolbar, QWidget#viewtools { background:transparent; border:none; }
 QWidget#catrow QPushButton#small { background:transparent; border-color:transparent; }
 QWidget#catrow QPushButton#small:hover { background:$btn_hover; }
+QWidget#catrow QPushButton#small:focus { border-color:$accent_text; }
 QWidget#catrow { background:transparent; border:none; border-bottom:1px solid $border; }
 QLabel#cardsize { color:$muted; font-size:8.5pt; font-weight:600; background:transparent; }
 QFrame#soundstoolbar QLabel, QFrame#soundstoolbar QSlider { background:transparent; }
@@ -256,6 +257,10 @@ QWidget#footpanel QPushButton[footquiet="true"]:checked { background:$accent; }
 QWidget#footpanel QPushButton#miccheck { background:$btn; border:1px solid $ctl_edge; border-radius:8px; padding:0 8px; font-weight:600; }
 QWidget#footpanel QPushButton#miccheck:hover { background:$btn_hover; }
 QWidget#footpanel QPushButton#miccheck:checked { background:#d32f2f; border:1px solid #ff6b6b; color:white; }
+QWidget#footpanel QPushButton[footquiet="true"]:focus,
+QWidget#footpanel QPushButton#miccheck:focus { border-color:$accent_text; }
+QWidget#footpanel QPushButton[footquiet="true"]:checked:focus,
+QWidget#footpanel QPushButton#miccheck:checked:focus { border-color:$text_hi; }
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (features/sounds/livedock.py) */
 QDialog#transport { background:$panel; }
 QDialog[popover="true"] { background:$panel; border:1px solid $border; }
