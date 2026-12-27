@@ -27,8 +27,8 @@ from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.visuals.pixels import draw_ring, on_pixels, snap_to_pixels
 from soundboard.ui.rail.onaircard import OutputBlock
 from soundboard.ui.rail.railsizes import (BUTTON_W, COMPACT_H, FULL_W, ICON, ICON_PAD, LIVE_BAR_W,
-                                            LOGO, OPEN_W, ROW_H, SHUT_W, SIDE_OPEN, SIDE_SHUT,
-                                            SNAP_W, TEXT_W, TIGHT_H)
+                                            LOGO, OPEN_W, PAD_LESS, ROW_H, SHUT_W, SIDE_OPEN,
+                                            SIDE_SHUT, SNAP_W, TEXT_W, TIGHT_H)
 from soundboard.ui.rail.railtabs import RailTab, SideTabs
 from soundboard.ui.rail.updatecard import UpdateCard
 
@@ -560,6 +560,12 @@ class SideRail(QFrame):
             return self._drag_width
         return OPEN_W if self.is_open() else SHUT_W
 
+    def loose_width(self) -> int:
+        """Its width with nothing squeezing it (squeeze)."""
+        if self._drag_width is not None:
+            return self._drag_width
+        return OPEN_W if self._open else SHUT_W
+
     def _inner_width(self) -> int:
         """A control's width under the tabs: the open rail's, or one button's."""
         return self._target_width() - 2 * SIDE_OPEN - 1 if self.is_open() else BUTTON_W
@@ -784,19 +790,15 @@ class SideRail(QFrame):
         for w in everything:
             w.setMinimumHeight(0)
             w.setMaximumHeight(16777215)
-        if self.property("compact") != self._compact:   # less padding: the icons stay whole
-            self.setProperty("compact", self._compact)
-            for w in (*everything, self.tab_divider):
-                w.style().unpolish(w)
-                w.style().polish(w)
+        # less padding: the icons stay whole
+        restyled.look(self, "compact", self._compact, (*everything, self.tab_divider))
         self._size_buttons()
 
     def _rail_open(self, w: QWidget, shown: bool, mirrored: bool):
         """Its "railopen" for the style sheet, restyled only if that changes its look."""
-        if mirrored or w.property("railopen") != shown:
-            w.setProperty("railopen", shown)
-            w.style().unpolish(w)
-            w.style().polish(w)
+        if mirrored:
+            w.setProperty("railopen", None)   # (the mirrored rail's rules too)
+        restyled.look(w, "railopen", shown)
 
     def _apply(self):
         shown = self.is_open()
@@ -815,6 +817,7 @@ class SideRail(QFrame):
         self.brand.setVisible(shown)
         fits = not mid or self._brand_fits()   # (full: as it always was)
         self.byline.setVisible(shown and fits)
+        # (never held back: it changes the name's size)
         if self.property("twolinebrand") != (not fits):   # two lines: a size smaller
             self.setProperty("twolinebrand", not fits)
             self.brand.style().unpolish(self.brand)
@@ -823,10 +826,9 @@ class SideRail(QFrame):
                  else Qt.ToolButtonStyle.ToolButtonIconOnly)
         for b in self.buttons:
             b.setToolButtonStyle(style)
-            if mirrored or b.property("open") != shown:   # (padding: the icon keeps its column)
-                b.setProperty("open", shown)
-                b.style().unpolish(b)
-                b.style().polish(b)
+            if mirrored:
+                b.setProperty("open", None)
+            restyled.look(b, "open", shown)   # (padding: the icon keeps its column)
         for w in self.extras:
             if w.property("railtip") is None:   # its own tip, kept under the name
                 w.setProperty("railtip", w.toolTip())
@@ -883,8 +885,12 @@ class SideRail(QFrame):
         # (measured after the padding changed: before, the buttons kept the other step's
         # height until the next refresh, so the window's fit judged the rail by it and
         # squeezed the On Air card)
+        # (held: the tabs still have the other step's padding; the buttons' never changes)
+        styled = bool(self.property("compact"))
+        less = 0 if styled == self._compact else PAD_LESS if self._compact else -PAD_LESS
         h = max(TIGHT_H if self._compact else ROW_H,
-                *(w.sizeHint().height() for w in everything))
+                *(w.sizeHint().height() - less for w in self.buttons),
+                *(w.sizeHint().height() for w in (*self.status, *self.extras, self.toggle)))
         short = False
         if self._compact:
             for w in everything:

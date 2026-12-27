@@ -13,7 +13,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPen
 from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                QSpacerItem, QVBoxLayout, QWidget)
 
-from soundboard.ui.kit.appearance import theme
+from soundboard.ui.kit.appearance import restyled, theme
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
@@ -525,10 +525,7 @@ class OutputBlock(QFrame):
                                  else inner - half * len(halves))
         for b in halves:
             b.setFixedSize(half, px(self.PAIR_H) if stacked else TIGHT_H)
-            if b.property("stacked") != stacked:   # (its words at the start, or centred)
-                b.setProperty("stacked", stacked)
-                b.style().unpolish(b)
-                b.style().polish(b)
+            restyled.look(b, "stacked", stacked)   # (its words at the start, or centred)
 
     def set_expanded(self, expanded: bool):
         self.setProperty("expanded", expanded)
@@ -581,8 +578,6 @@ class OutputBlock(QFrame):
         self.top.setAlignment(self.caption, Qt.AlignmentFlag.AlignHCenter)
         self.top.setAlignment(self.switch, Qt.AlignmentFlag.AlignHCenter)
         self.setFixedWidth(OPEN_W - 2 * SIDE_OPEN - 1 if expanded else BUTTON_W)
-        self.style().unpolish(self)
-        self.style().polish(self)
         self._pin_all()
         if not expanded:   # shut: just the icon, centred over the switch
             self.mark.setContentsMargins(0, 0, 0, 0)
@@ -676,9 +671,7 @@ class OutputBlock(QFrame):
         """Mute: the live waves while others hear you, struck through on red while
         they don't."""
         self.mute.setAccessibleName(self.names()[0 if on else 1])
-        self.mute.setProperty("muted", not on)   # red while muted (theme.py)
-        self.mute.style().unpolish(self.mute)
-        self.mute.style().polish(self.mute)
+        restyled.look(self.mute, "muted", not on)   # red while muted (theme.py)
         tone = "ok_text" if on else "danger_text"
         icons.set_icon(self.mute, "live" if on else "live_off", tone, tone, gap=False,
                        size=self._px(self.PAIR_ICON))
@@ -718,7 +711,7 @@ class OutputBlock(QFrame):
         good = self._good()
         # "Not configured ›" takes you to Setup; "Connected" is words only: no hover, no
         # hand, out of the Tab order (never disabled: that would throw the focus)
-        self.setup.setProperty("action", not good)
+        restyled.look(self.setup, "action", not good)
         self.setup.setCursor(Qt.CursorShape.ArrowCursor if good
                              else Qt.CursorShape.PointingHandCursor)
         self.setup.setFocusPolicy(Qt.FocusPolicy.NoFocus if good else Qt.FocusPolicy.TabFocus)
@@ -737,8 +730,6 @@ class OutputBlock(QFrame):
         self.dot.set_ok(good)
         self.dot.setVisible(small)
         self._place_dot()
-        self.setup.style().unpolish(self.setup)
-        self.setup.style().polish(self.setup)
         theme.set_tone(self.status_text, "ok" if good else "warn")
         glyph = self._px(self.GLYPH)
         self.status_icon.setPixmap(self.connection.icon().pixmap(glyph, glyph))
@@ -858,7 +849,9 @@ class _Panel(QFrame):
         self.title.setVisible(titled)
         if titled:
             self.title.setText(group_name(self.key))
-            self.title.setStyleSheet(f"font-size:{self.PT * scale:.2f}pt;")
+            size = f"font-size:{self.PT * scale:.2f}pt;"
+            if self.title.styleSheet() != size:   # (Qt restyles it for the same one too)
+                self.title.setStyleSheet(size)
             # over the lines' icons; a line's height of room isn't needed over it, but
             # a gap under it, so the first line's hover fill isn't against its words
             self.title.setContentsMargins(px(_NetLine.SIDE), px(2), 0,

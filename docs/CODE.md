@@ -754,7 +754,7 @@ problem reports can identify each source file without including its parent path.
 | file | what it does |
 |---|---|
 | `soundboard/ui/kit/appearance/langpick.py` | the language picker (Settings → Appearance → Language): a drop-down of languages, each with its letter coin and its own name, with a search |
-| `soundboard/ui/kit/appearance/restyled.py` | sizes worked out from a widget's text (`measured`, `on_restyle`), worked out again when its style or font changes: the window is built with the app's style sheet off (`theme.styled_after`) and `again()` re-runs them all once it's back on |
+| `soundboard/ui/kit/appearance/restyled.py` | sizes worked out from a widget's text (`measured`, `on_restyle`), worked out again when its style or font changes: the window is built with the app's style sheet off (`theme.styled_after`) and `again()` re-runs them all once it's back on. Also `look`: a style property that restyles only when it changes, and inside `held()` (the window fitting itself) only once, at the end |
 | `soundboard/ui/kit/appearance/theme.py` | the current theme (its colours from the style kit's `palettes.py` → stylesheet, also read by the painted widgets); it re-exports the logo and the style sheet text |
 | `soundboard/ui/kit/appearance/themecards.py` | Theme cards and grid shared by Setup and Settings |
 | `soundboard/ui/kit/appearance/themesheet.py` | the app style sheet's text (`STYLE`, `POLISH_STYLE`, `OUTLINE_STYLE`), filled with a theme's colours by `theme.stylesheet()` |
