@@ -647,14 +647,12 @@ class FitControl(Controller):
                 toastmod.relayout(mw)   # icons on the pads, or none without them
 
     def _fit_rail_small(self):
-        """A small window's rail keeps what's used all the time: More tabs waits until
-        it's bigger again (Help and community stays, beside Settings)."""
+        """Adjust the lower controls without changing which tabs can be added."""
         mw = self.mw
         small = mw.width() < RAIL_SMALL.width() or mw.height() < RAIL_SMALL.height()
         if small != mw.rail.small:
             mw.rail.set_small(small)
-            mw.tabctl._update_more_tabs()
-            responsive.touch(mw.btn_more_tabs, mw.btn_about)
+            responsive.touch(mw.btn_about)
 
     def _fit_mini_card(self, width: int):
         """The mini player's card: with the room, everything on one row, as slim as the

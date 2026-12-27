@@ -279,7 +279,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         # click to add one; only there while one is off. Right after the last tab
         mw.btn_more_tabs = QPushButton(_("More tabs"), mw)   # (shown before the rail takes it)
         mw.btn_more_tabs.setObjectName("moretabs")
-        icons.set_icon(mw.btn_more_tabs, "plus", size=sidebar.ICON, gap=False)
+        icons.set_icon(mw.btn_more_tabs, "plus", "accent_text", size=sidebar.ICON, gap=False)
         mw.btn_more_tabs.setProperty("railtext", _("More tabs"))
         mw.btn_more_tabs.setCursor(Qt.CursorShape.PointingHandCursor)
         # a click left an accent ring on it

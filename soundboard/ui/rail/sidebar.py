@@ -736,8 +736,7 @@ class SideRail(QFrame):
             self._apply()
 
     def set_small(self, small: bool):
-        """A small window keeps only what's used all the time: `minor` steps aside (the
-        window hides More tabs itself, it also goes when there's nothing to add)."""
+        """A small window hides minor controls and tightens the lower buttons."""
         if small == self.small:
             return
         self.small = small
