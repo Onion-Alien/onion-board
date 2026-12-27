@@ -140,8 +140,14 @@ class ModuleInfo:
     loaded: bool = False
 
     def resolved_command(self, extra: Sequence[str] = ()) -> list[str]:
-        """argv for a service module, with {python} and {dir} filled in."""
+        """argv for a service module, with {python} and {dir} filled in. Not on the
+        window's thread, as cpp_runtime can take many seconds: command_line there, with
+        runtime_step on a thread of its own."""
         cpp_runtime(self.path / ".venv")   # an install from before this came gets it here
+        return self.command_line(extra)
+
+    def command_line(self, extra: Sequence[str] = ()) -> list[str]:
+        """resolved_command's argv only: nothing is looked through or copied."""
         return [self._fill(a) for a in self.command] + list(extra)
 
     def _fill(self, arg: str, base_python: str = "python") -> str:
@@ -186,6 +192,7 @@ CPP_RUNTIME = ("MSVCP140.dll", "MSVCP140_1.dll", "MSVCP140_2.dll", "VCRUNTIME140
 # in the .venv: given once, not looked at again (a new name when the list above grows, so
 # add-ons set up before get the new file too)
 CPP_RUNTIME_DONE = "cpp-runtime-2.done"
+_runtime_lock = threading.Lock()   # one at a time: a second start waits for the first's copies
 
 
 def _runtime_files() -> list[Path]:
@@ -200,6 +207,18 @@ def _runtime_files() -> list[Path]:
     return [f for f in found if f is not None]
 
 
+def _runtime_due(venv: Path) -> bool:
+    return (venv / "Lib" / "site-packages").is_dir() and not (venv / CPP_RUNTIME_DONE).exists()
+
+
+def runtime_step(venv: Path) -> Callable[[], object] | None:
+    """What's left to do before `venv`'s add-on starts: cpp_runtime, to call off the
+    window's thread, or None (nearly always). It looks through the whole environment, so
+    the first click on an AI voice after an update that changed CPP_RUNTIME_DONE's name
+    froze the window for 15 s."""
+    return (lambda: cpp_runtime(venv)) if _runtime_due(venv) else None
+
+
 def cpp_runtime(venv: Path) -> int:
     """Give an add-on's environment Microsoft's C++ runtime: a copy of the app's own
     (_runtime_files) next to every package in it that has compiled code. A new PC
@@ -208,10 +227,16 @@ def cpp_runtime(venv: Path) -> int:
     voices said "aren't fully installed" and live voice's install stopped at its
     download step; PyTorch (importing a voice model, the voice trainer) needs
     the last two of CPP_RUNTIME as well. A package that brings its own copy keeps it.
-    Returns how many files were copied; cheap once done (the marker), and never raises."""
+    Returns how many files were copied; cheap once done (the marker), and never raises.
+    Slow when it isn't: never on the window's thread (runtime_step)."""
+    with _runtime_lock:
+        return _cpp_runtime(venv)
+
+
+def _cpp_runtime(venv: Path) -> int:
     try:
         site = venv / "Lib" / "site-packages"
-        if not site.is_dir() or (venv / CPP_RUNTIME_DONE).exists():
+        if not _runtime_due(venv):
             return 0
         have = _runtime_files()
         if not have:
@@ -222,7 +247,11 @@ def cpp_runtime(venv: Path) -> int:
         for folder in folders:
             for f in have:
                 if not (folder / f.name).exists():
-                    shutil.copy2(f, folder / f.name)
+                    # whole or not at all: the app can quit half-way through a copy,
+                    # and the next start would take half a file for the package's own
+                    part = folder / (f.name + ".part")
+                    shutil.copy2(f, part)
+                    os.replace(part, folder / f.name)
                     n += 1
         (venv / CPP_RUNTIME_DONE).write_text(f"{len(folders)} folders\n", encoding="utf-8")
         if n:

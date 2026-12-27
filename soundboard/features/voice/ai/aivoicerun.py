@@ -116,8 +116,11 @@ class AiVoiceRun(_Panel):
         except RuntimeError as e:
             self._set_ui(False, f"⚠ {errors.plain(e)}")
             return False
-        self._load_timer.start(LOAD_AGAIN_MS if self._retried else LOAD_TIMEOUT_MS)
+        self._time_loading()
         return True
+
+    def _time_loading(self):
+        self._load_timer.start(LOAD_AGAIN_MS if self._retried else LOAD_TIMEOUT_MS)
 
     def status(self) -> str:
         """"off", "starting", "on" (others hear the AI voice) or "failed" (the backup
@@ -190,8 +193,14 @@ class AiVoiceRun(_Panel):
                   voice=self._voice_name, cpu=cpu, ms=ms) if self._voice_name else
                 _("● you sound like the voice · CPU {cpu}% · about {ms} ms behind you",
                   cpu=cpu, ms=ms))
+        elif t == "prepared":    # its add-on is ready now: the helper's own time starts here
+            if self._status == "starting":
+                self._time_loading()
         elif t == "timeout":
             if not self.ctl.running or self._status != "starting":
+                return
+            if self.ctl.preparing:   # not started yet, so not stuck
+                self._time_loading()
                 return
             if not self._retried:            # one more go by itself, as for no call back
                 self._retried = True

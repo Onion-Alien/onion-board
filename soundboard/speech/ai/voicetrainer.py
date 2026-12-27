@@ -40,6 +40,7 @@ from pathlib import Path
 
 import numpy as np
 
+from soundboard.core.diagnostics import errors
 from soundboard.sounds import library
 from soundboard.addons import modules as mods
 from soundboard.speech.ai import aivoiceimport as imp
@@ -393,9 +394,37 @@ class Run:
         self.proc: subprocess.Popen | None = None
         self._job = None
         self.stopped = False
+        self._preparing = False
+        self._life = threading.Lock()   # stop() against a start on the prepare thread
 
     def start(self) -> None:
-        argv = self.module.resolved_command(self.args)
+        """Raises OSError when it can't start. An add-on that isn't quite ready yet
+        (modules.runtime_step, slow) is got ready on a thread first: then that comes as an
+        "error" event of kind "start"."""
+        step = mods.runtime_step(self.module.path / ".venv")
+        if step is None:
+            self._launch()
+            return
+        self._preparing = True
+        threading.Thread(target=self._prepare_and_launch, args=(step,),
+                         name="voice-trainer-prepare", daemon=True).start()
+
+    def _prepare_and_launch(self, step: Callable[[], object]) -> None:
+        step()
+        with self._life:
+            try:
+                if not self.stopped:
+                    self._launch()
+                    return
+            except OSError as e:
+                log.warning("voice trainer: couldn't start: %s", e)
+                self.on_event({"type": "error", "kind": "start", "text": errors.plain(e)})
+            finally:
+                self._preparing = False
+        self.on_event({"type": "ended", "code": 1, "stopped": self.stopped})
+
+    def _launch(self) -> None:
+        argv = self.module.command_line(self.args)
         flags = (CREATE_NO_WINDOW | BELOW_NORMAL) if os.name == "nt" else 0
         from soundboard.online.network import net
         env = net.child_env("addons")   # (training itself goes nowhere: only Repair's download)
@@ -428,10 +457,14 @@ class Run:
 
     @property
     def running(self) -> bool:
-        return self.proc is not None and self.proc.poll() is None
+        return self._preparing or (self.proc is not None and self.proc.poll() is None)
 
     def stop(self) -> None:
         """End it and everything it started; "ended" follows."""
+        if self._preparing:
+            self.stopped = True       # (seen before it's started...
+            with self._life:          # ...or it's just being started: wait, then end it)
+                pass
         if self.proc is None or self.proc.poll() is not None:
             return
         self.stopped = True

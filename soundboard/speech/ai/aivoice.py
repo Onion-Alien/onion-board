@@ -36,7 +36,7 @@ import numpy as np
 
 from soundboard.sounds import library
 from soundboard.online.network import net
-from soundboard.addons.modules import ModuleInfo
+from soundboard.addons.modules import ModuleInfo, runtime_step
 from soundboard.speech.ai import resample
 from soundboard.speech.realtime.service import ServiceHost
 
@@ -384,6 +384,11 @@ class AiVoiceController:
     def running(self) -> bool:
         return self.host is not None
 
+    @property
+    def preparing(self) -> bool:
+        """Its add-on is still being got ready: the helper hasn't been started yet."""
+        return bool(getattr(self.host, "preparing", False))
+
     def start(self, module: ModuleInfo, voice: str, auto_pitch: bool = True,
               pitch: float = 0.0, args: Sequence[str] = ()):
         self.stop()
@@ -391,13 +396,14 @@ class AiVoiceController:
         if not auto_pitch:
             argv.append("--no-auto-pitch")
         holder: list[ServiceHost] = []
-        host = ServiceHost(module.resolved_command(argv + list(args)),
+        host = ServiceHost(module.command_line(argv + list(args)),
                            lambda ev: self._event(ev, holder[0] if holder else None),
                            cwd=module.path,
                            log_path=library.APP_DIR / f"module-{module.id}.log",
                            name=module.id, env=helper_env(net.child_env("voices")),
                            on_audio=lambda pcm: self._audio(pcm, holder[0] if holder else None),
-                           make_resampler=resample.make)
+                           make_resampler=resample.make,
+                           prepare=runtime_step(module.path / ".venv"))
         holder.append(host)
         src = VoiceSource(host.feed, lambda: host.feed_json({"type": "quiet"}), self.backup)
         src.dub_on = self.dub_on
@@ -411,14 +417,16 @@ class AiVoiceController:
         self.chain.source = src
 
     # queued in order with the mic audio: a direct send waited (up to 250 ms, on the
-    # UI thread) for the sender to finish the audio it was writing
+    # UI thread) for the sender to finish the audio it was writing. `early`: another voice
+    # picked before the helper has called back is the one it goes on with
     def set_voice(self, voice: str, pitch: float = 0.0):
         if self.host is not None:
-            self.host.feed_json({"type": "config", "voice": voice, "pitch": float(pitch)})
+            self.host.feed_json({"type": "config", "voice": voice, "pitch": float(pitch)},
+                                early=True)
 
     def set_auto_pitch(self, on: bool):
         if self.host is not None:
-            self.host.feed_json({"type": "config", "auto_pitch": bool(on)})
+            self.host.feed_json({"type": "config", "auto_pitch": bool(on)}, early=True)
 
     def set_dub(self, on: bool):
         """Speaking another language: the AI voice says the translated lines (dub())
