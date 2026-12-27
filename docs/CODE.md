@@ -430,6 +430,7 @@ problem reports can identify each source file without including its parent path.
 
 | file | what it does |
 |---|---|
+| `soundboard/features/sounds/youtube/ytahead.py` | a YouTube card the mouse rests on (web search, Community) is looked up ahead (`ytfetch.look_ahead`), so *Play* / *Add* start sooner |
 | `soundboard/features/sounds/youtube/ytcard.py` | one web search hit's card (`ResultRow`): the thumbnail (`Thumb`, with the download's progress and the player's equalizer over it), title, channel, counts, *Play* / *Add* |
 | `soundboard/features/sounds/youtube/ytlabels.py` | words on the web search's cards: view / like counts and `ClampLabel` (a label cut to a few lines with an ellipsis; the Store's cards use it too) |
 | `soundboard/features/sounds/youtube/ytsearch.py` | the Sounds tab's web search: Enter in *Search sounds* shows YouTube or SoundCloud hits as a grid of cards (thumbnail, title, length) in place of the pads; *Play* / *Add* hand one to the link bar; the one in the player shows a bouncing equalizer and *Play* becomes *Pause*; it re-exports the cards' names below |

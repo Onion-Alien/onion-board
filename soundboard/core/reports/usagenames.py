@@ -264,6 +264,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"dl-failed-{k}" for k in DL_SITES), *(f"dl-failed-why-{k}" for k in DL_FAILS),
             # a failed download that worked when tried again by itself (ytdl.download_audio)
             "dl-retried-ok",
+            # a Play / Add that started from its card's look-up made on hover (ytahead)
+            "dl-ahead",
             # FFmpeg got by the app itself while it loads (not a click), and that failing
             "get-ffmpeg-auto", "get-ffmpeg-auto-failed",
             "ffmpeg-broken", "ffmpeg-recovered",

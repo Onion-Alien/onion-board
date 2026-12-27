@@ -45,33 +45,59 @@ RETRY_PAUSE_S = 2.0              # before a failed download's one automatic seco
 # so the one that got past YouTube's robot check in tests goes first: web_embedded.
 # Its streams are video with sound only (no audio-only ones): _opts asks for a small one
 RETRY_CLIENTS = ("web_embedded", "tv", "tv_downgraded", "web_safari")
+ROBOT_PLAYER = ("web_embedded",)
 # After YouTube's robot check ("Sign in to confirm you're not a bot"), its usual players
-# keep failing for that internet address for a long while: for ROBOT_REMEMBER_S,
-# YouTube downloads and look-ups go straight to the player that got past it
-# (robot_players), instead of paying the failed first try and the pause each time
-ROBOT_REMEMBER_S = 45 * 60
+# keep failing for that internet address for days: for ROBOT_REMEMBER_S, YouTube
+# downloads and look-ups go straight to the player that got past it (robot_players),
+# instead of paying the failed first try each time. Saved with yt-dlp's state, so the
+# first song after a start is as quick. Not for ever: the usual players have
+# better sound (audio-only streams), so they get another go now and then
+ROBOT_REMEMBER_S = 3 * 24 * 3600
 ROBOT_CHECK = re.compile(r"not a bot|confirm you.?re not", re.I)
-_robot: tuple[float, tuple[str, ...]] = (0.0, ())   # (until, players), monotonic
+_robot: tuple[float, tuple[str, ...]] | None = None   # (until, players); None: not read yet
 
 
 def robot_passed(players: tuple[str, ...]) -> None:
     """YouTube's robot check was just got past with `players`: use them for a while."""
     global _robot
-    _robot = (time.monotonic() + ROBOT_REMEMBER_S, tuple(players))
-    log.info("YouTube asked for its robot check: using %s for %d min",
-             ", ".join(players), ROBOT_REMEMBER_S // 60)
+    from soundboard.online.youtube import ytupdate   # (it imports this module)
+    _robot = (time.time() + ROBOT_REMEMBER_S, tuple(players))
+    ytupdate._save_state(robot={"until": _robot[0], "players": list(players)})
+    log.info("YouTube asked for its robot check: using %s for %d hours",
+             ", ".join(players), ROBOT_REMEMBER_S // 3600)
+
+
+def _robot_saved() -> tuple[float, tuple[str, ...]]:
+    """What robot_passed() saved, or (0, ()): none, or not something it wrote."""
+    from soundboard.online.youtube import ytupdate
+    got = ytupdate._state().get("robot")
+    if not isinstance(got, dict):
+        return 0.0, ()
+    until, players = got.get("until"), got.get("players")
+    if (not isinstance(until, (int, float)) or not isinstance(players, list)
+            or not all(p in RETRY_CLIENTS for p in players)):
+        return 0.0, ()
+    return float(until), tuple(players)
 
 
 def robot_players() -> tuple[str, ...]:
     """The players that got past YouTube's robot check lately, or () (none, or too long
     ago)."""
+    global _robot
+    if _robot is None:
+        _robot = _robot_saved()
     until, players = _robot
-    return players if time.monotonic() < until else ()
+    # (further off than it's ever set: the PC's clock was wrong then, or is now)
+    return players if 0 < until - time.time() <= ROBOT_REMEMBER_S else ()
 
 
 def robot_forget() -> None:
     global _robot
+    from soundboard.online.youtube import ytupdate
     _robot = (0.0, ())
+    ytupdate._save_state(robot=None)
+
+
 # failures a second try can get past: refused, cut off, stuck or slow. Not a private,
 # removed, age- or country-locked video, which no second try changes
 _TRY_AGAIN = re.compile(

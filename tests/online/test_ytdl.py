@@ -463,18 +463,18 @@ def test_a_failed_download_updates_and_retries_once(listed, monkeypatch, tmp_pat
 
     def dl(url, dest, progress, *_feature, again=False):
         calls.append(ytdl.override_version())
-        if len(calls) <= 2:   # the first try and its second try by itself
+        if len(calls) <= 3:   # the first try and its two more by itself (_robot_checked)
             raise ytdl.FetchError("Sign in to confirm you're not a bot")
         return tmp_path / "a.m4a", "Title"
 
     monkeypatch.setattr(ytdl, "_download", dl)
     assert ytdl.download_audio("https://youtu.be/x")[1] == "Title"
-    assert calls == ["", "", "2099.1.1"]       # then retried with the new copy
+    assert calls == ["", "", "", "2099.1.1"]       # then retried with the new copy
 
     calls.clear()                               # checked just now: no second update
     with pytest.raises(ytdl.FetchError):
         ytdl.download_audio("https://youtu.be/x")
-    assert calls == ["2099.1.1", "2099.1.1"]
+    assert calls == ["2099.1.1"] * 3
 
 
 @pytest.mark.parametrize("raw, again", [
@@ -525,7 +525,8 @@ def test_a_youtube_refusal_is_tried_once_more_with_other_players(monkeypatch, tm
     if again:
         assert ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)[1] \
             == "Boom"
-        assert seen == [None, {"youtube": {"player_client": list(ytdl.RETRY_CLIENTS)}}]
+        players = ytdl.ROBOT_PLAYER if "not a bot" in raw else ytdl.RETRY_CLIENTS
+        assert seen == [None, {"youtube": {"player_client": list(players)}}]
         assert counted == ["dl-retried-ok"]
     else:
         with pytest.raises(ytdl.FetchError):
@@ -546,7 +547,7 @@ def test_after_youtubes_robot_check_downloads_go_straight_to_the_player_that_pas
         **{k: getattr(time, k) for k in dir(time) if not k.startswith("_")}
         | {"sleep": slept.append}))
     now = [1000.0]
-    monkeypatch.setattr(ytsites, "time", types.SimpleNamespace(monotonic=lambda: now[0]))
+    monkeypatch.setattr(ytsites, "time", types.SimpleNamespace(time=lambda: now[0]))
     asked = []
 
     class YDL:
@@ -579,8 +580,7 @@ def test_after_youtubes_robot_check_downloads_go_straight_to_the_player_that_pas
     small = "bestaudio/best[height<=?360]/best"
 
     assert ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)[1] == "Boom"
-    assert asked == [(None, "bestaudio/best"), (list(ytdl.RETRY_CLIENTS), small)]
-    assert ytdl.RETRY_CLIENTS[0] == "web_embedded"   # the one that passes, asked first
+    assert asked == [(None, "bestaudio/best"), (["web_embedded"], small)]   # not all four
     assert slept == []                                # no pause: it doesn't pass by waiting
 
     asked.clear()                                     # the next Add: one try, that player
@@ -590,10 +590,15 @@ def test_after_youtubes_robot_check_downloads_go_straight_to_the_player_that_pas
     assert ytdl.lookup("https://youtu.be/abc").title == "Boom"
     assert asked == [(["web_embedded"], small)]
 
+    ytsites._robot = None                             # after a restart: read from its file
+    asked.clear()
+    ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)
+    assert asked == [(["web_embedded"], small)]
+
     now[0] += ytsites.ROBOT_REMEMBER_S + 1            # long after: the usual way again
     asked.clear()
     ytdl.download_audio("https://youtu.be/abc", tmp_path, auto_update=False)
-    assert [a[0] for a in asked] == [None, list(ytdl.RETRY_CLIENTS)]
+    assert [a[0] for a in asked] == [None, ["web_embedded"]]
 
 
 @pytest.mark.parametrize("fmt, out", [
