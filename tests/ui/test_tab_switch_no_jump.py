@@ -4,6 +4,7 @@ subcategories shows the chip row; All and the other tabs leave no empty gap abov
 pads."""
 import pytest
 from PySide6.QtCore import QPoint
+from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication
 
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
@@ -15,6 +16,12 @@ def window(main_window):  # noqa: F811
 
 
 def _board(w, width):
+    if QApplication.platformName() == "offscreen":   # (never the real mouse)
+        # an earlier test can leave the pointer where a card will be: its hover fade then
+        # runs between two pictures. Before the window shows: moved off it later, offscreen
+        # Qt sends no Leave and the card stays lit
+        QCursor.setPos(QPoint(-60, -60))
+        QApplication.processEvents()
     w.show()
     w.resize(width, 900)
     w.tabs.setCurrentIndex(0)   # the pads (not Setup)
