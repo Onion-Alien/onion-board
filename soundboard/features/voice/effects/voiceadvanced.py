@@ -4,7 +4,7 @@ run) and the picked one's settings. It edits the panel's effect rows, so undo, s
 and the old cards all see the same settings."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QRect, QSignalBlocker, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFontMetrics, QIcon
 from PySide6.QtWidgets import (QAbstractItemView, QBoxLayout, QCheckBox, QComboBox,
                                QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
@@ -26,6 +26,7 @@ from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.effects.effectrow import (ADDON_GROUP, CALLERS, FX_ICONS, GROUPS, HERO,
                                                     EffectRow)
 from soundboard.features.effects.fxcontrols import ParamSlider, Switch
+from soundboard.features.voice.effects.voicedials import VoiceDial, VoiceDials
 
 
 INDENT = Qt.ItemDataRole.UserRole + 1   # px a row is set in (a layer's effects)
@@ -163,6 +164,7 @@ class VoiceAdvanced(QWidget):
         self.layer_fx = ""          # ...and its effect ("": the layer itself)
         self.add_to: int | None = None   # the library adds to: a layer, or None: your voice
         self.locked: set[str] = set()
+        self.rotaries: dict[str, VoiceDial] = {}   # Advanced's dial beside each slider
         self.controls = {}
         self.more_open = False      # Simple's "More settings" (kept while you switch effects)
         self._syncing = False
@@ -200,6 +202,9 @@ class VoiceAdvanced(QWidget):
         self.base_box.setContentsMargins(0, 0, 0, 0)
         root.addLayout(self.base_box)
 
+        self.dials = VoiceDials(panel)
+        root.addWidget(self.dials)
+
         # ---- "Your effects · 3 in this voice", and the library's button
         head = QHBoxLayout()
         head.setSpacing(8)
@@ -214,6 +219,15 @@ class VoiceAdvanced(QWidget):
         self.btn_library.toggled.connect(self._library_toggled)
         head.addWidget(self.btn_library)
         root.addLayout(head)
+
+        # Simple's dial page: a chip an effect; Back leaves an effect's settings for it
+        self.collapse = QPushButton(_("Back"))
+        self.collapse.clicked.connect(self.overview)
+        head.insertWidget(2, self.collapse)
+        self.summary = QWidget()
+        self.chips = Flow(self.summary, gap=8)
+        self._chips: dict[tuple, QPushButton] = {}
+        root.addWidget(self.summary)
 
         # ---- the library: search, a group, then a tile an effect (a click adds it)
         self.library, lib = card(_("Effect library"))
@@ -340,6 +354,9 @@ class VoiceAdvanced(QWidget):
     def set_simple(self, simple: bool):
         """Simple or Advanced: the same voice, selection, library and settings."""
         self.simple = simple
+        self.open_library(not simple and not self._keys())
+        self.dials.setVisible(simple)
+        self.page_scroll.verticalScrollBar().setValue(0)
         title = self.list_card.heading_title
         assert title is not None   # (card() with a title always has one)
         title.setText(_("In this voice") if simple else _("Processing order"))
@@ -388,6 +405,10 @@ class VoiceAdvanced(QWidget):
 
     def _library_toggled(self, on: bool):
         self.library.setVisible(on)
+        self.dials.setVisible(self.simple and not on)
+        if on and self.isVisible():
+            self.page_scroll.verticalScrollBar().setValue(0)
+            self.search.setFocus()
         self.btn_library.setText(_("Close library") if on else _("Add effect"))
         if on:
             self.btn_library.setIcon(QIcon())
@@ -414,6 +435,7 @@ class VoiceAdvanced(QWidget):
         """Select a layer (a chip clicked, a voice just mixed in) or one of its effects."""
         self.layer, self.layer_fx = index, etype
         self.sync()
+        self._reveal()
 
     def _order(self) -> list[str]:
         """Your own effects that are listed, in the order they run."""
@@ -457,6 +479,10 @@ class VoiceAdvanced(QWidget):
         try:
             rows = self.rows
             keys = self._keys()
+            if self.simple:
+                self.dials.sync()
+            if not self.simple and keys and self._current() not in keys:
+                self._select(keys[0])
             texts = [self._item_text(k, rows, keys) for k in keys]
             before = [(_key(self.active.item(i)), self.active.item(i).text())
                       for i in range(self.active.count())]
@@ -488,13 +514,55 @@ class VoiceAdvanced(QWidget):
             self.count.setText(ngettext("{n} in this voice", "{n} in this voice", n))
             self.empty.setVisible(not keys)
             self.active.setVisible(bool(keys))
-            self.settings_card.setVisible(bool(keys))   # (the list says what to do)
+            overview = self.simple and bool(keys) and self._current() not in keys
+            self.list_card.setVisible(not overview and (bool(keys) or not self.simple))
+            self.settings_card.setVisible(bool(keys) and not overview)
+            self.collapse.setVisible(self.simple and bool(keys) and not overview)
+            self.summary.setVisible(overview)
+            if overview:
+                self._show_chips(keys, texts)
             self._fit_list()
             self._filter()
             self._build_settings()
             self._sync_controls()
         finally:
             self._syncing = False
+
+    def _show_chips(self, keys, texts):
+        """The small effect rack on the dial page. Click one for its full controls."""
+        if list(self._chips) != keys:
+            for old in self._chips.values():
+                self.chips.removeWidget(old)
+                old.hide()
+                old.deleteLater()
+            self._chips = {}
+            for key in keys:
+                button = QPushButton()
+                button.setObjectName("filterchip")
+                button.clicked.connect(lambda checked, k=key: self._details(k))
+                self._chips[key] = button
+                self.chips.addWidget(button)
+                button.show()
+        for (key, button), text in zip(self._chips.items(), texts, strict=True):
+            button.setIcon(self._item_icon(key))
+            button.setText(text.replace("&", "&&"))
+
+    def overview(self):
+        """Simple's first page: the starter voices, the dials and a chip an effect."""
+        self._select(("fx", ""))
+        self.open_library(False)
+        self.sync()
+        self.page_scroll.verticalScrollBar().setValue(0)
+
+    def _details(self, key):
+        self._select(key)
+        self.sync()
+        self._reveal()
+
+    def _reveal(self):
+        if self.simple and self.isVisible():
+            QTimer.singleShot(0, self, lambda: self.page_scroll.ensureWidgetVisible(
+                self.settings_card, 0, 10))
 
     def _item_text(self, k: tuple, rows, keys) -> str:
         if k[0] == "layer":   # (its icon says it's mixed in)
@@ -699,7 +767,8 @@ class VoiceAdvanced(QWidget):
 
     def add_effect(self, t: str):
         """A tile clicked: the effect goes into the voice (or the voice mixed in that's
-        picked) and is selected; the library stays as it is, for the next one."""
+        picked) and is selected. The library stays open for the next one in Advanced;
+        Simple closes it and shows the effect's settings."""
         if t not in self.rows:
             return
         self._browse()   # (add_to checked against the layers there are now)
@@ -738,7 +807,10 @@ class VoiceAdvanced(QWidget):
             self.rows[t].chk.setChecked(True)
             usage.used("voice-effect-added")
             self._say(_("Added {effect}", effect=name))
+        if self.simple:
+            self.open_library(False)
         self.sync()
+        self._reveal()
         if self.active.currentItem() is not None:
             self.active.scrollToItem(self.active.currentItem())
 
@@ -762,6 +834,7 @@ class VoiceAdvanced(QWidget):
 
     def _new_settings(self):
         self._give_back()
+        self.rotaries.clear()
         old = self._settings_page
         if old is not None:
             self.settings_box.removeWidget(old)
@@ -961,9 +1034,24 @@ class VoiceAdvanced(QWidget):
                 number.setParent(control)
                 number.hide()
         holder = QWidget()
-        holder.setLayout(capped(control, EDIT_SLIDER_MAX_W))
+        line = capped(control, EDIT_SLIDER_MAX_W)
+        if not self.simple and control.slider is not None:
+            line.setSpacing(10)
+            line.insertWidget(0, self._rotary(q, control.slider))
+        holder.setLayout(line)
         into.addWidget(holder)
         self.controls[q.key] = (control, number)
+
+    def _rotary(self, q, slider) -> VoiceDial:
+        """Advanced's dial beside a setting's slider: it moves the slider."""
+        dial = self.rotaries[q.key] = VoiceDial(58)
+        dial.setRange(slider.minimum(), slider.maximum())
+        dial.notch = round((q.default - q.lo) / (q.hi - q.lo) * slider.maximum())
+        dial.setToolTip(_("Double-click to reset"))
+        dial.setAccessibleName(voicefx.shown(q.label))
+        dial.valueChanged.connect(slider.setValue)
+        dial.reset_asked.connect(lambda: self._write(q.key, q.default))
+        return dial
 
     def _actions(self) -> Flow:
         """A row of buttons under the settings that wraps when the window is narrow."""
@@ -1051,14 +1139,7 @@ class VoiceAdvanced(QWidget):
             if self.btn_up is not None and self.btn_down is not None:
                 self.btn_up.setEnabled(bool(self.layer))
                 self.btn_down.setEnabled(self.layer is not None and self.layer < len(stack) - 1)
-            control, number = self.controls["amount"]
-            for w in filter(None, (control, number)):
-                w.blockSignals(True)
-            control.set_value(d.get("amount", 1.0))
-            if number is not None:
-                number.setValue(d.get("amount", 1.0) * 100)
-            for w in filter(None, (control, number)):
-                w.blockSignals(False)
+            self._show_value("amount", d.get("amount", 1.0))
             return
         cls = voicefx.REGISTRY.get(self.layer_fx)
         cfg = d["effects"].get(self.layer_fx)
@@ -1070,20 +1151,29 @@ class VoiceAdvanced(QWidget):
         self._show_values(cls, cfg, {})
         self.error.setVisible(False)
 
+    def _show_value(self, key: str, value: float):
+        """A setting's value on its slider, number box and dial (nothing is changed)."""
+        control, number = self.controls[key]
+        with QSignalBlocker(control):
+            control.set_value(value)
+        if number is not None:
+            with QSignalBlocker(number):
+                number.setValue(value * self._scale(control.q))
+        dial = self.rotaries.get(key)
+        if dial is not None:
+            dial.setVisible(not control.isHidden())
+            with QSignalBlocker(dial):
+                dial.setValue(control.slider.value())
+            dial.setAccessibleDescription(control.text())
+
     def _show_values(self, cls, cfg: dict, target: dict):
         changed = []
         visibility = getattr(cls, "shown_when", {})
-        for key, (control, number) in self.controls.items():
+        for key, (control, _number) in self.controls.items():
             if rule := visibility.get(key):
                 control.setVisible(cfg.get(rule[0], rule[1]) >= rule[1])
             value = cfg.get(key, control.q.default)
-            for w in filter(None, (control, number)):
-                w.blockSignals(True)
-            control.set_value(value)
-            if number is not None:
-                number.setValue(value * self._scale(control.q))
-            for w in filter(None, (control, number)):
-                w.blockSignals(False)
+            self._show_value(key, value)
             tolerance = (control.q.hi - control.q.lo) / control.steps / 2 + 1e-7
             if abs(value - target.get(key, control.q.default)) > tolerance:
                 changed.append(key)

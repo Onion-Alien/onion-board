@@ -359,6 +359,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "computer-voice-remove", "computer-voice-card", "computer-voices-get-addon",
             # Edit voice's Reset, Mix in a voice, and Edit voice from a card's right-click
             "voice-edit-reset", "voice-mix-in", "voice-edit-menu",
+            "voice-edit-starter", "voice-edit-dial",
             "voice-edit-advanced", "voice-edit-compare", "voice-layer-added",
             "voice-layer-removed", "voice-layer-reordered", "voice-effect-reordered",
             "voice-effect-added", "voice-effect-duplicated",

@@ -465,7 +465,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.dlg_pic.clicked.connect(self._dlg_pic_clicked)
         top.addWidget(self.dlg_pic)
         self.dlg_name = QLabel()
-        self.dlg_name.setObjectName("pickedname")
+        self.dlg_name.setObjectName("helptitle")
         self.dlg_name.setWordWrap(True)
         self.dlg_name.setMinimumWidth(40)
         top.addWidget(self.dlg_name, 1)
@@ -475,6 +475,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         pw.setContentsMargins(0, 0, 0, 0)
         pw.setSpacing(8)
         self.dlg_power_label = QLabel(_("Voice changer"))
+        self.dlg_power_label.setMinimumWidth(0)
         pw.addWidget(self.dlg_power_label)
         self.dlg_power = BigSwitch()
         self.dlg_power.setChecked(self.btn_power.isChecked())
@@ -500,10 +501,10 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.btn_test.setToolTip(test_hint.text())
         test.addWidget(test_hint, 1)
         tv.addLayout(test)
-        # the window's buttons, all along the top (they wrap when it's narrow); the
-        # title bar already says "Edit voice"
-        tools = QWidget()
-        srow = Flow(tools, gap=6)
+        # Simple / Advanced on the left, the window's buttons on the right (under them when
+        # it's narrow); the title bar already says "Edit voice"
+        tools = Footer()
+        srow = tools.right
         tv.addWidget(tools)
         self.btn_random = QPushButton(_("Randomize"))
         self.btn_random.setIcon(art.random_icon())
@@ -511,7 +512,6 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.btn_random.setToolTip(_("A random silly mix of effects, as “My own mix”: what "
                                      "it changed lights up below. Click again for another."))
         self.btn_random.clicked.connect(lambda: (usage.used("voice-random"), self.randomize()))
-        srow.addWidget(self.btn_random)
         # two voices at once (Robot + Demon): the other one as a layer on top of yours
         self.btn_mix = QPushButton(_("Mix in a voice"))
         icons.set_icon(self.btn_mix, "shuffle")
@@ -519,33 +519,27 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                                   "Each one you mix in shows under these buttons: turn it "
                                   "down or remove it there."))
         self.btn_mix.clicked.connect(self._mix_menu)
-        srow.addWidget(self.btn_mix)
         self.btn_save = QPushButton(_("Save as a voice"))
-        icons.set_icon(self.btn_save, "plus")
+        self.btn_save.setObjectName("primary")
+        icons.set_icon(self.btn_save, "plus", "on_accent")
         self.btn_save.setToolTip(_("Keep these settings as a voice with a name: it gets its "
                                    "own button under “Pick a voice”."))
         self.btn_save.clicked.connect(self.save_voice)
         # saved voices: share one as a line of text, add one a friend sent
         self.btn_share = QPushButton(_("Copy share code"))
-        icons.set_icon(self.btn_share, "copy")
         self.btn_share.setToolTip(_("Copy the saved voice that's on as a short code to paste "
                                     "to a friend: just its name and settings"))
         self.btn_share.clicked.connect(lambda: self.copy_code(self._preset))
-        srow.addWidget(self.btn_share)
         self.btn_import = QPushButton(_("Import a code"))
-        icons.set_icon(self.btn_import, "plus")
         self.btn_import.setToolTip(_("Add a voice someone sent you as a code (it starts "
                                      "with “OB”)"))
         self.btn_import.clicked.connect(lambda: self.import_code())
-        srow.addWidget(self.btn_import)
         self.btn_bin = QPushButton(_("Recently deleted"))
-        icons.set_icon(self.btn_bin, "trash")
         self.btn_bin.setToolTip(ngettext(
             "Saved voices you deleted, kept for {n} day so you can bring them back",
             "Saved voices you deleted, kept for {n} days so you can bring them back",
             savedvoices.KEEP_DAYS))
         self.btn_bin.clicked.connect(self.show_deleted)
-        srow.addWidget(self.btn_bin)
         # (the saved voices were listed before this was made: only with something in it)
         self.btn_bin.setVisible(bool(self.store.deleted))
         # the voices mixed in on top of this one: a chip each (click: its settings)
@@ -638,7 +632,6 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         done.addWidget(self._reset_glow)
         footer.right.addWidget(self.btn_save)
         btn_done = QPushButton(_("Done"))
-        btn_done.setObjectName("primary")
         btn_done.clicked.connect(self.dlg.close)
         footer.right.addWidget(btn_done)
         dv.addWidget(footer)
@@ -656,7 +649,19 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.editor_modes.setExpanding(False)
         self.editor_modes.addTab(_("Simple"))
         self.editor_modes.addTab(_("Advanced"))
-        bv.addWidget(self.editor_modes)
+        tools.left.addWidget(self.editor_modes)
+        srow.addWidget(self.btn_random)
+        srow.addWidget(self.btn_mix)
+        # the ones used less: icons, named by their tooltip and to a screen reader
+        for button, icon in ((self.btn_share, "copy"), (self.btn_import, "download"),
+                             (self.btn_bin, "trash")):
+            button.setObjectName("iconbutton")
+            button.setProperty("tight", True)
+            button.setAccessibleName(button.text())
+            button.setText("")
+            button.setFixedSize(32, 32)
+            icons.set_icon(button, icon, gap=False)
+            srow.addWidget(button)
         self.advanced_editor = VoiceAdvanced(self)
         bv.addWidget(self.advanced_editor, 1)
         self.editor_modes.currentChanged.connect(self._editor_mode)
@@ -1325,7 +1330,10 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             if self.dlg.parentWidget() is not self.window():
                 self.dlg.setParent(self.window(), self.dlg.windowFlags())
             fit.resize_on_screen(self.dlg, self._dlg_size or self.DLG_SIZE, fit.screen_of(self))
-            self.advanced_editor.open_library()   # every effect in view, to add one
+            editor = self.advanced_editor
+            if editor.simple:
+                editor.overview()   # (not an effect picked in the voice edited before)
+            editor.page_scroll.verticalScrollBar().setValue(0)
             self.dlg.show()
             fit.move_on_screen(self.dlg)
         self.dlg.raise_()
@@ -1456,6 +1464,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             self._fit_picked()
         if self._editor_built and obj is self.dlg and e.type() == QEvent.Type.Resize:
             self._test_hint.setText(self.btn_test.toolTip() if e.size().width() >= 700 else "")
+            self.dlg_power_label.setVisible(e.size().width() >= 560)
             if self.dlg.isVisible():
                 self._dlg_size = QSize(e.size())
             cols = 2 if e.size().width() >= 600 else 1
