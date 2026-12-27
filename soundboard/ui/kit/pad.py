@@ -656,6 +656,18 @@ class Pad(QAbstractButton):
         """The baseline that centres a line's capitals on `mid`."""
         return round(mid + fm.capHeight() / 2)
 
+    @staticmethod
+    def _draw_line(p: QPainter, room: QRectF, base: float, text: str):
+        """One line of text on the baseline `base`, kept inside `room`. Never in a box as
+        tall as the font: letters it hasn't got (Japanese, Thai, an emoji) come from a
+        taller one, which Qt moved down in the box and cut off at its edge."""
+        p.save()
+        p.setClipRect(room.adjusted(-2, 0, 2, 0), Qt.ClipOperation.IntersectClip)
+        for gap in "\n\u2028\t":   # (a box draws them as a space; a bare line doesn't)
+            text = text.replace(gap, " ")
+        p.drawText(QPointF(room.left(), base), text)
+        p.restore()
+
     def _paint_edge(self, p: QPainter, r: QRectF, look: padlook.PadLook, playing: bool):
         if playing:
             ink, width = QColor(look.active), 2.0
@@ -702,21 +714,20 @@ class Pad(QAbstractButton):
     def _paint_words(self, p: QPainter, r: QRectF, at: padlook.PadParts,
                      look: padlook.PadLook, playing: bool):
         left, right = r.left() + at.margin, r.right() - at.margin
-        f, flags, name = self._fit_name(QRectF(left, 0, right - left, 1))
-        fm = _pad_fonts(self.font())[1]
+        f, _flags, name = self._fit_name(QRectF(left, 0, right - left, 1))
+        _name, name_fm, _foot, fm = _pad_fonts(self.font())
+        base_y = self._baseline(fm, at.foot_y)
+        foot = QRectF(left, base_y - fm.ascent(), right - left, fm.height())
         ready = self.look == "ready"
         p.setFont(f)
         p.setPen(look.name if ready else look.sub)
-        top = self._baseline(fm, at.name_y) - fm.ascent()
-        p.drawText(QRectF(left, top, right - left, fm.height()), flags, name)
+        above = at.well.bottom()   # between the picture and the last line
+        self._draw_line(p, QRectF(left, above, right - left, foot.top() - above),
+                        self._baseline(name_fm, at.name_y), name)
         # the last line: the length, or what the pad is waiting for
         f, words, badge = self._footer()
         p.setFont(f)
-        fm = _pad_fonts(self.font())[3]
-        base_y = self._baseline(fm, at.foot_y)
-        foot = QRectF(left, base_y - fm.ascent(), right - left, fm.height())
-        vcenter = (Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignAbsolute
-                   | Qt.AlignmentFlag.AlignVCenter)
+        foot_room = foot.adjusted(0, -4, 0, 4)   # (a taller font's letters)
         self._link_rect = None
         self._stop_rect = None
         end = right   # where the last line's marks at its end start
@@ -747,11 +758,11 @@ class Pad(QAbstractButton):
             words = (_("can't load file") if error
                      else _("applying effects…") if self.look == "rendering"
                      else _("saving…") if self.look == "saving" else _("loading…"))
-            p.drawText(foot, vcenter, fm.elidedText(words, Qt.TextElideMode.ElideRight,
-                                                    int(foot.width())))
+            self._draw_line(p, foot_room, base_y, fm.elidedText(
+                words, Qt.TextElideMode.ElideRight, int(foot.width())))
         else:
             p.setPen(look.sub)
-            p.drawText(foot, vcenter, words)
+            self._draw_line(p, foot_room, base_y, words)
             x = left + fm.horizontalAdvance(words)
             # a small chain link just after the length, while the mouse is on the pad
             # only: on every pad it was noise ("is it a web link?")
@@ -920,9 +931,9 @@ class Pad(QAbstractButton):
         if text is not None:
             p.setPen(ink)
             tr = row.adjusted(0, 0, -(x_w + 6) if x_w else 0, 0)
-            p.drawText(tr, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                       p.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight,
-                                                  int(tr.width())))
+            fm = p.fontMetrics()   # (`row` is as tall as the font: a taller one's letters fit)
+            self._draw_line(p, tr.adjusted(0, -4, 0, 4), tr.top() + fm.ascent(),
+                            fm.elidedText(text, Qt.TextElideMode.ElideRight, int(tr.width())))
         if x_w:
             c = QPointF(row.right() - x_w / 2, row.center().y())
             box = QRectF(c.x() - x_w / 2, c.y() - x_w / 2, x_w, x_w)
