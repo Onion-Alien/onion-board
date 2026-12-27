@@ -1,7 +1,8 @@
-"""Stream Deck keys drawn with the board's own pad card (the theme's colours and font, a
-pad's picture, its name, hotkey and length, the glow while it plays), so a key looks like
-the board. A pad's key is the pad; Stop all, Random sound and the switches are the same
-card with an icon. /api/key_image sends them (soundboard.control.api.remote). UI thread only.
+"""Stream Deck keys drawn as cards in the board's look (the theme's colours and font, a
+pad's picture, its name, hotkey and length, the glow while it plays). A key is small and
+looked at from an arm away: its picture fills it. A pad's key is the pad; Stop all, Random
+sound and the switches are the same card with an icon. /api/key_image sends them
+(soundboard.control.api.remote). UI thread only.
 
 A key is filled edge to edge (a card's own corners showed as black notches), and its
 outline and picture are rounded like the key itself (KEY_RADIUS): the Stream Deck rounds
@@ -9,6 +10,7 @@ its keys, and a square outline was cut off at the corners."""
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 
 from PySide6.QtCore import (
@@ -21,7 +23,17 @@ from PySide6.QtCore import (
     Qt,
     QTextBoundaryFinder,
 )
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontMetrics,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
+    QPolygonF,
+)
 from PySide6.QtWidgets import QWidget
 
 from soundboard.i18n import _
@@ -36,6 +48,9 @@ EDGE = 2        # a pad card leaves this much round itself (for its glow): cut o
 KEY_RADIUS = 14  # a Stream Deck key's own rounded corners, on the CARD scale (~14 %)
 LEVELS = ("volume", "speed", "pitch")   # keys that turn one of these up, down or set it
 LEVEL_GROW = 1.4  # their footer (the level) is what you look at: this much bigger
+NAME_PT = 10.5   # the name's size
+# a picture is darkened towards the bottom so the words read on it: (where 0..1, black's alpha)
+PIC_SHADE = ((0.0, 100), (0.55, 150), (1.0, 205))
 FOOT_GROW = 1.4  # the most a small key's footer text grows (it fills the footer then)
 
 # the keys that aren't a pad: what they say (on, off) and their icon
@@ -163,56 +178,132 @@ def _card(meta: SoundMeta, lit: bool, size: int,
           grow: float = 1.0) -> tuple[QPixmap, str, float]:
     """The card as a pixmap, its name as drawn (on two lines: a newline in it), and where
     the name ends (on the CARD scale)."""
+    from soundboard.sounds.boards import thumbs
+    from soundboard.ui.kit import lite, widgets
     from soundboard.ui.kit import pad as padkit
-    from soundboard.ui.kit import widgets
+    from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
     class KeyPad(widgets.Pad):
+        """A pad drawn for a key: its picture (or a wash of its colour) over all of it,
+        its name on top, the hotkey and length along the foot."""
         below: float = 0.0   # where the name ends
 
         def devicePixelRatioF(self):   # its picture is fitted at the key's pixels, not
             return size / CARD         # the screen's: scaled up after, it was blocky
 
-        def _fit_name(self, room: QRectF):
-            f, flags, _n = super()._fit_name(room)
+        def _key_name(self, room: QRectF) -> tuple[QFont, Qt.AlignmentFlag]:
+            f = QFont(self.font())
+            f.setBold(True)
+            f.setPointSizeF(NAME_PT)
+            flags = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
             self.shown = two_lines(self.meta.name, QFontMetrics(f), room.toRect().width())
             drawn = QFontMetrics(f).boundingRect(room.toRect(), flags, self.shown)
             self.below = drawn.bottom() - EDGE
-            return f, flags, self.shown
+            return f, flags
 
-        def _footer(self, room: QRectF, name_font):
-            f, right, badge = super()._footer(room, name_font)
+        def _key_foot(self, room: QRectF) -> tuple[QFont, str, tuple[str, int] | None]:
+            """The last line: (font, its right-hand text, the hotkey badge's (text,
+            width) or None)."""
+            f, right, _badge = self._footer()
+            f = QFont(f)
+            f.setBold(False)
             if size < SIZE:
                 # the board's 8.5 pt, drawn at 72 px, was a few pixels high: bigger
-                # on a small key (up to FOOT_GROW), the hotkey's badge measured again
-                f = QFont(f)
+                # on a small key (up to FOOT_GROW)
                 f.setPointSizeF(f.pointSizeF() * min(FOOT_GROW, max(1.0, SIZE * 0.7 / size)))
-                badge = None
             if foot is not None:
                 if grow > 1 and size >= SIZE:   # (a small key's has grown already)
-                    f = QFont(f)
                     f.setPointSizeF(f.pointSizeF() * grow)
                 return f, foot, None
-            if badge is None and self.meta.hotkey:
-                # the board drops a badge wider than 68 % of the footer, and a key is
-                # always 96 wide: "Ctrl+Alt+7" never showed. The key's hotkey goes over
-                # its length instead, when the two don't fit side by side (the length
-                # without its ⟳ / FX marks first: a small key's bigger font)
-                m = self.meta.hotkey
-                hk = padkit._badge_text(m)
-                fm = QFontMetrics(f)
-                w = fm.horizontalAdvance(hk) + 12
-                if w <= room.width():
-                    badge = (hk, w)
-                    length = fmt_len(self.meta.duration)
-                    for text in (right, length if right.endswith(length) else "", ""):
-                        if w + 6 + fm.horizontalAdvance(text) <= room.width():
-                            break
-                    right = text
-            return f, right, badge
+            hk = padkit._badge_text(self.meta.hotkey)
+            fm = QFontMetrics(f)
+            w = fm.horizontalAdvance(hk) + 12
+            if not hk or w > room.width():
+                return f, right, None
+            if size < SIZE or w > room.width() * 0.68:
+                # a key is always 96 wide: a long hotkey ("Ctrl+Alt+7") goes over the
+                # length instead, when the two don't fit side by side (the length
+                # without its ⟳ / FX marks first)
+                length = fmt_len(self.meta.duration)
+                for text in (right, length if right.endswith(length) else "", ""):
+                    if w + 6 + fm.horizontalAdvance(text) <= room.width():
+                        break
+                right = text
+            return f, right, (hk, w)
+
+        def _key_picture(self, r: QRectF) -> QPixmap | None:
+            if not self.meta.image:
+                return None
+            dpr = self.devicePixelRatioF()
+            return thumbs.fitted(self.meta.image, math.ceil(r.width() * dpr),
+                                 math.ceil(r.height() * dpr), dpr, PIC_SHADE, KEY_RADIUS,
+                                 waiter=self)
+
+        def _paint_card(self, p: QPainter):
+            snap_to_pixels(p)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            r = QRectF(self.rect()).adjusted(EDGE, EDGE, -EDGE, -EDGE)
+            C, accent = widgets.pad_colours(), QColor(self.meta.color)
+            path = QPainterPath()
+            path.addRoundedRect(r, KEY_RADIUS, KEY_RADIUS)
+            p.fillPath(path, C["card"])
+            pic = self._key_picture(r)
+            if pic is not None:
+                p.drawPixmap(r.topLeft(), pic)
+            else:   # its colour as a soft wash from the top
+                tint = QLinearGradient(0, r.top(), 0, r.bottom())
+                top, clear = QColor(accent), QColor(accent)
+                top.setAlpha(32)
+                clear.setAlpha(0)
+                tint.setColorAt(0.0, top)
+                tint.setColorAt(0.75, clear)
+                p.fillPath(path, tint)
+            if self.progress is not None:
+                self._key_lit(p, r, path, accent)
+            room = r.adjusted(10, 12, -10, -24)
+            f, flags = self._key_name(room)
+            p.setFont(f)
+            if pic is not None:   # a soft shadow keeps it readable on any picture
+                p.setPen(QColor(0, 0, 0, 200))
+                p.drawText(room.translated(1, 1), flags, self.shown)
+            p.setPen(QColor("#ffffff") if pic is not None else C["text_hi"])
+            p.drawText(room, flags, self.shown)
+            room = r.adjusted(10, r.height() - 24, -10, -6)
+            f, right, badge = self._key_foot(room)
+            p.setFont(f)
+            p.setPen(QColor(255, 255, 255, 200) if pic is not None else C["muted"])
+            p.drawText(room, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, right)
+            if badge is not None:
+                box = QRectF(room.left(), room.top() + 1, badge[1], room.height() - 2)
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(C["badge"])
+                p.drawRoundedRect(box, 5, 5)
+                p.setPen(C["badge_text"])
+                p.drawText(box, Qt.AlignmentFlag.AlignCenter, badge[0])
+
+        def _key_lit(self, p: QPainter, r: QRectF, path: QPainterPath, accent: QColor):
+            """It plays (or is on): washed and ringed in its colour, filling from the
+            left as far as the sound has got."""
+            p.save()
+            p.setClipPath(path)
+            done, wash, glow = QColor(accent), QColor(accent), QColor(accent)
+            done.setAlpha(34)
+            got = r.width() * (self.progress or 0.0)
+            p.fillRect(QRectF(r.left(), r.top(), got, r.height()), done)
+            if not lite.on():
+                wash.setAlpha(int(90 * FLASH))
+                p.fillPath(path, wash)
+            p.fillRect(QRectF(r.left(), r.bottom() - 3, got, 3), accent)
+            p.restore()
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            glow.setAlpha(105)
+            p.setPen(QPen(glow, 6))
+            p.drawPath(path)
+            p.setPen(QPen(accent, 2.2))
+            p.drawPath(path)
 
     pad = KeyPad(meta, CARD)
     pad.shown = meta.name
-    radius = padkit.PAD_RADIUS   # pad.py draws with it (widgets only has a copy)
     try:
         pad.setFixedSize(CARD + 2 * EDGE, CARD + 2 * EDGE)
         pad.state = "ready"
@@ -223,13 +314,10 @@ def _card(meta: SoundMeta, lit: bool, size: int,
         # flat colour matched the card's gradient at the top only). No window background
         # either: a widget of its own paints the theme's behind it.
         pm.fill(Qt.GlobalColor.transparent)
-        padkit.PAD_RADIUS = KEY_RADIUS   # the key's own curve
         if lit:
             pad.progress = progress
-            pad.wash = FLASH
         pad.render(pm, QPoint(-EDGE, -EDGE), renderFlags=QWidget.RenderFlag.DrawChildren)
     finally:
-        padkit.PAD_RADIUS = radius
         pad.deleteLater()
     return pm, pad.shown, pad.below
 

@@ -20,6 +20,8 @@ from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
 
 class Meter(QWidget):
+    segmented = False
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.level = 0.0
@@ -94,6 +96,17 @@ class Meter(QWidget):
         r = self.rect()
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor(theme.T["groove"]))
+        if self.segmented:
+            frac, col = self._bar()
+            lit, idle = QColor(col), QColor(theme.T["off"])
+            steps = max(1, r.width() // 5)
+            count = round(steps * frac)
+            for i in range(steps):
+                left = round(i * r.width() / steps)
+                right = round((i + 1) * r.width() / steps)
+                p.fillRect(left, 0, max(1, right - left - 2), r.height(),
+                           lit if i < count else idle)
+            return
         rad = min(4.0, r.height() / 2)
         p.drawRoundedRect(r, rad, rad)
         frac, col = self._bar()

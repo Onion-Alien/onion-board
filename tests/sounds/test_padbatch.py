@@ -314,11 +314,13 @@ def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qa
     shown = [p for p in w.grid.pads if p.isVisible()]
     new_cat = w.catctl.btn_cat_add
     new_cat.setFocus(Qt.TabFocusReason)
+    between = []   # the view tools at the end of the categories' row
     QTest.keyClick(new_cat, Qt.Key_Tab)
-    assert QApplication.focusWidget() is w.btn_overlay
-    QTest.keyClick(w.btn_overlay, Qt.Key_Tab)
-    assert QApplication.focusWidget() is w.btn_keys   # the end of the categories' row
-    QTest.keyClick(w.btn_keys, Qt.Key_Tab)
+    while (at := QApplication.focusWidget()) not in shown and len(between) < 12:
+        assert w.view_tools.isAncestorOf(at)
+        between.append(at)
+        QTest.keyClick(at, Qt.Key_Tab)
+    assert between[:2] == [w.btn_overlay, w.btn_keys]
     assert QApplication.focusWidget() is shown[0]
     QTest.keyClick(shown[0], Qt.Key_Tab)
     after = QApplication.focusWidget()
@@ -331,10 +333,9 @@ def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qa
         QTest.keyClick(w.live_dock.header, Qt.Key_Backtab)
     assert QApplication.focusWidget() is shown[-1]   # back into the pads: the last one
     QTest.keyClick(shown[-1], Qt.Key_Backtab)
-    assert QApplication.focusWidget() is w.btn_keys
-    QTest.keyClick(w.btn_keys, Qt.Key_Backtab)
-    assert QApplication.focusWidget() is w.btn_overlay
-    QTest.keyClick(w.btn_overlay, Qt.Key_Backtab)
+    for back in reversed(between):
+        assert QApplication.focusWidget() is back
+        QTest.keyClick(back, Qt.Key_Backtab)
     assert QApplication.focusWidget() is new_cat
 
 

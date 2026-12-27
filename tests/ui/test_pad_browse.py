@@ -11,7 +11,8 @@ from PySide6.QtGui import QWheelEvent
 from soundboard.sounds import library
 from soundboard.sounds.library import Config, SoundMeta, sorted_sounds
 from soundboard.speech.voices import tts
-from soundboard.ui.kit.widgets import LIST_ROW_H, PAD_SHRINK, SLIM_PAD_H, Pad, pad_height
+from soundboard.ui.kit.padlook import EDGE
+from soundboard.ui.kit.widgets import LIST_ROW_H, PAD_SHRINK, Pad, pad_height
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 from tests.conftest import process_events
 
@@ -209,13 +210,13 @@ def test_list_view_rows_in_columns(window):
     w.padctl.set_pad_view("list")
     assert w.grid.listed and w.cfg.pad_view == "list"
     pad = w.pads["s0"]
-    assert pad.height() == SLIM_PAD_H
+    assert pad.height() == LIST_ROW_H["medium"]
     cols, width = w.grid.fit_width(900 - 8)
     assert cols >= 3 and width >= 260
     w.padctl.set_pad_view("grid")
     assert not w.grid.listed
     # as tall as the picked size, however much the row stretches or squeezes it
-    assert pad.height() == pad_height(min(w.grid.pad_w, round(pad.width() / PAD_SHRINK)))
+    assert pad.height() == pad_height(min(w.grid.pad_w + 2 * EDGE, round(pad.width() / PAD_SHRINK)))
 
 
 def test_list_view_swaps_card_size_for_row_size(window):

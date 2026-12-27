@@ -89,7 +89,7 @@ def test_help_cards_open_right_of_the_rail_inside_the_window(window, qapp, monke
     title, rect = placed[-1]
     assert title == "Your sounds"
     rail_right = window.rail.mapToGlobal(window.rail.rect().topRight()).x()
-    assert rect.left() > rail_right and window.geometry().contains(rect.topLeft())
+    assert rect.left() >= rail_right and window.geometry().contains(rect.topLeft())
 
 
 @pytest.mark.parametrize("page", ["radio_page", "triggers"])

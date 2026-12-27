@@ -14,8 +14,9 @@ from __future__ import annotations
 import html
 from collections.abc import Sequence
 
-from PySide6.QtCore import QEvent, QObject, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PySide6.QtCore import (QEvent, QMargins, QObject, QPointF, QRectF, QSize, QSizeF, Qt,
+                            QTimer, Signal)
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QLayout, QPushButton,
                                QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
@@ -27,8 +28,8 @@ from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.visuals.pixels import draw_ring, on_pixels, snap_to_pixels
 from soundboard.ui.rail.onaircard import OutputBlock
 from soundboard.ui.rail.railsizes import (BUTTON_W, COMPACT_H, FULL_W, ICON, ICON_PAD, LIVE_BAR_W,
-                                            LOGO, OPEN_W, SHUT_W, SIDE_OPEN, SIDE_SHUT, SNAP_W,
-                                            TEXT_W)
+                                            LOGO, OPEN_W, ROW_H, SHUT_W, SIDE_OPEN, SIDE_SHUT,
+                                            SNAP_W, TEXT_W, TIGHT_H)
 from soundboard.ui.rail.railtabs import RailTab, SideTabs
 from soundboard.ui.rail.updatecard import UpdateCard
 
@@ -121,6 +122,50 @@ class ResizeHandle(QWidget):
             super().mouseReleaseEvent(event)
 
 
+class RailBun(QWidget):
+    """The rail's spare room, with Bun sitting at its foot while the rail is open and
+    there's plenty of it. Only a picture: it takes no clicks and asks for no room."""
+
+    SIZE = QSize(90, 92)
+    EARS = QMargins(8, 20, 8, 4)   # drawn past that box
+    ROOM = 150   # less than this and it'd be crowded between the tabs and the buttons
+
+    def __init__(self, rail):
+        super().__init__(rail)
+        self.rail = rail
+        self.setObjectName("railslot")
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Expanding)
+        self._kept: tuple | None = None   # (theme, screen scale), its picture
+        self._away = False
+
+    def set_away(self, away: bool):
+        """Out of sight while the page shows a Bun of its own (an empty board)."""
+        if away != self._away:
+            self._away = away
+            self.update()
+
+    def paintEvent(self, e):
+        if (self._away or self.height() < self.ROOM or not self.rail.is_open()
+                or self.rail._mid()):
+            return
+        dpr = self.devicePixelRatioF()
+        key = (theme.current_name, dpr)
+        if self._kept is None or self._kept[0] != key:
+            from soundboard.ui.bun.draw.bunny import draw_bunny
+            pm = QPixmap(self.SIZE.grownBy(self.EARS) * dpr)
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.GlobalColor.transparent)
+            q = QPainter(pm)
+            q.setRenderHint(QPainter.RenderHint.Antialiasing)
+            draw_bunny(q, QRectF(QPointF(self.EARS.left(), self.EARS.top()), QSizeF(self.SIZE)))
+            q.end()
+            self._kept = (key, pm)
+        p = QPainter(self)
+        p.drawPixmap((self.width() - self.SIZE.width()) // 2 - self.EARS.left(),
+                     self.height() - self.SIZE.height() - self.EARS.top() - 4, self._kept[1])
+
+
 class SideRail(QFrame):
     """The rail. `extras` (More tabs) sit under the tabs; at the bottom `alerts` (the
     setup pill, Offline, Update: shown only when needed), then `status` (Live, who's
@@ -179,7 +224,7 @@ class SideRail(QFrame):
         brand.setWordWrap(True)   # (too narrow for one line: two, without the version)
         head.addLayout(words, 1)
         lay.addLayout(head)
-        self._gaps = [self._gap(10)]   # (smaller in a short window: compact)
+        self._gaps = [self._gap(16)]   # (smaller in a short window: compact)
         self.buttons: list[RailTab] = []
         for i in range(tabs.count()):
             b = RailTab(self, i)
@@ -201,7 +246,8 @@ class SideRail(QFrame):
         self._gaps.append(self._gap(10))   # More tabs isn't a tab
         for w in extras:
             lay.addWidget(w)
-        lay.addStretch(1)
+        self.bun = RailBun(self)   # in the spare room over the buttons, when there is some
+        lay.addWidget(self.bun, 1)
         # what was the window's header, there whatever tab you're on: icons only. In the
         # order they're drawn (the keyboard follows it): what needs attention first
         self.alerts = list(alerts)
@@ -543,7 +589,7 @@ class SideRail(QFrame):
 
     def _brand_width(self) -> int:
         font = QFont(self.brand.font())
-        font.setPointSizeF(12)   # the wordmark's size (theme.py)
+        font.setPointSizeF(13)   # the wordmark's size (theme.py)
         return QFontMetrics(font).horizontalAdvance(self.brand.text())
 
     def _brand_fits(self) -> bool:
@@ -587,7 +633,7 @@ class SideRail(QFrame):
         """Shut, everything is one button wide, where it is on the open rail: dragging
         the edge moves the edge, not the column (centred, the icons slid along and then
         jumped back when it opened). Open, the side margins."""
-        edge = 4 if self._compact else 10
+        edge = 4 if self._compact else 14
         if self.is_open():
             left = right = SIDE_OPEN
         else:
@@ -860,7 +906,8 @@ class SideRail(QFrame):
         # (measured after the padding changed: before, the buttons kept the other step's
         # height until the next refresh, so the window's fit judged the rail by it and
         # squeezed the On Air card)
-        h = max(34, *(w.sizeHint().height() for w in everything))
+        h = max(TIGHT_H if self._compact else ROW_H,
+                *(w.sizeHint().height() for w in everything))
         short = False
         if self._compact:
             for w in everything:

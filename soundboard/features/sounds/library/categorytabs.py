@@ -23,7 +23,9 @@ class SnugTabBar(QTabBar):
 
     def minimumSizeHint(self) -> QSize:
         m = super().minimumSizeHint()
-        return QSize(min(m.width(), self.sizeHint().width()), m.height())
+        return QSize(min(max(m.width(), self.least), self.sizeHint().width()), m.height())
+
+    least = 0   # the width it keeps (a few tabs) while the controls beside it can give way
 
     wheel_scrolls = True   # AppStyle's filter leaves the wheel to wheelEvent
     _wheel = 0             # how far it turned since the last step (touchpads send crumbs)

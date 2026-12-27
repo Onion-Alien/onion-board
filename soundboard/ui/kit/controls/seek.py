@@ -15,6 +15,7 @@ from soundboard.i18n import _
 
 class CrispSlider(QSlider):
     """Themed horizontal slider with a circle aligned to physical pixels."""
+    tone = "muted"   # its fill's theme colour (the foot's and the card size: "accent")
 
     def paintEvent(self, e):
         if self.orientation() != Qt.Orientation.Horizontal:
@@ -39,7 +40,7 @@ class CrispSlider(QSlider):
                 fill.setLeft(handle.center().x())
             else:
                 fill.setRight(handle.center().x())
-            p.setBrush(QColor(theme.T["accent" if self.objectName() == "seek" else "muted"]))
+            p.setBrush(QColor(theme.T["accent" if self.objectName() == "seek" else self.tone]))
             p.drawRoundedRect(fill, radius, radius)
         # A stylesheet's rounded box with a transparent border leaves a soft rim.
         # Paint one circle instead, with its bounds on physical pixel boundaries.

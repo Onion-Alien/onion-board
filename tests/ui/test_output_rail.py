@@ -4,6 +4,7 @@ from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
 
+from soundboard.ui.rail.railsizes import BUTTON_W, SHUT_W
 from test_mainwindow import window  # noqa: F401
 
 
@@ -121,25 +122,30 @@ def test_collapsed_output_has_equal_visible_vertical_gaps(window, qapp, theme_na
 
 
 def _assert_pair(output):
-    """Open: Mute and Stop all, the same width, the same padding round them and
-    between them, each icon and its words ("On", "Stop all") in its button's
-    middle."""
+    """Open: Mute and Stop all, the same size on the rail's own edges: one over the other
+    with their icons and words lined up, or side by side in a short window with each
+    icon and its words ("On", "Stop all") in its button's middle."""
     from PySide6.QtWidgets import QApplication
     QApplication.processEvents()
     mute, stop = sorted((output.mute, output.stop), key=lambda b: b.mapTo(output, QPoint()).x())
     left, right = mute.mapTo(output, QPoint()), stop.mapTo(output, QPoint())
     assert mute.width() == stop.width() and mute.height() == stop.height()
+    stacked = bool(mute.property("stacked"))
     near, far = left.x(), output.width() - right.x() - stop.width()
-    gap = right.x() - left.x() - mute.width()
-    assert near == far == left.y() and abs(gap - near) <= 1
-    img = output.grab().toImage()
+    gap = (abs(right.y() - left.y()) - mute.height() if stacked
+           else right.x() - left.x() - mute.width())
+    assert near == far and 4 <= gap <= 10
+    # (from the window: the card is see-through)
+    win = output.window()
+    img = win.grab(QRect(output.mapTo(win, QPoint()), output.size())).toImage()
     for b in (mute, stop):
         at = b.mapTo(output, QPoint())
         ink = _ink_box(img, QRect(at.x() + 4, at.y() + 4, b.width() - 8, b.height() - 8),
                        (at.x() + 3, at.y() + b.height() // 2), 40)   # (the button's fill)
         box = QRect(at, b.size())
         # (to 4 px: Mute's space after its icon, the icons' own air)
-        assert abs(ink.center().x() - box.center().x()) <= 4.5, b.text()
+        if not stacked:
+            assert abs(ink.center().x() - box.center().x()) <= 4.5, b.text()
         assert abs(ink.center().y() - box.center().y()) <= 1.5
 
 
@@ -258,7 +264,7 @@ def test_bottom_controls_follow_tab_column_during_drag(window, qapp, direction):
     window.show()
     window.rail.set_open(False)
     edges = set()
-    for width in (70, 115, 90, 43):   # short of halfway: shut
+    for width in (70, 115, 90, SHUT_W):   # short of halfway: shut
         window.rail.drag_width(width)
         qapp.processEvents()
         rail = window.rail
@@ -267,7 +273,7 @@ def test_bottom_controls_follow_tab_column_during_drag(window, qapp, direction):
         for widget in (rail.output.mark, rail.output.switch, window.stop_btn, rail.toggle):
             actual = widget.mapTo(rail, QPoint()).x() + widget.width() / 2
             assert abs(actual - center) <= 1
-        assert window.stop_btn.width() == tab.width() == 34
+        assert window.stop_btn.width() == tab.width() == BUTTON_W
         # short of the open layout: one column, where it was, no names yet
         at = tab.mapTo(rail, QPoint()).x()
         edges.add(rail.width() - at - tab.width() if direction == Qt.RightToLeft else at)
@@ -338,7 +344,7 @@ def test_full_card_only_when_every_line_fits(window, qapp):  # noqa: F811
             assert out.pair.isVisible() == (width >= SNAP_W), width
             if out.pair.isVisible():
                 assert rail.width() == OPEN_W
-                assert out.mute.geometry().right() < out.stop.x(), width
+                assert not out.mute.geometry().intersects(out.stop.geometry()), width
     finally:
         rail.finish_resize()
 

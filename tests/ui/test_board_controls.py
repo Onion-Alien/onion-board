@@ -725,7 +725,7 @@ def test_stop_all_too_long_for_the_rail_button_says_all(window, monkeypatch):
     monkeypatch.setattr(rail.stop, "fontMetrics", lambda: _Widths(room, fits))
     for word in ("Stop all", "All", "Stop"):
         rail._words()
-        assert rail.stop.text() == word
+        assert rail.stop.text().strip() == word   # (the space lines it up with "On")
         fits.discard(word)
     rail._words()
     assert rail.stop.text() == ""

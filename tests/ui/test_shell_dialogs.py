@@ -321,7 +321,7 @@ def test_the_rail_mirrors_right_to_left(qapp, win, green):
         assert bar_at() == ([rail.width() - 1] if green else [])
         win.fitctl._squeeze_rail(True)
         m = win._body_lay.contentsMargins()
-        assert (m.left(), m.right()) == (responsive.BODY_SIDE, responsive.BODY_SIDE_TIGHT)
+        assert (m.left(), m.right()) == (0, responsive.BODY_SIDE_TIGHT)
         win.fitctl._squeeze_rail(False)
     finally:
         qapp.setLayoutDirection(Qt.LeftToRight)

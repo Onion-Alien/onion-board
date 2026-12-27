@@ -38,6 +38,7 @@ from soundboard.ui.kit.panels.panellabels import menu_section
 from soundboard.features.sounds import sourcedialog
 from soundboard.features.sounds.library.padbatch import fill_category_items
 from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.layout import responsive
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.pad import Pad
@@ -110,10 +111,21 @@ class PadControl(Controller):
     def _row_names() -> dict[str, str]:
         return {"small": _("Small"), "medium": _("Medium"), "large": _("Large")}
 
+    _size_folded = False   # no room for the size slider: its button instead
+
+    def fold_size(self, folded: bool):
+        self._size_folded = folded
+        self._label_size()
+        responsive.touch(self.mw.size_inline, self.mw.btn_size)
+
     def _label_size(self):
         mw = self.mw
         listed = mw.cfg.pad_view == "list"
         title = _("Row size") if listed else _("Card size")
+        # the cards' size is on the row itself while there's room (fold_size)
+        inline = not (listed or self._size_folded or mw.btn_view.property("compact"))
+        mw.size_inline.setVisible(inline)
+        mw.btn_size.setVisible(not inline)
         mw.btn_size.setAccessibleName(title)
         mw.btn_size.setToolTip(title if not listed else
                                title + " · " + self._row_names()[mw.cfg.list_rows]

@@ -19,7 +19,9 @@ from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.controls.choicetile import HINT_PT
-from soundboard.ui.rail.railsizes import BUTTON_W, OPEN_W, SIDE_OPEN
+from soundboard.ui.rail.railsizes import BUTTON_W, OPEN_W, SIDE_OPEN, TIGHT_H
+
+PAIR_SIDE = 4   # Mute and Stop all, in from the rail's rows
 
 
 class _Dot(QWidget):
@@ -100,7 +102,8 @@ class OutputBlock(QFrame):
     ROW_H = 34            # the status line's height, fill and all: Mute's and Stop all's
     CHEVRON = 12          # the status line's chevron: lighter than the icons
     STOP = 28             # Stop all after the switch, open: a normal icon button
-    PAIR_H = 34           # open: Mute and Stop all, two halves of one row...
+    PAIR_H = 36           # open: Mute and Stop all, one under the other (a short window:
+                          # two halves of one row)...
     PAIR_GAP = 8          # ...this far apart, and from the lines under them
     PAIR_ICON = 18        # their icons
     INK_DOWN = 1          # the switch's and Stop all's ink this far under their box's
@@ -178,7 +181,7 @@ class OutputBlock(QFrame):
         # struck through while muted) and Stop all (shut, the rail's own Stop all)
         self.pair = QWidget()
         self.pair.setObjectName("railpairrow")
-        pair = self.pair_lay = QHBoxLayout(self.pair)
+        pair = self.pair_lay = QBoxLayout(QBoxLayout.Direction.TopToBottom, self.pair)
         pair.setSpacing(self.PAIR_GAP)
         self.mute = QPushButton()
         self.mute.setObjectName("railpair")
@@ -476,7 +479,7 @@ class OutputBlock(QFrame):
         network = max((fm.horizontalAdvance(line.words) for line in self._lines), default=0)
         halves = 2 if self.stop is not None else 1
         # a line in its panel: the card's padding, the panel's, the line's own
-        sides = 2 * (px(self.PAD) + px(_Panel.PAD) + self.line_x(px))
+        sides = 2 * (PAIR_SIDE + px(_Panel.PAD) + self.line_x(px))
         small = QFont(self.font())
         small.setPointSizeF(_Panel.PT * scale)
         title = max((QFontMetrics(small).horizontalAdvance(group_name(line.group))
@@ -508,21 +511,30 @@ class OutputBlock(QFrame):
         self.set_expanded(bool(self.property("expanded")))
         self.refresh()
 
+    def _place_pair(self):
+        """Mute and Stop all: one under the other, side by side in a short window."""
+        px = self._px
+        halves = [b for b in (self.mute, self.stop) if b is not None]
+        inner = OPEN_W - 2 * SIDE_OPEN - 1 - 2 * PAIR_SIDE
+        stacked = not self.tight
+        self.pair_lay.setDirection(QBoxLayout.Direction.TopToBottom if stacked
+                                   else QBoxLayout.Direction.LeftToRight)
+        half = inner if stacked else (inner - px(self.PAIR_GAP) * (len(halves) - 1)) // len(halves)
+        # (side by side, the odd pixel goes to the gap: the halves stay the same width)
+        self.pair_lay.setSpacing(px(self.PAIR_GAP) if stacked or len(halves) < 2
+                                 else inner - half * len(halves))
+        for b in halves:
+            b.setFixedSize(half, px(self.PAIR_H) if stacked else TIGHT_H)
+            if b.property("stacked") != stacked:   # (its words at the start, or centred)
+                b.setProperty("stacked", stacked)
+                b.style().unpolish(b)
+                b.style().polish(b)
+
     def set_expanded(self, expanded: bool):
         self.setProperty("expanded", expanded)
         px = self._px
         glyph = px(self.GLYPH) if expanded else self.GLYPH
-        # open: Mute and Stop all, the same padding all round them; the network lines
-        # under them centred in the card
-        pad = px(self.PAD)
-        self.pair_lay.setContentsMargins(pad, pad, pad, pad)
-        halves = [b for b in (self.mute, self.stop) if b is not None]
-        inner = OPEN_W - 2 * SIDE_OPEN - 1 - 2 * pad
-        half = (inner - px(self.PAIR_GAP) * (len(halves) - 1)) // len(halves)
-        # (the odd pixel goes to the gap: the halves stay the same width)
-        self.pair_lay.setSpacing(inner - half * len(halves) if len(halves) > 1 else 0)
-        for b in halves:
-            b.setFixedSize(half, px(self.PAIR_H))
+        self._place_pair()
         self._mute_look(self.power.isChecked())
         if self.stop is not None:
             icons.set_icon(self.stop, "stop", "danger_text", gap=False,
@@ -626,9 +638,11 @@ class OutputBlock(QFrame):
         words only if both of them fit: never "On" with a bare muted icon."""
         on = self.power.isChecked()
         # (a plain space after the waves; none after the stop square, whose ink has
-        # more air round it: the same gap to the eye)
+        # more air round it: the same gap to the eye. One over the other, the words line up)
         stop = self.rail_stop.property("railtext") if self.rail_stop is not None else ""
-        for b, words, lead in ((self.mute, self.names(), " "), (self.stop, (stop,), "")):
+        beside = getattr(self, "tight", False)
+        for b, words, lead in ((self.mute, self.names(), " "),
+                               (self.stop, (stop,), "" if beside else " ")):
             if b is None:
                 continue
             # (Qt's 4 px after the icon, the border and a little air each side)
@@ -666,7 +680,7 @@ class OutputBlock(QFrame):
         self.mute.setProperty("muted", not on)   # red while muted (theme.py)
         self.mute.style().unpolish(self.mute)
         self.mute.style().polish(self.mute)
-        tone = "accent" if on else "danger_text"
+        tone = "ok_text" if on else "danger_text"
         icons.set_icon(self.mute, "live" if on else "live_off", tone, tone, gap=False,
                        size=self._px(self.PAIR_ICON))
         self._words()
@@ -764,7 +778,10 @@ class OutputBlock(QFrame):
 
     def set_tight(self, tight: bool):
         """A short window's closer lines (the rail's compact step), nothing else redone."""
-        self.tight = tight
+        if tight != self.tight:
+            self.tight = tight
+            self._place_pair()
+            self._words()
         self._arrange(bool(self.property("expanded")))
         self._line_room()
         for panel in self.panels.values():
@@ -786,11 +803,11 @@ class OutputBlock(QFrame):
         rail's compact step) halves it. Shut, SHUT_GAP between the boxes."""
         pad = self._px(self.PAD)
         gap = self._px(self.PAIR_GAP // 2 if self.tight else self.PAIR_GAP)
-        self.pair_lay.setContentsMargins(pad, pad, pad, gap if self._lines else pad)
+        self.pair_lay.setContentsMargins(PAIR_SIDE, 0, PAIR_SIDE, gap if self._lines else 4)
         expanded = bool(self.property("expanded"))
         self.box.setSpacing(gap if expanded else 2 if self.tight else _Panel.SHUT_GAP)
         under = self._px(self.PAD // 2 if self.tight else self.PAD) if self._lines else 0
-        self.box.setContentsMargins(*(pad, 0, pad, under) if expanded else (0, 4, 0, 0))
+        self.box.setContentsMargins(*(PAIR_SIDE, 0, PAIR_SIDE, under) if expanded else (0, 4, 0, 0))
         self.strip_lay.setContentsMargins(pad, 0, pad, pad)
 
 
@@ -820,8 +837,7 @@ class _Panel(QFrame):
     in its box, so the groups show there too."""
 
     PT = 8.5        # the name's size (the hint text's)
-    PAD = 8         # round the lines' hover fill, inside the panel (the card's own, so
-                    # the fill isn't against the panel's edge; a short window: half)
+    PAD = 8         # around the lines' hover fill inside the panel; half on short windows
     TITLE_GAP = 6   # between the name and its first line's hover fill
     SHUT_PAD = 2    # shut: over and under its icons (a short window: none)...
     SHUT_GAP = 6    # ...and between the boxes (a short window: 2), so it fits where it did

@@ -64,6 +64,7 @@ class WindowParts(_Window):
     _attaching: bool
     _body: QWidget
     _body_lay: Any
+    _bars_lay: QVBoxLayout   # the notices over the page
     btn_about: QPushButton
     btn_add: QPushButton
     btn_air: QPushButton
@@ -250,7 +251,13 @@ class WindowParts(_Window):
     btn_repeat: QPushButton
     btn_overlap: QPushButton
     live_dock: Any
-    _tab_cut: QWidget   # the window behind the card beside that header (livedock.TabCut)
+    _player_row: QFrame   # the player's own row, under Live controls and Now playing
+    foot: QWidget         # the panel at the window's foot (footpanel.FootPanel)
+    sounds_title: QLabel
+    view_tools: QWidget   # sort, cards / list and size, on the categories' row
+    size_inline: QWidget  # the size slider there, while it fits
+    size_slider: QSlider
+    stack_toolbar: Any    # soundsbuild: the search on a line of its own
     _sounds_left: Any
     stop_btn: QPushButton
     tab_info: dict[str, tuple[str, str]]

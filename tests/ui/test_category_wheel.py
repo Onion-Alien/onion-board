@@ -27,6 +27,26 @@ def _tabs(window, n, width=640):  # noqa: F811
     return window.catctl.cat_tabs
 
 
+def test_view_tools_leave_room_for_categories_when_resizing(window, qapp):  # noqa: F811
+    tabs = _tabs(window, 0, width=1360)
+    window.cfg.categories = ["FX", "Fun", "Game"]
+    window.catctl._fill_categories()
+    tools = window.view_tools
+    # Some offscreen platforms have only a wide fixed-pitch fallback font.
+    narrow = 500 if tabs.fontMetrics().horizontalAdvance("i") > 7 else 440
+    for width in (narrow, 660, 1360, narrow, 1360):
+        window.resize(width, 812)
+        window.fitctl._refit()
+        qapp.processEvents()
+        assert tabs.isVisible() and tools.isVisible()
+        assert tabs.width() >= tabs.sizeHint().width()
+        assert not tools.geometry().intersects(tabs.geometry())
+        if width == narrow:
+            assert tools.y() >= tabs.geometry().bottom()
+        if width == 1360:
+            assert tools.x() > tabs.geometry().right()
+
+
 def test_wheel_moves_the_row_and_keeps_the_category(window):  # noqa: F811
     tb = _tabs(window, 14)
     picked, start = tb.currentIndex(), tb.tabRect(0).x()

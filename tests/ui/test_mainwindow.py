@@ -1155,11 +1155,14 @@ def test_an_empty_board_has_no_status_row(window):
     window.resize(1200, 800)
     window.show()
     QApplication.processEvents()
-    gap = window._full.height() - window.mixer.geometry().bottom()
-    assert gap <= 12
+    def under():
+        foot = window.mixer.mapTo(window._full, window.mixer.rect().bottomLeft()).y()
+        return window._full.height() - foot
+    gap = under()
+    assert gap <= 20
     window.toast("1 audio drop-out since start", "warn")
     QApplication.processEvents()
-    assert window._full.height() - window.mixer.geometry().bottom() == gap
+    assert under() == gap
     unsay(window)
 
 
@@ -1466,14 +1469,14 @@ def test_drop_target_keeps_the_full_board_width(window, qapp):
     window.resize(1180, 720)
     qapp.processEvents()
     rect = window.grid.drop_area()
-    margins = window.grid.grid.contentsMargins()
-    assert rect is not None and rect.height() >= 90
-    assert rect.width() == window.grid.width() - margins.left() - margins.right() - 4
+    assert rect is not None and rect.height() >= 40   # one line under the pads
+    assert rect.width() == window.sounds_toolbar.width()
 
 
 def test_toolbar_tabs_and_pads_share_their_edges(window, qapp):
-    """The toolbar, the first category tab and the first pad start on one line, and
-    the toolbar ends where a full row of pads does (the pads widen to fill the row)."""
+    """The page's name, the first category tab and the first card start on one line, and
+    the toolbar ends where a full row of cards does (the pads widen to fill the row)."""
+    from soundboard.ui.kit.padlook import EDGE   # (a pad's spare room round its card)
     from PySide6.QtTest import QTest
     window.show()
     window.tabs.setCurrentIndex(0)
@@ -1484,10 +1487,10 @@ def test_toolbar_tabs_and_pads_share_their_edges(window, qapp):
         QTest.qWait(80)
         x = lambda wid, px=0: wid.mapTo(window, QPoint(px, 0)).x()
         bar, tabs = window.sounds_toolbar, window.catctl.cat_tabs
-        assert x(bar) == x(tabs, tabs.tabRect(0).x()) == x(g.pads[0]), w
+        assert x(bar) == x(tabs, tabs.tabRect(0).x()) == x(g.pads[0]) + EDGE, w
         cols, pw = g._shape
         row_end = x(g) + m.left() + cols * pw + g.grid.horizontalSpacing() * (cols - 1)
-        assert x(bar) + bar.width() == row_end, w
+        assert x(bar) + bar.width() == row_end - EDGE, w
         assert 0 <= g.slack() < cols, w
 
 
@@ -1573,14 +1576,18 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
         window.resize(wd, 860)
         qapp.processEvents()
         window.fitctl._refit()
-        seen.append((window.width(), window.search.width()))
-    for (w1, s1), (w2, s2) in zip(seen, seen[1:]):
+        seen.append((window.width(), window.search.width(), window.rail.width()))
+    for (w1, s1, r1), (w2, s2, r2) in zip(seen, seen[1:]):
+        # the side rail folded or opened (the whole page changed width), or the box went
+        # to a line of its own or back
+        if r1 != r2 or (s1 > 400) != (s2 > 400) and min(w1, w2) < 800:
+            continue
         if w2 < w1:
             assert s2 <= s1, f"{w1} -> {w2} px: the search box grew {s1} -> {s2}"
         elif w2 > w1:
             assert s2 >= s1, f"{w1} -> {w2} px: the search box shrank {s1} -> {s2}"
     # both ends were reached: room to spare, and the box below its usual least
-    assert max(s for _w, s in seen) > SEARCH_MIN_W > min(s for _w, s in seen)
+    assert max(s for _w, s, _r in seen) > SEARCH_MIN_W > min(s for _w, s, _r in seen)
 
 
 # (as the window starts: once other tabs have been opened and left, the fit kept for
@@ -1599,12 +1606,11 @@ def test_full_screen_caps_the_search_box_not_the_drop_box(window, qapp):
     window.resize(1920, 1080)
     QTest.qWait(150)   # the window's re-fit runs on a timer
     assert window.search.width() == responsive.SEARCH_MAX_W
-    last = window.btn_size   # Pad size: the toolbar's last control
+    last = window.btn_add   # Add: the toolbar's last control
     right = last.mapTo(window.sounds_toolbar, last.rect().topRight()).x()
     assert window.sounds_toolbar.width() - right < 40
-    margins = window.grid.grid.contentsMargins()
-    assert window.grid.drop_area().width() == (
-        window.grid.width() - margins.left() - margins.right() - 4)
+    # (to the few pixels a row of cards leaves over)
+    assert abs(window.grid.drop_area().width() - window.sounds_toolbar.width()) <= 10
 
 
 def test_volume_percent_sits_beside_its_slider_on_the_row_line(window, qapp):
@@ -1633,7 +1639,9 @@ def test_medium_footer_uses_the_width_without_empty_control_gaps(window, qapp):
     assert not window.fitctl.is_mini()
     assert window.mixer.height() < 100
     assert window.btn_check.isVisibleTo(window)
-    last = window._deck_tabs[2]   # the headphones' icon, after what others hear
+    # the headphones, after what others hear: their icon, or their volume with room
+    last = (window._deck_tabs[2] if window._deck_tabs[2].isVisibleTo(window)
+            else window.vol_mon)
     assert last.isVisibleTo(window)
     right = last.mapTo(window.mixer, last.rect().topRight()).x()
     assert window.mixer.width() - right <= 20
@@ -1642,9 +1650,9 @@ def test_medium_footer_uses_the_width_without_empty_control_gaps(window, qapp):
     seek_left = window.seek.mapTo(window.btn_skip.parentWidget(), QPoint()).x()
     assert seek_left - window.btn_skip.geometry().right() <= 24
     buttons = window.rail.buttons
-    assert all(b.height() >= 34 for b in buttons)
-    assert all(b.y() - a.geometry().bottom() >= 4
-               for a, b in zip(buttons, buttons[1:]))
+    # (folded, the rail is the taller one: smaller rows, further apart)
+    assert all(b.height() >= (34 if window.rail.is_open() else 27) for b in buttons)
+    assert all(b.y() - a.y() >= 34 for a, b in zip(buttons, buttons[1:]))
 
 
 def test_narrow_levels_strip_shows_one_group_and_icons_for_the_others(window, qapp):

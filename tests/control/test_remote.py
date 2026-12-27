@@ -923,15 +923,6 @@ def test_a_keys_hotkey_shows_even_when_it_is_a_combo(qapp, monkeypatch):
     from soundboard.ui.kit import widgets
     from soundboard.ui.kit.controls.hotkeypick import pretty_key
 
-    seen = []
-    board = widgets.Pad._footer
-
-    def spy(self, foot, name_font):
-        out = board(self, foot, name_font)
-        seen.append((foot.width(), out[0]))
-        return out
-    monkeypatch.setattr(widgets.Pad, "_footer", spy)
-
     def badge_pixels(hotkey):
         meta = SoundMeta(id="k", name="Airhorn", file="", hotkey=hotkey, duration=2.0)
         img = keyimage._card(meta, False, 144)[0].toImage()
@@ -939,8 +930,8 @@ def test_a_keys_hotkey_shows_even_when_it_is_a_combo(qapp, monkeypatch):
         return sum(img.pixelColor(x, y) == ink for x in range(0, 72) for y in range(110, 144))
 
     assert badge_pixels("") == 0
-    width, font = seen[-1]
-    fm = QFontMetrics(font)
+    pad = widgets.Pad(SoundMeta(id="k", name="Airhorn", file=""), 96)
+    fm, width = QFontMetrics(pad._footer()[0]), keyimage.CARD - 20
     # one the board's rule drops but that fits the key's footer (which one depends on
     # the font: CI has no real fonts)
     combo = next(c for c in ("ctrl+alt+7", "alt+a", "ctrl+7", "f12+a")

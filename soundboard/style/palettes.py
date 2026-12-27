@@ -451,6 +451,30 @@ def _away(on: str) -> str:
     return "#000000" if _contrast(on, "#000000") > _contrast(on, "#ffffff") else "#ffffff"
 
 
+@functools.lru_cache(maxsize=4096)
+def ensure(seed: str, surfaces: tuple[str, ...], goal: float = 4.5) -> str:
+    """`seed`, moved just far enough towards black or white to have `goal` contrast on
+    every one of `surfaces` (unchanged when it has)."""
+    def ok(c: str) -> bool:
+        return all(_contrast(c, s) >= goal for s in surfaces)
+    if ok(seed):
+        return seed
+    first = _away(surfaces[0])
+    best = first
+    for to in (first, "#ffffff" if first == "#000000" else "#000000"):
+        if not ok(to):
+            continue
+        lo, hi = 0.0, 1.0
+        for _i in range(10):
+            mid = (lo + hi) / 2
+            if ok(_mix(seed, to, mid)):
+                hi = mid
+            else:
+                lo = mid
+        return _mix(seed, to, hi)
+    return best   # (no colour reads on all of them: the best there is on the first)
+
+
 def _readable_fill(fill: str, on: str, need: float = 4.5) -> str:
     """`fill` moved away from its text colour `on`, just far enough for `on` to read on
     it (`need`); unchanged when it already does."""

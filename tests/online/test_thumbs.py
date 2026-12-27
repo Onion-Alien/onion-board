@@ -140,12 +140,12 @@ def test_a_playing_pad_only_redraws_the_strip_the_progress_moved_over(qapp):
     pad.set_playing(0.21)
     rects = _painted(pad, qapp)
     assert rects and all(r.width() < 12 and r.height() == pad.height() for r in rects)
-    x = int(2 + (pad.width() - 4) * 0.21)
+    x = int(pad._progress_x(0.21))
     assert all(r.left() <= x <= r.right() for r in rects)
     pad.set_playing(0.05)                                      # it looped round
     rects = _painted(pad, qapp)
-    assert rects and all(r.left() <= 2 + (pad.width() - 4) * 0.05 for r in rects)
-    assert all(r.right() >= int(2 + (pad.width() - 4) * 0.21) for r in rects)
+    assert rects and all(r.left() <= pad._progress_x(0.05) for r in rects)
+    assert all(r.right() >= int(pad._progress_x(0.21)) for r in rects)
     pad.set_playing(0.05, True)                                # paused: its edge fades
     assert pad.paused and any(r == pad.rect() for r in _painted(pad, qapp))
     pad.set_playing(None)                                      # it stopped
@@ -187,7 +187,7 @@ def test_a_strip_from_the_saved_pictures_looks_like_a_full_paint(qapp):
     assert pad._cards is not None
     full = pad.grab().toImage().convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
     assert pad._cards is None   # a full paint: something may have changed
-    edge = 2 + (pad.width() - 4) * 0.6
+    edge = pad._progress_x(0.6)
     for x in range(pad.width() - 1):
         if abs(x - edge) < 3:   # (the fill's own edge is on a whole pixel in the strip)
             continue

@@ -30,6 +30,8 @@ def test_sounds_bars_share_one_height(window, size):  # noqa: F811
     bars = {f.objectName(): f.height() for f in window.findChildren(QFrame)
             if f.objectName() in ("soundstoolbar", "transportrow", "deck") and f.isVisible()}
     assert set(bars) == {"soundstoolbar", "transportrow", "deck"}
+    # (the toolbar has no panel of its own: as tall as its controls)
+    assert bars.pop("soundstoolbar") == CONTROL_H
     assert set(bars.values()) == {BAR_H}, bars
     assert window.search.height() == CONTROL_H
     assert window.btn_pp.height() == window.btn_st.height() == CONTROL_H

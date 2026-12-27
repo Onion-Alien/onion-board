@@ -47,6 +47,24 @@ def test_the_reference_themes_keep_their_exact_accent(name):
     assert t["accent_text"] == t["accent"]
 
 
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_sound_card_contrast_across_sound_colours(name):
+    from soundboard.sounds.library import PAD_COLORS
+    from soundboard.ui.kit import padlook
+
+    with theme.previewing(name):
+        for colour in (*PAD_COLORS, theme.T["text_hi"], theme.T["bg"]):
+            card = padlook.look(colour)
+            for bg in (card.fill, card.fill_hi, card.sheen, card.fill_on):
+                for ink in (card.name, card.sub, card.error):
+                    assert theme._contrast(ink.name(), bg.name()) >= 4.5
+                edge = card.active if bg == card.fill_on else card.edge
+                assert theme._contrast(edge.name(), bg.name()) >= 3
+            assert theme._contrast(card.badge_text.name(), card.badge.name()) >= 4.5
+            for edge in (card.edge, card.active):
+                assert theme._contrast(edge.name(), theme.T["bg"]) >= 3
+
+
 def test_an_accent_icon_uses_the_readable_shade(qapp):
     theme.set_current("Flashbang")
     try:

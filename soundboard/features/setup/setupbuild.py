@@ -30,7 +30,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import a11y
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.setup.devices import alsosend
-from soundboard.ui.kit.layout.responsive import BODY_SIDE
+from soundboard.ui.kit.layout.responsive import BODY_END, BODY_SIDE
 from soundboard.ui.kit.panels.panel import (
     EqPanel,
     Flow,
@@ -136,7 +136,7 @@ class SetupPageBuild:
         devices, the recorded test, EQ, levelling."""
         mw = self.mw
         c = mw.cfg
-        page = WidthScroll(lambda: mw._pages.width() - SHUT_W - 2 * BODY_SIDE,
+        page = WidthScroll(lambda: mw._pages.width() - SHUT_W - BODY_SIDE - BODY_END,
                            lambda: mw.fitctl._setup_one_col())
         page.setWidgetResizable(True)
         page.setFrameShape(QFrame.Shape.NoFrame)

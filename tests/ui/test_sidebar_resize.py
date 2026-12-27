@@ -139,8 +139,8 @@ def _still_parts(rail):
         if not b.isVisible() or b.isChecked() or b.is_new():
             continue
         at = b.mapTo(rail, QPoint())
-        # the icon is in the first 28 px from the button's outer edge, the words past it
-        box = QRect(at.x() + b.width() - 28 if rtl else at.x(), at.y(), 28, b.height())
+        # the icon is in the first 31 px from the button's outer edge, the words past it
+        box = QRect(at.x() + b.width() - 31 if rtl else at.x(), at.y(), 31, b.height())
         back = img.pixelColor(box.left() + 1, box.top() + b.height() // 2)
         ink = [(x, y) for x in range(box.left(), box.right() + 1)
                for y in range(box.top(), box.bottom() + 1)
