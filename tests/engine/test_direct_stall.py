@@ -112,6 +112,13 @@ def test_a_dump_that_cant_be_written_still_reopens(tmp_path, monkeypatch):
     assert e.devices.wait(5) and e.reopened == ["Your mic (no cable)"]
 
 
+def written(e):
+    """Until the device thread has done the jobs handed over so far."""
+    done = threading.Event()
+    e.devices.run(done.set)
+    assert done.wait(5)
+
+
 def test_long_waits_between_callbacks_are_noted(caplog):
     e = Engine()
     out = np.zeros((480, 2), np.float32)
@@ -124,8 +131,29 @@ def test_long_waits_between_callbacks_are_noted(caplog):
     with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
         e._note_gaps(time.monotonic())
         e._note_gaps(time.monotonic() + 61)              # nothing long since: quiet
+        written(e)
     notes = [r.getMessage() for r in caplog.records if "longest wait" in r.getMessage()]
     assert len(notes) == 1 and "main 2" in notes[0] and e.cb_gap_max["main"] == 0.0
+
+
+def test_the_window_never_writes_the_gap_lines_itself(caplog):
+    """A log line reads hundreds of memory pages that nothing else used in that minute:
+    on a PC short of memory they come back from the disk one by one, and the window
+    stood still for 10 s and more in _note_gaps."""
+    class Native:
+        def page_misses(self):
+            return 7
+    e = Engine()
+    e.native, e._misses_noted = Native(), 4
+    e.cb_gap_max["main"] = 0.6
+    e._gaps_noted -= 61
+    with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
+        e._note_gaps(time.monotonic())
+        written(e)
+    said = [r for r in caplog.records if "last minute" in r.getMessage()]
+    assert [r.getMessage().rsplit(": ", 1)[1] for r in said] == ["main 600 ms", "3 reads"]
+    assert threading.get_ident() not in {r.thread for r in said}
+    assert e._misses_noted == 7 and not e.devices.busy   # (a reopen isn't held up by it)
 
 
 def test_a_new_feed_gets_the_long_limit_until_its_first_block():

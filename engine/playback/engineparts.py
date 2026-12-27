@@ -132,8 +132,8 @@ class DeviceWorker:
 
     def run(self, fn, done=None, what: str = "other"):
         """Call fn() on the device thread, then done(its result) there too (None if it
-        raised). The caller holds the claim. `what`: the job, for a slow one's report (one
-        of usagelog's EXTRA words)."""
+        raised). The caller holds the claim (a job that touches no device needs none).
+        `what`: the job, for a slow one's report (one of usagelog's EXTRA words)."""
         with self._lock:
             self._q.put((fn, done, what))
         self._ensure()
