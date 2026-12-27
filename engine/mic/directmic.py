@@ -338,7 +338,7 @@ def unfinished() -> str:
 def stuck_half_way() -> str:
     """unfinished() for a step that had started (UNFINISHED): its prompt was answered, and
     Windows' audio may still be off (_audio_service)."""
-    return _("Windows' admin step got stuck half-way. If your PC has no sound, restart it, "
+    return _("Windows' admin step stopped half-way. If your PC has no sound, restart it, "
              "then try again.")
 
 
