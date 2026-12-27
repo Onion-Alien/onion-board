@@ -209,17 +209,20 @@ QFrame#sidebar QPushButton#danger[railopen="false"] { text-align:center; }
 QFrame#sidebar QLabel#wordmark { font-size:13pt; }
 QFrame#sidebar[twolinebrand="true"] QLabel#wordmark { font-size:10pt; }
 QFrame#sidebar QFrame#raildiv { background:$border_hi; border:none; }
+QFrame#sidebar QFrame#tabdivider { background:$border_hi; border:none; margin:6px 4px; }
+QFrame#sidebar[compact="true"] QFrame#tabdivider { margin:0 4px; }
 QFrame#sidebar QWidget#railslot { background:transparent; }
 QFrame#railoutput { background:transparent; border:none; border-radius:12px; }
 QFrame#railoutput[expanded="false"] { background:transparent; }
 QFrame#railoutput QLabel#railoutputtitle { font-weight:700; color:$text_hi; }
 QFrame#railoutput QWidget#railpairrow { background:transparent; }
-QFrame#railoutput QPushButton#railpair { background:transparent; border:1px solid $ctl_edge;
+QFrame#railoutput QPushButton#railpair { background:$btn; border:1px solid transparent;
     border-radius:8px; padding:0; color:$text_hi; font-weight:600; }
 QFrame#railoutput QPushButton#railpair[stacked="true"] { text-align:left; padding-left:11px; }   /* checked (Live) too: no accent fill under it */
 QFrame#railoutput QPushButton#railpair:hover { background:$btn_hover; }
 QFrame#railoutput QPushButton#railpair[muted="true"] { background:$danger_bg; }
-QFrame#railoutput QPushButton#railpair:focus { border-color:$accent; }
+QFrame#railoutput QPushButton#railpair:pressed { background:$btn_press; }
+QFrame#railoutput QPushButton#railpair:focus { border-color:$accent_text; }
 QFrame#railoutput QFrame#railoutputpanel { background:$btn; border:none; border-radius:8px; }
 QFrame#railoutputpanel QLabel[tone="error"] { color:$off_text; }   /* a voice switched off */
 QFrame#railoutput QFrame#railoutputpanel QPushButton#railoutputsetup[action="true"]:hover {

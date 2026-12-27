@@ -14,9 +14,8 @@ from __future__ import annotations
 import html
 from collections.abc import Sequence
 
-from PySide6.QtCore import (QEvent, QMargins, QObject, QPointF, QRectF, QSize, QSizeF, Qt,
-                            QTimer, Signal)
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap
+from PySide6.QtCore import QEvent, QObject, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QLayout, QPushButton,
                                QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
@@ -122,50 +121,6 @@ class ResizeHandle(QWidget):
             super().mouseReleaseEvent(event)
 
 
-class RailBun(QWidget):
-    """The rail's spare room, with Bun sitting at its foot while the rail is open and
-    there's plenty of it. Only a picture: it takes no clicks and asks for no room."""
-
-    SIZE = QSize(90, 92)
-    EARS = QMargins(8, 20, 8, 4)   # drawn past that box
-    ROOM = 150   # less than this and it'd be crowded between the tabs and the buttons
-
-    def __init__(self, rail):
-        super().__init__(rail)
-        self.rail = rail
-        self.setObjectName("railslot")
-        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Expanding)
-        self._kept: tuple | None = None   # (theme, screen scale), its picture
-        self._away = False
-
-    def set_away(self, away: bool):
-        """Out of sight while the page shows a Bun of its own (an empty board)."""
-        if away != self._away:
-            self._away = away
-            self.update()
-
-    def paintEvent(self, e):
-        if (self._away or self.height() < self.ROOM or not self.rail.is_open()
-                or self.rail._mid()):
-            return
-        dpr = self.devicePixelRatioF()
-        key = (theme.current_name, dpr)
-        if self._kept is None or self._kept[0] != key:
-            from soundboard.ui.bun.draw.bunny import draw_bunny
-            pm = QPixmap(self.SIZE.grownBy(self.EARS) * dpr)
-            pm.setDevicePixelRatio(dpr)
-            pm.fill(Qt.GlobalColor.transparent)
-            q = QPainter(pm)
-            q.setRenderHint(QPainter.RenderHint.Antialiasing)
-            draw_bunny(q, QRectF(QPointF(self.EARS.left(), self.EARS.top()), QSizeF(self.SIZE)))
-            q.end()
-            self._kept = (key, pm)
-        p = QPainter(self)
-        p.drawPixmap((self.width() - self.SIZE.width()) // 2 - self.EARS.left(),
-                     self.height() - self.SIZE.height() - self.EARS.top() - 4, self._kept[1])
-
-
 class SideRail(QFrame):
     """The rail. `extras` (More tabs) sit under the tabs; at the bottom `alerts` (the
     setup pill, Offline, Update: shown only when needed), then `status` (Live, who's
@@ -180,7 +135,7 @@ class SideRail(QFrame):
                  extras: list[QPushButton], is_open: bool, foot: Sequence[QPushButton] = (),
                  on_open=None, status: Sequence[QPushButton] = (), order=(),
                  alerts: Sequence[QPushButton] = (), update: UpdateCard | None = None,
-                 minor: Sequence[QPushButton] = ()):
+                 minor: Sequence[QPushButton] = (), secondary: Sequence[int] = ()):
         super().__init__()
         self.setObjectName("sidebar")
         self.tabs = tabs
@@ -225,6 +180,9 @@ class SideRail(QFrame):
         head.addLayout(words, 1)
         lay.addLayout(head)
         self._gaps = [self._gap(16)]   # (smaller in a short window: compact)
+        self._secondary = frozenset(secondary)
+        self.tab_divider = QFrame(self)
+        self.tab_divider.setObjectName("tabdivider")
         self.buttons: list[RailTab] = []
         for i in range(tabs.count()):
             b = RailTab(self, i)
@@ -246,8 +204,7 @@ class SideRail(QFrame):
         self._gaps.append(self._gap(10))   # More tabs isn't a tab
         for w in extras:
             lay.addWidget(w)
-        self.bun = RailBun(self)   # in the spare room over the buttons, when there is some
-        lay.addWidget(self.bun, 1)
+        lay.addStretch(1)
         # what was the window's header, there whatever tab you're on: icons only. In the
         # order they're drawn (the keyboard follows it): what needs attention first
         self.alerts = list(alerts)
@@ -431,16 +388,35 @@ class SideRail(QFrame):
         indexes.extend(i for i in by_index if i not in indexes)
         before = previous_in_focus(self.buttons[0]) if self.buttons else None
         after = next_in_focus(self.buttons[-1]) if self.buttons else None
+        self._lay.removeWidget(self.tab_divider)
         for b in self.buttons:
             self._lay.removeWidget(b)
         self.buttons = [by_index[i] for i in indexes]
         for slot, b in enumerate(self.buttons, 2):
             self._lay.insertWidget(slot, b)
+        self._group_tabs()
         if before not in self.buttons and after not in self.buttons:
             chain = [before, *self.buttons, after]
             for first, second in zip(chain, chain[1:]):
                 if first is not None and second is not None:
                     QWidget.setTabOrder(first, second)
+
+    def _group_tabs(self):
+        """Separate the trailing group without changing a custom order or tab numbers."""
+        first = None
+        for b in reversed(self.buttons):
+            if not self.tabs.isTabVisible(b.index):
+                continue
+            if b.index not in self._secondary:
+                break
+            first = b
+        else:
+            first = None  # no visible tabs above the group
+        if first is not None:
+            if self._lay.indexOf(self.tab_divider) != self._lay.indexOf(first) - 1:
+                self._lay.removeWidget(self.tab_divider)
+                self._lay.insertWidget(self._lay.indexOf(first), self.tab_divider)
+        self.tab_divider.setVisible(first is not None)
 
     def _move_target(self, button, pos):
         visible = [b for b in self.buttons if b.isVisible()]
@@ -533,6 +509,7 @@ class SideRail(QFrame):
                 bar.property(f"_countwords{i}") or "", tip))))
             b.setChecked(i == cur and self.foot_selected is None)
             b.update()
+        self._group_tabs()
         self.update()   # the live bars
 
     def _fit(self, w: QWidget, text: str) -> str:
@@ -810,7 +787,7 @@ class SideRail(QFrame):
             w.setMaximumHeight(16777215)
         if self.property("compact") != self._compact:   # less padding: the icons stay whole
             self.setProperty("compact", self._compact)
-            for w in everything:
+            for w in (*everything, self.tab_divider):
                 w.style().unpolish(w)
                 w.style().polish(w)
         self._size_buttons()
@@ -899,6 +876,7 @@ class SideRail(QFrame):
         # it moved when they did), so the onion's slot keeps their room; not in a small
         # window, which needs that room for the arrow
         room = OPEN_W - 2 * SIDE_OPEN - 1 - BUTTON_W - 6
+        self.tab_divider.setFixedHeight(1 if self._compact else 13)
         self._head_slot.setMinimumHeight(
             0 if self._compact or self._squeezed
             else max(BUTTON_W, sum(w.heightForWidth(room) for w in (self.brand, self.byline))))

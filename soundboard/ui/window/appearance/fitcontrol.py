@@ -854,7 +854,6 @@ class FitControl(Controller):
             return
         ends = (0, 0)
         on_sounds = mw.tabs.currentWidget() is mw.sounds_page and not mw.setctl.settings_open()
-        mw.rail.bun.set_away(on_sounds and not mw.grid.pads)
         if on_sounds:
             ends = (EDGE, END_GAP + self._slack)
         if mw.isRightToLeft():
