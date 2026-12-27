@@ -162,9 +162,10 @@ class FakeTTS:
 def fake_lang(tts=None):
     """German, heard by the real live-voice helper in its test mode (no model: each
     line it hears is "utterance N (…s)")."""
+    def argv(extra):
+        return [sys.executable, str(LIVE / "helper.py"), "--fake", *extra]
     module = SimpleNamespace(id="live-voice", name="Live voice", path=LIVE,
-                             resolved_command=lambda extra: [
-                                 sys.executable, str(LIVE / "helper.py"), "--fake", *extra])
+                             resolved_command=argv, command_line=argv)
     return livesetup.Lang("de", "German", module, (), "", tts or FakeTTS())
 
 

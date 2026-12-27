@@ -63,12 +63,18 @@ class ServiceHost:
                  cwd: Path | None = None, log_path: Path | None = None, name: str = "module",
                  env: dict[str, str] | None = None,
                  on_audio: Callable[[bytes], None] | None = None,
-                 make_resampler: Callable[[int, int], Any] | None = None):
-        """`make_resampler(src, dst)`: a streaming resampler (resample_chunk) for the
-        mic -> 16 kHz; default soxr's HQ, which lets its output out in ~30 ms lumps (fine
-        for speech recognition; the AI voice uses soundboard.speech.ai.resample)."""
+                 make_resampler: Callable[[int, int], Any] | None = None,
+                 prepare: Callable[[], object] | None = None):
+        """`prepare`: slow work to do before the module starts (modules.runtime_step),
+        done on a thread, so start() returns at once; `preparing` meanwhile, then a
+        "prepared" event. `make_resampler(src, dst)`: a streaming resampler
+        (resample_chunk) for the mic -> 16 kHz; default soxr's HQ, which lets its output
+        out in ~30 ms lumps (fine for speech recognition; the AI voice uses
+        soundboard.speech.ai.resample)."""
         self.argv, self.cwd, self.log_path, self.name = argv, cwd, log_path, name
         self.on_audio, self.make_resampler = on_audio, make_resampler
+        self.prepare, self.preparing = prepare, False
+        self._life = threading.Lock()   # stop() against a start on the prepare thread
         # None: this process's (soundboard.online.network.net.child_env makes one)
         self.env = env
         self.on_event = on_event
@@ -86,9 +92,32 @@ class ServiceHost:
 
     # ------------------------------------------------------------ lifecycle
     def start(self):
-        if self._proc is not None:
+        if self._proc is not None or self.preparing:
             return
         self._stop.clear()
+        if self.prepare is None:
+            self._launch()
+            return
+        self.preparing = True
+        threading.Thread(target=self._prepare_and_launch, args=(self.prepare,),
+                         name=f"{self.name}-prepare", daemon=True).start()
+
+    def _prepare_and_launch(self, prepare: Callable[[], object]):
+        try:
+            prepare()
+        except Exception:  # noqa: BLE001 (what's missing shows up as the module's own error)
+            log.exception("%s: getting it ready", self.name)
+        self.preparing = False
+        if self._stop.is_set():       # stopped meanwhile: it never starts
+            self._emit_stopped("")
+            return
+        self.on_event({"type": "prepared"})
+        try:
+            self._launch()
+        except RuntimeError as e:
+            self._emit_stopped(str(e))
+
+    def _launch(self):
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         srv.bind(("127.0.0.1", 0))
         srv.listen(8)            # a stray local caller can't crowd the module out
@@ -106,7 +135,7 @@ class ServiceHost:
                     fresh = False
                 out = open(self.log_path, "wb" if fresh else "ab")  # noqa: SIM115
                 self._log_from = out.tell()   # this run's lines start here
-            self._proc = subprocess.Popen(
+            proc = subprocess.Popen(
                 self.argv + ["--port", str(port), "--token", token], cwd=self.cwd, env=self.env,
                 stdin=subprocess.DEVNULL, stdout=out, stderr=out,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -117,7 +146,16 @@ class ServiceHost:
         finally:
             if not isinstance(out, int):   # (DEVNULL is an int)
                 out.close()      # the child has its own handle
-        log.info("started %s (pid %d): %s", self.name, self._proc.pid, " ".join(self.argv))
+        log.info("started %s (pid %d): %s", self.name, proc.pid, " ".join(self.argv))
+        with self._life:
+            stopped = self._stop.is_set()
+            if not stopped:
+                self._proc = proc
+        if stopped:       # stop() came while it was being started, and couldn't see it
+            srv.close()
+            self._reap(proc, early=True)
+            self._emit_stopped("")
+            return
         threading.Thread(target=self._serve, args=(srv, token), name=f"{self.name}-reader",
                          daemon=True).start()
 
@@ -128,9 +166,10 @@ class ServiceHost:
         Still starting, it calls a port that's closed by now (Windows takes 2 s to say so);
         an AI voice loading, or a speech model downloading, goes on to the end first. Each
         took over 2 s, with its memory, next to the one you may have started since."""
-        self._stop.set()
-        s, self._sock = self._sock, None
-        p, self._proc = self._proc, None
+        with self._life:
+            self._stop.set()
+            s, self._sock = self._sock, None
+            p, self._proc = self._proc, None
         early = p is not None and self._stage != "running"
         self.connected = False
         self._drain()
@@ -192,9 +231,10 @@ class ServiceHost:
                     pass
             self._q.put((mono.copy(), rate))
 
-    def feed_json(self, obj: dict):
-        """A small message, queued in order with the audio (audio thread: never blocks)."""
-        if self.connected:
+    def feed_json(self, obj: dict, early: bool = False):
+        """A small message, queued in order with the audio (audio thread: never blocks).
+        `early`: one sent before the module has called waits for it, not dropped."""
+        if self.connected or (early and not self._stop.is_set()):
             self._q.put((obj, -1))
 
     # ------------------------------------------------------------ threads
