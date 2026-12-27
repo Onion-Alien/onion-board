@@ -422,6 +422,7 @@ class AppRow(AppRowParts, HoverCard):
         self.last_sound_at = time.monotonic()
         self.capture: appaudio.AppCapture | None = None
         self.remember_pending = False   # Send clicked: remembered once the capture is up
+        self.gone_pid = 0               # its process that had closed when it was to be captured
         self.src = None                 # engine.AuxSource while sending
         self.rec: ArmedRecorder | None = None   # while Record is on
         self.listen: LiveBuffer | None = None   # while the clip editor is open

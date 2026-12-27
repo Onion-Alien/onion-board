@@ -691,6 +691,23 @@ class AppsTab(QWidget):
         live = self.peaks.peak(app.pid)
         return app.peak > 0 or (live is not None and live > 0)
 
+    def _still_running(self, app: appaudio.App, alive: dict[int, str]) -> appaudio.App | None:
+        """`app`, which no sound session names now, as quiet (no level, no "playing on");
+        None once it closed. Being in the process list isn't enough: one that crashed or
+        hangs closing stays there for a while. Closed while another process of it runs
+        (it restarted, or its sound comes from that one): that one."""
+        pid, exe = app.pid, app.exe.lower()
+        if alive.get(pid) != exe or not appaudio.is_running(pid):
+            if exe not in alive.values():
+                return None
+            path = path_key(app.path)
+            other = appaudio.another_copy(app.path, lambda p: path_key(p) == path)
+            if other is None:
+                return None
+            pid = other
+        return dataclasses.replace(app, pid=pid, active=False, peak=0.0, devices=[],
+                                   session_pids=app.session_pids if pid == app.pid else set())
+
     def _on_apps(self, apps: list, alive: dict[int, str] | None = None):
         """`apps` the programs with an audio session; `alive` every running process
         (pid -> exe), when known. Quiet processes keep their cards for ten minutes;
@@ -719,10 +736,8 @@ class AppsTab(QWidget):
                 self.rows[key].last_sound_at = now
         for key, row in list(self.rows.items()):
             app = by_key.get(key)
-            if (app is None and alive is not None and row.app is not None
-                    and alive.get(row.app.pid) == row.app.exe.lower()):
-                # quiet, not closed: no level, no "playing on"
-                app = dataclasses.replace(row.app, active=False, peak=0.0, devices=[])
+            if app is None and alive is not None and row.app is not None:
+                app = self._still_running(row.app, alive)
             if app is not None and app.path:
                 row.path = path_key(app.path)
                 spec = self._spec(key)
@@ -844,6 +859,7 @@ class AppsTab(QWidget):
             if row.capture is not None:
                 row.remember_pending = True
                 self.capctl._poll_capture(row)
+            self.capctl.say_closed(row)
         else:
             self._sent.discard(row.key)
             row.remember_pending = False
