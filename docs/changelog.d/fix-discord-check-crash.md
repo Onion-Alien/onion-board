@@ -1,1 +1,0 @@
-- Crash reports now say exactly where in a Windows or Python file a crash happened. That spot was always lost before, which made rare crashes hard to track down.

@@ -1,1 +1,0 @@
-- Dropping a folder also finds the sounds in very deep subfolders (paths over 260 letters).

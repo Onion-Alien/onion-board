@@ -6585,5 +6585,16 @@
   "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Z tvého mikrofonu zatím nejde zvuk, takže ostatní slyší jen tvoje zvuky. To je v pořádku, pokud mlčí, dokud nezačneš mluvit. Je ztlumený nebo vypnutý? Zapni ho a uslyší i tebe.",
   "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows nemůže otevřít {devices}, takže jeho pady nefungují. Odpoj ho a znovu připoj. Když to nepomůže, restartuj počítač.</span>",
   "Your PC has two devices called {device}, and the app can't tell which one is yours. Give one of them another name in your PC's sound settings.": "Tvůj PC má dvě zařízení s názvem {device} a aplikace nepozná, které je tvoje. Dej jednomu z nich jiný název v nastavení zvuku svého PC.",
-  "Windows' admin step stopped half-way. If your PC has no sound, restart it, then try again.": "Krok správce Windows se v půlce zasekl. Pokud počítač nemá zvuk, restartuj ho a zkus to znovu."
+  "Windows' admin step stopped half-way. If your PC has no sound, restart it, then try again.": "Krok správce Windows se v půlce zasekl. Pokud počítač nemá zvuk, restartuj ho a zkus to znovu.",
+  "A steadier mic set-up, and a new Sounds page": "Spolehlivější nastavení mikrofonu a nová stránka Zvuky",
+  "Check your Send to": "Zkontroluj Poslat na",
+  "Did 2.16.0 switch you to Voicemeeter by mistake? Go to Setup, then Send to, and pick the cable.": "Přepnula tě verze 2.16.0 omylem na Voicemeeter? Jdi do Zapojení, pak Poslat na, a vyber kabel.",
+  "Fewer freezes": "Méně zamrzání",
+  "It recovers by itself when Windows' sound gets stuck.": "Když se zvuk Windows zasekne, samo se to spraví.",
+  "New player and mixer": "Nový přehrávač a mixážní pult",
+  "Put your layout in Community, or send it as a code.": "Dej své rozložení do Komunity, nebo ho pošli jako kód.",
+  "Share your overlay": "Sdílej svůj překryv",
+  "Straight into my mic works on more mics": "Rovnou do mikrofonu funguje na více mikrofonech",
+  "The Sounds page has one shared panel for both.": "Stránka Zvuky má pro obojí jeden společný panel.",
+  "The window holds up better on slow or busy PCs.": "Okno se na pomalých nebo vytížených PC drží lépe."
 }

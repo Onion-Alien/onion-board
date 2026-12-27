@@ -6467,5 +6467,16 @@
   "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "Tu micrófono aún no envía sonido, así que los demás solo oyen tus sonidos. Es normal si se queda en silencio hasta que hablas. ¿Está silenciado o apagado? Enciéndelo y también te oirán.",
   "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows no puede abrir {devices}, así que sus pads no funcionan. Desconéctalo y vuelve a conectarlo. Si eso no ayuda, reinicia la PC.</span>",
   "Your PC has two devices called {device}, and the app can't tell which one is yours. Give one of them another name in your PC's sound settings.": "Tu PC tiene dos dispositivos llamados {device} y la app no puede saber cuál es el tuyo. Ponle otro nombre a uno de ellos en la configuración de sonido de tu PC.",
-  "Windows' admin step stopped half-way. If your PC has no sound, restart it, then try again.": "El paso de administrador de Windows se quedó trabado a la mitad. Si tu PC no tiene sonido, reiníciala y vuelve a intentarlo."
+  "Windows' admin step stopped half-way. If your PC has no sound, restart it, then try again.": "El paso de administrador de Windows se quedó trabado a la mitad. Si tu PC no tiene sonido, reiníciala y vuelve a intentarlo.",
+  "A steadier mic set-up, and a new Sounds page": "Una configuración de micrófono más estable y una nueva página de Sonidos",
+  "Check your Send to": "Revisa «Enviar a»",
+  "Did 2.16.0 switch you to Voicemeeter by mistake? Go to Setup, then Send to, and pick the cable.": "¿La 2.16.0 te cambió a Voicemeeter por error? Ve a Configurar, luego a «Enviar a», y elige el cable.",
+  "Fewer freezes": "Menos congelamientos",
+  "It recovers by itself when Windows' sound gets stuck.": "Se recupera solo cuando el sonido de Windows se traba.",
+  "New player and mixer": "Nuevo reproductor y mezclador",
+  "Put your layout in Community, or send it as a code.": "Pon tu diseño en Comunidad o envíalo como código.",
+  "Share your overlay": "Comparte tu superposición",
+  "Straight into my mic works on more mics": "«Directo en mi micrófono» funciona con más micrófonos",
+  "The Sounds page has one shared panel for both.": "La página Sonidos tiene un solo panel para los dos.",
+  "The window holds up better on slow or busy PCs.": "La ventana aguanta mejor en PC lentas u ocupadas."
 }

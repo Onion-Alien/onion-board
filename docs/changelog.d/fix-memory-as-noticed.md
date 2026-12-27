@@ -1,1 +1,0 @@
-- Reports of a frozen window now give the memory in use as the window froze, not minutes later.

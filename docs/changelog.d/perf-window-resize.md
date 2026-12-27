@@ -1,1 +1,0 @@
-- Resizing, maximising and snapping the window is smoother with the Setup tab open.

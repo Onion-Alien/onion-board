@@ -1,1 +1,0 @@
-- Noting down where a slow start waited (over 10 seconds) can no longer crash the app.

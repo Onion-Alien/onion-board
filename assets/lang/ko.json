@@ -6349,5 +6349,16 @@
   "No sound from your mic yet, so others hear only your sounds. That's fine if it stays silent until you talk. Is it muted or switched off? Turn it on and they hear you too.": "아직 마이크에서 소리가 오지 않아서 다른 사람들에게는 사운드만 들립니다. 말할 때까지 조용한 마이크라면 괜찮습니다. 음소거되었거나 꺼져 있나요? 켜면 내 목소리도 들립니다.",
   "<span style='color:{status}'>Windows can't open {devices}, so its pads don't work. Unplug it and plug it back in. If that doesn't help, restart your PC.</span>": "<span style='color:{status}'>Windows가 {devices}을(를) 열 수 없어서 해당 패드가 작동하지 않습니다. 뽑았다가 다시 연결해 보세요. 그래도 안 되면 PC를 다시 시작하세요.</span>",
   "Your PC has two devices called {device}, and the app can't tell which one is yours. Give one of them another name in your PC's sound settings.": "PC에 이름이 {device}인 장치가 두 개 있어서 어느 쪽이 내 장치인지 앱이 구분할 수 없어요. PC 소리 설정에서 하나의 이름을 바꿔 주세요.",
-  "Windows' admin step stopped half-way. If your PC has no sound, restart it, then try again.": "Windows 관리자 단계가 도중에 멈췄습니다. PC에서 소리가 나지 않으면 PC를 다시 시작한 다음 다시 시도하세요."
+  "Windows' admin step stopped half-way. If your PC has no sound, restart it, then try again.": "Windows 관리자 단계가 도중에 멈췄습니다. PC에서 소리가 나지 않으면 PC를 다시 시작한 다음 다시 시도하세요.",
+  "A steadier mic set-up, and a new Sounds page": "더 안정적인 마이크 설정과 새로운 사운드 페이지",
+  "Check your Send to": "보낼 곳을 확인하세요",
+  "Did 2.16.0 switch you to Voicemeeter by mistake? Go to Setup, then Send to, and pick the cable.": "2.16.0에서 실수로 Voicemeeter로 바뀌었나요? 셋업에서 보낼 곳으로 가서 케이블을 고르세요.",
+  "Fewer freezes": "멈춤 감소",
+  "It recovers by itself when Windows' sound gets stuck.": "Windows 소리가 멈춰도 스스로 복구해요.",
+  "New player and mixer": "새 재생기와 믹서",
+  "Put your layout in Community, or send it as a code.": "레이아웃을 커뮤니티에 올리거나 코드로 보내세요.",
+  "Share your overlay": "오버레이 공유",
+  "Straight into my mic works on more mics": "마이크로 바로 보내기가 더 많은 마이크에서 작동해요",
+  "The Sounds page has one shared panel for both.": "사운드 페이지에서 한 패널로 함께 써요.",
+  "The window holds up better on slow or busy PCs.": "느리거나 바쁜 PC에서도 창이 더 잘 버텨요."
 }

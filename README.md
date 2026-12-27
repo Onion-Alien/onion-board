@@ -28,7 +28,7 @@ The optional anonymous usage count is separate.
 🐧 On Linux? **[Download the Linux beta](https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage)** (AppImage, Ubuntu 22.04 or newer) · [how to run it](#on-linux)
 
 <!-- release -->
-Version **2.16.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
+Version **2.17.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
 [VirusTotal: 66 of 66 clean](https://www.virustotal.com/gui/file/ef7a2269224e9d237fd986ab3c7b15555b2fdf38f235649c216fc09809272d28) ·
 [what's new](docs/CHANGELOG.md)
 <!-- /release -->
