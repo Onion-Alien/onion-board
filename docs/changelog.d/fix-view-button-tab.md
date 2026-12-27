@@ -1,0 +1,1 @@
+- In a narrow window, the Tab key reaches the cards / list button again.
