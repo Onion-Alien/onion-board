@@ -583,6 +583,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/window/taboff.py` | what stands in, hidden, for a tab switched off in *Settings → Tabs* (`Config.tabs_off`): the real Apps / Triggers / Voice tab is never built (Radio's stand-in is `RadioOff`) |
 | `soundboard/ui/window/tickcontrol.py` | the main window's tick (`MainWindow.tickctl`): the timer that moves the meters, the now-playing time and the pads' progress, how fast it runs (fast while something moves and the window is seen, slower when quiet or hidden), waking it |
 | `soundboard/ui/window/updatecontrol.py` | Onion Board's own updates in the main window (`MainWindow.updctl`): the check (and Onion Watch's), the update card's states, the download with Cancel, installing it, What's new |
+| `soundboard/ui/window/footpanel.py` | shared surface and divider for the player and mixer rows |
 | `soundboard/ui/window/windowbuild.py` | building the main window's parts (`MainWindow.builder`): the frame (tab rail, tabs, mixer strip, the bars on top); the pages come from the page mixins in Sounds, Setup and Player; runs once while the window is made |
 | `soundboard/ui/window/windowlife.py` | MainWindow's life (a mixin): the tray icon and its menu, quitting and restarting, Windows ending the session, starting with Windows, the usage count |
 | `soundboard/ui/window/windowoptions.py` | MainWindow's settings changes (a mixin): `set_option` and saving, Use less CPU for voice, the EQ, pad width, single click, the master switch (`set_sending`) |
@@ -663,6 +664,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/librarysize.py` | Library size, usage bar and limit slider shared by Sounds, Setup and Settings |
 | `soundboard/ui/kit/lite.py` | lite mode (Settings > General): the switch the animations, Bun, the logo and the textures ask, and whether this PC looks slow enough to suggest it |
 | `soundboard/ui/kit/dragging.py` | `run(drag, source)`: every drag in the app goes through it, so what's dragged can be deleted, or its window closed, while the button is still held |
+| `soundboard/ui/kit/padlook.py` | theme colours, card geometry and the cached vinyl record for sounds without pictures |
 | `soundboard/ui/kit/pad.py` | one sound's pad (`Pad`): the hand-painted button on the board (picture, how far it has played), its sizes and colours |
 | `soundboard/ui/kit/padgrid.py` | the board: `PadGrid`, the grid that lays out the pads (the empty board's Bun, dropped files) |
 | `soundboard/ui/kit/plaintext.py` | `plain_tip`: text from outside the app (web titles, names from boards, backups and packs) as rich text that says exactly that text, for tooltips and message boxes (Qt reads HTML-looking text as HTML) |

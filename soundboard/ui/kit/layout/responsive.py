@@ -23,8 +23,10 @@ from soundboard.ui.kit.visuals import icons
 
 Step = tuple[int, str, Callable[[bool], object]]   # (priority, "w" / "h", apply(compact))
 
-BODY_SIDE = 14         # the gap around the window's content (beside the tab rail too)...
-BODY_SIDE_TIGHT = 8    # ...and beside the rail in a narrow window
+BODY_SIDE = 22         # the gap beside the tab rail (the cards add their edge's 2)...
+BODY_SIDE_TIGHT = 10   # ...in a narrow window
+BODY_END = 12          # ...and at the window's edge, where the pages' scroll bars are
+BODY_FOOT = 16         # under the foot's panel
 SEARCH_MIN_W = 220    # the Sounds tab's search box, until the window gets narrow
 SEARCH_TIGHT_W = 130  # ...then this, until it gets very narrow
 # ...and its most: a few words go in it, so past this it's only a longer empty bar
@@ -425,7 +427,9 @@ class Fitter:
             # grown: bring back what fits again, last-hidden first. Height first: the mixer
             # needs the width steps still on to come back, and those given back while it
             # was hidden left it hidden at a size it fits (back from the mini player)
-            for axis in ("h", "w"):
+            # (trying everything again: height once more after, the width steps on until then
+            # can take height, as the shut rail and the search box on its own row do)
+            for axis in ("h", "w", "h") if self._retry_all else ("h", "w"):
                 for i in sorted((i for i in self._at if self.steps[i][1] == axis),
                                 reverse=True):
                     if i not in self._at:
@@ -447,6 +451,17 @@ class Fitter:
                         if self._fits(size):
                             break
                         if j not in self._at and self.steps[j][1] == axis:
+                            self._apply(j, True)
+                            self._at[j] = (dim["w"], dim["h"], False)
+                            room.append(j)
+                    # a row back in sight can be too wide with its buttons' words on (given
+                    # back while it was away): the other axis' steps fold them. Without it
+                    # the categories stayed away once the window had been tiny
+                    other = "w" if axis == "h" else "h"
+                    for j, (_, ax, _fn) in enumerate(self.steps):
+                        if self._over(size, axis) or not self._over(size, other):
+                            break
+                        if j not in self._at and ax == other:
                             self._apply(j, True)
                             self._at[j] = (dim["w"], dim["h"], False)
                             room.append(j)

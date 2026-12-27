@@ -24,7 +24,7 @@ from soundboard.ui.kit.controls.seek import (CrispSlider, EdgeMatch, NameAndSeek
 from soundboard.ui.kit.padgrid import (PadGrid, expand_dropped)  # noqa: F401
 from soundboard.ui.kit.pad import (HOVER_LIFT, HOVER_MS, LINK_PX, LIST_ROW_H,  # noqa: F401
                                    LIST_ROW_W, MINI_PAD_MIN_W, PAD_MIME, PAD_RADIUS, PAD_SHRINK,
-                                   PIC_SHADE, PIC_SHADE_HOVER, Pad, ROW_MAX_H, SLIM_PAD_H,
+                                   Pad, ROW_MAX_H, SLIM_PAD_H,
                                    STOP_HIT_PX, STOP_PX, pad_colours, pad_height)
 
 

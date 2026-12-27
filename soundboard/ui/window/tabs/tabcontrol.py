@@ -204,9 +204,7 @@ class TabControl(Controller):
         return [k for k in taboff.KEYS if not self.tab_on(k) and not self.needs_online(k)]
 
     def _update_more_tabs(self):
-        mw = self.mw
-        small = hasattr(mw, "rail") and mw.rail.small   # (a small window: FitControl)
-        mw.btn_more_tabs.setVisible(bool(self._more_tab_keys()) and not small)
+        self.mw.btn_more_tabs.setVisible(bool(self._more_tab_keys()))
 
     def _fill_more_tabs(self, menu: QMenu):
         """+ More tabs: a card for each tab that's switched off, with what it's good

@@ -27,8 +27,8 @@ from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.visuals.pixels import draw_ring, on_pixels, snap_to_pixels
 from soundboard.ui.rail.onaircard import OutputBlock
 from soundboard.ui.rail.railsizes import (BUTTON_W, COMPACT_H, FULL_W, ICON, ICON_PAD, LIVE_BAR_W,
-                                            LOGO, OPEN_W, SHUT_W, SIDE_OPEN, SIDE_SHUT, SNAP_W,
-                                            TEXT_W)
+                                            LOGO, OPEN_W, ROW_H, SHUT_W, SIDE_OPEN, SIDE_SHUT,
+                                            SNAP_W, TEXT_W, TIGHT_H)
 from soundboard.ui.rail.railtabs import RailTab, SideTabs
 from soundboard.ui.rail.updatecard import UpdateCard
 
@@ -135,7 +135,7 @@ class SideRail(QFrame):
                  extras: list[QPushButton], is_open: bool, foot: Sequence[QPushButton] = (),
                  on_open=None, status: Sequence[QPushButton] = (), order=(),
                  alerts: Sequence[QPushButton] = (), update: UpdateCard | None = None,
-                 minor: Sequence[QPushButton] = ()):
+                 minor: Sequence[QPushButton] = (), secondary: Sequence[int] = ()):
         super().__init__()
         self.setObjectName("sidebar")
         self.tabs = tabs
@@ -179,7 +179,10 @@ class SideRail(QFrame):
         brand.setWordWrap(True)   # (too narrow for one line: two, without the version)
         head.addLayout(words, 1)
         lay.addLayout(head)
-        self._gaps = [self._gap(10)]   # (smaller in a short window: compact)
+        self._gaps = [self._gap(16)]   # (smaller in a short window: compact)
+        self._secondary = frozenset(secondary)
+        self.tab_divider = QFrame(self)
+        self.tab_divider.setObjectName("tabdivider")
         self.buttons: list[RailTab] = []
         for i in range(tabs.count()):
             b = RailTab(self, i)
@@ -385,16 +388,35 @@ class SideRail(QFrame):
         indexes.extend(i for i in by_index if i not in indexes)
         before = previous_in_focus(self.buttons[0]) if self.buttons else None
         after = next_in_focus(self.buttons[-1]) if self.buttons else None
+        self._lay.removeWidget(self.tab_divider)
         for b in self.buttons:
             self._lay.removeWidget(b)
         self.buttons = [by_index[i] for i in indexes]
         for slot, b in enumerate(self.buttons, 2):
             self._lay.insertWidget(slot, b)
+        self._group_tabs()
         if before not in self.buttons and after not in self.buttons:
             chain = [before, *self.buttons, after]
             for first, second in zip(chain, chain[1:]):
                 if first is not None and second is not None:
                     QWidget.setTabOrder(first, second)
+
+    def _group_tabs(self):
+        """Separate the trailing group without changing a custom order or tab numbers."""
+        first = None
+        for b in reversed(self.buttons):
+            if not self.tabs.isTabVisible(b.index):
+                continue
+            if b.index not in self._secondary:
+                break
+            first = b
+        else:
+            first = None  # no visible tabs above the group
+        if first is not None:
+            if self._lay.indexOf(self.tab_divider) != self._lay.indexOf(first) - 1:
+                self._lay.removeWidget(self.tab_divider)
+                self._lay.insertWidget(self._lay.indexOf(first), self.tab_divider)
+        self.tab_divider.setVisible(first is not None)
 
     def _move_target(self, button, pos):
         visible = [b for b in self.buttons if b.isVisible()]
@@ -487,6 +509,7 @@ class SideRail(QFrame):
                 bar.property(f"_countwords{i}") or "", tip))))
             b.setChecked(i == cur and self.foot_selected is None)
             b.update()
+        self._group_tabs()
         self.update()   # the live bars
 
     def _fit(self, w: QWidget, text: str) -> str:
@@ -543,7 +566,7 @@ class SideRail(QFrame):
 
     def _brand_width(self) -> int:
         font = QFont(self.brand.font())
-        font.setPointSizeF(12)   # the wordmark's size (theme.py)
+        font.setPointSizeF(13)   # the wordmark's size (theme.py)
         return QFontMetrics(font).horizontalAdvance(self.brand.text())
 
     def _brand_fits(self) -> bool:
@@ -587,7 +610,7 @@ class SideRail(QFrame):
         """Shut, everything is one button wide, where it is on the open rail: dragging
         the edge moves the edge, not the column (centred, the icons slid along and then
         jumped back when it opened). Open, the side margins."""
-        edge = 4 if self._compact else 10
+        edge = 4 if self._compact else 14
         if self.is_open():
             left = right = SIDE_OPEN
         else:
@@ -713,8 +736,7 @@ class SideRail(QFrame):
             self._apply()
 
     def set_small(self, small: bool):
-        """A small window keeps only what's used all the time: `minor` steps aside (the
-        window hides More tabs itself, it also goes when there's nothing to add)."""
+        """A small window hides minor controls and tightens the lower buttons."""
         if small == self.small:
             return
         self.small = small
@@ -764,7 +786,7 @@ class SideRail(QFrame):
             w.setMaximumHeight(16777215)
         if self.property("compact") != self._compact:   # less padding: the icons stay whole
             self.setProperty("compact", self._compact)
-            for w in everything:
+            for w in (*everything, self.tab_divider):
                 w.style().unpolish(w)
                 w.style().polish(w)
         self._size_buttons()
@@ -853,6 +875,7 @@ class SideRail(QFrame):
         # it moved when they did), so the onion's slot keeps their room; not in a small
         # window, which needs that room for the arrow
         room = OPEN_W - 2 * SIDE_OPEN - 1 - BUTTON_W - 6
+        self.tab_divider.setFixedHeight(1 if self._compact else 13)
         self._head_slot.setMinimumHeight(
             0 if self._compact or self._squeezed
             else max(BUTTON_W, sum(w.heightForWidth(room) for w in (self.brand, self.byline))))
@@ -860,7 +883,8 @@ class SideRail(QFrame):
         # (measured after the padding changed: before, the buttons kept the other step's
         # height until the next refresh, so the window's fit judged the rail by it and
         # squeezed the On Air card)
-        h = max(34, *(w.sizeHint().height() for w in everything))
+        h = max(TIGHT_H if self._compact else ROW_H,
+                *(w.sizeHint().height() for w in everything))
         short = False
         if self._compact:
             for w in everything:

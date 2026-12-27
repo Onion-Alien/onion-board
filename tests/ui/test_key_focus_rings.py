@@ -4,9 +4,10 @@ picked while the mouse was elsewhere (and hovering it barely showed)."""
 import time
 
 import numpy as np
+import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QDialog, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import widgets
@@ -71,3 +72,33 @@ def test_the_ring_rules_are_found_in_one_pass():
     out = theme.key_focus_only(css) + theme.held_rings(css)
     assert time.perf_counter() - start < 0.5
     assert 'QPushButton[keyfocus="true"]:focus {' in out and "QPushButton:pressed {" in out
+
+
+@pytest.mark.parametrize("name", ["Dark", "Light", "Flashbang", "High Contrast"])
+@pytest.mark.parametrize("panel, button, quiet", [
+    ("footpanel", "transport_stop", True), ("footpanel", "miccheck", False),
+    ("catrow", "small", False)])
+def test_the_sounds_pages_quiet_buttons_still_show_the_ring(qapp, name, panel, button, quiet):
+    """Their "no edge at rest" rules name the panel, so they outranked the plain :focus
+    one: Tab went along the player bar and nothing showed where it was."""
+    host = QWidget()
+    host.setObjectName(panel)
+    b = QPushButton("Stop", host)
+    b.setObjectName(button)
+    b.setProperty("footquiet", quiet)
+    b.setProperty(widgets.KEY_FOCUS, True)
+    b.setFixedSize(80, 36)
+    host.resize(100, 50)
+    host.setStyleSheet(theme.stylesheet(name))
+    try:
+        host.show()
+        host.activateWindow()
+        QTest.qWaitForWindowActive(host)
+        b.setFocus(Qt.FocusReason.TabFocusReason)
+        qapp.processEvents()
+        assert b.hasFocus()
+        edge = b.grab().toImage().pixelColor(40, 0)
+        assert edge.name() == theme.tokens(name)["accent_text"].lower()
+    finally:
+        host.close()
+        host.deleteLater()

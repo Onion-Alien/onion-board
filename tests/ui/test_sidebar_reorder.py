@@ -26,6 +26,37 @@ def sidebar(qapp):
     host.close()
 
 
+def test_divider_follows_visible_secondary_group(qapp):
+    tabs = SideTabs()
+    for name in ("Sounds", "Voice", "Community", "Setup"):
+        tabs.addTab(QWidget(), name)
+    rail = SideRail(tabs, QWidget(), QLabel(), QLabel(), [], True, secondary=(2, 3))
+    rail.resize(rail.width(), 700)
+    rail.show()
+    line = rail.tab_divider
+    sounds, voice, community, setup = rail.buttons
+
+    def between(above, below):
+        qapp.processEvents()
+        assert line.isVisible()
+        assert above.geometry().bottom() < line.y() < below.y()
+
+    try:
+        between(voice, community)
+        rail.set_open(False)
+        between(voice, community)
+        tabs.setTabVisible(2, False)
+        rail.sync()
+        between(voice, setup)
+        rail.set_order([1, 0, 2, 3])
+        between(sounds, setup)
+        rail.set_order([3, 0, 1, 2])
+        assert line.isHidden()
+    finally:
+        rail.close()
+        tabs.close()
+
+
 def move_to(qapp, button, destination):
     local = button.mapFromGlobal(destination)
     event = QMouseEvent(QMouseEvent.MouseMove, local, destination,

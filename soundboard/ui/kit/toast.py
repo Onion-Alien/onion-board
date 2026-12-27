@@ -511,6 +511,9 @@ class _Stack(QObject):
         super().__init__(host)
         self.setObjectName("toaststack")
         host.installEventFilter(self)
+        foot = getattr(host, "foot", None)   # the player they stand on: it moves by itself
+        if isinstance(foot, QWidget):
+            foot.installEventFilter(self)
         self._start(host)
 
     def _start(self, host: QWidget):
@@ -527,7 +530,9 @@ class _Stack(QObject):
         self.destroyed.connect(lambda *_a: _STACKS.pop(key, None))
 
     def eventFilter(self, obj, ev):
-        if ev.type() == QEvent.Type.Resize and self.toasts:
+        kinds = ((QEvent.Type.Resize,) if obj is self.host
+                 else (QEvent.Type.Move, QEvent.Type.Resize))
+        if ev.type() in kinds and self.toasts:
             self.place(animate=False)
         return False
 

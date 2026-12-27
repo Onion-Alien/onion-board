@@ -38,7 +38,7 @@ def test_playback_updates_fill_with_signals_blocked(qapp):
             s.setValue(value)
             assert s.property("atstart") is (value == 0)
             rendered = s.grab().toImage()
-            expected = theme.T["accent" if value else "groove"]
+            expected = theme.T["accent_text" if value else "groove"]
             assert rendered.pixelColor(50, 12) == QColor(expected)
         s.blockSignals(False)
     assert changed.count() == 0

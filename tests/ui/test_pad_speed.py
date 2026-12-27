@@ -6,14 +6,15 @@ import threading
 import time
 
 import pytest
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
 from soundboard.control.hotkeys import midi
 from soundboard.sounds.boards import thumbs
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.kit import widgets
+from soundboard.ui.kit import padlook, widgets
+from soundboard.ui.kit.padgrid import HINT_H, PAD_GAP
 from soundboard.ui.kit.widgets import Pad, PadGrid
 
 from conftest import process_events
@@ -30,16 +31,25 @@ def make_image(path, w=480, h=300, color="#2040ff"):
 def grid_of(n, width=100):
     grid = PadGrid()
     grid.pad_w = width
-    grid.resize(8 + 4 * width + 3 * 10, 600)   # four a row
+    grid.resize(8 + 4 * width + 3 * PAD_GAP, 600)   # four a row
     grid.set_pads([Pad(SoundMeta(id=f"s{i}", name=f"Sound {i}", file=""), width)
                    for i in range(n)])
     return grid
 
 
+def _in_picture(pad, img):
+    """The colour in the middle of the pad's picture."""
+    e = padlook.EDGE
+    at = padlook.parts(QRectF(pad.rect()).adjusted(e, e, -e, -e)).well.center()
+    k = img.devicePixelRatio()
+    return img.pixelColor(int(at.x() * k), int(at.y() * k))
+
+
 # ---------------------------------------------------------------------- the grid
 
 @pytest.mark.parametrize("width", [400, 800, 1180])
-def test_empty_board_drop_box_matches_populated_board(qapp, width):
+def test_an_empty_board_has_a_drop_box_and_a_full_one_a_line(qapp, width):
+    """An empty board says where to drop files in a big box; under pads it's one line."""
     grid = grid_of(0)
     grid.resize(width, 600)
     grid.show()
@@ -54,7 +64,8 @@ def test_empty_board_drop_box_matches_populated_board(qapp, width):
         assert empty.height() == instructions.height()
         grid.set_pads([Pad(SoundMeta(id="first", name="First sound", file=""), 100)])
         qapp.processEvents()
-        assert grid.drop_area().size() == empty.size()
+        line = grid.drop_area()
+        assert line.width() == empty.width() and line.height() == HINT_H < empty.height()
         grid.pads[0].setProperty("filtered", True)
         grid.relayout(force=True)
         assert grid.drop_area() is None
@@ -151,8 +162,8 @@ def test_a_new_pad_size_with_the_same_columns_only_resizes(qapp):
     grid.relayout()                      # stretched to the edge
     assert added == [] and grid.grid.isEnabled()
     a, b, c = grid.pads[0], grid.pads[1], grid.pads[4]
-    assert a.width() == 100 and b.geometry().left() == a.geometry().right() + 1 + 10
-    assert c.geometry().top() == a.geometry().bottom() + 1 + 10
+    assert b.geometry().left() == a.geometry().right() + 1 + PAD_GAP
+    assert c.geometry().top() == a.geometry().bottom() + 1 + PAD_GAP
     grid.pads[2].setProperty("filtered", True)   # another set shown: the ones after
     grid.relayout(force=True)                    # it move up, the first two stay put
     assert [a[0] for a in added] == grid.pads[3:] and grid.pads[2].isHidden()
@@ -273,7 +284,8 @@ def test_the_grid_is_opaque_in_the_page_colour(qapp):
             img = grid.grab().toImage()
             # a gap between the pads, and below them
             assert img.pixelColor(grid.width() - 2, 590) == QColor(theme.T["bg"])
-            assert img.pixelColor(4 + 100 + 5, 30) == QColor(theme.T["bg"])
+            x = grid.pads[0].geometry().right() + 1 + PAD_GAP // 2
+            assert img.pixelColor(x, 30) == QColor(theme.T["bg"])
     finally:
         theme.apply(qapp, old)
 
@@ -341,14 +353,15 @@ def test_fitted_picture_is_made_once_per_size_screen_and_shade(qapp, tmp_path, m
     loads = []
     real = thumbs.pixmap
     monkeypatch.setattr(thumbs, "pixmap", lambda p, *a: (loads.append(p), real(p, *a))[1])
-    a = thumbs.fitted(path, 146, 89, 1.0, widgets.PIC_SHADE)
+    shade = ((0.0, 100), (1.0, 205))
+    a = thumbs.fitted(path, 146, 89, 1.0, shade)
     assert a is not None and (a.width(), a.height()) == (146, 89)
-    assert thumbs.fitted(path, 146, 89, 1.0, widgets.PIC_SHADE) is a and len(loads) == 1
-    b = thumbs.fitted(path, 292, 178, 2.0, widgets.PIC_SHADE)          # another screen
+    assert thumbs.fitted(path, 146, 89, 1.0, shade) is a and len(loads) == 1
+    b = thumbs.fitted(path, 292, 178, 2.0, shade)          # another screen
     assert b is not a and b.devicePixelRatio() == 2.0
-    assert thumbs.fitted(path, 146, 89, 1.0, widgets.PIC_SHADE_HOVER) is not a   # hover
-    assert thumbs.fitted(path, 150, 89, 1.0, widgets.PIC_SHADE) is not a         # resized
-    round_ = thumbs.fitted(path, 146, 89, 1.0, widgets.PIC_SHADE, 12).toImage()
+    assert thumbs.fitted(path, 146, 89, 1.0, ((0.0, 70), (1.0, 205))) is not a
+    assert thumbs.fitted(path, 150, 89, 1.0, shade) is not a         # resized
+    round_ = thumbs.fitted(path, 146, 89, 1.0, shade, 12).toImage()
     assert round_.pixelColor(0, 0).alpha() == 0          # the card shows at the corners
     assert round_.pixelColor(73, 44).alpha() == 255
     thumbs.forget(path)     # replaced or removed: every size of it goes
@@ -398,11 +411,10 @@ def test_pad_paints_its_picture_without_scaling_it_again(qapp, tmp_path, monkeyp
     for _ in range(3):
         img = pad.grab().toImage()
     assert made == [True, False, False]
-    mid = img.pixelColor(img.width() // 2, img.height() // 3)
-    assert mid.blue() > mid.red()                  # the picture shows through the shade
-    pad.hover = True                               # lighter shade under the mouse
-    lit = pad.grab().toImage().pixelColor(img.width() // 2, img.height() // 3)
-    assert made[-1] and lit.blue() > mid.blue()
+    mid = _in_picture(pad, img)
+    assert mid.blue() > mid.red()                  # the picture shows
+    pad.hover = True
+    assert _in_picture(pad, pad.grab().toImage()) == mid   # the card lights up, not the picture
     pad.hover = False
     pad.setFixedSize(180, widgets.pad_height(180))   # resized: made again for the size
     pad.grab()
@@ -410,7 +422,7 @@ def test_pad_paints_its_picture_without_scaling_it_again(qapp, tmp_path, monkeyp
     m.image = make_image(tmp_path / "b.png", color="#ff2020")   # a new picture
     img = pad.grab().toImage()
     assert made[-1]
-    mid = img.pixelColor(img.width() // 2, img.height() // 3)
+    mid = _in_picture(pad, img)
     assert mid.red() > mid.blue()
     thumbs.forget(m.image)
 
@@ -429,7 +441,7 @@ def test_pad_picture_is_read_off_the_ui_thread(qapp, tmp_path, monkeypatch):
     t0 = time.monotonic()
     img = pad.grab().toImage()
     assert time.monotonic() - t0 < 0.5
-    mid = img.pixelColor(img.width() // 2, img.height() // 3)
+    mid = _in_picture(pad, img)
     assert not mid.blue() > mid.red() + 40          # the plain card for now
     assert thumbs.loading(m.image)
     repaints = []
@@ -438,7 +450,7 @@ def test_pad_picture_is_read_off_the_ui_thread(qapp, tmp_path, monkeypatch):
     assert process_events(qapp, lambda: repaints, 3)    # repainted once it's in
     assert not thumbs.loading(m.image)
     img = pad.grab().toImage()
-    mid = img.pixelColor(img.width() // 2, img.height() // 3)
+    mid = _in_picture(pad, img)
     assert mid.blue() > mid.red()                   # the picture shows
     thumbs.forget(m.image)
 
@@ -463,7 +475,7 @@ def test_a_resized_pad_keeps_its_picture_while_its_file_is_read(qapp, tmp_path,
     pad.setFixedSize(180, widgets.pad_height(180))
     img = pad.grab().toImage()
     assert thumbs.loading(m.image)
-    mid = img.pixelColor(img.width() // 2, img.height() // 3)
+    mid = _in_picture(pad, img)
     assert mid.blue() > mid.red() + 40                  # the picture, not the plain card
     gate.set()
     assert process_events(qapp, lambda: not thumbs.loading(m.image), 3)

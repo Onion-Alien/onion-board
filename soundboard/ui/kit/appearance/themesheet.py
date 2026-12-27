@@ -19,7 +19,7 @@ QFrame#card[interactive="true"][playing="true"] { background-color:$card_hi; bor
 QLabel#section { color:$heading; font-size:10pt; font-weight:600; padding-top:8px;
                  qproperty-indent:0; }  /* padding alone makes Qt indent the text 3 px */
 QLabel#section[head="true"] { padding-top:0; }
-QLabel#pagetitle { color:$text_hi; font-size:12pt; font-weight:700; qproperty-indent:0; }
+QLabel#pagetitle { color:$text_hi; font-size:13pt; font-weight:700; qproperty-indent:0; }
 QLabel#hint, QLabel#muted { color:$muted; }
 /* the language picker's card: a raised surface with an edge (it floats over the board) */
 QFrame#helpcard { background:$panel; border:1px solid $border; border-radius:16px; }
@@ -114,35 +114,45 @@ QPushButton#primary[split="right"]:focus { border:1px solid $text_hi; }
    looked cut off) */
 QWidget#storebar QPushButton#primary:disabled, QWidget#overlaybuilder QPushButton#primary:disabled { background:$btn; color:$muted;
     border-color:$border; }
-QFrame#soundstoolbar { background:$panel; background-image:none; border:none;
-    border-radius:12px; }
+QFrame#soundstoolbar, QWidget#viewtools { background:transparent; border:none; }
+QWidget#catrow QPushButton#small { background:transparent; border-color:transparent; }
+QWidget#catrow QPushButton#small:hover { background:$btn_hover; }
+QWidget#catrow QPushButton#small:focus { border-color:$accent_text; }
+QWidget#catrow { background:transparent; border:none; border-bottom:1px solid $border; }
+QLabel#cardsize { color:$muted; font-size:8.5pt; font-weight:600; background:transparent; }
 QFrame#soundstoolbar QLabel, QFrame#soundstoolbar QSlider { background:transparent; }
 QCheckBox#onbackdrop, QSlider#onbackdrop { background:transparent; }
-QFrame#soundstoolbar QPushButton { background:transparent; border:1px solid transparent;
-    border-radius:9px; padding:0 10px; }
-QFrame#soundstoolbar QPushButton:hover { background:$btn_hover; }
-QFrame#soundstoolbar QPushButton:pressed { background:$btn_press; }
-QFrame#soundstoolbar QPushButton:focus { border-color:$accent; }
-QFrame#soundstoolbar QPushButton#soundadd { color:$accent_link; font-weight:600; }
+QFrame#soundstoolbar QPushButton, QWidget#viewtools QPushButton { background:transparent;
+    border:1px solid transparent; border-radius:8px; padding:0 10px; font-weight:400; }
+QFrame#soundstoolbar QPushButton:hover, QWidget#viewtools QPushButton:hover { background:$btn_hover; }
+QFrame#soundstoolbar QPushButton:pressed, QWidget#viewtools QPushButton:pressed { background:$btn_press; }
+QFrame#soundstoolbar QPushButton:focus, QWidget#viewtools QPushButton:focus { border-color:$accent; }
+QFrame#soundstoolbar QPushButton#soundadd { background:$accent; color:$on_accent; font-weight:600; }
+QFrame#soundstoolbar QPushButton#soundadd[toolbarMenu="true"] { padding-left:8px; padding-right:28px; }
+QFrame#soundstoolbar QPushButton#soundadd:hover { background:$accent_hover; }
+QFrame#soundstoolbar QPushButton#soundadd:pressed { background:$accent_hi; }
+QFrame#soundstoolbar QPushButton#soundadd:focus { border-color:$text_hi; }
 /* Qt centres a menu button's icon + words in the room left of the arrow, which left
    18px blank before the icon (Search online looked far from the search box) and 6px
    after the arrow; no left padding brings that to 12px */
-QFrame#soundstoolbar QPushButton[toolbarMenu="true"] { padding-left:0; padding-right:20px; }
+QFrame#soundstoolbar QPushButton[toolbarMenu="true"], QWidget#viewtools QPushButton[toolbarMenu="true"] {
+    padding-left:0; padding-right:20px; }
 QFrame#viewtoggle { background:$field; border:1px solid $border; border-radius:10px; }
-QFrame#viewtoggle QPushButton#viewbtn, QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn {
+QFrame#viewtoggle QPushButton#viewbtn, QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn {
     background:transparent; border:1px solid transparent; border-radius:7px; padding:0;
     min-height:0; }
 QFrame#viewtoggle QPushButton#viewbtn:hover:!checked,
-QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:hover:!checked { background:$btn_hover; }
+QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn:hover:!checked { background:$btn_hover; }
 QFrame#viewtoggle QPushButton#viewbtn:checked,
-QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:checked { background:$accent; }
+QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn:checked { background:$accent_soft; }
 QFrame#viewtoggle QPushButton#viewbtn:focus,
-QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:focus { border:1px solid $text_hi; }
+QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn:focus { border:1px solid $text_hi; }
 QFrame#viewtoggle QPushButton#viewbtn[words="true"] { padding:0 10px; color:$muted; }
 QFrame#viewtoggle QPushButton#viewbtn[words="true"]:checked { color:$on_accent; }
-QLineEdit#soundssearch { background:$field; border:1px solid $border; border-radius:10px;
+QWidget#viewtools QFrame#viewtoggle { background:transparent; border:none; }
+QLineEdit#soundssearch { background:$search_bg; border:1px solid $ctl_edge; border-radius:8px;
     padding:0 10px 0 4px; }
-QLineEdit#soundssearch:hover { border-color:$border_hi; }
+QLineEdit#soundssearch:hover { border-color:$muted; }
 QLineEdit#soundssearch:focus { border-color:$accent; }
 QPushButton#danger { background:$danger_bg; border:1px solid transparent; color:$danger_text; font-weight:600; }
 QPushButton#danger:hover { background:$danger_hover; }
@@ -160,27 +170,28 @@ QPushButton#tabinfo { padding:0; border-radius:8px; background:transparent; bord
 QPushButton#tabinfo:hover { background:$btn_hover; border-color:$border_hi; }
 QPushButton#tabinfo:pressed { background:$btn_press; border-color:$border_hi; }
 QPushButton#tabinfo:focus { border-color:$accent; }
-QPushButton#moretabs { padding:4px 10px; border-radius:8px; background:transparent; border:1px solid transparent; color:$muted; }
-QPushButton#moretabs:hover { background:$btn_hover; border-color:$border_hi; color:$text_hi; }
-QPushButton#moretabs:pressed { background:$btn_press; }
-QPushButton#moretabs:focus { border-color:$accent; }
-QPushButton#moretabs::menu-indicator { image:none; width:0; }
 QFrame#sidebar { background:$rail_bg; border:none; border-right:1px solid $rail_border; }
 QFrame#sidebar[rtl="true"] { border-right:none; border-left:1px solid $rail_border; }   /* mirrored */
 QToolButton#railtab { background:transparent; color:$muted; border:1px solid transparent;
-    border-radius:8px; padding:7px 6px; font-weight:600; text-align:left; }
-QToolButton#railtab[open="true"] { padding-left:4px; }   /* Qt adds 2 px beside its words: the icon as when shut */
-QFrame#sidebar[rtl="true"] QToolButton#railtab[open="true"] { padding-left:6px; padding-right:4px; }
+    border-radius:9px; padding:7px 6px; font-weight:400; text-align:left; }
+QToolButton#railtab[open="true"] { padding-left:7px; color:$text_hi; }   /* Qt adds 2 px beside its words: the icon as when shut */
+QFrame#sidebar[rtl="true"] QToolButton#railtab[open="true"] { padding-left:6px; padding-right:7px; }
 QToolButton#railtab:hover { background:$btn_hover; color:$text; }
-QToolButton#railtab:checked { background:transparent; color:$text_hi; }   /* + the rail's fill */
-QFrame#sidebar QPushButton#moretabs, QFrame#sidebar QPushButton#tabinfo,
+QToolButton#railtab:checked { background:transparent; color:$text_hi; font-weight:600; }   /* + the rail's fill */
+QFrame#sidebar QPushButton#moretabs { padding:7px 6px; text-align:left; color:$text_hi;
+    font-weight:600; background:transparent; border:1px solid transparent; border-radius:8px; }
+QFrame#sidebar QPushButton#moretabs[railopen="true"] { padding:7px 8px; }
+QFrame#sidebar QPushButton#moretabs:hover { background:$btn_hover; }
+QFrame#sidebar QPushButton#moretabs:pressed { background:$btn_press; }
+QFrame#sidebar QPushButton#moretabs:focus { border-color:$accent_text; }
+QFrame#sidebar QPushButton#tabinfo,
 QFrame#sidebar QPushButton#settings, QFrame#sidebar QPushButton#modebtn,
 QFrame#sidebar QPushButton#railtoggle { padding:7px 6px; text-align:left; color:$muted;
     background:transparent; border:1px solid transparent; border-radius:8px; }
-QFrame#sidebar QPushButton#moretabs:hover, QFrame#sidebar QPushButton#tabinfo:hover,
+QFrame#sidebar QPushButton#tabinfo:hover,
 QFrame#sidebar QPushButton#settings:hover, QFrame#sidebar QPushButton#modebtn:hover,
 QFrame#sidebar QPushButton#railtoggle:hover { background:$btn_hover; color:$text_hi; }
-QFrame#sidebar QPushButton#moretabs:focus, QFrame#sidebar QPushButton#tabinfo:focus,
+QFrame#sidebar QPushButton#tabinfo:focus,
 QFrame#sidebar QPushButton#settings:focus, QFrame#sidebar QPushButton#modebtn:focus,
 QFrame#sidebar QPushButton#railtoggle:focus { border-color:$accent; }
 QFrame#sidebar QPushButton#settings:checked { background:transparent; color:$text_hi; }
@@ -197,19 +208,23 @@ QFrame#sidebar QPushButton#railtoggle[railopen="false"],
 QFrame#sidebar QPushButton#pill[railopen="false"],
 QFrame#sidebar QPushButton#onair[railopen="false"],
 QFrame#sidebar QPushButton#danger[railopen="false"] { text-align:center; }
-QFrame#sidebar QLabel#wordmark { font-size:12pt; }
+QFrame#sidebar QLabel#wordmark { font-size:13pt; }
 QFrame#sidebar[twolinebrand="true"] QLabel#wordmark { font-size:10pt; }
 QFrame#sidebar QFrame#raildiv { background:$border_hi; border:none; }
+QFrame#sidebar QFrame#tabdivider { background:$border_hi; border:none; margin:6px 4px; }
+QFrame#sidebar[compact="true"] QFrame#tabdivider { margin:0 4px; }
 QFrame#sidebar QWidget#railslot { background:transparent; }
-QFrame#railoutput { background:$panel; border:none; border-radius:12px; }
+QFrame#railoutput { background:transparent; border:none; border-radius:12px; }
 QFrame#railoutput[expanded="false"] { background:transparent; }
 QFrame#railoutput QLabel#railoutputtitle { font-weight:700; color:$text_hi; }
 QFrame#railoutput QWidget#railpairrow { background:transparent; }
 QFrame#railoutput QPushButton#railpair { background:$btn; border:1px solid transparent;
-    border-radius:8px; padding:0; color:$text; }   /* checked (Live) too: no accent fill under it */
+    border-radius:8px; padding:0; color:$text_hi; font-weight:600; }   /* checked (Live) too: no accent fill under it */
+QFrame#railoutput QPushButton#railpair[stacked="true"] { text-align:left; padding-left:11px; }
 QFrame#railoutput QPushButton#railpair:hover { background:$btn_hover; }
 QFrame#railoutput QPushButton#railpair[muted="true"] { background:$danger_bg; }
-QFrame#railoutput QPushButton#railpair:focus { border-color:$accent; }
+QFrame#railoutput QPushButton#railpair:pressed { background:$btn_press; }
+QFrame#railoutput QPushButton#railpair:focus { border-color:$accent_text; }
 QFrame#railoutput QFrame#railoutputpanel { background:$btn; border:none; border-radius:8px; }
 QFrame#railoutputpanel QLabel[tone="error"] { color:$off_text; }   /* a voice switched off */
 QFrame#railoutput QFrame#railoutputpanel QPushButton#railoutputsetup[action="true"]:hover {
@@ -231,7 +246,21 @@ QFrame#sidebar[compact="true"] QPushButton { padding-top:2px; padding-bottom:2px
 QPushButton#settings { padding:6px 14px; font-weight:600; }
 QPushButton#langbutton { padding-left:7px; }   /* ui/kit/appearance/langpick.py: the round coin sits near its edge */
 QFrame#transport, QFrame#deck { background:$panel; border:1px solid $border; border-radius:12px; }
-QFrame#transport[tabbed="true"] { border:none; }   /* livedock.TabCut draws its edge round the tab */
+/* the window's foot: one panel under both rows, painted by footpanel.FootPanel */
+QFrame#transport[flat="true"], QFrame#deck[flat="true"] { background:transparent; border:none; }
+QWidget#footpanel QFrame#raildiv { background:$border; border:none; }
+QWidget#footpanel QLabel#decktitle { font-size:10pt; font-weight:400; }
+QWidget#footpanel QPushButton[footquiet="true"] { background:transparent; border-color:transparent; }
+QWidget#footpanel QPushButton[footquiet="true"]:hover { background:$btn_hover; }
+QWidget#footpanel QPushButton[footquiet="true"]:pressed { background:$btn_press; }
+QWidget#footpanel QPushButton[footquiet="true"]:checked { background:$accent; }
+QWidget#footpanel QPushButton#miccheck { background:$btn; border:1px solid $ctl_edge; border-radius:8px; padding:0 8px; font-weight:600; }
+QWidget#footpanel QPushButton#miccheck:hover { background:$btn_hover; }
+QWidget#footpanel QPushButton#miccheck:checked { background:#d32f2f; border:1px solid #ff6b6b; color:white; }
+QWidget#footpanel QPushButton[footquiet="true"]:focus,
+QWidget#footpanel QPushButton#miccheck:focus { border-color:$accent_text; }
+QWidget#footpanel QPushButton[footquiet="true"]:checked:focus,
+QWidget#footpanel QPushButton#miccheck:checked:focus { border-color:$text_hi; }
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (features/sounds/livedock.py) */
 QDialog#transport { background:$panel; }
 QDialog[popover="true"] { background:$panel; border:1px solid $border; }
@@ -398,6 +427,8 @@ QComboBox QAbstractItemView::item:disabled { color:$faint; }
 QPushButton::menu-indicator { image:url("$down"); width:9px; height:9px;
     subcontrol-origin:padding; subcontrol-position:center right; right:2px; }
 QPushButton::menu-indicator:open { image:url("$up"); }
+QPushButton#soundadd::menu-indicator { image:url("$down_on"); }
+QPushButton#soundadd::menu-indicator:open { image:url("$up_on"); }
 QSlider::groove:horizontal { height:4px; background:$groove; border-radius:2px; }
 QSlider::sub-page:horizontal { background:$muted; border-radius:2px; }
 QSlider#seek::sub-page:horizontal { background:$accent; }
@@ -431,7 +462,7 @@ QRadioButton::indicator:checked:hover { image:url("$radio_on_hover"); }
 QRadioButton::indicator:disabled { image:url("$radio_off"); }
 QRadioButton::indicator:checked:disabled { image:url("$radio_on_off"); }
 QListWidget#settingscategories { background:transparent; border:none; outline:0; }
-QListWidget#settingscategories { font-weight:600; }   /* as the rail's tabs */
+QListWidget#settingscategories { font-weight:400; }   /* as the rail's tabs */
 QListWidget#settingscategories::item { padding:4px; border-radius:8px; color:$muted; }
 QListWidget#settingscategories::item:selected { background:$nav_sel; color:$text_hi; }
 QListWidget#settingscategories::item:hover:!selected { background:$inset; color:$text; }
@@ -483,6 +514,9 @@ QTabBar::tab { background:transparent; color:$muted; padding:8px 16px; margin-ri
     border:none; border-bottom:2px solid transparent; font-weight:600; }
 QTabBar::tab:selected { color:$text_hi; border-bottom:2px solid $text_hi; }
 QTabBar::tab:hover { color:$text; }
+QTabBar#cattabs { background:transparent; }   /* the row's line runs on under the tabs */
+QTabBar#cattabs::tab { font-weight:400; padding:9px 8px 10px 8px; margin-right:16px; border-bottom:3px solid transparent; }
+QTabBar#cattabs::tab:selected { color:$text_hi; border-bottom:3px solid $accent_text; }
 QTabBar::scroller { width:48px; }
 QTabBar QToolButton { background:$btn; border:none; border-radius:8px; margin:5px 0 5px 2px; }
 QTabBar QToolButton:hover { background:$btn_hover; }
@@ -754,7 +788,7 @@ QFrame#card, QFrame#setcard, QFrame#fxcard {
 QFrame#card[interactive="true"] { border-left:1px solid transparent; border-right:1px solid transparent; }
 QFrame#card[interactive="true"][hovered="true"] { background-color:$card_hi; border-color:$border_hi; }
 QFrame#transport, QFrame#deck { background:$glass; border:1px solid $edge; }
-QFrame#transport[tabbed="true"] { border:none; }   /* the Live controls tab on its top (features/sounds/livedock.py) */
+QFrame#transport[flat="true"], QFrame#deck[flat="true"] { background:transparent; border:none; }
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* solid: it floats over the pads */
 QPushButton#primary, QFrame#card QPushButton#primary, QFrame#setcard QPushButton#primary {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,
@@ -796,7 +830,6 @@ QPushButton#transport_play:pressed:!disabled { background:$accent_press; }
 /* every accent-filled on-state (tabs, mode tiles, chips) gets the main button's gloss */
 QPushButton:checked, QFrame#card QPushButton:checked, QFrame#setcard QPushButton:checked,
 QFrame#viewtoggle QPushButton#viewbtn:checked,
-QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:checked,
 QPushButton#chipplay[playing="true"], QPushButton#voicetile:checked,
 QFrame#card QToolButton#voicetile:checked, QWidget#setupsbar QPushButton#voicecat:checked,
 QFrame#card QPushButton#voicecat:checked, QPushButton#voicetab:checked {

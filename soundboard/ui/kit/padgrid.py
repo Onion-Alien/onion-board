@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QMainWindow, QP
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.sounds import paths
+from soundboard.style.palettes import ensure
 from soundboard.sounds.boards import thumbs
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
@@ -21,10 +22,13 @@ from soundboard.win import winpath
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.layout.layouts import (take_out, widgets_of)
+from soundboard.ui.kit.padlook import EDGE
 from soundboard.ui.kit.pad import (LIST_ROW_H, LIST_ROW_W, MINI_PAD_MIN_W, PAD_MIME, PAD_RADIUS,
                                    PAD_SHRINK, Pad, SLIM_PAD_H, pad_height)
 
 
+PAD_GAP = 8      # between two pads: 12 between their cards (padlook.EDGE each side)
+HINT_H = 40      # the drop hint under the pads: one quiet line
 EMPTY_FOOT = 4   # px under an empty board's drop box
 # an empty board's Bun moves this long, then holds still until a sound, a drag or a
 # click (drawing him every frame was most of the app's CPU on an empty board)
@@ -56,8 +60,8 @@ class PadGrid(QWidget):
         self.listed = False      # the list view (Sounds tab): one-line rows in columns
         self.row_size = "medium"   # ...and how big those rows are (LIST_ROW_H)
         self.grid = QGridLayout(self)
-        self.grid.setSpacing(10)
-        self.grid.setContentsMargins(4, 4, 4, 4)
+        self.grid.setSpacing(PAD_GAP)
+        self.grid.setContentsMargins(0, 4, 0, 4)
         self.grid.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.setAcceptDrops(True)
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)   # see event()
@@ -192,7 +196,7 @@ class PadGrid(QWidget):
                 self.relayout(force=True)
 
     def _spacing(self):
-        self.grid.setSpacing(4 if self.slim else 6 if self.listed else 10)
+        self.grid.setSpacing(4 if self.slim else 6 if self.listed else PAD_GAP)
 
     def rows(self) -> bool:
         """Pads drawn as one-line rows: the list view, or a tiny mini player."""
@@ -210,7 +214,7 @@ class PadGrid(QWidget):
             return SLIM_PAD_H
         if self.listed:
             return LIST_ROW_H[self.row_size]
-        return pad_height(min(self.pad_w, round(w / PAD_SHRINK)))
+        return pad_height(min(self.pad_w + 2 * EDGE, round(w / PAD_SHRINK)))
 
     def fit_width(self, room: int, slim: bool | None = None) -> tuple[int, int]:
         """(columns, pad width) for `room` pixels: the picked size, but never wider than
@@ -224,13 +228,13 @@ class PadGrid(QWidget):
             sp = 6
             cols = max(1, (room + sp) // (LIST_ROW_W[self.row_size] + sp))
             return cols, max(1, (room - sp * (cols - 1)) // cols)
-        sp = 10
-        w = max(1, min(self.pad_w, room))
+        sp = PAD_GAP
+        w = max(1, min(self.pad_w + 2 * EDGE, room))
         if self.two_up and (room + sp) // (w + sp) < 2 and room - sp >= 2 * MINI_PAD_MIN_W:
             w = (room - sp) // 2
         # the picked size is roughly what they get: the pads stretch so the row ends at
         # the edge (a fixed size left a strip as wide as most of a pad on the right),
-        # or take one more a row when that shrinks them by a fifth at most
+        # or take one more a row when that hardly shrinks them
         cols = max(1, (room + sp) // (w + sp))
         if (room - sp * cols) // (cols + 1) >= w * PAD_SHRINK:
             cols += 1
@@ -247,17 +251,26 @@ class PadGrid(QWidget):
             return 0
         return self.pad_h(self._shape[1]) + m.top() + m.bottom()
 
-    def relayout(self, force=False):
-        m = self.grid.contentsMargins()
+    def _page_width(self) -> int:
+        """The width the pads and the drop box have: the scroll bar's room is kept free
+        whether it shows or not, so short and scrolling categories get the same columns.
+        The mini player (two_up) still gets every pixel of its narrow viewport."""
         width = self.width()
-        # Keep the same columns on short and scrolling categories. The mini player
-        # (two_up) still gets every pixel of its narrow viewport.
         view = self.parentWidget()
         area = view.parentWidget() if view is not None else None
         if isinstance(area, QScrollArea) and not self.two_up:
             width = min(width, area.maximumViewportSize().width()
                         - area.verticalScrollBar().sizeHint().width())
-        room = width - m.left() - m.right()
+        return width
+
+    def _page_left(self) -> int:
+        """Where that width starts: the kept room is past its end, so on the left when
+        the page is mirrored (Arabic)."""
+        return max(0, self.width() - self._page_width()) if self.isRightToLeft() else 0
+
+    def relayout(self, force=False):
+        m = self.grid.contentsMargins()
+        room = self._page_width() - m.left() - m.right()
         cols, w = self.fit_width(room)
         self._slack = max(0, room - cols * w - self.grid.horizontalSpacing() * (cols - 1))
         self.laid_out.emit()
@@ -389,7 +402,9 @@ class PadGrid(QWidget):
                     <= view.height():
                 break
         self.empty_box.setMinimumHeight(self.DROP_HINT_HEIGHT if full else 0)
-        ev.setContentsMargins(0, top, 0, EMPTY_FOOT)
+        left = self._page_left()
+        ev.setContentsMargins(left, top, max(0, self.width() - self._page_width() - left),
+                              EMPTY_FOOT)
         ev.setSpacing(gap)
         self.bun.setVisible(with_bun)
 
@@ -468,22 +483,41 @@ class PadGrid(QWidget):
         snap_to_pixels(p)
         drop = self.drop_area()
         if drop is not None and drop.intersects(QRectF(e.rect())):
-            # the empty room under the pads says what it's for, faintly
+            # the empty room under the pads says what it's for, quietly
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            pen = QPen(QColor(theme.T["border"]), 1.4)
-            p.setPen(pen)
-            p.drawRoundedRect(drop, PAD_RADIUS, PAD_RADIUS)
             if self._n_shown:
-                p.setPen(QColor(theme.T["faint"]))
-                p.drawText(drop, Qt.AlignmentFlag.AlignCenter, self.DROP_HINT)
+                self._paint_hint(p, drop)
+            else:
+                p.setPen(QPen(QColor(theme.T["border"]), 1.4))
+                # Keep the instructions together without reducing the actual drop target.
+                width = max(560, self.offer.sizeHint().width() + 48)
+                inset = max(0, (drop.width() - width) / 2)
+                p.drawRoundedRect(drop.adjusted(inset, 0, -inset, 0), PAD_RADIUS, PAD_RADIUS)
+
+    def _paint_hint(self, p: QPainter, room: QRectF):
+        ink = ensure(QColor(theme.T["muted"]).name(), (QColor(theme.T["bg"]).name(),))
+        size, gap = 18, 12
+        fm = p.fontMetrics()
+        words = fm.elidedText(self.DROP_HINT, Qt.TextElideMode.ElideRight,
+                              max(1, int(room.width()) - size - gap))
+        wide = size + gap + fm.horizontalAdvance(words)
+        x, y = round(room.center().x() - wide / 2), room.center().y()
+        rtl = self.isRightToLeft()
+        dpr = self.devicePixelRatioF()
+        pm = icons.pixmap("download", round(size * dpr), ink)
+        pm.setDevicePixelRatio(dpr)
+        p.drawPixmap(QPointF(x + wide - size if rtl else x, round(y - size / 2)), pm)
+        p.setPen(QColor(ink))
+        p.drawText(QRectF(x if rtl else x + size + gap, room.top(), wide - size - gap + 1,
+                          room.height()), Qt.AlignmentFlag.AlignCenter, words)
 
     def drop_area(self) -> QRectF | None:
         """The same drop box below Bun on an empty board or below the last card row."""
         if not self.pads and not self.empty.isHidden():
             m = self.grid.contentsMargins()
             box = self.empty_box
-            return QRectF(m.left() + 2, self.empty.y() + box.y(),
-                          self.width() - m.left() - m.right() - 4, box.height())
+            return QRectF(self._page_left() + m.left() + 2, self.empty.y() + box.y(),
+                          self._page_width() - m.left() - m.right() - 4, box.height())
         if not self._n_shown or self._shape is None or self.rows():
             return None
         cols, w = self._shape
@@ -491,12 +525,12 @@ class PadGrid(QWidget):
         rows = -(-self._n_shown // cols)
         top = m.top() + rows * (self.pad_h(w) + sp) + 2
         room = self.height() - top - m.bottom() - 4
-        if room < 90:
+        if room < HINT_H:
             return None
         # the full width, whatever the pad size: as wide as the pads' columns, it
         # jumped about as Pad size moved
-        return QRectF(m.left() + 2, top, self.width() - m.left() - m.right() - 4,
-                      min(room, self.DROP_HINT_HEIGHT))
+        return QRectF(self._page_left() + m.left() + 2, top,
+                      self._page_width() - m.left() - m.right() - 4, HINT_H)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)

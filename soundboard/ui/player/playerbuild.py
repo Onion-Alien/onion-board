@@ -29,12 +29,12 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.features.apps.approw import ElidedLabel
 from soundboard.ui.window.buncontrol import BUN_TIP
+from soundboard.ui.window.footpanel import ROW_H, SEP_H
 from soundboard.features.downloads.downloadbar import DownloadBar
 from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
 from soundboard.ui.kit.layout.responsive import touch
 from soundboard.ui.kit.controls.iconrow import CapIcon
 from soundboard.ui.kit.panels.panel import (
-    BAR_H,
     VolumeControl,
     steady_number,
     vsep,
@@ -111,8 +111,11 @@ class _SteadyTitle(QWidget):
         if lbl.isHidden() or lay is None:
             return 0   # (the strip's titles gone, or the name box in its place)
         fm = lbl.fontMetrics()
-        pad = lbl.sizeHint().width() - fm.horizontalAdvance(lbl.text())   # (its padding)
-        width = max(fm.horizontalAdvance(word()) for word in self.words) + pad
+        # QLabel rounds fractional glyph widths up, while horizontalAdvance rounds
+        # to the nearest pixel. Use one stable allowance across both labels.
+        margins = lbl.contentsMargins()
+        width = (max(fm.horizontalAdvance(word()) for word in self.words)
+                 + margins.left() + margins.right() + 2 * lbl.margin() + 1)
         for i in range(1, lay.count()):
             item = lay.itemAt(i)
             w = item.widget() if item is not None else None
@@ -277,10 +280,10 @@ class PlayerBuild:
         if (getattr(mw, "transport", None) is not None
                 and f.property("texshift") == mw.transport.property("texshift")):
             theme.vary_texture(f)
-        f.setMinimumHeight(BAR_H)
+        f.setMinimumHeight(ROW_H)
         h = mw._mixer_layout = QHBoxLayout(f)
-        h.setContentsMargins(12, 6, 12, 6)
-        h.setSpacing(14)
+        h.setContentsMargins(12, 8, 12, 8)
+        h.setSpacing(12)
         mw.mixer = f
         mw._deck_titles = []
         mw._deck_rows = []
@@ -294,6 +297,7 @@ class PlayerBuild:
         def group(icon: str, title: str, tip: str) -> tuple[QLabel, QHBoxLayout]:
             sep = vsep() if mw._decks else None
             if sep is not None:
+                sep.setMaximumHeight(SEP_H)
                 h.addWidget(sep)
             tab = QPushButton()
             tab.setObjectName("iconbutton")
@@ -367,7 +371,8 @@ class PlayerBuild:
                               _("Everything going out to others right now (Discord, a game, "
                                 "OBS…): your mic plus whatever is live"))
         mw.out_meter = Meter()
-        mw.out_meter.setMinimumWidth(60)
+        mw.out_meter.segmented = True
+        mw.out_meter.setMinimumWidth(48)   # at least nine segments beside long device names
         mw.out_meter.setToolTip(_("Level of what others receive (Discord, the game, OBS…)"))
         row.addWidget(mw.out_meter, 1)
         # straight into the mic, not in it yet: the meter moves with your voice, but the
@@ -397,6 +402,7 @@ class PlayerBuild:
         icons.set_icon(mw.btn_check, "ear", checked_color="#ffffff")
         row.addWidget(mw.btn_check)
         mw.btn_check.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        mw.btn_check.setFixedHeight(32)
         h.setStretchFactor(mw._decks[1][-1], 1)   # the "what others hear" group takes the room
 
         mw.hp_lbl, row = group("headphones", _("My headphones"),
@@ -411,7 +417,8 @@ class PlayerBuild:
         row.addWidget(mw.vol_mon, 1)
         row.addStretch(0)
         for vol in (mw.vol_mic, mw.vol_mon):   # no gap between the slider and its %
-            vol.slider.setMinimumWidth(61)   # (what _SteadyTitle's room for Mic muted costs)
+            vol.slider.tone = "accent_text"
+            vol.slider.setMinimumWidth(56)
             lay = vol.layout()
             assert lay is not None   # made in VolumeControl.__init__
             vol.setMaximumWidth(lay.maximumSize().width())

@@ -24,7 +24,7 @@ from soundboard.ui.kit import lite
 # the colours and textures are in the style kit, shared with Onion Watch
 from soundboard.style.palettes import (DEFAULT, FONT, GROUPS, LIMITED, LIMITED_FROM,  # noqa: F401
                                        LIVE_NAMES, LIVE_STYLE, TEXT_ON, THEMES, _add_live_tokens,
-                                       _contrast, _mix, font_families, is_light_colour, mix,
+                                       _contrast, _mix, ensure, font_families, is_light_colour, mix,
                                        valid_colour)
 from soundboard.style.textures import (AURORA, TEXTURE_TILE, TEXTURES, texture_image)  # noqa: F401
 from soundboard.ui.kit.appearance.themesheet import (OUTLINE_STYLE, POLISH_STYLE, STYLE)  # noqa: F401
@@ -220,6 +220,9 @@ def polished(name: str | None = None) -> bool:
     return (name or current_name) not in OUTLINED
 
 
+GLOW = 0.4   # how much of the glow shows: a tint, so the pads and panels stand out on it
+
+
 def paint_window_bg(p: QPainter, rect, origin: QPointF, width: float, height: float,
                     tk: dict[str, str] | None = None, textured: bool | None = None) -> None:
     """Paint the window background, aligned to its origin, without disk access: the flat
@@ -231,7 +234,10 @@ def paint_window_bg(p: QPainter, rect, origin: QPointF, width: float, height: fl
     p.fillRect(rect, QColor(tk["bg"]))
     if not textured or (tk is T and not polished()):
         return
+    was = p.opacity()
+    p.setOpacity(was * GLOW)
     textures.paint_glow(p, rect, origin, width, height, tk)
+    p.setOpacity(was)
 
 
 _shift_turn = 0
@@ -271,16 +277,16 @@ def stand_out(base: str, towards: tuple[str, ...], need: float,
                 _mix(base, tk["text"], 0.25))
 
 
-def rail_bg(tk: dict[str, str], outlined: bool) -> str:
-    """The side rail's colour: the window's with a little of the panel's in it."""
-    return tk["panel"] if outlined else _mix(tk["bg"], tk["panel"], 0.18)
+def rail_bg(tk: dict[str, str]) -> str:
+    """The side rail's colour: the panels' own."""
+    return tk["panel"]
 
 
 def rail_tint() -> tuple[str, float]:
     """The rail's current tab's fill: the accent at a soft 16% where that shows, more
     where it would vanish, and the darker accent_text where even that can't (Flashbang's
     yellow on white was 1.07:1). (colour, alpha)"""
-    return _tint_on(rail_bg(T, current_name in OUTLINED), T, 16)
+    return _tint_on(rail_bg(T), T, 16)
 
 
 def _tint_on(base: str, tk: dict[str, str], least: int) -> tuple[str, float]:
@@ -296,10 +302,9 @@ def stylesheet(name: str | None = None) -> str:
     tk = tokens(name)
     tk.setdefault("font", FONT)
     outlined = (name or current_name) in OUTLINED
-    # Navigation belongs to the window background, with a quiet inner edge.
-    # Outlined themes keep their deliberate surface and strong divider.
-    tk["rail_bg"] = rail_bg(tk, outlined)
-    tk["rail_border"] = tk["border"] if outlined else _mix(tk["bg"], tk["border"], 0.35)
+    # the side rail is a panel of its own, with an edge towards the page
+    tk["rail_bg"] = rail_bg(tk)
+    tk["rail_border"] = tk["border"]
     # card titles in the text colour; High Contrast keeps its yellow to scan by
     tk["heading"] = tk["section"] if outlined else tk["text_hi"]
     # a nudged button (DESIGN *Buttons*): a soft wash of the accent behind its edge
@@ -320,6 +325,7 @@ def stylesheet(name: str | None = None) -> str:
     # glow of the accent is behind it
     tk["sub_sel"] = _rgba(*_tint_on(tk["bg"], tk, 30))
     tk["accent_tint"] = _rgba(tk["accent"], 0.30)
+    tk["accent_soft"] = _rgba(*_tint_on(tk["bg"], tk, 17))
     tk["accent_tint_hi"] = _rgba(tk["accent"], 0.42)
     # an icon's soft square (kit/modalframe.py): light enough that the accent icon on it
     # keeps 3:1 in every theme (0.30 measured 2.6:1 in Onion and Lilac)
@@ -339,6 +345,15 @@ def stylesheet(name: str | None = None) -> str:
         tk["up_small" + key] = _chevron_url(colour, 8, up=True)
         tk["left" + key] = _chevron_url(colour, 10, False, side="left")
         tk["right" + key] = _chevron_url(colour, 10, False, side="right")
+    tk["down_on"] = _chevron_url(tk["on_accent"], 10, up=False)
+    tk["up_on"] = _chevron_url(tk["on_accent"], 10, up=True)
+    # an outlined control's edge (the search box, Stop all, Hear mic output): seen on
+    # the window, on the panel and against its own fill
+    tk["ctl_edge"] = ensure(QColor(tk["border_hi"]).name(), tuple(
+        QColor(tk[k]).name() for k in ("bg", "panel", "field")), 3.02)
+    # the search box: a sunk field on a dark page, a white one on a light page (grey
+    # there read as switched off)
+    tk["search_bg"] = tk["panel"] if is_light(name) else tk["field"]
     css = STYLE.substitute(tk)
     if outlined:
         css += OUTLINE_STYLE.substitute(tk)
@@ -352,6 +367,12 @@ def stylesheet(name: str | None = None) -> str:
     else:
         css += texture_style("QFrame#card, QFrame#setcard, QFrame#fxcard, QFrame#transport, "
                              "QDialog#transport, QFrame#deck", tk)
+    # The mixer and playback share a single, unpatterned surface.
+    css += """
+QWidget#footpanel QFrame#deck, QWidget#footpanel QFrame#transport[flat="true"] {
+    background-image:none;
+}
+"""
     return key_focus_only(css) + held_rings(css)
 
 

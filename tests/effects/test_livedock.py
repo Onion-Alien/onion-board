@@ -276,61 +276,9 @@ def test_header_is_a_pill_on_the_card(window):  # noqa: F811
     QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=beside)
     pump()
     assert not dock.is_open()
-    assert w._tab_cut.cut_path() is not None and card.property("tabbed")
     head.sub.setText("A much longer pad name")
     pump()
     assert head.tab_width() > tab   # it grows with what it says
-    w.tabs.setCurrentIndex(w.tabs.indexOf(w.sounds_page) + 1)
-    pump()
-    if not head.isVisible():   # no header on the other tabs: no pill for it
-        assert len(w._tab_cut.pills()) == (0 if w.playing_row.isHidden() else 1)
-
-
-def test_tab_cut_skips_repaints_inside_the_card(window):  # noqa: F811
-    """The cut lies over the whole player card: a repaint inside the card (the seek
-    bar and the time moving while a sound plays) leaves it out; one on the card's
-    edge, a corner or the band with the pills paints it. Its paths are made again
-    only when the pills change."""
-    from PySide6.QtCore import QRect
-    from PySide6.QtGui import QRegion
-    w = window
-    shown(w, 1400)
-    cut = w._tab_cut
-    pills = cut.pills()
-    assert pills and cut.cut_path() is not None
-    r = cut.rect()
-    top = int(cut.body_top(pills))
-    assert r.height() - top > 40 and r.width() > 200
-    inside = QRegion(QRect(30, r.height() - 20, 60, 6))   # (low on the left: the seek row)
-    assert not cut._draws_in(inside, pills)
-    assert cut._draws_in(QRegion(QRect(0, (top + r.height()) // 2, 3, 3)), pills)   # edge
-    assert cut._draws_in(QRegion(QRect(r.width() - 6, r.height() - 6, 6, 6)), pills)
-    assert cut._draws_in(QRegion(QRect(r.width() // 2, top // 2, 2, 2)), pills)   # band
-    kept = cut.cut_path()
-    assert cut.cut_path() is kept   # nothing changed: the same path, not made again
-    wide = pills[0].width()
-    w.live_dock.header.sub.setText("A much longer pad name than before")
-    pump()
-    assert cut.pills()[0].width() != wide and cut.cut_path() is not kept
-
-
-def test_tab_cut_rounds_the_body_corners_and_covers_the_edges(window):  # noqa: F811
-    """Under the band the card's body has round top corners: the cut covers the card's
-    square background there, and reaches past each side so a scaled screen shows no
-    sliver of it down the edge. Inside the body it covers nothing."""
-    from PySide6.QtCore import QPointF
-    w = window
-    shown(w, 1400)
-    cut = w._tab_cut
-    path = cut.cut_path()
-    r = cut.rect()
-    top = cut.body_top(cut.pills())
-    for x in (0.6, r.width() - 0.6):   # the body's top corners, just inside the card
-        assert path.contains(QPointF(x, top + 1))
-    for x in (-0.5, r.width() + 0.5):   # past the sides, down the band
-        assert path.contains(QPointF(x, top / 2))
-    assert not path.contains(QPointF(r.width() / 2, (top + r.height()) / 2))
-    assert not path.contains(QPointF(r.width() - 20, top + 20))
 
 
 def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
@@ -353,8 +301,6 @@ def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
 
     def check(beside: bool):
         hp, rp = geo(head), geo(row)
-        pills = w._tab_cut.pills()
-        assert len(pills) == 2
         if beside:
             assert rp.top() == hp.top() and rp.left() == hp.right() + 1 + PILL_GAP
         else:
@@ -364,10 +310,8 @@ def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
         chips = kids[1:]
         assert all(c.height() == HEAD_H - 2 * PILL_PAD for c in chips)
         assert min(c.geometry().top() for c in chips) == PILL_PAD
-        right = max(c.geometry().right() + 1 for c in chips)
-        assert round(pills[1].right() + 0.5) - rp.left() == right + PILL_PAD
-        bottom = max(p.bottom() for p in pills)
-        assert w._tab_cut.body_top(pills) == bottom + 0.5 + PILL_GAP
+        player = w._player_row.mapTo(w, QPoint(0, 0)).y()   # its row is under both
+        assert card.mapTo(w, QPoint(0, max(hp.bottom(), rp.bottom()))).y() < player
 
     check(beside=True)
     w.resize(640, 900)
@@ -432,34 +376,6 @@ def test_save_preset_keeps_its_words_in_german(german, window):  # noqa: F811
     window.resize(1280, 900)
     pump(10)
     assert sp.save_preset_btn.text() == "Vorlage speichern" or not sp._head_wide
-
-
-def test_tab_cut_has_no_dark_edge_on_a_scaled_screen(window, monkeypatch):  # noqa: F811
-    """At 125 % the card can start between two screen pixels (the side rail shut):
-    its last pixel then lies just past a picture of the window's background only the
-    card's size, and the brush wrapped round to the picture's far side there, a dark
-    line down the card's right edge. The picture reaches past every side now."""
-    from PySide6.QtCore import QRectF
-    from PySide6.QtGui import QColor, QImage, QPainter
-    from soundboard.ui.kit.appearance import theme
-
-    def window_bg(p, rect, *_a, **_k):   # the picture's first column marked red
-        p.fillRect(rect, QColor("#0000ff"))
-        p.fillRect(QRectF(rect.x(), rect.y(), 1, rect.height()), QColor("#ff0000"))
-    w = window
-    shown(w, 1400)
-    cut = w._tab_cut
-    monkeypatch.setattr(theme, "paint_window_bg", window_bg)
-    monkeypatch.setattr(cut, "devicePixelRatioF", lambda: 1.25)
-    brush = cut._cut_brush()
-    canvas = QImage(int((cut.width() + 2) * 1.25), 20, QImage.Format.Format_ARGB32)
-    canvas.setDevicePixelRatio(1.25)
-    canvas.fill(QColor("#ffffff"))
-    p = QPainter(canvas)
-    p.fillRect(QRectF(0, 0, cut.width() + 1, 16), brush)
-    p.end()
-    for x in (2, cut.width() - 1, cut.width() + 0.4):   # inside, and the half pixel past
-        assert canvas.pixelColor(int(x * 1.25), 8) == QColor("#0000ff"), x
 
 
 def test_on_free_sounds_too_and_opens_over_it(window, monkeypatch):  # noqa: F811

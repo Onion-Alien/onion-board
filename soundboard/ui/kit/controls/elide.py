@@ -34,8 +34,14 @@ class NameButton(QPushButton):
         # inside the style sheet's padding
         room = self.style().subElementRect(QStyle.SubElement.SE_PushButtonContents,
                                            opt, self).width()
-        text = self.fontMetrics().elidedText(self.full, Qt.TextElideMode.ElideRight,
-                                             max(room, 0))
+        fm = self.fontMetrics()
+        text = fm.elidedText(self.full, Qt.TextElideMode.ElideRight, max(room, 0))
+        # Some fonts reserve more space for the ellipsis than its actual advance.
+        # Ask Qt for the next grapheme and keep it only when it still fits.
+        if text != self.full and fm.horizontalAdvance(text) < room:
+            longer = fm.elidedText(self.full, Qt.TextElideMode.ElideRight, room + 2)
+            if fm.horizontalAdvance(longer) <= room:
+                text = longer
         self.setText(text.replace("&", "&&"))   # "R&B", not "RB"
 
     def resizeEvent(self, e):

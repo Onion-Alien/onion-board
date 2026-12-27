@@ -97,23 +97,25 @@ def test_a_step_kept_for_too_big_a_size_goes_on_a_click(main_window):  # noqa: F
     assert not w.rail._squeezed and w.rail.is_open()
 
 
-def test_a_small_window_hides_more_tabs_but_keeps_help(main_window):  # noqa: F811
+def test_more_tabs_stays_available_on_short_and_narrow_rails(main_window):  # noqa: F811
     w = main_window
+    w.tabctl.set_tab_on("radio", False)
     w.show()
-    w.resize(1400, 800)
+    for width, height in ((1400, 800), (1000, 600), (480, 520)):
+        w.resize(width, height)
+        _settle()
+        for btn in (w.btn_more_tabs, w.btn_about, w.rail.toggle, w.gear):
+            assert btn.isVisible()
+            assert w.rail.rect().contains(btn.mapTo(w.rail, btn.rect().center()))
+    assert not w.rail.is_open() and not w.btn_more_tabs.text()
+    assert w.btn_more_tabs.accessibleName() == "More tabs"
+    w.btn_more_tabs.click()
     _settle()
-    plus = bool(w.tabctl._more_tab_keys())
-    assert not w.btn_about.isHidden() and w.btn_more_tabs.isHidden() != plus
-    w.resize(1000, 600)   # short
+    assert w.more_menu.isVisible()
+    next(a for a in w.more_menu.actions() if a.text().startswith("Radio:")).trigger()
+    w.more_menu.close()
     _settle()
-    assert not w.btn_about.isHidden() and w.btn_more_tabs.isHidden()
-    assert not w.rail.toggle.isHidden() and not w.gear.isHidden()
-    w.resize(700, 800)   # narrow
-    _settle()
-    assert not w.btn_about.isHidden() and w.btn_more_tabs.isHidden()
-    w.resize(1400, 800)
-    _settle()
-    assert not w.btn_about.isHidden() and w.btn_more_tabs.isHidden() != plus
+    assert w.tabctl.tab_on("radio") and w.btn_more_tabs.isHidden()
 
 
 def test_a_wide_mini_player_is_as_slim_as_the_full_bar(main_window):  # noqa: F811

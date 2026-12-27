@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 
 # A tab only moves after being held this long, so a sloppy click never moves one.
 HOLD_TO_MOVE_S = 1.0
+MARK_W = 3   # the current tab's bar
 
 
 class SideTabs(QTabWidget):
@@ -145,6 +146,7 @@ class RailTab(QToolButton):
     def paintEvent(self, e):
         if self.isChecked():   # the current tab: a soft accent fill under the icon
             self._fill(*theme.rail_tint())
+            self._mark()
         super().paintEvent(e)
         if self.is_new():
             self._paint_new()
@@ -152,6 +154,17 @@ class RailTab(QToolButton):
             self._paint_count()
         if self.hasFocus() and self._kbd_focus:
             draw_ring(QPainter(self), QRectF(self.rect()), theme.T["accent"], 8)
+
+    def _mark(self):
+        """The current tab's bar on the start edge of its fill."""
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(theme.T["accent_text"]))   # (Flashbang's yellow vanished on white)
+        h = min(22, self.height() - 12)
+        x = self.width() - MARK_W if self.isRightToLeft() else 0
+        p.drawRoundedRect(QRectF(x, round((self.height() - h) / 2), MARK_W, h), 1.5, 1.5)
+        p.end()
 
     def focusInEvent(self, e):
         # Qt also focuses the first tab on startup: that isn't keyboard navigation.
@@ -230,28 +243,23 @@ class RailTab(QToolButton):
         return bool(self.rail.tabs.tabBar().property(f"_new{self.index}"))
 
     def _paint_new(self):
-        """A small "New" pill (set_tab_new): shut, across the foot of the icon; open,
-        at the end of the row."""
+        """A small dot on the folded rail, the full label when open."""
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        f = QFont(self.font())
-        f.setBold(True)
-        f.setPixelSize(8 if not self.rail.is_open() else 10)
-        p.setFont(f)
-        text = _("New")
-        fm = QFontMetrics(f)
-        w, h = fm.horizontalAdvance(text) + 8, fm.height() + 1
         if self.rail.is_open():
-            x = 8 if self.isRightToLeft() else self.width() - w - 8
-            y = (self.height() - h) / 2
-        else:
-            x, y = (self.width() - w) / 2, self.height() - h - 1
-        r = QRectF(x, y, w, h)
-        p.setPen(QPen(QColor(theme.T["bg"]), 1.5))   # a thin gap from the icon under it
-        p.setBrush(QColor(theme.T["accent"]))
-        p.drawRoundedRect(r, h / 2, h / 2)
-        p.setPen(QColor(theme.T["on_accent"]))
-        p.drawText(r, Qt.AlignmentFlag.AlignCenter, text)
+            f = QFont(self.font())
+            f.setPixelSize(11)
+            p.setFont(f)
+            text = _("New")
+            p.setPen(QColor(theme.T["accent_text"]))
+            p.drawText(QRectF(self.rect()).adjusted(10, 0, -10, 0),
+                       Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignTrailing, text)
+            p.end()
+            return
+        x = self.width() / 2 + (-14 if self.isRightToLeft() else 6)
+        p.setPen(QPen(QColor(theme.T["panel"]), 1.5))
+        p.setBrush(QColor(theme.T["accent_text"]))
+        p.drawEllipse(QRectF(x, self.height() / 2 - 14, 8, 8))
         p.end()
 
     def new_count(self) -> int:

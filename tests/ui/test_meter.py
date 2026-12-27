@@ -91,6 +91,25 @@ def test_moving_bar_repaints_only_the_strip_it_moved_over(qapp):
     assert calls == [()]
 
 
+def test_a_segmented_meter_repaints_only_when_a_segment_changes(qapp):
+    meter = Meter()
+    meter.segmented = True
+    meter.resize(200, 8)   # 40 segments
+    db = lambda frac: 10 ** ((frac * 50 - 50) / 20)
+    meter.set_level(db(0.30))   # 12 of them
+    img = meter.grab().toImage()
+    lit = [i for i in range(40) if img.pixelColor(i * 5 + 1, 4).name() == GREEN]
+    assert lit == list(range(12))
+    meter.set_level(db(0.30))   # (a grab sends a resize: the next level draws it all)
+    calls = []
+    meter.update = lambda *a: calls.append(a)
+    meter.set_level(db(0.305))   # the same twelve
+    assert calls == []
+    meter.set_level(db(0.325))   # the thirteenth: it's inside what's drawn again
+    (x, _y, w, _h), = calls
+    assert x <= 60 and x + w >= 65
+
+
 def test_level_dot_repaints_whole_and_only_when_its_look_changes(qapp):
     """The volume control's dot is a meter that paints a lit circle, not a bar: a
     strip would leave part of it stale, and how far the level went doesn't show."""

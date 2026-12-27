@@ -20,6 +20,9 @@ from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
 
 class Meter(QWidget):
+    segmented = False   # drawn as a row of small bars (SEGMENT px each), not one
+    SEGMENT = 5
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.level = 0.0
@@ -64,7 +67,15 @@ class Meter(QWidget):
         """What the meter's picture depends on: the bar's end in px and its colour.
         A subclass that paints the level some other way says what its picture depends
         on instead (it's then repainted whole when that changes)."""
+        if self.segmented:   # (only when another bar lights up or goes out)
+            steps, lit = self._segments(frac)
+            return (round(self.width() * lit / steps), col if lit else "")
         return (round(self.width() * frac), col if frac > 0 else "")
+
+    def _segments(self, frac: float) -> tuple[int, int]:
+        """(how many small bars fit, how many of them are lit)"""
+        steps = max(1, self.width() // self.SEGMENT)
+        return steps, round(steps * frac)
 
     def set_level(self, v):
         self.level = v
@@ -93,6 +104,16 @@ class Meter(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = self.rect()
         p.setPen(Qt.PenStyle.NoPen)
+        if self.segmented:
+            frac, col = self._bar()
+            lit, idle = QColor(col), QColor(theme.T["off"])
+            steps, count = self._segments(frac)
+            for i in range(steps):
+                left = round(i * r.width() / steps)
+                right = round((i + 1) * r.width() / steps)
+                p.fillRect(left, 0, max(1, right - left - 2), r.height(),
+                           lit if i < count else idle)
+            return
         p.setBrush(QColor(theme.T["groove"]))
         rad = min(4.0, r.height() / 2)
         p.drawRoundedRect(r, rad, rad)

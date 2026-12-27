@@ -1,5 +1,5 @@
 """Live controls on the Sounds tab: a pill ("› Live controls | All sounds") on the
-player card's top line, beside Now playing's (PillRow, TabCut), that opens and shuts
+player card's top line, beside Now playing's (PillRow), that opens and shuts
 them. Open, they're a panel floating over the pads right above that card, no wider
 than PANEL_W: nothing under it moves or resizes, and the window never needs more room
 for it.
@@ -13,12 +13,9 @@ else in the window folds it, as a click outside a dialog closes it (kit/modals.p
 the click still does what it does there (a pad still plays)."""
 from __future__ import annotations
 
-import math
-
 import shiboken6
-from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import (QBrush, QColor, QPainter, QPainterPath, QPen, QPixmap, QRegion,
-                           QTransform)
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import (QColor, QPainter, QPainterPath, QPen)
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayout, QLabel,
                                QLayout,
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
@@ -37,7 +34,6 @@ STACK_W = 470       # too narrow for the two cards side by side: one card's widt
 PILL_PAD = 4        # a chip's (and the hover's) room inside a pill, all four sides
 PILL_GAP = 8        # between the two pills, and between them and the player card
 TEXT_PAD = 12       # words' room inside a pill's round end (a text button's padding)
-CARD_R = 12         # the player card's corners (themesheet.py: QFrame#transport)
 BODY_PAD = 2        # the player row's controls as far from the card's top edge as its foot
 
 
@@ -117,7 +113,7 @@ class FoldHeader(QAbstractButton):
         return self.width()
 
     def tab_path(self, h: float | None = None) -> QPainterPath:
-        """The pill's outline (fully round ends, as TabCut draws its edge)."""
+        """The pill's outline (fully round ends)."""
         h = self.height() if h is None else h
         path = QPainterPath()
         path.addRoundedRect(QRectF(0, 0, self.width(), h), h / 2, h / 2)
@@ -251,216 +247,6 @@ class PillRow(QLayout):
         return h + PILL_GAP + BODY_PAD
 
 
-class TabCut(QWidget):
-    """Over the player card: the window's own background across the card's top band,
-    leaving two pills standing in it, Live controls (`header`) and Now playing
-    (`playing_row`, as wide as its chips), a gap above the rest of the card. Paints
-    nothing while neither shows: the card is a plain card then, its own edge on."""
-
-    def __init__(self, card: QWidget, header: FoldHeader,
-                 playing_row: QWidget | None = None):
-        super().__init__(card)
-        self.card = card
-        self.header = header
-        self.playing_row = playing_row
-        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        card.installEventFilter(self)
-        for w in (header, header.sub, header.parentWidget(), playing_row):
-            if w is not None:
-                w.installEventFilter(self)
-        self.setGeometry(card.rect())
-        self.raise_()
-
-    def _alive(self) -> bool:
-        return all(shiboken6.isValid(w) for w in (self.card, self.header)) and (
-            self.playing_row is None or shiboken6.isValid(self.playing_row))
-
-    def _shown(self, w: QWidget | None) -> bool:
-        """Shown in the card (or will be, once the card itself shows)."""
-        return w is not None and w.isVisibleTo(self.card)
-
-    def _playing_width(self) -> int:
-        """The Now playing pill's width: to its right-most chip, then PILL_PAD."""
-        row = self.playing_row
-        if row is None or not self._shown(row):
-            return 0
-        right = 0
-        for child in row.children():
-            if isinstance(child, QWidget) and not child.isHidden():
-                right = max(right, child.geometry().right() + 1)
-        return right + PILL_PAD if right > 0 else 0
-
-    def pills(self) -> list[QRectF]:
-        """The pills in the card: Live controls, then Now playing (when shown)."""
-        out = []
-        h = self.header
-        dock = h.parentWidget()
-        if self._shown(h) and (dock is None or self._shown(dock)):
-            at = h.mapTo(self.card, QPoint(0, 0))
-            out.append(QRectF(at.x() + 0.5, at.y() + 0.5, h.width() - 1, h.height() - 1))
-        pw = self._playing_width()
-        row = self.playing_row
-        if pw > 0 and row is not None:
-            at = row.mapTo(self.card, QPoint(0, 0))
-            out.append(QRectF(at.x() + 0.5, at.y() + 0.5, pw - 1, row.height() - 1))
-        return out
-
-    def body_top(self, pills: list[QRectF]) -> float:
-        return max(r.bottom() for r in pills) + 0.5 + PILL_GAP
-
-    def _sync_state(self):
-        if not self._alive():
-            return
-        # Now playing shown counts even with no chip in it: its chips are made again on
-        # every play and pause, and for that moment the card's edge came back and moved
-        # everything in it by a pixel (on a tab with no Live controls header)
-        tabbed = bool(self.pills()) or self._shown(self.playing_row)
-        if self.card.property("tabbed") != tabbed:
-            self.card.setProperty("tabbed", tabbed)
-            self.card.style().unpolish(self.card)
-            self.card.style().polish(self.card)
-            # its edge on or off: the frame's width (the room round what's in it)
-            # is only measured again on a style change
-            QApplication.sendEvent(self.card, QEvent(QEvent.Type.StyleChange))
-            self._asked_key = None   # (drawn again below, whatever the pills)
-        key = self._paths_key()
-        if key == self._asked_key:
-            # (a child's move or layout pass that left the pills as they were: the
-            # chips' own repaints show it, nothing here looks any different)
-            return
-        self._asked_key = key
-        self.update()
-
-    def eventFilter(self, obj, ev):   # noqa: N802 - Qt API
-        t = ev.type()
-        if obj is self.card and t == QEvent.Type.Resize:
-            self.setGeometry(self.card.rect())
-            self.raise_()
-        if t in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show, QEvent.Type.Hide,
-                 QEvent.Type.ShowToParent, QEvent.Type.HideToParent,
-                 QEvent.Type.LayoutRequest, QEvent.Type.ChildAdded,
-                 QEvent.Type.ChildRemoved):   # (sub text or chips changed)
-            self._sync_state()
-        return False
-
-    _asked_key: tuple | None = None   # the pills' key when a repaint was last asked for
-    _kept_paths: tuple | None = None   # (key, cut, outline)
-
-    def _paths_key(self, pills: list[QRectF] | None = None) -> tuple:
-        """What the cut and the outline are made from: they're only made again when
-        one of these changes (a playing sound repaints inside the card 24 times a
-        second, and the cut is a path subtraction per pill, not a cheap one)."""
-        pills = self.pills() if pills is None else pills
-        return (self.width(), self.height(),
-                tuple((r.x(), r.y(), r.width(), r.height()) for r in pills))
-
-    def _paths(self, pills: list[QRectF] | None = None
-               ) -> tuple[tuple, QPainterPath | None, QPainterPath]:
-        pills = self.pills() if pills is None else pills
-        key = self._paths_key(pills)
-        kept = self._kept_paths
-        if kept is None or kept[0] != key:
-            kept = self._kept_paths = (key, self._make_cut(pills),
-                                       self._make_outline(pills))
-        return kept
-
-    def cut_path(self) -> QPainterPath | None:
-        """The card's top band, round the pills and the gap under them."""
-        return self._paths()[1]
-
-    def outline_path(self) -> QPainterPath:
-        """The edges: each pill's, and the card's under them (the card's own edge is
-        off while it has the pills: themesheet.py, QFrame#transport[tabbed])."""
-        return self._paths()[2]
-
-    def _make_cut(self, pills: list[QRectF]) -> QPainterPath | None:
-        if not pills:
-            return None
-        # everything round the card's body, not only the band over it: the card's
-        # square background would show at the body's top corners, and a pixel past
-        # each side so a scaled screen (125 %) leaves no sliver of it down the edge
-        band = QPainterPath()
-        band.addRect(QRectF(-1, -1, self.width() + 2, self.height() + 2))
-        top = self.body_top(pills)
-        body = QPainterPath()
-        body.addRoundedRect(QRectF(0.5, top + 0.5, self.width() - 1,
-                                   self.height() - top - 1), CARD_R, CARD_R)
-        band = band.subtracted(body)
-        for r in pills:
-            pill = QPainterPath()
-            pill.addRoundedRect(r, HEAD_H / 2, HEAD_H / 2)
-            band = band.subtracted(pill)
-        return band
-
-    def _make_outline(self, pills: list[QRectF]) -> QPainterPath:
-        top = self.body_top(pills) if pills else 0.0
-        edge = QPainterPath()
-        edge.addRoundedRect(QRectF(0.5, top + 0.5, self.width() - 1,
-                                   self.height() - top - 1), CARD_R, CARD_R)
-        for r in pills:
-            edge.addRoundedRect(r, HEAD_H / 2, HEAD_H / 2)
-        return edge
-
-    def _draws_in(self, region: QRegion, pills: list[QRectF]) -> bool:
-        """Whether a repaint of `region` reaches anything this paints: the band with
-        the pills, and the card's edge under it (a line round it, its corners
-        rounded). It lies over the whole card, so the seek bar and the time moving
-        under it brought it here on every tick, to paint nothing new."""
-        top = int(self.body_top(pills)) + 2 if pills else 0
-        edge = CARD_R + 2   # (the rounded corners lie inside squares this big)
-        body = QRect(0, top, self.width(), self.height() - top)
-        safe = QRegion(body.adjusted(2, 2, -2, -2))
-        for x, y in ((body.left(), body.top()), (body.right() - edge + 1, body.top()),
-                     (body.left(), body.bottom() - edge + 1),
-                     (body.right() - edge + 1, body.bottom() - edge + 1)):
-            safe = safe.subtracted(QRegion(QRect(x, y, edge, edge)))
-        return not region.subtracted(safe).isEmpty()
-
-    def paintEvent(self, e):
-        if not self.card.property("tabbed"):
-            return
-        pills = self.pills()
-        _key, path, outline = self._paths(pills)
-        if not self._draws_in(e.region(), pills):
-            return
-        if path is not None:
-            self._paint_cut(path)
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        edge = (theme.polish_tokens(theme.T, False)["edge"] if theme.polished()
-                else theme.T["border"])   # the card's own edge colour (themesheet.py)
-        p.setPen(QPen(QColor(edge), 1))
-        p.drawPath(outline)
-        p.end()
-
-    def _cut_brush(self) -> QBrush:
-        """The window's background where the cut lies, a little past each side: on a
-        scaled screen (125 %) the card's last pixel lies past a picture just its size,
-        and the brush wrapped round to its far side there, a dark line down the
-        card's edge."""
-        win = self.window()
-        at = self.mapTo(win, QPoint(0, 0))
-        m = 2
-        dpr = self.devicePixelRatioF()
-        w, h = self.width() + 2 * m, self.height() + 2 * m
-        bg = QPixmap(math.ceil(w * dpr), math.ceil(h * dpr))
-        bg.setDevicePixelRatio(dpr)
-        q = QPainter(bg)
-        theme.paint_window_bg(q, QRectF(0, 0, w, h),
-                              QPointF(m - at.x(), m - at.y()), win.width(), win.height())
-        q.end()
-        brush = QBrush(bg)
-        brush.setTransform(QTransform.fromTranslate(-m, -m))
-        return brush
-
-    def _paint_cut(self, path: QPainterPath):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.fillPath(path, self._cut_brush())
-        p.end()
-
-
 class _View(QScrollArea):
     """The scroll area round the body: it floats (LiveDock.panel), so it asks the
     window for no room at all."""
@@ -527,7 +313,7 @@ class LiveDock(QWidget):
         self.panel.setProperty("floating", True)   # (themesheet.py: its edge)
         theme.vary_texture(self.panel)
         pl = self._pl = QVBoxLayout(self.panel)
-        pl.setContentsMargins(4, 6, 4, 6)
+        pl.setContentsMargins(8, 10, 8, 10)
         pl.setSpacing(0)
         self.view = _View()
         self.view.setObjectName("livescroll")

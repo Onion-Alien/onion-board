@@ -391,11 +391,13 @@ class ViewToggle(QFrame):
     """Cards or a list: two icon buttons side by side, the one in use lit. The same
     switch at the top right of the Sounds, Apps and Voice tabs. `choices`, for another
     pair: (key, icon, words, tip) each, a button with its words when `words` is set
-    (the Voice tab's Simple / Advanced)."""
+    (the Voice tab's Simple / Advanced). `quiet`: no box round the two, the one in use
+    only tinted (the Sounds tab's row)."""
     changed = Signal(str)   # "grid" or "list" (or a key of `choices`)
 
     def __init__(self, view: str = "grid", what: str = "",
-                 choices: tuple[tuple[str, str, str, str], ...] = ()):
+                 choices: tuple[tuple[str, str, str, str], ...] = (),
+                 quiet: bool = False):
         super().__init__()
         self.setObjectName("viewtoggle")
         h = QHBoxLayout(self)
@@ -414,8 +416,9 @@ class ViewToggle(QFrame):
                 b.setProperty("words", True)
                 b.setFixedHeight(26)
             else:
-                b.setFixedSize(26, 26)
-                icons.set_icon(b, icon, "muted", "on_accent", size=16)
+                b.setFixedSize(*((32, 32) if quiet else (26, 26)))
+                icons.set_icon(b, icon, "muted", "accent_text" if quiet else "on_accent",
+                               size=16)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.setToolTip(tip)
             b.setAccessibleName(f"{what}: {words or tip}" if what else words or tip)

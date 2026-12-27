@@ -150,7 +150,7 @@ class Heading(Page):
             # the whole-pixel lifts either side of the exact one: the nearer on screen
             near = (want - self._caps_mid(self.dlg.page_title)) / self.dlg.devicePixelRatioF()
             dy = min(range(math.floor(near) - 1, math.ceil(near) + 2), key=off)
-            lift = max(0, min(self.dlg.PAGE_TOP, side.top() + dy))
+            lift = max(0, min(self.dlg.PAGE_TOP + 6, side.top() + dy))   # (the name sits lower)
         if lift != side.top():
             self.dlg._side.setContentsMargins(side.left(), lift, side.right(), side.bottom())
             self.dlg._right.setContentsMargins(0, lift, 0, 0)

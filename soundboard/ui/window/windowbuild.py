@@ -35,7 +35,8 @@ from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 from soundboard.features.downloads.downloadbar import DownloadBar
 from soundboard.ui.window.dropveil import DropVeil
-from soundboard.ui.kit.layout.responsive import BODY_SIDE
+from soundboard.ui.kit.layout.responsive import BODY_END, BODY_FOOT, BODY_SIDE
+from soundboard.ui.window.footpanel import FootPanel
 from soundboard.ui.kit.topbar import TopBar
 from soundboard.ui.window.tabs.livedot import set_tint as set_live_tint
 from soundboard.ui.bun.brand.logowidget import LogoWidget
@@ -80,7 +81,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw._full_row.addWidget(body, 1)
         rv = QVBoxLayout(body)
         mw._body_lay = rv
-        rv.setContentsMargins(BODY_SIDE, 10, BODY_SIDE, 10)
+        rv.setContentsMargins(BODY_SIDE, 10, BODY_END, BODY_FOOT)
         rv.setSpacing(8)
 
         # ---- what was the header: the onion and name, the setup pill, Live, Stop all and
@@ -236,9 +237,12 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         av = QVBoxLayout(area)
         av.setContentsMargins(0, 0, 0, 0)
         av.setSpacing(rv.spacing())
+        bars = mw._bars_lay = QVBoxLayout()   # as wide as the page under them (_fit_edges)
+        bars.setSpacing(rv.spacing())
         for strip in (mw.urgent_bar, mw.setup_bar, mw.ff_bar):
             rv.removeWidget(strip)
-            av.addWidget(strip)
+            bars.addWidget(strip)
+        av.addLayout(bars)
         av.addWidget(tabs_box, 1)
         mw._content = ShownStack()
         mw._content.addWidget(area)
@@ -275,7 +279,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         # click to add one; only there while one is off. Right after the last tab
         mw.btn_more_tabs = QPushButton(_("More tabs"), mw)   # (shown before the rail takes it)
         mw.btn_more_tabs.setObjectName("moretabs")
-        icons.set_icon(mw.btn_more_tabs, "plus", size=sidebar.ICON, gap=False)
+        icons.set_icon(mw.btn_more_tabs, "plus", "accent_text", size=sidebar.ICON, gap=False)
         mw.btn_more_tabs.setProperty("railtext", _("More tabs"))
         mw.btn_more_tabs.setCursor(Qt.CursorShape.PointingHandCursor)
         # a click left an accent ring on it
@@ -296,6 +300,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
             # them and only show when needed (at the rail's foot, as icons)
             [mw.btn_air, mw.stop_btn],
             order=[TAB_INDEX[k] for k in rail_order(mw.cfg.sidebar_order)],
+            secondary=[TAB_INDEX[k] for k in ("store", "pocket", "setup")],
             alerts=[mw.pill], update=mw.btn_update)
         # Proxy, Tor or Offline mode, a phone remote listening: lines in the On Air card
         # (_net_follow), each one click to its Settings page
@@ -414,14 +419,16 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         # the Sounds tab's player, with Live controls' header and Now playing / Up next
         # in its card: on every tab while a sound plays, so one played from Community
         # (or anywhere) that waits its turn is seen waiting, not lost
-        rv.addWidget(mw.transport)
+        # over the mixer strip: the things that apply whatever tab you're on. (In the window
+        # before it's shown: shown first, the player was a window of its own for a moment)
+        mw.foot = FootPanel(mw.transport, mw._player_row, self._build_mixer())
+        rv.addWidget(mw.foot)
         mw.tabs.currentChanged.connect(lambda _i: mw.transctl._show_transport())
         mw.transctl._show_transport()
         mw._fit_tab = mw.tabs.currentWidget()
+        mw.tabs.currentChanged.connect(lambda _i: mw.fitctl._fit_edges())
         mw.tabs.currentChanged.connect(mw.fitctl._fit_setup_tab)
 
-        # ---- mixer strip: the things that apply whatever tab you're on
-        rv.addWidget(self._build_mixer())
         # quick speaker / mic pickers inside the volume pop-ups (mirroring Setup's boxes)
         def _pick_popup_dev(src, attr, index):
             src.setCurrentIndex(index)

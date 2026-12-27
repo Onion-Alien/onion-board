@@ -91,8 +91,8 @@ def _stuck(window):  # noqa: F811
     window is wider than this" size it never reaches: the state a few resizes with the
     sidebar shut and opened could leave."""
     f = window.fitctl._fit
-    for step, _axis, run in window.fitctl._bar_steps:
-        if step in (63, 65):
+    for step, _axis, run in window.fitctl._bar_steps + window.fitctl._view_steps:
+        if step in (66, 65):
             i = next(i for i, s in enumerate(f.steps) if s[2] is run)
             f._apply(i, True)
             f._at[i] = (99999, 99999, False)
@@ -201,7 +201,7 @@ def test_the_mini_player_goes_once_the_board_fits_again(window, qapp, monkeypatc
     monkeypatch.setattr(fitcontrol, "SETTLE_MS", 0)
     window.show()
     window.tabs.setCurrentWidget(window.sounds_page)
-    window.resize(1800, 756)
+    window.resize(1800, 800)
     _idle(qapp)
     window.fitctl._refit()
     assert window.fitctl._fit.compact_count() == 0
