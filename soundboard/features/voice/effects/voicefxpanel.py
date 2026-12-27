@@ -540,8 +540,6 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             "Saved voices you deleted, kept for {n} days so you can bring them back",
             savedvoices.KEEP_DAYS))
         self.btn_bin.clicked.connect(self.show_deleted)
-        # (the saved voices were listed before this was made: only with something in it)
-        self.btn_bin.setVisible(bool(self.store.deleted))
         # the voices mixed in on top of this one: a chip each (click: its settings)
         self.mix_strip = QWidget()
         self.mix_strip.setObjectName("effectchips")
@@ -661,7 +659,12 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             button.setText("")
             button.setFixedSize(32, 32)
             icons.set_icon(button, icon, gap=False)
-            srow.addWidget(button)
+        srow.addWidget(self.btn_share)
+        srow.addWidget(self.btn_import)
+        srow.addWidget(self.btn_bin)
+        # (the saved voices were listed before this was made: only with something in it.
+        # Not before it's in the row: shown with no parent it flashes up as its own window)
+        self.btn_bin.setVisible(bool(self.store.deleted))
         self.advanced_editor = VoiceAdvanced(self)
         bv.addWidget(self.advanced_editor, 1)
         self.editor_modes.currentChanged.connect(self._editor_mode)

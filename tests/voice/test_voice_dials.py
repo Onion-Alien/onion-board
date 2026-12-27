@@ -1,12 +1,14 @@
 """The dial page edits the same real effects, preview and undo stack as Advanced."""
 import numpy as np
 import pytest
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QDialog, QWidget
 
 from engine.dsp import voicefx
 from soundboard.core.reports import usage
 from soundboard.features.voice.effects.voicefxpanel import VoiceFxPanel
+from soundboard.voices import savedvoices
 
 
 @pytest.fixture
@@ -181,3 +183,42 @@ def test_a_starter_keeps_the_background(panel):
     kept = row.state()
     panel.advanced_editor.dials.starters[0].click()
     assert row.state() == kept
+
+
+def test_edit_voice_shows_nothing_as_a_window_of_its_own(qapp):
+    # with a voice in Recently deleted, its button was shown before it was in its row
+    store = savedvoices.Store()
+    store.put("Gone", {"echo": {"on": True}})
+    store.remove("Gone")
+
+    class Spy(QObject):
+        shown: list[str] = []
+
+        def eventFilter(self, obj, event):
+            if (event.type() == QEvent.Type.Show and isinstance(obj, QWidget)
+                    and obj.isWindow() and not isinstance(obj, QDialog)):
+                self.shown.append(f"{type(obj).__name__} {obj.objectName()!r}")
+            return False
+
+    spy = Spy()
+    qapp.installEventFilter(spy)
+    p = VoiceFxPanel({}, store)
+    try:
+        p.begin_make()
+        qapp.processEvents()
+        assert p.btn_bin.isVisible()
+        editor = p.advanced_editor
+        QTest.mouseClick(editor.dials.starters[-1], Qt.MouseButton.LeftButton)
+        for key in list(editor._chips):   # each effect's own settings, both ways
+            for mode in (1, 0):
+                p.editor_modes.setCurrentIndex(mode)
+                editor._details(key)
+                qapp.processEvents()
+        editor.overview()
+        qapp.processEvents()
+    finally:
+        qapp.removeEventFilter(spy)
+        p.dlg.close()
+        p.deleteLater()
+        qapp.processEvents()
+    assert spy.shown == []
