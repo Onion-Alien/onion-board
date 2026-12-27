@@ -31,6 +31,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 from soundboard import __version__
 from soundboard.core import profile
+from soundboard.core.diagnostics import hangwatch
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.bun.draw.bunny import sparkle
 from soundboard.i18n import _
@@ -53,12 +54,15 @@ NATIVE_SHARE = 0.1   # at most this much of the time goes to drawing it (frame_w
 # (this one, the stall watch) then spins a core until it's let go. At 0.5 ms, with one
 # core to share, a loop of Python (the app being loaded) got 25 times less done beside it
 SWITCH_S = 0.001
+# with less than this for the app to ask Windows for, no frame is drawn (enough_memory):
+# a frame needs well under 1 MB, the rest is for what else asks meanwhile
+MEMORY_MIN = 64 << 20
 # library.CONFIG_PATH, without importing library (numpy, soundfile...) this early
 CONFIG = profile.base() / "config.json"
 
 _splash: Splash | NativeSplash | None = None
 _last = 0.0
-_surfaces: dict[tuple, QImage] = {}   # the panel and its text, drawn once
+_surfaces: dict[tuple, QImage] = {}   # the panel and its text, drawn once (the newest only)
 _animate = True
 _show = splashacts.Show()   # this launch's act (splashacts.pick, in show())
 # what it says under the name ("" = Starting…) and a bar 0..1 instead of the dots
@@ -147,6 +151,9 @@ def _surface(w: float, h: float, scale: float, still: bool = False) -> QImage:
                 splashacts.still(p, _show, _bun_rect(w))
         finally:
             p.end()
+        # an update's every percent is a panel of its own: a hundred kept took 24 MB
+        # (four times that at a display scale of 200 %)
+        _surfaces.clear()
         _surfaces[key] = img
     return img
 
@@ -263,6 +270,14 @@ def frame_wait(spent: float, cost: float | None = None) -> float:
     of the time the start itself needs, so it draws fewer instead."""
     cost = spent if cost is None else cost
     return max(0.002, 1 / NATIVE_FPS - spent, cost / NATIVE_SHARE - spent)
+
+
+def enough_memory() -> bool:
+    """Whether Windows has room for a frame (unknown counts as yes). Without it Qt can't
+    draw and ends the whole app, in the middle of a start or an update, and no `except`
+    here catches that: the picture stands still instead."""
+    left = hangwatch.memory_left()
+    return left is None or left >= MEMORY_MIN
 
 
 def _animations_enabled() -> bool:
@@ -421,6 +436,8 @@ class Splash(QWidget):
         self._t0 = time.monotonic()
 
     def paintEvent(self, ev):
+        if not enough_memory():
+            return
         p = QPainter(self)
         snap_to_pixels(p)
         paint_frame(p, time.monotonic() - self._t0, self.width(), self.height(),
@@ -671,6 +688,7 @@ class NativeSplash:
         blend = BLENDFUNCTION(0, 0, 255, 1)   # AC_SRC_OVER, per-pixel alpha
         msg = wt.MSG()
         t0 = time.monotonic()
+        short = [False]   # it stood still for want of memory
 
         def draw() -> bool:
             """One frame; False once it's done (stopped, or his goodbye is over)."""
@@ -682,6 +700,11 @@ class NativeSplash:
                 leaving = (start - self._leave) / splashacts.GOODBYE_S
                 if leaving >= 1:
                     return False
+            if not enough_memory():   # the last frame stays up
+                if not short[0]:
+                    short[0] = True
+                    log.warning("loading screen: standing still, Windows is out of memory")
+                return True
             img.fill(Qt.GlobalColor.transparent)
             p = QPainter(img)
             try:
@@ -718,7 +741,8 @@ class NativeSplash:
                         # ordinary windows (on top, then not: it isn't kept there)
                         user.SetWindowPos(hwnd, H(-1), 0, 0, 0, 0, 0x13)   # HWND_TOPMOST
                         user.SetWindowPos(hwnd, H(-2), 0, 0, 0, 0, 0x13)   # HWND_NOTOPMOST
-                    _set_icon(user, hwnd, k)
+                    if enough_memory():
+                        _set_icon(user, hwnd, k)
                     self.ok = True
                     self._up.set()
                     if (took := time.monotonic() - self._born) > 1:
@@ -879,7 +903,8 @@ def pump():
     if now - _last < FRAME:
         return
     _last = now
-    _splash.update()
+    if enough_memory():   # (else the last frame stays up)
+        _splash.update()
     QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
 
 
