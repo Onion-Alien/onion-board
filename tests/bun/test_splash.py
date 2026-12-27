@@ -1,6 +1,9 @@
 """The start-up splash (ui/bun/brand/splash.py): up while starting, pumped by imports, gone
 after."""
 import sys
+import time
+
+import pytest
 
 from soundboard.ui.bun.brand import splash
 
@@ -472,3 +475,46 @@ def test_the_window_only_jumps_in_front_while_the_user_is_on_the_loading_screen(
 def test_with_no_native_loading_screen_the_window_comes_to_the_front(monkeypatch):
     monkeypatch.setattr(splash, "_splash", None)
     assert splash.in_front()
+
+
+def test_an_updates_percentages_keep_one_panel(qapp, monkeypatch):
+    # each "Updating to X... 37%" is a panel of its own: all of them stayed in memory
+    # until the window was up, on PCs that had none left
+    monkeypatch.setattr(splash, "_status", "")
+    splash._surfaces.clear()
+    try:
+        for pct in range(20):
+            monkeypatch.setattr(splash, "_status", f"Updating {pct}%")
+            _frame(0.0)
+        assert len(splash._surfaces) == 1
+    finally:
+        splash._surfaces.clear()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own loading screen")
+def test_no_frame_is_drawn_when_windows_is_out_of_memory(qapp, monkeypatch):
+    """Qt can't draw without memory and ends the whole app (C++'s abort, in the middle of
+    an update): the loading screen stands still until there's some again."""
+    from soundboard.core.diagnostics import hangwatch
+    drawn, icons, left = [], [], [1 << 20]
+    monkeypatch.setattr(splash, "paint_frame", lambda *a: drawn.append(1))   # (see-through)
+    monkeypatch.setattr(splash, "_set_icon", lambda *a: icons.append(1))
+    monkeypatch.setattr(hangwatch, "memory_left", lambda: left[0])
+    s = splash.NativeSplash()
+    try:
+        assert s.ok   # up all the same: the start goes on
+        time.sleep(0.2)
+        assert not drawn and not icons
+        left[0] = 1 << 30
+        end = time.monotonic() + 5
+        while not drawn and time.monotonic() < end:
+            time.sleep(0.02)
+        assert drawn
+        left[0] = None   # Windows doesn't say: drawn as ever
+        assert splash.enough_memory()
+        left[0] = 0
+        s._leave = time.monotonic()   # his goodbye ends without a frame of it too
+        s._thread.join(5)
+        assert not s._thread.is_alive()
+    finally:
+        s.close()
