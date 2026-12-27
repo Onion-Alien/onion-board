@@ -820,7 +820,8 @@ def main():
     from soundboard.ui.kit.wheelguard import AppStyle
     app.setStyle(AppStyle("Fusion"))   # also: the wheel never changes a dropdown or tab
     same_colours_unfocused(app)
-    from soundboard.ui.kit import a11y
+    from soundboard.ui.kit import a11y, autoscroll
+    autoscroll.install(app)   # the wheel pressed: scroll by moving the mouse
     a11y.install(app)   # screen-reader names for icon-only controls, as focus moves
     from soundboard.ui.kit.controls import numberbox
     numberbox.install(app)   # a typed number counts without Enter; Enter presses no button

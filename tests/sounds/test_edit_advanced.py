@@ -660,3 +660,26 @@ def test_advanced_is_painted_where_it_stays(window, qapp, monkeypatch):  # noqa:
     d2 = _dialog(window, advanced=True)
     assert len(places(d2.show)) == 1
     d2.reject()
+
+
+def test_a_touchpad_zooms_the_wave_as_far_as_a_wheel(window):  # noqa: F811
+    """A touchpad sends a notch as a dozen small steps: each used to zoom a whole notch."""
+    d = _dialog(window, advanced=True)
+    d.show()
+    QApplication.processEvents()
+    wave = d.effects.trim.wave
+
+    def span(*turns):
+        wave.view = (0.0, wave._view_len())
+        for dy in turns:
+            c = QPointF(wave.rect().center())
+            QApplication.sendEvent(wave, QWheelEvent(
+                c, wave.mapToGlobal(c), QPoint(), QPoint(0, dy), Qt.MouseButton.NoButton,
+                Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+        return wave.view[1] - wave.view[0]
+
+    notch = span(120)
+    assert notch < wave._view_len() and not d.isHidden()
+    assert abs(span(*[10] * 12) - notch) < 1e-6
+    assert wave.takes_middle(), "zoomed in: the middle button drags the wave"
+    d.close()
