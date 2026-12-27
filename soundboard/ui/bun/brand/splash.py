@@ -436,6 +436,8 @@ class Splash(QWidget):
         self._t0 = time.monotonic()
 
     def paintEvent(self, ev):
+        if not enough_memory():
+            return
         p = QPainter(self)
         snap_to_pixels(p)
         paint_frame(p, time.monotonic() - self._t0, self.width(), self.height(),
@@ -901,7 +903,8 @@ def pump():
     if now - _last < FRAME:
         return
     _last = now
-    _splash.update()
+    if enough_memory():   # (else the last frame stays up)
+        _splash.update()
     QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
 
 

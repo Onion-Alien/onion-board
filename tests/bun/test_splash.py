@@ -491,12 +491,36 @@ def test_an_updates_percentages_keep_one_panel(qapp, monkeypatch):
         splash._surfaces.clear()
 
 
+def test_the_qt_loading_screen_draws_nothing_when_out_of_memory(qapp, monkeypatch):
+    """The one for where Windows' own can't come up."""
+    from soundboard.core.diagnostics import hangwatch
+    drawn = []
+    left = [1 << 20]
+    real = splash.paint_frame
+    monkeypatch.setattr(splash, "paint_frame", lambda *a: (drawn.append(1), real(*a)))
+    monkeypatch.setattr(hangwatch, "memory_left", lambda: left[0])
+    s = splash.show()
+    try:
+        assert isinstance(s, splash.Splash) and s.isVisible()
+        for _ in range(3):
+            splash._last = 0.0
+            splash.pump()
+        assert not drawn
+        left[0] = 1 << 30
+        splash._last = 0.0
+        splash.pump()
+        assert drawn
+    finally:
+        splash.close()
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own loading screen")
 def test_no_frame_is_drawn_when_windows_is_out_of_memory(qapp, monkeypatch):
     """Qt can't draw without memory and ends the whole app (C++'s abort, in the middle of
     an update): the loading screen stands still until there's some again."""
     from soundboard.core.diagnostics import hangwatch
-    drawn, icons, left = [], [], [1 << 20]
+    drawn, icons = [], []
+    left: list[int | None] = [1 << 20]
     monkeypatch.setattr(splash, "paint_frame", lambda *a: drawn.append(1))   # (see-through)
     monkeypatch.setattr(splash, "_set_icon", lambda *a: icons.append(1))
     monkeypatch.setattr(hangwatch, "memory_left", lambda: left[0])
