@@ -1475,7 +1475,7 @@ def test_drop_target_keeps_the_full_board_width(window, qapp):
 
 
 def test_toolbar_tabs_and_pads_share_their_edges(window, qapp):
-    """The page's name, the first category tab and the first card start on one line, and
+    """The toolbar, the first category tab and the first card start on one line, and
     the toolbar ends where a full row of cards does (the pads widen to fill the row)."""
     from soundboard.ui.kit.padlook import EDGE   # (a pad's spare room round its card)
     from PySide6.QtTest import QTest
@@ -1607,7 +1607,7 @@ def test_full_screen_caps_the_search_box_not_the_drop_box(window, qapp):
     window.resize(1920, 1080)
     QTest.qWait(150)   # the window's re-fit runs on a timer
     assert window.search.width() == responsive.SEARCH_MAX_W
-    last = window.btn_add   # Add: the toolbar's last control
+    last = window.btn_size   # Pad size: the toolbar's last control
     right = last.mapTo(window.sounds_toolbar, last.rect().topRight()).x()
     assert window.sounds_toolbar.width() - right < 40
     # (to the few pixels a row of cards leaves over)

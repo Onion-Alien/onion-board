@@ -114,45 +114,40 @@ QPushButton#primary[split="right"]:focus { border:1px solid $text_hi; }
    looked cut off) */
 QWidget#storebar QPushButton#primary:disabled, QWidget#overlaybuilder QPushButton#primary:disabled { background:$btn; color:$muted;
     border-color:$border; }
-QFrame#soundstoolbar, QWidget#viewtools { background:transparent; border:none; }
+QFrame#soundstoolbar { background:$panel; background-image:none; border:none;
+    border-radius:12px; }
+QWidget#viewtools { background:transparent; border:none; }
 QWidget#catrow QPushButton#small { background:transparent; border-color:transparent; }
 QWidget#catrow QPushButton#small:hover { background:$btn_hover; }
 QWidget#catrow QPushButton#small:focus { border-color:$accent_text; }
 QWidget#catrow { background:transparent; border:none; border-bottom:1px solid $border; }
-QLabel#cardsize { color:$muted; font-size:8.5pt; font-weight:600; background:transparent; }
 QFrame#soundstoolbar QLabel, QFrame#soundstoolbar QSlider { background:transparent; }
 QCheckBox#onbackdrop, QSlider#onbackdrop { background:transparent; }
-QFrame#soundstoolbar QPushButton, QWidget#viewtools QPushButton { background:transparent;
-    border:1px solid transparent; border-radius:8px; padding:0 10px; font-weight:400; }
-QFrame#soundstoolbar QPushButton:hover, QWidget#viewtools QPushButton:hover { background:$btn_hover; }
-QFrame#soundstoolbar QPushButton:pressed, QWidget#viewtools QPushButton:pressed { background:$btn_press; }
-QFrame#soundstoolbar QPushButton:focus, QWidget#viewtools QPushButton:focus { border-color:$accent; }
-QFrame#soundstoolbar QPushButton#soundadd { background:$accent; color:$on_accent; font-weight:600; }
-QFrame#soundstoolbar QPushButton#soundadd[toolbarMenu="true"] { padding-left:8px; padding-right:28px; }
-QFrame#soundstoolbar QPushButton#soundadd:hover { background:$accent_hover; }
-QFrame#soundstoolbar QPushButton#soundadd:pressed { background:$accent_hi; }
-QFrame#soundstoolbar QPushButton#soundadd:focus { border-color:$text_hi; }
+QFrame#soundstoolbar QPushButton { background:transparent; border:1px solid transparent;
+    border-radius:9px; padding:0 10px; }
+QFrame#soundstoolbar QPushButton:hover { background:$btn_hover; }
+QFrame#soundstoolbar QPushButton:pressed { background:$btn_press; }
+QFrame#soundstoolbar QPushButton:focus { border-color:$accent; }
+QFrame#soundstoolbar QPushButton#soundadd { color:$accent_link; font-weight:600; }
 /* Qt centres a menu button's icon + words in the room left of the arrow, which left
    18px blank before the icon (Search online looked far from the search box) and 6px
    after the arrow; no left padding brings that to 12px */
-QFrame#soundstoolbar QPushButton[toolbarMenu="true"], QWidget#viewtools QPushButton[toolbarMenu="true"] {
-    padding-left:0; padding-right:20px; }
+QFrame#soundstoolbar QPushButton[toolbarMenu="true"] { padding-left:0; padding-right:20px; }
 QFrame#viewtoggle { background:$field; border:1px solid $border; border-radius:10px; }
-QFrame#viewtoggle QPushButton#viewbtn, QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn {
+QFrame#viewtoggle QPushButton#viewbtn, QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn {
     background:transparent; border:1px solid transparent; border-radius:7px; padding:0;
     min-height:0; }
 QFrame#viewtoggle QPushButton#viewbtn:hover:!checked,
-QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn:hover:!checked { background:$btn_hover; }
+QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:hover:!checked { background:$btn_hover; }
 QFrame#viewtoggle QPushButton#viewbtn:checked,
-QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn:checked { background:$accent_soft; }
+QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:checked { background:$accent; }
 QFrame#viewtoggle QPushButton#viewbtn:focus,
-QWidget#viewtools QFrame#viewtoggle QPushButton#viewbtn:focus { border:1px solid $text_hi; }
+QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:focus { border:1px solid $text_hi; }
 QFrame#viewtoggle QPushButton#viewbtn[words="true"] { padding:0 10px; color:$muted; }
 QFrame#viewtoggle QPushButton#viewbtn[words="true"]:checked { color:$on_accent; }
-QWidget#viewtools QFrame#viewtoggle { background:transparent; border:none; }
-QLineEdit#soundssearch { background:$search_bg; border:1px solid $ctl_edge; border-radius:8px;
+QLineEdit#soundssearch { background:$field; border:1px solid $border; border-radius:10px;
     padding:0 10px 0 4px; }
-QLineEdit#soundssearch:hover { border-color:$muted; }
+QLineEdit#soundssearch:hover { border-color:$border_hi; }
 QLineEdit#soundssearch:focus { border-color:$accent; }
 QPushButton#danger { background:$danger_bg; border:1px solid transparent; color:$danger_text; font-weight:600; }
 QPushButton#danger:hover { background:$danger_hover; }
@@ -426,8 +421,6 @@ QComboBox QAbstractItemView::item:disabled { color:$faint; }
 QPushButton::menu-indicator { image:url("$down"); width:9px; height:9px;
     subcontrol-origin:padding; subcontrol-position:center right; right:2px; }
 QPushButton::menu-indicator:open { image:url("$up"); }
-QPushButton#soundadd::menu-indicator { image:url("$down_on"); }
-QPushButton#soundadd::menu-indicator:open { image:url("$up_on"); }
 QSlider::groove:horizontal { height:4px; background:$groove; border-radius:2px; }
 QSlider::sub-page:horizontal { background:$muted; border-radius:2px; }
 QSlider#seek::sub-page:horizontal { background:$accent; }
@@ -829,6 +822,7 @@ QPushButton#transport_play:pressed:!disabled { background:$accent_press; }
 /* every accent-filled on-state (tabs, mode tiles, chips) gets the main button's gloss */
 QPushButton:checked, QFrame#card QPushButton:checked, QFrame#setcard QPushButton:checked,
 QFrame#viewtoggle QPushButton#viewbtn:checked,
+QFrame#soundstoolbar QFrame#viewtoggle QPushButton#viewbtn:checked,
 QPushButton#chipplay[playing="true"], QPushButton#voicetile:checked,
 QFrame#card QToolButton#voicetile:checked, QWidget#setupsbar QPushButton#voicecat:checked,
 QFrame#card QPushButton#voicecat:checked, QPushButton#voicetab:checked {

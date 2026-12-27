@@ -3,14 +3,14 @@ another, taller one. They were cut off at the bottom (an accent beside them at t
 and sat lower than other cards' words."""
 import numpy as np
 import pytest
-from PySide6.QtCore import QPoint, QPointF, QRectF
+from PySide6.QtCore import QPoint, QPointF
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QWidget
 
 from soundboard.sounds.config import PAD_WIDTH_RANGE
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit import lite, padlook
-from soundboard.ui.kit.pad import MINI_PAD_MIN_W, _pad_fonts
+from soundboard.ui.kit.pad import FOOT_UP, MINI_PAD_MIN_W, _pad_fonts
 from soundboard.ui.kit.widgets import Pad, pad_height
 from uicheck import run_with_windows_fonts
 
@@ -100,10 +100,9 @@ def test_the_last_line_is_whole_and_on_one_baseline_too(request, qapp, plain):
 
 
 @pytest.mark.parametrize("width", WIDTHS)
-def test_piled_up_accents_stay_off_the_picture_and_the_last_line(qapp, plain, width):
+def test_piled_up_accents_stay_on_the_card_and_off_the_last_line(qapp, plain, width):
     empty, pad = card(width, "")
     top, bottom = rows(abs(card(width, "Z" + "\u030d\u0329" * 12)[0] - empty))
-    edge = padlook.EDGE
-    at = padlook.parts(QRectF(pad.rect()).adjusted(edge, edge, -edge, -edge))
-    assert top >= at.well.bottom() * SCALE - 1
-    assert bottom < at.foot_y * SCALE
+    card_bottom = pad.height() - padlook.EDGE
+    assert top >= padlook.EDGE * SCALE
+    assert bottom < (card_bottom - FOOT_UP) * SCALE

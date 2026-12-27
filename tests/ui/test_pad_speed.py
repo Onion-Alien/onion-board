@@ -6,14 +6,14 @@ import threading
 import time
 
 import pytest
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
 from soundboard.control.hotkeys import midi
 from soundboard.sounds.boards import thumbs
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.kit import padlook, widgets
+from soundboard.ui.kit import widgets
 from soundboard.ui.kit.padgrid import HINT_H, PAD_GAP
 from soundboard.ui.kit.widgets import Pad, PadGrid
 
@@ -38,11 +38,8 @@ def grid_of(n, width=100):
 
 
 def _in_picture(pad, img):
-    """The colour in the middle of the pad's picture."""
-    e = padlook.EDGE
-    at = padlook.parts(QRectF(pad.rect()).adjusted(e, e, -e, -e)).well.center()
-    k = img.devicePixelRatio()
-    return img.pixelColor(int(at.x() * k), int(at.y() * k))
+    """The colour of the pad's picture, clear of the words on it."""
+    return img.pixelColor(img.width() // 2, img.height() // 2)
 
 
 # ---------------------------------------------------------------------- the grid
@@ -413,8 +410,9 @@ def test_pad_paints_its_picture_without_scaling_it_again(qapp, tmp_path, monkeyp
     assert made == [True, False, False]
     mid = _in_picture(pad, img)
     assert mid.blue() > mid.red()                  # the picture shows
-    pad.hover = True
-    assert _in_picture(pad, pad.grab().toImage()) == mid   # the card lights up, not the picture
+    pad.hover = True                               # lighter shade under the mouse
+    lit = _in_picture(pad, pad.grab().toImage())
+    assert made[-1] and lit.blue() > mid.blue()
     pad.hover = False
     pad.setFixedSize(180, widgets.pad_height(180))   # resized: made again for the size
     pad.grab()
@@ -425,6 +423,17 @@ def test_pad_paints_its_picture_without_scaling_it_again(qapp, tmp_path, monkeyp
     mid = _in_picture(pad, img)
     assert mid.red() > mid.blue()
     thumbs.forget(m.image)
+
+
+def test_a_card_whose_picture_is_gone_looks_like_one_without(qapp, tmp_path):
+    """It kept an empty square where the picture had been."""
+    def card(image):
+        pad = Pad(SoundMeta(id="p", name="Boom", file="f", duration=1.0, image=image), 150)
+        pad.state = "ready"
+        pad.grab()
+        assert process_events(qapp, lambda: not image or not thumbs.loading(image), 3)
+        return pad.grab().toImage()
+    assert card(str(tmp_path / "gone.png")) == card("")
 
 
 def test_pad_picture_is_read_off_the_ui_thread(qapp, tmp_path, monkeypatch):

@@ -118,20 +118,11 @@ class CategoryControl(Controller):
         return outer
 
     def add_end(self, w: QWidget):
-        """The view controls at the row's far end, over the last pad's edge (_fit_toolbar):
-        room no tab uses, so nothing moves for them."""
+        """The overlay, hotkeys and resource icons at the row's far end, over the last
+        pad's edge (_fit_toolbar): room no tab uses, so nothing moves for them."""
         w.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         align = Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignTrailing
         self._cat_lay.addWidget(w, 0, align)
-
-    def stack_tools(self, tight: bool):
-        """Give the category tabs a line of their own before the arrows crowd them."""
-        # Keep the same parent and focus chain through a fit, including its trial steps.
-        row = self._cat_lay
-        row.setSpacing(0 if tight else 32)
-        row.setDirection(row.Direction.TopToBottom if tight else row.Direction.LeftToRight)
-        self._cat_row.setFixedHeight(CAT_ROW_H + (self.mw.view_tools.sizeHint().height()
-                                                 if tight else 0))
 
     def _fill_subcategories(self):
         """The chips under the tabs: All, then each subcategory of the category showing,
