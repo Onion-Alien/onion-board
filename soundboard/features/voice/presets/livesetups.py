@@ -29,11 +29,12 @@ import hashlib
 import html
 import json
 import logging
+from functools import partial
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer, Signal
 
-from soundboard.ui.window.taboff import require_voice
+from soundboard.ui.window.taboff import VoiceLoading, require_voice
 from soundboard.core.diagnostics import errors
 from soundboard.core import langnames
 from soundboard.core.reports import usage
@@ -44,6 +45,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit import worker
 from soundboard.ui.window.controller import Controller
+from soundboard.features.voice.presets import combolook
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -115,9 +117,13 @@ class LiveSetups(Controller):
         if b is None:
             return
         setups = self.setups()
-        voice = require_voice(self.mw) if setups else self.mw.voice
+        voice = self.mw.voice
         icon = getattr(voice, "setup_icon", None)
         words = getattr(voice, "setup_words", None)
+        if isinstance(voice, VoiceLoading):   # not made yet, and not made for this: only
+            ai_voices, langs = combolook.lists_for(setups.values())   # what they show
+            icon = partial(combolook.icon, ai_voices=ai_voices)
+            words = partial(combolook.words, langs=langs)
         items = []
         for name, setup in setups.items():
             try:

@@ -18,7 +18,6 @@ servers and Piper voice packs that read out what you type).
 from __future__ import annotations
 
 import html
-import json
 import logging
 import re
 import threading
@@ -55,6 +54,7 @@ from soundboard.features.voice.ai.aivoicecards import (ALL, FAVS, KINDS, KIND_IC
                                               LANGS, MINE, AiVoiceCards,
                                               art_key, emoji_icon, voice_icon,
                                               voice_kind)
+from soundboard.features.voice.ai.aivoicelook import imported_voices, read_voices  # noqa: F401
 from soundboard.features.voice.ai.aivoicemine import AiVoiceMine
 from soundboard.features.voice.ai.aivoiceimport import ImportSection
 from soundboard.features.voice.ai.aivoicesections import (ROBOT_H, ROBOT_PAD, SECTION_GAP, GetBox,
@@ -68,31 +68,6 @@ log = logging.getLogger(__name__)
 
 BACKUP_LABELS = [(_("A built-in voice (still hides yours)"), "voice"),
                  (_("My real voice"), "mic"), (_("Silence"), "mute")]
-
-
-def read_voices(module: mods.ModuleInfo | None,
-                mine: list[dict] | None = None) -> list[dict]:
-    """The add-on's voices.json "voices" (id, name, description, emoji…), first brought
-    up to date with the app's built-in voices and your own (`mine`, else read from
-    your file) when it's the installed copy (aivoicelist.sync); [] if unreadable."""
-    if module is None:
-        return []
-    try:
-        voices = avl.sync(module.path, avl.Store().voices if mine is None else mine,
-                          aiaddon.removable(module))
-        if voices:
-            return voices + imported_voices(module)
-        data = json.loads((module.path / "voices.json").read_text(encoding="utf-8"))
-        return [v for v in data.get("voices", [])
-                if isinstance(v, dict) and isinstance(v.get("id"), str) and v.get("name")]
-    except (OSError, ValueError, AttributeError):
-        return []
-
-
-def imported_voices(module: mods.ModuleInfo) -> list[dict]:
-    """Your imported voices, when this add-on can run them (aivoiceimport)."""
-    from soundboard.speech.ai import aivoiceimport
-    return aivoiceimport.Store().panel_voices() if aivoiceimport.version_ok(module) else []
 
 
 def model_downloaded(module: mods.ModuleInfo | None) -> bool:

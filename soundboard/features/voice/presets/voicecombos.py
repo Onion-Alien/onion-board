@@ -16,6 +16,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals import art
 from soundboard.features.voice.effects.voicefxpanel import CUSTOM, on_top
+from soundboard.features.voice.presets import combolook
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
@@ -148,38 +149,28 @@ class VoiceCombos(_Panel):
 
     def setup_icon(self, setup: dict):
         """A setup's picture: its AI voice's emoji, else its voice changer voice's."""
-        ai = setup.get("ai")
-        vo = next((v for v in self.ai.voices if ai and v.get("id") == ai["id"]), None)
-        if vo is not None:
-            from soundboard.features.voice.ai.aivoicepanel import voice_icon
-            return voice_icon(vo)
-        pic = art.icon(art.voice_key(setup["fx"])) if setup.get("fx") else None
-        return pic or icons.icon("sliders" if setup.get("effects") else "browser", "muted")
+        return combolook.icon(setup, self.ai.voices)
 
     def setup_parts(self, setup: dict) -> list[tuple[QIcon, str]]:
         """What's in a setup: a picture and words for each part (its card on the Voice
         combos tab)."""
         parts = []
-        if setup.get("effects"):
+        words = combolook.part_words(setup, self.speech.langs)
+        if "effects" in words:
             fx = setup.get("fx") or ""
             pic = self.fx.saved_icon(fx) if fx in self.fx.store.voices else \
                 art.icon(art.voice_key(fx or CUSTOM))
-            parts.append((pic or icons.icon("sliders", "muted"),
-                          _("Voice changer: {voice}", voice=voicefx.shown(fx) if fx
-                            else _("My own mix"))))
-        if setup.get("ai"):
-            from soundboard.features.voice.ai.aivoicepanel import voice_icon
+            parts.append((pic or icons.icon("sliders", "muted"), words["effects"]))
+        if "ai" in words:
+            from soundboard.features.voice.ai.aivoicelook import voice_icon
             vo = next((v for v in self.ai.voices if v.get("id") == setup["ai"]["id"]), None)
             parts.append((voice_icon(vo) if vo is not None else icons.icon("wave", "muted"),
-                          _("AI voice: {voice}", voice=setup["ai"].get("name", ""))))
-        lang = setup.get("language")
-        if lang:
+                          words["ai"]))
+        if "language" in words:
             from soundboard.features.voice.speech.speechtiles import lang_icon
-            m = next((m for m in self.speech.langs if m.language == lang), None)
-            parts.append((lang_icon(lang, True),
-                          _("Speaks {language}", language=langnames.of(m) if m else lang)))
+            parts.append((lang_icon(setup["language"], True), words["language"]))
         return parts
 
     def setup_words(self, setup: dict) -> str:
         """What's in a setup, in words."""
-        return " · ".join(words for _pic, words in self.setup_parts(setup))
+        return combolook.words(setup, self.speech.langs)
