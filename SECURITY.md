@@ -418,6 +418,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     unticking *Others hear it* can't mute your mic yet and its *Set it up*
     (`used/mute-warning-shown`, `mute-warning-setup`);
   - voices: the voice changer's groups, a voice starred, *Make it yours*, *Randomize*,
+    starting from a voice or turning a dial (`voice-edit-starter`, `voice-edit-dial`),
     *Save as a voice*, a voice's recordings that came from GitHub because our site couldn't
     give them, and why as one word (`used/voice-sounds-backup-stalled`, `-timeout`, `-tls`…),
     and a share code copied or imported (`used/voice-group`,
