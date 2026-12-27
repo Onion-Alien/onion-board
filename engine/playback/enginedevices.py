@@ -783,22 +783,32 @@ class EngineDevices:
 
     def _note_gaps(self, now: float):
         """check_streams: once a minute at most, the streams that waited longer than
-        GAP_NOTE_S for their callback (how close a busy PC came to a stall)."""
+        GAP_NOTE_S for their callback (how close a busy PC came to a stall). Written on
+        the device thread: a log line needs over 300 pages of memory that nothing else
+        used in that minute (an ordinary check: none). On a PC short of memory those are
+        out on the disk, and reading them back held the window for 10 s and more."""
         if now - self._gaps_noted < 60.0:
             return
         self._gaps_noted = now
         long = {k: g for k, g in self.cb_gap_max.items() if g > GAP_NOTE_S}
         for k in self.cb_gap_max:
             self.cb_gap_max[k] = 0.0
+        missed = 0
+        if self.native is not None:
+            reads = self.native.page_misses()
+            missed, self._misses_noted = reads - self._misses_noted, reads
+        if long or missed > 0:
+            self.devices.run(lambda: self._write_gaps(long, missed))
+
+    @staticmethod
+    def _write_gaps(long: dict[str, float], missed: int):
+        """_note_gaps' lines, on the device thread."""
         if long:
             log.info("longest wait for a callback in the last minute: %s",
                      ", ".join(f"{k} {g * 1000:.0f} ms" for k, g in long.items()))
-        if self.native is not None:
-            missed = self.native.page_misses()
-            if missed > self._misses_noted:
-                log.info("songs played as silence in the last minute, their next second "
-                         "not decoded in time: %d reads", missed - self._misses_noted)
-            self._misses_noted = missed
+        if missed > 0:
+            log.info("songs played as silence in the last minute, their next second "
+                     "not decoded in time: %d reads", missed)
 
     def _dump_threads(self, key: str, waited: float):
         """A stall found: what every thread is doing right now, into stream-stall.txt

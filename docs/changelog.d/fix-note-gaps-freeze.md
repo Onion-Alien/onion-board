@@ -1,0 +1,1 @@
+- On a PC short of memory, the window no longer stops for seconds each time the app notes in its log that sound had skipped.
