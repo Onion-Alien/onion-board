@@ -968,6 +968,14 @@ def _audiodg_pids() -> list[int]:
     return pids
 
 
+def audio_engines() -> list[int]:
+    """The processes of Windows' audio engine (audiodg.exe), [] if it can't tell."""
+    try:
+        return _audiodg_pids()
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def _audiodg_files() -> tuple[list[str] | None, str]:
     """The files loaded in the audio engine now, drivers' included but not Windows' own
     (_worth_naming): (paths, why not). Needs admin; audiodg may also not be running with no

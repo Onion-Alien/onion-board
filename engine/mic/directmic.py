@@ -335,6 +335,17 @@ def unfinished() -> str:
              "then try again.")
 
 
+def stuck_half_way() -> str:
+    """unfinished() for a step that had started (UNFINISHED): its prompt was answered, and
+    Windows' audio may still be off (_audio_service)."""
+    return _("Windows' admin step stopped half-way. If your PC has no sound, restart it, "
+             "then try again.")
+
+
+def _unfinished_text(code: int) -> str:
+    return stuck_half_way() if code == UNFINISHED else unfinished()
+
+
 def mic_silent() -> str:
     """What a step returns when it was done, but the mic still sends only silence after
     every restart of Windows' audio (MIC_SILENT)."""
@@ -660,7 +671,7 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         return Failure(declined(), "said-no") if ask_windows else \
             Failure(no_helper(), "no-helper")
     if code in UNFINISHED_CODES:
-        return Failure(unfinished(), _UNFINISHED_KIND[code])
+        return Failure(_unfinished_text(code), _UNFINISHED_KIND[code])
     if code == MIC_SILENT:
         return Failure(mic_silent(), "silent")
     if code in (EFFECT_NOT_STARTED, MIC_SHUT_UNDONE) and smart_app_control_on():
@@ -888,7 +899,7 @@ def cleanup(guid: str) -> str | None:
     if code is None:
         return declined()
     if code in UNFINISHED_CODES:
-        return unfinished()
+        return _unfinished_text(code)
     return _("Cleaning up failed (code {code}).", code=code) if code else None
 
 
@@ -898,7 +909,7 @@ def uninstall(guid: str | None = None) -> str | None:
     if code is None:
         return declined()
     if code in UNFINISHED_CODES:
-        return unfinished()
+        return _unfinished_text(code)
     if code == MIC_SILENT:
         return mic_silent()
     return _("Removing failed (code {code}).", code=code) if code else None
