@@ -98,16 +98,6 @@ def _once_fitted(window, monkeypatch, w, h, look):  # noqa: F811
     return seen[0]
 
 
-def test_toolbar_extras_are_placed_with_the_new_size(window, monkeypatch):  # noqa: F811
-    """Resource monitor and Release RAM came and went a frame after the rest."""
-    _open(window, monkeypatch)
-    window.tabs.setCurrentWidget(window.sounds_page)
-    extras = (window.btn_resources, window.btn_release_ram)
-    for w, h, there in ((1900, 1000, True), (800, 600, False)):
-        assert _once_fitted(window, monkeypatch, w, h,
-                            lambda: [b.isVisible() for b in extras]) == [there] * 2
-
-
 def test_community_share_is_there_with_the_new_size(window, monkeypatch):  # noqa: F811
     """Share a sound moves up to the banner in a wide window: it came a frame late, and
     My submissions jumped aside for it."""

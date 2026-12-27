@@ -429,7 +429,7 @@ These are the current reference points. Copy their structure before inventing a 
 
 | Screen | What it gets right |
 | --- | --- |
-| Sounds tab board (`ui/window/mainwindow.py`, pads) | Fixed-size tiles in a grid that scrolls down; picture (or a vinyl record in the sound's colour), name, hotkey badge, length; one accent main button (*Add*, a menu of every way in), the rest quiet. |
+| Sounds tab board (`ui/window/mainwindow.py`, pads) | Fixed-size tiles in a grid that scrolls down; the picture across the card (or a wash of the sound's colour), name, hotkey badge, length; *Add* in the accent colour (a menu of every way in), the rest quiet. |
 | Setup guide (`features/setup/wizard/setupwizard.py`) | One question per step in a big title, a short plain explanation, choices as large icon rows, the mascot for warmth, one main button. |
 | Setup tab cards | A grid: Your mic across the whole width, then Speakers and headphones beside Who's listening and the EQ beside Set up your voice apps (each pair the same height, titles on one line). Every card open, built with `card()` (heading from `heading_row()`): they fit the screen, so nothing folds away. |
 | Left tab rail (`ui/rail/sidebar.py`) | Icons only when closed, names when open, the selected tab a soft accent fill with an `accent_text` bar at its edge, a thin divider before the last group, settings at the foot. |

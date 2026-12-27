@@ -4,7 +4,6 @@ checker only, what MainWindow itself provides. At run time it's a plain, empty c
 (MainWindow itself is the QMainWindow)."""
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtWidgets import QMainWindow
@@ -98,8 +97,6 @@ class WindowParts(_Window):
     btn_micupdate: QPushButton
     btn_more: QPushButton
     btn_resources: QPushButton
-    btn_release_ram: QPushButton
-    place_resources: Callable[[], None]   # those two, in the toolbar's spare room
     btn_more_tabs: QPushButton
     btn_nomic: QPushButton
     btn_pp: PlayButton
@@ -253,11 +250,7 @@ class WindowParts(_Window):
     live_dock: Any
     _player_row: QFrame   # the player's own row, under Live controls and Now playing
     foot: QWidget         # the panel at the window's foot (footpanel.FootPanel)
-    sounds_title: QLabel
-    view_tools: QWidget   # sort, cards / list and size, on the categories' row
-    size_inline: QWidget  # the size slider there, while it fits
-    size_slider: QSlider
-    stack_toolbar: Any    # soundsbuild: the search on a line of its own
+    view_tools: QWidget   # the overlay, hotkeys and resource icons, on the categories' row
     _sounds_left: Any
     stop_btn: QPushButton
     tab_info: dict[str, tuple[str, str]]

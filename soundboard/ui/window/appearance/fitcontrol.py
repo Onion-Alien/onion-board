@@ -53,7 +53,7 @@ class _ContentWatch(QObject):
         return False
 
 
-TABS_LEAST = 320   # the category tabs' room before the controls beside them fold
+TABS_LEAST = 320   # the category tabs' room before Overlay beside them folds
 
 
 class _BeforePaint(QObject):
@@ -138,8 +138,8 @@ class FitControl(Controller):
         self._results_open = False      # web results are taking the pads' place
         self._cat_bar_compact = False   # the fitter's last say on the category bar
         # late: opened out, the rail stays open until little else can give (it shut again
-        # at once when opened in a mid-sized window), but goes before the search moves to a
-        # line of its own: one column of pads beside an open rail was no use. Width only: a
+        # at once when opened in a mid-sized window), but goes before the search
+        # button does: one column of pads beside an open rail was no use. Width only: a
         # short window has no more room with it shut
         self._squeeze_step = self._squeeze_rail   # (a step is known by this object)
         f.add(63, "w", self._squeeze_step, cross=False)
@@ -166,13 +166,12 @@ class FitControl(Controller):
             words gave up went to the box, so a narrower window had a
             wider box. Once anything beside it has given way it stops at the size it had
             then, and the spare room goes after the search button, as past SEARCH_MAX_W."""
-            if 64 in bar_tight:   # on its own line: all of it
-                low, most = 0, 16777215
-            else:
-                low = SEARCH_TIGHT_W if 62 in bar_tight else SEARCH_MIN_W
-                # the search button's step gave nothing up while it's away (Offline mode)
-                gave = bar_tight - ({17} if not mw.ytresults.available() else set())
-                most = SEARCH_MIN_W if gave else SEARCH_MAX_W
+            low = (0 if 67 in bar_tight else SEARCH_TIGHT_W if 62 in bar_tight
+                   else SEARCH_MIN_W)
+            # the search button's steps gave nothing up while it's away (Offline mode)
+            gave = bar_tight - ({17, 64} if not mw.ytresults.available() else set())
+            most = (SEARCH_MAX_W if not gave else SEARCH_TIGHT_W
+                    if gave & {64, 65, 66} else SEARCH_MIN_W)
             mw.search.setMinimumWidth(low)
             mw.search.setMaximumWidth(max(low, most))
             r.touch(mw.search)
@@ -181,36 +180,22 @@ class FitControl(Controller):
         # tall for the window can't take them; they hid for nothing, and stayed hidden)
         f.add(17, "w", bar_step(17, r.icon_only(mw.btn_yt)),   # "Search online": its words first
               cross=False)
-        # the view controls on the categories' row: the size slider goes behind its button,
-        # then the words (their tooltips say what they are), then the cards / list switch
-        # keeps only the other view's icon, one click away. Until then the tabs keep room
-        # for a few of them
+        f.add(18, "w", bar_step(18, r.icon_only(mw.btn_view)),   # its tooltip says what it is
+              cross=False)
+        # cards / list: only the other view's icon, one click away
+        f.add(19, "w", bar_step(19, lambda tight: (mw.pad_view_toggle.set_compact(tight),
+                                                   r.touch(mw.pad_view_toggle))), cross=False)
+        # the category tabs keep room for a few of them until Overlay is down to its icon
         mw.catctl.cat_tabs.least = TABS_LEAST
-        overlay, sort = r.icon_only(mw.btn_overlay), r.icon_only(mw.btn_view)
+        overlay = r.icon_only(mw.btn_overlay)
 
         def tabs_step(tight: bool):
-            mw.catctl.stack_tools(tight)
+            overlay(tight)
             mw.catctl.cat_tabs.least = 0 if tight else TABS_LEAST
             mw.catctl.cat_tabs.updateGeometry()
             r.touch(mw.catctl.cat_tabs, mw.view_tools)
 
-        # Keep the size button while Overlay and Sort have lost their labels.
-        # Otherwise a trial fit can restore the slider before the labels at 680 px.
-        def view_labels(tight: bool):
-            overlay(tight)
-            sort(tight)
-            mw.padctl._label_size()
-            r.touch(mw.size_inline, mw.btn_size)
-
-        self._view_steps = [
-            (10, "w", lambda tight: mw.padctl.fold_size(tight)),
-            (18, "w", view_labels),
-            (19, "w", lambda tight: (mw.pad_view_toggle.set_compact(tight),
-                                     r.touch(mw.pad_view_toggle))),
-            (61, "w", tabs_step),
-            (65, "w", r.hide(mw.pad_view_toggle))]
-        for priority, _way, step in self._view_steps:
-            f.add(priority, "w", step, cross=False)
+        f.add(20, "w", tabs_step, cross=False)
         # the label and the dropdown go together: a lone "Clean" said nothing (the full
         # picker is on the Setup tab)
         # the volume pop-up's ▾ is the first thing to go (the title opens the pop-up too):
@@ -248,15 +233,19 @@ class FitControl(Controller):
         # the levels strip never drops a group: one is shown whole and the other two
         # become icons that bring theirs up (_fit_mixer)
         f.add(52, "w", fit_mixer, cross=False)
+        f.add(60, "w", bar_step(60, r.icon_only(mw.btn_add)), cross=False)
         f.add(62, "w", bar_step(62, lambda tight: None), cross=False)   # the box: SEARCH_TIGHT_W
-        # narrow: the search goes on a line of its own, then the words beside the page's
-        # name, and last the search button (Enter still searches the site picked last)
-        f.add(64, "w", bar_step(64, lambda tight: mw.stack_toolbar(tight)), cross=False)
-        f.add(65, "w", bar_step(65, r.icon_only(mw.btn_more)), cross=False)
-        f.add(66, "w", bar_step(66, lambda tight: (
+        # very narrow: the search button (and its site menu) goes; Enter still searches
+        # the site picked last
+        f.add(64, "w", bar_step(64, lambda tight: (
             mw.btn_yt.setVisible(not tight and mw.ytresults.available()),
             r.touch(mw.btn_yt))), cross=False)
-        f.add(67, "w", bar_step(67, r.icon_only(mw.btn_add)), cross=False)
+        f.add(65, "w", bar_step(65, r.icon_only(mw.btn_more)), cross=False)
+        # the very narrowest: the cards / list switch steps aside too (as the search
+        # button does), before the box gives up the last of its room; the mini player
+        # is only a little further
+        f.add(66, "w", bar_step(66, r.hide(mw.pad_view_toggle)), cross=False)
+        f.add(67, "w", bar_step(67, lambda tight: None), cross=False)   # the box: nothing
         mw._radio_steps = mw.radio.fit_steps()   # swapped with the tab (Privacy)
         f.extend(mw._radio_steps)
         self._tab_steps = {k: getattr(mw, k).fit_steps() for k in ("voice", "triggers")}
@@ -428,7 +417,6 @@ class FitControl(Controller):
                 self._refit_layout()
             # the card stands on what was just laid out: in the same frame, never a
             # frame or more later at its old spot (MainWindow.resizeEvent's refit)
-            mw.place_resources()   # the toolbar's extras too: they came a frame late
             bar = getattr(mw, "download_bar", None)
             if bar is not None:
                 bar.place_now()
@@ -833,7 +821,7 @@ class FitControl(Controller):
         """The toolbar spans the pads: in by the grid's margin on both sides, and by the
         scroll bar even when hidden (and the odd pixels a row can't split). The
         category tabs start on the same line as the toolbar and the first card, and
-        the view controls after them end on the toolbar's."""
+        the overlay and hotkeys after them end on the toolbar's."""
         mw = self.mw
         if getattr(mw, "grid", None) is None or getattr(mw, "_pad_scroll", None) is None:
             return   # the category bar is built before the pads; they fit it once they exist

@@ -39,12 +39,10 @@ def test_view_tools_leave_room_for_categories_when_resizing(window, qapp):  # no
         window.fitctl._refit()
         qapp.processEvents()
         assert tabs.isVisible() and tools.isVisible()
-        assert tabs.width() >= tabs.sizeHint().width()
+        assert tabs.width() >= tabs.sizeHint().width() or width == narrow   # (its arrows)
         assert not tools.geometry().intersects(tabs.geometry())
-        if width == narrow:
-            assert tools.y() >= tabs.geometry().bottom()
-        if width == 1360:
-            assert tools.x() > tabs.geometry().right()
+        assert tools.x() > tabs.geometry().right()
+        assert window.btn_resources.isVisible()
 
 
 def test_wheel_moves_the_row_and_keeps_the_category(window):  # noqa: F811

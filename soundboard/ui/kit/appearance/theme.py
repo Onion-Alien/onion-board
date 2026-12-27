@@ -345,15 +345,10 @@ def stylesheet(name: str | None = None) -> str:
         tk["up_small" + key] = _chevron_url(colour, 8, up=True)
         tk["left" + key] = _chevron_url(colour, 10, False, side="left")
         tk["right" + key] = _chevron_url(colour, 10, False, side="right")
-    tk["down_on"] = _chevron_url(tk["on_accent"], 10, up=False)
-    tk["up_on"] = _chevron_url(tk["on_accent"], 10, up=True)
-    # an outlined control's edge (the search box, Stop all, Hear mic output): seen on
+    # an outlined control's edge (Stop all, Hear mic output): seen on
     # the window, on the panel and against its own fill
     tk["ctl_edge"] = ensure(QColor(tk["border_hi"]).name(), tuple(
         QColor(tk[k]).name() for k in ("bg", "panel", "field")), 3.02)
-    # the search box: a sunk field on a dark page, a white one on a light page (grey
-    # there read as switched off)
-    tk["search_bg"] = tk["panel"] if is_light(name) else tk["field"]
     css = STYLE.substitute(tk)
     if outlined:
         css += OUTLINE_STYLE.substitute(tk)

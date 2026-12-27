@@ -32,9 +32,7 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     window.resize(1920, 740)
     window.show()
     window.tabctl._open_tab("sounds")
-    assert wait_for(qapp, window.btn_release_ram.isVisible)
-    assert window.btn_resources.x() - window.btn_yt.geometry().right() >= 10
-    assert window.btn_release_ram.x() - window.btn_resources.geometry().right() >= 4
+    assert wait_for(qapp, window.btn_resources.isVisible)
     QTest.mouseClick(window.btn_resources, Qt.MouseButton.LeftButton)
     monitor = window.resourcectl._monitor
     assert monitor.isVisible()
@@ -50,10 +48,10 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
         QTest.keyClick(monitor, Qt.Key.Key_Escape)
         assert not monitor.isVisible() and not monitor._timer.isActive()
         ram[0] = 240 << 20
-        QTest.mouseClick(window.btn_release_ram, Qt.MouseButton.LeftButton)
+        window.resourcectl.quick_release()   # Bun's menu
         assert wait_for(qapp, lambda: bool(helpers_called))
         assert not monitor.isVisible()
-        QTest.mouseClick(window.btn_release_ram, Qt.MouseButton.LeftButton)
+        window.resourcectl.quick_release()
 
         window.btn_about.click()
         resource_action = next(a for a in window.about_menu.actions()
@@ -75,8 +73,8 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
 
     window.resize(600, 680)
     window.fitctl._refit()
-    assert wait_for(qapp, lambda: not window.btn_resources.isVisible())
-    # too narrow for the toolbar button: Bun's menu still has it (the Library menu doesn't)
+    assert window.btn_resources.isVisible()   # a narrow window keeps its icon
+    # Bun's menu has it too (the Library menu doesn't)
     assert not any(a.text() == "Resource monitor" for a in window.btn_more.menu().actions())
     window.aboutctl._show_about_menu()
     bun_menu = window.about_menu

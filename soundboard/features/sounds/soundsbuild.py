@@ -56,7 +56,7 @@ from soundboard.ui.kit.widgets import (
     fit_placeholder,
 )
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.kit.controls.seek import TIME_WIDEST, CrispSlider
+from soundboard.ui.kit.controls.seek import TIME_WIDEST
 from soundboard.ui.kit.panels.panellabels import steady_number
 
 if TYPE_CHECKING:
@@ -71,15 +71,13 @@ class _Moved(QObject):
     """Calls `fn` (once, after the layout settles) when the watched widget moves or
     changes size."""
 
-    def __init__(self, widget: QWidget, fn, *, layout: bool = False):
+    def __init__(self, widget: QWidget, fn):
         super().__init__(widget)
         self._fn = fn
-        self._layout = layout
         widget.installEventFilter(self)
 
     def eventFilter(self, obj, e):
-        if (e.type() in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show)
-                or (self._layout and e.type() == QEvent.Type.LayoutRequest)):
+        if e.type() in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show):
             QTimer.singleShot(0, self, self._fn)
         return False
 
@@ -101,22 +99,19 @@ class SoundsPageBuild:
         left.setContentsMargins(0, 10, 0, 0)
         mw._sounds_lay = left
         left.setSpacing(8)
-        # the page's name, the search and the ways in, every control the same height
+        # one framed surface for the toolbar, every control the same height
         mw.sounds_toolbar = QFrame()
         mw.sounds_toolbar.setObjectName("soundstoolbar")
         tb = QHBoxLayout(mw.sounds_toolbar)
-        tb.setContentsMargins(0, 0, 0, 0)
-        tb.setSpacing(8)
-        title = mw.sounds_title = QLabel(_("Sounds"))
-        title.setObjectName("bigtitle")
-        title.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        tb.setContentsMargins(8, 6, 8, 6)
+        tb.setSpacing(6)
         # every way in under one button: a stray click opens a menu, not a file picker
         add = mw.btn_add = QPushButton(_("Add"))
-        # the one filled button of the row: the page's main one
+        # flat like the rest of the toolbar; the accent colour marks it as the main one
         add.setObjectName("soundadd")
         add.setToolTip(_("Add sounds: files, a folder, a recording or a link "
                          "(or drag files onto the window)"))
-        icons.set_icon(add, "plus", "on_accent", size=16)
+        icons.set_icon(add, "music", "accent", size=18)
         am = mw._add_menu = DropdownMenu(add)
         icons.set_icon(am.addAction(_("Sound files"), mw.impctl.add_dialog), "music")
         icons.set_icon(am.addAction(_("A whole folder"), mw.impctl.add_folder_dialog), "folder")
@@ -216,11 +211,12 @@ class SoundsPageBuild:
         mw.rmctl._label_bin()
         # the in-game overlay: open it, its builder, switch its preset
         mw.btn_overlay = QPushButton(_("Overlay"))
+        mw.btn_overlay.setObjectName("small")
         mw.btn_overlay.setAccessibleName(_("In-game overlay"))
         mw.btn_overlay.setToolTip(_("In-game overlay: open it or switch its preset")
                                   + "\n" + _("Overlay builder"))
-        icons.set_icon(mw.btn_overlay, "gamepad", size=18)
-        mw.btn_overlay.setFixedHeight(CONTROL_H)   # as wide as its word in the theme's font
+        icons.set_icon(mw.btn_overlay, "gamepad", "accent_text", size=16)
+        mw.btn_overlay.setFixedHeight(28)   # as wide as its word in the theme's font
         mw.btn_overlay.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         om = mw._overlay_menu = EndMenu(mw.btn_overlay)
         om.aboutToShow.connect(lambda: overlaymenu.fill(om, mw))
@@ -230,7 +226,7 @@ class SoundsPageBuild:
         mw.btn_keys = QPushButton()
         mw.btn_keys.setObjectName("iconbutton")
         mw.btn_keys.setProperty("tight", True)
-        mw.btn_keys.setFixedSize(CONTROL_H, CONTROL_H)
+        mw.btn_keys.setFixedSize(28, 28)
         mw.btn_keys.setAccessibleName(_("Quick hotkeys"))
         mw.btn_keys.setToolTip(_("Quick hotkeys: set the ones people use most, or open every "
                                    "hotkey in Settings"))
@@ -238,62 +234,30 @@ class SoundsPageBuild:
         km = mw._keys_menu = EndMenu(mw.btn_keys)
         km.aboutToShow.connect(lambda: mw.hkctl._fill_quick_hotkeys(km))
         mw.btn_keys.clicked.connect(km.pop)
+        # one icon: the monitor's window has Release RAM in it
+        resources = mw.btn_resources = QPushButton()
+        resources.setObjectName("iconbutton")
+        resources.setProperty("tight", True)
+        resources.setProperty("quiet", True)
+        resources.setFixedSize(28, 28)
+        resources.setAccessibleName(_("Resource monitor"))
+        resources.setToolTip(_("Resource monitor"))
+        icons.set_icon(resources, "wave", "muted", size=18, gap=False)
+        resources.clicked.connect(lambda: mw.resourcectl.show_monitor(resources))
         for utility in (mw.btn_folder, mw.btn_bin):
             utility.setParent(page)
             utility.hide()
-        # the name, search, then (at the end) the library and Add
-        tb.addWidget(title)
-        tb.addSpacing(16)
+        # Library actions, search and utilities, then the view controls.
+        tb.addWidget(add)
+        tb.addWidget(more)
+        tb.addWidget(vsep())
         tb.addWidget(mw.search, 1)
         tb.addWidget(mw.btn_yt)
-        # past SEARCH_MAX_W: the room goes here, Library and Add stay right. Made here,
+        # past SEARCH_MAX_W: the room goes here, the view controls stay right. Made here,
         # not read back with itemAt(): that wrapper is only borrowed, and PySide can mark
         # it deleted while Qt still has the item (focuschain.py)
         spare = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         tb.addItem(spare)
-        tb.addWidget(more)
-        tb.addWidget(add)
-        resources = mw.btn_resources = QPushButton(parent=mw.sounds_toolbar)
-        resources.setObjectName("iconbutton")
-        resources.setProperty("quiet", True)
-        resources.setFixedSize(32, 32)
-        resources.setAccessibleName(_("Resource monitor"))
-        resources.setToolTip(_("Resource monitor"))
-        icons.set_icon(resources, "wave", size=18, gap=False)
-        resources.clicked.connect(lambda: mw.resourcectl.show_monitor(resources))
-        resources.hide()
-        release = mw.btn_release_ram = QPushButton(parent=mw.sounds_toolbar)
-        release.setObjectName("iconbutton")
-        release.setProperty("quiet", True)
-        release.setFixedSize(resources.size())
-        release.setAccessibleName(_("Release RAM"))
-        release.setToolTip(_("Release RAM"))
-        icons.set_icon(release, "reload", size=16, gap=False)
-        release.clicked.connect(mw.resourcectl.quick_release)
-        release.hide()
-
-        def place_resources():
-            # Use the spare space without shrinking Search or the library tools.
-            rtl = mw.isRightToLeft()
-            room = spare.geometry().adjusted(12, 0, -4, 0)
-            width = resources.width()
-            if room.width() < width:
-                resources.hide()
-                release.hide()
-                return
-            has_room = room.width() >= 2 * width + 4
-            # beside the library's buttons, not adrift after the search's
-            both = 2 * width + 4 if has_room else width
-            x = room.left() + both - width if rtl else room.right() + 1 - both
-            y = room.top() + (room.height() - resources.height()) // 2
-            resources.move(x, y)
-            resources.show()
-            if has_room:
-                release.move(x + (width + 4) * (-1 if rtl else 1), y)
-            release.setVisible(has_room)
-
-        _Moved(mw.sounds_toolbar, place_resources, layout=True)
-        mw.place_resources = place_resources   # (and with a new size: FitControl._refit)
         # the pads' order (as dragged, A-Z, newest, most played)
         mw.btn_view = QPushButton()
         mw.btn_view.setAccessibleName(_("Sort by"))
@@ -303,27 +267,21 @@ class SoundsPageBuild:
         mw.btn_view.setMenu(vm)
         mw.btn_view.setProperty("toolbarMenu", True)
         mw.padctl._label_view()
-        # how the pads show, on the categories' row over them
-        def short_sep() -> QFrame:
-            line = vsep()
-            line.setFixedHeight(20)
-            return line
-
-        view = mw.view_tools = QWidget()
-        view.setObjectName("viewtools")
-        vt = QHBoxLayout(view)
+        tb.addWidget(mw.btn_view)
+        tb.addWidget(vsep())
+        # cards or a list, the same switch as the Apps and Voice tabs
+        mw.pad_view_toggle = ViewToggle(c.pad_view, _("Sounds"))
+        mw.pad_view_toggle.changed.connect(mw.padctl.set_pad_view)
+        tb.addWidget(mw.pad_view_toggle)
+        # the overlay, quick hotkeys and the resource monitor, at the end of the categories' row
+        tools = mw.view_tools = QWidget()
+        tools.setObjectName("viewtools")
+        vt = QHBoxLayout(tools)
         vt.setContentsMargins(0, 0, 0, 0)
         vt.setSpacing(4)
         vt.addWidget(mw.btn_overlay)
         vt.addWidget(mw.btn_keys)
-        vt.addWidget(mw.btn_view)
-        vt.addSpacing(4)
-        vt.addWidget(short_sep())
-        vt.addSpacing(4)
-        # cards or a list, the same switch as the Apps and Voice tabs
-        mw.pad_view_toggle = ViewToggle(c.pad_view, _("Sounds"), quiet=True)
-        mw.pad_view_toggle.changed.connect(mw.padctl.set_pad_view)
-        vt.addWidget(mw.pad_view_toggle)
+        vt.addWidget(resources)
 
         # Creation actions have their own surfaces; library tools stay quiet.
         for b in (mw.btn_folder, more, mw.btn_bin, mw.btn_overlay, mw.btn_keys,
@@ -342,36 +300,13 @@ class SoundsPageBuild:
         size.valueChanged.connect(lambda _v: mw._pad_size_wait.isActive()
                                   or mw._pad_size_wait.start())
         no_wheel(size)
-        # the size on the row itself while there's room, the same as the picker's slider
-        inline = mw.size_inline = QWidget()
-        il = QHBoxLayout(inline)
-        il.setContentsMargins(0, 0, 0, 0)
-        il.setSpacing(10)
-        il.addSpacing(4)
-        il.addWidget(short_sep())
-        words = QLabel(_("Card size"))
-        words.setObjectName("cardsize")
-        il.addWidget(words)
-        slide = mw.size_slider = CrispSlider(Qt.Orientation.Horizontal)
-        slide.tone = "accent_text"
-        slide.setRange(110, 240)
-        slide.setValue(size.value())
-        slide.setFixedWidth(96)
-        slide.setAccessibleName(_("Card size"))
-        slide.setToolTip(_("Card size"))
-        no_wheel(slide)
-        slide.valueChanged.connect(size.setValue)
-        size.valueChanged.connect(slide.setValue)
-        il.addWidget(slide)
-        inline.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
-        vt.addWidget(inline)
-        # the list's row size, and the cards' where the row has no room for the slider
+        # Same target in either view, even when the toolbar is down to icons.
         picker = mw.btn_size = QPushButton()
         picker.setObjectName("iconbutton")
         picker.setProperty("quiet", True)
         picker.setFixedSize(CONTROL_H, CONTROL_H)
         icons.set_icon(picker, "sliders", size=18, gap=False)
-        vt.addWidget(picker)
+        tb.addWidget(picker)
         cards = mw._cards_menu = EndMenu(picker)
         panel = QWidget()
         box = QVBoxLayout(panel)
@@ -404,39 +339,16 @@ class SoundsPageBuild:
         # held in a row whose margins make the toolbar span exactly the pads below it
         # (_fit_toolbar): its edges line up with the first and last card
         hold = mw._toolbar_hold = QWidget()
-        hl = QVBoxLayout(hold)
+        hl = QHBoxLayout(hold)
         hl.setContentsMargins(0, 0, 0, 0)
-        hl.setSpacing(8)
         hl.addWidget(mw.sounds_toolbar)
-        # a narrow window: the search on a line of its own (stack_toolbar)
-        line = QWidget()
-        sl = QHBoxLayout(line)
-        sl.setContentsMargins(0, 0, 0, 0)
-        line.hide()
-        hl.addWidget(line)
-
-        def stack_toolbar(on: bool):
-            if on == (not line.isHidden()):
-                return
-            typing = mw.search.hasFocus()
-            (tb if on else sl).removeWidget(mw.search)
-            if on:
-                sl.addWidget(mw.search, 1)
-            else:
-                tb.insertWidget(tb.indexOf(mw.btn_yt), mw.search, 1)
-            line.setVisible(on)
-            mw.search.show()
-            if typing:
-                mw.search.setFocus()
-
-        mw.stack_toolbar = stack_toolbar
         left.addWidget(hold)
         mw.cat_bar = mw.catctl._build_categories()
-        mw.catctl.add_end(view)
-        # Tab goes along the first row, the categories, then the view controls
-        chain = (mw.search, mw.btn_yt, more, add, mw.catctl.cat_tabs, mw.catctl.btn_cat_add,
-                 mw.btn_overlay, mw.btn_keys, mw.btn_view,
-                 *mw.pad_view_toggle.buttons.values(), slide, picker)
+        mw.catctl.add_end(tools)
+        # Tab goes along the toolbar, then the categories' row
+        chain = (add, more, mw.search, mw.btn_yt, mw.btn_view,
+                 *mw.pad_view_toggle.buttons.values(), picker, mw.catctl.cat_tabs,
+                 mw.catctl.btn_cat_add, mw.btn_overlay, mw.btn_keys, resources)
         for one, two in zip(chain, chain[1:]):
             QWidget.setTabOrder(one, two)
         left.addWidget(mw.cat_bar)
@@ -471,7 +383,7 @@ class SoundsPageBuild:
         mw.grid.listed = c.pad_view == "list"
         mw.grid.row_size = c.list_rows
         mw.grid._spacing()
-        mw.grid.tab_after = picker   # Tab: categories, the view controls, pads, player bar
+        mw.grid.tab_after = resources   # Tab: categories, the icons after them, pads, player bar
         mw.grid.reorder.connect(mw.soundctl.on_reorder)
         # queued: the import (and any question it asks) runs after the drop returns,
         # so Explorer isn't frozen until a dialog is answered

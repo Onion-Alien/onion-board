@@ -91,8 +91,8 @@ def _stuck(window):  # noqa: F811
     window is wider than this" size it never reaches: the state a few resizes with the
     sidebar shut and opened could leave."""
     f = window.fitctl._fit
-    for step, _axis, run in window.fitctl._bar_steps + window.fitctl._view_steps:
-        if step in (66, 65):
+    for step, _axis, run in window.fitctl._bar_steps:
+        if step in (64, 66):
             i = next(i for i, s in enumerate(f.steps) if s[2] is run)
             f._apply(i, True)
             f._at[i] = (99999, 99999, False)
