@@ -7,7 +7,7 @@ import pytest
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QWidget
 
-from soundboard.features.sounds.youtube import ytahead
+from soundboard.ui.kit import ytahead
 from soundboard.online.network import net, quality
 from soundboard.online.youtube import ytdl, ytfetch, ytsites, ytupdate
 

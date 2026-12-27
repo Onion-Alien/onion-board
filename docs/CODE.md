@@ -430,7 +430,6 @@ problem reports can identify each source file without including its parent path.
 
 | file | what it does |
 |---|---|
-| `soundboard/features/sounds/youtube/ytahead.py` | a YouTube card the mouse rests on (web search, Community) is looked up ahead (`ytfetch.look_ahead`), so *Play* / *Add* start sooner |
 | `soundboard/features/sounds/youtube/ytcard.py` | one web search hit's card (`ResultRow`): the thumbnail (`Thumb`, with the download's progress and the player's equalizer over it), title, channel, counts, *Play* / *Add* |
 | `soundboard/features/sounds/youtube/ytlabels.py` | words on the web search's cards: view / like counts and `ClampLabel` (a label cut to a few lines with an ellipsis; the Store's cards use it too) |
 | `soundboard/features/sounds/youtube/ytsearch.py` | the Sounds tab's web search: Enter in *Search sounds* shows YouTube or SoundCloud hits as a grid of cards (thumbnail, title, length) in place of the pads; *Play* / *Add* hand one to the link bar; the one in the player shows a bouncing equalizer and *Play* becomes *Pause*; it re-exports the cards' names below |
@@ -660,6 +659,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/a11y.py` | screen-reader names for icon-only controls, taken from their tooltips as the focus moves |
 | `soundboard/ui/kit/appstate.py` | stops decorative animations (logo, mascots, live dot) while another program is in front |
 | `soundboard/ui/kit/busy.py` | click feedback for buttons: a greyed-out *Scanning…* while the work runs, then a short *✓ done* on the button (`run_busy`, `hold`, `flash`) |
+| `soundboard/ui/kit/ytahead.py` | a YouTube card the mouse rests on (web search, Community) is looked up ahead (`ytfetch.look_ahead`), so *Play* / *Add* start sooner |
 | `soundboard/ui/kit/slowsave.py` | saving a recording (as a saved clip or a pad) on a worker, one after another: "Saving the clip…" while it takes a moment; a quit, a restart and an update wait for it |
 | `soundboard/ui/kit/deleted.py` | the Recently deleted window (Bring back / Delete for good) |
 | `soundboard/ui/kit/librarysize.py` | Library size, usage bar and limit slider shared by Sounds, Setup and Settings |

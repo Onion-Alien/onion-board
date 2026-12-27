@@ -12,7 +12,7 @@ from soundboard.ui.kit.visuals.art import ART_DIR
 from soundboard.online.services import store
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
-from soundboard.features.sounds.youtube import ytahead
+from soundboard.ui.kit import ytahead
 from soundboard.features.store import storelook
 from soundboard.features.store.storeinfo import InfoLabel
 from soundboard.core.userdata.trash import ago
