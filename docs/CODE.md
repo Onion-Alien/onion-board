@@ -502,6 +502,7 @@ problem reports can identify each source file without including its parent path.
 |---|---|
 | `soundboard/features/voice/ai/aivoicebrowser.py` | the AI voices card's *Hear it* samples and the *Make your own voice* editor (blend two voices, deeper/brighter, how high) |
 | `soundboard/features/voice/ai/aivoicecards.py` | the AI voices card's voice cards (chips, Favorites, Simple / Advanced and `ai_detail`, their pictures) and the bar under the voice that's on |
+| `soundboard/features/voice/ai/aivoicelook.py` | the AI voices add-on's voices without the card: the list (`read_voices`) and each one's picture (`voice_icon`) |
 | `soundboard/features/voice/ai/aivoicefx.py` | an AI voice's Edit voice: the voice changer's window on that AI voice's own effects (kept per voice, run on it before the voice changer's) and its pitch |
 | `soundboard/features/voice/ai/aivoiceimport.py` | the AI voices card's *Import a model* section (`ImportSection`): its voice cards, the + card and drop target, the owner tick (`ImportDialog`), progress with Stop, errors with Try again |
 | `soundboard/features/voice/ai/aivoicemine.py` | the AI voices card's own voices (make, edit, delete with Undo), pitch and the backup voice |
@@ -545,6 +546,7 @@ problem reports can identify each source file without including its parent path.
 
 | file | what it does |
 |---|---|
+| `soundboard/features/voice/presets/combolook.py` | a voice combo's picture and words, for the Voice tab and for Live controls (which reads only what its combos need, without making the Voice tab) |
 | `soundboard/features/voice/presets/livesetups.py` | My voice combos in the three Live controls (`MainWindow.livesetups`): picks a setup, makes a sound again in its AI voice before it plays, Cancel |
 | `soundboard/features/voice/presets/voicecards.py` | the Voice tab's cards and tabs: each card's head and badge, switching tabs, the status bar's chips and the cards' on / off states |
 | `soundboard/features/voice/presets/voicecombos.py` | the Voice tab's side of My voice combos: what's on as a setup, turning one back on, its share code, picture and words |

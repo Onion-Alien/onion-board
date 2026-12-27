@@ -7,7 +7,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QPoint, QSize, Qt
-from PySide6.QtGui import QFont, QIcon, QPainter, QPixmap
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QBoxLayout, QMenu, QPushButton, QToolButton,
                                QWidget)
 
@@ -17,9 +17,9 @@ from soundboard.i18n import _
 from soundboard.speech.ai import aivoicelist as avl
 from soundboard.speech.voices import piper
 from soundboard.speech.voices.customvoices import CustomVoice
-from soundboard.ui.kit.visuals import art
 from soundboard.ui.kit.visuals import icons
-from soundboard.features.voice.ai.aivoicebrowser import HEAR, mine_icon
+from soundboard.features.voice.ai.aivoicebrowser import HEAR
+from soundboard.features.voice.ai.aivoicelook import art_key, emoji_icon, voice_icon  # noqa: F401
 from soundboard.features.voice.groupbar import no_match
 from soundboard.features.voice.speech.speechtiles import lang_icon
 from soundboard.features.voice.effects.voicefxpanel import (
@@ -85,35 +85,6 @@ def ai_detail(voice: dict) -> str:
         parts.append(_("deeper {amount}", amount=f"{abs(f):g}") if f < 0 else
                      _("brighter {amount}", amount=f"{abs(f):g}"))
     return " · ".join(parts)
-
-
-def emoji_icon(emoji: str, size: int = TILE_ART) -> QIcon:
-    """A voice's emoji as a card picture (the AI voices have emoji, not drawings)."""
-    pm = QPixmap(size * 2, size * 2)   # drawn at 2x: sharp on a high-DPI screen too
-    pm.setDevicePixelRatio(2.0)
-    pm.fill(Qt.GlobalColor.transparent)
-    p = QPainter(pm)
-    f = QFont("Segoe UI Emoji")
-    f.setPixelSize(int(size * 0.8))
-    p.setFont(f)
-    p.drawText(0, 0, size, size, Qt.AlignmentFlag.AlignCenter, emoji or "🎙️")
-    p.end()
-    return QIcon(pm)
-
-
-def art_key(voice: dict) -> str:
-    """A built-in AI voice's picture in assets/art: "ai-voice-bear" (yours have none)."""
-    return "" if avl.is_mine(voice) else "ai-voice-" + art.slug(str(voice.get("id", "")))
-
-
-def voice_icon(voice: dict, size: int = TILE_ART) -> QIcon:
-    """A voice's card picture: its drawing (ui/kit/visuals/art.py) when there is one, else its
-    emoji; one of yours, the picture you picked or My own mix's."""
-    if avl.is_mine(voice):
-        return mine_icon(voice) or emoji_icon(str(voice.get("emoji") or ""), size)
-    key = art_key(voice)
-    pic = art.icon(key) if key else None
-    return pic or emoji_icon(str(voice.get("emoji") or ""), size)
 
 
 class ServerTile(VoiceTile):
