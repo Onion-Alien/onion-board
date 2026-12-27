@@ -1026,19 +1026,23 @@ class Waveform(QWidget):
         mods = e.modifiers()
         side = e.angleDelta().x()
         if d and mods & Qt.KeyboardModifier.ControlModifier:
-            self.zoom(1.25 if d > 0 else 0.8, self._t(e.position().x()))
+            self.zoom(1.25 ** (d / 120), self._t(e.position().x()))
         elif d and mods & Qt.KeyboardModifier.ShiftModifier:
             v0, v1 = self.view
-            self.pan(-(v1 - v0) * 0.1 * (1 if d > 0 else -1))
+            self.pan(-(v1 - v0) * 0.1 * d / 120)
         elif side and not e.angleDelta().y():   # a touchpad's sideways swipe
             v0, v1 = self.view
             self.pan(-(v1 - v0) * 0.1 * side / 120)
         elif d:
-            self.zoom(1.25 if d > 0 else 0.8, self._t(e.position().x()))
+            self.zoom(1.25 ** (d / 120), self._t(e.position().x()))
         else:
             e.ignore()
             return
         e.accept()
+
+    def takes_middle(self) -> bool:
+        """Zoomed in, the middle button drags the wave along (autoscroll.py asks)."""
+        return self.big and self.zoomed()
 
     def mousePressEvent(self, e):
         x, y = e.position().x(), e.position().y()

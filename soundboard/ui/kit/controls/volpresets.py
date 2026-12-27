@@ -57,6 +57,7 @@ class _ExactBox(QDoubleSpinBox):
         super().__init__()
         self.setObjectName("volexact")   # its text spans the box (themesheet.py)
         self.setFocusPolicy(Qt.FocusPolicy.WheelFocus)
+        self._wheel = 0   # a touchpad's part-notches, kept until they add up to one
 
     def stepBy(self, steps: int):
         v = self.value()
@@ -68,8 +69,10 @@ class _ExactBox(QDoubleSpinBox):
         self.setValue(v)
 
     def wheelEvent(self, e):
-        notches = e.angleDelta().y() // 120
+        self._wheel += e.angleDelta().y()
+        notches = int(self._wheel / 120)
         if notches:
+            self._wheel -= notches * 120
             self.stepBy(notches)
         e.accept()   # never scrolls what's under the pop-up
 

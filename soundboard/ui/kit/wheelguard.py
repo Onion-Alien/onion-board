@@ -17,12 +17,14 @@ import shiboken6
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, Qt, QTimer
 from PySide6.QtGui import QCursor, QHelpEvent, QHoverEvent, QMouseEvent, QPalette
-from PySide6.QtWidgets import (QAbstractButton, QAbstractScrollArea, QAbstractSlider,
-                               QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QFormLayout,
+from PySide6.QtWidgets import (QAbstractButton, QAbstractItemView, QAbstractScrollArea,
+                               QAbstractSlider, QAbstractSpinBox, QApplication, QCheckBox,
+                               QComboBox, QFormLayout,
                                QGridLayout, QLayout, QMenu, QProxyStyle, QPushButton,
                                QScrollBar, QSizePolicy, QSlider, QTabBar, QToolButton,
                                QWidget)
 
+from soundboard.ui.kit import autoscroll
 from soundboard.ui.kit.layout import fit, layouts
 
 log = logging.getLogger(__name__)
@@ -81,6 +83,8 @@ class AppStyle(QProxyStyle):
                 snug_combo(arg, self.COMBO_CAP)
         elif isinstance(arg, QCheckBox) and arg.focusPolicy() == Qt.FocusPolicy.StrongFocus:
             arg.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        elif isinstance(arg, QAbstractItemView):
+            smooth_list(arg)
         elif isinstance(arg, QMenu):
             arg.installEventFilter(_submenu_edge())   # once: Qt doesn't add it twice
         elif isinstance(arg, QWidget) and arg.windowType() == Qt.WindowType.Popup:
@@ -185,6 +189,7 @@ class _SubmenuEdge(QObject):
     def eventFilter(self, obj, ev):
         if obj.windowType() == Qt.WindowType.Popup:
             if ev.type() == QEvent.Type.Show:
+                autoscroll.watch_popup(obj)
                 opener = getattr(obj, "_opener", None)
                 parent = obj.parentWidget()
                 levels = []   # the parents a setMenu() button is looked for under
@@ -358,6 +363,14 @@ def _popup_click_guard() -> _PopupClickGuard:
     return _click_guard
 
 
+def smooth_list(view: QAbstractItemView):
+    """Lists and tables scroll by the pixel, not a whole row at a time: a touchpad's
+    small moves did nothing, then jumped a row. A wheel notch still moves three rows."""
+    if view.window().windowType() != Qt.WindowType.Popup:   # (a dropdown's own list)
+        view.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        view.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+
+
 def snug_combo(cb: QComboBox, cap: int = AppStyle.COMBO_CAP):
     """Size a dropdown to its longest choice (up to the cap) instead of the row.
 
@@ -469,7 +482,10 @@ class _Guard(QObject):
             while w is not None and not isinstance(w, QAbstractScrollArea):
                 w = w.parentWidget()
             if w is not None:
-                QApplication.sendEvent(w.verticalScrollBar(), ev)
+                turn = ev.angleDelta()   # (a touchpad's sideways swipe isn't up or down)
+                sideways = abs(turn.x()) > abs(turn.y())
+                QApplication.sendEvent(w.horizontalScrollBar() if sideways
+                                       else w.verticalScrollBar(), ev)
             return True
         return False
 

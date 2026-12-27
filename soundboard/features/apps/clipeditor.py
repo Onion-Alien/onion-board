@@ -194,10 +194,10 @@ class ClipWave(QWidget):
             e.ignore()   # plain scrolling scrolls the list of programs, as everywhere
             return
         if mods & Qt.KeyboardModifier.ControlModifier:
-            self.ed.zoom(0.8 if dy > 0 else 1.25, self.frame_at(e.position().x()))
+            self.ed.zoom(1.25 ** (-dy / 120), self.frame_at(e.position().x()))
         else:
             v0, v1 = self.ed.view
-            self.ed.pan(-(v1 - v0) * 0.15 * (1 if dy > 0 else -1))
+            self.ed.pan(-(v1 - v0) * 0.15 * dy / 120)
         e.accept()
 
     # ---------------------------------------------------------- keys

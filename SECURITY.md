@@ -296,7 +296,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   send, never what you did with them. Some examples by area:
   - tabs: `used/more-tabs-opened`, `used/more-tabs-added-radio`, `used/more-tabs-closed`,
     a tab hidden from its right-click menu (`used/tab-hidden-voice`), Ctrl+1 to 9 or
-    Ctrl+Tab (`used/tab-keys`);
+    Ctrl+Tab (`used/tab-keys`), scrolling with the wheel pressed (`used/middle-scroll`);
   - the tabs the first start began with, as one of a few names (`used/use-normal`: no
     extra tabs, `use-streamer`: Apps, `use-games`: Triggers, `use-all`: Radio, Apps and
     Triggers, `use-custom`: any other mix, or `use-skipped` when the guide was closed

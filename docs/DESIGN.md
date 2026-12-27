@@ -704,6 +704,11 @@ Never draw a fixed colour except a sound's own colour, the user's own highlight 
 - Mouse wheel never changes a dropdown or flips a tab unless it has focus
   (`wheelguard.py` does this app-wide; don't undo it). Over the category tabs it moves
   the row along, as the < > arrows do; the category showing stays.
+- The wheel pressed over anything that scrolls scrolls it by moving the mouse, as in a
+  browser (`autoscroll.py`, every window by itself). A widget that uses the middle button
+  for something else says so with `takes_middle()`.
+- A touchpad sends a notch (120) in crumbs: a `wheelEvent` of your own scales by
+  `delta / 120` or adds the crumbs up, never one step per event.
 - Settings changes apply at once; there is no Apply button.
 
 ## 9. Never
