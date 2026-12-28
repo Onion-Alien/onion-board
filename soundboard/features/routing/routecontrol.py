@@ -35,6 +35,11 @@ ROUTE_DEVICE = "device:"
 MIC_FAILED = "mic-attach-failed"   # the toast key of "Couldn't put Onion Board on your mic"
 
 
+def in_voicemeeter(name: str | None) -> bool:
+    """`name` is one of Voicemeeter's inputs."""
+    return "voicemeeter" in (name or "").lower()
+
+
 class RouteControl(Controller):
     """The route and send outputs of one MainWindow (``mw``)."""
 
@@ -133,13 +138,15 @@ class RouteControl(Controller):
         device (Voicemeeter, a mixer, a device OBS captures) or nobody (only you, and the
         stream output). `device`: send into that one too (Send to and the setup guide
         pick both at once). Otherwise the picked device is kept, so switching back
-        restores it. The streams open on the device thread, so what's sent into follows
+        restores it; the cable is always a real one, never a saved Voicemeeter input
+        (_spare_cable_out). The streams open on the device thread, so what's sent into follows
         a moment later (then() runs once it has). `unset` (the My mic switch): on the mic
         even while the mic effect isn't on it; the card says so and offers the set-up,
         and the cable carries the sounds meanwhile (_main_name)."""
         mw = self.mw
         c = mw.cfg
-        if route not in library.ROUTES or (route == c.route and device is None):
+        if route not in library.ROUTES or (route == c.route and device is None
+                                           and not self._cable_is_voicemeeter()):
             self._show_route()
             return
         # an older copy of the effect ('outdated') still works: picking the mic never
@@ -150,7 +157,7 @@ class RouteControl(Controller):
             self._show_route()   # not attached yet: the picker stays put until it is
             mw.micctl.attach_mic()
             return
-        cable = self._cable_out()   # (it looks at the route it was on)
+        cable = self._spare_cable_out()   # (it looks at the route it was on)
         log.info("send to others through: %s -> %s (%s)", c.route, route,
                  device or c.main_device)
         c.route = route
@@ -162,7 +169,8 @@ class RouteControl(Controller):
             # a saved cable that's gone (VB-Cable removed, Voicemeeter still there) reads
             # as a cable by its name, but sending into it is "device not found". No cable
             # at all: none is picked, and the card offers to install it
-            c.main_device = cable or (None if eng.virtual_outputs() else c.main_device)
+            c.main_device = cable or (None if eng.virtual_outputs() or in_voicemeeter(c.main_device)
+                                      else c.main_device)
         self._fill_combo(mw.cb_main, [d["name"] for d in eng.list_devices("output")],
                          c.main_device)
         self._show_route()
@@ -283,17 +291,18 @@ class RouteControl(Controller):
     def use_cable(self):
         """The Your mic card's Virtual cable switch. A Driver click still being looked
         up (use_mic) is dropped. Not installed: the card says so and has its Install
-        button; the switch itself never starts an install."""
+        button; the switch itself never starts an install. Lit already, but sending into
+        Voicemeeter: a click goes to the real cable (_cable_is_voicemeeter)."""
         mw = self.mw
         if self.mw._attaching:   # (locked while it's set up: lock_while_setting_up)
             self._show_route()
             return
         self.finding_mic = False
         self._find_id += 1
-        if mw.cfg.route == "cable":
+        if mw.cfg.route == "cable" and not self._cable_is_voicemeeter():
             self._show_route()
             mw.statusctl._update_flow()
-        elif mw._cable_gone or self._cable_out():
+        elif mw._cable_gone or self._spare_cable_out():
             mw.micctl.use_cable_instead()
         else:
             self.set_route("cable")
@@ -404,12 +413,19 @@ class RouteControl(Controller):
             return c.main_device
         return next(iter(cables()), None)
 
+    def _cable_is_voicemeeter(self) -> bool:
+        """On the cable, but it's one of Voicemeeter's inputs: picked in Send to, or saved by
+        "Use the cable" itself up to 2.16.0. The settings are the same either way, so it's
+        left alone until Virtual cable is clicked."""
+        return self.mw.cfg.route == "cable" and in_voicemeeter(self.mw.cfg.main_device)
+
     def _spare_cable_out(self) -> str | None:
-        """The cable that stands in while the mic route isn't on the mic: a real cable
-        only. Voicemeeter's inputs count as virtual outputs, but they're the strips of
-        someone's mixer: sounds went into the first one, unasked, nobody having picked it."""
+        """The cable that Virtual cable means, and that stands in while the mic route isn't
+        on the mic: a real cable only. Voicemeeter's inputs count as virtual outputs, but
+        they're the strips of someone's mixer: sounds went into the first one, unasked,
+        nobody having picked it."""
         out = self._cable_out()
-        if out is None or "voicemeeter" not in out.lower():
+        if not in_voicemeeter(out):
             return out
         return next(iter(cables()), None)
 

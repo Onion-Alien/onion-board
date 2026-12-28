@@ -367,8 +367,10 @@ class CableStep(WizardStep):
     _opening: object | None = None   # the device picked, while it's being opened
 
     def cable_ok(self) -> bool:
-        # (Voicemeeter alone is no cable: the step said Installed with nothing to install)
-        return bool(self.win.devctl.cables()) or self.win.routectl._cable_out() is not None
+        # (Voicemeeter alone is no cable: the step said Installed with nothing to install.
+        # On the cable route one of its inputs is what's used until another is picked)
+        return bool(self.win.devctl.cables()) or (
+            self.win.cfg.route == "cable" and self.win.routectl._cable_out() is not None)
 
     def route_ok(self) -> bool:
         """Step 3 is done: the cable is there, the mic effect is on the mic, another
