@@ -444,6 +444,68 @@ def test_release_drops_an_idle_voice_tab_and_keeps_one_in_use(window, monkeypatc
     assert "voice" in w.tabctl.drop_idle_tabs()   # and again
 
 
+def test_a_dropped_voice_tab_comes_back_where_you_were(window):  # noqa: F811
+    """The voices' filter and search, the part that was open and the scroll place: as they
+    were once the page is made again, and a list that got shorter meanwhile is no problem."""
+    w = window
+    w.resize(900, 600)
+    w.show()
+    _built(w, "voice")
+
+    def bar():
+        return w.voice._scroll.verticalScrollBar()
+
+    def laid_out():
+        """The list's length has stopped changing."""
+        seen = [(-1, 0.0)]
+
+        def still():
+            if bar().maximum() != seen[0][0]:
+                seen[0] = (bar().maximum(), time.monotonic())
+            return time.monotonic() - seen[0][1] > 0.2
+        _wait(still)
+        assert bar().maximum() > 40
+
+    def again(y: int):
+        w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+        assert "voice" in w.tabctl.drop_idle_tabs()
+        w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+        _wait(lambda: type(w.voice).__name__ == "VoicePanel", 15)
+        _wait(lambda: bar().value() == y)
+        _wait(lambda: w.voice._place_y is None)   # settled...
+        assert bar().value() == y                 # ...and it stayed there
+
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    w.voice.fx.bar.choose("scary")
+    w.voice.speech.bar.search.setText("an")
+    laid_out()
+    y = bar().maximum() - 10
+    bar().setValue(y)
+    again(y)
+    fx = w.voice.fx
+    assert fx._group == fx.bar._key == "scary"
+    assert w.voice.speech.bar.text() == "an"
+    assert w.voice.current_tab() == "fx"
+
+    w.voice._tabs["speak"].click()
+    w.voice.speech.bar.search.clear()
+    laid_out()
+    y = bar().maximum() // 2
+    bar().setValue(y)
+    again(y)
+    assert w.voice.current_tab() == "speak" and w.voice.fx._group == "scary"
+
+    # fewer cards than there were: as far down as it goes
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    assert "voice" in w.tabctl.drop_idle_tabs()
+    lists, _y = w.tabctl._voice_place
+    w.tabctl._voice_place = (lists, 100_000)
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    _wait(lambda: type(w.voice).__name__ == "VoicePanel", 15)
+    _wait(lambda: w.voice._place_y is None)
+    assert bar().value() == bar().maximum()
+
+
 def test_a_dropped_voice_tab_leaves_no_widgets_behind(window):  # noqa: F811
     """Made and dropped three times: the later rounds leave no more widgets than the
     first (its cards a filter never placed went with it)."""
