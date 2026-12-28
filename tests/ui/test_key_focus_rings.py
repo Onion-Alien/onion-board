@@ -76,7 +76,8 @@ def test_the_ring_rules_are_found_in_one_pass():
 
 @pytest.mark.parametrize("name", ["Dark", "Light", "Flashbang", "High Contrast"])
 @pytest.mark.parametrize("panel, button, quiet", [
-    ("footpanel", "transport_stop", True), ("footpanel", "miccheck", False),
+    ("footpanel", "transport_stop", False), ("footpanel", "speed", True),
+    ("footpanel", "miccheck", False),
     ("catrow", "small", False)])
 def test_the_sounds_pages_quiet_buttons_still_show_the_ring(qapp, name, panel, button, quiet):
     """Their "no edge at rest" rules name the panel, so they outranked the plain :focus
@@ -99,6 +100,8 @@ def test_the_sounds_pages_quiet_buttons_still_show_the_ring(qapp, name, panel, b
         assert b.hasFocus()
         edge = b.grab().toImage().pixelColor(40, 0)
         assert edge.name() == theme.tokens(name)["accent_text"].lower()
+        if button == "transport_stop":   # an edge at rest too: its ring is thicker
+            assert b.grab().toImage().pixelColor(40, 1) == edge
     finally:
         host.close()
         host.deleteLater()
