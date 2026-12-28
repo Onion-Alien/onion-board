@@ -24,6 +24,7 @@ from soundboard.sounds.decode import stream
 from soundboard.sounds.library import load_sound
 from soundboard.ui.kit import worker
 from soundboard.ui.window.controller import Controller
+from soundboard.features.sounds.imports import importreport
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -90,18 +91,20 @@ class CacheControl(Controller):
 
     # ------------------------------------------------------------------ waking
     def wake(self, sid: str) -> bool:
-        """Read an asleep sound in (a worker), its pad loading meanwhile. False if it
-        isn't asleep."""
+        """Read an asleep sound in (a worker), its pad loading meanwhile, or try one that
+        couldn't be loaded again (its drive is back, nothing holds it now). False if it's
+        neither."""
         mw = self.mw
         m = mw.meta(sid)
-        if sid not in self.sleeping or m is None:
+        p = mw.pads.get(sid)
+        failed = p is not None and p.state == "error" and sid not in mw.audio
+        if m is None or not (failed or sid in self.sleeping):
             return False
         loading = mw.soundctl._loading
         if sid in loading:
             return True
         self.sleeping.discard(sid)
         loading.add(sid)
-        p = mw.pads.get(sid)
         if p is not None:
             p.state = "loading"
             p.update()
@@ -115,7 +118,7 @@ class CacheControl(Controller):
                     mw.engine.prepare(sid, data, pressed=True)
                 mw.bridge.loaded.emit(sid, data, "")
             except Exception as e:  # noqa: BLE001
-                log.warning("can't load %s: %s", m.file, e)
+                log.warning("can't load %s: %s", m.file, e, extra=importreport.words(m.file, e))
                 mw.bridge.loaded.emit(sid, None, errors.plain(e))
             finally:
                 loading.discard(sid)

@@ -519,7 +519,9 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         self.win._save_now()   # on the saver's thread: a slow disk held the window here
         self.win.devctl._reopen_devices()   # refresh the window's device boxes from the choices
         if self.chk_autostart.isChecked() != autostart.is_enabled():
-            self.win.set_autostart(self.chk_autostart.isChecked())
+            if not self.win.set_autostart(self.chk_autostart.isChecked()):   # said on the window
+                self.win.toast(_("Couldn't change Windows startup, see the log in {folder}.",
+                                 folder=r"%APPDATA%\OnionBoard"), "warn")
         sending = self.route_ok()
         self.accept()
         if self._lang_pending:   # text already on screen can't change language

@@ -4069,6 +4069,7 @@
     "{n} чекають"
   ],
   "its file is gone (it was at {path})": "його файл зник (він був у {path})",
+  "the drive it's on isn't connected (it was at {path})": "диск, на якому він лежить, не підключено (він був у {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "Безкоштовний віртуальний кабель від VB-Audio. Це займе близько хвилини, і Windows один раз запитає дозволу. Потім ви вибираєте його мікрофоном у Discord та іграх.",
   "Install the cable": "Встановити кабель",
   "Not set up yet: only you will hear your sounds.": "Ще не налаштовано: свої звуки чутимете лише ви.",

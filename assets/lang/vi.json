@@ -3930,6 +3930,7 @@
     "{n} đang chờ"
   ],
   "its file is gone (it was at {path})": "tệp của nó đã mất (trước ở {path})",
+  "the drive it's on isn't connected (it was at {path})": "ổ đĩa chứa nó chưa được kết nối (trước ở {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "Một cáp ảo miễn phí của VB-Audio. Mất khoảng một phút, và Windows sẽ hỏi một lần xem có được không. Sau đó bạn chọn nó làm mic trong Discord và game.",
   "Install the cable": "Cài cáp",
   "Not set up yet: only you will hear your sounds.": "Chưa thiết lập: chỉ mình bạn nghe được âm thanh của bạn.",

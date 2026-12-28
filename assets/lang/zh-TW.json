@@ -3930,6 +3930,7 @@
     "{n} 個等待中"
   ],
   "its file is gone (it was at {path})": "它的檔案不見了（原本在 {path}）",
+  "the drive it's on isn't connected (it was at {path})": "它所在的磁碟機未連接（原本在 {path}）",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "VB-Audio 的免費虛擬音源線。大約一分鐘，Windows 會問一次是否允許。之後在 Discord 和遊戲裡把它選為麥克風。",
   "Install the cable": "安裝音源線",
   "Not set up yet: only you will hear your sounds.": "還沒設定好：只有你自己聽得到你的音效。",

@@ -649,8 +649,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (`held`) just before (`after`) and what the app's other sound devices did (`others`:
   `playing`, `silent` too, or `none` open); the one about a slow device job, which job (`work`) and
   roughly how long (`took`). Never the device's name. The line about a file that wasn't
-  imported adds why, as one word from a fixed list (`locked`, `no-access`, `cloud`, `damaged`,
-  `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
+  imported, or a sound that didn't load, adds why, as one word from a fixed list (`locked`,
+  `no-access`, `cloud`, `gone`, `no-drive`, `damaged`, `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
   name or folder. The line about a voice's recordings that couldn't be downloaded (Cat, Farm,
   Drum kit…) adds why, as one of the words a failed download has (`offline`, `timeout`, `tls`…).
   The line about an error in

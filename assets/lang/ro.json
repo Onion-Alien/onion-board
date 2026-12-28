@@ -4069,6 +4069,7 @@
     "{n} așteaptă"
   ],
   "its file is gone (it was at {path})": "fișierul lui a dispărut (era în {path})",
+  "the drive it's on isn't connected (it was at {path})": "unitatea pe care se află nu este conectată (era în {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "Un cablu virtual gratuit de la VB-Audio. Durează cam un minut, iar Windows te întreabă o dată dacă e în regulă. Apoi îl alegi ca microfon în Discord și în jocuri.",
   "Install the cable": "Instalează cablul",
   "Not set up yet: only you will hear your sounds.": "Încă nu e configurat: doar tu îți auzi sunetele.",

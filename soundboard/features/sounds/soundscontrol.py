@@ -42,6 +42,7 @@ from soundboard.sounds.library import (
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit import slowsave, worker
 from soundboard.ui.window.controller import Controller
+from soundboard.features.sounds.imports import importreport
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.controls.seek import SHORT_S, fmt_time
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
@@ -101,7 +102,7 @@ class SoundsControl(Controller):
                 mw.engine.prepare(m.id, data)
                 mw.bridge.loaded.emit(m.id, data, "")
             except Exception as e:  # noqa: BLE001
-                log.warning("can't load %s: %s", m.file, e)
+                log.warning("can't load %s: %s", m.file, e, extra=importreport.words(m.file, e))
                 mw.bridge.loaded.emit(m.id, None, errors.plain(e))
             finally:
                 self._loading.discard(m.id)
@@ -162,6 +163,8 @@ class SoundsControl(Controller):
             p.update()
         if data is not None:
             mw.playctl.loaded(sid)   # pressed while it loaded: it plays now
+        else:
+            mw.playctl.not_loaded(sid, err)
 
     def _live_metas(self) -> list[SoundMeta]:
         """Every sound whose files must be kept: the library, and removed ones that

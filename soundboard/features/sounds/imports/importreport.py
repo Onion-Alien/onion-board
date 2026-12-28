@@ -89,6 +89,8 @@ def why_word(file: str, e: BaseException | str | None) -> str:
         if isinstance(e, FileNotFoundError):
             return "gone"
         return "disk-full" if code == 112 or e.errno == errno.ENOSPC else "system"
+    if isinstance(e, decoding.Gone):
+        return "no-drive" if e.no_drive else "gone"
     if isinstance(e, EmptyFile):
         return "empty"
     if isinstance(e, MemoryError):
@@ -103,6 +105,11 @@ def why_word(file: str, e: BaseException | str | None) -> str:
     if isinstance(e, decoding.DecodeError):
         return "not-sound" if decoding.not_a_sound(file) else "damaged"
     return "other"
+
+
+def words(file: str, e: BaseException | str | None) -> dict[str, str]:
+    """A log line's `extra` for `file` that couldn't be read: why, and its kind."""
+    return {"why": why_word(file, e), "kind": kind_word(file)}
 
 
 def kind_word(file: str) -> str:

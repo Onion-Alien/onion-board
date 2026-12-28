@@ -22,6 +22,7 @@ from soundboard.sounds.decode import stream
 from engine.dsp import soundfx
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.community import achievements
+from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from engine.playback.engine import SR
 from soundboard.i18n import _
@@ -79,6 +80,7 @@ class PlaybackControl(Controller):
         self._waiting: dict[str, list[QTimer]] = {}   # sid -> its delayed starts
         self._wanted: dict[str, float] = {}   # sid -> when it was pressed while still loading
         self._wanted_now: dict[str, bool] = {}   # ... and whether that was play(now=True)
+        self._asked: set[str] = set()   # pressed, and its press still has to hear how it went
         self._wanted_seek: set[str] = set()   # ... by ▶ after a drag on the seek bar
         self._pad_preview: str | None = None
         self._preview_wait = 0.0
@@ -186,23 +188,18 @@ class PlaybackControl(Controller):
                     and time.monotonic() - self._wanted[sid] < WANTED_S):
                 self._drop_wanted(sid)   # a toggle pad's second press: it stays off
                 return
-            if p is not None and p.state == "error":
-                why = f": {html.escape(p.error)}" if p.error else ""
-                name = html.escape(m.name)
-                mw.say(_("<span style='color:{status}'>Can't play “{name}”{why}. If "
-                           "the file was moved or deleted, remove the pad and add the "
-                           "sound again.</span>",
-                           status=theme.status('error'), name=name, why=why), "error")
-            elif p is not None and p.state == "rendering" and mw.editctl.rendering(sid):
+            if p is not None and p.state == "rendering" and mw.editctl.rendering(sid):
                 mw.toast(_("“{name}” can't play until its effects are applied ({how})",
                            name=html.escape(m.name), how=mw.editctl.render_words(sid)),
                          "warn", key="render-wait")
-            elif mw.cachectl.wake(sid):   # a long one asleep: read in, then it plays
-                self._wanted[sid] = time.monotonic()
+            elif mw.cachectl.wake(sid):   # a long one asleep, or one that couldn't be
+                self._wanted[sid] = time.monotonic()   # loaded: read in, then it plays
                 self._wanted_now[sid] = now
+                self._asked.add(sid)
             else:   # it plays once it's loaded (loaded()), as a press a moment later would
                 self._wanted[sid] = time.monotonic()
                 self._wanted_now[sid] = now
+                self._asked.add(sid)
                 mw.toast(_("“{name}” is still loading…", name=html.escape(m.name)), "warn")
             return
         if sid != LINK_ID and LINK_ID in mw.engine.playing() and (
@@ -872,6 +869,7 @@ class PlaybackControl(Controller):
         not too long ago (a press from long before would come as a surprise)."""
         if self._pad_preview == sid and time.monotonic() < self._preview_wait:
             self.preview_pad(sid)
+        self._asked.discard(sid)
         t = self._wanted.pop(sid, None)
         now = self._wanted_now.pop(sid, False)   # (a queue's next one: no queueing again)
         seek = sid in self._wanted_seek
@@ -881,6 +879,23 @@ class PlaybackControl(Controller):
                 self.toggle_play_pause()   # ▶ from where the seek bar was dragged to
             else:
                 self.play(sid, now=now)
+
+    def not_loaded(self, sid: str, error: str):
+        """A sound couldn't be loaded: say why if it was pressed, instead of silently
+        ignoring that (a held key let go meanwhile hears it too)."""
+        asked = sid in self._asked
+        self._asked.discard(sid)
+        self._drop_wanted(sid)
+        if self._pad_preview == sid and self._preview_wait:
+            asked, self._pad_preview, self._preview_wait = True, None, 0.0
+        m = self.mw.meta(sid)
+        if m is None or not asked:
+            return
+        why = f": {html.escape(errors.inside(error))}" if error else ""
+        self.mw.say(_("<span style='color:{status}'>Can't play “{name}”{why}. If "
+                      "the file was moved or deleted, remove the pad and add the "
+                      "sound again.</span>", status=theme.status('error'),
+                      name=html.escape(m.name), why=why), "error")
 
     def _drop_wanted(self, sid: str):
         """`sid` was pressed while it was read in, and stopped since: it doesn't start
@@ -947,6 +962,7 @@ class PlaybackControl(Controller):
         self._pad_preview = None
         self._preview_wait = 0.0
         self._wanted.clear()
+        self._asked.clear()
         self._wanted_now.clear()
         self._wanted_seek.clear()
         self._queue.clear()
