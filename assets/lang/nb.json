@@ -6261,7 +6261,6 @@
   "Main view": "Hovedvisning",
   "Buttons": "Knapper",
   "Close overlay": "Lukk overlay",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Dra delene for å flytte dem, og håndtakene for å endre størrelsen. Hold Ctrl for å flytte fritt. En del du fjerner, beholder tasten sin.",
   "Next page": "Neste side",
   "Previous page": "Forrige side",
   "Save replay": "Lagre reprise",
@@ -6487,5 +6486,11 @@
   "Play by number": "Spill av med nummer",
   "Play sounds by typing their number": "Spill av lyder ved å skrive nummeret deres",
   "There's no sound #{n}.": "Det finnes ingen lyd #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} brukes også til å skrive lydnumre. Nå gjør den sin egen jobb, så numre med det sifferet virker ikke. Velg en annen hurtigtast, eller endre talltasten i Innstillinger → Hurtigtaster."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} brukes også til å skrive lydnumre. Nå gjør den sin egen jobb, så numre med det sifferet virker ikke. Velg en annen hurtigtast, eller endre talltasten i Innstillinger → Hurtigtaster.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Dra en del for å flytte den, eller håndtakene for å endre størrelsen (hold Ctrl for å flytte fritt). Dra i sidene på overlayet for å endre størrelsen på vinduet, eller i et hjørne for å gjøre alt større eller mindre.",
+  "From the left": "Fra venstre",
+  "From the top": "Fra toppen",
+  "Height": "Høyde",
+  "Whole overlay": "Hele overlayet",
+  "Width": "Bredde"
 }

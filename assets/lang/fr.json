@@ -6261,7 +6261,6 @@
   "Main view": "Vue principale",
   "Buttons": "Boutons",
   "Close overlay": "Fermer l'overlay",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Fais glisser les éléments pour les déplacer, et leurs poignées pour changer leur taille. Maintiens Ctrl pour les déplacer librement. La touche d'un élément retiré marche toujours.",
   "Next page": "Page suivante",
   "Previous page": "Page précédente",
   "Save replay": "Enregistrer le replay",
@@ -6487,5 +6486,11 @@
   "Play by number": "Jouer par numéro",
   "Play sounds by typing their number": "Jouer les sons en tapant leur numéro",
   "There's no sound #{n}.": "Il n'y a pas de son #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} sert aussi à taper les numéros des sons. Elle fait maintenant autre chose, donc les numéros avec ce chiffre ne marcheront pas. Choisis un autre raccourci, ou change la touche des numéros dans Paramètres → Raccourcis."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} sert aussi à taper les numéros des sons. Elle fait maintenant autre chose, donc les numéros avec ce chiffre ne marcheront pas. Choisis un autre raccourci, ou change la touche des numéros dans Paramètres → Raccourcis.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Fais glisser un élément pour le déplacer, ou ses poignées pour changer sa taille (maintiens Ctrl pour le déplacer librement). Fais glisser les côtés de l'overlay pour redimensionner sa fenêtre, ou un coin pour tout agrandir ou réduire.",
+  "From the left": "Depuis la gauche",
+  "From the top": "Depuis le haut",
+  "Height": "Hauteur",
+  "Whole overlay": "Tout l'overlay",
+  "Width": "Largeur"
 }

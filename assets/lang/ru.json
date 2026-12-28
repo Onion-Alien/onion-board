@@ -6379,7 +6379,6 @@
   "Main view": "Основной вид",
   "Buttons": "Кнопки",
   "Close overlay": "Закрыть оверлей",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Перетаскивай элементы, чтобы передвинуть их, и маркеры, чтобы изменить размер. С Ctrl они двигаются свободно. Клавиша убранного элемента продолжает работать.",
   "Next page": "Следующая страница",
   "Previous page": "Предыдущая страница",
   "Save replay": "Сохранить повтор",
@@ -6605,5 +6604,11 @@
   "Play by number": "Запуск по номеру",
   "Play sounds by typing their number": "Включать звуки, набирая их номер",
   "There's no sound #{n}.": "Звука #{n} нет.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} нужна и для набора номеров звуков. Теперь она делает своё дело, поэтому номера с этой цифрой не сработают. Выбери другую горячую клавишу или смени клавишу для номеров: Настройки → Горячие клавиши."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} нужна и для набора номеров звуков. Теперь она делает своё дело, поэтому номера с этой цифрой не сработают. Выбери другую горячую клавишу или смени клавишу для номеров: Настройки → Горячие клавиши.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Перетаскивай элемент, чтобы передвинуть его, или маркеры, чтобы изменить размер (с Ctrl он двигается свободно). Тяни за стороны оверлея, чтобы изменить размер его окна, или за угол, чтобы сделать всё больше или меньше.",
+  "From the left": "Слева",
+  "From the top": "Сверху",
+  "Height": "Высота",
+  "Whole overlay": "Весь оверлей",
+  "Width": "Ширина"
 }

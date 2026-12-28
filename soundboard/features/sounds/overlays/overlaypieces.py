@@ -203,6 +203,10 @@ class Pieces(QFrame):
         self.area.setWidget(page)
         box.addWidget(self.area)
 
+    def add_head(self, head: QWidget):
+        """Something over the list."""
+        self.box.insertWidget(0, head)
+
     def add_foot(self, *buttons: QWidget):
         """Buttons under the list, sharing its width."""
         row = QHBoxLayout()

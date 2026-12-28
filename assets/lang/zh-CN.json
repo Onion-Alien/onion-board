@@ -6143,7 +6143,6 @@
   "Main view": "主视图",
   "Buttons": "按钮",
   "Close overlay": "关闭悬浮窗",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "拖动部件来移动，拖动控制点来调整大小。按住 Ctrl 可自由移动。移除的部件，按键仍然有效。",
   "Next page": "下一页",
   "Previous page": "上一页",
   "Save replay": "保存回放",
@@ -6369,5 +6368,11 @@
   "Play by number": "按编号播放",
   "Play sounds by typing their number": "输入编号播放音效",
   "There's no sound #{n}.": "没有 #{n} 号音效。",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 也用来输入音效编号。它现在有自己的用途，所以带这个数字的编号用不了。请换一个快捷键，或在“设置 → 快捷键”里更改编号用的键。"
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 也用来输入音效编号。它现在有自己的用途，所以带这个数字的编号用不了。请换一个快捷键，或在“设置 → 快捷键”里更改编号用的键。",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "拖动部件来移动，拖动它的控制点来调整大小（按住 Ctrl 可自由移动）。拖动悬浮窗的边来调整窗口大小，拖动角来整体放大或缩小。",
+  "From the left": "距左侧",
+  "From the top": "距顶部",
+  "Height": "高度",
+  "Whole overlay": "整个悬浮窗",
+  "Width": "宽度"
 }

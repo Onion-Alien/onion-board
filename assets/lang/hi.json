@@ -6261,7 +6261,6 @@
   "Main view": "मुख्य व्यू",
   "Buttons": "बटन",
   "Close overlay": "ओवरले बंद करें",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "हिस्सों को हिलाने के लिए उन्हें खींचें, और साइज़ बदलने के लिए उनके हैंडल खींचें। आज़ादी से हिलाने के लिए Ctrl दबाए रखें। हटाए गए हिस्से की कुंजी फिर भी काम करती है।",
   "Next page": "अगला पेज",
   "Previous page": "पिछला पेज",
   "Save replay": "रीप्ले सेव करें",
@@ -6487,5 +6486,11 @@
   "Play by number": "नंबर से चलाएँ",
   "Play sounds by typing their number": "साउंड का नंबर टाइप करके उसे चलाएँ",
   "There's no sound #{n}.": "साउंड #{n} मौजूद नहीं है।",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} साउंड के नंबर टाइप करने की भी की है। अब यह अपना काम करती है, इसलिए उस अंक वाले नंबर काम नहीं करेंगे। कोई और हॉटकी चुनें, या सेटिंग्स → हॉटकी में नंबर वाली की बदलें।"
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} साउंड के नंबर टाइप करने की भी की है। अब यह अपना काम करती है, इसलिए उस अंक वाले नंबर काम नहीं करेंगे। कोई और हॉटकी चुनें, या सेटिंग्स → हॉटकी में नंबर वाली की बदलें।",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "किसी हिस्से को हिलाने के लिए उसे खींचें, या साइज़ बदलने के लिए उसके हैंडल खींचें (आज़ादी से हिलाने के लिए Ctrl दबाए रखें)। ओवरले की विंडो का साइज़ बदलने के लिए उसके किनारे खींचें, या सब कुछ बड़ा या छोटा करने के लिए कोई कोना खींचें।",
+  "From the left": "बाईं ओर से",
+  "From the top": "ऊपर से",
+  "Height": "ऊँचाई",
+  "Whole overlay": "पूरा ओवरले",
+  "Width": "चौड़ाई"
 }

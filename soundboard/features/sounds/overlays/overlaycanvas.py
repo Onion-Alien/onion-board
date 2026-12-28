@@ -1,5 +1,7 @@
 """The overlay editor's Layout tab (`Canvas`): the overlay up close, to lay out by hand. Click a
-piece to pick it, drag it, or drag its handles to resize it. Lines show when it's level with
+piece to pick it, drag it, or drag its handles to resize it. With no piece picked it's the
+overlay itself: its sides make its box bigger, its corners scale all of it (`scaled`), and its
+edges can be dragged whatever is picked. Lines show when it's level with
 another piece or as far from it as the others, and it's pulled onto them (not with Ctrl
 held). A change is only kept once the mouse is let go (`changed`)."""
 from __future__ import annotations
@@ -19,8 +21,9 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.features.sounds.overlays import overlaylayout as lay
 from soundboard.features.sounds.overlays.overlayface import OverlayFace
-from soundboard.features.sounds.overlays.overlaylayout import TILES
+from soundboard.features.sounds.overlays.overlaylayout import TILES, WINDOW
 from soundboard.features.sounds.overlays.overlaypieces import NAMES
+from soundboard.features.sounds.overlays.overlaysettings import SCALE_MAX, SCALE_MIN
 
 log = logging.getLogger(__name__)
 
@@ -93,8 +96,11 @@ class CanvasFace(OverlayFace):
 
 class Canvas(QWidget):
     """`changed(layout)`: a piece was moved, resized or dropped in. `picked(piece)`: "" for
-    none. `removed(piece)`: it was taken off."""
+    none. `removed(piece)`: it was taken off. `scaled(percent)`: the whole overlay was made
+    bigger or smaller. `measured`: the numbers of what's picked may have changed."""
     changed = Signal(object)
+    scaled = Signal(int)
+    measured = Signal()
     picked = Signal(str)
     removed = Signal(str)
     undo = Signal(int)     # Ctrl+Z (1) or Ctrl+Y (-1)
@@ -107,6 +113,7 @@ class Canvas(QWidget):
         self._zero = QPointF()             # where the face's (0, 0) is, when nothing moves
         self._rects: dict[str, QRectF] = {}   # every piece, in the face's units
         self._drag: dict | None = None
+        self._size_now = 0                 # the overlay's size (%) it was last fitted for
         self._lines: list[lay.Line] = []
         self._spaces: list[lay.Space] = []
         self.face = CanvasFace(self)
@@ -147,9 +154,11 @@ class Canvas(QWidget):
         return QRectF(self.rect()).adjusted(EDGE, TOP, -EDGE, -EDGE)
 
     def _best(self) -> tuple[float, QPointF]:
-        """The zoom that fits the overlay in the canvas, and where that puts its (0, 0)."""
+        """The zoom that shows the overlay as big as it is on the screen, or as big as fits in
+        the canvas, and where that puts its (0, 0)."""
         n, room = self.face._natural(), self._room()
-        z = max(0.1, min(2.0, room.width() / n.width(), room.height() / n.height()))
+        z = max(0.1, min(self.percent() / 100, room.width() / n.width(),
+                         room.height() / n.height()))
         return z, room.center() - QPointF(n.width(), n.height()) * (z / 2)
 
     def _fit(self, glide: bool = False):
@@ -157,8 +166,9 @@ class Canvas(QWidget):
         z, zero = self._best()
         n, now = self.face._natural(), self.face.zoom
         shown = QRectF(self._zero, _size(n.width() * now, n.height() * now))
-        if glide and now > 0.72 * z and self._room().adjusted(-6, -6, 6, 6).contains(shown) \
-                and now <= z * 1.02:
+        same, self._size_now = self._size_now == self.percent(), self.percent()
+        if glide and same and 0.72 * z < now <= z * 1.02 \
+                and self._room().adjusted(-6, -6, 6, 6).contains(shown):
             self._put()
         elif glide and toast.animations_on() and self.isVisible():
             self._from, self._to = (now, QPointF(self._zero)), (z, zero)
@@ -192,6 +202,7 @@ class Canvas(QWidget):
             tag = self.glass.tag()
             self.gone.move(round(tag.right()) - 26, round(tag.y()) + 2)
         self.glass.update()
+        self.measured.emit()
 
     def _tagged(self) -> bool:
         """Not while a piece is carried about: it may go where the tag is."""
@@ -202,6 +213,41 @@ class Canvas(QWidget):
         """A piece's rect (the face's units) on the canvas."""
         z = self.face.zoom
         return QRectF(self._zero + r.topLeft() * z, _size(r.width() * z, r.height() * z))
+
+    # ---- the overlay itself
+    def percent(self) -> int:
+        """Its size, %."""
+        d = self._drag
+        return d["scale"] if d is not None and "scale" in d else self.ov.scale(self.face.view)
+
+    def _inner(self) -> QRectF:
+        """Its box without the padding (the face's units)."""
+        n, pad = self.face._natural(), self.face._pad()
+        return QRectF(pad, pad, n.width() - 2 * pad, n.height() - 2 * pad)
+
+    def window_box(self) -> QRectF:
+        """Its box on the canvas."""
+        n, z = self.face._natural(), self.face.zoom
+        return QRectF(QPointF(self.face.pos()), _size(n.width() * z, n.height() * z))
+
+    def edge_at(self, at: QPointF) -> str:
+        """The overlay's own side or corner under `at`, wherever along it."""
+        pt = (at - self._zero) / self.face.zoom
+        r = self.window_box()
+        if any(p.contains(pt) for p in self._rects.values()) \
+                or not r.adjusted(-REACH, -REACH, REACH, REACH).contains(at):
+            return ""
+
+        def near(a: float, b: float, reach: float = REACH) -> bool:
+            return abs(a - b) <= reach
+        far = 2 * REACH   # (a corner is easier to get than a side)
+        side = near(at.x(), r.left()) or near(at.x(), r.right()) \
+            or near(at.y(), r.top()) or near(at.y(), r.bottom())
+        if not side:
+            return ""
+        x = "l" if near(at.x(), r.left(), far) else "r" if near(at.x(), r.right(), far) else ""
+        y = "t" if near(at.y(), r.top(), far) else "b" if near(at.y(), r.bottom(), far) else ""
+        return x + y if (x and y) or self.face._on("background") else ""
 
     def resizeEvent(self, e):  # noqa: N802 - Qt
         super().resizeEvent(e)
@@ -227,12 +273,14 @@ class Canvas(QWidget):
         return min(hits)[1] if hits else ""
 
     def handles(self) -> dict[str, QPointF]:
-        """The picked piece's handles: the ones on its sides only where there's room."""
-        if self.piece not in self._rects:
-            return {}
-        r = self._box(self._rects[self.piece])
+        """The handles of the piece picked, or the overlay's own: the ones on the sides only
+        where there's room."""
+        mine = self.piece in self._rects
+        r = self._box(self._rects[self.piece]) if mine else self.window_box()
         out = {}
         for edges, (x, y) in HANDLES.items():
+            if not mine and len(edges) == 1 and not self.face._on("background"):
+                continue   # (no box to see: only its size)
             side = r.height() if edges in "lr" else r.width() if edges in "tb" else 99
             if side >= 44:
                 out[edges] = QPointF(r.x() + x * r.width(), r.y() + y * r.height())
@@ -243,6 +291,8 @@ class Canvas(QWidget):
                 if abs(p.x() - at.x()) <= REACH and abs(p.y() - at.y()) <= REACH]
         if not near:
             return ""
+        if self.piece not in self._rects:
+            return min(near)[1]
         # a low button's corners meet in the middle of its height: keep room to grab it
         r = self._box(self._rects[self.piece])
         inner = r.adjusted(6, 0, -6, 0)
@@ -267,9 +317,19 @@ class Canvas(QWidget):
         return self.face.tile_size()
 
     def start(self, at: QPointF, edges: str = "", new: bool = False):
-        r = self._rects[self.piece]
+        own = self.face._layout() or ()
+        r = (self._rects[self.piece] if self.piece else
+             self._inner() if any(d["id"] == WINDOW for d in own) else
+             lay.around(self._rects.values()))
         self._drag = {"at": QPointF(at), "rect": QRectF(r), "edges": edges, "moved": new,
-                      "new": new, "tile": self.face.tile_size(), "was": dict(self._rects)}
+                      "new": new, "tile": self.face.tile_size(), "was": dict(self._rects),
+                      "zoom": self.face.zoom, "zero": QPointF(self._zero)}
+        if not self.piece:
+            self._others_now = []
+            if len(edges) == 2:
+                self._drag |= {"scale": self.percent(), "from": self.percent(),
+                               "box": self.window_box()}
+            return
         t = self._rects.get(TILES, QRectF())
         # (what the tiles push along is no line to keep them to)
         self._others_now = self._others() if self.piece != TILES or not edges else [
@@ -286,6 +346,12 @@ class Canvas(QWidget):
                 return
             d["moved"] = True
         self._glide.stop()
+        if not self.piece:
+            if "scale" in d:
+                self._scale_by(way)
+            else:
+                self._stretch(way / self.face.zoom, d["edges"])
+            return
         way /= self.face.zoom
         free = bool(keys & Qt.KeyboardModifier.ControlModifier)
         even = bool(keys & Qt.KeyboardModifier.ShiftModifier)
@@ -301,6 +367,39 @@ class Canvas(QWidget):
                       round(snap.rect.height()))
         self._lines, self._spaces = ([], []) if free else snap[1:]
         self._try(rect)
+
+    def _scale_by(self, way: QPointF):
+        """One of the overlay's corners is dragged: all of it follows, the corner across from
+        it stays."""
+        d = self._drag
+        assert d is not None
+        r: QRectF = d["box"]
+        x = -way.x() if "l" in d["edges"] else way.x()
+        y = -way.y() if "t" in d["edges"] else way.y()
+        w, h = max(1.0, r.width()), max(1.0, r.height())
+        by = 1 + (x * w + y * h) / (w * w + h * h)
+        d["scale"] = min(max(round(d["from"] * by), SCALE_MIN), SCALE_MAX)
+        by = d["scale"] / d["from"]
+        self.face.zoom = d["zoom"] * by
+        self._zero = QPointF(r.right() - w * by if "l" in d["edges"] else r.left(),
+                             r.bottom() - h * by if "t" in d["edges"] else r.top())
+        self._put()
+
+    def _stretch(self, way: QPointF, edges: str):
+        """One of the overlay's sides is dragged: its box, never smaller than what's in it."""
+        assert self._drag is not None
+        r, full = QRectF(self._drag["rect"]), lay.around(self._drag["was"].values())
+        most = lay.WINDOW_MAX
+        if "l" in edges:
+            r.setLeft(max(min(r.left() + way.x(), full.left()), r.right() - most))
+        if "r" in edges:
+            r.setRight(min(max(r.right() + way.x(), full.right()), r.left() + most))
+        if "t" in edges:
+            r.setTop(max(min(r.top() + way.y(), full.top()), r.bottom() - most))
+        if "b" in edges:
+            r.setBottom(min(max(r.bottom() + way.y(), full.bottom()), r.top() + most))
+        self.face.trying = self._layout_with(r)
+        self._put()
 
     def _resized(self, r: QRectF, way: QPointF, edges: str, even: bool, reach: float) -> lay.Snap:
         (w0, h0), (w1, h1) = self._limits()
@@ -348,7 +447,7 @@ class Canvas(QWidget):
         tile = self.face.tile_size() if self._drag is None else self._drag["tile"]
         was = self._rects if self._drag is None else self._drag["was"]
         rects = dict(was)
-        rects[self.piece] = rect
+        rects[self.piece or WINDOW] = rect
         if self._drag is not None and self._drag["edges"] and self.piece == TILES:
             rects |= self._pushed(rect)
         if self.piece == TILES and cols and rows:
@@ -382,6 +481,14 @@ class Canvas(QWidget):
         self._lines, self._spaces = [], []
         if d is None:
             return
+        if "scale" in d:
+            self._drag = None
+            if keep and d["scale"] != d["from"]:
+                self.scaled.emit(d["scale"])
+            else:
+                self.face.zoom, self._zero = d["zoom"], d["zero"]
+                self._put()
+            return
         if not d["moved"] or layout is None or not keep:
             self._drag = None
             self.face.trying = None
@@ -392,6 +499,13 @@ class Canvas(QWidget):
             return
         # the pieces stay where they are on the canvas once the layout starts at (0, 0)
         at = self.face._placed() or {}
+        own = at.pop(WINDOW, None)
+        full = lay.around(at.values())
+        if own is not None and full.adjusted(-1, -1, 1, 1).contains(own):
+            layout = [item for item in layout if item["id"] != WINDOW]   # (no bigger: it fits
+            own = None                                                   # itself again)
+        if own is not None:
+            at[WINDOW] = own
         box, pad = lay.around(at.values()), self.face._pad()
         off = QPointF(box.x() - pad, box.y() - pad)
         self._zero += off * self.face.zoom
@@ -408,18 +522,90 @@ class Canvas(QWidget):
         if self.piece not in self._rects:
             self.pick(next(iter(self._rects), ""))
             return
-        r = QRectF(self._rects[self.piece])
+        if size:
+            now = self.numbers()
+            self.put(w=now["w"] + dx, h=now["h"] + dy)
+            return
         self.start(QPointF())
         assert self._drag is not None
         self._drag["moved"] = True
-        if size:
-            (w0, h0), (w1, h1) = self._limits()
-            r.setWidth(min(max(r.width() + dx, w0), w1))
-            r.setHeight(min(max(r.height() + dy, h0), h1))
-        else:
-            r.translate(dx, dy)
-        self._try(r)
+        self._try(QRectF(self._rects[self.piece]).translated(dx, dy))
         self.drop()
+
+    # ------------------------------------------------------------------ in numbers
+    def numbers(self) -> dict[str, int]:
+        """Where the piece picked is in the overlay and how big it is (the tiles: one of
+        them), or how big the overlay is."""
+        if self.piece not in self._rects:
+            n = self.face._natural()
+            return {"w": round(n.width()), "h": round(n.height()), "scale": self.percent()}
+        r = self._rects[self.piece]
+        at = r.topLeft() - self._inner().topLeft()
+        if self._drag is not None and (trying := self.face._placed()):   # (it may have grown)
+            at = r.topLeft() - lay.around(trying.values()).topLeft()
+        w, h = (r.width(), r.height()) if self.piece != TILES else self._tile_now(r)
+        return {"x": round(at.x()), "y": round(at.y()), "w": round(w), "h": round(h)}
+
+    def _tile_now(self, r: QRectF) -> tuple[float, float]:
+        """One tile's size, with all of them at `r`."""
+        __, __, cols, rows = self.face._shape()
+        return ((r.width() - (cols - 1) * lay.GAP) / max(1, cols),
+                (r.height() - (rows - 1) * lay.GAP) / max(1, rows))
+
+    def limits(self) -> dict[str, tuple[int, int]]:
+        """What each of `numbers` can be."""
+        if self.piece not in self._rects:
+            full, two = lay.around(self._rects.values()), 2 * self.face._pad()
+            most, at = lay.WINDOW_MAX + two, self._inner().topLeft()   # (it grows from there)
+            w, h = round(full.right() - at.x() + two), round(full.bottom() - at.y() + two)
+            return {"w": (w, max(w, round(most))), "h": (h, max(h, round(most))),
+                    "scale": (SCALE_MIN, SCALE_MAX)}
+        (w0, h0), (w1, h1) = lay.smallest(self.piece), lay.biggest(self.piece)
+        far = 2 * lay.WINDOW_MAX
+        return {"x": (0, far), "y": (0, far), "w": (w0, w1), "h": (h0, h1)}
+
+    def put(self, **to: int):
+        """Change some of `numbers`."""
+        now, limits = self.numbers(), self.limits()
+        to = {k: min(max(v, limits[k][0]), limits[k][1]) for k, v in to.items() if k in now}
+        if self._drag is not None or all(now[k] == v for k, v in to.items()):
+            return
+        if "scale" in to:
+            self.scaled.emit(to["scale"])
+            return
+        n, size = now | to, "w" in to or "h" in to
+        inner = self._inner()
+        self._glide.stop()
+        self.start(QPointF(), ("rb" if self.piece else "r") if size else "")
+        assert self._drag is not None
+        self._drag["moved"] = True
+        if not self.piece:
+            r: QRectF = self._drag["rect"]
+            self._stretch(QPointF(
+                inner.right() + n["w"] - now["w"] - r.right() if "w" in to else 0,
+                inner.bottom() + n["h"] - now["h"] - r.bottom() if "h" in to else 0), "rb")
+            self.drop()
+            return
+        w, h = n["w"], n["h"]
+        if self.piece == TILES:
+            __, __, cols, rows = self.face._shape()
+            w, h = lay.span(cols, w), lay.span(rows, h)
+        self._try(QRectF(inner.x() + n["x"], inner.y() + n["y"], w, h))
+        self._keep_corner(inner)
+        self.drop()
+
+    def _keep_corner(self, inner: QRectF):
+        """The overlay's top left stays where it was when nothing else holds it there: it
+        would follow the piece, and "20 from the left" would be 0 again."""
+        layout, at = self.face.trying, self.face._placed()
+        if not layout or not at or WINDOW in at or not self.face._on("background"):
+            return
+        full = lay.around(at.values())
+        if full.left() > inner.left() + 0.5 or full.top() > inner.top() + 0.5:
+            corner = QPointF(min(full.left(), inner.left()), min(full.top(), inner.top()))
+            r = QRectF(corner, full.bottomRight())
+            layout.append({"id": WINDOW, "x": round(r.x()), "y": round(r.y()),
+                           "w": round(r.width()), "h": round(r.height())})
 
     # ------------------------------------------------------------------ a piece from the list
     def bring(self, piece: str, at: QPointF):
@@ -506,17 +692,19 @@ class Glass(QWidget):
             return
         c, at = self.c, e.position()
         edges = c.handle_at(at)
-        if not edges:
+        if not edges and (edges := c.edge_at(at)):
+            c.pick("")   # (the overlay's own edge, whatever was picked)
+        elif not edges:
             c.pick(c.piece_at(at))
-        if c.piece:
+        if c.piece or edges:
             c.start(at, edges)
             self._point(at)
 
     def mouseMoveEvent(self, e):  # noqa: N802 - Qt
         c, at = self.c, e.position()
         if c._drag is not None and e.buttons() & Qt.MouseButton.LeftButton:
-            # (never dragged out of sight)
-            at = QPointF(min(max(at.x(), 0), self.width()), min(max(at.y(), 0), self.height()))
+            if c.piece:   # (never dragged out of sight)
+                at = QPointF(min(max(at.x(), 0), self.width()), min(max(at.y(), 0), self.height()))
             c.drag(at, e.modifiers())
         self._point(e.position())
 
@@ -533,7 +721,9 @@ class Glass(QWidget):
         c = self.c
         held = c._drag is not None
         edges = c._drag["edges"] if c._drag is not None else c.handle_at(at)
-        over = c.piece if held else c.piece_at(at)
+        own = "" if held or edges else c.edge_at(at)
+        edges = edges or own
+        over = c.piece if held else WINDOW if own else c.piece_at(at)
         self.setCursor(CURSORS[edges] if edges else
                        Qt.CursorShape.ClosedHandCursor if held and c.piece else
                        Qt.CursorShape.OpenHandCursor if over else Qt.CursorShape.ArrowCursor)
@@ -588,15 +778,19 @@ class Glass(QWidget):
         return f
 
     def _tag_words(self) -> tuple[str, str]:
-        now = self.c._rects[self.c.piece]
-        return NAMES.get(self.c.piece, ""), f"{round(now.width())} × {round(now.height())}"
+        now = self.c.numbers()
+        size = f"{now['w']} × {now['h']}"
+        if "scale" in now:
+            return _("Whole overlay"), size + "   " + _("{percent}%", percent=now["scale"])
+        return NAMES.get(self.c.piece, ""), size
 
     def tag(self) -> QRectF:
         """The picked piece's name, size and Remove: always in the same corner, so it's never
         over another piece."""
         name, size = (QFontMetrics(self._small()).horizontalAdvance(t)
                       for t in self._tag_words())
-        return QRectF(8, 8, min(name + size + 62, self.width() - 16), TAG)
+        room = 62 if self.c.piece else 32   # (the overlay itself has no Remove)
+        return QRectF(8, 8, min(name + size + room, self.width() - 16), TAG)
 
     def paintEvent(self, e):  # noqa: N802 - Qt
         c, T = self.c, theme.T
@@ -606,9 +800,12 @@ class Glass(QWidget):
         if c._over and c._over != c.piece and not moving and c._over in c._rects:
             p.setPen(QPen(QColor(T["accent"]), 1.5))
             p.drawRoundedRect(c._box(c._rects[c._over]).adjusted(-2, -2, 2, 2), 5, 5)
+        elif c._over == WINDOW and c.piece and not moving:
+            p.setPen(QPen(QColor(T["accent"]), 1.5))
+            p.drawRect(c.window_box())
         self._guides(p)
-        if c.piece in c._rects:
-            self._picked(p, c._box(c._rects[c.piece]), moving)
+        self._picked(p, c._box(c._rects[c.piece]) if c.piece in c._rects else c.window_box(),
+                     moving)
         p.end()
 
     def _guides(self, p: QPainter):
@@ -678,7 +875,7 @@ class Glass(QWidget):
         f = self._small()
         p.setFont(f)
         fm = QFontMetrics(f)
-        words = tag.adjusted(10, 0, -32, 0)
+        words = tag.adjusted(10, 0, -32 if c.piece else -10, 0)
         left = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
         p.setPen(QColor(T["text_hi"]))
         w = fm.horizontalAdvance(size)

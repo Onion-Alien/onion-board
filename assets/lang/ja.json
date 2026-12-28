@@ -6143,7 +6143,6 @@
   "Main view": "メインビュー",
   "Buttons": "ボタン",
   "Close overlay": "オーバーレイを閉じる",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "パーツをドラッグすると移動、ハンドルをドラッグするとサイズ変更できます。Ctrlを押したままだと自由に動かせます。外したパーツのキーはそのまま使えます。",
   "Next page": "次のページ",
   "Previous page": "前のページ",
   "Save replay": "リプレイを保存",
@@ -6369,5 +6368,11 @@
   "Play by number": "番号で再生",
   "Play sounds by typing their number": "番号を入力してサウンドを再生",
   "There's no sound #{n}.": "サウンド #{n} はありません。",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} はサウンド番号の入力にも使うキーです。今は別の動作に使われるため、その数字を含む番号は使えません。別のホットキーを選ぶか、設定 → ホットキー で番号用のキーを変えてください。"
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} はサウンド番号の入力にも使うキーです。今は別の動作に使われるため、その数字を含む番号は使えません。別のホットキーを選ぶか、設定 → ホットキー で番号用のキーを変えてください。",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "パーツをドラッグすると移動、ハンドルをドラッグするとサイズ変更できます（Ctrlを押したままだと自由に動かせます）。オーバーレイの辺をドラッグするとウィンドウのサイズが変わり、角をドラッグすると全体が大きくまたは小さくなります。",
+  "From the left": "左から",
+  "From the top": "上から",
+  "Height": "高さ",
+  "Whole overlay": "オーバーレイ全体",
+  "Width": "幅"
 }

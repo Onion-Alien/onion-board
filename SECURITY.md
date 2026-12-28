@@ -554,10 +554,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `overlay-code-imported`, `overlay-code-shared`, `overlay-code-failed`: never the layout or
     its name), opened with a gamepad, which of
     its added buttons were pressed (`used/overlay-editor-opened`, `overlay-laid-out`,
+    its window resized, all of it made bigger or smaller, or a number typed in its editor:
+    `overlay-window-sized`, `overlay-scaled`, `overlay-numbers-typed`, never the numbers,
     `overlay-view-added`, `overlay-preset-added`, `overlay-gamepad`,
     `overlay-do-random`…), and whether you have presets, more views, your own layout, hold
     to show or a hotkey on a gamepad (`used/overlay-has-presets`, `overlay-has-views`,
-    `overlay-has-layout`, `overlay-hold`, `gamepad-hotkeys`): never their names, sounds or
+    `overlay-has-layout`, `overlay-has-window`, `overlay-hold`, `gamepad-hotkeys`): never their names, sounds or
     keys; which of its settings aren't the default: colours, position, monitor, size,
     opacity, hidden parts, number keys, staying open after a sound and hiding by itself
     (`used/overlay-colours`, `overlay-position`, `overlay-monitor`, `overlay-size`,

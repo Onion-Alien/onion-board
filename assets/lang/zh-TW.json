@@ -6143,7 +6143,6 @@
   "Main view": "主要檢視",
   "Buttons": "按鈕",
   "Close overlay": "關閉覆蓋畫面",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "拖曳部件來移動，拖曳控制點來調整大小。按住 Ctrl 可自由移動。移除的部件，按鍵仍然有效。",
   "Next page": "下一頁",
   "Previous page": "上一頁",
   "Save replay": "儲存重播",
@@ -6369,5 +6368,11 @@
   "Play by number": "依編號播放",
   "Play sounds by typing their number": "輸入編號播放音效",
   "There's no sound #{n}.": "沒有 #{n} 號音效。",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 也用來輸入音效編號。它現在有自己的用途，所以含有這個數字的編號無法使用。請換一個快速鍵，或在「設定 → 快速鍵」裡更改編號用的按鍵。"
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 也用來輸入音效編號。它現在有自己的用途，所以含有這個數字的編號無法使用。請換一個快速鍵，或在「設定 → 快速鍵」裡更改編號用的按鍵。",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "拖曳部件來移動，拖曳它的控制點來調整大小（按住 Ctrl 可自由移動）。拖曳覆蓋畫面的邊來調整視窗大小，拖曳角來整體放大或縮小。",
+  "From the left": "距左側",
+  "From the top": "距頂部",
+  "Height": "高度",
+  "Whole overlay": "整個覆蓋畫面",
+  "Width": "寬度"
 }

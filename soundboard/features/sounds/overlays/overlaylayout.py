@@ -4,7 +4,9 @@ the lines they snap to on the way (overlaycanvas.py). Plain sums: no widgets.
 A layout is a list of {"id", "x", "y", "w", "h"} in the units the overlay is painted in. The
 tiles' "w" and "h" are one tile's, and their "cols" and "rows" the grid it was laid out
 round: with another one showing, what's right of the tiles and under them moves along
-(`shown`). Without a layout (None) the overlay lays itself out, as it always has."""
+(`shown`). WINDOW is the overlay's own box once someone made it bigger than what's in it
+(without one it's as big as its pieces). Without a layout (None) the overlay lays itself out,
+as it always has."""
 from __future__ import annotations
 
 import math
@@ -16,6 +18,8 @@ from soundboard.i18n import _
 
 GAP = 8                 # between tiles, and what pieces snap apart to
 TILES = "tiles"
+WINDOW = "window"
+WINDOW_MAX = 1000       # each way (the store takes no bigger number)
 # buttons that aren't on the overlay until they're added: id -> (icon, words, the app-wide
 # hotkey's action ("" = the overlay's own), the setting with that hotkey)
 EXTRAS: dict[str, tuple[str, str, str, str]] = {
@@ -46,11 +50,13 @@ FAR = 4000              # no piece goes further than this from the first
 
 
 def smallest(part: str) -> tuple[int, int]:
-    return {TILES: (56, 56), "switcher": (112, 20)}.get(part, (36, 16) if part in WORDS
-                                                        else (22, 22))
+    return {TILES: (56, 56), "switcher": (112, 20), WINDOW: (8, 8)}.get(
+        part, (36, 16) if part in WORDS else (22, 22))
 
 
 def biggest(part: str) -> tuple[int, int]:
+    if part == WINDOW:
+        return WINDOW_MAX, WINDOW_MAX
     return (360, 360) if part == TILES else (640, 80 if part in WORDS or part == "switcher"
                                              else 320)
 
@@ -72,7 +78,8 @@ def clean_layout(raw) -> list[dict] | None:
     out: dict[str, dict] = {}
     for d in raw if isinstance(raw, list) else ():
         part = d.get("id") if isinstance(d, dict) else None
-        if not isinstance(part, str) or part in out or part not in (TILES, *PLACED, *EXTRAS):
+        if not isinstance(part, str) or part in out or part not in (TILES, WINDOW, *PLACED,
+                                                                    *EXTRAS):
             continue
         (w0, h0), (w1, h1) = smallest(part), biggest(part)
         item = {"x": _fit(d.get("x"), -FAR, FAR), "y": _fit(d.get("y"), -FAR, FAR),
@@ -92,7 +99,7 @@ def span(n: int, side: float) -> float:
 def pushed(rects: dict[str, QRectF], was: QRectF, now: QRectF) -> dict[str, QRectF]:
     """The pieces round the tiles once those go from `was` to `now`: what's beside them moves
     along sideways, what's over or under them up or down, never onto what's beside them."""
-    out = {part: QRectF(r) for part, r in rects.items() if part != TILES}
+    out = {part: QRectF(r) for part, r in rects.items() if part not in (TILES, WINDOW)}
     over = [p for p, r in out.items() if r.bottom() <= was.top() + 1]
     under = [p for p, r in out.items() if r.top() >= was.bottom() - 1]
     beside = [p for p in out if p not in over and p not in under]
@@ -124,6 +131,8 @@ def shown(layout: list[dict], cols: int, rows: int) -> dict[str, QRectF]:
     rects = {d["id"]: QRectF(d["x"], d["y"], d["w"], d["h"]) for d in layout}
     if now != was:
         rects |= pushed(rects, was, now)
+        if WINDOW in rects:   # (the room round the tiles stays as it was)
+            rects[WINDOW].adjust(0, 0, now.width() - was.width(), now.height() - was.height())
     return rects | {TILES: now}
 
 

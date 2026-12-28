@@ -6379,7 +6379,6 @@
   "Main view": "Vizualizarea principală",
   "Buttons": "Butoane",
   "Close overlay": "Închide overlay-ul",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Trage piesele ca să le muți și mânerele lor ca să le schimbi mărimea. Ține apăsat Ctrl ca să le muți liber. Tasta unei piese scoase merge în continuare.",
   "Next page": "Pagina următoare",
   "Previous page": "Pagina anterioară",
   "Save replay": "Salvează reluarea",
@@ -6605,5 +6604,11 @@
   "Play by number": "Redare după număr",
   "Play sounds by typing their number": "Redă sunete tastându-le numărul",
   "There's no sound #{n}.": "Nu există sunetul #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} e folosită și la scrierea numerelor de sunete. Acum face altceva, așa că numerele cu cifra asta nu vor merge. Alege altă tastă rapidă sau schimbă tasta pentru numere în Setări → Taste rapide."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} e folosită și la scrierea numerelor de sunete. Acum face altceva, așa că numerele cu cifra asta nu vor merge. Alege altă tastă rapidă sau schimbă tasta pentru numere în Setări → Taste rapide.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Trage o piesă ca să o muți sau mânerele ei ca să-i schimbi mărimea (ține apăsat Ctrl ca să o muți liber). Trage laturile overlay-ului ca să schimbi mărimea ferestrei lui sau un colț ca să faci totul mai mare sau mai mic.",
+  "From the left": "Din stânga",
+  "From the top": "De sus",
+  "Height": "Înălțime",
+  "Whole overlay": "Tot overlay-ul",
+  "Width": "Lățime"
 }

@@ -6379,7 +6379,6 @@
   "Main view": "Основний вигляд",
   "Buttons": "Кнопки",
   "Close overlay": "Закрити оверлей",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Перетягуй елементи, щоб пересунути їх, і маркери, щоб змінити розмір. З Ctrl вони рухаються вільно. Клавіша прибраного елемента й далі працює.",
   "Next page": "Наступна сторінка",
   "Previous page": "Попередня сторінка",
   "Save replay": "Зберегти повтор",
@@ -6605,5 +6604,11 @@
   "Play by number": "Відтворення за номером",
   "Play sounds by typing their number": "Вмикати звуки, набираючи їхній номер",
   "There's no sound #{n}.": "Звуку #{n} немає.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} також потрібна для набору номерів звуків. Тепер вона робить свою справу, тому номери з цією цифрою не працюватимуть. Виберіть іншу гарячу клавішу або змініть клавішу для номерів: Налаштування → Гарячі клавіші."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} також потрібна для набору номерів звуків. Тепер вона робить свою справу, тому номери з цією цифрою не працюватимуть. Виберіть іншу гарячу клавішу або змініть клавішу для номерів: Налаштування → Гарячі клавіші.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Перетягуй елемент, щоб пересунути його, або маркери, щоб змінити розмір (з Ctrl він рухається вільно). Тягни за сторони оверлея, щоб змінити розмір його вікна, або за кут, щоб зробити все більшим чи меншим.",
+  "From the left": "Зліва",
+  "From the top": "Згори",
+  "Height": "Висота",
+  "Whole overlay": "Увесь оверлей",
+  "Width": "Ширина"
 }
