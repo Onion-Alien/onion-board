@@ -582,6 +582,10 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # by a gamepad; an added button used (OVERLAY_BUTTONS). Set up (features_now): presets,
             # more views, a layout of its own, hold to show, a hotkey on a gamepad
             "overlay-editor-opened", "overlay-laid-out", "overlay-view-added",
+            # ... (once a run each) its window resized, all of it scaled, a number typed; set
+            # up (features_now): a window bigger than what's in it
+            "overlay-window-sized", "overlay-scaled", "overlay-numbers-typed",
+            "overlay-has-window",
             "overlay-view-deleted", "overlay-preset-added", "overlay-preset-duplicated",
             "overlay-preset-deleted", "overlay-preset-category",
             "overlay-preset-category-off", "overlay-gamepad",

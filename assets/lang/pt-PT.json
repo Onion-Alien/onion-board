@@ -6261,7 +6261,6 @@
   "Main view": "Vista principal",
   "Buttons": "Botões",
   "Close overlay": "Fechar sobreposição",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Arrasta as peças para as mover e as pegas para mudar o tamanho. Mantém Ctrl premido para mover livremente. A tecla de uma peça removida continua a funcionar.",
   "Next page": "Página seguinte",
   "Previous page": "Página anterior",
   "Save replay": "Guardar repetição",
@@ -6487,5 +6486,11 @@
   "Play by number": "Tocar por número",
   "Play sounds by typing their number": "Tocar sons ao escrever o número deles",
   "There's no sound #{n}.": "Não existe o som #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} também serve para escrever números de sons. Agora faz outra coisa, por isso os números com esse dígito não vão funcionar. Escolhe outro atalho ou muda a tecla dos números em Definições → Atalhos."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} também serve para escrever números de sons. Agora faz outra coisa, por isso os números com esse dígito não vão funcionar. Escolhe outro atalho ou muda a tecla dos números em Definições → Atalhos.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Arrasta uma peça para a mover, ou as pegas para mudar o tamanho (mantém Ctrl premido para mover livremente). Arrasta os lados da sobreposição para mudar o tamanho da janela, ou um canto para tornar tudo maior ou mais pequeno.",
+  "From the left": "Da esquerda",
+  "From the top": "Do topo",
+  "Height": "Altura",
+  "Whole overlay": "Toda a sobreposição",
+  "Width": "Largura"
 }

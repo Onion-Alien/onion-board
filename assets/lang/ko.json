@@ -6143,7 +6143,6 @@
   "Main view": "기본 보기",
   "Buttons": "버튼",
   "Close overlay": "오버레이 닫기",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "조각을 끌어서 옮기고, 손잡이를 끌어서 크기를 바꾸세요. Ctrl을 누르고 있으면 자유롭게 옮길 수 있어요. 뺀 조각의 키는 계속 작동해요.",
   "Next page": "다음 페이지",
   "Previous page": "이전 페이지",
   "Save replay": "리플레이 저장",
@@ -6369,5 +6368,11 @@
   "Play by number": "번호로 재생",
   "Play sounds by typing their number": "번호를 입력해 사운드 재생",
   "There's no sound #{n}.": "#{n}번 사운드가 없습니다.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 키는 사운드 번호를 입력할 때도 쓰입니다. 이제 다른 일을 하므로 그 숫자가 든 번호는 쓸 수 없습니다. 다른 단축키를 고르거나 설정 → 단축키에서 번호용 키를 바꾸세요."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 키는 사운드 번호를 입력할 때도 쓰입니다. 이제 다른 일을 하므로 그 숫자가 든 번호는 쓸 수 없습니다. 다른 단축키를 고르거나 설정 → 단축키에서 번호용 키를 바꾸세요.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "조각을 끌어서 옮기고, 손잡이를 끌어서 크기를 바꾸세요(Ctrl을 누르고 있으면 자유롭게 옮길 수 있어요). 오버레이의 옆면을 끌면 창 크기가 바뀌고, 모서리를 끌면 전체가 커지거나 작아져요.",
+  "From the left": "왼쪽에서",
+  "From the top": "위에서",
+  "Height": "높이",
+  "Whole overlay": "오버레이 전체",
+  "Width": "너비"
 }

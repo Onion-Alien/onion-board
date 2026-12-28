@@ -1,8 +1,8 @@
 """The overlay editor: a page in Settings' place, opened from Settings → Overlay and the
 Sounds tab's overlay icon (`open_editor`). Three tabs share its top bar:
 
-- Layout: the overlay up close (overlaycanvas.py), laid out by hand, with everything that can
-  be on it in a list beside it (overlaypieces.py)
+- Layout: the overlay up close (overlaycanvas.py), laid out by hand, with the numbers of what's
+  picked (overlaynumbers.py) and everything that can be on it (overlaypieces.py) beside it
 - Sounds: the presets, the overlay's own sets of sounds (presetedit.py)
 - Position: the overlay on your monitor, dragged to where it should open (overlaystage.py)
 
@@ -41,7 +41,8 @@ from soundboard.features.sounds.overlays.overlaysettings import (
     MAX_VIEWS, ONLY_TILES, OPACITY_MIN, PARTS, POSITIONS, PRESET_NAME_MAX, SCALE_MAX,
     SCALE_MIN, View, new_id, screen_choices)
 from soundboard.features.sounds.overlays.overlaycanvas import Canvas, undo_key
-from soundboard.features.sounds.overlays.overlaylayout import EXTRAS, TILES
+from soundboard.features.sounds.overlays.overlaylayout import EXTRAS, TILES, WINDOW
+from soundboard.features.sounds.overlays.overlaynumbers import Numbers
 from soundboard.features.sounds.overlays.overlaypieces import NAMES, Pieces
 from soundboard.features.sounds.overlays.overlaystage import Stage
 from soundboard.features.sounds.overlays.presetedit import PresetsCard
@@ -55,7 +56,7 @@ PAGE_TOP = 18   # how far down a page starts, as Settings' do
 BACK = 24       # the back arrow's button, as big as Settings'
 SPOT = "spot"   # Position's "always the same spot": "custom", held by a corner
 ON_TILES = ("bars", "badges", "names", "pictures", "empty")   # on each tile
-SIDE_W, SIDE_H = 296, 236     # the panel beside the picture, or under it
+SIDE_W, SIDE_H = 296, 300     # the panel beside the picture, or under it
 BESIDE = 540                  # from this wide it's beside it
 LOW = 560                     # a window lower than this gives it the bottom bars' room too
 FIELD_W = 236                 # a control of the Position tab's, under its name
@@ -160,7 +161,7 @@ class OverlayEditor(QWidget):
         self.setAccessibleName(_("Overlay editor"))
         self.view = ""           # the one picked here ("" = the first)
         self._percent: dict[QSlider, QLabel] = {}   # each slider's number
-        self._was: list[tuple] = []        # (what was hidden, the layout) before each change
+        self._was: list[tuple] = []        # (hidden, layout, size) before each change
         self._undone: list[tuple] = []
         v = self._page = QVBoxLayout(self)
         v.setSpacing(12)
@@ -279,7 +280,8 @@ class OverlayEditor(QWidget):
 
     def _layout_page(self) -> QWidget:
         self.canvas, self.pieces = Canvas(self.ov), Pieces()
-        self.canvas.changed.connect(lambda layout: self._edit(layout=layout))
+        self.canvas.changed.connect(self._laid_out)
+        self.canvas.scaled.connect(self._scaled)
         self.canvas.picked.connect(lambda __: self._show_pieces())
         self.canvas.removed.connect(self.toggle)
         self.canvas.undo.connect(self.step)
@@ -287,6 +289,10 @@ class OverlayEditor(QWidget):
         self.pieces.chosen.connect(self._choose)
         self.pieces.pulled.connect(self._pull)
         self.pieces.let_go.connect(self._let_go)
+        self.numbers = Numbers()
+        self.numbers.typed.connect(self._typed)
+        self.canvas.measured.connect(self._show_numbers)
+        self.pieces.add_head(self.numbers)
         self.only = QPushButton(_("Only tiles"))
         self.only.setToolTip(_("Hides everything except the sounds' names and pictures"))
         self.only.clicked.connect(self._only_tiles)
@@ -295,8 +301,9 @@ class OverlayEditor(QWidget):
         self.all.clicked.connect(lambda: self._edit(hidden=[], layout=None))
         self.pieces.add_foot(self.only, self.all)
         say = self._hint()
-        say.setText(_("Drag pieces to move them, and their handles to resize them. Hold Ctrl to "
-                      "move freely. A piece you take off keeps its key."))
+        say.setText(_("Drag a piece to move it, or its handles to resize it (hold Ctrl to move "
+                      "freely). Drag the overlay's sides to resize its window, or a corner to "
+                      "make everything bigger or smaller."))
         return Split(self._with_hint(self.canvas, say), self.pieces)
 
     def _sounds_page(self) -> QWidget:
@@ -506,6 +513,10 @@ class OverlayEditor(QWidget):
         self.pieces.show_pieces({p for p in PARTS if p not in hidden} | extras, there,
                                 self.canvas.piece)
 
+    def _show_numbers(self):
+        c = self.canvas
+        self.numbers.show_numbers(c.piece, c.numbers(), c.limits(), c.face._on("background"))
+
     @staticmethod
     def _can_show(face, part: str) -> bool:
         """Could it show something, if it was on?"""
@@ -704,6 +715,9 @@ class OverlayEditor(QWidget):
         """Change the picked view's look, and save it."""
         d = self.ov.s.to_dict()
         target = next((v for v in d["views"] if v["id"] == self.view), d)
+        if "scale" in what and not self.view:   # (a preset can have a size of its own)
+            own = next((p for p in d["presets"] if p["id"] == d["preset"] and "scale" in p), d)
+            own["scale"] = what.pop("scale")
         target.update(what)
         self.save(d)
         self.refresh()
@@ -711,22 +725,45 @@ class OverlayEditor(QWidget):
     # ---- the canvas: each change can be undone, until another view is picked
     def _edit(self, **what):
         """Change what's on the overlay and where, remembering how it was."""
-        look = self.ov.look(self.view)
-        self._was.append((list(look.hidden), copy.deepcopy(look.layout)))
+        self._was.append(self._now())
         del self._was[:-UNDO_STEPS]
         self._undone.clear()
         usage.used_once("overlay-laid-out")
         self._change(**what)
+
+    def _now(self) -> tuple:
+        look = self.ov.look(self.view)
+        return list(look.hidden), copy.deepcopy(look.layout), self.ov.scale(self.view)
+
+    def _laid_out(self, layout: list[dict]):
+        """A piece, or the overlay's own box, was moved or resized on the canvas."""
+        def box(of: list[dict] | None) -> tuple | None:
+            return next(((d["w"], d["h"]) for d in of or () if d["id"] == WINDOW), None)
+        if not self.canvas.piece and box(layout) != box(self.ov.look(self.view).layout):
+            usage.used_once("overlay-window-sized")
+            log.info("overlay editor: window resized to %s", box(layout) or "fit its pieces")
+        self._edit(layout=layout)
+
+    def _scaled(self, percent: int):
+        """All of the overlay was made bigger or smaller."""
+        usage.used_once("overlay-scaled")
+        log.info("overlay editor: size %d%%", percent)
+        self._edit(scale=percent)
+
+    def _typed(self, numbers: dict):
+        usage.used_once("overlay-numbers-typed")
+        self.canvas.put(**numbers)
+        self._show_numbers()   # (what it came to)
 
     def step(self, way: int):
         """Undo (1) or redo (-1)."""
         take, give = (self._was, self._undone) if way > 0 else (self._undone, self._was)
         if not take:
             return
-        look = self.ov.look(self.view)
-        give.append((list(look.hidden), copy.deepcopy(look.layout)))
-        hidden, layout = take.pop()
-        self._change(hidden=hidden, layout=layout)
+        give.append(self._now())
+        hidden, layout, scale = take.pop()
+        self._change(hidden=hidden, layout=layout,
+                     **({"scale": scale} if scale != self.ov.scale(self.view) else {}))
 
     def _show_steps(self):
         for b, steps in ((self.back_btn, self._was), (self.again_btn, self._undone)):
@@ -784,7 +821,7 @@ class OverlayEditor(QWidget):
             c.drop(keep=inside)
         finally:
             c.changed.disconnect()
-            c.changed.connect(lambda layout: self._edit(layout=layout))
+            c.changed.connect(self._laid_out)
         if not inside:
             self._show_pieces()
 

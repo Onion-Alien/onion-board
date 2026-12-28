@@ -6261,7 +6261,6 @@
   "Main view": "Ana görünüm",
   "Buttons": "Düğmeler",
   "Close overlay": "Katmanı kapat",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Parçaları taşımak için sürükle, boyutlarını değiştirmek için tutamaçlarını çek. Serbestçe taşımak için Ctrl'yi basılı tut. Kaldırdığın parçanın tuşu yine çalışır.",
   "Next page": "Sonraki sayfa",
   "Previous page": "Önceki sayfa",
   "Save replay": "Tekrarı kaydet",
@@ -6487,5 +6486,11 @@
   "Play by number": "Numarayla çal",
   "Play sounds by typing their number": "Sesleri numaralarını yazarak çal",
   "There's no sound #{n}.": "#{n} numaralı ses yok.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} ses numaralarını yazmak için de kullanılır. Artık kendi işini yapıyor, bu yüzden o rakamı içeren numaralar çalışmaz. Başka bir kısayol tuşu seçin ya da numara tuşunu değiştirin: Ayarlar → Kısayol tuşları."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} ses numaralarını yazmak için de kullanılır. Artık kendi işini yapıyor, bu yüzden o rakamı içeren numaralar çalışmaz. Başka bir kısayol tuşu seçin ya da numara tuşunu değiştirin: Ayarlar → Kısayol tuşları.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Bir parçayı taşımak için sürükle, boyutunu değiştirmek için tutamaçlarını çek (serbestçe taşımak için Ctrl'yi basılı tut). Penceresini boyutlandırmak için katmanın kenarlarını, her şeyi büyütmek veya küçültmek için bir köşesini çek.",
+  "From the left": "Soldan",
+  "From the top": "Üstten",
+  "Height": "Yükseklik",
+  "Whole overlay": "Tüm katman",
+  "Width": "Genişlik"
 }

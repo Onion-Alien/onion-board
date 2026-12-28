@@ -6261,7 +6261,6 @@
   "Main view": "Fő nézet",
   "Buttons": "Gombok",
   "Close overlay": "Overlay bezárása",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Húzd az elemeket az áthelyezéshez, a fogantyúikat az átméretezéshez. Tartsd nyomva a Ctrl-t a szabad mozgatáshoz. A levett elem billentyűje továbbra is működik.",
   "Next page": "Következő oldal",
   "Previous page": "Előző oldal",
   "Save replay": "Visszajátszás mentése",
@@ -6487,5 +6486,11 @@
   "Play by number": "Lejátszás szám alapján",
   "Play sounds by typing their number": "Hangok lejátszása a számuk beírásával",
   "There's no sound #{n}.": "Nincs #{n} számú hang.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} a hangok számának beírására is szolgál. Most a saját dolgát teszi, ezért az ilyen számjegyű számok nem fognak működni. Válassz másik gyorsbillentyűt, vagy változtasd meg a számokhoz tartozó billentyűt itt: Beállítások → Gyorsbillentyűk."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} a hangok számának beírására is szolgál. Most a saját dolgát teszi, ezért az ilyen számjegyű számok nem fognak működni. Válassz másik gyorsbillentyűt, vagy változtasd meg a számokhoz tartozó billentyűt itt: Beállítások → Gyorsbillentyűk.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Húzz egy elemet az áthelyezéshez, vagy a fogantyúit az átméretezéshez (tartsd nyomva a Ctrl-t a szabad mozgatáshoz). Húzd az overlay oldalait az ablaka átméretezéséhez, vagy egy sarkát, hogy minden nagyobb vagy kisebb legyen.",
+  "From the left": "Balról",
+  "From the top": "Felülről",
+  "Height": "Magas",
+  "Whole overlay": "Teljes overlay",
+  "Width": "Széles"
 }

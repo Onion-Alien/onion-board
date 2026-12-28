@@ -4,7 +4,7 @@ import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QImage, QMouseEvent, QRegion
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QLabel, QWidget
 from shiboken6 import isValid as qt_valid
 
 import uicheck
@@ -999,3 +999,132 @@ def test_the_overlay_page_is_never_wider_than_its_view(request, monkeypatch):
         assert auto.geometry().right() < rows.width(), width
         assert seen.setdefault(width, rows.under) == rows.under   # whatever came before
     assert seen[1180] == (False, False) and (True, True) in seen.values(), seen
+
+
+# ---------------------------------------------------------------- the overlay's own size
+def _window(window):  # noqa: F811
+    return next((d for d in window.cfg.overlay["layout"] or () if d["id"] == "window"), None)
+
+
+def test_a_side_makes_the_window_bigger_and_nothing_in_it(card, window):  # noqa: F811
+    canvas, face = card.canvas, window.overlay.window
+    canvas.pick("pause")        # (whatever is picked)
+    was, size = {p: QRectF(r) for p, r in canvas._rects.items()}, face.sizeHint()
+    box = canvas.window_box()
+    _drag(card, QPointF(box.right(), box.center().y() + 30), (90, 40))
+    assert canvas.piece == "" and _window(window)
+    wide = round(90 / canvas.face.zoom)
+    assert abs(face.sizeHint().width() - size.width() - wide) <= 2
+    assert abs(face.sizeHint().height() - size.height()) <= 4
+    for part, r in was.items():
+        now = canvas._rects[part]
+        assert abs(now.width() - r.width()) <= 1 and abs(now.height() - r.height()) <= 1, part
+    assert "window" not in face._buttons() and "window" not in face.pieces()
+    # another start of the app, and a share code, keep it
+    assert _window(window) in OverlaySettings.from_dict(window.cfg.overlay).layout
+    # pushed in further than its pieces: it fits itself to them again
+    box = canvas.window_box()
+    _drag(card, QPointF(box.right(), box.center().y()), (-600, 0))
+    assert _window(window) is None and abs(face.sizeHint().width() - size.width()) <= 2
+    card.back_btn.click()
+    assert _window(window)
+
+
+def test_the_left_side_keeps_the_pieces_where_they_are(card):
+    canvas = card.canvas
+    at, box = _at(card, "tiles").topLeft(), canvas.window_box()
+    _drag(card, QPointF(box.left(), box.center().y()), (-40, 0))
+    assert (_at(card, "tiles").topLeft() - at).manhattanLength() <= 3
+    assert canvas.window_box().left() < box.left() - 35
+
+
+def test_a_corner_scales_all_of_it_and_undo_brings_it_back(card, window):  # noqa: F811
+    canvas, ov = card.canvas, window.overlay
+    box = canvas.window_box()
+    _drag(card, box.bottomRight(), (-box.width() * 0.2, -box.height() * 0.2))
+    assert abs(ov.scale() - 80) <= 1 and ov.s.layout is None
+    assert ov.scale("v") == 100    # each view has its own
+    card.back_btn.click()
+    assert ov.scale() == 100
+    card.again_btn.click()
+    assert abs(ov.scale() - 80) <= 1
+    _drag(card, canvas.window_box().bottomRight(), (-2000, -2000))
+    assert ov.scale() == 60
+    _drag(card, canvas.window_box().bottomRight(), (60, 60), drop=False)
+    canvas.cancel()
+    assert ov.scale() == 60 and canvas.percent() == 60
+
+
+def test_a_presets_own_size_is_the_one_that_changes(card, window):  # noqa: F811
+    d = window.overlay.s.to_dict()
+    d["presets"][0]["scale"] = 120
+    card.save(d)
+    card.refresh()
+    card.numbers.box["scale"].setValue(90)
+    assert window.cfg.overlay["presets"][0]["scale"] == 90 and window.overlay.s.scale == 100
+    card.back_btn.click()
+    assert window.overlay.scale() == 120
+
+
+def test_the_numbers_follow_what_is_picked_and_can_be_typed(card, window):  # noqa: F811
+    canvas, box = card.canvas, card.numbers.box
+    assert not box["scale"].isHidden() and card.numbers.field["x"].isHidden()
+    assert box["w"].value() == round(canvas.face._natural().width())
+    canvas.pick("stop")
+    assert card.numbers.field["scale"].isHidden() and not card.numbers.field["x"].isHidden()
+    for key, n in (("x", 60), ("y", 200), ("w", 150), ("h", 40)):
+        box[key].setValue(n)
+        assert box[key].value() == n == canvas.numbers()[key]
+    assert canvas.piece == "stop"
+    _drag(card, _at(card, "stop").center(), (30, 0), Qt.KeyboardModifier.ControlModifier,
+          drop=False)
+    assert box["x"].value() == canvas.numbers()["x"] > 60    # live, while it's dragged
+    canvas.cancel()
+    assert box["x"].value() == 60
+    canvas.pick("tiles")       # one tile's: a step is always a step
+    under = canvas._rects["live"].top() - canvas._rects["tiles"].bottom()
+    box["h"].setValue(121)
+    assert canvas.face.tile_size() == (120, 121) and box["h"].value() == 121
+    assert abs(canvas._rects["live"].top() - canvas._rects["tiles"].bottom() - under) <= 2
+    canvas.pick("")
+    box["w"].setValue(600)
+    assert canvas.numbers()["w"] == 600 and _window(window)
+
+
+def test_a_piece_alone_at_the_left_stays_where_its_typed(card, window):  # noqa: F811
+    window.overlay.apply({"hidden": [p for p in PARTS if p not in ("tiles", "background")]})
+    card.refresh()
+    card.canvas.pick("tiles")
+    card.numbers.box["x"].setValue(25)
+    assert card.numbers.box["x"].value() == 25 == card.canvas.numbers()["x"]
+
+
+def test_no_background_no_window_to_resize(card):
+    card.pick("v")
+    canvas = card.canvas
+    assert set(canvas.handles()) == {"lt", "rt", "lb", "rb"}
+    assert not card.numbers.field["w"].isEnabled() and card.numbers.field["scale"].isEnabled()
+
+
+def test_another_grid_takes_the_windows_room_along():
+    layout = clean_layout([{"id": "tiles", "x": 0, "y": 0, "w": 100, "h": 100, "cols": 3,
+                            "rows": 3},
+                           {"id": "window", "x": -10, "y": -10, "w": 400, "h": 420}])
+    assert shown(layout, 3, 3)["window"] == QRectF(-10, -10, 400, 420)
+    assert shown(layout, 4, 2)["window"] == QRectF(-10, -10, 508, 312)
+    wild = clean_layout([*layout[:1], {"id": "window", "x": 0, "y": 0, "w": 9e9, "h": -4}])
+    assert wild[1]["w"] == 1000 and wild[1]["h"] == 8
+
+
+def test_the_numbers_names_fit_in_every_language(card):
+    import json
+    from pathlib import Path
+    label = card.numbers.field["w"].findChild(QLabel)
+    room = label.width()
+    for f in sorted((Path(__file__).parents[2] / "assets" / "lang").glob("*.json")):
+        words = json.loads(f.read_text(encoding="utf-8"))
+        fm = label.fontMetrics()
+        long = [words[w] for w in ("Width", "Height")   # (Size has a row to itself)
+                # (letters a test PC has no font for come out as wide boxes)
+                if all(map(fm.inFont, words[w])) and fm.horizontalAdvance(words[w]) > room]
+        assert not long, (f.stem, long, room)

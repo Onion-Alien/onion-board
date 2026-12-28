@@ -6143,7 +6143,6 @@
   "Main view": "มุมมองหลัก",
   "Buttons": "ปุ่ม",
   "Close overlay": "ปิดโอเวอร์เลย์",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "ลากชิ้นส่วนเพื่อย้าย และลากมุมหรือขอบเพื่อปรับขนาด กด Ctrl ค้างไว้เพื่อย้ายอย่างอิสระ ปุ่มลัดของชิ้นที่เอาออกยังใช้ได้",
   "Next page": "หน้าถัดไป",
   "Previous page": "หน้าก่อนหน้า",
   "Save replay": "บันทึกรีเพลย์",
@@ -6369,5 +6368,11 @@
   "Play by number": "เล่นด้วยหมายเลข",
   "Play sounds by typing their number": "เล่นเสียงโดยพิมพ์หมายเลขของเสียง",
   "There's no sound #{n}.": "ไม่มีเสียง #{n}",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} ใช้พิมพ์หมายเลขเสียงด้วย ตอนนี้ปุ่มนี้มีหน้าที่ของตัวเอง หมายเลขที่มีเลขนั้นจึงใช้ไม่ได้ เลือกปุ่มลัดอื่น หรือเปลี่ยนปุ่มสำหรับหมายเลขใน การตั้งค่า → ปุ่มลัด"
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} ใช้พิมพ์หมายเลขเสียงด้วย ตอนนี้ปุ่มนี้มีหน้าที่ของตัวเอง หมายเลขที่มีเลขนั้นจึงใช้ไม่ได้ เลือกปุ่มลัดอื่น หรือเปลี่ยนปุ่มสำหรับหมายเลขใน การตั้งค่า → ปุ่มลัด",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "ลากชิ้นส่วนเพื่อย้าย หรือลากมุมหรือขอบของชิ้นเพื่อปรับขนาด (กด Ctrl ค้างไว้เพื่อย้ายอย่างอิสระ) ลากด้านข้างของโอเวอร์เลย์เพื่อปรับขนาดหน้าต่าง หรือลากมุมเพื่อให้ทุกอย่างใหญ่ขึ้นหรือเล็กลง",
+  "From the left": "จากซ้าย",
+  "From the top": "จากด้านบน",
+  "Height": "สูง",
+  "Whole overlay": "โอเวอร์เลย์ทั้งหมด",
+  "Width": "กว้าง"
 }

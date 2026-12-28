@@ -162,6 +162,24 @@ def test_the_overlays_editor_and_presets_are_counted(seen, window, monkeypatch, 
     assert ours and not any("secret" in m for m in ours)   # ids, never what it's called
 
 
+def test_the_overlays_own_size_is_counted_without_the_numbers(seen, window):  # noqa: F811
+    from soundboard.core.reports import usage, usagenames
+    from soundboard.features.sounds.overlays import overlayeditor
+    page = overlayeditor.open_editor(window)
+    page.numbers.box["w"].setValue(777)
+    page.numbers.box["w"].setValue(780)   # once a run
+    page.numbers.box["scale"].setValue(130)
+    assert seen == ["overlay-editor-opened", "overlay-numbers-typed", "overlay-window-sized",
+                    "overlay-laid-out", "overlay-scaled"]
+    now = usage._overlay_now(window.cfg.overlay)
+    assert {"overlay-has-window", "overlay-has-layout", "overlay-size"} <= set(now)
+    assert set(now) | set(seen) <= set(usagenames.FEATURES)
+    page._only_tiles()
+    page.all.click()
+    assert "overlay-has-window" not in usage._overlay_now(window.cfg.overlay)
+    page.close_editor()
+
+
 def test_edit_sounds_lock_and_versions_are_counted(seen, window, monkeypatch):  # noqa: F811
     from soundboard.features.sounds.editor.dialogs import EditDialog
     d = EditDialog(window.meta("s0"), window.hotkeys, lambda *a: "playing", window)

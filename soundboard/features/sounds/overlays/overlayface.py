@@ -30,7 +30,7 @@ from soundboard.ui.kit.controls.hotkeypick import pretty_key
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.sounds.boards import thumbs
 from soundboard.features.sounds.overlays.overlaylayout import (
-    EXTRAS, PLACED, TILES, WORDS, around, free_spot, shown, size_of, span)
+    EXTRAS, PLACED, TILES, WINDOW, WORDS, around, free_spot, shown, size_of, span)
 from soundboard.features.sounds.overlays.overlaylook import look
 from soundboard.features.sounds.overlays.overlaysettings import SWITCH_KEYS, key_label, place
 
@@ -147,18 +147,22 @@ class OverlayFace(QWidget):
         return part not in ("live", "mic", "voice") or part in self.ov.switches()
 
     def _placed(self) -> dict[str, QRectF] | None:
-        """Where each piece that shows is, with a layout: one that turned up since it was
-        made (a first preset's name) goes under the rest."""
+        """Where each piece that shows is, with a layout, and the overlay's own box if it has
+        one: a piece that turned up since it was made (a first preset's name) goes under the
+        rest."""
         layout = self._layout()
         if layout is None:
             return None
         __, __, cols, rows = self._shape()
         at = shown(layout, cols, rows)
         out = {part: r for part, r in at.items()
-               if self._on(part) and self._there(part) and not r.isEmpty()}
+               if part != WINDOW and self._on(part) and self._there(part)
+               and not r.isEmpty()}
         for part in PLACED:
             if part not in at and self._on(part) and self._there(part):
                 out[part] = free_spot(list(out.values()), at[TILES], *size_of(part))
+        if WINDOW in at and self._on("background"):   # (nothing to see of it without one)
+            out[WINDOW] = at[WINDOW]
         return out
 
     def _boxes(self) -> dict[str, QRectF] | None:
@@ -167,7 +171,8 @@ class OverlayFace(QWidget):
         if at is None:
             return None
         box, pad = around(at.values()), self._pad()
-        return {part: r.translated(pad - box.x(), pad - box.y()) for part, r in at.items()}
+        return {part: r.translated(pad - box.x(), pad - box.y()) for part, r in at.items()
+                if part != WINDOW}
 
     def pieces(self) -> dict[str, QRectF]:
         """Each piece that shows and where it's painted, a layout or not: what's moved."""

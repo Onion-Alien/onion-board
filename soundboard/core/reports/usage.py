@@ -560,6 +560,9 @@ def _overlay_now(raw) -> list[str]:
     out = [k for k, on in (("overlay-has-presets", raw.get("presets")),
                            ("overlay-has-views", views),
                            ("overlay-has-layout", any(v.get("layout") for v in layouts)),
+                           ("overlay-has-window", any(
+                               isinstance(d, dict) and d.get("id") == "window"
+                               for v in layouts for d in v.get("layout") or ())),
                            ("overlay-hold", raw.get("mode") == "hold")) if on]
     out += _overlay_changed(raw)
     return [*out, "overlay-customised"] if out else []

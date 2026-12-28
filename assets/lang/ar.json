@@ -6733,7 +6733,6 @@
   "Main view": "طريقة العرض الرئيسية",
   "Buttons": "الأزرار",
   "Close overlay": "إغلاق التراكب",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "اسحب القطع لنقلها، ومقابضها لتغيير حجمها. اضغط مع الاستمرار على Ctrl للتحريك بحرية. القطعة التي تزيلها يبقى مفتاحها يعمل.",
   "Next page": "الصفحة التالية",
   "Previous page": "الصفحة السابقة",
   "Save replay": "حفظ الإعادة",
@@ -6959,5 +6958,11 @@
   "Play by number": "التشغيل بالرقم",
   "Play sounds by typing their number": "شغّل الأصوات بكتابة أرقامها",
   "There's no sound #{n}.": "لا يوجد صوت رقمه #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} يُستخدم أيضًا لكتابة أرقام الأصوات. صار له الآن عمله الخاص، لذلك لن تعمل الأرقام التي فيها هذا الرقم. اختر اختصارًا آخر أو غيّر مفتاح الأرقام في الإعدادات → الاختصارات."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} يُستخدم أيضًا لكتابة أرقام الأصوات. صار له الآن عمله الخاص، لذلك لن تعمل الأرقام التي فيها هذا الرقم. اختر اختصارًا آخر أو غيّر مفتاح الأرقام في الإعدادات → الاختصارات.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "اسحب قطعة لنقلها، أو مقابضها لتغيير حجمها (اضغط مع الاستمرار على Ctrl للتحريك بحرية). اسحب جوانب التراكب لتغيير حجم نافذته، أو زاوية لتكبير كل شيء أو تصغيره.",
+  "From the left": "من اليسار",
+  "From the top": "من الأعلى",
+  "Height": "الارتفاع",
+  "Whole overlay": "التراكب كله",
+  "Width": "العرض"
 }

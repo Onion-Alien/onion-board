@@ -6261,7 +6261,6 @@
   "Main view": "Vista principal",
   "Buttons": "Botones",
   "Close overlay": "Cerrar superposición",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Arrastra las piezas para moverlas y sus tiradores para cambiar su tamaño. Mantén Ctrl para moverlas libremente. La tecla de una pieza que quites sigue funcionando.",
   "Next page": "Página siguiente",
   "Previous page": "Página anterior",
   "Save replay": "Guardar repetición",
@@ -6487,5 +6486,11 @@
   "Play by number": "Reproducir por número",
   "Play sounds by typing their number": "Reproducir sonidos escribiendo su número",
   "There's no sound #{n}.": "No hay ningún sonido #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} también sirve para escribir números de sonidos. Ahora hace lo suyo, así que los números con ese dígito no funcionarán. Elige otro atajo o cambia la tecla de números en Configuración → Atajos."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} también sirve para escribir números de sonidos. Ahora hace lo suyo, así que los números con ese dígito no funcionarán. Elige otro atajo o cambia la tecla de números en Configuración → Atajos.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Arrastra una pieza para moverla o sus tiradores para cambiar su tamaño (mantén Ctrl para moverla libremente). Arrastra los lados de la superposición para cambiar el tamaño de su ventana, o una esquina para agrandar o achicar todo.",
+  "From the left": "Desde la izquierda",
+  "From the top": "Desde arriba",
+  "Height": "Alto",
+  "Whole overlay": "Toda la superposición",
+  "Width": "Ancho"
 }

@@ -148,7 +148,10 @@ The full list. The [README](../README.md) has the short version and how to get s
     is on) and where (or next to the mouse, or drag it), its size (up to 300%) and
     background, and *Preview*. **Edit overlay** there (or in the **Overlay** button's menu on
     the Sounds tab) opens the overlay editor. Under *Layout*, drag the overlay's pieces to
-    move or resize them; they snap level with each other. Add more buttons from the list
+    move or resize them; they snap level with each other. Drag the overlay's own sides to make
+    its window bigger, or a corner to make everything bigger or smaller. The boxes beside it
+    have the exact numbers of what's picked: X, Y, width and height, or the whole overlay's
+    size. Add more buttons from the list
     beside it (random sound, skip, louder, page keys and more), or take pieces off (*Only
     tiles* leaves just the sounds); a button's key still works without it. Under *Position*,
     drag it to the spot where it should always open. **Views**, at the top (or *New view*

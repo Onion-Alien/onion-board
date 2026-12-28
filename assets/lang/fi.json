@@ -6261,7 +6261,6 @@
   "Main view": "Päänäkymä",
   "Buttons": "Painikkeet",
   "Close overlay": "Sulje overlay",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Siirrä osia vetämällä ja muuta kokoa kahvoista. Pidä Ctrl pohjassa, niin siirrät vapaasti. Poistetun osan näppäin toimii yhä.",
   "Next page": "Seuraava sivu",
   "Previous page": "Edellinen sivu",
   "Save replay": "Tallenna uusinta",
@@ -6487,5 +6486,11 @@
   "Play by number": "Toisto numerolla",
   "Play sounds by typing their number": "Toista ääniä kirjoittamalla niiden numero",
   "There's no sound #{n}.": "Ääntä #{n} ei ole.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} on myös äänten numeroiden kirjoittamiseen. Nyt se tekee omaa tehtäväänsä, joten numerot, joissa on tämä numeromerkki, eivät toimi. Valitse toinen pikanäppäin tai vaihda numeronäppäin: Asetukset → Pikanäppäimet."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} on myös äänten numeroiden kirjoittamiseen. Nyt se tekee omaa tehtäväänsä, joten numerot, joissa on tämä numeromerkki, eivät toimi. Valitse toinen pikanäppäin tai vaihda numeronäppäin: Asetukset → Pikanäppäimet.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Siirrä osaa vetämällä tai muuta sen kokoa kahvoista (pidä Ctrl pohjassa, niin siirrät vapaasti). Vedä overlayn sivuista, niin muutat sen ikkunan kokoa, tai kulmasta, niin kaikki suurenee tai pienenee.",
+  "From the left": "Vasemmalta",
+  "From the top": "Ylhäältä",
+  "Height": "Korkeus",
+  "Whole overlay": "Koko overlay",
+  "Width": "Leveys"
 }

@@ -6379,7 +6379,6 @@
   "Main view": "Hlavní zobrazení",
   "Buttons": "Tlačítka",
   "Close overlay": "Zavřít překryv",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Tažením přesuneš prvky, tažením za úchyty změníš velikost. S Ctrl je posuneš volně. Klávesa odebraného prvku funguje dál.",
   "Next page": "Další stránka",
   "Previous page": "Předchozí stránka",
   "Save replay": "Uložit záznam",
@@ -6605,5 +6604,11 @@
   "Play by number": "Přehrávání podle čísla",
   "Play sounds by typing their number": "Přehrávat zvuky zadáním jejich čísla",
   "There's no sound #{n}.": "Zvuk #{n} neexistuje.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} slouží i k psaní čísel zvuků. Teď dělá svou vlastní věc, takže čísla s touto číslicí nebudou fungovat. Vyber jinou zkratku, nebo změň klávesu pro čísla v Nastavení → Zkratky."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} slouží i k psaní čísel zvuků. Teď dělá svou vlastní věc, takže čísla s touto číslicí nebudou fungovat. Vyber jinou zkratku, nebo změň klávesu pro čísla v Nastavení → Zkratky.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Tažením prvek přesuneš, tažením za úchyty změníš jeho velikost (s Ctrl ho posuneš volně). Tažením za strany překryvu změníš velikost jeho okna, za roh všechno zvětšíš nebo zmenšíš.",
+  "From the left": "Zleva",
+  "From the top": "Shora",
+  "Height": "Výška",
+  "Whole overlay": "Celý překryv",
+  "Width": "Šířka"
 }

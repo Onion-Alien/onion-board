@@ -6143,7 +6143,6 @@
   "Main view": "Tampilan utama",
   "Buttons": "Tombol",
   "Close overlay": "Tutup overlay",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Seret bagian untuk memindahkannya, dan gagangnya untuk mengubah ukuran. Tahan Ctrl untuk memindahkan dengan bebas. Tombol keyboard bagian yang kamu hapus tetap berfungsi.",
   "Next page": "Halaman berikutnya",
   "Previous page": "Halaman sebelumnya",
   "Save replay": "Simpan replay",
@@ -6369,5 +6368,11 @@
   "Play by number": "Putar dengan nomor",
   "Play sounds by typing their number": "Putar suara dengan mengetik nomornya",
   "There's no sound #{n}.": "Tidak ada suara #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} juga dipakai untuk mengetik nomor suara. Sekarang tombol itu punya tugas sendiri, jadi nomor dengan angka itu tidak akan berfungsi. Pilih hotkey lain, atau ganti tombol nomor di Pengaturan → Hotkey."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} juga dipakai untuk mengetik nomor suara. Sekarang tombol itu punya tugas sendiri, jadi nomor dengan angka itu tidak akan berfungsi. Pilih hotkey lain, atau ganti tombol nomor di Pengaturan → Hotkey.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Seret bagian untuk memindahkannya, atau gagangnya untuk mengubah ukurannya (tahan Ctrl untuk memindahkan dengan bebas). Seret sisi overlay untuk mengubah ukuran jendelanya, atau sudutnya untuk memperbesar atau memperkecil semuanya.",
+  "From the left": "Dari kiri",
+  "From the top": "Dari atas",
+  "Height": "Tinggi",
+  "Whole overlay": "Seluruh overlay",
+  "Width": "Lebar"
 }

@@ -6261,7 +6261,6 @@
   "Main view": "Κύρια προβολή",
   "Buttons": "Κουμπιά",
   "Close overlay": "Κλείσιμο επικάλυψης",
-  "Drag pieces to move them, and their handles to resize them. Hold Ctrl to move freely. A piece you take off keeps its key.": "Σύρε τα κομμάτια για να τα μετακινήσεις και τις λαβές τους για να αλλάξεις μέγεθος. Κράτα το Ctrl για ελεύθερη κίνηση. Το πλήκτρο ενός κομματιού που αφαιρείς συνεχίζει να δουλεύει.",
   "Next page": "Επόμενη σελίδα",
   "Previous page": "Προηγούμενη σελίδα",
   "Save replay": "Αποθήκευση replay",
@@ -6487,5 +6486,11 @@
   "Play by number": "Αναπαραγωγή με αριθμό",
   "Play sounds by typing their number": "Παίξε ήχους πληκτρολογώντας τον αριθμό τους",
   "There's no sound #{n}.": "Δεν υπάρχει ήχος #{n}.",
-  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "Το {key} χρησιμεύει και για να γράφεις αριθμούς ήχων. Τώρα κάνει τη δική του δουλειά, οπότε αριθμοί με αυτό το ψηφίο δεν θα δουλεύουν. Διάλεξε άλλη συντόμευση ή άλλαξε το πλήκτρο αριθμών στο Ρυθμίσεις → Συντομεύσεις."
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "Το {key} χρησιμεύει και για να γράφεις αριθμούς ήχων. Τώρα κάνει τη δική του δουλειά, οπότε αριθμοί με αυτό το ψηφίο δεν θα δουλεύουν. Διάλεξε άλλη συντόμευση ή άλλαξε το πλήκτρο αριθμών στο Ρυθμίσεις → Συντομεύσεις.",
+  "Drag a piece to move it, or its handles to resize it (hold Ctrl to move freely). Drag the overlay's sides to resize its window, or a corner to make everything bigger or smaller.": "Σύρε ένα κομμάτι για να το μετακινήσεις ή τις λαβές του για να αλλάξεις μέγεθος (κράτα το Ctrl για ελεύθερη κίνηση). Σύρε τις πλευρές της επικάλυψης για να αλλάξεις το μέγεθος του παραθύρου της ή μια γωνία για να μεγαλώσεις ή να μικρύνεις τα πάντα.",
+  "From the left": "Από αριστερά",
+  "From the top": "Από πάνω",
+  "Height": "Ύψος",
+  "Whole overlay": "Όλη η επικάλυψη",
+  "Width": "Πλάτος"
 }
