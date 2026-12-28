@@ -994,8 +994,8 @@
     R.playBtn = h("button", { type: "button", class: "btn icon play", "aria-label": "Play", onclick: function () {
       if (playing.length) stopAll(); else start(S.last || shown()[0] || PADS[0]);
     } }, [icon("play")]);
-    var stop = btn("icon", null, "stop", stopAll, { "aria-label": "Stop", title: "Stop" });
-    var next = btn("icon", null, "next", function () {
+    var stop = btn("icon ob-tp", null, "stop", stopAll, { "aria-label": "Stop", title: "Stop" });
+    var next = btn("icon ob-tp", null, "next", function () {
       var list = shown(); if (!list.length) return;
       var i = S.last ? list.indexOf(S.last) : -1;
       start(list[(i + 1) % list.length]);
