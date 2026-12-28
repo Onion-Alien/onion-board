@@ -16,6 +16,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QEvent, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
+from shiboken6 import isValid as qt_valid
 
 from soundboard.addons import modules as mods
 from soundboard.core.reports import usage
@@ -43,6 +44,8 @@ from soundboard.features.voice.presets.voicecards import (CARD_ICONS, ORDER, TAB
 from soundboard.features.voice.addons.voiceaddons import CustomVoices, VoiceAddons
 
 __all__ = ["VoicePanel", "VoiceFxPanel", "SpeechPanel", "EffectRow"]
+
+PLACE_MS = 1000   # put_place's scroll place is held this long while the cards settle
 
 
 class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
@@ -153,6 +156,10 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         a11y.scroll_stop(scroll, _("Voice"))
+        # put_place's scroll place, until the cards are laid out tall enough to hold it
+        self._place_y: int | None = None
+        scroll.verticalScrollBar().rangeChanged.connect(lambda _lo, _hi: self._scroll_back())
+        scroll.verticalScrollBar().actionTriggered.connect(lambda _a: self._place_done())
         page = FitWidth()   # the voice changer fits itself to the width (_fit_width)
         body = QWidget()
         # the full width, in line with the Say bar above (the cards fill it: the voice
@@ -399,7 +406,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.btn_save_mix.setToolTip(_("Keep the voice changer voice, AI voice and language "
                                        "you have on now under a name: one click turns them "
                                        "all on again, and you can put it on sounds (Edit "
-                                       "sound → Effects → Voice)"))
+                                       "sound → Advanced → Effects → Voice)"))
         self.btn_save_mix.clicked.connect(self.setups_bar._save)
         save_line.addWidget(self.btn_save_mix)
         save_line.addStretch(1)
@@ -444,6 +451,8 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         super().showEvent(e)
         self.room_changed.emit()
         self._meter_timer.start(appstate.interval(50))
+        if self._place_y is not None:
+            QTimer.singleShot(PLACE_MS, self, self._place_done)
 
     def hideEvent(self, e):
         super().hideEvent(e)
@@ -592,12 +601,41 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         shelf.installEventFilter(self)   # shown / hidden, or folded: room_changed
         shelf.title.toggled.connect(self.room_changed)
 
+    def place(self) -> tuple[list[tuple[str, str]], int]:
+        """Where you are on the page: the group and search each list of voices shows, and
+        how far down it's scrolled. Kept while the tab is let go (TabControl) for put_place:
+        plain words and a number, nothing that holds on to the page."""
+        y = self._place_y
+        return ([(p._group, p.bar.text()) for p in (self.fx, self.ai, self.speech)],
+                self._scroll.verticalScrollBar().value() if y is None else y)
+
+    def put_place(self, place: tuple[list[tuple[str, str]], int]):
+        """The page made again, as `place` found the last one. A list that's shorter by now
+        is just scrolled as far as it goes."""
+        lists, y = place
+        for panel, (group, search) in zip((self.fx, self.ai, self.speech), lists, strict=True):
+            if group != panel._group:
+                panel.show_group(group)
+            if search:
+                panel.bar.search.setText(search)
+        self._place_y = y or None
+        self._scroll_back()
+        if self.isVisible():   # (else once it's shown: showEvent)
+            QTimer.singleShot(PLACE_MS, self, self._place_done)
+
+    def _scroll_back(self):
+        if self._place_y is not None:
+            self._scroll.verticalScrollBar().setValue(self._place_y)
+
+    def _place_done(self):
+        """Laid out, scrolled by hand or sent to a card: the page stays where it is now."""
+        self._place_y = None
+
     def can_unload(self) -> bool:
         """Release RAM may put this tab back to its circle: nothing here changes what
-        others hear, speaks, runs a live voice, downloads, or has a window open, no line
-        is typed but not said yet, and no
-        voice is paused: only this tab knows which one its On Air card line, the Voices
-        switch and its key bring back."""
+        others hear, speaks, runs a live voice, downloads, trains a voice, or has a
+        window open, no line is typed but not said yet, and no voice is paused: only this
+        tab knows which one its On Air card line, the Voices switch and its key bring back."""
         if self._back:
             return False
         if self.is_active() or self.controller.live or self.controller.speaker.busy:
@@ -606,7 +644,15 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
             return False
         if self.speech.ed.text().strip():
             return False
-        return not any(d.isVisible() for d in self.findChildren(QDialog))
+        trained = self.ai.sec_trained
+        if trained.control.busy():   # (shutdown would stop it)
+            return False
+        # Edit voice and Train a voice belong to the app's window, not to this tab
+        windows = [p.dlg for p in (self.fx, self.ai_edit)
+                   if p is not None and p._editor_built]
+        if trained.wizard is not None and qt_valid(trained.wizard):
+            windows.append(trained.wizard)
+        return not any(d.isVisible() for d in (*windows, *self.findChildren(QDialog)))
 
     def shutdown(self):
         """Closing the app, or the tab switched off in Settings > Tabs. A download or

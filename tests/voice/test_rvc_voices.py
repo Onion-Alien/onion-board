@@ -12,6 +12,7 @@ import pytest
 from soundboard.addons import modules
 from soundboard.speech.ai import aivoiceimport as imp
 from soundboard.speech.ai import rvcvoices
+from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 from tests.conftest import process_events
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -434,3 +435,36 @@ def test_a_failed_import_is_counted_with_its_reason_and_told(qapp, app_dir, tmp_
     finally:
         p.shutdown()
         p.deleteLater()
+
+
+PATH = ("Edit sound", "Advanced", "Effects", "Voice")
+
+
+def test_the_way_to_a_sounds_voice_names_what_is_on_the_screen_in_every_language():
+    """Edit sound's Voice is only in its Advanced view: each text that sends you there says
+    so, with the very words the window shows in that language."""
+    way = " → ".join(PATH)
+    for f in sorted((ROOT / "assets" / "lang").glob("*.json")):
+        said = json.loads(f.read_text(encoding="utf-8"))
+        assert not [k for k in said if "Edit sound → Effects" in k], f.name
+        texts = [k for k in said if way in k]
+        assert len(texts) == 8, f.name   # 4 for RVC voices, 3 for clip voices, a voice combo's
+        for k in texts:
+            assert " → ".join(said[w] for w in PATH) in said[k].translate(
+                {ord("←"): "→", ord("«"): None, ord("»"): None}), f.name
+
+
+def test_edit_sounds_voice_is_where_the_import_says(window):  # noqa: F811
+    from soundboard.features.sounds.editor.dialogs import EditDialog
+    for advanced in (False, True):
+        d = EditDialog(window.meta("s0"), window.hotkeys, lambda *a: "playing", window,
+                       advanced=advanced)
+        try:
+            d.show()
+            assert (d.switch.advanced.text(), d.windowTitle()[:10]) == PATH[1::-1]
+            if advanced:
+                d.adv.show_section("effects")
+            assert d.effects.voice.isVisible() == advanced
+        finally:
+            d.close()
+            d.deleteLater()

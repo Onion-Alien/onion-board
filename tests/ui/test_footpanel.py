@@ -3,8 +3,9 @@ strip, whichever of them shows; and the page's edges, mirrored too."""
 import pytest
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFrame, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QPushButton, QVBoxLayout, QWidget
 
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.padlook import EDGE
 from soundboard.ui.window.footpanel import INSET, FootPanel
 from test_mainwindow import window  # noqa: F401
@@ -102,3 +103,27 @@ def test_the_page_shares_its_edges_in_both_directions(window, qapp, direction): 
     finally:
         qapp.setLayoutDirection(old)
         qapp.processEvents()
+
+
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_stop_and_skip_are_filled_squares_with_an_edge(qapp, name):
+    """Bare icons beside the round Play, they didn't look like buttons."""
+    host = QWidget()
+    host.setObjectName("footpanel")
+    b = QPushButton(host)
+    b.setObjectName("transport_stop")
+    b.setFixedSize(36, 36)
+    host.setStyleSheet(theme.stylesheet(name))
+    t = theme.tokens(name)
+    img = b.grab().toImage()
+    assert img.pixelColor(18, 18).name() == t["btn"].lower()
+    edge = img.pixelColor(18, 0).name()
+    assert theme._contrast(edge, t["panel"]) >= 3
+    host.deleteLater()
+
+
+def test_the_player_bars_stop_and_skip_arent_bare_icons(window):  # noqa: F811
+    for b in (window.btn_st, window.btn_skip):
+        assert b.objectName() == "transport_stop" and not b.property("footquiet")
+    for b in (window.speed_btn, window.btn_repeat, window.btn_overlap):
+        assert b.property("footquiet")

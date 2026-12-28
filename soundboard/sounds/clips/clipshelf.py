@@ -47,6 +47,11 @@ def clips_dir(folder: str = "clips") -> Path:
     return library.APP_DIR / folder
 
 
+def newest(kind: type[Clip]) -> Shelf:
+    """The folder's list in use now, or one read from disk while no tab has it."""
+    return _newest.get(clips_dir(kind.folder) / "index.json") or Shelf(kind)
+
+
 def peaks_of(data: np.ndarray, n: int = PEAKS) -> list[float]:
     """A clip's waveform picture: n loudness bars from 0 to 1 (the loudest is 1),
     small enough to keep in the index."""

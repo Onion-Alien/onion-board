@@ -223,10 +223,11 @@ class ClipVoiceSection(SourceSection):
         self.list_box.setSpacing(8)
         rv.addLayout(self.list_box)
         self.lbl_empty = hint_label(_("No clip voices yet. Add a clip of someone talking, "
-                                      "then pick it on a sound: Edit sound → Effects → "
-                                      "Voice."))
+                                      "then pick it on a sound: Edit sound → Advanced → "
+                                      "Effects → Voice."))
         rv.addWidget(self.lbl_empty)
-        self.lbl_use = hint_label(_("Use one on a sound: Edit sound → Effects → Voice."))
+        self.lbl_use = hint_label(_("Use one on a sound: Edit sound → Advanced → Effects → "
+                                    "Voice."))
         rv.addWidget(self.lbl_use)
         arow = QHBoxLayout()
         arow.setSpacing(8)
@@ -435,8 +436,8 @@ class ClipVoiceSection(SourceSection):
             return
         usage.used("clip-voice-added")
         self._fill()
-        busy.toast(self, _("✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → "
-                           "Voice.", name=html.escape(clip["name"])), "ok")
+        busy.toast(self, _("✓ Added “{name}”. Pick it on a sound: Edit sound → Advanced → "
+                           "Effects → Voice.", name=html.escape(clip["name"])), "ok")
 
     def _remove_clip(self, clip: dict):
         usage.used("clip-voice-removed")

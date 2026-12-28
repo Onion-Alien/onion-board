@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 import shiboken6
-from PySide6.QtWidgets import QApplication, QMenu, QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QMenu, QWidget
 
 from soundboard.control.hotkeys import winkeys
 from soundboard.online.network import net
@@ -156,6 +156,8 @@ class TabControl(Controller):
         self._wanted: dict[str, list[Callable[[], None]]] = {}   # when_made's, called once in
         self._shown_key = ""                     # the tab on screen (note_tab)...
         self._left_at: dict[str, float] = {}     # ...and when each other one was left
+        # where you were on the Voice tab when it was let go (VoicePanel.place)
+        self._voice_place: tuple[list[tuple[str, str]], int] | None = None
 
     def _radio_live(self, on: bool):
         mw = self.mw
@@ -493,6 +495,8 @@ class TabControl(Controller):
             return not (tab.is_active() or (recorder is not None and recorder.recording))
         if key == "voice":
             return tab.can_unload()
+        if any(d.isVisible() for d in tab.findChildren(QDialog)):   # Share, half filled in
+            return False
         return not getattr(tab, "_busy", None)   # Community adds and votes
 
     def drop_idle_tabs(self, left_for: float = 0.0, *, only: str | None = None) -> list[str]:
@@ -514,6 +518,8 @@ class TabControl(Controller):
             if key == "radio":
                 self._drop_radio()
             else:
+                if key == "voice":
+                    self._voice_place = self.mw.voice.place()
                 self._swap_tab(key)
             dropped.append(key)
         if dropped:
@@ -699,6 +705,9 @@ class TabControl(Controller):
                 mw.fitctl._stack_cols = (*mw.fitctl._stack_cols[:1], *voice.stack_steps())
             if not now or mw.isVisible():   # (hidden, a fit measures nothing real)
                 mw.fitctl._refit()
+        if key == "voice" and now and self._voice_place is not None and self.tab_on(key):
+            place, self._voice_place = self._voice_place, None
+            cast("VoicePanel", new).put_place(place)
         if key == "voice":   # the On Air card's lines for the old one's voices go with it
             mw.netctl._net_follow()
 
