@@ -145,6 +145,7 @@ def test_the_goose_behind_the_i(board, monkeypatch):
     from PySide6.QtWidgets import QPushButton
 
     from soundboard.features.settings import goose
+    from soundboard.ui.kit import toast
     used = []
     monkeypatch.setattr(goose.usage, "used", used.append)
     d = SettingsDialog(board, "hotkeys")
@@ -157,6 +158,10 @@ def test_the_goose_behind_the_i(board, monkeypatch):
     button.click()
     walk = d.findChild(goose.Goose)
     assert walk is not None and used.count("number-goose") == 1
+    # the whole walk, though animations are off here: it once only stood there for 2 s
+    assert not toast.animations_on()
+    assert walk.t < 1 and walk._run.endValue() == goose.TOTAL
+    assert walk._run.duration() == int(goose.TOTAL * 1000)
     for _n in range(goose.CLICKS):   # more clicks: still the one
         button.click()
     assert len(d.findChildren(goose.Goose)) == 1
