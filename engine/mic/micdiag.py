@@ -433,6 +433,7 @@ def _no_serial(instance: str) -> str:
 
 def dll_lines() -> tuple[list[str], list[str]]:
     """Whether Windows can load the effect: (lines, causes found)."""
+    from engine.mic.micstate import same_dll
     lines, causes = [], []
     reg = _key_values(winreg.HKEY_LOCAL_MACHINE,
                       rf"SOFTWARE\Classes\CLSID\{CLSID}\InprocServer32")
@@ -455,7 +456,7 @@ def dll_lines() -> tuple[list[str], list[str]]:
             if bundled_dll().is_file() else "?"
         lines.append(f"effect file: {st.st_size} bytes, sha256 {digest}, this app's copy {ours}, "
                      f"attributes {getattr(st, 'st_file_attributes', 0):#x}")
-        if ours != "?" and digest != ours:
+        if ours != "?" and not same_dll(path, bundled_dll()):
             # an older app's effect: this app's set-up puts its own in place
             causes.append("effect-file-old")
     except OSError as e:

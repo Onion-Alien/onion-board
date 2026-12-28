@@ -594,6 +594,18 @@ def test_the_app_s_own_mic_is_in_the_log_and_never_costs_the_rest(monkeypatch, t
     assert "verdict: nothing-found" in log and "own mic: can't tell, OSError" in log
 
 
+def test_the_log_says_when_the_mic_is_back_under_another_id(monkeypatch, tmp_path):
+    """Log 1500 read as Windows taking the effect off a mic; it was never on that id."""
+    from engine.mic import directmic
+    monkeypatch.setattr(directmic, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "none.log")
+    monkeypatch.setattr(micdiag, "snapshot", lambda g: ["=== now", "verdict: settings-lost"])
+    for was, said in (("{old}", True), (GUID.lower(), False), (None, False)):
+        monkeypatch.setattr(directmic, "worked_on", lambda mic, was=was: was)
+        log = micreport.build("taken-off", "Mic", GUID)
+        assert ("under another id: {old}" in log) is said
+
+
 def test_an_effect_already_running_isnt_called_not_loaded(monkeypatch, tmp_path):
     """One start of the effect serves every app, so with the board's own stream on the mic
     opening it again writes nothing: five logs said engine-did-not-load-effect though the
