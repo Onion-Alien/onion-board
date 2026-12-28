@@ -6360,5 +6360,6 @@
   "Share your overlay": "Chia sẻ lớp phủ của bạn",
   "Straight into my mic works on more mics": "Thẳng vào mic chạy được trên nhiều mic hơn",
   "The Sounds page has one shared panel for both.": "Trang Âm thanh có một bảng chung cho cả hai.",
-  "The window holds up better on slow or busy PCs.": "Cửa sổ chạy ổn hơn trên PC chậm hoặc đang bận."
+  "The window holds up better on slow or busy PCs.": "Cửa sổ chạy ổn hơn trên PC chậm hoặc đang bận.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Dịch vụ âm thanh của Windows không chạy nên không thiết bị âm thanh nào hoạt động. Ứng dụng sẽ tự thử lại. Nếu vẫn như vậy, hãy khởi động lại PC."
 }

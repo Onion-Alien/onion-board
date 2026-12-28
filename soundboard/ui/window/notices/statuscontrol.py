@@ -87,7 +87,9 @@ class StatusControl(Controller):
                      "will hear sounds.</span>", status=theme.status('warn'))
         dev_hint = ""   # Devices' own trouble, said in that card
         down = [n for n in mw.engine.copies_down() if n in mw.routectl._copy_names()]
-        if down:
+        # Windows' own audio service is off: said as that, not as if each were unplugged
+        off = [k for k, why in e.whys.items() if why == openwhy.SERVICE]
+        if down and not off:
             devices = ", ".join(f"<b>{html.escape(n)}</b>" for n in down)
             dev_hint += _("<br><span style='color:{status}'>Can't open {devices} (under Also "
                           "play on). Plugged in? It's tried again by itself.</span>",
@@ -103,10 +105,13 @@ class StatusControl(Controller):
                 if name and key in errs_now and getattr(e, f"{key}_stream", None) is None:
                     return f"<b>{html.escape(name)}</b>"
                 return None
-            if (dev := gone("mon")) and e.whys.get("mon") == openwhy.SAME_NAME:
-                # (it is plugged in, and it won't come by itself)
-                unplugged["mon"] = ("<br><span style='color:" + theme.status("warn") + "'>"
-                                    + html.escape(errs_now["mon"]) + "</span>")
+
+            def said(key):
+                return ("<br><span style='color:" + theme.status("warn") + "'>"
+                        + html.escape(errs_now[key]) + "</span>")
+            if (dev := gone("mon")) and (e.whys.get("mon") == openwhy.SAME_NAME or "mon" in off):
+                # (it is plugged in)
+                unplugged["mon"] = said("mon")
                 dev_hint += unplugged["mon"]
             elif dev:
                 unplugged["mon"] = _(
@@ -114,7 +119,10 @@ class StatusControl(Controller):
                     "Plugged in? It's tried again by itself.</span>",
                     status=theme.status('warn'), devices=dev)
                 dev_hint += unplugged["mon"]
-            if dev := gone("mic"):
+            if (dev := gone("mic")) and "mic" in off:
+                unplugged["mic"] = said("mic")
+                hint += unplugged["mic"]
+            elif dev:
                 unplugged["mic"] = _(
                     "<br><span style='color:{status}'>Can't open {devices} (My mic). "
                     "Plugged in? It's tried again by itself.</span>",
@@ -131,8 +139,10 @@ class StatusControl(Controller):
         where = {"main": _("sending"), "mon": _("headphones"), "mic": _("mic"),
                  "obs": _("stream output")}
         errs = [re.sub(r"<span[^>]*>(.*?)</span>", r"\1", unplugged[k][4:], flags=re.S)
-                if k in unplugged else html.escape(f"{where.get(k, k)}: {v}")
+                if k in unplugged else html.escape(
+                    v if k in off else f"{where.get(k, k)}: {v}")
                 for k, v in e.errors_snapshot().items()]
+        errs = list(dict.fromkeys(errs))   # (one reason for them all is said once)
         if errs and (mw._attaching or time.monotonic() < mw._settle_until):
             # setting up straight into my mic restarts Windows' audio on purpose: every
             # device drops for a few seconds and comes back by itself, so that's no error

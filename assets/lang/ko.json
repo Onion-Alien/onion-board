@@ -6360,5 +6360,6 @@
   "Share your overlay": "오버레이 공유",
   "Straight into my mic works on more mics": "마이크로 바로 보내기가 더 많은 마이크에서 작동해요",
   "The Sounds page has one shared panel for both.": "사운드 페이지에서 한 패널로 함께 써요.",
-  "The window holds up better on slow or busy PCs.": "느리거나 바쁜 PC에서도 창이 더 잘 버텨요."
+  "The window holds up better on slow or busy PCs.": "느리거나 바쁜 PC에서도 창이 더 잘 버텨요.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows 오디오 서비스가 실행되고 있지 않아 어떤 소리 장치도 작동하지 않아요. 자동으로 다시 시도합니다. 계속 이러면 PC를 다시 시작하세요."
 }

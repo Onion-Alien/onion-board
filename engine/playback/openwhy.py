@@ -55,6 +55,14 @@ def native(result: int, err: int) -> str:
     return SAME_NAME if result == -4 else _NATIVE.get(err, OTHER)
 
 
+def service_down() -> bool:
+    """Windows' audio service isn't running, so no device opens at all. The error doesn't say
+    so: PortAudio and miniaudio both give "invalid sample rate" / "format not supported" (seen
+    with the service stopped), so it's asked of Windows, after an open that failed."""
+    from engine.mic import micadmin
+    return (micadmin._service_states() or {}).get("Audiosrv", "Running") != "Running"
+
+
 def of(e: BaseException) -> tuple[str, int]:
     """(why, the error's number or 0) for a failed open."""
     if isinstance(e, WontOpen):

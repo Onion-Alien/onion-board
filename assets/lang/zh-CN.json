@@ -6360,5 +6360,6 @@
   "Share your overlay": "分享你的悬浮窗",
   "Straight into my mic works on more mics": "“直接送进我的麦克风”支持更多麦克风",
   "The Sounds page has one shared panel for both.": "音效页面用一个面板放下两者。",
-  "The window holds up better on slow or busy PCs.": "在慢或繁忙的电脑上，窗口更稳定。"
+  "The window holds up better on slow or busy PCs.": "在慢或繁忙的电脑上，窗口更稳定。",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows 音频服务没有运行，所以所有声音设备都无法使用。它会自动重试。如果一直这样，请重启电脑。"
 }

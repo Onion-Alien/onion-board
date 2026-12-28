@@ -59,6 +59,8 @@ EXTRA = {
     "way": frozenset(openwhy.WAYS.values()),   # ...and what it plays with instead
     "lane": frozenset(("main", "mon", "mic", "obs", "copy")),   # which of our streams
     "after": frozenset(("slept", "held")),   # the PC slept, or the app stood still, just before
+    # what our other sound devices did when that one stopped (enginedevices._others)
+    "others": frozenset(("silent", "playing", "none")),
     "work": frozenset(("reopen", "rescan", "open", "pick", "close", "other")),   # a device job
     "took": frozenset(("under-5s", "5-15s", "15s-plus")),   # ...and how long
 }

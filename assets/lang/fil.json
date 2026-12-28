@@ -6478,5 +6478,6 @@
   "Share your overlay": "I-share ang overlay mo",
   "Straight into my mic works on more mics": "Gumagana sa mas maraming mic ang Diretso sa mic ko",
   "The Sounds page has one shared panel for both.": "May iisang panel ang Sounds page para sa dalawa.",
-  "The window holds up better on slow or busy PCs.": "Mas matibay ang window sa mabagal o abalang PC."
+  "The window holds up better on slow or busy PCs.": "Mas matibay ang window sa mabagal o abalang PC.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Hindi tumatakbo ang audio service ng Windows, kaya walang gumaganang sound device. Kusa itong susubukan ulit. Kung ganito pa rin, i-restart ang PC mo."
 }
