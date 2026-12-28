@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import struct
 import threading
 import time
 import uuid
@@ -847,15 +848,49 @@ def _digest(path: Path) -> str | None:
     return _hashes[key]
 
 
+_FILE_INFO = b"\xbd\x04\xef\xfe\x00\x00\x01\x00"   # VS_FIXEDFILEINFO: its mark and version
+_versions: dict = {}
+
+
+def source_version(dll: Path) -> tuple[int, int] | None:
+    """The version in an effect DLL's resource, made from the effect's source
+    (build_directmic.effect_version): the same source built by another compiler (or
+    signed) has other bytes and the same version. None if it has none."""
+    try:
+        st = dll.stat()
+        key = (str(dll), st.st_size, st.st_mtime_ns)
+        if key not in _versions:
+            data = dll.read_bytes()
+            at = data.rfind(_FILE_INFO)
+            _versions[key] = struct.unpack_from("<II", data, at + 8) \
+                if 0 <= at <= len(data) - 16 else None
+    except OSError:
+        return None
+    return _versions[key]
+
+
+def same_effect(a: Path, b: Path) -> bool:
+    """Two effect DLLs were built from the same source."""
+    have = source_version(a)
+    return have is not None and have == source_version(b)
+
+
 def same_dll(installed: Path | None, ours: Path) -> bool:
-    """The installed effect is this app's own. An app without one of its own (a build
-    from source that never built it) can't tell, and takes what's there."""
+    """The installed effect is this app's own: the same bytes, or the same source built
+    another way (2.16.0's came from another compiler than 2.15.1's and 2.17.0's, and each
+    of those updates called the effect old and stopped the repair by itself). An app
+    without one of its own (a build from source that never built it) can't tell, and
+    takes what's there."""
     if not ours.is_file():
         return installed is not None and installed.is_file()
     if installed is None:
         return False
     a = _digest(installed)
-    return a is not None and a == _digest(ours)
+    if a is None:
+        return False
+    # (its name has its own bytes in it, _put_on: a damaged one isn't taken for a good one)
+    return a == _digest(ours) \
+        or installed.stem == f"obmic-{a[:12]}" and same_effect(installed, ours)
 
 
 

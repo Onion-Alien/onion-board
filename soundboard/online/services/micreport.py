@@ -90,6 +90,11 @@ def build(kind: str, mic: str, guid: str | None = None,
         look = "\n".join(micdiag.snapshot(guid))
     except Exception as e:  # noqa: BLE001 - what's above still goes
         look = f"(the look failed: {type(e).__name__}: {e})"
+    # the same mic under another id (its headset in another USB port): nothing took the
+    # effect off, it was never on this one
+    was = directmic.worked_on(mic)
+    if was and guid and was != guid.lower():
+        look += f"\nthe effect last worked on this mic under another id: {was}"
     if own_mic is not None:
         try:
             look += "\n" + own_mic(guid)

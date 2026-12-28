@@ -169,7 +169,8 @@ def _elevated(args: list[str], wait_s: float = 300.0, *,
     _helper_raised = None
     mark_logs()
     try:
-        code = None if ask_windows and _helper_too_old(args) else _via_helper(args, wait_s)
+        code = None if ask_windows and _helper_too_old(args) \
+            else _via_helper(args, wait_s, repair=not ask_windows)
         if code == 1 and ask_windows:
             _helper_raised = raised_why(data_dir().parent / "michelper.log")
             log.warning("the mic helper's step failed (code 1): asking Windows instead")
@@ -223,15 +224,18 @@ def _helper_too_old(args: list[str]) -> bool:
     return True
 
 
-def _via_helper(args: list[str], wait_s: float) -> int | None:
+def _via_helper(args: list[str], wait_s: float, repair: bool = False) -> int | None:
     """`args` run by the mic helper, or None to ask Windows instead. Setting up needs a
-    helper with this app's effect DLL; taking it off works with any helper."""
+    helper with this app's effect DLL; taking it off works with any helper. So does the
+    app's own `repair`, if that helper's effect starts on this mic: it puts back the one
+    that was there, which works (updating it is offered, not forced)."""
     from engine.mic import michelper
     try:
         if not helper_on or not michelper.allowed(args):
             return None
         usable = michelper.ready(same_dll=args[0] in ("install", "reinstall"),
-                                 via="before a step")
+                                 via="before a step") \
+            or repair and bool(michelper.known(False)) and michelper.can_start_on(args[1])
         return michelper.ask(args, wait_s) if usable else None
     except Exception:  # noqa: BLE001 - Windows' prompt still works
         log.warning("the mic helper failed", exc_info=True)
