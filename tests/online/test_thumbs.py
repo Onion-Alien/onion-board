@@ -2,7 +2,7 @@
 import json
 
 import pytest
-from PySide6.QtGui import QColor, QImage
+from PySide6.QtGui import QColor, QCursor, QImage
 
 from soundboard.sounds import library
 from soundboard.sounds.boards import thumbs
@@ -109,6 +109,17 @@ def test_find_in_takes_tiktoks_untyped_thumbnail(tmp_path):
     assert thumbs.find_in(tmp_path).name == "123.image"
 
 
+@pytest.fixture
+def mouse_away():
+    """The mouse off the pad. It starts at (10, 10), where a pad opens: the pad faded its
+    hover in for 120 ms, a repaint of all of it at each step, and on a slow PC one of them
+    came in the middle of a check of what the progress alone paints."""
+    was = QCursor.pos()
+    QCursor.setPos(5000, 5000)
+    yield
+    QCursor.setPos(was)
+
+
 def _painted(pad, qapp):
     """The rects `pad` paints until things settle."""
     from PySide6.QtCore import QEvent, QObject
@@ -128,7 +139,8 @@ def _painted(pad, qapp):
     return seen
 
 
-def test_a_playing_pad_only_redraws_the_strip_the_progress_moved_over(qapp):
+def test_a_playing_pad_only_redraws_the_strip_the_progress_moved_over(
+        qapp, mouse_away):
     pad = Pad(SoundMeta(id="p", name="n", file="f"), 150)
     pad.state = "ready"
     pad.show()
@@ -153,7 +165,7 @@ def test_a_playing_pad_only_redraws_the_strip_the_progress_moved_over(qapp):
     pad.close()
 
 
-def test_a_list_row_shows_its_progress_too(qapp):
+def test_a_list_row_shows_its_progress_too(qapp, mouse_away):
     from soundboard.ui.kit.pad import ROW_MAX_H
     pad = Pad(SoundMeta(id="p", name="n", file="f"), 300)
     pad.state = "ready"
@@ -169,7 +181,7 @@ def test_a_list_row_shows_its_progress_too(qapp):
     pad.close()
 
 
-def test_a_strip_from_the_saved_pictures_looks_like_a_full_paint(qapp):
+def test_a_strip_from_the_saved_pictures_looks_like_a_full_paint(qapp, mouse_away):
     from PySide6.QtCore import QPoint, QRect
     from PySide6.QtGui import QRegion
     pad = Pad(SoundMeta(id="p", name="A name", file="f", duration=3.0), 150)

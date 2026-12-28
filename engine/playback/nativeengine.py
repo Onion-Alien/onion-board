@@ -392,6 +392,8 @@ class NativeEngine:
         way = self.open_way(lane) if r == 0 else -1
         err = int(self.hold.ob_eng_open_err(lane))
         why = openwhy.native(r, err)
+        if r and r != -4 and openwhy.service_down():
+            why = openwhy.SERVICE
         self.open_why[lane] = (why, err)
         # the watchdog tries a failing device again and again: each outcome is a warning
         # the first time in a row, then quiet till the device opens as asked

@@ -6596,5 +6596,6 @@
   "Share your overlay": "Sdílej svůj překryv",
   "Straight into my mic works on more mics": "Rovnou do mikrofonu funguje na více mikrofonech",
   "The Sounds page has one shared panel for both.": "Stránka Zvuky má pro obojí jeden společný panel.",
-  "The window holds up better on slow or busy PCs.": "Okno se na pomalých nebo vytížených PC drží lépe."
+  "The window holds up better on slow or busy PCs.": "Okno se na pomalých nebo vytížených PC drží lépe.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Zvuková služba Windows neběží, takže nefunguje žádné zvukové zařízení. Zkouší se to znovu samo. Pokud to tak zůstane, restartujte PC."
 }

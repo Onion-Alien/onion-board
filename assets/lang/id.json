@@ -6360,5 +6360,6 @@
   "Share your overlay": "Bagikan overlaymu",
   "Straight into my mic works on more mics": "\"Langsung ke mic saya\" jalan di lebih banyak mic",
   "The Sounds page has one shared panel for both.": "Halaman Suara punya satu panel bersama untuk keduanya.",
-  "The window holds up better on slow or busy PCs.": "Jendela lebih tahan di PC yang lambat atau sibuk."
+  "The window holds up better on slow or busy PCs.": "Jendela lebih tahan di PC yang lambat atau sibuk.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Layanan audio Windows tidak berjalan, jadi tidak ada perangkat suara yang berfungsi. Akan dicoba lagi otomatis. Kalau tetap begini, mulai ulang PC-mu."
 }

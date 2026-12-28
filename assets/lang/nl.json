@@ -6478,5 +6478,6 @@
   "Share your overlay": "Deel je overlay",
   "Straight into my mic works on more mics": "Rechtstreeks in mijn mic werkt op meer mics",
   "The Sounds page has one shared panel for both.": "De pagina Geluiden heeft één gedeeld paneel voor allebei.",
-  "The window holds up better on slow or busy PCs.": "Het venster houdt het beter vol op trage of drukke pc's."
+  "The window holds up better on slow or busy PCs.": "Het venster houdt het beter vol op trage of drukke pc's.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "De audioservice van Windows draait niet, dus geen enkel geluidsapparaat werkt. Het wordt vanzelf opnieuw geprobeerd. Blijft het zo, start je pc dan opnieuw op."
 }

@@ -6478,5 +6478,6 @@
   "Share your overlay": "Condividi il tuo overlay",
   "Straight into my mic works on more mics": "“Direttamente nel mio microfono” funziona con più microfoni",
   "The Sounds page has one shared panel for both.": "La pagina Suoni ha un solo pannello per entrambi.",
-  "The window holds up better on slow or busy PCs.": "La finestra regge meglio sui PC lenti o occupati."
+  "The window holds up better on slow or busy PCs.": "La finestra regge meglio sui PC lenti o occupati.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Il servizio audio di Windows non è in esecuzione, quindi nessun dispositivo audio funziona. Riprova da solo. Se resta così, riavvia il PC."
 }

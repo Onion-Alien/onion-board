@@ -6478,5 +6478,6 @@
   "Share your overlay": "Jaa overlaysi",
   "Straight into my mic works on more mics": "Suoraan mikkiini toimii useammilla mikeillä",
   "The Sounds page has one shared panel for both.": "Äänet-sivulla on yksi yhteinen paneeli molemmille.",
-  "The window holds up better on slow or busy PCs.": "Ikkuna pysyy paremmin mukana hitailla tai kiireisillä tietokoneilla."
+  "The window holds up better on slow or busy PCs.": "Ikkuna pysyy paremmin mukana hitailla tai kiireisillä tietokoneilla.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windowsin äänipalvelu ei ole käynnissä, joten mikään äänilaite ei toimi. Sitä yritetään itsestään uudelleen. Jos tilanne ei muutu, käynnistä tietokone uudelleen."
 }

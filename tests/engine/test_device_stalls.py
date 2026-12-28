@@ -105,6 +105,46 @@ def test_a_plain_stall_says_whether_the_driver_ended_it(e, caplog):
     assert e.reopened == ["Mic"] and words(caplog) == [("mic", "stopped", "")]
 
 
+class Copy:
+    """An Also play on copy, its last block `quiet` seconds ago."""
+    playing, name = True, "Cable"
+
+    def __init__(self, quiet):
+        self.last_cb = time.monotonic() - quiet
+
+    def close(self):
+        pass
+
+
+@pytest.mark.parametrize("copy, mon, others", [
+    (None, None, "none"), (0.01, None, "playing"), (STALL_S - 0.1, None, "silent"),
+    (STALL_S - 0.1, 0.01, "playing"), (None, STALL_S - 0.1, "silent")])
+def test_a_silent_mic_says_what_the_other_devices_did(e, caplog, monkeypatch, copy, mon, others):
+    """One device's own fault, or Windows' audio stuck (every stream open, none called)."""
+    with_mic(e)
+    if mon is not None:
+        with_lane(e, monkeypatch)[0] = mon
+    if copy is not None:
+        e.copies, e.copy_names = (Copy(copy),), ("Cable",)
+    e._last_cb["mic"] -= STALL_S + 0.1
+    e._watch(time.monotonic())
+    assert [(r.lane, r.why, r.others) for r in caplog.records if hasattr(r, "lane")] == [
+        ("mic", "silent", others)]
+
+
+def test_a_reopen_that_waits_for_windows_does_not_hide_that_all_were_silent(
+        e, caplog, monkeypatch):
+    """Windows' audio stuck: the first reopen comes back once it runs again, and by then the
+    mic does too, so only the headphones were reported, as if only they had stopped."""
+    with_mic(e)
+    with_lane(e, monkeypatch)[0] = STALL_S + 0.1
+    e._last_cb["mic"] -= STALL_S + 0.1
+    e.set_mon_device = lambda name: e._last_cb.update(mic=time.monotonic())
+    e._watch(time.monotonic())
+    assert [(r.lane, r.others) for r in caplog.records if hasattr(r, "lane")] == [
+        ("mon", "silent")]
+
+
 # --------------------------------------------------------- a driver that's slow to start
 def mic_driver(monkeypatch, start_s):
     made = []

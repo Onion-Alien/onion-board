@@ -6360,5 +6360,6 @@
   "Share your overlay": "オーバーレイを共有",
   "Straight into my mic works on more mics": "「マイクに直接」がより多くのマイクで動作",
   "The Sounds page has one shared panel for both.": "サウンドページで、1 つのパネルにまとまりました。",
-  "The window holds up better on slow or busy PCs.": "遅い PC や忙しい PC でも、ウィンドウが固まりにくくなりました。"
+  "The window holds up better on slow or busy PCs.": "遅い PC や忙しい PC でも、ウィンドウが固まりにくくなりました。",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows のオーディオサービスが動いていないため、どのサウンドデバイスも使えません。自動で再試行します。このまま変わらない場合は、PC を再起動してください。"
 }

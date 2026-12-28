@@ -6478,5 +6478,6 @@
   "Share your overlay": "Dela din overlay",
   "Straight into my mic works on more mics": "”Direkt i min mikrofon” fungerar på fler mikrofoner",
   "The Sounds page has one shared panel for both.": "Sidan Ljud har en gemensam panel för båda.",
-  "The window holds up better on slow or busy PCs.": "Fönstret klarar sig bättre på långsamma eller upptagna datorer."
+  "The window holds up better on slow or busy PCs.": "Fönstret klarar sig bättre på långsamma eller upptagna datorer.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows ljudtjänst körs inte, så ingen ljudenhet fungerar. Det provas igen av sig självt. Om det förblir så, starta om datorn."
 }

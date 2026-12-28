@@ -6360,5 +6360,6 @@
   "Share your overlay": "Kongsi overlay anda",
   "Straight into my mic works on more mics": "Terus ke mikrofon saya berfungsi pada lebih banyak mikrofon",
   "The Sounds page has one shared panel for both.": "Halaman Bunyi ada satu panel bersama untuk kedua-duanya.",
-  "The window holds up better on slow or busy PCs.": "Tetingkap lebih tahan pada PC yang perlahan atau sibuk."
+  "The window holds up better on slow or busy PCs.": "Tetingkap lebih tahan pada PC yang perlahan atau sibuk.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Perkhidmatan audio Windows tidak berjalan, jadi tiada peranti bunyi yang berfungsi. Ia dicuba semula sendiri. Jika masih begini, mulakan semula PC anda."
 }

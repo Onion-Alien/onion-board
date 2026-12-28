@@ -642,8 +642,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   one that plays another way after all, which (`way`: `bigger-buffer`, `directsound`, `winmm`,
   `alsa`, `exclusive` or `default`); never which device. The lines about a sound device that stopped add which of the app's
   streams it was (`lane`: `main`, `mon`, `mic`, `obs` or `copy`), how it stopped (`why`:
-  `stopped`, `silent` or `never`, it never started) and whether the PC `slept` or stood still
-  (`held`) just before (`after`); the one about a slow device job, which job (`work`) and
+  `stopped`, `silent` or `never`, it never started), whether the PC `slept` or stood still
+  (`held`) just before (`after`) and what the app's other sound devices did (`others`:
+  `playing`, `silent` too, or `none` open); the one about a slow device job, which job (`work`) and
   roughly how long (`took`). Never the device's name. The line about a file that wasn't
   imported adds why, as one word from a fixed list (`locked`, `no-access`, `cloud`, `damaged`,
   `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its

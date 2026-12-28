@@ -6478,5 +6478,6 @@
   "Share your overlay": "Katmanını paylaş",
   "Straight into my mic works on more mics": "“Doğrudan mikrofonuma” daha çok mikrofonda çalışıyor",
   "The Sounds page has one shared panel for both.": "Sesler sayfasında ikisi için tek ortak panel var.",
-  "The window holds up better on slow or busy PCs.": "Pencere yavaş veya meşgul bilgisayarlarda daha iyi dayanıyor."
+  "The window holds up better on slow or busy PCs.": "Pencere yavaş veya meşgul bilgisayarlarda daha iyi dayanıyor.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows'un ses hizmeti çalışmıyor, bu yüzden hiçbir ses cihazı çalışmıyor. Kendiliğinden tekrar denenir. Böyle kalırsa bilgisayarı yeniden başlatın."
 }
