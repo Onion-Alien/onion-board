@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import Qt, qInstallMessageHandler
+from PySide6.QtGui import QAccessible
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 WIDTHS = (1700, 1100, 800, 600, 520)   # every step of the toolbar, words down to icons
@@ -103,3 +104,22 @@ def test_building_the_window_links_only_widgets_of_one_window(window, qt_said):
     """Qt refused one link ("must be in the same window") at every start: the categories'
     row wasn't on the page yet when Tab's order was set."""
     assert not [m for m in qt_said if "setTabOrder" in m]
+
+
+def test_every_toolbar_button_has_a_name_at_every_width(window, qapp):
+    """Add and Library lose their words in a narrow window, and a screen reader then said
+    only "button"."""
+    w, wordless = window, set()
+    for width in WIDTHS:
+        w.resize(width, 750)
+        qapp.processEvents()
+        w.fitctl._refit()
+        qapp.processEvents()
+        shown = [b for b in w.sounds_toolbar.findChildren(QPushButton) if b.isVisibleTo(w)]
+        assert {w.btn_add, w.btn_more} <= set(shown)
+        names = {b: QAccessible.queryAccessibleInterface(b).text(QAccessible.Text.Name)
+                 for b in shown}
+        assert all(names.values()), (width, [b.toolTip() for b in shown if not names[b]])
+        assert (names[w.btn_add], names[w.btn_more]) == ("Add", "Library")
+        wordless |= {b for b in shown if not b.text()}
+    assert {w.btn_add, w.btn_more} <= wordless   # (they did lose their words)
