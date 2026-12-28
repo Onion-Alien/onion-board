@@ -1,6 +1,7 @@
 """A hidden goose: click the ⓘ of Settings → Hotkeys → Play by number a few times fast and
-a goose hugging a loaf of bread waddles across the card, stops, honks in a ring of blue
-flames and waddles off. A nod to the user who asked for Play by number."""
+a goose hugging a slice of bread waddles across the card, stops, looks at you, gets its
+"deal with it" glasses, takes a bite of the bread and waddles off. A nod to the user who
+asked for Play by number."""
 from __future__ import annotations
 
 import logging
@@ -15,7 +16,6 @@ from PySide6.QtGui import (
     QPainterPath,
     QPainterPathStroker,
     QPen,
-    QRadialGradient,
 )
 from PySide6.QtWidgets import QPushButton, QWidget
 
@@ -25,18 +25,29 @@ from soundboard.ui.kit import toast
 log = logging.getLogger(__name__)
 
 CLICKS, WITHIN_S = 5, 3.0
-WALK_IN, HONK, WALK_OFF = 2.0, 1.9, 1.5   # seconds
-TOTAL = WALK_IN + HONK + WALK_OFF
+WALK_IN, STOP, WALK_OFF = 2.0, 4.4, 1.5   # seconds
+TOTAL = WALK_IN + STOP + WALK_OFF
+# seconds into the stop: looks at you, the glasses come down, looks away, bites, chews
+LOOK, GLASSES, AWAY, DIP, BITE, UP, CHEW = 0.1, 1.0, 2.5, 2.75, 3.15, 3.25, 3.55
 SCALE = 0.86          # pixels per unit: the goose is drawn 104 units tall
 STEPS = 3.2           # steps a second
-ROOM, UNDER = 40, 16   # px above and below the card for the flames
+ROOM = 40             # px above the card for its head and the glasses
 STOP_AT = 0.72        # how far along the card it stops
+HEAD = QPointF(14, -89)   # the middle of its head, from between its feet
 
 INK, WHITE, SHADE = QColor("#26323b"), QColor("#ffffff"), QColor("#dbe6ee")
 ORANGE, ORANGE_DARK = QColor("#ff9a3d"), QColor("#e07a1f")
 CRUST, CRUMB, CRUST_DARK = QColor("#a9673a"), QColor("#e9bd84"), QColor("#7f4a26")
-FLAMES = ((1.0, QColor(24, 118, 190, 150)), (0.72, QColor(52, 190, 228, 190)),
-          (0.42, QColor(186, 246, 255, 220)))   # (how long the tongues are, their colour)
+GLASS, GLINT = QColor("#0b0d10"), QColor("#ffffff")
+PIXEL = 1.9           # the glasses are pixel art: # black, o a glint
+FRONT = ("################",
+         ".#o#o##..#o#o##.",
+         ".##o###..##o###.",
+         "..####....####..")
+SIDE = ("############",
+        ".....#o#o##.",
+        ".....##o###.",
+        "......####..")
 
 
 def watch(card: QWidget) -> None:
@@ -66,7 +77,7 @@ class Goose(QWidget):
     def __init__(self, card: QWidget, page: QWidget):
         super().__init__(page)
         self.card = card
-        self.t = WALK_IN + HONK / 2
+        self.t = WALK_IN + AWAY - 0.2   # (looking at you, glasses on)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -85,8 +96,7 @@ class Goose(QWidget):
     def _follow(self):
         """Over the card, wherever the fold's text opening and closing has moved it."""
         at = self.card.geometry()
-        box = QRect(at.left(), at.top() - ROOM, at.width(),
-                    at.height() + ROOM + UNDER)
+        box = QRect(at.left(), at.top() - ROOM, at.width(), at.height() + ROOM)
         if self.geometry() != box:
             self.setGeometry(box)
 
@@ -103,7 +113,7 @@ class Goose(QWidget):
         p = QPainter(self)
         try:
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            draw(p, self.width(), self.height() - UNDER - 5, self.t)
+            draw(p, self.width(), self.height() - 5, self.t)
         except Exception:  # noqa: BLE001 - never raise from a Qt override
             log.exception("goose")
         finally:
@@ -116,63 +126,29 @@ def _ease(k: float) -> float:
     return k * k * (3 - 2 * k)
 
 
+def _span(t: float, start: float, long: float) -> float:
+    """0..1, eased: how far `t` is through the `long` seconds from `start`."""
+    return _ease((t - start) / long)
+
+
 def draw(p: QPainter, width: float, ground: float, t: float) -> None:
     """The goose `t` seconds into its walk, its feet on `ground`."""
     out, stop = 80 * SCALE, width * STOP_AT
-    honk = 0.0
     if t < WALK_IN:
         x, walk = -out + (stop + out) * t / WALK_IN, 1.0
-    elif t <= WALK_IN + HONK:
-        x, walk, h = stop, 0.0, (t - WALK_IN) / HONK
-        honk = _ease(h / 0.2) * _ease((1 - h) / 0.2)
+    elif t <= WALK_IN + STOP:
+        x, walk = stop, 0.0
     else:
-        x, walk = stop + (width + out - stop) * (t - WALK_IN - HONK) / WALK_OFF, 1.0
+        x, walk = stop + (width + out - stop) * (t - WALK_IN - STOP) / WALK_OFF, 1.0
     step = t * STEPS * math.pi * walk
     p.save()
     p.translate(x, ground)
     p.scale(SCALE, SCALE)
-    if honk > 0:
-        _flames(p, honk, t)
     _legs(p, step, walk)
     p.translate(0, -abs(math.sin(step)) * 3 * walk)
     p.rotate(math.sin(step) * 4 * walk)   # the waddle, round the feet
-    _body(p, honk, t)
+    _body(p, t - WALK_IN)
     p.restore()
-
-
-def _flames(p: QPainter, k: float, t: float) -> None:
-    """A ring of blue flames behind it, `k` 0..1 grown: curling tongues that all lean the
-    same way round, long and short by turns, over a glow that fades towards the middle."""
-    c, r, n = QPointF(2, -54), 47 * (0.7 + 0.3 * k), 15
-
-    def at(angle: float, radius: float) -> QPointF:
-        return QPointF(c.x() + math.cos(angle) * radius, c.y() - math.sin(angle) * radius)
-
-    p.setPen(Qt.PenStyle.NoPen)
-    for long, colour in FLAMES:
-        shade = QColor(colour)
-        shade.setAlphaF(colour.alphaF() * k)
-        clear = QColor(shade)
-        clear.setAlpha(0)
-        fill = QRadialGradient(c, r + 26)
-        fill.setColorAt(0.0, clear)
-        fill.setColorAt(0.45, clear)
-        fill.setColorAt(0.64, shade)
-        fill.setColorAt(1.0, shade)
-        ring = QPainterPath()
-        ring.addEllipse(c, r, r)
-        path = ring.toReversed()   # (the way round the tongues go: one filled shape)
-        path.setFillRule(Qt.FillRule.WindingFill)
-        half = math.pi / n * 1.25
-        for i in range(n):
-            a = 2 * math.pi * i / n + t * 0.5
-            flick = 0.8 + 0.2 * math.sin(t * 11 + i * 2.4)
-            size = (24 if i % 2 else 15) * long * k * flick
-            path.moveTo(at(a - half, r - 1))
-            path.quadTo(at(a - half * 0.1, r + size * 0.35), at(a + half * 1.3, r + size))
-            path.quadTo(at(a + half * 0.75, r + size * 0.4), at(a + half, r - 1))
-            path.closeSubpath()
-        p.fillPath(path, fill)
 
 
 def _legs(p: QPainter, step: float, walk: float) -> None:
@@ -196,43 +172,33 @@ def _legs(p: QPainter, step: float, walk: float) -> None:
         p.drawPath(web)
 
 
-@lru_cache(maxsize=32)
-def _shape(stretch: int) -> QPainterPath:
-    """Body, neck and head as one outline, the head `stretch` units higher."""
+@lru_cache(maxsize=64)
+def _shape(dx: int, dy: int) -> QPainterPath:
+    """Body, neck and head as one outline, the head moved by (dx, dy)."""
     body = QPainterPath(QPointF(-42, -56))   # the tail's tip
     body.cubicTo(-30, -52, -22, -56, -8, -56)
     body.cubicTo(12, -56, 24, -48, 23, -35)
     body.cubicTo(22, -22, 6, -17, -8, -18)
     body.cubicTo(-26, -19, -35, -36, -42, -56)
     spine = QPainterPath(QPointF(9, -38))
-    spine.cubicTo(20, -54, 5, -66, 11, -87 - stretch)
+    spine.cubicTo(20, -54, 5 + dx, -66 + dy / 2, 11 + dx, -87 + dy)
     pen = QPainterPathStroker()
     pen.setWidth(15)
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     head = QPainterPath()
-    head.addEllipse(QPointF(14, -89 - stretch), 11.5, 10)
+    head.addEllipse(HEAD + QPointF(dx, dy), 11.5, 10)
     return body.united(pen.createStroke(spine)).united(head).simplified()
 
 
-def _body(p: QPainter, honk: float, t: float) -> None:
+def _body(p: QPainter, t: float) -> None:
+    """All but the legs, `t` seconds after it stopped (below 0: still walking in)."""
     line = QPen(INK, 2.4)
     line.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
     line.setCapStyle(Qt.PenCapStyle.RoundCap)
-    up = round(honk * 7)
-    head = QPointF(14, -89 - up)
-    # the beak, open while it honks (two honks)
-    gape = honk * max(0.0, math.sin((t - WALK_IN) / HONK * 4 * math.pi)) * 8
+    dip = _span(t, DIP, BITE - DIP) - _span(t, UP, CHEW - UP)
+    dx, dy = round(-3 * dip), round(11 * dip)
+    shape = _shape(dx, dy)
     p.setPen(line)
-    for turn, colour in ((gape, ORANGE_DARK), (-gape * 0.8, ORANGE)):
-        beak = QPainterPath()
-        tip = QPointF(29, turn + 3)
-        beak.moveTo(head + QPointF(8, -4 if colour is ORANGE else 1))
-        beak.quadTo(head + QPointF(20, -4 + turn * 0.5), head + tip)
-        beak.quadTo(head + QPointF(18, 6 + turn * 0.4), head + QPointF(8, 6))
-        beak.closeSubpath()
-        p.setBrush(colour)
-        p.drawPath(beak)
-    shape = _shape(up)
     p.setBrush(WHITE)
     p.drawPath(shape)
     p.save()   # a soft shade along the belly
@@ -241,19 +207,8 @@ def _body(p: QPainter, honk: float, t: float) -> None:
     p.setBrush(SHADE)
     p.drawEllipse(QRectF(-40, -26, 62, 22))
     p.restore()
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(INK)
-    p.drawEllipse(head + QPointF(4, -2.5), 2.3, 2.6)
-    if gape > 2:   # the honk: three little arcs off the beak
-        for i in range(3):
-            arc = QPen(QColor(52, 190, 228, int(230 * gape / 8)), 2.6)
-            arc.setCapStyle(Qt.PenCapStyle.RoundCap)
-            p.setPen(arc)
-            r = 7.0 + i * 6
-            p.drawArc(QRectF(head.x() + 30 - r, head.y() + 3 - r, 2 * r, 2 * r),
-                      -38 * 16, 76 * 16)
-    _loaf(p, line, honk)
-    # its wing, round the loaf
+    _bread(p, line, 5 * dip, t >= BITE)
+    # its wing, round the bread
     wing = QPainterPath(QPointF(-20, -46))
     wing.cubicTo(-8, -54, 6, -50, 12, -43)
     wing.cubicTo(18, -38, 25, -37, 30, -36)
@@ -263,12 +218,87 @@ def _body(p: QPainter, honk: float, t: float) -> None:
     p.setBrush(WHITE)
     p.drawPath(wing)
     p.drawLine(QPointF(17, -32), QPointF(23, -33))   # a feather
-
-
-def _loaf(p: QPainter, line: QPen, honk: float) -> None:
-    """The bread, against its chest, a bite out of the top."""
     p.save()
-    p.translate(25, -42 - honk * 3)
+    p.translate(HEAD + QPointF(dx, dy))
+    p.rotate(44 * dip)
+    _face(p, line, t)
+    p.restore()
+    _crumbs(p, t)
+
+
+def _face(p: QPainter, line: QPen, t: float) -> None:
+    """Beak, eyes and glasses, round the middle of the head."""
+    front = _span(t, LOOK, 0.25) - _span(t, AWAY, 0.25)   # 1: it looks at you
+    if front < 0.5:
+        reach = 1 - front   # the beak gets shorter as it turns
+        gape = 9 * (_span(t, DIP, 0.25) - _span(t, BITE - 0.05, 0.1))
+        if CHEW < t < STOP:
+            gape = 2.6 * abs(math.sin((t - CHEW) * 11))
+        if BITE <= t < CHEW + 0.1:   # the bite, still in its beak
+            p.setPen(QPen(INK, 1.6))
+            p.setBrush(CRUMB)
+            p.drawEllipse(QPointF(26, 5), 4.5, 4)
+        p.setPen(line)
+        for turn, colour in ((gape, ORANGE_DARK), (-gape * 0.6, ORANGE)):
+            top = colour is ORANGE
+            tip = QPointF(9 + 20 * reach, turn + 3)
+            beak = QPainterPath(QPointF(9, -4 if top else 1))
+            beak.quadTo(QPointF(9 + 11 * reach, -4 + turn * 0.5), tip)
+            beak.quadTo(QPointF(9 + 9 * reach, 6 + turn * 0.4), QPointF(9, 6))
+            beak.closeSubpath()
+            p.setBrush(colour)
+            p.drawPath(beak)
+        eyes = [4 - 10 * front]
+    else:
+        side = (1 - front) * 12   # still on its way round
+        beak = QPainterPath(QPointF(side - 5.5, 4.5))
+        beak.cubicTo(side - 4, 0.5, side + 4, 0.5, side + 5.5, 4.5)
+        beak.cubicTo(side + 5, 10.5, side - 5, 10.5, side - 5.5, 4.5)
+        p.setPen(QPen(INK, 2))
+        p.setBrush(ORANGE)
+        p.drawPath(beak)
+        mouth = QPainterPath(QPointF(side - 4.5, 6))
+        mouth.quadTo(side, 8.2, side + 4.5, 6)
+        p.setPen(QPen(ORANGE_DARK, 1.4))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(mouth)
+        eyes = [side * 0.6 - 5, side * 0.6 + 5]
+    shut = 0.15 if 0.62 < t < 0.74 else 1.0   # one blink before the glasses
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(INK)
+    for x in eyes:
+        p.drawEllipse(QPointF(x, -2.5), 2.3, 2.6 * shut)
+    if t >= GLASSES:
+        down = min((t - GLASSES) / 0.7, 1.0)   # (at one steady pace, like the meme)
+        p.setOpacity(min(down * 5, 1.0))
+        if front < 0.5:
+            _glasses(p, SIDE, QPointF(-11.5, -6.5))
+        else:
+            _glasses(p, FRONT, QPointF(-8 * PIXEL + (1 - front) * 8, -6.5 - 34 * (1 - down)))
+        p.setOpacity(1.0)
+
+
+def _glasses(p: QPainter, rows: tuple[str, ...], at: QPointF) -> None:
+    black, glint = QPainterPath(), QPainterPath()
+    for y, row in enumerate(rows):
+        for x, dot in enumerate(row):
+            if dot != ".":
+                box = QRectF(at.x() + x * PIXEL, at.y() + y * PIXEL, PIXEL, PIXEL)
+                black.addRect(box)
+                if dot == "o":
+                    glint.addRect(box)
+    black = black.simplified()
+    p.setBrush(GLASS)
+    p.setPen(QPen(QColor(255, 255, 255, 150), 1.6))   # (seen on a dark card too)
+    p.drawPath(black)
+    p.fillPath(black, GLASS)
+    p.fillPath(glint, GLINT)
+
+
+def _bread(p: QPainter, line: QPen, up: float, bitten: bool) -> None:
+    """The slice, against its chest."""
+    p.save()
+    p.translate(25, -42 - up)
     p.rotate(8)
     crust = QPainterPath(QPointF(-12, 17))
     crust.lineTo(-12, -8)
@@ -276,12 +306,11 @@ def _loaf(p: QPainter, line: QPen, honk: float) -> None:
     crust.cubicTo(6, -23, 19, -20, 12, -8)
     crust.lineTo(12, 17)
     crust.closeSubpath()
-    bite = QPainterPath()
-    for x, y, r in ((5, -23, 5.5), (12, -19, 5.5)):
-        hole = QPainterPath()
-        hole.addEllipse(QPointF(x, y), r, r)
-        bite = bite.united(hole)
-    crust = crust.subtracted(bite)
+    if bitten:
+        for x, y, r in ((1, -22, 5.5), (8, -19, 6.5), (14, -14, 5)):
+            hole = QPainterPath()
+            hole.addEllipse(QPointF(x, y), r, r)
+            crust = crust.subtracted(hole)
     p.setPen(line)
     p.setBrush(CRUST)
     p.drawPath(crust)
@@ -293,3 +322,15 @@ def _loaf(p: QPainter, line: QPen, honk: float) -> None:
     for x, y in ((-3, -7), (3, 0), (-2, 7)):
         p.drawEllipse(QPointF(x, y), 1.1, 1.1)
     p.restore()
+
+
+def _crumbs(p: QPainter, t: float) -> None:
+    """A few crumbs falling from the bite to the ground."""
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(CRUST)
+    for i in range(6):
+        fell = t - BITE - i * 0.12
+        if 0 < fell < 0.6:
+            y = -62 - 14 * fell + 190 * fell * fell
+            if y < 0:
+                p.drawEllipse(QPointF(33 + (i % 3 - 0.6) * 12 * fell, y), 1.7, 1.5)

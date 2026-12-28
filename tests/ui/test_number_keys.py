@@ -121,7 +121,9 @@ def test_settings_switch_and_warning(board):
     pick = next(c for c in d.findChildren(QComboBox) if c.accessibleName() == "Key to hold")
     clash = d.findChild(QLabel, "numberclash")
     assert not on.isChecked() and clash.isHidden()
+    assert pick.isVisibleTo(d) and not pick.isEnabled()   # shown, so you know it's there
     on.click()
+    assert pick.isEnabled()
     assert w.cfg.number_keys == "alt" and "Alt+5" in clash.text()
     pick.setCurrentIndex(pick.findData("ctrl"))
     assert w.cfg.number_keys == "ctrl" and clash.isHidden()
@@ -158,7 +160,8 @@ def test_the_goose_behind_the_i(board, monkeypatch):
     for _n in range(goose.CLICKS):   # more clicks: still the one
         button.click()
     assert len(d.findChildren(goose.Goose)) == 1
-    for t in (0.0, 1.0, goose.WALK_IN + 0.5, goose.TOTAL):   # it draws all the way along
+    stop = [goose.WALK_IN + n / 10 for n in range(45)]
+    for t in (0.0, 1.0, *stop, goose.TOTAL):   # it draws all the way along
         walk._at(t)
         assert not walk.grab().isNull()
     gone = []

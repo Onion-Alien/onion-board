@@ -122,7 +122,7 @@ class KeysPage(Page):
         line.addWidget(label)
         line.addWidget(pick)
         line.addStretch(1)
-        row.setVisible(bool(held))
+        row.setEnabled(bool(held))   # (always shown, so it's clear there is a key to pick)
         cv.addWidget(row)
         self.clash = QLabel()
         self.clash.setObjectName("numberclash")
@@ -130,7 +130,7 @@ class KeysPage(Page):
         cv.addWidget(self.clash)
 
         def changed(*__):
-            row.setVisible(on.isChecked())
+            row.setEnabled(on.isChecked())
             numbers.set_held(pick.currentData() if on.isChecked() else "")
             self._number_clash()
         on.toggled.connect(changed)
