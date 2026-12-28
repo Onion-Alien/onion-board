@@ -6,6 +6,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 from soundboard.control.hotkeys import winkeys
 from soundboard.core.reports import usage
 from soundboard.features.settings.settings import SettingsDialog
+from soundboard.sounds import library
 from soundboard.sounds.library import Config
 from soundboard.ui.window import numberkeys
 
@@ -75,9 +76,17 @@ def test_the_number_follows_the_order_shown(board):
     w._rebuild_pads()
     assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)
     w.catctl.new_category(name="Memes")
+    w.catctl.set_category("")
     w.meta("s0").tags = ["Memes"]
-    w.catctl.set_category("Memes")   # a category keeps the numbers from All
-    assert w.pads["s0"].number == 2
+    w.catctl.set_category("Memes")   # each category counts from 1
+    assert (w.pads["s0"].number, w.pads["s1"].number) == (1, 0)
+    type_number(w, "1")
+    assert w.played == ["s0"]
+    w.played.clear()
+    w.hkctl.step_category(-1)   # the Previous category hotkey, in a game: All again
+    assert w.cfg.category == "" and w.pads["s0"].number == 2
+    type_number(w, "1")
+    assert w.played == ["s1"]
 
 
 def test_all_has_no_gaps_when_a_category_is_hidden_from_it(board):
@@ -87,20 +96,30 @@ def test_all_has_no_gaps_when_a_category_is_hidden_from_it(board):
     w.catctl.set_category("")
     w.meta("s0").tags = ["Memes"]
     w.catctl.set_hidden_from_all("Memes", True)
-    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)   # s1 is all All shows
+    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 0)   # s1 is all All shows
     type_number(w, "1")
     assert w.played == ["s1"]
-    w.played.clear()
-    type_number(w, "2")   # a hidden sound still has a number
-    assert w.played == ["s0"]
-    w.catctl.move_to_category(["s0"], "Memes", copy=True)
-    w.search.setText("boom")   # searching changes no numbers
-    w.searchctl.flush_search()
-    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)
     w._rebuild_pads()
-    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)
+    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 0)
     w.catctl.set_hidden_from_all("Memes", False)
     assert (w.pads["s0"].number, w.pads["s1"].number) == (1, 2)
+    w.search.setText("airhorn")   # searching changes no numbers
+    w.searchctl.flush_search()
+    assert (w.pads["s0"].number, w.pads["s1"].number) == (1, 2)
+
+
+def test_a_subcategory_counts_from_1(board):
+    w = board
+    w.hkctl.numbers.set_held("alt")
+    w.catctl.new_category(name="Memes")
+    w.cfg.subcategories["Memes"] = ["Loud"]
+    w.meta("s0").tags = ["Memes"]
+    w.meta("s1").tags = ["Memes", library.sub_tag("Memes", "Loud")]
+    w.catctl.set_category("Memes")
+    w.searchctl.apply_filter("")
+    assert (w.pads["s0"].number, w.pads["s1"].number) == (1, 2)
+    w.catctl.set_subcategory("Loud")
+    assert (w.pads["s0"].number, w.pads["s1"].number) == (0, 1)
 
 
 def test_a_hotkey_comes_before_a_digit_and_says_so(board, monkeypatch):

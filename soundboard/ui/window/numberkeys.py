@@ -1,7 +1,7 @@
 """Play by number (Settings → Hotkeys, off by default): hold a key, type a sound's number,
-let go, and it plays, with no hotkey set on the sound. The number is the sound's place on
-the board under All, in the order the pads are in; the cards and the overlay's tiles show it.
-Sounds in a category hidden from All come after the ones All shows, so All has no gaps.
+let go, and it plays, with no hotkey set on the sound. The number is the sound's place in
+the category showing (its tab, picked by click, hotkey or the overlay's R), in the order
+the pads are in: always 1, 2, 3... with no gaps. The cards and the overlay's tiles show it.
 
 Each digit is an ordinary hotkey (Alt+5) registered after every other one, so a key that
 already does something keeps doing it. Letting go of the held key ends the number: #5
@@ -45,8 +45,8 @@ class NumberKeys(Controller):
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
-        self._order: list[str] = []        # the sounds in the board's order
-        self._ids: list[str] = []          # ...in number order: #1 first
+        self._order: list[str] = []        # every sound, in the board's order
+        self._ids: list[str] = []          # the category showing's: #1 first
         self._numbers: dict[str, int] = {}
         self._typed = ""
         self._watch = QTimer(self)
@@ -55,23 +55,22 @@ class NumberKeys(Controller):
 
     # ------------------------------------------------------------------ which is which
     def renumber(self, ids: list[str] | None = None):
-        """The board's order changed (`ids`), or what All shows, or numbers went on or
-        off: tell the pads."""
-        pads, hidden = self.mw.pads, self.mw.cfg.hidden_from_all
+        """The board's order changed (`ids`), or the category showing or what's in it, or
+        numbers went on or off: tell the pads."""
+        pads, cfg = self.mw.pads, self.mw.cfg
         if ids is not None:
             self._order = ids
-        order = self._order
-        if hidden:   # (sorted keeps the board's order within each half)
-            order = sorted(order, key=lambda sid: sid in pads and not library.in_view(
-                pads[sid].meta.tags, "", hidden=hidden))
-        self._ids = order
-        self._numbers = {sid: n for n, sid in enumerate(order, 1)}
+        self._ids = [sid for sid in self._order if sid not in pads or library.in_view(
+            pads[sid].meta.tags, cfg.category, cfg.subcategory, cfg.hidden_from_all)
+            ] if cfg.number_keys else []
+        self._numbers = {sid: n for n, sid in enumerate(self._ids, 1)}
         for sid, pad in pads.items():
             pad.set_number(self.number(sid))
 
     def number(self, sid: str) -> int:
-        """The number that plays this sound, 0 while numbers are off."""
-        return self._numbers.get(sid, 0) if self.mw.cfg.number_keys else 0
+        """The number that plays this sound: 0 while numbers are off, or when it isn't in
+        the category showing."""
+        return self._numbers.get(sid, 0)
 
     # ------------------------------------------------------------------ typing one
     def digit(self, action: str):

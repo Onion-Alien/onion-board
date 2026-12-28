@@ -100,9 +100,9 @@ class KeysPage(Page):
         numbers, held = self.mw.hkctl.numbers, self.mw.cfg.number_keys
         card, cv = self._card(_("Play by number"),
                               _("Hold the key, type a sound's number and let go: 5 then 6 plays "
-                                "sound #56. A sound's number is its place under All. It shows on "
-                                "every card and in the overlay. Use the number keys above the "
-                                "letters (with Ctrl, the number pad works too)."),
+                                "sound #56. A sound's number is its place in the category that's "
+                                "open. It shows on every card and in the overlay. Use the number "
+                                "keys above the letters (with Ctrl, the number pad works too)."),
                               icon="keyboard", details=True)
         goose.watch(card)
         on = QCheckBox(_("Play sounds by typing their number"))
