@@ -20,7 +20,6 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QPushButton, QWidget
 
 from soundboard.core.reports import usage
-from soundboard.ui.kit import toast
 
 log = logging.getLogger(__name__)
 
@@ -72,20 +71,20 @@ def watch(card: QWidget) -> None:
 
 class Goose(QWidget):
     """One walk across `card`, drawn over the page; it goes away by itself. Clicks go
-    through it. With animations off it only stands there for a moment."""
+    through it. It plays with animations off too (Lite mode, Windows' Animation effects):
+    five clicks on purpose asked for it, and standing still it only looks broken."""
 
     def __init__(self, card: QWidget, page: QWidget):
         super().__init__(page)
         self.card = card
-        self.t = WALK_IN + AWAY - 0.2   # (looking at you, glasses on)
+        self.t = 0.0
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._run = QVariantAnimation(self)
-        moves = toast.animations_on()
-        self._run.setStartValue(0.0 if moves else self.t)
-        self._run.setEndValue(TOTAL if moves else self.t)
-        self._run.setDuration(int((TOTAL if moves else 2.0) * 1000))
+        self._run.setStartValue(0.0)
+        self._run.setEndValue(TOTAL)
+        self._run.setDuration(int(TOTAL * 1000))
         self._run.valueChanged.connect(self._at)
         self._run.finished.connect(self.deleteLater)
         self._follow()
