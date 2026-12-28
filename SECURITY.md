@@ -689,7 +689,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   download) and the line of Onion Board's code it came from, for a download the
   site's name from the same fixed list as the download count (`site-youtube`), a web status
   (`http-403`), a Windows error or exit number (`err-5`, `exit-2`), or which wait ran
-  out (`helper`, `connect`, `read`). For an add-on install step none of its fixed words
+  out (`helper`, `connect`, `read`). For an FFmpeg that won't start (`ffmpeg-broken`, or
+  `ffmpeg-passed` when another copy on the PC works and is used), whose it is, in one word
+  (`own`, `winget`, `scoop`, `choco`, `python`, `script`, `path`), never where it is. For an add-on install step none of its fixed words
   explain, the name of the last error type it printed with its number
   (`OSError-errno-22`), else its exit code or `timed-out`; for the Python an add-on needs,
   why it couldn't be got (`http-403`, `checksum`, `err-10054`). For a voice add-on's helper

@@ -1887,8 +1887,8 @@ def test_failed_sends_only_known_counts_and_safe_parts():
 
 def test_a_broken_ffmpeg_is_counted_with_why(sent):
     cfg = Config()
-    usage.ffmpeg_state(cfg, "broken", "err-193")
-    assert _names(usage._pending) == [f"failed/{__version__}/ffmpeg-broken/err-193"]
+    usage.ffmpeg_state(cfg, "broken", "err-193", "scoop")
+    assert _names(usage._pending) == [f"failed/{__version__}/ffmpeg-broken/err-193/scoop"]
     assert "ffmpeg-broken" in usage._used and cfg.stats_ffmpeg_failed
 
 

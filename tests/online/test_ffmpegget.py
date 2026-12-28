@@ -18,6 +18,8 @@ from soundboard.sounds import library
 REAL = {name: getattr(ffmpegget, name)
         for name in ("_with_winget", "_own_copy", "_winget", "_download_once")}
 
+REAL_CHECK = ffmpegget.check
+
 
 @pytest.fixture(autouse=True)
 def _online():
@@ -189,6 +191,67 @@ def test_check_says_broken_when_it_wont_start(monkeypatch, how):
     h = ffmpegget._check()
     assert h.state == ffmpegget.BROKEN and h.path == "ffmpeg.exe" and h.why
     assert h.slow == (how == "timeout")   # only too slow to answer: not proof it's broken
+
+
+def _a_dead_shim_first(monkeypatch, tmp_path, winget_works=True):
+    """scoop's ffmpeg.exe on PATH with its FFmpeg gone (exit code 1, as measured), and
+    winget's package folder behind it, with an ffmpeg.exe in it if `winget_works`."""
+    monkeypatch.setattr(library, "APP_DIR", tmp_path / "app")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.delenv("ProgramFiles", raising=False)
+    shim = tmp_path / "scoop" / "shims" / "ffmpeg.exe"
+    good = (tmp_path / "Microsoft" / "WinGet" / "Packages" / (ffmpegget.PACKAGE + "_x")
+            / "ffmpeg-9.1-essentials_build" / "bin" / "ffmpeg.exe")
+    for exe in (shim, *([good] if winget_works else [])):
+        exe.parent.mkdir(parents=True)
+        exe.write_bytes(b"MZ")
+    monkeypatch.setattr(library.shutil, "which", lambda name: str(shim))
+    monkeypatch.setattr(ffmpegget, "_run_version", lambda exe: subprocess.CompletedProcess(
+        [exe], int(exe == str(shim)), b"" if exe == str(shim) else b"ffmpeg version 9.1 x",
+        b"Shim: Could not create process"))
+    monkeypatch.setattr(ffmpegget, "check", REAL_CHECK)
+    return shim, good
+
+
+def test_a_dead_shim_on_path_never_hides_a_copy_that_works(monkeypatch, tmp_path):
+    """2.17.0: scoop's or pip's ffmpeg.exe outlives the FFmpeg it starts, and comes first.
+    The app called FFmpeg broken with a working one there."""
+    shim, good = _a_dead_shim_first(monkeypatch, tmp_path)
+    h = ffmpegget.check()
+    assert (h.state, h.version, h.path) == (ffmpegget.OK, "9.1", str(good))
+    assert h.passed == ("exit-1", "scoop")
+    assert library._ffmpeg() == str(good)   # sounds and downloads use it too
+
+
+def test_getting_ffmpeg_past_a_dead_shim_keeps_wingets(monkeypatch, tmp_path):
+    """...and once winget had got one, the shim still came first: winget's was taken off
+    again, put back, and the app's own copy downloaded on top (3 x 100 MB)."""
+    _real(monkeypatch, "_with_winget")
+    shim, good = _a_dead_shim_first(monkeypatch, tmp_path, winget_works=False)
+    calls = []
+
+    def winget(args):
+        calls.append(args[0])
+        good.parent.mkdir(parents=True, exist_ok=True)
+        good.write_bytes(b"MZ")
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+    monkeypatch.setattr(ffmpegget, "_winget", winget)
+    monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
+    h = ffmpegget.check()
+    assert (h.state, h.path, h.fault, h.whose) == (ffmpegget.BROKEN, str(shim), "exit-1", "scoop")
+    assert library._ffmpeg() == str(shim)   # broken, not missing
+    monkeypatch.setattr(ffmpegget, "_short_of_space", lambda: None)
+    assert ffmpegget.fix().path == str(good) and calls == ["install"]
+
+
+@pytest.mark.parametrize("path, word", [
+    ("scoop/shims/ffmpeg.exe", "scoop"), ("Python312/Scripts/ffmpeg.exe", "python"),
+    ("chocolatey/bin/ffmpeg.exe", "choco"), ("Microsoft/WinGet/Links/ffmpeg.exe", "winget"),
+    ("npm/ffmpeg.cmd", "script"), ("private name/ffmpeg.exe", "path")])
+def test_whose_copy_is_one_of_our_words(tmp_path, monkeypatch, path, word):
+    monkeypatch.setattr(library, "APP_DIR", tmp_path / "app")
+    assert ffmpegget._whose("C:/" + path) == word
+    assert ffmpegget._whose(str(ffmpegget.own_dir() / "ffmpeg.exe")) == "own"
 
 
 def test_check_waits_out_a_first_run_behind_a_virus_scan():

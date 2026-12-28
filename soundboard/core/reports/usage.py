@@ -368,7 +368,7 @@ def voice_used(kind: str, voice: str, on: bool = True) -> None:
         used(f"{kind}-used-{word}")
 
 
-def ffmpeg_state(cfg, state: str, fault: str = "") -> None:
+def ffmpeg_state(cfg, state: str, fault: str = "", whose: str = "") -> None:
     """Remember a broken copy or failed get until a later check verifies it works.
     The marker survives daily sends and restarts; missing on a new install is normal,
     and an unknown check or a cancelled get cannot prove recovery. A check that only
@@ -376,7 +376,8 @@ def ffmpeg_state(cfg, state: str, fault: str = "") -> None:
     new ffmpeg.exe can outlast it, and it works a moment later. If the get it starts
     then fails, get-failed still counts. Only fixed feature
     names are counted, never a path or error message; a broken one also with `fault`
-    (ffmpegget.Health.fault: `gone`, `err-193`, `exit-N`) by failed().
+    (ffmpegget.Health.fault: `gone`, `err-193`, `exit-N`) and `whose` copy it is
+    (`scoop`, `python`...) by failed().
     On purpose, only this count's own switch (and Offline / Tor) stop it, not FFmpeg's
     download switch: the check that finds a broken copy is local, so with that switch off
     a broken copy still counts, no get runs (so no get-failed), and a copy the user fixes
@@ -391,7 +392,7 @@ def ffmpeg_state(cfg, state: str, fault: str = "") -> None:
         cfg.stats_ffmpeg_failed = True
         if state == "broken":
             used("ffmpeg-broken")
-            failed("ffmpeg-broken", fault)
+            failed("ffmpeg-broken", fault, whose)
     elif state == "ok" and cfg.stats_ffmpeg_failed:
         used("ffmpeg-recovered")
         cfg.stats_ffmpeg_failed = False
@@ -806,8 +807,8 @@ def _warned_event(kind: str, where: str, frames: list[str], trace: dict | None =
 
 # the counts that only said "another reason" or "timed out", given a detail by failed()
 FAILED = ("dl-other", "search-other", "search-timeout", "ffmpeg-broken", "ffmpeg-get",
-          "mic-code-1", "mic-code", "addon-other", "addon-step", "audio-dll", "helper",
-          "speech-start", "voice-describe", "custom-voice", "pack",
+          "ffmpeg-passed", "mic-code-1", "mic-code", "addon-other", "addon-step",
+          "audio-dll", "helper", "speech-start", "voice-describe", "custom-voice", "pack",
           "radio-station", "radio-list", "file-window", "midi-open")
 # one part of a failed() detail: a word or number we made (`helper`, `http-403`,
 # `err-10013`), or an error's type with the deepest of our own lines
