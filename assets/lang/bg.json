@@ -3996,6 +3996,7 @@
     "{n} чакат"
   ],
   "its file is gone (it was at {path})": "файлът му го няма (беше в {path})",
+  "the drive it's on isn't connected (it was at {path})": "дискът, на който е, не е свързан (беше в {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "Безплатен виртуален кабел от VB-Audio. Отнема около минута и Windows пита веднъж дали е наред. После го избираш като микрофон в Discord и игрите.",
   "Install the cable": "Инсталирай кабела",
   "Not set up yet: only you will hear your sounds.": "Още не е настроено: само ти ще чуваш звуците си.",

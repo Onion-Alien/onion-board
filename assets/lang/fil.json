@@ -4003,6 +4003,7 @@
     "{n} naghihintay"
   ],
   "its file is gone (it was at {path})": "wala na ang file nito (nasa {path} ito dati)",
+  "the drive it's on isn't connected (it was at {path})": "hindi nakakonekta ang drive na kinalalagyan nito (nasa {path} ito dati)",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "Libreng virtual cable mula sa VB-Audio. Mga isang minuto lang ito, at isang beses magtatanong ang Windows kung OK lang. Tapos pipiliin mo ito bilang mic sa Discord at games.",
   "Install the cable": "I-install ang cable",
   "Not set up yet: only you will hear your sounds.": "Hindi pa naka-set up: ikaw lang ang makakarinig ng mga sound mo.",

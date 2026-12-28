@@ -3930,6 +3930,7 @@
     "{n} menunggu"
   ],
   "its file is gone (it was at {path})": "failnya sudah tiada (dahulu di {path})",
+  "the drive it's on isn't connected (it was at {path})": "pemacu tempatnya berada tidak disambungkan (dahulu di {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "Kabel maya percuma daripada VB-Audio. Ia ambil kira-kira seminit, dan Windows bertanya sekali sama ada boleh. Kemudian anda pilih ia sebagai mikrofon dalam Discord dan permainan.",
   "Install the cable": "Pasang kabel",
   "Not set up yet: only you will hear your sounds.": "Belum disediakan: hanya anda dengar bunyi anda.",

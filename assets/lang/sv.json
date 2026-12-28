@@ -3971,6 +3971,7 @@
     "{n} väntar"
   ],
   "its file is gone (it was at {path})": "filen är borta (den låg i {path})",
+  "the drive it's on isn't connected (it was at {path})": "enheten den ligger på är inte ansluten (den låg i {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "En gratis virtuell kabel från VB-Audio. Det tar ungefär en minut, och Windows frågar en gång om det är okej. Sedan väljer du den som mikrofon i Discord och spel.",
   "Install the cable": "Installera kabeln",
   "Not set up yet: only you will hear your sounds.": "Inte inställt än: bara du hör dina ljud.",

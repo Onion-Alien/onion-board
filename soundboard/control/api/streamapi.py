@@ -454,7 +454,9 @@ def play_answer(mw: MainWindow, m, press: bool = False) -> tuple[int, dict]:
         return 200, {"playing": m.id, "name": m.name}
     p = mw.pads.get(m.id)
     if p is not None and p.state == "error":
-        return 409, {"error": "that sound couldn't load" + (f": {p.error}" if p.error else "")}
+        why = f": {p.error}" if p.error else ""
+        mw.cachectl.wake(m.id)   # tried again, for the next press
+        return 409, {"error": "that sound couldn't load" + why}
     play(m.id)
     return 200, {"playing": m.id, "name": m.name, "loading": True}
 

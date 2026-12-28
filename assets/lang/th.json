@@ -3930,6 +3930,7 @@
     "รอ {n} รายการ"
   ],
   "its file is gone (it was at {path})": "ไฟล์ของเสียงนี้หายไปแล้ว (เคยอยู่ที่ {path})",
+  "the drive it's on isn't connected (it was at {path})": "ไดรฟ์ที่เก็บไฟล์นี้ไม่ได้เชื่อมต่ออยู่ (เคยอยู่ที่ {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "สายเสมือนฟรีจาก VB-Audio ใช้เวลาประมาณหนึ่งนาที และ Windows จะถามครั้งเดียวว่าโอเคไหม จากนั้นเลือกเป็นไมค์ใน Discord และเกม",
   "Install the cable": "ติดตั้งสาย",
   "Not set up yet: only you will hear your sounds.": "ยังไม่ได้ตั้งค่า: มีแค่คุณที่ได้ยินเสียงของคุณ",

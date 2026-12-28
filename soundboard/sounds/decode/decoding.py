@@ -33,6 +33,7 @@ from soundboard.sounds.config import SoundMeta
 from soundboard.sounds.decode.levels import (I16, _block_rms, _gain, _i16, import_limiter,
                                              level_gain, peaks, to_int16)
 from soundboard.sounds.decode.sfread import SoundReader
+from soundboard.win import winpath
 
 log = logging.getLogger("soundboard.sounds.library")
 
@@ -148,6 +149,17 @@ class DecodeError(RuntimeError):
             self.dl_why = dl_why
         if kind:
             self.kind = kind
+
+
+class Gone(RuntimeError):
+    """The sound's file isn't there: moved, deleted, or (`no_drive`) on a drive that isn't."""
+
+    def __init__(self, path: str):
+        root = os.path.splitdrive(path)[0]
+        self.no_drive = bool(root) and not os.path.exists(root + os.sep)
+        super().__init__(
+            _("the drive it's on isn't connected (it was at {path})", path=path)
+            if self.no_drive else _("its file is gone (it was at {path})", path=path))
 
 
 # how files that never hold a sound start: pictures, programs, MIDI notes, zips
@@ -383,7 +395,7 @@ def _read(path: str, sid: str | None = None,
     stream_ok (an import): a sound of LONG_S and up that will play from its file
     (sounds.stream) gets no cache: a _Long with audio None."""
     if not os.path.exists(path):   # moved or deleted: ffmpeg's own words were shown
-        raise RuntimeError(_("its file is gone (it was at {path})", path=path))
+        raise Gone(path)
     try:
         return _read_from(path, sid, store, None, stream_ok)
     except _SourceError as e:
@@ -589,6 +601,10 @@ def load_original(meta: SoundMeta) -> np.ndarray:
             return got  # pyright: ignore[reportReturnType]  # stands in for the array
     data = load_cached(meta.id)
     if data is None:
+        if os.path.exists(meta.file):
+            # held, refused or only in the cloud: what Windows says. The decoders say it
+            # isn't a sound, or to get FFmpeg
+            winpath.check_readable(meta.file)
         got = _read(meta.file, meta.id)   # a long one goes straight into the cache
         data = got.audio if isinstance(got, _Long) else store_cached(meta.id, got[0])
     assert data is not None   # (only an import's read leaves a long one uncached)

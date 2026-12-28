@@ -3972,6 +3972,7 @@
     "{n} warten"
   ],
   "its file is gone (it was at {path})": "die Datei ist weg (sie lag unter {path})",
+  "the drive it's on isn't connected (it was at {path})": "das Laufwerk, auf dem sie liegt, ist nicht verbunden (sie lag unter {path})",
   "A free virtual cable from VB-Audio. It takes about a minute, and Windows asks once if that's OK. Then you pick it as the mic in Discord and games.": "Ein kostenloses virtuelles Kabel von VB-Audio. Das dauert etwa eine Minute, und Windows fragt einmal, ob das okay ist. Danach wählst du es in Discord und Spielen als Mikrofon.",
   "Install the cable": "Kabel installieren",
   "Not set up yet: only you will hear your sounds.": "Noch nicht eingerichtet: nur du hörst deine Sounds.",
