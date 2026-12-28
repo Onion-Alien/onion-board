@@ -712,7 +712,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   way that service's keys do (`key`) or not (`not-a-key`), or `key-not-sent` when what was
   typed can't be a key and never left the PC; never the key, its length or your words. For
   a file in the custom voices folder that can't be used (`custom-voice`),
-  the error's type, or `no-piper`. For a free sound pack that didn't come (`pack`),
+  the error's type, or `no-piper`. For a voice model that wasn't imported (`voice-import`),
+  its kind (`rvc`, `beatrice`), a word for why (`memory`, `timeout`, `wont-run`…) and the
+  error's type or the converter's exit code, never its name. For a free sound pack that didn't come (`pack`),
   whether it's a pack of links or one file, a word for why (as for a failed download) and
   the web status or error number, never which sounds. For a radio station that
   wouldn't play (`radio-station`) or the station list not loading (`radio-list`): a web

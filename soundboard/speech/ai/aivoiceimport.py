@@ -326,15 +326,36 @@ def prune() -> None:
 
 
 # ------------------------------------------------------------ converting
+# the errors the helpers name (their lines start "TypeName: "): Python's own and ONNX Runtime's
+ERROR_KINDS = frozenset((
+    "RuntimeError", "ValueError", "TypeError", "KeyError", "IndexError", "AttributeError",
+    "ImportError", "ModuleNotFoundError", "OSError", "FileNotFoundError", "PermissionError",
+    "MemoryError", "UnicodeDecodeError", "UnpicklingError", "NotRvc", "Fail", "InvalidArgument",
+    "NoSuchFile", "NoModel", "EngineError", "RuntimeException", "InvalidProtobuf", "ModelLoaded",
+    "NotImplemented", "InvalidGraph", "EPFail"))
+
+
 class Failed(Exception):
     """The import didn't work. `why`: what the converter said ("unsafe", "not-beatrice",
     "version", "memory", "bad-file", "setup"), or "wont-run" (it converted but the AI
-    voices add-on can't run it), "stopped", "timeout", "disk", "full"."""
+    voices add-on can't run it), "stopped", "timeout", "disk", "full". `code`: the
+    helper's exit code, when that's how it ended."""
 
-    def __init__(self, why: str, text: str = ""):
+    def __init__(self, why: str, text: str = "", code: int = 0):
         super().__init__(text or why)
         self.why = why
         self.text = text
+        self.code = code
+
+    def words(self) -> list[str]:
+        """For usage.failed(): why, then the kind of error the helper's own line starts with
+        (one of ERROR_KINDS), else the exit code of one that crashed. Never its text."""
+        kind = self.text.partition(":")[0]
+        more = ("no-sound" if "made no sound" in self.text else
+                "dll" if "DLL load failed" in self.text else
+                kind if kind in ERROR_KINDS else
+                f"err-{self.code & 0xFFFFFFFF}" if self.code not in (0, 1) else "")
+        return [w for w in (self.why, more) if w]
 
 
 def new_id() -> str:
@@ -432,7 +453,7 @@ def run_import(converter, ai_voices, found: Found, name: str,
             raise Failed(str(result["error"]), str(result.get("text", "")))
         meta = result.get("done")
         if code != 0 or not isinstance(meta, dict) or not meta.get("speakers"):
-            raise Failed("bad-file", f"the converter stopped (exit code {code})")
+            raise Failed("bad-file", f"the converter stopped (exit code {code})", code)
         part.rename(out)
     except OSError as e:
         shutil.rmtree(part, ignore_errors=True)
@@ -475,5 +496,5 @@ def self_test(ai_voices, voice: dict, cancelled: Callable[[], bool] = lambda: Fa
     m = next((re.search(r"real-time factor ([\d.]+)", s) for s in said
               if "real-time factor" in s), None)
     if code != 0 or m is None:
-        raise Failed("wont-run", (said[-1] if said else f"exit code {code}")[:300])
+        raise Failed("wont-run", (said[-1] if said else f"exit code {code}")[:300], code)
     return round(float(m.group(1)), 3)
