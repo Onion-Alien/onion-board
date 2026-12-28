@@ -2519,8 +2519,9 @@ def cli(args: list[str]) -> int:
     # the admin copy never follows a junction a non-admin made (Windows 11), whatever it
     # opens: on top of the handle work in the folders users can write to
     safefs.guard()
-    lock = _admin_lock()
+    lock, waited = _lock_when_free()
     if lock is None:
+        event(f"another set-up {waited}")   # (no log yet: the mic log lists these)
         return 4   # another copy is at it (a set-up the board stopped waiting for)
     try:
         try:
@@ -2534,6 +2535,8 @@ def cli(args: list[str]) -> int:
         putting_on = args[0] in ("install", "reinstall")
         if putting_on:
             micdiag.begin(args)
+        if waited:
+            log.info("another set-up %s", waited)
         try:
             code = step()
         except Exception:  # noqa: BLE001
@@ -2587,6 +2590,40 @@ def _admin_lock():
         kernel.CloseHandle(h)
         return None
     return h
+
+
+LOCK_WAIT_S = 180.0   # how long another copy's step is waited for (less than the app waits)
+# ...and how long the audio may be "stopping" meanwhile before its engine counts as frozen:
+# as long as this version's own step gives it
+AUDIO_HUNG_S = NET_STOP_S + STOP_WAIT_S
+
+
+def _lock_when_free():
+    """(_admin_lock(), what it waited for as text: "" when it was free). Another copy's step
+    gets LOCK_WAIT_S to finish. One of 2.16.0 or older hangs for up to 15 minutes, with all
+    sound off, when the audio engine is frozen: an update to the app came meanwhile, and its
+    own step was refused each time. So a frozen engine is ended here too, which lets that
+    step finish. Tried again each second, not waited on: the mic helper's lock (SYSTEM's)
+    can't be opened by the admin copy."""
+    lock = _admin_lock()
+    if lock is not None:
+        return lock, ""
+    began = time.monotonic()
+    stopping: float | None = None
+    ended = False
+    while lock is None and time.monotonic() - began < LOCK_WAIT_S:
+        time.sleep(1.0)
+        if (_service_states() or {}).get("Audiosrv") != "StopPending":
+            stopping = None
+        elif stopping is None:
+            stopping = time.monotonic()
+        elif time.monotonic() - stopping >= AUDIO_HUNG_S:
+            ended |= _end_stuck_engine()
+            stopping = None
+        lock = _admin_lock()
+    how = "still runs" if lock is None else "was over"
+    return lock, (f"{how} after {time.monotonic() - began:.0f} s (audio engine ended: "
+                  f"{'yes' if ended else 'no'}, audio: {_services_up() or 'stopped'})")
 
 
 def _release(h):

@@ -4610,7 +4610,66 @@ def test_one_admin_step_at_a_time(monkeypatch):
     assert other[-1] is not None
     dm._release(other[-1])
     monkeypatch.setattr(dm, "_admin_lock", lambda: None)
+    monkeypatch.setattr(dm, "LOCK_WAIT_S", 0.0)
+    said = []
+    monkeypatch.setattr("engine.mic.micadmin.event", said.append)
     assert dm.cli(["uninstall"]) == 4
+    assert len(said) == 1 and said[0].startswith("another set-up still runs after 0 s")
+
+
+def _older_step(monkeypatch, *, frozen, busy_s):
+    """Another copy's step holds the lock: until the frozen audio engine is ended, or for
+    `busy_s`. Returns the clock and what was done."""
+    clock, did = [0.0], []
+
+    def end_engine():
+        did.append(("engine ended", clock[0]))
+        return True
+
+    def lock():
+        over = bool(did) if frozen else clock[0] >= busy_s
+        return "lock" if over else None
+    monkeypatch.setattr(dm.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(dm.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(dm, "_admin_lock", lock)
+    monkeypatch.setattr(dm, "_release", lambda h: None)
+    monkeypatch.setattr(dm, "_end_stuck_engine", end_engine)
+    monkeypatch.setattr(dm, "_service_states", lambda: {
+        "AudioEndpointBuilder": "Running",
+        "Audiosrv": "StopPending" if frozen and not did else "Running"})
+    monkeypatch.setattr(dm, "_secure_start", lambda: None)
+    monkeypatch.setattr(dm, "log_to", lambda path: None)
+    monkeypatch.setattr("engine.mic.micadmin.event", lambda text: did.append(("event", text)))
+    monkeypatch.setattr(dm, "admin_uninstall", lambda: did.append(("step", clock[0])) or 0)
+    return clock, did
+
+
+def test_a_step_hung_on_a_frozen_audio_engine_doesnt_refuse_the_next_one(monkeypatch):
+    """2.16.0's mic helper hung in its audio stop and kept the lock; the update to 2.17.0
+    came meanwhile, and its own set-up was refused twice at once (code 4), all sound off."""
+    clock, did = _older_step(monkeypatch, frozen=True, busy_s=0)
+    assert dm.cli(["uninstall"]) == 0
+    assert [what for what, _ in did] == ["engine ended", "step"]
+    assert dm.AUDIO_HUNG_S <= did[0][1] < dm.LOCK_WAIT_S
+
+
+def test_a_step_still_at_work_is_waited_for_and_its_audio_left_alone(monkeypatch):
+    clock, did = _older_step(monkeypatch, frozen=False, busy_s=60.0)
+    assert dm.cli(["uninstall"]) == 0
+    assert did == [("step", 60.0)]
+
+
+def test_a_step_that_never_ends_is_refused_with_what_to_do(monkeypatch):
+    clock, did = _older_step(monkeypatch, frozen=False, busy_s=1e9)
+    assert dm.cli(["uninstall"]) == 4
+    assert clock[0] == dm.LOCK_WAIT_S < 300.0   # (_elevated's limit for a silent step)
+    assert [what for what, _ in did] == ["event"]
+    monkeypatch.setattr(dm, "bundled_dll", lambda: Path(__file__))
+    monkeypatch.setattr(dm, "blocking_app", lambda g: "")
+    monkeypatch.setattr(dm, "blocking_driver", lambda g: "")
+    monkeypatch.setattr(dm, "_elevated", lambda args, **k: 4)
+    err = dm._install_on("{00000000-0000-0000-0000-000000000000}", clean=True, ask_windows=True)
+    assert err == dm.stuck_half_way() + " (code 4)" and dm.fail_kind(err) == "code-4"
 
 
 def test_a_data_folder_that_cant_be_made_safe_stops_the_admin_step(monkeypatch):
@@ -5025,6 +5084,8 @@ def test_the_admin_copy_turns_on_the_redirection_guard(monkeypatch):
     guarded = []
     monkeypatch.setattr(dm.safefs, "guard", lambda: guarded.append(True))
     monkeypatch.setattr(dm, "_admin_lock", lambda: None)
+    monkeypatch.setattr(dm, "LOCK_WAIT_S", 0.0)
+    monkeypatch.setattr("engine.mic.micadmin.event", lambda text: None)
     assert dm.cli(["uninstall"]) == 4 and guarded
     guarded.clear()
     assert dm.cli(["frobnicate"]) == 2 and not guarded   # (not the admin copy's work)
