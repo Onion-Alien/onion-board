@@ -314,6 +314,13 @@ class FitControl(Controller):
                 if bars != getattr(self, "_voice_bars", None):
                     self._voice_bars = bars
                     self._fit.retry(self._tab_steps.get("voice", []))
+                else:
+                    # the recordings may only have gone for another tab's sake
+                    gone = self._fit.applied()
+                    back = [s for s in self._tab_steps.get("voice", [])
+                            if s[1] == "h" and id(s[2]) in gone]
+                    if back:
+                        self._fit.retry(back)
                 self._refit()
         finally:
             self._fitting_voice = False

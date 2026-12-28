@@ -13,7 +13,7 @@ from datetime import datetime
 from types import SimpleNamespace
 
 import numpy as np
-from PySide6.QtCore import QEvent, QPoint, QRect, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QLabel, QLineEdit, QMenu,
                                QPushButton, QStyle, QToolTip, QTreeWidget, QTreeWidgetItem,
@@ -55,9 +55,20 @@ log = logging.getLogger(__name__)
 
 VOICE_W = 760            # the Voice tab's Recordings: at most this wide
 ROWS_SHOWN = 5           # the list's height, in rows, before it scrolls
+LIST_LEAST = 72          # ...and never shorter than this
 PREVIEW = "clipshelf:preview"   # ":preview": headphones only
 SEND = "clipshelf-send"
 SAVE_LEAST_S = 0.3       # quitting: the list's last save gets this even at the quit's limit
+
+
+class _ClipList(QTreeWidget):
+    """The rows. `want`: how tall it asks to be (0: Qt's own say)."""
+
+    want = 0
+
+    def sizeHint(self) -> QSize:
+        s = super().sizeHint()
+        return QSize(s.width(), self.want) if self.want else s
 
 
 class ClipShelf(ClipShelfActions, QWidget):
@@ -85,6 +96,7 @@ class ClipShelf(ClipShelfActions, QWidget):
         self.shelf.on_added = lambda c: busy.emit(self.clip_added, c, owner=self)
         expanded = getattr(cfg, f"{self._key}_clips_expanded")
         self._closed = False
+        self._has = self._tight = False   # (_sync_shown)
         self._worker: worker.Job | None = None
         self._peaks_worker: worker.Job | None = None
         self._items: dict[str, QTreeWidgetItem] = {}
@@ -172,7 +184,7 @@ class ClipShelf(ClipShelfActions, QWidget):
         self.btn_add.clicked.connect(self.add_picked)
         self.btn_add.hide()
         self.clip_buttons: list[QPushButton] = []
-        self.list = QTreeWidget()
+        self.list = _ClipList()
         self.list.setObjectName("cliplist")
         self.list.setAccessibleName(name)
         on_restyle(self.list, self._fit)   # (measured in the theme's font: see restyled)
@@ -482,7 +494,7 @@ class ClipShelf(ClipShelfActions, QWidget):
         self._fit()
         self.resize_handle.setVisible(self._visible_count > 0)
         self.empty.setVisible(not self._pending and self._visible_count == 0)
-        self.setVisible(bool(self.shelf.clips))
+        self._sync_shown()
         self._sync()
         self._place_actions()
         self.layout_changed.emit()
@@ -498,6 +510,16 @@ class ClipShelf(ClipShelfActions, QWidget):
             if self.shelf.fill_peaks() and not self._closed:
                 busy.emit(self.peaks_ready)
         self._peaks_worker = worker.run(work, name="clip-waveforms")
+
+    def _sync_shown(self, has: bool | None = None):
+        """Hidden while it's empty, or while the window has no room for it (set_tight)."""
+        self._has = bool(self.shelf.clips) if has is None else has
+        self.setVisible(self._has and not self._tight)
+
+    def set_tight(self, tight: bool):
+        """The window is too short for it, even at its shortest (VoicePanel.fit_steps)."""
+        self._tight = tight
+        self.setVisible(self._has and not tight)
 
     def _fold(self, expanded):
         setattr(self.cfg, f"{self._key}_clips_expanded", expanded)
@@ -526,13 +548,24 @@ class ClipShelf(ClipShelfActions, QWidget):
 
     def _apply_height(self):
         height = getattr(self.cfg, f"{self._key}_clip_height") if self._visible_count else 0
-        self.list.setFixedHeight(min(max(int(height), 72), 600) if height else self._fit_height)
+        want = min(max(int(height), LIST_LEAST), 600) if height else self._fit_height
+        if not self.voice:   # (inside Apps' scrolling page: it never runs out of room)
+            self.list.setFixedHeight(want)
+            return
+        # Voice has it beside its scrolling page, not in it, and the window needs room for
+        # every tab, showing or not: with a fixed height a few recordings asked for more
+        # than a short window has, and it became the mini player on any tab. So in one
+        # the list gets shorter and scrolls
+        self.list.want = want
+        self.list.setMinimumHeight(min(LIST_LEAST, want))
+        self.list.setMaximumHeight(want)
+        self.list.updateGeometry()
 
     def resize_clips(self, height):
         if not self._visible_count or not self.title.isChecked():
             return
         setattr(self.cfg, f"{self._key}_clip_height",
-                min(max(int(height), 72), 600) if height else 0)
+                min(max(int(height), LIST_LEAST), 600) if height else 0)
         self._apply_height()
         self.layout_changed.emit()
         self.size_changed.emit()
@@ -572,7 +605,7 @@ class ClipShelf(ClipShelfActions, QWidget):
         if not self.search.hasFocus():
             self.search.clear()
         self.reload(pick="" if self.list.hasFocus() and self._picked() else c.id)
-        self.show()
+        self._sync_shown(True)
 
     def showEvent(self, event):
         super().showEvent(event)
