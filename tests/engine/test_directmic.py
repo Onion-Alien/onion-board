@@ -2082,6 +2082,31 @@ def test_an_effect_that_starts_late_still_counts(monkeypatch, tmp_path):
     assert _REAL_EFFECT_RUNS(["{aaaa}"], 0)
 
 
+@pytest.mark.parametrize("comes", [None, 3.0])
+def test_a_mic_that_opened_without_the_effect_isnt_waited_for_20_s(monkeypatch, tmp_path, comes):
+    """Windows loads a mic's effects while it opens it. A USB mic whose driver never runs one
+    opened 186 times in 20 s, four times over: the failure took 148 s. One that does come a
+    few seconds later still counts, and so does the time a mic takes to open at all."""
+    log_ = tmp_path / dm.APO_LOG
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm, "capture_endpoints",
+                        lambda: [{"guid": "{aaaa}", "name": "Mic", "active": True}])
+    now = [0.0]
+
+    def opens(guids):
+        now[0] += 0.1
+        if now[0] < 10:
+            return set()   # (not there yet: a slow PC)
+        if comes and now[0] >= 10 + comes:
+            log_.write_text("pid 1: initialize: endpoint {AAAA}, 56 bytes\n", "utf-8")
+        return set(guids)
+    monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(dm.time, "sleep", lambda s: None)
+    monkeypatch.setattr(dm, "_mics_open", opens)
+    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0) is bool(comes)
+    assert (13 if comes else 15) <= now[0] < 16
+
+
 @pytest.mark.parametrize("burst", [
     # (40: obmic.cpp LOG_BURST, dm.APO_LOG_BURST)
     "".join(f"t pid 7: format asked: tag 3, 48000 Hz {i}\n" for i in range(40)),
