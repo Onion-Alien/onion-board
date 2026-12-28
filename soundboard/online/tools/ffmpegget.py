@@ -42,7 +42,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from soundboard.core.diagnostics import errors
@@ -105,13 +105,17 @@ class Health:
     """What check() found: ``state`` is OK, MISSING or BROKEN; ``version`` ("7.1") when
     it runs; ``why`` (for the user) when it's broken; ``slow`` when it only didn't
     answer in time (it may yet work: not proof it's broken); ``fault`` why it's broken
-    for the usage count (`gone`, `err-193`, `exit-3221225781`), never a path."""
+    for the usage count (`gone`, `err-193`, `exit-3221225781`), never a path; ``whose``
+    which copy that is (_whose). ``passed``: the fault and whose of a copy that comes
+    first but won't start, when another one works and is used."""
     state: str
     version: str = ""
     path: str = ""
     why: str = ""
     slow: bool = False
     fault: str = ""
+    whose: str = ""
+    passed: tuple[str, str] | None = None
 
 
 _last: Health | None = None   # check()'s latest answer, for the UI thread to show
@@ -252,7 +256,45 @@ def answer() -> Health:
     return check()
 
 
+def _whose(exe: str) -> str:
+    """Whose copy of FFmpeg `exe` is, in one of our words for the usage count, by the
+    folder it's in: never the path itself."""
+    if is_own(exe):
+        return "own"
+    if exe.lower().endswith((".cmd", ".bat")):
+        return "script"
+    folders = [p.lower() for p in Path(exe).parts[:-1]]
+    for word, names in (("winget", ("winget",)), ("scoop", ("scoop",)),
+                        ("choco", ("chocolatey",)),
+                        ("python", ("scripts", "python", "conda", "miniconda3", "anaconda3"))):
+        if any(n in folders for n in names):
+            return word
+    return "path"
+
+
 def _check() -> Health:
+    """The first FFmpeg that starts. One found first can be dead for good: scoop's and
+    pip's ffmpeg.exe only start another program, and stop with exit code 1 once that one
+    is gone. The next copy on the PC is used then, rather than called broken with it."""
+    library.skip_ffmpeg(())
+    first = h = _check_one()
+    tried: list[str] = []
+    while h.state == BROKEN and h.path and not h.slow and h.path not in tried:
+        tried.append(h.path)
+        library.skip_ffmpeg(tried)
+        if library._ffmpeg() in tried:
+            break
+        h = _check_one()
+    if h is first:
+        return h
+    if h.state == OK:
+        log.info("FFmpeg: %s won't start [%s], using the next one", first.path, first.fault)
+        return replace(h, passed=(first.fault, first.whose))
+    library.skip_ffmpeg(())
+    return first
+
+
+def _check_one() -> Health:
     exe = library._ffmpeg()
     if exe is None:
         if _leftovers():
@@ -263,17 +305,17 @@ def _check() -> Health:
     except subprocess.TimeoutExpired:
         return Health(BROKEN, path=exe, why=_("it didn't answer in {seconds} seconds",
                                               seconds=int(CHECK_TIMEOUT_S)), slow=True,
-                      fault="slow")
+                      fault="slow", whose=_whose(exe))
     except OSError as e:   # not a program, the wrong kind for this PC, a dead link
         log.info("FFmpeg won't start: %s", e)
         return Health(BROKEN, path=exe, why=_("Windows won't start it"),
-                      fault=_os_fault("", e))
+                      fault=_os_fault("", e), whose=_whose(exe))
     out = (p.stdout or b"").decode(errors="ignore")
     if p.returncode != 0:
         log.info("ffmpeg -version gave %s: %s", p.returncode,
                  (p.stderr or b"").decode(errors="ignore").strip())
         return Health(BROKEN, path=exe, why=_("it stops with an error"),
-                      fault=f"exit-{p.returncode & 0xFFFFFFFF}")
+                      fault=f"exit-{p.returncode & 0xFFFFFFFF}", whose=_whose(exe))
     return Health(OK, _version(out), exe)
 
 

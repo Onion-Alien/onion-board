@@ -187,7 +187,10 @@ class FfmpegControl(Controller):
         if h is not None:
             self.health = h
             if not err:   # a check or successful fix, never a failed/cancelled fix's stale health
-                usage.ffmpeg_state(mw.cfg, "slow" if h.slow else h.state, h.fault)
+                usage.ffmpeg_state(mw.cfg, "slow" if h.slow else h.state, h.fault,
+                                   h.whose)
+                if h.passed:
+                    usage.failed("ffmpeg-passed", *h.passed)
                 usage.remember(mw.cfg)
                 mw._save_later()
         if err is None:

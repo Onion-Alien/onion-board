@@ -14,7 +14,7 @@ import tempfile
 import threading
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import NamedTuple
 
@@ -58,19 +58,40 @@ FORMATS = ("wav,w64,rf64,mp3,ogg,flac,aac,loas,ac3,eac3,dts,truehd,mov,mp4,m4a,a
            "mlp,shn,tak,mpc,mpc8,gsm")
 
 
+_skipped: frozenset[str] = frozenset()   # copies ffmpegget's check found don't start
+
+
+def skip_ffmpeg(paths: Iterable[str]) -> None:
+    """_ffmpeg passes these over from now on, while there's another one."""
+    global _skipped
+    _skipped = frozenset(os.path.normcase(p) for p in paths)
+
+
 def _ffmpeg() -> str | None:
-    """The app's own FFmpeg (ffmpegget downloads it there when winget can't fix one),
-    else ffmpeg on PATH, or where winget links it (the installer gets it through
-    winget, and a process started before that doesn't see the new PATH yet). Without
-    the right to make links (most PCs), winget makes no WinGet\\Links\\ffmpeg.exe: it puts
-    the package's bin folder on the user's PATH instead, so that folder is looked in too
-    (the app the installer opens would otherwise call a fine FFmpeg broken)."""
+    """The FFmpeg to use: the first there is that isn't one of skip_ffmpeg's. With
+    nothing but those, the first of them: broken, not missing."""
+    first = None
+    for exe in _ffmpegs():
+        if os.path.normcase(exe) not in _skipped:
+            return exe
+        first = first or exe
+    return first
+
+
+def _ffmpegs() -> Iterator[str]:
+    """Where FFmpeg is, best first. The app's own (ffmpegget downloads it there when
+    winget can't fix one), else ffmpeg on PATH, or where winget links it (the installer
+    gets it through winget, and a process started before that doesn't see the new PATH
+    yet). Without the right to make links (most PCs), winget makes no
+    WinGet\\Links\\ffmpeg.exe: it puts the package's bin folder on the user's PATH
+    instead, so that folder is looked in too (the app the installer opens would otherwise
+    call a fine FFmpeg broken)."""
     own = paths.APP_DIR / "ffmpeg" / "bin" / "ffmpeg.exe"
     if os.name == "nt" and _is_file(own):
-        return str(own)
+        yield str(own)
     found = shutil.which("ffmpeg")
     if found:
-        return found
+        yield found
     for env, sub in (("LOCALAPPDATA", "Microsoft/WinGet"),   # per-user install
                      ("ProgramFiles", "WinGet")):            # machine-wide install
         base = os.environ.get(env)
@@ -78,14 +99,13 @@ def _ffmpeg() -> str | None:
             continue
         link = Path(base) / sub / "Links" / "ffmpeg.exe"
         if _is_file(link):
-            return str(link)
+            yield str(link)
         try:   # Packages\Gyan.FFmpeg.Essentials_<source>\ffmpeg-<version>-essentials_build\bin
             for exe in (Path(base) / sub / "Packages").glob("Gyan.FFmpeg*/*/bin/ffmpeg.exe"):
                 if _is_file(exe):
-                    return str(exe)
+                    yield str(exe)
         except OSError:
             pass
-    return None
 
 
 def _needs_ffmpeg() -> str:
