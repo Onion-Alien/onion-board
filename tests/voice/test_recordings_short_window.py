@@ -77,11 +77,11 @@ def test_a_tall_dragged_list_and_every_voice_on(filled, monkeypatch):
     v._emit_active()
     v._update_bar()
     _settle()
-    for h in (620, 672, 720):
+    for h in (640, 672, 720):   # (640: what the three bars need with no recordings)
         _hop(w, h)
     _show(w, "voice")
     assert v.recordings.isVisible()   # it was away only while there was no room
-    w.resize(1008, 620)
+    w.resize(1008, 640)
     _settle()
     assert not w.fitctl.is_mini() and not v.recordings.isVisible()
     w.resize(1008, 900)
