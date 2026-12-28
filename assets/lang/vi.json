@@ -6377,5 +6377,15 @@
   "From the top": "Từ trên xuống",
   "Height": "Cao",
   "Whole overlay": "Toàn bộ lớp phủ",
-  "Width": "Rộng"
+  "Width": "Rộng",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Trong Sửa lớp phủ, kéo một cạnh hoặc một góc, hoặc gõ kích thước chính xác.",
+  "Play sounds by number, and resize your overlay": "Phát âm thanh theo số và đổi cỡ lớp phủ",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Nhấn lại âm thanh khi ổ đĩa của nó hoặc OneDrive đã trở lại. Không cần khởi động lại.",
+  "Resize your overlay": "Đổi cỡ lớp phủ",
+  "Sounds that can't load try again": "Các âm thanh không tải được sẽ thử lại",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Thẻ Giọng nói, Cài đặt và Sửa âm thanh trả lại bộ nhớ một phút sau khi bạn rời đi.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Hiệu ứng micro tự sửa, không cần nhấp và không có hộp hỏi của Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Bật trong Cài đặt → Phím tắt, rồi giữ Alt và gõ số trên thẻ của âm thanh. Dùng được cả trong game.",
+  "Uses less memory": "Dùng ít bộ nhớ hơn",
+  "Your mic fixes itself after updates": "Micro của bạn tự sửa sau khi cập nhật"
 }

@@ -41,7 +41,7 @@ Press a pad or a hotkey, even in-game, and your friends hear it through the mic 
 🐧 On Linux? **[Download the Linux beta](https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage)** (AppImage, Ubuntu 22.04 or newer) · [how to run it](#on-linux)
 
 <!-- release -->
-Version **2.17.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
+Version **2.18.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
 [VirusTotal: 65 of 65 clean](https://www.virustotal.com/gui/file/cdcfe37ff7f6ce983ba53f942fb44288f4cf4e9d9334f2532b9b9e2f606b498c) ·
 [what's new](docs/CHANGELOG.md)
 <!-- /release -->

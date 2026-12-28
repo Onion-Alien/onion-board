@@ -6495,5 +6495,15 @@
   "From the top": "Fra toppen",
   "Height": "Høyde",
   "Whole overlay": "Hele overlayet",
-  "Width": "Bredde"
+  "Width": "Bredde",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "I Rediger overlay drar du i en side eller et hjørne, eller skriver en nøyaktig størrelse.",
+  "Play sounds by number, and resize your overlay": "Spill av lyder med nummer, og endre størrelsen på overlayet",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Trykk på lyden igjen når disken eller OneDrive er tilbake. Du trenger ikke starte på nytt.",
+  "Resize your overlay": "Endre størrelsen på overlayet",
+  "Sounds that can't load try again": "Lyder som ikke kan lastes, prøver igjen",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Stemme-fanen, Innstillinger og Rediger lyd gir tilbake minne et minutt etter at du forlater dem.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Mikrofoneffekten reparerer seg selv, uten klikk og uten spørsmål fra Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Slå det på i Innstillinger → Hurtigtaster, hold så inne Alt og skriv nummeret på kortet til lyden. Det virker i spill også.",
+  "Uses less memory": "Bruker mindre minne",
+  "Your mic fixes itself after updates": "Mikrofonen fikser seg selv etter oppdateringer"
 }

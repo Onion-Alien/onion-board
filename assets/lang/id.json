@@ -6377,5 +6377,15 @@
   "From the top": "Dari atas",
   "Height": "Tinggi",
   "Whole overlay": "Seluruh overlay",
-  "Width": "Lebar"
+  "Width": "Lebar",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Di Edit overlay, seret sisi atau sudutnya, atau ketik ukuran yang tepat.",
+  "Play sounds by number, and resize your overlay": "Putar suara dengan nomor, dan ubah ukuran overlay",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Tekan suaranya lagi saat drive atau OneDrive sudah kembali. Tidak perlu mulai ulang.",
+  "Resize your overlay": "Ubah ukuran overlay",
+  "Sounds that can't load try again": "Suara yang tidak dapat dimuat mencoba lagi",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Tab Vokal, Pengaturan, dan Edit suara mengembalikan memori satu menit setelah kamu meninggalkannya.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Efek mikrofon memperbaiki dirinya sendiri, tanpa klik dan tanpa pertanyaan dari Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Aktifkan di Pengaturan → Hotkey, lalu tahan Alt dan ketik nomor di kartu suara. Bisa juga di dalam game.",
+  "Uses less memory": "Memakai lebih sedikit memori",
+  "Your mic fixes itself after updates": "Mikrofonmu pulih sendiri setelah pembaruan"
 }

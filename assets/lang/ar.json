@@ -6967,5 +6967,15 @@
   "From the top": "من الأعلى",
   "Height": "الارتفاع",
   "Whole overlay": "التراكب كله",
-  "Width": "العرض"
+  "Width": "العرض",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "في «تعديل التراكب» اسحب أحد الجوانب أو الزوايا، أو اكتب مقاسًا دقيقًا.",
+  "Play sounds by number, and resize your overlay": "شغّل الأصوات بالرقم وغيّر حجم التراكب",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "اضغط على الصوت مرة أخرى عندما يعود القرص أو OneDrive. لا حاجة لإعادة التشغيل.",
+  "Resize your overlay": "غيّر حجم التراكب",
+  "Sounds that can't load try again": "الأصوات التي تعذّر تحميلها تحاول من جديد",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "تبويب «صوتك» والإعدادات و«تعديل الصوت» تعيد الذاكرة بعد دقيقة من مغادرتها.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "تأثير الميكروفون يصلح نفسه، دون نقرة ودون نافذة إذن من Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "فعّله في الإعدادات → الاختصارات، ثم اضغط على Alt باستمرار واكتب الرقم الظاهر على بطاقة الصوت. يعمل داخل الألعاب أيضًا.",
+  "Uses less memory": "يستهلك ذاكرة أقل",
+  "Your mic fixes itself after updates": "ميكروفونك يصلح نفسه بعد التحديثات"
 }

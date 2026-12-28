@@ -6495,5 +6495,15 @@
   "From the top": "Mula sa itaas",
   "Height": "Taas",
   "Whole overlay": "Buong overlay",
-  "Width": "Lapad"
+  "Width": "Lapad",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Sa I-edit ang overlay, i-drag ang gilid o sulok, o i-type ang eksaktong laki.",
+  "Play sounds by number, and resize your overlay": "Mag-play ng sound gamit ang numero, at baguhin ang laki ng overlay mo",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Pindutin ulit ang sound kapag bumalik na ang drive nito o ang OneDrive. Hindi kailangang mag-restart.",
+  "Resize your overlay": "Baguhin ang laki ng overlay mo",
+  "Sounds that can't load try again": "Sumusubok ulit ang mga sound na hindi ma-load",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Ibinabalik ng tab na Voice, Settings at I-edit ang sound ang memory isang minuto pagkaalis mo sa mga ito.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Kusang naaayos ang mic effect, walang click at walang tanong ang Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "I-on ito sa Settings → Mga hotkey, tapos i-hold ang Alt at i-type ang numero sa card ng sound. Gumagana rin ito sa mga laro.",
+  "Uses less memory": "Mas kaunting memory ang gamit",
+  "Your mic fixes itself after updates": "Kusang naaayos ang mic mo pagkatapos ng update"
 }

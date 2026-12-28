@@ -6495,5 +6495,15 @@
   "From the top": "ऊपर से",
   "Height": "ऊँचाई",
   "Whole overlay": "पूरा ओवरले",
-  "Width": "चौड़ाई"
+  "Width": "चौड़ाई",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "“ओवरले एडिट करें” में किसी किनारे या कोने को खींचें, या सटीक साइज़ टाइप करें।",
+  "Play sounds by number, and resize your overlay": "नंबर से साउंड चलाएँ, और अपने ओवरले का साइज़ बदलें",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "जब उसकी ड्राइव या OneDrive वापस आ जाए, तो साउंड को फिर दबाएँ। रीस्टार्ट की ज़रूरत नहीं।",
+  "Resize your overlay": "अपने ओवरले का साइज़ बदलें",
+  "Sounds that can't load try again": "लोड न होने वाले साउंड फिर कोशिश करते हैं",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "वॉइस टैब, सेटिंग्स और “साउंड एडिट करें” छोड़ने के एक मिनट बाद मेमोरी वापस कर देते हैं।",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "माइक इफ़ेक्ट खुद ठीक हो जाता है, बिना क्लिक और बिना Windows के सवाल के।",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "इसे सेटिंग्स → हॉटकी में चालू करें, फिर Alt दबाकर रखें और साउंड के कार्ड पर लिखा नंबर टाइप करें। यह गेम में भी चलता है।",
+  "Uses less memory": "कम मेमोरी लेता है",
+  "Your mic fixes itself after updates": "अपडेट के बाद आपका माइक खुद ठीक हो जाता है"
 }

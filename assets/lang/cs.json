@@ -6613,5 +6613,15 @@
   "From the top": "Shora",
   "Height": "Výška",
   "Whole overlay": "Celý překryv",
-  "Width": "Šířka"
+  "Width": "Šířka",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "V Upravit překryv táhni za stranu nebo roh, nebo napiš přesnou velikost.",
+  "Play sounds by number, and resize your overlay": "Přehrávej zvuky podle čísla a měň velikost překryvu",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Stiskni zvuk znovu, až bude jeho disk nebo OneDrive zpátky. Restart není potřeba.",
+  "Resize your overlay": "Změň velikost překryvu",
+  "Sounds that can't load try again": "Zvuky, které nejdou načíst, to zkusí znovu",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Karta Hlas, Nastavení a Upravit zvuk vrátí paměť minutu poté, co z nich odejdeš.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Efekt mikrofonu se opraví sám, bez klikání a bez dotazu Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Zapni to v Nastavení → Zkratky, pak podrž Alt a napiš číslo z karty zvuku. Funguje to i ve hrách.",
+  "Uses less memory": "Zabírá méně paměti",
+  "Your mic fixes itself after updates": "Mikrofon se po aktualizaci opraví sám"
 }

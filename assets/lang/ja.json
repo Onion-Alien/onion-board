@@ -6377,5 +6377,15 @@
   "From the top": "上から",
   "Height": "高さ",
   "Whole overlay": "オーバーレイ全体",
-  "Width": "幅"
+  "Width": "幅",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "「オーバーレイを編集」で辺や角をドラッグするか、正確なサイズを入力します。",
+  "Play sounds by number, and resize your overlay": "番号でサウンドを再生、オーバーレイのサイズ変更も",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "ドライブや OneDrive が戻ったら、サウンドをもう一度押してください。再起動は不要です。",
+  "Resize your overlay": "オーバーレイのサイズを変更",
+  "Sounds that can't load try again": "読み込めないサウンドを再試行",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "ボイスタブ、設定、「サウンドを編集」は、離れてから 1 分後にメモリを返します。",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "マイクのエフェクトが自動で修復されます。クリックも Windows の確認も不要です。",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "設定 → ホットキー でオンにしてから、Alt を押したままサウンドのカードにある番号を入力します。ゲーム中も使えます。",
+  "Uses less memory": "メモリの使用量を削減",
+  "Your mic fixes itself after updates": "アップデート後もマイクが自動で直ります"
 }

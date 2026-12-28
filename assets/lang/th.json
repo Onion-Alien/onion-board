@@ -6377,5 +6377,15 @@
   "From the top": "จากด้านบน",
   "Height": "สูง",
   "Whole overlay": "โอเวอร์เลย์ทั้งหมด",
-  "Width": "กว้าง"
+  "Width": "กว้าง",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "ใน “แก้ไขโอเวอร์เลย์” ลากด้านข้างหรือมุม หรือพิมพ์ขนาดที่แน่นอน",
+  "Play sounds by number, and resize your overlay": "เล่นเสียงด้วยหมายเลข และปรับขนาดโอเวอร์เลย์",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "กดเสียงนั้นอีกครั้งเมื่อไดรฟ์หรือ OneDrive กลับมา ไม่ต้องเริ่มแอปใหม่",
+  "Resize your overlay": "ปรับขนาดโอเวอร์เลย์",
+  "Sounds that can't load try again": "เสียงที่โหลดไม่ได้จะลองใหม่",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "แท็บเสียงพูด การตั้งค่า และ “แก้ไขเสียง” คืนหน่วยความจำหนึ่งนาทีหลังจากคุณออกไป",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "เอฟเฟกต์ไมค์ซ่อมตัวเองได้ ไม่ต้องคลิกและไม่มีหน้าต่างถามจาก Windows",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "เปิดใช้ใน การตั้งค่า → ปุ่มลัด แล้วกด Alt ค้างไว้และพิมพ์หมายเลขบนการ์ดของเสียง ใช้ในเกมได้ด้วย",
+  "Uses less memory": "ใช้หน่วยความจำน้อยลง",
+  "Your mic fixes itself after updates": "ไมค์ซ่อมตัวเองหลังอัปเดต"
 }
