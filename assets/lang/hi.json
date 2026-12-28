@@ -6478,5 +6478,6 @@
   "Share your overlay": "अपना ओवरले शेयर करें",
   "Straight into my mic works on more mics": "सीधे मेरे माइक में अब ज़्यादा माइक पर चलता है",
   "The Sounds page has one shared panel for both.": "साउंड पेज पर दोनों के लिए एक ही पैनल है।",
-  "The window holds up better on slow or busy PCs.": "धीमे या व्यस्त PC पर विंडो बेहतर चलती है।"
+  "The window holds up better on slow or busy PCs.": "धीमे या व्यस्त PC पर विंडो बेहतर चलती है।",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows की ऑडियो सर्विस नहीं चल रही, इसलिए कोई भी साउंड डिवाइस काम नहीं कर रहा। यह अपने आप फिर से कोशिश करेगा। अगर ऐसा ही रहे, तो अपना PC रीस्टार्ट करें।"
 }

@@ -6360,5 +6360,6 @@
   "Share your overlay": "分享你的覆蓋畫面",
   "Straight into my mic works on more mics": "「直接送進我的麥克風」支援更多麥克風",
   "The Sounds page has one shared panel for both.": "音效頁面用一個面板放下兩者。",
-  "The window holds up better on slow or busy PCs.": "在緩慢或忙碌的電腦上，視窗更穩定。"
+  "The window holds up better on slow or busy PCs.": "在緩慢或忙碌的電腦上，視窗更穩定。",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows 的音訊服務沒有執行，所以所有聲音裝置都無法使用。程式會自動再試。如果一直這樣，請重新啟動電腦。"
 }

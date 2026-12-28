@@ -1,0 +1,1 @@
+- When Windows' own audio service is off, Onion Board now says that. It used to say your mic "doesn't support the sample rate" or that your headphones were unplugged.

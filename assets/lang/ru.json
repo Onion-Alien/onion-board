@@ -6596,5 +6596,6 @@
   "Share your overlay": "Поделись своим оверлеем",
   "Straight into my mic works on more mics": "«Прямо в мой микрофон» работает с большим числом микрофонов",
   "The Sounds page has one shared panel for both.": "На странице «Звуки» для них одна общая панель.",
-  "The window holds up better on slow or busy PCs.": "Окно лучше держится на медленных и занятых компьютерах."
+  "The window holds up better on slow or busy PCs.": "Окно лучше держится на медленных и занятых компьютерах.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Служба звука Windows не запущена, поэтому ни одно звуковое устройство не работает. Попытка повторится сама. Если ничего не изменится, перезагрузи ПК."
 }

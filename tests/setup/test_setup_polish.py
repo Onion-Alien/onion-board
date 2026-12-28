@@ -1,4 +1,6 @@
 """Setup tab polish: the review's layout and wording defects stay fixed."""
+import html
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
@@ -204,6 +206,23 @@ def test_working_mic_card_offers_reinstall_and_remove(window, monkeypatch):  # n
     assert w.btn_michange.isHidden()
 
 
+
+
+def test_windows_audio_service_off_is_not_said_as_unplugged(window, monkeypatch):  # noqa: F811
+    """Its own words in both cards, and once in the toast."""
+    w = window
+    e = w.engine
+    w._attaching, w._settle_until = False, 0.0
+    words = "Windows' audio service isn't running, so no sound device works."
+    for key in ("mon", "mic"):
+        monkeypatch.setitem(e.names, key, "Example Headset")
+        monkeypatch.setattr(e, f"{key}_stream", None)
+        monkeypatch.setitem(e.errors, key, words)
+        monkeypatch.setitem(e.whys, key, "no-service")
+    w.statusctl._update_status()
+    for card in (w.dev_hint, w.setup_hint):
+        assert html.escape(words) in card.text() and "Plugged in?" not in card.text()
+    assert said(w).count("audio service") == 1
 
 
 def test_unplugged_headphones_and_mic_stay_said_in_their_cards(window, monkeypatch):  # noqa: F811

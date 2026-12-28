@@ -6478,5 +6478,6 @@
   "Share your overlay": "Μοιράσου την επικάλυψή σου",
   "Straight into my mic works on more mics": "Το «Κατευθείαν στο μικρόφωνό μου» δουλεύει σε περισσότερα μικρόφωνα",
   "The Sounds page has one shared panel for both.": "Η σελίδα Ήχοι έχει ένα κοινό πλαίσιο και για τα δύο.",
-  "The window holds up better on slow or busy PCs.": "Το παράθυρο αντέχει καλύτερα σε αργούς ή απασχολημένους υπολογιστές."
+  "The window holds up better on slow or busy PCs.": "Το παράθυρο αντέχει καλύτερα σε αργούς ή απασχολημένους υπολογιστές.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Η υπηρεσία ήχου των Windows δεν εκτελείται, οπότε δεν λειτουργεί καμία συσκευή ήχου. Ξαναδοκιμάζεται μόνο του. Αν μείνει έτσι, κάνε επανεκκίνηση του υπολογιστή."
 }

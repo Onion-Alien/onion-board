@@ -6596,5 +6596,6 @@
   "Share your overlay": "Distribuie overlay-ul tău",
   "Straight into my mic works on more mics": "„Direct în microfonul meu” merge pe mai multe microfoane",
   "The Sounds page has one shared panel for both.": "Pagina Sunete are un singur panou pentru amândouă.",
-  "The window holds up better on slow or busy PCs.": "Fereastra rezistă mai bine pe PC-uri lente sau ocupate."
+  "The window holds up better on slow or busy PCs.": "Fereastra rezistă mai bine pe PC-uri lente sau ocupate.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Serviciul audio Windows nu rulează, așa că niciun dispozitiv de sunet nu funcționează. Se reîncearcă singur. Dacă rămâne așa, repornește PC-ul."
 }

@@ -6360,5 +6360,6 @@
   "Share your overlay": "แชร์โอเวอร์เลย์ของคุณ",
   "Straight into my mic works on more mics": "เข้าไมค์โดยตรงใช้ได้กับไมค์มากขึ้น",
   "The Sounds page has one shared panel for both.": "หน้าเสียงมีแผงเดียวใช้ร่วมกันทั้งสองอย่าง",
-  "The window holds up better on slow or busy PCs.": "หน้าต่างทำงานได้ดีขึ้นบนพีซีที่ช้าหรือทำงานหนัก"
+  "The window holds up better on slow or busy PCs.": "หน้าต่างทำงานได้ดีขึ้นบนพีซีที่ช้าหรือทำงานหนัก",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "บริการเสียงของ Windows ไม่ได้ทำงาน อุปกรณ์เสียงทุกตัวจึงใช้ไม่ได้ ระบบจะลองใหม่เอง ถ้ายังเป็นแบบนี้อยู่ ให้รีสตาร์ท PC"
 }

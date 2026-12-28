@@ -6950,5 +6950,6 @@
   "Share your overlay": "شارك تراكبك",
   "Straight into my mic works on more mics": "«مباشرة في ميكروفوني» يعمل مع ميكروفونات أكثر",
   "The Sounds page has one shared panel for both.": "في صفحة الأصوات لوحة واحدة مشتركة للاثنين.",
-  "The window holds up better on slow or busy PCs.": "النافذة تصمد أفضل على الأجهزة البطيئة أو المشغولة."
+  "The window holds up better on slow or busy PCs.": "النافذة تصمد أفضل على الأجهزة البطيئة أو المشغولة.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "خدمة الصوت في Windows لا تعمل، لذلك لا يعمل أي جهاز صوت. ستتم المحاولة مجددًا تلقائيًا. إذا استمر الأمر، أعد تشغيل الكمبيوتر."
 }

@@ -5,11 +5,13 @@ import time
 
 import pytest
 
+from engine.mic import micadmin
 from engine.playback import engine as eng
 from engine.playback import enginedevices, nativeengine, openwhy
 from engine.playback.engineparts import RETRY_S
 from soundboard.core.reports import usagelog
 
+SERVICE_DOWN = openwhy.service_down   # (the real one: conftest says it runs)
 HEAR, SPEAKERS = nativeengine.LANE_HEAR, "Speakers"
 
 
@@ -159,6 +161,37 @@ def test_portaudios_other_errors_stay_as_they_are(board, caplog, monkeypatch):
         board.set_mic_device("Headset mic")
     (r,) = lines(caplog)
     assert (r.why, r.code) == ("format", -9997)
+
+
+def audio_service(monkeypatch, state):
+    monkeypatch.setattr(openwhy, "service_down", SERVICE_DOWN)
+    monkeypatch.setattr(micadmin, "_service_states", lambda: state and {
+        "AudioEndpointBuilder": "Running", "Audiosrv": state})
+
+
+@pytest.mark.parametrize("state, mic, headphones", [
+    ("Stopped", "no-service", "no-service"), ("StartPending", "no-service", "no-service"),
+    ("Running", "format", "format"), (None, "format", "format")])   # (None: can't tell)
+def test_windows_audio_service_off_is_said_as_that(board, lib, caplog, monkeypatch, state, mic,
+                                                   headphones):
+    """Both libraries call it a format the device can't do (a real PC with the service
+    stopped: -9997 with 0x88890008, and miniaudio's -200)."""
+    audio_service(monkeypatch, state)
+    no_input_stream(monkeypatch, 0x88890008, ("Invalid sample rate", -9997))
+    lib.result, lib.err = -3, -200
+    with caplog.at_level(logging.DEBUG):
+        board.set_mic_device("Headset mic")
+        board.set_mon_device(SPEAKERS)
+    said = {(r.dev, r.why, r.code) for r in lines(caplog)}
+    assert said == {("mic", mic, -9997), ("headphones", headphones, -200)}
+    off = mic == "no-service"
+    for key in ("mic", "mon"):
+        assert ("audio service isn't running" in board.errors[key]) == off
+        assert (board.whys.get(key) == openwhy.SERVICE) == off
+    audio_service(monkeypatch, "Running")   # it runs again: so do they, and nothing is left
+    lib.result = lib.err = 0
+    board.set_mon_device(SPEAKERS)
+    assert "mon" not in board.errors and "mon" not in board.whys
 
 
 @pytest.mark.parametrize("windows, level", [(0x88890004, logging.INFO),

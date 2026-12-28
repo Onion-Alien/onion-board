@@ -6478,5 +6478,6 @@
   "Share your overlay": "Сподели своя овърлей",
   "Straight into my mic works on more mics": "„Направо в микрофона ми“ работи с повече микрофони",
   "The Sounds page has one shared panel for both.": "Страницата Звуци има един общ панел за двете.",
-  "The window holds up better on slow or busy PCs.": "Прозорецът се държи по-добре на бавни или заети компютри."
+  "The window holds up better on slow or busy PCs.": "Прозорецът се държи по-добре на бавни или заети компютри.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Аудио услугата на Windows не работи, затова не работи нито едно звуково устройство. Опитва се пак само. Ако остане така, рестартирайте компютъра."
 }

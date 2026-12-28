@@ -1225,6 +1225,14 @@ def _free_test_windows():
 
 
 @pytest.fixture(autouse=True)
+def _windows_audio_runs(monkeypatch):
+    """Windows' audio service runs as far as the tests go (a build server's is often off, and
+    each faked "won't open" would then say that). Tests of a stopped one patch it."""
+    from engine.playback import openwhy
+    monkeypatch.setattr(openwhy, "service_down", lambda: False)
+
+
+@pytest.fixture(autouse=True)
 def _ffmpeg_works(monkeypatch):
     """The FFmpeg check (start-up and Settings' FFmpeg row) never runs the PC's real
     ffmpeg: it works, version 7.1. And no test ever runs the real winget or downloads

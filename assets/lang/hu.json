@@ -6478,5 +6478,6 @@
   "Share your overlay": "Oszd meg az overlayedet",
   "Straight into my mic works on more mics": "Az „egyenesen a mikrofonomba” több mikrofonnal működik",
   "The Sounds page has one shared panel for both.": "A Hangok oldalon egy közös panel van a kettőhöz.",
-  "The window holds up better on slow or busy PCs.": "Az ablak jobban bírja a lassú vagy elfoglalt gépeken."
+  "The window holds up better on slow or busy PCs.": "Az ablak jobban bírja a lassú vagy elfoglalt gépeken.",
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "A Windows hangszolgáltatása nem fut, ezért egyik hangeszköz sem működik. Magától újrapróbálja. Ha így marad, indítsd újra a gépet."
 }
