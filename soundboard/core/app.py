@@ -1016,7 +1016,7 @@ def main():
     # a frozen window gets its stack logged
     app.hangwatch = HangWatch(parent=app)   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
     from soundboard.core.runtime import keepram
-    keepram.start()   # a PC short of memory: what the app uses isn't moved out to the disk
+    keepram.start()   # what the app uses stays in RAM, or is read back once there's room
     from soundboard.core.runtime.uigc import UiCollector
     # garbage collection on this thread only
     app.collector = UiCollector(parent=app, quiet=w.engine.quiet)   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
