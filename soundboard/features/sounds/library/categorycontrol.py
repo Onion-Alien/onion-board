@@ -144,6 +144,7 @@ class CategoryControl(Controller):
                 old.deleteLater()
         self._sub_row.setVisible(bool(subs) and not self._cat_row.isHidden())
         if not subs:
+            self._chips_tab_order()
             self._settle_now()
             return
         cat = cfg.category
@@ -184,7 +185,21 @@ class CategoryControl(Controller):
         flow.addWidget(box)
         flow.addWidget(add)
         add.show()
+        self._chips_tab_order()
         self._settle_now()
+
+    def _chips_tab_order(self):
+        """Tab: the categories' row, the chips under it, then the pads. New chips went to
+        the end of the window's Tab order, past the player bar."""
+        grid = getattr(self.mw, "grid", None)
+        if grid is None:   # the first fill, before the pads are made: _build_sounds_page
+            return
+        last: QWidget = self.mw.btn_resources
+        for w in widgets_of(self._sub_flow):
+            if w is not None:
+                QWidget.setTabOrder(last, w)
+                last = w
+        grid.tab_after = last
 
     def _settle_now(self):
         """Lay the window out now, from the top down to the chips. Left to the event
