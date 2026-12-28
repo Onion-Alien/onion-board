@@ -6,8 +6,11 @@ does; they're skipped when it isn't built. Nothing touches the PC's audio device
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
+import struct
 import subprocess
 import sys
 import threading
@@ -2080,6 +2083,31 @@ def test_an_effect_that_starts_late_still_counts(monkeypatch, tmp_path):
     monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
     monkeypatch.setattr(dm, "_mics_open", listen)
     assert _REAL_EFFECT_RUNS(["{aaaa}"], 0)
+
+
+@pytest.mark.parametrize("comes", [None, 3.0])
+def test_a_mic_that_opened_without_the_effect_isnt_waited_for_20_s(monkeypatch, tmp_path, comes):
+    """Windows loads a mic's effects while it opens it. A USB mic whose driver never runs one
+    opened 186 times in 20 s, four times over: the failure took 148 s. One that does come a
+    few seconds later still counts, and so does the time a mic takes to open at all."""
+    log_ = tmp_path / dm.APO_LOG
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm, "capture_endpoints",
+                        lambda: [{"guid": "{aaaa}", "name": "Mic", "active": True}])
+    now = [0.0]
+
+    def opens(guids):
+        now[0] += 0.1
+        if now[0] < 10:
+            return set()   # (not there yet: a slow PC)
+        if comes and now[0] >= 10 + comes:
+            log_.write_text("pid 1: initialize: endpoint {AAAA}, 56 bytes\n", "utf-8")
+        return set(guids)
+    monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(dm.time, "sleep", lambda s: None)
+    monkeypatch.setattr(dm, "_mics_open", opens)
+    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0) is bool(comes)
+    assert (13 if comes else 15) <= now[0] < 16
 
 
 @pytest.mark.parametrize("burst", [
@@ -4503,6 +4531,73 @@ def test_same_dll(tmp_path):
     assert dm.same_dll(a, b) and not dm.same_dll(a, c)
     assert not dm.same_dll(None, b) and not dm.same_dll(tmp_path / "gone.dll", b)
     assert dm.same_dll(a, tmp_path / "none-of-ours.dll")   # a build without one: fine
+
+
+def _effect_dll(path, code: bytes, version=(1 << 16 | 10159, 60449 << 16)):
+    """A stand-in for a built effect DLL: some code, and Windows' version block."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"MZ" + code + struct.pack("<4I", 0xFEEF04BD, 0x10000, *version) + bytes(36))
+    return path
+
+
+def _put_on(folder, dll):
+    """`dll` as the set-up leaves it: named after its bytes."""
+    digest = hashlib.sha256(dll.read_bytes()).hexdigest()[:12]
+    folder.mkdir(exist_ok=True)
+    return Path(shutil.copy(dll, folder / f"obmic-{digest}.dll"))
+
+
+def test_the_same_effect_from_another_compiler_is_this_apps_own(tmp_path):
+    """2.16.0's effect was built by another compiler than 2.15.1's and 2.17.0's, from the
+    same source: each update called it old and asked for one that does the same."""
+    old = _put_on(tmp_path / "on", _effect_dll(tmp_path / "a" / "obmic.dll", b"gcc 16.1"))
+    ours = _effect_dll(tmp_path / "b" / "obmic.dll", b"another gcc")
+    assert dm.same_dll(old, ours)
+    changed = _effect_dll(tmp_path / "c" / "obmic.dll", b"gcc 16.1", (1 << 16 | 7, 8 << 16))
+    assert not dm.same_dll(old, changed)
+    old.write_bytes(old.read_bytes().replace(b"gcc", b"\0\0\0"))   # damaged since it was put there
+    assert not dm.same_dll(old, ours)
+
+
+def test_the_built_effect_says_which_source_its_from():
+    if not DLL.is_file():
+        pytest.skip("run tools/directmic/build_directmic.py")
+    sys.path.insert(0, str(BUILD.parents[1] / "tools" / "directmic"))
+    import build_directmic
+    _one, a, b = map(int, build_directmic.effect_version().split("."))
+    assert dm.source_version(DLL) == (1 << 16 | a, b << 16)
+
+
+@pytest.mark.parametrize("version", [(1 << 16 | 10159, 60449 << 16), (1 << 16 | 7, 8 << 16)])
+def test_a_moved_mic_is_repaired_by_the_helper_of_the_version_before(
+        window, monkeypatch, tmp_path, one_mic, version):  # noqa: F811
+    """Mic log 1500: updated from 2.16.0 to 2.17.0, then the headset came back under
+    another id, without the effect. The helper 2.16.0 left didn't count, for its effect's
+    bytes only: no repair by itself, a click and Windows' prompt instead. Nor after an
+    update that did change the effect (`version`; logs 1419, 1437 and 1447)."""
+    from engine.mic import michelper as mh
+    w = window
+    mics, _on = one_mic
+    bundled = tmp_path / "bundled"
+    monkeypatch.setattr(mh, "bundled_helper", lambda: bundled)
+    monkeypatch.setattr(mh, "installed", lambda: True)
+    monkeypatch.setattr(mh, "state", mh.HelperState())
+    for folder, code, v in ((mh.helper_dir(), b"gcc 16.1", version),
+                            (bundled, b"another gcc", (1 << 16 | 10159, 60449 << 16))):
+        dll = _effect_dll(folder / "_internal" / "directmic" / "obmic.dll", code, v)
+        (folder / mh.EXE_NAME).write_bytes(b"MZ")
+        (folder / mh.STAMP).write_text(mh.make_stamp(dll))
+        mh.write_manifest(folder)
+    w.cfg.route, w.cfg.mic_device = "mic", "My mic"
+    assert _again() == "ready"
+    mics.append({**mics[0], "guid": "{new}"})
+    mics[0].update(active=False, out=True)
+    assert _again() == "wiped"
+    mh.ready(via="test")
+    threads = _no_threads(monkeypatch)
+    w.statusctl._update_flow()
+    _qt_run()
+    assert [s[:3] for s in threads.setups()] == [("My mic", False, True)]   # auto
 
 
 def test_uninstaller_asks_nothing_when_nothing_is_installed(monkeypatch):
@@ -6978,7 +7073,7 @@ def test_the_fix_never_asks_windows_by_itself(monkeypatch):
     """The app's own fix goes through the helper only: no helper answer, no prompt."""
     monkeypatch.setattr(dm, "endpoint_for", lambda name: "{G}")
     monkeypatch.setattr(dm, "bundled_dll", lambda: Path(dm.__file__))   # (any file)
-    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: None)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s, **k: None)
     monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: pytest.fail("asked Windows"))
     monkeypatch.setattr(dm, "_elevated", _REAL_ELEVATED)
     assert dm.install("My mic", ask_windows=False) == dm.no_helper()
@@ -6993,7 +7088,7 @@ def test_a_helper_step_that_raised_asks_windows_once(monkeypatch, tmp_path, prom
     helper_log = tmp_path / "michelper.log"
     helper_log.write_text("x\n", encoding="utf-8")
 
-    def helper_raised(args, wait_s):   # (what this step logs, after mark_logs)
+    def helper_raised(args, wait_s, **k):   # (what this step logs, after mark_logs)
         with open(helper_log, "a", encoding="utf-8") as f:
             f.write("Traceback (most recent call last):\n"
                     '  File "directmic.py", line 1, in _install_endpoint\n'
@@ -7012,7 +7107,7 @@ def test_a_helper_step_that_raised_asks_windows_once(monkeypatch, tmp_path, prom
 
 def test_the_fix_by_itself_never_asks_windows_after_the_helper_raised(monkeypatch):
     """The app's own fix (no prompt allowed): the helper's 1 stands, nothing asked."""
-    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: 1)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s, **k: 1)
     monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: pytest.fail("asked Windows"))
     monkeypatch.setattr(dm, "_helper_check", lambda via="check": True)
     monkeypatch.setattr(dm, "_elevated", _REAL_ELEVATED)
@@ -7555,7 +7650,7 @@ def test_only_what_this_step_logged_is_read_back(tmp_path, monkeypatch):
 def test_each_step_marks_the_logs_first(monkeypatch):
     marked = []
     monkeypatch.setattr(dm, "mark_logs", lambda: marked.append(1))
-    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: 0)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s, **k: 0)
     monkeypatch.setattr(dm, "_helper_check", lambda via="check": True)
     monkeypatch.setattr(dm, "_elevated", _REAL_ELEVATED)
     assert dm._elevated(["install", GUID]) == 0 and marked == [1]

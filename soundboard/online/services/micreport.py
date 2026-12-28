@@ -90,6 +90,11 @@ def build(kind: str, mic: str, guid: str | None = None,
         look = "\n".join(micdiag.snapshot(guid))
     except Exception as e:  # noqa: BLE001 - what's above still goes
         look = f"(the look failed: {type(e).__name__}: {e})"
+    # the same mic under another id (its headset in another USB port): nothing took the
+    # effect off, it was never on this one
+    was = directmic.worked_on(mic)
+    if was and guid and was != guid.lower():
+        look += f"\nthe effect last worked on this mic under another id: {was}"
     if own_mic is not None:
         try:
             look += "\n" + own_mic(guid)
@@ -137,15 +142,18 @@ def _first_copy(kind: str) -> bool:
     """No other copy of the app sent a log of this kind in the last SAME_S: one failure
     once sent five in the same second, each built on its own, and MAX_SENDS only counts
     within one copy. The first one leaves a mark (an empty file, made only if it isn't there
-    yet) in the app's folder; its own later logs still go. When it can't tell, it goes."""
+    yet) in the app's folder; its own later logs still go. A set-up whose effect didn't start
+    (code-8) holds a not-running one back the same way: the app opened again after it finds
+    the same mic still without it. When it can't tell, it goes."""
     folder = paths.APP_DIR
     now = int(time.time() // SAME_S)
     names = [f"{MARK}{kind}-{n}" for n in (now, now - 1)]
+    same = names + [f"{MARK}code-8-{n}" for n in (now, now - 1) if kind == "not-running"]
     try:
         for old in folder.glob(f"{MARK}*"):
             if time.time() - old.stat().st_mtime > SAME_S:
                 old.unlink(missing_ok=True)
-        if any((folder / name).exists() for name in names if name not in _mine):
+        if any((folder / name).exists() for name in same if name not in _mine):
             return False
         if names[0] not in _mine:
             (folder / names[0]).touch(exist_ok=False)

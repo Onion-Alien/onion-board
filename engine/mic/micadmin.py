@@ -1459,6 +1459,9 @@ APO_LOG = "apo.log"     # in data_dir(): the effect's own log (obmic.cpp logv)
 # it waits this long: a slow PC, or a virus scan of the new DLL holding up its first load,
 # can run past 5 s, and most PCs that failed with exit code 8 ran the effect at other times
 EFFECT_START_S = 20
+# ...and once the mic has opened: Windows loads its effects while it opens it, so an opening
+# that worked without ours says it isn't coming. A few seconds of trying again all the same
+OPENED_START_S = 5
 # between two tries to open a mic Windows refuses: with its microphone access switched off
 # it says no at once, 500 times a second, and the log's older lines were pushed out by it
 REFUSED_PAUSE_S = 0.25
@@ -1622,7 +1625,9 @@ def _effect_runs(guids: Sequence[str], mark: int, per_stream: bool = False) -> b
     """The effect started on each of the active mics `guids` after the step (it logs
     "initialize: endpoint <guid>" whenever Windows starts it on a mic): each is opened
     once to make it, if no app has it open already. False if one doesn't within
-    EFFECT_START_S; True when there's nothing to check or the check itself fails.
+    EFFECT_START_S, or OPENED_START_S from when they all opened without it (unless the log
+    is full: then it can't tell yet); True when there's nothing to check or the check itself
+    fails.
     `per_stream`: it's in the stream slot, where every opening starts it anew. Then a log
     that was full right after the restart still tells, once it has room again
     (_log_was_open): a virtual mic's set-up was called done though it never started."""
@@ -1634,6 +1639,7 @@ def _effect_runs(guids: Sequence[str], mark: int, per_stream: bool = False) -> b
         attempts = 0
         opened: set[str] = set()
         opened_at = 0.0   # when every mic still waiting was last opened
+        without: float | None = None   # when they first all opened (monotonic)
         log.info("effect start check: targets %s, active %s, log offset %d, budget %d s",
                  list(guids), waiting, mark, EFFECT_START_S)
         while waiting:
@@ -1641,12 +1647,16 @@ def _effect_runs(guids: Sequence[str], mark: int, per_stream: bool = False) -> b
             waiting = [g for g in waiting if f"initialize: endpoint {g}" not in text]
             if not waiting or time.monotonic() > end:
                 break
+            if (without is not None and time.monotonic() - without > OPENED_START_S
+                    and not _apo_log_capped(text)):
+                break
             attempts += 1
             now = time.time()
             ok = _mics_open(waiting) or ()   # opening starts it (muted too)
             opened.update(ok)
             if set(waiting) <= set(ok):
                 opened_at = now
+                without = time.monotonic() if without is None else without
             else:
                 time.sleep(REFUSED_PAUSE_S)
         log.info("effect start check: %.2f s, %d attempts, opened %s, waiting %s",

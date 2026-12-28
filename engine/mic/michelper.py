@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # fails until it is. A newer helper is
 # put in place by the next admin step that asks anyway: only another effect DLL makes
 # the app ask (so the helper never adds a prompt the app wouldn't have had).
-HELPER_VERSION = 67
+HELPER_VERSION = 69
 # The oldest helper the app still uses. Raise it (to HELPER_VERSION) only when the
 # helpers out there have a bug that matters: the app then asks Windows once more, and
 # that prompt puts this version's helper in place.
@@ -63,6 +63,7 @@ OWN_MIC_SINCE = 64         # ...and don't fail a mic for another one the effect 
 TASK = r"\Onion Board\Mic helper"
 EXE_NAME = "obmichelper.exe"
 STAMP = "stamp.txt"
+EFFECT = Path("_internal", "directmic", "obmic.dll")   # a build's own effect DLL
 MANIFEST = "manifest.txt"   # a build's files, "<sha256> <path>" a line (since 10)
 MANIFEST_SINCE = 10   # helpers from this version on must match their manifest
 USERS = "users.txt"   # the accounts it is set up for, a SID a line (admins only)
@@ -246,7 +247,15 @@ def _check() -> dict[bool, bool]:
         ok = verify_build(helper_dir())
     ok = bool(ok and installed())
     want = _dll_of(mine)
-    return {False: ok, True: ok and want is not None and _dll_of(have) == want}
+    return {False: ok, True: ok and want is not None
+            and (_dll_of(have) == want or _same_effect())}
+
+
+def _same_effect() -> bool:
+    """The helper's effect DLL has other bytes than this app's helper's, from the same
+    source (micstate.same_effect): it puts the same effect on."""
+    from engine.mic import micstate
+    return micstate.same_effect(helper_dir() / EFFECT, bundled_helper() / EFFECT)
 
 
 def ready(same_dll: bool = True, via: str = "ready") -> bool:

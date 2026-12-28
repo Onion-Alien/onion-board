@@ -594,6 +594,18 @@ def test_the_app_s_own_mic_is_in_the_log_and_never_costs_the_rest(monkeypatch, t
     assert "verdict: nothing-found" in log and "own mic: can't tell, OSError" in log
 
 
+def test_the_log_says_when_the_mic_is_back_under_another_id(monkeypatch, tmp_path):
+    """Log 1500 read as Windows taking the effect off a mic; it was never on that id."""
+    from engine.mic import directmic
+    monkeypatch.setattr(directmic, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "none.log")
+    monkeypatch.setattr(micdiag, "snapshot", lambda g: ["=== now", "verdict: settings-lost"])
+    for was, said in (("{old}", True), (GUID.lower(), False), (None, False)):
+        monkeypatch.setattr(directmic, "worked_on", lambda mic, was=was: was)
+        log = micreport.build("taken-off", "Mic", GUID)
+        assert ("under another id: {old}" in log) is said
+
+
 def test_an_effect_already_running_isnt_called_not_loaded(monkeypatch, tmp_path):
     """One start of the effect serves every app, so with the board's own stream on the mic
     opening it again writes nothing: five logs said engine-did-not-load-effect though the
@@ -812,10 +824,33 @@ def test_an_old_mark_goes_and_the_next_failure_is_sent(monkeypatch, sends):
     assert not mark.exists()
 
 
+def test_the_app_opened_again_after_a_failed_set_up_sends_no_second_log(monkeypatch, sends):
+    """A mic log pair: code-8, the app closed and opened again, and 8 s later not-running,
+    the same mic still without the effect."""
+    micreport.send(Cfg(), "code-8", "Mic")
+    monkeypatch.setattr(micreport, "_mine", set())   # (opened again)
+    monkeypatch.setattr(micreport, "_sends", 0)
+    micreport.send(Cfg(), "not-running", "Mic")
+    assert [k for k, _ in sends] == ["code-8"]
+    micreport.send(Cfg(), "taken-off", "Mic")   # another failure's
+    now = micreport.time.time() + 2 * micreport.SAME_S
+    monkeypatch.setattr(micreport.time, "time", lambda: now)
+    micreport.send(Cfg(), "not-running", "Mic")
+    assert [k for k, _ in sends] == ["code-8", "taken-off", "not-running"]
+
+
 def test_the_look_says_how_many_copies_run():
     (line,), _ = micdiag._copies()
     assert "copies of this app running: " in line and "shutting down: no" in line, line
     assert "started ?" not in line
+
+
+def test_the_look_says_how_the_mics_driver_streams():
+    fmt = bytes.fromhex("4100000001000000feff020080bb000000650400060018001600")
+    assert micdiag.stream_line({micdiag.EVENT_DRIVEN: 1, micdiag.DEVICE_FORMAT: fmt}) == \
+        "driven by events: 1, device format: 48000 Hz, 2 ch, 24 bit, tag 0xfffe"
+    for none in ({}, {micdiag.DEVICE_FORMAT: b"\x41"}):
+        assert micdiag.stream_line(none) == "driven by events: does not say, device format: ?"
 
 
 def test_the_look_says_when_the_mics_settings_and_driver_last_changed(monkeypatch):
