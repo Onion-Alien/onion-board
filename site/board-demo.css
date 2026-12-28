@@ -230,7 +230,7 @@
 .ob-results .meta b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* player + mic bars */
-.ob-player .play { width: 36px; height: 36px; border-radius: 50%; }
+.ob .ob-player .btn.play { flex: none; width: 36px; height: 36px; border-radius: 50%; }
 .ob-player .now { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ob-player .now > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34%; font-weight: 500; }
 .ob-seek { flex: 1; min-width: 40px; }
@@ -1242,7 +1242,11 @@
 .ob-deck input[type="range"]:not(.ob-seek) { --fill: var(--accent); }
 /* the levels as a row of small bars (meters.py segmented) */
 .ob-deck .ob-meter { height: 8px; border-radius: 0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px); mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px); }
-.ob .ob-player .btn:not(.play):not([aria-pressed="true"]):not(:hover) { background: none; }
+.ob .ob-player .btn:not(.play):not(.ob-tp):not([aria-pressed="true"]):not(:hover) { background: none; }
+/* Stop and Next: filled squares beside the round Play (themesheet #transport_stop) */
+.ob .ob-player .btn.ob-tp { flex: none; width: 36px; height: 36px; border: 1px solid color-mix(in srgb, var(--border_hi) 60%, var(--muted)); border-radius: 10px; }
+.ob .ob-player .btn.ob-tp:hover { border-color: var(--danger_text); }
+@container ob (max-width: 335px) { .ob .ob-player .btn.play, .ob .ob-player .btn.ob-tp { width: 32px; height: 32px; } }   /* a small phone: the name keeps its room */
 .ob .ob-deck .btn.hear { border: 1px solid var(--border_hi); }
 .ob-rplayer { border: 1px solid var(--border); }
 .ob-lcpill { display: inline-flex; align-items: center; align-self: flex-start; flex: none; gap: 0; height: 28px; padding: 0 10px 0 8px; border: 0; border-radius: 8px; max-width: 100%;

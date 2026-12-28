@@ -854,5 +854,5 @@ QFrame#card QToolButton#voicetile, QFrame#card QPushButton#voicecat,
 QWidget#setupsbar QPushButton#voicecat, QPushButton#filterchip { border:1px solid $border; }
 QFrame#card, QFrame#setcard, QFrame#voicebar, QFrame#picked { border:1px solid $border; }
 /* ($ctl_edge is the keyboard ring's own yellow here) */
-QWidget#footpanel QPushButton#transport_stop { border-color:$border; }
+QWidget#footpanel QPushButton#transport_stop, QWidget#footpanel QPushButton#miccheck { border-color:$border; }
 """)
