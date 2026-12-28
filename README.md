@@ -8,6 +8,18 @@
 
 Press a pad or a hotkey, even in-game, and your friends hear it through the mic you already use.
 
+[![Latest release](https://img.shields.io/github/v/release/Onion-Alien/onion-board?label=version&color=6b8e23)](../../releases/latest)
+![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4)
+[![Linux beta](https://img.shields.io/badge/Linux-beta-e95420)](https://github.com/Onion-Alien/onion-board-linux)
+[![Free forever](https://img.shields.io/badge/price-free%20forever-6b8e23)](#free-and-it-stays-free)
+[![Discord](https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white)](https://discord.gg/FhKGaWCWHM)
+[![GitHub stars](https://img.shields.io/github/stars/Onion-Alien/onion-board?style=flat&label=stars&color=6b8e23)](https://github.com/Onion-Alien/onion-board/stargazers)
+<img src="https://hits.sh/github.com/Onion-Alien/onion-board.svg?view=total&label=total%20visits&color=6b8e23" alt="total visits">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Finstalls.json" alt="installer downloads">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Fpacks.json" alt="sound pack downloads">
+
+**[Website](https://onionalien.com/onionboard/)** · **[Discord](https://discord.gg/FhKGaWCWHM)** · **[Report a problem](../../issues/new/choose)**
+
 ## [⬇️ Download for Windows](../../releases/latest/download/OnionBoardSetup.exe)
 
 ![Onion Board's sound pads](site/screenshots/sounds.png?v=ebf6f5f2)
@@ -36,18 +48,6 @@ Version **2.17.0** · Windows 10 / 11 · free, no account, no ads, anonymous usa
 
 Code signing: not signed yet. Free signing through SignPath Foundation is coming; until then, Windows may warn ·
 [code signing policy](https://onionalien.com/onionboard/code-signing/)
-
-[![Latest release](https://img.shields.io/github/v/release/Onion-Alien/onion-board?label=version&color=6b8e23)](../../releases/latest)
-![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4)
-[![Linux beta](https://img.shields.io/badge/Linux-beta-e95420)](https://github.com/Onion-Alien/onion-board-linux)
-[![Free forever](https://img.shields.io/badge/price-free%20forever-6b8e23)](#free-and-it-stays-free)
-[![Discord](https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white)](https://discord.gg/FhKGaWCWHM)
-[![GitHub stars](https://img.shields.io/github/stars/Onion-Alien/onion-board?style=flat&label=stars&color=6b8e23)](https://github.com/Onion-Alien/onion-board/stargazers)
-<img src="https://hits.sh/github.com/Onion-Alien/onion-board.svg?view=total&label=total%20visits&color=6b8e23" alt="total visits">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Finstalls.json" alt="installer downloads">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Fpacks.json" alt="sound pack downloads">
-
-**[Website](https://onionalien.com/onionboard/)** · **[Discord](https://discord.gg/FhKGaWCWHM)** · **[Report a problem](../../issues/new/choose)**
 
 If it helps you, a star helps other people find it. ⭐
 
