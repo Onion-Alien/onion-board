@@ -146,7 +146,7 @@ class ResourceControl(Controller):
         # is looking at. Sounds stay awake: one put to sleep is slow to play first.
         self._idle = QTimer(self, singleShot=True)
         self._idle.setTimerType(Qt.TimerType.PreciseTimer)   # never check before the cutoff
-        self._idle.setInterval(int(tabcontrol.DROP_AFTER_S * 1000))
+        self._idle.setInterval(int(tabcontrol.IDLE_AFTER_S * 1000))
         self._idle.timeout.connect(self.idle_release)
         self._retry_tabs = QTimer(self, singleShot=True, interval=30_000)
         self._retry_tabs.timeout.connect(self._release_tabs)
@@ -194,10 +194,10 @@ class ResourceControl(Controller):
         self.release_ram(auto=True)
 
     def idle_soon(self):
-        """A tab was left or the window hidden: idle_release once nothing else changes
-        for tabcontrol.DROP_AFTER_S."""
-        if not self.mw._shut_down:
-            self._retry_tabs.stop()
+        """A tab was left, Settings or Edit sound closed, or the window hidden: idle_release
+        tabcontrol.IDLE_AFTER_S from now. One already on its way stays: started again each
+        time, it never came while someone kept using the app."""
+        if not self.mw._shut_down and not self._idle.isActive():
             self._idle.start()
 
     def _release_tabs(self) -> list[str]:
@@ -216,7 +216,7 @@ class ResourceControl(Controller):
         return dropped
 
     def idle_release(self):
-        """Free what's out of sight without touching sounds: built tabs left a while ago
+        """Free what's out of sight without touching sounds: tabs left a while ago
         (drop_idle_tabs skips one playing, recording or voting), closed dialogs kept for
         reuse, and cached pictures. Each is made again when next needed. With the app
         moved out to disk by then there's no RAM to win, and touching it all to let it go
@@ -230,7 +230,8 @@ class ResourceControl(Controller):
         dropped = self._release_tabs()
         if self.releasing:
             return
-        mw.setctl._drop_spare_dialogs()
+        if mw.setctl._drop_spare_dialogs():
+            uigc.sweep_soon()
         thumbs.trim()
         art.release()
         QPixmapCache.clear()
