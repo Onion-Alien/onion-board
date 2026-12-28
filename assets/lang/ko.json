@@ -6361,5 +6361,12 @@
   "Straight into my mic works on more mics": "마이크로 바로 보내기가 더 많은 마이크에서 작동해요",
   "The Sounds page has one shared panel for both.": "사운드 페이지에서 한 패널로 함께 써요.",
   "The window holds up better on slow or busy PCs.": "느리거나 바쁜 PC에서도 창이 더 잘 버텨요.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows 오디오 서비스가 실행되고 있지 않아 어떤 소리 장치도 작동하지 않아요. 자동으로 다시 시도합니다. 계속 이러면 PC를 다시 시작하세요."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows 오디오 서비스가 실행되고 있지 않아 어떤 소리 장치도 작동하지 않아요. 자동으로 다시 시도합니다. 계속 이러면 PC를 다시 시작하세요.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>이미 단축키입니다: {keys}. 단축키가 먼저라서 그 숫자가 든 번호는 쓸 수 없습니다. 단축키를 바꾸거나 여기서 다른 키를 고르세요.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "키를 누른 채 사운드 번호를 입력하고 놓으세요. 5, 6을 차례로 누르면 #56 사운드가 재생됩니다. 번호는 전체에서의 순서이며 모든 카드와 오버레이에 표시됩니다. 글자 위의 숫자 키를 쓰세요(Ctrl이면 숫자 패드도 됩니다).",
+  "Key to hold": "누르고 있을 키",
+  "Play by number": "번호로 재생",
+  "Play sounds by typing their number": "번호를 입력해 사운드 재생",
+  "There's no sound #{n}.": "#{n}번 사운드가 없습니다.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 키는 사운드 번호를 입력할 때도 쓰입니다. 이제 다른 일을 하므로 그 숫자가 든 번호는 쓸 수 없습니다. 다른 단축키를 고르거나 설정 → 단축키에서 번호용 키를 바꾸세요."
 }

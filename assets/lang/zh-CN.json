@@ -6361,5 +6361,12 @@
   "Straight into my mic works on more mics": "“直接送进我的麦克风”支持更多麦克风",
   "The Sounds page has one shared panel for both.": "音效页面用一个面板放下两者。",
   "The window holds up better on slow or busy PCs.": "在慢或繁忙的电脑上，窗口更稳定。",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows 音频服务没有运行，所以所有声音设备都无法使用。它会自动重试。如果一直这样，请重启电脑。"
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows 音频服务没有运行，所以所有声音设备都无法使用。它会自动重试。如果一直这样，请重启电脑。",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>已经是快捷键：{keys}。快捷键优先，所以带这个数字的编号用不了。请更改快捷键，或在这里换一个要按住的键。</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "按住这个键，输入音效的编号，然后松开：依次按 5 和 6 会播放音效 #56。编号就是音效在“全部”里的位置，会显示在每张卡片和悬浮窗上。请用字母上方的数字键（按 Ctrl 时小键盘也可以用）。",
+  "Key to hold": "要按住的键",
+  "Play by number": "按编号播放",
+  "Play sounds by typing their number": "输入编号播放音效",
+  "There's no sound #{n}.": "没有 #{n} 号音效。",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} 也用来输入音效编号。它现在有自己的用途，所以带这个数字的编号用不了。请换一个快捷键，或在“设置 → 快捷键”里更改编号用的键。"
 }

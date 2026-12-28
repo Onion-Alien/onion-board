@@ -6597,5 +6597,12 @@
   "Straight into my mic works on more mics": "„Direct în microfonul meu” merge pe mai multe microfoane",
   "The Sounds page has one shared panel for both.": "Pagina Sunete are un singur panou pentru amândouă.",
   "The window holds up better on slow or busy PCs.": "Fereastra rezistă mai bine pe PC-uri lente sau ocupate.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Serviciul audio Windows nu rulează, așa că niciun dispozitiv de sunet nu funcționează. Se reîncearcă singur. Dacă rămâne așa, repornește PC-ul."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Serviciul audio Windows nu rulează, așa că niciun dispozitiv de sunet nu funcționează. Se reîncearcă singur. Dacă rămâne așa, repornește PC-ul.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>E deja tastă rapidă: {keys}. Aceea are prioritate, așa că numerele cu cifra asta nu vor merge. Schimbă tasta rapidă sau ține apăsată altă tastă aici.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Ține tasta apăsată, scrie numărul unui sunet și dă-i drumul: 5, apoi 6 redă sunetul #56. Numărul e locul sunetului în Toate. Apare pe fiecare card și în overlay. Folosește cifrele de deasupra literelor (cu Ctrl merge și tastatura numerică).",
+  "Key to hold": "Tasta de ținut apăsată",
+  "Play by number": "Redare după număr",
+  "Play sounds by typing their number": "Redă sunete tastându-le numărul",
+  "There's no sound #{n}.": "Nu există sunetul #{n}.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} e folosită și la scrierea numerelor de sunete. Acum face altceva, așa că numerele cu cifra asta nu vor merge. Alege altă tastă rapidă sau schimbă tasta pentru numere în Setări → Taste rapide."
 }

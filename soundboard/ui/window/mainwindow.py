@@ -917,6 +917,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             p.saving = self.lockctl.locked(m.id)
             p.selected = m.id == self.current
             ordered.append(p)
+        self.hkctl.numbers.renumber([p.meta.id for p in ordered])
         self.newctl.pads_rebuilt()   # (sounds not seen before glow)
         self.grid.set_pads(ordered, layout=False)   # laid out once, by the filter next
         self.searchctl.apply_filter(self.search.text())

@@ -6479,5 +6479,12 @@
   "Straight into my mic works on more mics": "Suoraan mikkiini toimii useammilla mikeillä",
   "The Sounds page has one shared panel for both.": "Äänet-sivulla on yksi yhteinen paneeli molemmille.",
   "The window holds up better on slow or busy PCs.": "Ikkuna pysyy paremmin mukana hitailla tai kiireisillä tietokoneilla.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windowsin äänipalvelu ei ole käynnissä, joten mikään äänilaite ei toimi. Sitä yritetään itsestään uudelleen. Jos tilanne ei muutu, käynnistä tietokone uudelleen."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windowsin äänipalvelu ei ole käynnissä, joten mikään äänilaite ei toimi. Sitä yritetään itsestään uudelleen. Jos tilanne ei muutu, käynnistä tietokone uudelleen.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>On jo pikanäppäin: {keys}. Se menee edelle, joten numerot, joissa on tämä numeromerkki, eivät toimi. Vaihda pikanäppäin tai pidä tässä pohjassa toista näppäintä.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Pidä näppäintä pohjassa, kirjoita äänen numero ja päästä irti: 5 ja sitten 6 toistaa äänen #56. Numero on äänen paikka kohdassa Kaikki. Se näkyy joka kortissa ja overlayssa. Käytä kirjainten yläpuolella olevia numeroita (Ctrlin kanssa myös numeronäppäimistö toimii).",
+  "Key to hold": "Pohjassa pidettävä näppäin",
+  "Play by number": "Toisto numerolla",
+  "Play sounds by typing their number": "Toista ääniä kirjoittamalla niiden numero",
+  "There's no sound #{n}.": "Ääntä #{n} ei ole.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} on myös äänten numeroiden kirjoittamiseen. Nyt se tekee omaa tehtäväänsä, joten numerot, joissa on tämä numeromerkki, eivät toimi. Valitse toinen pikanäppäin tai vaihda numeronäppäin: Asetukset → Pikanäppäimet."
 }

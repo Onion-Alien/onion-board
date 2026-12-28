@@ -1,6 +1,7 @@
 """Settings → Hotkeys and Overlay: every global hotkey and the in-game overlay."""
 from __future__ import annotations
 
+import html
 import logging
 
 from PySide6.QtCore import QEvent, QSize, Qt
@@ -11,6 +12,8 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.control.hotkeys import pads
 from soundboard.i18n import _
+from soundboard.sounds.config import NUMBER_HOLDS
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.sounds.overlays import overlay as ovl
 from soundboard.features.sounds.overlays.overlaysettings import (place_name,
@@ -65,6 +68,7 @@ class KeysPage(Page):
                 hint.setWordWrap(True)
                 cv.addWidget(hint)
             v.addWidget(card)
+        v.addWidget(self._number_card())
         card, cv = self._card(_("Keys in games"),
                               _("With this on, a hotkey still does its normal job too: press F1 "
                                 "in a game and the game gets F1 while your sound plays. Off: "
@@ -90,6 +94,60 @@ class KeysPage(Page):
         v.addStretch(1)
         self._refresh_hk()
         return w
+
+    def _number_card(self) -> QWidget:
+        """Play by number: on or off, the key to hold, and what's in its way."""
+        numbers, held = self.mw.hkctl.numbers, self.mw.cfg.number_keys
+        card, cv = self._card(_("Play by number"),
+                              _("Hold the key, type a sound's number and let go: 5 then 6 plays "
+                                "sound #56. A sound's number is its place under All. It shows on "
+                                "every card and in the overlay. Use the number keys above the "
+                                "letters (with Ctrl, the number pad works too)."),
+                              icon="keyboard", details=True)
+        on = QCheckBox(_("Play sounds by typing their number"))
+        on.setChecked(bool(held))
+        cv.addWidget(on)
+        row = QWidget()
+        line = QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(12)
+        label = QLabel(_("Key to hold"))
+        pick = CutCombo(whole_names=True)
+        pick.setAccessibleName(label.text())
+        for mods in NUMBER_HOLDS:
+            pick.addItem(pretty_key(mods), mods)
+        pick.setCurrentIndex(max(0, pick.findData(held)))
+        no_wheel(pick)
+        line.addWidget(label)
+        line.addWidget(pick)
+        line.addStretch(1)
+        row.setVisible(bool(held))
+        cv.addWidget(row)
+        self.clash = QLabel()
+        self.clash.setObjectName("numberclash")
+        self.clash.setWordWrap(True)
+        cv.addWidget(self.clash)
+
+        def changed(*__):
+            row.setVisible(on.isChecked())
+            numbers.set_held(pick.currentData() if on.isChecked() else "")
+            self._number_clash()
+        on.toggled.connect(changed)
+        pick.currentIndexChanged.connect(changed)
+        self._number_clash()
+        return card
+
+    def _number_clash(self):
+        """The hotkeys that keep a digit from being typed, under the choice."""
+        says = getattr(self, "clash", None)
+        if says is None or not qt_valid(says):
+            return
+        keys = self.mw.hkctl.numbers.clashes()
+        says.setText(_("<span style='color:{status}'>Already a hotkey: {keys}. That comes first, "
+                       "so numbers with that digit won't work. Change the hotkey, or hold "
+                       "another key here.</span>", status=theme.status("warn"),
+                       keys=html.escape(", ".join(map(pretty_key, keys)))) if keys else "")
+        says.setVisible(bool(keys))
 
     def _hk_row(self, lay, attr, label, desc) -> tuple[QLabel, QPushButton, QPushButton]:
         """An app-wide hotkey's row: its label, the button with its key and the one that
@@ -148,6 +206,7 @@ class KeysPage(Page):
         for views in (getattr(self.dlg, "ov_views", None), getattr(self.dlg, "pad_views", None)):
             if views is not None and qt_valid(views):   # (it can have been one of theirs)
                 views.refresh()
+        self._number_clash()
         self.dlg.padwatch.set_changed()
         for attr, x in self.dlg.pad_resets.items():
             s = self.mw.overlay.s

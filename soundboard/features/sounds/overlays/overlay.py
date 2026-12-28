@@ -242,6 +242,11 @@ class Overlay:
             self._tiles = (key, out)
         return self._tiles[1]
 
+    def number(self, meta) -> int:
+        """The number that plays this sound (hkctl.numbers), 0 while that's off."""
+        numbers = getattr(getattr(self.host, "hkctl", None), "numbers", None)
+        return numbers.number(meta.id) if numbers is not None and meta is not None else 0
+
     def has_sounds(self) -> bool:
         """Anything to pick at all (any page, or any slot of the preset)?"""
         if self.preset() is None:

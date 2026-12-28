@@ -527,6 +527,10 @@ def features_now(cfg) -> list[str]:
     out += _overlay_now(cfg.overlay)
     if cfg.scoped_hotkeys:
         out.append("scoped-hotkeys")
+    if cfg.number_keys:
+        out.append("number-keys")
+        if cfg.number_keys != "alt":
+            out.append("number-keys-other-hold")
     if cfg.eq_enabled:
         out.append("eq-on")
     if cfg.duck_db < 0:

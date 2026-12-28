@@ -6597,5 +6597,12 @@
   "Straight into my mic works on more mics": "Rovnou do mikrofonu funguje na více mikrofonech",
   "The Sounds page has one shared panel for both.": "Stránka Zvuky má pro obojí jeden společný panel.",
   "The window holds up better on slow or busy PCs.": "Okno se na pomalých nebo vytížených PC drží lépe.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Zvuková služba Windows neběží, takže nefunguje žádné zvukové zařízení. Zkouší se to znovu samo. Pokud to tak zůstane, restartujte PC."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Zvuková služba Windows neběží, takže nefunguje žádné zvukové zařízení. Zkouší se to znovu samo. Pokud to tak zůstane, restartujte PC.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>Už je to zkratka: {keys}. Ta má přednost, takže čísla s touto číslicí nebudou fungovat. Změň zkratku, nebo tu vyber jinou klávesu k podržení.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Podrž klávesu, napiš číslo zvuku a pusť ji: 5 a pak 6 přehraje zvuk #56. Číslo zvuku je jeho pořadí ve Vše. Je vidět na každé kartě i v překryvu. Používej číslice nad písmeny (s Ctrl funguje i numerická klávesnice).",
+  "Key to hold": "Klávesa k podržení",
+  "Play by number": "Přehrávání podle čísla",
+  "Play sounds by typing their number": "Přehrávat zvuky zadáním jejich čísla",
+  "There's no sound #{n}.": "Zvuk #{n} neexistuje.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} slouží i k psaní čísel zvuků. Teď dělá svou vlastní věc, takže čísla s touto číslicí nebudou fungovat. Vyber jinou zkratku, nebo změň klávesu pro čísla v Nastavení → Zkratky."
 }

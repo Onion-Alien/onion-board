@@ -6597,5 +6597,12 @@
   "Straight into my mic works on more mics": "„Prosto do mojego mikrofonu” działa z większą liczbą mikrofonów",
   "The Sounds page has one shared panel for both.": "Strona Dźwięki ma jeden wspólny panel dla obu.",
   "The window holds up better on slow or busy PCs.": "Okno lepiej sobie radzi na wolnych lub zajętych komputerach.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Usługa dźwięku Windows nie działa, więc nie działa żadne urządzenie dźwiękowe. Kolejna próba nastąpi sama. Jeśli to się nie zmieni, uruchom ponownie komputer."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Usługa dźwięku Windows nie działa, więc nie działa żadne urządzenie dźwiękowe. Kolejna próba nastąpi sama. Jeśli to się nie zmieni, uruchom ponownie komputer.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>To już skrót: {keys}. Ma pierwszeństwo, więc numery z tą cyfrą nie zadziałają. Zmień skrót albo wybierz tu inny klawisz do przytrzymania.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Przytrzymaj klawisz, wpisz numer dźwięku i puść: 5, a potem 6 odtwarza dźwięk #56. Numer to miejsce dźwięku w Wszystkie. Widać go na każdej karcie i w nakładce. Używaj cyfr nad literami (z Ctrl działa też klawiatura numeryczna).",
+  "Key to hold": "Klawisz do przytrzymania",
+  "Play by number": "Odtwarzanie po numerze",
+  "Play sounds by typing their number": "Odtwarzaj dźwięki, wpisując ich numer",
+  "There's no sound #{n}.": "Nie ma dźwięku #{n}.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} służy też do wpisywania numerów dźwięków. Teraz robi co innego, więc numery z tą cyfrą nie zadziałają. Wybierz inny skrót albo zmień klawisz numerów w Ustawienia → Skróty klawiszowe."
 }

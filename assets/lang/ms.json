@@ -6361,5 +6361,12 @@
   "Straight into my mic works on more mics": "Terus ke mikrofon saya berfungsi pada lebih banyak mikrofon",
   "The Sounds page has one shared panel for both.": "Halaman Bunyi ada satu panel bersama untuk kedua-duanya.",
   "The window holds up better on slow or busy PCs.": "Tetingkap lebih tahan pada PC yang perlahan atau sibuk.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Perkhidmatan audio Windows tidak berjalan, jadi tiada peranti bunyi yang berfungsi. Ia dicuba semula sendiri. Jika masih begini, mulakan semula PC anda."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Perkhidmatan audio Windows tidak berjalan, jadi tiada peranti bunyi yang berfungsi. Ia dicuba semula sendiri. Jika masih begini, mulakan semula PC anda.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>Sudah menjadi hotkey: {keys}. Itu didahulukan, jadi nombor dengan digit itu tidak akan berfungsi. Tukar hotkey itu, atau tahan kekunci lain di sini.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Tahan kekunci, taip nombor bunyi dan lepaskan: 5 kemudian 6 memainkan bunyi #56. Nombor bunyi ialah kedudukannya di bawah Semua. Ia ditunjukkan pada setiap kad dan dalam overlay. Guna kekunci nombor di atas huruf (dengan Ctrl, pad nombor juga boleh).",
+  "Key to hold": "Kekunci untuk ditahan",
+  "Play by number": "Main ikut nombor",
+  "Play sounds by typing their number": "Mainkan bunyi dengan menaip nombornya",
+  "There's no sound #{n}.": "Tiada bunyi #{n}.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} juga digunakan untuk menaip nombor bunyi. Kini ia ada tugas sendiri, jadi nombor dengan digit itu tidak akan berfungsi. Pilih hotkey lain, atau tukar kekunci nombor di Tetapan → Hotkey."
 }

@@ -6597,5 +6597,12 @@
   "Straight into my mic works on more mics": "«Прямо в мій мікрофон» працює з більшою кількістю мікрофонів",
   "The Sounds page has one shared panel for both.": "На сторінці «Звуки» для них одна спільна панель.",
   "The window holds up better on slow or busy PCs.": "Вікно краще тримається на повільних і зайнятих комп'ютерах.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Служба звуку Windows не запущена, тож жоден звуковий пристрій не працює. Спроба повториться сама. Якщо нічого не зміниться, перезавантажте ПК."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Служба звуку Windows не запущена, тож жоден звуковий пристрій не працює. Спроба повториться сама. Якщо нічого не зміниться, перезавантажте ПК.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>Уже гаряча клавіша: {keys}. Вона має перевагу, тому номери з цією цифрою не працюватимуть. Змініть гарячу клавішу або виберіть тут іншу клавішу для утримання.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Утримуйте клавішу, наберіть номер звуку й відпустіть: 5, потім 6 вмикає звук #56. Номер — це місце звуку в розділі «Усі». Його видно на кожній картці та в оверлеї. Використовуйте цифри над літерами (з Ctrl працює і цифровий блок).",
+  "Key to hold": "Клавіша для утримання",
+  "Play by number": "Відтворення за номером",
+  "Play sounds by typing their number": "Вмикати звуки, набираючи їхній номер",
+  "There's no sound #{n}.": "Звуку #{n} немає.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} також потрібна для набору номерів звуків. Тепер вона робить свою справу, тому номери з цією цифрою не працюватимуть. Виберіть іншу гарячу клавішу або змініть клавішу для номерів: Налаштування → Гарячі клавіші."
 }
