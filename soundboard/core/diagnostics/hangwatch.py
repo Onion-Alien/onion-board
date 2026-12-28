@@ -236,6 +236,7 @@ class HangWatch(QObject):
             # now, not with the rest below: on a PC out of memory each step can take minutes,
             # and by then the memory is free again
             load, app_memory = memory_load(), self._app_memory()
+            native = self._native()   # (later the window can be free again, waiting for a click)
             try:   # closed while stuck: the next start's report says where it was
                 from soundboard.core.diagnostics import exitwatch
                 exitwatch.note_stuck(_own_where(ui), stuck, _own_stack(ui))
@@ -268,7 +269,7 @@ class HangWatch(QObject):
                 stack += f"\nWindow CPU: {cpu[self._ui]:.0%}\n"
             if self.late >= LATE_S:
                 stack += LATE_NOTE.format(ms=self.late * 1000)
-            stack += (self._pc_memory(load, faults) + app_memory + self._native()
+            stack += (self._pc_memory(load, faults) + app_memory + native
                       + self._screens(self._clock() - since))
             self.saved = applog.save_freeze(stuck, stack + self._others(others, cpu,
                                                                         self.waiting))
