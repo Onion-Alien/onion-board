@@ -288,6 +288,7 @@ class SearchControl(Controller):
         mw.linkbar.set_text(text)
         if getattr(mw, "overlay", None) is not None:   # every sounds / category edit ends here
             mw.overlay.sounds_changed()
+        mw.hkctl.numbers.renumber()   # what All shows may have changed
         # a link filters nothing, and nor does the box in the mini player, which hides
         # it: a web search's words left there showed a blank mini player
         t = ("" if mw.linkbar.url or mw.linkbar.many or mw.fitctl.is_mini()

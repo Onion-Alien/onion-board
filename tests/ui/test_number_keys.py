@@ -80,6 +80,29 @@ def test_the_number_follows_the_order_shown(board):
     assert w.pads["s0"].number == 2
 
 
+def test_all_has_no_gaps_when_a_category_is_hidden_from_it(board):
+    w = board
+    w.hkctl.numbers.set_held("alt")
+    w.catctl.new_category(name="Memes")
+    w.catctl.set_category("")
+    w.meta("s0").tags = ["Memes"]
+    w.catctl.set_hidden_from_all("Memes", True)
+    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)   # s1 is all All shows
+    type_number(w, "1")
+    assert w.played == ["s1"]
+    w.played.clear()
+    type_number(w, "2")   # a hidden sound still has a number
+    assert w.played == ["s0"]
+    w.catctl.move_to_category(["s0"], "Memes", copy=True)
+    w.search.setText("boom")   # searching changes no numbers
+    w.searchctl.flush_search()
+    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)
+    w._rebuild_pads()
+    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)
+    w.catctl.set_hidden_from_all("Memes", False)
+    assert (w.pads["s0"].number, w.pads["s1"].number) == (1, 2)
+
+
 def test_a_hotkey_comes_before_a_digit_and_says_so(board, monkeypatch):
     w, said = board, []
     monkeypatch.setattr(w, "toast", lambda text, *a, **k: said.append(k.get("key")))
