@@ -440,16 +440,18 @@ def test_a_failed_import_is_counted_with_its_reason_and_told(qapp, app_dir, tmp_
 PATH = ("Edit sound", "Advanced", "Effects", "Voice")
 
 
-def test_the_way_to_an_rvc_voice_names_what_is_on_the_screen_in_every_language():
+def test_the_way_to_a_sounds_voice_names_what_is_on_the_screen_in_every_language():
     """Edit sound's Voice is only in its Advanced view: each text that sends you there says
     so, with the very words the window shows in that language."""
     way = " → ".join(PATH)
     for f in sorted((ROOT / "assets" / "lang").glob("*.json")):
         said = json.loads(f.read_text(encoding="utf-8"))
-        texts = [k for k in said if way in k and ("RVC" in k or "is ready" in k)]
-        assert len(texts) == 4, f.name
+        assert not [k for k in said if "Edit sound → Effects" in k], f.name
+        texts = [k for k in said if way in k]
+        assert len(texts) == 8, f.name   # 4 for RVC voices, 3 for clip voices, a voice combo's
         for k in texts:
-            assert " → ".join(said[w] for w in PATH) in said[k].replace("←", "→"), f.name
+            assert " → ".join(said[w] for w in PATH) in said[k].translate(
+                {ord("←"): "→", ord("«"): None, ord("»"): None}), f.name
 
 
 def test_edit_sounds_voice_is_where_the_import_says(window):  # noqa: F811
