@@ -1,6 +1,8 @@
 """Clean mic is on by default and is a setting (Settings → Audio, Your mic), not a Voice
 tab card: a new user has it on, an existing user's is switched on once, and it runs with
 the Voice tab switched off."""
+import pytest
+
 from soundboard.sounds.config import Config
 from engine.dsp.voicefx import cleanmic
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
@@ -108,6 +110,66 @@ def test_setups_switch_follows_and_asks_before_off(window, monkeypatch):  # noqa
     assert clean.is_on() and switch.isChecked() and answers == []
     clean.set_on(False)              # switched elsewhere (Settings, the tray): it follows
     assert not switch.isChecked()
+
+
+@pytest.fixture
+def lang(request):
+    """The window made in this language (asked for before `window`)."""
+    from soundboard import i18n
+    was = i18n.current()
+    i18n.set_language(request.param)
+    yield request.param
+    i18n.set_language(was)
+
+
+@pytest.mark.parametrize("lang, height", [
+    ("en", 640), ("en", 670), ("en", 700), ("en", 730), ("en", 760),
+    ("de", 700), ("de", 730), ("de", 799)], indirect=["lang"])
+def test_mic_settings_stay_inside_the_window_once_strong_is_picked(
+        lang, window, monkeypatch, height):  # noqa: F811
+    """Strong's download row made the open pop-up 60 px taller, and nothing moved it: its
+    foot went past the window, and past a 768 px screen (Qt: "Unable to set geometry").
+    In German it didn't grow enough either: the Download button was cut in half."""
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtWidgets import QApplication
+    from soundboard.features.voice.effects import cleanmicpanel
+    from soundboard.ui.kit.dialogs import modalframe
+    from soundboard.ui.kit.layout import fit
+    monkeypatch.setattr(cleanmicpanel.deepfilter, "downloaded", lambda: False)
+    w, clean, seen, tallest, whole = window, window.clean_mic, [], [], []
+
+    class Sizes(QObject):
+        def eventFilter(self, obj, ev):
+            if ev.type() == QEvent.Type.Resize:
+                tallest.append(obj.height())
+            return False
+    sizes = Sizes()
+
+    def spin():
+        for _ in range(10):
+            QApplication.processEvents()
+
+    def exec_(card):   # (asserted below: Qt only prints what's raised in here)
+        card.show()
+        spin()
+        card.installEventFilter(sizes)
+        clean.b_strength["strong"].click()
+        spin()
+        whole.append(clean.b_get.height() >= clean.b_get.sizeHint().height())
+        seen.append((card.geometry(), fit.room(card), clean.b_get.size(),
+                     clean.b_get.visibleRegion().boundingRect().size()))
+        card.done(1)
+        return 1
+    monkeypatch.setattr(modalframe.InfoCard, "exec", exec_)
+    w.resize(1000, height)
+    w.move(0, 0)
+    w.show()
+    w.tabs.setCurrentWidget(w.setup_page)
+    w.setup_clean_cog.click()
+    [(card_at, room, button, button_seen)] = seen
+    assert room.contains(card_at), (card_at, room)
+    assert max(tallest, default=0) <= room.height()   # not for a moment either
+    assert whole == [True] and button_seen == button   # the Download button, all of it
 
 
 def test_setups_mic_settings_open_as_a_pop_up(window, monkeypatch):  # noqa: F811

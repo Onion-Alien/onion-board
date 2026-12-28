@@ -595,7 +595,8 @@ class SetupPageBuild:
             card = clean.settings_card(mw)
             card.fit_height()
             mid = mw.mapToGlobal(mw.rect().center())
-            card.place_at(mid.x() - card.width() // 2, mid.y() - card.height() // 2)
+            card.place_at(mid.x() - card.width() // 2, mid.y() - card.height() // 2,
+                          grows=clean.offer_height())   # (Strong's download, once picked)
             mw.setup_clean_card = card   # (tests: the open one)
             card.exec()
             clean.settings_back()

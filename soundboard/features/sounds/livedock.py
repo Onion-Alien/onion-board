@@ -398,6 +398,14 @@ class LiveDock(QWidget):
         not: its coming and going never flips the cards' layout)."""
         return self._span()[1] - self._chrome()
 
+    def _pads(self) -> QWidget | None:
+        """What the panel lines up with, while it shows in the panel's page: the mini
+        player borrows the pads, and Qt can't say where they are in the page then."""
+        below, host = self._below, self._host
+        if below is None or host is None or not below.isVisible():
+            return None
+        return below if host.isAncestorOf(below) else None
+
     def _span(self) -> tuple[int, int]:
         """(left, width): from the pads' left edge (a picked pad's ring never peeks out
         beside it, and it lines up with the player card under it), PANEL_W at most."""
@@ -405,8 +413,8 @@ class LiveDock(QWidget):
         if host is None:
             return PANEL_GAP, PANEL_W
         x = PANEL_GAP if self._left is None else self._left
-        if self._below is not None and self._below.isVisible():   # (in line with the
-            x = max(0, self._below.mapTo(host, QPoint(0, 0)).x())   # player card too)
+        if (below := self._pads()) is not None:   # (in line with the player card too)
+            x = max(0, below.mapTo(host, QPoint(0, 0)).x())
         w = min(PANEL_W, host.width() - x - PANEL_GAP)
         if w < self.btn.side_by_side_w() + self._chrome():
             w = min(w, STACK_W)   # one card above the other: one card's width, no wider
@@ -431,8 +439,8 @@ class LiveDock(QWidget):
             need = max(need, pop.heightForWidth(w - self._chrome()))   # takes more lines
         want = need + m.top() + m.bottom() + 2
         top = PANEL_GAP
-        if self._below is not None and self._below.isVisible():
-            top = max(top, self._below.mapTo(host, QPoint(0, 0)).y())
+        if (below := self._pads()) is not None:
+            top = max(top, below.mapTo(host, QPoint(0, 0)).y())
         if want > host.height() - PANEL_GAP - top and self._above is not None:
             # short of room under the categories: over them too, up to the toolbar,
             # rather than a scroll bar for the last few pixels

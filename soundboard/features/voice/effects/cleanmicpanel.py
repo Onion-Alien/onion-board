@@ -482,6 +482,11 @@ class CleanMicPanel(QWidget):
         self._back = back
         return card
 
+    def offer_height(self) -> int:
+        """How much taller the settings get once Strong's download is offered, with two
+        lines for why it failed."""
+        return self.get_box.sizeHint().height() + 2 * self.lbl_get.fontMetrics().lineSpacing()
+
     def settings_back(self) -> None:
         """Mic settings back in this card, from the pop-up (call before deleting it: they
         mustn't go with it)."""

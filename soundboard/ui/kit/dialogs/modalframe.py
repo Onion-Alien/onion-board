@@ -759,23 +759,47 @@ class InfoCard(QDialog):
         self.resize(self.width(), self.heightForWidth(self.width())
                     if self.hasHeightForWidth() else self.sizeHint().height())
 
-    def place_at(self, x: int, y: int) -> None:
+    _grows = False   # placed as one that gets taller while it's open (place_at)
+
+    def event(self, ev) -> bool:   # Qt API
+        done = super().event(ev)
+        if self._grows and ev.type() == QEvent.Type.LayoutRequest and self.isVisible():
+            self._grow()
+        return done
+
+    def _grow(self) -> None:
+        """As tall as its words need now (Qt grows it for its rows, not for words that wrap:
+        a button was squeezed to half), inside its window: scrolling when it's full."""
+        need, room = fit.needed_height(self, self.width()), fit.room(self)
+        if self.property(fit.SCROLLS) or need <= self.height() <= room.height():
+            return
+        if need > room.height():
+            _scroll(self, room.height())
+        self.resize(self.width(), min(need, room.height()))
+        self.move(self.x(), max(room.top(), min(self.y(), room.bottom() + 1 - self.height())))
+
+    def place_at(self, x: int, y: int, grows: int = 0) -> None:
         """The pop-up's top-left at (`x`, `y`), moved just enough to be inside the window it
         opens from (narrower when that window is narrower than the card), and always on
         the screen. A narrow window at 150 % had the card run past its edge, over other
-        programs."""
+        programs. `grows`: how much taller it can get while it's open; without the room
+        for that its words scroll from the start (it grew past the screen's edge)."""
         room = fit.screen_room(self)
         inside = fit.room(self)   # the window's inside (below its title bar), on the screen
         if inside.width() < self.width():
             self.setFixedWidth(max(NARROWEST + 2 * SHADOW, inside.width()))
         self.fit_height()
-        if self.height() > inside.height():   # too tall for the window: its words scroll
-            _scroll(self, inside.height())     # (it ran onto the task bar at 150 %)
-            self.resize(self.width(), max(inside.height(), self.minimumHeight()))
+        tall = self.height()
+        if tall + grows > inside.height():   # too tall for the window: its words scroll
+            _scroll(self, inside.height() - grows)   # (it ran onto the task bar at 150 %)
+            self.resize(self.width(), max(min(tall, inside.height()), self.minimumHeight()))
         across = inside if inside.width() >= self.width() else room
         down = inside if inside.height() >= self.height() else room
+        # (its room to grow kept under it: nothing moves it once it has grown)
+        spare = 0 if self.property(fit.SCROLLS) else min(grows, max(0, down.height() - tall))
+        self._grows = grows > 0
         self.move(max(across.left(), min(x, across.right() + 1 - self.width())),
-                  max(down.top(), min(y, down.bottom() + 1 - self.height())))
+                  max(down.top(), min(y, down.bottom() + 1 - self.height() - spare)))
 
     def showEvent(self, ev):   # noqa: N802 - Qt API
         shadow_tone(self._shadow)
