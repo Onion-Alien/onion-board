@@ -8,6 +8,7 @@ Part of the style kit (see __init__.py): imports nothing from either app.
 from __future__ import annotations
 
 from collections import OrderedDict
+from collections.abc import Iterable
 import hashlib
 import math
 import tempfile
@@ -68,13 +69,20 @@ SHIFTS = ((0, 0), (0.37, 0.61), (0.71, 0.23))
 SHIFT_MIN_TILE = 160
 
 
+def art_image(png: Iterable[str]) -> QImage:
+    """A picture from a *_art.py file (PNG, base64). Its kind is given: left to work it out,
+    Qt loads every picture plugin it has (a PDF reader among them), and they stay in RAM."""
+    import base64
+    # (PySide's stub says bytes; it only takes str)
+    return QImage.fromData(base64.b64decode("".join(png)),
+                           "PNG")  # pyright: ignore[reportArgumentType]
+
+
 def _webs_image(size: int, ink: str, alpha: float) -> QImage:
     """Halloween's cobweb art (webs_art.py, white silk on black) as a `size` tile in
     `ink`, its brightest threads at `alpha`."""
-    import base64
-
     from .webs_art import WEBS_PNG
-    shape = QImage.fromData(base64.b64decode("".join(WEBS_PNG)))
+    shape = art_image(WEBS_PNG)
     if shape.width() != size:
         shape = shape.scaled(size, size, Qt.AspectRatioMode.IgnoreAspectRatio,
                              Qt.TransformationMode.SmoothTransformation)
@@ -94,10 +102,8 @@ def _fireworks_image(size: int, tk: dict[str, str], alpha: float) -> QImage:
     """Fireworks' bursts (fireworks_art.py, white sparks on black) as a `size` tile,
     swept from the theme's accent to its accent2 and back across the diagonal (once per
     tile, so it still meets itself), its brightest sparks at `alpha`."""
-    import base64
-
     from .fireworks_art import FIREWORKS_PNG
-    shape = QImage.fromData(base64.b64decode("".join(FIREWORKS_PNG)))
+    shape = art_image(FIREWORKS_PNG)
     if shape.width() != size:
         shape = shape.scaled(size, size, Qt.AspectRatioMode.IgnoreAspectRatio,
                              Qt.TransformationMode.SmoothTransformation)
@@ -123,10 +129,8 @@ def _snow_image(size: int, ink: str, alpha: float, mini: bool = False) -> QImage
     """Christmas' snowflake art (snow_art.py, white flakes on black) as a `size` tile in
     `ink`, its brightest flakes at `alpha`. `mini=True` uses the smaller flakes sized for
     slim control bars."""
-    import base64
-
     from .snow_art import SNOW_BAR_PNG, SNOW_PNG
-    shape = QImage.fromData(base64.b64decode("".join(SNOW_BAR_PNG if mini else SNOW_PNG)))
+    shape = art_image(SNOW_BAR_PNG if mini else SNOW_PNG)
     if shape.width() != size:
         shape = shape.scaled(size, size, Qt.AspectRatioMode.IgnoreAspectRatio,
                              Qt.TransformationMode.SmoothTransformation)
@@ -145,10 +149,8 @@ def _snow_image(size: int, ink: str, alpha: float, mini: bool = False) -> QImage
 def _aurora_image(size: int, alpha: float, stars) -> QImage:
     """Northern Lights' curtains of light (aurora_art.py, in their own colours) as a `size`
     tile, the brightest at `alpha`, with a few faint stars (`stars`, a random.Random)."""
-    import base64
-
     from .aurora_art import AURORA_PNG
-    art = QImage.fromData(base64.b64decode("".join(AURORA_PNG)))
+    art = art_image(AURORA_PNG)
     out = QImage(size, size, QImage.Format.Format_ARGB32)
     out.fill(Qt.GlobalColor.transparent)
     # stretched with a little of its other side round it, so its edges still meet

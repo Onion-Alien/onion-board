@@ -48,6 +48,13 @@ def _bun(name: str, dpr: float) -> QPixmap:
     return _buns[key]
 
 
+def release() -> None:
+    """Let the cards' textures and Buns go (one of each per theme, ~5 MB once all have
+    been scrolled past): drawn again when a card is next painted."""
+    _tiles.clear()
+    _buns.clear()
+
+
 WAVE_S = 1.7   # his hello when the mouse comes onto a card, seconds
 
 
