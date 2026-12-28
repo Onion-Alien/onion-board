@@ -23,7 +23,7 @@ from soundboard.features.sounds.overlays.overlaysettings import (place_name,
 from soundboard.ui.kit.controls.hotkeypick import (
     HOTKEY_ACTIONS, HOTKEY_GROUP_ICONS, HOTKEY_GROUPS,
                                           HotkeyDialog, pretty_key)
-from soundboard.features.settings import Page, _button_row
+from soundboard.features.settings import Page, _button_row, goose
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.wrapbutton import WrapRadio
 from soundboard.ui.kit.layout.layouts import take_out
@@ -104,6 +104,7 @@ class KeysPage(Page):
                                 "every card and in the overlay. Use the number keys above the "
                                 "letters (with Ctrl, the number pad works too)."),
                               icon="keyboard", details=True)
+        goose.watch(card)
         on = QCheckBox(_("Play sounds by typing their number"))
         on.setChecked(bool(held))
         cv.addWidget(on)

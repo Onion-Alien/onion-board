@@ -1,0 +1,1 @@
+- **A small surprise** is hidden in Settings → Hotkeys, by Play by number.
