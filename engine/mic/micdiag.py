@@ -360,6 +360,24 @@ def set_line(guid: str, props: dict | None = None) -> str:
             f"in use: {used}")
 
 
+# PKEY_AudioEndpoint_Supports_EventDriven_Mode and PKEY_AudioEngine_DeviceFormat (Properties)
+EVENT_DRIVEN = "{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},7"
+DEVICE_FORMAT = "{f19f064d-082c-4e27-bc73-6882a1bb8e4c},0"
+
+
+def stream_line(props: dict) -> str:
+    """How its driver streams: whether it says it can be driven by events (a test PC's real mic
+    does and runs endpoint effects; its virtual mic doesn't, and runs only stream ones), and
+    the format Windows opens the device in (not the one apps get)."""
+    fmt = props.get(DEVICE_FORMAT)   # (bytes: its kind and size, 8, then a WAVEFORMATEX)
+    said = "?"
+    if isinstance(fmt, bytes) and len(fmt) >= 24:
+        tag, channels, rate, _bytes, _align, bits = struct.unpack_from("<HHIIHH", fmt, 8)
+        said = f"{rate} Hz, {channels} ch, {bits} bit, tag {tag:#x}"
+    return (f"driven by events: {_shown(props.get(EVENT_DRIVEN, 'does not say'))}, "
+            f"device format: {said}")
+
+
 def device_lines(guid: str) -> list[str]:
     """What kind of device the mic is: its name, how it's connected (the enumerator),
     its hardware ids without the serial part, its driver's name and version."""
@@ -373,6 +391,7 @@ def device_lines(guid: str) -> list[str]:
     lines.append("  raw streams (no effects in them): " + (
         "doesn't say" if not isinstance(raw, bytes) else
         "offered" if any(raw[8:10]) else "not offered"))
+    lines.append(f"  {stream_line(props)}")
     instance = str(props.get("{b3f8fa53-0004-438e-9003-51a46e139bfc},2", ""))
     instance = re.sub(r"^\{[^}]*\}\.", "", instance)
     if not instance:
