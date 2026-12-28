@@ -8,7 +8,8 @@ import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, QSize, Qt
 from PySide6.QtGui import QColor, QContextMenuEvent, QImage, QResizeEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMenu
+from PySide6.QtWidgets import QApplication, QMenu, QWidget
+from shiboken6 import isValid
 
 from soundboard.features.sounds.youtube import ytsearch
 from soundboard.ui.window import netcontrol, taboff
@@ -116,8 +117,48 @@ def test_leaving_a_tab_or_hiding_starts_the_idle_release(window):  # noqa: F811
     window.tabs.setCurrentIndex(TAB_INDEX["voice"])
     window.tabs.setCurrentIndex(TAB_INDEX["sounds"])
     assert res._idle.isActive()
-    assert res._idle.interval() == int(tabcontrol.DROP_AFTER_S * 1000)
+    assert res._idle.interval() == int(tabcontrol.IDLE_AFTER_S * 1000)
     res._idle.stop()
+
+
+def test_switching_tabs_or_closing_settings_never_puts_the_idle_release_off(window):  # noqa: F811
+    """Each switch started its wait again, and closing Settings never started one: what a
+    search in it had built stayed until the app closed."""
+    w = window
+    res = w.resourcectl
+    res._idle.stop()
+    w.setctl.open_settings()
+    dlg = w.setctl._settings_dlg
+    dlg.search_box.setText("n")
+    _wait(lambda: len(dlg.findChildren(QWidget)) > 1000, 20)
+    dlg.search_box.clear()
+    res._idle.stop()
+    dlg.done(0)
+    assert res._idle.isActive() and w.setctl._settings_kept is dlg   # opens again at once
+    res._idle.start(5000)
+    w.tabs.setCurrentIndex(TAB_INDEX["autoplay"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    assert res._idle.remainingTime() <= 5000
+    res._idle.stop()
+    res.idle_release()
+    assert w.setctl._settings_kept is None
+    _wait(lambda: not isValid(dlg))
+
+
+def test_voice_goes_a_minute_after_it_was_left_unless_a_line_waits_in_it(window):  # noqa: F811
+    w = window
+    _built(w, "voice")
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    w.voice.speech.ed.setText("half a li")
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.resourcectl.idle_release()
+    assert w.tabctl.loaded("voice")   # left just now
+    w.tabctl._left_at["voice"] -= tabcontrol.IDLE_AFTER_S + 1
+    w.resourcectl.idle_release()
+    assert w.tabctl.loaded("voice")   # the line typed isn't lost
+    w.voice.speech.ed.clear()
+    w.resourcectl.idle_release()
+    assert not w.tabctl.loaded("voice")
 
 
 def test_idle_release_frees_the_ui_but_never_puts_sounds_to_sleep(window, monkeypatch):  # noqa: F811

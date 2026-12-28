@@ -319,6 +319,7 @@ class EditControl(Controller):
             if mw.setctl._spare_editor is None and d not in self._editors.values():
                 rehome_crash_reports(d)
                 mw.setctl._spare_editor = d
+                mw.resourcectl.idle_soon()   # kept a minute, for the next one
             else:   # freed once its finished signal is over (deleting it inside crashed)
                 QTimer.singleShot(0, lambda: free_dialog(d))
         mw.hkctl.register_hotkeys()

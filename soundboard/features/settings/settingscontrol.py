@@ -303,6 +303,7 @@ class SettingsControl(Controller):
             mw._focus_sounds_page(mw.tabs.currentIndex())
             if not _holds_focus(mw._tabs_area):
                 mw.tabs.currentWidget().setFocus(Qt.FocusReason.OtherFocusReason)
+        mw.resourcectl.idle_soon()   # kept a minute (a search built every page: 24 MB)
         if self._settings_reusable(dlg):   # opened again as it is: no 100-300 ms rebuild
             # (pages with live state shown: each built afresh when it's shown again)
             dlg.mark_stale(mw.SETTINGS_LIVE_PAGES)
@@ -378,10 +379,14 @@ class SettingsControl(Controller):
         _polish(dlg, mw._content.size())
         self._settings_kept, self._settings_kept_print = dlg, self._settings_print()
 
-    def _drop_spare_dialogs(self):
-        """Free closed dialogs when the resource monitor asks for memory back."""
+    def _drop_spare_dialogs(self) -> bool:
+        """Free closed dialogs when the resource monitor asks for memory back. True: there
+        were some."""
+        some = False
         for attr in ("_spare_editor", "_settings_kept"):
             d = getattr(self, attr, None)
             setattr(self, attr, None)
             if d is not None and qt_valid(d):
                 free_dialog(d)
+                some = True
+        return some
