@@ -184,6 +184,8 @@ class VoiceCards(_Panel):
                 panel.show_picked_row(True)
         self._tabs[key].setChecked(True)
         self._update_heads()
+        if asked:
+            self._place_done()   # (put_place's scroll place was another card's)
         if asked and key in usage.VOICE_TABS:
             usage.used(f"voice-tab-{key}")
         if asked and self.speech.s.get("tab") != key:

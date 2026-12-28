@@ -44,6 +44,8 @@ from soundboard.features.voice.addons.voiceaddons import CustomVoices, VoiceAddo
 
 __all__ = ["VoicePanel", "VoiceFxPanel", "SpeechPanel", "EffectRow"]
 
+PLACE_MS = 1000   # put_place's scroll place is held this long while the cards settle
+
 
 class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
     """The Voice tab, shaped like the others: cards (live voice first, then the
@@ -153,6 +155,10 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         a11y.scroll_stop(scroll, _("Voice"))
+        # put_place's scroll place, until the cards are laid out tall enough to hold it
+        self._place_y: int | None = None
+        scroll.verticalScrollBar().rangeChanged.connect(lambda _lo, _hi: self._scroll_back())
+        scroll.verticalScrollBar().actionTriggered.connect(lambda _a: self._place_done())
         page = FitWidth()   # the voice changer fits itself to the width (_fit_width)
         body = QWidget()
         # the full width, in line with the Say bar above (the cards fill it: the voice
@@ -444,6 +450,8 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         super().showEvent(e)
         self.room_changed.emit()
         self._meter_timer.start(appstate.interval(50))
+        if self._place_y is not None:
+            QTimer.singleShot(PLACE_MS, self, self._place_done)
 
     def hideEvent(self, e):
         super().hideEvent(e)
@@ -581,6 +589,36 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         outer = self.layout()
         assert isinstance(outer, QVBoxLayout)
         outer.insertWidget(outer.indexOf(self.bar), shelf)
+
+    def place(self) -> tuple[list[tuple[str, str]], int]:
+        """Where you are on the page: the group and search each list of voices shows, and
+        how far down it's scrolled. Kept while the tab is let go (TabControl) for put_place:
+        plain words and a number, nothing that holds on to the page."""
+        y = self._place_y
+        return ([(p._group, p.bar.text()) for p in (self.fx, self.ai, self.speech)],
+                self._scroll.verticalScrollBar().value() if y is None else y)
+
+    def put_place(self, place: tuple[list[tuple[str, str]], int]):
+        """The page made again, as `place` found the last one. A list that's shorter by now
+        is just scrolled as far as it goes."""
+        lists, y = place
+        for panel, (group, search) in zip((self.fx, self.ai, self.speech), lists, strict=True):
+            if group != panel._group:
+                panel.show_group(group)
+            if search:
+                panel.bar.search.setText(search)
+        self._place_y = y or None
+        self._scroll_back()
+        if self.isVisible():   # (else once it's shown: showEvent)
+            QTimer.singleShot(PLACE_MS, self, self._place_done)
+
+    def _scroll_back(self):
+        if self._place_y is not None:
+            self._scroll.verticalScrollBar().setValue(self._place_y)
+
+    def _place_done(self):
+        """Laid out, scrolled by hand or sent to a card: the page stays where it is now."""
+        self._place_y = None
 
     def can_unload(self) -> bool:
         """Release RAM may put this tab back to its circle: nothing here changes what
