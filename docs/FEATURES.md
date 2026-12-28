@@ -139,7 +139,7 @@ The full list. The [README](../README.md) has the short version and how to get s
     Alt+Shift), type a sound's number and let go. Every card and overlay tile shows its
     number: its place in the category showing, so each tab counts from 1. Switch category
     (a click, the next / previous category hotkeys, or R in the overlay) and the numbers go
-    with it. A key that's already a hotkey keeps its own job.
+    with it, or pick *Always All* to keep one set of numbers everywhere. A key that's already a hotkey keeps its own job.
   - **In-game overlay** (by default the key left of <kbd>1</kbd>: <kbd>`</kbd> on a
     US keyboard; where that key types a letter, like ö or ñ, it's Alt + that key):
     a small panel of your sounds, with their pictures, over the game. Number keys play

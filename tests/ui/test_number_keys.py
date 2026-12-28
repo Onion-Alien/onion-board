@@ -122,6 +122,32 @@ def test_a_subcategory_counts_from_1(board):
     assert (w.pads["s0"].number, w.pads["s1"].number) == (0, 1)
 
 
+def test_always_all_keeps_one_set_of_numbers(board):
+    w = board
+    w.hkctl.numbers.set_held("alt")
+    w.catctl.new_category(name="Memes")
+    w.catctl.set_category("")
+    w.meta("s1").tags = ["Memes"]
+    d = SettingsDialog(w, "hotkeys")
+    where = next(c for c in d.findChildren(QComboBox)
+                 if c.accessibleName() == "Number the sounds in")
+    assert where.isEnabled() and where.currentText() == "The open category"
+    where.setCurrentIndex(where.findData(True))
+    d.close()
+    assert w.cfg.number_all and Config.from_raw({"number_all": True}).number_all
+    w.catctl.set_category("Memes")
+    assert (w.pads["s0"].number, w.pads["s1"].number) == (1, 2)
+    type_number(w, "1")   # plays though its tab isn't open
+    assert w.played == ["s0"]
+    w.catctl.set_category("")
+    w.meta("s0").tags = ["Memes"]
+    w.meta("s1").tags = []
+    w.catctl.set_hidden_from_all("Memes", True)   # hidden from All: after the rest
+    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 2)
+    w.hkctl.numbers.set_all(False)
+    assert (w.pads["s1"].number, w.pads["s0"].number) == (1, 0)
+
+
 def test_a_hotkey_comes_before_a_digit_and_says_so(board, monkeypatch):
     w, said = board, []
     monkeypatch.setattr(w, "toast", lambda text, *a, **k: said.append(k.get("key")))
