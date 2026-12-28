@@ -42,7 +42,7 @@ Press a pad or a hotkey, even in-game, and your friends hear it through the mic 
 
 <!-- release -->
 Version **2.18.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
-[VirusTotal: 65 of 65 clean](https://www.virustotal.com/gui/file/cdcfe37ff7f6ce983ba53f942fb44288f4cf4e9d9334f2532b9b9e2f606b498c) ·
+[VirusTotal: 66 of 66 clean](https://www.virustotal.com/gui/file/c682d7c9643a55ae9ff442c0ae1c11ea403c2b617d328f2f5f6f4d70dda45366) ·
 [what's new](docs/CHANGELOG.md)
 <!-- /release -->
 
