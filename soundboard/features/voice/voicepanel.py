@@ -468,7 +468,15 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
     def fit_steps(self):
         """What the main window may hide here when it gets small (ui/kit/layout/responsive.py)."""
         from soundboard.ui.kit.layout import responsive as r
-        return [(50, "w", r.hide(self.speech.say_stop))]
+        steps: list[r.Step] = [(50, "w", r.hide(self.speech.say_stop))]
+        recs = getattr(self, "recordings", None)
+        if recs is not None:
+            def shut(tight: bool):
+                recs.set_tight(tight)
+                r.touch(recs)
+            # a list of old takes goes before the window would become the mini player
+            steps.append((45, "h", shut))
+        return steps
 
     def _barred(self):
         """The cards with a picked voice's bar: (tab key, panel), as the sound goes
@@ -581,6 +589,8 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         outer = self.layout()
         assert isinstance(outer, QVBoxLayout)
         outer.insertWidget(outer.indexOf(self.bar), shelf)
+        shelf.installEventFilter(self)   # shown / hidden, or folded: room_changed
+        shelf.title.toggled.connect(self.room_changed)
 
     def can_unload(self) -> bool:
         """Release RAM may put this tab back to its circle: nothing here changes what
