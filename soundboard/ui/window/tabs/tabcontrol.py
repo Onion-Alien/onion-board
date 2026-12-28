@@ -283,6 +283,8 @@ class TabControl(Controller):
             n = next((n for n, b in enumerate(self._shown_buttons(), 1)
                       if b.index == TAB_INDEX[key]), None)
         combo = f"ctrl+{n}" if n and n <= 9 else ""
+        if mw.cfg.number_keys == "ctrl":   # Ctrl+1... types a sound's number then
+            return ""
         return "" if combo in mw.cfg.tab_keys.values() else combo
 
     def bind_tab_keys(self):
@@ -300,7 +302,7 @@ class TabControl(Controller):
                 self._key_shortcuts.append(QShortcut(
                     seq, mw, activated=lambda k=k: self._open_tab(k)))  # pyright: ignore[reportCallIssue]  # signal keyword
         for n in range(1, 10):
-            if f"ctrl+{n}" not in own.values():
+            if f"ctrl+{n}" not in own.values() and mw.cfg.number_keys != "ctrl":
                 self._key_shortcuts.append(QShortcut(
                     QKeySequence(f"Ctrl+{n}"), mw,  # pyright: ignore[reportCallIssue]  # signal keyword
                     activated=lambda n=n: self._ctrl_number(n)))

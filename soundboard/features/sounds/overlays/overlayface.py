@@ -415,6 +415,7 @@ class OverlayFace(QWidget):
                 tuple(m and (m.id, m.name, m.color, self._ready(m), m.image,
                              thumbs.ready(m.image) if m.image else False)
                       for m in self._tiles()),
+                tuple(map(ov.number, self._tiles())),
                 self._by_pad(), tuple(map(self._pad_key, range(len(self._tiles())))),
                 (ov.s.pad_play, ov.s.pad_close, pads.playstation),
                 self._hover, self._flash(), bool(self.playing), self._all_paused())
@@ -1005,6 +1006,18 @@ class OverlayFace(QWidget):
                 p.drawRoundedRect(badge, 5, 5)
                 p.setPen(QColor(T["badge_text"]))
                 p.drawText(badge, Qt.AlignmentFlag.AlignCenter, button)
+        elif (n := self.ov.number(meta)) and self._on("badges"):   # its number, same place
+            f.setPointSizeF(8.5)
+            p.setFont(f)
+            wide = p.fontMetrics().horizontalAdvance(f"#{n}") + 2
+            left = self._badge(r, key_label(raw), f).right() + 4 if raw else r.left() + 7
+            if r.right() - 9 - wide >= left:
+                box = QRectF(r.right() - 9 - wide, r.top() + 7, wide, 17)
+                if self._on_pic(meta):
+                    p.setPen(_SHADOW)
+                    p.drawText(box.translated(1, 1), Qt.AlignmentFlag.AlignCenter, f"#{n}")
+                p.setPen(_WHITE if self._on_pic(meta) else QColor(L["tile_text"]))
+                p.drawText(box, Qt.AlignmentFlag.AlignCenter, f"#{n}")
         if not self._on("names"):
             return
         # name, along the bottom (the picture shows above it): white with a shadow on a

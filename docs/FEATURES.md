@@ -135,6 +135,9 @@ The full list. The [README](../README.md) has the short version and how to get s
     previous category (beeps tell you which), sounds louder / quieter, your mic on /
     off, Clean mic on / off, the voice changer on / off or only while a key is held,
     and **all hotkeys off / on** for when you need to type.
+  - **Play by number** (Settings → Hotkeys, off by default): hold Alt (or Ctrl, Ctrl+Shift,
+    Alt+Shift), type a sound's number and let go. Every card and overlay tile shows its
+    number: its place under All. A key that's already a hotkey keeps its own job.
   - **In-game overlay** (by default the key left of <kbd>1</kbd>: <kbd>`</kbd> on a
     US keyboard; where that key types a letter, like ö or ñ, it's Alt + that key):
     a small panel of your sounds, with their pictures, over the game. Number keys play

@@ -6479,5 +6479,12 @@
   "Straight into my mic works on more mics": "«Directo en mi micrófono» funciona con más micrófonos",
   "The Sounds page has one shared panel for both.": "La página Sonidos tiene un solo panel para los dos.",
   "The window holds up better on slow or busy PCs.": "La ventana aguanta mejor en PC lentas u ocupadas.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "El servicio de audio de Windows no está funcionando, así que ningún dispositivo de sonido funciona. Se vuelve a intentar solo. Si sigue así, reinicia tu PC."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "El servicio de audio de Windows no está funcionando, así que ningún dispositivo de sonido funciona. Se vuelve a intentar solo. Si sigue así, reinicia tu PC.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>Ya es un atajo: {keys}. Ese va primero, así que los números con ese dígito no funcionarán. Cambia el atajo o mantén otra tecla aquí.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Mantén la tecla, escribe el número de un sonido y suelta: 5 y luego 6 reproduce el sonido #56. El número es el lugar del sonido en Todo. Se ve en cada tarjeta y en la superposición. Usa los números de arriba de las letras (con Ctrl también sirve el teclado numérico).",
+  "Key to hold": "Tecla para mantener",
+  "Play by number": "Reproducir por número",
+  "Play sounds by typing their number": "Reproducir sonidos escribiendo su número",
+  "There's no sound #{n}.": "No hay ningún sonido #{n}.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} también sirve para escribir números de sonidos. Ahora hace lo suyo, así que los números con ese dígito no funcionarán. Elige otro atajo o cambia la tecla de números en Configuración → Atajos."
 }

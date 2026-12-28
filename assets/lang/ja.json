@@ -6361,5 +6361,12 @@
   "Straight into my mic works on more mics": "「マイクに直接」がより多くのマイクで動作",
   "The Sounds page has one shared panel for both.": "サウンドページで、1 つのパネルにまとまりました。",
   "The window holds up better on slow or busy PCs.": "遅い PC や忙しい PC でも、ウィンドウが固まりにくくなりました。",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows のオーディオサービスが動いていないため、どのサウンドデバイスも使えません。自動で再試行します。このまま変わらない場合は、PC を再起動してください。"
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows のオーディオサービスが動いていないため、どのサウンドデバイスも使えません。自動で再試行します。このまま変わらない場合は、PC を再起動してください。",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>すでにホットキーです: {keys}。そちらが優先されるため、その数字を含む番号は使えません。ホットキーを変えるか、ここで別のキーを選んでください。</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "キーを押したままサウンドの番号を入力して離します。5、6 と押すとサウンド #56 が再生されます。番号は「すべて」での並び順で、各カードとオーバーレイに表示されます。文字キーの上の数字キーを使ってください(Ctrl ならテンキーも使えます)。",
+  "Key to hold": "押し続けるキー",
+  "Play by number": "番号で再生",
+  "Play sounds by typing their number": "番号を入力してサウンドを再生",
+  "There's no sound #{n}.": "サウンド #{n} はありません。",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} はサウンド番号の入力にも使うキーです。今は別の動作に使われるため、その数字を含む番号は使えません。別のホットキーを選ぶか、設定 → ホットキー で番号用のキーを変えてください。"
 }

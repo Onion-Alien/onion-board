@@ -197,6 +197,7 @@ class Pad(QAbstractButton):
         self._saving_cards = False
         self.selected = False    # the sound in the transport bar
         self.picked = False      # one of several picked for a batch change (ui.padbatch)
+        self.number = 0          # typed with a key held, it plays (numberkeys.py); 0 = none
         self.fresh = False       # new on the board, not looked at yet: it glows
         self.state = "loading"   # loading | rendering | ready | error
         self.error = ""
@@ -241,6 +242,12 @@ class Pad(QAbstractButton):
             self.fresh = on
             self.update()
 
+    def set_number(self, n: int):
+        if n != self.number:
+            self.number = n
+            self.describe()
+            self.update()
+
     def set_saving(self, on: bool):
         if on != self.saving:
             self.saving = on
@@ -275,6 +282,8 @@ class Pad(QAbstractButton):
             bits.append(_("can't load the file"))
         else:
             bits.append(_("{s} seconds", s=f"{m.duration:.1f}"))
+        if self.number:
+            bits.append(f"#{self.number}")
         if m.hotkey:
             bits.append(_("hotkey {key}", key=pretty_key(m.hotkey)))
         if m.loop:
@@ -780,10 +789,17 @@ class Pad(QAbstractButton):
             _paint_pause(p, x - 4, mid, fm.capHeight(), sub)
             x -= PAUSE_W + 4
         start = left   # where the room before the length starts
+        if self.number:   # its number, outlined: a hotkey's badge is filled
+            num = f"#{self.number}"
+            w = fm.horizontalAdvance(num) + 10
+            if left + w + 4 <= x:
+                box = QRectF(left, mid - 8, w, 16)
+                self._paint_number(p, box, num, _WHITE if on_pic else look.name)
+                start = box.right() + 5
         # a cut-off key ("Ctrl+Al…") says nothing: no badge on a pad too narrow for it
-        if badge is not None and left + badge[1] + 4 <= x:
+        if badge is not None and start + badge[1] + 4 <= x:
             hk, w = badge
-            box = QRectF(left, mid - 8, w, 16)
+            box = QRectF(start, mid - 8, w, 16)
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(C["badge"])
             p.drawRoundedRect(box, 5, 5)
@@ -796,6 +812,17 @@ class Pad(QAbstractButton):
             box = QRectF(x - 5 - LINK_PX, mid - LINK_PX / 2, LINK_PX, LINK_PX)
             p.drawPixmap(box.topLeft(), _link_pixmap(sub, self.devicePixelRatioF()))
             self._link_rect = box
+
+    @staticmethod
+    def _paint_number(p: QPainter, box: QRectF, num: str, ink: QColor):
+        """The sound's number ("#56") in an outline of its own colour."""
+        edge = QColor(ink)
+        edge.setAlpha(120)
+        p.setPen(QPen(edge, 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 5, 5)
+        p.setPen(ink)
+        p.drawText(box, Qt.AlignmentFlag.AlignCenter, num)
 
     def _picture(self, r: QRectF):
         """The pad's picture fitted to `r` in real pixels with its shade drawn on, or
@@ -917,9 +944,17 @@ class Pad(QAbstractButton):
                 p.setPen(C["badge_text"])
                 p.drawText(box, Qt.AlignmentFlag.AlignCenter, hk)
                 rw += bw + 8
+        words = 24.0   # where the name starts
+        if self.number:   # before it, in a column of its own: the names stay in line
+            num = f"#{self.number}"
+            w = max(fm.horizontalAdvance(num), fm.horizontalAdvance("#000"))
+            p.setPen(C["muted"])
+            p.drawText(QRectF(r.left() + words, r.top(), w, r.height()),
+                       Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, num)
+            words += w + 6
         f.setWeight(QFont.Weight.DemiBold)
         p.setFont(f)
-        text_r = r.adjusted(24, 0, -14 - rw, 0)
+        text_r = r.adjusted(words, 0, -14 - rw, 0)
         p.setPen(C["text_hi"] if self.look == "ready" else C["muted"])
         p.drawText(text_r, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                    p.fontMetrics().elidedText(self.meta.name, Qt.TextElideMode.ElideRight,

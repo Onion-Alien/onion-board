@@ -29,6 +29,7 @@ from soundboard.ui.kit.controls.hotkeypick import (HOTKEY_ACTIONS, HotkeyDialog,
                                                     midi_failed_text, pretty_key)
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
+from soundboard.ui.window import numberkeys
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.taboff import VoiceLoading, require_voice
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
@@ -66,6 +67,7 @@ class HotkeyControl(Controller):
         self._admin: adminfront.Watcher | None = None   # looks for games run as admin
         self._admin_started.connect(self._admin_answer)
         self._failed_said: dict[str, str] = {}   # hotkeys said not to work, and why
+        self.numbers = numberkeys.NumberKeys(mw)   # hold a key, type a sound's number
 
     def _fit_overlay_key(self):
         """The default overlay key is the one left of 1 on a US keyboard, where it types
@@ -113,6 +115,8 @@ class HotkeyControl(Controller):
             if combo and cat in mw.cfg.categories:
                 mapping.setdefault(combo, RANDOM + cat)
         self._register_voice_keys(mapping)
+        for combo, action in numberkeys.combos(mw.cfg.number_keys).items():
+            mapping.setdefault(combo, action)   # (last: any other hotkey comes first)
         layer = mw.overlay.layer()   # its keys, only while it's open
         mapping.update(layer)
         mw.hotkeys.grab = set(layer)   # ...and they never reach the game
@@ -364,7 +368,13 @@ class HotkeyControl(Controller):
 
     def everyday_note(self, combo: str):
         """Ctrl+C, Alt+Tab and the like work as hotkeys, but then they stop doing their
-        own job in every other app while the board runs: say so."""
+        own job in every other app while the board runs: say so. So does a digit's key
+        while sounds play by number: it can't be typed in one any more."""
+        if combo and self.numbers.takes(combo):
+            self.mw.toast(_("{key} is also a key for typing sound numbers. It does its own job "
+                            "now, so numbers with that digit won't work. Pick another hotkey, "
+                            "or change the number key in Settings → Hotkeys.",
+                            key=html.escape(pretty_key(combo))), "warn", key="hotkey-number")
         if combo and winkeys.everyday(combo):
             self.mw.toast(_("Heads up: while Onion Board is open, {key} plays your hotkey "
                             "instead of doing its usual job in other apps.",
@@ -505,6 +515,8 @@ class HotkeyControl(Controller):
             mw.playctl.skip_next()
         elif action == "__random__":
             mw.playctl.play_random()
+        elif action.startswith(numberkeys.DIGIT):
+            self.numbers.digit(action)
         elif action.startswith(RANDOM):
             mw.playctl.play_random(action[len(RANDOM):])
         else:

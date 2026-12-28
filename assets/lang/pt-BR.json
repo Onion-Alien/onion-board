@@ -6479,5 +6479,12 @@
   "Straight into my mic works on more mics": "“Direto no meu microfone” funciona em mais microfones",
   "The Sounds page has one shared panel for both.": "A página Sons tem um só painel para os dois.",
   "The window holds up better on slow or busy PCs.": "A janela aguenta melhor em PCs lentos ou ocupados.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "O serviço de áudio do Windows não está rodando, então nenhum dispositivo de som funciona. Ele tenta de novo sozinho. Se continuar assim, reinicie o PC."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "O serviço de áudio do Windows não está rodando, então nenhum dispositivo de som funciona. Ele tenta de novo sozinho. Se continuar assim, reinicie o PC.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>Já é um atalho: {keys}. Ele vem primeiro, então números com esse dígito não vão funcionar. Troque o atalho ou segure outra tecla aqui.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Segure a tecla, digite o número de um som e solte: 5 e depois 6 toca o som #56. O número é o lugar do som em Todos. Ele aparece em cada cartão e na sobreposição. Use os números acima das letras (com Ctrl, o teclado numérico também funciona).",
+  "Key to hold": "Tecla para segurar",
+  "Play by number": "Tocar por número",
+  "Play sounds by typing their number": "Tocar sons digitando o número deles",
+  "There's no sound #{n}.": "Não existe o som #{n}.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} também serve para digitar números de sons. Agora ela faz outra coisa, então números com esse dígito não vão funcionar. Escolha outro atalho ou troque a tecla dos números em Configurações → Atalhos."
 }

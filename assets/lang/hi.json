@@ -6479,5 +6479,12 @@
   "Straight into my mic works on more mics": "सीधे मेरे माइक में अब ज़्यादा माइक पर चलता है",
   "The Sounds page has one shared panel for both.": "साउंड पेज पर दोनों के लिए एक ही पैनल है।",
   "The window holds up better on slow or busy PCs.": "धीमे या व्यस्त PC पर विंडो बेहतर चलती है।",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows की ऑडियो सर्विस नहीं चल रही, इसलिए कोई भी साउंड डिवाइस काम नहीं कर रहा। यह अपने आप फिर से कोशिश करेगा। अगर ऐसा ही रहे, तो अपना PC रीस्टार्ट करें।"
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Windows की ऑडियो सर्विस नहीं चल रही, इसलिए कोई भी साउंड डिवाइस काम नहीं कर रहा। यह अपने आप फिर से कोशिश करेगा। अगर ऐसा ही रहे, तो अपना PC रीस्टार्ट करें।",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>पहले से हॉटकी है: {keys}। वह पहले चलती है, इसलिए उस अंक वाले नंबर काम नहीं करेंगे। हॉटकी बदलें, या यहाँ कोई और की चुनें।</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "की दबाकर रखें, साउंड का नंबर टाइप करें और छोड़ दें: 5 और फिर 6 से साउंड #56 चलता है। साउंड का नंबर “सभी” में उसकी जगह है। यह हर कार्ड पर और ओवरले में दिखता है। अक्षरों के ऊपर वाली नंबर की इस्तेमाल करें (Ctrl के साथ नंबर पैड भी चलता है)।",
+  "Key to hold": "दबाकर रखने वाली की",
+  "Play by number": "नंबर से चलाएँ",
+  "Play sounds by typing their number": "साउंड का नंबर टाइप करके उसे चलाएँ",
+  "There's no sound #{n}.": "साउंड #{n} मौजूद नहीं है।",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} साउंड के नंबर टाइप करने की भी की है। अब यह अपना काम करती है, इसलिए उस अंक वाले नंबर काम नहीं करेंगे। कोई और हॉटकी चुनें, या सेटिंग्स → हॉटकी में नंबर वाली की बदलें।"
 }

@@ -6361,5 +6361,12 @@
   "Straight into my mic works on more mics": "Thẳng vào mic chạy được trên nhiều mic hơn",
   "The Sounds page has one shared panel for both.": "Trang Âm thanh có một bảng chung cho cả hai.",
   "The window holds up better on slow or busy PCs.": "Cửa sổ chạy ổn hơn trên PC chậm hoặc đang bận.",
-  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Dịch vụ âm thanh của Windows không chạy nên không thiết bị âm thanh nào hoạt động. Ứng dụng sẽ tự thử lại. Nếu vẫn như vậy, hãy khởi động lại PC."
+  "Windows' audio service isn't running, so no sound device works. It's tried again by itself. If it stays like this, restart your PC.": "Dịch vụ âm thanh của Windows không chạy nên không thiết bị âm thanh nào hoạt động. Ứng dụng sẽ tự thử lại. Nếu vẫn như vậy, hãy khởi động lại PC.",
+  "<span style='color:{status}'>Already a hotkey: {keys}. That comes first, so numbers with that digit won't work. Change the hotkey, or hold another key here.</span>": "<span style='color:{status}'>Đã là phím tắt: {keys}. Phím tắt được ưu tiên, nên các số có chữ số đó sẽ không dùng được. Đổi phím tắt, hoặc giữ phím khác ở đây.</span>",
+  "Hold the key, type a sound's number and let go: 5 then 6 plays sound #56. A sound's number is its place under All. It shows on every card and in the overlay. Use the number keys above the letters (with Ctrl, the number pad works too).": "Giữ phím, gõ số của âm thanh rồi thả ra: 5 rồi 6 sẽ phát âm thanh #56. Số là vị trí của âm thanh trong Tất cả. Số hiện trên mọi thẻ và trong lớp phủ. Dùng các phím số phía trên chữ cái (với Ctrl, bàn phím số cũng dùng được).",
+  "Key to hold": "Phím cần giữ",
+  "Play by number": "Phát theo số",
+  "Play sounds by typing their number": "Phát âm thanh bằng cách gõ số của nó",
+  "There's no sound #{n}.": "Không có âm thanh #{n}.",
+  "{key} is also a key for typing sound numbers. It does its own job now, so numbers with that digit won't work. Pick another hotkey, or change the number key in Settings → Hotkeys.": "{key} cũng là phím để gõ số của âm thanh. Giờ nó có việc riêng, nên các số có chữ số đó sẽ không dùng được. Chọn phím tắt khác, hoặc đổi phím gõ số trong Cài đặt → Phím tắt."
 }
