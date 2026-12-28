@@ -28,6 +28,7 @@ from soundboard.core.reports import usage
 from soundboard.sounds import library
 from soundboard.sounds.storage import edithistory, space
 from soundboard.sounds.boards import thumbs
+from soundboard.online.tools import ffmpegget
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import (
@@ -77,12 +78,17 @@ class SoundsControl(Controller):
         # fingerprints existed: on_loaded stores it (the file is read there, never on
         # the UI thread: 100 such sounds were ~100 file reads while the window came up)
         self._fingerprints: dict[str, str] = {}
+        # sid -> the FFmpeg that couldn't read it ("": there was none), for ffmpeg_came
+        self._ffmpeg_tried: dict[str, str] = {}
+        self._ffmpeg_again: set[str] = set()   # read again by on_loaded: once each
 
-    def _load_all(self):
+    def _load_all(self, only: set[str] | None = None):
+        """Load the sounds that aren't in yet (`only` these), on a worker."""
         # one still being loaded by an earlier call (a pack import or Undo during a slow
         # first load) isn't decoded again: two writers of one cache file garble it
         mw = self.mw
-        todo = [m for m in mw.cfg.sounds if m.id not in mw.audio and m.id not in self._loading]
+        todo = [m for m in mw.cfg.sounds if m.id not in mw.audio and m.id not in self._loading
+                and (only is None or m.id in only)]
         self._loading.update(m.id for m in todo)
         # once, and only with the settings as they were saved: a backup may not know the
         # newest sounds (their files aren't leftovers)
@@ -103,6 +109,7 @@ class SoundsControl(Controller):
                 mw.bridge.loaded.emit(m.id, data, "")
             except Exception as e:  # noqa: BLE001
                 log.warning("can't load %s: %s", m.file, e, extra=importreport.words(m.file, e))
+                self.not_read(m.id, e)
                 mw.bridge.loaded.emit(m.id, None, errors.plain(e))
             finally:
                 self._loading.discard(m.id)
@@ -134,6 +141,38 @@ class SoundsControl(Controller):
             log.info("loaded %d sounds in %.1fs", len(todo), time.monotonic() - t0)
         self._load_thread = worker.run(run, name="load")
 
+    def not_read(self, sid: str, e: Exception):
+        """A load failed (on its thread, before on_loaded hears): which FFmpeg it was, if
+        it was one."""
+        tried = getattr(e, "ffmpeg", None)
+        if tried is None:
+            self._ffmpeg_tried.pop(sid, None)
+        else:
+            self._ffmpeg_tried[sid] = tried
+
+    def ffmpeg_came(self, path: str, fixed: bool = False):
+        """The FFmpeg at `path` works. The board loads before that's known, with the first
+        copy there is: the sounds a dead one (or none) couldn't read are read again.
+        `fixed`: it was just got or repaired, so the ones it couldn't read are too."""
+        self._read_again({sid for sid, tried in list(self._ffmpeg_tried.items())
+                          if fixed or tried != path})
+
+    def _read_again(self, sids: set[str]):
+        mw = self.mw
+        again = set()
+        for sid in sids:
+            p = mw.pads.get(sid)
+            if p is None or p.state != "error" or sid in mw.audio:
+                continue   # (being read right now: on_loaded has the answer)
+            self._ffmpeg_tried.pop(sid, None)
+            self._loading.discard(sid)   # (the failed load's own mark, gone in a moment)
+            p.state = "loading"
+            p.update()
+            again.add(sid)
+        if again:
+            log.info("FFmpeg works: loading %d sound(s) again that needed it", len(again))
+            self._load_all(again)
+
     def on_loaded(self, sid, data, err):
         # removed while it was loading (the index can lag behind cfg.sounds: check both)
         mw = self.mw
@@ -162,8 +201,16 @@ class SoundsControl(Controller):
             p.error = err
             p.update()
         if data is not None:
+            self._ffmpeg_tried.pop(sid, None)
             mw.playctl.loaded(sid)   # pressed while it loaded: it plays now
         else:
+            # a dead FFmpeg was still reading it as the check found the one that works
+            h, tried = mw.ffmpeg, self._ffmpeg_tried.get(sid)
+            if (h is not None and h.state == ffmpegget.OK and tried not in (None, h.path)
+                    and sid not in self._ffmpeg_again):
+                self._ffmpeg_again.add(sid)
+                self._read_again({sid})
+                return   # (a press waits for that one)
             mw.playctl.not_loaded(sid, err)
 
     def _live_metas(self) -> list[SoundMeta]:

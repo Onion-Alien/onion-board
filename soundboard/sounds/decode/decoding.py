@@ -136,12 +136,14 @@ STREAM_S = 15
 class NeedsFFmpeg(RuntimeError):
     """The file needs FFmpeg to be read and there's none: not a download gone wrong."""
     dl_why = "no-ffmpeg"   # errors.download_reason
+    ffmpeg = ""            # the copy that wouldn't start ("": there's none)
 
 
 class DecodeError(RuntimeError):
     """FFmpeg couldn't decode the file; carries dl_why when the cause is known
     (no audio stream, unreadable/damaged file, decode timeout) so a downloaded file
     with no audio isn't counted as an unknown download failure."""
+    ffmpeg: str | None = None   # the copy that said so (None: FFmpeg wasn't asked)
 
     def __init__(self, msg: str, dl_why: str = "", kind: str = ""):
         super().__init__(msg)
@@ -357,12 +359,17 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except OSError as e:   # a broken ffmpeg: about the file's format, not the disk
             log.warning("FFmpeg wouldn't start: %s", e)
-            raise NeedsFFmpeg(_needs_ffmpeg()) from e
+            broken = NeedsFFmpeg(_needs_ffmpeg())
+            broken.ffmpeg = ff
+            raise broken from e
         out = p.stdout
         assert out is not None   # stdout=PIPE
         watch = _Stopwatch(p, out)
         try:
             yield SR, _ffmpeg_pieces(path, p, err, watch)
+        except DecodeError as e:
+            e.ffmpeg = ff
+            raise
         finally:
             watch.done.set()
             if p.poll() is None:

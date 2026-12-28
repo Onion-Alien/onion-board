@@ -138,6 +138,7 @@ def test_load_all_skips_sounds_an_earlier_load_is_still_decoding(app_dir, monkey
                           cachectl=SimpleNamespace(sleeps=lambda m: False))
     w = SimpleNamespace(soundctl=SimpleNamespace(mw=win, _loading=set(), _load_thread=None,
                                                  _tidied=True,
+                                                 _fingerprints={}, not_read=lambda sid, e: None,
                                                  _live_metas=lambda: list(sounds)))
     mw.SoundsControl._load_all(w.soundctl)
     first = w.soundctl._load_thread
@@ -191,7 +192,7 @@ def test_load_all_loads_side_by_side_on_a_pc_with_cores(app_dir, monkeypatch):
                               cache_size=SimpleNamespace(emit=lambda *a: None)),
                           cachectl=SimpleNamespace(sleeps=lambda m: False))
     ctl = SimpleNamespace(mw=win, _loading=set(), _load_thread=None, _tidied=True,
-                          _fingerprints={},
+                          _fingerprints={}, not_read=lambda sid, e: None,
                           _live_metas=lambda: list(metas))
     mw.SoundsControl._load_all(ctl)
     ctl._load_thread.join(10)
