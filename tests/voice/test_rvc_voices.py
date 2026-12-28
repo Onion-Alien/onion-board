@@ -102,8 +102,15 @@ if "--rvc" in a:
     print(json.dumps({"done": {"sr": 40000, "speakers": [{"index": 0}]}}), flush=True)
 '''
 FAKE_RVC = r'''
-import json, sys, wave
+import json, os, sys, wave
+from pathlib import Path
 a = sys.argv[1:]
+mode = Path(__file__).with_name("mode.txt").read_text()
+if "--self-test" in a and mode.startswith("test:"):
+    print(json.dumps({"error": mode[5:], "text": "Fail: voice.onnx failed"}))
+    sys.exit(1)
+if "--self-test" in a and mode == "crash":
+    os._exit(0xC0000409 - (1 << 32))
 if "--self-test" in a:
     print("real-time factor 0.210", flush=True)
     sys.exit(0)
@@ -166,6 +173,45 @@ def test_a_failed_rvc_import_says_why_and_leaves_nothing(app_dir, tmp_path, why)
         rvcvoices.run_import(conv, imp.inspect(pth(tmp_path / "m")), "Robin")
     assert e.value.why == why
     assert rvcvoices.Store().voices == [] and not any(imp.models_dir().iterdir())
+
+
+@pytest.mark.parametrize("mode, why, words", [
+    ("test:memory", "memory", ["memory", "Fail"]),          # it needs about 1.4 GB
+    ("test:setup", "setup", ["setup", "Fail"]),
+    ("test:bad-file", "wont-run", ["wont-run", "Fail"]),
+    ("crash", "wont-run", ["wont-run", "err-3221226505"])])
+def test_a_voice_that_fails_its_test_line_says_why(app_dir, tmp_path, mode, why, words):
+    """Too little memory was told as "couldn't say a test line on this PC, pick another
+    model", and the count had no reason at all."""
+    conv = _converter(tmp_path, mode)
+    with pytest.raises(imp.Failed) as e:
+        rvcvoices.run_import(conv, imp.inspect(pth(tmp_path / "m")), "Robin")
+    assert e.value.why == why and e.value.words() == words
+    assert rvcvoices.Store().voices == [] and not any(imp.models_dir().iterdir())
+
+
+def test_onnxruntime_added_to_an_older_converter_gets_the_cpp_runtime_too(
+        app_dir, tmp_path, monkeypatch):
+    """A converter from before RVC had been given it already, so what the first RVC import
+    then installed never was, and couldn't load on a PC without it."""
+    dll = tmp_path / "MSVCP140.dll"
+    dll.write_bytes(b"dll")
+    monkeypatch.setattr(modules, "_runtime_files", lambda: [dll])
+    conv = _converter(tmp_path, ready=False)
+    site = conv.path / ".venv" / "Lib" / "site-packages"
+    site.mkdir(parents=True)
+    modules.cpp_runtime(conv.path / ".venv")
+
+    def run(argv, *_a):
+        if "pip" in argv:
+            (site / "onnxruntime").mkdir()
+            (site / "onnxruntime" / "state.pyd").write_bytes(b"x")
+        else:
+            assert (site / "onnxruntime" / "MSVCP140.dll").is_file()   # before it's needed
+            _converter(tmp_path)
+        return 0
+    monkeypatch.setattr(imp, "_run", run)
+    rvcvoices.setup(conv)
 
 
 def test_a_sound_is_said_in_an_rvc_voice_at_its_own_rate_and_length(app_dir, tmp_path):
@@ -368,3 +414,23 @@ def test_the_rvc_files_download_is_checked_and_unpacked(tmp_path, monkeypatch):
         sys.path.remove(str(CONVERTER))
         sys.modules.pop("convert", None)
 
+
+
+def test_a_failed_import_is_counted_with_its_reason_and_told(qapp, app_dir, tmp_path,
+                                                             monkeypatch):
+    from soundboard.features.voice.ai import aivoiceimport as ui
+    from tests.voice.test_voice_import import _panel
+    counted = []
+    monkeypatch.setattr(ui.usage, "failed", lambda *a: counted.append(a))
+    p = _panel(tmp_path)
+    s = p.sec_import
+    s.converter = conv = _converter(tmp_path / "f", "test:memory")
+    monkeypatch.setattr(conv.__class__, "installed", property(lambda _s: True))
+    try:
+        s._go(imp.inspect(pth(tmp_path / "m")), "Robin")
+        assert process_events(qapp, lambda: not s.busy(), timeout=30)
+        assert counted == [("voice-import", "rvc", "memory", "Fail")]
+        assert "memory" in s.lbl_fail.text() and not s.b_retry.isHidden()
+    finally:
+        p.shutdown()
+        p.deleteLater()

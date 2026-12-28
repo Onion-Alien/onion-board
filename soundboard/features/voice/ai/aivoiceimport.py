@@ -486,12 +486,15 @@ class ImportSection(SourceSection):
                 self._finished.emit(True, voices, "")
             except imp.Failed as e:
                 log.warning("import failed (%s): %s", e.why, e.text)
+                if e.why != "stopped":
+                    usage.failed("voice-import", found.kind, *e.words())
                 why = e.why
                 if found.kind == "rvc" and why in ("version", "disk", "wont-run"):
                     why = "rvc-" + why
                 self._finished.emit(False, [], why)
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
                 log.exception("import failed")
+                usage.failed("voice-import", found.kind, *usage.error_detail(e))
                 self._finished.emit(False, [], "bad-file")
         threading.Thread(target=work, daemon=True, name="voice-import").start()
 

@@ -122,6 +122,7 @@ def setup(converter, on_step: Callable[[str], None] = lambda _s: None,
     """The first RVC import: the converter's packages brought up to date (an install
     from before RVC has no onnxruntime), then the RVC files. Raises imp.Failed
     ("install")."""
+    from soundboard.addons import modules
     py = _python(converter)
     said: list[str] = []
     log.info("RVC: first import, setting up the converter's packages")
@@ -132,6 +133,9 @@ def setup(converter, on_step: Callable[[str], None] = lambda _s: None,
     if code != 0:
         log.warning("RVC: pip install failed (exit code %s): %s", code, said[-1:] or "-")
         raise imp.Failed("install", (said[-1] if said else f"pip: exit code {code}")[:300])
+    # onnxruntime can have come just now, after this add-on got Windows' C++ runtime
+    (converter.path / ".venv" / modules.CPP_RUNTIME_DONE).unlink(missing_ok=True)
+    modules.cpp_runtime(converter.path / ".venv")
     log.info("RVC: packages ready, downloading the RVC files")
     on_step("rvc-download")
     code = imp._run(converter.resolved_command(["--download-rvc"]), converter.path, _env(),
@@ -186,7 +190,7 @@ def run_import(converter, found: imp.Found, name: str,
             raise imp.Failed(str(result["error"]), str(result.get("text", "")))
         meta = result.get("done")
         if code != 0 or not isinstance(meta, dict) or not meta.get("sr"):
-            raise imp.Failed("bad-file", f"the converter stopped (exit code {code})")
+            raise imp.Failed("bad-file", f"the converter stopped (exit code {code})", code)
         part.rename(out)
     except OSError as e:
         log.warning("RVC: import of %s failed on disk: %s", vid, e)
@@ -216,7 +220,8 @@ def run_import(converter, found: imp.Found, name: str,
 
 def self_test(converter, folder: Path, cancelled: Callable[[], bool] = lambda: False) -> float:
     """Seconds of work per second of sound for this voice on this PC: proves the model
-    loads and says something. Raises imp.Failed("wont-run")."""
+    loads and says something. Raises imp.Failed: "memory" or "setup" when rvc.py says so,
+    else "wont-run"."""
     said: list[str] = []
     code = imp._run([_python(converter), str(converter.path / "rvc.py"), "--self-test",
                      "--voice", str(folder)], converter.path, _env(), TEST_S, said.append,
@@ -224,7 +229,16 @@ def self_test(converter, folder: Path, cancelled: Callable[[], bool] = lambda: F
     m = next((re.search(r"real-time factor ([\d.]+)", s) for s in said
               if "real-time factor" in s), None)
     if code != 0 or m is None:
-        raise imp.Failed("wont-run", (said[-1] if said else f"exit code {code}")[:300])
+        why, text = "wont-run", said[-1] if said else f"exit code {code}"
+        try:
+            msg = json.loads(text)
+        except ValueError:
+            msg = None
+        if isinstance(msg, dict) and "error" in msg:
+            text = str(msg.get("text", ""))
+            if msg["error"] in ("memory", "setup"):
+                why = msg["error"]
+        raise imp.Failed(why, text[:300], code)
     return round(float(m.group(1)), 3)
 
 
