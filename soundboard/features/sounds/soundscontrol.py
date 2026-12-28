@@ -290,10 +290,10 @@ class SoundsControl(Controller):
             d.raise_()
             d.activateWindow()
             return
-        voice = getattr(mw, "voice", None)
 
+        # (asked for each time: the Voice tab can be let go and made again while it records)
         def voice_on() -> bool:
-            on = getattr(voice, "is_active", None)
+            on = getattr(getattr(mw, "voice", None), "is_active", None)
             return bool(on()) if on is not None else False
 
         def open_devices():
@@ -303,9 +303,13 @@ class SoundsControl(Controller):
             if d is not None and qt_valid(d):
                 d.saved_later(ok)
 
-        recs = getattr(voice, "recordings", None) if quick else None
-        if recs is not None:
-            names = lambda: [c.name for c in recs.shelf.snapshot()]  # noqa: E731
+        def recordings():
+            return getattr(getattr(mw, "voice", None), "recordings", None)
+
+        if quick and recordings() is not None:
+            from soundboard.features.apps import clipsaving
+            from soundboard.sounds.clips.clipshelf import VoiceClip, newest
+            names = lambda: [c.name for c in newest(VoiceClip).snapshot()]  # noqa: E731
 
             def save(data, name, picture: str = "") -> bool | None:
                 """The Voice tab's Record keeps it in the tab's Recordings."""
@@ -313,11 +317,14 @@ class SoundsControl(Controller):
                     told(clip is not None)
                     if clip is None:
                         errors.warn(mw, _("Couldn't save clip"), error)
-                    elif qt_valid(recs):   # (its tab may be switched off by now)
+                    elif (recs := recordings()) is not None:
                         recs.title.setChecked(True)
                         recs.list.setFocus()
-                recs.keep(lambda: data, name, _("My changed voice")
-                          if RecordDialog.last_source == "fx" else _("My voice"), done)
+                    else:   # its tab was let go: unfolded once it's opened again
+                        mw.set_option("voice_clips_expanded", True)
+                clipsaving.keep(mw, newest(VoiceClip), lambda: data, name,
+                                _("My changed voice") if RecordDialog.last_source == "fx"
+                                else _("My voice"), done)
                 return None   # (`told` says)
         else:
             names = lambda: [m.name for m in mw.cfg.sounds]  # noqa: E731

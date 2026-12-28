@@ -588,7 +588,8 @@ class EditControl(Controller):
             cat.fx += [(n, n, dict(e), None, True) for n, e in fxp.store.voices.items()
                        if n not in voicefx.PRESETS]
             cat.fx_favs = list(fxp.favorites)
-            cat.star_fx = fxp.set_favorite
+            # (the tab there now: this one can be let go while the picker is open)
+            cat.star_fx = lambda n, on: require_voice(mw).fx.set_favorite(n, on)
         ai = getattr(tab, "ai", None)
         mod = getattr(ai, "module", None)
         if ai is not None and mod is not None:
@@ -596,7 +597,7 @@ class EditControl(Controller):
             cat.ai_ready = mod.installed and all((mod.path / "model" / f).is_file()
                                                  for f in soundvoice.MODEL_FILES)
             cat.ai_favs = list(getattr(ai, "_favs", []))
-            cat.star_ai = ai.set_favorite
+            cat.star_ai = lambda i, on: require_voice(mw).ai.set_favorite(i, on)
         from soundboard.features.voice.ai.clipvoicesection import add_to_catalog
         add_to_catalog(cat)   # your clip voices, when that add-on is set up
         from soundboard.features.voice.ai.aivoiceimport import add_rvc_to_catalog
