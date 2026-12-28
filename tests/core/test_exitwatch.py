@@ -507,6 +507,78 @@ def test_a_harmless_windows_code_is_not_a_warning_or_a_crash(app_dir, caplog):
     assert not exitwatch.only_harmless("")
 
 
+@pytest.mark.parametrize("code", ["0x80010108", "0x80010012", "0x80010002", "0x80040155"])
+def test_a_failed_call_to_another_program_is_not_a_warning_or_a_crash(app_dir, caplog, code):
+    """COM raises these inside itself and answers the call with them. On a thread of its
+    own there's no stack at all, only the code."""
+    dump = f"Windows fatal exception: code {code}\n\n"
+    w = exitwatch.start(app_dir)
+    w._native.write(dump)
+    w._native.flush()
+    with caplog.at_level("WARNING"):
+        w._survived()
+    assert "caught and survived" not in caplog.text
+    assert exitwatch.diagnose({}, dump, [], 0.0) == ("ended", "")
+    # a crash after it is still one, and so is a run Windows says such a code ended
+    assert exitwatch.diagnose({}, dump + _native(), [], 0.0)[0] == "native-crash"
+    events = [{"kind": "windows-error", "code": code, "module": "KERNELBASE.dll"}]
+    assert exitwatch.diagnose({}, dump, events, 0.0)[0] == "windows-error"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own COM")
+def test_a_real_failed_com_call_is_an_answer_and_no_warning(tmp_path):
+    """The real thing, in a Python of its own: an object whose thread has left COM. Each
+    call only fails, though faulthandler writes a "fatal exception" for it."""
+    code = textwrap.dedent("""
+        import ctypes, logging, sys, threading
+        from ctypes import byref, c_void_p
+        from pathlib import Path
+        from engine.capture.appcom import CLSCTX_ALL, GUID, Com, ComError
+        from soundboard.core.diagnostics import exitwatch
+        from soundboard.core.reports import usagelog
+        ole = ctypes.OleDLL("ole32")
+        DICTIONARY = GUID.of("EE09B103-97E0-11CF-978F-00A02463E06F")
+        IDISPATCH = GUID.of("00020400-0000-0000-C000-000000000046")
+        stream, made, leave = c_void_p(), threading.Event(), threading.Event()
+
+        def other():
+            ole.CoInitializeEx(None, 2)
+            obj = c_void_p()
+            ole.CoCreateInstance(byref(DICTIONARY), None, CLSCTX_ALL, byref(IDISPATCH), byref(obj))
+            ole.CoMarshalInterThreadInterfaceInStream(byref(IDISPATCH), obj, byref(stream))
+            made.set()
+            leave.wait(30)
+            ole.CoUninitialize()
+
+        c = usagelog._Counter()
+        logging.getLogger().addHandler(c)
+        w = exitwatch.start(Path(sys.argv[1]))
+        ole.CoInitializeEx(None, 0)
+        t = threading.Thread(target=other)
+        t.start()
+        made.wait(30)
+        ptr = c_void_p()
+        ole.CoGetInterfaceAndReleaseStream(stream, byref(IDISPATCH), byref(ptr))
+        leave.set()
+        t.join()
+        n = ctypes.c_uint()
+        try:
+            Com(ptr.value).call(3, (c_void_p,), byref(n))   # GetTypeInfoCount
+        except ComError as e:
+            print("answer", hex(e.hr))
+        print("written", (Path(sys.argv[1]) / exitwatch.NATIVE).read_text().split("\\n")[0])
+        w._survived()
+        w.stopped()
+        print("counted", [p["attrs"] for p in c.waiting.values()])
+        """)
+    root = Path(exitwatch.__file__).parents[3]
+    out = subprocess.run([sys.executable, "-c", code, str(tmp_path)], cwd=root, timeout=60,
+                         capture_output=True, text=True, check=True).stdout
+    assert "answer 0x80010012" in out or "answer 0x80010108" in out, out
+    assert "written Windows fatal exception: code 0x80010" in out, out
+    assert "counted []" in out, out
+
+
 def test_a_qt_fatal_is_kept_for_the_next_start(tmp_path, monkeypatch):
     """A real qFatal (a QThread freed while it runs) through applog's Qt message handler:
     the process ends with Windows' fast-fail (0xC0000409, in Qt6Core.dll), which
