@@ -440,3 +440,25 @@ def test_a_preset_never_changes_the_panels_height(window):  # noqa: F811
             pump(20)
             assert dock.panel.geometry() == tall, name
             assert note.sizeHint().height() == kept, name
+
+
+def test_the_mini_player_borrowing_the_pads_leaves_the_open_panel_be(window):  # noqa: F811
+    """Measured while the mini player has the pads, Qt said "parent must be in parent
+    hierarchy" (they aren't in the page then)."""
+    from PySide6.QtCore import qInstallMessageHandler
+    dock = shown(window)
+    dock.set_open(True)
+    pump(12)
+    before, heard = dock.panel.geometry(), []
+    old = qInstallMessageHandler(lambda _type, _where, text: heard.append(text))
+    try:
+        window.fitctl._set_mini(True)
+        pump()
+        window.speed_btn._reflow()
+        dock._place()
+        window.fitctl._set_mini(False)
+        pump(12)
+    finally:
+        qInstallMessageHandler(old)
+    assert not [t for t in heard if "mapTo" in t]
+    assert dock.panel.isVisible() and dock.panel.geometry() == before
