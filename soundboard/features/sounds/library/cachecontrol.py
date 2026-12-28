@@ -119,6 +119,7 @@ class CacheControl(Controller):
                 mw.bridge.loaded.emit(sid, data, "")
             except Exception as e:  # noqa: BLE001
                 log.warning("can't load %s: %s", m.file, e, extra=importreport.words(m.file, e))
+                mw.soundctl.not_read(sid, e)
                 mw.bridge.loaded.emit(sid, None, errors.plain(e))
             finally:
                 loading.discard(sid)
