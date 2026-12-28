@@ -125,7 +125,7 @@ class SetupsBar(QWidget):
         self.btn_save.setToolTip(_("Keep the voice changer voice, AI voice and language you "
                                    "have on now under a name: one click turns them all on "
                                    "again, and you can put it on sounds (Edit sound → "
-                                   "Effects → Voice)"))
+                                   "Advanced → Effects → Voice)"))
         self.btn_save.clicked.connect(self._save)
         # Import a code and Share: at the far end of the card's head
         self.head_tools = QWidget()

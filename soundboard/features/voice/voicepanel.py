@@ -406,7 +406,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.btn_save_mix.setToolTip(_("Keep the voice changer voice, AI voice and language "
                                        "you have on now under a name: one click turns them "
                                        "all on again, and you can put it on sounds (Edit "
-                                       "sound → Effects → Voice)"))
+                                       "sound → Advanced → Effects → Voice)"))
         self.btn_save_mix.clicked.connect(self.setups_bar._save)
         save_line.addWidget(self.btn_save_mix)
         save_line.addStretch(1)
