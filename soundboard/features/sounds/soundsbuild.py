@@ -107,6 +107,7 @@ class SoundsPageBuild:
         tb.setSpacing(6)
         # every way in under one button: a stray click opens a menu, not a file picker
         add = mw.btn_add = QPushButton(_("Add"))
+        add.setAccessibleName(_("Add"))   # (a narrow window leaves only its icon)
         # flat like the rest of the toolbar; the accent colour marks it as the main one
         add.setObjectName("soundadd")
         add.setToolTip(_("Add sounds: files, a folder, a recording or a link "
@@ -161,6 +162,7 @@ class SoundsPageBuild:
         mw.btn_yt.setMenu(mw._site_menu)
         mw.btn_yt.setProperty("toolbarMenu", True)
         more = mw.btn_more = QPushButton(_("Library"))
+        more.setAccessibleName(_("Library"))   # (as Add's)
         more.setToolTip(_("Export your sounds and settings to a file, or import a backup or "
                           "sound pack"))
         icons.set_icon(more, "archive", size=18)
