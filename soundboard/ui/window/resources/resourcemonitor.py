@@ -123,6 +123,13 @@ def _on_disk_resident(spans) -> int:
     return total
 
 
+def _release_theme_cards():
+    """The textures and Buns painted for Settings' theme cards: made again when next drawn
+    (sys.modules: not loaded just for this)."""
+    if (cards := sys.modules.get("soundboard.ui.kit.appearance.themecards")) is not None:
+        cards.release()
+
+
 class ResourceControl(Controller):
     """One cleanup worker and schedule for the window, even with the monitor closed."""
 
@@ -234,6 +241,7 @@ class ResourceControl(Controller):
             uigc.sweep_soon()
         thumbs.trim()
         art.release()
+        _release_theme_cards()
         QPixmapCache.clear()
         linecache.clearcache()   # (see release_ram)
         pilot = sys.modules.get("soundboard.ui.bun.pictures.pilotbun")
@@ -271,6 +279,7 @@ class ResourceControl(Controller):
         QPixmapCache.clear()
         mw.setctl._drop_spare_dialogs()   # closed Settings / Edit sound: rebuilt if opened again
         art.release()             # voice pictures: read again when next drawn
+        _release_theme_cards()
         # Store, Radio and Pocket out of sight: made again when opened (an automatic
         # release, only ones left a while ago)
         mw.tabctl.drop_idle_tabs(tabcontrol.DROP_AFTER_S if auto else 0.0)

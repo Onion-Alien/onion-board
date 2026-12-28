@@ -316,11 +316,9 @@ def _moon(p, ink):
 @functools.lru_cache(maxsize=1)
 def _aurora_picture() -> QImage:
     """The northern lights behind his ears (aurora_art.py), unpacked once."""
-    import base64
-
     from .aurora_art import SKY_PNG
-    return QImage.fromData(base64.b64decode("".join(SKY_PNG))).convertToFormat(
-        QImage.Format.Format_ARGB32_Premultiplied)
+    from .textures import art_image
+    return art_image(SKY_PNG).convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
 
 
 def _aurora(p, ink):

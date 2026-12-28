@@ -2,7 +2,11 @@
 they're out of sight and idle (TabControl.drop_idle_tabs): they're made again when next
 opened. The one open, a station playing and a Store add in progress are left alone."""
 import linecache
+import os
+import subprocess
+import sys
 import time
+from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, QSize, Qt
@@ -143,6 +147,42 @@ def test_switching_tabs_or_closing_settings_never_puts_the_idle_release_off(wind
     res.idle_release()
     assert w.setctl._settings_kept is None
     _wait(lambda: not isValid(dlg))
+
+
+def test_theme_card_pictures_go_when_idle_and_are_drawn_again(window):  # noqa: F811
+    """The theme cards' textures and Buns stayed until the app closed: ~5 MB once every
+    theme in Settings had been scrolled past."""
+    from soundboard.ui.kit.appearance import theme, themecards
+
+    def look():
+        return [themecards.ThemeCard(n).grab().toImage() for n in theme.THEMES]
+    res = window.resourcectl
+    before = look()
+    for release in (res.idle_release, res.release_ram):
+        assert themecards._tiles and themecards._buns
+        release()
+        assert not themecards._tiles and not themecards._buns
+        assert look() == before   # each drawn as it was
+    _wait(lambda: not res.releasing, 10)
+
+
+def test_theme_art_does_not_load_every_picture_plugin():
+    """Read without saying it's a PNG, Qt loaded all its picture plugins to find out."""
+    code = ("import sys, ctypes\n"
+            "from PySide6.QtWidgets import QApplication\n"
+            "app = QApplication([])\n"
+            "from soundboard.ui.kit.appearance import theme, themecards\n"
+            "from soundboard.style import bunnyfit\n"
+            "assert all(not b.texture().isNull() for n in theme.THEMES\n"
+            "           if (b := themecards._tile(n)) is not None)\n"
+            "assert not bunnyfit._aurora_picture().isNull()\n"
+            "loaded = ctypes.WinDLL('kernel32').GetModuleHandleW\n"
+            "loaded.restype = ctypes.c_void_p\n"
+            "sys.exit(10 if loaded('qpdf.dll') or loaded('qtiff.dll') else 0)\n")
+    got = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).parents[2],
+                         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, timeout=60,
+                         capture_output=True, text=True)
+    assert got.returncode == 0, got.stderr
 
 
 def test_voice_goes_a_minute_after_it_was_left_unless_a_line_waits_in_it(window):  # noqa: F811
