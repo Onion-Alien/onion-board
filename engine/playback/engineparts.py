@@ -173,8 +173,12 @@ class DeviceWorker:
                 log.exception("device work failed")
             took = awake() - t0
             if took > SLOW_WORK_S:
-                log.warning("device work took %.1fs (a slow driver?): %s", took, what,
-                            extra={"work": what, "took": slow_word(took)})
+                # (a stopped stream opened again: a device just unplugged or starting up takes
+                # a few seconds, and only this thread waits for it)
+                usual = what == "reopen" and took < 5
+                log.log(logging.INFO if usual else logging.WARNING,
+                        "device work took %.1fs (a slow driver?): %s", took, what,
+                        extra={"work": what, "took": slow_word(took)})
             if done is not None:
                 try:
                     done(result)

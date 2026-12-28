@@ -273,6 +273,20 @@ def test_time_asleep_is_not_a_slow_driver(monkeypatch, caplog, asleep, slow):
     assert ("took" in caplog.text) == slow
 
 
+@pytest.mark.parametrize("what, took, warns", [
+    ("reopen", 3.0, False), ("reopen", 7.0, True), ("rescan", 3.0, True)])
+def test_a_reopen_of_a_few_seconds_is_no_warning(monkeypatch, caplog, what, took, warns):
+    clock, done = [100.0], threading.Event()
+    monkeypatch.setattr(engineparts, "awake_clock", lambda: lambda: clock[0])
+    w = DeviceWorker("test-devices")
+    with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
+        w.run(lambda: clock.__setitem__(0, clock[0] + took), lambda _r: done.set(), what)
+        assert done.wait(5)
+        w.stop()
+    (r,) = [r for r in caplog.records if hasattr(r, "work")]
+    assert (r.levelno >= logging.WARNING) == warns
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' clocks")
 def test_a_hold_is_told_from_sleep_by_the_awake_clock(e):
     tick(e)

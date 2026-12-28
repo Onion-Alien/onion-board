@@ -99,6 +99,35 @@ _load()
 
 import sounddevice as sd  # noqa: E402 - after _load
 
+NO_MEMORY = -9992   # paInsufficientMemory
+
+
+def open_input(**kw: Any) -> Any:
+    """sd.InputStream(**kw), with Windows' own error when it doesn't open.
+
+    PortAudio answers "Insufficient memory" whenever Windows won't hand it the device, most
+    often because it was just unplugged. It keeps Windows' number, but sounddevice only asks
+    for it after an "Unanticipated host error": here it's in the error the same way."""
+    lib = sd._lib
+    try:
+        lib.Pa_GetLastHostErrorInfo().errorCode = 0   # (an older failure's stays there)
+    except Exception:  # noqa: BLE001 - only for what the error says
+        log.debug("PortAudio's last error can't be cleared", exc_info=True)
+        return sd.InputStream(**kw)
+    try:
+        return sd.InputStream(**kw)
+    except sd.PortAudioError as e:
+        if len(e.args) != 2 or e.args[1] != NO_MEMORY:
+            raise
+        info = lib.Pa_GetLastHostErrorInfo()
+        if not info.errorCode:   # really no memory
+            raise
+        text: Any = sd._ffi.string(info.errorText)
+        raise sd.PortAudioError(e.args[0], NO_MEMORY, (
+            lib.Pa_HostApiTypeIdToHostApiIndex(info.hostApiType), info.errorCode,
+            text.decode(errors="replace"))) from e
+
+
 SAY_EVERY_S = 60.0   # blocks lost one after another are one line in the log
 _said_at = float("-inf")
 

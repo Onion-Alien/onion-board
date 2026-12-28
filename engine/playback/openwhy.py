@@ -34,8 +34,9 @@ _NATIVE = {-6: DENIED, -19: IN_USE, -22: CHANGED, -47: SERVICE, -200: FORMAT, -2
            -202: EXCLUSIVE, -203: SERVICE, -204: UNPLUGGED, -401: DRIVER, -402: DRIVER}
 # portaudio.h's PaErrorCode
 _PORTAUDIO = {-9998: FORMAT, -9997: FORMAT, -9996: CHANGED, -9994: FORMAT, -9985: IN_USE}
+GONE = 0x88890004   # AUDCLNT_E_DEVICE_INVALIDATED
 # Windows' (HRESULT), as PortAudio hands it on
-_WINDOWS = {0x88890004: CHANGED, 0x88890008: FORMAT, 0x8889000A: IN_USE, 0x8889000E: EXCLUSIVE,
+_WINDOWS = {GONE: CHANGED, 0x88890008: FORMAT, 0x8889000A: IN_USE, 0x8889000E: EXCLUSIVE,
             0x8889000F: DRIVER, 0x88890010: SERVICE, 0x80070005: DENIED, 0x800706BA: SERVICE}
 
 
@@ -68,6 +69,11 @@ def of(e: BaseException) -> tuple[str, int]:
     except (TypeError, ValueError, IndexError):
         pass
     return OTHER, 0
+
+
+def is_gone(e: BaseException) -> bool:
+    """Opening it failed because Windows doesn't have the device any more."""
+    return of(e)[1] & 0xFFFFFFFF == GONE
 
 
 def extra(key: str, why: str, code: int = 0) -> dict:

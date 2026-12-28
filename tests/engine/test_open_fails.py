@@ -103,6 +103,93 @@ def test_an_unplugged_device_is_no_warning(board, lib, caplog, monkeypatch):
     assert set(board.errors) == {"mon", "mic"}   # ...but the window still says it
 
 
+def no_input_stream(monkeypatch, windows, args=("Error opening InputStream", -9992)):
+    """sounddevice, not opening the mic: PortAudio's answer, and the error of Windows' that
+    PortAudio keeps (what a real mic switched off in Windows gives: -9992, 0x88890004)."""
+    sd = enginedevices.sd
+    info = sd._ffi.new("PaHostErrorInfo *", {"hostApiType": 13, "errorCode": 0x1234})
+    info.errorText = text = sd._ffi.new("char[]", b"what Windows said")
+
+    class NoStream:
+        def __init__(self, **_kw):
+            if windows:
+                info.errorCode = windows - (1 << 32)
+            raise sd.PortAudioError(*args)
+
+    class Lib:
+        keep, paHostApiNotFound = text, -9979
+
+        def Pa_GetLastHostErrorInfo(self):
+            return info
+
+        def Pa_HostApiTypeIdToHostApiIndex(self, _type):
+            return 0
+    monkeypatch.setattr(sd, "_lib", Lib())
+    monkeypatch.setattr(sd, "query_hostapis", lambda *_a: {"name": "Windows WASAPI"})
+    monkeypatch.setattr(sd, "InputStream", NoStream)
+
+
+def test_a_mic_just_unplugged_is_not_insufficient_memory(board, caplog, monkeypatch):
+    """It's in PortAudio's list until the next re-scan, and opening it says "Insufficient
+    memory": that was shown, and reported as a mic that won't open for no known reason."""
+    no_input_stream(monkeypatch, 0x88890004)
+    with caplog.at_level(logging.DEBUG):
+        board.set_mic_device("Headset mic")
+    (r,) = lines(caplog, logging.INFO)
+    assert (r.levelno, r.why, r.dev) == (logging.INFO, "unplugged", "mic")
+    assert "Headset mic" in board.errors["mic"] and "memory" not in board.errors["mic"]
+
+
+@pytest.mark.parametrize("windows, why, code", [
+    (0x80070005, "not-allowed", 0x80070005), (0x88890010, "no-service", 0x88890010),
+    (0x80070490, "other", 0x80070490), (0, "other", -9992)])   # (0: really no memory)
+def test_a_mic_that_wont_open_says_windows_own_reason(board, caplog, monkeypatch, windows, why,
+                                                      code):
+    no_input_stream(monkeypatch, windows)
+    with caplog.at_level(logging.DEBUG):
+        board.set_mic_device("Headset mic")
+    (r,) = lines(caplog)
+    assert (r.why, r.dev, r.code & 0xFFFFFFFF) == (why, "mic", code & 0xFFFFFFFF)
+    assert "mic" in board.errors and board.mic_stream is None
+
+
+def test_portaudios_other_errors_stay_as_they_are(board, caplog, monkeypatch):
+    no_input_stream(monkeypatch, 0x88890008, ("Error opening InputStream", -9997))
+    with caplog.at_level(logging.DEBUG):
+        board.set_mic_device("Headset mic")
+    (r,) = lines(caplog)
+    assert (r.why, r.code) == ("format", -9997)
+
+
+@pytest.mark.parametrize("windows, level", [(0x88890004, logging.INFO),
+                                            (0x80070005, logging.WARNING)])
+def test_a_mic_that_stopped_is_a_warning_unless_it_was_unplugged(board, caplog, monkeypatch,
+                                                                 windows, level):
+    no_input_stream(monkeypatch, windows)
+    board.names["mic"] = "Headset mic"
+    board.mic_stream = type("Mic", (), {"active": False, "stop": lambda s: None,
+                                        "close": lambda s: None})()
+    board._last_cb["mic"] = time.monotonic() - 3.0
+    monkeypatch.setattr(board, "_dump_threads", lambda *_a: None)
+    with caplog.at_level(logging.DEBUG):
+        assert board._watch(time.monotonic()) == ["mic"]
+    (r,) = [r for r in caplog.records if hasattr(r, "lane")]
+    assert (r.levelno, r.lane, r.why) == (level, "mic", "stopped")
+
+
+@pytest.mark.parametrize("result, level", [(-2, logging.INFO), (-3, logging.WARNING)])
+def test_headphones_that_stopped_are_a_warning_unless_unplugged(board, lib, caplog, result,
+                                                                level):
+    board.set_mon_device(SPEAKERS)
+    lib.ob_eng_running = lambda _lane: 0
+    lib.result, lib.err = result, -401
+    board._lane_down["mon"] = time.monotonic() - 5.0
+    with caplog.at_level(logging.DEBUG):
+        assert board._watch(time.monotonic()) == ["mon"]
+    (r,) = [r for r in caplog.records if hasattr(r, "lane")]
+    assert (r.levelno, r.lane, r.why) == (level, "mon", "stopped")
+
+
 def test_plugged_in_again_but_in_use_is_still_a_warning(board, lib, caplog):
     lib.result = -2
     board.set_mon_device(SPEAKERS)

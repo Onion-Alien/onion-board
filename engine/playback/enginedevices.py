@@ -21,7 +21,7 @@ from soundboard.core.diagnostics import errors
 from engine.playback.engineparts import (CH, DIRECT_STALL_S, GAP_NOTE_S, MIC_BUFFER,
                                          RESTART_QUIET_S, RETRY_S, STALL_DUMP_MAX, STALL_S, DEVICES,
                                          _holding_devices, close_quietly)
-from engine.playback.portaudio import sd
+from engine.playback.portaudio import open_input, sd
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
@@ -562,10 +562,16 @@ class EngineDevices:
                                            openwhy.UNPLUGGED)
                 rate = self._native_rate(idx)
                 chans = min(2, sd.query_devices(idx)["max_input_channels"])
-                s = sd.InputStream(device=idx, samplerate=rate, channels=chans, dtype="float32",
+                try:
+                    s = open_input(device=idx, samplerate=rate, channels=chans, dtype="float32",
                                    latency=MIC_BUFFER.get(self.latency, "low"),
-                                   blocksize=self._blocksize(rate),
-                                   callback=self._cb_mic)
+                                   blocksize=self._blocksize(rate), callback=self._cb_mic)
+                except sd.PortAudioError as e:
+                    if not openwhy.is_gone(e):
+                        raise
+                    # just unplugged: it's in PortAudio's list until the next re-scan
+                    raise openwhy.WontOpen(_("device not found: {device}", device=name),
+                                           openwhy.UNPLUGGED, openwhy.of(e)[1]) from e
                 # the mic callback reads the rate from its first block, so it's set before
                 # start and undone if it fails
                 self.rates["mic"] = rate
@@ -723,6 +729,13 @@ class EngineDevices:
         except Exception:  # noqa: BLE001 - no such thing (the mic effect's feed), or it's dead
             return "silent"
         return "silent" if on else "stopped"
+
+    def _say_stopped(self, key: str, name: str, level: int, msg: str, *args, extra: dict):
+        """_watch's line about a stopped stream, written once it was opened again: that says
+        whether the device was only unplugged, which is no fault."""
+        if openwhy.UNPLUGGED in self._open_warned.get(f"{key}:{name}", ()):
+            level = min(level, logging.INFO)
+        log.log(level, msg, *args, extra=extra)
 
     def _note_gone(self, key: str, since: float, how: str):
         """`key` stopped at `since`: _note_back says how long it was gone (a night asleep
@@ -884,28 +897,34 @@ class EngineDevices:
             if why == "stall":
                 waited = now - self._last_cb[key]
                 how = self._stopped_how(key, why)
-                log.log(logging.DEBUG if self._never_ran(key) else self._fault_level(),
-                        "%s stream stalled (%.1fs without a callback, %s); reopening %s",
-                        key, waited, how, name, extra=self._stop_words(key, how, now))
+                level = logging.DEBUG if self._never_ran(key) else self._fault_level()
+                said = self._stop_words(key, how, now)
                 self._note_gone(key, self._last_cb[key], how)
                 self._dump_threads(key, waited)
                 self.stalls += 1
                 setter(name)
+                self._say_stopped(key, name, level,
+                                  "%s stream stalled (%.1fs without a callback, %s); reopening %s",
+                                  key, waited, how, name, extra=said)
                 self._stall_mark[key] = self._last_cb[key]
                 touched.append(key)
             else:
+                stopped: dict[str, str] | None = None
                 if why == "lane":
                     self._retry_bump(f"lane:{key}")
                     # (said the first time; none counted while Windows' audio restarts)
                     again = self._retry_counts().get(f"lane:{key}", 0) > 1
                     how = self._stopped_how(key, why)
-                    log.log(logging.DEBUG if again else self._fault_level(),
-                            "%s device stopped playing (%s); reopening %s", key, how, name,
-                            extra=self._stop_words(key, how, now))
+                    level = logging.DEBUG if again else self._fault_level()
+                    stopped = self._stop_words(key, how, now)
                     self._note_gone(key, min(self._lane_down.get(key, now),
                                              now - max(self.native_quiet(key), 0.0)), how)
                     touched.append(key)
                 setter(name)
+                if stopped is not None:
+                    self._say_stopped(key, name, level,
+                                      "%s device stopped playing (%s); reopening %s",
+                                      key, stopped["why"], name, extra=stopped)
                 if key not in self.errors and why == "retry":
                     log.info("%s device came back: %s", key, name)
                     touched.append(key)
