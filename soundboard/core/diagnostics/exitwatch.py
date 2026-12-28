@@ -106,11 +106,17 @@ _CODES = {0xC0000005: "access-violation", 0xC0000409: "fast-fail",
           0xC0000420: "assertion", 0x40000015: "abort"}
 # Codes COM and RPC raise to tell a caller "not now / not here" and catch themselves.
 # faulthandler still writes stacks for them (0x8001010d came from a Qt window message
-# while a COM call was in flight), but they never end the app.
+# while a COM call was in flight), but they never end the app. Any call to another program
+# or thread that fails is raised once inside COM, which catches it and hands the caller
+# the same code as the call's answer; on COM's own threads there is no Python stack.
 _HARMLESS = {0x8001010D,   # RPC_E_CANTCALLOUT_ININPUTSYNCCALL
              0x8001010E,   # RPC_E_WRONG_THREAD
              0x800706BA,   # RPC_S_SERVER_UNAVAILABLE
-             0x800706BE}   # RPC_S_CALL_FAILED
+             0x800706BE,   # RPC_S_CALL_FAILED
+             0x80010108,   # RPC_E_DISCONNECTED: the other side let go of the object
+             0x80010012,   # RPC_E_SERVER_DIED_DNE: ...or was gone before the call ran
+             0x80010002,   # RPC_E_CALL_CANCELED
+             0x80040155}   # REGDB_E_IIDNOTREG: an interface Windows can't pass on
 # Not tied to a line's start: a dump cut off by a crash has the next one mid-line
 # ("  File Windows fatal exception: access violation")
 _FAULT = re.compile(r"(?:Windows )?[Ff]atal (?:exception|Python error): ([^\n]+)")
