@@ -10,7 +10,7 @@ _fill_tiles from read_voices): this places them in its own grid (place()), so pi
 hotkeys, Edit voice and sounds said in a voice all work the same.
 
 An RVC model (.pth or .onnx, speech/ai/rvcvoices.py) is for sounds only: its card is made
-here (rvc tiles: no live voice to pick), it's on Edit sound → Effects → Voice
+here (rvc tiles: no live voice to pick), it's on Edit sound → Advanced → Effects → Voice
 (add_rvc_to_catalog), and its first import also fetches the RVC files (~230 MB).
 """
 from __future__ import annotations
@@ -153,7 +153,8 @@ class ImportDialog(ModalDialog):
                                   "without their OK.")))
         if found.kind == "rvc":
             f.add_widget(_wide_hint(_("RVC voices are for sounds only (Edit sound → "
-                                      "Effects → Voice): too slow to talk through live.")))
+                                      "Advanced → Effects → Voice): too slow to talk "
+                                      "through live.")))
         if first:
             f.add_widget(_wide_hint(_("The first import sets up the converter: about 140 MB "
                                       "to download, 600 MB on this PC.")))
@@ -361,7 +362,7 @@ class ImportSection(SourceSection):
                 t.setIconSize(QSize(TILE_ART, TILE_ART))
                 t.set_detail(_("For sounds only"))
                 t.setToolTip(_("RVC voice, for sounds only: pick it in Edit sound → "
-                               "Effects → Voice. Right-click to delete it."))
+                               "Advanced → Effects → Voice. Right-click to delete it."))
                 t.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
                 t.customContextMenuRequested.connect(
                     lambda pos, i=v["id"], w=t: self._rvc_menu(i, w.mapToGlobal(pos)))
@@ -373,8 +374,8 @@ class ImportSection(SourceSection):
         return out
 
     def _rvc_clicked(self):
-        self._note(_("RVC voices are for sounds: open a sound's Edit sound → Effects → "
-                     "Voice and pick it there."))
+        self._note(_("RVC voices are for sounds: open a sound's Edit sound → Advanced → "
+                     "Effects → Voice and pick it there."))
 
     def _rvc_menu(self, vid: str, pos: QPoint):
         m = QMenu(self)
@@ -514,8 +515,8 @@ class ImportSection(SourceSection):
             self.panel._resync()
             names = ", ".join(v["name"] for v in voices)
             if voices and rvcvoices.is_rvc(voices[0]["id"]):
-                text = _("✓ “{name}” is ready: use it on a sound (Edit sound → Effects → "
-                         "Voice).", name=names)
+                text = _("✓ “{name}” is ready: use it on a sound (Edit sound → Advanced → "
+                         "Effects → Voice).", name=names)
             else:
                 text = _("✓ “{name}” is ready: click it to talk in it.", name=names)
             busy.toast(self.window(), html.escape(text), "ok")
