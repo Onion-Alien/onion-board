@@ -6613,5 +6613,15 @@
   "From the top": "Od góry",
   "Height": "Wys.",
   "Whole overlay": "Cała nakładka",
-  "Width": "Szer."
+  "Width": "Szer.",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "W Edytuj nakładkę przeciągnij bok lub róg albo wpisz dokładny rozmiar.",
+  "Play sounds by number, and resize your overlay": "Odtwarzaj dźwięki po numerze i zmieniaj rozmiar nakładki",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Naciśnij dźwięk jeszcze raz, gdy jego dysk lub OneDrive wróci. Nie trzeba uruchamiać ponownie.",
+  "Resize your overlay": "Zmień rozmiar nakładki",
+  "Sounds that can't load try again": "Dźwięki, których nie można wczytać, próbują ponownie",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Karta Głos, Ustawienia i Edytuj dźwięk oddają pamięć minutę po wyjściu z nich.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Efekt mikrofonu naprawia się sam, bez klikania i bez pytania Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Włącz to w Ustawienia → Skróty klawiszowe, potem przytrzymaj Alt i wpisz numer z karty dźwięku. Działa też w grach.",
+  "Uses less memory": "Zużywa mniej pamięci",
+  "Your mic fixes itself after updates": "Mikrofon sam się naprawia po aktualizacji"
 }

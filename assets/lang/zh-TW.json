@@ -6377,5 +6377,15 @@
   "From the top": "距頂部",
   "Height": "高度",
   "Whole overlay": "整個覆蓋畫面",
-  "Width": "寬度"
+  "Width": "寬度",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "在「編輯覆蓋畫面」裡拖曳邊或角，或輸入準確的尺寸。",
+  "Play sounds by number, and resize your overlay": "依編號播放音效，還能調整覆蓋畫面大小",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "等它所在的磁碟或 OneDrive 恢復後，再按一次音效即可，不用重新啟動。",
+  "Resize your overlay": "調整覆蓋畫面大小",
+  "Sounds that can't load try again": "無法載入的音效會重試",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "離開語音分頁、設定和「編輯音效」一分鐘後，它們會歸還記憶體。",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "麥克風效果會自己修復，不用點擊，也沒有 Windows 提示。",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "在 設定 → 快速鍵 裡開啟，然後按住 Alt，輸入音效卡片上的編號。在遊戲裡也能用。",
+  "Uses less memory": "佔用記憶體更少",
+  "Your mic fixes itself after updates": "更新後麥克風會自動修復"
 }

@@ -6495,5 +6495,15 @@
   "From the top": "Από πάνω",
   "Height": "Ύψος",
   "Whole overlay": "Όλη η επικάλυψη",
-  "Width": "Πλάτος"
+  "Width": "Πλάτος",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Στην Επεξεργασία επικάλυψης σύρε μια πλευρά ή μια γωνία, ή γράψε ακριβές μέγεθος.",
+  "Play sounds by number, and resize your overlay": "Παίξε ήχους με αριθμό και άλλαξε μέγεθος στην επικάλυψη",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Πάτησε ξανά τον ήχο όταν επιστρέψει ο δίσκος του ή το OneDrive. Δεν χρειάζεται επανεκκίνηση.",
+  "Resize your overlay": "Νέο μέγεθος για την επικάλυψη",
+  "Sounds that can't load try again": "Οι ήχοι που δεν φορτώνουν δοκιμάζουν ξανά",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Η καρτέλα Φωνή, οι Ρυθμίσεις και η Επεξεργασία ήχου επιστρέφουν μνήμη ένα λεπτό αφού φύγεις από αυτές.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Το εφέ του μικροφώνου διορθώνεται μόνο του, χωρίς κλικ και χωρίς ερώτηση των Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Άνοιξέ το στις Ρυθμίσεις → Συντομεύσεις, μετά κράτα το Alt και γράψε τον αριθμό στην κάρτα του ήχου. Δουλεύει και μέσα στα παιχνίδια.",
+  "Uses less memory": "Χρησιμοποιεί λιγότερη μνήμη",
+  "Your mic fixes itself after updates": "Το μικρόφωνό σου διορθώνεται μόνο του μετά τις ενημερώσεις"
 }

@@ -6377,5 +6377,15 @@
   "From the top": "위에서",
   "Height": "높이",
   "Whole overlay": "오버레이 전체",
-  "Width": "너비"
+  "Width": "너비",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "오버레이 편집에서 옆면이나 모서리를 끌거나 정확한 크기를 입력하세요.",
+  "Play sounds by number, and resize your overlay": "번호로 사운드를 재생하고 오버레이 크기도 조절하세요",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "드라이브나 OneDrive가 돌아오면 사운드를 다시 누르세요. 다시 시작할 필요가 없어요.",
+  "Resize your overlay": "오버레이 크기 조절",
+  "Sounds that can't load try again": "불러올 수 없는 사운드를 다시 시도해요",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "음성 탭, 설정, 사운드 편집은 나간 지 1분 뒤에 메모리를 돌려줘요.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "마이크 효과가 스스로 복구돼요. 클릭도 Windows 확인 창도 필요 없어요.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "설정 → 단축키에서 켠 다음, Alt를 누른 채 사운드 카드에 있는 번호를 입력하세요. 게임 중에도 됩니다.",
+  "Uses less memory": "메모리를 덜 써요",
+  "Your mic fixes itself after updates": "업데이트 후에도 마이크가 저절로 고쳐져요"
 }

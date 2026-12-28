@@ -6495,5 +6495,15 @@
   "From the top": "Felülről",
   "Height": "Magas",
   "Whole overlay": "Teljes overlay",
-  "Width": "Széles"
+  "Width": "Széles",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Az Overlay szerkesztése részben húzd az egyik oldalt vagy sarkot, vagy írj be pontos méretet.",
+  "Play sounds by number, and resize your overlay": "Játssz le hangokat szám alapján, és méretezd át az overlayt",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Nyomd meg újra a hangot, amikor a meghajtója vagy a OneDrive újra elérhető. Nem kell újraindítani.",
+  "Resize your overlay": "Méretezd át az overlayt",
+  "Sounds that can't load try again": "A be nem töltődő hangok újra próbálkoznak",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "A Beszéd lap, a Beállítások és a Hang szerkesztése egy perccel azután, hogy elhagyod őket, visszaadja a memóriát.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "A mikrofoneffekt magától megjavul, kattintás és Windows-kérdés nélkül.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Kapcsold be itt: Beállítások → Gyorsbillentyűk, majd tartsd nyomva az Altot, és írd be a hang kártyáján lévő számot. Játékban is működik.",
+  "Uses less memory": "Kevesebb memóriát használ",
+  "Your mic fixes itself after updates": "A mikrofonod frissítés után magától megjavul"
 }

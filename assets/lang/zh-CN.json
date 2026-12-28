@@ -6377,5 +6377,15 @@
   "From the top": "距顶部",
   "Height": "高度",
   "Whole overlay": "整个悬浮窗",
-  "Width": "宽度"
+  "Width": "宽度",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "在“编辑悬浮窗”里拖动边或角，或输入准确的尺寸。",
+  "Play sounds by number, and resize your overlay": "按编号播放音效，还能调整悬浮窗大小",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "等它所在的磁盘或 OneDrive 恢复后，再按一次音效即可，不用重启。",
+  "Resize your overlay": "调整悬浮窗大小",
+  "Sounds that can't load try again": "无法加载的音效会重试",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "离开变声页、设置和“编辑音效”一分钟后，它们会归还内存。",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "麦克风效果会自己修复，不用点击，也没有 Windows 提示。",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "在 设置 → 快捷键 里打开，然后按住 Alt，输入音效卡片上的编号。在游戏里也能用。",
+  "Uses less memory": "占用内存更少",
+  "Your mic fixes itself after updates": "更新后麦克风会自动修复"
 }

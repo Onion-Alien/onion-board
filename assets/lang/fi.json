@@ -6495,5 +6495,15 @@
   "From the top": "Ylhäältä",
   "Height": "Korkeus",
   "Whole overlay": "Koko overlay",
-  "Width": "Leveys"
+  "Width": "Leveys",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Vedä Muokkaa overlayta -kohdassa reunasta tai kulmasta, tai kirjoita tarkka koko.",
+  "Play sounds by number, and resize your overlay": "Toista ääniä numerolla ja muuta overlayn kokoa",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Paina ääntä uudelleen, kun sen asema tai OneDrive on taas käytössä. Uudelleenkäynnistystä ei tarvita.",
+  "Resize your overlay": "Muuta overlayn kokoa",
+  "Sounds that can't load try again": "Jos ääni ei lataudu, se yrittää uudelleen",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Puhe-välilehti, Asetukset ja Muokkaa ääntä vapauttavat muistia minuutin kuluttua siitä, kun poistut niistä.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Mikrofonitehoste korjaa itsensä ilman napsautusta ja ilman Windowsin kyselyä.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Ota se käyttöön kohdassa Asetukset → Pikanäppäimet, pidä sitten Alt pohjassa ja kirjoita äänen kortissa oleva numero. Se toimii myös peleissä.",
+  "Uses less memory": "Käyttää vähemmän muistia",
+  "Your mic fixes itself after updates": "Mikrofonisi korjaa itsensä päivitysten jälkeen"
 }

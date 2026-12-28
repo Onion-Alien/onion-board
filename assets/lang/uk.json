@@ -6613,5 +6613,15 @@
   "From the top": "Згори",
   "Height": "Висота",
   "Whole overlay": "Увесь оверлей",
-  "Width": "Ширина"
+  "Width": "Ширина",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "У «Редагувати оверлей» потягни за бік чи кут або введи точний розмір.",
+  "Play sounds by number, and resize your overlay": "Вмикай звуки за номером і змінюй розмір оверлея",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Натисни на звук ще раз, коли його диск або OneDrive знову доступний. Перезапуск не потрібен.",
+  "Resize your overlay": "Змінюй розмір оверлея",
+  "Sounds that can't load try again": "Звуки, які не завантажилися, пробують ще раз",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Вкладка «Голос», налаштування та «Редагувати звук» повертають пам'ять через хвилину після того, як ти їх закриєш.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Ефект мікрофона відновлюється сам, без кліків і без запиту Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Увімкни це в Налаштування → Гарячі клавіші, потім утримуй Alt і набери номер із картки звуку. Працює і в іграх.",
+  "Uses less memory": "Використовує менше пам'яті",
+  "Your mic fixes itself after updates": "Мікрофон сам лагодиться після оновлень"
 }

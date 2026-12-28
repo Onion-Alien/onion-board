@@ -36,6 +36,20 @@ def recent() -> tuple[Note, ...]:
     release (tests/core/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.18.0", _("Play sounds by number, and resize your overlay"), (
+            ("play", _("Play by number"),
+             _("Turn it on in Settings → Hotkeys, then hold Alt and type the number on a "
+               "sound's card. It works in games too.")),
+            ("star_filled", _("Resize your overlay"),
+             _("In Edit overlay, drag a side or a corner, or type an exact size.")),
+            ("voice", _("Your mic fixes itself after updates"),
+             _("The mic effect repairs itself, with no click and no Windows prompt.")),
+            ("sounds", _("Sounds that can't load try again"),
+             _("Press one again when its drive or OneDrive is back. No restart needed.")),
+            ("check", _("Uses less memory"),
+             _("The Voice tab, Settings and Edit sound give memory back a minute after you "
+               "leave them.")),
+        ), "hotkeys", _("Open Hotkeys")),
         Note("2.17.0", _("A steadier mic set-up, and a new Sounds page"), (
             ("voice", _("Straight into my mic works on more mics"),
              _("It recovers by itself when Windows' sound gets stuck.")),

@@ -6495,5 +6495,15 @@
   "From the top": "Do topo",
   "Height": "Altura",
   "Whole overlay": "Toda a sobreposição",
-  "Width": "Largura"
+  "Width": "Largura",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Em Editar sobreposição, arraste um lado ou um canto, ou digite um tamanho exato.",
+  "Play sounds by number, and resize your overlay": "Toque sons por número e mude o tamanho da sobreposição",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Aperte o som de novo quando a unidade dele ou o OneDrive voltar. Não precisa reiniciar.",
+  "Resize your overlay": "Mude o tamanho da sobreposição",
+  "Sounds that can't load try again": "Sons que não carregam tentam de novo",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "A aba Voz, as Configurações e Editar som devolvem memória um minuto depois que você sai deles.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "O efeito do microfone se conserta sozinho, sem clique e sem aviso do Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Ative em Configurações → Atalhos, depois segure Alt e digite o número que está no cartão do som. Funciona nos jogos também.",
+  "Uses less memory": "Usa menos memória",
+  "Your mic fixes itself after updates": "Seu microfone se conserta sozinho depois das atualizações"
 }

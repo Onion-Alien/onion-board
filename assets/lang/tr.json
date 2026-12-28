@@ -6495,5 +6495,15 @@
   "From the top": "Üstten",
   "Height": "Yükseklik",
   "Whole overlay": "Tüm katman",
-  "Width": "Genişlik"
+  "Width": "Genişlik",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Katmanı düzenle bölümünde bir kenarı ya da köşeyi sürükle veya tam bir boyut yaz.",
+  "Play sounds by number, and resize your overlay": "Sesleri numarayla çal, katmanını yeniden boyutlandır",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Sürücüsü ya da OneDrive geri geldiğinde sese tekrar bas. Yeniden başlatmak gerekmez.",
+  "Resize your overlay": "Katmanını yeniden boyutlandır",
+  "Sounds that can't load try again": "Yüklenemeyen sesler yeniden dener",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Ses sekmesi, Ayarlar ve Sesi düzenle, sen çıktıktan bir dakika sonra belleği geri verir.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Mikrofon efekti kendini onarır; tıklama ve Windows sorusu gerekmez.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Ayarlar → Kısayol tuşları bölümünden aç, sonra Alt tuşunu basılı tutup sesin kartındaki numarayı yaz. Oyunlarda da çalışır.",
+  "Uses less memory": "Daha az bellek kullanır",
+  "Your mic fixes itself after updates": "Mikrofonun güncellemelerden sonra kendini onarır"
 }

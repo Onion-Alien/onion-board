@@ -2,6 +2,82 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.18.0 — 2026-12-28
+
+- High Contrast: *Hear mic output* shows when the keyboard is on it; its edge was the same
+  yellow all the time.
+- The hints for clip voices and voice combos also say the whole way to put one on a sound:
+  Edit sound → Advanced → Effects → Voice.
+- With recordings on the Voice tab, a short window no longer turns into the mini player by
+  itself when you switch tabs. The Recordings list gets shorter and scrolls instead.
+- The Voice page is as you left it when you come back after a while: the filter you picked,
+  your search and how far you had scrolled went back to the start a minute after you left it.
+- Stop and Next in the player bar are drawn as buttons again, in the same filled squares as
+  in the mini player, instead of bare icons beside the round Play button.
+- A recording started from Voice (its own Record, or Add > Record right after looking at
+  Voice) isn't lost any more when it goes on for longer than a minute: Stop, trim and Save
+  work however long ago you left the Voice tab.
+- Training a voice no longer stops, and Edit voice, Train a voice and Share a sound no longer
+  close by themselves, a while after you go to another tab. Starring a voice in a sound's
+  voice picker works then too.
+- With an FFmpeg that no longer starts and a working one on the same PC, M4A, AAC and video
+  sounds load by themselves when Onion Board opens, instead of saying "can't load" until you
+  press them. The same goes for sounds that were waiting for FFmpeg to be downloaded.
+- Importing an RVC voice now says the whole way to use it on a sound: Edit sound → Advanced →
+  Effects → Voice. Without Advanced, Voice isn't there.
+- Settings gives more memory back after you close it: the pictures on Appearance's theme
+  cards stayed in memory until the app closed.
+- Overlay editor: resize the whole overlay right on the Layout tab. Drag a side to make its
+  window bigger, or a corner to make everything in it bigger or smaller.
+- Overlay editor: pick a piece to see its X, Y, width and height, and type exact numbers.
+  With nothing picked, the boxes are the whole overlay's.
+- Mic settings stays inside the window when you pick **Strong** noise suppression. Its
+  download row made the open card taller, and the bottom could end up past the window's
+  edge. In German the Download button was cut in half as well.
+- Uses less memory while you use it: the Voice tab, Settings and Edit sound are let go a
+  minute after you leave them (about 27 MB less after a look at Voice and a search in
+  Settings). Before, it took ten minutes without switching tabs, and closed Settings could
+  stay in memory until the app closed.
+- A pad that says "can't load" tries again when you press it, so it plays once its drive or
+  OneDrive is back, without restarting Onion Board.
+- When another program, an antivirus or OneDrive keeps a sound's file from being read, the
+  pad says so, instead of telling you to get FFmpeg. A long sound that can't be read says why
+  too, instead of nothing.
+- Importing your own RVC voice: when the PC runs out of memory during the test line, it says
+  so instead of telling you to pick another model. An older voice converter also gets the
+  Windows files its RVC part needs.
+- **A small surprise** is hidden in Settings → Hotkeys, by Play by number.
+- **Play a sound by its number.** Turn it on in Settings → Hotkeys, then hold Alt, type the
+  number on a sound's card and let go: 5 then 6 plays sound #56, with no hotkey to set and
+  without opening the overlay. The numbers belong to the category you're on:
+  switch tab, or press the Next category hotkey in a game, and they count from 1 there. Or pick
+  Always All in Settings to keep the same numbers on every tab.
+- Screen readers say Add and Library on the Sounds page in a narrow window too, where the
+  buttons show only their icons.
+- The window could freeze for good when you flicked a pad, an app or an overlay button
+  while Onion Board was still busy starting. It ends that drag by itself now, half a second
+  after you let go.
+- When Windows' own audio service is off, Onion Board now says that. It used to say your mic "doesn't support the sample rate" or that your headphones were unplugged.
+- **Virtual cable** and **Use the cable** now always mean the real cable. If an older version had
+  put you on a Voicemeeter input by mistake, they kept sending your sounds there; one click on
+  **Virtual cable** in Setup now gets you back to the cable, or offers to install it. If you picked
+  Voicemeeter yourself in **Send to**, updating changes nothing.
+- Your mic keeps being fixed by itself after an app update, with no click and no Windows prompt.
+  Before, the first update with a new mic effect turned that off until you updated the effect too.
+- An app update no longer asks you to update the mic effect when the effect itself didn't change.
+- Straight into my mic: on a mic whose driver never runs mic effects, the set-up now says so
+  about a minute sooner, instead of after two and a half minutes.
+- With the Tab key, a category's subcategories now come right after the categories and before the
+  sounds. They came last, after the player bar.
+- Setting up "Straight into my mic" no longer fails with "code 4" while an earlier set-up
+  hangs: the new one gets your sound going again, waits for the old one to finish, then
+  goes ahead. If it can't, it says what to do.
+- A mic that was just unplugged is now treated as unplugged. The app used to get "Insufficient
+  memory" from its sound library and took it for a fault, although the PC had plenty.
+- An FFmpeg that no longer starts (one left behind by scoop or Python, say) doesn't get in
+  the way of a working one on your PC any more: Onion Board uses that one, and never
+  downloads FFmpeg more often than it has to.
+
 ## 2.17.0 — 2026-12-27
 
 - Press the mouse wheel over anything that scrolls and move the mouse to scroll, as in a

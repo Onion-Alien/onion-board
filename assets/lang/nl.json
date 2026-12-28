@@ -6495,5 +6495,15 @@
   "From the top": "Vanaf boven",
   "Height": "Hoogte",
   "Whole overlay": "Hele overlay",
-  "Width": "Breedte"
+  "Width": "Breedte",
+  "In Edit overlay, drag a side or a corner, or type an exact size.": "Sleep in Overlay bewerken aan een zijkant of hoek, of typ een exacte grootte.",
+  "Play sounds by number, and resize your overlay": "Speel geluiden af op nummer en pas de grootte van je overlay aan",
+  "Press one again when its drive or OneDrive is back. No restart needed.": "Druk opnieuw op het geluid als de schijf of OneDrive terug is. Opnieuw starten hoeft niet.",
+  "Resize your overlay": "Pas de grootte van je overlay aan",
+  "Sounds that can't load try again": "Geluiden die niet laden, proberen het opnieuw",
+  "The Voice tab, Settings and Edit sound give memory back a minute after you leave them.": "Het tabblad Stem, Instellingen en Geluid bewerken geven geheugen terug een minuut nadat je ze verlaat.",
+  "The mic effect repairs itself, with no click and no Windows prompt.": "Het microfooneffect herstelt zichzelf, zonder klik en zonder vraag van Windows.",
+  "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Zet het aan in Instellingen → Sneltoetsen, houd dan Alt ingedrukt en typ het nummer op de kaart van een geluid. Het werkt ook in games.",
+  "Uses less memory": "Gebruikt minder geheugen",
+  "Your mic fixes itself after updates": "Je microfoon herstelt zichzelf na updates"
 }
