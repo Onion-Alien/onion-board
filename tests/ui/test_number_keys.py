@@ -121,7 +121,9 @@ def test_settings_switch_and_warning(board):
     pick = next(c for c in d.findChildren(QComboBox) if c.accessibleName() == "Key to hold")
     clash = d.findChild(QLabel, "numberclash")
     assert not on.isChecked() and clash.isHidden()
+    assert pick.isVisibleTo(d) and not pick.isEnabled()   # shown, so you know it's there
     on.click()
+    assert pick.isEnabled()
     assert w.cfg.number_keys == "alt" and "Alt+5" in clash.text()
     pick.setCurrentIndex(pick.findData("ctrl"))
     assert w.cfg.number_keys == "ctrl" and clash.isHidden()
@@ -136,3 +138,36 @@ def test_a_bad_saved_key_is_off_and_it_is_counted():
     assert "number-keys" not in usage.features_now(Config())
     now = usage.features_now(Config(number_keys="ctrl"))
     assert {"number-keys", "number-keys-other-hold"} <= set(now) <= set(usage.FEATURES)
+
+
+def test_the_goose_behind_the_i(board, monkeypatch):
+    """The card's ⓘ clicked five times fast: one goose, which goes away by itself."""
+    from PySide6.QtWidgets import QPushButton
+
+    from soundboard.features.settings import goose
+    used = []
+    monkeypatch.setattr(goose.usage, "used", used.append)
+    d = SettingsDialog(board, "hotkeys")
+    card = next(c for c in d.findChildren(QCheckBox)
+                if c.text() == "Play sounds by typing their number").parentWidget()
+    button = next(b for b in card.findChildren(QPushButton) if b.property("folds"))
+    for _n in range(goose.CLICKS - 1):
+        button.click()
+    assert d.findChild(goose.Goose) is None
+    button.click()
+    walk = d.findChild(goose.Goose)
+    assert walk is not None and used.count("number-goose") == 1
+    for _n in range(goose.CLICKS):   # more clicks: still the one
+        button.click()
+    assert len(d.findChildren(goose.Goose)) == 1
+    stop = [goose.WALK_IN + n / 10 for n in range(45)]
+    for t in (0.0, 1.0, *stop, goose.TOTAL):   # it draws all the way along
+        walk._at(t)
+        assert not walk.grab().isNull()
+    gone = []
+    walk.destroyed.connect(lambda: gone.append(1))
+    walk._run.finished.emit()
+    from PySide6.QtCore import QCoreApplication, QEvent
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert gone
+    d.deleteLater()

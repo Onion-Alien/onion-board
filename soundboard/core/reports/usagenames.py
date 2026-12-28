@@ -566,8 +566,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # pads opened by the MIDI helper, once Windows' MIDI service had restarted
             "midi-helper",
             # play by number: on, another key than Alt held (features_now), a sound played,
-            # a number no sound has
+            # a number no sound has, the goose hidden in its card found
             "number-keys", "number-keys-other-hold", "number-keys-played", "number-keys-none",
+            "number-goose",
             "scoped-hotkeys", "eq-on", "ducking-on", "mic-gate",
             # Mic card notices: Clownfish Voice Changer on the same mic, Smart App Control,
             # Windows' Voice Clarity or Audio enhancements off keeping the effect from running
