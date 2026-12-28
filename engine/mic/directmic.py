@@ -336,8 +336,9 @@ def unfinished() -> str:
 
 
 def stuck_half_way() -> str:
-    """unfinished() for a step that had started (UNFINISHED): its prompt was answered, and
-    Windows' audio may still be off (_audio_service)."""
+    """unfinished() for a step that had started (UNFINISHED), or an earlier one still at it
+    (code 4): its prompt was answered, and Windows' audio may still be off
+    (_audio_service)."""
     return _("Windows' admin step stopped half-way. If your PC has no sound, restart it, "
              "then try again.")
 
@@ -889,7 +890,8 @@ def mic_shut() -> str:
 
 # a mic that wouldn't open with the effect on it has it off again and works: as far as
 # the user goes, Windows didn't start it
-_CODE_TEXT = {5: start_failed, 6: audio_stuck, EFFECT_NOT_STARTED: effect_not_started,
+_CODE_TEXT = {4: stuck_half_way, 5: start_failed, 6: audio_stuck,
+              EFFECT_NOT_STARTED: effect_not_started,
               MIC_SHUT: mic_shut, MIC_SHUT_UNDONE: effect_not_started}
 
 
