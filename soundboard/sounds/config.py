@@ -694,6 +694,7 @@ class Config:
     # different sound in each category (keybind profiles)
     scoped_hotkeys: bool = False
     number_keys: str = ""             # hold this and type a sound's number (NUMBER_HOLDS), "" = off
+    number_all: bool = False          # its number is its place in All, whatever category shows
     single_click: bool = True         # one click on a pad plays it (False: a double-click;
                                       # saved configs keep theirs)
     category_hotkeys: dict = field(default_factory=dict)   # category -> its random-sound key

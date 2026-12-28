@@ -100,9 +100,10 @@ class KeysPage(Page):
         numbers, held = self.mw.hkctl.numbers, self.mw.cfg.number_keys
         card, cv = self._card(_("Play by number"),
                               _("Hold the key, type a sound's number and let go: 5 then 6 plays "
-                                "sound #56. A sound's number is its place under All. It shows on "
-                                "every card and in the overlay. Use the number keys above the "
-                                "letters (with Ctrl, the number pad works too)."),
+                                "sound #56. A sound's number is its place in the category that's "
+                                "open (or always in All). It shows on every card and in the "
+                                "overlay. Use the number keys above the letters (with "
+                                "Ctrl, the number pad works too)."),
                               icon="keyboard", details=True)
         goose.watch(card)
         on = QCheckBox(_("Play sounds by typing their number"))
@@ -124,6 +125,23 @@ class KeysPage(Page):
         line.addStretch(1)
         row.setEnabled(bool(held))   # (always shown, so it's clear there is a key to pick)
         cv.addWidget(row)
+        row2 = QWidget()
+        line = QHBoxLayout(row2)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(12)
+        label = QLabel(_("Number the sounds in"))
+        where = CutCombo(whole_names=True)
+        where.setAccessibleName(label.text())
+        where.addItem(_("The open category"), False)
+        where.addItem(_("Always All"), True)
+        where.setCurrentIndex(where.findData(self.mw.cfg.number_all))
+        where.currentIndexChanged.connect(lambda __: numbers.set_all(where.currentData()))
+        no_wheel(where)
+        line.addWidget(label)
+        line.addWidget(where)
+        line.addStretch(1)
+        row2.setEnabled(bool(held))
+        cv.addWidget(row2)
         self.clash = QLabel()
         self.clash.setObjectName("numberclash")
         self.clash.setWordWrap(True)
@@ -131,6 +149,7 @@ class KeysPage(Page):
 
         def changed(*__):
             row.setEnabled(on.isChecked())
+            row2.setEnabled(on.isChecked())
             numbers.set_held(pick.currentData() if on.isChecked() else "")
             self._number_clash()
         on.toggled.connect(changed)
