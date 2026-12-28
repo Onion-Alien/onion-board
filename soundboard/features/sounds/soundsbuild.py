@@ -586,7 +586,7 @@ class SoundsPageBuild:
         mw.chk_monitor.setChecked(c.monitor_sounds)
         mw.chk_monitor.toggled.connect(lambda b: mw.set_option("monitor_sounds", b))
         th.addWidget(mw.chk_monitor)
-        for q in (mw.btn_st, mw.btn_skip, mw.speed_btn, mw.btn_repeat, mw.btn_overlap):
+        for q in (mw.speed_btn, mw.btn_repeat, mw.btn_overlap):
             q.setProperty("footquiet", True)   # plain icons on the foot's panel
         mw._transport_vol = (sep, vol_icon, mw.vol_sound, mw.vol_presets)
         # under the tabs, not in this page: the other tabs show it too while a sound

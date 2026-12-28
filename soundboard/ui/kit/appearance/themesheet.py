@@ -248,11 +248,17 @@ QWidget#footpanel QPushButton[footquiet="true"] { background:transparent; border
 QWidget#footpanel QPushButton[footquiet="true"]:hover { background:$btn_hover; }
 QWidget#footpanel QPushButton[footquiet="true"]:pressed { background:$btn_press; }
 QWidget#footpanel QPushButton[footquiet="true"]:checked { background:$accent; }
+/* Stop and Skip: filled squares beside the round Play, their edge seen on the panel */
+QWidget#footpanel QPushButton#transport_stop { border-color:$ctl_edge; }
+QWidget#footpanel QPushButton#transport_stop:hover { border-color:$danger_text; }
+QWidget#footpanel QPushButton#transport_stop:disabled { border-color:$border; }
 QWidget#footpanel QPushButton#miccheck { background:$btn; border:1px solid $ctl_edge; border-radius:8px; padding:0 8px; font-weight:600; }
 QWidget#footpanel QPushButton#miccheck:hover { background:$btn_hover; }
 QWidget#footpanel QPushButton#miccheck:checked { background:#d32f2f; border:1px solid #ff6b6b; color:white; }
 QWidget#footpanel QPushButton[footquiet="true"]:focus,
 QWidget#footpanel QPushButton#miccheck:focus { border-color:$accent_text; }
+/* thicker: their edge at rest is close to the ring's colour in some themes */
+QWidget#footpanel QPushButton#transport_stop:focus { border:2px solid $accent_text; }
 QWidget#footpanel QPushButton[footquiet="true"]:checked:focus,
 QWidget#footpanel QPushButton#miccheck:checked:focus { border-color:$text_hi; }
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (features/sounds/livedock.py) */
@@ -847,4 +853,6 @@ QFrame#chip, QFrame#card QFrame#chip, QFrame#fxcard, QLabel#pill, QPushButton#vc
 QFrame#card QToolButton#voicetile, QFrame#card QPushButton#voicecat,
 QWidget#setupsbar QPushButton#voicecat, QPushButton#filterchip { border:1px solid $border; }
 QFrame#card, QFrame#setcard, QFrame#voicebar, QFrame#picked { border:1px solid $border; }
+/* ($ctl_edge is the keyboard ring's own yellow here) */
+QWidget#footpanel QPushButton#transport_stop { border-color:$border; }
 """)
