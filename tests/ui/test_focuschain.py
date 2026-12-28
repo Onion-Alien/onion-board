@@ -152,6 +152,35 @@ def test_the_library_menu_after_tab_in_the_overlay_editor(window, qapp, monkeypa
     assert window._packs_act.isVisible() and not window._act_export_cat.isEnabled()
 
 
+def test_edit_voice_after_tab_in_the_overlay_editor(window, qapp, monkeypatch):  # noqa: F811
+    """The same trap on the Voice tab: the page the Edit voice panel slides over counted as
+    deleted, so a voice's Edit voice button was an error and no panel, until a restart."""
+    errors = []
+    monkeypatch.setattr(sys, "excepthook", lambda kind, e, tb: errors.append(
+        (str(e), [f"{f.name}:{f.lineno}" for f in traceback.extract_tb(tb)])))
+    window.resize(1300, 800)
+    window.show()
+    window.tabctl._open_tab("voice")
+    page = open_editor(window, "sounds")
+    first = page.focusWidget()
+    for _ in range(300):   # all the way round, with the key itself
+        QTest.keyClick(page.focusWidget() or page, Qt.Key.Key_Tab)
+        if page.focusWidget() is first:
+            break
+    QTest.keyClick(page, Qt.Key.Key_Escape)
+    del page, first
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    voice = window.voice
+    tile = voice.fx._tile["Chipmunk"]
+    voice._scroll.ensureWidgetVisible(tile)
+    QTest.mouseClick(tile, Qt.MouseButton.LeftButton, pos=tile.tool_rect("sliders").center())
+    assert errors == []
+    drawer = voice.drawer
+    assert drawer.isVisible() and drawer.key == "Chipmunk"
+    # slid all the way in: its right edge on the page's
+    assert wait_for(qapp, lambda: drawer.geometry().right() == drawer.parent().rect().right())
+
+
 def test_the_focus_chain_is_only_walked_through_focuschain():
     root = Path(soundboard.__file__).parent
     raw = [p.relative_to(root).as_posix() for p in root.rglob("*.py")
