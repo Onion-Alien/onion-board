@@ -102,7 +102,7 @@
 
   var S = {                       // everything the demo remembers (only for this visit)
     page: "sounds", tab: "All", tabs: ["All", "Memes", "Reactions", "Music"], q: "",
-    sort: "mine", view: "pads", pad: 150, speed: 1, vol: 1, phones: 0.7, hear: true, repeat: false, overlap: false,
+    sort: "mine", view: "pads", pad: 135, speed: 1, vol: 1, phones: 0.7, hear: true, repeat: false, overlap: false,
     live: true, mic: 1, theme: "Dark", textured: true, rail: false, src: "youtube", removed: [], last: null,
     setPage: "audio", advanced: false, toldSettings: false
   };
@@ -201,9 +201,9 @@
     // tools/pictures/demo_textures.py) and a soft glow of its accents behind them
     root.style.setProperty("--tex", t.tex || "none");
     var k = light(t.bg) ? 0.55 : 1;
-    root.style.setProperty("--glow1", rgba(t.accent, 0.22 * k));
-    root.style.setProperty("--glow2", rgba(t.accent2, 0.14 * k));
-    root.style.setProperty("--glow3", rgba(t.accent, 0.07 * k));
+    root.style.setProperty("--glow1", rgba(t.accent, 0.22 * 0.4 * k));
+    root.style.setProperty("--glow2", rgba(t.accent2, 0.14 * 0.4 * k));
+    root.style.setProperty("--glow3", rgba(t.accent, 0.07 * 0.4 * k));
     var lum = (luma(t.accent) + luma(t.accent2)) / 2;
     root.style.setProperty("--logo_fg", lum > 165 ? "#0b1a10" : "#fff");
     root.classList.toggle("tex", S.textured);
@@ -558,13 +558,13 @@
         // along the page's bottom, right above the player card, from the pads' left edge,
         // 800 px at most (two cards side by side) or one card's width when they don't fit;
         // as tall as it needs, over the categories up to the toolbar before it scrolls
-        var card = R.player.getBoundingClientRect(), bar = R.main.querySelector(".ob-bar");
+        var card = R.player.getBoundingClientRect(), pillTop = R.lcpill.getBoundingClientRect().top, bar = R.main.querySelector(".ob-bar");
         var x = card.left - box.left, room = main.right - card.left - 8;
         var w = Math.min(800, room);
         el.classList.toggle("stacked", w < 750);
         if (w < 750) w = Math.min(w, 470);
         el.style.width = w + "px"; el.style.left = x + "px";
-        var bottom = card.top - box.top - 20, topY = (bar ? bar.getBoundingClientRect().bottom : main.top) - box.top + 8;
+        var bottom = pillTop - box.top - 12, topY = (bar ? bar.getBoundingClientRect().bottom : main.top) - box.top + 8;
         el.style.maxHeight = Math.max(120, bottom - topY) + "px";
         el.style.top = Math.max(topY, bottom - el.offsetHeight) + "px";
         return;
@@ -905,7 +905,7 @@
     return box;
   }
   function soundsPage() {
-    var search = h("input", { type: "search", placeholder: "Search sounds", "aria-label": "Search sounds or paste a link", title: "Search sounds or paste a link", value: S.q });
+    var search = h("input", { type: "search", placeholder: "Search sounds or paste a link", "aria-label": "Search sounds or paste a link", title: "Search sounds or paste a link", value: S.q });
     search.addEventListener("input", function () { S.q = search.value; drawGrid(); });
     search.addEventListener("keydown", function (e) {
       if (e.key !== "Enter") return;
@@ -931,18 +931,14 @@
     var lib = dd(btn("flat ob-hide-m", "Library", "archive"));
     lib.addEventListener("click", function () {
       var items = [
+        { t: "Free sound packs", icon: "store", fn: function () { tryIt("Getting free sound packs"); } },
         { t: "Import a backup or sound pack", icon: "folder", fn: function () { tryIt("Importing a backup or a sound pack"); } },
-        { t: "Free sound packs", icon: "download", fn: function () { tryIt("Getting free sound packs"); } },
         { t: "Import from another soundboard", icon: "copy", sub: true, fn: function () { tryIt("Importing from Soundpad, Resanance, Soundux or EXP Soundboard"); } },
-        "-",
-        { t: "Export everything (sounds + settings)", icon: "download", fn: function () { tryIt("Backing up your sounds"); } },
-        { t: "Export this category", icon: "download", off: S.tab === "All", fn: function () { tryIt("Exporting a category"); } },
+        { t: "Export everything (sounds + settings)", icon: "archive", fn: function () { tryIt("Backing up your sounds"); } },
+        { t: "Export this category", icon: "folder", off: S.tab === "All", fn: function () { tryIt("Exporting a category"); } },
         "-",
         { t: "Recently deleted sounds", icon: "trash", fn: function () { deletedMenu(lib); } },
-        { t: "Open the sounds folder", icon: "folder", fn: function () { tryIt("Your sounds folder"); } }, "-",
-        { t: "Resource monitor", icon: "wave", fn: function () { tryIt("The resource monitor: what the app uses right now"); } },
-        { t: "Release RAM", icon: "reload", fn: function () { toast("Sounds not in use left RAM; they load again when pressed"); } }, "-",
-        { t: "Quick hotkeys", icon: "keyboard", sub: true, fn: function () { tryIt("Setting the hotkeys people use most"); } }];
+        { t: "Open the sounds folder", icon: "folder", fn: function () { tryIt("Your sounds folder"); } }];
       menuAt(lib, items);
     });
     var sortNames = { mine: "My order", az: "A–Z", newest: "Newest", most: "Most played" };
@@ -956,28 +952,38 @@
     });
     var size = h("input", { type: "range", min: "110", max: "230", value: String(S.pad), "aria-label": "Pad size" });
     setRange(size);
-    size.addEventListener("input", function () { S.pad = +size.value; setRange(size); R.grid.style.setProperty("--pad", S.pad + "px"); });
+    var sizeN = h("span", { class: "pct", text: String(S.pad) });
+    // (soundsbuild.py btn_size) the card size, behind the sliders button at the toolbar's end
+    var sizeB = btn("flat icon ob-szb", null, "sliders", function () {
+      var was = R.menu && R.menu.classList.contains("ob-szmenu");
+      closeMenu();
+      if (was) return;
+      var a = sizeB.getBoundingClientRect(), box = root.getBoundingClientRect();
+      R.menu = h("div", { class: "ob-menu ob-szmenu" }, [h("div", { class: "r" }, [h("span", { text: "Card size" }), sizeN]), size]);
+      root.appendChild(R.menu);
+      R.menu.style.top = (a.bottom - box.top + 4) + "px";
+      R.menu.style.left = Math.max(8, a.right - box.left - R.menu.offsetWidth) + "px";
+    }, { "aria-label": "Card size", title: "Card size", "aria-haspopup": "dialog" });
+    size.addEventListener("input", function () { S.pad = +size.value; sizeN.textContent = size.value; setRange(size); R.grid.style.setProperty("--pad", S.pad + "px"); });
 
     R.tabs = h("div", { class: "ob-tabs", role: "tablist" });
     R.grid = h("div", { class: "ob-grid ob-scroll" });
-    R.drop = h("div", { class: "ob-drop", text: "Drop sound files here" });
+    R.drop = h("button", { type: "button", class: "ob-drop" }, [icon("download", "s"), h("span", { text: "Drop sound files here" })]);
     R.grid.addEventListener("dragover", function (e) { if (!dragging && e.dataTransfer.types.indexOf("Files") >= 0) { e.preventDefault(); R.drop.classList.add("hot"); } });
     R.grid.addEventListener("dragleave", function (e) { if (!R.grid.contains(e.relatedTarget)) R.drop.classList.remove("hot"); });
     R.grid.addEventListener("drop", function (e) { if (dragging) return; e.preventDefault(); R.drop.classList.remove("hot"); addFiles(e.dataTransfer.files); });
     R.drop.addEventListener("click", pickFiles);
     var page = h("div", { class: "ob-page" }, [
-      h("div", { class: "ob-bar" }, [add, h("label", { class: "field ob-find" }, [icon("search", "s"), search]), srcBtn,
-        // (soundsbuild.py) the spare room after the search button holds Release RAM and
-        // the resource monitor while it's there
-        h("span", { class: "ob-spare" }, [
-          h("button", { type: "button", class: "btn flat icon ob-rel", "aria-label": "Release RAM", title: "Release RAM",
-            onclick: function () { toast("Sounds not in use left RAM; they load again when pressed"); } }, [icon("reload", "s")]),
-          h("button", { type: "button", class: "btn flat icon", "aria-label": "Resource monitor", title: "Resource monitor",
-            onclick: function () { tryIt("The resource monitor: what the app uses right now"); } }, [icon("wave", "s")])]),
-        h("span", { class: "ob-sep ob-hide-m" }), lib, h("span", { class: "ob-sep ob-hide-s" }), sort,
-        viewToggle(function () { return S.view === "list"; }, function (l) { S.view = l ? "list" : "pads"; drawGrid(); }),
-        h("span", { class: "hint ob-hide-m ob-cslbl", style: "white-space:nowrap;color:var(--text)", text: "Card size" }), h("div", { class: "ob-hide-m ob-csz" }, [size])]),
-      R.tabs, R.grid
+      // (soundsbuild.py) library actions, search, then the view controls on the right
+      h("div", { class: "ob-bar ob-tools" }, [add, lib, h("span", { class: "ob-sep ob-hide-m" }), h("label", { class: "field ob-find" }, [icon("search", "s"), search]), srcBtn,
+        h("span", { class: "ob-spare" }), sort, h("span", { class: "ob-sep ob-hide-s" }),
+        viewToggle(function () { return S.view === "list"; }, function (l) { S.view = l ? "list" : "pads"; drawGrid(); }), sizeB]),
+      // the overlay, quick hotkeys and the resource monitor end the categories' row
+      h("div", { class: "ob-catrow" }, [R.tabs, h("div", { class: "ob-vtools" }, [
+        btn("flat ob-ovb", "Overlay", "gamepad", function () { tryIt("The in-game overlay: your sounds over the game"); }, { "aria-label": "In-game overlay", title: "In-game overlay: open it or switch its preset" }),
+        btn("flat icon", null, "keyboard", function () { tryIt("Setting the hotkeys people use most"); }, { "aria-label": "Quick hotkeys", title: "Quick hotkeys: set the ones people use most" }),
+        btn("flat icon ob-hide-s", null, "wave", function () { tryIt("The resource monitor: what the app uses right now"); }, { "aria-label": "Resource monitor", title: "Resource monitor" })])]),
+      R.grid
     ]);
     drawTabs(); drawGrid();
     return page;
@@ -1047,9 +1053,9 @@
       h("div", { class: "grp lv" }, [icon("live", "s"), h("span", { class: "lbl2 lbl", text: "What others hear" }), h("span", { class: "ob-meter" }, [R.meter]),
         btn("hear", "Hear mic output", "ear", function () { tryIt("Hearing your mic in your headphones, exactly what others hear"); }, { title: "Plays your mic into your headphones on top of the sounds, exactly what others hear.", "aria-label": "Hear mic output" })]),
       h("span", { class: "ob-sep sep2" }),
-      h("div", { class: "grp vol hp" }, [icon("headphones", "s"), h("span", { class: "ob-hide-m lbl", text: "My headphones" }), phones, phPct])
+      h("div", { class: "grp vol hp" }, [icon("headphones", "s"), h("span", { class: "ob-hide-m lbl", text: "My headphones" }), presetsBtn(phones, "My headphones", "ob-hide-s ob-micp"), phones, phPct])
     ]);
-    // the player card's top line (features/sounds/livedock.py FoldHeader): a pill with a chevron,
+    // the player card's top line (features/sounds/livedock.py FoldHeader): a chevron,
     // "Live controls" and what they change; a click opens them over the pads
     var chev = h("span", { class: "chev" }, [icon("fold", "s")]);
     var pill = h("button", { type: "button", class: "ob-lcpill", "aria-haspopup": "dialog", "aria-expanded": "false",
@@ -1058,8 +1064,10 @@
     R.lcpill = pill;
     new MutationObserver(function () { chev.replaceChildren(icon(pill.getAttribute("aria-expanded") === "true" ? "fold_open" : "fold", "s")); })
       .observe(pill, { attributes: true, attributeFilter: ["aria-expanded"] });
-    R.player = h("div", { class: "ob-transport" }, [pill, player]);
-    return [R.player, mbar];
+    // (ui/window/footpanel.py) one panel under both rows, a fine line between them; Live
+    // controls stands over it, on the window itself
+    R.player = player;
+    return [pill, h("div", { class: "ob-deck" }, [player, mbar])];
   }
   function presetsBtn(range, name, cls) {
     var b = h("button", { type: "button", class: "ob-volp" + (cls ? " " + cls : ""), "aria-haspopup": "menu", "aria-label": name + ": volume presets",
@@ -1984,12 +1992,12 @@
   // the editor. Start watching pretends a game showed a picture a moment later, so the
   // sound plays like it would.
   var TRIG = [
-    { name: "Died", what: "YOU DIED", col: "#c0392b", on: true, when: "the picture shows up", pad: 3, keep: false, cat: "Boss fights", match: 80 },
-    { name: "Boss beaten", what: "VICTORY", col: "#d4a017", on: true, when: "the picture shows up", pad: 6, keep: false, cat: "Boss fights", match: 80 },
-    { name: "Headshot", what: "HEADSHOT", col: "#e67e22", on: false, when: "the picture shows up", pad: 2, keep: false, cat: "Uncategorised", match: 75 },
-    { name: "Queue popped", what: "MATCH FOUND", col: "#2ecc71", on: true, when: "the picture shows up", pad: 10, keep: true, cat: "Uncategorised", match: 85 }
+    { name: "Died", what: "YOU DIED", col: "#c0392b", on: true, when: "a picture shows up", pad: 3, keep: false, cat: "Boss fights", match: 80 },
+    { name: "Boss beaten", what: "VICTORY", col: "#d4a017", on: true, when: "a picture shows up", pad: 6, keep: false, cat: "Boss fights", match: 80 },
+    { name: "Headshot", what: "HEADSHOT", col: "#e67e22", on: false, when: "a picture shows up", pad: 2, keep: false, cat: "Uncategorised", match: 75 },
+    { name: "Queue popped", what: "MATCH FOUND", col: "#2ecc71", on: true, when: "a picture shows up", pad: 10, keep: true, cat: "Uncategorised", match: 85 }
   ];
-  var WHENS = ["the picture shows up", "the picture goes away", "something changes in an area", "an area stops changing", "a bar runs low"];
+  var WHENS = ["a picture shows up", "the picture goes away", "something changes in an area", "an area stops changing", "a bar runs low"];
   var trig = { sel: 0, tab: "triggers", q: "", watching: false, timer: 0, log: [], more: false };
   function trigStatus(t) {
     var p = PADS.filter(function (x) { return x.id === t.pad; })[0];
@@ -2080,7 +2088,7 @@
       body.append(
         h("div", { class: "ob-wtool" }, [
           btn("ob-newt", "New trigger", "plus", function () {
-            TRIG.push({ name: "Trigger " + (TRIG.length + 1), what: "NEW", col: "#7f8c8d", on: false, when: "the picture shows up", pad: 0, keep: false, cat: "Uncategorised", match: 80 });
+            TRIG.push({ name: "Trigger " + (TRIG.length + 1), what: "NEW", col: "#7f8c8d", on: false, when: "a picture shows up", pad: 0, keep: false, cat: "Uncategorised", match: 80 });
             trig.sel = TRIG.length - 1; drawList(); drawDetail();
             toast("Now cut its picture", "In the app you drag a box round the thing in your game to watch for: a word, a health bar, a pop-up.");
           }),
@@ -2187,12 +2195,12 @@
   // effects and AI voices come from the app (board-demo-data.js, D.voices).
   var VD = D.voices, VGROUPS = VD.groups, PRESETS = VD.presets;
   function voicePic(name) { return name === "My own mix" ? "custom" : name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
-  var voiceTab = "fx", pickedVoice = null, fxLast = "Demon", voiceGroup = "", voiceFavs = { "Demon": true, "Robot": true }, voiceAdv = true,
+  var voiceTab = "fx", pickedVoice = null, fxLast = "Demon", voiceGroup = "", voiceFavs = { "Demon": true, "Robot": true }, 
       voiceOnTop = {}, voiceFold = {}, voiceSaid = [], voiceLang = "Spanish", voicePaused = {},
-      cleanOn = false, cleanCog = false, cleanPreset = "normal", cleanLevel = "normal", voiceFind = "", voiceLight = false,
+      cleanOn = true, cleanPreset = "normal", cleanLevel = "normal", voiceFind = "", voiceLight = false, voiceList = false,
       aiInstalled = false, aiVoice = null, aiGroup = "", aiFind = "", aiFavs = {}, evOn = null;
   var GROUP_ICONS = Object.assign({ "": "sounds", favs: "star_filled", mine: "mic" }, VD.icons);
-  var TAB_DEFS = [["clean", "Clean mic", "mic"], ["fx", "Voice changer", "voice"], ["ai", "AI voices", "wave"], ["speak", "Languages", "browser"], ["mixes", "Voice combos", "shuffle"]];
+  var TAB_DEFS = [["fx", "Voice changer", "voice"], ["ai", "AI voices", "wave"], ["speak", "Languages", "browser"], ["mixes", "Voice combos", "shuffle"]];
   var BACKGROUNDS = ["Rain", "Wind", "Engine hum", "Crowd", "Spaceship hum", "Crackling fire", "Rain on a window"];
   var ON_TOP = ["Robot", "Radio", "Echo", "Reverb", "Autotune", "Bit crusher"];
   var LANGS = ["English", "Spanish", "French", "German", "Japanese", "Korean", "Portuguese (Brazil)", "Italian", "Dutch", "Russian", "Turkish", "Chinese"];
@@ -2200,7 +2208,6 @@
   var AI_MINE = VD.kinds.filter(function (k) { return k[0] === "mine"; })[0] || ["mine", "Mine"];
   function fxLive() { return !!pickedVoice && !voicePaused.fx; }
   function aiLive() { return !!aiVoice && !voicePaused.ai; }
-  function cleanLive() { return cleanOn && !voicePaused.clean; }
   function voicesLive() { return fxLive() || aiLive(); }
   // a voice's own effects that count as "on" (Edit voice's switches; Pitch is always there)
   function presetOn(v) {
@@ -2221,7 +2228,7 @@
   function drawAir() {
     if (!R.air) return;
     var lines = [];
-    [["clean", cleanOn, cleanLive()], ["fx", !!pickedVoice, fxLive()], ["ai", !!aiVoice, aiLive()]].forEach(function (x) {
+    [["fx", !!pickedVoice, fxLive()], ["ai", !!aiVoice, aiLive()]].forEach(function (x) {
       if (!x[1]) return;
       var d = TAB_DEFS.filter(function (t) { return t[0] === x[0]; })[0];
       lines.push(h("button", { type: "button", class: "ob-airline " + (x[2] ? "ok" : "off"), title: d[1] + "\n" + (x[2] ? "Click to turn it off. Right-click to open it." : "Off. Click to turn it back on. Right-click to open it."),
@@ -2231,7 +2238,7 @@
     R.air.hidden = !lines.length;
     R.air.replaceChildren.apply(R.air, lines.length ? [h("small", { text: "Voice" })].concat(lines) : []);
     var tab = R.nav && R.nav.querySelector('[data-p="voice"]');
-    if (tab) tab.classList.toggle("ob-livetab", voicesLive() || cleanLive());
+    if (tab) tab.classList.toggle("ob-livetab", voicesLive());
   }
   function redrawVoice() { if (R.voiceAll && S.page === "voice") R.voiceAll(); drawAir(); }
   function voicePage() {
@@ -2265,7 +2272,7 @@
       tabs.replaceChildren();
       TAB_DEFS.forEach(function (t) {
         if (t[0] === "mixes" && !SETUPS.length) return;   // there once you have a combo
-        var live = t[0] === "fx" ? fxLive() : t[0] === "clean" ? cleanLive() : t[0] === "ai" && aiLive();
+        var live = t[0] === "fx" ? fxLive() : t[0] === "ai" && aiLive();
         var b = btn("ob-vtab", t[1], t[2], function () { voiceTab = t[0]; closeLive(); drawAll(); }, { "aria-pressed": voiceTab === t[0] ? "true" : "false" });
         b.appendChild(h("i", { class: "dot" + (live ? " on" : "") }));   // every tab keeps the dot's room, so none jumps
         tabs.appendChild(b);
@@ -2290,18 +2297,25 @@
       drawAll();
       if (pickedVoice) toast("Voice changer: " + v, "In the app your mic sounds like this, live. Save it as a voice combo and Live controls plays your sounds in it too.", true);
     }
+    // (voicetiles.py _paint_library) a card is one row: picture, name over what it does, then
+    // Hear it, Edit voice and the star
+    function tool(ic, label, fn) {
+      return h("button", { type: "button", class: "tool", "aria-label": label, title: label, onclick: function (e) { e.stopPropagation(); fn(); } }, [icon(ic, "s")]);
+    }
     function tile(o) {
       return h("div", { class: "ob-voice" + (o.cls ? " " + o.cls : ""), role: "button", tabindex: "0", title: o.tip || null, "aria-pressed": o.on ? "true" : "false", onclick: o.fn,
         onkeydown: function (e) { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); o.fn(); } } },
-        [o.pic, h("span", { text: o.name }), voiceAdv && o.detail ? h("small", { text: o.detail }) : null, o.star || null]);
+        [o.pic, h("span", { class: "tx" }, [h("span", { class: "nm", text: o.name }), o.detail ? h("small", { text: o.detail }) : null])].concat(
+          o.hear ? [tool("play", "Hear it (only you)", o.hear), tool("sliders", "Edit voice", o.tune)] : [], [o.star || null]));
     }
     function star(store, v) {
       return h("button", { type: "button", class: "star" + (store[v] ? " on" : ""), "aria-label": store[v] ? "Remove from favorites" : "Add to favorites", title: store[v] ? "Remove from favorites" : "Add to favorites",
         onclick: function (e) { e.stopPropagation(); store[v] = !store[v]; drawBody(); } }, [icon(store[v] ? "star_filled" : "star", "s")]);
     }
-    function grid(kids) { return h("div", { class: "ob-voices" + (voiceAdv ? " adv" : "") }, kids); }
+    function grid(kids) { return h("div", { class: "ob-voices" }, kids); }
     function card(v) {
       return tile({ name: v, on: pickedVoice === v, detail: (PRESETS[v] || {}).d, star: star(voiceFavs, v), fn: function () { pick(v); },
+        hear: function () { tryIt("Hearing " + v + " on a sample or your own voice"); }, tune: function () { if (!fxLive() || pickedVoice !== v) pick(v); editVoice(); },
         pic: h("img", { src: "demo/voices/" + voicePic(v) + ".webp", alt: "", width: "96", height: "96" }) });
     }
     function plusTile(name, detail, fn, tip) { return tile({ name: name, detail: detail, fn: fn, tip: tip, cls: "plus", pic: icon("plus", "bigplus") }); }
@@ -2309,10 +2323,12 @@
       return plusTile("Make your own voice", "No effects", function () { pickedVoice = "My own mix"; voicePaused.fx = false; evOn = null; drawAll(); editVoice(); });
     }
     function dieTile(pool) {
-      return tile({ name: "Random voice", cls: "die", tip: "Turns on one of the voices shown here, picked at random. Click again for another.", pic: h("img", { src: "demo/voices/random.webp", alt: "" }),
+      return tile({ name: "Random voice", detail: "One of the voices shown", cls: "die", tip: "Turns on one of the voices shown here, picked at random. Click again for another.", pic: h("img", { src: "demo/voices/random.webp", alt: "" }),
         fn: function () { var left = pool.filter(function (v) { return v !== pickedVoice; }); if (left.length) pick(left[Math.floor(Math.random() * left.length)]); } });
     }
-    // which voices show (voice/groupbar.py): a dropdown of the groups and a search box
+    // which voices show (voice/groupbar.py): a search box with Cards / List after it, the
+    // groups as buttons over the cards or down the side of a list; a narrow window gets a
+    // dropdown of them instead
     function groupBar(names, cur, setCur, q, setQ, place) {
       var now = names.filter(function (g) { return g[0] === cur; })[0] || names[0];
       var pickBtn = dd(btn("ob-vpick", now[1], GROUP_ICONS[now[0]] || "sounds", null, { title: "Which voices show", "aria-haspopup": "menu" }));
@@ -2327,7 +2343,13 @@
         var f2 = body.querySelector(".ob-vfind input");
         if (f2) { f2.focus(); f2.setSelectionRange(at, at); }
       });
-      return h("div", { class: "ob-vchips" }, [pickBtn, h("label", { class: "field ob-vfind" }, [icon("search", "s"), find])]);
+      return h("div", { class: "ob-vchips" }, [pickBtn, h("label", { class: "field ob-vfind" }, [icon("search", "s"), find]),
+        viewToggle(function () { return voiceList; }, function (l) { voiceList = l; drawBody(); })]);
+    }
+    function library(names, cur, setCur, grids) {
+      return h("div", { class: "ob-vlib" + (voiceList ? " list" : "") }, [h("div", { class: "ob-vfilt" }, names.map(function (g) {
+        return h("button", { type: "button", class: "chip", "aria-pressed": cur === g[0] ? "true" : "false", text: g[1], onclick: function () { setCur(g[0]); drawBody(); } });
+      })), grids]);
     }
     function drawChanger() {
       var sw = bigSwitch(fxLive(), "Voice changer", function () { if (fxLive()) { pickedVoice = null; drawAll(); } else pick(pickedVoice || fxLast); });
@@ -2352,14 +2374,15 @@
           if (!voiceGroup) grids.appendChild(h("div", { class: "ob-vgroup", text: g[1] }));
           grids.appendChild(grid(vs.map(card).concat(voiceGroup && !q && vs.length >= 2 ? [dieTile(vs)] : [])));
         });
-        if ((!voiceGroup || voiceGroup === "mine") && !q) {   // Mine: your own mix, then the die while there are voices to pick from
+        if ((!voiceGroup || voiceGroup === "mine") && !q) {   // Mine, first: your own mix, the die, Describe a voice
           any = true;
-          if (!voiceGroup) grids.appendChild(h("div", { class: "ob-vgroup", text: "Mine" }));
-          grids.appendChild(grid([makeTile()].concat(voiceGroup ? [] : [dieTile(shown)])));
+          var mine = [makeTile()].concat(voiceGroup ? [] : [dieTile(shown)], [tile({ name: "Describe a voice", detail: "An AI makes it", pic: icon("speech", "bigplus"),
+            tip: "Say what it should sound like and an AI service you have a key for picks the effects", fn: function () { tryIt("Describing a voice for an AI to make"); } })]);
+          grids.prepend.apply(grids, (voiceGroup ? [] : [h("div", { class: "ob-vgroup", text: "Mine" })]).concat([grid(mine)]));
         }
         if (!any) grids.appendChild(h("div", { class: "ob-none", text: "No voices match “" + voiceFind.trim() + "”." }));
       }
-      body.appendChild(grids);
+      body.appendChild(library(names, voiceGroup, function (k) { voiceGroup = k; }, grids));
     }
     function installBox(pic, text, label, fn, folder) {
       return h("div", { class: "ob-install" }, [pic, h("div", null, [h("p", { class: "hint", text: text }),
@@ -2373,7 +2396,8 @@
       if (aiVoice) toast("AI voice: " + v.n, "In the app you talk and others hear this voice: your words and tone, live on your PC.", true);
     }
     function aiCard(v) {
-      return tile({ name: v.n, on: aiVoice === v.n, detail: v.d, star: star(aiFavs, v.n), fn: function () { pickAi(v); }, pic: h("img", { src: "demo/ai/" + v.id + ".webp", alt: "", loading: "lazy" }) });
+      return tile({ name: v.n, on: aiVoice === v.n, detail: v.d, star: star(aiFavs, v.n), fn: function () { pickAi(v); },
+        hear: function () { tryIt("Hearing " + v.n); }, tune: function () { tryIt("The full Edit voice window, on an AI voice"); }, pic: h("img", { src: "demo/ai/" + v.id + ".webp", alt: "", loading: "lazy" }) });
     }
     function drawAi() {
       var custom = btn("", "Custom voices", "speech", function () { tryIt("Your own voices: a TTS server on your PC, or Piper voice packs"); }, { title: "Your own voices: a TTS server on your PC (Kokoro, AllTalk…) or Piper voice packs" });
@@ -2416,7 +2440,7 @@
           }
           if (!any) grids.appendChild(h("div", { class: "ob-none", text: "No voices match “" + aiFind.trim() + "”." }));
         }
-        body.appendChild(grids);
+        body.appendChild(library(names, aiGroup, function (k) { aiGroup = k; }, grids));
         opts.push(h("div", { class: "r" }, [btn("", "Update AI voices", null, function () { tryIt("Updating AI voices"); }, { title: "Runs its install again (and fetches the voice model if it's missing)." }),
           btn("", "Remove AI voices", null, function () { aiInstalled = false; aiVoice = null; voicePaused.ai = false; drawAll(); }, { title: "Deletes the add-on, its voice model and its Python environment from this PC. Get it again any time." })]));
       }
@@ -2481,71 +2505,9 @@
         title: "Keep the voice changer voice, AI voice and language you have on now under a name: one click turns them all on again, and you can put it on sounds (Edit sound → Effects → Voice)" }, [icon("plus", "bigplus"), h("span", { text: "Save what's on" })]));
       body.appendChild(flow);
     }
-    // Clean mic: noise out of your mic before your sounds are added (the app's cleanmicpanel.py)
-    var CLEAN_PRESETS = { normal: ["Normal", "normal", "Normal: noise cleaned, and the sensitivity set by itself."],
-      loud: ["Loud room", "strong", "Loud room: Strong cleaning and a stricter sensitivity, for loud fans, a TV or people talking nearby."],
-      voice: ["Just my voice", "strong", "Just my voice: Strong cleaning, a strict sensitivity and your voice kept at one loudness. Quiet words can be cut: speak up."],
-      quiet: ["Quiet room", "light", "Quiet room: Light cleaning, and your voice stays most natural."] };
-    var CLEAN_LEVELS = { off: ["Off", "Off: no noise is taken out. Input volume, sensitivity and gain control still work."],
-      light: ["Light", "Light: noise is turned well down, and your voice stays most natural."],
-      normal: ["Normal", "Normal: fans, keyboards and a TV go. Uses about 5% of one CPU core."],
-      strong: ["Strong", "Strong: nearly everything but your voice goes, even loud noise. Uses about twice Normal's CPU."] };
-    function setClean(on) {
-      cleanOn = on; voicePaused.clean = false;
-      drawAll();
-      if (on) toast("Clean mic on", "In the app, fans, keyboards and other noise come out of your voice here, before your sounds are added. Discord's own noise suppression can stay off.", true);
-    }
-    function drawClean() {
-      var sw = bigSwitch(cleanLive(), "Clean mic", function () { setClean(!cleanLive()); });
-      body.append(head("mic", "Clean mic", [sw]),
-        h("p", { class: "hint", text: "Takes fans, keyboards and other background noise out of your mic while you talk. It runs on this PC and works with every app and every voice." }),
-        h("div", { class: "r" }, [btn("", "Mic settings", "settings", function () { cleanCog = !cleanCog; drawBody(); },
-          { "aria-pressed": cleanCog ? "true" : "false", title: "Input volume, sensitivity, noise suppression and gain control" })]));
-      if (cleanCog) {
-        var chips = function (list, cur, fn) {
-          return h("div", { class: "chips" }, Object.keys(list).map(function (k) {
-            return h("button", { type: "button", class: "chip", "aria-pressed": cur === k ? "true" : "false", text: list[k][0], onclick: function () { fn(k); } });
-          }));
-        };
-        var vol = h("input", { type: "range", min: "0", max: "200", value: "100", "aria-label": "Input volume" });
-        setRange(vol);
-        vol.addEventListener("input", function () { setRange(vol); cleanPreset = "custom"; drawPicked(); });
-        body.appendChild(h("div", { class: "ob-cleanset" }, [
-          h("b", { text: "Preset" }),
-          chips(CLEAN_PRESETS, cleanPreset, function (k) { cleanPreset = k; cleanLevel = CLEAN_PRESETS[k][1]; drawBody(); drawPicked(); }),
-          h("p", { class: "hint", text: cleanPreset === "custom" ? "Custom: your own settings. Pick a preset to start from one again." : CLEAN_PRESETS[cleanPreset][2] }),
-          h("b", { text: "Input volume" }), vol,
-          h("b", { text: "Noise suppression" }),
-          chips(CLEAN_LEVELS, cleanLevel, function (k) {
-            cleanLevel = k; cleanPreset = "custom";
-            Object.keys(CLEAN_PRESETS).forEach(function (p) { if (CLEAN_PRESETS[p][1] === k && p !== "loud" && p !== "voice") cleanPreset = p; });
-            drawBody(); drawPicked();
-            if (k === "strong") tryIt("Strong cleaning: a one-time 50 MB download");
-          }),
-          h("p", { class: "hint", text: CLEAN_LEVELS[cleanLevel][1] })]));
-      }
-      var mic = h("span", { class: "ob-meter" }, [h("i")]), clean = h("span", { class: "ob-meter" }, [h("i")]);
-      body.append(h("b", { text: "Right now" }),
-        h("div", { class: "ob-cleanm" }, [h("span", { text: "Your mic" }), mic, h("span", { text: "Cleaned" }), clean]),
-        h("b", { text: "Hear the difference" }),
-        h("div", { class: "r" }, [btn("", "Record 5 seconds", "mic", function () { tryIt("Hear the difference: 5 seconds of your mic, as it was and cleaned"); },
-            { title: "Talk with your usual noise around, then hear it as it was and cleaned." }),
-          btn("", "Before", "play", null, { disabled: true, title: "Your mic as it was" }),
-          btn("", "After", "play", null, { disabled: true, title: "Your mic cleaned" })]),
-        h("p", { class: "hint", text: "Talk with your usual noise around, then play both." }));
-      // a pretend mic: a fan's steady hiss, words on top; the cleaned bar keeps only the words
-      var t = 0, tick = setInterval(function () {
-        if (!mic.isConnected) return clearInterval(tick);
-        t++;
-        var talk = Math.max(0, Math.sin(t / 7) * Math.sin(t / 3.1)), noise = 0.28 + Math.random() * 0.06;
-        mic.firstChild.style.transform = "scaleX(" + Math.min(1, noise + talk * 0.6).toFixed(3) + ")";
-        var left = !cleanLive() || cleanLevel === "off" ? 1 : cleanLevel === "light" ? 0.25 : 0;   // of the noise
-        clean.firstChild.style.transform = "scaleX(" + Math.min(1, noise * left + talk * 0.6).toFixed(3) + ")";
-      }, 60);
-    }
     function drawBody() {
       body.replaceChildren();
-      if (voiceTab === "clean") drawClean(); else if (voiceTab === "fx") drawChanger(); else if (voiceTab === "ai") drawAi(); else if (voiceTab === "speak") drawLang(); else drawCombos();
+      if (voiceTab === "fx") drawChanger(); else if (voiceTab === "ai") drawAi(); else if (voiceTab === "speak") drawLang(); else drawCombos();
     }
     // each voice that's on has a bar under the cards, on every tab (voicebar.py, VoicePanel._barred):
     // picture, name and kind, pause and stop, then Effects and Edit voice
@@ -2554,7 +2516,7 @@
       return h("div", { class: "ob-picked" + (paused ? " paused" : "") }, [pic, h("b", { text: name }), h("span", { class: "kind ob-hide-s", text: kind }),
         btn("icon", null, paused ? "play" : "pause", function () { voicePaused[key] = !paused; drawAll(); }, { "aria-label": "Pause this voice (click again to bring it back)", title: "Pause this voice (click again to bring it back)" }),
         btn("icon", null, "stop", function () {
-          if (key === "fx") pickedVoice = null; else if (key === "ai") aiVoice = null; else cleanOn = false;
+          if (key === "fx") pickedVoice = null; else aiVoice = null;
           voicePaused[key] = false; drawAll();
         }, { "aria-label": "Turn this voice off (Voices ON won't bring it back)", title: "Turn this voice off (Voices ON won't bring it back)" })].concat(buttons));
     }
@@ -2567,8 +2529,6 @@
       var kids = [];
       // Save what's on, over the bars while there's more than one voice to keep together
       if (fxLive() && aiLive()) kids.push(h("div", { class: "ob-saverow" }, [btn("", "Save what's on", "plus", saveCombo, { title: "Keep the voice changer voice, AI voice and language you have on now under a name: one click turns them all on again, and you can put it on sounds (Edit sound → Effects → Voice)" })]));
-      if (cleanOn) kids.push(voiceBar("clean", h("span", { class: "ob-vpic" }, [icon("mic")]), cleanPreset === "custom" ? "Custom" : CLEAN_PRESETS[cleanPreset][0], "(Clean mic)",
-        [btn("", "Edit", "sliders", function () { voiceTab = "clean"; cleanCog = true; drawAll(); }, { title: "Input volume, sensitivity, noise suppression and gain control" })]));
       if (pickedVoice) {
         var n = voiceCount();
         kids.push(voiceBar("fx", h("img", { src: "demo/voices/" + voicePic(pickedVoice) + ".webp", alt: "" }), pickedVoice, "(Voice changer)",
@@ -2715,7 +2675,7 @@
     }
     function drawStrip() {      // the Voice tab's own bar: the Voices switch, Record, Reset, your mic
       var on = voicesLive(), row1 = h("div", { class: "row1" });
-      if (!on && !cleanOn) row1.appendChild(h("span", { class: "hint st", title: "Pick a voice to turn one on" }, [icon("ear", "s"), h("span", { text: "Mic unchanged" })]));
+      if (!on) row1.appendChild(h("span", { class: "hint st", title: "Pick a voice to turn one on" }, [icon("ear", "s"), h("span", { text: "Mic unchanged" })]));
       row1.hidden = !row1.children.length;
       strip.replaceChildren(row1,
         h("div", { class: "row2" }, [h("span", { class: "vlbl", text: "Voices" }),
@@ -2726,7 +2686,7 @@
           }, false),
           btn("ob-recv", "Record", "record", function () { tryIt("Recording your voice as others hear it"); }, { title: "Record your voice as others hear it" }),
           btn("", "Reset", "reload", function () { pickedVoice = null; aiVoice = null; voiceOnTop = {}; voicePaused.fx = false; voicePaused.ai = false; evOn = null; drawAll(); }, { title: "Turn every voice off and forget them, for a fresh start" }),
-          icon("mic", "s mic"), h("span", { class: "hint ob-hide-s", text: "No mic open" }), h("span", { class: "ob-meter" }, [h("i")])]));
+          icon("mic", "s"), h("span", { class: "ob-meter" }, [h("i")])]));
     }
     drawAll();
     return h("div", { class: "ob-page" }, [
@@ -2940,6 +2900,78 @@
   function infoBtn(title, html) {
     return btn("flat icon", null, "info", function () { dialog(title, [h("p", { html: html })], [{ t: "OK", acc: true, fn: function () {} }]); }, { "aria-label": title, title: title });
   }
+  // Clean mic: noise out of your mic before your sounds are added (the app's cleanmicpanel.py)
+  var CLEAN_PRESETS = { normal: ["Normal", "normal", "Normal: noise cleaned, and the sensitivity set by itself."],
+    loud: ["Loud room", "strong", "Loud room: Strong cleaning and a stricter sensitivity, for loud fans, a TV or people talking nearby."],
+    voice: ["Just my voice", "strong", "Just my voice: Strong cleaning, a strict sensitivity and your voice kept at one loudness. Quiet words can be cut: speak up."],
+    quiet: ["Quiet room", "light", "Quiet room: Light cleaning, and your voice stays most natural."] };
+  var CLEAN_LEVELS = { off: ["Off", "Off: no noise is taken out. Input volume, sensitivity and gain control still work."],
+    light: ["Light", "Light: noise is turned well down, and your voice stays most natural."],
+    normal: ["Normal", "Normal: fans, keyboards and a TV go. Uses about 5% of one CPU core."],
+    strong: ["Strong", "Strong: nearly everything but your voice goes, even loud noise. Uses about twice Normal's CPU."] };
+  // Mic settings (cleanmicpanel.py settings_card): a pop-up card from Your mic
+  function micSettings() {
+    var body = h("div", { class: "ob-cleanbox" });
+    function draw() {
+      body.replaceChildren();
+        var chips = function (list, cur, fn) {
+          return h("div", { class: "chips" }, Object.keys(list).map(function (k) {
+            return h("button", { type: "button", class: "chip", "aria-pressed": cur === k ? "true" : "false", text: list[k][0], onclick: function () { fn(k); } });
+          }));
+        };
+        var vol = h("input", { type: "range", min: "0", max: "200", value: "100", "aria-label": "Input volume" });
+        setRange(vol);
+        vol.addEventListener("input", function () { setRange(vol); cleanPreset = "custom"; });
+        body.append(h("div", { class: "ob-cleanset" }, [
+          h("b", { text: "Preset" }),
+          chips(CLEAN_PRESETS, cleanPreset, function (k) { cleanPreset = k; cleanLevel = CLEAN_PRESETS[k][1]; draw(); }),
+          h("p", { class: "hint", text: cleanPreset === "custom" ? "Custom: your own settings. Pick a preset to start from one again." : CLEAN_PRESETS[cleanPreset][2] }),
+          h("b", { text: "Input volume" }), vol,
+          h("b", { text: "Noise suppression" }),
+          chips(CLEAN_LEVELS, cleanLevel, function (k) {
+            cleanLevel = k; cleanPreset = "custom";
+            Object.keys(CLEAN_PRESETS).forEach(function (p) { if (CLEAN_PRESETS[p][1] === k && p !== "loud" && p !== "voice") cleanPreset = p; });
+            draw();
+            if (k === "strong") tryIt("Strong cleaning: a one-time 50 MB download");
+          }),
+          h("p", { class: "hint", text: CLEAN_LEVELS[cleanLevel][1] })]));
+      var mic = h("span", { class: "ob-meter" }, [h("i")]), clean = h("span", { class: "ob-meter" }, [h("i")]);
+      body.append(h("b", { text: "Right now" }),
+        h("div", { class: "ob-cleanm" }, [h("span", { text: "Your mic" }), mic, h("span", { text: "Cleaned" }), clean]),
+        h("b", { text: "Hear the difference" }),
+        h("div", { class: "r" }, [btn("", "Record 5 seconds", "mic", function () { tryIt("Hear the difference: 5 seconds of your mic, as it was and cleaned"); },
+            { title: "Talk with your usual noise around, then hear it as it was and cleaned." }),
+          btn("", "Before", "play", null, { disabled: true, title: "Your mic as it was" }),
+          btn("", "After", "play", null, { disabled: true, title: "Your mic cleaned" })]),
+        h("p", { class: "hint", text: "Talk with your usual noise around, then play both." }));
+      // a pretend mic: a fan's steady hiss, words on top; the cleaned bar keeps only the words
+      var t = 0, tick = setInterval(function () {
+        if (!mic.isConnected) return clearInterval(tick);
+        t++;
+        var talk = Math.max(0, Math.sin(t / 7) * Math.sin(t / 3.1)), noise = 0.28 + Math.random() * 0.06;
+        mic.firstChild.style.transform = "scaleX(" + Math.min(1, noise + talk * 0.6).toFixed(3) + ")";
+        var left = !cleanOn || cleanLevel === "off" ? 1 : cleanLevel === "light" ? 0.25 : 0;   // of the noise
+        clean.firstChild.style.transform = "scaleX(" + Math.min(1, noise * left + talk * 0.6).toFixed(3) + ")";
+      }, 60);
+    }
+    draw();
+    dialog("Mic settings", [body], [{ t: "Done", acc: true, fn: function () {} }]);
+  }
+  // Clean mic's line in Your mic (setupbuild.py _clean_line): its switch, and Mic settings
+  function cleanLine() {
+    var why = h("div", { class: "hint" });
+    var sw = h("button", { type: "button", class: "sw", role: "switch", "aria-label": "Clean mic", onclick: function () {
+      cleanOn = !cleanOn; show();
+      if (cleanOn) toast("Clean mic on", "In the app, fans, keyboards and other noise come out of your voice here, before your sounds are added.", true);
+    } });
+    function show() {
+      sw.setAttribute("aria-checked", String(cleanOn));
+      why.textContent = cleanOn ? "Takes background noise out of your voice, never your sounds." : "Off: others hear your mic as it is, noise and all.";
+    }
+    show();
+    return h("div", { class: "ob-okbox ob-cleanrow" }, [h("span", { class: "bic" }, [icon("mic")]), h("div", { class: "lines" }, [h("b", { text: "Clean mic" }), why,
+      h("div", null, [btn("flat small", "Mic settings", "settings", micSettings, { title: "Input volume, sensitivity, noise suppression and gain control" })])]), sw]);
+  }
   function micCard(cls) {
     var c = setupCombo("Your mic", "Your mic");
     var sel = h("select", { "aria-label": c.label });
@@ -2976,7 +3008,7 @@
       h("div", { class: "ob-microw" }, [h("span", { class: "sel ob-micsel" }, [sel]), h("span", { class: "ob-meter", title: "Your mic level" }, [h("i")])]), sub,
       h("div", { class: "ob-how" }, [h("span", { text: "How your sounds get in" }),
         h("span", { class: "ob-howsw" }, [seg, infoBtn("When to use the cable", "Most people don't need it: your sounds go into the mic you already use. The cable is for two cases:<br><br>• <b>You don't have a mic.</b> Without one there's nothing to put your sounds into, but the cable works on its own: others hear your sounds through it.<br>• <b>You'd rather Onion Board didn't touch your mic.</b> Putting sounds into your mic adds Onion Board's audio driver to it, and Windows asks you to allow that. With the cable, Onion Board leaves your mic as it is: the cable is VB-Audio's own free driver (its installer asks Windows too).<br><br>With the cable, pick <b>CABLE Output</b> as the mic in Discord and in each game.")])]),
-      box
+      box, cleanLine()
     ]);
   }
   // ------------------------------------------------------------------ Pocket
@@ -3039,8 +3071,7 @@
       h("div", { class: "ob-scard" }, [
         h("div", { class: "head" }, [icon("speech"), h("span", { text: "Set up your voice apps" })]),
         h("div", { class: "hint", text: "Choose your app for the recommended microphone settings." }),
-        h("div", { class: "ob-chatbtns" }, [btn("small", "Make it sound clean in Discord", "headphones", function () { tryIt("Bun showing you Discord's settings, step by step"); }),
-          btn("small", "Set up game voice chat", null, function () { tryIt("Setting up a game's voice chat"); }),
+        h("div", { class: "ob-chatbtns" }, [btn("small", "Set up game voice chat", null, function () { tryIt("Setting up a game's voice chat"); }),
           btn("small", "Zoom, Teams or a browser call", null, function () { tryIt("The settings for Zoom, Teams and browser calls"); }),
           btn("small", "Step-by-step guide", "check", function () { tryIt("The step-by-step setup guide"); })])
       ])
@@ -3224,6 +3255,7 @@
           var t = D.themes[name]; if (!t) return;
           var last = (D.limited || {})[name];   // a limited edition's last day, "YYYY-MM-DD"
           if (last && last < today()) return;     // its run is over: the app stops showing it too
+          if (((D.limited_from || {})[name] || "") > today()) return;   // not out yet, as in the app
           grid.appendChild(h("button", {
             type: "button", class: "ob-theme", "data-name": name, "aria-pressed": S.theme === name ? "true" : "false",
             title: last ? "Limited edition: use it by " + new Date(last + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" }) +
@@ -3354,7 +3386,7 @@
     R.repaint = R.autoTick = null;
     S.page = page;
     did("page-" + page);
-    if (page === "store") {   // (tabcontrol.py mark_store_new) its "New" pill goes once it's opened
+    if (page === "store") {   // (tabcontrol.py mark_store_new) its "New" goes once it's opened
       var nw = R.nav && R.nav.querySelector(".ob-new");
       if (nw) nw.remove();
     }
@@ -3362,9 +3394,9 @@
             page === "triggers" ? triggersPage() : page === "store" ? storePage() : page === "pocket" ? pocketPage() : setupPage();
     R.page.replaceWith(p);
     R.page = p;
-    Array.prototype.forEach.call(R.nav.children, function (b) { b.setAttribute("aria-current", b.dataset.p === page ? "page" : "false"); });
+    Array.prototype.forEach.call(R.nav.querySelectorAll("button"), function (b) { b.setAttribute("aria-current", b.dataset.p === page ? "page" : "false"); });
     R.setBtn.setAttribute("aria-pressed", page === "settings" ? "true" : "false");
-    R.player.hidden = page !== "sounds";        // like the app: the player belongs to Sounds
+    R.player.hidden = R.lcpill.hidden = page !== "sounds";        // like the app: the player belongs to Sounds
   }
   function build(version) {
     S.version = version;
@@ -3376,9 +3408,11 @@
       if (site.play) site.play("squeak");
     } }, [logoMark(), h("div", null, [h("b", { text: "Onion Board" }), h("small", { text: "by Onion Alien · v" + version })])]);
     R.nav = h("nav", { class: "ob-nav" });
+    // (railtabs.py) a line under Voice, "New" as plain accent words at the row's end
     [["sounds", "Sounds"], ["radio", "Radio"], ["apps", "Apps"], ["autoplay", "Autoplay"], ["triggers", "Triggers"], ["voice", "Voice"], ["store", "Community"], ["pocket", "Pocket"], ["setup", "Setup"]].forEach(function (n) {
       R.nav.appendChild(h("button", { type: "button", "data-p": n[0], title: n[1], "aria-current": n[0] === "sounds" ? "page" : "false", onclick: function () { go(n[0]); } },
         [icon(n[0] === "pocket" ? "phone" : n[0]), h("span", { class: "t", text: n[1] }), n[0] === "store" ? h("span", { class: "ob-new", text: "New" }) : null]));
+      if (n[0] === "voice") R.nav.appendChild(h("i", { class: "ob-navline" }));
     });
     R.live = h("button", { type: "button", class: "ob-live", title: "Others hear your sounds and mic: click to mute both", "aria-label": "Others hear me", onclick: function () { setLive(!S.live); } }, [icon("live"), h("span", { class: "t", text: "On" }), h("span", { class: "ob-odot" }), h("span", { class: "ob-osw" })]);
     var stopB = h("button", { type: "button", class: "ob-stopall", title: "Stop all sounds", "aria-label": "Stop all sounds", onclick: function () { apStopAll(); stopAll(); if (S.page === "autoplay") go("autoplay"); } }, [h("span", { class: "sq" }), h("span", { class: "t", text: "Stop all" })]);
@@ -3408,7 +3442,7 @@
       if (p) { e.preventDefault(); start(p); }
     });
     document.addEventListener("pointerdown", function (e) {
-      if (R.menu && !R.menu.contains(e.target)) closeMenu();
+      if (R.menu && !R.menu.contains(e.target) && !(R.menu.classList.contains("ob-szmenu") && e.target.closest(".ob-szb"))) closeMenu();   // (that button shuts its own)
       // Live controls: a click outside closes it (its own button toggles it)
       if (R.pop && !R.pop.el.contains(e.target) && !(R.pop.anchors || [R.pop.anchor]).some(function (a) { return a.contains(e.target); }) && !(R.toast && R.toast.contains(e.target))) closeLive();
     }, true);

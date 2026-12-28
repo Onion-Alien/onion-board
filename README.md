@@ -4,26 +4,27 @@
 
 # Onion Board
 
-### The free soundboard that plays sounds through your mic.
+### The free soundboard for Discord and games. No virtual cable.
 
-Press a pad or a hotkey, even in-game, and your friends in Discord or your game hear it.<br>
-No virtual cable, no fiddly setup: Bun the bunny sets it up for you.
-
-[![Latest release](https://img.shields.io/github/v/release/Onion-Alien/onion-board?label=version&color=6b8e23)](../../releases/latest)
-![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4)
-[![Linux beta](https://img.shields.io/badge/Linux-beta-e95420)](https://github.com/Onion-Alien/onion-board-linux)
-[![Free forever](https://img.shields.io/badge/price-free%20forever-6b8e23)](#free-and-it-stays-free)
-[![Discord](https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white)](https://discord.gg/FhKGaWCWHM)
-[![GitHub stars](https://img.shields.io/github/stars/Onion-Alien/onion-board?style=flat&label=stars&color=6b8e23)](https://github.com/Onion-Alien/onion-board/stargazers)
-<img src="https://hits.sh/github.com/Onion-Alien/onion-board.svg?view=total&label=total%20visits&color=6b8e23" alt="total visits">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Finstalls.json" alt="installer downloads">
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Fpacks.json" alt="sound pack downloads">
-
-The download badges count GitHub release downloads, refreshed daily: installers and full sound packs.
-They do not count unique users or completed installs; in-app updates and pack previews are excluded.
-The optional anonymous usage count is separate.
+Press a pad or a hotkey, even in-game, and your friends hear it through the mic you already use.
 
 ## [⬇️ Download for Windows](../../releases/latest/download/OnionBoardSetup.exe)
+
+![Onion Board's sound pads](site/screenshots/sounds.png?v=ebf6f5f2)
+
+<sub>Works with **Discord** · **your games** · **Zoom** · **Google Meet** · **OBS** · **Voicemeeter** · **Stream Deck** · **MIDI pads**</sub>
+
+</div>
+
+## Try it in about a minute
+
+1. **[Download it](../../releases/latest/download/OnionBoardSetup.exe)** and run it. Bun the bunny asks which mic and headphones you use,
+   then click **Install driver** (Windows asks once).
+2. **Add a sound:** drag a file onto the window, or search YouTube, SoundCloud and Myinstants in the app.
+3. **Set a hotkey:** right-click the pad and pick one.
+4. **Play it in your mic:** press the hotkey in Discord or your game, and your friends hear it. Keep your normal mic picked there.
+
+<div align="center">
 
 🐧 On Linux? **[Download the Linux beta](https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage)** (AppImage, Ubuntu 22.04 or newer) · [how to run it](#on-linux)
 
@@ -36,15 +37,21 @@ Version **2.17.0** · Windows 10 / 11 · free, no account, no ads, anonymous usa
 Code signing: not signed yet. Free signing through SignPath Foundation is coming; until then, Windows may warn ·
 [code signing policy](https://onionalien.com/onionboard/code-signing/)
 
+[![Latest release](https://img.shields.io/github/v/release/Onion-Alien/onion-board?label=version&color=6b8e23)](../../releases/latest)
+![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4)
+[![Linux beta](https://img.shields.io/badge/Linux-beta-e95420)](https://github.com/Onion-Alien/onion-board-linux)
+[![Free forever](https://img.shields.io/badge/price-free%20forever-6b8e23)](#free-and-it-stays-free)
+[![Discord](https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white)](https://discord.gg/FhKGaWCWHM)
+[![GitHub stars](https://img.shields.io/github/stars/Onion-Alien/onion-board?style=flat&label=stars&color=6b8e23)](https://github.com/Onion-Alien/onion-board/stargazers)
+<img src="https://hits.sh/github.com/Onion-Alien/onion-board.svg?view=total&label=total%20visits&color=6b8e23" alt="total visits">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Finstalls.json" alt="installer downloads">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FOnion-Alien%2Fonion-board%2Fbadges%2Fpacks.json" alt="sound pack downloads">
+
 **[Website](https://onionalien.com/onionboard/)** · **[Discord](https://discord.gg/FhKGaWCWHM)** · **[Report a problem](../../issues/new/choose)**
 
 If it helps you, a star helps other people find it. ⭐
 
-<br>
-
-![Onion Board's sound pads](site/screenshots/sounds.png?v=3fce880d)
-
-<sub>Works with **Discord** · **your games** · **Zoom** · **Google Meet** · **OBS** · **Voicemeeter** · **Stream Deck** · **MIDI pads**</sub>
+<sub>The download badges count GitHub release downloads, refreshed daily: installers and full sound packs. They do not count unique users or completed installs; in-app updates and pack previews are excluded. The optional anonymous usage count is separate.</sub>
 
 </div>
 
@@ -54,13 +61,13 @@ If it helps you, a star helps other people find it. ⭐
 |---|---|
 | 🎤 **No virtual cable**<br>Sounds go straight into the mic you already use in Discord and games, with your voice or without it. | 🔎 **One-click sounds**<br>Search YouTube, SoundCloud and Myinstants in the app and add a sound in one click. Or drag in files. |
 | ⌨️ **Hotkeys that work in-game**<br>Plus an in-game overlay, MIDI pads and a [Stream Deck plugin](https://github.com/Onion-Alien/onion-board/releases/latest/download/com.onionalien.onionboard.streamDeckPlugin). Open your game and the board switches to its sounds. | 📦 **Bring your board over**<br>Coming from Soundpad, Resanance, Soundux or EXP Soundboard? Sounds, names and hotkeys come with you in one click. |
-| 🎛️ **Effects on any sound**<br>Trim, speed, pitch, bass boost, reverse. One-click *Deep fried*, *Nightcore*, *Slowed + reverb*. | 🤖 **Voice changer and text-to-speech**<br>Change your voice live, or type and a computer voice says it, in 31 languages. Optional AI voices: 12 characters, or blend your own. |
+| 🎛️ **Effects on any sound**<br>Trim, speed, pitch, bass boost, reverse. One-click *Deep fried*, *Nightcore*, *Slowed + reverb*. | 🤖 **Voice changer and text-to-speech**<br>Change your voice live, or type and a computer voice says it, in 31 languages. Optional AI voices: 50 characters, or blend your own. |
 | ✅ **Checks Discord for you**<br>Spots the Discord settings that would cut your sounds out and shows how to fix them. | 🧹 **Clean mic**<br>Takes fans, keyboards and room noise out of your voice before your sounds are mixed in, so they come through whole. |
-| 📱 **Your pads on your phone**<br>With the free [Onion Pocket](https://github.com/Onion-Alien/onion-pocket) add-on: scan a QR code, tap a pad, it plays on your PC. | 📻 **And more**<br>Instant replay (the last 30 seconds as a pad), recording with your mic, screen triggers, world radio, sharing a program's sound, a clean OBS output, 35 themes, 33 languages. |
+| 📱 **Your pads on your phone**<br>With the free [Onion Pocket](https://github.com/Onion-Alien/onion-pocket) add-on: scan a QR code, tap a pad, it plays on your PC. | 📻 **And more**<br>Instant replay (the last 30 seconds as a pad), recording with your mic, screen triggers, world radio, sharing a program's sound, a clean OBS output, 32 themes, 33 languages. |
 
 <div align="center">
 
-**33** languages &nbsp;·&nbsp; **35** themes &nbsp;·&nbsp; **12** AI voices &nbsp;·&nbsp; **0** ads, accounts or cables &nbsp;·&nbsp; **$0** forever
+**33** languages &nbsp;·&nbsp; **32** themes &nbsp;·&nbsp; **50** AI voices &nbsp;·&nbsp; **0** ads, accounts or cables &nbsp;·&nbsp; **$0** forever
 
 <sub>The full list is in [docs/FEATURES.md](docs/FEATURES.md).</sub>
 
@@ -70,19 +77,17 @@ If it helps you, a star helps other people find it. ⭐
 
 | | |
 |:---:|:---:|
-| ![Clean mic, voice changer and text-to-speech](site/screenshots/voice.png?v=5a8bb1ae) | ![Screen triggers](site/screenshots/triggers.png?v=7fc2da9c) |
-| **Voice** · clean the noise out of your mic, change your voice live, or type and a computer voice says it | **Triggers** · a sound the moment "YOU DIED" shows up in your game |
-| ![Send a program's sound](site/screenshots/apps.png?v=d3b792cb) | ![Setup at a glance](site/screenshots/setup.png?v=39a83f78) |
+| ![Clean mic, voice changer and text-to-speech](site/screenshots/voice.png?v=8d6e1b12) | ![Screen triggers](site/screenshots/triggers.png?v=c847c42f) |
+| **Voice** · change your voice live, or type and a computer voice says it | **Triggers** · a sound the moment "YOU DIED" shows up in your game |
+| ![Send a program's sound](site/screenshots/apps.png?v=b5304c32) | ![Setup at a glance](site/screenshots/setup.png?v=410d84ae) |
 | **Apps** · send one program's sound (music, a video) to your friends | **Setup** · one look tells you whether others can hear you |
 
-## Get started in about a minute
+## Setting it up, in more detail
 
 1. **[Download `OnionBoardSetup.exe`](../../releases/latest/download/OnionBoardSetup.exe)** and run it.
 2. **Meet Bun.** Bun the bunny asks which mic and headphones you use and sets the rest up.
 3. **Into your mic.** Click **Install driver** (Windows asks once). Discord and games
    keep your normal mic, so there's nothing to pick there.
-
-Then drag sounds onto the window, and right-click a pad to give it a hotkey.
 
 > [!TIP]
 > **In Discord** (*User Settings → Voice & Video*): set *Input Profile* to **Custom**, *Noise Suppression*

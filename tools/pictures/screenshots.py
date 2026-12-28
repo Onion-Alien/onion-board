@@ -63,7 +63,17 @@ SOUNDS = [("Airhorn", "F1", "Memes"), ("Vine Boom", "F2", "Memes"),
           ("Dun Dun Dunn", "", "Memes"), ("Laugh Track", "", "Reactions"),
           ("Bonk", "F5", "Memes"), ("Ta-da", "", "Reactions"),
           ("Boing", "", "Memes"), ("Buzzer", "F6", "Reactions"), ("Whoosh", "", "Memes"),
-          ("Ding", "", "Reactions"), ("Mystery Theme", "", "Music")]   # 21: three full rows
+          ("Ding", "", "Reactions"), ("Mystery Theme", "", "Music"),
+          ("Level Up", "F7", "Memes"), ("Goat Scream", "", "Memes"),
+          ("Cash Register", "", "Reactions"), ("Thunder", "", "Music"),
+          ("Ghost", "", "Reactions"), ("Robot Beep", "", "Memes"),
+          ("Rocket Launch", "ctrl+3", "Memes"), ("Alarm Clock", "", "Reactions"),
+          ("Piano Chord", "", "Music"), ("Guitar Riff", "", "Music"),
+          ("Duck", "F8", "Memes"), ("Cat Meow", "", "Reactions"),
+          ("Phone Ring", "", "Reactions"), ("Doorbell", "", "Memes"),
+          ("Police Siren", "", "Memes"), ("Heartbeat", "", "Reactions"),
+          ("Evil Laugh", "", "Reactions"), ("Slow Clap", "", "Reactions"),
+          ("Confetti", "", "Music")]   # 40: five full rows
 # Pad pictures, drawn in code: sound name -> (emoji, top colour, bottom colour)
 PICTURES = {"Airhorn": ("📯", "#ffb347", "#ff6a3d"),
             "Sad Trombone": ("🎺", "#5b8def", "#2c3e91"),
@@ -74,7 +84,20 @@ PICTURES = {"Airhorn": ("📯", "#ffb347", "#ff6a3d"),
             "Laugh Track": ("😂", "#a0e7e5", "#4ea8de"),
             "Bonk": ("🔨", "#c77dff", "#7b2cbf"),
             "Ta-da": ("🎉", "#ff9ecd", "#d6336c"),
-            "Mystery Theme": ("🕵️", "#6c757d", "#212529")}
+            "Mystery Theme": ("🕵️", "#6c757d", "#212529"),
+            "Level Up": ("🎮", "#80ed99", "#22577a"),
+            "Goat Scream": ("🐐", "#e9c46a", "#7f5539"),
+            "Cash Register": ("💰", "#95d5b2", "#1b4332"),
+            "Thunder": ("⚡", "#4895ef", "#240046"),
+            "Ghost": ("👻", "#b8c0ff", "#3c096c"),
+            "Rocket Launch": ("🚀", "#ff8fa3", "#3a0ca3"),
+            "Piano Chord": ("🎹", "#adb5bd", "#343a40"),
+            "Guitar Riff": ("🎸", "#f77f00", "#9d0208"),
+            "Duck": ("🦆", "#90e0ef", "#0077b6"),
+            "Cat Meow": ("🐱", "#ffd6a5", "#e76f51"),
+            "Police Siren": ("🚨", "#ef476f", "#1d3557"),
+            "Evil Laugh": ("😈", "#c77dff", "#3c096c"),
+            "Confetti": ("🎊", "#ffc8dd", "#8338ec")}
 # Triggers tab: (name, picture (see trigger_picture), sound index, wait, live match %)
 TRIGGERS = [("Died", "died", 2, 1.5, 12),
             ("Boss beaten", "victory", 9, 0.0, 91),
@@ -258,6 +281,7 @@ def main():
     version.version_text = lambda: __version__   # as the installed app shows it (set before
     # the window's modules, which take it by name, are imported)
     from soundboard.ui.window import mainwindow
+    from soundboard.ui.window.taboff import TabLoading
     from soundboard.features.setup.wizard.setupwizard import SetupWizard
 
     w = mainwindow.MainWindow()
@@ -279,6 +303,13 @@ def main():
     for page, name in ((w.sounds_page, "sounds"), (w.apps, "apps"), (w.voice, "voice"),
                        (w.setup_page, "setup")):
         w.tabs.setCurrentWidget(page)
+        spin()
+        # a tab is made the first time it's opened: wait for it, never picture its circle
+        end = time.monotonic() + 60
+        while isinstance(w.tabs.currentWidget(), TabLoading):
+            if time.monotonic() > end:
+                raise SystemExit(f"the {name} tab never finished loading")
+            spin()
         spin()
         save(w, name)
     if watch:
