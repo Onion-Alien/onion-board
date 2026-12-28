@@ -184,31 +184,31 @@ class Keeper:
         How long to wait for the next look."""
         import numpy as np
         if self._back is not None:
-            return self._read_on()
+            return self._read_on(self._back)
         if self._usual is not None and in_ram_bytes < len(self._usual) * PAGE * GONE:
             gone = np.setdiff1d(self._usual, self._win.in_ram(), assume_unique=True)
-            self._back = gone[:(BACK_MB << 20) // PAGE]
             log.info("Windows moved the app out of RAM (%.0f MB of its usual %.0f left): "
                      "reading it back", in_ram_bytes / (1 << 20),
                      len(self._usual) * PAGE / (1 << 20))
-            return self._read_on()
+            return self._read_on(gone[:(BACK_MB << 20) // PAGE])
         if self._usual is None or time.monotonic() - self._noted >= NOTE_S:
             now = self._win.in_ram()
             self._usual = now if self._usual is None else np.union1d(self._usual, now)
             self._noted = time.monotonic()
         return CALM_S
 
-    def _read_on(self) -> float:
-        """The next pieces of what's to be read back, for BACK_S."""
+    def _read_on(self, back) -> float:
+        """The next pieces of `back`, the pages to read back, for BACK_S."""
         until, piece = time.monotonic() + BACK_S, (PIECE_KB << 10) // PAGE
         self._win.give_way(True)
         try:
-            while len(self._back) and time.monotonic() < until:
-                now, self._back = self._back[:piece], self._back[piece:]
-                self._win.bring_back(now)
+            while len(back) and time.monotonic() < until:
+                self._win.bring_back(back[:piece])
+                back = back[piece:]
         finally:
             self._win.give_way(False)
-        if len(self._back):
+        if len(back):
+            self._back = back
             return 0.0
         self._back, self._noted = None, time.monotonic()
         self._usual = self._win.in_ram()   # (what the app freed since is forgotten)
