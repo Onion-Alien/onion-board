@@ -579,3 +579,110 @@ def test_the_voice_tab_switched_off_takes_its_line_off_the_card(window, paused):
     w.tabctl.set_tab_on("voice", True)
     QApplication.processEvents()
     assert _voice_line(w) is None   # switched back on: made afresh, nothing on or paused
+
+
+def _let_go(w, key="voice"):
+    """On Sounds until the idle release has let the `key` tab go, its widgets freed."""
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.tabctl._left_at[key] = time.monotonic() - tabcontrol.DROP_AFTER_S - 1
+    w.resourcectl.idle_release()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    QApplication.processEvents()
+
+
+@pytest.mark.parametrize("from_voice", [False, True])
+def test_a_recording_outlives_the_voice_tab(window, from_voice):  # noqa: F811
+    """The bug: Stop raised once the tab the window was opened with had been let go: stuck
+    on "Recording...", no Save, the recording gone."""
+    import numpy as np
+    from conftest import clips_saved
+    from soundboard.features.sounds.imports.recordmic import RecordDialog
+    w, e = window, window.engine
+    _built(w, "voice")
+    w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    old = w.voice
+    e.names["mic"], e.mic_stream = "Test mic", object()
+    e.rates["mic"] = 48000
+    sounds = len(w.cfg.sounds)
+    try:
+        if from_voice:
+            w.voice.recordings.title.setChecked(False)
+            w.voice.bar.record_button.click()
+        else:
+            w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+            w.soundctl.record_dialog()
+        d = w.soundctl._record_dlg
+        if not from_voice:
+            d.opt_raw.setChecked(True)
+            d.btn_rec.click()
+        assert d.take is not None
+        _let_go(w)
+        assert isinstance(w.voice, taboff.VoiceLoading) and not isValid(old)
+        for _i in range(100):
+            e._mic(np.full((480, 1), 0.4, np.float32))
+        d.btn_rec.click()   # Stop
+        assert d.take is None and d.trim is not None
+        assert not d.review.isHidden() and not d.btn_save.isHidden()
+        d.name.setText("Kept")
+        d.btn_save.click()
+        clips_saved()
+        assert w.soundctl._record_dlg is None
+        if from_voice:
+            assert len(w.cfg.sounds) == sounds
+            w.tabs.setCurrentIndex(TAB_INDEX["voice"])
+            w.tabctl.load_tab("voice")
+            recs = w.voice.recordings
+            assert [c.name for c in recs.shelf.snapshot()] == ["Kept"]
+            assert not recs.isHidden() and recs.title.isChecked()
+        else:
+            assert len(w.cfg.sounds) == sounds + 1 and w.cfg.sounds[-1].name == "Kept"
+    finally:
+        e.mic_stream = None
+        RecordDialog.last_source = "mic"
+
+
+def test_a_star_in_the_voice_picker_works_once_the_voice_tab_went(window):  # noqa: F811
+    from engine.dsp import voicefx
+    w = window
+    _built(w, "voice")
+    cat = w.editctl.voice_catalog()
+    name = next(n for n in voicefx.PRESETS if n not in w.voice.fx.favorites)
+    _let_go(w)
+    assert not w.tabctl.loaded("voice")
+    cat.star_fx(name, True)
+    assert name in w.voice.fx.favorites
+
+
+def test_edit_voice_and_a_training_keep_the_voice_tab(window, monkeypatch):  # noqa: F811
+    """Both are the app window's or run on their own: the tab went, Edit voice closed by
+    itself and the training stopped."""
+    from soundboard.features.voice.ai.trainvoicesection import TrainControl
+    w = window
+    _built(w, "voice")
+    w.voice.fx.open_tweak()
+    _let_go(w)
+    assert w.tabctl.loaded("voice") and w.voice.fx.dlg.isVisible()
+    w.voice.fx.dlg.close()
+    w.voice.ai.sec_trained.open_wizard(None)
+    _let_go(w)
+    assert w.tabctl.loaded("voice")
+    w.voice.ai.sec_trained.wizard.hide()
+    with monkeypatch.context() as patch:
+        patch.setattr(TrainControl, "busy", lambda _s: True)
+        _let_go(w)
+        assert w.tabctl.loaded("voice")
+    _let_go(w)
+    assert not w.tabctl.loaded("voice")
+
+
+def test_an_open_share_window_keeps_the_community_tab(window):  # noqa: F811
+    from PySide6.QtWidgets import QDialog
+    w = window
+    _built(w, "store")
+    d = QDialog(w.store)   # (as StoreTab.share makes its own, from a pad's menu too)
+    d.show()
+    _let_go(w, "store")
+    assert w.tabctl.loaded("store") and isValid(d)
+    d.close()
+    _let_go(w, "store")
+    assert not w.tabctl.loaded("store")

@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 import shiboken6
-from PySide6.QtWidgets import QApplication, QMenu, QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QMenu, QWidget
 
 from soundboard.control.hotkeys import winkeys
 from soundboard.online.network import net
@@ -493,6 +493,8 @@ class TabControl(Controller):
             return not (tab.is_active() or (recorder is not None and recorder.recording))
         if key == "voice":
             return tab.can_unload()
+        if any(d.isVisible() for d in tab.findChildren(QDialog)):   # Share, half filled in
+            return False
         return not getattr(tab, "_busy", None)   # Community adds and votes
 
     def drop_idle_tabs(self, left_for: float = 0.0, *, only: str | None = None) -> list[str]:

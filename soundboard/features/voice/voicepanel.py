@@ -16,6 +16,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QEvent, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
+from shiboken6 import isValid as qt_valid
 
 from soundboard.addons import modules as mods
 from soundboard.core.reports import usage
@@ -584,10 +585,9 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
 
     def can_unload(self) -> bool:
         """Release RAM may put this tab back to its circle: nothing here changes what
-        others hear, speaks, runs a live voice, downloads, or has a window open, no line
-        is typed but not said yet, and no
-        voice is paused: only this tab knows which one its On Air card line, the Voices
-        switch and its key bring back."""
+        others hear, speaks, runs a live voice, downloads, trains a voice, or has a
+        window open, no line is typed but not said yet, and no voice is paused: only this
+        tab knows which one its On Air card line, the Voices switch and its key bring back."""
         if self._back:
             return False
         if self.is_active() or self.controller.live or self.controller.speaker.busy:
@@ -596,7 +596,15 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
             return False
         if self.speech.ed.text().strip():
             return False
-        return not any(d.isVisible() for d in self.findChildren(QDialog))
+        trained = self.ai.sec_trained
+        if trained.control.busy():   # (shutdown would stop it)
+            return False
+        # Edit voice and Train a voice belong to the app's window, not to this tab
+        windows = [p.dlg for p in (self.fx, self.ai_edit)
+                   if p is not None and p._editor_built]
+        if trained.wizard is not None and qt_valid(trained.wizard):
+            windows.append(trained.wizard)
+        return not any(d.isVisible() for d in (*windows, *self.findChildren(QDialog)))
 
     def shutdown(self):
         """Closing the app, or the tab switched off in Settings > Tabs. A download or
