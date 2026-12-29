@@ -1,17 +1,17 @@
-"""Keeps the part of the app that's in use in RAM when the PC runs short of memory.
+"""Keeps the app in RAM, so the window never has to wait for a slow disk.
 
 When another program fills the memory (a game loading), Windows moves the app out to the
 disk, all of it when the app sits in the tray. Each piece the next tick needs then waits
 its turn at a busy disk, one after another: the window and every other thread stopped for
-10 s to a minute, at any line, with no CPU in use. Measured with the app in the tray, a
-4 GB PC, a slow disk and another program taking all of the memory: frozen 51 to 63 s in
-total. Only asking for a minimum (SetProcessWorkingSetSizeEx) didn't help: Windows took
-the memory below it all the same.
+10 s to a minute, at any line, with no CPU in use. And it stays out once the memory is free
+again: with half of it free, the first clicks on the window still took half a minute.
+Only asking for a minimum (SetProcessWorkingSetSizeEx) didn't help: Windows took the memory
+below it all the same.
 
-So once the PC is SHORT and Windows has already cut the app down to KEEP_MB, what it left
-is what the app uses: that is locked in RAM (VirtualLock), with what the app reads back
-later, up to MOST_MB. With memory to spare again (PLENTY) it's all let go of. Nothing is
-ever pushed out here, and a PC with memory to spare never locks anything."""
+So with memory to spare what the app has in RAM is locked there (VirtualLock), up to
+MOST_MB: most of what it uses. An app started on a PC that's already SHORT has been cut
+down before that: once it's at KEEP_MB, what Windows left is what it uses, and that is
+locked. Nothing is ever pushed out here."""
 from __future__ import annotations
 
 import logging
@@ -20,19 +20,16 @@ import threading
 
 log = logging.getLogger(__name__)
 
-SHORT = 75      # % of the PC's memory in use from which the app's part is locked...
-PLENTY = 65     # ...and under which it's let go of
+SHORT = 75      # % of the PC's memory in use from which only what Windows left is locked
 KEEP_MB = 64    # Windows has cut the app down to this: what's left is in use
-MOST_MB = 96    # never more than this locked
-CHECK_S = 0.5   # while the PC is getting short: a game takes 1 GB in a second or two
-HELD_S = 3.0    # with memory locked: a look goes through all of the app's (5 to 14 ms)
-CALM_S = 2.0    # with memory to spare
+MOST_MB = 160   # never more than this locked
+CHECK_S = 0.5   # nothing locked yet on a PC that's short: a game takes 1 GB in a second or two
+HELD_S = 3.0    # short, with memory locked: a look goes through all of the app's (5 to 14 ms)
+CALM_S = 15.0   # with memory to spare
 ROOM_MB = 48    # what Windows needs on top of what's locked, to lock it at all
 PAGE = 4096
 
 _MIN_KEPT_NO_MAX = 0x1 | 0x8   # QUOTA_LIMITS_HARDWS_MIN_ENABLE | _MAX_DISABLE
-_NO_MIN_NO_MAX = 0x2 | 0x8     # ..._MIN_DISABLE | _MAX_DISABLE: as Windows starts an app
-_USUAL_MIN = 50 * PAGE         # ...with this
 
 
 class _Windows:
@@ -49,14 +46,11 @@ class _Windows:
         self._size = k32.SetProcessWorkingSetSizeEx
         self._size.argtypes = (wintypes.HANDLE, ctypes.c_size_t, ctypes.c_size_t,
                                wintypes.DWORD)
-        self._lock, self._unlock = k32.VirtualLock, k32.VirtualUnlock
-        for call in (self._lock, self._unlock):
-            call.argtypes = (ctypes.c_void_p, ctypes.c_size_t)
+        self._lock = k32.VirtualLock
+        self._lock.argtypes = (ctypes.c_void_p, ctypes.c_size_t)
 
     def allow(self, mb: int) -> bool:
-        """Let this process lock `mb` (0: back to how Windows starts an app)."""
-        if not mb:
-            return bool(self._size(self._me, _USUAL_MIN, 1 << 30, _NO_MIN_NO_MAX))
+        """Let this process lock `mb`."""
         return bool(self._size(self._me, (mb + ROOM_MB) << 20, 1 << 30, _MIN_KEPT_NO_MAX))
 
     def in_ram(self):
@@ -70,18 +64,18 @@ class _Windows:
             size *= 4   # (didn't fit)
         return np.zeros(0, np.uint64)
 
-    def lock(self, pages, on: bool = True):
-        """Lock (or let go of) `pages`, neighbours in one call; the ones that worked."""
+    def lock(self, pages):
+        """Lock `pages`, neighbours in one call; the ones that worked."""
         import numpy as np
         if not len(pages):
             return pages
         starts = np.flatnonzero(np.diff(pages, prepend=pages[0]) != PAGE)
-        call, done = self._lock if on else self._unlock, []
+        done = []
         for run in np.split(pages, starts[starts > 0]):
-            if call(int(run[0]), len(run) * PAGE):
+            if self._lock(int(run[0]), len(run) * PAGE):
                 done.append(run)
             elif len(run) > 1:   # one page of it is gone: Windows refuses them all
-                done.append(run[[bool(call(int(p), PAGE)) for p in run]])
+                done.append(run[[bool(self._lock(int(p), PAGE)) for p in run]])
         return np.concatenate(done) if done else pages[:0]
 
 
@@ -102,15 +96,7 @@ class Keeper:
         import numpy as np
         if load is None or in_ram_bytes is None:
             return CALM_S
-        if load < PLENTY:
-            if self._held is not None:
-                self._win.lock(self._held, on=False)
-                self._win.allow(0)
-                self._held = None
-            return CALM_S
-        if load < SHORT:
-            return CHECK_S
-        if self._held is None and in_ram_bytes > self.keep << 20:
+        if load >= SHORT and self._held is None and in_ram_bytes > self.keep << 20:
             return CHECK_S   # (not cut down yet: can't tell what's in use)
         if self._held is None and not self._win.allow(self.most):
             return CALM_S
@@ -121,11 +107,15 @@ class Keeper:
         room = (self.most << 20) // PAGE - (0 if self._held is None else len(self._held))
         got = self._win.lock(new[:room])
         if len(got):
-            self._held = got if self._held is None else np.union1d(self._held, got)
+            # (not union1d: it loads 3 MB of numpy nothing else here uses)
+            self._held = (got if self._held is None
+                          else np.sort(np.concatenate((self._held, got))))
             if not self._told:
                 self._told = True
-                log.info("the PC is short of memory (%d%% in use): keeping the %.0f MB in "
-                         "use in RAM", load, self.held_mb)
+                log.info("keeping %.0f MB of the app in RAM (%d%% of the PC's memory in use)",
+                         self.held_mb, load)
+        if load < SHORT:
+            return CALM_S
         return CHECK_S if self._held is None else HELD_S
 
 
