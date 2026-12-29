@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushBut
                                QSizePolicy, QToolButton, QWidget)
 
 from soundboard.i18n import _
+from soundboard.ui.kit.appearance.restyled import on_restyle
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import Flow, icon_label
 from soundboard.features.voice.effects.voicefxpanel import BigSwitch
@@ -166,6 +167,8 @@ class VoiceStatusBar(QFrame):
         box.addWidget(right, 0, Qt.AlignmentFlag.AlignVCenter)
         self.chips: dict[str, Chip | QLabel] = {}
         self._no_mic = None
+        # a theme's wider font with no resize to come: Arabic's "No mic open" lost its last word
+        on_restyle(self.lbl_mic, self._fit)
 
     # ---- what's on
     def set_items(self, items: list[tuple]):
