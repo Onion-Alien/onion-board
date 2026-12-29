@@ -172,6 +172,63 @@ def test_mic_settings_stay_inside_the_window_once_strong_is_picked(
     assert whole == [True] and button_seen == button   # the Download button, all of it
 
 
+@pytest.fixture
+def segoe(qapp):
+    """The font the app has on Windows: which words wrap depends on it."""
+    import os
+    from pathlib import Path
+    from PySide6.QtGui import QFontDatabase
+    for name in ("segoeui.ttf", "seguisb.ttf", "segoeuib.ttf"):
+        QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts" / name))
+
+
+@pytest.mark.windows
+@pytest.mark.fonts   # loads Segoe UI (conftest runs it last)
+@pytest.mark.parametrize("lang, preset", [("de", "loud"), ("de", "voice")], indirect=["lang"])
+def test_mic_settings_grow_to_their_new_height_in_one_go(
+        segoe, lang, window, monkeypatch, preset):  # noqa: F811
+    """A preset that needs Strong adds the download row and longer words. The open pop-up
+    was asked to be too short for those words first, then right: on Windows Qt refused the
+    first ("Unable to set geometry ... InfoCardClassWindow")."""
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtWidgets import QApplication
+    from soundboard.features.voice.effects import cleanmicpanel
+    from soundboard.ui.kit.dialogs import modalframe
+    monkeypatch.setattr(cleanmicpanel.deepfilter, "downloaded", lambda: False)
+    w, clean, heights, ends = window, window.clean_mic, [], []
+
+    class Heights(QObject):
+        def eventFilter(self, obj, ev):
+            if ev.type() == QEvent.Type.Resize:
+                heights.append(ev.size().height())
+            return False
+    watch = Heights()
+
+    def exec_(card):   # (asserted below: Qt only prints what's raised in here)
+        card.show()
+        for _ in range(10):
+            QApplication.processEvents()
+        ends.append(card.height())
+        card.installEventFilter(watch)
+        clean.settings.b_preset[preset].click()
+        for _ in range(10):
+            QApplication.processEvents()
+        ends.append(card.height())
+        ends.append(card.heightForWidth(card.width()))
+        card.done(1)
+        return 1
+    monkeypatch.setattr(modalframe.InfoCard, "exec", exec_)
+    w.resize(1000, 1100)   # (room for all of it: nothing scrolls)
+    w.move(0, 0)
+    monkeypatch.setattr(modalframe.fit, "screen_room", lambda *_: w.geometry())
+    w.show()
+    w.tabs.setCurrentWidget(w.setup_page)
+    w.setup_clean_cog.click()
+    before, after, need = ends
+    assert after > before and after == need
+    assert heights == [after]   # never another height on the way
+
+
 def test_setups_mic_settings_open_as_a_pop_up(window, monkeypatch):  # noqa: F811
     """Mic settings on Setup open a pop-up with only the settings; shut, they go back to
     the card (never deleted with the pop-up) and Your mic stays its size."""

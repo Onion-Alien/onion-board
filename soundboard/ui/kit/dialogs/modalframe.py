@@ -23,7 +23,7 @@ from __future__ import annotations
 from PySide6.QtCore import QEvent, QObject, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QFrame, QGraphicsDropShadowEffect,
-                               QGraphicsScene, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+                               QGraphicsScene, QHBoxLayout, QLabel, QLayout, QLineEdit, QPushButton,
                                QScrollArea, QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
@@ -768,8 +768,9 @@ class InfoCard(QDialog):
         return done
 
     def _grow(self) -> None:
-        """As tall as its words need now (Qt grows it for its rows, not for words that wrap:
-        a button was squeezed to half), inside its window: scrolling when it's full."""
+        """As tall as its words need now, in one go (Qt's layout grew it for its rows, not for
+        words that wrap: a button was squeezed to half), inside its window: scrolling when
+        it's full."""
         need, room = fit.needed_height(self, self.width()), fit.room(self)
         if self.property(fit.SCROLLS) or need <= self.height() <= room.height():
             return
@@ -798,6 +799,12 @@ class InfoCard(QDialog):
         # (its room to grow kept under it: nothing moves it once it has grown)
         spare = 0 if self.property(fit.SCROLLS) else min(grows, max(0, down.height() - tall))
         self._grows = grows > 0
+        lay = self.layout()
+        if self._grows and lay is not None:
+            # only _grow makes it taller from here. Qt's layout did first, to a height that
+            # leaves out what words that wrap need: Qt's Windows side made it taller than
+            # asked there and then, and warned ("Unable to set geometry")
+            lay.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         self.move(max(across.left(), min(x, across.right() + 1 - self.width())),
                   max(down.top(), min(y, down.bottom() + 1 - self.height() - spare)))
 
