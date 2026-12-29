@@ -434,7 +434,8 @@ class NativeEngine:
                     extra=extra | {"way": openwhy.WAYS.get(ways[way], "")})
         else:
             del self._open_logged[key]
-        log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
+        log.info("native engine lane %d playing on %r at %d Hz", lane,
+                 "default" if self.stands_in(lane) else name or "default",
                  self.hold.ob_eng_device_rate(lane))
         return True
 
@@ -472,6 +473,10 @@ class NativeEngine:
         """How the lane's device opened: 0 as asked, else an index into open_ways(); -1 not
         open."""
         return int(self.hold.ob_eng_open_way(lane))
+
+    def stands_in(self, lane: int) -> bool:
+        """The lane plays on Windows' default device in place of the one it was opened on."""
+        return self.open_way(lane) == len(self.open_ways()) - 1 > 0
 
     def open_ways(self) -> list[str]:
         """The ways the engine tries to open a device, in order ("as asked" first)."""

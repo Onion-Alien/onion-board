@@ -6646,5 +6646,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показывает Onion Board поверх других окон, где бы вы ни были, даже если он свёрнут или его окно закрыто.",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "во время установки пропал файл: возможно, его удалил антивирус или программа для очистки",
   "the disk is full: this add-on needs about {size} free to install": "диск заполнен: для установки этого дополнения нужно около {size} свободного места",
-  "the path to the add-on's folder is too long for Windows": "путь к папке дополнения слишком длинный для Windows"
+  "the path to the add-on's folder is too long for Windows": "путь к папке дополнения слишком длинный для Windows",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Другое приложение полностью заняло {device}, поэтому ты слышишь звуки через {other}, пока оно его не освободит.</span>"
 }

@@ -6528,5 +6528,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Trae Onion Board al frente desde cualquier sitio, aunque esté minimizado o con la ventana cerrada.",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "un archivo desapareció durante la instalación: puede que lo haya quitado un antivirus o un programa de limpieza",
   "the disk is full: this add-on needs about {size} free to install": "el disco está lleno: este complemento necesita unos {size} libres para instalarse",
-  "the path to the add-on's folder is too long for Windows": "la ruta a la carpeta del complemento es demasiado larga para Windows"
+  "the path to the add-on's folder is too long for Windows": "la ruta a la carpeta del complemento es demasiado larga para Windows",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Otra app tiene {device} solo para ella, así que oyes tus sonidos en {other} hasta que lo suelte.</span>"
 }

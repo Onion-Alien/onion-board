@@ -6528,5 +6528,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Nerede olursanız olun Onion Board'u öne getirir; simge durumunda veya penceresi kapalı olsa bile.",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "kurulum sırasında bir dosya kayboldu: bir antivirüs ya da temizlik uygulaması silmiş olabilir",
   "the disk is full: this add-on needs about {size} free to install": "disk dolu: bu eklentinin kurulması için yaklaşık {size} boş alan gerekiyor",
-  "the path to the add-on's folder is too long for Windows": "eklenti klasörünün yolu Windows için çok uzun"
+  "the path to the add-on's folder is too long for Windows": "eklenti klasörünün yolu Windows için çok uzun",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Başka bir uygulama {device} aygıtını tek başına kullanıyor, bu yüzden o bırakana kadar seslerinizi {other} üzerinden duyuyorsunuz.</span>"
 }

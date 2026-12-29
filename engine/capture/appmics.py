@@ -38,6 +38,7 @@ log = logging.getLogger("engine.capture.appaudio")
 
 IID_IAudioEndpointVolume = GUID.of("5CDF2C82-841E-4546-9722-0CF74078229A")
 CAPTURE_ID = "{0.0.1.00000000}."   # a recording endpoint's id: this + its GUID
+RENDER_ID = "{0.0.0.00000000}."    # ...a playback one's
 
 
 def mic_is_silent(guid: str, seconds: float = 1.0, wait: float = 8.0) -> bool | None:
@@ -78,6 +79,39 @@ def mic_opens(guid: str, wait: float = 8.0) -> bool | None:
         return True
     except ComError:
         log.info("mic %s doesn't open", guid, exc_info=True)
+        return False
+    finally:
+        if own:
+            _ole32.CoUninitialize()
+
+
+def output_free(guid: str) -> bool | None:
+    """Whether the playback endpoint `guid` opens in shared mode now: False while another app
+    has it to itself, or it's gone; None when it can't be asked. Nothing is played, and what
+    plays anywhere goes on."""
+    if not _win:
+        return None
+    own = False
+    try:
+        own = _co_init()
+        d, out, pfmt = c_void_p(), c_void_p(), c_void_p()
+        with _enumerator() as en:
+            en.call(5, (c_wchar_p, POINTER(c_void_p)), RENDER_ID + guid.lower(), byref(d),
+                    what="GetDevice")
+        with Com(d.value) as dev:
+            dev.call(3, (POINTER(GUID), c_ulong, c_void_p, POINTER(c_void_p)),
+                     byref(IID_IAudioClient), CLSCTX_ALL, None, byref(out),
+                     what="Activate(IAudioClient)")
+        with Com(out.value) as client:
+            client.call(8, (POINTER(c_void_p),), byref(pfmt), what="GetMixFormat")
+            try:
+                client.call(3, (c_ulong, c_ulong, c_int64, c_int64, c_void_p, c_void_p),
+                            AUDCLNT_SHAREMODE_SHARED, 0, 0, 0, pfmt, None, what="Initialize")
+            finally:
+                _ole32.CoTaskMemFree(pfmt)
+        return True
+    except ComError as e:
+        log.debug("output %s isn't free: %s", guid, e)
         return False
     finally:
         if own:

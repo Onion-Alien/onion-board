@@ -46,6 +46,11 @@ QUIET_S = STALL_S / 2   # no block for this long, as another device stopped: it 
 # straight into the mic while the native pump sends: the feed's own (Python) thread may be this
 # late. A slow disk held it for up to 27 s in users' reports; past that it's opened again
 FEED_LATE_S = 30.0
+# headphones another app has to itself: how often it's looked at whether they're free, and how
+# long they must have been to go back (doubled for each time within BACK_OK_S, up to
+# RETRY_MAX_S: a program that takes and frees them over and over doesn't move your sound along)
+HELD_LOOK_S = 2.0
+BACK_OK_S = 300.0
 LANE_OK_S = 15.0   # an output's lane that has played this long since its reopen is fine again
 
 
@@ -100,6 +105,7 @@ class EngineDevices:
         _awake: Callable[[], float]
         device_back: Callable[..., object]
         _lane_down: dict[str, float]
+        stand_ins: dict[str, str]
         _gaps_noted: float
         _misses_noted: int
         _direct_seen: float
@@ -131,6 +137,10 @@ class EngineDevices:
 
     KEYS = ("main", "mon", "mic", "obs")
     _restart_until = 0.0   # (note_audio_restart)
+    # (_look_back) when it last looked, since when they're free, and the times it went back
+    _held_look = 0.0
+    _free_since: float | None = None
+    _backs: tuple[float, ...] = ()
 
     _close_quietly = staticmethod(close_quietly)
 
@@ -170,8 +180,40 @@ class EngineDevices:
                 device=_eng.copy_of(name)[0]) if why == openwhy.SAME_NAME else _(
                 "That audio device isn't available (unplugged, or another app has it to "
                 "itself)."), why, code)
-        log.info("opened %s output: %s @ %d Hz", key, name, rate)
+        if self.native is not None and self.native.stands_in(nativeengine.LANES[key]):
+            other = self._default_name() or "default"
+            log.info("opened %s output: %s, Windows' default, in place of %s", key, other, name)
+            if self.native.open_why[nativeengine.LANES[key]][0] == openwhy.IN_USE:
+                self.stand_ins[key] = other
+                self._held_look, self._free_since = time.monotonic(), None
+        else:
+            log.info("opened %s output: %s @ %d Hz", key, name, rate)
         return LaneOut()
+
+    @staticmethod
+    def _default_name() -> str | None:
+        """Windows' default output, asked now."""
+        from engine.capture import appaudio
+        return appaudio.default_output_name()
+
+    def _look_back(self, key: str, name: str, now: float) -> bool:
+        """(device thread) `key` plays on Windows' default device, as another app has its own,
+        `name`, to itself: whether that's free again, and has been for long enough to go back.
+        Only asked of Windows, so what plays goes on; it doesn't say when that app lets go."""
+        from engine.capture import appaudio
+        self._held_look = now
+        idx = _eng.find_device("output", name)
+        guid = _eng.endpoint_of(idx) if idx is not None else None
+        if guid is None or not appaudio.output_free(guid):
+            self._free_since = None
+            return False
+        if self._free_since is None:
+            self._free_since = now
+        self._backs = tuple(t for t in self._backs if now - t < BACK_OK_S)
+        if now - self._free_since < min(HELD_LOOK_S * 2 ** len(self._backs), RETRY_MAX_S):
+            return False
+        self._backs += (now,)
+        return True
 
     @staticmethod
     def _which(name: str, idx: int) -> tuple[str | None, bool]:
@@ -757,7 +799,8 @@ class EngineDevices:
 
     def _key_due(self, key: str, now: float) -> str | None:
         """'retry' (didn't open, and RETRY_S is up), 'stall' (its callback stopped), 'lane'
-        (its native lane's device stopped) or None, for stream `key`."""
+        (its native lane's device stopped), 'held' (another plays in place of its device:
+        time to look whether that's free) or None, for stream `key`."""
         if not self.names[key]:
             return None
         if getattr(self, f"{key}_stream") is None:
@@ -790,7 +833,7 @@ class EngineDevices:
             return "lane"
         if now - self._last_try[key] > LANE_OK_S:   # (it has played since its last reopen)
             self._retry_clear(f"lane:{key}")
-        return None
+        return "held" if key in self.stand_ins and now - self._held_look >= HELD_LOOK_S else None
 
     def _pump_sends(self) -> bool:
         """Straight into the mic, the native pump is sending right now, on its own thread:
@@ -1057,7 +1100,16 @@ class EngineDevices:
             return
         name = self.names[key]
         setter = getattr(self, f"set_{key}_device")
-        if why == "stall":
+        if why == "held":
+            was = self.stand_ins.get(key)
+            if self._look_back(key, name, now):
+                log.info("%s is free again: %s goes back to it", name, key)
+                setter(name)
+            elif was and (other := self._default_name()) and other != was:
+                self.stand_ins[key] = other   # (the lane moved with Windows' default)
+            if self.stand_ins.get(key) != was:
+                touched.append(key)
+        elif why == "stall":
             waited = now - self._last_cb[key]
             how = self._stopped_how(key, why)
             level = logging.DEBUG if self._never_ran(key) else self._fault_level()
@@ -1083,7 +1135,12 @@ class EngineDevices:
                 self._note_gone(key, min(self._lane_down.get(key, now),
                                          now - max(self.native_quiet(key), 0.0)), how)
                 touched.append(key)
+            own = key not in self.stand_ins
             setter(name)
+            if own and key in self.stand_ins:
+                # (another app took it: not the device's fault. Counted, each time it did
+                # left your headphones silent for longer before another device played)
+                self._retry_clear(f"lane:{key}")
             if stopped is not None:
                 self._say_stopped(key, name, level,
                                   "%s device stopped playing (%s); reopening %s",
@@ -1103,6 +1160,8 @@ class EngineDevices:
         s = getattr(self, attr)
         setattr(self, attr, None)
         out = {"main_stream": "main", "mon_stream": "mon", "obs_stream": "obs"}.get(attr)
+        if out:
+            self.stand_ins.pop(out, None)
         if out and self.native is not None:
             self.native_follow(out, None)
         if out:  # voices can't finish on a device that's gone

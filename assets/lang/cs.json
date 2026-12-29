@@ -6646,5 +6646,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Zobrazí Onion Board v popředí, ať jsi kdekoli, i když je minimalizovaný nebo má zavřené okno.",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "během instalace zmizel soubor: možná ho odstranil antivirus nebo čisticí program",
   "the disk is full: this add-on needs about {size} free to install": "disk je plný: tenhle doplněk potřebuje k instalaci asi {size} volného místa",
-  "the path to the add-on's folder is too long for Windows": "cesta ke složce doplňku je pro Windows moc dlouhá"
+  "the path to the add-on's folder is too long for Windows": "cesta ke složce doplňku je pro Windows moc dlouhá",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>{device} má jen pro sebe jiná aplikace, takže svoje zvuky slyšíš na {other}, dokud ho neuvolní.</span>"
 }

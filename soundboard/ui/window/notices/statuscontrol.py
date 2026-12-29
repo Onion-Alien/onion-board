@@ -143,6 +143,12 @@ class StatusControl(Controller):
                     "Plugged in? It's tried again by itself.</span>",
                     status=theme.status('warn'), devices=dev)
                 dev_hint += unplugged["mon"]
+            elif other := e.stand_ins.get("mon"):
+                dev_hint += _(
+                    "<br><span style='color:{status}'>Another app has {device} to itself, so "
+                    "you hear your sounds on {other} until it lets go.</span>",
+                    status=theme.status('warn'), other=f"<b>{html.escape(other)}</b>",
+                    device=f"<b>{html.escape(e.names.get('mon') or '')}</b>")
             if (dev := gone("mic")) and ("mic" in off or e.whys.get("mic") == openwhy.IN_USE):
                 unplugged["mic"] = said("mic")
                 hint += unplugged["mic"]

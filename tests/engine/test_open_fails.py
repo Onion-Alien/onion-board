@@ -5,10 +5,11 @@ import time
 
 import pytest
 
+from engine.capture import appaudio
 from engine.mic import micadmin
 from engine.playback import engine as eng
 from engine.playback import enginedevices, nativeengine, openwhy
-from engine.playback.engineparts import RETRY_S
+from engine.playback.engineparts import RETRY_S, STALL_S
 from soundboard.core.reports import usagelog
 
 SERVICE_DOWN = openwhy.service_down   # (the real one: conftest says it runs)
@@ -547,3 +548,94 @@ def test_also_play_on_uses_the_other_end_too(cable, lib):
     cable.set_copy_devices((CABLE,))
     (t,) = cable.copies
     assert cable.on[t.lane] == CABLE_16 and t.name == CABLE and not cable.copies_down()
+
+
+# ------------------------------------- headphones another app has to itself, then lets go of
+@pytest.fixture
+def held(board, lib, monkeypatch):
+    """The board's headphones, had by another app: `look(seconds)` is the watchdog's next
+    look that much later, `free[0]` whether Windows says they'd open."""
+    free, clock = [False], [time.monotonic()]
+    monkeypatch.setattr(appaudio, "output_free", lambda _guid: free[0], raising=False)
+    monkeypatch.setattr(appaudio, "default_output_name", lambda: "TV")
+    monkeypatch.setattr(eng, "endpoint_of", lambda _i: "{a}")
+    monkeypatch.setattr(enginedevices.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(board, "native_quiet", lambda _out: 0.01)
+    monkeypatch.setattr(board, "_standing_still", lambda: False)
+
+    def take(on):
+        free[0] = not on
+        lib.err, lib.hr, lib.way = (-19, -2004287478, 3) if on else (0, 0, 0)
+
+    def look(seconds=enginedevices.RETRY_S):
+        clock[0] += seconds
+        return board._watch(clock[0])
+
+    def stands_in():
+        return lib.way == 3 and board.native.is_open(HEAR)
+    board.take, board.look, board.stands_in = take, look, stands_in
+    take(True)
+    board.set_mon_device(SPEAKERS)
+    return board
+
+
+def test_headphones_go_back_once_the_other_app_lets_go(held, caplog):
+    """They stayed on Windows' default device till the app was started again."""
+    assert held.stands_in()
+    opened = held._last_try["mon"]
+    for _ in range(10):
+        held.look()
+    assert held._last_try["mon"] == opened   # (what plays there isn't cut to find out)
+    held.take(False)
+    with caplog.at_level(logging.INFO):
+        touched = held.look(2.0) + held.look(2.0)
+    assert held._last_try["mon"] > opened and touched == ["mon"]
+    assert "opened mon output: Speakers" in caplog.text
+
+
+def test_the_log_and_the_app_name_the_device_that_plays(held, monkeypatch, caplog):
+    with caplog.at_level(logging.INFO):
+        held.set_mon_device(SPEAKERS)
+    said = [r.getMessage() for r in caplog.records]
+    assert any("TV" in s and s.startswith("opened mon output") for s in said)
+    assert not any("playing on 'Speakers'" in s for s in said)
+    assert held.stand_ins == {"mon": "TV"}
+    monkeypatch.setattr(appaudio, "default_output_name", lambda: "Desk speakers")
+    assert held.look() == ["mon"] and held.stand_ins == {"mon": "Desk speakers"}
+    held.set_mon_device(None)
+    assert held.stand_ins == {}
+
+
+def test_an_app_that_takes_and_frees_them_over_and_over_doesnt_move_the_sound_along(held):
+    """Each time it goes back, they must have been free for longer first."""
+    waits = []
+    for _ in range(4):
+        held.take(False)
+        opened, waited = held._last_try["mon"], 0
+        while held._last_try["mon"] == opened and waited < 60:
+            held.look(2.0)
+            waited += 2
+        waits.append(waited)
+        held.take(True)
+        held.set_mon_device(SPEAKERS)
+    assert waits == [4, 6, 10, 18]
+
+
+def test_headphones_taken_again_and_again_are_never_silent_for_long(held, lib):
+    """Each time counted as a device that keeps failing: up to a minute without a sound."""
+    for _ in range(4):
+        held.take(False)
+        held.set_mon_device(SPEAKERS)            # (back on them)
+        held.take(True)
+        lib.ob_eng_running = lambda _lane: 0     # taken while they play: their lane stops
+        held.look(1.0)
+        held.look(STALL_S + 0.1)
+        lib.ob_eng_running = lambda _lane: 1
+        assert held.stands_in() and held._lane_down == {}
+        assert held.stand_ins == {"mon": "TV"}
+
+
+def test_headphones_that_wont_open_for_another_reason_stay_where_they_play(board, lib):
+    lib.err, lib.way = -200, 3
+    board.set_mon_device(SPEAKERS)
+    assert board.stand_ins == {}

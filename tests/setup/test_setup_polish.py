@@ -321,3 +321,17 @@ def test_no_mic_picked_is_never_green(window, monkeypatch):  # noqa: F811
     w.statusctl._update_status()
     assert w.mic_line.text() == "Your sounds go into your mic"
     assert w.btn_michange.isHidden() and not w.btn_micredo.isHidden()
+
+
+def test_headphones_another_app_has_say_where_you_hear_your_sounds(window):  # noqa: F811
+    """Your sounds move to Windows' default output till that app lets go: said where the
+    headphones are picked, gone again by itself."""
+    w, e = window, window.engine
+    w._attaching, w._settle_until = False, 0.0
+    e.names["mon"], e.stand_ins["mon"] = "Headphones (Example Headset)", "TV"
+    w.statusctl._update_status()
+    assert "Another app has <b>Headphones (Example Headset)</b> to itself" in w.dev_hint.text()
+    assert "on <b>TV</b>" in w.dev_hint.text() and not w.dev_hint.isHidden()
+    e.stand_ins.clear()
+    w.statusctl._update_status()
+    assert "to itself" not in w.dev_hint.text()
