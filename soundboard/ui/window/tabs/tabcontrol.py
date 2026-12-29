@@ -637,8 +637,11 @@ class TabControl(Controller):
             raise
         began, longest = self._make_start[key]
         self._make_start[key] = (began, max(longest, time.perf_counter() - start))
-        if key in self._wanted and key in self.made:   # (what Radio still waits for, a
-            self.load_tab(key)                          # request doesn't need)
+        # (what Radio still waits for, a request doesn't need. Switched off meanwhile, there's
+        # no circle to put it in place of: made to its end, then let go, _put_in)
+        if (key in self._wanted and key in self.made
+                and isinstance(getattr(mw, key), taboff.TabLoading)):
+            self.load_tab(key)
             return
         if done is not True:
             QTimer.singleShot(WAIT_MS if done is WAITING else 0, mw, lambda: self._step(key))
