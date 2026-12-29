@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -102,7 +103,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                 68: "215bf1f8d0c6c50a26110fb53a4df6093660f57a3d858524bf69a13716f3469d",
                 69: "5c89e63ed616c452481df99d82e6ed8947625f3350a60bf43f9899bd9f38b154",
                 70: "6e07404ccfde95ad2b8335eaa2b38e46687232e3cbf7badf8789d2cfce7bdaf9",
-                71: "80534dd64f2bc1ba20c62a85c90119b305e48b937afa1f686f689e267adf2fdc"}
+                71: "80534dd64f2bc1ba20c62a85c90119b305e48b937afa1f686f689e267adf2fdc",
+                72: "654d3f860fa7accee6a0cd1857dca92eb0fce451705a51c2e2fd28ec8e3f48d4"}
 
 
 def _queue():
@@ -1478,3 +1480,82 @@ def test_a_request_still_being_written_is_waited_for_not_refused():
     f.write(b"cleanup ")
     threading.Timer(0.3, lambda: (f.write(GUID.encode()), f.close())).start()
     assert mh._take(req) == ["cleanup", GUID] and not req.exists()
+
+
+def _no_rights(monkeypatch, tmp_path, installs=True, code=0):
+    """An admin copy whose token has no backup rights: what it did, in order."""
+    from engine.mic import micadmin
+    did: list = []
+
+    def missing(*names):
+        raise micadmin.NoRight(f"can't enable {names[0]}")
+    monkeypatch.setattr(micadmin, "_enable_privileges", missing)
+    monkeypatch.setattr(micadmin, "secure_data_dirs", lambda: did.append("folders"))
+    monkeypatch.setattr(micadmin, "data_dir", lambda: tmp_path / "MicPlugin")
+    monkeypatch.setattr(micadmin, "log_to", lambda path: None)
+    monkeypatch.setattr(micadmin, "_admin_lock", lambda: "lock")
+    monkeypatch.setattr(micadmin, "_release", lambda h: did.append("unlocked"))
+    monkeypatch.setattr(micadmin, "event", lambda text: did.append(("event", text)))
+    monkeypatch.setattr(micadmin, "capture_endpoints", lambda: [{"guid": GUID}])
+    monkeypatch.setattr(mh, "is_helper", lambda: False)
+    monkeypatch.setattr(mh, "leftover", lambda: False)
+    monkeypatch.setattr(mh, "wait_gone", lambda: did.append("gone"))
+    monkeypatch.setattr(mh, "ready", lambda *a: False)
+    monkeypatch.setattr(mh, "install_helper",
+                        lambda user: did.append(("helper", user)) or installs)
+    monkeypatch.setattr(mh, "remove_helper", lambda: did.append("helper off"))
+    monkeypatch.setattr(mh, "ask", lambda args: did.append(tuple(args)) or code)
+    return did
+
+
+def test_an_admin_without_the_backup_rights_has_the_helper_do_the_step(monkeypatch, tmp_path):
+    """Code 5, every time: on some PCs an admin's copy doesn't have the backup rights the
+    mic's settings are written with. SYSTEM always does, so the helper is set up and does
+    it, after the lock it needs is let go."""
+    did = _no_rights(monkeypatch, tmp_path)
+    assert dm.cli(["install", GUID, mh.FOR, "S-1-5-21-1-2-3-4"]) == 0
+    assert did == ["unlocked", "folders", ("helper", "S-1-5-21-1-2-3-4"), ("install", GUID)]
+
+
+def test_without_the_backup_rights_the_helpers_own_answer_counts(monkeypatch, tmp_path):
+    did = _no_rights(monkeypatch, tmp_path, code=8)
+    assert dm.cli(["install", GUID]) == 8 and not any(d[0] == "event" for d in did)
+
+
+def test_a_helper_set_up_only_for_the_missing_rights_goes_again(monkeypatch, tmp_path):
+    did = _no_rights(monkeypatch, tmp_path)
+    assert dm.cli(["install", GUID, dm.NO_HELPER]) == 0   # (switched off in Settings)
+    assert did[-2:] == [("install", GUID), "helper off"]
+
+
+def test_without_the_backup_rights_everything_comes_off_again(monkeypatch, tmp_path):
+    did = _no_rights(monkeypatch, tmp_path)
+    assert dm.cli(["remove-all"]) == 0 and did[-2:] == [("remove-all",), "gone"]
+    did.clear()
+    assert dm.cli(["remove-helper"]) == 0 and did == ["unlocked", "folders", "helper off"]
+
+
+@pytest.mark.parametrize("how", ["no helper", "no answer", "raises"])
+def test_no_backup_rights_and_no_helper_says_what_rights_there_are(monkeypatch, tmp_path, how):
+    did = _no_rights(monkeypatch, tmp_path, installs=how != "no helper",
+                     code=None if how == "no answer" else 0)
+    if how == "raises":
+        monkeypatch.setattr(mh, "ask", lambda args: 1 / 0)
+    assert dm.cli(["install", GUID]) == 5
+    what, text = did[-1]
+    assert what == "event" and "can't enable SeBackupPrivilege" in text and "rights:" in text
+
+
+def test_the_helper_itself_never_asks_another_helper(monkeypatch, tmp_path):
+    did = _no_rights(monkeypatch, tmp_path)
+    monkeypatch.setattr(mh, "is_helper", lambda: True)
+    assert dm.cli(["uninstall"]) == 5 and [d[0] for d in did if d != "unlocked"] == ["event"]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows' tokens")
+def test_the_rights_of_this_process_can_be_told():
+    from engine.mic import micdiag
+    text = micdiag.rights()
+    assert re.fullmatch(r"rights: Backup (yes|no), Restore (yes|no), TakeOwnership (yes|no), "
+                        r"Security (yes|no), \d+ in all, elevation [123], integrity \d+",
+                        text)

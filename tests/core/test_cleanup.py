@@ -96,3 +96,24 @@ def test_dry_run_changes_nothing(monkeypatch, capsys):
     monkeypatch.setattr(cleanup, "user_part", lambda r: pytest.fail("changed something"))
     assert cleanup.main(["--dry-run"]) == 0
     assert "The mic effect on: Mic" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("code, done", [(0, True), (6, False), (None, False)])
+def test_an_admin_without_the_backup_rights_has_the_helper_take_it_off(
+        tmp_path, monkeypatch, code, done):
+    deleted = _admin_fakes(monkeypatch, tmp_path, 0)
+    asked = []
+
+    def missing(*a):
+        raise dm.NoRight("can't enable SeBackupPrivilege")
+
+    def helper(args):
+        asked.append(args)
+        if code == 0:
+            monkeypatch.setattr(dm, "installed_on", lambda: [])
+            monkeypatch.setattr(dm, "anything_installed", lambda: False)
+        return code
+    monkeypatch.setattr(dm, "_enable_privileges", missing)
+    monkeypatch.setattr(dm, "through_helper", helper)
+    assert (cleanup.admin_part() != 1) is done and asked == [["remove-all"]]
+    assert (cleanup.STATE_ROOT in deleted) is done   # its notes stay for another try
