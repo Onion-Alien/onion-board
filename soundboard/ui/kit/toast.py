@@ -52,6 +52,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit import lite
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.layout.layouts import take_out
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 log = logging.getLogger(__name__)
 
@@ -168,7 +169,7 @@ class _Card(QFrame):
         # every part of the row is LINE tall and centred in it, the text's first line
         # too (set_line), so icon, words, ×N, the button, copy and ✕ share one middle
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(18, 10, 6, 10)   # 18: room for the stripe
+        outer.setContentsMargins(sided(self, 18, 10, 6, 10))   # 18: room for the stripe
         outer.setSpacing(2)
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
@@ -231,7 +232,7 @@ class _Card(QFrame):
             # button's own padding
             inset = (self.action.sizeHint().width()
                      - self.action.fontMetrics().horizontalAdvance(self.action.text())) // 2
-            self._under.setContentsMargins(max(0, UNDER - inset), 0, 0, 0)
+            self._under.setContentsMargins(sided(self, max(0, UNDER - inset), 0, 0, 0))
             self._under.addWidget(self.action)
             self._under.addStretch(1)
         else:
@@ -364,9 +365,9 @@ class _Toast(QWidget):
         lay = self.card.layout()
         assert lay is not None   # made with the card
         if progress is not None:   # the bar sits under the text
-            lay.setContentsMargins(18, 10, 6, 14)
+            lay.setContentsMargins(sided(self.card, 18, 10, 6, 14))
         else:
-            lay.setContentsMargins(18, 10, 6, 10)
+            lay.setContentsMargins(sided(self.card, 18, 10, 6, 10))
         self._n = 1
         self.restart(ms)
         self.card.update()

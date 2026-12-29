@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFrame, QH
 
 from soundboard.core.userdata import reset, trash
 from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.panels.panel import hint_label, icon_label
@@ -34,7 +35,7 @@ def _page_widget(frame) -> tuple[QWidget, QVBoxLayout]:
     w = QWidget()
     w.setObjectName("modalpoint")   # (see-through: the frame's own surface)
     v = QVBoxLayout(w)
-    v.setContentsMargins(indent(frame), 0, 0, 0)
+    v.setContentsMargins(sided(frame, indent(frame), 0, 0, 0))
     v.setSpacing(10)
     return w, v
 
@@ -90,13 +91,13 @@ class ResetGuide(QDialog):
             box.toggled.connect(self._update)
             rv.addWidget(box)
             h = hint_label(hint)
-            h.setContentsMargins(24, 0, 0, 0)
+            h.setContentsMargins(sided(h, 24, 0, 0, 0))
             rv.addWidget(h)
             if part == reset.HOTKEYS:
                 self.sound_keys = QCheckBox(_("Clear sound hotkeys too"))
                 self.sound_keys.toggled.connect(self._update)
                 wrap = QHBoxLayout()
-                wrap.setContentsMargins(24, 2, 0, 0)
+                wrap.setContentsMargins(sided(self, 24, 2, 0, 0))
                 wrap.addWidget(self.sound_keys)
                 rv.addLayout(wrap)
             self.boxes[part] = box

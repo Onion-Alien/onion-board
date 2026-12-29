@@ -20,6 +20,7 @@ from soundboard.ui.bun.pictures.notebun import LETTER, LINE, NoteBunny
 from soundboard.ui.kit.dialogs.messagedialog import MessageDialog, opened
 from soundboard.ui.kit.dialogs.modalframe import MASCOT
 from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 
 def picks() -> list[tuple[str, str]]:
@@ -100,7 +101,7 @@ class FeedbackDialog(MessageDialog):
                 continue
             panel = self.more[key] = QWidget()
             pv = QVBoxLayout(panel)
-            pv.setContentsMargins(26, 0, 0, 6)   # under the pick's text, past its tick
+            pv.setContentsMargins(sided(panel, 26, 0, 0, 6))   # under the pick's text
             pv.setSpacing(2)
             for sub, sub_text in subs:
                 sb = self.sub_boxes[f"{key}/{sub}"] = QCheckBox(sub_text)

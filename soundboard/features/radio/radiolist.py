@@ -29,6 +29,7 @@ from soundboard.ui.kit.panels.panel import Flow as _Flow
 from soundboard.ui.kit.panels.panel import EmptyList, RoundedFrame
 from soundboard.ui.kit.appearance.restyled import on_restyle
 from soundboard.ui.kit.layout.steps import finish
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.widgets import paint_now_playing, take_out
 
 if TYPE_CHECKING:
@@ -474,7 +475,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         self.tab.genre_box.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         flow = _Flow(self.tab.genre_box, gap=5)
         # in by the bar's margin, so All starts under Popular, not 3 px left of it
-        self.tab.genre_box.setContentsMargins(3, 0, 0, 0)
+        self.tab.genre_box.setContentsMargins(sided(self.tab, 3, 0, 0, 0))
         self.tab._genres = QButtonGroup(self.tab)
         self.tab._genre_btns = {}
         for g in ("", *(name for name, _words in GENRES)):
@@ -493,7 +494,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         # country | quality | sort, then "312 of 3,000 stations"  ·  Clear filters
         self.tab.filter_box = QWidget()
         fv = QVBoxLayout(self.tab.filter_box)
-        fv.setContentsMargins(3, 0, 0, 0)   # lined up with Popular and All too
+        fv.setContentsMargins(sided(self.tab, 3, 0, 0, 0))   # lined up with Popular and All too
         fv.setSpacing(8)
         self.tab.cmb_country = QComboBox()
         self.tab.cmb_country.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)

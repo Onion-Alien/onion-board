@@ -18,6 +18,7 @@ from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.setup.wizard.wizardkit import (
     GUIDE_W, actions, aligned, framed, indent, rich,
@@ -129,7 +130,7 @@ class StreamerGuide(QDialog):
         stuck.setObjectName("hint")
         stuck.setTextFormat(Qt.TextFormat.RichText)
         stuck.setWordWrap(True)
-        stuck.setContentsMargins(indent(f), 0, 0, 0)
+        stuck.setContentsMargins(sided(f, indent(f), 0, 0, 0))
         col.addWidget(stuck)
 
         # the links, ready to copy

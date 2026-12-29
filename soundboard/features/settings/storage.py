@@ -20,6 +20,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.features.settings import Page
 from soundboard.ui.kit.librarysize import LimitSlider, UsageBar, limit_hint, limit_words, size_words
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 log = logging.getLogger(__name__)
 
@@ -159,7 +160,7 @@ class StoragePage(Page):
         # under it, and only with it on: the edit replaces the file instead
         d.save_edits_over_box = QWidget()
         sub = QVBoxLayout(d.save_edits_over_box)
-        sub.setContentsMargins(26, 0, 0, 0)
+        sub.setContentsMargins(sided(d.save_edits_over_box, 26, 0, 0, 0))
         sub.setSpacing(4)
         d.save_edits_over_original = self._option(
             sub, _("Save over the original as MP3"),
@@ -192,7 +193,7 @@ class StoragePage(Page):
         d = self.dlg
         d.own_folders_box = QWidget()
         box = QVBoxLayout(d.own_folders_box)
-        box.setContentsMargins(26, 0, 0, 0)
+        box.setContentsMargins(sided(d.own_folders_box, 26, 0, 0, 0))
         box.setSpacing(4)
         head = QLabel(_("Still give these their own folder:"))
         head.setObjectName("hint")

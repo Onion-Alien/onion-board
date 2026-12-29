@@ -955,7 +955,7 @@ class SettingsDialog(QDialog, Built):
         h = QLabel(hint)
         h.setObjectName("hint")
         h.setWordWrap(True)
-        h.setContentsMargins(26, 0, 0, 4)   # under the box's text, not its tick
+        h.setContentsMargins(sided(h, 26, 0, 0, 4))   # under the box's text, not its tick
         cv.addWidget(h)
         return box
 

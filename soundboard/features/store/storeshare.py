@@ -21,6 +21,7 @@ from soundboard.ui.kit.dialogs import filewindow
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit import busy, wheelguard
 from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.panels.panel import hint_label
@@ -171,7 +172,7 @@ class ShareDialog(QDialog):
             "sounds: those are removed.") + " " + _(
             "Is a sound in the store yours? Email {email} and it comes down.",
             email=store.CONTACT))
-        terms.setContentsMargins(26, 0, 0, 4)   # under the box's text, not its tick
+        terms.setContentsMargins(sided(terms, 26, 0, 0, 4))   # under the box's text, not its tick
         terms.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)   # the email
         v.addWidget(terms)
         # Keep the shared rows and footer still when the file consent disappears.

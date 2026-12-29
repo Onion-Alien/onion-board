@@ -46,7 +46,7 @@ class AutoplayTab(QWidget):
         h.addWidget(self.bun, 0, Align.AlignVCenter)
         self.heading = QWidget()
         about = QVBoxLayout(self.heading)
-        about.setContentsMargins(4, 0, 0, 0)
+        about.setContentsMargins(sided(self.heading, 4, 0, 0, 0))
         about.setSpacing(2)
         about.addStretch(1)
         about.addWidget(named(big=True))

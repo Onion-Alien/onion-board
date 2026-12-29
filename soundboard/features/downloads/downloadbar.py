@@ -36,6 +36,7 @@ from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.appearance.restyled import measured, on_restyle
 from soundboard.ui.kit.controls.elide import ElideLabel
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.downloads.downloadparts import (BarSlot, FadeLabel, KindTag, Outcome,
                                                        SmoothProgressBar, _placeholder, _rounded,
                                                        pretty_title, source_of)
@@ -211,7 +212,7 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         head.setCursor(Qt.CursorShape.PointingHandCursor)
         head.clicked.connect(lambda: self._collapsed and self.set_collapsed(False))
         hl = self._head_lay = QHBoxLayout(head)
-        hl.setContentsMargins(6, 0, 0, 0)
+        hl.setContentsMargins(sided(head, 6, 0, 0, 0))
         hl.setSpacing(8)
         self.h_icon = QLabel()
         self.h_icon.setFixedSize(18, 18)

@@ -17,6 +17,7 @@ from soundboard.ui.kit.toast import BREAK, breakable
 from soundboard.ui.kit.controls.wrapbutton import WrapCheck
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 log = logging.getLogger(__name__)
 
@@ -121,7 +122,7 @@ class PrivacyPage(Page):
         self.dlg._has_ff = has_ff
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
-        grid.setContentsMargins(26, 0, 0, 0)
+        grid.setContentsMargins(sided(self.dlg, 26, 0, 0, 0))
         grid.addWidget(QLabel(_("Video quality")), 0, 0)
         vh = QComboBox()
         vh.setAccessibleName(_("Video quality"))
@@ -741,7 +742,7 @@ class PrivacyPage(Page):
                     extra=self._count_eye() if key == "usage_stats" else None)
                 sub = QWidget()
                 sl = QVBoxLayout(sub)
-                sl.setContentsMargins(26, 0, 0, 0)
+                sl.setContentsMargins(sided(sub, 26, 0, 0, 0))
                 sl.setSpacing(6)
                 self._net_sub_options(key, sl)
                 if sl.count():

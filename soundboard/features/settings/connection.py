@@ -16,6 +16,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import busy
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 # the yt-dlp buttons' jobs (ytdl.update, reset, force_newest) as the count's names
 YTDLP_COUNTS = {"update": "ytdlp-update", "reset": "ytdlp-reinstall",
@@ -157,7 +158,7 @@ class ConnectionPage(Page):
                              "slower, and connecting can take a few minutes."))
         hide_hint.setObjectName("hint")
         hide_hint.setWordWrap(True)
-        hide_hint.setContentsMargins(26, 0, 0, 0)   # under the box's text, not its tick
+        hide_hint.setContentsMargins(sided(hide_hint, 26, 0, 0, 0))   # under the box's text
         tv.addWidget(hide_hint)
         cv.addWidget(tor_box)
 

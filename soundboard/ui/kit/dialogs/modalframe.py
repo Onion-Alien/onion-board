@@ -663,7 +663,7 @@ class ModalFrame(QFrame):
         if rich:
             lbl.setOpenExternalLinks(True)
         row = QHBoxLayout()   # starts on the title's line, like the points' words
-        row.setContentsMargins(self._indent(), 0, 0, 0)
+        row.setContentsMargins(sided(self, self._indent(), 0, 0, 0))
         row.addWidget(lbl)
         self.body.addLayout(row)
         return lbl
@@ -671,7 +671,7 @@ class ModalFrame(QFrame):
     def add_widget(self, w: QWidget) -> QWidget:
         """Any other part of the body (a text box), on the title's edge like the words."""
         row = QHBoxLayout()
-        row.setContentsMargins(self._indent(), 0, 0, 0)
+        row.setContentsMargins(sided(self, self._indent(), 0, 0, 0))
         row.addWidget(w)
         grows = (QSizePolicy.Policy.Expanding, QSizePolicy.Policy.MinimumExpanding,
                  QSizePolicy.Policy.Ignored)

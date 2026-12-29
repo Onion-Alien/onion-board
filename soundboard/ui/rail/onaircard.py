@@ -19,6 +19,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.controls.choicetile import HINT_PT
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.rail.railsizes import BUTTON_W, OPEN_W, SIDE_OPEN, TIGHT_H
 
 PAIR_SIDE = 4   # Mute and Stop all, in from the rail's rows
@@ -854,8 +855,9 @@ class _Panel(QFrame):
                 self.title.setStyleSheet(size)
             # over the lines' icons; a line's height of room isn't needed over it, but
             # a gap under it, so the first line's hover fill isn't against its words
-            self.title.setContentsMargins(px(_NetLine.SIDE), px(2), 0,
-                                          px(self.TITLE_GAP // 2 if tight else self.TITLE_GAP))
+            self.title.setContentsMargins(sided(
+                self.title, px(_NetLine.SIDE), px(2), 0,
+                px(self.TITLE_GAP // 2 if tight else self.TITLE_GAP)))
         if expanded:
             pad = px(self.PAD // 2 if tight else self.PAD)
             self.lay.setContentsMargins(pad, pad, pad, pad)
