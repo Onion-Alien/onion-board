@@ -636,6 +636,17 @@ def wait_for_sounds(app, w, cap_s: float = LOAD_WAIT_S):
     app.processEvents()   # the last sounds' results
 
 
+def load_settings_code():
+    """Settings' own modules (18 of them, ~50 ms on a slower PC), read before there's a
+    window to click in. Only the code: the page itself is made when it's opened. Read by
+    the first click, the window stood still for 15 s on a PC whose virus scan held them up.
+    On this thread: two threads importing at once can hand each other half a module."""
+    try:
+        import soundboard.features.settings.settings  # noqa: F401
+    except Exception:  # noqa: BLE001 - the app still opens; Settings says so when it's clicked
+        log.warning("Settings couldn't be loaded ahead", exc_info=True)
+
+
 def check_ffmpeg_soon(w):
     """Is FFmpeg there, and does it start? Asked once the window is up: running it reads a
     100 MB program (and has it virus-checked), which a slow disk had to do in the middle
@@ -925,6 +936,8 @@ def main():
     if not show:   # only the tray icon: Windows needs a window to say it's signing out
         from soundboard.core.startup import sessionend
         app.session_window = sessionend.listen()   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
+    if not updating:
+        load_settings_code()   # (the sounds go on loading meanwhile)
     if TRAY_ARG not in sys.argv and not updating:   # Bun is up: the sounds load behind it
         at = _time.monotonic()
         wait_for_sounds(app, w)
