@@ -3790,12 +3790,16 @@ constexpr double DF_GOOD_S = 300.0;
 constexpr int DF_OK = 0, DF_NO_DLL = 1, DF_NO_START = 2, DF_TOO_SLOW = 3, DF_STALLED = 4,
               DF_AGAIN = 5,     // (stalled, and it's tried again)
               DF_RESTING = 6;   // (too many late runs: Normal cleans till they're made up for)
-// DF_GIVE_UP late runs may be a crowded PC, not a slow plugin. Normal cleans, and the same
-// plugin goes on over silence, a frame for each of the mic's, till its quick runs have taken
-// every late one back (so has its delay). Late while it rests: a break first. At DF_REST_STOP,
-// or the time after DF_RESTS, it's too slow for good.
-constexpr int DF_REST_STOP = 60;
+// DF_GIVE_UP late runs may be a crowded PC, not a slow plugin. Normal cleans, and after a break
+// a fresh plugin is tried on silence, a frame for each of the mic's: Strong is back once it
+// kept up for DF_TRIAL runs, else another break. The old one is never run again: its count
+// stays under the ~100 that ends the app, and the delay its late runs added never goes (it
+// only says so). Left idle it does no harm to the fresh one in its DLL, two at work do.
+// Too slow for good: the time after DF_RESTS, or DF_FRESH fresh ones made.
 constexpr int DF_RESTS = 3;
+constexpr int DF_FRESH = 10;
+constexpr int DF_TRIAL = 1000;
+constexpr int DF_TRIAL_LATE = 2;                 // late in a trial, at most (its first runs)
 constexpr int DF_BREAK = 30 * RATE / CL_FRAME;   // 30 s of the mic's frames
 
 struct DeepWorker {
@@ -3806,7 +3810,7 @@ struct DeepWorker {
     float df_out[CL_FRAME];
     float df_ctl[6];
     int late = 0, calm = 0;
-    int rests = 0, skip = 0;       // worker: rests taken, frames of a break left
+    int rests = 0, fresh = 0, skip = 0;   // worker: rests, fresh plugins, frames of a break left
     std::atomic<int> rest{0};      // worker sets and clears it; the pump sends silence meanwhile
 
     // pump -> worker SPSC frame ring (pump writes in_head, worker writes in_tail)
@@ -3902,6 +3906,8 @@ bool df_run_one(const float *frame) {
     DeepWorker &w = g_deep;
     if (w.broken.load(std::memory_order_acquire) != DF_OK || !w.inst || !w.desc)
         return false;
+    if (w.skip > 0)   // given up: run on, its count would get to where it ends the app
+        return true;
     for (int i = 0; i < CL_FRAME; ++i) {
         float v = frame[i];
         w.df_in[i] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
@@ -3919,13 +3925,15 @@ bool df_run_one(const float *frame) {
         w.late++;
         w.calm = 0;
         const bool resting = w.rest.load(std::memory_order_relaxed) != 0;
-        if (resting ? w.late < DF_REST_STOP : w.late >= DF_GIVE_UP && w.rests < DF_RESTS) {
+        if (w.late < (resting ? DF_TRIAL_LATE + 1 : DF_GIVE_UP))
+            return true;
+        if ((resting || w.rests < DF_RESTS) && w.fresh < DF_FRESH) {
             w.skip = DF_BREAK;
             if (!resting) {
                 w.rests++;
                 w.rest.store(1, std::memory_order_release);
             }
-        } else if (w.late >= DF_GIVE_UP) {
+        } else {
             w.rest.store(0, std::memory_order_release);
             w.broken.store(DF_TOO_SLOW, std::memory_order_release);
             w.err.store(DF_TOO_SLOW, std::memory_order_release);
@@ -3933,11 +3941,11 @@ bool df_run_one(const float *frame) {
         }
     } else {
         w.calm++;
+        if (w.calm >= DF_TRIAL && w.rest.load(std::memory_order_relaxed))
+            w.rest.store(0, std::memory_order_release);
         if (w.calm > 1000 && took < 0.5 && w.late > 0) {
             w.late--;
             w.calm = 0;
-            if (w.late == 0)
-                w.rest.store(0, std::memory_order_release);
         }
     }
     return true;
@@ -3997,8 +4005,13 @@ void *df_thread_main(void *) {
             float frame[CL_FRAME];
             memcpy(frame, w.in_buf[tail & (DF_QCAP - 1)], sizeof(float) * CL_FRAME);
             w.in_tail.store(tail + 1, std::memory_order_release);
-            if (w.skip > 0 && w.rest.load(std::memory_order_relaxed)) {
-                w.skip--;
+            if (w.skip > 0) {   // the break
+                if (--w.skip == 0) {
+                    w.fresh++;
+                    w.inst = nullptr;
+                    if (!df_ensure_inst())
+                        w.active.store(0, std::memory_order_release);
+                }
                 continue;
             }
             if (!df_run_one(frame)) {
@@ -5983,6 +5996,7 @@ OB_API int ob_mp_deepfilter(void *descriptor_fn) {
         w.late = 0;
         w.calm = 0;
         w.rests = 0;
+        w.fresh = 0;
         w.skip = 0;
         w.rest.store(0, std::memory_order_release);
         w.broken.store(DF_OK, std::memory_order_release);

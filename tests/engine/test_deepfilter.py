@@ -175,7 +175,10 @@ class _Timed(deepfilter._Plugin):
         self._late = self._calm = 0
         self._rests = getattr(deepfilter, "RESTS", 0)
         self._in, self._out = np.zeros(F, np.float32), np.zeros(F, np.float32)
-        self.took, self.runs, self.most = 0.0, 0, 0
+        self.took, self.runs, self.most, self.starts = 0.0, 0, 0, 0
+
+    def _start(self, lib):
+        self.starts += 1
 
     def _run(self):
         self.runs += 1
@@ -197,18 +200,20 @@ def test_strong_comes_back_after_a_crowded_spell_three_times(monkeypatch):
     """The bug: late 40 times on a crowded PC, Strong was off until the app was restarted."""
     p = _Timed()
     monkeypatch.setattr(deepfilter, "plugin", lambda use: p)
-    monkeypatch.setattr(deepfilter, "BREAK", 20, raising=False)
+    monkeypatch.setattr(deepfilter, "_load_own", lambda use: None)
     s = deepfilter.Stream()
     try:
-        for _ in range(3):
+        for back in range(1, 4):
             _ready(s)
             p.took = 1.5
             _fed(s, lambda: not s.ready or s.error)
             p.took = 0.0
+            given_up = p.runs
+            assert p.run(np.zeros(F, np.float32)) is None and p.runs == given_up
             assert s.error == "" and s.feed(np.zeros(F, np.float32)) is None   # Normal cleans
             runs = p.runs
             _fed(s, lambda: s.ready)
-            assert p.runs - runs >= 30_000 and p._late == 0
+            assert p.runs - runs >= 1000 and p.starts == back   # a fresh one, tried first
             assert p.delay() == deepfilter.DELAY   # and none of the delay it added is left
         p.took = 1.5
         _fed(s, lambda: s.error)
@@ -220,6 +225,7 @@ def test_strong_comes_back_after_a_crowded_spell_three_times(monkeypatch):
 def test_a_slow_plugin_isnt_brought_back(monkeypatch):
     p = _Timed()
     monkeypatch.setattr(deepfilter, "plugin", lambda use: p)
+    monkeypatch.setattr(deepfilter, "_load_own", lambda use: None)
     s = deepfilter.Stream()
     try:
         _ready(s)
@@ -228,7 +234,7 @@ def test_a_slow_plugin_isnt_brought_back(monkeypatch):
         ready = []
         _fed(s, lambda: ready.append(s.ready) or s.error)
         assert not any(ready) and "too slow" in s.error
-        assert p._late == deepfilter.REST_STOP < 100   # the plugin ends the app at about 100
+        assert p.most < 100 and p.starts == deepfilter.FRESH   # (it ends the app at ~100)
     finally:
         s.close()
 

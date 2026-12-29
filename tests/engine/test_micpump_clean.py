@@ -202,6 +202,7 @@ class _FakeLadspa:
         self.hang = hang
         self.hang_s = 5.0
         self.runs = 0
+        self.starts = 0
         self._in = None
         self._out = None
         self._last = np.zeros(480, np.float32)
@@ -210,6 +211,7 @@ class _FakeLadspa:
         fp = ctypes.POINTER(ctypes.c_float)
 
         def instantiate(desc_p, rate):
+            self.starts += 1
             return ctypes.addressof(self._handle)
 
         def connect_port(h, port, ptr):
@@ -512,8 +514,8 @@ def test_strong_comes_back_after_a_crowded_spell(strong):
     runs = strong.fake.runs
     codes = _through(strong, lambda: strong.n.mic_clean_strong_err() == 0, 3000)
     assert codes == [6, 0]
-    # not before the plugin has taken every late run back itself, 1000 quick ones for each
-    assert strong.fake.runs - runs >= 40 * 1000
+    # a fresh plugin (the old one's added delay never goes), once it kept up on silence
+    assert strong.fake.starts == 2 and strong.fake.runs - runs >= 1000
     strong.works()
 
 
@@ -523,7 +525,8 @@ def test_a_plugin_too_slow_for_the_pc_stops_for_good(strong):
     late = _late(strong)
     codes = _through(strong, lambda: strong.n.mic_clean_strong_err() == 3, 3000)
     assert codes == [6, 3]              # never back in between
-    assert strong.fake.runs - late < 100   # the plugin ends the app at about 100 late ones
+    # 40 late ones (the plugin ends the app at about 100), then three of each fresh one's
+    assert strong.fake.runs - late <= 41 + 10 * 3 and strong.fake.starts == 11
     runs = strong.fake.runs
     strong.fake.delay_s = 0.0
     strong.feed(60)

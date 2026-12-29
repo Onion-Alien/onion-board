@@ -15,7 +15,8 @@ per use ("live", "clip") and kept for the run: closing one leaves its worker beh
 Plugins of one loaded DLL share parts of the model with counts that aren't thread-safe:
 two at work at once end the app (heap corruption, an access violation or an illegal
 instruction, seconds or hours in). So each use loads a copy of the DLL of its own
-(`_load_own`) and the native mic pump has the downloaded file: one plugin per copy, ever.
+(`_load_own`) and the native mic pump has the downloaded file: one plugin at work per copy, ever.
+One given up for its late runs is left idle, and a fresh one takes over in its copy.
 Windows' 1 ms timer is asked for while one runs (the plugin's waits are 2 ms; at the
 default 15.6 ms it fell behind).
 """
@@ -68,12 +69,15 @@ BACKLOG = 8 * FRAME  # Stream: mic waiting to be cleaned, at most (80 ms)
 # a third less CPU than its defaults (-15, 35, 35), the same cleaning (measured)
 CONTROLS = (100.0, -10.0, 30.0, 20.0, 0.0, 0.0)
 GIVE_UP = 40         # late runs before we stop (the plugin panics at ~100)
-# ...which may be a crowded PC, not a slow plugin: Normal cleans, and the same plugin goes on
-# over silence, a frame for each of the mic's, till its quick runs have taken every late one
-# back. Late while it rests: a break first (frames). At REST_STOP, or the time after RESTS,
-# it's too slow for good (the same in obengine.cpp: DF_REST_STOP)
-REST_STOP = 60
+# ...which may be a crowded PC, not a slow plugin: Normal cleans, and after a break (frames) a
+# fresh plugin is tried on silence, a frame for each of the mic's. Strong is back once it kept
+# up for TRIAL runs, else another break. The old one is never run again: the delay its late
+# runs added never goes (it only says so). Too slow for good: the time after RESTS, or FRESH
+# fresh ones made (the same in obengine.cpp: DF_RESTS)
 RESTS = 3
+FRESH = 10
+TRIAL = 1000
+TRIAL_LATE = 2       # late in a trial, at most (its first runs)
 BREAK = 30 * RATE // FRAME
 STALL_S = 0.5        # Stream: this long with nothing back and it has stopped
 START_S = 10.0       # ...or this long to start
@@ -357,8 +361,10 @@ class _Plugin:
     (`lock`). `broken` says why it can't be used any more, for good."""
 
     _engine: NativeEngine | None = None   # times its runs (_run)
-    resting = False   # too many late runs: only silence till they're made up for (rest)
+    resting = False   # too many late runs: a break, then a fresh one tried on silence (rest)
+    _use = ""
     _rests = 0        # how many more times it may
+    _fresh = FRESH    # ...and fresh ones it may make
     _skip = 0         # frames of its break left
 
     def __init__(self, use: str):
@@ -371,6 +377,7 @@ class _Plugin:
         self.broken = ""
         self._late = 0    # as the plugin counts its late runs (each adds a frame of delay)
         self._calm = 0
+        self._use = use
         self._rests = RESTS if use == "live" else 0   # (a clip is over by then)
 
     def _start(self, lib):
@@ -405,7 +412,7 @@ class _Plugin:
     def run(self, frame: np.ndarray) -> np.ndarray | None:
         """One frame cleaned (a frame behind: the first answers are silence), or None
         once it's too slow to go on (`broken`, or `resting` for now)."""
-        if self.broken:
+        if self.broken or self._skip:   # (given up: run on, it would end the app)
             return None
         if not np.all(np.isfinite(frame)):
             frame = np.nan_to_num(frame, nan=0.0, posinf=0.0, neginf=0.0)
@@ -418,27 +425,27 @@ class _Plugin:
         if took >= 1.0:
             self._late += 1
             self._calm = 0
-            if self.resting and self._late < REST_STOP:
+            if self.resting and self._late > TRIAL_LATE and self._fresh > 0:
                 self._skip = BREAK
-            elif self._late >= GIVE_UP and self._rests > 0 and not self.resting:
+            elif not self.resting and self._late >= GIVE_UP and self._rests and self._fresh:
                 self._rests -= 1
                 self._skip = BREAK
                 self.resting = True
                 log.warning("DeepFilterNet: %d late frames, resting", self._late,
                             extra={"why": ERROR_WHY[RESTING]})
                 return None
-            elif self._late >= GIVE_UP:
+            elif self._late >= (TRIAL_LATE + 1 if self.resting else GIVE_UP):
                 self.resting = False
                 self.broken = _("it's too slow on this PC")
                 log.warning("DeepFilterNet: %d late frames, stopped", self._late)
                 return None
         else:
             self._calm += 1
+            if self._calm >= TRIAL:
+                self.resting = False
             if self._calm > 1000 and took < 0.5 and self._late > 0:
                 self._late -= 1
                 self._calm = 0
-                if not self._late:
-                    self.resting = False
         out = self._out.copy()
         if not np.all(np.isfinite(out)):
             out = np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
@@ -446,10 +453,19 @@ class _Plugin:
 
     def rest(self):
         """One of the mic's frames gone by while `resting`."""
-        if self._skip > 0:
-            self._skip -= 1
-        else:
+        if self._skip == 0:
             self.run(np.zeros(FRAME, np.float32))
+            return
+        self._skip -= 1
+        if self._skip == 0:
+            self._fresh -= 1
+            try:
+                with _one_start():   # in the same DLL: fine with the old one idle for good
+                    self._start(_load_own(self._use))
+            except (OSError, RuntimeError) as ex:
+                log.warning("DeepFilterNet didn't start again: %s", ex)
+                self.broken = _("it didn't start")
+            self._late = self._calm = 0
 
 
 def plugin(use: str) -> _Plugin:
