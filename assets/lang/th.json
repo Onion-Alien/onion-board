@@ -6406,5 +6406,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "ถ้าไม่มีไดรเวอร์ เสียงของคุณจะไม่ไปถึง Discord หรือเกม",
   "Next: {name}": "ถัดไป: {name}",
   "See what plays next": "ดูว่าจะเล่นอะไรต่อไป",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ยังรอให้ {devices} เริ่มทำงาน ระหว่างนี้อุปกรณ์เสียงอื่นของคุณยังใช้ได้"
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ยังรอให้ {devices} เริ่มทำงาน ระหว่างนี้อุปกรณ์เสียงอื่นของคุณยังใช้ได้",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "เรียก Onion Board ขึ้นมาด้านหน้าได้จากทุกที่ แม้จะย่อหน้าต่างไว้หรือปิดหน้าต่างไปแล้ว"
 }

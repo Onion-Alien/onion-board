@@ -6524,5 +6524,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Utan drivrutinen når dina ljud inte fram till Discord eller spel.",
   "Next: {name}": "Nästa: {name}",
   "See what plays next": "Se vad som spelas härnäst",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Väntar fortfarande på att {devices} ska starta. Dina andra ljudenheter fungerar under tiden."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Väntar fortfarande på att {devices} ska starta. Dina andra ljudenheter fungerar under tiden.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tar fram Onion Board var du än är, även när det är minimerat eller fönstret är stängt."
 }

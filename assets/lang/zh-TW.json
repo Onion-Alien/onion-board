@@ -6406,5 +6406,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "沒有驅動程式，你的音效傳不到 Discord 或遊戲裡。",
   "Next: {name}": "接下來：{name}",
   "See what plays next": "看看接下來播放什麼",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "仍在等待 {devices} 啟動。其他音訊裝置這段時間可以正常使用。"
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "仍在等待 {devices} 啟動。其他音訊裝置這段時間可以正常使用。",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "隨時隨地把 Onion Board 叫到最前面，即使它已最小化或視窗已關閉。"
 }

@@ -6524,5 +6524,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Sürücü olmadan sesleriniz Discord'a ya da oyunlara ulaşmaz.",
   "Next: {name}": "Sıradaki: {name}",
   "See what plays next": "Sırada ne çalacağını gör",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} hâlâ başlatılıyor. Diğer ses cihazların bu sırada çalışıyor."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} hâlâ başlatılıyor. Diğer ses cihazların bu sırada çalışıyor.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Nerede olursanız olun Onion Board'u öne getirir; simge durumunda veya penceresi kapalı olsa bile."
 }

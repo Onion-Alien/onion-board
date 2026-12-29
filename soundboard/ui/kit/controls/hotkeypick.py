@@ -79,6 +79,11 @@ HOTKEY_GROUPS = [
         ("prev_cat_hotkey", "__prevcat__", _("Previous category"),
          _("Shows the category before it.")),
     ]),
+    (_("Window"), [
+        ("show_hotkey", "__show__", _("Open Onion Board"),
+         _("Brings Onion Board to the front from anywhere, even when it's minimized or its "
+           "window is closed.")),
+    ]),
     (_("Turn hotkeys off"), [
         ("hotkeys_off_hotkey", "__hotkeys__", _("All hotkeys off / on"),
          _("Turns every other hotkey off, so they type normally (in chat, say), and back "
@@ -97,7 +102,8 @@ HOTKEY_GROUPS = [
 
 HOTKEY_ACTIONS = [a for __, group in HOTKEY_GROUPS for a in group]
 # each group's card heading icon, in HOTKEY_GROUPS' order
-HOTKEY_GROUP_ICONS = ("gamepad", "sounds", "voice", "tag", "live_off", "history")
+HOTKEY_GROUP_ICONS = ("gamepad", "sounds", "voice", "tag", "panel_open", "live_off",
+                      "history")
 assert len(HOTKEY_GROUP_ICONS) == len(HOTKEY_GROUPS)
 
 

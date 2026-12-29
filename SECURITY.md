@@ -590,7 +590,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     they say), the Stream Deck plugin's button (`used/remote-get-stream-deck`), the size
     picked under *App size* (`used/window-size-mini`…), a key set from the Sounds tab's
     hotkeys button and Clean mic's hotkey pressed (`used/hotkey-quick-set`,
-    `clean-mic-hotkey`: never which key), playing sounds by their number switched on, with
+    `clean-mic-hotkey`: never which key), the hotkey that opens Onion Board set or
+    pressed (`used/open-app-hotkey-set`, `open-app-hotkey`: never which key), playing sounds by their number switched on, with
     another key than Alt, used, or a number no sound has (`used/number-keys`,
     `number-keys-other-hold`, `number-keys-played`, `number-keys-none`: never which
     number), holding a key of your own for it, its list of matching sounds switched on or

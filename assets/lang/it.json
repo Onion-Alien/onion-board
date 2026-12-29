@@ -6524,5 +6524,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Senza il driver, i tuoi suoni non arriveranno a Discord né ai giochi.",
   "Next: {name}": "Prossimo: {name}",
   "See what plays next": "Guarda cosa parte dopo",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Stiamo ancora aspettando l'avvio di {devices}. Gli altri tuoi dispositivi audio intanto funzionano."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Stiamo ancora aspettando l'avvio di {devices}. Gli altri tuoi dispositivi audio intanto funzionano.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Porta Onion Board in primo piano ovunque ti trovi, anche se è ridotto a icona o la sua finestra è chiusa."
 }
