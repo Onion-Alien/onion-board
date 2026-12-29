@@ -1,6 +1,7 @@
 """A sound device that won't open: each reason faked, what the engine does about it, and what
 its log line says (a warning only when something is wrong; the reason as a fixed word)."""
 import logging
+import math
 import time
 
 import pytest
@@ -555,7 +556,9 @@ def test_also_play_on_uses_the_other_end_too(cable, lib):
 def held(board, lib, monkeypatch):
     """The board's headphones, had by another app: `look(seconds)` is the watchdog's next
     look that much later, `free[0]` whether Windows says they'd open."""
-    free, clock = [False], [time.monotonic()]
+    # (from a whole second: 2 s after 510.3 is a hair less than 2 s, as numbers lose a digit
+    # past 512, and a look that's due every 2 s wasn't yet)
+    free, clock = [False], [float(math.ceil(time.monotonic()))]
     monkeypatch.setattr(appaudio, "output_free", lambda _guid: free[0], raising=False)
     monkeypatch.setattr(appaudio, "default_output_name", lambda: "TV")
     monkeypatch.setattr(eng, "endpoint_of", lambda _i: "{a}")
