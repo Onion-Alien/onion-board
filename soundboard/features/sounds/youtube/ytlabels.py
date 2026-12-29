@@ -2,7 +2,7 @@
 label cut to a few lines with an ellipsis (the Store's cards use it too)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QPointF, QSize
+from PySide6.QtCore import QPointF, QSize, Qt
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QSizePolicy
 
@@ -120,13 +120,16 @@ class StatsLabel(ClampLabel):
     def paintEvent(self, e):
         p = QPainter(self)
         snap_to_pixels(p)
+        p.setLayoutDirection(Qt.LayoutDirection.LayoutDirectionAuto)
         p.setFont(self.font())
         p.setPen(QColor(theme.T["muted"]))
         fm = self.fontMetrics()
         side, x = self._side(), 0
         for icon, text in self.shown:
-            icons.icon(icon, "muted").paint(p, x, (fm.height() - side) // 2, side, side)
+            icons.icon(icon, "muted").paint(p, int(self._x(x, side)), (fm.height() - side) // 2,
+                                            side, side)
             x += side + self.ICON_GAP
-            p.drawText(QPointF(x, fm.ascent()), text)   # (level with the channel beside it)
-            x += fm.horizontalAdvance(text) + 1 + self.FIELD_GAP
+            w = fm.horizontalAdvance(text)
+            p.drawText(QPointF(self._x(x, w), fm.ascent()), text)   # (level with the channel)
+            x += w + 1 + self.FIELD_GAP
         p.end()
