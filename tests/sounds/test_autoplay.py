@@ -1079,6 +1079,34 @@ def test_folding_keeps_headers_aligned_on_every_paint(board, qapp, width):  # no
     assert frames and set(frames) == {initial}
 
 
+@pytest.mark.parametrize("width", [440, 920, 1700])
+def test_the_scroll_bar_goes_without_moving_the_cards(board, qapp, width):  # noqa: F811
+    """Qt widens the page first, then hides the bar: the room it leaves counted one event
+    later, and a paint in between drew every card 10 px too wide. Each layout step by itself,
+    in Qt's order: the cards stay where they are after every one."""
+    from PySide6.QtCore import QEvent
+
+    tab = board.autoplay
+    tab.setFixedSize(width, 440)
+    board.resize(width + 360, 800)
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    card = tab.add(Autoplay("One", simple=False, picks=["Games"], ids=["s2"]), opened=False)
+    tab.add(Autoplay("Two"), opened=False, at=1)
+    QTest.qWait(60)
+    area, bar = tab.area, tab.area.verticalScrollBar()
+    before = card.width(), card.more.mapTo(tab, card.more.rect().center()).x()
+    assert not bar.isVisible()
+    for opened in (True, False, True, False):
+        card.open(opened)
+        for _ in range(3):
+            for w in (card, card.parentWidget(), area.widget(), area.viewport()):
+                qapp.sendPostedEvents(w, QEvent.Type.LayoutRequest)
+                now = card.width(), card.more.mapTo(tab, card.more.rect().center()).x()
+                assert now == before
+        assert bar.isVisible() == opened
+
+
 def test_only_after_quiet(board, monkeypatch):  # noqa: F811
     """With the quiet rule it waits until no other sound has played for its minutes."""
     run, clock = board.autoplay.run, [1000.0]
