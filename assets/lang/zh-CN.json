@@ -6407,5 +6407,8 @@
   "Next: {name}": "接下来：{name}",
   "See what plays next": "看看接下来播放什么",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "仍在等待 {devices} 启动。其他声音设备这段时间可以正常使用。",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "随时随地把 Onion Board 调到最前面，即使它已最小化或窗口已关闭。"
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "随时随地把 Onion Board 调到最前面，即使它已最小化或窗口已关闭。",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "安装过程中有文件不见了：可能被杀毒软件或清理软件删除了",
+  "the disk is full: this add-on needs about {size} free to install": "磁盘已满：安装此附加组件约需 {size} 可用空间",
+  "the path to the add-on's folder is too long for Windows": "此附加组件的文件夹路径对 Windows 来说太长了"
 }

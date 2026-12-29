@@ -6525,5 +6525,8 @@
   "Next: {name}": "Nästa: {name}",
   "See what plays next": "Se vad som spelas härnäst",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Väntar fortfarande på att {devices} ska starta. Dina andra ljudenheter fungerar under tiden.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tar fram Onion Board var du än är, även när det är minimerat eller fönstret är stängt."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tar fram Onion Board var du än är, även när det är minimerat eller fönstret är stängt.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "en fil försvann under installationen: ett antivirus- eller städprogram har kanske tagit bort den",
+  "the disk is full: this add-on needs about {size} free to install": "disken är full: tillägget behöver ungefär {size} ledigt utrymme för att installeras",
+  "the path to the add-on's folder is too long for Windows": "sökvägen till tilläggets mapp är för lång för Windows"
 }

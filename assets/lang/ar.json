@@ -6997,5 +6997,8 @@
   "Next: {name}": "التالي: {name}",
   "See what plays next": "شاهد ما سيُشغَّل بعد ذلك",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ما زلنا ننتظر بدء تشغيل {devices}. تعمل أجهزة الصوت الأخرى في هذه الأثناء.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "يُظهر Onion Board في المقدمة من أي مكان، حتى لو كان مصغّرًا أو كانت نافذته مغلقة."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "يُظهر Onion Board في المقدمة من أي مكان، حتى لو كان مصغّرًا أو كانت نافذته مغلقة.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "اختفى ملف أثناء التثبيت: ربما أزاله برنامج مكافحة فيروسات أو برنامج تنظيف",
+  "the disk is full: this add-on needs about {size} free to install": "القرص ممتلئ: تحتاج هذه الإضافة إلى نحو {size} من المساحة الفارغة للتثبيت",
+  "the path to the add-on's folder is too long for Windows": "مسار مجلد الإضافة أطول مما يسمح به Windows"
 }

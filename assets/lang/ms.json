@@ -6407,5 +6407,8 @@
   "Next: {name}": "Seterusnya: {name}",
   "See what plays next": "Lihat apa yang dimainkan seterusnya",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Masih menunggu {devices} bermula. Peranti bunyi anda yang lain berfungsi sementara itu.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Membawa Onion Board ke hadapan dari mana-mana sahaja, walaupun ia diminimumkan atau tetingkapnya ditutup."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Membawa Onion Board ke hadapan dari mana-mana sahaja, walaupun ia diminimumkan atau tetingkapnya ditutup.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "satu fail hilang semasa pemasangan: mungkin dibuang oleh antivirus atau aplikasi pembersihan",
+  "the disk is full: this add-on needs about {size} free to install": "cakera penuh: tambahan ini memerlukan kira-kira {size} ruang kosong untuk dipasang",
+  "the path to the add-on's folder is too long for Windows": "laluan ke folder tambahan ini terlalu panjang untuk Windows"
 }

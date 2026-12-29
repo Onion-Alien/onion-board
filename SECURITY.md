@@ -718,7 +718,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   `ffmpeg-passed` when another copy on the PC works and is used), whose it is, in one word
   (`own`, `winget`, `scoop`, `choco`, `python`, `script`, `path`), never where it is. For an add-on install step none of its fixed words
   explain, the name of the last error type it printed with its number
-  (`OSError-errno-22`), else its exit code or `timed-out`; for the Python an add-on needs,
+  (`OSError-errno-22`), else its exit code or `timed-out`; for one whose file was gone while
+  it still needed it, which kind (`file-gone-temp` for the temp folder, `-program`, `-addon`
+  or `-other`, never its name or place) and `-low-disk` when the drive had under 500 MB
+  free; for the Python an add-on needs,
   why it couldn't be got (`http-403`, `checksum`, `err-10054`). For a voice add-on's helper
   program that stopped by itself (`helper`), which add-on, how far it got (`starting`,
   `loading`, `running`) and its exit code or one word (`memory`, `download`, `no-call`,

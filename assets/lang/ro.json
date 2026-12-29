@@ -6643,5 +6643,8 @@
   "Next: {name}": "Urmează: {name}",
   "See what plays next": "Vezi ce se redă în continuare",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Încă așteptăm să pornească {devices}. Celelalte dispozitive de sunet funcționează între timp.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Aduce Onion Board în față de oriunde, chiar și când e minimizat sau are fereastra închisă."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Aduce Onion Board în față de oriunde, chiar și când e minimizat sau are fereastra închisă.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "un fișier a dispărut în timpul instalării: poate l-a șters un antivirus sau o aplicație de curățare",
+  "the disk is full: this add-on needs about {size} free to install": "discul este plin: acest supliment are nevoie de circa {size} liberi pentru instalare",
+  "the path to the add-on's folder is too long for Windows": "calea către folderul suplimentului este prea lungă pentru Windows"
 }

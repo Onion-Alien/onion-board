@@ -6525,5 +6525,8 @@
   "Next: {name}": "Следва: {name}",
   "See what plays next": "Виж какво следва",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Още чакаме {devices} да стартира. Другите ти звукови устройства работят междувременно.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показва Onion Board най-отпред, където и да си, дори когато е минимизиран или прозорецът му е затворен."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показва Onion Board най-отпред, където и да си, дори когато е минимизиран или прозорецът му е затворен.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "един файл изчезна по време на инсталирането: може да го е премахнала антивирусна или почистваща програма",
+  "the disk is full: this add-on needs about {size} free to install": "дискът е пълен: тази добавка иска около {size} свободно място, за да се инсталира",
+  "the path to the add-on's folder is too long for Windows": "пътят до папката на добавката е твърде дълъг за Windows"
 }

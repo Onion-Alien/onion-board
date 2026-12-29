@@ -6643,5 +6643,8 @@
   "Next: {name}": "Następny: {name}",
   "See what plays next": "Zobacz, co zagra następne",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Wciąż czekamy na uruchomienie: {devices}. Pozostałe urządzenia dźwiękowe w tym czasie działają.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Wyświetla Onion Board na wierzchu, gdziekolwiek jesteś, nawet gdy jest zminimalizowany lub jego okno jest zamknięte."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Wyświetla Onion Board na wierzchu, gdziekolwiek jesteś, nawet gdy jest zminimalizowany lub jego okno jest zamknięte.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "podczas instalacji zniknął plik: mógł go usunąć antywirus albo program czyszczący",
+  "the disk is full: this add-on needs about {size} free to install": "dysk jest pełny: ten dodatek potrzebuje około {size} wolnego miejsca do instalacji",
+  "the path to the add-on's folder is too long for Windows": "ścieżka do folderu dodatku jest za długa dla Windows"
 }

@@ -60,6 +60,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -1051,11 +1052,12 @@ OUTPUT_WHY = (
 )
 # what the relay itself saw (net.relay_failure): said instead of what a step made of it
 RELAY_WORDS = ("off", "home", "dns", "conn-timeout", "refused", "no-connect")
-OUTPUT_WORDS = (*(w for w, _ in OUTPUT_WHY), *RELAY_WORDS, "silent", "other")
-# worth another go: a connection problem may pass, and a new .exe can be held by a virus
-# scan for a while. Not a certificate, a site that's refused, or a full disk
+OUTPUT_WORDS = (*(w for w, _ in OUTPUT_WHY), *RELAY_WORDS, "file-gone", "silent", "other")
+# worth another go: a connection problem may pass, a new .exe can be held by a virus scan
+# for a while, and the temp folder is cleaned only now and then. Not a certificate, a site
+# that's refused, or a full disk
 RETRY_WHY = frozenset({"ssl", "proxy", "network", "hash", "in-use", "denied", "ensurepip",
-                       "dns", "conn-timeout", "refused", "no-connect"})
+                       "file-gone", "dns", "conn-timeout", "refused", "no-connect"})
 
 
 def _output_why(lines: Sequence[str]) -> str:
@@ -1082,7 +1084,13 @@ def _step_why(lines: Sequence[str], since: float) -> tuple[str, net.RelayFailure
     return why, None
 
 
-def _why_words(why: str, failure: net.RelayFailure | None) -> str:
+# free MB an add-on's install takes at its fullest, with the Python it may get: measured,
+# rounded up (pip's downloads, its cache and what it unpacks are all there at once)
+SPACE_NEEDED = {"ai-voices": 400, "pocket-tts": 300, "live-voice": 700,
+                "clip-voices": 2200, "voice-import": 1200, "voice-trainer": 7000}
+
+
+def _why_words(why: str, failure: net.RelayFailure | None, module_id: str = "") -> str:
     """What a failed step's reason means, for the user (it goes into "Install failed:
     {error}. Press it again…", so no full stop), or "" with nothing useful to add."""
     if failure is not None:
@@ -1099,7 +1107,16 @@ def _why_words(why: str, failure: net.RelayFailure | None) -> str:
     if why in ("denied", "in-use"):
         return _("Windows refused a file: an antivirus may be blocking the add-on's folder")
     if why == "disk":
+        if need := SPACE_NEEDED.get(module_id):
+            return _("the disk is full: this add-on needs about {size} free to install",
+                     size=_("{n} GB", n=need // 1000) if need % 1000 == 0 else
+                     _("{n} MB", n=need))
         return _("The disk is full.").rstrip(".。")
+    if why == "file-gone":
+        return _("a file went missing during the install: an antivirus or a clean-up app "
+                 "may have removed it")
+    if why == "long-path":
+        return _("the path to the add-on's folder is too long for Windows")
     return ""
 
 
@@ -1123,6 +1140,33 @@ def _other_why(lines: Sequence[str], code: int | None) -> str:
     return "timed-out" if code is None else f"exit-{code}"
 
 
+LOW_DISK = 500_000_000   # less than this free is "-low-disk" in the count
+# pip's words when a file it had just written wasn't there any more. A path too long can
+# say the same, but pip adds a hint about that ("long-path"); a full disk never does
+_GONE = re.compile(r"\[(?:Errno|WinError) 2\][^'\"]*(['\"])(?P<path>.+?)\1")
+
+
+def _gone_why(lines: Sequence[str], module_dir: Path) -> str:
+    """Which file was gone, for the count, in fixed words only: one in the temp folder
+    (`file-gone-temp`), a program (`-program`, what an antivirus takes), another one of the
+    add-on's (`-addon`) or somewhere else, and whether its drive was nearly full
+    (`-low-disk`): people clean up then."""
+    found = [m["path"] for line in lines if (m := _GONE.search(line))]
+    path = found[-1].replace("\\\\", "\\").removeprefix("\\\\?\\") if found else ""
+
+    def under(folder: str) -> bool:
+        return os.path.normcase(path).startswith(os.path.normcase(folder) + os.sep)
+    # (realpath, as pip does: %TEMP% can be spelled the short way, "LONGNA~1")
+    kind = ("temp" if under(os.path.realpath(tempfile.gettempdir())) else
+            "program" if path.lower().endswith(".exe") else
+            "addon" if under(str(module_dir)) else "other")
+    try:
+        low = shutil.disk_usage(module_dir).free < LOW_DISK
+    except OSError:
+        low = False
+    return f"file-gone-{kind}{'-low-disk' if low else ''}"
+
+
 def _step_failed(info: ModuleInfo, argv: Sequence[str], word: str,
                  lines: Sequence[str], how: str, why: str, code: int | None = None):
     """Log a failed install step with the end of what it printed (the user's log is what
@@ -1133,6 +1177,8 @@ def _step_failed(info: ModuleInfo, argv: Sequence[str], word: str,
                 argv, why, "\n".join(lines[-15:]) or "(nothing)")
     if why == "other":
         why = _other_why(lines, code)
+    elif why == "file-gone":
+        why = _gone_why(lines, info.path)
     from soundboard.core.reports import usage
     usage.failed("addon-step", usage.addon_tag(info.id), word, why)
 
@@ -1284,6 +1330,8 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
             if code == 0:
                 break
             why, failure = _step_why(last, since)
+            if why == "other" and word == "pip" and any(_GONE.search(x) for x in last):
+                why = "file-gone"
             if why in RETRY_WHY and attempt + 1 < STEP_TRIES:
                 wait = STEP_RETRY_WAIT_S[min(attempt, len(STEP_RETRY_WAIT_S) - 1)]
                 log.info("install of %s: %s failed (%s); trying again in %s s",
@@ -1300,7 +1348,8 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
                 return _install(info, on_line, on_note)
             on_line(_("failed (exit code {code})", code=code))
             _step_failed(info, argv, word, last, f"failed (exit code {code})", why, code)
-            if words := _why_words(why, failure):   # the last line is what the toast shows
+            # the last line is what the toast shows
+            if words := _why_words(why, failure, info.id):
                 on_line(words)
             return word
         if word == "pip":   # before the next step imports what pip brought
