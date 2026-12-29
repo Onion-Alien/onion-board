@@ -182,3 +182,62 @@ def test_a_narrow_bar_folds_its_words_instead_of_cutting_them(qapp, lang):
         holder.close()
         holder.deleteLater()
         i18n.set_language("en")
+
+
+def test_a_wider_font_with_no_resize_keeps_the_words_whole(qapp):
+    """Switched to Retro 98 in Arabic, "No mic open" was squeezed to the old font's room
+    and lost its last word: nothing resized the bar, so nothing gave way for it."""
+    from PySide6.QtWidgets import QWidget
+    holder = QWidget()
+    bar = VoiceStatusBar()
+    bar.setParent(holder)
+    try:
+        bar.set_level(None)
+        holder.resize(1100, 200)
+        m = bar._box.contentsMargins()
+        room = bar._mic_min() + m.left() + m.right()   # just enough for all of it
+        bar.setGeometry(0, 0, room, 56)
+        holder.show()
+        lbl, seen = bar.lbl_mic, []
+        for size in (9, 13, 24, 9):   # wider, far too wide, back
+            holder.setStyleSheet(f"QFrame#voicebar QLabel#voicebarlabel {{ font-size:{size}pt; }}")
+            for _ in range(4):
+                qapp.processEvents()
+            need = lbl.fontMetrics().horizontalAdvance(lbl.text())
+            seen.append((need, lbl.isVisible()))
+            if lbl.isVisible():
+                assert lbl.contentsRect().width() >= need, size
+            else:   # no room at all: the mic icon says it
+                assert bar.mic_icon.toolTip() == lbl.text(), size
+        assert seen[1][0] > seen[0][0]   # (the font did change)
+        assert seen[0][1] and seen[1][1] and seen[3][1]   # shown whole where there's room
+    finally:
+        holder.close()
+        holder.deleteLater()
+
+
+def test_a_themes_outline_counts_in_the_bars_room(qapp):
+    """High Contrast's outline takes 2 px the bar didn't count: Hungarian's long "Voices"
+    lost them at a width where everything only just fits."""
+    from PySide6.QtWidgets import QWidget
+    i18n.set_language("hu")
+    holder = QWidget()
+    bar = VoiceStatusBar()
+    bar.setParent(holder)
+    try:
+        bar.set_level(0.1)
+        holder.setStyleSheet("QFrame#voicebar { border:3px solid red; }")
+        holder.resize(1100, 200)
+        holder.show()
+        m = bar._box.contentsMargins()
+        for width in range(560, 250, -1):   # (through where it only just fits)
+            bar.setGeometry(0, 0, width + m.left() + m.right(), 56)
+            for _ in range(2):
+                qapp.processEvents()
+            lbl = bar.master_label
+            need = lbl.fontMetrics().horizontalAdvance(lbl.text())
+            assert not lbl.isVisible() or lbl.contentsRect().width() >= need, width
+    finally:
+        holder.close()
+        holder.deleteLater()
+        i18n.set_language("en")
