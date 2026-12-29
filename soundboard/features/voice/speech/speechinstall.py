@@ -282,16 +282,15 @@ class SpeechInstalls(QObject):
             self._voice_note = ""
 
     # ---- translation downloads
-    def auto_get_voice(self):
+    def auto_get_voice(self, voiceless: frozenset[str]):
         """Updates install themselves (soundboard.addons.autoupdate, the start's check):
-        the first downloaded language still missing its own voice gets it, as its
-        Download the voice would. Only once AI voices is in to read it, and with
-        language downloads allowed online."""
+        the first downloaded language still missing its own voice (`voiceless`: their ids,
+        from that check) gets it, as its Download the voice would. Only once AI voices is in
+        to read it, and with language downloads allowed online."""
         if (self._dl_busy is not None or self.p.voices_need == "get" or net.offline()
                 or not net.allowed("voices")):
             return
-        m = next((x for x in self.p.langs if getattr(x, "voice", None)
-                  and translation.is_downloaded(x) and not translation.voice_ready(x)), None)
+        m = next((x for x in self.p.langs if x.id in voiceless), None)
         if m is not None:
             self._download(m, f"Getting the {m.language_name or m.language} voice by itself "
                               "(updates install themselves)")

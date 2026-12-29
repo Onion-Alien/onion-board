@@ -134,22 +134,34 @@ def test_one_shipped_with_the_app_is_only_offered(qapp, tmp_path, addon_zip, mon
     tab.shutdown()
 
 
-def test_a_downloaded_language_missing_its_voice_gets_it(monkeypatch):
+def test_the_check_finds_a_downloaded_language_missing_its_voice(monkeypatch):
+    from soundboard.addons import modules
     from soundboard.speech.realtime import translation
-    from soundboard.features.voice.speech.speechinstall import SpeechInstalls
-    es = SimpleNamespace(voice={"url": "x"}, language="es", language_name="Spanish", ready=True,
-                         has_voice=False)
-    fr = SimpleNamespace(voice={"url": "x"}, language="fr", language_name="French", ready=False,
-                         has_voice=False)
+
+    def lang(i, voice=True, ready=True, has_voice=False, kind="translation"):
+        return SimpleNamespace(id=i, kind=kind, voice={"url": "x"} if voice else None,
+                               ready=ready, has_voice=has_voice)
+    for name in ("_newer_pocket", "_newer_ai", "_newer_trainer"):
+        monkeypatch.setattr(autoupdate, name, lambda: None)
     monkeypatch.setattr(translation, "is_downloaded", lambda m: m.ready)
     monkeypatch.setattr(translation, "voice_ready", lambda m: m.has_voice)
+    monkeypatch.setattr(modules, "discover", lambda: [
+        lang("es"), lang("fr", ready=False), lang("de", has_voice=True),
+        lang("it", voice=False), lang("fx", kind="fx")])
+    assert autoupdate.check().voiceless == {"es"}
+
+
+def test_a_downloaded_language_missing_its_voice_gets_it(monkeypatch):
+    from soundboard.features.voice.speech.speechinstall import SpeechInstalls
+    es = SimpleNamespace(id="es", language="es", language_name="Spanish")
+    fr = SimpleNamespace(id="fr", language="fr", language_name="French")
     monkeypatch.setattr(net, "offline", lambda: False)
     monkeypatch.setattr(net, "allowed", lambda feature: True)
     got = []
     fake = SimpleNamespace(_dl_busy=None, p=SimpleNamespace(voices_need="", langs=[fr, es]),
                            _download=lambda m, why="": got.append(m.language))
-    SpeechInstalls.auto_get_voice(fake)
+    SpeechInstalls.auto_get_voice(fake, frozenset({"es"}))
     assert got == ["es"]                   # French was never downloaded: left alone
     fake.p.voices_need = "get"             # no AI voices to read it yet
-    SpeechInstalls.auto_get_voice(fake)
+    SpeechInstalls.auto_get_voice(fake, frozenset({"es"}))
     assert got == ["es"]

@@ -23,7 +23,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 
-from soundboard.addons import aiaddon, pocketaddon, traineraddon
+from soundboard.addons import aiaddon, modules, pocketaddon, traineraddon
 from soundboard.core.upkeep import updates
 from soundboard.online.network import net
 
@@ -38,6 +38,8 @@ class Found:
     pocket: pocketaddon.Offer | None = None
     ai: aiaddon.Offer | None = None
     trainer: aiaddon.Offer | None = None
+    # ids of the downloaded languages that have no voice of their own yet
+    voiceless: frozenset[str] = frozenset()
 
 
 def wanted(cfg) -> bool:
@@ -92,16 +94,24 @@ def _newer_pocket() -> pocketaddon.Offer | None:
     return pocketaddon.check_update(info)
 
 
+def _voiceless() -> frozenset[str]:
+    from soundboard.speech.realtime import translation
+    return frozenset(m.id for m in modules.discover()
+                     if m.kind == "translation" and m.voice and translation.is_downloaded(m)
+                     and not translation.voice_ready(m))
+
+
 def check() -> Found:
-    """The add-ons with a newer release than the one installed. Call off the UI
-    thread; errors are logged, never raised."""
+    """The add-ons with a newer release than the one installed, and the languages missing
+    their voice. Call off the UI thread (it looks at files, which a busy disk or a virus
+    scan can hold up for half a minute); errors are logged, never raised."""
     found = Found()
     for name, ask in (("pocket", _newer_pocket), ("ai", _newer_ai),
-                      ("trainer", _newer_trainer)):
+                      ("trainer", _newer_trainer), ("voiceless", _voiceless)):
         try:
             setattr(found, name, ask())
         except Exception:  # noqa: BLE001 - one add-on can't stop the others
-            log.exception("checking the %s add-on for an update failed", name)
+            log.exception("checking the add-ons for an update failed (%s)", name)
     return found
 
 

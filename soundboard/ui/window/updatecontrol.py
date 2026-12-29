@@ -392,7 +392,8 @@ class UpdateControl(Controller):
         themselves, each the way its own Update button does it. AI voices waits while
         one of its voices is on and the voice trainer while a voice trains (the next start has
         another go), and a downloaded
-        language still missing its voice gets it."""
+        language still missing its voice gets it. Which ones, the check's thread found out:
+        no file is looked at here, where a slow disk would hold up the window."""
         mw = self.mw
         if not autoupdate.wanted(mw.cfg):
             return
@@ -403,13 +404,9 @@ class UpdateControl(Controller):
             worker.start(lambda: autoupdate.install_pocket(offer), name="onion-pocket-auto")
         from soundboard.ui.window.taboff import VoiceLoading, require_voice
         voice = getattr(mw, "voice", None)
-        if isinstance(voice, VoiceLoading):
-            from soundboard.addons import modules
-            from soundboard.speech.realtime import translation
-            if (found.ai is not None or found.trainer is not None
-                    or any(m.kind == "translation" and m.voice and translation.is_downloaded(m)
-                           and not translation.voice_ready(m) for m in modules.discover())):
-                voice = require_voice(mw)
+        if (isinstance(voice, VoiceLoading)
+                and (found.ai is not None or found.trainer is not None or found.voiceless)):
+            voice = require_voice(mw)
         ai = getattr(voice, "ai", None)
         if found.ai is not None and ai is not None and hasattr(ai, "auto_update"):
             netlog.cause(autoupdate.FEATURE, "Installing a newer AI voices add-on by itself")
@@ -419,8 +416,8 @@ class UpdateControl(Controller):
             netlog.cause(autoupdate.FEATURE, "Installing a newer voice trainer by itself")
             trained.auto_update(found.trainer)
         installs = getattr(getattr(voice, "speech", None), "installs", None)
-        if installs is not None and hasattr(installs, "auto_get_voice"):
-            installs.auto_get_voice()
+        if found.voiceless and installs is not None and hasattr(installs, "auto_get_voice"):
+            installs.auto_get_voice(found.voiceless)
 
     def _failures_for(self, version: str) -> tuple[int, float]:
         """(failed tries of `version`, when it may try by itself again)."""
