@@ -45,6 +45,7 @@
 #include <wchar.h>
 #include <new>
 #include <xmmintrin.h>
+#include "../engine/micpick.h"
 
 // ------------------------------------------------------------------ APO definitions
 // audioenginebaseapo.h isn't in MinGW's headers; these match the Windows SDK.
@@ -761,6 +762,7 @@ public:
         m_frameBytes = f ? f->nBlockAlign : 0;
         m_channels = f ? f->nChannels : 0;
         m_rate = f ? f->nSamplesPerSec : 0;
+        memset(m_pick, 0, sizeof m_pick);
         m_synced = false;
         m_played = false;
         m_locked = true;
@@ -1346,12 +1348,14 @@ private:
         UINT32 frames = o->u32ValidFrameCount, ch = m_channels;
         const float *buf = (const float *)o->pBuffer;
         bool silent = o->u32BufferFlags != BUFFER_VALID;
+        // of three or more inputs: the first two, or the one that carries the sound
+        UINT32 one = ch > 2 && !silent ? micpick::next(buf, (int)frames, (int)ch, m_pick) : 0;
+        UINT32 two = ch > 1 && !one ? 1 : one;
         uint64_t wp = h->mic_write_pos;
         for (UINT32 i = 0; i < frames; i++) {
             size_t k = (size_t)((wp + i) & m_micMask) * 2;
-            float a = silent ? 0.0f : buf[(size_t)i * ch];
-            m_mic[k] = a;
-            m_mic[k + 1] = silent ? 0.0f : ch > 1 ? buf[(size_t)i * ch + 1] : a;
+            m_mic[k] = silent ? 0.0f : buf[(size_t)i * ch + one];
+            m_mic[k + 1] = silent ? 0.0f : buf[(size_t)i * ch + two];
         }
         MemoryBarrier();
         h->mic_rate = m_rate;
@@ -1619,6 +1623,7 @@ private:
     uint32_t m_boardRate = 48000;
     uint32_t m_micHash = 0;    // micHash() of this instance's mic (0: unknown, runs anyway)
     UINT32 m_channels = 0;
+    int32_t m_pick[micpick::STATE] = {};   // which inputs the board gets (publish)
     UINT32 m_rate = 0;
     SampleKind m_kind = KIND_NONE;   // the locked format's samples
     UINT32 m_frameBytes = 0;         // ...and the bytes of one frame

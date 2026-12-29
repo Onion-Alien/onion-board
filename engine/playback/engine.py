@@ -259,6 +259,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # way in: nativeengine.mic_in, kept here between blocks)
         self._mic_pow = np.zeros(2, np.float64)
         self._mic_dead_a = np.full(1, -1, np.int32)
+        self._mic_pick = np.zeros(nativeengine.MIC_PICK, np.int32)   # (anew at each opening)
         self._mon_fed = False        # the mic fed the headphones' lane last block (mic check)
         # Hear what they hear: the headphones play the send mix itself, as the send lane
         # made it (its RING_SENT), instead of mixing it all over again

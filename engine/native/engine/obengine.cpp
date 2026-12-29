@@ -49,6 +49,7 @@
 
 #include "miniaudio_config.h"
 #include "miniaudio.h"
+#include "micpick.h"
 
 #if defined(_WIN32)
 #define OB_API extern "C" __declspec(dllexport)
@@ -104,7 +105,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 29;
+constexpr int ABI = 30;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -6147,14 +6148,18 @@ OB_API void ob_mp_stats(i64 *out) {
 // into the ring file, would stay in the voice effects and what's sent for good). A two-
 // channel mic with one dead input gets the live one copied over it, as the pump's
 // mic_channels does: `pw` (2) and `dead` (-1: none) are the caller's, kept between blocks.
+// A mic with more inputs: the first two, or the one that carries the sound (micpick.h: `pick`,
+// micpick::STATE ints of the caller's, 0 when the mic is opened).
 // Gives the block's peak (after the fix), for the mic meter; -1 for bad arguments.
-OB_API float ob_mic_in(const float *in, int frames, int ch, float *out, double *pw, int *dead) {
-    if (!in || !out || !pw || !dead || frames < 0 || ch < 1)
+OB_API float ob_mic_in(const float *in, int frames, int ch, float *out, double *pw, int *dead,
+                       int32_t *pick) {
+    if (!in || !out || !pw || !dead || !pick || frames < 0 || ch < 1)
         return -1.0f;
     float pk = 0.0f;
-    if (ch == 1) {
+    int one = ch > 2 ? micpick::next(in, frames, ch, pick) : 0;
+    if (ch == 1 || one) {
         for (int i = 0; i < frames; ++i) {
-            float v = in[i];
+            float v = in[(i64)i * ch + one];
             v = finite_f(v) ? v : 0.0f;
             out[i * CH] = out[i * CH + 1] = v;
             float a = v < 0.0f ? -v : v;

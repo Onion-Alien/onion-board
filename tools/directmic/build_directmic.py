@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "engine" / "native" / "directmic"
+SHARED = ROOT / "engine" / "native" / "engine" / "micpick.h"   # (obmic.cpp includes it)
 OUT = ROOT / "build" / "directmic"
 # the resource strings: the same names the app's own OnionBoard.exe carries
 # (tools/buildtools/version_info.py), so Windows shows one consistent publisher
@@ -77,14 +78,15 @@ def version() -> str:
 
 
 def effect_version() -> str:
-    """obmic.dll's own version, '1.<a>.<b>' from a hash of obmic.cpp (line endings
-    ignored, so a CRLF checkout gives the same one). The app tells an outdated mic
-    effect by its bytes (micstate.same_dll), so the DLL must not carry the app's
-    version: that changed its bytes at every app update and asked for the admin repair
-    although the effect hadn't changed. obmic.cpp's comments count too: leave them alone
-    unless the effect itself changes (they still say soundboard/mic/ for engine/mic/)."""
-    text = (SRC / "obmic.cpp").read_bytes().replace(b"\r\n", b"\n")
-    d = hashlib.sha256(text).digest()
+    """obmic.dll's own version, '1.<a>.<b>' from a hash of obmic.cpp and the header it
+    shares with the engine (line endings ignored, so a CRLF checkout gives the same one).
+    The app tells an outdated mic effect by its bytes (micstate.same_dll), so the DLL must
+    not carry the app's version: that changed its bytes at every app update and asked for
+    the admin repair although the effect hadn't changed. obmic.cpp's comments count too:
+    leave them alone unless the effect itself changes (they still say soundboard/mic/ for
+    engine/mic/)."""
+    text = (SRC / "obmic.cpp").read_bytes() + SHARED.read_bytes()
+    d = hashlib.sha256(text.replace(b"\r\n", b"\n")).digest()
     return f"1.{int.from_bytes(d[:2], 'big')}.{int.from_bytes(d[2:4], 'big')}"
 
 

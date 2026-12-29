@@ -3457,9 +3457,10 @@ def realtime(test):
 
 def _run_host(ring_file, rate, ch, seconds, mic=0.0, instances=1, mic_hz=0.0,
               callback=None, mic_callback=None, mode=dm.MODE_ADD, during=None,
-              lead_s=dm.LEAD_S, fmt="f32"):
+              lead_s=dm.LEAD_S, fmt="f32", only=0):
     """The board runs DirectMicStream (a 440 Hz tone at 0.5 unless `callback`) while the
-    real effect runs in testhost on `instances` apps at `rate` / `ch`. Returns each
+    real effect runs in testhost on `instances` apps at `rate` / `ch` (`only`: the mic's
+    sound is on that input alone, 1 the first). Returns each
     app's output (frames, ch), testhost's stdout and the stream's stats."""
     phase = [0]
 
@@ -3476,7 +3477,7 @@ def _run_host(ring_file, rate, ch, seconds, mic=0.0, instances=1, mic_hz=0.0,
     stats = {}
     try:
         p = subprocess.Popen([str(HOST), str(DLL), str(out), str(rate), str(ch), str(seconds),
-                              str(mic), str(instances), str(mic_hz), fmt], env=env,
+                              str(mic), str(instances), str(mic_hz), fmt, str(only)], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if during is not None:
             during(s)
@@ -3654,6 +3655,20 @@ def _delay(y, rate, start_s=0.6, span_s=1.0, level=0.3, most_s=0.1):
     err = np.abs(seg - noise(n, a - best, level))
     b = rate // 100
     return best, float((err[: n // b * b].reshape(-1, b).max(axis=1) < 1e-4).mean())
+
+
+@needs_host
+@pytest.mark.parametrize("ch, only", [(4, 1), (4, 3), (8, 3), (8, 8)])
+@realtime
+def test_the_board_gets_a_voice_on_any_input(ring_file, ch, only):
+    """The board's mix replaces the mic, so a voice the board never got was heard by nobody:
+    an audio interface that is one mic with many inputs, the mic in the third."""
+    board = Echo()
+    (x,), _, _ = _run_host(ring_file, 48000, ch, 2.0, mic=0.3, mic_hz=330, callback=board,
+                           mic_callback=board.mic, mode=dm.MODE_REPLACE, only=only)
+    for c in range(ch):   # what apps record: every input has it
+        rms = _block_rms(x[:, c], 48000)[100:190]
+        assert np.median(rms) == pytest.approx(0.3 / np.sqrt(2), rel=0.05), c
 
 
 @needs_host
@@ -4693,6 +4708,37 @@ def test_the_same_effect_from_another_compiler_is_this_apps_own(tmp_path):
     assert not dm.same_dll(old, changed)
     old.write_bytes(old.read_bytes().replace(b"gcc", b"\0\0\0"))   # damaged since it was put there
     assert not dm.same_dll(old, ours)
+
+
+@pytest.mark.parametrize("inputs, version, expected", [
+    (1, (1 << 16 | 10159, 60449 << 16), "ready"),
+    (2, (1 << 16 | 10159, 60449 << 16), "ready"),
+    (0, (1 << 16 | 10159, 60449 << 16), "ready"),      # Windows doesn't say
+    (4, (1 << 16 | 10159, 60449 << 16), "outdated"),   # it only hears the first two
+    (2, (1 << 16 | 7, 8 << 16), "outdated")])          # an even older one
+def test_only_a_mic_with_many_inputs_is_offered_the_new_effect(
+        monkeypatch, tmp_path, one_mic, inputs, version, expected):  # noqa: F811
+    """Everyone else's does the same as it is: no Windows prompt and sound dropout for it."""
+    old = _put_on(tmp_path / "on", _effect_dll(tmp_path / "a" / "obmic.dll", b"old", version))
+    ours = _effect_dll(tmp_path / "b" / "obmic.dll", b"new", (1 << 16 | 5, 6 << 16))
+    monkeypatch.setattr(dm, "registered_dll", lambda: old)
+    monkeypatch.setattr(dm, "bundled_dll", lambda: ours)
+    fmt = struct.pack("<II2H2I2H", 0x41, 40, 0xFFFE, inputs, 48000, 0, 0, 32) + bytes(24)
+
+    class Key:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+    monkeypatch.setattr(dm.micstate.winreg, "OpenKey", lambda *a, **k: Key())
+    real = dm.micstate._value
+    monkeypatch.setattr(dm.micstate, "_value", lambda k, name: (fmt if inputs else None)
+                        if isinstance(k, Key) else real(k, name))
+    assert dm.micstate.mic_inputs("{old}") == inputs
+    monkeypatch.setattr(dm, "skips_calls", lambda guid: False)
+    monkeypatch.setattr(dm, "never_starts_there", lambda guid: False)
+    assert _again() == expected
 
 
 def test_the_built_effect_says_which_source_its_from():
