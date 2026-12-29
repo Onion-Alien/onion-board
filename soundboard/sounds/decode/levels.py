@@ -12,6 +12,15 @@ I16 = 32767.0
 LEVEL_WIN = 2400   # level_gain's blocks (50 ms); a second (SR) is a whole number of them
 
 
+def _peak(data: np.ndarray) -> float:
+    """The loudest |sample|, a second at a time: abs() of a whole two-hour clip was
+    another 2.6 GB."""
+    top = 0.0
+    for i in range(0, len(data), SR):
+        top = max(top, float(np.max(np.abs(np.asarray(data[i:i + SR])))))
+    return top
+
+
 def _i16(x: np.ndarray) -> np.ndarray:
     """to_int16's rounding of float audio already under full scale (or limited)."""
     y = x * I16
@@ -27,14 +36,14 @@ def to_int16(data: np.ndarray) -> np.ndarray:
     would be in the cache for good, crackling on every kick and snare."""
     if data.dtype == np.int16:
         return data
-    if len(data) and float(np.max(np.abs(data))) > 1.0:
+    if _peak(data) > 1.0:
         data = _under_full_scale(data)
-    # one float copy, rounded and clipped in place: a 15-minute song is ~350 MB of
-    # float32, and each temporary would be another
-    y = data * I16
-    np.rint(y, out=y)
-    np.clip(y, -I16 - 1, I16, out=y)
-    return np.ascontiguousarray(y.astype(np.int16))
+    # a second at a time: a 15-minute song is ~350 MB of float32, and a rounded copy of
+    # it all would be another
+    out = np.empty(data.shape, np.int16)
+    for i in range(0, len(data), SR):
+        out[i:i + SR] = _i16(data[i:i + SR])
+    return out
 
 
 class Quieter:
@@ -65,7 +74,7 @@ def _under_full_scale(data: np.ndarray, chunk: int = SR) -> np.ndarray:
     distortion, the level elsewhere untouched), a second at a time."""
     if data.ndim != 2 or data.shape[1] != 2:
         return data              # (only stereo is stored; anything else just clips)
-    lim = import_limiter(float(np.max(np.abs(data))))
+    lim = import_limiter(_peak(data))
     n = len(data)
     out = np.empty((n, 2), np.float32)
     at, skip = 0, lim.la         # the limiter's first `la` samples are its delay line
@@ -131,12 +140,20 @@ def _gain(pk: float, rms: np.ndarray, r: float = 0.0) -> float:
 
 
 def level_gain(data: np.ndarray) -> float:
-    """Gain that brings the sound to TARGET_RMS_DB without letting peaks exceed ~-0.5 dBFS."""
+    """Gain that brings the sound to TARGET_RMS_DB without letting peaks exceed ~-0.5 dBFS.
+    A second at a time (`data` can be a stream of a file, sounds.stream): the same answer,
+    and a long clip needs no copies as big as itself."""
     if not len(data):
         return 1.0
-    pk = float(np.max(np.abs(data)))
     if len(data) >= LEVEL_WIN:
-        return _gain(pk, _block_rms(data))
+        pk, rms = 0.0, []
+        for i in range(0, len(data), SR):
+            x = np.asarray(data[i:i + SR])
+            pk = max(pk, float(np.max(np.abs(x))))
+            rms.append(_block_rms(x))
+        return _gain(pk, np.concatenate(rms))
+    data = np.asarray(data)
+    pk = float(np.max(np.abs(data)))
     return _gain(pk, np.zeros(0), float(np.sqrt((data.mean(axis=1) ** 2).mean())))
 
 
@@ -149,7 +166,7 @@ def silence_bounds(data: np.ndarray, threshold: float = 0.002,
     def loud(lo: int, hi: int) -> np.ndarray:
         """Frames lo..hi above the threshold, as offsets from lo. Looked at a second at
         a time: abs() of the whole recording was a temporary copy as big as it."""
-        c = data[lo:hi]
+        c = np.asarray(data[lo:hi])
         hit = (c > threshold) | (c < -threshold)
         return np.flatnonzero(hit.any(axis=1) if hit.ndim == 2 else hit)
 

@@ -1,6 +1,7 @@
 """Record a sound with the mic: the engine's take (raw or through the voice changer,
 never mixed up with the mic test's recording), its spool, and the window."""
 import numpy as np
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from soundboard.sounds import library
@@ -108,6 +109,45 @@ def test_mic_take_cancel_forgets_it(app_dir):
     t.pump()
     t.cancel()
     assert not e.taking and not (app_dir / "take.wav").exists()
+
+
+def no_memory(monkeypatch, on, name):
+    """`on.name` raises MemoryError; call what's returned to have it back."""
+    real = getattr(on, name)
+
+    def full(*_a, **_k):
+        raise MemoryError
+    monkeypatch.setattr(on, name, full)
+    return lambda: monkeypatch.setattr(on, name, real)
+
+
+@pytest.mark.parametrize("where", ["read", "resample"])
+def test_a_take_theres_no_memory_for_can_be_asked_again(app_dir, monkeypatch, where):
+    e = mic_engine(rate=44100)
+    t = MicTake(e, spool_path=app_dir / "take.wav")
+    feed(e, 0.5, 100, rate=44100)
+    back = no_memory(monkeypatch, *((recorder.sf, "read") if where == "read"
+                                    else (recorder, "resample")))
+    with pytest.raises(MemoryError):
+        t.stop()
+    back()
+    assert abs(len(t.stop()) - SR) <= 2 and not (app_dir / "take.wav").exists()
+
+
+def test_a_recording_theres_no_memory_for_stays_in_the_window(qapp, app_dir, monkeypatch):
+    e = mic_engine()
+    d = make_dialog(e, [])
+    d.start()
+    feed(e, 0.5, 100)
+    back = no_memory(monkeypatch, recorder.sf, "read")
+    warned = []
+    monkeypatch.setattr(recordmic.errors, "warn", lambda *a, **_k: warned.append(a[2]))
+    d.stop()
+    assert isinstance(warned[0], MemoryError) and d.take is not None and d.data is None
+    back()
+    d.stop()   # Stop again
+    assert len(warned) == 1 and d.take is None and len(d.data) == SR
+    d.discard()
 
 
 # ------------------------------------------------------------------ helpers

@@ -238,22 +238,25 @@ class AppCapture(QObject):
                 busy.toast(self.tab, html.escape(
                     _("Nothing was recorded: it didn't make a sound.")), "warn")
             return
-        _spools.add(rec.spool_path)
+        path = rec.spool_path
+        _spools.add(path)
+        recorded = rec.take()
 
-        def audio():
-            try:
-                data = trim_silence(rec.stop())
-            finally:
-                _spools.discard(rec.spool_path)
-            if rec.error is not None:   # it couldn't be read back
-                raise rec.error
-            return data if len(data) >= int(0.2 * SR) else data[:0]
-        self._keep(row, audio, _("Couldn't save the clip: {error}"), _("Too short to keep."))
+        def keep():
+            self._keep(row, recorded, _("Couldn't save the clip: {error}"),
+                       _("Too short to keep."), then, again=(_("Try again"), keep))
+
+        def then(_ok: bool):
+            if not path.exists():   # (not saved: its file stays, to try again)
+                _spools.discard(path)
+        keep()
 
     def _keep(self, row: AppRow, audio: Callable[[], np.ndarray], failed: str, nothing: str,
-              then: Callable[[bool], None] | None = None):
+              then: Callable[[bool], None] | None = None,
+              again: tuple[str, Callable[[], None]] | None = None):
         """Keep what `audio()` gives in Saved clips, and say how it went: `failed` (with its
-        {error}) or `nothing` if there was no sound in it. `then(ok)` comes first."""
+        {error}, and the button `again`) or `nothing` if there was no sound in it.
+        `then(ok)` comes first."""
         window = self.tab.window()   # (the tab may be switched off by the time it's saved)
         name = (row.app.name if row.app else row.name.text())[:30] or _("App")
 
@@ -261,7 +264,8 @@ class AppCapture(QObject):
             if then is not None:
                 then(clip is not None)
             if error:
-                busy.toast(window, html.escape(failed.replace("{error}", error)), "error")
+                busy.toast(window, html.escape(failed.replace("{error}", error)), "error",
+                           action=again)
             elif clip is None:
                 busy.toast(window, html.escape(nothing), "warn")
             elif qt_valid(self):

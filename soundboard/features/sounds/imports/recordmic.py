@@ -26,6 +26,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalFrame
 from soundboard.features.sounds.editor.trim import TrimPanel
 from soundboard.ui.kit.widgets import Meter
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe
 
@@ -319,9 +320,16 @@ class RecordDialog(QDialog):
         take, self.take = self.take, None
         if take is None:
             return
+        try:
+            data = take.stop()
+        except MemoryError as e:   # it's all still there: Stop can be clicked again
+            self.take = take
+            self._timer.stop()   # (a full one would ask again at every tick)
+            errors.warn(self, _("Couldn't save clip"), e)
+            return
+        self._timer.start()
         self.bun.set_act(bunacts.MIC)
         self.bun.set_level(0.0)
-        data = take.stop()
         if (take.playing or take.both) and len(data) and not np.any(data):   # silence
             data = data[:0]
         if not len(data):

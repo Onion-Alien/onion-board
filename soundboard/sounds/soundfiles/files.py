@@ -24,6 +24,7 @@ from soundboard.sounds.decode import decoding
 from soundboard.sounds.soundfiles import origintag
 from soundboard.sounds import paths
 from soundboard.sounds.boards import tags
+from soundboard.sounds.storage.cachelimit import LONG_S
 from soundboard.sounds.storage.cachefiles import cache_path, store_cached, unlink_cache
 from soundboard.sounds.config import _OUR_SOUND_FILE, AUDIO_EXTS, Config, SoundMeta
 from soundboard.sounds.decode.decoding import _Long, stored_ext, write_stored
@@ -347,10 +348,18 @@ def import_file(src: str, color: str, name: str = "",
 def save_clip(data: np.ndarray, name: str, color: str,
               folder: str = RECORDINGS) -> tuple[SoundMeta, np.ndarray]:
     """Store recorded audio ((n, 2) float32 at SR) as stored_ext() says; return
-    metadata + int16 audio."""
+    metadata + int16 audio. A long one goes in a second at a time and plays from its file,
+    like an import (decoding._stream): no copy of it is made."""
     sid = uuid.uuid4().hex[:10]
     dest = new_file(name, stored_ext(), home(folder))
     try:
+        if len(data) >= LONG_S * SR:
+            pieces = (np.asarray(data[i:i + SR], np.float32) for i in range(0, len(data), SR))
+            got = decoding._stream(pieces, SR, sid, dest, False, cache=False)
+            meta = SoundMeta(id=sid, name=name[:40], file=str(dest), color=color,
+                             added=time.time(), level_gain=got.gain, duration=got.frames / SR,
+                             fingerprint=fingerprint(str(dest)), origin=folder)
+            return meta, decoding.load_original(meta)
         write_stored(dest, data)
     except BaseException:
         discard(dest)

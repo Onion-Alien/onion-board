@@ -62,11 +62,13 @@ class ClipShelfActions(_Base):
         voice: Any
 
     # ------------------------------------------------------------------ actions
-    def _read(self, work: Callable[[], Any], then: Callable[[Any], None]):
+    def _read(self, work: Callable[[], Any], then: Callable[[Any], None],
+              failed: Callable[[], None] = lambda: None):
         """Read a clip with `work()` on a worker (an hour of sound takes 3 s or more, and the
         window stood still meanwhile), then `then(what it gave)`. One that takes a moment
-        says "Loading…"; one that can't be read (gone, damaged) says why instead."""
-        ask = then
+        says "Loading…"; one that can't be read (gone, damaged) says why instead, after
+        `failed()`."""
+        ask = (then, failed)
         self._reading.append(ask)
         worker.start(lambda: (ask, work(), None), self.clip_read, "read-clip",
                      error=lambda e: (ask, None, e), owner=self)
@@ -80,9 +82,10 @@ class ClipShelfActions(_Base):
         if self._closed:
             return
         if error is not None:
+            ask[1]()
             errors.warn(self, _("Couldn't open that clip"), error)
         else:
-            ask(out)
+            ask[0](out)
 
     def _count(self, what: str):
         """For the usage count: the Voice tab's recordings or the Apps tab's saved clips,
@@ -106,14 +109,19 @@ class ClipShelfActions(_Base):
         self.shelf.touch(cid)
 
         def read():
-            data = c.audio()
+            data = c.source()
+            self.engine.cut_shares(sid, data, wait=True)   # (here, not in play: it reads the clip)
             return data, self._gain(data)
 
         def play(out):
             if self._opening == want:   # (else: stopped, or another one picked, meanwhile)
                 self._opening = None
                 self._play(sid, cid, *out)
-        self._read(read, play)
+
+        def failed():   # (else the next press only took this one back)
+            if self._opening == want:
+                self._opening = None
+        self._read(read, play, failed)
 
     def _play(self, sid: str, cid: str, data: np.ndarray, gain: float):
         send = sid == self._send_sid
@@ -205,7 +213,7 @@ class ClipShelfActions(_Base):
 
             def audio():   # (called on the worker that saves it)
                 try:
-                    return c.audio()
+                    return c.source()
                 except Exception:   # the file went missing or is damaged
                     self._unreadable = True
                     raise

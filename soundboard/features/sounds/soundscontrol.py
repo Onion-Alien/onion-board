@@ -29,6 +29,7 @@ from soundboard.sounds import library
 from soundboard.sounds.storage import edithistory, space
 from soundboard.sounds.boards import thumbs
 from soundboard.online.tools import ffmpegget
+from engine.capture.recorder import Recorded
 from engine.playback.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import (
@@ -285,15 +286,23 @@ class SoundsControl(Controller):
         isn't ("" if there was no sound in it); without `done`, whoever sent it is told
         with its clip_done(error, sound)."""
         mw, src = self.mw, self.sender()
+        recorded = data if isinstance(data, Recorded) else None
 
         def work():
             audio: Any = data() if callable(data) else data
             if not len(audio):
+                if recorded is not None:
+                    recorded.let_go()
                 return None
             meta, stored = save_clip(audio, name, PAD_COLORS[0])
+            if recorded is not None:
+                recorded.let_go()
             if not mw._shut_down:
                 mw.engine.prepare(meta.id, stored)
             return meta, stored
+
+        def again():
+            slowsave.start(mw, work, saved)
 
         def saved(out, error: str):
             meta = None
@@ -306,10 +315,12 @@ class SoundsControl(Controller):
             if done is not None:
                 done(meta, error)
             elif src is not None and qt_valid(src) and hasattr(src, "clip_done"):
-                src.clip_done(error, meta)   # pyright: ignore[reportAttributeAccessIssue]  # (hasattr)
+                # (a recording that couldn't be saved is still there: Try again)
+                more = (again,) if error and recorded is not None else ()
+                src.clip_done(error, meta, *more)   # pyright: ignore[reportAttributeAccessIssue]  # (hasattr)
             elif error:   # (its tab may be switched off by now)
                 errors.warn(mw, _("Couldn't save clip"), error)
-        slowsave.start(mw, work, saved)
+        again()
 
     def _clip_added(self, meta: SoundMeta, data):
         mw = self.mw

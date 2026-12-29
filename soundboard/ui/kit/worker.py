@@ -126,4 +126,10 @@ def call(fn: Callable[..., Any], signal=None, name: str = "worker", *,
             return
     if signal is None or out is SKIP:
         return
-    busy.emit(signal, *_args(out), owner=owner)
+    try:
+        busy.emit(signal, *_args(out), owner=owner)
+    finally:
+        # an answer with the exception in it: the exception's trace holds this frame, so
+        # the two kept each other, and what `fn` was working on (a 2.6 GB clip, one more
+        # with every try), until the garbage collector came by
+        del out

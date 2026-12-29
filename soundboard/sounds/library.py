@@ -66,7 +66,7 @@ from soundboard.sounds.decode.decoding import (decode, decode_int16, _ffmpeg, _f
                                                skip_ffmpeg, FFMPEG_TIMEOUT, _ffmpeg_words,
                                                load_original, load_sound, MAX_SECONDS, MP3_QUALITY,
                                                original_frames, original_length, original_peaks,
-                                               PEAK_CHUNK, PEAK_READS, _read, _sf_pieces,
+                                               open_long, PEAK_CHUNK, PEAK_READS, _read, _sf_pieces,
                                                stored_ext, _stream, STREAM_S, write_stored)
 from soundboard.sounds.soundfiles.files import (delete_file, discard, DOWNLOADS, drop_unfinished,  # noqa: F401
                                                 duplicate, file_stem, fingerprint, _folder_of, home,
