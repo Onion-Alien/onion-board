@@ -864,6 +864,7 @@ Sorted by what the file does: `draw/` is Bun's picture and its parts, `alive/` t
 | `engine/mic/michelper.py` | the mic helper: the first admin prompt also installs `obmichelper.exe` (the admin part alone, with its own effect DLL) in Program Files and an on-demand SYSTEM scheduled task; after that, setting up, repairing, switching mics and removing go through it without a prompt. Only another effect DLL asks again |
 | `engine/mic/safefs.py` | folder work for the mic effect's admin step and the mic helper in folders other accounts can write to: a folder opened once and checked to be a real one, everything in it opened, read, renamed and deleted relative to that handle, links removed and never followed |
 | `engine/mic/micprobe.py` | after a set-up works: a quiet probe played into the mic only, found again in the mic by cross-correlation (`score`); other mics with sound before the set-up (`alive`) that send only zeros after it were cut off by it (an app between the mic and a voice chat) |
+| `engine/mic/processor.py` | this PC's own processor (`native`: x64, arm64), which an x64 program on an ARM PC isn't told by the usual questions |
 | `engine/mic/rawmic.py` | apps that record the mic in raw mode (Discord's Studio profile, some games), which skips the mic effect and so hears none of the sounds |
 | `engine/mic/testcheck.py` | analysis for the Record-6s test (finds your voice in the output by cross-correlation) |
 | `engine/mic/destination.py` | destination modes (Setup tab / Settings → *Who's listening*), one per voice chat engine: shapes the sounds bus for the listener's voice codec — sub-bass harmonics, a low cut with each sound's level given back, codec ceiling, gentle compressor (custom modes), mono |
@@ -1085,7 +1086,6 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 |---|---|
 | `soundboard/win/filedialog.py` | Windows' open, save and folder window (`IFileDialog`) on the thread that asks; used only by `ui/kit/dialogs/filewindow.py` |
 | `soundboard/win/filelock.py` | which programs have a file open (Windows' Restart Manager), for the log when `config.json` can't be replaced |
-| `soundboard/win/processor.py` | this PC's own processor (`native`: x64, arm64), which an x64 program on an ARM PC isn't told by the usual questions |
 | `soundboard/win/shellicon.py` | the app icon in the theme's colours outside its windows: writes `%APPDATA%\OnionBoard\icons\onionboard-<hash>.ico`, puts it on the main window's relaunch properties (taskbar right-click menu, a pin) and on this copy's own *Onion Board* Desktop / Start menu / taskbar-pin shortcuts |
 | `soundboard/win/thumbbar.py` | the buttons in the taskbar's hover preview of the main window (play last, pause, stop all, random, Live / Muted), through `ITaskbarList3`; the window's `nativeEvent` hands it the clicks |
 | `soundboard/win/traycalls.py` | tray notifications and icon changes that never wait for a hung Explorer: it's asked on a thread of its own first (`say`, `run`). Use it for every `showMessage` |

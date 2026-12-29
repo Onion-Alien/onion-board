@@ -11,13 +11,12 @@ import pytest
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from engine.mic import directmic as dm
-from engine.mic import micring
+from engine.mic import micring, processor
 from soundboard.core.reports import usage
 from soundboard.features.setup.devices import cableconfirm
 from soundboard.features.setup.wizard.setupwizard import SetupWizard
 from soundboard.online.services import micreport
 from soundboard.sounds.config import Config
-from soundboard.win import processor
 
 GUID = "{0f0f0f0f-0000-4000-8000-000000000001}"
 

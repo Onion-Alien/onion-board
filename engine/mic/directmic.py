@@ -66,11 +66,10 @@ from typing import Any
 from pathlib import Path
 
 from soundboard.i18n import _
-from soundboard.win import processor
 
 # its parts, each building on the ones before; all they have is reached through
 # this module too (directmic.status, directmic.admin_install, ...): see _Parts
-from engine.mic import micadmin, micbase, micring, micstate
+from engine.mic import micadmin, micbase, micring, micstate, processor
 from engine.mic.micbase import *  # noqa: F403
 from engine.mic.micring import *  # noqa: F403
 from engine.mic.micstate import *  # noqa: F403

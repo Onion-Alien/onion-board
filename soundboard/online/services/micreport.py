@@ -28,7 +28,6 @@ from soundboard.core.reports import usage
 from soundboard.core.runtime import threadnames
 from soundboard.online.network import net
 from soundboard.sounds import paths
-from soundboard.win import processor
 
 log = logging.getLogger(__name__)
 
@@ -77,7 +76,7 @@ def build(kind: str, mic: str, guid: str | None = None,
           own_mic: Callable[[str | None], str] | None = None) -> str:
     """The whole log for one failure, the verdicts on top. `own_mic`: Engine.own_mic_line,
     a line about the mic the app itself has open."""
-    from engine.mic import directmic, micdiag
+    from engine.mic import directmic, micdiag, processor
     step = micdiag.report_path()
     try:
         age = time.time() - step.stat().st_mtime

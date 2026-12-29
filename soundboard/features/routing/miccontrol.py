@@ -17,7 +17,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from engine.mic import directmic, michelper, micprobe, micring, sonarkeep, voicemeeter
+from engine.mic import (directmic, michelper, micprobe, micring, processor, sonarkeep,
+                        voicemeeter)
 from soundboard.core.community import achievements
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.diagnostics import errors
@@ -28,7 +29,7 @@ from soundboard.online.network import net
 from engine.playback import engine as eng
 from engine.playback.devicelist import virtual_mic_for
 from soundboard.i18n import _
-from soundboard.win import processor, systools
+from soundboard.win import systools
 from soundboard.ui.kit import busy, reveal, worker
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe, pcrestart

@@ -495,7 +495,7 @@ def features_now(cfg) -> list[str]:
         out.append("sound-ai-voice")
     if cfg.lite_mode:
         out.append("lite-mode")
-    from soundboard.win import processor
+    from engine.mic import processor
     if processor.native() == "arm64":
         out.append("arm-pc")
     if cfg.light_voice in ("on", "off"):   # picked by hand ("auto" follows Lite mode)
