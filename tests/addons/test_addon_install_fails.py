@@ -128,7 +128,7 @@ def test_update_only_reuses_a_working_environment(tmp_path, monkeypatch, usable)
     ran = []
     monkeypatch.setattr(pyget, "usable_venv", lambda folder: usable)
 
-    def run(argv, *_):
+    def run(argv, *_, **_kw):
         ran.append(argv)
         return 0, []
 
@@ -261,7 +261,7 @@ def no_packages_for(tmp_path, monkeypatch, seen):
         Path(own).touch()
         return own
 
-    def run(argv, *_):
+    def run(argv, *_, **_kw):
         ran.append(argv[2])
         if argv[2] == "venv":
             made_from.append(argv[0])
@@ -454,7 +454,7 @@ def pip_says(monkeypatch, *said):
     """Each run of the pip step prints the next of `said` and fails; after those it works."""
     left = list(said)
 
-    def step(argv, cwd, on_line):
+    def step(argv, cwd, on_line, **_kw):
         return (1, [left.pop(0)]) if left else (0, [])
     monkeypatch.setattr(modules, "_run_step", step)
     monkeypatch.setattr(modules, "cpp_runtime", lambda venv: None)
@@ -502,7 +502,7 @@ def test_a_missing_file_in_another_step_is_not_called_gone(tmp_path, monkeypatch
     got, ran = [], []
     monkeypatch.setattr(usage, "used", lambda name: None)
     monkeypatch.setattr(usage, "failed", lambda what, *d: got.append((what, *d)))
-    monkeypatch.setattr(modules, "_run_step", lambda *a: ran.append(1) or (
+    monkeypatch.setattr(modules, "_run_step", lambda *a, **_kw: ran.append(1) or (
         1, ["FileNotFoundError: [Errno 2] No such file or directory: 'x.json'"]))
     m = addon(tmp_path / "live-voice", [["{python}", "{dir}/engine.py", "--self-test"]])
     assert not modules.install(m, lambda line: None)
@@ -892,12 +892,12 @@ def test_pip_gets_past_windows_260_letters_and_remove_takes_it_all(tmp_path, mon
     assert len(str(m.path) + tail) + 173 > 259, "the test's folder is too short to tell"
     real = modules._run_step
 
-    def off(argv, cwd, on_line):   # pip run with long paths off
+    def off(argv, cwd, on_line, **kw):   # pip run with long paths off
         if argv[1:3] == ["-m", "pip"]:
             code = (LONG_PATHS_OFF + f"sys.argv = {['pip', *argv[3:]]!r}\n"
                     "runpy.run_module('pip', run_name='__main__')\n")
             argv = [argv[0], "-c", code]
-        return real(argv, cwd, on_line)
+        return real(argv, cwd, on_line, **kw)
     monkeypatch.setattr(modules, "_run_step", off)
     lines = []
     assert modules.install(m, lines.append), "\n".join(lines[-15:])
@@ -933,7 +933,7 @@ def test_a_venv_that_got_no_pip_says_why(tmp_path, monkeypatch, counted, printed
     ran = []
     py = tmp_path / "live-voice" / ".venv" / "Scripts" / "python.exe"
 
-    def step(argv, cwd, on_line):
+    def step(argv, cwd, on_line, **_kw):
         ran.append(argv[1:3])
         py.parent.mkdir(parents=True, exist_ok=True)
         py.touch()      # (venv leaves its Python there)

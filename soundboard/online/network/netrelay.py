@@ -472,12 +472,17 @@ def own_env(env: dict[str, str] | None = None) -> dict[str, str]:
     return out
 
 
-def child_env(feature: str, env: dict[str, str] | None = None) -> dict[str, str]:
+def child_env(feature: str, env: dict[str, str] | None = None, *,
+              public_roots: bool = False) -> dict[str, str]:
     """The environment for a child process that goes online for `feature` (pip for
     add-ons, the live-voice helper for voices): the relay with that feature's login,
     so the Connection setting and its switch hold. Switched off, the relay refuses it,
     and HF_HUB_OFFLINE=1 tells Hugging Face downloads (the speech model) not to try.
-    The app's own OPENBLAS_NUM_THREADS is left out (soundboard/__init__.py)."""
+    The app's own OPENBLAS_NUM_THREADS is left out (soundboard/__init__.py).
+    `public_roots`: only for an add-on's own download from a fixed address of ours. Its
+    Python checks certificates against Windows' roots, which a new Windows can lack, so
+    it's given the bundled public ones as well (OpenSSL adds SSL_CERT_FILE's to them), as
+    nethttp's second try does. Never through a proxy or Tor."""
     out = _without_proxy_vars(dict(os.environ if env is None else env))
     without_app_blas(out)    # its own numpy / torch: not the app's thread cap
     url = relay_url(feature)
@@ -485,4 +490,7 @@ def child_env(feature: str, env: dict[str, str] | None = None) -> dict[str, str]
                no_proxy="localhost,127.0.0.1,::1")
     if not allowed(feature):
         out["HF_HUB_OFFLINE"] = "1"
+    if public_roots and not netconfig.active():
+        import certifi
+        out.setdefault("SSL_CERT_FILE", certifi.where())   # the user's own stays
     return out

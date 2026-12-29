@@ -112,10 +112,10 @@ def ready(converter) -> bool:
         (d / f).is_file() for f in ("contentvec.onnx", "fcpe.onnx", "fcpe.npz", "ready.json"))
 
 
-def _env() -> dict[str, str]:
+def _env(download: bool = False) -> dict[str, str]:
     from soundboard.addons import modules
     from soundboard.online.network import net
-    return net.child_env(modules.FEATURE)
+    return net.child_env(modules.FEATURE, public_roots=download)
 
 
 def setup(converter, on_step: Callable[[str], None] = lambda _s: None,
@@ -139,8 +139,8 @@ def setup(converter, on_step: Callable[[str], None] = lambda _s: None,
     modules.cpp_runtime(converter.path / ".venv")
     log.info("RVC: packages ready, downloading the RVC files")
     on_step("rvc-download")
-    code = imp._run(converter.resolved_command(["--download-rvc"]), converter.path, _env(),
-                    SETUP_S, said.append, cancelled)
+    code = imp._run(converter.resolved_command(["--download-rvc"]), converter.path,
+                    _env(download=True), SETUP_S, said.append, cancelled)
     if code != 0 or not ready(converter):
         log.warning("RVC: download of the RVC files failed (exit code %s): %s", code,
                     said[-1:] or "-")

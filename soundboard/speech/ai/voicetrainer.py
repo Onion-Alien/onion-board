@@ -452,7 +452,8 @@ class Run:
         argv = self.module.command_line(self.args)
         flags = (CREATE_NO_WINDOW | BELOW_NORMAL) if os.name == "nt" else 0
         from soundboard.online.network import net
-        env = net.child_env("addons")   # (training itself goes nowhere: only Repair's download)
+        # (training itself goes nowhere: only Repair's download)
+        env = net.child_env("addons", public_roots="--download" in self.args)
         self.proc = subprocess.Popen(argv, cwd=self.module.path, stdout=subprocess.PIPE,
                                      stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                      env={**env, "PYTHONIOENCODING": "utf-8"},

@@ -100,7 +100,10 @@ def _refused(host: str, feature: str) -> ssl.SSLCertVerificationError:
     ("app_update", "api.github.com"), ("sound_packs", "raw.githubusercontent.com"),
     ("ytdlp_update", "pypi.org"), ("ytdlp_update", "files.pythonhosted.org"),
     ("ffmpeg_download", "www.gyan.dev"), ("tor_download", "dist.torproject.org"),
-    ("voices", "huggingface.co"), ("voices", "us.aws.cdn.hf.co")])
+    ("voices", "huggingface.co"), ("voices", "us.aws.cdn.hf.co"),
+    ("twitch", "id.twitch.tv"), ("twitch", "api.twitch.tv"),
+    ("sounds_web", "api.openverse.org"), ("sounds_web", "cdn.freesound.org"),
+    ("sounds_web", "soundbible.com"), ("sounds_web.myinstants", "www.myinstants.com")])
 def test_our_downloads_work_before_windows_has_the_root(site, keys, feature, host):
     """A fresh Windows fetches a root the first time its own programs need it. Before that,
     Get Onion Pocket and Get AI voices failed on GitHub's certificate, every time."""
@@ -145,7 +148,9 @@ def test_a_wrong_name_or_an_expired_certificate_is_still_refused(site, keys):
 @pytest.mark.parametrize("feature, host", [
     ("addons", "example.com"), ("addons", "evilgithub.com"), ("voices", "hf.co.example.com"),
     ("voice_servers", "github.com"),        # an address the user typed in
-    ("sounds_web", "github.com"), ("radio", "github.com")])
+    ("sounds_web", "github.com"), ("radio", "github.com"),
+    ("sounds_web.other", "soundbible.com"),   # a link the user pasted
+    ("twitch", "eviltwitch.tv"), ("sounds_web.myinstants", "myinstants.com.example.com")])
 def test_other_sites_only_get_windows_roots(site, keys, feature, host):
     asked = site(certificate(host, keys["site"], ROOT, keys["root"], host))
     assert _refused(host, feature).verify_code == 20
@@ -153,8 +158,10 @@ def test_other_sites_only_get_windows_roots(site, keys, feature, host):
 
 
 @pytest.mark.parametrize("mode", [net.PROXY, net.TOR])
-def test_never_through_a_proxy_or_tor(site, keys, mode, monkeypatch):
-    asked = site(certificate("github.com", keys["site"], ROOT, keys["root"], "github.com"))
+@pytest.mark.parametrize("feature, host", [
+    ("addons", "github.com"), ("twitch", "api.twitch.tv"), ("sounds_web", "soundbible.com")])
+def test_never_through_a_proxy_or_tor(site, keys, mode, feature, host, monkeypatch):
+    asked = site(certificate(host, keys["site"], ROOT, keys["root"], host))
     monkeypatch.setattr(netconfig, "_mode", mode)
-    assert _refused("github.com", "addons").verify_code == 20
-    assert asked == [] and site.tries == ["github.com"]
+    assert _refused(host, feature).verify_code == 20
+    assert asked == [] and site.tries == [host]
