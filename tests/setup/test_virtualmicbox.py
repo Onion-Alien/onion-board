@@ -3,7 +3,7 @@ runs (the real mic, again, anyway, the cable)."""
 import pytest
 from PySide6.QtWidgets import QLabel
 
-from engine.mic import directmic as dm
+from engine.mic import directmic as dm, micdiag
 from soundboard.features.setup.devices import virtualmicbox
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
@@ -145,11 +145,52 @@ def test_an_apps_mic_the_effect_has_run_on_isnt_warned_about(mics, monkeypatch, 
     (tmp_path / "apo.log").write_text(_starts("{D}"), "utf-8")
     assert dm.blocking_app("{d}") == ""
     assert dm.mic_app("{d}") == "NVIDIA Broadcast"   # (a set-up that fails still names it)
-    # the log is gone, and the set-up remembers the one slot it started in
+    # the log is gone, and the set-up noted that it saw it start
     (tmp_path / "apo.log").unlink()
     assert dm.blocking_app("{d}") == "NVIDIA Broadcast"
-    monkeypatch.setattr(dm.micstate, "stream_only", lambda g: g == "{d}")
+    monkeypatch.setattr(dm.micstate, "started_on", lambda g: g == "{d}")
     assert dm.blocking_app("{d}") == ""
+
+
+def test_an_older_versions_false_success_doesnt_count_as_having_run(mics, monkeypatch,
+                                                                    tmp_path):
+    """Two other mics filled the effect's log, so an older version noted NVIDIA Broadcast's
+    mic as one it starts on (stream_only). It never did, and the box stayed away."""
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm, "installed_on", lambda: ["{a}", "{b}", "{d}"])
+    monkeypatch.setattr(dm.micstate, "stream_only", lambda g: g == "{d}")
+    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: True)
+    monkeypatch.setattr(micdiag, "runs_now", lambda g, on: False, raising=False)
+    mics.append(_endpoint("{d}", "Microphone (NVIDIA Broadcast)", "ROOT"))
+    (tmp_path / "apo.log").write_text(_starts("{A}", "{B}").partition("\n")[2], "utf-8")
+    assert dm.blocking_app("{d}") == "NVIDIA Broadcast"
+    monkeypatch.setattr(micdiag, "runs_now", lambda g, on: g in on)   # it runs there now
+    assert dm.blocking_app("{d}") == ""
+
+
+@pytest.mark.parametrize("only, on, ticks, runs", [
+    ("{d}", ["{a}", "{d}"], (5, 9), True),
+    ("{d}", ["{a}", "{d}"], (5, 5), False),    # opened, and the effect did nothing
+    ("{a}", ["{a}", "{d}"], (5, 9), False),    # another mic's may be the one marking
+    (None, ["{a}", "{d}"], (5, 9), False),
+    (None, ["{d}"], (5, 9), True),
+    ("{d}", ["{a}"], (5, 9), False)])
+def test_the_effect_running_on_a_mic_now_is_told_per_mic(monkeypatch, tmp_path, only, on, ticks,
+                                                         runs):
+    import struct
+    from engine.capture import appaudio
+    from engine.mic import micring
+    ring = tmp_path / "ring2.bin"
+    monkeypatch.setattr(micdiag, "ring_path", lambda: ring)
+
+    def write(tick):
+        data = bytearray(micring.new_ring_bytes())
+        struct.pack_into("<Q", data, 72, tick)
+        struct.pack_into("<I", data, 112, micring.mic_hash(only))
+        ring.write_bytes(data)
+    write(ticks[0])
+    monkeypatch.setattr(appaudio, "mic_opens", lambda g, wait: write(ticks[1]) or True)
+    assert micdiag.runs_now("{d}", on) is runs
 
 
 @pytest.mark.parametrize("device, word", [
@@ -230,13 +271,13 @@ def test_a_focusrite_the_effect_has_run_on_is_set_up_as_ever(focusrite, monkeypa
     assert dm.blocking_driver("{F0C}") == "Focusrite"
     focusrite.write_text(_starts("{other}"), "utf-8")   # it ran, on another mic
     monkeypatch.setattr(dm, "installed_on", lambda: ["{f0c}"])
-    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: True)
+    monkeypatch.setattr(micdiag, "runs_now", lambda g, on: g in on)
     assert dm.blocking_driver("{f0c}") == "Focusrite"
     focusrite.write_text(_starts("{other}", "{F0C}"), "utf-8")
     assert dm.blocking_driver("{f0c}") == ""
-    focusrite.write_text("", "utf-8")   # a new log: on it, and it has run
+    focusrite.write_text("", "utf-8")   # a new log: it runs there now
     assert dm.blocking_driver("{f0c}") == ""
-    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: False)
+    monkeypatch.setattr(micdiag, "runs_now", lambda g, on: False, raising=False)
     assert dm.blocking_driver("{f0c}") == "Focusrite"
 
 
@@ -244,7 +285,7 @@ def test_a_log_that_started_afresh_doesnt_say_it_never_ran(focusrite, monkeypatc
     """The effect's log starts afresh once it's full: with only another mic named since, a
     Focusrite it does run on got the box, and its repairs stopped."""
     monkeypatch.setattr(dm, "installed_on", lambda: ["{f0c}", "{other}"])
-    monkeypatch.setattr(dm.micring, "effect_ever_ran", lambda *a: True)
+    monkeypatch.setattr(micdiag, "runs_now", lambda g, on: g in on)
     whole = _starts("{other}")
     afresh = whole.partition("\n")[2]
     focusrite.write_text(afresh + whole, "utf-8")   # (loaded again since)

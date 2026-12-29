@@ -325,13 +325,30 @@ static void eventLog(const char *msg, WORD type = EVENTLOG_INFORMATION_TYPE) {
 }
 
 // Rate limit: the audio engine creates and tests effects in bursts (dozens a second
-// while devices change), so at most LOG_BURST lines per LOG_WINDOW_MS get through.
+// while devices change), so at most LOG_BURST lines per LOG_WINDOW_MS get through, and
+// each mic's first start in a window on top of them (firstStart).
 static const LONG LOG_BURST = 40;
 static const uint64_t LOG_WINDOW_MS = 10000;
 static volatile LONG g_logCount;
 static volatile LONG g_logSkipped;
 static volatile uint64_t g_logWindow;
 static volatile LONG g_logFails;
+static const int LOG_MICS = 32;
+static volatile LONG g_logStarts[LOG_MICS];   // the mics whose start this window has written
+
+// The first start on `mic` (its micHash, 0: not one) in this window: always written. The
+// set-up reads from the log whether the effect started on a mic: with two other mics
+// starting it all the time, one it never started on couldn't be told from one whose line
+// was dropped, and was called done (micadmin._effect_runs).
+static bool firstStart(uint32_t mic) {
+    if (!mic) return false;
+    for (int i = 0; i < LOG_MICS; i++) {
+        LONG was = InterlockedCompareExchange(&g_logStarts[i], (LONG)mic, 0);
+        if (!was) return true;
+        if (was == (LONG)mic) return false;
+    }
+    return false;
+}
 static const LONG LOG_FAILS_SHOWN = 10;
 
 // The log can't be written (its file or folder won't let this account, usually LOCAL
@@ -344,17 +361,21 @@ static void logFailed(DWORD err, const char *line) {
 }
 
 // Log to %ProgramData%\OnionBoard\MicPlugin\apo.log; problems also go to the event log.
-// Never from APOProcess.
-static void logv(bool problem, const char *fmt, va_list ap) {
+// Never from APOProcess. `started`: the micHash() of the mic this line says it started on.
+static void logv(bool problem, uint32_t started, const char *fmt, va_list ap) {
     uint64_t now = GetTickCount64();
     if (now - g_logWindow > LOG_WINDOW_MS) {
         g_logWindow = now;
         g_logCount = 0;
+        for (int i = 0; i < LOG_MICS; i++) g_logStarts[i] = 0;
     }
     LONG skipped = 0;
+    bool first = firstStart(started);
     if (InterlockedIncrement(&g_logCount) > LOG_BURST) {
-        InterlockedIncrement(&g_logSkipped);
-        if (!problem) return;
+        if (!first) {
+            InterlockedIncrement(&g_logSkipped);
+            if (!problem) return;
+        }
     } else {
         skipped = InterlockedExchange(&g_logSkipped, 0);
     }
@@ -398,14 +419,21 @@ static void logv(bool problem, const char *fmt, va_list ap) {
 static void logf(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
-    logv(false, fmt, ap);
+    logv(false, 0, fmt, ap);
+    va_end(ap);
+}
+
+static void startf(uint32_t mic, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    logv(false, mic, fmt, ap);
     va_end(ap);
 }
 
 static void problemf(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
-    logv(true, fmt, ap);
+    logv(true, 0, fmt, ap);
     va_end(ap);
 }
 
@@ -713,8 +741,9 @@ public:
             loadChild(endpoint, cb, data);
             m_micHash = endpoint[0] ? micHash(endpoint) : 0;
         }
-        logf("initialize: endpoint %ls, %u bytes, discovery %d, child %s", endpoint, cb,
-             (int)discovery, m_child ? "yes" : "no");
+        // (only looked at, for its settings page: not a start)
+        startf(discovery ? 0 : m_micHash, "initialize: endpoint %ls, %u bytes, discovery %d, "
+               "child %s", endpoint, cb, (int)discovery, m_child ? "yes" : "no");
         if (!discovery && !m_ring && !guarded([](void *p) { ((OnionMicAPO *)p)->openRing(); }, this)) {
             problemf("the ring file faulted while opening (0x%08lx): the mic as it is",
                      (unsigned long)g_faultCode);

@@ -6,6 +6,7 @@
 //   testhost <obmic.dll> <out.f32> <rate> <channels> <seconds> [mic_level] [instances] [mic_hz]
 //            [format] [input]   (input: the mic's sound only on that one, 1 the first)
 //            [format]
+//   testhost <obmic.dll> starts <mic GUID>...   (see starts())
 //
 // The fake mic is a constant `mic_level` (default 0 = a silent buffer), so whatever
 // else is in the output came from the ring; or with `mic_hz`, a sine that loud
@@ -20,6 +21,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <objbase.h>
+#include <propsys.h>
 #include <mmreg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -159,33 +161,60 @@ struct Instance {
     int exact = 0;   // blocks out byte for byte as they went in
 };
 
-static bool create(IClassFactory *cf, Instance &x) {
+static bool create(IClassFactory *cf, Instance &x, UINT32 cb = 0, BYTE *init = NULL) {
     if (FAILED(cf->CreateInstance(&x.outer, IID_IUnknown, (void **)&x.inner))) return false;
     x.outer.inner = x.inner;
     if (FAILED(x.outer.QueryInterface(IID_APO, (void **)&x.apo))) return false;
     x.apo->QueryInterface(IID_RT, (void **)&x.rt);
     x.apo->QueryInterface(IID_CFG, (void **)&x.cfg);
-    return x.rt && x.cfg && SUCCEEDED(x.apo->Initialize(0, NULL));
+    return x.rt && x.cfg && SUCCEEDED(x.apo->Initialize(cb, init));
+}
+
+// `testhost <obmic.dll> starts <mic GUID>...`: starts the effect once on each mic named, in
+// turn, the way Windows does (the GUID in its endpoint properties), and ends.
+static int starts(IClassFactory *cf, int count, char **mics) {
+    struct { UINT32 size; CLSID clsid; IPropertyStore *endpoint, *effects; void *pad; IUnknown *all; } init = {};
+    init.size = sizeof init;
+    static const PROPERTYKEY GUID_KEY =
+        {{0x1da5d803, 0xd492, 0x4edd, {0x8c, 0x23, 0xe0, 0xc0, 0xff, 0xee, 0x7f, 0x0e}}, 4};
+    for (int n = 0; n < count; n++) {
+        Instance x;
+        wchar_t guid[64] = L"";
+        MultiByteToWideChar(CP_UTF8, 0, mics[n], -1, guid, 63);
+        PROPVARIANT v = {};
+        v.vt = VT_LPWSTR;
+        v.pwszVal = guid;
+        if (FAILED(PSCreateMemoryPropertyStore(IID_IPropertyStore, (void **)&init.endpoint))
+                || FAILED(init.endpoint->SetValue(GUID_KEY, v))
+                || !create(cf, x, sizeof init, (BYTE *)&init)) {
+            fprintf(stderr, "start %d failed\n", n);
+            return 1;
+        }
+        x.rt->Release(); x.cfg->Release(); x.apo->Release(); x.inner->Release();
+        init.endpoint->Release();
+    }
+    return 0;
 }
 
 int main(int argc, char **argv) {
-    if (argc < 6) {
+    bool only_start = argc > 3 && !strcmp(argv[2], "starts");
+    if (argc < 6 && !only_start) {
         fprintf(stderr, "usage: testhost dll out rate channels seconds [mic_level] [instances]"
                         " [mic_hz] [format] [input]\n");
         return 2;
     }
-    UINT32 rate = atoi(argv[3]), ch = atoi(argv[4]);
-    double seconds = atof(argv[5]);
-    float mic = argc > 6 ? (float)atof(argv[6]) : 0.0f;
-    int count = argc > 7 ? atoi(argv[7]) : 1;
-    double micHz = argc > 8 ? atof(argv[8]) : 0.0;
+    UINT32 rate = only_start ? 48000 : atoi(argv[3]), ch = only_start ? 2 : atoi(argv[4]);
+    double seconds = only_start ? 0 : atof(argv[5]);
+    float mic = argc > 6 && !only_start ? (float)atof(argv[6]) : 0.0f;
+    int count = argc > 7 && !only_start ? atoi(argv[7]) : 1;
+    double micHz = argc > 8 && !only_start ? atof(argv[8]) : 0.0;
     const Format *fm = &FORMATS[0];
-    if (argc > 9) {
+    if (argc > 9 && !only_start) {
         fm = NULL;
         for (const Format &f : FORMATS) if (!strcmp(f.name, argv[9])) fm = &f;
         if (!fm) { fprintf(stderr, "unknown format %s\n", argv[9]); return 2; }
     }
-    UINT32 only = argc > 10 ? atoi(argv[10]) : 0;
+    UINT32 only = argc > 10 && !only_start ? atoi(argv[10]) : 0;
     size_t sbytes = fm->bits / 8;
     if (count < 1 || count > 32) { fprintf(stderr, "1..32 instances\n"); return 2; }
     CoInitializeEx(NULL, COINIT_MULTITHREADED);
@@ -202,6 +231,7 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
+    if (only_start) return starts(cf, argc - 3, argv + 3);
     Instance *xs = new Instance[count];
     MediaType mt(rate, ch, *fm);
     UINT32 block = rate / 100;

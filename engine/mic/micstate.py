@@ -20,8 +20,8 @@ from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_EFX, CO
                                 EFFECT_SET_NOW, EFX, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX,
                                 FX_PROXY, LFX, MODES_KEY, MODE_DEFAULT, NAME_DESC, NAME_ENUM,
                                 NAME_IFACE, OUR_SLOTS, OWN_EFFECTS, RENDER_KEY, SFX,
-                                STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY, _old_install_dirs,
-                                bundled_dll, install_dir, log)
+                                STARTED_KEY, STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY,
+                                _old_install_dirs, bundled_dll, install_dir, log)
 from engine.mic.micring import make_ring
 
 
@@ -592,6 +592,26 @@ def installed_slot(guid: str) -> int | None:
             return int(winreg.QueryValueEx(k, "Slot")[0])
     except (OSError, ValueError):
         return None
+
+
+# a start in the effect's log (obmic.cpp Initialize), not Windows only looking at it for the
+# mic's settings page
+_START = re.compile(r"initialize: endpoint ([^,\s]*)(?!.*discovery 1)")
+
+
+def starts(text: str) -> list[str]:
+    """The mics (endpoint GUIDs, "" for one it couldn't name) the effect's log `text` says it
+    started on, lowercase."""
+    return _START.findall(text.lower())
+
+
+def started_on(guid: str) -> bool:
+    """A set-up saw the effect start on this mic itself (micadmin._remember)."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, STARTED_KEY) as k:
+            return bool(winreg.QueryValueEx(k, guid.lower())[0])
+    except OSError:
+        return False
 
 
 def stream_only(guid: str) -> bool:

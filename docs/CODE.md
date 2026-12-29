@@ -59,7 +59,8 @@ picks the route (`Config.route`, `library.ROUTES`):
   Every step restarts all of Windows' audio (`_audio_off`; restarting only the changed
   mic with `pnputil` left a USB headset's mic without the effect), then checks its work
   (`_after_restart`): the effect's "initialize: endpoint" line in its `apo.log` (or, when
-  it can't write that, in Windows' event log), and each mic that opened before the step
+  it can't write that, in Windows' event log; the log takes 40 lines per 10 s, and each mic's
+  first start on top, so no line means no start), noted per mic in `MicStarted`, and each mic that opened before the step
   opening again (`appaudio.mic_opens`); one more restart if not, then exit code 8 or 9
   instead of "done". A mic still shut with the effect on it gets the effect off again
   (`_off_shut_mics`: exit code 10 when it opens then). SteelSeries Sonar loses its devices
