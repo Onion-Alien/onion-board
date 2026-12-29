@@ -625,7 +625,8 @@ or macOS app? If it looks like a settings form from 2005, it isn't done.
   (Flashbang's yellow on white was 1.4:1). Text on an accent fill is `on_accent`.
   The lighter accent as an icon is `icons.icon(..., "accent_hi")`, never `theme.T["accent_hi"]`:
   it falls back to `accent_text` where it's too pale. An accent icon's soft square is
-  `$accent_wash`.
+  `$accent_wash`. On the rail's soft fill (the current tab, the open gear) an icon is
+  `icons.ON_TINT`. A filled main button's icon is `on_accent`, like its words.
 - A rule for a widget that sits inside a card must be as specific as the card's generic
   rules (`QFrame#setcard QPushButton:checked` filled the picked theme card with the
   accent): give it a `QFrame#setcard ...` / `QFrame#card ...` twin.

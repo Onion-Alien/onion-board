@@ -15,6 +15,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.panels.panel import keep_focus_off
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.pixels import draw_ring, on_pixels
 from soundboard.ui.rail.railsizes import ICON
 
@@ -160,7 +161,7 @@ class RailTab(QToolButton):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(theme.T["accent_text"]))   # (Flashbang's yellow vanished on white)
+        p.setBrush(QColor(theme.T[icons.ON_TINT]))   # (as its icon)
         h = min(22, self.height() - 12)
         x = self.width() - MARK_W if self.isRightToLeft() else 0
         p.drawRoundedRect(QRectF(x, round((self.height() - h) / 2), MARK_W, h), 1.5, 1.5)

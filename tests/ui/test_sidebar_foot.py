@@ -328,16 +328,16 @@ def test_a_small_chevron_has_a_solid_tip(qapp):
 
 def test_settings_showing_draws_its_cog_in_the_accent(window):  # noqa: F811
     """Selected, the cog is the accent on the soft fill, as a selected tab's icon (it was
-    on_accent: white, nearly invisible in Light)."""
+    on_accent: white, nearly invisible in Light), in its shade that reads there."""
     from PySide6.QtCore import QSize
     from PySide6.QtGui import QColor, QIcon
 
-    from soundboard.ui.kit.appearance import theme
+    from soundboard.ui.kit.visuals import icons
     pm = window.gear.icon().pixmap(QSize(20, 20), QIcon.Normal, QIcon.On)
     img = pm.toImage()
     inked = [img.pixelColor(x, y) for x in range(20) for y in range(20)
              if img.pixelColor(x, y).alpha() > 200]
-    assert inked and inked[0].rgb() == QColor(theme.T["accent"]).rgb()
+    assert inked and inked[0].rgb() == QColor(icons.resolve(icons.ON_TINT)).rgb()
 
 
 def test_a_tab_switch_doesnt_lay_the_rail_out_again(window, monkeypatch):  # noqa: F811
