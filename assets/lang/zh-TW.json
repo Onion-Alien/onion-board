@@ -6410,5 +6410,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "隨時隨地把 Onion Board 叫到最前面，即使它已最小化或視窗已關閉。",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "安裝過程中有檔案不見了：可能被防毒軟體或清理軟體刪除了",
   "the disk is full: this add-on needs about {size} free to install": "磁碟已滿：安裝此附加元件約需 {size} 可用空間",
-  "the path to the add-on's folder is too long for Windows": "此附加元件的資料夾路徑對 Windows 來說太長了"
+  "the path to the add-on's folder is too long for Windows": "此附加元件的資料夾路徑對 Windows 來說太長了",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>其他程式獨佔了 {device}，在它釋放之前，你會在 {other} 聽到音效。</span>"
 }

@@ -7000,5 +7000,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "يُظهر Onion Board في المقدمة من أي مكان، حتى لو كان مصغّرًا أو كانت نافذته مغلقة.",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "اختفى ملف أثناء التثبيت: ربما أزاله برنامج مكافحة فيروسات أو برنامج تنظيف",
   "the disk is full: this add-on needs about {size} free to install": "القرص ممتلئ: تحتاج هذه الإضافة إلى نحو {size} من المساحة الفارغة للتثبيت",
-  "the path to the add-on's folder is too long for Windows": "مسار مجلد الإضافة أطول مما يسمح به Windows"
+  "the path to the add-on's folder is too long for Windows": "مسار مجلد الإضافة أطول مما يسمح به Windows",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>تطبيق آخر يستأثر بـ {device}، لذا تسمع أصواتك على {other} إلى أن يتركه.</span>"
 }

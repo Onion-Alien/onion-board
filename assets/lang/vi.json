@@ -6410,5 +6410,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Đưa Onion Board lên trước từ bất cứ đâu, kể cả khi đang thu nhỏ hoặc cửa sổ đã đóng.",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "một tệp đã biến mất trong lúc cài đặt: có thể phần mềm diệt virus hoặc ứng dụng dọn dẹp đã xóa nó",
   "the disk is full: this add-on needs about {size} free to install": "đĩa đã đầy: tiện ích này cần khoảng {size} trống để cài đặt",
-  "the path to the add-on's folder is too long for Windows": "đường dẫn tới thư mục của tiện ích quá dài đối với Windows"
+  "the path to the add-on's folder is too long for Windows": "đường dẫn tới thư mục của tiện ích quá dài đối với Windows",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Ứng dụng khác đang chiếm riêng {device}, nên bạn nghe âm thanh trên {other} cho đến khi ứng dụng đó nhả ra.</span>"
 }

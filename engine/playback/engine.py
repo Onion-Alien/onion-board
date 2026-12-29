@@ -125,6 +125,9 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._stall_mark: dict[str, float] = {}   # _last_cb right after a stall's reopen
         self._no_block: dict[str, float] = {}     # ...and as it opened, till its first callback
         self._lane_down: dict[str, float] = {}    # since when its native lane has stopped
+        # an output whose device another app has to itself -> Windows' default one, which plays
+        # in its place till then (enginedevices._look_back)
+        self.stand_ins: dict[str, str] = {}
         self._fresh: set[str] = set()   # outputs opened that haven't called back yet
         self._gaps_noted = time.monotonic()          # ...since then
         self._misses_noted = 0   # reads of songs that found silence, already logged

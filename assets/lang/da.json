@@ -6528,5 +6528,6 @@
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Henter Onion Board frem, uanset hvor du er, også når den er minimeret eller vinduet er lukket.",
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "en fil forsvandt under installationen: et antivirus- eller oprydningsprogram har måske fjernet den",
   "the disk is full: this add-on needs about {size} free to install": "disken er fuld: tilføjelsen kræver cirka {size} ledig plads for at blive installeret",
-  "the path to the add-on's folder is too long for Windows": "stien til tilføjelsens mappe er for lang til Windows"
+  "the path to the add-on's folder is too long for Windows": "stien til tilføjelsens mappe er for lang til Windows",
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>En anden app har {device} for sig selv, så du hører dine lyde på {other}, indtil den giver slip.</span>"
 }
