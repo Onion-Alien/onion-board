@@ -173,8 +173,22 @@ def test_trim_packs_away_what_doesnt_fit_but_not_what_plays(board, qapp, monkeyp
     monkeypatch.setattr(board.engine, "playing", lambda: {})
     _trim(board, qapp)
     assert "s0" not in board.audio and "s0" in board.cachectl.sleeping
-    assert not cachelimit.cache_path("s0", REVERSE).exists()
+    assert process_events(qapp, lambda: not cachelimit.cache_path("s0", REVERSE).exists())
     assert "s1" in board.audio and library.cache_path("s1").exists()   # short: stays
+
+
+def test_a_trim_deletes_off_the_windows_thread(board, qapp, monkeypatch):
+    """The renders are big: on a slow drive, deleting them held the window."""
+    monkeypatch.setattr(cachelimit, "CAP_BYTES", 0)
+    monkeypatch.setattr(board.engine, "playing", lambda: {})
+    on = []
+    monkeypatch.setattr(cachelimit, "drop",
+                        lambda sid: on.append((sid, threading.current_thread())) or 0)
+    board.playctl.play("s0")
+    assert process_events(qapp, lambda: "s0" in board.audio)
+    _trim(board, qapp)
+    assert process_events(qapp, lambda: on)
+    assert on[0][0] == "s0" and on[0][1] is not threading.main_thread()
 
 
 def test_trim_keeps_the_sound_open_in_edit_sound(board, qapp, monkeypatch):
