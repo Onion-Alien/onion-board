@@ -1,16 +1,20 @@
 """In a right-to-left app (Arabic) words sit on the right, beside their icon, whichever
 letters they're in: Qt puts a label's words on the side their own letters are read from. A
 name somebody typed is still read its own way."""
+import os
 from collections import Counter
+from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QRect, Qt
+from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QLabel
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.ui.kit import wheelguard
 from soundboard.ui.kit.layout import labelside
 
+NEAR = 8   # px (stand-in letters, with no real fonts, have more room around them)
 NAMES = {"latin": "Boo (loud)!", "arabic": "ضحك (عالٍ)!"}
 
 
@@ -57,15 +61,15 @@ def test_a_label(qapp, rtl, name):
     for kind in (Qt.AlignmentFlag.AlignVCenter, Qt.AlignmentFlag.AlignLeft):
         lab = _shown(QLabel(name, alignment=kind))
         before, after = _room_before(lab, rtl)
-        assert before < 5 and after > 200
+        assert before < NEAR and after > 200
         lab.close()
     lab = _shown(QLabel(name, alignment=Qt.AlignmentFlag.AlignRight))   # (a number at the end)
     before, after = _room_before(lab, rtl)
-    assert before > 200 and after < 5
+    assert before > 200 and after < NEAR
     lab.close()
     lab = _shown(QLabel(name, alignment=Qt.AlignmentFlag.AlignCenter))
     before, after = _room_before(lab, rtl)
-    assert abs(before - after) < 5
+    assert abs(before - after) < NEAR
     lab.close()
 
 
@@ -75,7 +79,7 @@ def test_a_settings_title(window, rtl):  # noqa: F811
     dlg = window.setctl.open_settings("privacy")
     title = next(x for x in dlg.tabs.currentWidget().findChildren(QLabel) if x.text() == "Twitch")
     before, after = _room_before(title, rtl)
-    assert before < 5 and after > 50
+    assert before < NEAR and after > 50
 
 
 def test_an_overlays_pieces(qapp, rtl):
@@ -109,7 +113,7 @@ def test_a_name_that_ends_in_dots(qapp, rtl, name):
     lab = _shown(ClampLabel(name, lines=1))
     lab.resize(400, lab.height())
     before, after = _room_before(lab, rtl)
-    assert before < 5 and after > 200
+    assert before < NEAR and after > 200
     lab.close()
 
 
@@ -122,7 +126,7 @@ def test_what_a_store_sound_is(qapp, rtl):
     from soundboard.online.youtube import ytdl
     info = _shown(InfoLabel(store.parse({"sounds": [_sound(1)]})[0][0], "Shared"))
     before, after = _room_before(info, rtl)
-    assert before < 5 and after > 200
+    assert before < NEAR and after > 200
     info.close()
     stats = StatsLabel()
     stats.set_stats(ytdl.Result(id="x", title="t", channel="c", seconds=3.0, views=1500))
@@ -131,20 +135,34 @@ def test_what_a_store_sound_is(qapp, rtl):
     stats.show()
     stats.resize(400, 40)
     before, after = _room_before(stats, rtl)
-    assert before < 5 and after > 200
+    assert before < NEAR and after > 200
     stats.close()
 
 
+@pytest.fixture
+def real_letters(qapp):
+    """A font with both kinds of letters."""
+    path = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "segoeui.ttf"
+    if not path.is_file():
+        pytest.skip("no Segoe UI on this PC")
+    font_id = QFontDatabase.addApplicationFont(str(path))
+    yield QFont("Segoe UI", 10)
+    QFontDatabase.removeApplicationFont(font_id)
+
+
+@pytest.mark.fonts   # (conftest runs these last)
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_typed_name_reads_its_own_way(qapp, rtl, name):
+def test_a_typed_name_reads_its_own_way(qapp, rtl, real_letters, name):
     """The same picture of its words in both, only the side differs."""
     from soundboard.ui.kit.controls.clamplabel import ClampLabel
-    for lab in (_shown(QLabel(name)), _shown(ClampLabel(name, lines=1, bold=False))):
+    for lab in (QLabel(name), ClampLabel(name, lines=1, bold=False)):
+        lab.setFont(real_letters)
+        _shown(lab)
         plain = QLabel()   # (Qt's own, on neither side)
         plain.setTextFormat(Qt.TextFormat.PlainText)
         plain.setAlignment(Qt.AlignmentFlag.AlignCenter)
         plain.setText(name)
-        plain.setFont(lab.font())
+        plain.setFont(real_letters)
         _shown(plain)
         assert _ink(lab)[2].width() == pytest.approx(_ink(plain)[2].width(), abs=1)
         a, b = (x.convertToFormat(x.Format.Format_Grayscale8) for x in
