@@ -12,6 +12,7 @@ from soundboard.online.services import store
 from soundboard.i18n import _
 from soundboard.features.store.storerow import SoundRow
 from soundboard.ui.kit.layout.layouts import take_out
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 CARD_MIN_W = 400              # a voice card's narrowest (room for its words): as many across as fit
 CARD_GAP = 8                  # between the cards
@@ -135,9 +136,9 @@ class StoreFit(_Base):
     def _keep_bar_room(self):
         inner = self.list_area.widget()
         lay = inner.layout() if inner is not None else None
-        right = LIST_GAP + self._bar_room()
-        if lay is not None and lay.contentsMargins().right() != right:
-            lay.setContentsMargins(0, 0, right, 0)
+        room = sided(self.list_area, 0, 0, LIST_GAP + self._bar_room(), 0)
+        if lay is not None and lay.contentsMargins() != room:
+            lay.setContentsMargins(room)
             lay.activate()   # (now: a frame drew the list wider for a moment)
 
     def _modes_w(self) -> int:

@@ -17,7 +17,7 @@ from soundboard.features.autoplay.runner import Runner
 from soundboard.features.autoplay.wording import presets, state
 from soundboard.features.store.storelook import StoreBanner, fits, make_bun
 from soundboard.ui.kit.appearance.restyled import measured
-from soundboard.ui.kit.layout.steadyscroll import SteadyScroll
+from soundboard.ui.kit.layout.steadyscroll import SteadyScroll, sided
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import UndoBar, hint_label
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
@@ -96,7 +96,8 @@ class AutoplayTab(QWidget):
         row.addWidget(self.top)
         # as wide as the cards, which leave the scroll bar its room
         scroll = self.area.verticalScrollBar()
-        measured(scroll, lambda: row.setContentsMargins(0, 0, 8 + scroll.sizeHint().width(), 0))
+        measured(scroll, lambda: row.setContentsMargins(
+            sided(self, 0, 0, 8 + scroll.sizeHint().width(), 0)))
         out.addWidget(self.bar)
         out.addWidget(self.area, 1)
         self.undo = UndoBar()
