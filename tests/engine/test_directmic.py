@@ -7021,12 +7021,15 @@ def test_enh_off_switched_on_later_is_named_on_the_card(window, monkeypatch):  #
     assert w.mic_line.text() == "Your sounds go into your mic" and w.btn_install.isHidden()
 
 
+@pytest.mark.parametrize("old", [False, True])
 @pytest.mark.parametrize("why, blocks", [("clarity", "clarity_blocks"),
                                          ("enh-off", "enh_off_blocks")])
-def test_a_windows_setting_that_stops_it_is_undone_by_itself(window, monkeypatch, why, blocks):  # noqa: F811
+def test_a_windows_setting_that_stops_it_is_undone_by_itself(window, monkeypatch, why,  # noqa: F811
+                                                             blocks, old):
     """Voice Clarity picked (or Audio enhancements switched off) in Windows' Sound
     settings: with the mic helper there, nobody has to find the card and click Repair.
-    Once per run: picked again, the card says what Repair would do."""
+    Once per run: picked again, the card says what Repair would do. A helper from before
+    an app update (`old`) does it too, but not one too old to undo it."""
     from soundboard.core.reports import usage, usagenames
     from soundboard.features.routing import miccontrol
     w = window
@@ -7039,8 +7042,10 @@ def test_a_windows_setting_that_stops_it_is_undone_by_itself(window, monkeypatch
     monkeypatch.setattr(dm, "enh_off_blocks", lambda name: False)
     monkeypatch.setattr(dm, blocks, lambda name: True)
     later, jobs, counted = [], [], []
-    helper = [False]
-    monkeypatch.setattr(miccontrol.michelper, "known", lambda *a: helper[0])
+    helper, undoes = [False], [True]
+    monkeypatch.setattr(miccontrol.michelper, "known",
+                        lambda same_dll=True: helper[0] and not (old and same_dll))
+    monkeypatch.setattr(dm, "helper_undoes", lambda name: undoes[0], raising=False)
     monkeypatch.setattr(miccontrol.QTimer, "singleShot", lambda ms, owner, fn=None:
                         later.append(fn) if ms == 0 else None)
     monkeypatch.setattr(miccontrol.worker, "run",
@@ -7054,7 +7059,11 @@ def test_a_windows_setting_that_stops_it_is_undone_by_itself(window, monkeypatch
             fn()
     card()                                    # no helper: Windows would ask, so the card does
     assert jobs == [] and w.btn_install.text() == "Repair (one click)"
-    helper[0] = True
+    if old:
+        helper[0], undoes[0] = True, False
+        card()                                # it couldn't: no audio restart for nothing
+        assert jobs == [] and w.btn_install.text() == "Repair (one click)"
+    helper[0], undoes[0] = True, True
     card()
     (name, args), = [j for j in jobs if j[0] == "mic-attach"]
     assert args[2] is True                    # auto: never Windows' prompt
