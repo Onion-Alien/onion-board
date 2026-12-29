@@ -151,6 +151,21 @@ def test_a_mouse_question_left_unanswered_is_asked_once(monkeypatch):
         ask.stop()
 
 
+def test_a_wait_that_ends_a_moment_early_still_counts(monkeypatch):
+    """Windows may end a wait just before the clock shows its time is up. The question then
+    didn't count as unanswered, and the freeze report left out that Windows held it."""
+    ask, go = hangwatch.MouseAsk(), threading.Event()
+    try:
+        with monkeypatch.context() as mp:
+            mp.setattr(hangwatch, "ASK_S", 0.1)
+            mp.setattr(hangwatch.time, "monotonic", lambda: 1000.0)   # not a tick further
+            assert ask.ask(lambda: go.wait(30)) is None
+            assert ask.waits()
+    finally:
+        go.set()
+        ask.stop()
+
+
 @windows
 def test_a_freeze_without_a_screen_change_says_nothing_of_one(qapp, watch, monkeypatch):
     beat_for(qapp, HANG_S / 2)
