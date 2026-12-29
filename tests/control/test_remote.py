@@ -602,6 +602,8 @@ def test_streamer_guide_says_what_the_app_really_does(qapp, window):
         for kind in ("stop all", "random", "switches", "voice", "spoken line", "effects",
                      "radio", "program's sound", "pages", "dials"):
             assert kind in deck, kind
+        ulanzi = next(t for t in steps if "An Ulanzi deck key" in t)
+        assert streamguide.TAURILANZI in ulanzi and "Install from a file" in ulanzi
     finally:
         g.close()
 

@@ -601,7 +601,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     you searched), the Twitch card's rules saved, removed or tested, its chat rules saved
     and *Disconnect* (`used/twitch-rule-saved`, `twitch-rule-removed`,
     `twitch-rule-tested`, `twitch-chat-rules-saved`, `twitch-disconnected`: never what
-    they say), the Stream Deck plugin's button (`used/remote-get-stream-deck`), the size
+    they say), the Stream Deck plugin's button and its Taurilanzi link
+    (`used/remote-get-stream-deck`, `remote-get-taurilanzi`), the size
     picked under *App size* (`used/window-size-mini`…), a key set from the Sounds tab's
     hotkeys button and Clean mic's hotkey pressed (`used/hotkey-quick-set`,
     `clean-mic-hotkey`: never which key), the hotkey that opens Onion Board set or

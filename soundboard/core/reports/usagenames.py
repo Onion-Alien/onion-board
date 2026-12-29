@@ -646,6 +646,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # saved, Disconnect; the Stream Deck card's Get the plugin
             "twitch-rule-saved", "twitch-rule-removed", "twitch-rule-tested",
             "twitch-chat-rules-saved", "twitch-disconnected", "remote-get-stream-deck",
+            "remote-get-taurilanzi",
             # an autoplay's own picture set, or it couldn't be used
             "autoplay-picture", "autoplay-picture-failed",
             # the setup guide's Join the Discord; feedback or a report that didn't send (one

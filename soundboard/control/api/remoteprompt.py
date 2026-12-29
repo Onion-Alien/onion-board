@@ -11,6 +11,8 @@ KEY_PLACEHOLDER = "YOUR-KEY"
 # tools/build.ps1 packs addons/streamdeck/ into this, and every release carries it (DEVELOPING.md)
 STREAM_DECK_PLUGIN = (f"https://github.com/{REPO}/releases/latest/download/"
                       "com.onionalien.onionboard.streamDeckPlugin")
+# a free app for Ulanzi decks that isn't ours: it installs the same file
+TAURILANZI = "https://taurilanzi.com/en"
 PROMPT_SOUNDS = 120     # a big library: list this many names, the AI can ask for the rest
 
 
@@ -66,12 +68,16 @@ pad…) and what I want the buttons / triggers to do, then give me exact click-b
 steps for each one, with the full URLs ready to copy. If I'm not sure what I want, \
 suggest a few ideas from the list below.
 
-TWO THINGS NEED NO LINKS AT ALL: suggest them first
+THREE THINGS NEED NO LINKS AT ALL: suggest them first
 - Elgato Stream Deck: Onion Board has its own free plugin. I download \
 {STREAM_DECK_PLUGIN} and double-click it, and Stream Deck installs it. Its keys (Play \
 sound, Stop all sounds, Random sound, Switch, Voice changer, Say, Radio…) are picked from \
 lists and light up while they're on; it finds the port and key by itself once "Enable \
 remote control" is on in Settings → Remote.
+- Ulanzi D200 / D200X deck: the same plugin file works in Taurilanzi ({TAURILANZI}), a free \
+app that isn't made by Onion Board: Install plugin → Install by hand → Install from a file. \
+Then I click an empty key and pick Onion Board → Play sound. Ulanzi's own app, Ulanzi \
+Studio, can't open it.
 - Twitch: Onion Board connects to Twitch by itself, with no bot. Settings → Remote → \
 Connect Twitch, then I pick what each channel point reward, follow, sub, gift sub, cheer \
 and raid plays, and tick chat commands (!sound, !random, !sounds). A bot is only needed for \

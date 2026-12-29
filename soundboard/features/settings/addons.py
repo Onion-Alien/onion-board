@@ -13,6 +13,7 @@ from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
+from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import fold_button
 from soundboard.features.settings import Page, _button_row
@@ -87,6 +88,22 @@ class _AddonGrid(QWidget):
             self.cols = cols
             self._place()
         super().resizeEvent(e)
+
+
+class _LinkHint(QLabel):
+    """A hint with a link in the theme's colour (Qt's own blue is lost on dark themes),
+    put on as it's shown: the theme can change on another page while Settings is open."""
+
+    def __init__(self, text: str):
+        super().__init__(text)
+        self._words = text
+        self.setObjectName("hint")
+        self.setWordWrap(True)
+
+    def showEvent(self, e):
+        self.setText(self._words.replace(
+            "<a href=", f"<a style='color:{theme.T['accent_link']}' href="))
+        super().showEvent(e)
 
 
 class AddonsPage(Page):
@@ -429,7 +446,7 @@ class AddonsPage(Page):
 
     def _deck_card(self):
         """Stream Deck: the plugin, and remote control on, which its keys need."""
-        from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN
+        from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN, TAURILANZI
         mw, cfg = self.mw, self.mw.cfg
         card, cv = self._card("Stream Deck", _(
             "Your sounds on its keys, lit up while they play. Voices, the radio, a mute key and "
@@ -448,6 +465,17 @@ class AddonsPage(Page):
         state.setObjectName("hint")
         state.setWordWrap(True)
         cv.addWidget(state)
+        ulanzi = _LinkHint(_(
+            "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi"
+            "</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.",
+            url=TAURILANZI))
+
+        def get_taurilanzi(url):
+            usage.used("remote-get-taurilanzi")
+            busy.open_url(url, window=self.dlg)
+
+        ulanzi.linkActivated.connect(get_taurilanzi)
+        cv.addWidget(ulanzi)
 
         def refresh():
             on.setVisible(not cfg.api_enabled)

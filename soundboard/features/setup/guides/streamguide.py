@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QHBoxLayout, QL
                                QPushButton)
 
 from soundboard.control.api import remote
-from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN
+from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN, TAURILANZI
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
@@ -79,6 +79,11 @@ class StreamerGuide(QDialog):
               "Muted, your mic, the voice changer…), one voice, a spoken line, effects, the "
               "radio, a program's sound, pages that fill up with your pads by themselves, and "
               "dials on a Stream Deck +.", url=STREAM_DECK_PLUGIN),
+            _("<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>"
+              "Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). "
+              "There, click <b>Install plugin → Install by hand → Install from a file</b> and "
+              "pick the file. Then click an empty key and choose <b>Onion Board → Play "
+              "sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.", url=TAURILANZI),
             _("<b>Twitch: channel points, alerts and chat commands.</b> In Settings → Remote, "
               "click <b>Connect Twitch</b> and say yes on the page that opens. Then pick a sound "
               "for each reward, follow, sub, cheer and raid, and tick chat commands for "
