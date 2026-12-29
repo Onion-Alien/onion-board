@@ -227,6 +227,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/autoplay/model.py` | Autoplay settings, presets, sound selection and saved data |
 | `soundboard/features/autoplay/schedule.py` | Clock parsing, next scheduled time and allowed hours |
 | `soundboard/features/autoplay/runner.py` | Timer, events, playback and stop rules for running autoplays |
+| `soundboard/features/autoplay/coming.py` | the list of an autoplay's next sounds (Up next's pop-up), opened from its card or its chip |
 | `soundboard/features/autoplay/picture.py` | An autoplay's own picture: the tile on its card, its menu (a file, a link, remove) and the files it's kept in |
 | `soundboard/features/autoplay/soundpick.py` | Autoplay sound and category picker dialogs |
 | `soundboard/features/autoplay/card.py` | one autoplay's card: it opens in place with When, What and Rules, shows the countdown, and has Start / Stop and its menu |

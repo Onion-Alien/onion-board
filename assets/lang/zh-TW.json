@@ -6402,5 +6402,7 @@
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "仍然嘗試往往能成功。如果不行，大約要 2 分鐘，還會讓電腦聲音中斷幾次。",
   "{app}'s mic might not work": "{app} 的麥克風可能用不了",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows 無法以系統管理員身分啟動 Onion Board（錯誤 {code}）。請重新啟動電腦，然後再試一次。",
-  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows 的智慧型應用程式控制（Smart App Control）停止了 Onion Board 的設定（錯誤 {code}）。請過一分鐘再試一次。如果一直這樣，請使用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。"
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows 的智慧型應用程式控制（Smart App Control）停止了 Onion Board 的設定（錯誤 {code}）。請過一分鐘再試一次。如果一直這樣，請使用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。",
+  "Next: {name}": "接下來：{name}",
+  "See what plays next": "看看接下來播放什麼"
 }

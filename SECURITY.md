@@ -578,7 +578,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `edit-unlocked`, `edit-history-opened`, `edit-history-restored`,
     `edit-splice-named`: never the name), sounds combined (`used/combine-sounds`,
     `combine-failed`), an autoplay's own picture (`used/autoplay-picture`,
-    `autoplay-picture-failed`);
+    `autoplay-picture-failed`), an autoplay's Up next list opened, a row played now,
+    taken out or dragged (`used/autoplay-upnext-opened`, `autoplay-upnext-play-now`,
+    `autoplay-upnext-removed`, `autoplay-upnext-reordered`: never which sound);
   - another site picked in Community and what didn't load (`used/store-site-freesound`…,
     `store-site-failed-freesound`…, `store-list-failed`, `store-get-failed`: never what
     you searched), the Twitch card's rules saved, removed or tested, its chat rules saved
