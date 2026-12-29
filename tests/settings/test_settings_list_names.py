@@ -51,8 +51,8 @@ def cut_names(d: SettingsDialog) -> list[str]:
         row = names.itemDelegateForIndex(index)
         opt = QStyleOptionViewItem()
         names.initViewItemOption(opt)
-        opt.rect = names.visualRect(index).adjusted(0, getattr(row, "GAP", 0),
-                                                    -row.SCROLL_GAP, 0)
+        opt.rect = names.visualRect(index).adjusted(0, getattr(row, "GAP", 0), 0, 0)
+        row._off_bar(opt)
         row.initStyleOption(opt, index)
         style = names.style()
         edge = style.pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, opt, names) + 1
