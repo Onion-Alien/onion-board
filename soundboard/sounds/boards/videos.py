@@ -20,7 +20,7 @@ import threading
 import time
 from pathlib import Path
 
-from soundboard.sounds import library
+from soundboard.sounds import latesave, library
 
 log = logging.getLogger(__name__)
 
@@ -48,7 +48,8 @@ def _read() -> tuple[dict[str, str], bool]:
     link in it is lost. A damaged one is set aside first (videos.json.broken-<time>),
     so linking can start it again."""
     try:
-        raw = json.loads(_path().read_text(encoding="utf-8-sig"))
+        text = latesave.waiting(_path())   # (newer than the file, when Windows refused it)
+        raw = json.loads(_path().read_text(encoding="utf-8-sig") if text is None else text)
         if not isinstance(raw, dict):
             raise ValueError(f"videos.json is a {type(raw).__name__}")
     except FileNotFoundError:
@@ -70,12 +71,8 @@ def _read() -> tuple[dict[str, str], bool]:
 
 
 def _save(links: dict[str, str]):
-    p = _path()
     try:
-        p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_text(json.dumps(links, indent=1, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(p)
+        latesave.save(_path(), json.dumps(links, indent=1, ensure_ascii=False))
     except OSError:
         log.warning("couldn't save videos.json", exc_info=True)
 

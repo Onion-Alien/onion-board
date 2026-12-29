@@ -27,7 +27,7 @@ from engine.mic import directmic, voicesdk
 from soundboard.core.community import achievements
 from soundboard.core.startup import autostart
 from soundboard.core.userdata import reset, trash
-from soundboard.sounds import library
+from soundboard.sounds import latesave, library
 from engine.dsp import voicefx
 from soundboard.control.api import remote
 from soundboard.online.tools import ffmpegget
@@ -1218,6 +1218,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                  self.voice.shutdown, self._shut_engine, shellicon.detach,
                  self.thumbbar.close, self._finish_clips,
                  self.alertctl.discord_quit,   # (it had all of the above to get there)
+                 latesave.flush,   # a list Windows wouldn't let it save till now
                  netlog.flush,   # what's still open, once the rest closed
                  self._mark_stopped)   # last: this run ended cleanly (usage.py)
         with quitclock.running():   # one limit for all their polite waits together
