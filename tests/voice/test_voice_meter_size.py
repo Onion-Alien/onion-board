@@ -214,3 +214,30 @@ def test_a_wider_font_with_no_resize_keeps_the_words_whole(qapp):
     finally:
         holder.close()
         holder.deleteLater()
+
+
+def test_a_themes_outline_counts_in_the_bars_room(qapp):
+    """High Contrast's outline takes 2 px the bar didn't count: Hungarian's long "Voices"
+    lost them at a width where everything only just fits."""
+    from PySide6.QtWidgets import QWidget
+    i18n.set_language("hu")
+    holder = QWidget()
+    bar = VoiceStatusBar()
+    bar.setParent(holder)
+    try:
+        bar.set_level(0.1)
+        holder.setStyleSheet("QFrame#voicebar { border:3px solid red; }")
+        holder.resize(1100, 200)
+        holder.show()
+        m = bar._box.contentsMargins()
+        for width in range(560, 250, -1):   # (through where it only just fits)
+            bar.setGeometry(0, 0, width + m.left() + m.right(), 56)
+            for _ in range(2):
+                qapp.processEvents()
+            lbl = bar.master_label
+            need = lbl.fontMetrics().horizontalAdvance(lbl.text())
+            assert not lbl.isVisible() or lbl.contentsRect().width() >= need, width
+    finally:
+        holder.close()
+        holder.deleteLater()
+        i18n.set_language("en")

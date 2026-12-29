@@ -289,7 +289,7 @@ class VoiceStatusBar(QFrame):
 
     def _fit(self):
         m = self._box.contentsMargins()
-        room = self.width() - m.left() - m.right()
+        room = self.contentsRect().width() - m.left() - m.right()   # (inside its outline)
         # "No mic open" whole, its padding included (a label's size hint can miss the
         # theme's padding right after a theme change, and the words got cut)
         lbl = self.lbl_mic
