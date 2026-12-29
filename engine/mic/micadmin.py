@@ -24,7 +24,7 @@ from collections.abc import Collection, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from engine.mic import micdiag, safefs
+from engine.mic import micdiag, micdriver, safefs
 from soundboard.win import systools
 from engine.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX, COMPOSITE_SFX,
                                 DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW, EFX, ENDPOINTS_KEY,
@@ -37,7 +37,7 @@ from engine.mic.micring import make_ring_ok, new_ring_bytes
 from engine.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo, _is_ours,
                                  anything_installed, capture_endpoints, eapo_runs_us, endpoint_kind,
                                  installed_on, installed_slot, is_enh_off, is_voice_clarity,
-                                 list_stops_it, registered_dll, stream_only, without_ours)
+                                 list_stops_it, old_slot, registered_dll, stream_only, without_ours)
 
 
 # ---------------------------------------------------------------------- admin part
@@ -670,7 +670,9 @@ def _install_endpoint(guid: str, slot: str | None):
         values = {p: (fx.get(FX % p) or (None,))[0]
                   for p in (*MODERN, *LEGACY, *COMPOSITE)}
         _own_effects(guid, state)
-        if not slot and stream_only(guid):
+        if not slot and old_slot(guid):
+            slot = "lfx"   # (the only kind Windows starts on this mic)
+        elif not slot and stream_only(guid):
             slot = "sfx"   # (the endpoint slot was tried on this mic: it never started there)
         kind, pid = pick_slot(values) if not slot else ("wrap", SLOTS_FX[slot])
         if slot == "sfx" and _joins_stream_list(values):
@@ -1403,7 +1405,9 @@ def _starts_in_stream_slot(on: Collection[str], alone: Collection[str] = ()) -> 
     which opens fine: its driver doesn't run endpoint effects (a virtual mic's did this on
     a test PC: exit code 8 every time in EFX, started at once in SFX). So it goes in the stream
     slot, what most apps' streams get (raw ones skip it), and stays there on this mic if it
-    starts (stream_only). If it doesn't, it goes back in the endpoint slot, one more restart:
+    starts (stream_only). With an old-style driver (micdriver) it's the old-style slot
+    instead, which every stream gets: Windows never looks at the stream slot there. If it
+    doesn't start, it goes back in the endpoint slot, one more restart:
     nothing says that slot is the wrong one, and raw streams get it there. A mic whose
     endpoint effects are a list (Realtek's) gets the same try: it used to fail with no slot
     tried but that list. On the mics `alone` it's alone in the stream list too; back in the
@@ -1414,7 +1418,10 @@ def _starts_in_stream_slot(on: Collection[str], alone: Collection[str] = ()) -> 
         mics = sorted(_mics_open(mics))   # one that won't open says nothing about its slot
         if not mics:
             return False
-        log.warning("moving the effect to the stream slot on %s", ", ".join(mics))
+        to: dict[str, str | None] = {g: "lfx" if micdriver.old_style(g) else "sfx"
+                                     for g in mics}
+        log.warning("moving the effect to the stream slot on %s", ", ".join(
+            f"{g} (old-style)" if to[g] == "lfx" else g for g in mics))
         mark = _log_mark()
 
         def move(slots: Mapping[str, str | None], alone: Collection[str] = ()):
@@ -1423,7 +1430,7 @@ def _starts_in_stream_slot(on: Collection[str], alone: Collection[str] = ()) -> 
                 _install_endpoint(g, slots[g])
             if alone:
                 _leave_others_out([g for g in mics if g in alone])
-        if not _restart_audio(lambda: move(dict.fromkeys(mics, "sfx"), alone)):
+        if not _restart_audio(lambda: move(to, alone)):
             return False   # (it never ran: still in the endpoint slot)
         micdiag.stage("moved to the stream slot", mics)
         if not _effect_runs(mics, mark, per_stream=True):

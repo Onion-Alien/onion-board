@@ -42,6 +42,9 @@ RESTART_RETRY_S = 1.5   # ...and while Windows' audio restarts for the mic effec
 HOLD_S = 1.0   # a tick this late (4 to 24 a second): the whole app was held up, or the PC slept
 AFTER_HOLD_S = 60.0   # a stream that stops this soon after a hold: the report says so
 QUIET_S = STALL_S / 2   # no block for this long, as another device stopped: it stopped too
+# straight into the mic while the native pump sends: the feed's own (Python) thread may be this
+# late. A slow disk held it for up to 27 s in users' reports; past that it's opened again
+FEED_LATE_S = 30.0
 LANE_OK_S = 15.0   # an output's lane that has played this long since its reopen is fine again
 
 
@@ -687,6 +690,8 @@ class EngineDevices:
             if self._all_held(now):
                 self._direct_grace = now   # it runs again as soon as the app does
                 return None
+            if now - since <= FEED_LATE_S and self._pump_sends():
+                return None
             return "stall"
         if not isinstance(getattr(self, f"{key}_stream"), LaneOut):   # (the mic)
             # not one callback since it opened (a headset switched off, or one that takes
@@ -706,6 +711,21 @@ class EngineDevices:
         if now - self._last_try[key] > LANE_OK_S:   # (it has played since its last reopen)
             self._retry_clear(f"lane:{key}")
         return None
+
+    def _pump_sends(self) -> bool:
+        """Straight into the mic, the native pump is sending right now, on its own thread:
+        others hear you and your sounds, only the feed's Python side is late (waiting for a
+        slow disk). A reopen then stopped a feed that worked, and waited for that very
+        thread to do it: 5 to 25 s without sounds."""
+        if self.native is None or self.direct_stream() is None:
+            return False
+        return (self.native.mic_state() == nativeengine.MIC_RUNNING
+                and 0 <= self.native.since(nativeengine.LANES["main"]) < DIRECT_STALL_S)
+
+    def _standing_still(self) -> bool:
+        """(device thread) The window's tick is late by HOLD_S: the whole app is held up, or
+        was until just now and this thread woke first. Every stream looks stopped then."""
+        return self._tick_seen is not None and time.monotonic() - self._tick_seen > HOLD_S
 
     def _never_ran(self, key: str) -> bool:
         """`key` was reopened after a stall, and its callback hasn't run since."""
@@ -934,6 +954,8 @@ class EngineDevices:
     def _watch(self, now: float) -> list[str]:
         """check_streams' reopens, on the device thread. Returns the keys touched."""
         if self._shut:   # queued before shutdown() closed everything
+            return []
+        if self._standing_still():   # (the next check tells, once the window ticks again)
             return []
         touched = []
         # (looked at before the first reopen: with Windows' audio stuck that one waits until

@@ -1870,7 +1870,7 @@ def test_a_set_up_smart_app_control_blocks_says_so(window, monkeypatch, tmp_path
 
 
 @pytest.mark.parametrize("device", ["NVIDIA Broadcast", "Voicemod Virtual Audio Device (WDM)",
-                                    "Virtual Mic for AudioRelay", "EaseUS Virtual Device",
+                                    "Krisp Microphone", "EaseUS Virtual Device",
                                     "Steam Streaming Microphone", "DroidCam Audio",
                                     "MIXLINE Record", "Maono AI Microphone",
                                     "NVIDIA RTX Voice", "e2eSoft iVCam"])
@@ -1896,6 +1896,96 @@ def test_a_virtual_mic_that_never_runs_effects_skips_the_set_up(monkeypatch, tmp
     assert dm.install_on(GUID) is None and len(ran) == 1
     mic("ROOT", "Some App")
     assert dm.install_on(GUID) is None and len(ran) == 2
+
+
+def _driver(monkeypatch, modes):
+    """The test mic's driver answers `modes` ([]: an old-style one, None: can't tell)."""
+    from engine.mic import micdriver
+    monkeypatch.setattr(micdriver, "modes", lambda guid: modes)
+
+
+@pytest.mark.parametrize("device", ["Virtual Mic for AudioRelay", "Iriun Webcam"])
+def test_a_virtual_mic_the_effect_runs_on_gets_the_set_up(monkeypatch, tmp_path, device):
+    """Both ran it on a test PC, so they aren't stopped by the box."""
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"dll")
+    monkeypatch.setattr(dm, "bundled_dll", lambda: dll)
+    ran = []
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: ran.append(a) or 0)
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [
+        {"guid": GUID.lower(), "name": f"Microphone ({device})", "active": True,
+         "out": False, "device": device, "bt": False, "enum": "ROOT"}])
+    assert dm.install_on(GUID) is None and len(ran) == 1
+
+
+def test_a_virtual_mic_with_an_old_style_driver_gets_the_old_slot(fake_reg, monkeypatch,
+                                                                  tmp_path):
+    """AudioRelay's virtual mic: Windows never starts the effect in the endpoint or stream
+    slot there, so each set-up ended in exit code 8 after three audio restarts. It goes
+    straight in the old-style slot, one restart, and comes off without a trace."""
+    calls = _after_kit(fake_reg, monkeypatch, tmp_path, [True] * 2, [{GUID}] * 4)
+    slot, only = _slots_read_from(fake_reg, monkeypatch)
+    _virtual_mic(monkeypatch)
+    _driver(monkeypatch, [])
+    before = dict(fake_reg.keys[FXKEY.lower()])
+    assert dm.admin_install(GUID) == 0
+    fx = fake_reg.keys[FXKEY.lower()]
+    assert slot(GUID) == dm.LFX and fx == {**before, dm.FX % dm.LFX: (dm.CLSID, SZ)}
+    assert calls.count((False, ())) == 1 and not only(GUID)
+    dm._uninstall_endpoint(GUID)
+    assert fake_reg.keys[FXKEY.lower()] == before
+
+
+@pytest.mark.parametrize("modes", [["{RAW}"], None])
+@pytest.mark.parametrize("enum", ["ROOT", "USB"])
+def test_any_other_driver_keeps_the_endpoint_slot(fake_reg, monkeypatch, tmp_path, enum, modes):
+    calls = _after_kit(fake_reg, monkeypatch, tmp_path, [True], [{GUID}] * 4)
+    slot, _only = _slots_read_from(fake_reg, monkeypatch)
+    _virtual_mic(monkeypatch, enum)
+    _driver(monkeypatch, modes)
+    assert dm.admin_install(GUID) == 0
+    assert slot(GUID) == dm.EFX and calls.count((False, ())) == 1
+
+
+def test_a_devices_old_style_driver_gets_the_old_slot_once_the_usual_one_failed(
+        fake_reg, monkeypatch, tmp_path):
+    """A real mic: the slot that works on most is tried first, then the old-style one and
+    never the stream slot, and the next set-up goes straight there."""
+    _after_kit(fake_reg, monkeypatch, tmp_path, [False, False, True, True], [{GUID}] * 9)
+    slot, only = _slots_read_from(fake_reg, monkeypatch)
+    _virtual_mic(monkeypatch, "USB")
+    _driver(monkeypatch, [])
+    before = dict(fake_reg.keys[FXKEY.lower()])
+    wrote = []
+    real_install = dm._install_endpoint
+    monkeypatch.setattr(dm, "_install_endpoint",
+                        lambda g, s: (wrote.append(s), real_install(g, s))[1])
+    assert dm.admin_install(GUID) == 0
+    assert wrote[-1] == "lfx" and "sfx" not in wrote
+    assert slot(GUID) == dm.LFX and only(GUID)
+    dm._uninstall_endpoint(GUID)
+    assert fake_reg.keys[FXKEY.lower()] == before
+    dm._install_endpoint(GUID, None)
+    assert slot(GUID) == dm.LFX
+
+
+@pytest.mark.parametrize("modes, was, expected", [
+    ([], "efx", "outdated"), ([], "sfx", "outdated"), ([], "lfx", "ready"),
+    (["{RAW}"], "efx", "ready"), (None, "efx", "ready")])
+def test_a_mic_left_in_a_slot_windows_never_starts_gets_the_update(fake_reg, monkeypatch,
+                                                                   modes, was, expected):
+    """Set up by an older version: it stayed in a dead slot and the board said it was fine."""
+    _mic(fake_reg, MICS["no effects at all"])
+    dm._install_endpoint(GUID, was)
+    _read_from(fake_reg, monkeypatch)
+    _virtual_mic(monkeypatch)
+    _driver(monkeypatch, modes)
+    monkeypatch.setattr(dm, "stream_only", lambda guid: was == "sfx")
+    monkeypatch.setattr(dm, "effect_in_place", lambda guid: True)
+    monkeypatch.setattr(dm, "same_dll", lambda a, b: True)
+    monkeypatch.setattr(dm, "registered_dll", lambda: Path(__file__))
+    monkeypatch.setattr(dm, "make_ring", lambda path=None: True)
+    assert dm.status_on(GUID) == expected
 
 
 def test_a_mic_that_doesnt_open_isnt_moved_to_another_slot(fake_reg, monkeypatch, tmp_path):
