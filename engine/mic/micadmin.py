@@ -28,9 +28,9 @@ from engine.mic import micdiag, safefs
 from soundboard.win import systools
 from engine.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX, COMPOSITE_SFX,
                                 DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW, EFX, ENDPOINTS_KEY,
-                                ENDPOINT_SLOTS, FX, GFX, LEGACY, LFX, MODERN, MODES_KEY,
-                                MODE_DEFAULT, OUR_SLOTS, OWN_EFFECTS, SFX, SLOTS_FX, STATE_KEY,
-                                STREAM_MODES, STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID,
+                                ENDPOINT_SLOTS, FX, FX_PROXY, GFX, LEGACY, LFX, MODERN,
+                                MODES_KEY, MODE_DEFAULT, OUR_SLOTS, OWN_EFFECTS, SFX, SLOTS_FX,
+                                STATE_KEY, STREAM_MODES, STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID,
                                 _old_install_dirs, bundled_dll, data_dir, install_dir, log,
                                 program_data, ring_path)
 from engine.mic.micring import make_ring_ok, new_ring_bytes
@@ -689,6 +689,11 @@ def _install_endpoint(guid: str, slot: str | None):
         state.set("Before", winreg.REG_MULTI_SZ, [_note(n, fx.get(n)) for n in names])
         if kind == "composite":
             cur = _clsid_list(values.get(pid)) or []
+            if pid == COMPOSITE_EFX and not fx.get(MODES_KEY % modes):
+                # a Bluetooth headset's hands-free mic: Windows doesn't start this one
+                # until the modes below are there, and then the mic itself refuses every
+                # app (GetMixFormat: 0x80070057, shown on a test PC)
+                cur = [c for c in cur if c.upper() != FX_PROXY]
             fx.set(FX % pid, winreg.REG_MULTI_SZ,
                    [CLSID] + [c for c in cur if c.upper() != CLSID])
             state.set("Original", winreg.REG_SZ, "")

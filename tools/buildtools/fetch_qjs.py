@@ -18,10 +18,10 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "v0.18.0"
+VERSION = "v0.19.0"
 URL = ("https://github.com/quickjs-ng/quickjs/releases/download/"
        f"{VERSION}/qjs-windows-x86_64.exe")
-SHA256 = "ff03398d74ea6e6bd3a8e58058f7003225abcac229d7d57775b7aaae812a49c7"
+SHA256 = "b1315b129faab4fd7fa466946289f33446917476e86cbb5ad523124318e6628c"
 NAME = "qjs.exe"
 LICENSE = ROOT / "docs" / "licenses" / "QuickJS-ng-MIT.txt"
 TIMEOUT_S = 60

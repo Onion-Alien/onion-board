@@ -16,10 +16,11 @@ from pathlib import Path
 from soundboard.core.runtime.pollthread import PollThread
 from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_EFX, COMPOSITE_SFX,
                                 DISABLE_SYSFX, EAPO_CLSIDS, EAPO_KEY, EAPO_NONE, EFFECT_SET,
-                                EFFECT_SET_NOW, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, MODES_KEY,
-                                MODE_DEFAULT, NAME_DESC, NAME_ENUM, NAME_IFACE, OUR_SLOTS,
-                                OWN_EFFECTS, RENDER_KEY, SFX, STREAM_ONLY_KEY, UNPLUGGED_STATES,
-                                VOICE_CLARITY, _old_install_dirs, bundled_dll, install_dir, log)
+                                EFFECT_SET_NOW, EFX, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX,
+                                FX_PROXY, MODES_KEY, MODE_DEFAULT, NAME_DESC, NAME_ENUM,
+                                NAME_IFACE, OUR_SLOTS, OWN_EFFECTS, RENDER_KEY, SFX,
+                                STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY, _old_install_dirs,
+                                bundled_dll, install_dir, log)
 from engine.mic.micring import make_ring
 
 
@@ -331,6 +332,7 @@ _sound_only_on: dict = {}   # mic name -> its Bluetooth headset, on for sound on
 _clownfish_on: dict = {}   # mic name -> Clownfish Voice Changer is on it too
 _clarity_on: dict = {}   # mic name -> Windows' Voice Clarity is on, so the effect can't run
 _enh_off_on: dict = {}   # mic name -> Windows' Audio enhancements are off, so it can't run
+_helper_starts: dict = {}   # mic name -> the mic helper there can repair what was found
 _worked_on: dict = {}   # mic name -> the endpoint the effect last worked on for it
 STATUS_S = 2.0
 
@@ -343,6 +345,7 @@ def forget_status():
         _clownfish_on.clear()
         _clarity_on.clear()
         _enh_off_on.clear()
+        _helper_starts.clear()
         _status_gen[0] += 1
 
 
@@ -439,6 +442,14 @@ def enh_off_blocks(mic_name: str | None) -> bool:
     return bool(mic_name) and _enh_off_on.get(mic_name, False)
 
 
+def helper_undoes(mic_name: str | None) -> bool:
+    """The mic helper on this PC, also one from an app version before, can undo what
+    clarity_blocks, enh_off_blocks or needs_repair found on the mic called `mic_name` and
+    get the effect running (michelper.can_start_on, as the last status() for it found: no
+    I/O). The first helpers left Voice Clarity on."""
+    return bool(mic_name) and _helper_starts.get(mic_name, False)
+
+
 def _status(mic_name: str | None) -> str:
     on = installed_on()
     if mic_name is None:
@@ -447,8 +458,12 @@ def _status(mic_name: str | None) -> str:
     gone = _unplugged[mic_name] = guid is None and _not_here(mic_name)
     _sound_only_on[mic_name] = _sound_only(mic_name) if gone else None
     _clownfish_on[mic_name] = guid is not None and guid in on and clownfish_in(guid)
-    _clarity_on[mic_name] = guid is not None and guid in on and voice_clarity_on(guid)
-    _enh_off_on[mic_name] = guid is not None and guid in on and enh_off_on(guid)
+    clarity = guid is not None and guid in on and voice_clarity_on(guid)
+    enh_off = guid is not None and guid in on and enh_off_on(guid)
+    if guid is not None and (clarity or enh_off):   # (first: the card is drawn on those two)
+        from engine.mic import michelper
+        _helper_starts[mic_name] = michelper.can_start_on(guid)
+    _clarity_on[mic_name], _enh_off_on[mic_name] = clarity, enh_off
     if not on:
         return "missing"
     state = _state(guid, on)
@@ -456,7 +471,10 @@ def _status(mic_name: str | None) -> str:
         if works(state):
             _worked_on[mic_name] = guid
         elif state == "other" and _new_id(mic_name, on):
-            return "wiped"
+            state = "wiped"
+        if needs_repair(state):
+            from engine.mic import michelper
+            _helper_starts[mic_name] = michelper.can_start_on(guid)
     return state
 
 
@@ -697,6 +715,22 @@ def list_stops_it(guid: str, slots: Sequence[int] = (COMPOSITE_SFX, COMPOSITE_EF
               if isinstance(c, str) and c and not _is_ours(c)]
     return bool(others) and (clarity_kept(guid)
                              or any(not effect_registered(c) for c in others))
+
+
+def proxy_shuts_it(guid: str) -> bool:
+    """This effect in the mic's endpoint effect list as it is would shut the mic (or has):
+    FX_PROXY is in it, and starts with the processing modes this effect needs. Helpers
+    before michelper.PROXY_SINCE leave it in. Reads only: no admin."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\FxProperties") as k:
+            listed, modes = _value(k, FX % COMPOSITE_EFX), _value(k, MODES_KEY % EFX)
+    except OSError:
+        return False
+    effects = [c for c in ([listed] if isinstance(listed, str) else listed or [])
+               if isinstance(c, str)]
+    return FX_PROXY in (c.upper() for c in effects) \
+        and (not modes or any(map(_is_ours, effects)))
 
 
 def is_enh_off(value) -> bool:

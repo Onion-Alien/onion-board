@@ -100,7 +100,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                 66: "cf1120b707d14e9da6f6d33aef3f7ce64974ff7315121e904608c35a1b3d840b",
                 67: "ec73386d5d503be431002984d986cdc6bb1ea1402e05b817421ce8063f58a142",
                 68: "215bf1f8d0c6c50a26110fb53a4df6093660f57a3d858524bf69a13716f3469d",
-                69: "5c89e63ed616c452481df99d82e6ed8947625f3350a60bf43f9899bd9f38b154"}
+                69: "5c89e63ed616c452481df99d82e6ed8947625f3350a60bf43f9899bd9f38b154",
+                70: "6e07404ccfde95ad2b8335eaa2b38e46687232e3cbf7badf8789d2cfce7bdaf9"}
 
 
 def _queue():
@@ -1040,6 +1041,22 @@ def test_an_older_helper_never_sets_up_a_list_that_cant_start(monkeypatch, have,
     assert REAL_ELEVATED(["reinstall", GUID], ask_windows=True) == want
 
 
+@pytest.mark.parametrize("have, shuts, want", [(69, True, 9), (69, False, 8), (70, True, 8)])
+def test_an_older_helper_never_sets_up_a_mic_it_would_shut(monkeypatch, have, shuts, want):
+    """A Bluetooth headset's hands-free mic: it would fail the same way every time."""
+    from engine.mic import micstate
+    monkeypatch.setattr(mh, "_read_stamp", lambda folder: f"{have} aaaa")
+    for other in ("voice_clarity_on", "skips_calls", "list_stops_it", "on_another_mic"):
+        monkeypatch.setattr(micstate, other, lambda guid: False)
+    monkeypatch.setattr(micstate, "proxy_shuts_it", lambda guid: shuts, raising=False)
+    monkeypatch.setattr(dm, "mark_logs", lambda: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda via="": True)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s, **k: 8)
+    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: 9)
+    monkeypatch.setattr(mh, "for_user", lambda args: [])
+    assert REAL_ELEVATED(["reinstall", GUID], ask_windows=True) == want
+
+
 @pytest.mark.parametrize("have, others, want", [
     (63, ["{dead}"], 9), (64, ["{dead}"], 8), (63, ["{off}"], 8), (63, [], 8)])
 def test_an_older_helper_isnt_used_with_the_effect_on_another_mic(monkeypatch, have, others,
@@ -1299,6 +1316,25 @@ def test_a_tampered_installed_helper_is_replaced_on_the_next_prompt(helper_setup
     assert not mh.ready() and not mh.ready(same_dll=False)
     assert mh.install_helper()
     assert (mh.helper_dir() / mh.EXE_NAME).read_bytes() == b"MZ" and mh.ready()
+
+
+def test_the_repairs_prompt_updates_a_helper_too_old_for_the_mic(helper_setup, monkeypatch):
+    """A helper from before Voice Clarity could be switched off: the click asks Windows, and
+    that step's install_helper puts this app's helper there, so next time it's no prompt."""
+    from engine.mic import micstate
+    monkeypatch.setattr(mh, "installed", lambda: True)
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: True)
+    for other in ("skips_calls", "list_stops_it", "on_another_mic"):
+        monkeypatch.setattr(micstate, other, lambda guid: False)
+    src = mh.bundled_helper()
+    now = f"{mh.HELPER_VERSION} aaaa"
+    (src / mh.STAMP).write_text(f"{mh.VOICE_CLARITY_SINCE - 1} aaaa")
+    mh.write_manifest(src)
+    assert mh.install_helper() and not mh.can_start_on("{G}")
+    (src / mh.STAMP).write_text(now)
+    mh.write_manifest(src)
+    assert mh.install_helper()
+    assert mh._read_stamp(mh.helper_dir()) == now and mh.can_start_on("{G}") and mh.ready()
 
 
 def test_an_older_helper_without_a_manifest_is_still_used(helper_setup, monkeypatch):

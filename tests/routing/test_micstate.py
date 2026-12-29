@@ -93,6 +93,8 @@ def test_clownfish_is_found_on_the_mic(monkeypatch, slots, original, there):
     """Clownfish Voice Changer's effect on a mic this one is on: noted with its status.
     On a mic this one isn't on, it's nobody's business."""
     monkeypatch.setattr(micstate, "_fx_values", lambda guid: slots)
+    for look in ("voice_clarity_on", "enh_off_on"):   # (not what this is about)
+        monkeypatch.setattr(micstate, look, lambda guid: False)
     monkeypatch.setattr(micstate.winreg, "OpenKey", lambda root, path: _Key(original))
     monkeypatch.setattr(micstate, "_value", lambda k, name: k.value)
     monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
@@ -196,6 +198,77 @@ def test_a_list_windows_cant_start(monkeypatch, driver, now, stops):
     #                                              every launch wouldn't change it)
     assert micstate.list_stops_it(NEW) is stops
     assert not micstate.list_stops_it(NEW, (13,)) and not micstate.list_stops_it(OLD)
+
+
+@pytest.mark.parametrize("listed, modes, shuts", [
+    (["{PROXY}"], False, True), ("{PROXY}", False, True),   # as the driver has it
+    ([micstate.CLSID, "{PROXY}"], True, True),              # as an older set-up left it
+    (["{PROXY}"], True, False), ([micstate.CLSID], True, False),
+    (["{X}"], False, False), (None, False, False), (b"\x01", False, False)])
+def test_a_hands_free_mic_an_older_helper_would_shut(monkeypatch, listed, modes, shuts):
+    from engine.mic import micbase
+    if isinstance(listed, list):
+        listed = [c.replace("{PROXY}", micbase.FX_PROXY.lower()) for c in listed]
+    elif isinstance(listed, str):
+        listed = micbase.FX_PROXY
+    values = {} if listed is None else {micbase.FX % 15: listed}
+    if modes:
+        values[micbase.MODES_KEY % 7] = [micbase.MODE_DEFAULT]
+    monkeypatch.setattr(micstate, "winreg", _Keys({
+        rf"{micstate.CAPTURE_KEY}\{NEW}\FxProperties": values}))
+    assert micstate.proxy_shuts_it(NEW) is shuts and not micstate.proxy_shuts_it(OLD)
+
+
+@pytest.mark.parametrize("helper, clarity, enh_off, undoes", [
+    (57, True, False, False),    # from before helpers switched Voice Clarity off
+    (58, True, False, True), (57, False, True, True), (0, True, False, False),
+    (58, False, False, False)])  # nothing to undo
+def test_whether_the_helper_there_can_undo_it_is_noted(monkeypatch, tmp_path, helper,
+                                                       clarity, enh_off, undoes):
+    """An app update leaves the mic helper from the version before: the app's own repair
+    uses it where it can get the effect running, with the status that found the setting."""
+    from engine.mic import michelper
+    monkeypatch.setattr(michelper, "helper_dir", lambda: tmp_path)
+    if helper:
+        (tmp_path / michelper.STAMP).write_text(f"{helper} {'ab' * 32}")
+    monkeypatch.setattr(micstate, "clownfish_in", lambda guid: False)
+    monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: "ready")
+    monkeypatch.setattr(micstate, "installed_on", lambda: [NEW])
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: clarity)
+    monkeypatch.setattr(micstate, "enh_off_on", lambda guid: enh_off)
+    for other in ("skips_calls", "list_stops_it", "on_another_mic"):
+        monkeypatch.setattr(micstate, other, lambda guid: False)
+    micstate.forget_status()
+    assert not micstate.helper_undoes("My mic")
+    micstate.status("My mic")
+    assert micstate.helper_undoes("My mic") is undoes and not micstate.helper_undoes(None)
+    micstate.forget_status()
+    assert not micstate.helper_undoes("My mic")
+
+
+@pytest.mark.parametrize("helper, clarity, repairs", [
+    (57, True, False), (58, True, True), (57, False, True)])
+@pytest.mark.parametrize("new_id", [False, True])
+def test_whether_the_helper_there_can_put_it_back_is_noted(monkeypatch, tmp_path, helper,
+                                                           clarity, repairs, new_id):
+    """Windows took the effect off the mic, or gave the mic a new id without it: whether
+    the helper there can put it back so that it runs comes with that answer."""
+    from engine.mic import michelper
+    monkeypatch.setattr(michelper, "helper_dir", lambda: tmp_path)
+    (tmp_path / michelper.STAMP).write_text(f"{helper} {'ab' * 32}")
+    monkeypatch.setattr(micstate, "clownfish_in", lambda guid: False)
+    monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: "other" if new_id else "wiped")
+    monkeypatch.setattr(micstate, "_new_id", lambda name, on: new_id)
+    monkeypatch.setattr(micstate, "installed_on", lambda: [OLD if new_id else NEW])
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: clarity)
+    for other in ("enh_off_on", "skips_calls", "list_stops_it", "on_another_mic"):
+        monkeypatch.setattr(micstate, other, lambda guid: False)
+    micstate.forget_status()
+    assert micstate.status("My mic") == "wiped"
+    assert micstate.helper_undoes("My mic") is repairs
+    micstate.forget_status()
 
 
 def test_enh_off_on_the_effects_mic_is_noted(monkeypatch):

@@ -412,6 +412,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "mic-probe-app-restarted", "mic-probe-app-unsure",
             # Voice Clarity or "Audio enhancements off" stopping the effect, undone by itself
             "mic-effect-unblock-clarity", "mic-effect-unblock-enh-off",
+            # the mic needs one click on Repair: said on a card, and its button clicked
+            "mic-repair-told", "mic-repair-told-clicked",
             # the setup guide's mic test, as it stood when its step was left (MIC_TESTS)
             *(f"mic-test-{k}" for k in MIC_TESTS),
             # a sound played at 0% Sounds volume (the warning), its Set to 100%; a
