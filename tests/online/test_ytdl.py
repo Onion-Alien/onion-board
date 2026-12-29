@@ -1007,6 +1007,11 @@ def fake_link_download(monkeypatch, tmp_path):
     return calls
 
 
+def _download_goes(qapp, tmp_path) -> bool:
+    """The first download's folder goes: soon, on a worker (sounds/tempdrop.py)."""
+    return process_events(qapp, lambda: not (tmp_path / "sb-ytdl-1").exists())
+
+
 def test_link_in_search_shows_its_card_and_filters_nothing(qapp, window, monkeypatch,  # noqa: F811
                                                            tmp_path):
     calls = fake_link_download(monkeypatch, tmp_path)
@@ -1040,7 +1045,7 @@ def test_link_add_as_sound(qapp, window, monkeypatch, tmp_path):  # noqa: F811
     m = window.cfg.sounds[-1]
     assert m.name == "A Tone" and m.id in window.pads and m.id in window.audio
     assert calls == ["https://youtu.be/abc"]
-    assert not (tmp_path / "sb-ytdl-1").exists()                   # the download is cleaned up
+    assert _download_goes(qapp, tmp_path)                    # the download is cleaned up
     assert "Added" in window.linkbar.info.text()
     window.linkbar.add()                                     # repeated Add is already done
     assert "Added" in window.linkbar.info.text()
@@ -1063,7 +1068,7 @@ def test_link_play_once_then_add_downloads_once(qapp, window, monkeypatch, tmp_p
     window.linkbar.add()
     assert process_events(qapp, lambda: len(window.cfg.sounds) == 3, 5)
     assert calls == ["https://youtu.be/abc"]
-    assert not (tmp_path / "sb-ytdl-1").exists()
+    assert _download_goes(qapp, tmp_path)
 
 
 def test_link_change_drops_the_kept_download(qapp, window, monkeypatch, tmp_path):  # noqa: F811
@@ -1073,7 +1078,8 @@ def test_link_change_drops_the_kept_download(qapp, window, monkeypatch, tmp_path
     window.linkbar.play_once()
     assert process_events(qapp, lambda: window.linkbar._got is not None, 5)
     window.search.setText("https://youtu.be/other")
-    assert window.linkbar._got is None and not (tmp_path / "sb-ytdl-1").exists()
+    assert window.linkbar._got is None                       # let go of at once
+    assert _download_goes(qapp, tmp_path)
 
 
 def test_link_play_once_shows_in_the_transport_bar(qapp, window, monkeypatch,  # noqa: F811
