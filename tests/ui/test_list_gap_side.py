@@ -126,6 +126,30 @@ def test_settings(qapp, window, rtl, page):  # noqa: F811
     assert _gaps(qapp, dlg._tab_area(dlg.tabs.currentIndex()), rtl) == (0, 16)
 
 
+@pytest.mark.parametrize("width", [1300, 560], ids=["names", "icons"])
+def test_settings_list_of_pages(qapp, window, rtl, width):  # noqa: F811
+    """Its rows are painted by a delegate: what counts is where the highlight is."""
+    window.resize(width, 600)
+    window.show()
+    dlg = window.setctl.open_settings("audio")
+    dlg._set_advanced(True)
+    names = dlg.categories
+    bar, view = names.verticalScrollBar(), names.viewport()
+    assert process_events(qapp, bar.isVisible)
+    process_events(qapp, lambda: False, timeout=0.2)   # (laid out at its last width)
+    assert (bar.mapTo(names, QPoint(0, 0)).x() < view.x()) is rtl
+    assert bool(names.item(0).text()) is (width == 1300)
+    row = names.visualItemRect(names.item(0))
+    shot = names.grab(view.geometry()).toImage()
+    y = row.top() + 4   # over the icon and the name, under the round corners' ends
+    here, below = ([shot.pixelColor(x, at) for x in range(view.width())]
+                   for at in (y, y + row.height()))
+    lit = [x for x in range(view.width()) if here[x] != below[x]]
+    free = lit[0], view.width() - 1 - lit[-1]
+    start, end = free[::-1] if rtl else free
+    assert start <= 3 and 8 <= end <= 11   # (a corner's curve is up to 3 px)
+
+
 def test_the_voice_tab(qapp, window, rtl):  # noqa: F811
     window.resize(1000, 600)
     window.show()

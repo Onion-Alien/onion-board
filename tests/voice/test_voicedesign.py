@@ -78,8 +78,6 @@ def test_each_service_makes_the_same_mix(service, monkeypatch):
     text = json.dumps(body)
     assert "a deep old pirate" in text and KEY not in text
     assert "summary" in text and "English" in text   # asked for, in the app's language
-    if service == "gemini":
-        assert "additionalProperties" not in json.dumps(body["generationConfig"])
     if service == "anthropic":
         assert body["output_config"]["format"]["type"] == "json_schema"
     if service in ("openai", "openrouter"):
@@ -246,6 +244,18 @@ def test_a_wrong_request_or_a_rate_limit_isnt_called_no_credit(monkeypatch, serv
     assert counted == [("voice-describe", service, f"http-{code}")]
 
 
+def plain_schema(schema):   # only words every service's strict schemas take
+    assert set(schema) <= {"type", "properties", "required", "additionalProperties",
+                           "items", "enum"}
+    if schema["type"] == "object":
+        assert schema["additionalProperties"] is False
+        assert set(schema["required"]) == set(schema["properties"])
+        for part in schema["properties"].values():
+            plain_schema(part)
+    elif schema["type"] == "array":
+        plain_schema(schema["items"])
+
+
 def test_the_anthropic_request_is_the_documented_one(monkeypatch):
     """Their structured outputs, effort and versioning pages: anything else is a 400."""
     sent = fake_service(monkeypatch)
@@ -260,18 +270,105 @@ def test_the_anthropic_request_is_the_documented_one(monkeypatch):
     assert set(body["output_config"]) == {"effort", "format"}
     assert body["output_config"]["effort"] in ("low", "medium", "high", "xhigh", "max")
     assert set(body["output_config"]["format"]) == {"type", "schema"}
+    plain_schema(body["output_config"]["format"]["schema"])
 
-    def check(schema):   # only words every service's strict schemas take
-        assert set(schema) <= {"type", "properties", "required", "additionalProperties",
-                               "items", "enum"}
-        if schema["type"] == "object":
-            assert schema["additionalProperties"] is False
-            assert set(schema["required"]) == set(schema["properties"])
-            for part in schema["properties"].values():
-                check(part)
-        elif schema["type"] == "array":
-            check(schema["items"])
-    check(body["output_config"]["format"]["schema"])
+
+def test_the_gemini_request_is_the_documented_one(monkeypatch):
+    """Their generateContent reference: `responseFormat` took over from `responseSchema`
+    and `responseMimeType`, and its `mimeType` is an enum. Anything else is a 400."""
+    sent = fake_service(monkeypatch)
+    describe.make("pirate", "gemini", KEYS["gemini"])
+    request, = sent
+    assert "/v1beta/models/" in request.full_url
+    assert request.full_url.endswith(":generateContent")
+    assert request.get_header("Content-type") == "application/json"
+    body = json.loads(request.data)
+    assert set(body) == {"systemInstruction", "contents", "generationConfig"}
+    assert [c["role"] for c in body["contents"]] == ["user"]
+    assert set(body["generationConfig"]) == {"responseFormat"}
+    assert set(body["generationConfig"]["responseFormat"]) == {"text"}
+    text = body["generationConfig"]["responseFormat"]["text"]
+    assert set(text) == {"mimeType", "schema"} and text["mimeType"] == "APPLICATION_JSON"
+    plain_schema(text["schema"])
+
+
+WRONG_FORM = {"error": {"code": 400, "status": "INVALID_ARGUMENT", "message":
+              'Invalid JSON payload received. Unknown name "responseFormat"'}}
+
+
+@pytest.fixture
+def picky(monkeypatch):
+    """A service that answers each question with the next of `replies`: (status, JSON) for
+    a refusal, None for the right answer."""
+    counted = []
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    monkeypatch.setattr(usage, "used", counted.append)
+
+    def start(service, *replies):
+        left, configs = list(replies), []
+
+        def urlopen(request, *, timeout, feature):
+            assert request.full_url == aichat.BY_ID[service].url
+            name, _value = KEY_HEADERS[service]
+            assert request.get_header(name).endswith(KEYS[service])
+            configs.append(json.loads(request.data).get("generationConfig"))
+            said = left.pop(0)
+            if said:
+                raise HTTPError(request.full_url, said[0], "", {},
+                                io.BytesIO(json.dumps(said[1]).encode()))
+            return io.BytesIO(reply(service, ANSWER))
+        monkeypatch.setattr(aichat.net, "urlopen", urlopen)
+        return configs, counted
+    return start
+
+
+def test_gemini_taking_the_request_is_asked_once(picky):
+    configs, counted = picky("gemini", None)
+    assert describe.make("pirate", "gemini", KEYS["gemini"])[1] == SUMMARY
+    assert [set(c) for c in configs] == [{"responseFormat"}] and not counted
+
+
+def test_gemini_refusing_the_request_is_asked_in_the_older_form(picky):
+    configs, counted = picky("gemini", (400, WRONG_FORM), None)
+    mix, said = describe.make("pirate", "gemini", KEYS["gemini"])
+    assert said == SUMMARY and mix["pitch"]["semitones"] == -5.0
+    new, old = configs
+    assert set(new) == {"responseFormat"}
+    assert set(old) == {"responseMimeType", "responseSchema"}
+    assert old["responseMimeType"] == "application/json"
+    assert "additionalProperties" not in json.dumps(old)
+    assert old["responseSchema"]["properties"].keys() == \
+        new["responseFormat"]["text"]["schema"]["properties"].keys()
+    assert counted == ["voice-describe-older"] and counted[0] in usage.FEATURES
+
+
+@pytest.mark.parametrize("code, body, kind, count", [
+    (400, WRONG_FORM, "http", ("http-400",)),
+    (429, {"error": {"code": 429, "message": "Quota exceeded"}}, "429", ("http-429",))])
+def test_gemini_refusing_both_forms_says_why(picky, code, body, kind, count):
+    configs, counted = picky("gemini", (400, WRONG_FORM), (code, body))
+    with pytest.raises(aichat.AskError, match=f"HTTP {code}") as err:
+        describe.make("pirate", "gemini", KEYS["gemini"])
+    assert err.value.kind == kind and len(configs) == 2
+    assert counted == [("voice-describe", "gemini", *count)]
+
+
+@pytest.mark.parametrize("service, code, body, kind", [
+    ("gemini", 400, {"error": {"message": "API key not valid. Please pass a valid API key."}},
+     "auth"),
+    ("gemini", 400, {"error": {"message": "Your credit balance is too low"}}, "no-credit"),
+    ("gemini", 402, {"error": {"message": "Your Prepay credit balance is depleted."}},
+     "no-credit"),
+    ("gemini", 403, {"error": {"message": "Your project has been denied access"}}, "403"),
+    ("gemini", 429, {"error": {"message": "Quota exceeded"}}, "429"),
+    ("openai", 400, WRONG_FORM, "http"), ("anthropic", 400, WRONG_FORM, "http"),
+    ("openrouter", 400, WRONG_FORM, "http")])
+def test_any_other_refusal_isnt_asked_again(picky, service, code, body, kind):
+    configs, counted = picky(service, (code, body))
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", service, KEYS[service])
+    assert err.value.kind == kind and len(configs) == 1
+    assert "voice-describe-older" not in counted
 
 
 def test_a_key_that_isnt_sent_and_a_timeout_are_counted_apart(monkeypatch):

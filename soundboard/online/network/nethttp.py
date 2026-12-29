@@ -476,7 +476,7 @@ _ROOTS_RETRY = (10, 20)
 _GITHUB = ("api.github.com", "github.com",
            "release-assets.githubusercontent.com", "objects.githubusercontent.com")
 _GITHUB_RAW = "raw.githubusercontent.com"
-# What the app itself downloads, by feature: fixed hosts, and where they send a download on
+# What the app itself asks or downloads, by feature: fixed hosts, and where they send a download on
 # to (".x" = any host under x). Never a site whose address comes from the user.
 _DOWNLOAD_HOSTS: dict[str, tuple[str, ...]] = {
     "app_update": _GITHUB,
@@ -487,6 +487,11 @@ _DOWNLOAD_HOSTS: dict[str, tuple[str, ...]] = {
     "tor_download": ("dist.torproject.org", "archive.torproject.org"),
     "voices": (*_GITHUB, _GITHUB_RAW, "onionalien.com", "argos-net.com",
                "huggingface.co", ".hf.co"),
+    "twitch": ("id.twitch.tv", "api.twitch.tv"),
+    # Community's sites (online/services/sites.py). A link you paste carries its own site's
+    # key ("sounds_web.other"), so it never comes under these
+    "sounds_web": ("api.openverse.org", "cdn.freesound.org", "soundbible.com"),
+    "sounds_web.myinstants": ("www.myinstants.com",),
 }
 
 

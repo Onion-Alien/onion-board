@@ -92,6 +92,10 @@ class _Row(QStyledItemDelegate):
     AFTER = 0       # px kept free after the name
     ROOM = 14       # px over and under a name of two lines, together
 
+    def _off_bar(self, opt: QStyleOptionViewItem):
+        """Keep the row's highlight, hover and contents clear of the scroll bar."""
+        opt.rect = opt.rect.marginsRemoved(sided(opt.widget, 0, 0, self.SCROLL_GAP, 0))
+
     def _text_box(self, opt: QStyleOptionViewItem) -> QRect:
         """Where the style writes the name in `opt.rect`."""
         style = opt.widget.style()
@@ -129,9 +133,8 @@ class _Row(QStyledItemDelegate):
 
     def paint(self, painter: QPainter, option, index):
         option = QStyleOptionViewItem(option)
-        # Keep the highlight, hover and contents clear of the scroll bar, including
-        # icon-only rows. Centre the icon in this smaller painted area too.
-        option.rect.adjust(0, 0, -self.SCROLL_GAP, 0)
+        # Icon-only rows too: the icon is centred in this smaller painted area.
+        self._off_bar(option)
         if index.data(Qt.ItemDataRole.DisplayRole):
             super().paint(painter, option, index)
             return
@@ -174,7 +177,7 @@ class _AdvancedRow(_Row):
         option.rect.setTop(option.rect.top() + self.GAP)
         super().paint(painter, option, index)
         opt = QStyleOptionViewItem(option)
-        opt.rect.adjust(0, 0, -self.SCROLL_GAP, 0)
+        self._off_bar(opt)
         self.initStyleOption(opt, index)
         if not opt.text:
             return

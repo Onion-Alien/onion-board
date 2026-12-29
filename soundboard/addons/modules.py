@@ -1216,16 +1216,21 @@ def _pip_by_hand(venv: Path, cwd: Path, since: float) -> str:
     return f"ensurepip-{_other_why(last, code) if why in ('other', 'ensurepip') else why}"
 
 
-def _run_step(argv: Sequence[str], cwd: Path,
-              on_line: Callable[[str], object]) -> tuple[int | None, list[str]]:
+# add-ons of ours whose "download" step uses plain urllib, on a fixed GitHub or Hugging Face
+# address (live-voice's library brings its own list of public roots)
+_OWN_DOWNLOADS = ("ai-voices", "clip-voices", "voice-import", "voice-trainer")
+
+
+def _run_step(argv: Sequence[str], cwd: Path, on_line: Callable[[str], object],
+              public_roots: bool = False) -> tuple[int | None, list[str]]:
     """Run one install step, streaming its output to `on_line`: its exit code (None when
     it hung and was killed) and the end of what it printed. Raises OSError when it can't
-    be started."""
+    be started. `public_roots`: net.child_env's."""
     # pip & co. go online through the app's relay as "addons", so the
     # Connection setting holds and switching add-ons off stops them. Its Python writes
     # UTF-8, as it's read below: into a pipe it would use the PC's legacy code page and
     # die with UnicodeEncodeError on a path or name that page can't spell
-    env = net.child_env(FEATURE)
+    env = net.child_env(FEATURE, public_roots=public_roots)
     env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     p = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE,
                          env=env,
@@ -1315,7 +1320,8 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
             on_line("> " + " ".join(argv[1:]))
             since = time.monotonic()
             try:
-                code, last = _run_step(argv, info.path, on_line)
+                code, last = _run_step(argv, info.path, on_line, public_roots=(
+                    word == "download" and info.id in _OWN_DOWNLOADS))
             except OSError as e:
                 on_line(_("couldn't run it: {error}", error=errors.plain(e)))
                 return "run"

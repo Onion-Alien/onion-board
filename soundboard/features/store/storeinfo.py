@@ -84,8 +84,10 @@ class InfoLabel(ClampLabel):
         text = "  \u00b7  ".join(filter(None, (source, self._age)))
         p = QPainter(self)
         snap_to_pixels(p)
-        icons.icon(icon, "muted").paint(p, 0, (fm.height() - SIDE) // 2 + 1, SIDE, SIDE)
+        icons.icon(icon, "muted").paint(p, int(self._x(0, SIDE)), (fm.height() - SIDE) // 2 + 1,
+                                        SIDE, SIDE)
+        p.setLayoutDirection(Qt.LayoutDirection.LayoutDirectionAuto)
         p.setPen(QColor(theme.T["muted"]))
-        p.drawText(QPointF(x, fm.ascent()),
-                   fm.elidedText(text, Qt.TextElideMode.ElideRight, self.width() - x))
+        text = fm.elidedText(text, Qt.TextElideMode.ElideRight, self.width() - x)
+        p.drawText(QPointF(self._x(x, fm.horizontalAdvance(text)), fm.ascent()), text)
         p.end()

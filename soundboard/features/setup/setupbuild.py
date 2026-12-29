@@ -526,7 +526,7 @@ class SetupPageBuild:
         return page
 
     def _clean_line(self, v):
-        """Clean mic in Your mic: its switch, as Discord's card has it (switched off, it
+        """Clean mic in Your mic: its one switch on the page (switched off, it
         asks first: CleanMicPanel.ask_off), and Mic settings under its words, opening its
         settings as a pop-up card (CleanMicPanel.settings_card). Settings → Audio borrows
         Your mic with all of it. Hidden without the cleaner (chatguide.clean_mic)."""

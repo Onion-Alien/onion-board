@@ -323,7 +323,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/setup/appsetupcontrol.py` | set up for the app you're using, in the main window (`MainWindow.appsetctl`): noticing the voice app or game in front, the bar offering to set up for it (Yes / Not now / x, Undo), its checks once done, picking where sounds go by itself |
 | `soundboard/features/setup/cardhome.py` | one card in two places: Setup's Your mic card (`MainWindow.how_home`) moves to the top of Settings → Audio when that page shows, and home when Setup shows (not on every close: each move restyles the card) |
 | `soundboard/features/setup/discordcfg.py` | Discord's own voice settings, read from its files (its LevelDB web storage, read only): which ones are wiping out sounds |
-| `soundboard/features/setup/discordcard.py` | Discord's card on the Setup tab (`MainWindow.discord_card`), beside Your mic: the Discord mode switch (Discord's filters off or back on, read from its files), Clean mic's switch and Turn Discord mode off when I close Onion Board |
+| `soundboard/features/setup/discordcard.py` | Discord's card on the Setup tab (`MainWindow.discord_card`), beside Your mic: the Discord mode switch (Discord's filters off or back on, read from its files), Headphones or speakers and Turn Discord mode off when I close Onion Board |
 | `soundboard/features/setup/discordnotify.py` | Short-lived tray notification shown by the Discord restore helper |
 | `soundboard/features/setup/discordtalk.py` | puts Discord's voice clean-up back the way you talk when the board closes: one record appended to its LevelDB log, only while Discord is closed (else the `--discord-restore` helper waits for it to close), after a backup |
 | `soundboard/features/setup/pocketcard.py` | Onion Pocket's card on the Setup tab (`MainWindow.pocket_card`), only while it's installed: on the left in Set up your voice apps's place (that moves right); shut it says if phones can reach the board, its fold opens the add-on's own controls |
@@ -758,6 +758,7 @@ problem reports can identify each source file without including its parent path.
 |---|---|
 | `soundboard/ui/kit/layout/fit.py` | dialogs grow to fit their wrapped text instead of clipping it (`fit.watch(self)` in every dialog's `__init__`) |
 | `soundboard/ui/kit/layout/focuschain.py` | `next_in_focus` and `previous_in_focus`: a step along Tab's order that doesn't leave PySide thinking the widget it returns is a child of the one asked |
+| `soundboard/ui/kit/layout/labelside.py` | `keep_side`: in Arabic every label's words sit on the app's side, names in Latin letters too (`AppStyle` calls it for each widget) |
 | `soundboard/ui/kit/layout/layouts.py` | `take_out` and `widget_at`: take an item out of a layout, or read its widget, without leaving Qt items or PySide wrappers behind |
 | `soundboard/ui/kit/layout/responsive.py` | small windows: what hides, in which order, as the window shrinks |
 | `soundboard/ui/kit/layout/steadyscroll.py` | `SteadyScroll`: a scroll area that keeps its bar's room free while the bar is hidden, so nothing moves sideways as it comes or goes (Autoplay, Setup, the setup guide) |

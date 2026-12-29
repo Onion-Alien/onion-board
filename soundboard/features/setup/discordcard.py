@@ -5,8 +5,8 @@ have a way out.
 **Discord mode** on: Discord's own filters are off, so sounds and voice effects get through
 (chatguide.DiscordSetUp). Off: they're back the way you talk (discordtalk.restore).
 Discord only takes either while it's closed: open, it's asked first, closed, and opened
-again. **Clean mic** is the window's own switch (Settings → Audio): with Discord's filters
-off, it takes the background noise out of your voice instead. **Headphones or speakers** is
+again. (Clean mic, which cleans your voice instead, has its one switch in Your mic, the
+card beside this: setupbuild._clean_line.) **Headphones or speakers** is
 what you hear calls on (config hear_on, the same tiles as Settings → Audio): only headphones turn
 Discord's echo cancellation off. The tick is `cfg.discord_restore`: Discord
 mode goes off by itself when Onion Board closes (AlertControl.discord_quit).
@@ -58,7 +58,6 @@ class DiscordCard(QObject):
         self.switching = False
         self._target = False   # where the switch is heading while it's switching
         self._reading = 0      # looks at Discord's files still under way
-        self._clean_seen = None   # the Clean mic its switch follows
         self.btn_info = info_button(_("How Discord and your sounds work"))
         self.btn_info.clicked.connect(self._show_help)
         self.pill = QLabel()
@@ -66,7 +65,6 @@ class DiscordCard(QObject):
         self.frame, v = card("Discord", roomy=True, icon="speech", beside=(self.btn_info,),
                              end=(self.pill,))
         self.mode_row, self.mode_why, self.mode = self._line(v, "speech", _("Discord mode"))
-        self.clean_row, self.clean_why, self.clean = self._line(v, "mic", _("Clean mic"))
         self.hear_row, self.hear_why, self.hear = self._hear_line(v, mw.cfg.hear_on)
         self.hear.picked.connect(self._hear_picked)
         self.chk_off = WrapCheck(_("Turn Discord mode off when I close Onion Board"))
@@ -79,7 +77,6 @@ class DiscordCard(QObject):
         v.addWidget(self.chk_off)
         v.addStretch(1)
         self.mode.clicked.connect(self._mode_clicked)
-        self.clean.clicked.connect(self._clean_clicked)
         self._read.connect(self._on_read)
         self._asked.connect(self._on_asked)
         self._back.connect(self._on_back)
@@ -201,33 +198,10 @@ class DiscordCard(QObject):
             theme.set_tone(self.pill, "warn")
             self.mode_why.setText(_("Discord's own filters are on. They can cut your sounds "
                                     "and voice effects."))
-        self._refresh_clean(on)
         self._refresh_hear()
         self.chk_off.blockSignals(True)
         self.chk_off.setChecked(bool(mw.cfg.discord_restore))
         self.chk_off.blockSignals(False)
-
-    def _refresh_clean(self, mode_on: bool):
-        """Clean mic's row: none without the cleaner (chatguide.clean_mic)."""
-        clean = chatguide.clean_mic(self.mw)
-        self.clean_row.setVisible(clean is not None)
-        if clean is None:
-            return
-        if clean is not self._clean_seen:
-            self._clean_seen = clean
-            clean.live_changed.connect(lambda _on: self.refresh())
-        on = clean.is_on()
-        self._set(self.clean, on)
-        recommend = mode_on and not on
-        if on:
-            self.clean_why.setText(_("Takes background noise out of your voice, never your "
-                                     "sounds."))
-        elif recommend:
-            self.clean_why.setText(_("Recommended: with Discord mode on, background noise "
-                                     "gets through."))
-        else:
-            self.clean_why.setText(_("Discord's own filter is on, so you can leave this off."))
-        theme.set_tone(self.clean_why, "warn" if recommend else "")
 
     def _refresh_hear(self):
         hear = self.mw.cfg.hear_on
@@ -251,12 +225,6 @@ class DiscordCard(QObject):
         switch.blockSignals(False)
 
     # ------------------------------------------------------------------ the switches
-    def _clean_clicked(self, on: bool):
-        clean = chatguide.clean_mic(self.mw)
-        if clean is not None and (on or clean.ask_off(self.mw)):   # (asked: kept on)
-            clean.set_on(on)
-        self.refresh()
-
     def _mode_clicked(self, on: bool):
         if self.switching or on == self.mode_on():   # (never disabled: it holds the focus)
             self.refresh()

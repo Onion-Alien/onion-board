@@ -71,12 +71,18 @@ class ClampLabel(QLabel):
         self._wrap = (key, out)
         return out
 
+    def _x(self, x: float, w: float) -> float:
+        """Where something `w` wide, `x` in from where reading starts, is drawn."""
+        return self.width() - x - w if self.isRightToLeft() else x
+
     def paintEvent(self, e):
         p = QPainter(self)
         snap_to_pixels(p)
+        # (a name is read the way its own letters are: "Boo!", not "!Boo")
+        p.setLayoutDirection(Qt.LayoutDirection.LayoutDirectionAuto)
         p.setPen(self.palette().color(self.foregroundRole()))
         p.setFont(self.font())
-        ascent = self.fontMetrics().ascent()
+        fm = self.fontMetrics()
         for text, ly in self._wrapped():
-            p.drawText(QPointF(0, ly + ascent), text)
+            p.drawText(QPointF(self._x(0, fm.horizontalAdvance(text)), ly + fm.ascent()), text)
         p.end()
