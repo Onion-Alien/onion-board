@@ -442,7 +442,13 @@ class ClipVoiceSection(SourceSection):
     def _remove_clip(self, clip: dict):
         usage.used("clip-voice-removed")
         data = clipvoices.clip_bytes(clip["id"])
-        clipvoices.remove(clip["id"])
+        try:
+            clipvoices.remove(clip["id"])
+        except OSError as e:
+            log.warning("couldn't remove clip %s: %s", clip["id"], e)
+            busy.toast(self, html.escape(errors.plain(e)), "error")
+            self._fill()
+            return
         self._fill()
 
         def undo():
