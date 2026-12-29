@@ -17,6 +17,7 @@ import pytest
 from engine.playback import nativeengine
 from engine.playback.engine import Engine
 from engine.playback.enginenative import LANES, MicPumpLink
+from engine.mic import directmic
 from engine.mic import micring as dm
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
@@ -1097,6 +1098,81 @@ def eng(nat):
     e.rates["mic"] = SR
     yield e
     nat.close()
+
+
+@pytest.fixture
+def direct(eng, ring_file, monkeypatch, tmp_path):
+    """The engine sending straight into the mic through the real pump, a stand-in for the
+    effect feeding it; `held`: set, the feed's Python thread stands still (a slow disk)."""
+    from soundboard.core.startup import bootmark
+    monkeypatch.setattr(bootmark, "app_dir", lambda: tmp_path)
+    monkeypatch.setattr(eng, "_new_direct",
+                        lambda cb, **kw: dm.DirectMicStream(cb, path=ring_file, **kw))
+    held, go, track = threading.Event(), threading.Event(), eng._native_pump_track
+
+    def slow(frames, peak=-1.0):
+        if held.is_set():
+            go.wait(20)
+        return track(frames, peak)
+    monkeypatch.setattr(eng, "_native_pump_track", slow)
+    w = dm.RingWriter(ring_file)
+    eff = Effect(w)
+    eff.t.start()
+    eng.set_main_device(directmic.DEVICE)
+    try:
+        assert wait_for(lambda: eng.main_stream is not None and eng.main_stream._nat_on
+                        and "main" not in eng._fresh)
+        yield eng, w, held, go
+    finally:
+        go.set()
+        eng.devices.wait(5)
+        eng.set_main_device(None)
+        eff.stop.set()
+        eff.t.join()
+        w.close()
+
+
+def tick_for(e, w, seconds: float) -> float:
+    """The window's ticks for `seconds`; the longest the ring got nothing new."""
+    still = 0.0
+    wp, at = w.write_pos, time.perf_counter()
+    end = at + seconds
+    while (now := time.perf_counter()) < end:
+        e.check_direct()
+        if w.write_pos != wp:
+            wp, at = w.write_pos, now
+        still = max(still, now - at)
+        time.sleep(0.02)
+    return still
+
+
+def test_a_feed_only_late_in_python_is_not_reopened(direct):
+    """A PC with a slow disk holds the feed's Python thread for seconds while the pump goes on
+    sending: it was closed and opened again, which waited for that same thread."""
+    e, w, held, go = direct
+    s = e.main_stream
+    held.set()
+    still = tick_for(e, w, 2.0)
+    assert not e.devices.busy                # nothing waits for the held thread
+    go.set()
+    tick_for(e, w, 0.3)
+    assert e.main_stream is s and e.stalls == 0
+    assert still < 0.5                       # the pump sent all along
+
+
+def test_a_feed_late_for_good_or_with_no_pump_is_reopened(direct, monkeypatch):
+    from engine.playback import enginedevices
+    e, _w, held, _go = direct
+    now = time.monotonic()
+    held.set()
+    e._direct_grace = e._last_cb["main"] = now - 5.0
+    assert wait_for(lambda: e._pump_sends()) and e._key_due("main", now) is None
+    monkeypatch.setattr(enginedevices, "FEED_LATE_S", 4.0)
+    assert e._key_due("main", now) == "stall"
+    monkeypatch.setattr(enginedevices, "FEED_LATE_S", 30.0)
+    e.native.mic_stop()                      # the pump itself stopped
+    e._last_cb["main"] = now - 5.0
+    assert e._key_due("main", now) == "stall"
 
 
 def test_the_engine_lets_the_pump_play_whatever_is_on(eng):

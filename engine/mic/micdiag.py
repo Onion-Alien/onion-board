@@ -28,6 +28,7 @@ from collections import deque
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
+from engine.mic import micdriver
 from engine.mic.micbase import (CAPTURE_KEY, CLSID, DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW,
                                 ENDPOINTS_KEY, FX, MODES_KEY, OWN_EFFECTS, RAW_OFFERED,
                                 VOICE_CLARITY, _CREATE_NO_WINDOW, bundled_dll, data_dir,
@@ -48,6 +49,13 @@ CLASS_KEY = r"SYSTEM\CurrentControlSet\Control\Class"   # the drivers
 # DEVPKEY_Device_InstallDate: a device has it, and a mic's Properties keep the one its
 # settings were last made from
 DRIVER_PUT_ON = "{83da6326-97a6-4088-9453-a1923f573b29},100"
+# the kinds of stream a driver can say it makes (AUDIO_SIGNALPROCESSINGMODE_...)
+STREAM_KINDS = {"{C18E2F7E-933D-4965-B7D1-1EEF228D2AF3}": "default",
+                "{9E90EA20-B493-4FD1-A1A8-7E1361A956CF}": "raw",
+                "{98951333-B9CD-48B1-A0A3-FF40682D73F7}": "calls",
+                "{FC1CFC9B-B9D6-4CFA-B5E0-4BB2166878B2}": "speech",
+                "{4780004E-7133-41D8-8C74-660DADD2C0EE}": "media",
+                "{B26FEB0D-EC94-477C-9494-D1AB8E753F6E}": "movies"}
 MOVE_S = 0.5               # ring_moving: this long between its two looks
 RING_FRESH_MS = 120_000    # the effect's last block this recent: it ran during the step
 LOG_FRESH_S = 900          # the effect's log written this recent: about this set-up
@@ -452,6 +460,10 @@ def device_lines(guid: str) -> list[str]:
         "doesn't say" if not isinstance(raw, bytes) else
         "offered" if any(raw[8:10]) else "not offered"))
     lines.append(f"  {stream_line(props)}")
+    kinds = micdriver.modes(guid)
+    lines.append("  kinds of stream its driver says it makes: " + (
+        "can't tell" if kinds is None else ", ".join(STREAM_KINDS.get(k, k) for k in kinds)
+        or "doesn't know the question (Windows runs only old-style effects on it)"))
     instance = str(props.get("{b3f8fa53-0004-438e-9003-51a46e139bfc},2", ""))
     instance = re.sub(r"^\{[^}]*\}\.", "", instance)
     if not instance:

@@ -840,14 +840,15 @@ def driver_mic(brand: str) -> str:
 # two PCs and runs it in the stream slot on a third). So the box says it might not work,
 # never that it won't, and which app each one was is counted (VIRTUAL_APPS). Matched in the
 # mic's device name (beside it, the app's own name to tell the user). Other virtual mics
-# still get the set-up: a test PC's ran the effect in the stream slot.
+# still get the set-up: a test PC's ran the effect in the stream slot, AudioRelay's runs it
+# in the old-style one (micdriver) and Iriun Webcam's (drivers 1.4 and 1.5) in the usual one.
 NO_EFFECT_MICS = {"nvidia broadcast": "NVIDIA Broadcast", "voicemod": "Voicemod",
-                  "audiorelay": "AudioRelay", "krisp": "Krisp", "easeus": "EaseUS",
+                  "krisp": "Krisp", "easeus": "EaseUS",
                   "steam streaming microphone": "Steam", "droidcam audio": "DroidCam",
                   "mixline record": "MIXLINE", "maono ai microphone": "Maono",
                   "nvidia rtx voice": "NVIDIA RTX Voice", "ivcam": "iVCam",
                   "virtual desktop audio": "Virtual Desktop",
-                  "iriun webcam": "Iriun Webcam", "asus utility": "ASUS Utility"}
+                  "asus utility": "ASUS Utility"}
 # every app whose virtual mic is counted by name (usagenames.VIRTUAL_MIC_APPS), by a part
 # of its device name: did the set-up work there or not. Any other one is "other"
 VIRTUAL_APPS = {"nvidia broadcast": "nvidia-broadcast", "voicemod": "voicemod",
