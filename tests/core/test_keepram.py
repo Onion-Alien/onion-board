@@ -62,11 +62,6 @@ def test_started_on_a_full_pc_it_keeps_what_windows_left():
     assert {500, 501} <= k._win.locked
 
 
-@pytest.mark.parametrize("gb, mb", [(None, 96), (4, 96), (6, 122), (8, 160), (64, 160)])
-def test_its_share_of_the_pcs_memory_is_small(gb, mb):
-    assert keepram.share_mb(gb and gb << 30) == mb
-
-
 def test_it_never_locks_more_than_its_share():
     k = keeper(set(range(400)))
     k.check(80, MB // 2)

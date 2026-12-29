@@ -8,11 +8,10 @@ again: with half of it free, the first clicks on the window still took half a mi
 Only asking for a minimum (SetProcessWorkingSetSizeEx) didn't help: Windows took the memory
 below it all the same.
 
-So with memory to spare what the app has in RAM is locked there (VirtualLock), up to a
-small share of the PC's memory (share_mb). An app started on a PC that's already SHORT has
-been cut down before that: once it's at KEEP_MB, what Windows left is what it uses, and
-that is locked. Nothing is ever pushed out here, and locking takes no memory the app
-didn't have already."""
+So with memory to spare what the app has in RAM is locked there (VirtualLock), up to
+MOST_MB: most of what it uses. An app started on a PC that's already SHORT has been cut
+down before that: once it's at KEEP_MB, what Windows left is what it uses, and that is
+locked. Nothing is ever pushed out here."""
 from __future__ import annotations
 
 import logging
@@ -23,9 +22,7 @@ log = logging.getLogger(__name__)
 
 SHORT = 75      # % of the PC's memory in use from which only what Windows left is locked
 KEEP_MB = 64    # Windows has cut the app down to this: what's left is in use
-LEAST_MB = 96   # never more than this locked on a small PC...
-MOST_MB = 160   # ...and than this on any
-SHARE = 0.02    # of the PC's memory, between those two
+MOST_MB = 160   # never more than this locked
 CHECK_S = 0.5   # nothing locked yet on a PC that's short: a game takes 1 GB in a second or two
 HELD_S = 3.0    # short, with memory locked: a look goes through all of the app's (5 to 14 ms)
 CALM_S = 15.0   # with memory to spare
@@ -82,13 +79,8 @@ class _Windows:
         return np.concatenate(done) if done else pages[:0]
 
 
-def share_mb(total: int | None) -> int:
-    """How much of the app may be locked on a PC with `total` bytes of memory."""
-    return int(min(MOST_MB, max(LEAST_MB, (total or 0) * SHARE / (1 << 20))))
-
-
 class Keeper:
-    def __init__(self, keep_mb: int = KEEP_MB, most_mb: int = LEAST_MB):
+    def __init__(self, keep_mb: int = KEEP_MB, most_mb: int = MOST_MB):
         self.keep, self.most = keep_mb, most_mb
         self._win = _Windows()
         self._held = None    # the pages locked now (numpy), None: none
@@ -135,9 +127,8 @@ def start() -> None:
     global _stop
     if sys.platform != "win32" or _stop is not None:
         return
-    from soundboard.core.diagnostics import hangwatch
     try:
-        keeper = Keeper(most_mb=share_mb(hangwatch.memory_total()))
+        keeper = Keeper()
     except (OSError, AttributeError) as e:
         log.info("can't keep the app in RAM: %s", e)
         return
