@@ -35,6 +35,10 @@ import offwindows  # noqa: E402
 
 offwindows.install()
 
+if "OB_HEAPDUMP_DLL" in os.environ:   # (CI) a worker that dies of a damaged heap leaves a dump
+    import ctypes
+    ctypes.WinDLL(os.environ["OB_HEAPDUMP_DLL"])
+
 import leftovers  # noqa: E402
 
 leftovers.install()
