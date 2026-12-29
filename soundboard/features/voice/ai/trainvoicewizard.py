@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFrame,
                                QProgressBar, QPushButton,
                                QVBoxLayout, QWidget)
 
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _, ngettext
 from soundboard.speech.ai import aivoiceimport as imp
 from soundboard.speech.ai import voicetrainer as vt
@@ -332,13 +333,19 @@ class TrainVoiceDialog(QDialog):
             self._timer.start()
             return
         take, self.take = self.take, None
-        self._timer.stop()
+        self._timer.stop()   # (first: a full take would ask again at every tick)
+        try:
+            data = take.stop()
+        except MemoryError as e:   # it's all still there: Stop can be clicked again
+            self.take = take
+            self.b_rec.setChecked(True)
+            errors.warn(self, _("Couldn't save clip"), e)
+            return
         self.b_rec.setChecked(False)
         self.b_rec.setText(_("Record"))
         icons.set_icon(self.b_rec, "record", "danger_text")
         self.rec_time.hide()
         from engine.playback.engine import SR
-        data = take.stop()
         if not len(data):
             busy.toast(self, html.escape(_("Nothing was recorded: your mic sent no sound. "
                                            "Check it in Setup → Your mic.")), "warn")
@@ -599,7 +606,14 @@ class TrainVoiceDialog(QDialog):
 
     def closeEvent(self, e):
         if self.take is not None:     # a recording going: keep it, as Stop would
+            tried = not self._timer.isActive()   # (Stop had no memory for it)
             self._rec_clicked()
+            if self.take is not None and not tried:
+                e.ignore()            # (it said why; closing again lets it go)
+                return
+            if self.take is not None:
+                self.take.cancel()
+                self.take = None
         if self.job.clips and self.job.state == "clips":
             self.job.name = imp.clean_name(self.name.text()) or self.job.name
             self.job.save()           # come back to it from its row

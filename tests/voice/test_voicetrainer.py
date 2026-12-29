@@ -524,6 +524,44 @@ def test_wizard_needs_a_minute_of_clips_and_the_tick(section, monkeypatch):
     d.close()
 
 
+def test_wizard_keeps_a_recording_theres_no_memory_for(section, monkeypatch):
+    from soundboard.features.voice.ai import trainvoicewizard as tw
+    monkeypatch.setattr(tw.TrainVoiceDialog, "_measure", lambda self, p: None)
+    w = tw.TrainVoiceDialog(section.control, object(), None)
+
+    class Take:
+        full, seconds, tries, gone = False, 61.0, 0, False
+
+        def pump(self):
+            return 0
+
+        def stop(self):
+            self.tries += 1
+            if self.tries < 3:
+                raise MemoryError
+            return np.repeat(speechy(2)[:, None], 2, axis=1)
+
+        def cancel(self):
+            self.gone = True
+    warned = []
+    monkeypatch.setattr("soundboard.core.diagnostics.errors.warn",
+                        lambda *a, **_k: warned.append(a[2]))
+    monkeypatch.setattr("engine.capture.recorder.MicTake", lambda *_a, **_k: Take())
+    w._rec_clicked()
+    take = w.take
+    w._rec_clicked()                 # Stop
+    assert w.take is take and w.b_rec.isChecked() and len(warned) == 1
+    w._rec_clicked()                 # again, still no memory
+    assert w.take is take and len(warned) == 2
+    w._rec_clicked()
+    assert w.take is None and not take.gone
+    assert [Path(c).name for c in w.job.clips] == ["recording-1.wav"]
+    w._rec_clicked()                 # closing: it asks you to try again, then lets go
+    take = w.take
+    assert not w.close() and w.take is take
+    assert w.close() and take.gone and w.take is None
+
+
 def test_wizard_says_what_cleaning_kept(section, monkeypatch):
     from soundboard.features.voice.ai import trainvoicewizard as tw
     section.control.gpu = vt.Gpu("NVIDIA GeForce RTX 3060", 12.0, 8.6)
