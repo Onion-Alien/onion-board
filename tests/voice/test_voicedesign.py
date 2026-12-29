@@ -78,8 +78,6 @@ def test_each_service_makes_the_same_mix(service, monkeypatch):
     text = json.dumps(body)
     assert "a deep old pirate" in text and KEY not in text
     assert "summary" in text and "English" in text   # asked for, in the app's language
-    if service == "gemini":
-        assert "additionalProperties" not in json.dumps(body["generationConfig"])
     if service == "anthropic":
         assert body["output_config"]["format"]["type"] == "json_schema"
     if service in ("openai", "openrouter"):
@@ -246,6 +244,18 @@ def test_a_wrong_request_or_a_rate_limit_isnt_called_no_credit(monkeypatch, serv
     assert counted == [("voice-describe", service, f"http-{code}")]
 
 
+def plain_schema(schema):   # only words every service's strict schemas take
+    assert set(schema) <= {"type", "properties", "required", "additionalProperties",
+                           "items", "enum"}
+    if schema["type"] == "object":
+        assert schema["additionalProperties"] is False
+        assert set(schema["required"]) == set(schema["properties"])
+        for part in schema["properties"].values():
+            plain_schema(part)
+    elif schema["type"] == "array":
+        plain_schema(schema["items"])
+
+
 def test_the_anthropic_request_is_the_documented_one(monkeypatch):
     """Their structured outputs, effort and versioning pages: anything else is a 400."""
     sent = fake_service(monkeypatch)
@@ -260,18 +270,26 @@ def test_the_anthropic_request_is_the_documented_one(monkeypatch):
     assert set(body["output_config"]) == {"effort", "format"}
     assert body["output_config"]["effort"] in ("low", "medium", "high", "xhigh", "max")
     assert set(body["output_config"]["format"]) == {"type", "schema"}
+    plain_schema(body["output_config"]["format"]["schema"])
 
-    def check(schema):   # only words every service's strict schemas take
-        assert set(schema) <= {"type", "properties", "required", "additionalProperties",
-                               "items", "enum"}
-        if schema["type"] == "object":
-            assert schema["additionalProperties"] is False
-            assert set(schema["required"]) == set(schema["properties"])
-            for part in schema["properties"].values():
-                check(part)
-        elif schema["type"] == "array":
-            check(schema["items"])
-    check(body["output_config"]["format"]["schema"])
+
+def test_the_gemini_request_is_the_documented_one(monkeypatch):
+    """Their generateContent reference: `responseFormat` took over from `responseSchema`
+    and `responseMimeType`, and its `mimeType` is an enum. Anything else is a 400."""
+    sent = fake_service(monkeypatch)
+    describe.make("pirate", "gemini", KEYS["gemini"])
+    request, = sent
+    assert "/v1beta/models/" in request.full_url
+    assert request.full_url.endswith(":generateContent")
+    assert request.get_header("Content-type") == "application/json"
+    body = json.loads(request.data)
+    assert set(body) == {"systemInstruction", "contents", "generationConfig"}
+    assert [c["role"] for c in body["contents"]] == ["user"]
+    assert set(body["generationConfig"]) == {"responseFormat"}
+    assert set(body["generationConfig"]["responseFormat"]) == {"text"}
+    text = body["generationConfig"]["responseFormat"]["text"]
+    assert set(text) == {"mimeType", "schema"} and text["mimeType"] == "APPLICATION_JSON"
+    plain_schema(text["schema"])
 
 
 def test_a_key_that_isnt_sent_and_a_timeout_are_counted_apart(monkeypatch):

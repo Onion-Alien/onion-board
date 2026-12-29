@@ -80,21 +80,13 @@ def _claude_answer(reply) -> str:
 def _gemini_body(system: str, question: str, schema: dict) -> dict:
     return {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": question}]}],
-            "generationConfig": {"responseMimeType": "application/json",
-                                 "responseSchema": _no_extras(schema)}}
+            # (an enum: "application/json" here is a 400)
+            "generationConfig": {"responseFormat": {"text": {
+                "mimeType": "APPLICATION_JSON", "schema": schema}}}}
 
 
 def _gemini_answer(reply) -> str:
     return "".join(p.get("text", "") for p in reply["candidates"][0]["content"]["parts"])
-
-
-def _no_extras(schema):
-    """Gemini's schemas have no `additionalProperties`: the same schema without it."""
-    if isinstance(schema, dict):
-        return {k: _no_extras(v) for k, v in schema.items() if k != "additionalProperties"}
-    if isinstance(schema, list):
-        return [_no_extras(v) for v in schema]
-    return schema
 
 
 # Gemini first: the one with free keys, so it's what somebody without any key starts on
