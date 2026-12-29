@@ -151,7 +151,9 @@ def test_a_second_recording_stopped_during_a_save_is_kept_too(tab, slow, qapp): 
     assert [round(c.seconds, 1) for c in clips] == [0.5, 1.5]
     assert [round(float(c.audio().max()), 1) for c in clips] == [0.3, 0.6]
     assert process_events(qapp, lambda: not cards(tab, "Saving the clip"), timeout=5)
-    assert not list(clipshelf.library.APP_DIR.glob("app-recording-*"))
+    # (each file goes once its clip is saved, a moment after it's in the list)
+    assert process_events(
+        qapp, lambda: not list(clipshelf.library.APP_DIR.glob("app-recording-*")), timeout=5)
 
 
 def test_a_failed_save_says_why_and_leaves_nothing_behind(
