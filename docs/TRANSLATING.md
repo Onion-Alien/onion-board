@@ -74,6 +74,8 @@ Watch (the Triggers tab) has the same ones, with the same words for shared thing
 - **Arabic** is written right to left (`i18n.RTL`, `i18n.is_rtl()`): the app calls
   `setLayoutDirection(Qt.RightToLeft)` at start-up, so layouts, menus and text flip.
   Add-on tabs follow the app's direction.
+  A sentence that starts in Latin letters ("Onion Watch …", `{name} …`) gets its direction
+  as the catalog loads (`i18n._reads_rtl`): put no invisible marks at its start yourself.
   Check painted widgets (bars, meters, icons) in Arabic: they don't flip by themselves.
 - **Fonts**: the themes name one font (Segoe UI, Consolas, Tahoma, Comic Sans MS);
   Windows falls back for letters it hasn't got. `i18n.use_fonts()` points that
