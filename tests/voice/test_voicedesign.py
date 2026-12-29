@@ -292,6 +292,85 @@ def test_the_gemini_request_is_the_documented_one(monkeypatch):
     plain_schema(text["schema"])
 
 
+WRONG_FORM = {"error": {"code": 400, "status": "INVALID_ARGUMENT", "message":
+              'Invalid JSON payload received. Unknown name "responseFormat"'}}
+
+
+@pytest.fixture
+def picky(monkeypatch):
+    """A service that answers each question with the next of `replies`: (status, JSON) for
+    a refusal, None for the right answer."""
+    counted = []
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    monkeypatch.setattr(usage, "used", counted.append)
+
+    def start(service, *replies):
+        left, configs = list(replies), []
+
+        def urlopen(request, *, timeout, feature):
+            assert request.full_url == aichat.BY_ID[service].url
+            name, _value = KEY_HEADERS[service]
+            assert request.get_header(name).endswith(KEYS[service])
+            configs.append(json.loads(request.data).get("generationConfig"))
+            said = left.pop(0)
+            if said:
+                raise HTTPError(request.full_url, said[0], "", {},
+                                io.BytesIO(json.dumps(said[1]).encode()))
+            return io.BytesIO(reply(service, ANSWER))
+        monkeypatch.setattr(aichat.net, "urlopen", urlopen)
+        return configs, counted
+    return start
+
+
+def test_gemini_taking_the_request_is_asked_once(picky):
+    configs, counted = picky("gemini", None)
+    assert describe.make("pirate", "gemini", KEYS["gemini"])[1] == SUMMARY
+    assert [set(c) for c in configs] == [{"responseFormat"}] and not counted
+
+
+def test_gemini_refusing_the_request_is_asked_in_the_older_form(picky):
+    configs, counted = picky("gemini", (400, WRONG_FORM), None)
+    mix, said = describe.make("pirate", "gemini", KEYS["gemini"])
+    assert said == SUMMARY and mix["pitch"]["semitones"] == -5.0
+    new, old = configs
+    assert set(new) == {"responseFormat"}
+    assert set(old) == {"responseMimeType", "responseSchema"}
+    assert old["responseMimeType"] == "application/json"
+    assert "additionalProperties" not in json.dumps(old)
+    assert old["responseSchema"]["properties"].keys() == \
+        new["responseFormat"]["text"]["schema"]["properties"].keys()
+    assert counted == ["voice-describe-older"] and counted[0] in usage.FEATURES
+
+
+@pytest.mark.parametrize("code, body, kind, count", [
+    (400, WRONG_FORM, "http", ("http-400",)),
+    (429, {"error": {"code": 429, "message": "Quota exceeded"}}, "429", ("http-429",))])
+def test_gemini_refusing_both_forms_says_why(picky, code, body, kind, count):
+    configs, counted = picky("gemini", (400, WRONG_FORM), (code, body))
+    with pytest.raises(aichat.AskError, match=f"HTTP {code}") as err:
+        describe.make("pirate", "gemini", KEYS["gemini"])
+    assert err.value.kind == kind and len(configs) == 2
+    assert counted == [("voice-describe", "gemini", *count)]
+
+
+@pytest.mark.parametrize("service, code, body, kind", [
+    ("gemini", 400, {"error": {"message": "API key not valid. Please pass a valid API key."}},
+     "auth"),
+    ("gemini", 400, {"error": {"message": "Your credit balance is too low"}}, "no-credit"),
+    ("gemini", 402, {"error": {"message": "Your Prepay credit balance is depleted."}},
+     "no-credit"),
+    ("gemini", 403, {"error": {"message": "Your project has been denied access"}}, "403"),
+    ("gemini", 429, {"error": {"message": "Quota exceeded"}}, "429"),
+    ("openai", 400, WRONG_FORM, "http"), ("anthropic", 400, WRONG_FORM, "http"),
+    ("openrouter", 400, WRONG_FORM, "http")])
+def test_any_other_refusal_isnt_asked_again(picky, service, code, body, kind):
+    configs, counted = picky(service, (code, body))
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", service, KEYS[service])
+    assert err.value.kind == kind and len(configs) == 1
+    assert "voice-describe-older" not in counted
+
+
 def test_a_key_that_isnt_sent_and_a_timeout_are_counted_apart(monkeypatch):
     counted = []
     monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
