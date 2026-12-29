@@ -6518,5 +6518,6 @@
   "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Otra app tiene este micro solo para ella, así que Onion Board no puede usarlo. Cierra esa app o elige otro micro.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> lo crea {app}. Windows no siempre ejecuta Onion Board dentro de él.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Intentarlo igualmente suele funcionar. Si no, tarda unos 2 minutos y corta el sonido de tu PC varias veces.",
-  "{app}'s mic might not work": "Puede que el micro de {app} no funcione"
+  "{app}'s mic might not work": "Puede que el micro de {app} no funcione",
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows no ha podido iniciar Onion Board como administrador (error {code}). Reinicia tu PC y vuelve a intentarlo."
 }
