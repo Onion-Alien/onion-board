@@ -5,7 +5,9 @@ import contextlib
 import os
 import sys
 import threading
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -597,6 +599,20 @@ def loose_look(win, timeout=8.0):
     assert process_events(app, lambda: not ctl._loose_looking, timeout)   # one going
     ctl._take_loose()
     assert process_events(app, lambda: not ctl._loose_looking, timeout)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """The native engine's clock, standing still: `clock.ahead(seconds)` moves it. (Windows'
+    own can move in steps of 16 ms: a sound was played and looked at in the same one, so it
+    hadn't been idle for any time yet.)"""
+    from engine.playback import nativeengine
+    at = [float(int(time.monotonic()) + 1)]   # (what was opened before it is in its past)
+
+    def ahead(seconds):
+        at[0] += seconds
+    monkeypatch.setattr(nativeengine, "time", SimpleNamespace(monotonic=lambda: at[0]))
+    return SimpleNamespace(ahead=ahead)
 
 
 @pytest.fixture

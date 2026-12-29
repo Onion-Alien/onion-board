@@ -524,6 +524,11 @@ class NativeEngine:
         self._dev_free.notify_all()
 
     def _opened(self, lane: int, device: str | None):
+        if device is None and (self._leaving or any(e[2] < 0 for e in self._sounds.values())):
+            # (a sound let go of just as the lane closed can still be in its queue, which
+            # nobody takes from now: it and every sound after it were kept till the lane
+            # opened again. Closed once more: that empties it)
+            self.hold.ob_eng_close(lane)
         self.epoch[lane] = int(self.hold.ob_eng_epoch(lane))
         self.device[lane] = device
         self._params[lane] = None

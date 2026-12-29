@@ -34,8 +34,7 @@ def _finish(e):
         e.voices = ()
 
 
-def test_effects_preview_audio_is_freed_after_it_stops(monkeypatch):
-    monkeypatch.setattr(nativeengine, "PREVIEW_IDLE_S", 0.0)   # (a preview is kept 1 s)
+def test_effects_preview_audio_is_freed_after_it_stops(clock):
     for rate in (SR, 44100):
         e = _engine(rate)
         data = _song()
@@ -45,6 +44,7 @@ def test_effects_preview_audio_is_freed_after_it_stops(monkeypatch):
         assert "pad1~fx" in e._shares
         _finish(e)
         del data
+        clock.ahead(nativeengine.PREVIEW_IDLE_S + 1)
         for _ in range(2):   # unloaded, then let go of once every lane has (a block later)
             e.native._reap(force=True)
             for lane in nativeengine.LANES.values():
