@@ -4,6 +4,7 @@
 // on the PC's audio is touched. Set %ProgramData% to a test folder holding a ring.bin first.
 //
 //   testhost <obmic.dll> <out.f32> <rate> <channels> <seconds> [mic_level] [instances] [mic_hz]
+//            [format] [input]   (input: the mic's sound only on that one, 1 the first)
 //            [format]
 //
 // The fake mic is a constant `mic_level` (default 0 = a silent buffer), so whatever
@@ -170,7 +171,7 @@ static bool create(IClassFactory *cf, Instance &x) {
 int main(int argc, char **argv) {
     if (argc < 6) {
         fprintf(stderr, "usage: testhost dll out rate channels seconds [mic_level] [instances]"
-                        " [mic_hz] [format]\n");
+                        " [mic_hz] [format] [input]\n");
         return 2;
     }
     UINT32 rate = atoi(argv[3]), ch = atoi(argv[4]);
@@ -184,6 +185,7 @@ int main(int argc, char **argv) {
         for (const Format &f : FORMATS) if (!strcmp(f.name, argv[9])) fm = &f;
         if (!fm) { fprintf(stderr, "unknown format %s\n", argv[9]); return 2; }
     }
+    UINT32 only = argc > 10 ? atoi(argv[10]) : 0;
     size_t sbytes = fm->bits / 8;
     if (count < 1 || count > 32) { fprintf(stderr, "1..32 instances\n"); return 2; }
     CoInitializeEx(NULL, COINIT_MULTITHREADED);
@@ -242,7 +244,7 @@ int main(int argc, char **argv) {
                 z ^= z >> 13;
                 v = mic * ((float)(z & 0xffff) / 32768.0f - 1.0f);
             }
-            for (UINT32 c = 0; c < ch; c++) inbuf[i * ch + c] = v;
+            for (UINT32 c = 0; c < ch; c++) inbuf[i * ch + c] = only && c + 1 != only ? 0.0f : v;
         }
         pack(*fm, inbuf, inraw, (size_t)block * ch, micHz < 0);
         frame += block;

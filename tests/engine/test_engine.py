@@ -969,6 +969,51 @@ def test_a_mic_live_on_one_channel_goes_out_on_both():
     assert np.allclose(out[:, 0], out[:, 1]) and np.abs(out[:, 1]).max() > 0.25
 
 
+def _mic_block(k, ch, amps, seed=1):
+    """Block `k` of a mic with `ch` inputs, each with its own noise at amps[c] (0: empty,
+    a socket's hush)."""
+    rng = np.random.default_rng((seed, k))
+    amp = np.full(ch, 1e-4)
+    amp[list(amps)] = list(amps.values())
+    return (rng.uniform(-1, 1, (480, ch)) * amp).astype(np.float32)
+
+
+@pytest.mark.parametrize("ch, at", [(3, 2), (4, 2), (4, 3), (8, 2), (8, 7), (18, 5)])
+def test_a_voice_on_a_later_input_is_heard(ch, at):
+    """An audio interface that is one mic with many inputs, the mic in the third: the first
+    two carry nothing, and nobody heard you."""
+    e = engine_with("main")
+    sent = mic_sent(e)
+    for k in range(15):
+        e._mic(x := _mic_block(k, ch, {at: 0.3}))
+    np.testing.assert_array_equal(sent[-1][:, 0], x[:, at])   # that input alone, as loud as it is
+    np.testing.assert_array_equal(sent[-1][:, 1], x[:, at])
+    assert e.level_mic > 0.25   # the meter and the mic test hear the same
+
+
+def test_a_mic_array_keeps_its_first_two_inputs():
+    """The voice is in all of them: exactly as before, also while nobody talks."""
+    e = engine_with("main")
+    sent = mic_sent(e)
+    for k in range(60):
+        loud = 0.001 if 20 < k < 40 else 0.2
+        e._mic(x := _mic_block(k, 4, {0: loud, 1: loud, 2: 1.5 * loud, 3: 1.5 * loud}))
+        np.testing.assert_array_equal(sent[-1], x[:, :2])
+
+
+def test_the_input_used_never_goes_back_and_forth():
+    """Voices taking turns on inputs 3 and 1, with pauses: input 1 takes over once, for good."""
+    e = engine_with("main")
+    sent = mic_sent(e)
+    used = []
+    for k in range(400):
+        turn = {0: {2: 0.3}, 1: {}, 2: {0: 0.2}, 3: {}}[k // 25 % 4]
+        e._mic(x := _mic_block(k, 4, turn))
+        used.append(next(c for c in range(4) if np.array_equal(sent[-1][:, 0], x[:, c])))
+    assert used[15:50] == [2] * 35 and used[65:] == [0] * 335
+    assert np.count_nonzero(np.diff(used)) == 2
+
+
 def test_a_real_stereo_mic_is_left_as_it_is():
     e = engine_with("main")
     sent = mic_sent(e)

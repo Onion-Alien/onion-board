@@ -406,6 +406,7 @@ def test_the_mics_way_in(nat, chans):
     Inf made silent, a dead channel of two filled from the live one (it dies and comes
     back), the meter's peak after that."""
     pw, dead = np.zeros(2, np.float64), np.full(1, -1, np.int32)
+    pick = np.zeros(nativeengine.MIC_PICK, np.int32)
     out = np.empty((B, 2), np.float32)
     rng = np.random.default_rng(5)
     found = []
@@ -415,7 +416,7 @@ def test_the_mics_way_in(nat, chans):
             x[7, k % 2] = np.nan
             x[100, 1 - k % 2] = np.inf
         ind = np.ascontiguousarray(np.tile(x, (1, 2))[:, :chans])   # (4: two spare)
-        got_pk = nat.mic_in(ind, out, pw, dead)
+        got_pk = nat.mic_in(ind, out, pw, dead, pick)
         assert np.all(np.isfinite(out)), k
         assert got_pk == pytest.approx(float(np.abs(out).max()), abs=1e-7), k
         clean = np.where(np.isfinite(ind), ind, 0).astype(np.float32)

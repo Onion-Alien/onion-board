@@ -87,6 +87,7 @@ class EngineBus:
         _quiet: dict[str, int]
         _mic_pow: np.ndarray
         _mic_dead_a: np.ndarray
+        _mic_pick: np.ndarray
         _mon_fed: bool
         _howl: HowlGuard | None
         _leveler: VoiceLeveler | None
@@ -266,7 +267,7 @@ class EngineBus:
             buf = self._mic_buf = np.empty((frames, 2), dtype=np.float32)
         if indata.dtype != np.float32 or not indata.flags.c_contiguous:
             indata = np.ascontiguousarray(indata, np.float32)
-        pk = nat.mic_in(indata, buf, self._mic_pow, self._mic_dead_a)
+        pk = nat.mic_in(indata, buf, self._mic_pow, self._mic_dead_a, self._mic_pick)
         self.level_mic = max(pk, self.level_mic * 0.85)
         self._note_mic_peak(pk)
         if not (want_rec or take is not None or listening or send_main or send_obs):

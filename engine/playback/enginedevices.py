@@ -118,6 +118,7 @@ class EngineDevices:
         sound_speed: float
         aux: tuple[AuxSource, ...]
         direct_mode: Any
+        _mic_pick: np.ndarray
         direct_lead_s: float
 
         def _cb_direct(self, outdata, frames, t, status) -> None: ...
@@ -613,8 +614,8 @@ class EngineDevices:
     def _open_mic(self, name: str, idx: int, rate: int):
         """(the mic's stream, not started yet; its channels). Two channels, or its one. Windows
         only opens a mic with as many as it has, so one with more (a mic array, an audio
-        interface with many inputs) is then asked for all of them: the first two are used
-        (ob_mic_in)."""
+        interface with many inputs) is then asked for all of them: the first two are used, or
+        the one that carries the sound (ob_mic_in, micpick.h)."""
         own = sd.query_devices(idx)["max_input_channels"]
         want: dict = {"device": idx, "samplerate": rate, "dtype": "float32",
                       "latency": MIC_BUFFER.get(self.latency, "low"),
@@ -625,6 +626,7 @@ class EngineDevices:
             why, code = openwhy.of(e)
             if own <= 2 or code != INVALID_CHANNELS:
                 raise
+            self._mic_pick[:] = 0   # (which input to use: found out anew)
             s = open_input(channels=own, **want)
         said = self._open_warned.setdefault(f"way:{name}", {})
         if not said:   # (once: it's opened again for every new block or latency)

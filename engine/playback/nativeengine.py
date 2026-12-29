@@ -33,7 +33,8 @@ from engine.playback import openwhy
 
 log = logging.getLogger(__name__)
 
-ABI = 29
+ABI = 30
+MIC_PICK = 65   # ints mic_in keeps for a mic with 3+ inputs (micpick.h STATE)
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -263,7 +264,7 @@ def _declare(lib):
         ("ob_howl_free", [vp], None),
         ("ob_howl_reset", [vp], None),
         ("ob_howl_feed", [vp, vp, i], i),
-        ("ob_mic_in", [vp, i, i, vp, vp, vp], f),
+        ("ob_mic_in", [vp, i, i, vp, vp, vp, vp], f),
         # the voice changer's effects (obvoice.cpp): voicefx.native
         ("ob_vfx_abi", [], i),
         ("ob_vfx_new", [i, i, vp, i], vp),
@@ -957,13 +958,15 @@ class NativeEngine:
         self.hold.ob_mp_hear(1 if on else 0)
 
     def mic_in(self, indata: np.ndarray, out: np.ndarray, pw: np.ndarray,
-               dead: np.ndarray) -> float:
+               dead: np.ndarray, pick: np.ndarray) -> float:
         """The mic's way in on its own stream (EngineBus._mic): `indata` (frames, ch) float32
         into `out` (frames, 2) float32, a mono mic on both channels, NaN / Inf made silent,
         a dead channel of two filled from the live one (`pw`: 2 float64 and `dead`: 1 int32,
-        -1 none, kept between blocks). The block's peak."""
+        -1 none, kept between blocks). Of three or more inputs, the first two or the one that
+        carries the sound (`pick`: MIC_PICK int32, 0 when the mic opens). The block's peak."""
         return float(self.hold.ob_mic_in(indata.ctypes.data, len(indata), indata.shape[1],
-                                         out.ctypes.data, pw.ctypes.data, dead.ctypes.data))
+                                         out.ctypes.data, pw.ctypes.data, dead.ctypes.data,
+                                         pick.ctypes.data))
 
     def mic_howled(self) -> bool:
         """Hearing yourself was stopped because the mic howled (once)."""

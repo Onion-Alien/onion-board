@@ -538,7 +538,7 @@ def _state(guid: str | None, on: list[str]) -> str:
     if not effect_in_place(guid) or modes_gone(guid) or dll is None or not dll.is_file() \
             or not make_ring():
         return "wiped"
-    if not same_dll(dll, bundled_dll()) \
+    if not (same_dll(dll, bundled_dll()) or still_fine(dll, guid)) \
             or (installed_slot(guid) in (SFX, COMPOSITE_SFX)   # raw streams skip it
                 and not stream_only(guid)) \
             or skips_calls(guid) \
@@ -935,6 +935,32 @@ def source_version(dll: Path) -> tuple[int, int] | None:
     except OSError:
         return None
     return _versions[key]
+
+
+# The effect before this app's (2.15.1 to 2.18.0): the same on a mic with one or two inputs.
+# On one with more it only ever gives the board the first two (micpick.h). Asking everyone
+# to update it would be a Windows prompt and a sound dropout for nothing.
+TWO_INPUTS_ONLY = (1 << 16 | 10159, 60449 << 16)
+
+
+def still_fine(installed: Path, guid: str) -> bool:
+    """The older effect on this mic does all this app's own would."""
+    a = _digest(installed)
+    return (a is not None and installed.stem == f"obmic-{a[:12]}"
+            and source_version(installed) == TWO_INPUTS_ONLY and mic_inputs(guid) <= 2)
+
+
+def mic_inputs(guid: str) -> int:
+    """How many inputs Windows opens the mic with; 0 if it doesn't say."""
+    from engine.mic.micdiag import DEVICE_FORMAT
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\Properties") as k:
+            fmt = _value(k, DEVICE_FORMAT)
+    except OSError:
+        return 0
+    # its kind and size (8 bytes), then a WAVEFORMATEX: its tag, then its channels
+    return struct.unpack_from("<H", fmt, 10)[0] if isinstance(fmt, bytes) and len(fmt) >= 24 else 0
 
 
 def same_effect(a: Path, b: Path) -> bool:
