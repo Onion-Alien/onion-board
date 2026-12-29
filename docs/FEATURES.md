@@ -135,6 +135,8 @@ The full list. The [README](../README.md) has the short version and how to get s
     previous category (beeps tell you which), sounds louder / quieter, your mic on /
     off, Clean mic on / off, the voice changer on / off or only while a key is held,
     and **all hotkeys off / on** for when you need to type.
+  - **Open Onion Board**: brings the window to the front from anywhere, even when it's
+    minimized or in the tray.
   - **Play by number** (Settings → Hotkeys, off by default): hold Alt (or Ctrl, Ctrl+Shift,
     Alt+Shift, or a key, gamepad button or MIDI pad of your own), type a sound's number and let go. Every card and overlay tile shows its
     number: its place in the category showing, so each tab counts from 1. Switch category

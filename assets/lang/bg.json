@@ -6524,5 +6524,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Без драйвера звуците ти няма да стигат до Discord и игрите.",
   "Next: {name}": "Следва: {name}",
   "See what plays next": "Виж какво следва",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Още чакаме {devices} да стартира. Другите ти звукови устройства работят междувременно."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Още чакаме {devices} да стартира. Другите ти звукови устройства работят междувременно.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Показва Onion Board най-отпред, където и да си, дори когато е минимизиран или в трея."
 }

@@ -6524,5 +6524,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Kung wala ang driver, hindi aabot ang mga sound mo sa Discord o games.",
   "Next: {name}": "Susunod: {name}",
   "See what plays next": "Tingnan kung ano ang susunod na tutugtog",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Hinihintay pa ring magsimula ang {devices}. Gumagana naman ang iba mong sound device."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Hinihintay pa ring magsimula ang {devices}. Gumagana naman ang iba mong sound device.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Dinadala ang Onion Board sa harap kahit nasaan ka, kahit naka-minimize ito o nasa tray."
 }

@@ -690,6 +690,7 @@ class Config:
     voice_random_hotkey: str = ""     # a random voice from the Voice tab's cards
     say_clip_hotkey: str = ""         # the computer voice says what's on the clipboard
     say_box_hotkey: str = ""          # a small box on top of the game to type a line in
+    show_hotkey: str = ""             # the window to the front, from the tray too
     hotkeys_off_hotkey: str = ""      # every other hotkey off / on (this one keeps working)
     # a sound's hotkey only works while its category is showing, so one key can play a
     # different sound in each category (keybind profiles)

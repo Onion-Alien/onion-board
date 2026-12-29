@@ -6642,5 +6642,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Fără driver, sunetele tale nu ajung în Discord sau în jocuri.",
   "Next: {name}": "Urmează: {name}",
   "See what plays next": "Vezi ce se redă în continuare",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Încă așteptăm să pornească {devices}. Celelalte dispozitive de sunet funcționează între timp."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Încă așteptăm să pornească {devices}. Celelalte dispozitive de sunet funcționează între timp.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Aduce Onion Board în față de oriunde, chiar și când e minimizat sau în tray."
 }

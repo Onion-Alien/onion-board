@@ -6642,5 +6642,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Без драйвера твои звуки не дойдут до Discord и игр.",
   "Next: {name}": "Дальше: {name}",
   "See what plays next": "Посмотреть, что будет дальше",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Всё ещё ждём запуска: {devices}. Остальные звуковые устройства пока работают."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Всё ещё ждём запуска: {devices}. Остальные звуковые устройства пока работают.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Показывает Onion Board поверх других окон, где бы вы ни были, даже если он свёрнут или в трее."
 }

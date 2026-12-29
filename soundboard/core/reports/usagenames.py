@@ -623,6 +623,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "combine-sounds", "combine-failed",
             # a key set from the Sounds tab's hotkeys button; Clean mic's hotkey pressed
             "hotkey-quick-set", "clean-mic-hotkey",
+            # the key that opens the app: pressed, and set at all (features_now)
+            "open-app-hotkey", "open-app-hotkey-set",
             # App size picked in Bun's menu
             *(f"window-size-{k}" for k in WINDOW_SIZES),
             # Community: another site picked, one that wouldn't open, the store's own list

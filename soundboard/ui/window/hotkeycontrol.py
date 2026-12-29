@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import logging
+import sys
 import threading
 import time
 from typing import TYPE_CHECKING
@@ -484,6 +485,8 @@ class HotkeyControl(Controller):
         """A real key or button fired: the overlay's own buttons only call on_hotkey."""
         if action == "__clean__" and not self._hotkeys_off and self.mw.clean_mic.ok:
             usage.used("clean-mic-hotkey")
+        elif action == "__show__" and not self._hotkeys_off:
+            usage.used("open-app-hotkey")
 
     def on_hotkey(self, action):
         log.debug("hotkey: %s", action)
@@ -520,6 +523,8 @@ class HotkeyControl(Controller):
             if self._voice_was is None and mw.tabctl.tab_on("voice"):
                 self._voice_was = require_voice(mw).fx.btn_power.isChecked()
             self._set_voice(True)
+        elif action == "__show__":
+            self.show_app()
         elif action == "__replay__":
             self.save_replay()
         elif action == "__pause__":
@@ -537,6 +542,17 @@ class HotkeyControl(Controller):
         else:
             achievements.played_by("hotkey", hidden=not mw.isVisible() or mw.isMinimized())
             mw.playctl.press(action)
+
+    def show_app(self):
+        """The window in front with the keyboard, wherever it was: behind a game, minimised
+        or in the tray."""
+        mw = self.mw
+        mw.show_from_tray()
+        in_front = True
+        if sys.platform == "win32":   # raise_/activateWindow alone only flash the taskbar
+            in_front = winkeys.to_front(int(mw.winId()))   # button while another app has focus
+        log.info("open Onion Board hotkey: %s", "in front" if in_front else
+                 "Windows kept another window in front")
 
     def _voice_key(self, action: str):
         """One of the VOICE_KEYS, the Voice tab there (or switched off)."""

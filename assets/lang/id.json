@@ -6406,5 +6406,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Tanpa driver, suara Anda tidak akan sampai ke Discord atau game.",
   "Next: {name}": "Berikutnya: {name}",
   "See what plays next": "Lihat apa yang diputar berikutnya",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Masih menunggu {devices} menyala. Perangkat suaramu yang lain tetap berfungsi."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Masih menunggu {devices} menyala. Perangkat suaramu yang lain tetap berfungsi.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Memunculkan Onion Board ke depan dari mana saja, bahkan saat diminimalkan atau ada di tray."
 }

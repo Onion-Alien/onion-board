@@ -6524,5 +6524,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Χωρίς τον οδηγό, οι ήχοι σου δεν θα φτάνουν στο Discord ή στα παιχνίδια.",
   "Next: {name}": "Επόμενο: {name}",
   "See what plays next": "Δες τι θα παίξει μετά",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Περιμένουμε ακόμα να ξεκινήσει: {devices}. Οι άλλες συσκευές ήχου σου λειτουργούν στο μεταξύ."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Περιμένουμε ακόμα να ξεκινήσει: {devices}. Οι άλλες συσκευές ήχου σου λειτουργούν στο μεταξύ.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Φέρνει το Onion Board μπροστά απ' όπου κι αν είσαι, ακόμα κι όταν είναι ελαχιστοποιημένο ή στο tray."
 }

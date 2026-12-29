@@ -522,6 +522,8 @@ def features_now(cfg) -> list[str]:
         out.append("category-auto-switch")
     if cfg.replay_hotkey:
         out.append("instant-replay")
+    if cfg.show_hotkey:
+        out.append("open-app-hotkey-set")
     if _has_hotkeys_on(cfg, _is_midi):
         out.append("midi-hotkeys")
     if _has_hotkeys_on(cfg, _is_pad):
@@ -618,7 +620,7 @@ def _has_hotkeys_on(cfg, on_it) -> bool:
                  "voice_hotkey",
                  "voices_hotkey", "voice_hold_hotkey", "voice_random_hotkey",
                  "say_clip_hotkey", "say_box_hotkey", "hotkeys_off_hotkey", "replay_hotkey",
-                 "number_hotkey"):
+                 "number_hotkey", "show_hotkey"):
         if on_it(getattr(cfg, attr, "") or ""):
             return True
     return False

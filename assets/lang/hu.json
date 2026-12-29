@@ -6524,5 +6524,6 @@
   "Without the driver, your sounds won't go through to Discord or games.": "Az illesztő nélkül a hangjaid nem jutnak el a Discordba vagy a játékokba.",
   "Next: {name}": "Következő: {name}",
   "See what plays next": "Nézd meg, mi szól legközelebb",
-  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Még várunk, hogy elinduljon: {devices}. A többi hangeszközöd közben működik."
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Még várunk, hogy elinduljon: {devices}. A többi hangeszközöd közben működik.",
+  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Bárhonnan előtérbe hozza az Onion Boardot, akkor is, ha kis méretű vagy a tálcán van."
 }
