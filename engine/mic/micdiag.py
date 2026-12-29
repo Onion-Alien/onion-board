@@ -28,10 +28,10 @@ from collections import deque
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
-from engine.mic.micbase import (CAPTURE_KEY, CLSID, DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW, FX,
-                                MODES_KEY, OWN_EFFECTS, RAW_OFFERED, VOICE_CLARITY,
-                                _CREATE_NO_WINDOW, bundled_dll, data_dir, install_dir,
-                                ring_path)
+from engine.mic.micbase import (CAPTURE_KEY, CLSID, DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW,
+                                ENDPOINTS_KEY, FX, MODES_KEY, OWN_EFFECTS, RAW_OFFERED,
+                                VOICE_CLARITY, _CREATE_NO_WINDOW, bundled_dll, data_dir,
+                                install_dir, ring_path)
 from engine.mic.micring import MAGIC
 from soundboard.win import systools
 
@@ -45,6 +45,9 @@ EVENT_SOURCE = "Onion Board mic"   # obmic.cpp eventLog
 ADMIN_START_FAILED = "the admin step couldn't start"   # micadmin.event (exit code 5)
 DLL_MARK = "obmic"         # how a file of ours shows up in Windows' event logs
 CLASS_KEY = r"SYSTEM\CurrentControlSet\Control\Class"   # the drivers
+# DEVPKEY_Device_InstallDate: a device has it, and a mic's Properties keep the one its
+# settings were last made from
+DRIVER_PUT_ON = "{83da6326-97a6-4088-9453-a1923f573b29},100"
 MOVE_S = 0.5               # ring_moving: this long between its two looks
 RING_FRESH_MS = 120_000    # the effect's last block this recent: it ran during the step
 LOG_FRESH_S = 900          # the effect's log written this recent: about this set-up
@@ -213,9 +216,15 @@ def _about_this_pc() -> list[str]:
     v = _key_values(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
     build = sys.getwindowsversion().build if sys.platform == "win32" else 0
     lines.append(f"windows: build {build}.{v.get('UBR', '?')}, {v.get('EditionID', '?')}, "
-                 f"{v.get('DisplayVersion', v.get('ReleaseId', '?'))}")
+                 f"{v.get('DisplayVersion', v.get('ReleaseId', '?'))}, this version put on "
+                 f"{_since(v.get('InstallDate'))}")
     lines.append(f"running as: {_account()}")
     return lines + _tried(_copies)[0]
+
+
+def _since(when) -> str:
+    """How long ago a Unix time was ("?": none)."""
+    return f"{time.time() - when:.0f} s ago" if isinstance(when, int) and when else "?"
 
 
 def _copies() -> tuple[list[str], list[str]]:
@@ -407,21 +416,56 @@ def device_lines(guid: str) -> list[str]:
         lines.append(f"  driver: {d.get('DriverDesc', '?')} by {d.get('ProviderName', '?')}, "
                      f"version {d.get('DriverVersion', '?')} ({d.get('DriverDate', '?')}), "
                      f"{d.get('InfPath', '?')}, service {dev.get('Service', '?')}")
+    # (not the driver's own registry key: many drivers write to it at every start of Windows,
+    # and a log then read as if the driver was put on again just then)
     settings = _changed(rf"{CAPTURE_KEY}\{guid}\FxProperties")
-    its_driver = _changed(rf"{CLASS_KEY}\{driver}") if driver else "?"
-    lines.append(f"  last changed: its effect settings {settings}, its driver {its_driver}, "
+    notes = _changed(rf"{ENDPOINTS_KEY}\{guid}")
+    lines.append(f"  last changed: its effect settings {settings}, our notes on it {notes}, "
                  f"Windows started {_tick() / 1000:.0f} s ago")
+    lines.append(f"  driver put on: {_ago(_driver_put_on(instance))}, the one Windows last set "
+                 f"this mic up with: {_ago(_filetime(props.get(DRIVER_PUT_ON)))}")
     return lines
 
 
 def _changed(path: str) -> str:
-    """How long ago anything last changed in this registry key (a driver put on again
-    writes both of them): what took the effect off a mic was never to be told."""
+    """How long ago anything last changed in this registry key: what took the effect off a
+    mic was never to be told."""
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as k:
-            return f"{time.time() - _unix(winreg.QueryInfoKey(k)[2]):.0f} s ago"
+            return _ago(winreg.QueryInfoKey(k)[2])
     except OSError as e:
         return f"? ({type(e).__name__})"
+
+
+def _ago(filetime: int | None) -> str:
+    return f"{time.time() - _unix(filetime):.0f} s ago" if filetime else "?"
+
+
+def _filetime(value) -> int | None:
+    """The time in one of a mic's Properties (bytes: its kind, 1, then the FILETIME)."""
+    return int.from_bytes(value[8:16], "little") or None \
+        if isinstance(value, bytes) and len(value) >= 16 else None
+
+
+def _driver_put_on(instance: str) -> int | None:
+    """When the driver a device has now was put on it (a FILETIME), as Device Manager knows
+    it: an update counts, a start of Windows doesn't. Windows only tells it through this
+    call; the registry's copy is closed to everyone but itself."""
+    class Key(ctypes.Structure):
+        _fields_ = [("fmtid", ctypes.c_byte * 16), ("pid", ctypes.c_ulong)]
+    fmtid, pid = DRIVER_PUT_ON.split(",")
+    key = Key((ctypes.c_byte * 16).from_buffer_copy(uuid.UUID(fmtid).bytes_le), int(pid))
+    try:
+        cfg = ctypes.WinDLL("cfgmgr32")
+        node, kind = ctypes.c_ulong(), ctypes.c_ulong()
+        when, size = ctypes.c_ulonglong(), ctypes.c_ulong(8)
+        if cfg.CM_Locate_DevNodeW(ctypes.byref(node), ctypes.c_wchar_p(instance), 1) \
+                or cfg.CM_Get_DevNode_PropertyW(node, ctypes.byref(key), ctypes.byref(kind),
+                                                ctypes.byref(when), ctypes.byref(size), 0):
+            return None   # (1: also a device that isn't there now)
+        return when.value or None
+    except (AttributeError, OSError):
+        return None
 
 
 def _no_serial(instance: str) -> str:
