@@ -171,10 +171,10 @@ def test_an_older_versions_false_success_doesnt_count_as_having_run(mics, monkey
 @pytest.mark.parametrize("only, on, ticks, runs", [
     ("{d}", ["{a}", "{d}"], (5, 9), True),
     ("{d}", ["{a}", "{d}"], (5, 5), False),    # opened, and the effect did nothing
-    ("{a}", ["{a}", "{d}"], (5, 9), False),    # another mic's may be the one marking
-    (None, ["{a}", "{d}"], (5, 9), False),
+    ("{a}", ["{a}", "{d}"], (5, 9), None),     # another mic's may be the one marking
+    (None, ["{a}", "{d}"], (5, 9), None),
     (None, ["{d}"], (5, 9), True),
-    ("{d}", ["{a}"], (5, 9), False)])
+    ("{d}", ["{a}"], (5, 9), None)])
 def test_the_effect_running_on_a_mic_now_is_told_per_mic(monkeypatch, tmp_path, only, on, ticks,
                                                          runs):
     import struct
@@ -189,8 +189,16 @@ def test_the_effect_running_on_a_mic_now_is_told_per_mic(monkeypatch, tmp_path, 
         struct.pack_into("<I", data, 112, micring.mic_hash(only))
         ring.write_bytes(data)
     write(ticks[0])
-    monkeypatch.setattr(appaudio, "mic_opens", lambda g, wait: write(ticks[1]) or True)
-    assert micdiag.runs_now("{d}", on) is runs
+    got = {"opens": True, "frames": 480}
+    monkeypatch.setattr(appaudio, "mic_open_report", lambda g, wait: write(ticks[1]) or got)
+    assert micdiag.ring_says("{d}", on) is runs
+    write(ticks[0])
+    assert micdiag.runs_now("{d}", on) is bool(runs)
+    if runs is False:   # no sound came, or it didn't open: nothing for the effect to mark
+        for said in ({"opens": True, "frames": 0}, {"opens": True}, {"opens": False}):
+            got.clear()
+            got.update(said)
+            assert micdiag.ring_says("{d}", on) is None
 
 
 @pytest.mark.parametrize("device, word", [

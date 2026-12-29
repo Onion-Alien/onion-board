@@ -2342,6 +2342,53 @@ def test_an_effect_that_cant_write_its_log_isnt_called_not_started(monkeypatch, 
     assert channel == "Application" and micdiag.EVENT_SOURCE in query
 
 
+@pytest.mark.parametrize("only, ticks, ring_event, says", [
+    ("{aaaa}", (5, 9), "", True),
+    ("{aaaa}", (5, 5), "", False),      # sound came, the effect marked nothing
+    ("{aaaa}", (5, 5), "t pid 9: can't open C:\\x\\ring2.bin: error 5", None),   # it couldn't
+    ("{bbbb}", (5, 5), "", None),       # the ring says nothing about this mic
+    ("{bbbb}", (5, 9), "", None)])
+def test_with_its_log_denied_the_ring_says_which_mic_it_runs_on(monkeypatch, tmp_path, only,
+                                                                ticks, ring_event, says):
+    """The effect's log can't be written and the event log only names another mic: a mic it
+    never started on counted as done. The ring tells, when it's this mic's; when it can't,
+    the step still counts as done, but the mic isn't noted as one it has started on."""
+    import struct
+    from engine.capture import appaudio
+    from engine.mic import micdiag, micring
+    ring = tmp_path / "ring2.bin"
+
+    def write(tick):
+        data = bytearray(micring.new_ring_bytes())
+        struct.pack_into("<Q", data, 72, tick)
+        struct.pack_into("<I", data, 112, micring.mic_hash(only))
+        ring.write_bytes(data)
+    write(ticks[0])
+    monkeypatch.setattr(micdiag, "ring_path", lambda: ring)
+    monkeypatch.setattr(appaudio, "mic_open_report", lambda g, wait: write(ticks[1]) or {
+        "opens": True, "frames": 480})
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    mics = ["{aaaa}", "{bbbb}"]
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [
+        {"guid": g, "name": g, "active": True} for g in mics])
+    monkeypatch.setattr(dm, "installed_on", lambda: mics)
+    now = [0.0]
+    monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(dm, "_mics_open", lambda guids: now.__setitem__(0, now[0] + 3) or
+                        set(guids))
+    texts = ["the effect can't write its log (error 5): t pid 9: initialize: endpoint {BBBB}, "
+             "56 bytes, discovery 0, child no",
+             "the effect can't write its log (error 5): t pid 9: lock: 48000 Hz, ring open",
+             *([ring_event] if ring_event else [])]
+    monkeypatch.setattr(micdiag, "_events", lambda channel, query, count=200: (
+        [{"id": 0, "time": "t", "text": t} for t in texts], ""))
+    monkeypatch.setattr(dm, "_unwritten", _REAL_UNWRITTEN)
+    monkeypatch.setattr(dm.micadmin, "_proven", set())
+    dm._log_mark()
+    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0) is (says is not False)
+    assert dm.micadmin._proven == ({"{aaaa}"} if says else set())
+
+
 @pytest.mark.parametrize("text, how", [
     ("", "silent"),
     ("t pid 7: format asked: tag 3, 48000 hz\n", "no-init"),

@@ -106,7 +106,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                 71: "80534dd64f2bc1ba20c62a85c90119b305e48b937afa1f686f689e267adf2fdc",
                 72: "654d3f860fa7accee6a0cd1857dca92eb0fce451705a51c2e2fd28ec8e3f48d4",
                 73: "522c4d01048bf67a6701d1ba2297c9ae9959633fc06d50bde0129780cff18173",
-                74: "74ee119be43139bca6e7a08bdb378ec0a6f284d1e02027eb56c7df7c7556f9d2"}
+                74: "74ee119be43139bca6e7a08bdb378ec0a6f284d1e02027eb56c7df7c7556f9d2",
+                75: "3d5d233859f87418282f75edb11abfe8802d43358468bf7fbf7c1c468581dc2e"}
 
 
 def _queue():
