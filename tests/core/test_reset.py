@@ -3,6 +3,7 @@ restore point is saved first, and restoring it puts back settings and files."""
 import json
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QPushButton
 from test_mainwindow import window  # noqa: F401 - the real MainWindow, offscreen
@@ -195,6 +196,23 @@ def test_restart_starts_a_copy_that_waits_for_this_one(window, monkeypatch):  # 
     window.restart_app()
     assert calls == [[sys.executable, "main.py", "--restart-after", str(os.getpid())]]
     assert quits == [1]
+
+
+@pytest.mark.parametrize("error", [OSError(2, "gone"), ValueError("not on this system")])
+def test_a_restart_that_cant_start_says_so_and_stays_open(window, monkeypatch, error):  # noqa: F811
+    """Only an OSError was caught: anything else ended in a crash report and a click that
+    did nothing."""
+    import subprocess
+    said, quits = [], []
+
+    def popen(args, **kw):
+        raise error
+    monkeypatch.setattr(subprocess, "Popen", popen)
+    monkeypatch.setattr(window, "quit_app", lambda: quits.append(1))
+    monkeypatch.setattr(window, "toast", lambda text, *a, **kw: said.append(text))
+    window.restart_app()
+    assert said == ["Close Onion Board and open it again to finish."]
+    assert not quits
 
 
 def test_an_update_saves_a_restore_point_first(app_dir):
