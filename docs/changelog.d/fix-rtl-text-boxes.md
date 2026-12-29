@@ -1,0 +1,1 @@
+- Arabic: a name in Latin letters in a text box (a sound's name, a search, a category) sits on the right, beside its icon, and the long-text box's lines do too.
