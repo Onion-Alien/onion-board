@@ -25,6 +25,8 @@ import numpy as np
 import soundfile as sf
 
 from soundboard.sounds import library, saving
+from soundboard.sounds.decode import stream
+from engine.playback import mapped
 from engine.playback.engine import SR
 
 log = logging.getLogger(__name__)
@@ -34,6 +36,7 @@ DAY = 24 * 60 * 60
 
 
 PEAKS = 48   # bars in a clip's waveform picture
+PEAKS_AT_ONCE = 10 * SR   # frames of a clip looked at (or written) at a time
 
 # A clip can still be being written when its tab is switched off and on again, and the new
 # tab reads the same folder. So a folder's lists share a lock, a finished clip goes in the
@@ -55,12 +58,16 @@ def newest(kind: type[Clip]) -> Shelf:
 def peaks_of(data: np.ndarray, n: int = PEAKS) -> list[float]:
     """A clip's waveform picture: n loudness bars from 0 to 1 (the loudest is 1),
     small enough to keep in the index."""
-    a = np.asarray(data, np.float32)
-    if not len(a):
+    if not len(data):
         return []
-    # (abs() of it all was a copy as big as the clip: 5 s and 1.4 GB for an hour)
-    bars = np.array([max(part.max(), -part.min()) if len(part) else 0.0
-                     for part in np.array_split(a, n)])
+    # A piece at a time (`data` can be a stream of a file), split as np.array_split does.
+    # abs() of it all was a copy as big as the clip: 5 s and 1.4 GB for an hour
+    size, more = divmod(len(data), n)
+    ends = [i * size + min(i, more) for i in range(n + 1)]
+    tops = [[max(x.max(), -x.min()) for i in range(a, b, PEAKS_AT_ONCE)
+             if len(x := np.asarray(data[i:min(i + PEAKS_AT_ONCE, b)], np.float32))]
+            for a, b in zip(ends, ends[1:])]
+    bars = np.array([max(t, default=0.0) for t in tops])
     top = float(bars.max())
     if top <= 1e-6:
         return [0.0] * n
@@ -83,7 +90,14 @@ class Clip:
     def path(self) -> Path:
         return clips_dir(self.folder) / self.file
 
+    def source(self) -> np.ndarray:
+        """The clip to play or save from: a long one is read from its file as it's used
+        (library.open_long), a short one is read in (audio)."""
+        got = library.open_long(self.path)
+        return self.audio() if got is None else got
+
     def audio(self) -> np.ndarray:
+        """All of it in memory: 23 MB a minute."""
         data, sr = sf.read(str(self.path), dtype="float32", always_2d=True)
         if data.shape[1] == 1:
             data = np.repeat(data, 2, axis=1)
@@ -230,7 +244,13 @@ class Shelf:
         _writing.add(part.name)
         try:
             with open(part, "wb") as f:
-                sf.write(f, np.asarray(data, np.float32), SR, format="FLAC", subtype="PCM_16")
+                if mapped.is_stream(data):   # a long recording, still in its own file
+                    with sf.SoundFile(f, "w", SR, 2, format="FLAC", subtype="PCM_16") as out:
+                        for i in range(0, len(data), PEAKS_AT_ONCE):
+                            out.write(np.asarray(data[i:i + PEAKS_AT_ONCE]))
+                else:
+                    sf.write(f, np.asarray(data, np.float32), SR, format="FLAC",
+                             subtype="PCM_16")
                 f.flush()
                 os.fsync(f.fileno())   # (here, not while the list is locked below)
             with self._lock:
@@ -266,7 +286,7 @@ class Shelf:
             if c.peaks:
                 continue
             try:
-                peaks = peaks_of(c.audio())
+                peaks = peaks_of(c.source())
             except Exception as e:  # noqa: BLE001 - a missing or damaged file: no picture
                 log.debug("no waveform for clip %s: %s", c.file, e)
                 peaks = [0.0] * PEAKS
@@ -372,6 +392,7 @@ class Shelf:
             keep = {c.file for c in self.clips}
             for _at, c in gone:
                 if c.file not in keep:
+                    stream.shut_file(str(c.path))   # (played a moment ago: still open)
                     try:
                         c.path.unlink(missing_ok=True)
                     except OSError:

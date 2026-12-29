@@ -980,5 +980,15 @@ def open_stream(meta, fx: dict | None = None, original: bool = False) -> Streame
     return Streamed(core)
 
 
+def open_file(path: str, name: str = "") -> Streamed | None:
+    """A Streamed of a file that isn't a sound of the library (a saved clip, a recording
+    not saved yet), or None if it's short or libsndfile can't seek in it: then read it in."""
+    from soundboard.sounds.storage.cachelimit import LONG_S
+    got = file_info(path)
+    if got is None or got[1] / got[0] < LONG_S:
+        return None
+    return Streamed(_Core(_Plan(path, *got, None), name or path))
+
+
 def is_stream(a) -> bool:
     return isinstance(a, Streamed)

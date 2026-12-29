@@ -1,7 +1,9 @@
 """Keeping a recording as a clip without the window standing still: an hour of sound takes
 16 s or more to read back and encode, and it was done on the window's thread."""
+import gc
 import json
 import threading
+import weakref
 
 import numpy as np
 import pytest
@@ -11,7 +13,7 @@ from engine.playback.engine import SR
 from soundboard.features.apps import clipeditor
 from soundboard.sounds.clips import clipshelf
 from soundboard.sounds.clips.clipshelf import Clip, Shelf, clips_dir
-from soundboard.ui.kit import toast
+from soundboard.ui.kit import toast, worker
 
 from conftest import process_events
 from test_appspanel import FakeCapture, music, tab  # noqa: F401
@@ -149,7 +151,9 @@ def test_a_second_recording_stopped_during_a_save_is_kept_too(tab, slow, qapp): 
     assert [round(c.seconds, 1) for c in clips] == [0.5, 1.5]
     assert [round(float(c.audio().max()), 1) for c in clips] == [0.3, 0.6]
     assert process_events(qapp, lambda: not cards(tab, "Saving the clip"), timeout=5)
-    assert not list(clipshelf.library.APP_DIR.glob("app-recording-*"))
+    # (each file goes once its clip is saved, a moment after it's in the list)
+    assert process_events(
+        qapp, lambda: not list(clipshelf.library.APP_DIR.glob("app-recording-*")), timeout=5)
 
 
 def test_a_failed_save_says_why_and_leaves_nothing_behind(
@@ -336,3 +340,56 @@ def test_a_saved_clip_that_cant_be_read_says_so(tab, slow_read, monkeypatch, qap
     shelf.toggle_play()
     assert process_events(qapp, lambda: cards(tab, "Couldn't open that clip"), timeout=10)
     assert not played and not shelf._reading
+
+
+def test_a_clip_theres_no_memory_for_isnt_held_on_to(tab, monkeypatch, qapp):  # noqa: F811
+    """Each try left the whole clip in memory (2.6 GB for two hours), until there was none
+    left for anything. And the press after it did nothing."""
+    clip = tab.shelf.shelf.add(tone(), "Long one", "Test")
+    tab.shelf.reload(pick=clip.id)
+    read, real = [], Clip.audio
+
+    def audio(self):
+        data = real(self)
+        read.append(weakref.ref(data))
+        return data
+
+    def full(_self, _data):
+        raise MemoryError
+    monkeypatch.setattr(Clip, "audio", audio)
+    monkeypatch.setattr(type(tab.shelf), "_gain", full)
+    # (pytest keeps what's logged, the error with it)
+    monkeypatch.setattr(worker.log, "exception", lambda *_a: None)
+    gc.disable()
+    try:
+        for n in (1, 2):
+            tab.shelf.toggle_play()
+            assert process_events(qapp, lambda n=n: len(read) == n and not tab.shelf._reading,
+                                  timeout=10), "the press did nothing"
+        assert process_events(qapp, lambda: not any(r() is not None for r in read), timeout=3)
+    finally:
+        gc.enable()
+    assert cards(tab, "Ran out of memory")
+
+
+@pytest.mark.parametrize("where", ["read", "write"])
+def test_a_recording_that_couldnt_be_saved_can_be_tried_again(
+        tab, monkeypatch, app_dir, qapp, where):  # noqa: F811
+    from engine.capture import recorder
+    on, name = (recorder.sf, "read") if where == "read" else (clipshelf.sf, "write")
+    real = getattr(on, name)
+
+    def full(*_a, **_k):
+        raise MemoryError
+    monkeypatch.setattr(on, name, full)
+    record(tab).btn_rec.setChecked(False)
+    assert process_events(qapp, lambda: cards(tab, "Couldn't save the clip"), timeout=10)
+    card = cards(tab, "Couldn't save the clip")[0]
+    assert "Ran out of memory" in card.words()
+    folder = clipshelf.library.APP_DIR
+    assert list(folder.glob("app-recording-*")), "the recording was thrown away"
+    monkeypatch.setattr(on, name, real)
+    card.card.action.click()
+    assert process_events(qapp, lambda: len(tab.shelf.shelf.clips) == 1, timeout=10)
+    assert process_events(qapp, lambda: not list(folder.glob("app-recording-*")), timeout=5)
+    assert abs(tab.shelf.shelf.clips[0].seconds - 0.5) < 0.05

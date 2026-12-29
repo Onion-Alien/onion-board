@@ -140,11 +140,30 @@ def test_a_failed_save_says_why(window, monkeypatch, qapp):  # noqa: F811
     d.discard()
     r = window.tabctl.load_tab("radio")
     said = []
-    monkeypatch.setattr(r, "_say", lambda text, kind="": said.append((text, kind)))
+    monkeypatch.setattr(r, "_say", lambda text, kind="", again=None: said.append((text, kind)))
     radio(window, monkeypatch)
     assert process_events(qapp, lambda: said, timeout=10)
     assert said[0][0].startswith("Couldn't save the clip: ") and said[0][1] == "error"
     assert len(window.cfg.sounds) == before
+
+
+def test_a_radio_recording_that_couldnt_be_saved_can_be_tried_again(
+        window, monkeypatch, qapp):  # noqa: F811
+    real, before = soundscontrol.save_clip, len(window.cfg.sounds)
+
+    def full(*_a):
+        raise MemoryError
+    monkeypatch.setattr(soundscontrol, "save_clip", full)
+    r = start_radio(window)
+    path = r.recorder.spool_path
+    r.btn_rec.setChecked(False)
+    said = lambda: [t for t in toast.shown(window) if "Couldn't save the clip" in t.words()]  # noqa: E731
+    assert process_events(qapp, said, timeout=10)
+    assert "Ran out of memory" in said()[0].words() and path.exists()
+    monkeypatch.setattr(soundscontrol, "save_clip", real)
+    said()[0].card.action.click()
+    assert process_events(qapp, lambda: len(window.cfg.sounds) == before + 1, timeout=10)
+    assert round(window.cfg.sounds[-1].duration, 1) == 0.5 and not path.exists()
 
 
 def test_a_radio_recording_of_nothing_says_so(window, monkeypatch, qapp):  # noqa: F811

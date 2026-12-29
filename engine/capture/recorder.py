@@ -21,6 +21,46 @@ log = logging.getLogger(__name__)
 CLIP_S = 15            # "clip the last N seconds" length
 
 
+class Recorded:
+    """A recording that ended, for whoever saves it (on a worker). Call it for its audio
+    with the dead air at both ends cut off (nothing if it's under MIN_S): a long one is
+    read from its file as it's used (library.open_long), as two hours in memory are
+    2.6 GB. Its file stays until `let_go` says it's saved: a save that failed, with no
+    memory or a full disk, can be tried again."""
+    MIN_S = 0.2
+
+    def __init__(self, path: Path | None, data: np.ndarray | None = None,
+                 error: Exception | None = None,
+                 gone: Callable[[Path], object] = lambda _p: None):
+        self.path, self._data, self._error, self._gone = path, data, error, gone
+        self._open: np.ndarray | None = None   # the long one, read from its file
+
+    def __call__(self) -> np.ndarray:
+        if self._error is not None:   # (it couldn't be read back while it recorded)
+            raise self._error
+        data = self._data
+        if self.path is not None:
+            data = self._open = library.open_long(self.path)
+            if data is None:
+                data = sf.read(str(self.path), dtype="float32", always_2d=True)[0]
+        assert data is not None   # (one or the other)
+        data = library.trim_silence(data)
+        return data if len(data) >= int(self.MIN_S * SR) else data[:0]
+
+    def let_go(self):
+        """It's saved, or there was nothing in it: its file goes."""
+        got, self._open, self._data = self._open, None, None
+        if got is not None:
+            got.close()  # pyright: ignore[reportAttributeAccessIssue]  # (sounds.stream.Streamed)
+        if self.path is None:
+            return
+        try:
+            self.path.unlink(missing_ok=True)
+        except OSError:
+            log.warning("couldn't remove a recording that's saved")
+        self._gone(self.path)
+
+
 class Recorder:
     """Keeps a rolling CLIP_S-second replay buffer, plus a manual recording.
 
@@ -128,29 +168,18 @@ class Recorder:
         with self._lock:
             return self._stop()
 
-    def take(self) -> Callable[[], np.ndarray]:
-        """End the recording without reading it back: that's what the returned function
-        does, for a worker (an hour takes most of a second, longer on a slow drive). It
-        raises if it can't. The next recording can start meanwhile."""
+    def take(self) -> Recorded:
+        """End the recording without reading it back: that's what the returned one does
+        when it's called, for a worker (an hour takes most of a second, longer on a slow
+        drive). It raises if it can't. The next recording can start meanwhile."""
         with self._lock:
             if self._spool is None:   # in memory, or nothing recorded
-                data = self._stop()
-                return lambda: data
+                return Recorded(None, self._stop(), self.error)
             self._recording = False
             self._close_spool()
             path = self.spool_path
             self._unread.add(path)
-
-        def read() -> np.ndarray:
-            try:
-                return sf.read(str(path), dtype="float32", always_2d=True)[0]
-            finally:
-                try:
-                    path.unlink(missing_ok=True)
-                except OSError:
-                    pass
-                self._unread.discard(path)
-        return read
+        return Recorded(path, gone=self._unread.discard)
 
     def _stop(self) -> np.ndarray:
         if not self._recording:
@@ -236,11 +265,6 @@ class ArmedRecorder:
     def spool_path(self):
         return self._rec.spool_path
 
-    @property
-    def error(self) -> Exception | None:
-        """Why stop() couldn't read the recording back (None: it could)."""
-        return self._rec.error
-
     def stop(self) -> np.ndarray:
         """End it and return what was recorded ((n, 2) float32; empty if the sound
         never started)."""
@@ -248,6 +272,13 @@ class ArmedRecorder:
             self._stopped = True
             self._pre = []
             return self._rec.stop()
+
+    def take(self) -> Recorded:
+        """End it without reading it back (Recorder.take)."""
+        with self._lock:
+            self._stopped = True
+            self._pre = []
+            return self._rec.take()
 
 
 class MicTake:
@@ -322,20 +353,28 @@ class MicTake:
                 return
             except Exception:  # noqa: BLE001 - disk full etc.: the rest in memory
                 log.warning("mic take spool failed; continuing in memory", exc_info=True)
-                self._mem = [self._read_back()]
+                try:
+                    self._mem = [self._read_back()]
+                except MemoryError:
+                    log.warning("no memory for the mic take so far", exc_info=True)
+                    self._spool, self._mem = None, []
+                    self._unlink()
         assert self._mem is not None   # no spool: in memory
         self._mem.append(x)
 
     def _read_back(self) -> np.ndarray:
-        """Close the spool and read it (then delete it)."""
-        spool, self._spool = self._spool, None
+        """Close the spool and read it (then delete it). With no memory for it, it stays:
+        MemoryError, and it can be asked again."""
         data = np.zeros((0, 2), np.float32)
         try:
-            assert spool is not None
-            spool.close()
+            assert self._spool is not None
+            self._spool.close()
             data, _ = sf.read(str(self.spool_path), dtype="float32", always_2d=True)
+        except MemoryError:
+            raise
         except Exception:  # noqa: BLE001
             log.warning("can't read back the mic take", exc_info=True)
+        self._spool = None
         self._unlink()
         return data
 
@@ -346,15 +385,16 @@ class MicTake:
             pass
 
     def stop(self) -> np.ndarray:
-        """End it: (n, 2) float32 at SR (empty if the mic sent nothing)."""
+        """End it: (n, 2) float32 at SR (empty if the mic sent nothing). A MemoryError
+        loses nothing: it can be asked again."""
         self._end()
         self.pump()
         if self._spool is not None:
-            data = self._read_back()
-        else:
-            data = np.concatenate(self._mem) if self._mem else np.zeros((0, 2), np.float32)
-            self._mem = None
-        return resample(data, self.rate, SR)
+            self._mem = [self._read_back()]
+        mem = self._mem or [np.zeros((0, 2), np.float32)]
+        data = resample(mem[0] if len(mem) == 1 else np.concatenate(mem), self.rate, SR)
+        self._mem = None
+        return data
 
     def cancel(self):
         """Throw it away."""
@@ -386,6 +426,8 @@ class BothTake:
         self.engine = engine
         self.voice = MicTake(engine, processed, spool_path=d / "mictake.tmp.wav")
         self.sound = MicTake(engine, spool_path=d / "playtake.tmp.wav", playing=True)
+        self._voice: np.ndarray | None = None   # read back (stop), and what's playing not yet
+        self._sound: np.ndarray | None = None
 
     @property
     def seconds(self) -> float:
@@ -406,8 +448,13 @@ class BothTake:
         return self.voice.pump()
 
     def stop(self) -> np.ndarray:
-        voice, sound = self.voice.stop(), self.sound.stop()
-        return mix_voice(voice, sound, getattr(self.engine, "duck_db", 0.0) or BOTH_DUCK_DB)
+        # (kept till they're mixed: with no memory for one, it can be asked again)
+        self._voice = self.voice.stop() if self._voice is None else self._voice
+        self._sound = self.sound.stop() if self._sound is None else self._sound
+        out = mix_voice(self._voice, self._sound,
+                        getattr(self.engine, "duck_db", 0.0) or BOTH_DUCK_DB)
+        self._voice = self._sound = None
+        return out
 
     def cancel(self):
         self.voice.cancel()

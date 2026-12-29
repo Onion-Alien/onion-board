@@ -938,6 +938,14 @@ def _stored_writer(dest: Path) -> sf.SoundFile:
     return sf.SoundFile(dest, "w", SR, 2, subtype="PCM_16")
 
 
+def open_long(path: str | Path) -> np.ndarray | None:
+    """The audio of a long file of the app's own (a saved clip, a recording), read from it
+    as it's used (sounds.stream) instead of held in memory: two hours are 2.6 GB. None for
+    a short one, or one that can't be: read it in."""
+    from soundboard.sounds.decode import stream
+    return stream.open_file(str(path))  # pyright: ignore[reportReturnType]  # stands in for the array
+
+
 def write_stored(dest: Path, data: np.ndarray) -> None:
     """Write library audio ((n, 2) at SR) to `dest`, as its extension says."""
     with _stored_writer(dest) as f:

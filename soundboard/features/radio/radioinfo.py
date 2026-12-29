@@ -6,14 +6,12 @@ from __future__ import annotations
 
 import html
 import time
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-import numpy as np
 from PySide6.QtWidgets import QWidget
 
-from engine.playback.engine import SR
 from soundboard.i18n import _
-from soundboard.sounds.library import trim_silence
 from soundboard.ui.kit import appstate, busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
@@ -114,10 +112,11 @@ class RadioInfo(_Base):
         return (self.flat is not None and bool(self.flat._msg)
                 and self.flat.isVisibleTo(self))
 
-    def _say(self, text: str, kind: str):
+    def _say(self, text: str, kind: str, again: Callable[[], None] | None = None):
         """A result or a problem as a corner card; the info line goes back to what's
         playing (only "Refreshing…" / "Searching…" stay on it)."""
-        busy.toast(self, html.escape(text), kind)
+        busy.toast(self, html.escape(text), kind,
+                   action=(_("Try again"), again) if again is not None else None)
         self._flash_until = 0.0
         self._refresh_info()
 
@@ -297,20 +296,16 @@ class RadioInfo(_Base):
         if not self.isVisible():
             self.timer.stop()
         self.btn_rec.setText(_("Record"))
-        recorded = self.recorder.take()
-
-        def audio() -> np.ndarray:   # (on a worker: read back and trimmed there too)
-            data = trim_silence(recorded())
-            return data if len(data) >= int(0.2 * SR) else data[:0]
+        recorded = self.recorder.take()   # (read back and trimmed on the worker that saves it)
         st = self.player.station or self._fed_by or self.selected()
         name = (st.name[:30] if st else _("Radio")) + " " + time.strftime("%H.%M.%S")
-        self.clip_ready.emit(audio, name)   # the window saves it, and says so (clip_done)
+        self.clip_ready.emit(recorded, name)   # the window saves it, and says so (clip_done)
 
-    def clip_done(self, error: str, sound=None):
+    def clip_done(self, error: str, sound=None, again: Callable[[], None] | None = None):
         """The window made a sound of the recording, or couldn't (no `error`: there was
-        nothing in it)."""
+        nothing in it). `again()` has it try once more: the recording is still there."""
         if error:
-            self._say(_("Couldn't save the clip: {error}", error=error), "error")
+            self._say(_("Couldn't save the clip: {error}", error=error), "error", again)
         elif sound is None:
             self._say(_("Nothing was playing on the radio while you recorded."), "warn")
         else:
