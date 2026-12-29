@@ -117,6 +117,11 @@ class FfmpegControl(Controller):
         """A switch or Offline mode changed (any thread)."""
         QTimer.singleShot(0, self.mw, self._get_if_allowed_now)
 
+    def data_changed(self):
+        """A Data & quality choice changed: Low data mode may be off now."""
+        if not quality.current.low_data:
+            QTimer.singleShot(0, self.mw, self._get_if_allowed_now)
+
     def _get_if_allowed_now(self):
         """It's missing, and the start's check wasn't allowed to go online for it: now that
         the app may, it's got (it stayed missing until the next start)."""

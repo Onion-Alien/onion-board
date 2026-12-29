@@ -70,6 +70,8 @@ class WindowOptions(WindowParts):
         if attr == "organize_by_source":   # where new sounds' files go
             from soundboard.sounds.soundfiles import files
             files.ORGANIZE_BY_SOURCE = bool(v)
+        if attr == "data" and old != v:   # Low data mode off: FFmpeg may be got now
+            self.ffctl.data_changed()
         if attr == "own_folders":
             from soundboard.sounds.soundfiles import files
             files.OWN_FOLDERS = set(v)

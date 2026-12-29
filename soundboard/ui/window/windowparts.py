@@ -308,6 +308,7 @@ class WindowParts(_Window):
         from soundboard.ui.window.aboutcontrol import AboutControl
         from soundboard.ui.window.enjoycontrol import EnjoyControl
         from soundboard.ui.window.buncontrol import BunControl
+        from soundboard.ui.window.ffmpegcontrol import FfmpegControl
         from soundboard.ui.window.appearance.fitcontrol import FitControl
         from soundboard.ui.window.netcontrol import NetControl
         from soundboard.ui.window.hotkeycontrol import HotkeyControl
@@ -342,6 +343,7 @@ class WindowParts(_Window):
         enjoyctl: EnjoyControl
         builder: WindowBuilder
         bunctl: BunControl
+        ffctl: FfmpegControl
         fitctl: FitControl
         netctl: NetControl
         hkctl: HotkeyControl
