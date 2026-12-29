@@ -6524,5 +6524,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Windows soruyor çünkü mikrofonunuza sürücü eklemek için izniniz gerekiyor.",
   "Without the driver, your sounds won't go through to Discord or games.": "Sürücü olmadan sesleriniz Discord'a ya da oyunlara ulaşmaz.",
   "Next: {name}": "Sıradaki: {name}",
-  "See what plays next": "Sırada ne çalacağını gör"
+  "See what plays next": "Sırada ne çalacağını gör",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} hâlâ başlatılıyor. Diğer ses cihazların bu sırada çalışıyor."
 }

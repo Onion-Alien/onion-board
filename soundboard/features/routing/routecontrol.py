@@ -117,13 +117,9 @@ class RouteControl(Controller):
         def plan():   # the streams are opened on the device thread (_device_job)
             send = self._send_plan(force_main=attr == "main_device")
 
-            def work():
-                if attr == "mon_device":
-                    e.set_mon_device(name)
-                elif attr == "mic_device":
-                    e.set_mic_device(name)
-                return self._open_send(send)
-            return work
+            mine = {"mon_device": ("mon", lambda: e.set_mon_device(name)),
+                    "mic_device": ("mic", lambda: e.set_mic_device(name))}.get(attr)
+            return lambda: self._open_send(send, mine)
 
         def opened(ends):
             if ends is not None:
@@ -467,19 +463,26 @@ class RouteControl(Controller):
             plan["copies"] = copies
         return plan
 
-    def _open_send(self, plan: dict) -> list | None:
-        """_apply_send_outputs' slow part (the device thread): open what `plan` says. Returns
+    def _open_send(self, plan: dict, first: tuple | None = None) -> list | None:
+        """_apply_send_outputs' slow part (the device thread): open what `plan` says, `first`
+        (a step of Engine.open_each: the device just picked) before it. Returns
         the cable's ends if what others hear was reopened (see _cable_ends), else None."""
         mw = self.mw
         e = mw.engine
-        if "main" in plan:
-            e.set_main_device(plan["main"])
+
+        def main():
+            if "main" in plan:
+                e.set_main_device(plan["main"])
+            if "watch" in plan:   # (after the ring's closed: closing it takes the note off)
+                e.watch_mic_effect(plan["watch"])
+        steps: list[tuple] = [first] if first else []
+        if "main" in plan or "watch" in plan:
+            steps.append(("main", main))
         if "obs" in plan:
-            e.set_obs_device(plan["obs"])
-        if "copies" in plan:
-            e.set_copy_devices(plan["copies"])
-        if "watch" in plan:   # (after the ring's closed: closing it takes the note off)
-            e.watch_mic_effect(plan["watch"])
+            steps.append(("obs", lambda: e.set_obs_device(plan["obs"])))
+        if "copies" in plan:   # (each copy is a step of its own there)
+            steps.append((None, lambda: e.set_copy_devices(plan["copies"])))
+        e.open_each(steps)
         return mw.micctl._cable_ends(plan["main"], plan["vm"]) if "main" in plan else None
 
     def _copy_names(self) -> list[str]:
@@ -551,9 +554,10 @@ class RouteControl(Controller):
             copies = self._copy_names()   # (a copy row on it may be free to open again)
 
             def work():
-                e.set_obs_device(obs)
+                steps: list[tuple] = [("obs", lambda: e.set_obs_device(obs))]
                 if list(e.copy_names) != copies:
-                    e.set_copy_devices(copies)
+                    steps.append((None, lambda: e.set_copy_devices(copies)))
+                e.open_each(steps)
             return work
 
         def opened(_):

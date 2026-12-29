@@ -400,6 +400,8 @@ class MicControl(Controller):
                     "Windows turned <b>Audio enhancements</b> off for this mic, and Onion "
                     "Board can't run without them. Click <b>Repair</b> to turn them back "
                     "on and get your sounds back in your mic.")), _("Repair (one click)"))
+        elif state == "unrouted" and mw.statusctl.main_awaited():
+            look = ("warn", "reload", _("Starting…"), _("Starting…"), step, None)
         else:   # set up, but Windows isn't running it or it won't open: the step says why
             look = ("error", "warn",
                     _("Not running") if state == "unrouted" and e.main_stream is not None

@@ -6406,5 +6406,6 @@
   "It asks because adding a driver to your mic needs your OK.": "마이크에 드라이버를 추가하려면 허락이 필요해서 Windows가 묻는 것입니다.",
   "Without the driver, your sounds won't go through to Discord or games.": "드라이버가 없으면 사운드가 Discord나 게임에 전달되지 않습니다.",
   "Next: {name}": "다음: {name}",
-  "See what plays next": "다음에 재생될 소리 보기"
+  "See what plays next": "다음에 재생될 소리 보기",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} 시작을 아직 기다리는 중이에요. 그동안 다른 소리 장치는 작동해요."
 }

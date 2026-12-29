@@ -6524,5 +6524,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Azért kérdez rá, mert az illesztő hozzáadásához a mikrofonodhoz az engedélyed kell.",
   "Without the driver, your sounds won't go through to Discord or games.": "Az illesztő nélkül a hangjaid nem jutnak el a Discordba vagy a játékokba.",
   "Next: {name}": "Következő: {name}",
-  "See what plays next": "Nézd meg, mi szól legközelebb"
+  "See what plays next": "Nézd meg, mi szól legközelebb",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Még várunk, hogy elinduljon: {devices}. A többi hangeszközöd közben működik."
 }

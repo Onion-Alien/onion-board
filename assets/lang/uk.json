@@ -6642,5 +6642,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Windows запитує, бо для додавання драйвера до мікрофона потрібен ваш дозвіл.",
   "Without the driver, your sounds won't go through to Discord or games.": "Без драйвера ваші звуки не дійдуть до Discord та ігор.",
   "Next: {name}": "Далі: {name}",
-  "See what plays next": "Подивитися, що гратиме далі"
+  "See what plays next": "Подивитися, що гратиме далі",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Досі чекаємо на запуск: {devices}. Інші звукові пристрої тим часом працюють."
 }

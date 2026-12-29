@@ -6524,5 +6524,6 @@
   "It asks because adding a driver to your mic needs your OK.": "O Windows pergunta porque adicionar um controlador ao teu microfone precisa da tua autorização.",
   "Without the driver, your sounds won't go through to Discord or games.": "Sem o controlador, os teus sons não chegam ao Discord nem aos jogos.",
   "Next: {name}": "A seguir: {name}",
-  "See what plays next": "Vê o que toca a seguir"
+  "See what plays next": "Vê o que toca a seguir",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Ainda à espera que {devices} inicie. Os teus outros dispositivos de som funcionam entretanto."
 }

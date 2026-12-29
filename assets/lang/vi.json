@@ -6406,5 +6406,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Windows hỏi vì việc thêm driver vào mic của bạn cần bạn đồng ý.",
   "Without the driver, your sounds won't go through to Discord or games.": "Không có driver, âm thanh của bạn sẽ không tới được Discord hay game.",
   "Next: {name}": "Tiếp theo: {name}",
-  "See what plays next": "Xem âm thanh nào sẽ phát tiếp theo"
+  "See what plays next": "Xem âm thanh nào sẽ phát tiếp theo",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Vẫn đang chờ {devices} khởi động. Các thiết bị âm thanh khác của bạn vẫn hoạt động trong lúc đó."
 }

@@ -111,6 +111,8 @@ class DeviceWorker:
         self._thread: pollthread.Started | None = None
         self._idle = threading.Event()
         self._idle.set()
+        # the other devices opened beside this job's stuck one (reopens.Reopens.each)
+        self.overtaken = False
 
     @property
     def busy(self) -> bool:
@@ -133,7 +135,8 @@ class DeviceWorker:
     def run(self, fn, done=None, what: str = "other"):
         """Call fn() on the device thread, then done(its result) there too (None if it
         raised). The caller holds the claim (a job that touches no device needs none).
-        `what`: the job, for a slow one's report (one of usagelog's EXTRA words)."""
+        `what`: the job, for a slow one's report (one of usagelog's EXTRA words; "": none,
+        it waits for another thread's)."""
         with self._lock:
             self._q.put((fn, done, what))
         self._ensure()
@@ -167,18 +170,20 @@ class DeviceWorker:
             fn, done, what = job
             t0 = awake()   # (time asleep isn't the driver's: it said 3,000 s after a night)
             result = None
+            self.overtaken = False
             try:
                 result = fn()
             except Exception:  # noqa: BLE001 - the next recovery must still be able to run
                 log.exception("device work failed")
             took = awake() - t0
-            if took > SLOW_WORK_S:
+            if took > SLOW_WORK_S and what:
                 # (a stopped stream opened again: a device just unplugged or starting up takes
                 # a few seconds, and only this thread waits for it)
                 usual = what == "reopen" and took < 5
                 log.log(logging.INFO if usual else logging.WARNING,
                         "device work took %.1fs (a slow driver?): %s", took, what,
-                        extra={"work": what, "took": slow_word(took)})
+                        extra={"work": what, "took": slow_word(took),
+                               **({"others": "playing"} if self.overtaken else {})})
             if done is not None:
                 try:
                     done(result)

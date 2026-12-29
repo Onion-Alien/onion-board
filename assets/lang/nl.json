@@ -6524,5 +6524,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Windows vraagt dit omdat een driver toevoegen aan je mic jouw toestemming nodig heeft.",
   "Without the driver, your sounds won't go through to Discord or games.": "Zonder de driver komen je geluiden niet door in Discord of games.",
   "Next: {name}": "Hierna: {name}",
-  "See what plays next": "Bekijk wat er hierna speelt"
+  "See what plays next": "Bekijk wat er hierna speelt",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "We wachten nog tot {devices} start. Je andere geluidsapparaten werken ondertussen."
 }

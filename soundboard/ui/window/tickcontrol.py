@@ -154,7 +154,8 @@ class TickControl(Controller):
             if mw.cfg.route == "mic":
                 mw.micctl._follow_mic_effect()
             mw.micctl.keep_sonar()
-            if e.check_streams() or sum(e.xruns.values()) != mw.statusctl._xruns_shown:
+            if (e.check_streams() or sum(e.xruns.values()) != mw.statusctl._xruns_shown
+                    or e.slow_to_open() != mw.statusctl._waits_shown):
                 mw.statusctl._update_status()
             elif mw.cfg.route == "mic" and mw.micctl._direct_health() != mw._direct_shown:
                 mw.statusctl._update_flow()

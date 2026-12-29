@@ -6406,5 +6406,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Windows 會問，是因為替麥克風加上驅動程式需要你的同意。",
   "Without the driver, your sounds won't go through to Discord or games.": "沒有驅動程式，你的音效傳不到 Discord 或遊戲裡。",
   "Next: {name}": "接下來：{name}",
-  "See what plays next": "看看接下來播放什麼"
+  "See what plays next": "看看接下來播放什麼",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "仍在等待 {devices} 啟動。其他音訊裝置這段時間可以正常使用。"
 }

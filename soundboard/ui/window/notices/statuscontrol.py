@@ -36,10 +36,28 @@ class StatusControl(Controller):
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
         self._xruns_shown = 0             # drop-out count last told (the "audio" toast)
+        self._waits_shown: list[str] = []   # the slow devices last told (_waiting_text)
         self._audio_said = ""             # what that toast says now
         self._mini_shown: tuple | None = None   # what the mini player's connection says
         self.virtual_mic: str | None = None
         self.setup_state = ""
+
+    def _waiting_text(self, slow: list[str]) -> str:
+        """Which devices we're still waiting for (`slow`: Engine.slow_to_open), or ""."""
+        mw = self.mw
+        e = mw.engine
+        names = [k.removeprefix("copy:") if k.startswith("copy:") else
+                 mw.cfg.mic_device if k == "main" and e.main_direct else e.names.get(k)
+                 for k in slow]
+        devices = ", ".join(f"<b>{html.escape(n)}</b>" for n in dict.fromkeys(names) if n)
+        return _("Still waiting for {devices} to start. Your other sound devices work "
+                 "meanwhile.", devices=devices) if devices else ""
+
+    def main_awaited(self) -> bool:
+        """What others hear is still being opened, by a driver that takes its time: not a
+        failure to repair."""
+        e = self.mw.engine
+        return e.main_stream is None and "main" in e.slow_to_open()
 
     def _update_status(self):
         mw = self.mw
@@ -86,6 +104,12 @@ class StatusControl(Controller):
             hint = _("<span style='color:{status}'>Nothing picked: only you "
                      "will hear sounds.</span>", status=theme.status('warn'))
         dev_hint = ""   # Devices' own trouble, said in that card
+        self._waits_shown = e.slow_to_open()
+        waits = "" if mw._attaching else self._waiting_text(self._waits_shown)
+        mine = [k for k in self._waits_shown if k != "main"]   # (that one: _update_flow)
+        if waits and mine:
+            dev_hint += (f"<br><span style='color:{theme.status('warn')}'>"
+                         f"{self._waiting_text(mine)}</span>")
         down = [n for n in mw.engine.copies_down() if n in mw.routectl._copy_names()]
         # Windows' own audio service is off: said as that, not as if each were unplugged
         off = [k for k, why in e.whys.items() if why == openwhy.SERVICE]
@@ -157,7 +181,7 @@ class StatusControl(Controller):
                               "{problems}</span>", status=theme.status('error'),
                               problems=" · ".join(errs)), "error")
             return
-        text = ""
+        text = waits
         if xr:
             tip = ("" if mw.cfg.latency == "high" else
                    _(", try Settings → Audio → Audio buffering: Safer"))
@@ -253,6 +277,8 @@ class StatusControl(Controller):
                      "your sounds are in it.").replace("</b>", "</b><br>", 1)
             if direct == "outdated":   # works, but an old part: the banner below says so
                 step = ""
+        elif route in ("mic", "cable", "device") and not cable_off and self.main_awaited():
+            state, step = "unrouted", self._waiting_text(["main"])
         elif route == "mic":
             state = "unrouted"
             err = html.escape(e.errors_snapshot().get("main", ""))
@@ -491,6 +517,8 @@ class StatusControl(Controller):
                 pill = audiorecovery.taking_off(mw)
             elif mic_busy:
                 pill = _("Setting up…") if short else _("Setting up your mic…")
+            elif state == "unrouted" and self.main_awaited():
+                pill = _("Starting…")
             elif route == "mic" and state != "missing":
                 pill = _("Not working") if short else _("Not reaching your mic, click to fix")
             elif route == "mic" and directmic.needs_repair(direct):
@@ -606,6 +634,8 @@ class StatusControl(Controller):
                     else _("Your sounds go into the virtual cable"))
         elif state == "ok":
             look = ("ok", "check", _("Your sounds go to {device}", device=dev))
+        elif state == "unrouted" and self.main_awaited():
+            look = ("warn", "reload", _("Starting…"))
         elif state == "missing" and mw._cable_gone:
             look = ("warn", "reload", _("Restart your PC to finish removing the cable"))
         elif state == "missing":

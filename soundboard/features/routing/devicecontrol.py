@@ -236,8 +236,12 @@ class DeviceControl(Controller):
                 raise
 
             def guarded():
-                with eng.DEVICES:   # not after the app quit meanwhile
-                    return None if getattr(mw, "_shut_down", False) else work()
+                # not after the app quit meanwhile. Not held for work(): one stuck device
+                # would keep the others out (Engine.open_each); what needs it takes it
+                with eng.DEVICES:
+                    if getattr(mw, "_shut_down", False):
+                        return None
+                return work()
 
             def finish(result):
                 e.devices.release()
@@ -346,11 +350,7 @@ class DeviceControl(Controller):
         opened, got = threading.Event(), []
 
         def work():
-            with eng.DEVICES:
-                ends = self._open_devices(plan)
-                if unlisted:
-                    eng.list_devices("output")   # read and kept here: open_late picks from it
-                return ends
+            return self._open_devices(plan)   # (and the list is kept: open_late picks from it)
 
         def done(ends):   # (on the device thread)
             got.extend(ends or [])
@@ -455,20 +455,29 @@ class DeviceControl(Controller):
         streams already open on the right device stay open."""
         mw = self.mw
         e = mw.engine
-        with eng.DEVICES:   # all of them, or none if the app quit meanwhile
-            if getattr(mw, "_shut_down", False):   # (not set yet while starting)
+        with eng.DEVICES:
+            if getattr(mw, "_shut_down", False):   # quit meanwhile (not set yet while starting)
                 return []
-            def stale(key: str, stream) -> bool:
-                return not changed_only or stream is None or e.names[key] != plan[key]
-            if stale("mic", e.mic_stream):
-                e.set_mic_device(plan["mic"])
-            if stale("main", e.main_stream):
-                e.set_main_device(plan["main"])
-            if stale("mon", e.mon_stream):
-                e.set_mon_device(plan["mon"])
-            if stale("obs", e.obs_stream):
-                e.set_obs_device(plan["obs"])
-            e.set_copy_devices(plan["copies"])
+            try:   # read and kept, so nobody needs DEVICES to look a device up below
+                eng.list_devices("output")
+            except Exception:  # noqa: BLE001 - each device below says it can't open
+                log.debug("the device list couldn't be read", exc_info=True)
+
+        def stale(key: str, stream) -> bool:
+            return not changed_only or stream is None or e.names[key] != plan[key]
+        # the mic first: it's PortAudio's, opened holding DEVICES. The outputs are the native
+        # engine's and need nothing of it, so they play while it, or one of them, is stuck
+        steps: list[tuple] = []
+        if stale("mic", e.mic_stream):
+            steps.append(("mic", lambda: e.set_mic_device(plan["mic"])))
+        if stale("main", e.main_stream):
+            steps.append(("main", lambda: e.set_main_device(plan["main"])))
+        if stale("mon", e.mon_stream):
+            steps.append(("mon", lambda: e.set_mon_device(plan["mon"])))
+        if stale("obs", e.obs_stream):
+            steps.append(("obs", lambda: e.set_obs_device(plan["obs"])))
+        steps.append((None, lambda: e.set_copy_devices(plan["copies"])))
+        e.open_each(steps)
         return mw.micctl._cable_ends(plan["main"], plan["vm"])
 
     def _devices_opened(self, ends: list):
@@ -816,10 +825,7 @@ class DeviceControl(Controller):
         def plan():   # the streams are opened on the device thread (_device_job)
             mon, send = c.mon_device, mw.routectl._send_plan()   # where it ended up by then
 
-            def work():
-                e.set_mon_device(mon)
-                return mw.routectl._open_send(send)
-            return work
+            return lambda: mw.routectl._open_send(send, ("mon", lambda: e.set_mon_device(mon)))
 
         def opened(ends):
             if ends is not None:

@@ -6524,5 +6524,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Ρωτούν επειδή η προσθήκη οδηγού στο μικρόφωνό σου χρειάζεται την έγκρισή σου.",
   "Without the driver, your sounds won't go through to Discord or games.": "Χωρίς τον οδηγό, οι ήχοι σου δεν θα φτάνουν στο Discord ή στα παιχνίδια.",
   "Next: {name}": "Επόμενο: {name}",
-  "See what plays next": "Δες τι θα παίξει μετά"
+  "See what plays next": "Δες τι θα παίξει μετά",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Περιμένουμε ακόμα να ξεκινήσει: {devices}. Οι άλλες συσκευές ήχου σου λειτουργούν στο μεταξύ."
 }

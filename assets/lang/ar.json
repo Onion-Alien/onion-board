@@ -6996,5 +6996,6 @@
   "It asks because adding a driver to your mic needs your OK.": "يسأل Windows لأن إضافة تعريف إلى ميكروفونك تحتاج إلى موافقتك.",
   "Without the driver, your sounds won't go through to Discord or games.": "بدون التعريف لن تصل أصواتك إلى Discord أو الألعاب.",
   "Next: {name}": "التالي: {name}",
-  "See what plays next": "شاهد ما سيُشغَّل بعد ذلك"
+  "See what plays next": "شاهد ما سيُشغَّل بعد ذلك",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ما زلنا ننتظر بدء تشغيل {devices}. تعمل أجهزة الصوت الأخرى في هذه الأثناء."
 }
