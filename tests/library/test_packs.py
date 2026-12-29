@@ -4,6 +4,7 @@ is a stand-in."""
 import hashlib
 import io
 import json
+import sys
 import threading
 import urllib.request
 import zipfile
@@ -17,7 +18,7 @@ from soundboard.core.upkeep import updates
 from soundboard.sounds.boards import packs
 from soundboard.online.network import net
 from soundboard.features.sounds.imports import packcards, packdownloads, packsdialog
-from conftest import process_events
+from conftest import held_open, process_events
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 from test_radio import wav_bytes
 from soundboard.ui.kit.dialogs import modalframe
@@ -1930,3 +1931,65 @@ def test_a_cards_buttons_split_its_row_evenly(qapp):
             assert c.btn.x() < c.btn_preview.x()
     finally:
         dlg.close()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_a_packs_info_waits_for_a_reader(app_dir):
+    """The packs list reading it at that moment failed the whole pack ("Access is
+    denied")."""
+    backup.note_free_links("memes", "Memes", ["a"], [])
+    info, = backup.packs_dir().glob("*.json")
+    with held_open(info, 0.3):
+        backup.note_free_links("memes", "Memes", ["b"], [])
+    assert backup.free_links("memes") == (["b"], [])
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_a_packs_info_that_stays_open_keeps_the_old_one(app_dir):
+    backup.note_free_links("memes", "Memes", ["a"], [])
+    info, = backup.packs_dir().glob("*.json")
+    with held_open(info), pytest.raises(PermissionError):
+        backup.note_free_links("memes", "Memes", ["b"], [])
+    assert backup.free_links("memes") == (["a"], [])
+    assert [p.name for p in backup.packs_dir().iterdir()] == [info.name]   # no .part
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_a_free_pack_whose_info_stays_open_isnt_half_kept(served):
+    """Its zip was moved in first: kept, but never listed, and no download to try again."""
+    data = make_pack()
+    p, = packs.parse([entry(data)])
+    served.files[p.url] = data
+    path = packs.download(p)
+    backup.note_free_links(p.id, p.name, [], [])
+    info, = backup.packs_dir().glob("*.json")
+    pkg = backup.read(path)
+    with held_open(info):
+        assert backup.keep_pack(pkg) == ""
+    assert path.is_file() and pkg.path == path and not info.with_suffix(".zip").exists()
+    assert backup.keep_pack(pkg) == info.stem and info.stem in backup.packs()
+
+
+def test_a_pack_kept_by_hand_is_kept_whole_or_not_at_all(app_dir, tmp_path, monkeypatch):
+    path = tmp_path / "mine.zip"
+    path.write_bytes(make_pack())
+
+    def refused(*a):
+        raise PermissionError(13, "in use")
+    with monkeypatch.context() as m:
+        m.setattr(backup, "_write_info", refused)
+        assert backup.keep_pack(backup.read(path)) == ""
+    assert not list(backup.packs_dir().iterdir())
+    assert backup.keep_pack(backup.read(path)) in backup.packs()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_a_links_pack_lands_though_its_note_cant_be_written(app_dir, myinstants):
+    """Some of its sounds are on the board by then: the rest have to come too."""
+    p, = packs.parse([links_entry(4)])
+    myinstants.gone = {"s1.mp3"}
+    backup.note_free_links(p.id, p.name, [], [])
+    info, = backup.packs_dir().glob("*.json")
+    with held_open(info):
+        path, skipped, _later = packs.download_links(p)
+    assert skipped == 1 and len(backup.read(path).sounds) == 3

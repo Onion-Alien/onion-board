@@ -6522,5 +6522,7 @@
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows kunne ikke starte Onion Board som administrator (feil {code}). Start PC-en på nytt, og prøv igjen.",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control i Windows stoppet oppsettet av Onion Board (feil {code}). Prøv igjen om et minutt. Skjer det hele tiden, bruk den virtuelle kabelen: du velger den som mikrofon i spillene og talechatten din.",
   "It asks because adding a driver to your mic needs your OK.": "Windows spør fordi det trengs et ja fra deg for å legge en driver til mikrofonen din.",
-  "Without the driver, your sounds won't go through to Discord or games.": "Uten driveren kommer ikke lydene dine fram til Discord eller spill."
+  "Without the driver, your sounds won't go through to Discord or games.": "Uten driveren kommer ikke lydene dine fram til Discord eller spill.",
+  "Next: {name}": "Neste: {name}",
+  "See what plays next": "Se hva som spilles av som det neste"
 }

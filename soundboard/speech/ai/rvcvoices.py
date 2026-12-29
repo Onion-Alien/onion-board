@@ -28,6 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from soundboard.sounds import library
+from soundboard.sounds.saving import retry_locked
 from soundboard.speech.ai import aivoiceimport as imp
 
 log = logging.getLogger(__name__)
@@ -191,7 +192,7 @@ def run_import(converter, found: imp.Found, name: str,
         meta = result.get("done")
         if code != 0 or not isinstance(meta, dict) or not meta.get("sr"):
             raise imp.Failed("bad-file", f"the converter stopped (exit code {code})", code)
-        part.rename(out)
+        retry_locked(lambda: part.rename(out), 10)   # (a scanner in the new files)
     except OSError as e:
         log.warning("RVC: import of %s failed on disk: %s", vid, e)
         shutil.rmtree(part, ignore_errors=True)

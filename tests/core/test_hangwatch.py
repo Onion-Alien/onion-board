@@ -17,12 +17,13 @@ from conftest import process_events, real_pc_timing
 HANG_S = 1.0
 
 
-def frozen_in_a_long_wait(hw, seconds, cap=10.0):
+def frozen_in_a_long_wait(hw, seconds, cap=10.0, reports=1):
     """Block the UI thread for `seconds`, and on past that until the watch has
-    reported (a loaded CI runner can starve its thread well past the freeze)."""
+    reported (a loaded CI runner can starve its thread well past the freeze):
+    `reports` in all, so 2 for a test's second freeze."""
     time.sleep(seconds)
     end = time.monotonic() + cap
-    while hw.reports == 0 and time.monotonic() < end:
+    while hw.reports < reports and time.monotonic() < end:
         time.sleep(0.05)
 
 
@@ -297,7 +298,7 @@ def test_a_freeze_that_held_every_thread_says_so(qapp, tmp_path, monkeypatch):
         frozen_in_a_long_wait(hw, 0)
         assert hangwatch.ALL_HELD_NOTE in hw.saved.read_text(encoding="utf-8")
         beat_for(qapp, HANG_S)
-        frozen_in_a_long_wait(hw, HANG_S * 2)      # the window alone: no such note
+        frozen_in_a_long_wait(hw, HANG_S * 2, reports=2)   # the window alone: no such note
         assert hw.reports == 2
         assert hangwatch.ALL_HELD_NOTE not in hw.saved.read_text(encoding="utf-8")
     finally:

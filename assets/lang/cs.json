@@ -6640,5 +6640,7 @@
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows nedokázal spustit Onion Board jako správce (chyba {code}). Restartuj počítač a zkus to znovu.",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control ve Windows zastavil nastavení Onion Board (chyba {code}). Zkus to znovu za minutu. Pokud se to bude opakovat, použij virtuální kabel: vybereš ho jako mikrofon ve hrách a hlasovém chatu.",
   "It asks because adding a driver to your mic needs your OK.": "Ptají se proto, že přidání ovladače k mikrofonu potřebuje tvůj souhlas.",
-  "Without the driver, your sounds won't go through to Discord or games.": "Bez ovladače se tvoje zvuky do Discordu ani her nedostanou."
+  "Without the driver, your sounds won't go through to Discord or games.": "Bez ovladače se tvoje zvuky do Discordu ani her nedostanou.",
+  "Next: {name}": "Další: {name}",
+  "See what plays next": "Podívat se, co se přehraje dál"
 }

@@ -9,6 +9,7 @@ salted hash of it. Nothing else about the user is sent, and the store has its ow
 switch in Settings > Privacy & security (FEATURE)."""
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -26,6 +27,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from soundboard.sounds import library
+from soundboard.sounds.saving import _replace
 from soundboard.online.network import net, netlog
 from soundboard.i18n import _, ngettext
 
@@ -527,8 +529,13 @@ def fetch(sound: Sound) -> Path:
         raise StoreError(_("The sound store had a problem. Try again in a bit."))
     p.parent.mkdir(parents=True, exist_ok=True)
     part = p.with_name(p.name + ".part")
-    part.write_bytes(data)
-    part.replace(p)
+    try:
+        part.write_bytes(data)
+        _replace(part, p)   # a scanner can hold the new file a moment
+    except BaseException:
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
+        raise
     return p
 
 

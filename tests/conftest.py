@@ -1,8 +1,10 @@
 """Test setup: run from the repo root so the flat modules import, never touch the
 real %APPDATA%\\OnionBoard folder, and keep Qt on the offscreen platform (no
 window ever appears; the web engine still runs)."""
+import contextlib
 import os
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -519,6 +521,22 @@ def unsay(w):
     from soundboard.ui.kit import toast
     for t in toast.shown(w):
         t.dismiss()
+
+
+@contextlib.contextmanager
+def held_open(path, secs: float | None = None):
+    """`path` open in another program (a virus scanner, a reader), so Windows refuses to
+    replace, move or delete it: for `secs`, or till the end of the `with`."""
+    f = open(path, "rb")  # noqa: SIM115
+    timer = threading.Timer(secs, f.close) if secs is not None else None
+    if timer is not None:
+        timer.start()
+    try:
+        yield f
+    finally:
+        if timer is not None:
+            timer.join()
+        f.close()
 
 
 def windows_cant_read(monkeypatch, name):

@@ -35,6 +35,7 @@ from pathlib import Path
 
 from soundboard.i18n import _
 from soundboard.sounds import library
+from soundboard.sounds.saving import retry_locked
 
 log = logging.getLogger(__name__)
 
@@ -454,7 +455,7 @@ def run_import(converter, ai_voices, found: Found, name: str,
         meta = result.get("done")
         if code != 0 or not isinstance(meta, dict) or not meta.get("speakers"):
             raise Failed("bad-file", f"the converter stopped (exit code {code})", code)
-        part.rename(out)
+        retry_locked(lambda: part.rename(out), 10)   # (a scanner in the new files)
     except OSError as e:
         shutil.rmtree(part, ignore_errors=True)
         raise Failed("disk", str(e)) from None

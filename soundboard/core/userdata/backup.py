@@ -19,6 +19,7 @@ the free space first), so a crafted archive can't write elsewhere or fill the di
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import math
@@ -40,6 +41,7 @@ from soundboard import __version__
 from engine.dsp import voicefx
 from soundboard.voices import savedvoices
 from soundboard.sounds import library, paths
+from soundboard.sounds.saving import _replace
 from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.sounds.boards import videos
 from soundboard.sounds.library import (AUDIO_EXTS, IMPORT_EXTS, Config, SoundMeta, clean_fade,
@@ -154,7 +156,7 @@ def export(dest: str | Path, sounds: list[SoundMeta], cfg: Config | None = None,
                         "categories": cats, "sounds": folders,
                         "settings": SETTINGS if cfg is not None else None}
             z.writestr(MANIFEST, json.dumps(manifest, indent=2))
-        tmp.replace(dest)
+        _replace(tmp, dest)   # a scanner can hold either one a moment
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise
@@ -786,17 +788,19 @@ def keep_pack(pkg: Package) -> str:
                 same = _kept_same(_pack_id(src))
                 pid = same if same and not free_id_of(same) else pid
             dest = d / f"{pid}.zip"
-            src.replace(dest)
-            pkg.path = dest
+            # the info first: without a zip it lists nothing, but a zip without it was
+            # kept and never listed
             _write_info(pid, {**_read_info(pid), "name": _free_pack_name(src.stem),
                               "free": src.stem})
+            _replace(src, dest)
+            pkg.path = dest
             pkg.pack_id = pid
             return pid
         pid = _pack_id(src)
         pid = _kept_same(pid) or pid   # (a free pack is kept under an id of its own)
         dest = d / f"{pid}.zip"
-        info = d / f"{pid}.json"
-        if not dest.is_file():
+        new = not dest.is_file()
+        if new:
             size = (sum(f.stat().st_size for f in _files_in(src))
                     if src.is_dir() else src.stat().st_size)
             if size > MAX_TOTAL or size + DISK_SPARE > shutil.disk_usage(d).free:
@@ -811,13 +815,18 @@ def keep_pack(pkg: Package) -> str:
                             _add_file(z, p, p.relative_to(src).as_posix())
                 else:
                     shutil.copyfile(src, tmp)
-                tmp.replace(dest)
+                _replace(tmp, dest)
             except BaseException:
                 tmp.unlink(missing_ok=True)
                 raise
         if not free_id_of(pid):   # (a free pack keeps its name, and stays that pack)
             name = src.stem if not src.is_dir() else src.name
-            info.write_text(json.dumps({"name": name[:60]}), "utf-8")
+            try:
+                _write_info(pid, {"name": name[:60]})
+            except OSError:
+                if new:
+                    dest.unlink(missing_ok=True)   # (kept, but never listed)
+                raise
     except _ZIP_ERRORS:   # OSError, or a zip that changed since it was read
         log.warning("couldn't keep a copy of the sound pack %s", src.name, exc_info=True)
         return ""
@@ -842,11 +851,19 @@ def _read_info(pid: str) -> dict:
 
 
 def _write_info(pid: str, meta: dict):
+    """Note `meta` about a kept pack. Off the UI thread: it waits a moment while something
+    (the packs list, a virus scanner) has the file open. Raises OSError after that, with
+    the old one still there."""
     d = packs_dir()
     d.mkdir(parents=True, exist_ok=True)
     part = d / f"{pid}.json.part"   # (never half a file, whatever stops it)
-    part.write_text(json.dumps(meta), "utf-8")
-    part.replace(d / f"{pid}.json")
+    try:
+        part.write_text(json.dumps(meta), "utf-8")
+        _replace(part, d / f"{pid}.json")
+    except BaseException:
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
+        raise
 
 
 def _free_infos(free_id: str) -> list[Path]:
@@ -1032,7 +1049,7 @@ def _extract(src: _Source, name: str, dest: Path, limit: int | None = None,
                     raise BackupError(_("{name} doesn't fit: the backup holds more than it "
                                         "says", name=PurePosixPath(name).name))
                 fout.write(chunk)
-        tmp.replace(dest)
+        _replace(tmp, dest)   # a scanner can hold either one a moment
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise

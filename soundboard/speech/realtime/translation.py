@@ -33,6 +33,7 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
 from soundboard.sounds import library
+from soundboard.sounds.saving import _replace
 from soundboard.online.network import net
 from soundboard.core.diagnostics import errors
 from soundboard.core.upkeep import updates
@@ -179,7 +180,7 @@ def _download(info, on_progress: Callable[[int, int], object],
             if model:
                 _unpack(tmp, model_dir(info), _stop_if(cancelled))
             else:
-                tmp.replace(dest)
+                _replace(tmp, dest)
         except net.TooBig:
             updates.report_failure("translation", "", "download", "size-limit")
             raise RuntimeError(_("the download is far bigger than it should be")) from None

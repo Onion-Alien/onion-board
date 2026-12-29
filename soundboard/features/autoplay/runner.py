@@ -27,6 +27,7 @@ TALK_LEVEL = 0.03   # the mic's peak (0..1) that counts as talking
 TALKED_S = 0.5      # talking for this long, then quiet for QUIET_S, is "stopped talking"
 QUIET_S = 1.5
 OWN_S = 0.5         # on speakers the mic hears its sounds, and this much after them
+COMING = 8          # this many sounds are picked ahead, for its Up next list
 GAME_AWAY_S = 60.0  # a game back in front sooner than this didn't start again
 
 
@@ -79,6 +80,8 @@ class Runner(QObject):
         a.running, a.played, a.failed, a.ran = True, 0, 0, 0.0
         a.loud = self._pressed
         a.now = a.held = ""
+        if a.order != "shuffle":   # (a shuffle goes on where it was: no repeats)
+            a.coming = []
         self._pause(a)
         self.timer.start()
         log.info("autoplay started (%s)", a.when)
@@ -136,6 +139,80 @@ class Runner(QObject):
         bad = {sid for sid, p in self.mw.pads.items() if p.state == "error"}
         return [s for s in a.pool(self.mw.cfg.sounds) if s not in bad]
 
+    def _fill(self, a: Autoplay, pool: list[str], n: int = 1):
+        """Picks ahead until `n` sounds wait in a.coming, all of them out of `pool`."""
+        order, was = a.drawn or ("", frozenset())
+        live = frozenset(pool)
+        if order != a.order:
+            a.coming = []
+            self.bag.forget(str(a.id))
+        elif a.order != "shuffle" and live - was:   # new sounds: they get their turn too
+            a.coming = []
+        a.drawn = (a.order, live)
+        a.coming = [s for s in a.coming if s in live]
+        while len(a.coming) < n:
+            if a.order == "shuffle":
+                sid = self.bag.next(str(a.id), pool) or pool[0]
+            elif a.order == "random":
+                sid = self.rng.choice(pool)
+            else:
+                last = a.coming[-1] if a.coming else a.now
+                sid = pool[(pool.index(last) + 1) % len(pool) if last in live
+                           else a.played % len(pool)]
+            a.coming.append(sid)
+
+    def _to_come(self, a: Autoplay) -> int:
+        """How many of its next sounds are known: none once its sound limit is reached."""
+        return max(0, min(COMING, a.rules.get("count", COMING + a.played) - a.played)
+                   if a.running else 0)
+
+    def next_name(self, a: Autoplay) -> str:
+        """Its next sound's name, cheap enough for every tick ("" when nothing follows)."""
+        if not self._to_come(a):
+            return ""
+        m = self.mw.meta(a.coming[0]) if a.coming else None
+        if m is None:   # (not picked yet, or deleted since)
+            m = self.mw.meta(ids[0]) if (ids := self.coming(a)) else None
+        return m.name if m is not None else ""
+
+    def coming(self, a: Autoplay) -> list[str]:
+        """The sounds it plays next, the first one first ([] when nothing follows)."""
+        pool = self._playable(a)
+        n = self._to_come(a)
+        if not pool or not n:
+            return []
+        self._fill(a, pool, n)
+        return a.coming[:n]
+
+    def _is_shown(self, a: Autoplay, shown: tuple[str, ...], *at: int) -> bool:
+        """The list the click came from is still how it is (a double click hits a row
+        that has moved)."""
+        return (a.running and tuple(a.coming[:len(shown)]) == shown
+                and all(0 <= i < len(shown) for i in at))
+
+    def play_coming(self, a: Autoplay, i: int, shown: tuple[str, ...]):
+        """One of its next sounds, now; the others stay in their order."""
+        if self._is_shown(a, shown, i):
+            usage.used("autoplay-upnext-play-now")
+            a.coming.insert(0, a.coming.pop(i))
+            self.next_now(a)
+
+    def drop_coming(self, a: Autoplay, i: int, shown: tuple[str, ...]):
+        """Not this one, this time."""
+        if self._is_shown(a, shown, i):
+            usage.used("autoplay-upnext-removed")
+            a.coming.pop(i)
+            self.coming(a)
+            self.changed.emit()
+
+    def move_coming(self, a: Autoplay, i: int, to: int, shown: tuple[str, ...]) -> bool:
+        if not self._is_shown(a, shown, i, to):
+            return False
+        usage.used("autoplay-upnext-reordered")
+        a.coming.insert(to, a.coming.pop(i))
+        self.changed.emit()
+        return True
+
     def _fire(self, a: Autoplay):
         pool = self._playable(a)
         if not pool:
@@ -143,12 +220,8 @@ class Runner(QObject):
             usage.used("autoplay-stopped-error")
             self.note.emit(f"“{a.name}” stopped: there are no sounds it can play.")
             return
-        if a.order == "shuffle":
-            a.now = self.bag.next(str(a.id), pool) or pool[0]
-        elif a.order == "random":
-            a.now = self.rng.choice(pool)
-        else:
-            a.now = pool[a.played % len(pool)]
+        self._fill(a, pool)
+        a.now = a.coming.pop(0)
         a.played += 1
         a.due, a.held, a.heard = False, "", False
         a.until = time.monotonic() + LOAD_S

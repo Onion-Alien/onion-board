@@ -160,17 +160,21 @@ class CacheControl(Controller):
         keep = set(mw.engine.playing()) | set(mw.soundctl._loading)
         keep |= {sid for sid in use if mw.editctl.rendering(sid) is not None}
         keep |= set(mw.editctl._editors)   # open in Edit sound: its preview needs it
-        freed = 0
         drop = cachelimit.to_drop(cap, use, keep)
         for sid in drop:
             old = mw.audio.pop(sid, None)   # its mapped file can go once nothing points into it
-            del old   # drop the ref before cachelimit.drop() unlinks a mapped cache file
+            del old   # drop the ref before delete() unlinks a mapped cache file
             mw.engine.forget(sid)
             self.sleeping.add(sid)
-            freed += cachelimit.drop(sid)
-        if drop:
+        if not drop:
+            return
+
+        def delete():   # big files: a slow drive held the window for as long
+            # (one pressed meanwhile is being read in again: it keeps its file)
+            freed = sum(cachelimit.drop(sid) for sid in drop if sid in self.sleeping)
             log.info("packed away %d long sounds (%.0f MB) to stay under %.1f GB",
                      len(drop), freed / 2**20, cap / 2**30)
+        worker.run(delete, name="trim-delete")
 
     def sleep_all(self) -> int:
         """Release RAM: every board sound not in use leaves RAM, asleep until it's pressed

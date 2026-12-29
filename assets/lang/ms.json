@@ -6404,5 +6404,7 @@
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows tidak dapat memulakan Onion Board sebagai admin (ralat {code}). Mulakan semula PC anda, kemudian cuba lagi.",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control Windows menghentikan persediaan Onion Board (ralat {code}). Cuba lagi dalam seminit. Jika ia terus berlaku, gunakan kabel maya: anda pilihnya sebagai mikrofon dalam permainan dan sembang suara.",
   "It asks because adding a driver to your mic needs your OK.": "Windows bertanya kerana menambah pemacu pada mikrofon anda memerlukan kebenaran anda.",
-  "Without the driver, your sounds won't go through to Discord or games.": "Tanpa pemacu, bunyi anda tidak akan sampai ke Discord atau permainan."
+  "Without the driver, your sounds won't go through to Discord or games.": "Tanpa pemacu, bunyi anda tidak akan sampai ke Discord atau permainan.",
+  "Next: {name}": "Seterusnya: {name}",
+  "See what plays next": "Lihat apa yang dimainkan seterusnya"
 }

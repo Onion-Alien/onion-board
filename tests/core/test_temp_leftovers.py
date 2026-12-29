@@ -67,13 +67,14 @@ def test_a_download_folder_of_an_app_that_was_closed_goes_at_once(tmp_path, monk
         (mine / "a.m4a.part").write_bytes(b"x")
         closed = tmp_path / f"sb-ytdl-{done.pid}-abc"
         pack = tmp_path / f"sb-linkpack-{done.pid}-abc"
+        came = tmp_path / f"sb-packcame-{done.pid}-abc"
         other = tmp_path / f"sb-ytdl-{alive.pid}-abc"
-        for p in (closed, pack, other):
+        for p in (closed, pack, came, other):
             p.mkdir()
             (p / "a.m4a.part").write_bytes(b"x")
         assert mine.name.startswith(f"sb-ytdl-{os.getpid()}-")
-        assert app.clean_temp_leftovers() == 2
-        assert not closed.exists() and not pack.exists()
+        assert app.clean_temp_leftovers() == 3
+        assert not closed.exists() and not pack.exists() and not came.exists()
         assert mine.exists() and other.exists()
     finally:
         alive.kill()

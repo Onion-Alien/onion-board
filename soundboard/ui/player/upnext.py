@@ -27,6 +27,7 @@ from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
 
 POPUP_W = 400        # the list's card: narrow, a long name still fits most of itself
+WHOSE_W = 200        # an autoplay's name beside the heading, cut past this
 POPUP_ROWS = 9       # rows shown before the list scrolls
 CHIP_H = 30          # as tall as the now-playing chips beside it
 ROW_H = 32           # a row: its 24 px ✕, margins and the 4 px gap
@@ -131,7 +132,7 @@ class UpNextPopup(QWidget):
     """Everything waiting to play, in order. Escape or a click outside closes it; it
     stays open while sounds are taken out (`show_items` refills it in place)."""
 
-    def __init__(self, parent: QWidget, on_clear: Callable[[], object]):
+    def __init__(self, parent: QWidget, on_clear: Callable[[], object] | None = None):
         super().__init__(parent, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._outer = outer = QVBoxLayout(self)
@@ -141,7 +142,10 @@ class UpNextPopup(QWidget):
         self.clear = QPushButton(_("Clear"))
         self.clear.setObjectName("small")
         self.clear.setToolTip(_("Take everything out of the queue"))
-        self.clear.clicked.connect(on_clear)
+        if on_clear is not None:
+            self.clear.clicked.connect(on_clear)
+        else:   # an autoplay's list never ends (hidden only: shown here, it's a window)
+            self.clear.hide()
         self.clear.clicked.connect(self.close)
         close = icon_button("fold_open", _("Close"), size=14)
         close.clicked.connect(self.close)
@@ -167,8 +171,9 @@ class UpNextPopup(QWidget):
         self._rows: list[tuple[QFrame, QLabel, Waiting]] = []
         self._drag: tuple[QFrame, int] | None = None   # the row dragged, its place before
 
-    def show_items(self, items: Sequence[Waiting]):
-        """Fill the list (again): every waiting sound, numbered, with its grip, ▶ and ✕."""
+    def show_items(self, items: Sequence[Waiting], whose: str = ""):
+        """Fill the list (again): every waiting sound, numbered, with its grip, ▶ and ✕.
+        `whose`: the autoplay they belong to, said beside the heading for how many."""
         self._drag = None   # a row being dragged is gone with the rest
         self._rows = []
         gone = widgets_of(self.rows_v)
@@ -178,7 +183,8 @@ class UpNextPopup(QWidget):
             if w:
                 w.setParent(None)
                 w.deleteLater()
-        self.count.setText(str(len(items)))
+        self.count.setText(self.count.fontMetrics().elidedText(
+            whose, Qt.TextElideMode.ElideRight, WHOSE_W) if whose else str(len(items)))
         a = self._anchor
         win = a.window().width() if a is not None and qt_valid(a) else POPUP_W + 16
         self.setFixedWidth(max(240, min(POPUP_W, win - 16)))   # inside a narrow window
@@ -280,9 +286,9 @@ class UpNextPopup(QWidget):
         if now != was:
             hit.on_move(now)
 
-    def open_at(self, anchor: QWidget, items: Sequence[Waiting]):
+    def open_at(self, anchor: QWidget, items: Sequence[Waiting], whose: str = ""):
         self._anchor = anchor
-        self.show_items(items)
+        self.show_items(items, whose)
         self.list_area.verticalScrollBar().setValue(0)   # from the top, every time
         self.show()
         self._place()

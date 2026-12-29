@@ -542,7 +542,11 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"autoplay-preset-{k}" for k in AUTOPLAY_PRESETS),
             "autoplay-started", *(f"autoplay-when-{k}" for k in AUTOPLAY_WHEN),
             *(f"autoplay-event-{k}" for k in AUTOPLAY_EVENTS),
-            "autoplay-played", "autoplay-next", "autoplay-duplicated", "autoplay-stopped-error",
+            "autoplay-played", "autoplay-next",
+            # its Up next list: opened, a row played now, taken out or dragged
+            "autoplay-upnext-opened", "autoplay-upnext-play-now", "autoplay-upnext-removed",
+            "autoplay-upnext-reordered",
+            "autoplay-duplicated", "autoplay-stopped-error",
             # Voice from a clip: clip added / failed / removed
             "clip-voice-added", "clip-voice-add-failed", "clip-voice-removed",
             # Pocket TTS: clip voice made / failed, sample heard, removed, card clicked

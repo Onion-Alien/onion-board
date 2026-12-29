@@ -2,12 +2,13 @@
 and single sound folders import too, and a crafted archive can't write outside the
 library, smuggle in opt-ins or blow up the disk."""
 import json
+import sys
 import zipfile
 
 import numpy as np
 import pytest
 import soundfile as sf
-from conftest import windows_cant_read
+from conftest import held_open, windows_cant_read
 
 from soundboard.core.userdata import backup
 from soundboard.sounds import library
@@ -513,3 +514,12 @@ def test_a_pack_folder_with_an_unreadable_file_just_isnt_kept(app_dir, tmp_path,
         _tone(folder / name / f"{name}.wav")
     locked(folder / "b" / "b.wav")
     assert backup.keep_pack(backup.Package(path=folder)) == ""
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_an_export_over_a_backup_thats_open_for_a_moment(board, tmp_path):
+    out = tmp_path / "b.zip"
+    out.write_bytes(b"the old one")
+    with held_open(out, 0.3):
+        assert backup.export(out, board.sounds) == 2
+    assert zipfile.is_zipfile(out) and not (tmp_path / "b.zip.part").exists()

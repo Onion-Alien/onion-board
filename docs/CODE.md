@@ -227,6 +227,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/autoplay/model.py` | Autoplay settings, presets, sound selection and saved data |
 | `soundboard/features/autoplay/schedule.py` | Clock parsing, next scheduled time and allowed hours |
 | `soundboard/features/autoplay/runner.py` | Timer, events, playback and stop rules for running autoplays |
+| `soundboard/features/autoplay/coming.py` | the list of an autoplay's next sounds (Up next's pop-up), opened from its card or its chip |
 | `soundboard/features/autoplay/picture.py` | An autoplay's own picture: the tile on its card, its menu (a file, a link, remove) and the files it's kept in |
 | `soundboard/features/autoplay/soundpick.py` | Autoplay sound and category picker dialogs |
 | `soundboard/features/autoplay/card.py` | one autoplay's card: it opens in place with When, What and Rules, shows the countdown, and has Start / Stop and its menu |
@@ -408,6 +409,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/sounds/imports/importpacks.py` | sound packs in the main window (a mixin of `ImportControl`): the Free packs page in the tabs' place, a pack's category, tidying, resetting and removing a pack |
 | `soundboard/features/sounds/imports/importreport.py` | what an import skipped and why, sorted into plain groups: the toast's summary line and the *See why* list you can copy |
 | `soundboard/features/sounds/imports/packcards.py` | one free pack on that page: its card, the words on its Add / Remove button, and its *Preview* window with a few of its sounds as pads |
+| `soundboard/features/sounds/tempdrop.py` | deleting the downloads' temp folders on a worker, never on the window's thread |
 | `soundboard/features/sounds/imports/packdownloads.py` | the free packs being downloaded, for the whole app: they go on with the page closed, and their sounds go on the board as they come |
 | `soundboard/features/sounds/imports/packsdialog.py` | the *Free sound packs* page (Sounds tab → Backup, in the tabs' place): search, filter chips and a grid of packs to add, their previews preloaded, and where to share your own |
 | `soundboard/features/sounds/imports/recordmic.py` | the Sounds tab's *Record a sound* window: a mic take (`Engine.start_mic_take`) or what's playing (`Engine.start_play_take`: sounds + radio, no mic), spooled by `recorder.MicTake`, raw or through the voice changer, trimmed and added as a pad; not modal |
@@ -852,6 +854,7 @@ Sorted by what the file does: `draw/` is Bun's picture and its parts, `alive/` t
 | `engine/mic/micbase.py` | the mic effect's names and places, shared by its parts: its COM class, the registry keys and effect slots it uses on a mic, where its files go |
 | `engine/mic/micring.py` | the mic effect's ring (the shared file the board writes what others hear into and the effect publishes the clean mic through) and `DirectMicStream`, the send output on the mic's clock: it starts the native mic pump, which writes the ring, and runs your voice's effects on the clean mic it took; Python never writes the ring (no pump: the effect fills in with your plain mic) |
 | `engine/mic/micstate.py` | the mic effect on this PC's mics, read without admin: the recording devices, which carry the effect, its status and the repair checks |
+| `engine/mic/micdriver.py` | what a mic's driver tells Windows about its streams (kernel streaming, read-only): an old-style driver, where Windows only runs old-style effects, is told apart here |
 | `engine/mic/micdiag.py` | the mic effect's start log: what a set-up did, stage by stage, and on a failure why the effect didn't start, as far as the PC can show it |
 | `engine/mic/micadmin.py` | the mic effect's admin part, all the mic helper runs: putting it on a mic and taking it off, Windows' audio restarted around it (mic apps, SteelSeries Sonar, mics left silent), `cli` |
 | `engine/mic/sonarkeep.py` | while the app's mic is SteelSeries Sonar's: Sonar's devices noted while the mic works, and set back when Windows' audio restarted and Sonar moved them (its mic onto a silent cable); the look-ups and the setting are directmic's |
