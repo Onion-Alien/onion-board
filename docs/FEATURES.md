@@ -136,10 +136,12 @@ The full list. The [README](../README.md) has the short version and how to get s
     off, Clean mic on / off, the voice changer on / off or only while a key is held,
     and **all hotkeys off / on** for when you need to type.
   - **Play by number** (Settings → Hotkeys, off by default): hold Alt (or Ctrl, Ctrl+Shift,
-    Alt+Shift), type a sound's number and let go. Every card and overlay tile shows its
+    Alt+Shift, or a key, gamepad button or MIDI pad of your own), type a sound's number and let go. Every card and overlay tile shows its
     number: its place in the category showing, so each tab counts from 1. Switch category
     (a click, the next / previous category hotkeys, or R in the overlay) and the numbers go
-    with it, or pick *Always All* to keep one set of numbers everywhere. A key that's already a hotkey keeps its own job.
+    with it, or pick *Always All* to keep one set of numbers everywhere. A key that's already a hotkey keeps its own job,
+    unless you turn *My hotkeys come first* off. *Show matching sounds while I type* puts a
+    small list on top of the game: type 15 and it shows #15, #150, #151...
   - **In-game overlay** (by default the key left of <kbd>1</kbd>: <kbd>`</kbd> on a
     US keyboard; where that key types a letter, like ö or ñ, it's Alt + that key):
     a small panel of your sounds, with their pictures, over the game. Number keys play

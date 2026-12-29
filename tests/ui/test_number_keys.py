@@ -1,6 +1,6 @@
 """Play by number (Settings → Hotkeys): hold a key, type a sound's number, let go."""
 import pytest
-from PySide6.QtWidgets import QCheckBox, QComboBox, QLabel
+from PySide6.QtWidgets import QCheckBox, QComboBox, QLabel, QPushButton
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from soundboard.control.hotkeys import winkeys
@@ -210,8 +210,6 @@ def test_a_bad_saved_key_is_off_and_it_is_counted():
 
 def test_the_goose_behind_the_i(board, monkeypatch):
     """The card's ⓘ clicked five times fast: one goose, which goes away by itself."""
-    from PySide6.QtWidgets import QPushButton
-
     from soundboard.features.settings import goose
     from soundboard.ui.kit import toast
     used = []
@@ -244,3 +242,200 @@ def test_the_goose_behind_the_i(board, monkeypatch):
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     assert gone
     d.deleteLater()
+
+
+def test_the_digits_can_come_before_the_hotkeys(board):
+    """Settings' "My hotkeys come first": on, a sound's own Alt+Shift+5 plays that sound;
+    off, it types a 5. Stop everything never loses its key."""
+    w = board
+    w.meta("s0").hotkey = "alt+shift+5"
+    w.cfg.stop_hotkey = "alt+shift+1"
+    w.hkctl.numbers.set_held("alt+shift")
+    assert w.cfg.number_hotkeys_first and w.registered[-1]["alt+shift+5"] == "s0"
+    w.hkctl.on_hotkey(w.registered[-1]["alt+shift+5"])
+    assert w.played == ["s0"]
+    d = SettingsDialog(w, "hotkeys")
+    first = next(b for b in d.findChildren(QCheckBox) if b.text() == "My hotkeys come first")
+    clash = d.findChild(QLabel, "numberclash")
+    assert first.isChecked() and "Already a hotkey" in clash.text()
+    first.click()
+    assert w.registered[-1]["alt+shift+5"] == numberkeys.DIGIT + "5"
+    assert w.registered[-1]["alt+shift+1"] == "__stop__"
+    assert "Alt+Shift+5" in clash.text() and "Alt+Shift+1" not in clash.text()
+    first.click()
+    assert w.registered[-1]["alt+shift+5"] == "s0"
+    d.close()
+
+
+def test_a_new_hotkey_on_a_digit_says_it_wont_work(board, monkeypatch):
+    w, said = board, []
+    monkeypatch.setattr(w, "toast", lambda text, *a, **k: said.append(text))
+    w.hkctl.numbers.set_held("alt")
+    w.hkctl.numbers.set_hotkeys_first(False)
+    w.hkctl.set_sound_hotkey("s0", "alt+5")
+    assert any("this hotkey won't work" in t for t in said)
+
+
+def test_the_list_shows_what_the_number_can_become(board):
+    w = board
+    numbers = w.hkctl.numbers
+    numbers.set_held("alt")
+    numbers.renumber([f"x{n}" for n in range(1, 156)])
+    assert [n for n, _sid in numbers.matches("15")] == [15, *range(150, 156)]
+    assert numbers.matches("15")[1] == (150, "x150")
+    assert [n for n, _sid in numbers.matches("05")] == [5, *range(50, 60)]
+    assert numbers.matches("0") == numbers.matches("99999") == []
+    type_number(w, "15")
+    assert numbers.list is None   # off by default
+    w.played.clear()
+    numbers.set_list(True)
+    w.held[0] = winkeys.parse("alt+0")[0]
+    w.hkctl.on_hotkey(numberkeys.DIGIT + "1")
+    shown = numbers.list
+    assert shown.isVisible() and not shown.isActiveWindow()
+    assert shown.more == 1 + 10 + 56 - len(shown.rows)
+    w.hkctl.on_hotkey(numberkeys.DIGIT + "5")
+    assert [n for n, _name in shown.rows] == [15, *range(150, 156)] and shown.more == 0
+    assert not shown.grab().isNull()
+    w.hkctl.on_hotkey(numberkeys.DIGIT + "9")
+    assert shown.rows == [] and shown.isVisible()   # it says no sound has it
+    w.held[0] = 0
+    numbers._look()
+    assert shown.isHidden()
+    numbers.shutdown()
+    assert numbers.list is None
+
+
+def test_the_list_opens_beside_the_overlay():
+    from PySide6.QtCore import QRect
+
+    from soundboard.ui.window.numberlist import beside
+    room, ov = QRect(0, 0, 1920, 1080), QRect(700, 36, 500, 400)
+    for at in (QRect(800, 36, 320, 370), QRect(36, 36, 320, 370)):
+        moved = beside(at, ov, room)
+        assert room.contains(moved) and not moved.intersects(ov)
+    assert beside(QRect(36, 36, 320, 370), ov, room) == QRect(36, 36, 320, 370)
+    right = beside(QRect(1564, 36, 320, 370), QRect(1384, 36, 500, 400), room)
+    assert right.right() < 1384
+
+
+def test_the_new_switches_are_saved_and_counted():
+    cfg = Config.from_raw({"number_keys": "alt", "number_list": True,
+                           "number_hotkeys_first": False})
+    now = set(usage.features_now(cfg))
+    assert {"number-list", "number-digits-first"} <= now <= set(usage.FEATURES)
+    assert not {"number-list", "number-digits-first"} & set(
+        usage.features_now(Config(number_keys="alt")))
+
+
+@pytest.fixture
+def own(board, monkeypatch):
+    """`board` with F13 as the key to hold; w.down is what's pressed."""
+    w = board
+    w.down = set()
+    monkeypatch.setattr(winkeys, "is_down", lambda vk: vk in w.down)
+    w.hkctl.numbers.set_own_key("f13")
+    return w
+
+
+def test_a_key_of_your_own_to_hold(own):
+    w = own
+    numbers, f13 = w.hkctl.numbers, winkeys.parse("f13")[1]
+    assert w.cfg.number_keys == "custom" and w.registered[-1]["f13"] == numberkeys.HOLD
+    assert "5" not in w.registered[-1]   # bare digits are the game's until it's held
+    numbers.renumber([f"x{n}" for n in range(1, 60)])
+    w.down.add(f13)
+    w.hkctl.on_hotkey(numberkeys.HOLD)
+    times = len(w.registered)
+    w.hkctl.on_hotkey_released(numberkeys.HOLD)   # registering can say so: it's still down
+    w.hkctl.on_hotkey(numberkeys.HOLD)            # ...and down again
+    assert len(w.registered) == times
+    keys = w.registered[-1]
+    assert keys["5"] == keys["num 5"] == numberkeys.DIGIT + "5" and "5" in w.hotkeys.grab
+    for d in "56":
+        w.hkctl.on_hotkey(keys[d])
+        numbers._look()
+    assert w.played == []
+    w.down.clear()
+    numbers._look()
+    assert w.played == ["x56"] and "5" not in w.registered[-1] and "5" not in w.hotkeys.grab
+    w.down.add(f13)   # held and let go with nothing typed: nothing plays, nothing beeps
+    w.hkctl.on_hotkey(numberkeys.HOLD)
+    w.down.clear()
+    numbers._look()
+    assert w.played == ["x56"] and "5" not in w.registered[-1]
+
+
+def test_a_gamepad_button_to_hold(own):
+    w = own
+    w.hkctl.numbers.set_own_key("pad:rb")
+    assert w.cfg.number_hotkey == "pad:rb"
+    w.hkctl.on_hotkey(numberkeys.HOLD)
+    w.hkctl.on_hotkey(numberkeys.DIGIT + "2")
+    w.hkctl.numbers._look()
+    assert w.played == []
+    w.hkctl.on_hotkey_released(numberkeys.HOLD)
+    w.hkctl.numbers._look()
+    assert w.played == ["s1"]
+
+
+def test_your_own_key_does_one_thing(own, monkeypatch):
+    w = own
+    w.meta("s0").hotkey = "f14"
+    w.hkctl.numbers.set_own_key("f14")   # taken off the sound
+    assert w.meta("s0").hotkey == "" and w.registered[-1]["f14"] == numberkeys.HOLD
+    w.hkctl.set_sound_hotkey("s1", "f14")   # and back
+    assert w.cfg.number_hotkey == "" and w.registered[-1]["f14"] == "s1"
+    w.cfg.stop_hotkey = "f15"
+    w.hkctl.numbers.set_own_key("f15")
+    assert w.cfg.number_hotkey == "" and w.registered[-1]["f15"] == "__stop__"
+
+
+def test_your_own_key_goes_before_the_open_overlay(own, monkeypatch):
+    w = own
+    monkeypatch.setattr(w.overlay, "layer", lambda: {"5": "__ov:slot:4", "q": "__ov:prev"})
+    w.hkctl.register_hotkeys()
+    assert w.registered[-1]["5"] == "__ov:slot:4"
+    w.down.add(winkeys.parse("f13")[1])
+    w.hkctl.on_hotkey(numberkeys.HOLD)
+    assert w.registered[-1]["5"] == numberkeys.DIGIT + "5"
+    assert w.registered[-1]["q"] == "__ov:prev"
+
+
+def test_own_combos_keep_the_keys_ctrl_and_alt():
+    assert numberkeys.own_combos("ctrl+x")["ctrl+num 5"] == numberkeys.DIGIT + "5"
+    assert "alt+5" in numberkeys.own_combos("alt+x")
+    assert "alt+num 5" not in numberkeys.own_combos("alt+x")
+    assert "5" not in numberkeys.own_combos("5")   # (it can't be typed while it's held)
+    for key in ("caps lock", "x", "ctrl+x", "alt+x", "pad:rb"):
+        assert all(winkeys.check(c) == (c, "") for c in numberkeys.own_combos(key)), key
+
+
+def test_settings_custom_key(board, monkeypatch):
+    from soundboard.features.settings import keys
+    w, answer = board, ["f13"]
+
+    class Picker:
+        def __init__(self, *a, **k):
+            self.result_combo = answer[0]
+
+        def exec(self):
+            return bool(self.result_combo)
+    monkeypatch.setattr(keys, "HotkeyDialog", Picker)
+    w.hkctl.numbers.set_held("alt")
+    d = SettingsDialog(w, "hotkeys")
+    pick = next(c for c in d.findChildren(QComboBox) if c.accessibleName() == "Key to hold")
+    own = pick.parentWidget().findChild(QPushButton, "hkbtn")
+    assert own.isHidden()
+    pick.setCurrentIndex(pick.findData("custom"))   # asks for the key straight away
+    assert not own.isHidden() and own.text() == "F13" and w.cfg.number_hotkey == "f13"
+    answer[0] = ""   # Cancel keeps the one it had
+    own.click()
+    assert w.cfg.number_hotkey == "f13" and w.registered[-1]["f13"] == numberkeys.HOLD
+    pick.setCurrentIndex(pick.findData("ctrl"))
+    assert own.isHidden() and "f13" not in w.registered[-1]
+    d.close()
+    now = usage.features_now(Config(number_keys="custom", number_hotkey="f13"))
+    assert "number-keys-custom" in now and set(now) <= set(usage.FEATURES)
+    cfg = Config.from_raw({"number_keys": "custom", "number_hotkey": "f13"})
+    assert (cfg.number_keys, cfg.number_hotkey) == ("custom", "f13")

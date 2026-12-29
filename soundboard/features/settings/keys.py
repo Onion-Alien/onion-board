@@ -12,7 +12,7 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.control.hotkeys import pads
 from soundboard.i18n import _
-from soundboard.sounds.config import NUMBER_HOLDS
+from soundboard.sounds.config import NUMBER_CUSTOM, NUMBER_HOLDS
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.sounds.overlays import overlay as ovl
@@ -110,19 +110,22 @@ class KeysPage(Page):
         on.setChecked(bool(held))
         cv.addWidget(on)
         row = QWidget()
-        line = QHBoxLayout(row)
-        line.setContentsMargins(0, 0, 0, 0)
-        line.setSpacing(12)
+        from soundboard.ui.kit.panels.panel import Flow   # (it imports this module)
+        line = Flow(row, gap=12)   # (narrow: the key of your own goes under the rest)
         label = QLabel(_("Key to hold"))
         pick = CutCombo(whole_names=True)
         pick.setAccessibleName(label.text())
         for mods in NUMBER_HOLDS:
             pick.addItem(pretty_key(mods), mods)
+        pick.addItem(_("Custom key"), NUMBER_CUSTOM)
         pick.setCurrentIndex(max(0, pick.findData(held)))
         no_wheel(pick)
+        own = self.own_number_key = QPushButton()   # the key of your own, once that's picked
+        own.setObjectName("hkbtn")
+        own.setAccessibleName(_("{label} hotkey", label=label.text()))
         line.addWidget(label)
         line.addWidget(pick)
-        line.addStretch(1)
+        line.addWidget(own)
         row.setEnabled(bool(held))   # (always shown, so it's clear there is a key to pick)
         cv.addWidget(row)
         row2 = QWidget()
@@ -142,27 +145,68 @@ class KeysPage(Page):
         line.addStretch(1)
         row2.setEnabled(bool(held))
         cv.addWidget(row2)
+        shows = QCheckBox(_("Show matching sounds while I type"))
+        shows.setToolTip(_("A small list on top of your game: type 15 and it shows #15, #150, "
+                           "#151 and so on, for when you forgot the last digit. It opens where "
+                           "your overlay does."))
+        shows.setChecked(self.mw.cfg.number_list)
+        shows.toggled.connect(numbers.set_list)
+        first = QCheckBox(_("My hotkeys come first"))
+        first.setToolTip(_("For a key that's both, like Alt+5 on a sound while Alt is the key "
+                           "to hold. On: your hotkey plays. Off: it types a 5."))
+        first.setChecked(self.mw.cfg.number_hotkeys_first)
+        for box in (shows, first):
+            box.setEnabled(bool(held))
+            cv.addWidget(box)
         self.clash = QLabel()
         self.clash.setObjectName("numberclash")
         self.clash.setWordWrap(True)
         cv.addWidget(self.clash)
 
+        def capture():
+            d = HotkeyDialog(self.mw.hotkeys, self.dlg)
+            if d.exec() and d.result_combo:
+                numbers.set_own_key(d.result_combo)
+            else:
+                self.mw.hkctl.register_hotkeys()   # the capture paused them
+            self._refresh_hk()   # (it may have been another hotkey's)
+        own.clicked.connect(capture)
+
+        def picked(*__):
+            changed()
+            if pick.currentData() == NUMBER_CUSTOM and not self.mw.cfg.number_hotkey:
+                capture()
+
         def changed(*__):
             row.setEnabled(on.isChecked())
-            row2.setEnabled(on.isChecked())
+            for part in (row2, shows, first):
+                part.setEnabled(on.isChecked())
             numbers.set_held(pick.currentData() if on.isChecked() else "")
             self._number_clash()
+        def swapped(hotkeys: bool):
+            numbers.set_hotkeys_first(hotkeys)
+            self._number_clash()
+        first.toggled.connect(swapped)
         on.toggled.connect(changed)
-        pick.currentIndexChanged.connect(changed)
+        pick.currentIndexChanged.connect(picked)
         self._number_clash()
         return card
 
     def _number_clash(self):
-        """The hotkeys that keep a digit from being typed, under the choice."""
+        """The hotkeys on a digit's key, and which of the two works, under the choice."""
         says = getattr(self, "clash", None)
         if says is None or not qt_valid(says):
             return
-        keys = self.mw.hkctl.numbers.clashes()
+        self.own_number_key.setText(pretty_key(self.mw.cfg.number_hotkey) or _("Click to set"))
+        self.own_number_key.setVisible(self.mw.cfg.number_keys == NUMBER_CUSTOM)
+        cfg, keys = self.mw.cfg, self.mw.hkctl.numbers.clashes()
+        if not cfg.number_hotkeys_first and any(k != cfg.stop_hotkey for k in keys):
+            says.setText(_("<span style='color:{status}'>Off while you play by number: {keys}. "
+                           "Those keys type digits now.</span>", status=theme.status("warn"),
+                           keys=html.escape(", ".join(pretty_key(k) for k in keys
+                                                      if k != cfg.stop_hotkey))))
+            says.setVisible(True)
+            return
         says.setText(_("<span style='color:{status}'>Already a hotkey: {keys}. That comes first, "
                        "so numbers with that digit won't work. Change the hotkey, or hold "
                        "another key here.</span>", status=theme.status("warn"),

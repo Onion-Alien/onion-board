@@ -253,6 +253,7 @@ def clean_window_bounds(v):
 # what can be held to type a sound's number. Not Shift or Ctrl+Alt (AltGr): with a digit
 # those type everyday characters on many keyboards
 NUMBER_HOLDS = ("alt", "ctrl", "ctrl+shift", "alt+shift")
+NUMBER_CUSTOM = "custom"   # ...or a key of your own (number_hotkey)
 
 
 def clean_setting(k: str, v):
@@ -269,7 +270,7 @@ def clean_setting(k: str, v):
                 if isinstance(t, str) and isinstance(key, str)
                 and (not key or clean_hotkey(key, f"tab {t!r}"))}
     if k == "number_keys":
-        return v if v in NUMBER_HOLDS else ""
+        return v if v in (*NUMBER_HOLDS, NUMBER_CUSTOM) else ""
     if k in SETTING_RANGES:
         lo, hi = SETTING_RANGES[k]
         return min(max(v, lo), hi)
@@ -694,7 +695,10 @@ class Config:
     # different sound in each category (keybind profiles)
     scoped_hotkeys: bool = False
     number_keys: str = ""             # hold this and type a sound's number (NUMBER_HOLDS), "" = off
+    number_hotkey: str = ""           # the key held when that's NUMBER_CUSTOM
     number_all: bool = False          # its number is its place in All, whatever category shows
+    number_list: bool = False         # a small list of the sounds that fit while it's typed
+    number_hotkeys_first: bool = True   # a key that's a digit and a hotkey: the hotkey works
     single_click: bool = True         # one click on a pad plays it (False: a double-click;
                                       # saved configs keep theirs)
     category_hotkeys: dict = field(default_factory=dict)   # category -> its random-sound key

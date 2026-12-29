@@ -19,6 +19,7 @@ from PySide6.QtGui import (
     QCursor,
     QGuiApplication,
 )
+from PySide6.QtWidgets import QWidget
 
 from soundboard.control.hotkeys import winkeys
 from soundboard.i18n import _
@@ -36,6 +37,24 @@ from soundboard.features.sounds.overlays.overlaysettings import (
 
 if TYPE_CHECKING:
     from soundboard.features.sounds.overlays.overlay import Overlay
+
+
+def opens_on(monitor: str, shown: QWidget):
+    """The screen a view's `monitor` setting means now, for the window `shown`."""
+    if monitor == MONITOR_GAME:
+        if QGuiApplication.platformName() == "windows":
+            name, rect = winkeys.foreground_monitor_info()
+            sc = pick_screen(QGuiApplication.screens(), name, rect)
+            if sc is not None:
+                return sc
+        return fit.screen_of(shown) if shown.isVisible() else QGuiApplication.primaryScreen()
+    if monitor == MONITOR_CURSOR:
+        return QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
+    if monitor != MONITOR_PRIMARY:
+        sc = find_screen(QGuiApplication.screens(), monitor)
+        if sc is not None:
+            return sc
+    return QGuiApplication.primaryScreen()   # also when that monitor is unplugged
 
 
 class _AnyInput(QObject):
@@ -134,21 +153,7 @@ class OverlayWindow(OverlayFace):
             self._press = e.globalPosition().toPoint()
 
     def _screen(self):
-        monitor = self.ov.look(self.view).monitor
-        if monitor == MONITOR_GAME:
-            if QGuiApplication.platformName() == "windows":
-                name, rect = winkeys.foreground_monitor_info()
-                sc = pick_screen(QGuiApplication.screens(), name, rect)
-                if sc is not None:
-                    return sc
-            return fit.screen_of(self) if self.isVisible() else QGuiApplication.primaryScreen()
-        if monitor == MONITOR_CURSOR:
-            return QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
-        if monitor != MONITOR_PRIMARY:
-            sc = find_screen(QGuiApplication.screens(), monitor)
-            if sc is not None:
-                return sc
-        return QGuiApplication.primaryScreen()   # also when that monitor is unplugged
+        return opens_on(self.ov.look(self.view).monitor, self)
 
     def _place(self, on):
         sc = on or self._screen()
