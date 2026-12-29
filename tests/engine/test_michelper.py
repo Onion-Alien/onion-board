@@ -1301,6 +1301,25 @@ def test_a_tampered_installed_helper_is_replaced_on_the_next_prompt(helper_setup
     assert (mh.helper_dir() / mh.EXE_NAME).read_bytes() == b"MZ" and mh.ready()
 
 
+def test_the_repairs_prompt_updates_a_helper_too_old_for_the_mic(helper_setup, monkeypatch):
+    """A helper from before Voice Clarity could be switched off: the click asks Windows, and
+    that step's install_helper puts this app's helper there, so next time it's no prompt."""
+    from engine.mic import micstate
+    monkeypatch.setattr(mh, "installed", lambda: True)
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: True)
+    for other in ("skips_calls", "list_stops_it", "on_another_mic"):
+        monkeypatch.setattr(micstate, other, lambda guid: False)
+    src = mh.bundled_helper()
+    now = f"{mh.HELPER_VERSION} aaaa"
+    (src / mh.STAMP).write_text(f"{mh.VOICE_CLARITY_SINCE - 1} aaaa")
+    mh.write_manifest(src)
+    assert mh.install_helper() and not mh.can_start_on("{G}")
+    (src / mh.STAMP).write_text(now)
+    mh.write_manifest(src)
+    assert mh.install_helper()
+    assert mh._read_stamp(mh.helper_dir()) == now and mh.can_start_on("{G}") and mh.ready()
+
+
 def test_an_older_helper_without_a_manifest_is_still_used(helper_setup, monkeypatch):
     """Helpers from before the manifest (version 9 and older) have none: still fine
     (while MIN_HELPER_VERSION allows them)."""
