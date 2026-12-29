@@ -31,6 +31,7 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import (hint_label, icon_button, section_label)
 from soundboard.ui.kit.layout.layouts import take_out
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.appearance.restyled import measured
 from soundboard.features.sounds.editor.editadvanced import AdvancedView, ModeSwitch
@@ -115,7 +116,7 @@ class EditDialog(EditDialogParts, QDialog):
         # card fills the page's width; long translations wrap their rows (Flow).
         basics = QWidget()
         page = self._page = QVBoxLayout(basics)
-        page.setContentsMargins(2, 2, 8, 2)   # (room for the scroll bar)
+        page.setContentsMargins(sided(basics, 2, 2, 8, 2))   # (room for the scroll bar)
         page.setSpacing(10)
         self._head = QHBoxLayout()   # Bun, "Edit sound" and what's on, the switch
         self._head.setSpacing(8)

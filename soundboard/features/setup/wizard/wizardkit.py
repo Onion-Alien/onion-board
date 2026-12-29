@@ -15,6 +15,7 @@ from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.controls.choicetile import ChoiceTile
 from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.dialogs.modalframe import BADGE, GAP, SHADOW, ModalDialog, ModalFrame
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.i18n import _
 
 
@@ -126,7 +127,7 @@ def scrolled(inner: QWidget) -> QScrollArea:
     """`inner` in a frameless scroll area that only scrolls down (a guide's long steps)."""
     body = QWidget()
     bl = QVBoxLayout(body)
-    bl.setContentsMargins(0, 0, 8, 0)
+    bl.setContentsMargins(sided(body, 0, 0, 8, 0))
     bl.addWidget(inner)
     bl.addStretch(1)
     scroll = QScrollArea()

@@ -34,6 +34,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import CONTROL_H, hint_label, section_label
 from soundboard.ui.kit.panels.panellayouts import CardGrid, Flow
 from soundboard.ui.kit.layout.layouts import take_out
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.features.sounds.imports.packcards import (ADDED, CARD_MIN_W, NEW, RETRY, PackCard,
                                                           PreviewDialog, SampleButton, add_state,
@@ -189,7 +190,7 @@ class PacksDialog(QDialog):
         self.scroll_area.setMinimumSize(280, 200)
         # Keep the cards off the scroll bar
         self.scroll_area.verticalScrollBar().rangeChanged.connect(
-            lambda _lo, hi: bv.setContentsMargins(0, 0, 10 if hi > 0 else 0, 0))
+            lambda _lo, hi: bv.setContentsMargins(sided(self.body, 0, 0, 10 if hi > 0 else 0, 0)))
         self.views.addWidget(self.scroll_area)
         self.empty = QWidget()
         ev = QVBoxLayout(self.empty)

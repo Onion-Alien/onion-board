@@ -53,6 +53,7 @@ from soundboard.features.apps.clipshelf import ClipShelf
 from soundboard.ui.kit.panels.panel import UndoBar, ViewToggle, hint_label
 from soundboard.ui.kit.layout.steps import WAITING, finish
 from soundboard.ui.kit.layout.responsive import FitWidth, settle_layouts
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.effects.speedpitch import SpeedPitchButton
 from soundboard.ui.kit.wheelguard import no_wheel
 
@@ -172,7 +173,7 @@ class AppsTab(QWidget):
         a11y.scroll_stop(self.scroll_area, _("Apps"))
         self.list = FitWidth()   # the cards re-flow to the width they get (AppRow._fit_width)
         self.list_layout = QVBoxLayout(self.list)
-        self.list_layout.setContentsMargins(0, 0, 6, 0)
+        self.list_layout.setContentsMargins(sided(self.list, 0, 0, 6, 0))
         self.list_layout.setSpacing(6)
         self.grid = AppGrid(self.list, categories=getattr(cfg, "apps_categories", None),
                             min_w=self.card_size.value(), gap=10, even=False)

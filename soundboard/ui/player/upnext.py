@@ -25,6 +25,7 @@ from soundboard.ui.kit.controls.elide import NameButton
 from soundboard.ui.kit.panels.panellayouts import LIST_GAP
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 POPUP_W = 400        # the list's card: narrow, a long name still fits most of itself
 WHOSE_W = 200        # an autoplay's name beside the heading, cut past this
@@ -158,7 +159,7 @@ class UpNextPopup(QWidget):
         self.rows = QWidget()
         self.rows_v = QVBoxLayout(self.rows)
         # 8 px between the rows and the scroll bar: a row's ✕ never touches it
-        self.rows_v.setContentsMargins(0, 0, LIST_GAP, 0)
+        self.rows_v.setContentsMargins(sided(self.rows, 0, 0, LIST_GAP, 0))
         self.rows_v.setSpacing(4)
         self.list_area = QScrollArea()
         self.list_area.setWidgetResizable(True)
