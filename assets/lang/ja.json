@@ -6407,5 +6407,5 @@
   "Next: {name}": "次: {name}",
   "See what plays next": "次に再生される音を見る",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} の起動をまだ待っています。その間もほかのサウンドデバイスは使えます。",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "どこからでも Onion Board を一番手前に表示します。最小化中やトレイにあるときも使えます。"
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "どこからでも Onion Board を一番手前に表示します。最小化中やウィンドウを閉じているときも使えます。"
 }

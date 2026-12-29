@@ -6997,5 +6997,5 @@
   "Next: {name}": "التالي: {name}",
   "See what plays next": "شاهد ما سيُشغَّل بعد ذلك",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ما زلنا ننتظر بدء تشغيل {devices}. تعمل أجهزة الصوت الأخرى في هذه الأثناء.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "يُظهر Onion Board في المقدمة من أي مكان، حتى لو كان مصغّرًا أو في شريط النظام."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "يُظهر Onion Board في المقدمة من أي مكان، حتى لو كان مصغّرًا أو كانت نافذته مغلقة."
 }

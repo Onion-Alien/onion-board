@@ -6643,5 +6643,5 @@
   "Next: {name}": "Urmează: {name}",
   "See what plays next": "Vezi ce se redă în continuare",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Încă așteptăm să pornească {devices}. Celelalte dispozitive de sunet funcționează între timp.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Aduce Onion Board în față de oriunde, chiar și când e minimizat sau în tray."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Aduce Onion Board în față de oriunde, chiar și când e minimizat sau are fereastra închisă."
 }

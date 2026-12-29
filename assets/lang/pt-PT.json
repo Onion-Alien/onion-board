@@ -6525,5 +6525,5 @@
   "Next: {name}": "A seguir: {name}",
   "See what plays next": "Vê o que toca a seguir",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Ainda à espera que {devices} inicie. Os teus outros dispositivos de som funcionam entretanto.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Traz o Onion Board para a frente a partir de qualquer lado, mesmo minimizado ou na área de notificação."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Traz o Onion Board para a frente a partir de qualquer lado, mesmo minimizado ou com a janela fechada."
 }

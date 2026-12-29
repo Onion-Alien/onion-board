@@ -6525,5 +6525,5 @@
   "Next: {name}": "अगला: {name}",
   "See what plays next": "देखें कि आगे क्या बजेगा",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} के शुरू होने का अभी भी इंतज़ार है। तब तक आपके दूसरे साउंड डिवाइस काम करते हैं।",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Onion Board को कहीं से भी सामने लाता है, चाहे वह मिनिमाइज़ हो या ट्रे में हो।"
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Onion Board को कहीं से भी सामने लाता है, चाहे वह मिनिमाइज़ हो या उसकी विंडो बंद हो।"
 }

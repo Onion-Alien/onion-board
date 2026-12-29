@@ -81,8 +81,8 @@ HOTKEY_GROUPS = [
     ]),
     (_("Window"), [
         ("show_hotkey", "__show__", _("Open Onion Board"),
-         _("Brings Onion Board to the front from anywhere, even when it's minimized or in "
-           "the tray.")),
+         _("Brings Onion Board to the front from anywhere, even when it's minimized or its "
+           "window is closed.")),
     ]),
     (_("Turn hotkeys off"), [
         ("hotkeys_off_hotkey", "__hotkeys__", _("All hotkeys off / on"),

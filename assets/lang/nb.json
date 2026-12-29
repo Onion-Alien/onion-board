@@ -6525,5 +6525,5 @@
   "Next: {name}": "Neste: {name}",
   "See what plays next": "Se hva som spilles av som det neste",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Venter fortsatt på at {devices} skal starte. De andre lydenhetene dine virker imens.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Henter Onion Board frem uansett hvor du er, også når det er minimert eller i systemstatusfeltet."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Henter Onion Board frem uansett hvor du er, også når det er minimert eller vinduet er lukket."
 }

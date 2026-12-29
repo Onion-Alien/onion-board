@@ -6525,5 +6525,5 @@
   "Next: {name}": "Következő: {name}",
   "See what plays next": "Nézd meg, mi szól legközelebb",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Még várunk, hogy elinduljon: {devices}. A többi hangeszközöd közben működik.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Bárhonnan előtérbe hozza az Onion Boardot, akkor is, ha kis méretű vagy a tálcán van."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Bárhonnan előtérbe hozza az Onion Boardot, akkor is, ha kis méretű vagy be van zárva az ablaka."
 }

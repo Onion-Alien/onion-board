@@ -6643,5 +6643,5 @@
   "Next: {name}": "Další: {name}",
   "See what plays next": "Podívat se, co se přehraje dál",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Pořád čekáme, až se spustí {devices}. Tvoje ostatní zvuková zařízení zatím fungují.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Zobrazí Onion Board v popředí, ať jsi kdekoli, i když je minimalizovaný nebo v oznamovací oblasti."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Zobrazí Onion Board v popředí, ať jsi kdekoli, i když je minimalizovaný nebo má zavřené okno."
 }

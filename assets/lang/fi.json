@@ -6525,5 +6525,5 @@
   "Next: {name}": "Seuraavaksi: {name}",
   "See what plays next": "Katso, mitä soi seuraavaksi",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Odotetaan yhä, että {devices} käynnistyy. Muut äänilaitteesi toimivat sillä välin.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or in the tray.": "Tuo Onion Boardin etualalle mistä tahansa, myös kun se on pienennetty tai ilmoitusalueella."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tuo Onion Boardin etualalle mistä tahansa, myös kun se on pienennetty tai sen ikkuna on suljettu."
 }
