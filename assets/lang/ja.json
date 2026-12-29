@@ -6411,5 +6411,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "インストール中にファイルが消えました: ウイルス対策ソフトかクリーンアップアプリが削除した可能性があります",
   "the disk is full: this add-on needs about {size} free to install": "ディスクがいっぱいです: このアドオンのインストールには約 {size} の空き容量が必要です",
   "the path to the add-on's folder is too long for Windows": "アドオンのフォルダーのパスが Windows には長すぎます",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>ほかのアプリが {device} を独占しているため、解放されるまでサウンドは {other} で聞こえます。</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>ほかのアプリが {device} を独占しているため、解放されるまでサウンドは {other} で聞こえます。</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "FFmpeg が必要ですが、まだダウンロード中です。終わったら、もう一度「再生」を押してください。"
 }

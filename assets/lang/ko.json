@@ -6411,5 +6411,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "설치하는 동안 파일이 사라졌어요: 백신이나 정리 앱이 지웠을 수 있어요",
   "the disk is full: this add-on needs about {size} free to install": "디스크가 꽉 찼어요: 이 애드온을 설치하려면 여유 공간이 약 {size} 필요해요",
   "the path to the add-on's folder is too long for Windows": "애드온 폴더의 경로가 Windows에서 쓰기에는 너무 길어요",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>다른 앱이 {device}을(를) 혼자 쓰고 있어서, 그 앱이 놓아줄 때까지 {other}에서 사운드가 들립니다.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>다른 앱이 {device}을(를) 혼자 쓰고 있어서, 그 앱이 놓아줄 때까지 {other}에서 사운드가 들립니다.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "FFmpeg가 필요한데 아직 다운로드 중이에요. 끝나면 재생을 다시 눌러 주세요."
 }

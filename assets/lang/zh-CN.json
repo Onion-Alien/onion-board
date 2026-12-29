@@ -6411,5 +6411,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "安装过程中有文件不见了：可能被杀毒软件或清理软件删除了",
   "the disk is full: this add-on needs about {size} free to install": "磁盘已满：安装此附加组件约需 {size} 可用空间",
   "the path to the add-on's folder is too long for Windows": "此附加组件的文件夹路径对 Windows 来说太长了",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>其他应用独占了 {device}，在它释放之前，你会在 {other} 上听到音效。</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>其他应用独占了 {device}，在它释放之前，你会在 {other} 上听到音效。</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "它需要 FFmpeg，而 FFmpeg 仍在下载。下载完成后请再按一次播放。"
 }

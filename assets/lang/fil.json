@@ -6529,5 +6529,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "may nawalang file habang nag-i-install: baka tinanggal ito ng antivirus o ng app na panlinis",
   "the disk is full: this add-on needs about {size} free to install": "puno na ang disk: mga {size} na bakante ang kailangan ng add-on na ito para ma-install",
   "the path to the add-on's folder is too long for Windows": "masyadong mahaba para sa Windows ang path papunta sa folder ng add-on",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Sinosolo ng ibang app ang {device}, kaya sa {other} mo muna maririnig ang mga sound mo hanggang bitawan nito.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Sinosolo ng ibang app ang {device}, kaya sa {other} mo muna maririnig ang mga sound mo hanggang bitawan nito.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Kailangan nito ang FFmpeg, na dina-download pa. Pindutin ulit ang I-play kapag tapos na iyon."
 }

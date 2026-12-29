@@ -6529,5 +6529,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "un fichier a disparu pendant l'installation : un antivirus ou un logiciel de nettoyage l'a peut-être supprimé",
   "the disk is full: this add-on needs about {size} free to install": "le disque est plein : cette extension a besoin d'environ {size} libres pour s'installer",
   "the path to the add-on's folder is too long for Windows": "le chemin du dossier de l'extension est trop long pour Windows",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Une autre appli a {device} pour elle seule, donc tu entends tes sons sur {other} jusqu'à ce qu'elle le libère.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Une autre appli a {device} pour elle seule, donc tu entends tes sons sur {other} jusqu'à ce qu'elle le libère.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Il a besoin de FFmpeg, encore en cours de téléchargement. Appuie de nouveau sur Jouer quand c'est fini."
 }

@@ -117,6 +117,11 @@ class LinkBar(QFrame):
         # url -> its search card's picture (MainWindow sets it): an Add that reuses a
         # Play's download has no picture of its own (Play skips it)
         self.picture_for: Callable[[str], QPixmap | None] = lambda url: None
+        # a download needs FFmpeg and there's none: get it (MainWindow sets it). True when
+        # it's on its way
+        self.get_ffmpeg: Callable[[], bool] = lambda: False
+        # url -> (title, seconds) of Adds that needed it: added once it's here
+        self._need_ffmpeg: dict[str, tuple[str, float]] = {}
         self._via: dict[str, str] = {}   # url -> "link" (pasted) or "search", for usage
         self._dups: set[str] = set()     # urls refused as already in the library
         self._why: dict[str, str] = {}   # url -> why its download failed (usage.DL_FAILS)
@@ -529,6 +534,7 @@ class LinkBar(QFrame):
         self._play_too = threading.Event()
         self.download_started.emit(self.url, self.title, kind, self._secs)
         self._began[self.url] = time.monotonic()
+        self._need_ffmpeg.pop(self.url, None)   # (tried again by hand)
         got, self._got = self._got, None   # the worker owns (and deletes) it now
         # Settings > Data & quality: Add as sound keeps the video too (Play never does)
         video = kind == "add" and quality.current.save_video
@@ -853,6 +859,7 @@ class LinkBar(QFrame):
             self._added_id = payload[0].id
             self.added_ids[url] = payload[0].id
         self._buttons()
+        no_ffmpeg = self._why.get(url) == "no-ffmpeg"
         if kind in ("added", "play"):
             self._count(url, "add" if kind == "added" else "play", True)
         elif kind == "error":
@@ -902,6 +909,10 @@ class LinkBar(QFrame):
                     busy.toast(self.window(), refused, "warn", 8000)
                 self.done.emit(url, "add", False)
         elif kind == "error":
+            if no_ffmpeg:
+                adding = was != "play" or (self._queued == "add"
+                                           and url == self._queued_pick[0])
+                payload = self._without_ffmpeg(url, adding, busy_title) or payload
             if current:
                 self._say(payload, theme.status("error"))   # already rich text
             else:   # it was for a link no longer showing: don't lose the reason
@@ -914,6 +925,35 @@ class LinkBar(QFrame):
                 queued, self._queued = self._queued, ""
                 self.done.emit(url, queued, False)
         self._next()
+
+    def _without_ffmpeg(self, url: str, adding: bool, title: str) -> str:
+        """A download couldn't be read without FFmpeg: get it, and an Add goes in once it's
+        here. A Play doesn't start by itself minutes later, in the middle of a call. The
+        words for that, "" when it isn't coming (the error's own say where to get it)."""
+        if adding:
+            self._need_ffmpeg[url] = (title, self._secs if url == self.url else 0.0)
+        if not self.get_ffmpeg():
+            return ""
+        return html.escape(
+            _("It needs FFmpeg, which is still being downloaded. It's added by itself as "
+              "soon as that's done.") if adding else
+            _("It needs FFmpeg, which is still being downloaded. Press Play again once "
+              "that's done."))
+
+    def ffmpeg_came(self):
+        """FFmpeg is here and works: the Adds that needed it are downloaded again."""
+        need, self._need_ffmpeg = self._need_ffmpeg, {}
+        waiting = {self._busy_url, *self.added_ids, *(q["url"] for q in self._queue_list)}
+        again = [{"url": url, "title": title, "kind": "add", "seconds": secs}
+                 for url, (title, secs) in need.items() if url not in waiting]
+        if not again:
+            return
+        log.info("FFmpeg is here: downloading %d link(s) that needed it again", len(again))
+        usage.used("dl-after-ffmpeg")
+        self._queue_list += again
+        self.queue_updated.emit(list(self._queue_list))
+        if not self._busy:
+            self._next()
 
     def _count(self, url: str, kind: str, ok: bool):
         """For the usage count: the site's name, how it was picked and how long the

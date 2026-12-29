@@ -275,6 +275,11 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "dl-ahead",
             # FFmpeg got by the app itself while it loads (not a click), and that failing
             "get-ffmpeg-auto", "get-ffmpeg-auto-failed",
+            # ...and how else a get ends, by itself or a click: it worked, Stop, not
+            # allowed (a switch, Low data, Don't ask again), the app closed meanwhile;
+            # still going after 5 minutes; links that needed it downloaded again
+            "ffmpeg-got", "get-ffmpeg-stopped", "get-ffmpeg-held", "get-ffmpeg-cut",
+            "get-ffmpeg-slow", "dl-after-ffmpeg",
             "ffmpeg-broken", "ffmpeg-recovered",
             # the mic effect: put on by a click, put back by itself after Windows took it
             # off, updated; No to Windows' admin prompt; a click's set-up failed; the

@@ -35,6 +35,7 @@ ASK_OFF = "ffmpeg-offer"   # in Config.tips_seen: the FFmpeg bar's Don't ask aga
 # says the PC is back online. The bar shows only once they're used up.
 RETRY_WAITS_S = (15, 30, 60, 90, 120)
 ONLINE_POLL_MS = 3000   # how often a wait asks Windows whether the PC is online
+SLOW_GET_MS = 5 * 60 * 1000   # a get still going after this is counted (get-ffmpeg-slow)
 
 
 class FfmpegControl(Controller):
@@ -62,6 +63,10 @@ class FfmpegControl(Controller):
         self.online_timer.setInterval(ONLINE_POLL_MS)
         self.online_timer.timeout.connect(self._online_check)
         self.was_online = True
+        self.slow_timer = QTimer(self)
+        self.slow_timer.setSingleShot(True)
+        self.slow_timer.timeout.connect(lambda: usage.used_once("get-ffmpeg-slow"))
+        net.on_change(self._net_changed)
 
     def build_bar(self) -> TopBar:
         """Its download's progress with Stop, or, when the app couldn't get it by itself,
@@ -108,6 +113,29 @@ class FfmpegControl(Controller):
         (Offline mode, its switch, Low data mode) or not to ask about it again."""
         return not self.auto_tried and self.may_get_again()
 
+    def _net_changed(self):
+        """A switch or Offline mode changed (any thread)."""
+        QTimer.singleShot(0, self.mw, self._get_if_allowed_now)
+
+    def _get_if_allowed_now(self):
+        """It's missing, and the start's check wasn't allowed to go online for it: now that
+        the app may, it's got (it stayed missing until the next start)."""
+        h = self.health
+        if (h is not None and h.state != ffmpegget.OK and not self.mw._shut_down
+                and not self.getting and self.may_get()):
+            self.fix(auto=True)
+
+    def needed(self) -> bool:
+        """A download can't be read without FFmpeg, and there's none: get it, unless that
+        was tried already or the user said not to. True when it's on its way."""
+        if self.getting or self.retrying():
+            return True
+        if not self.may_get():
+            return False
+        if not self.checking:   # (else its answer gets it)
+            self.fix(auto=True)
+        return True
+
     def fix_clicked(self, btn: QPushButton, force: bool = False):
         """Fix it / Get FFmpeg / Reinstall (the bar or Settings): pressing it is a yes,
         so a switched-off FFmpeg download is switched back on. Offline mode stays: it
@@ -142,6 +170,8 @@ class FfmpegControl(Controller):
         if not self.quiet:   # a quiet try again isn't counted again
             usage.used("get-ffmpeg-auto" if auto else "get-ffmpeg")
         self.getting, self.percent, self.error = True, -1, ""
+        if not self.slow_timer.isActive():
+            self.slow_timer.start(SLOW_GET_MS)
         self.auto_now = auto
         self.auto_tried = self.auto_tried or auto
         stop = self.stop_flag = threading.Event()
@@ -198,6 +228,8 @@ class FfmpegControl(Controller):
             if h is not None and h.state != ffmpegget.OK and self.may_get():
                 self.fix(auto=True)
                 return
+            if h is not None and h.state != ffmpegget.OK and not self.auto_tried:
+                usage.used_once("get-ffmpeg-held")   # a switch, Low data, Don't ask again
         else:
             self.getting, self.stop_flag = False, None
             stopped = isinstance(err, ffmpegget.Stopped)
@@ -206,6 +238,11 @@ class FfmpegControl(Controller):
                 self.news()
                 return
             self.quiet = False
+            self.slow_timer.stop()
+            if stopped:
+                usage.used("get-ffmpeg-stopped")
+            elif not err:
+                usage.used("ffmpeg-got")
             if err and not stopped:
                 usage.used("get-ffmpeg-auto-failed" if self.auto_now
                            else "get-ffmpeg-failed")
@@ -232,6 +269,7 @@ class FfmpegControl(Controller):
         if h is not None and h.state == ffmpegget.OK and not mw._shut_down:
             mw.soundctl.ffmpeg_came(h.path, fixed=err == "")
             mw.impctl.ffmpeg_came()
+            mw.linkbar.ffmpeg_came()
 
     def may_retry(self, err) -> bool:
         return (self.retries < len(RETRY_WAITS_S) and ffmpegget.worth_retrying(err)
@@ -264,9 +302,16 @@ class FfmpegControl(Controller):
             return
         if not self.may_get_again():   # switched off or Offline mode meanwhile
             self.quiet = False
+            self.slow_timer.stop()
+            usage.used_once("get-ffmpeg-held")
             self.news()
             return
         self.fix(auto=True)
+
+    def closing(self):
+        """The app closes while FFmpeg is still on its way: the next start begins again."""
+        if self.getting or self.retrying():
+            usage.used("get-ffmpeg-cut")
 
     def _stop_retrying(self):
         self.retry_timer.stop()
