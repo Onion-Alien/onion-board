@@ -244,6 +244,7 @@ class HangWatch(QObject):
                 continue
             reported = True
             since = self.beat
+            by_windows = self._mouse.waits()   # (first: reading the stacks takes a while)
             ui, calling, in_main, others = self._read_stacks()
             stack = "".join(ui.format()) if ui else "(no stack)"
             # now, not with the rest below: on a PC out of memory each step can take minutes,
@@ -265,7 +266,7 @@ class HangWatch(QObject):
                     stack += f"\n{PAUSED_NOTE}\n"
                     if pcsleep.modern_standby():
                         stack += f"\n{STANDBY_NOTE}\n"
-            if self._mouse.waits():
+            if by_windows:
                 stack += f"\n{WINDOWS_HELD_NOTE}\n"
             if self._awoke is not None and since - self._awoke < AWOKE_S:
                 stack += "\n" + AWOKE_NOTE.format(ago=max(0.0, since - self._awoke)) + "\n"
