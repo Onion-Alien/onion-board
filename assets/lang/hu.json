@@ -6519,5 +6519,6 @@
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "A(z) <b>{mic}</b> mikrofont a(z) {app} készíti. A Windows nem mindig futtatja benne az Onion Boardot.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Ha mégis megpróbálod, gyakran sikerül. Ha nem, nagyjából 2 percig tart, és néhányszor megszakítja a gép hangját.",
   "{app}'s mic might not work": "Lehet, hogy a(z) {app} mikrofonja nem fog működni",
-  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "A Windows nem tudta rendszergazdaként elindítani az Onion Boardot (hiba: {code}). Indítsd újra a géped, aztán próbáld újra."
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "A Windows nem tudta rendszergazdaként elindítani az Onion Boardot (hiba: {code}). Indítsd újra a géped, aztán próbáld újra.",
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "A Windows Smart App Control funkciója leállította az Onion Board beállítását (hiba: {code}). Próbáld újra egy perc múlva. Ha újra és újra előfordul, használd a virtuális kábelt: mikrofonként választod ki a játékaidban és a hangos csevegésben."
 }

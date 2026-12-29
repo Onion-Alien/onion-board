@@ -6401,5 +6401,6 @@
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> dibuat oleh {app}. Windows tidak selalu menjalankan Onion Board di dalamnya.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Mencuba juga selalunya berjaya. Jika tidak, ia mengambil kira-kira 2 minit dan memutuskan bunyi PC beberapa kali.",
   "{app}'s mic might not work": "Mikrofon {app} mungkin tidak berfungsi",
-  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows tidak dapat memulakan Onion Board sebagai admin (ralat {code}). Mulakan semula PC anda, kemudian cuba lagi."
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows tidak dapat memulakan Onion Board sebagai admin (ralat {code}). Mulakan semula PC anda, kemudian cuba lagi.",
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control Windows menghentikan persediaan Onion Board (ralat {code}). Cuba lagi dalam seminit. Jika ia terus berlaku, gunakan kabel maya: anda pilihnya sebagai mikrofon dalam permainan dan sembang suara."
 }

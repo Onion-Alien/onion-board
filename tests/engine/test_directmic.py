@@ -5699,7 +5699,7 @@ def test_install_says_what_happened_to_the_prompt(monkeypatch, code):
 
 
 @pytest.mark.parametrize("error,smart,says", [
-    (4551, True, "smart_app_blocks"), (4559, True, "smart_app_blocks"),
+    (4551, True, "smart_app_stopped"), (4559, True, "smart_app_stopped"),
     (4551, False, "security_app_blocks"),   # (another App Control policy)
     (225, True, "security_app_blocks"), (1260, False, "security_app_blocks"),
     (2, True, "start_failed"), (1058, False, "start_failed"), (0, False, "start_failed")])
@@ -5719,11 +5719,16 @@ def test_a_set_up_windows_wont_start_says_what_stopped_it(monkeypatch, tmp_path,
     monkeypatch.setattr(dm, "_via_helper", lambda *a, **k: None)
     monkeypatch.setattr(dm, "_helper_check", lambda *a: True)
     monkeypatch.setattr(michelper, "for_user", lambda args: [])
+    monkeypatch.setattr(dm, "START_AGAIN_S", 0)
     monkeypatch.setattr(dm, "_elevated", _REAL_ELEVATED)   # (on _fake_shell: nothing runs)
     _fake_shell(monkeypatch, started=False, error=error)
     err = dm.install_on(GUID)
-    assert err.kind == "no-start" and err == getattr(dm, says)() + f" (error {error})"
+    said = getattr(dm, says)()
+    assert err.kind == "no-start" and err.startswith(said) and f"(error {error})" in err
     assert ("mic-code", "no-start", f"err-{error}") in counted
+    # tried twice, unless the second try can only go the same way
+    assert (("mic-code", "no-start-first", f"err-{error}") in counted) == \
+        (error not in (2, 225, 1260))
     assert str(error) in dm.uninstall()
     # the log it sends names it too, first thing
     monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "none.log")
@@ -5736,6 +5741,35 @@ def test_a_set_up_windows_wont_start_says_what_stopped_it(monkeypatch, tmp_path,
     assert f"verdict: settings-lost admin-step-not-started-{said}" in head
     assert "Windows couldn't start" in head
     assert "not-started" not in micreport.build("code-8", "My mic", GUID).split("#####")[0]
+
+
+@pytest.mark.parametrize("first, tries, ends", [
+    (4551, 2, 0), (5, 2, 0),
+    (1223, 1, None),   # a No is a No: never asked again
+    (225, 1, dm.NOT_STARTED)])
+def test_a_start_windows_refused_once_is_tried_again(monkeypatch, tmp_path, first, tries, ends):
+    """A PC whose first set-up Windows wouldn't start had its mic working on the second
+    try: the app makes that second try itself."""
+    from engine.mic import michelper
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path / "MicPlugin")
+    monkeypatch.setattr(dm, "START_AGAIN_S", 0)
+    monkeypatch.setattr(dm, "_via_helper", lambda *a, **k: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda *a: True)
+    monkeypatch.setattr(michelper, "for_user", lambda args: [])
+    _fake_shell(monkeypatch, started=False, error=first)
+    lib, asked = dm.ctypes.WinDLL("shell32"), []
+
+    def shell(info):
+        asked.append(info._obj.lpParameters)
+        if len(asked) == 1:
+            return 0
+        info._obj.hProcess = 1234
+        return 1
+    lib.ShellExecuteExW.f = shell
+    monkeypatch.setattr(dm.ctypes, "WinDLL", lambda name, use_last_error=False: lib)
+    assert _REAL_ELEVATED(["install", GUID]) == ends
+    assert len(asked) == tries and len(set(asked)) == 1
+    assert dm.start_error == (225 if first == 225 else None)
 
 
 def test_the_admin_step_never_gets_windows_own_error_box(monkeypatch, tmp_path):
