@@ -355,80 +355,75 @@ def test_bad_calls_are_refused(nat):
 
 
 @needs_dll
-def test_a_played_on_sound_is_let_go_of(nat, monkeypatch):
+def test_a_played_on_sound_is_let_go_of(nat, clock):
     x = tone(0.02)
     nat.play(HEAR, x, 1.0)
     nat.render(HEAR, SR // 10)
     assert nat.held() == 1
-    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
-    nat._reaped = 0.0
+    clock.ahead(nativeengine.IDLE_S + 1)
     nat._reap()                    # asks the audio thread to unload it
     settle(nat)                    # ...which it does
-    nat._reaped = 0.0
+    clock.ahead(1)
     nat._reap()
     assert nat.held() == 0
 
 
 @needs_dll
-def test_what_no_lane_plays_is_let_go_of_without_another_press(nat, monkeypatch):
+def test_what_no_lane_plays_is_let_go_of_without_another_press(nat, clock):
     """The watchdog's tidy() unloads and forgets what was played on long ago: its memory
     doesn't wait for the next press."""
     nat.play(HEAR, tone(0.02), 1.0)
     nat.render(HEAR, SR // 10)
-    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
-    nat._reaped = 0.0
+    clock.ahead(nativeengine.IDLE_S + 1)
     nat.tidy()                     # asks the lane to unload it
     settle(nat)
-    nat._reaped = 0.0
+    clock.ahead(1)
     nat.tidy()
     assert nat.held() == 0
 
 
 @needs_dll
-def test_a_sound_played_lately_is_let_go_of_when_asked(nat, monkeypatch):
+def test_a_sound_played_lately_is_let_go_of_when_asked(nat, clock):
     """Saving over a sound's file waits for the engine to let go of it: not IDLE_S (30 s)
     after its last press, and never while something plays it."""
-    monkeypatch.setattr(nativeengine, "PREVIEW_IDLE_S", 0.0)
     nat.play(HEAR, tone(0.02), 1.0)
     nat.play(HEAR, tone(5.0), 1.0)
     nat.render(HEAR, SR // 10)     # the short one is over, the long one plays on
 
     def look():
-        nat._reaped = 0.0
+        clock.ahead(1)
         nat.tidy()
         settle(nat)
     look(), look()
     assert nat.held() == 2         # (kept for the next press)
     for _ in range(3):             # asked over and over, as the save does
         nat.let_go_soon()
-        time.sleep(0.02)
         look()
     assert nat.held() == 1 and nat.render(HEAR, 480).any()
 
 
 @needs_dll
-def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, monkeypatch):
+def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, clock):
     heard(nat, SEND)
     x = tone(0.02)
     nat.play(HEAR, x, 1.0)
     nat.play(SEND, x, 1.0)
     nat.render(HEAR, SR // 10)
     nat.render(SEND, SR // 10)
-    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
-    nat._reaped = 0.0
+    clock.ahead(nativeengine.IDLE_S + 1)
     nat._reap()
     settle(nat, HEAR)              # one lane let go: not yet
-    nat._reaped = 0.0
+    clock.ahead(1)
     nat._reap()
     assert nat.held() == 1
     settle(nat, SEND)              # both
-    nat._reaped = 0.0
+    clock.ahead(1)
     nat._reap()
     assert nat.held() == 0
 
 
 @needs_dll
-def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, monkeypatch):
+def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, clock):
     """A lane that stopped mixing (a device unplugged or asleep) never applies an unload:
     the pad still plays everywhere else (loaded afresh), and no more are let go meanwhile."""
     heard(nat, SEND)
@@ -437,19 +432,54 @@ def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, monkeypatch):
         nat.play(lane, x, 1.0)
         nat.play(lane, y, 1.0)
         nat.render(lane, SR // 10)
-    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
-    nat._reaped = 0.0
+    clock.ahead(nativeengine.IDLE_S + 1)
     nat._reap()                    # both asked to go; SEND (stalled) never takes it
     settle(nat, HEAR)
     assert nat.play(HEAR, x, 1.0)  # (was refused: the pad stayed silent)
     assert nat.render(HEAR, 480).any()
-    nat._reaped = 0.0
+    clock.ahead(1)
     nat._reap()
     assert nat.held() == 3         # x twice (old and new), y once; the new x not let go
     settle(nat, SEND)              # SEND mixes again: the old ones go
-    nat._reaped = 0.0
+    clock.ahead(1)
     nat._reap()
     assert not nat._leaving
+
+
+@needs_dll
+def test_a_sound_let_go_of_just_as_the_last_lane_closes_isnt_kept(nat, clock):
+    """The watchdog's look came while another thread closed the lane: its queue was emptied
+    a moment before the unload went into it, and the sound (and every one after it) stayed
+    in memory till the lane opened again."""
+    real, waiting = nat.hold, []
+
+    class Late:   # (an unload that stays in the closed lane's queue)
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+        def ob_eng_unload(self, sid):
+            waiting.append(sid)
+            return 1
+
+        def ob_eng_close(self, lane):
+            for sid in waiting:
+                real.ob_eng_unload(sid)
+            real.ob_eng_close(lane)
+
+    class Closing:
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+        def ob_eng_close(self, lane):
+            real.ob_eng_close(lane)
+            clock.ahead(1)
+            nat.tidy()
+    nat.play(HEAR, tone(0.02), 1.0)
+    nat.render(HEAR, SR // 10)
+    nat.hold, nat.lib = Late(), Closing()
+    nat.close(HEAR)
+    nat.hold, nat.lib = LIBS[1], LIBS[0]
+    assert waiting and nat.held() == 0
 
 
 def _long_ago(n, seconds=2.0):
