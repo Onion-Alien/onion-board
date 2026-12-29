@@ -213,10 +213,11 @@ def end_process(code: int):
 # %TEMP% folders of ours that can be left behind: a download the app was closed (or
 # crashed) in the middle of (a sound, a links pack, a pack's samples), and an add-on
 # self-test. Only these exact prefixes.
-TEMP_LEFTOVERS = ("sb-ytdl-", "sb-linkpack-", "sb-linkpreview-", "onionboard-selftest-")
+TEMP_LEFTOVERS = ("sb-ytdl-", "sb-linkpack-", "sb-linkpreview-", "sb-packcame-",
+                  "onionboard-selftest-")
 TEMP_MAX_AGE_S = 24 * 3600
 # ytsites.temp_folder: "<prefix><the app's process id>-..."
-_TEMP_OWNER = re.compile(r"(?:sb-ytdl|sb-linkpack|sb-linkpreview)-(\d+)-")
+_TEMP_OWNER = re.compile(r"(?:sb-ytdl|sb-linkpack|sb-linkpreview|sb-packcame)-(\d+)-")
 
 
 def _owner_gone(name: str) -> bool:

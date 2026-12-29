@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import html
 import logging
-import shutil
-import tempfile
 import threading
 from collections.abc import Callable
 from pathlib import Path
@@ -17,6 +15,8 @@ from PySide6.QtWidgets import QWidget
 from soundboard.core.diagnostics import errors
 from soundboard.core.upkeep import updates
 from soundboard.core.reports import usage
+from soundboard.features.sounds import tempdrop
+from soundboard.online.youtube.ytsites import temp_folder
 from soundboard.sounds.boards import packs
 from soundboard.ui.kit import busy
 from soundboard.i18n import _, ngettext
@@ -111,7 +111,7 @@ class Downloads(QObject):
         stop = QCoreApplication.closingDown   # only the app quitting stops it
         arrived: Callable[[int, Path], object] | None = None
         if add_some is not None and p.links:
-            tmp = Path(tempfile.mkdtemp(prefix="sb-packcame-"))
+            tmp = temp_folder(tempdrop.PACK_PREFIX)
             self._some[p.id] = (add_some, tmp)
 
             def came(i: int, audio: Path):
@@ -166,7 +166,7 @@ class Downloads(QObject):
 
     def _on_came(self, p: packs.Pack, z: Path):
         if p.id not in self._some:   # the whole pack landed first: it brings this one
-            z.unlink(missing_ok=True)
+            tempdrop.drop(z.parent)
             return
         self._waiting.setdefault(p.id, []).append(z)
         self._add_some(p)
@@ -206,7 +206,7 @@ class Downloads(QObject):
         some = self._some.pop(p.id, None)
         self._waiting.pop(p.id, None)
         if some is not None:   # the ones still waiting come with the whole pack
-            shutil.rmtree(some[1], ignore_errors=True)
+            tempdrop.drop(some[1])
         add, try_later, window, quiet = self._jobs.pop(p.id, (None, None, None, False))
         if later and try_later is not None:
             usage.used("pack-links-try-later")
