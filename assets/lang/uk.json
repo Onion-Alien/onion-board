@@ -6643,5 +6643,8 @@
   "Next: {name}": "Далі: {name}",
   "See what plays next": "Подивитися, що гратиме далі",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Досі чекаємо на запуск: {devices}. Інші звукові пристрої тим часом працюють.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показує Onion Board поверх інших вікон, де б ви не були, навіть якщо він згорнутий або його вікно закрите."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показує Onion Board поверх інших вікон, де б ви не були, навіть якщо він згорнутий або його вікно закрите.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "під час встановлення зник файл: можливо, його видалив антивірус або програма для очищення",
+  "the disk is full: this add-on needs about {size} free to install": "диск заповнений: для встановлення цього доповнення потрібно близько {size} вільного місця",
+  "the path to the add-on's folder is too long for Windows": "шлях до папки доповнення задовгий для Windows"
 }

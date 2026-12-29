@@ -444,6 +444,98 @@ def test_a_failure_nothing_names_says_its_error_class_or_exit_code(tmp_path, mon
     assert modules._output_why(printed.splitlines()) == "other"   # only what was unnamed
 
 
+# ------------------------------------------------- a file pip wrote that was gone again
+def gone(path) -> str:
+    return ("ERROR: Could not install packages due to an OSError: [Errno 2] No such file or "
+            f"directory: {str(path)!r}")
+
+
+def pip_says(monkeypatch, *said):
+    """Each run of the pip step prints the next of `said` and fails; after those it works."""
+    left = list(said)
+
+    def step(argv, cwd, on_line):
+        return (1, [left.pop(0)]) if left else (0, [])
+    monkeypatch.setattr(modules, "_run_step", step)
+    monkeypatch.setattr(modules, "cpp_runtime", lambda venv: None)
+
+
+PIP_STEP = [["{python}", "-m", "pip", "install", "-r", "{dir}/requirements.txt"]]
+
+
+def test_a_file_removed_while_pip_ran_is_tried_again(tmp_path, monkeypatch):
+    """A clean-up of the temp folder (or an antivirus) took a file pip had just written:
+    the install stopped there with "failed (exit code 1)", though the next try works."""
+    got, lines = [], []
+    monkeypatch.setattr(usage, "used", lambda name: None)
+    monkeypatch.setattr(usage, "failed", lambda what, *d: got.append((what, *d)))
+    pip_says(monkeypatch, gone(r"C:\x\Temp\pip-unpack-a1\numpy.whl"))
+    assert modules.install(addon(tmp_path / "live-voice", PIP_STEP), lines.append), lines
+    assert got == []
+
+
+@pytest.mark.parametrize("where, free, why", [
+    ("temp/pip-unpack-a1/numpy.whl", 9e9, "file-gone-temp"),
+    ("live-voice/.venv/Scripts/f2py.exe", 9e9, "file-gone-program"),
+    ("live-voice/.venv/Lib/x.py", 9e9, "file-gone-addon"),
+    ("elsewhere/x.py", 9e9, "file-gone-other"),
+    ("temp/pip-unpack-a1/numpy.whl", 1e8, "file-gone-temp-low-disk"),
+])
+@pytest.mark.parametrize("long", ["", "\\\\?\\"])
+def test_a_file_that_keeps_going_missing_is_said_and_counted(tmp_path, monkeypatch, where,
+                                                             free, why, long):
+    got, lines = [], []
+    monkeypatch.setattr(usage, "used", lambda name: None)
+    monkeypatch.setattr(usage, "failed", lambda what, *d: got.append((what, *d)))
+    monkeypatch.setattr(modules.tempfile, "gettempdir", lambda: str(tmp_path / "temp"))
+    monkeypatch.setattr(modules.shutil, "disk_usage",
+                        lambda p: types.SimpleNamespace(free=int(free)))
+    pip_says(monkeypatch, *[gone(long + str(tmp_path / where))] * modules.STEP_TRIES)
+    assert not modules.install(addon(tmp_path / "live-voice", PIP_STEP), lines.append)
+    assert got == [("addon-step", "live-voice", "pip", why)]
+    assert usage._DETAIL.fullmatch(why)
+    assert "went missing" in lines[-1]
+
+
+def test_a_missing_file_in_another_step_is_not_called_gone(tmp_path, monkeypatch):
+    """A self-test whose file never was there: trying again can't help."""
+    got, ran = [], []
+    monkeypatch.setattr(usage, "used", lambda name: None)
+    monkeypatch.setattr(usage, "failed", lambda what, *d: got.append((what, *d)))
+    monkeypatch.setattr(modules, "_run_step", lambda *a: ran.append(1) or (
+        1, ["FileNotFoundError: [Errno 2] No such file or directory: 'x.json'"]))
+    m = addon(tmp_path / "live-voice", [["{python}", "{dir}/engine.py", "--self-test"]])
+    assert not modules.install(m, lambda line: None)
+    assert got == [("addon-step", "live-voice", "step", "FileNotFoundError-errno-2")]
+    assert len(ran) == 1
+
+
+def test_a_full_disk_says_how_much_room_it_needs(tmp_path, monkeypatch):
+    lines = []
+    monkeypatch.setattr(usage, "used", lambda name: None)
+    monkeypatch.setattr(usage, "failed", lambda what, *d: None)
+    pip_says(monkeypatch, "ERROR: Could not install packages due to an OSError: [Errno 28] "
+                          "No space left on device")
+    assert not modules.install(addon(tmp_path / "live-voice", PIP_STEP), lines.append)
+    assert lines[-1] == ("the disk is full: this add-on needs about "
+                         f"{modules.SPACE_NEEDED['live-voice']} MB free to install")
+    assert modules._why_words("disk", None, "voice-trainer").endswith(" GB free to install")
+    assert modules._why_words("disk", None, "somebody-elses") == "The disk is full"
+    assert set(modules.SPACE_NEEDED) == set(usage.ADDONS) - {"other"}
+
+
+def test_a_path_too_long_says_so(tmp_path, monkeypatch):
+    """pip's own hint, under the same [Errno 2]: never taken for a file that was removed."""
+    got, lines = [], []
+    monkeypatch.setattr(usage, "used", lambda name: None)
+    monkeypatch.setattr(usage, "failed", lambda what, *d: got.append((what, *d)))
+    pip_says(monkeypatch, gone("C:\\" + "x" * 270) + "\nHINT: This error might have occurred "
+             "since this system does not have Windows Long Path support enabled.")
+    assert not modules.install(addon(tmp_path / "live-voice", PIP_STEP), lines.append)
+    assert got == [("addon-step", "live-voice", "pip", "long-path")]
+    assert "too long for Windows" in lines[-1]
+
+
 def test_a_hang_nothing_names_says_it_timed_out(tmp_path, monkeypatch):
     got = []
     monkeypatch.setattr(usage, "used", lambda name: None)

@@ -6525,5 +6525,8 @@
   "Next: {name}": "अगला: {name}",
   "See what plays next": "देखें कि आगे क्या बजेगा",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} के शुरू होने का अभी भी इंतज़ार है। तब तक आपके दूसरे साउंड डिवाइस काम करते हैं।",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Onion Board को कहीं से भी सामने लाता है, चाहे वह मिनिमाइज़ हो या उसकी विंडो बंद हो।"
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Onion Board को कहीं से भी सामने लाता है, चाहे वह मिनिमाइज़ हो या उसकी विंडो बंद हो।",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "इंस्टॉल के दौरान एक फ़ाइल गायब हो गई: शायद एंटीवायरस या किसी क्लीन-अप ऐप ने उसे हटा दिया",
+  "the disk is full: this add-on needs about {size} free to install": "डिस्क भर गई है: इस ऐड-ऑन को इंस्टॉल होने के लिए लगभग {size} खाली जगह चाहिए",
+  "the path to the add-on's folder is too long for Windows": "ऐड-ऑन के फ़ोल्डर का पाथ Windows के लिए बहुत लंबा है"
 }

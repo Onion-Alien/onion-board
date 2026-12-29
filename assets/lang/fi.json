@@ -6525,5 +6525,8 @@
   "Next: {name}": "Seuraavaksi: {name}",
   "See what plays next": "Katso, mitä soi seuraavaksi",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Odotetaan yhä, että {devices} käynnistyy. Muut äänilaitteesi toimivat sillä välin.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tuo Onion Boardin etualalle mistä tahansa, myös kun se on pienennetty tai sen ikkuna on suljettu."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tuo Onion Boardin etualalle mistä tahansa, myös kun se on pienennetty tai sen ikkuna on suljettu.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "tiedosto katosi asennuksen aikana: virustorjunta tai siivousohjelma on ehkä poistanut sen",
+  "the disk is full: this add-on needs about {size} free to install": "levy on täynnä: tämä lisäosa tarvitsee asennukseen noin {size} vapaata tilaa",
+  "the path to the add-on's folder is too long for Windows": "polku lisäosan kansioon on liian pitkä Windowsille"
 }

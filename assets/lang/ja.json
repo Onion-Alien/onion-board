@@ -6407,5 +6407,8 @@
   "Next: {name}": "次: {name}",
   "See what plays next": "次に再生される音を見る",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} の起動をまだ待っています。その間もほかのサウンドデバイスは使えます。",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "どこからでも Onion Board を一番手前に表示します。最小化中やウィンドウを閉じているときも使えます。"
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "どこからでも Onion Board を一番手前に表示します。最小化中やウィンドウを閉じているときも使えます。",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "インストール中にファイルが消えました: ウイルス対策ソフトかクリーンアップアプリが削除した可能性があります",
+  "the disk is full: this add-on needs about {size} free to install": "ディスクがいっぱいです: このアドオンのインストールには約 {size} の空き容量が必要です",
+  "the path to the add-on's folder is too long for Windows": "アドオンのフォルダーのパスが Windows には長すぎます"
 }

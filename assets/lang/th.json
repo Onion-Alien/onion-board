@@ -6407,5 +6407,8 @@
   "Next: {name}": "ถัดไป: {name}",
   "See what plays next": "ดูว่าจะเล่นอะไรต่อไป",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ยังรอให้ {devices} เริ่มทำงาน ระหว่างนี้อุปกรณ์เสียงอื่นของคุณยังใช้ได้",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "เรียก Onion Board ขึ้นมาด้านหน้าได้จากทุกที่ แม้จะย่อหน้าต่างไว้หรือปิดหน้าต่างไปแล้ว"
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "เรียก Onion Board ขึ้นมาด้านหน้าได้จากทุกที่ แม้จะย่อหน้าต่างไว้หรือปิดหน้าต่างไปแล้ว",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "มีไฟล์หายไประหว่างติดตั้ง: แอนตี้ไวรัสหรือแอปทำความสะอาดอาจลบไป",
+  "the disk is full: this add-on needs about {size} free to install": "ดิสก์เต็ม: ส่วนเสริมนี้ต้องใช้พื้นที่ว่างประมาณ {size} ในการติดตั้ง",
+  "the path to the add-on's folder is too long for Windows": "พาธไปยังโฟลเดอร์ของส่วนเสริมยาวเกินไปสำหรับ Windows"
 }

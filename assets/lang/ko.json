@@ -6407,5 +6407,8 @@
   "Next: {name}": "다음: {name}",
   "See what plays next": "다음에 재생될 소리 보기",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} 시작을 아직 기다리는 중이에요. 그동안 다른 소리 장치는 작동해요.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "어디서든 Onion Board를 맨 앞으로 가져옵니다. 최소화되어 있거나 창이 닫혀 있어도 됩니다."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "어디서든 Onion Board를 맨 앞으로 가져옵니다. 최소화되어 있거나 창이 닫혀 있어도 됩니다.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "설치하는 동안 파일이 사라졌어요: 백신이나 정리 앱이 지웠을 수 있어요",
+  "the disk is full: this add-on needs about {size} free to install": "디스크가 꽉 찼어요: 이 애드온을 설치하려면 여유 공간이 약 {size} 필요해요",
+  "the path to the add-on's folder is too long for Windows": "애드온 폴더의 경로가 Windows에서 쓰기에는 너무 길어요"
 }

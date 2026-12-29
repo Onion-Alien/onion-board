@@ -6525,5 +6525,8 @@
   "Next: {name}": "Következő: {name}",
   "See what plays next": "Nézd meg, mi szól legközelebb",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Még várunk, hogy elinduljon: {devices}. A többi hangeszközöd közben működik.",
-  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Bárhonnan előtérbe hozza az Onion Boardot, akkor is, ha kis méretű vagy be van zárva az ablaka."
+  "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Bárhonnan előtérbe hozza az Onion Boardot, akkor is, ha kis méretű vagy be van zárva az ablaka.",
+  "a file went missing during the install: an antivirus or a clean-up app may have removed it": "egy fájl eltűnt a telepítés közben: lehet, hogy egy víruskereső vagy tisztítóprogram törölte",
+  "the disk is full: this add-on needs about {size} free to install": "a lemez megtelt: ennek a bővítménynek kb. {size} szabad hely kell a telepítéshez",
+  "the path to the add-on's folder is too long for Windows": "a bővítmény mappájának elérési útja túl hosszú a Windowsnak"
 }
