@@ -2021,15 +2021,64 @@ def test_finishing_with_the_mic_set_up_says_nothing_more(mic_wizard, monkeypatch
 
 
 def test_the_reminder_opens_settings_on_audio(mic_wizard, monkeypatch):
+    from engine.mic import directmic
     w, _ = mic_wizard
     pages = []
     monkeypatch.setattr(w.setctl, "open_audio", pages.append)
+    monkeypatch.setattr(directmic, "unplugged", lambda name: True)
     d = setupwizard.mic_later(w)
     assert d.isVisible() and "aren't in your mic yet" in " ".join(
         lbl.text() for lbl in d.findChildren(setupwizard.QLabel))
     next(b for b in d.findChildren(setupwizard.QPushButton)
          if "Settings" in b.text()).click()
     assert pages == ["driver"] and not d.isVisible()
+
+
+@pytest.mark.parametrize("state, button", [("missing", "Install driver"),
+                                           ("wiped", "Repair (one click)")])
+def test_the_reminder_sets_up_a_mic_that_is_there(mic_wizard, monkeypatch, state, button):
+    """It told people whose mic was plugged in to plug it in, and sent them to Settings."""
+    from engine.mic import directmic
+    from soundboard.core.reports import usage
+    w, _ = mic_wizard
+    calls, counted = [], []
+    w.cfg.mic_device = "Headset Mic (USB)"
+    monkeypatch.setattr(directmic, "status", lambda name=None: state)
+    monkeypatch.setattr(directmic, "unplugged", lambda name: False)
+    monkeypatch.setattr(w.micctl, "attach_mic", lambda *a, **k: calls.append(1))
+    monkeypatch.setattr(usage, "used", counted.append)
+    d = setupwizard.mic_later(w)
+    said = " ".join(lbl.text() for lbl in d.findChildren(setupwizard.QLabel))
+    assert "plugged in" not in said and "Discord or games" in said
+    next(b for b in d.findChildren(setupwizard.QPushButton) if b.text() == button).click()
+    assert calls == [1] and not d.isVisible() and "mic-later-install" in counted
+    assert w.tabs.currentWidget() is w.setup_page   # where Windows' Yes and the result show
+
+
+@pytest.mark.parametrize("state", ["missing", "wiped"])
+def test_a_no_to_windows_is_said_in_the_guide(mic_wizard, qapp, monkeypatch, state):
+    """The real path to a No: the guide said the first try's words again, as if nothing had
+    happened, and the "You clicked No" was on the Setup tab behind it."""
+    from engine.mic import directmic
+    w, wiz = mic_wizard
+    monkeypatch.setattr(directmic, "install", lambda name, **k: directmic.declined())
+    monkeypatch.setattr(directmic, "status", lambda name=None: state)
+    wiz.show()
+    wiz.go(wiz.send_index)
+    assert "You clicked" not in wiz.cable_status.text()
+    wiz.btn_next.click()
+    assert w._attaching
+    deadline = time.monotonic() + 10
+    while w._attaching and time.monotonic() < deadline:
+        _settle(qapp, 0.05)
+    wiz.setup_show._stop()   # (Bun's sad ending, over)
+    assert "You clicked <b>No</b>" in wiz.cable_status.text()
+    assert "needs your OK" in wiz.cable_status.text() and wiz.status_card.tone == "warn"
+    assert wiz.btn_next.text().startswith("Try again") and not wiz.btn_skip.isHidden()
+    wiz.btn_next.click()   # and it tries again, the old No forgotten
+    assert w._attaching and not w.micctl._declined
+    while w._attaching and time.monotonic() < deadline:
+        _settle(qapp, 0.05)
 
 
 def test_a_short_screen_scrolls_the_step_instead_of_piling_it_up(qapp, app_dir, devices,

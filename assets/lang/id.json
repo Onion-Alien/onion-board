@@ -6403,6 +6403,8 @@
   "{app}'s mic might not work": "Mic {app} mungkin tidak berfungsi",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows tidak bisa menjalankan Onion Board sebagai admin (error {code}). Mulai ulang PC-mu, lalu coba lagi.",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control milik Windows menghentikan penyiapan Onion Board (error {code}). Coba lagi dalam satu menit. Kalau terus terjadi, pakai kabel virtual: kamu memilihnya sebagai mic di game dan obrolan suara.",
+  "It asks because adding a driver to your mic needs your OK.": "Windows bertanya karena menambahkan driver ke mikrofon Anda perlu izin Anda.",
+  "Without the driver, your sounds won't go through to Discord or games.": "Tanpa driver, suara Anda tidak akan sampai ke Discord atau game.",
   "Next: {name}": "Berikutnya: {name}",
   "See what plays next": "Lihat apa yang diputar berikutnya"
 }

@@ -6993,6 +6993,8 @@
   "{app}'s mic might not work": "قد لا يعمل ميكروفون {app}",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "تعذّر على Windows تشغيل Onion Board كمسؤول (الخطأ {code}). أعد تشغيل جهازك، ثم حاول مرة أخرى.",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "أوقفت ميزة Smart App Control في Windows إعداد Onion Board (الخطأ {code}). حاول مرة أخرى بعد دقيقة. إذا استمر حدوث ذلك، فاستخدم الكابل الافتراضي: تختاره كميكروفون في ألعابك والدردشة الصوتية.",
+  "It asks because adding a driver to your mic needs your OK.": "يسأل Windows لأن إضافة تعريف إلى ميكروفونك تحتاج إلى موافقتك.",
+  "Without the driver, your sounds won't go through to Discord or games.": "بدون التعريف لن تصل أصواتك إلى Discord أو الألعاب.",
   "Next: {name}": "التالي: {name}",
   "See what plays next": "شاهد ما سيُشغَّل بعد ذلك"
 }

@@ -6521,6 +6521,8 @@
   "{app}'s mic might not work": "Sovelluksen {app} mikki ei ehkä toimi",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows ei voinut käynnistää Onion Boardia järjestelmänvalvojana (virhe {code}). Käynnistä tietokone uudelleen ja yritä sitten uudestaan.",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windowsin Smart App Control pysäytti Onion Boardin käyttöönoton (virhe {code}). Yritä uudestaan minuutin päästä. Jos näin käy toistuvasti, käytä virtuaalikaapelia: valitset sen mikiksi peleissä ja puhechatissa.",
+  "It asks because adding a driver to your mic needs your OK.": "Windows kysyy, koska ohjaimen lisääminen mikkiisi vaatii lupasi.",
+  "Without the driver, your sounds won't go through to Discord or games.": "Ilman ohjainta äänesi eivät mene läpi Discordiin tai peleihin.",
   "Next: {name}": "Seuraavaksi: {name}",
   "See what plays next": "Katso, mitä soi seuraavaksi"
 }

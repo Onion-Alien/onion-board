@@ -6521,6 +6521,8 @@
   "{app}'s mic might not work": "Lehet, hogy a(z) {app} mikrofonja nem fog működni",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "A Windows nem tudta rendszergazdaként elindítani az Onion Boardot (hiba: {code}). Indítsd újra a géped, aztán próbáld újra.",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "A Windows Smart App Control funkciója leállította az Onion Board beállítását (hiba: {code}). Próbáld újra egy perc múlva. Ha újra és újra előfordul, használd a virtuális kábelt: mikrofonként választod ki a játékaidban és a hangos csevegésben.",
+  "It asks because adding a driver to your mic needs your OK.": "Azért kérdez rá, mert az illesztő hozzáadásához a mikrofonodhoz az engedélyed kell.",
+  "Without the driver, your sounds won't go through to Discord or games.": "Az illesztő nélkül a hangjaid nem jutnak el a Discordba vagy a játékokba.",
   "Next: {name}": "Következő: {name}",
   "See what plays next": "Nézd meg, mi szól legközelebb"
 }

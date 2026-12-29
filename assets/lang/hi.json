@@ -6521,6 +6521,8 @@
   "{app}'s mic might not work": "हो सकता है {app} का माइक काम न करे",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows Onion Board को एडमिन के रूप में शुरू नहीं कर सका (एरर {code})। अपना PC रीस्टार्ट करें, फिर दोबारा कोशिश करें।",
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows के Smart App Control ने Onion Board का सेटअप रोक दिया (एरर {code})। एक मिनट बाद फिर कोशिश करें। अगर ऐसा बार-बार हो, तो वर्चुअल केबल इस्तेमाल करें: आप इसे अपने गेम और वॉइस चैट में माइक के रूप में चुनते हैं।",
+  "It asks because adding a driver to your mic needs your OK.": "Windows इसलिए पूछता है क्योंकि आपके माइक में ड्राइवर जोड़ने के लिए आपकी अनुमति चाहिए।",
+  "Without the driver, your sounds won't go through to Discord or games.": "ड्राइवर के बिना आपके साउंड Discord या गेम तक नहीं पहुँचेंगे।",
   "Next: {name}": "अगला: {name}",
   "See what plays next": "देखें कि आगे क्या बजेगा"
 }

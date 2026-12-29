@@ -433,7 +433,8 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         elif i == self.send_index and self._was_locked:
             text, icon = _("Setting up…"), "mic"
         elif mic_action:   # the step's one thing to do: Next does it (next_clicked)
-            text = (_("Repair my mic  →") if directmic.needs_repair(
+            text = (_("Try again") if self._said_no() else
+                    _("Repair my mic  →") if directmic.needs_repair(
                 directmic.status(self.win.cfg.mic_device)) else _("Install driver  →"))
             icon = "nav_next"
         else:
@@ -529,7 +530,8 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         if self._lang_pending:   # text already on screen can't change language
             QTimer.singleShot(0, self.win.restart_app)
         elif cfg.route == "mic" and not sending:
-            # skipped the mic: say where it's done, once their mic is plugged in
+            # skipped the mic, or it didn't work: set it up from there, or say where
+            # it's done once their mic is plugged in
             win = self.win
             QTimer.singleShot(0, win, lambda: mic_later(win))
         elif discord:

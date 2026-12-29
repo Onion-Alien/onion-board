@@ -385,6 +385,10 @@ class CableStep(WizardStep):
                     and "main" not in self.win.engine.errors_snapshot())
         return self.cable_ok()
 
+    def _said_no(self) -> bool:
+        """The last set-up ended on a No to Windows' prompt, and nothing's running now."""
+        return self.win.micctl._declined and not self.win._attaching and not self.route_ok()
+
     def _mic_attached(self, mic: str, err: str):
         if self.setup_show.on:
             self.setup_show.finish(not bool(err))
@@ -520,6 +524,12 @@ class CableStep(WizardStep):
                 self.cable_status.setText(_("Plug one in and open this guide again, use the "
                                             "virtual cable, or press Next to carry on "
                                             "without one."))
+            elif self._said_no():
+                # their No first: the first try's words again read as if nothing happened
+                self.status_card.set_state("warn", "", _("Your sounds aren't in your mic yet"))
+                self.cable_status.setText(" ".join((
+                    self.win.micctl.declined_text(),
+                    _("It asks because adding a driver to your mic needs your OK."))))
             elif directmic.needs_repair(state):
                 self.status_card.set_state("warn", "", _("Your mic needs a quick repair"))
                 self.cable_status.setText(_("Onion Board was on your mic but needs a quick "
