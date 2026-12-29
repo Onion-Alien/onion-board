@@ -33,6 +33,7 @@ from soundboard.ui.kit.controls.cutcombo import CutCombo
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.layout.focuschain import next_in_focus, previous_in_focus
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.panels.panel import PAGE_MAX_W, ViewToggle, icon_button
 from soundboard.ui.kit.panels.panellayouts import Flow
 from soundboard.ui.kit.visuals import icons
@@ -312,14 +313,14 @@ class OverlayEditor(QWidget):
         self.presets.hide()
         board = QWidget()
         v = QVBoxLayout(board)
-        v.setContentsMargins(16, 16, 8, 16)
+        v.setContentsMargins(sided(board, 16, 16, 8, 16))
         v.addStretch(1)
         v.addWidget(self.presets.board)
         v.addStretch(1)
         main = QFrame()
         main.setObjectName("setcard")
         box = QVBoxLayout(main)
-        box.setContentsMargins(0, 0, 8, 0)
+        box.setContentsMargins(sided(main, 0, 0, 8, 0))
         box.addWidget(self._scroll(board))
         return Stack(main, self._panel(self.presets.controls),
                      lambda w: w * 9 if self.ov.preset() is not None else 0,
@@ -329,7 +330,7 @@ class OverlayEditor(QWidget):
         """The panel under the picture, scrolled where it's too low for what's in it."""
         page = QWidget()
         v = QVBoxLayout(page)
-        v.setContentsMargins(0, 0, 8, 0)
+        v.setContentsMargins(sided(page, 0, 0, 8, 0))
         v.setSpacing(0)
         for w in inside:
             v.addWidget(w)
@@ -337,7 +338,7 @@ class OverlayEditor(QWidget):
         side = QFrame()
         side.setObjectName("setcard")
         box = QVBoxLayout(side)
-        box.setContentsMargins(16, 16, 8, 16)
+        box.setContentsMargins(sided(side, 16, 16, 8, 16))
         box.addWidget(self._scroll(page))
         return side
 

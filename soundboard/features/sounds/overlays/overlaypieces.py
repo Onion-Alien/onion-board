@@ -13,6 +13,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.ui.kit.panels.panellayouts import LIST_GAP
 from soundboard.ui.kit.visuals import icons
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.sounds.overlays.overlaylayout import EXTRAS, PLACED, TILES
 
 NAMES = {
@@ -183,7 +184,7 @@ class Pieces(QFrame):
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         page = QWidget()
         v = QVBoxLayout(page)
-        v.setContentsMargins(0, 0, LIST_GAP, 0)
+        v.setContentsMargins(sided(page, 0, 0, LIST_GAP, 0))
         v.setSpacing(0)
         self.rows: dict[str, Piece] = {}
         self.heads: list[tuple[QWidget, tuple[str, ...]]] = []

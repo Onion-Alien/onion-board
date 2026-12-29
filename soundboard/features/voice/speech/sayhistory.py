@@ -24,6 +24,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels import panel
 from soundboard.ui.kit.dialogs.modalframe import SHADOW, InfoCard
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.controls.elide import NameButton
 from soundboard.ui.kit.panels.panellayouts import LIST_GAP
 
@@ -110,7 +111,7 @@ class SayHistoryPopup(InfoCard):
         v.addWidget(self.empty)
         self.rows = QWidget()
         self.rows_v = QVBoxLayout(self.rows)
-        self.rows_v.setContentsMargins(0, 0, LIST_GAP, 0)
+        self.rows_v.setContentsMargins(sided(self.rows, 0, 0, LIST_GAP, 0))
         self.rows_v.setSpacing(4)
         self.list_area = QScrollArea()
         self.list_area.setWidgetResizable(True)
