@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # fails until it is. A newer helper is
 # put in place by the next admin step that asks anyway: only another effect DLL makes
 # the app ask (so the helper never adds a prompt the app wouldn't have had).
-HELPER_VERSION = 72
+HELPER_VERSION = 73
 # The oldest helper the app still uses. Raise it (to HELPER_VERSION) only when the
 # helpers out there have a bug that matters: the app then asks Windows once more, and
 # that prompt puts this version's helper in place.
@@ -61,6 +61,7 @@ CALLS_SINCE = 61           # ...and put it on voice calls too, in a mic's stream
 ALONE_SINCE = 63           # ...and start it beside a driver's effect that isn't on the PC
 OWN_MIC_SINCE = 64         # ...and don't fail a mic for another one the effect is dead on
 PROXY_SINCE = 70           # ...and don't shut a Bluetooth headset's hands-free mic
+OLD_SLOT_SINCE = 73        # ...and use the old-style slot where Windows starts no other
 TASK = r"\Onion Board\Mic helper"
 EXE_NAME = "obmichelper.exe"
 STAMP = "stamp.txt"
@@ -225,14 +226,16 @@ def can_start_on(guid: str) -> bool:
     leaves Windows' Voice Clarity on, and the effect never starts with it, leaves it out
     of voice calls again (micstate.skips_calls), or in an effect list that can't start
     (micstate.list_stops_it), or calls the set-up failed when it doesn't start on another
-    mic it's on (micstate.on_another_mic), or shuts the mic (micstate.proxy_shuts_it)."""
+    mic it's on (micstate.on_another_mic), or shuts the mic (micstate.proxy_shuts_it), or
+    uses a slot Windows never starts it in there (micstate.old_slot)."""
     from engine.mic import micstate
     have = _version_of(_read_stamp(helper_dir()))
     return (have >= VOICE_CLARITY_SINCE or not micstate.voice_clarity_on(guid)) \
         and (have >= CALLS_SINCE or not micstate.skips_calls(guid)) \
         and (have >= ALONE_SINCE or not micstate.list_stops_it(guid)) \
         and (have >= OWN_MIC_SINCE or not micstate.on_another_mic(guid)) \
-        and (have >= PROXY_SINCE or not micstate.proxy_shuts_it(guid))
+        and (have >= PROXY_SINCE or not micstate.proxy_shuts_it(guid)) \
+        and (have >= OLD_SLOT_SINCE or not micstate.old_slot(guid))
 
 
 def _check() -> dict[bool, bool]:

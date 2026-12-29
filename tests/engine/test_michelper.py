@@ -104,7 +104,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                 69: "5c89e63ed616c452481df99d82e6ed8947625f3350a60bf43f9899bd9f38b154",
                 70: "6e07404ccfde95ad2b8335eaa2b38e46687232e3cbf7badf8789d2cfce7bdaf9",
                 71: "80534dd64f2bc1ba20c62a85c90119b305e48b937afa1f686f689e267adf2fdc",
-                72: "654d3f860fa7accee6a0cd1857dca92eb0fce451705a51c2e2fd28ec8e3f48d4"}
+                72: "654d3f860fa7accee6a0cd1857dca92eb0fce451705a51c2e2fd28ec8e3f48d4",
+                73: "522c4d01048bf67a6701d1ba2297c9ae9959633fc06d50bde0129780cff18173"}
 
 
 def _queue():
@@ -1321,13 +1322,26 @@ def test_a_tampered_installed_helper_is_replaced_on_the_next_prompt(helper_setup
     assert (mh.helper_dir() / mh.EXE_NAME).read_bytes() == b"MZ" and mh.ready()
 
 
+@pytest.mark.parametrize("have, old, ok", [(72, True, False), (72, False, True),
+                                           (73, True, True)])
+def test_an_older_helper_never_sets_up_an_old_style_mic(monkeypatch, have, old, ok):
+    """It puts the effect in a slot Windows never starts it in there."""
+    from engine.mic import micstate
+    monkeypatch.setattr(mh, "_read_stamp", lambda folder: f"{have} aaaa")
+    for other in ("voice_clarity_on", "skips_calls", "list_stops_it", "on_another_mic",
+                  "proxy_shuts_it"):
+        monkeypatch.setattr(micstate, other, lambda guid: False)
+    monkeypatch.setattr(micstate, "old_slot", lambda guid: old)
+    assert mh.can_start_on("{G}") == ok
+
+
 def test_the_repairs_prompt_updates_a_helper_too_old_for_the_mic(helper_setup, monkeypatch):
     """A helper from before Voice Clarity could be switched off: the click asks Windows, and
     that step's install_helper puts this app's helper there, so next time it's no prompt."""
     from engine.mic import micstate
     monkeypatch.setattr(mh, "installed", lambda: True)
     monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: True)
-    for other in ("skips_calls", "list_stops_it", "on_another_mic"):
+    for other in ("skips_calls", "list_stops_it", "on_another_mic", "old_slot"):
         monkeypatch.setattr(micstate, other, lambda guid: False)
     src = mh.bundled_helper()
     now = f"{mh.HELPER_VERSION} aaaa"

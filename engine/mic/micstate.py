@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from soundboard.core.runtime.pollthread import PollThread
+from engine.mic import micdriver
 from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_EFX, COMPOSITE_SFX,
                                 DISABLE_SYSFX, EAPO_CLSIDS, EAPO_KEY, EAPO_NONE, EFFECT_SET,
                                 EFFECT_SET_NOW, EFX, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX,
@@ -539,7 +540,9 @@ def _state(guid: str | None, on: list[str]) -> str:
     if not same_dll(dll, bundled_dll()) \
             or (installed_slot(guid) in (SFX, COMPOSITE_SFX)   # raw streams skip it
                 and not stream_only(guid)) \
-            or skips_calls(guid):   # (stream_only: the one slot that works on this mic)
+            or skips_calls(guid) \
+            or never_starts_there(guid):
+        # (stream_only: the one slot that works on this mic)
         return "outdated"
     return "ready"
 
@@ -598,6 +601,19 @@ def stream_only(guid: str) -> bool:
             return bool(winreg.QueryValueEx(k, guid.lower())[0])
     except OSError:
         return False
+
+
+def old_slot(guid: str) -> bool:
+    """The effect belongs in this mic's old-style slot (LFX): its driver is an old-style one,
+    where Windows starts no other (micdriver). Only on a virtual mic, or once the usual slot
+    was seen never to start (stream_only): no device's own mic loses a slot that works."""
+    return (endpoint_kind(guid) == "virtual" or stream_only(guid)) and micdriver.old_style(guid)
+
+
+def never_starts_there(guid: str) -> bool:
+    """The effect is on this mic in a slot Windows never starts it in (old_slot): a set-up
+    again puts it in the one that works."""
+    return installed_slot(guid) in (SFX, COMPOSITE_SFX, EFX, COMPOSITE_EFX) and old_slot(guid)
 
 
 def skips_calls(guid: str) -> bool:
