@@ -759,24 +759,31 @@ def test_usage_counts_open_success_and_failures(  # noqa: F811
 
 @pytest.fixture(autouse=True)
 def no_wait_between_tries(monkeypatch):
-    monkeypatch.setattr(aichat, "AGAIN_S", 0, raising=False)
+    monkeypatch.setattr(aichat, "WAITS_S", (0, 0, 0), raising=False)
 
 
 @pytest.fixture
 def flaky(monkeypatch):
-    """A service that fails with each of `errors` first, then answers."""
+    """A service that fails with each of `errors` first, then answers. The models asked,
+    the waits between and the counts."""
     waits, counted = [], []
-    monkeypatch.setattr(aichat, "time", SimpleNamespace(sleep=waits.append), raising=False)
+    monkeypatch.setattr(aichat, "WAITS_S", (2, 4, 8), raising=False)
+    monkeypatch.setattr(aichat, "time", SimpleNamespace(sleep=waits.append,
+                                                        monotonic=lambda: sum(waits)))
     monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    monkeypatch.setattr(usage, "used", counted.append)
 
     def start(*errors):
         left, asked = list(errors), []
 
         def urlopen(request, *, timeout, feature):
-            asked.append(request)
+            asked.append(request.full_url.partition("/models/")[2].partition(":")[0])
             if left:
                 e = left.pop(0)
-                raise (HTTPError(request.full_url, e, "", {}, io.BytesIO(b""))
+                body = b""
+                if isinstance(e, tuple):
+                    e, body = e[0], json.dumps(e[1]).encode()
+                raise (HTTPError(request.full_url, e, "", {}, io.BytesIO(body))
                        if isinstance(e, int) else e)
             return io.BytesIO(reply("gemini", ANSWER))
         monkeypatch.setattr(aichat.net, "urlopen", urlopen)
@@ -784,20 +791,77 @@ def flaky(monkeypatch):
     return start
 
 
-@pytest.mark.parametrize("error", [503, 500, ConnectionResetError(10054, "reset"),
+FLASH, LITE = "gemini-3.8-flash", "gemini-3.5-flash-lite"
+
+
+@pytest.mark.parametrize("busy", [(503,), (500,), (503, 503), (503, 502, 503)])
+def test_a_busy_service_is_asked_again_with_growing_waits(flaky, busy):
+    asked, waits, counted = flaky(*busy)
+    told = []
+    assert describe.make("a pirate", "gemini", KEY, lambda: told.append(1))[1] == SUMMARY
+    assert asked == [FLASH] * (len(busy) + 1) and len(told) == len(waits) == len(busy)
+    assert all(abs(w - s) <= s * 0.2 for w, s in zip(waits, (2, 4, 8)))
+    assert counted == ["voice-describe-waited"] and counted[0] in usage.FEATURES
+
+
+@pytest.mark.parametrize("error", [ConnectionResetError(10054, "reset"),
                                    URLError(OSError(11001, "getaddrinfo failed"))])
-def test_a_busy_service_or_a_dropped_connection_is_asked_once_more(flaky, error):
+def test_a_dropped_connection_is_asked_once_more(flaky, error):
     asked, waits, counted = flaky(error)
     assert describe.make("a pirate", "gemini", KEY)[1] == SUMMARY
     assert len(asked) == 2 and len(waits) == 1 and not counted
-
-
-def test_a_service_that_stays_busy_says_so_after_the_second_try(flaky):
-    asked, _waits, counted = flaky(503, 503)
-    with pytest.raises(aichat.AskError, match="HTTP 503") as e:
+    asked, _waits, _counted = flaky(error, error)
+    with pytest.raises(aichat.AskError, match="Couldn't connect") as e:
         describe.make("a pirate", "gemini", KEY)
-    assert e.value.kind == "5xx" and len(asked) == 2
+    assert e.value.kind == "network" and len(asked) == 2
+
+
+def test_when_geminis_model_stays_busy_its_lighter_one_answers(flaky):
+    asked, _waits, counted = flaky(503, 503, 503, 503)
+    assert describe.make("a pirate", "gemini", KEY)[1] == SUMMARY
+    assert asked == [FLASH] * 4 + [LITE]
+    assert counted == ["voice-describe-lighter"] and counted[0] in usage.FEATURES
+
+
+def test_the_lighter_model_is_asked_in_the_older_form_too(flaky):
+    asked, _waits, counted = flaky(503, 503, 503, 503, (400, WRONG_FORM))
+    assert describe.make("a pirate", "gemini", KEY)[1] == SUMMARY
+    assert asked == [FLASH] * 4 + [LITE] * 2
+    assert counted == ["voice-describe-older", "voice-describe-lighter"]
+
+
+@pytest.mark.parametrize("last", [503, 404, 429, TimeoutError("timed out")])
+def test_gemini_busy_everywhere_says_so_plainly(flaky, last):
+    asked, waits, counted = flaky(503, 503, 503, 503, last)
+    with pytest.raises(aichat.AskError) as e:
+        describe.make("a pirate", "gemini", KEY)
+    assert str(e.value) == ("Google Gemini is busy right now. Try again in a few minutes, "
+                            "or pick another AI service above.")
+    assert e.value.kind == "5xx" and asked == [FLASH] * 4 + [LITE]
+    assert sum(waits) < aichat.PATIENCE_S
     assert counted == [("voice-describe", "gemini", "http-503")]
+
+
+def test_the_lighter_model_refusing_the_key_says_that(flaky):
+    flaky(503, 503, 503, 503, (400, {"error": {"message": "API key not valid."}}))
+    with pytest.raises(aichat.AskError, match="API key") as e:
+        describe.make("a pirate", "gemini", KEYS["gemini"])
+    assert e.value.kind == "auth"
+
+
+def test_slow_busy_answers_dont_keep_you_waiting(flaky, monkeypatch):
+    asked, waits, _counted = flaky(503, 503)
+    monkeypatch.setattr(aichat.time, "monotonic", lambda: 14 * len(asked))   # 14 s each
+    assert describe.make("a pirate", "gemini", KEY)[1] == SUMMARY
+    assert asked == [FLASH, FLASH, LITE] and len(waits) == 1
+
+
+@pytest.mark.parametrize("service", ["openai", "anthropic", "openrouter"])
+def test_other_services_are_asked_again_but_never_swapped(service, monkeypatch):
+    sent = fake_service(monkeypatch, fail=503)
+    with pytest.raises(aichat.AskError, match="is busy right now"):
+        describe.make("a pirate", service, KEYS[service])
+    assert [r.full_url for r in sent] == [aichat.BY_ID[service].url] * 4
 
 
 @pytest.mark.parametrize("error, kind, said", [
@@ -809,3 +873,97 @@ def test_what_another_try_cant_help_is_said_at_once(flaky, error, kind, said):
     with pytest.raises(aichat.AskError, match=said) as e:
         describe.make("a pirate", "gemini", KEY)
     assert e.value.kind == kind and len(asked) == 1 and not waits
+
+
+@pytest.mark.parametrize("how", ["cancel", "escape"])
+def test_cancelled_while_waiting_stops_asking(  # noqa: F811
+        voice_panel_fixture, monkeypatch, qapp, how):  # noqa: F811
+    """The window says it's busy and still trying. Cancel stops that at once and keeps
+    what was typed; Esc closes. Neither asks again or counts a failure."""
+    import threading
+    voice_panel, _engine = voice_panel_fixture
+    monkeypatch.setattr(aichat, "WAITS_S", (60,), raising=False)
+    monkeypatch.setattr(aichat, "PATIENCE_S", 100, raising=False)
+    counted, asked, ended = [], [], threading.Event()
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    monkeypatch.setattr(usage, "used", counted.append)
+    real = describe.make
+
+    def make(*a, **k):
+        try:
+            return real(*a, **k)
+        finally:
+            ended.set()
+    monkeypatch.setattr(describe, "make", make)
+
+    def urlopen(request, *, timeout, feature):
+        asked.append(request)
+        raise HTTPError(request.full_url, 503, "", {}, io.BytesIO(b""))
+
+    dialog = _filled_dialog(voice_panel, monkeypatch, qapp, urlopen)
+    closed = []
+    dialog.finished.connect(closed.append)
+    assert dialog.cancel.text() == "Close"
+    counted.clear()
+    dialog.make.click()
+    assert dialog.cancel.text() == "Cancel"
+    assert process_events(qapp, lambda: "OpenAI is busy" in dialog.status.text())
+    assert not ended.is_set()
+    if how == "escape":
+        dialog.reject()
+        assert closed == [0]
+    else:
+        dialog.cancel.click()
+        assert not closed and not dialog._busy and dialog.status.isHidden()
+        assert dialog.cancel.text() == "Close" and dialog.make.isEnabled()
+        assert dialog.description.text() == "A raspy old pirate"
+        assert dialog.description.hasFocus() and not dialog.description.isReadOnly()
+    assert ended.wait(5)
+    qapp.processEvents()
+    assert len(asked) == 1 and not counted
+    if how == "cancel":
+        assert dialog.status.isHidden()
+        dialog.cancel.click()
+        assert closed == [0]
+
+
+def test_cancel_leaves_no_gap_where_the_status_was(monkeypatch, qapp):
+    monkeypatch.setattr(aichat, "read_key", lambda s: "")
+    dialog = VoiceDesignDialog(None)
+    dialog.show()
+    process_events(qapp, lambda: False, 0.1)
+    height = dialog.height()
+    dialog._busy = True
+    dialog._status("Still trying " * 60)
+    assert process_events(qapp, lambda: dialog.height() > height + 20)
+    dialog.cancel.click()
+    process_events(qapp, lambda: False, 0.1)
+    assert dialog.height() == height
+    dialog.reject()
+
+
+def test_an_answer_after_cancel_is_dropped(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """Cancelled while the service is thinking: its answer neither closes the window nor
+    puts a voice on, even with a new try already running."""
+    import threading
+    voice_panel, _engine = voice_panel_fixture
+    gates = [threading.Event(), threading.Event()]
+    left = list(gates)
+
+    def urlopen(request, *, timeout, feature):
+        left.pop(0).wait(10)
+        return io.BytesIO(reply("openai", ANSWER))
+
+    dialog = _filled_dialog(voice_panel, monkeypatch, qapp, urlopen)
+    closed = []
+    dialog.finished.connect(closed.append)
+    dialog.make.click()
+    assert process_events(qapp, lambda: len(left) == 1)
+    dialog.cancel.click()
+    dialog.make.click()
+    assert process_events(qapp, lambda: not left)
+    gates[0].set()
+    process_events(qapp, lambda: bool(closed), 0.3)
+    assert not closed and dialog._busy
+    gates[1].set()
+    assert process_events(qapp, lambda: closed == [1])

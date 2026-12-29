@@ -371,6 +371,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"voice-describe-made-{k}" for k in AI_SERVICES),
             # Google Gemini refused the request in its new form and took the older one
             "voice-describe-older",
+            # the AI service was busy and answered after a wait; Google Gemini's model
+            # stayed busy and its lighter one answered
+            "voice-describe-waited", "voice-describe-lighter",
             "voice-describe-failed",
             *(f"voice-describe-failed-{k}" for k in VOICE_DESCRIBE_FAILS),
             # Computer voices to download: the list opened, a voice heard, downloaded or
