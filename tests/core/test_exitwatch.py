@@ -1025,9 +1025,10 @@ def _ran(app_dir, **state):
          "stuck_s": 0, "quitting": False, "run": "r-0123456789ab", **state}), encoding="utf-8")
 
 
-def _quiet_windows(monkeypatch, log="on", booted=0.0):
+def _quiet_windows(monkeypatch, log="on", booted=0.0, signed_in=0.0):
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     monkeypatch.setattr(exitwatch, "boot_time", lambda: booted)
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: signed_in)
     monkeypatch.setattr(exitwatch, "crash_log", lambda: log, raising=False)
 
 
@@ -1059,8 +1060,39 @@ def test_a_lost_black_box_without_a_restart_says_so(app_dir, monkeypatch):
     os.utime(app_dir / exitwatch.STATE, (now - 60, now - 60))
     monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0, raising=False)
     _quiet_windows(monkeypatch, booted=now - 9000)
-    assert _why(app_dir) == {"version": "9.9.9", "why": "ended", "box": "blank",
-                             "crash_log": "on", "lasted_s": 30}
+    attrs = _why(app_dir)
+    assert {k: v for k, v in attrs.items() if k not in ("again_by", "again_s", "signed_in_s")} == {
+        "version": "9.9.9", "why": "ended", "box": "blank", "crash_log": "on", "lasted_s": 30}
+
+
+def test_signing_out_right_after_the_start_is_not_ended(app_dir, monkeypatch):
+    """Started with Windows and signed out while it was still loading: Windows ends it
+    without a word it could note down, and the PC never started again. So every such run
+    was counted as "ended", as if something had killed it."""
+    now = time.time()
+    _ran(app_dir, started=now - 60, alive=now - 60)
+    _quiet_windows(monkeypatch, booted=now - 9000, signed_in=now - 40)
+    assert _why(app_dir) is None
+
+
+def test_ended_says_how_it_was_opened_and_how_soon_again(app_dir, monkeypatch):
+    """A run into the tray that was gone in seconds: nothing said whether that was right
+    after signing in, or what had opened it."""
+    from soundboard.core.diagnostics import openedby
+    now = time.time()
+    monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0)
+    monkeypatch.setattr(exitwatch.usageevents, "since_start", lambda at=None: 5.0)
+    monkeypatch.setattr(openedby, "by", lambda: "explorer")
+    _ran(app_dir, started=now - 35, alive=now - 35, opened="tray", opened_by="script")
+    _quiet_windows(monkeypatch, booted=now - 9000, signed_in=now - 7235)
+    attrs = _why(app_dir)
+    assert (attrs["why"], attrs["opened"], attrs["opened_by"]) == ("ended", "tray", "script")
+    assert attrs["again_by"] == "explorer"
+    assert attrs["signed_in_s"] in (7199, 7200) and attrs["again_s"] in (29, 30)
+    # only our own words, whatever the file holds
+    _ran(app_dir, opened="C:\\x", opened_by="game.exe")
+    attrs = _why(app_dir)
+    assert "opened" not in attrs and "opened_by" not in attrs
 
 
 def test_a_qt_fatal_windows_never_logged_is_a_crash(app_dir, monkeypatch):
@@ -1374,6 +1406,7 @@ def test_a_run_that_ended_frozen_says_for_how_long_and_whether_the_pc_restarted(
 def test_only_a_frozen_run_says_how_long_the_window_was_stuck(app_dir, monkeypatch):
     monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [])
     monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    monkeypatch.setattr(exitwatch, "logon_time", lambda: 0.0)
     monkeypatch.setattr(exitwatch, "LOOK_AGAIN_S", 0)
     state = {"pid": 1, "started": 100.0, "alive": 1000.0, "stuck_s": 0.0}
     event, _ = exitwatch.check_last(app_dir, state, "", usage.event("unclean_exit"))

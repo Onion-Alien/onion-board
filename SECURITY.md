@@ -792,10 +792,15 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   For `ended` (no crash was found), only what is known about it: whether
   Windows logs crashes on this PC (`crash_log`: `on`, `off` or `unread`), whether the app's
   own note of the run was lost (`box`: `missing`, `blank`, `damaged`, `unreadable`, or `old`
-  when an earlier run's was still there) and
-  whether the app ended by itself without a quit (`exited`). The app works this out on your
-  PC, from its own notes, Windows' Application log and whether Windows' error reporting
-  service is switched off.
+  when an earlier run's was still there),
+  whether the app ended by itself without a quit (`exited`), whether it had been opened into
+  the tray, by Windows after it ended, or as usual (`opened`: `tray`, `restarted`, `window`),
+  what kind of program opened it and then opened it again (`opened_by`, `again_by`:
+  `explorer`, `task`, `task-manager`, `script`, `setup`, `itself`, `gone` or `other`, never
+  the program's name), and how many seconds after signing in to Windows it was opened
+  (`signed_in_s`), and opened again after it was last seen (`again_s`). The app works this
+  out on your PC, from its own notes, Windows' Application log and whether Windows' error
+  reporting service is switched off.
 - `startup-failed/<version>/<why>`, once, for a run that died before it got that far
   (a crash while a module or Qt loaded), with the same kind of detail when it's there
   (the native stacks faulthandler caught, or Windows' own error for that run's process),

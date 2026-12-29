@@ -27,9 +27,12 @@ the crash reports:
 The kinds, most certain first: `native-crash`, `windows-error`, `not-responding`,
 `while-closing` (a quit started but never finished), `frozen` (the window was stuck
 at the last heartbeat: probably ended in Task Manager), `pc-restarted` (the PC
-started again since the last heartbeat: a power cut, a forced restart, a blue
-screen), `ended` (none of those). `ended` isn't proof of Task Manager, so it goes with
-what is known: `crash_log`, whether Windows would have logged a crash (`crash_log`);
+started again since the last heartbeat, or the user signed in again: a power cut, a
+forced restart, a blue screen, a sign-out or a shutdown that came before the app could
+be asked to close), `ended` (none of those). `ended` isn't proof of Task Manager, so it
+goes with what is known: how it was opened and by what (`opened`, `opened_by`:
+openedby.py) and how soon after signing in, how soon it was opened again and by what;
+`crash_log`, whether Windows would have logged a crash (`crash_log`);
 `exited`, Python ended by itself without a quit; `box`, last-run.json was gone. A power cut
 does that to it (its last write comes back as zeros), so then the files' own times say
 whether the PC started again since.
@@ -58,6 +61,7 @@ from datetime import datetime
 from pathlib import Path
 
 from soundboard import __version__
+from soundboard.core.diagnostics import openedby
 from soundboard.core.reports import usageevents, usagetrace
 from soundboard.core.reports.usagetrace import SOURCE_FILE, SOURCE_PATH
 from soundboard.win import systools
@@ -198,7 +202,8 @@ class ExitWatch:
         # `run`: so a report this run saves but never gets to count (ended while frozen)
         # is counted by the next start as this run's (usagereports.set_last_run)
         self.state = {"version": __version__, "pid": os.getpid(), "started": time.time(),
-                      "alive": time.time(), "stuck_s": 0.0, "quitting": False, "run": RUN}
+                      "alive": time.time(), "stuck_s": 0.0, "quitting": False, "run": RUN,
+                      "opened": openedby.how(sys.argv), "opened_by": openedby.by()}
         self._stop = threading.Event()
         self._wake = threading.Event()
         # the UI thread, the heartbeat and hangwatch's thread all write it: one at a
@@ -843,6 +848,12 @@ def logon_time() -> float:
         return 0.0
 
 
+def session_start() -> float:
+    """When Windows started or this user signed in, whichever was last: no run from before
+    it can still have been going."""
+    return max(boot_time(), logon_time())
+
+
 _log_read = True   # windows_events got an answer the last time it asked
 
 
@@ -1026,7 +1037,7 @@ def _pc_restarted(state: dict) -> bool:
         alive = float(state.get("alive") or 0)
     except (TypeError, ValueError):
         return False
-    return alive > 0 and max(boot_time(), logon_time()) > alive
+    return alive > 0 and session_start() > alive
 
 
 def frozen_attrs(state: dict) -> dict:
@@ -1045,11 +1056,23 @@ def frozen_attrs(state: dict) -> dict:
 
 def ended_attrs(state: dict) -> dict:
     """What is known of a run that just "ended": fixed words only (see the top)."""
-    out = {"crash_log": crash_log()}
+    out: dict[str, str | int] = {"crash_log": crash_log()}
     if state.get("box") in ("missing", "unreadable", "blank", "damaged", "old"):
         out["box"] = state["box"]
     if state.get("exited") is True:
         out["exited"] = "yes"
+    if state.get("opened") in openedby.HOW:
+        out["opened"] = state["opened"]
+    if state.get("opened_by") in openedby.BY:
+        out["opened_by"] = state["opened_by"]
+    if again := openedby.by():
+        out["again_by"] = again
+    now = time.time() - usageevents.since_start()   # (this copy's start)
+    for key, since, to in (("again_s", state.get("alive"), now),
+                           ("signed_in_s", session_start(), state.get("started"))):
+        if (isinstance(since, (int, float)) and isinstance(to, (int, float))
+                and 0 < since <= to):
+            out[key] = min(int(to - since), 86400)
     return out
 
 
@@ -1235,8 +1258,9 @@ def _plain(kind: str) -> str:
                          "closing, or Windows ended it while logging off).",
         "frozen": "The window was frozen at the last check-in: probably ended in Task "
                   "Manager. See the freeze report from the same time.",
-        "pc-restarted": "The PC started again since it was last seen running: a power "
-                        "cut, a forced restart or a blue screen.",
+        "pc-restarted": "The PC started again, or the user signed in again, since it was "
+                        "last seen running: a power cut, a forced restart, a blue screen "
+                        "or a sign-out.",
         "ended": "No crash was recorded. If Windows' crash log is on, it was most likely "
                  "ended from outside (Task Manager, another program).",
     }.get(kind, "")
@@ -1321,11 +1345,11 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
     from soundboard.core.diagnostics import applog
     _note_told(Path(app_dir), state.get("run"))
     events = windows_events(int(state.get("pid") or 0))
-    kind, tag = diagnose(state, native, events, boot_time())
+    kind, tag = diagnose(state, native, events, session_start())
     if kind == "ended" and time.time() - float(state.get("alive") or 0) < JUST_NOW_S:
         time.sleep(LOOK_AGAIN_S)   # opened again at once: Windows may still be writing it
         events = windows_events(int(state.get("pid") or 0))
-        kind, tag = diagnose(state, native, events, boot_time())
+        kind, tag = diagnose(state, native, events, session_start())
     if kind in NOT_PROBLEMS:   # Windows or the power ended it: nothing to count or report
         log.info("the last run was ended from outside: %s", kind)
         return None, None
