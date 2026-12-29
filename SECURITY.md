@@ -677,7 +677,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   `no-access`, `cloud`, `gone`, `no-drive`, `damaged`, `no-ffmpeg`…), and its kind (`mp3`, `m4a`…: a known file ending, else `other`), never its
   name or folder. The line about a voice's recordings that couldn't be downloaded (Cat, Farm,
   Drum kit…) adds why, as one of the words a failed download has (`offline`, `timeout`, `tls`…).
-  The line about an error in
+  The line about a line of text the computer voice couldn't speak adds what reads it
+  (`reader`: `powershell` or `direct` for Windows' voices, `server`, `program` or `custom` for
+  one of your own, `language`, `computer` or `clip`), why, as one word (`why`: `no-start`,
+  `no-answer`, `stopped`, `voice-error`, `no-voice`, `server-off`, `server-error`, `timeout`,
+  `not-installed`…) and the error's number (`code`): never the text, the voice's name or a
+  server's address. The line about an error in
   Windows or a library that was caught before it could end the app adds which (`native`:
   `access-violation`…, or Windows' code) and its stack, as for a crash above.
   The line about Clean mic's Strong going back to Normal adds why (`not-installed`,

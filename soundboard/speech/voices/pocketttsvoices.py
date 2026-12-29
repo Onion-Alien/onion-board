@@ -36,7 +36,7 @@ import soxr
 from soundboard.i18n import _
 from soundboard.sounds import library
 from soundboard.speech.voices import piper
-from soundboard.speech.voices.tts import _remove
+from soundboard.speech.voices.tts import LineError, _remove
 
 log = logging.getLogger(__name__)
 
@@ -204,8 +204,8 @@ class ClipReader(piper.PiperReader):
 
     def _start(self):
         if self._command() is None:
-            raise RuntimeError(_("Clip voices need Pocket TTS: get it under AI voices → "
-                                 "Computer voices."))
+            raise LineError(_("Clip voices need Pocket TTS: get it under AI voices → "
+                              "Computer voices."), "not-installed")
         super()._start()
 
     @staticmethod
@@ -213,8 +213,8 @@ class ClipReader(piper.PiperReader):
         """The pipe's own words are about language voices: say Pocket TTS instead."""
         text = str(e)
         if text == piper.STOPPED or "stopped answering" in text:
-            return RuntimeError(_("Pocket TTS stopped. It starts again on its own; try "
-                                  "again."))
+            return LineError(_("Pocket TTS stopped. It starts again on its own; try "
+                               "again."), getattr(e, "word", "stopped"))
         return e
 
     def synth(self, text: str, model: Path, rate: int = 0) -> tuple[np.ndarray, int]:
@@ -237,7 +237,7 @@ class ClipReader(piper.PiperReader):
                     p.stdin.write(json.dumps({"encode": str(clip), "out": str(out)}) + "\n")
                     p.stdin.flush()
                 except (OSError, ValueError):
-                    self.close(kill=True)
+                    self._end(kill=True)
                     raise RuntimeError(piper.STOPPED) from None
                 ans = self._answer(ENCODE_TIMEOUT_S)
             except RuntimeError as e:

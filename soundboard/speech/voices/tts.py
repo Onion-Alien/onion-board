@@ -20,9 +20,11 @@ so a second line never talks over the first.
 from __future__ import annotations
 
 import base64
+import errno
 import logging
 import os
 import queue
+import re
 import subprocess
 import tempfile
 import threading
@@ -124,7 +126,8 @@ while ($true) {
             $fs = [System.IO.File]::Create($out)
             try { $in.CopyTo($fs) } finally { $fs.Close(); $in.Close(); $st.Dispose() }
         } elseif (-not $s) {
-            throw 'no such voice on this PC'
+            throw (New-Object System.Collections.Generic.KeyNotFoundException(
+                'no such voice on this PC'))
         } else {
             if ($name) { $s.SelectVoice($name) } elseif ($def) { $s.SelectVoice($def) }
             $s.Rate = [int]$f[1]
@@ -138,7 +141,11 @@ while ($true) {
         [Console]::Out.WriteLine('OK')
     } catch {
         if ($s) { $s.SetOutputToNull() }
-        [Console]::Out.WriteLine('ERR ' + ($_.Exception.Message -replace "`r?`n", ' '))
+        # Windows' number for it first: the app's log may say that, never the words
+        $x = $_.Exception
+        while ($x.InnerException) { $x = $x.InnerException }
+        [Console]::Out.WriteLine(('ERR {0:X8} ' -f $x.HResult) +
+            ($_.Exception.Message -replace "`r?`n", ' '))
     }
     [Console]::Out.Flush()
 }
@@ -191,6 +198,53 @@ def _b64(s: str) -> str:
 
 POWERSHELL, DIRECT = "powershell", "direct"
 WAYS = (POWERSHELL, DIRECT)     # the helpers that can read, in the order they're tried
+
+
+class LineError(RuntimeError):
+    """A line that couldn't be spoken. str() says it to the user; `word`: why, for the log's
+    count (one of usagelog.EXTRA["why"]), with an error's number (`code`) when it has one."""
+
+    def __init__(self, text: str, word: str, code: int = 0):
+        super().__init__(text)
+        self.word, self.code = word, code
+
+
+NO_VOICE = 0x80131577       # a helper's number for a voice that isn't on this PC
+_ERR = re.compile(r"ERR (?:([0-9A-F]{8}) )?(.*)", re.DOTALL)
+
+
+def _said_no(ans: str) -> LineError:
+    """A helper's answer to a line it couldn't read, as an error."""
+    m = _ERR.fullmatch(ans)
+    if m is None:
+        return LineError("speech engine stopped", "stopped")
+    code = int(m[1] or "0", 16)
+    if code == NO_VOICE:
+        return LineError(m[2], "no-voice")
+    return LineError(m[2], "voice-error", code)
+
+
+def why_failed(e: BaseException) -> dict:
+    """Why a line wasn't spoken, for the log's count (usagelog.EXTRA): fixed words and
+    an error's number, never the text, the voice's name or a path."""
+    code = 0
+    if isinstance(e, LineError):
+        word, code = e.word, e.code
+    elif isinstance(e, _NoStart):
+        word = "no-start"
+        if e.why[:1] == ("line",):
+            word = "no-answer" if e.why[1] == "no-answer" else "stopped"
+    elif isinstance(e, MemoryError):
+        word = "memory"
+    elif isinstance(e, sf.LibsndfileError):   # it said it was done, with no sound in the file
+        word = "damaged"
+    elif isinstance(e, OSError):
+        code = getattr(e, "winerror", None) or e.errno or 0
+        word = ("disk-full" if e.errno == errno.ENOSPC else
+                "no-access" if isinstance(e, PermissionError) else "system")
+    else:
+        word = "other"
+    return {"why": word, "code": code} if code else {"why": word}
 
 
 class _NoStart(RuntimeError):
@@ -380,6 +434,10 @@ class SapiTTS:
             self.close()
         return self.warm_up()
 
+    def reader_of(self, voice: str) -> str:
+        """What reads `voice`'s lines, as one of usagelog.EXTRA["reader"]."""
+        return self._way
+
     def synth(self, text: str, voice: str = "", rate: int = 0) -> tuple[np.ndarray, int]:
         """Speak `text` into memory: (float32 mono samples, sample rate)."""
         text = " ".join(text.split())
@@ -407,7 +465,7 @@ class SapiTTS:
                             SapiTTS._first = POWERSHELL
                         raise e from None
             if ans != "OK":
-                raise RuntimeError(ans[4:] if ans.startswith("ERR") else "speech engine stopped")
+                raise _said_no(ans)
             data, sr = sf.read(path, dtype="float32", always_2d=False)
             return np.ascontiguousarray(data, np.float32), int(sr)
         finally:
@@ -586,11 +644,15 @@ class Speaker:
                 except IndexError:
                     break
                 self._cancel.clear()
+                voice = self.voice if voice is None else voice
                 try:
-                    mono, sr = self.tts.synth(text, self.voice if voice is None else voice,
-                                              self.rate)
+                    mono, sr = self.tts.synth(text, voice, self.rate)
                 except Exception as e:  # noqa: BLE001
-                    log.warning("text-to-speech failed: %s", e)
+                    if gen != self._gen:   # stopped, or the app closing: nobody waits for it
+                        log.info("a line that was stopped didn't get spoken: %s", e)
+                        continue
+                    log.warning("text-to-speech failed: %s", e, extra={
+                        **why_failed(e), "reader": self.tts.reader_of(voice)})
                     self.on_error(errors.plain(e))
                     continue
                 if gen != self._gen:
