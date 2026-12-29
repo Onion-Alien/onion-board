@@ -242,8 +242,7 @@ class _HTTPSConnection(_Logged, http.client.HTTPSConnection):
             # networking needs one; OpenSSL only reads the store). Try the server's
             # chain against the bundled public roots before sending HTTP.
             # Only the named public services may use the bundled public roots.
-            if (exc.verify_code not in _ROOTS_RETRY.get(self.feature, ())
-                    or self.host not in _public_hosts(self.feature)):
+            if exc.verify_code not in _ROOTS_RETRY or not _public_host(self.feature, self.host):
                 raise exc from None
             self._handshake(_community_tls_context())
 
@@ -470,20 +469,46 @@ _shared: weakref.WeakSet[ssl.SSLContext] = weakref.WeakSet()   # every one made
 _tls_lock = threading.Lock()
 
 
-# Which certificate errors a feature's public services retry with the bundled roots:
+# Which certificate errors the public services below retry with the bundled roots:
 # 10 an expired intermediate Windows cached, 20 a root Windows hasn't fetched yet.
-_ROOTS_RETRY: dict[str, tuple[int, ...]] = {
-    "sound_store": (10,), "usage_stats": (10,), "message": (10,), "voice_servers": (20,)}
+# Anything else (another host's certificate, one a program on the way made) is refused.
+_ROOTS_RETRY = (10, 20)
+_GITHUB = ("api.github.com", "github.com",
+           "release-assets.githubusercontent.com", "objects.githubusercontent.com")
+_GITHUB_RAW = "raw.githubusercontent.com"
+# What the app itself downloads, by feature: fixed hosts, and where they send a download on
+# to (".x" = any host under x). Never a site whose address comes from the user.
+_DOWNLOAD_HOSTS: dict[str, tuple[str, ...]] = {
+    "app_update": _GITHUB,
+    "addons": (*_GITHUB, "api.nuget.org"),
+    "sound_packs": (*_GITHUB, _GITHUB_RAW),
+    "ytdlp_update": (_GITHUB_RAW, "pypi.org", "files.pythonhosted.org"),
+    "ffmpeg_download": (*_GITHUB, "www.gyan.dev"),
+    "tor_download": ("dist.torproject.org", "archive.torproject.org"),
+    "voices": (*_GITHUB, _GITHUB_RAW, "onionalien.com", "argos-net.com",
+               "huggingface.co", ".hf.co"),
+}
 
 
-def _public_hosts(feature: str) -> set[str]:
-    """The hosts of `feature`'s own public services (never a user-typed server)."""
+def _public_host(feature: str, host: str) -> bool:
+    """Whether `host` is one of `feature`'s own public services, which may be checked
+    against the bundled roots. Downloads never are through a proxy or Tor."""
+    if feature in _DOWNLOAD_HOSTS:
+        return not netconfig.active() and any(
+            host == h or h.startswith(".") and host.endswith(h)
+            for h in _DOWNLOAD_HOSTS[feature])
+    return host in _service_hosts(feature)
+
+
+def _service_hosts(feature: str) -> set[str]:
+    """The hosts of the services `feature` talks to (never a user-typed server)."""
     if feature == "sound_store":
         from soundboard.online.services import store
         urls = [store.BASE]
     elif feature == "usage_stats":
         from soundboard.core.reports import usage
-        urls = [usage.ENDPOINT]
+        from soundboard.online.services import micreport
+        urls = [usage.ENDPOINT, micreport.URL]
     elif feature == "message":
         from soundboard.online.services import messages
         urls = [messages.URL]

@@ -3,13 +3,16 @@ It's optional: when getting it fails, or the installed copy is broken, the tab o
 get it again; never an error box, never a stopped app. No network: a local zip stands in
 for GitHub, and failures are made up."""
 import json
+import ssl
 import urllib.error
 import zipfile
+from unittest.mock import Mock
 
 from PySide6.QtWidgets import QLabel
 
 from conftest import process_events
 from soundboard.addons import modules, pocketaddon
+from soundboard.core.diagnostics import errors
 from soundboard.online.network import net
 from soundboard.core.upkeep import updates
 from soundboard.features.settings.settings import SettingsDialog
@@ -105,13 +108,17 @@ def test_without_it_the_tab_offers_it_and_a_broken_one_says_why(qapp, window, tm
 
 def test_getting_it_fails_and_the_tab_says_so(qapp, window, monkeypatch):  # noqa: F811
     monkeypatch.setattr(net, "allowed", lambda f: True)
-    monkeypatch.setattr(pocketaddon, "get", lambda *a, **k: None)
     window.remctl.remote_addons = []
     tab = _tab(window)
     tab.show()
-    tab.btn_get.click()
-    assert process_events(qapp, lambda: tab.error.isVisibleTo(tab), timeout=3)
-    assert "Couldn't get Onion Pocket" in tab.error.text()
+    for error, said in ((OSError("no internet"), "Couldn't get Onion Pocket"),
+                        (ssl.SSLCertVerificationError(1, "refused"), errors.web_blocked())):
+        monkeypatch.setattr(pocketaddon, "latest", Mock(side_effect=error))
+        assert process_events(qapp, lambda: tab.btn_get.isEnabled(), timeout=5)
+        tab.error.setText("")
+        tab.btn_get.click()
+        assert process_events(qapp, lambda s=said: s in tab.error.text(), timeout=5)
+        assert tab.error.isVisibleTo(tab)
     assert tab.stack.currentWidget() is tab.get_page and window.remctl.remote_addons == []
 
 

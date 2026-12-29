@@ -158,6 +158,15 @@ headers or bodies; query values whose names look like keys or tokens are masked.
 `tor.exe`'s own connections to the Tor network and everything under *Not covered*
 below aren't in it.
 
+Certificates are always checked in full, against the roots Windows trusts. A new Windows can
+lack a public site's root (it fetches one the first time its own programs need it), so the
+fixed services in the table that the app itself talks to (GitHub, PyPI, Hugging Face, the Tor
+Project, the sound store…: `_DOWNLOAD_HOSTS` and `_service_hosts` in
+`soundboard/online/network/nethttp.py`) are then checked once more with Mozilla's list of
+public roots (`certifi`) as well. A certificate that neither list vouches for, one for another
+name or one that's out of date is refused. An address you typed never gets that second check,
+nor do the app's downloads through a proxy or Tor.
+
 ### The mic set-up log
 
 When the mic effect can't be put on your mic, or Windows won't run it there, the app sends one log so we can see why. **This is not anonymous in the way the count is:** it names your mic and its device, because a driver is usually what's wrong.
@@ -390,7 +399,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     (`used/restore-point-update`, `restore-point-used`); and for any update that failed
     (the app, one of our add-ons, yt-dlp): which one, the version it was going to, the step
     (`lookup`, `download`, `launch`, `swap`…) and why as one word from a fixed list
-    (`http-timeout`, `disk-full`, `process-locked`, `av-blocked`…; an add-on's download you
+    (`http-timeout`, `disk-full`, `cert`, `process-locked`, `av-blocked`…; an add-on's download you
     stopped is `cancelled`, or `cancelled-stuck` when nothing had arrived for 10 seconds),
     never the message or a path;
   - add-ons: one set up, failing to (and at which step, from a fixed list:

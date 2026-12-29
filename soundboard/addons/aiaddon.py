@@ -138,8 +138,20 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
         log.info("AI voices add-on: voice model removed (the copy that came with the app stays)")
 
 
+def look_up() -> Offer | None:
+    """latest() for a click on Get or Update: one that fails is counted with its reason
+    (fetch and install count their own)."""
+    try:
+        return latest()
+    except Exception as e:
+        updates.report_failure(MODULE_ID, "", "lookup", updates.failure_reason(e))
+        raise
+
+
 def friendly(e: Exception) -> str:
     """An error from getting the add-on, as a sentence for the tab."""
+    if updates.failure_reason(e) == "cert":   # not the internet connection: it answered
+        return errors.web_blocked()
     text = errors.plain(e)
     if isinstance(e, net.FeatureOff):
         return text
