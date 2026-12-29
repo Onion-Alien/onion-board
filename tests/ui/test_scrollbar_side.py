@@ -38,8 +38,8 @@ def _with_and_without(qapp, bar, resize, measure):
     seen = []
     for tall in (False, True, False):
         resize(tall)
+        assert process_events(qapp, lambda want=not tall: bar.isVisible() == want)
         process_events(qapp, lambda: False, timeout=0.15)
-        assert bar.isVisible() != tall
         seen.append(measure())
     assert seen[0] == seen[1] == seen[2]
     return seen[0]
@@ -52,11 +52,13 @@ def test_setup(qapp, window, width):  # noqa: F811
     window.show()
     window.tabs.setCurrentWidget(page)
     body = page.widget().layout().itemAt(1).widget()
-    before, after = _with_and_without(
+    _with_and_without(
         qapp, page.verticalScrollBar(),
         lambda tall: page.setFixedSize(width, 3000 if tall else 300),
         lambda: _sides(body, page))
-    assert abs(after - before - BAR - 12) <= 1
+    # in the page itself (wide words make that wider than what shows): the bar showing
+    before, after = _sides(body, page.widget())
+    assert abs(after - before - 12) <= 1
 
 
 @WIDTHS
