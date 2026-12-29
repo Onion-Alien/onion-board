@@ -747,7 +747,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   type or number) and at which step (`start`, `classic`, `list`, `new`). For *Describe a
   voice* (`voice-describe`), the service's name from the app's own list and the web status
   or error (`http-503`, `timed-out`, `bad-reply`), for a refused key whether it starts the
-  way that service's keys do (`key`) or not (`not-a-key`), or `key-not-sent` when what was
+  way that service's keys do (`key`) or not (`not-a-key`), `no-credit` when the account
+  there is out of credit or at its spending limit, or `key-not-sent` when what was
   typed can't be a key and never left the PC; never the key, its length or your words. For
   a file in the custom voices folder that can't be used (`custom-voice`),
   the error's type, or `no-piper`. For a voice model that wasn't imported (`voice-import`),
