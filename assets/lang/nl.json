@@ -6505,5 +6505,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Het microfooneffect herstelt zichzelf, zonder klik en zonder vraag van Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Zet het aan in Instellingen → Sneltoetsen, houd dan Alt ingedrukt en typ het nummer op de kaart van een geluid. Het werkt ook in games.",
   "Uses less memory": "Gebruikt minder geheugen",
-  "Your mic fixes itself after updates": "Je microfoon herstelt zichzelf na updates"
+  "Your mic fixes itself after updates": "Je microfoon herstelt zichzelf na updates",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Uit zolang je op nummer speelt: {keys}. Die toetsen typen nu cijfers.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Een kleine lijst boven op je game: typ 15 en je ziet #15, #150, #151 enzovoort, voor als je het laatste cijfer vergeten bent. Hij opent waar je overlay opent.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Voor een toets die allebei is, zoals Alt+5 op een geluid terwijl Alt de toets is die je vasthoudt. Aan: je sneltoets speelt. Uit: hij typt een 5.",
+  "Let go to play": "Laat los om af te spelen",
+  "My hotkeys come first": "Mijn sneltoetsen gaan voor",
+  "No sound has this number": "Geen geluid heeft dit nummer",
+  "Show matching sounds while I type": "Toon passende geluiden terwijl ik typ",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} typt een geluidsnummer, dus deze sneltoets werkt niet. Kies een andere toets of zet “Mijn sneltoetsen gaan voor” aan in Instellingen → Sneltoetsen.",
+  "+{n}: keep typing": "+{n}: typ verder",
+  "Custom key": "Eigen toets"
 }

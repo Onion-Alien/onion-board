@@ -6505,5 +6505,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "L'effetto del microfono si ripara da solo, senza clic e senza richieste di Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Attivalo in Impostazioni → Scorciatoie, poi tieni premuto Alt e digita il numero sulla scheda del suono. Funziona anche nei giochi.",
   "Uses less memory": "Usa meno memoria",
-  "Your mic fixes itself after updates": "Il microfono si sistema da solo dopo gli aggiornamenti"
+  "Your mic fixes itself after updates": "Il microfono si sistema da solo dopo gli aggiornamenti",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Disattivate mentre riproduci per numero: {keys}. Ora quei tasti digitano cifre.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Un piccolo elenco sopra il gioco: digita 15 e mostra #15, #150, #151 e così via, per quando hai dimenticato l'ultima cifra. Si apre dove si apre il tuo overlay.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Per un tasto che è entrambe le cose, come Alt+5 su un suono quando Alt è il tasto da tenere premuto. Attivo: parte la tua scorciatoia. Disattivo: digita un 5.",
+  "Let go to play": "Rilascia per riprodurre",
+  "My hotkeys come first": "Le mie scorciatoie vengono prima",
+  "No sound has this number": "Nessun suono ha questo numero",
+  "Show matching sounds while I type": "Mostra i suoni corrispondenti mentre digito",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} digita un numero di suono, quindi questa scorciatoia non funzionerà. Scegli un altro tasto o attiva “Le mie scorciatoie vengono prima” in Impostazioni → Scorciatoie.",
+  "+{n}: keep typing": "+{n}: continua a digitare",
+  "Custom key": "Tasto personalizzato"
 }

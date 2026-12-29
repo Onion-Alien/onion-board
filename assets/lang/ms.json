@@ -6387,5 +6387,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Kesan mikrofon membaiki dirinya sendiri, tanpa klik dan tanpa gesaan Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Hidupkannya di Tetapan → Hotkey, kemudian tahan Alt dan taip nombor pada kad bunyi. Ia berfungsi dalam permainan juga.",
   "Uses less memory": "Guna kurang memori",
-  "Your mic fixes itself after updates": "Mikrofon anda pulih sendiri selepas kemas kini"
+  "Your mic fixes itself after updates": "Mikrofon anda pulih sendiri selepas kemas kini",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Dimatikan semasa anda main dengan nombor: {keys}. Kekunci itu kini menaip digit.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Senarai kecil di atas permainan: taip 15 dan ia menunjukkan #15, #150, #151 dan seterusnya, jika anda terlupa digit terakhir. Ia dibuka di tempat overlay anda dibuka.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Untuk kekunci yang jadi kedua-duanya, seperti Alt+5 pada satu bunyi apabila Alt ialah kekunci yang ditahan. Hidup: hotkey anda dimainkan. Mati: ia menaip 5.",
+  "Let go to play": "Lepaskan untuk main",
+  "My hotkeys come first": "Hotkey saya didahulukan",
+  "No sound has this number": "Tiada bunyi dengan nombor ini",
+  "Show matching sounds while I type": "Tunjukkan bunyi yang sepadan semasa saya menaip",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} menaip nombor bunyi, jadi hotkey ini tidak akan berfungsi. Pilih kekunci lain, atau hidupkan “Hotkey saya didahulukan” di Tetapan → Hotkey.",
+  "+{n}: keep typing": "+{n}: teruskan menaip",
+  "Custom key": "Kekunci sendiri"
 }

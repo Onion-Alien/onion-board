@@ -115,13 +115,17 @@ class HotkeyControl(Controller):
             if combo and cat in mw.cfg.categories:
                 mapping.setdefault(combo, RANDOM + cat)
         self._register_voice_keys(mapping)
-        for combo, action in numberkeys.combos(mw.cfg.number_keys).items():
-            mapping.setdefault(combo, action)   # (last: any other hotkey comes first)
+        self.numbers.register(mapping)   # (last: it knows which of two on a key wins)
         layer = mw.overlay.layer()   # its keys, only while it's open
         mapping.update(layer)
-        mw.hotkeys.grab = set(layer)   # ...and they never reach the game
+        mapping.update(self.numbers.over(layer))
+        # ...and they never reach the game, nor do the digits while a key of your own is held
+        mw.hotkeys.grab = set(layer)
+        if self.numbers.own_key():
+            mw.hotkeys.grab |= {c for c, a in mapping.items() if a.startswith(numberkeys.DIGIT)}
         mw.hotkeys.pads_fast = mw.overlay.pad.active
-        mw.hotkeys.holds = {"__voicehold__", *(m.id for m in mw.cfg.sounds if m.hold),
+        mw.hotkeys.holds = {"__voicehold__", numberkeys.HOLD,
+                            *(m.id for m in mw.cfg.sounds if m.hold),
                             *([ov.view_action(v) for v in ov.view_ids()]
                               if (ov := mw.overlay).s.mode == "hold" else [])}
         mw.hotkeys.register(mapping)
@@ -248,7 +252,7 @@ class HotkeyControl(Controller):
         """Combos the app-wide actions and category keys hold."""
         mw = self.mw
         return ([getattr(mw.cfg, a) for a, *__ in HOTKEY_ACTIONS if getattr(mw.cfg, a)]
-                + [c for c in (*mw.cfg.category_hotkeys.values(),
+                + [c for c in (self.numbers.own_key(), *mw.cfg.category_hotkeys.values(),
                                *mw.cfg.voice_hotkeys.values(),
                                *(c for v in mw.overlay.s.views for c in (v.key, v.pad))) if c])
 
@@ -263,6 +267,7 @@ class HotkeyControl(Controller):
         log.debug("hotkey let go: %s", action)
         mw = self.mw
         mw.overlay.released(action)
+        self.numbers.released(action)
         m = mw._meta.get(action)
         if action == "__voicehold__":
             if self._voice_was is not None:
@@ -370,7 +375,15 @@ class HotkeyControl(Controller):
         """Ctrl+C, Alt+Tab and the like work as hotkeys, but then they stop doing their
         own job in every other app while the board runs: say so. So does a digit's key
         while sounds play by number: it can't be typed in one any more."""
-        if combo and self.numbers.takes(combo):
+        if self.numbers.own_key():
+            pass   # (they only meet while that key is held)
+        elif combo and self.numbers.takes(combo) and not self.mw.cfg.number_hotkeys_first \
+                and combo != self.mw.cfg.stop_hotkey:
+            self.mw.toast(_("{key} types a sound number, so this hotkey won't work. Pick "
+                            "another key, or turn on “My hotkeys come first” in Settings → "
+                            "Hotkeys.", key=html.escape(pretty_key(combo))),
+                          "warn", key="hotkey-number")
+        elif combo and self.numbers.takes(combo):
             self.mw.toast(_("{key} is also a key for typing sound numbers. It does its own job "
                             "now, so numbers with that digit won't work. Pick another hotkey, "
                             "or change the number key in Settings → Hotkeys.",
@@ -515,6 +528,8 @@ class HotkeyControl(Controller):
             mw.playctl.skip_next()
         elif action == "__random__":
             mw.playctl.play_random()
+        elif action == numberkeys.HOLD:
+            self.numbers.hold()
         elif action.startswith(numberkeys.DIGIT):
             self.numbers.digit(action)
         elif action.startswith(RANDOM):
@@ -817,6 +832,9 @@ class HotkeyControl(Controller):
             if attr != keep and getattr(mw.cfg, attr) == combo:
                 setattr(mw.cfg, attr, "")
                 lost.append(label)
+        if keep != "number_hotkey" and mw.cfg.number_hotkey == combo:
+            mw.cfg.number_hotkey = ""
+            lost.append(_("Play by number"))
         for v in mw.overlay.s.views:
             for slot in ("key", "pad"):
                 if getattr(v, slot) != combo:

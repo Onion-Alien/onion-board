@@ -529,8 +529,14 @@ def features_now(cfg) -> list[str]:
         out.append("scoped-hotkeys")
     if cfg.number_keys:
         out.append("number-keys")
-        if cfg.number_keys != "alt":
+        if cfg.number_keys == "custom":
+            out.append("number-keys-custom")
+        elif cfg.number_keys != "alt":
             out.append("number-keys-other-hold")
+        if cfg.number_list:
+            out.append("number-list")
+        if not cfg.number_hotkeys_first:
+            out.append("number-digits-first")
     if cfg.eq_enabled:
         out.append("eq-on")
     if cfg.duck_db < 0:
@@ -609,7 +615,8 @@ def _has_hotkeys_on(cfg, on_it) -> bool:
                  "vol_up_hotkey", "vol_down_hotkey", "mic_hotkey", "clean_hotkey",
                  "voice_hotkey",
                  "voices_hotkey", "voice_hold_hotkey", "voice_random_hotkey",
-                 "say_clip_hotkey", "say_box_hotkey", "hotkeys_off_hotkey", "replay_hotkey"):
+                 "say_clip_hotkey", "say_box_hotkey", "hotkeys_off_hotkey", "replay_hotkey",
+                 "number_hotkey"):
         if on_it(getattr(cfg, attr, "") or ""):
             return True
     return False

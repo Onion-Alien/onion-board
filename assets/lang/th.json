@@ -6387,5 +6387,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "เอฟเฟกต์ไมค์ซ่อมตัวเองได้ ไม่ต้องคลิกและไม่มีหน้าต่างถามจาก Windows",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "เปิดใช้ใน การตั้งค่า → ปุ่มลัด แล้วกด Alt ค้างไว้และพิมพ์หมายเลขบนการ์ดของเสียง ใช้ในเกมได้ด้วย",
   "Uses less memory": "ใช้หน่วยความจำน้อยลง",
-  "Your mic fixes itself after updates": "ไมค์ซ่อมตัวเองหลังอัปเดต"
+  "Your mic fixes itself after updates": "ไมค์ซ่อมตัวเองหลังอัปเดต",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>ปิดอยู่ขณะเล่นด้วยหมายเลข: {keys} ตอนนี้ปุ่มเหล่านั้นใช้พิมพ์ตัวเลข</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "รายการเล็ก ๆ บนเกม: พิมพ์ 15 แล้วจะแสดง #15, #150, #151 และต่อไป เผื่อลืมเลขตัวสุดท้าย จะเปิดตรงที่โอเวอร์เลย์เปิด",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "สำหรับปุ่มที่เป็นทั้งสองอย่าง เช่น Alt+5 บนเสียง เมื่อ Alt เป็นปุ่มที่กดค้าง เปิด: เล่นปุ่มลัดของคุณ ปิด: พิมพ์เลข 5",
+  "Let go to play": "ปล่อยเพื่อเล่น",
+  "My hotkeys come first": "ปุ่มลัดของฉันมาก่อน",
+  "No sound has this number": "ไม่มีเสียงหมายเลขนี้",
+  "Show matching sounds while I type": "แสดงเสียงที่ตรงกันขณะพิมพ์",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} ใช้พิมพ์หมายเลขเสียง ปุ่มลัดนี้จึงใช้ไม่ได้ เลือกปุ่มอื่น หรือเปิด “ปุ่มลัดของฉันมาก่อน” ใน การตั้งค่า → ปุ่มลัด",
+  "+{n}: keep typing": "+{n}: พิมพ์ต่อ",
+  "Custom key": "ปุ่มที่เลือกเอง"
 }

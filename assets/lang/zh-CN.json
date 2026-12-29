@@ -6387,5 +6387,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "麦克风效果会自己修复，不用点击，也没有 Windows 提示。",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "在 设置 → 快捷键 里打开，然后按住 Alt，输入音效卡片上的编号。在游戏里也能用。",
   "Uses less memory": "占用内存更少",
-  "Your mic fixes itself after updates": "更新后麦克风会自动修复"
+  "Your mic fixes itself after updates": "更新后麦克风会自动修复",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>按编号播放时已停用：{keys}。这些键现在用来输入数字。</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "游戏上方的小列表：输入 15，就会显示 #15、#150、#151 等，忘了最后一位数字时很方便。它在悬浮窗打开的位置打开。",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "用于两者共用的键，例如按住键是 Alt，而某个音效的快捷键是 Alt+5。开：播放你的快捷键。关：输入 5。",
+  "Let go to play": "松开即播放",
+  "My hotkeys come first": "我的快捷键优先",
+  "No sound has this number": "没有这个编号的音效",
+  "Show matching sounds while I type": "输入时显示匹配的音效",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} 用来输入音效编号，所以这个快捷键用不了。请换一个键，或在“设置 → 快捷键”里打开“我的快捷键优先”。",
+  "+{n}: keep typing": "+{n}：继续输入",
+  "Custom key": "自定义按键"
 }

@@ -582,6 +582,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/window/konami.py` | The Konami code typed in the main window: every Bun on screen cheers, a toast, and the Old School achievement |
 | `soundboard/ui/window/mainwindow.py` | the main window: pads, transport, tabs, the audio panel, test mode |
 | `soundboard/ui/window/numberkeys.py` | play by number (`MainWindow.hkctl.numbers`): each sound's number, the digits typed while a key is held, and the hotkeys in their way |
+| `soundboard/ui/window/numberlist.py` | play by number's small list on top of the game: the sounds the digits typed so far can still become |
 | `soundboard/ui/window/mouseback.py` | the mouse's back side button presses the page's Back (`mark(button)`), as in a browser: Free sound packs, Settings, search results, the setup guide |
 | `soundboard/ui/window/netcontrol.py` | the main window following the network and privacy switches (`MainWindow.netctl`): Offline mode, a feature switched off, the proxy / Tor and remote-control lines on the output card, how far Tor is |
 | `soundboard/ui/window/spacekey.py` | Space plays / pauses on the Sounds and Radio tabs wherever the focus is (not in text boxes, or on a button reached with Tab) |

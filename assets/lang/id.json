@@ -6387,5 +6387,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Efek mikrofon memperbaiki dirinya sendiri, tanpa klik dan tanpa pertanyaan dari Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Aktifkan di Pengaturan → Hotkey, lalu tahan Alt dan ketik nomor di kartu suara. Bisa juga di dalam game.",
   "Uses less memory": "Memakai lebih sedikit memori",
-  "Your mic fixes itself after updates": "Mikrofonmu pulih sendiri setelah pembaruan"
+  "Your mic fixes itself after updates": "Mikrofonmu pulih sendiri setelah pembaruan",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Nonaktif selama kamu memutar dengan nomor: {keys}. Tombol itu sekarang mengetik angka.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Daftar kecil di atas game: ketik 15 dan muncul #15, #150, #151, dan seterusnya, kalau kamu lupa angka terakhirnya. Muncul di tempat overlay-mu muncul.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Untuk tombol yang jadi keduanya, seperti Alt+5 di sebuah suara saat Alt adalah tombol yang ditahan. Aktif: hotkey-mu diputar. Nonaktif: mengetik angka 5.",
+  "Let go to play": "Lepas untuk memutar",
+  "My hotkeys come first": "Hotkey-ku didahulukan",
+  "No sound has this number": "Tidak ada suara dengan nomor ini",
+  "Show matching sounds while I type": "Tampilkan suara yang cocok saat aku mengetik",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} mengetik nomor suara, jadi hotkey ini tidak akan berfungsi. Pilih tombol lain, atau aktifkan “Hotkey-ku didahulukan” di Pengaturan → Hotkey.",
+  "+{n}: keep typing": "+{n}: ketik terus",
+  "Custom key": "Tombol sendiri"
 }

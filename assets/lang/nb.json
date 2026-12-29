@@ -6505,5 +6505,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Mikrofoneffekten reparerer seg selv, uten klikk og uten spørsmål fra Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Slå det på i Innstillinger → Hurtigtaster, hold så inne Alt og skriv nummeret på kortet til lyden. Det virker i spill også.",
   "Uses less memory": "Bruker mindre minne",
-  "Your mic fixes itself after updates": "Mikrofonen fikser seg selv etter oppdateringer"
+  "Your mic fixes itself after updates": "Mikrofonen fikser seg selv etter oppdateringer",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Av mens du spiller av etter nummer: {keys}. De tastene skriver sifre nå.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "En liten liste oppå spillet: skriv 15, og den viser #15, #150, #151 og så videre, for når du har glemt det siste sifferet. Den åpnes der overlayet ditt åpnes.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "For en tast som er begge deler, som Alt+5 på en lyd når Alt er tasten du holder inne. På: hurtigtasten din spiller av. Av: den skriver et 5-tall.",
+  "Let go to play": "Slipp for å spille av",
+  "My hotkeys come first": "Mine hurtigtaster går først",
+  "No sound has this number": "Ingen lyd har dette nummeret",
+  "Show matching sounds while I type": "Vis lyder som passer mens jeg skriver",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} skriver et lydnummer, så denne hurtigtasten virker ikke. Velg en annen tast, eller slå på «Mine hurtigtaster går først» i Innstillinger → Hurtigtaster.",
+  "+{n}: keep typing": "+{n}: skriv videre",
+  "Custom key": "Egen tast"
 }

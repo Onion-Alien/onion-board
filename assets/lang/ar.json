@@ -6977,5 +6977,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "تأثير الميكروفون يصلح نفسه، دون نقرة ودون نافذة إذن من Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "فعّله في الإعدادات → الاختصارات، ثم اضغط على Alt باستمرار واكتب الرقم الظاهر على بطاقة الصوت. يعمل داخل الألعاب أيضًا.",
   "Uses less memory": "يستهلك ذاكرة أقل",
-  "Your mic fixes itself after updates": "ميكروفونك يصلح نفسه بعد التحديثات"
+  "Your mic fixes itself after updates": "ميكروفونك يصلح نفسه بعد التحديثات",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>متوقفة أثناء التشغيل بالأرقام: {keys}. هذه المفاتيح تكتب أرقامًا الآن.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "قائمة صغيرة فوق اللعبة: اكتب 15 فتظهر #15 و#150 و#151 وهكذا، إذا نسيت الرقم الأخير. تفتح في مكان التراكب نفسه.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "لمفتاح يقوم بالأمرين، مثل Alt+5 على صوت عندما يكون Alt هو المفتاح الذي تضغطه باستمرار. تشغيل: يعمل اختصارك. إيقاف: يكتب 5.",
+  "Let go to play": "اترك المفتاح للتشغيل",
+  "My hotkeys come first": "اختصاراتي لها الأولوية",
+  "No sound has this number": "لا يوجد صوت بهذا الرقم",
+  "Show matching sounds while I type": "أظهر الأصوات المطابقة أثناء الكتابة",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} يكتب رقم صوت، لذلك لن يعمل هذا الاختصار. اختر مفتاحًا آخر، أو شغّل «اختصاراتي لها الأولوية» في الإعدادات → الاختصارات.",
+  "+{n}: keep typing": "+{n}: واصل الكتابة",
+  "Custom key": "مفتاح مخصص"
 }

@@ -6505,5 +6505,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "O efeito do microfone repara-se sozinho, sem cliques e sem avisos do Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Ativa em Definições → Atalhos, depois mantém Alt premido e escreve o número que está no cartão do som. Também funciona nos jogos.",
   "Uses less memory": "Usa menos memória",
-  "Your mic fixes itself after updates": "O teu microfone repara-se sozinho depois das atualizações"
+  "Your mic fixes itself after updates": "O teu microfone repara-se sozinho depois das atualizações",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Desligados enquanto tocas por número: {keys}. Essas teclas agora escrevem dígitos.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Uma lista pequena por cima do jogo: escreve 15 e ela mostra #15, #150, #151 e assim por diante, para quando te esqueces do último dígito. Abre onde a tua sobreposição abre.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Para uma tecla que é as duas coisas, como Alt+5 num som quando Alt é a tecla a manter premida. Ligado: toca o teu atalho. Desligado: escreve um 5.",
+  "Let go to play": "Larga para tocar",
+  "My hotkeys come first": "Os meus atalhos vêm primeiro",
+  "No sound has this number": "Nenhum som tem este número",
+  "Show matching sounds while I type": "Mostrar os sons que correspondem enquanto escrevo",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} escreve um número de som, por isso este atalho não vai funcionar. Escolhe outra tecla ou liga “Os meus atalhos vêm primeiro” em Definições → Atalhos.",
+  "+{n}: keep typing": "+{n}: continua a escrever",
+  "Custom key": "Tecla personalizada"
 }

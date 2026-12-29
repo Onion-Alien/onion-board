@@ -6387,5 +6387,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "マイクのエフェクトが自動で修復されます。クリックも Windows の確認も不要です。",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "設定 → ホットキー でオンにしてから、Alt を押したままサウンドのカードにある番号を入力します。ゲーム中も使えます。",
   "Uses less memory": "メモリの使用量を削減",
-  "Your mic fixes itself after updates": "アップデート後もマイクが自動で直ります"
+  "Your mic fixes itself after updates": "アップデート後もマイクが自動で直ります",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>番号で再生している間は使えません: {keys}。これらのキーは数字の入力に使われます。</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "ゲームの上に出る小さなリストです。15 と入力すると #15、#150、#151 などが表示され、最後の数字を忘れたときに便利です。オーバーレイと同じ場所に開きます。",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "両方に使われるキー用です。例: 押し続けるキーが Alt で、サウンドのホットキーが Alt+5 の場合。オン: ホットキーが再生されます。オフ: 5 が入力されます。",
+  "Let go to play": "離すと再生",
+  "My hotkeys come first": "自分のホットキーを優先",
+  "No sound has this number": "この番号のサウンドはありません",
+  "Show matching sounds while I type": "入力中に候補のサウンドを表示",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} はサウンド番号の入力に使われるため、このホットキーは動きません。別のキーを選ぶか、設定 → ホットキー で「自分のホットキーを優先」をオンにしてください。",
+  "+{n}: keep typing": "+{n}: 続けて入力",
+  "Custom key": "自分で選んだキー"
 }

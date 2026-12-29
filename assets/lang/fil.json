@@ -6505,5 +6505,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Kusang naaayos ang mic effect, walang click at walang tanong ang Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "I-on ito sa Settings → Mga hotkey, tapos i-hold ang Alt at i-type ang numero sa card ng sound. Gumagana rin ito sa mga laro.",
   "Uses less memory": "Mas kaunting memory ang gamit",
-  "Your mic fixes itself after updates": "Kusang naaayos ang mic mo pagkatapos ng update"
+  "Your mic fixes itself after updates": "Kusang naaayos ang mic mo pagkatapos ng update",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Naka-off habang nagpe-play ka ayon sa numero: {keys}. Nagta-type na ng digit ang mga key na iyon.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Maliit na listahan sa ibabaw ng laro: i-type ang 15 at ipapakita nito ang #15, #150, #151 at iba pa, para kapag nakalimutan mo ang huling digit. Bumubukas ito kung saan bumubukas ang overlay mo.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Para sa key na pareho, tulad ng Alt+5 sa isang sound habang Alt ang key na hino-hold. Naka-on: tutunog ang hotkey mo. Naka-off: magta-type ito ng 5.",
+  "Let go to play": "Bitawan para i-play",
+  "My hotkeys come first": "Mauuna ang mga hotkey ko",
+  "No sound has this number": "Walang sound na may ganitong numero",
+  "Show matching sounds while I type": "Ipakita ang mga tugmang sound habang nagta-type ako",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "Nagta-type ng numero ng sound ang {key}, kaya hindi gagana ang hotkey na ito. Pumili ng ibang key, o i-on ang “Mauuna ang mga hotkey ko” sa Settings → Mga hotkey.",
+  "+{n}: keep typing": "+{n}: ituloy ang pag-type",
+  "Custom key": "Sariling key"
 }

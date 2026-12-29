@@ -6505,5 +6505,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Der Mikrofon-Effekt repariert sich selbst, ohne Klick und ohne Windows-Abfrage.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Schalte es unter Einstellungen → Hotkeys ein, halte dann Alt und tippe die Nummer auf der Karte des Sounds. Das geht auch in Spielen.",
   "Uses less memory": "Braucht weniger Speicher",
-  "Your mic fixes itself after updates": "Dein Mikro repariert sich nach Updates selbst"
+  "Your mic fixes itself after updates": "Dein Mikro repariert sich nach Updates selbst",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Aus, solange du per Nummer spielst: {keys}. Diese Tasten tippen jetzt Ziffern.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Eine kleine Liste über deinem Spiel: Tippe 15 und sie zeigt #15, #150, #151 und so weiter, falls du die letzte Ziffer vergessen hast. Sie erscheint dort, wo dein Overlay erscheint.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Für eine Taste, die beides ist, etwa Alt+5 auf einem Sound, wenn Alt die Taste zum Halten ist. An: Dein Hotkey spielt. Aus: Sie tippt eine 5.",
+  "Let go to play": "Loslassen zum Abspielen",
+  "My hotkeys come first": "Meine Hotkeys gehen vor",
+  "No sound has this number": "Kein Sound hat diese Nummer",
+  "Show matching sounds while I type": "Passende Sounds beim Tippen anzeigen",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} tippt eine Sound-Nummer, also geht dieser Hotkey nicht. Nimm eine andere Taste oder schalte „Meine Hotkeys gehen vor“ unter Einstellungen → Hotkeys ein.",
+  "+{n}: keep typing": "+{n}: weitertippen",
+  "Custom key": "Eigene Taste"
 }

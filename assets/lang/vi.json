@@ -6387,5 +6387,15 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Hiệu ứng micro tự sửa, không cần nhấp và không có hộp hỏi của Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Bật trong Cài đặt → Phím tắt, rồi giữ Alt và gõ số trên thẻ của âm thanh. Dùng được cả trong game.",
   "Uses less memory": "Dùng ít bộ nhớ hơn",
-  "Your mic fixes itself after updates": "Micro của bạn tự sửa sau khi cập nhật"
+  "Your mic fixes itself after updates": "Micro của bạn tự sửa sau khi cập nhật",
+  "<span style='color:{status}'>Off while you play by number: {keys}. Those keys type digits now.</span>": "<span style='color:{status}'>Không dùng được khi phát theo số: {keys}. Các phím đó giờ gõ chữ số.</span>",
+  "A small list on top of your game: type 15 and it shows #15, #150, #151 and so on, for when you forgot the last digit. It opens where your overlay does.": "Một danh sách nhỏ trên trò chơi: gõ 15 và nó hiện #15, #150, #151, v.v., khi bạn quên chữ số cuối. Nó mở ở chỗ lớp phủ của bạn mở.",
+  "For a key that's both, like Alt+5 on a sound while Alt is the key to hold. On: your hotkey plays. Off: it types a 5.": "Cho phím vừa là phím tắt vừa là chữ số, như Alt+5 trên một âm thanh khi Alt là phím cần giữ. Bật: phím tắt của bạn phát. Tắt: nó gõ số 5.",
+  "Let go to play": "Thả ra để phát",
+  "My hotkeys come first": "Phím tắt của tôi được ưu tiên",
+  "No sound has this number": "Không có âm thanh nào mang số này",
+  "Show matching sounds while I type": "Hiện các âm thanh khớp khi tôi gõ",
+  "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} dùng để gõ số âm thanh, nên phím tắt này sẽ không dùng được. Chọn phím khác, hoặc bật “Phím tắt của tôi được ưu tiên” trong Cài đặt → Phím tắt.",
+  "+{n}: keep typing": "+{n}: gõ tiếp",
+  "Custom key": "Phím tự chọn"
 }
