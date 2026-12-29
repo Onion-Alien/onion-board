@@ -216,13 +216,38 @@ def clean(audio: np.ndarray, rate: int) -> Cleaned:
 
 def write_wav(path: Path, x: np.ndarray) -> None:
     """Mono 16-bit at RATE: what the trainer reads (soundfile)."""
-    pcm = (np.clip(x, -1.0, 1.0) * 32767).astype("<i2")
+    pcm = _pcm(x)
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
         w.writeframes(pcm.tobytes())
+
+
+def write_take(path: Path, data: np.ndarray) -> None:
+    """write_wav of a mic take ((n, 2) at library.SR). A long one, read from its file, goes
+    over a bit at a time."""
+    from engine.playback import mapped
+    from engine.playback.engine import SR
+    if not mapped.is_stream(data):
+        write_wav(path, to_mono(data, SR))
+        return
+    import soxr
+    rs = soxr.ResampleStream(SR, RATE, 1, dtype="float32")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        for a in range(0, len(data), 10 * SR):
+            x = np.asarray(data[a:a + 10 * SR]).mean(axis=1)
+            y = rs.resample_chunk(x, last=a + 10 * SR >= len(data))
+            w.writeframes(_pcm(y).tobytes())
+
+
+def _pcm(x: np.ndarray) -> np.ndarray:
+    return (np.clip(x, -1.0, 1.0) * 32767).astype("<i2")
 
 
 # ---------------------------------------------------------------- a voice being trained

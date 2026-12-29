@@ -11,16 +11,17 @@ import re
 from collections.abc import Callable
 
 import numpy as np
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import (QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
                                QPushButton, QRadioButton, QVBoxLayout, QWidget)
 
 from soundboard.sounds import library
+from engine.playback import mapped
 from engine.playback.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
 from engine.capture.recorder import BothTake, MicTake
 from soundboard.ui.bun.alive import bunacts
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalFrame
@@ -37,6 +38,7 @@ PUMP_MS = 50                    # how often the take moves to disk and the time 
 NO_SOUND_S = 2.0                # recording this long with nothing from the mic: say so
 WARN_LEFT_S = 60                # show the time left once it's this close to the cap
 PEAKS = 400
+WAIT_S = 60.0   # a take this long is read on a worker
 
 
 def next_name(names) -> str:
@@ -53,12 +55,14 @@ def _clock(s: float) -> str:
     return f"{m}:{sec:02d}"
 
 
-def quiet_bounds(data: np.ndarray) -> tuple[int, int]:
+def quiet_bounds(data: np.ndarray, peak: float | None = None) -> tuple[int, int]:
     """Where the dead air at both ends of a mic take stops: a mic's hiss sits well
-    above the -54 dBFS the program clips use, so the line scales with the take."""
+    above the -54 dBFS the program clips use, so the line scales with the take. `peak`:
+    its loudest sample, if that's known."""
     if not len(data):
         return 0, 0
-    peak = float(np.max(np.abs(data)))
+    if peak is None:
+        peak = float(np.max(np.abs(data)))
     a, b = library.silence_bounds(data, threshold=min(0.03, max(0.004, peak * 0.05)))
     return (a, b) if b > a else (0, len(data))
 
@@ -71,6 +75,7 @@ class RecordDialog(QDialog):
     `playing_picture()` its pad's picture file ("" for none): a recording of a pad
     gets its picture, passed as save()'s third argument."""
     KEEP_OPEN = True   # a click outside doesn't close it: it would lose work
+    _take_read_done = Signal(object, object, object)
     last_source = "mic"   # what the window offers first: the last one used
 
     def __init__(self, engine, voice_on: Callable[[], bool], names: Callable[[], list],
@@ -88,6 +93,8 @@ class RecordDialog(QDialog):
         self._taken_pic = ""    # ...and its pad's picture
         self.take: MicTake | BothTake | None = None
         self.data: np.ndarray | None = None   # the finished take, (n, 2) float32 at SR
+        self._taken: MicTake | BothTake | None = None   # ...whose file a long one is read from
+        self._reading: MicTake | BothTake | None = None   # a long one, while a worker reads it
         self.saved = 0                        # pads added from this window
         self.saving = False   # `save` has it on a worker (its answer: saved_later)
         self.setWindowTitle(_("Record a sound"))
@@ -222,6 +229,7 @@ class RecordDialog(QDialog):
             b.setAutoDefault(False)
         self.btn_save.setDefault(True)   # Enter in the name box saves
 
+        self._take_read_done.connect(self._take_read)
         self._timer = QTimer(self, interval=PUMP_MS)
         self._timer.timeout.connect(self._tick)
         self._timer.start()   # the level bar moves before recording too
@@ -267,12 +275,12 @@ class RecordDialog(QDialog):
         recording = self.take is not None
         have = self.data is not None
         self.source.setVisible(not have)
-        self.source.setEnabled(not recording)
+        self.source.setEnabled(not recording and self._reading is None)
         self.opt_fx.setVisible(self._voice_on())
         if not self._voice_on() and self.opt_fx.isChecked():
             self.opt_raw.setChecked(True)
         self.rec_row.setVisible(not have)
-        self.btn_rec.setEnabled(recording or not problem)
+        self.btn_rec.setEnabled(self._reading is None and (recording or not problem))
         self.btn_rec.setChecked(recording)
         self.phase.setText(_("Recording…") if recording else _("Ready"))
         self.phase.setProperty("recording", recording)
@@ -293,7 +301,7 @@ class RecordDialog(QDialog):
             self.stop()
 
     def start(self) -> bool:
-        if self.take is not None or self.mic_problem():
+        if self.take is not None or self._reading is not None or self.mic_problem():
             self._show_state()
             return False
         self.engine.stop(PREVIEW)
@@ -320,19 +328,65 @@ class RecordDialog(QDialog):
         take, self.take = self.take, None
         if take is None:
             return
-        try:
-            data = take.stop()
-        except MemoryError as e:   # it's all still there: Stop can be clicked again
-            self.take = take
-            self._timer.stop()   # (a full one would ask again at every tick)
-            errors.warn(self, _("Couldn't save clip"), e)
+        if take.seconds < WAIT_S:
+            try:
+                out = self._read(take)
+            except Exception as e:  # noqa: BLE001 - see _unread
+                self._unread(take, e)
+            else:
+                self._stopped(take, *out)
             return
+        # A long one: reading, or mixing, two hours takes half a minute on a slow PC
+        self._reading = take
+        self.status.setText(_("Loading…"))
+        self._show_state()
+
+        def work():
+            try:
+                return take, self._read(take), None
+            finally:
+                if self._reading is not take:   # closed meanwhile: nobody gets the answer
+                    take.cancel()
+        worker.start(work, self._take_read_done, "read-take", owner=self,
+                     error=lambda e: (take, None, e))
+
+    @staticmethod
+    def _read(take) -> tuple[np.ndarray, np.ndarray, tuple[int, int]]:
+        """(its audio, the picture of it, where its dead air stops)"""
+        data = take.stop()
+        long = mapped.is_stream(data)   # (its picture tells the rest: it's read just once)
+        peaks = library.peaks(data, PEAKS)
+        loud = float(peaks.max()) if long else None
+        if (take.playing or take.both) and len(data) and not (loud if long else np.any(data)):
+            data = data[:0]   # silence
+        return data, peaks, quiet_bounds(data, loud)
+
+    def _take_read(self, take, out, error: Exception | None):
+        if self._reading is not take:   # closed meanwhile
+            take.cancel()
+            return
+        self._reading = None
+        if error is not None:
+            self._unread(take, error)
+        else:
+            self._stopped(take, *out)
+
+    def _unread(self, take, error: Exception):
+        """No memory, or a full disk: the take is still all there, Stop can be clicked
+        again."""
+        self.take = take
+        self._timer.stop()   # (a full one would ask again at every tick)
+        self._show_state()
+        self.status.setText(_("Recording… click Stop when you're done."))
+        errors.warn(self, _("Couldn't save clip"), error)
+
+    def _stopped(self, take, data: np.ndarray, peaks: np.ndarray, ends: tuple[int, int]):
         self._timer.start()
         self.bun.set_act(bunacts.MIC)
         self.bun.set_level(0.0)
-        if (take.playing or take.both) and len(data) and not np.any(data):   # silence
-            data = data[:0]
+        self._taken = take
         if not len(data):
+            self.let_go()
             self.status.setText(_("Nothing was recorded: nothing played while it recorded.")
                                 if take.playing else
                                 _("Nothing was recorded: your mic sent no sound. Check it "
@@ -340,14 +394,13 @@ class RecordDialog(QDialog):
             self._show_state()
             return
         self.data = data
-        peaks = library.peaks(data, PEAKS)
         length = len(data) / SR
         if self.trim is not None:
             self.trim.setParent(None)
             self.trim.deleteLater()
         self.trim = TrimPanel(peaks, length)
         self.trim_home.addWidget(self.trim)
-        a, b = quiet_bounds(data)
+        a, b = ends
         self.trim.set_values(a / SR, b / SR)
         if not self.name.text().strip() or self.saved:
             self.name.setText((self._taken_name or self._playing_name())[:40].strip()
@@ -406,6 +459,7 @@ class RecordDialog(QDialog):
     def record_again(self):
         self.engine.stop(PREVIEW)
         self.data = None
+        self.let_go()
         if self.trim is not None:
             self.trim.setParent(None)
             self.trim.deleteLater()
@@ -444,6 +498,14 @@ class RecordDialog(QDialog):
         if ok and self.data is not None:   # (closed meanwhile: nothing left to do)
             self.saved += 1
             self.accept_take()
+        elif self.data is None:
+            self.let_go()
+
+    def let_go(self):
+        """Done with the take: a long one's file goes."""
+        take, self._taken = self._taken, None
+        if take is not None:
+            take.let_go()
 
     def accept_take(self):
         """Saved: done with this window."""
@@ -451,7 +513,8 @@ class RecordDialog(QDialog):
         self.accept()
 
     def _unsaved(self) -> bool:
-        return self.take is not None or (self.data is not None and not self.saving)
+        return (self.take is not None or self._reading is not None
+                or (self.data is not None and not self.saving))
 
     def _to_devices(self):
         self.discard()
@@ -465,7 +528,9 @@ class RecordDialog(QDialog):
         if self.take is not None:
             self.take.cancel()
             self.take = None
-        self.data = None
+        self.data = self._reading = None   # (one being read: its worker throws it away)
+        if not self.saving:   # (else once it's saved: saved_later)
+            self.let_go()
 
     def reject(self):
         if self._unsaved():
