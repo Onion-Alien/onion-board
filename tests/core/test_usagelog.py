@@ -162,8 +162,10 @@ def test_a_message_with_a_path_and_a_name_never_reaches_the_wire(counting, monke
     from soundboard.sounds.config import Config
     c = Config()
     usagelog.ended(c)
-    finish = usage.at_quit(c)
-    assert finish is not None and finish()
+    going = usage.at_quit(c)
+    assert going is not None
+    going.start()
+    assert going.finish()
     wire = "".join(sent)
     assert "log.warning" in wire and "log.error" in wire and "run.end" in wire
     assert '"type": "OSError"' in wire

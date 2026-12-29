@@ -794,6 +794,8 @@ class Config:
     stats_version: str = ""
     stats_pending: list[str] = field(default_factory=list)   # an older version's, as names
     stats_events: list[dict] = field(default_factory=list)   # one-off events waiting to be sent
+    # whole messages sent without hearing they arrived: only ever sent again as they are
+    stats_unsent: list[dict] = field(default_factory=list)
     # an observed FFmpeg startup/get failure awaiting a verified working copy
     stats_ffmpeg_failed: bool = False
     # Settings > Achievements' counts, sets and what's earned

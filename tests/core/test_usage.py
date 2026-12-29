@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 from types import SimpleNamespace
 
 import pytest
@@ -67,6 +68,15 @@ class _Inline:
 
 def _names(events) -> list[str]:
     return [line for e in events for line in names(e)]
+
+
+def _quit(cfg, app_dir=None) -> bool | None:
+    """What a quit does with the count: gather, (save), send, wait. None: nothing went."""
+    going = usage.at_quit(cfg, app_dir=app_dir)
+    if going is None:
+        return None
+    going.start()
+    return going.finish()
 
 
 def _wire(req) -> list[dict]:
@@ -189,7 +199,7 @@ def test_nothing_is_sent(sent, monkeypatch, why):
 
 def test_a_failed_send_tries_again_next_time(sent, monkeypatch):
     def down(*a, **k):
-        raise OSError("no internet")
+        raise urllib.error.URLError("no internet")
     monkeypatch.setattr(net, "urlopen", down)
     cfg = Config()
     usage.maybe_send(cfg)
@@ -837,8 +847,8 @@ def test_errors_counts_a_reportable_problem_but_not_the_pc_situation(monkeypatch
 def test_a_noted_event_survives_a_failed_send_and_a_quit(sent, app_dir, monkeypatch):
     usage.note(usage.event("unclean_exit", version="2.0.0"))
     cfg = Config(stats_sent=1e18, stats_problems_seen=1.0)
-    offline, real = [True], usage.send
-    monkeypatch.setattr(usage, "send", lambda *a, **k: not offline[0] and real(*a, **k))
+    offline, real = [True], usage._post
+    monkeypatch.setattr(usage, "_post", lambda *a: not offline[0] and real(*a))
     usage.maybe_send(cfg)
     assert _names(cfg.stats_events) == ["unclean-exit/2.0.0"]
     cfg.save()                                   # quit, start again
@@ -1193,8 +1203,7 @@ def test_a_quit_sends_what_waits_for_the_next_count(sent, app_dir):
                  stats_events=[usage.event("updated", **{"from": "2.0.0"})])
     usage.used("youtube")
     usage.note(usage.event("warned", type="KeyError"))
-    finish = usage.at_quit(cfg, app_dir=app_dir)
-    assert finish() is True
+    assert _quit(cfg, app_dir) is True
     hits = _wire(sent[0][0])
     assert [h["path"] for h in hits] == ["used/youtube", "tab/radio",
                                          f"updated/2.0.0-to-{__version__}",
@@ -1209,8 +1218,7 @@ def test_a_quit_before_the_first_count_sends_the_first_start_once(sent, app_dir)
     """Closed within the first minute: the first start still counts (marked at_quit), and
     the next start's daily count doesn't send it again."""
     cfg = Config(stats_problems_seen=1.0, stats_heard="YouTube")
-    finish = usage.at_quit(cfg, app_dir=app_dir)
-    assert finish() is True
+    assert _quit(cfg, app_dir) is True
     assert _names(_body(sent[0][0])["events"]) == ["first-start/heard-youtube/at-quit"]
     assert cfg.stats_first_sent and not cfg.stats_sent
     assert usage.at_quit(cfg, app_dir=app_dir) is None   # a second quick quit: nothing waits
@@ -1219,12 +1227,17 @@ def test_a_quit_before_the_first_count_sends_the_first_start_once(sent, app_dir)
     assert cfg.stats_sent
 
 
-def test_a_quick_quit_that_cant_send_leaves_the_first_start_to_the_daily(sent, app_dir,
-                                                                        monkeypatch):
-    monkeypatch.setattr(usage, "send", lambda *a, **k: False)
+def test_a_quick_quit_that_cant_send_keeps_the_first_start_for_the_next(sent, app_dir,
+                                                                       monkeypatch):
+    real = usage._post
+    monkeypatch.setattr(usage, "_post", lambda *a: False)
     cfg = Config(stats_problems_seen=1.0)
-    assert usage.at_quit(cfg, app_dir=app_dir)() is False
-    assert not cfg.stats_first_sent
+    assert _quit(cfg, app_dir) is False
+    monkeypatch.setattr(usage, "_post", real)
+    usage.maybe_send(cfg)   # the next start: the quit's own message, then the daily without it
+    first, daily = (_names(_body(r)["events"]) for r, _f in sent)
+    assert first == ["first-start/at-quit"]
+    assert not any(n.startswith("first-start") for n in daily) and cfg.stats_sent
 
 
 def test_a_quit_with_nothing_waiting_sends_nothing(sent, app_dir):
@@ -1245,13 +1258,13 @@ def test_a_quit_follows_the_switch(sent, app_dir, monkeypatch, why):
 
 
 def test_a_quit_that_cant_send_keeps_it_all_for_the_next_count(sent, app_dir, monkeypatch):
-    monkeypatch.setattr(usage, "send", lambda *a, **k: False)
+    monkeypatch.setattr(usage, "_post", lambda *a: False)
     cfg = Config(stats_sent=1e18, stats_problems_seen=1.0, stats_tabs=["radio"],
                  stats_used=["youtube"],
                  stats_events=[usage.event("unclean_exit", version="2.0.0")])
-    assert usage.at_quit(cfg, app_dir=app_dir)() is False
-    assert cfg.stats_tabs == ["radio"] and cfg.stats_used == ["youtube"]
-    assert _names(cfg.stats_events) == ["unclean-exit/2.0.0"]
+    assert _quit(cfg, app_dir) is False
+    [kept] = cfg.stats_unsent
+    assert _names(kept["events"]) == ["used/youtube", "tab/radio", "unclean-exit/2.0.0"]
 
 
 def test_a_slow_quit_send_is_waited_for_only_briefly(sent, app_dir, monkeypatch):
@@ -1260,12 +1273,12 @@ def test_a_slow_quit_send_is_waited_for_only_briefly(sent, app_dir, monkeypatch)
     gate = threading.Event()
     monkeypatch.setattr(usage, "threading", threading)
     monkeypatch.setattr(usage, "QUIT_WAIT_S", 0.2)
-    monkeypatch.setattr(usage, "send", lambda *a, **k: gate.wait(5))
+    monkeypatch.setattr(usage, "_post", lambda *a: gate.wait(5))
     cfg = Config(stats_sent=1e18, stats_tabs=["radio"])
     t0 = time.monotonic()
-    assert usage.at_quit(cfg, app_dir=app_dir)() is False
+    assert _quit(cfg, app_dir) is False
     assert time.monotonic() - t0 < 2
-    assert cfg.stats_tabs == ["radio"]
+    assert _names(cfg.stats_unsent[0]["events"]) == ["tab/radio"]
     gate.set()
 
 
@@ -1295,10 +1308,11 @@ def test_a_slow_quit_is_out_of_sight_and_no_freeze(window, sent, qapp):  # noqa:
 def test_what_comes_in_during_a_quit_send_stays(sent, app_dir):
     cfg = Config(stats_sent=1e18, stats_problems_seen=1.0,
                  stats_events=[usage.event("warned", type="A")])
-    finish = usage.at_quit(cfg, app_dir=app_dir)
+    going = usage.at_quit(cfg, app_dir=app_dir)
+    going.start()
     cfg.stats_events = [*cfg.stats_events, usage.event("warned", type="B")]
     cfg.stats_tabs = ["apps"]
-    assert finish() is True
+    assert going.finish() is True
     assert _names(cfg.stats_events) == [f"warned/{__version__}/B"] and cfg.stats_tabs == ["apps"]
 
 

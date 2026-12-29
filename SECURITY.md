@@ -264,7 +264,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   existed never sends them), and switching on a tab a new install starts without:
   `step/added-radio-tab`, `step/added-apps-tab`, `step/added-triggers-tab`.
 - Events that couldn't be sent yet wait in `config.json` (`stats_events`) for the next
-  send.
+  send. So does what the app sends as it closes, and any send that got no answer
+  (`stats_unsent`): it's sent again exactly as it was, so it can be told from a new one.
 
 **The daily count also says, each as a bucket or a name from a fixed list:**
 

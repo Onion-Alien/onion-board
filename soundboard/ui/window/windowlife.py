@@ -418,15 +418,20 @@ class WindowLife(WindowParts):
         usage.open_tick(self.cfg)
         usage.remember(self.cfg)
 
-    def _count_at_quit(self):   # what waits for the next count goes now (usage.at_quit)
+    def _count_at_quit(self):   # what waits for the next count goes with this quit (usage.at_quit)
         usagelog.ended(self.cfg)
         if quitclock.hurried():   # no time to hear it arrived: it'd be counted twice
             return
         self._quit_count = usage.at_quit(self.cfg, app_dir=library.APP_DIR)
 
+    def _send_count_at_quit(self):   # once it's in the saved settings: see usage.at_quit
+        going = getattr(self, "_quit_count", None)
+        if going is not None:
+            going.start()
+
     def _finish_count_at_quit(self):   # waits at most usage.QUIT_WAIT_S, all told
-        finish, self._quit_count = getattr(self, "_quit_count", None), None
-        if finish is not None and finish():
+        going, self._quit_count = getattr(self, "_quit_count", None), None
+        if going is not None and going.finish():
             # the settings are saved already (cfg.save, before this): only what was just
             # counted comes out, so a locked file isn't waited for all over again
             self.cfg.save(quitclock.left(saving.CONFIG_LOCK_WAIT_S))
