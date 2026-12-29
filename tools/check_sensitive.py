@@ -27,6 +27,7 @@ PRIVATE_PATTERNS = ROOT / ".sensitive-patterns"
 MAX_BYTES = 2_000_000
 BATCH_BYTES = 16 * 1024 * 1024   # cap per cat-file --batch call (full history is 12+ GB)
 ALLOW_MARK = "sensitive-scan: allow"
+NOTHING: list[str] = []   # the one answer shared by every clean line
 
 RULES: list[tuple[str, re.Pattern[str]]] = [(name, re.compile(rx)) for name, rx in (
     # --- credentials
@@ -97,16 +98,27 @@ def redact(s: str) -> str:
     return s if len(s) <= 8 else s[:4] + "..." + s[-2:]
 
 
-def scan_text(label: str, text: str, rules) -> list[str]:
+def scan_line(line: str, rules) -> list[str]:
+    if ALLOW_MARK in line:
+        return []
+    return [f"{name}: {redact(m.group(0))}" for name, rx in rules for m in rx.finditer(line)
+            if not (name == "e-mail address" and EMAIL_OK.search(m.group(0)))]
+
+
+def scan_text(label: str, text: str, rules, known: dict[str, list[str]] | None = None
+              ) -> list[str]:
+    """What `rules` find in `text`, line by line. `known` keeps each line's answer for the
+    next text (same rules only): a file's versions are nearly the same lines over and over,
+    and the full history is hundreds of millions of lines but few different ones."""
+    if known is None:
+        known = {}
     hits = []
     for ln, line in enumerate(text.splitlines(), 1):
-        if ALLOW_MARK in line:
-            continue
-        for name, rx in rules:
-            for m in rx.finditer(line):
-                if name == "e-mail address" and EMAIL_OK.search(m.group(0)):
-                    continue
-                hits.append(f"{label}:{ln}: {name}: {redact(m.group(0))}")
+        found = known.get(line)
+        if found is None:
+            found = known[line] = scan_line(line, rules) or NOTHING
+        if found:
+            hits += [f"{label}:{ln}: {hit}" for hit in found]
     return hits
 
 
@@ -185,10 +197,11 @@ def history_blobs(revs: list[str]):
 
 def scan_history(rules, revs: list[str]) -> list[str]:
     hits = []
+    known: dict[str, list[str]] = {}
     for path, sha, data in history_blobs(revs):
         text = decode(data)
         if text is not None:
-            hits += scan_text(f"{path}@{sha[:8]}", text, rules)
+            hits += scan_text(f"{path}@{sha[:8]}", text, rules, known)
     log = git("log", *revs, "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01").decode()
     authors = set()
     for entry in filter(str.strip, log.split("\x01")):

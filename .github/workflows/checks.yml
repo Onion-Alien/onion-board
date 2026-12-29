@@ -22,14 +22,18 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same PR replaces its unfinished run. main's runs all finish.
+# A newer push to the same PR replaces its unfinished run. A run on main that has started
+# always finishes; while it does, only the newest of the pushes behind it keeps its place
+# (GitHub holds one waiting run per group). The nightly run has a group of its own, so it
+# never makes a push wait or takes that place.
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.ref }}
+  group: checks-${{ github.event.pull_request.number || (github.event_name == 'schedule' && 'nightly') || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secrets:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # the whole history (nightly) takes a few minutes, a PR one
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -110,6 +114,7 @@ jobs:
   # nightly, a manual run and a PR labelled `full-tests` take every test.
   pick:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       tests: ${{ steps.pick.outputs.tests }}
       matrix: ${{ steps.pick.outputs.matrix }}
@@ -460,6 +465,7 @@ jobs:
     needs: windows
     if: ${{ !cancelled() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       actions: read   # the last nightly's list
     steps:
@@ -510,6 +516,7 @@ jobs:
     needs: [pick, windows, types, mic-effect, engine-tsan]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - env:
           PICK: ${{ needs.pick.result }}
