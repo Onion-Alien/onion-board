@@ -12,7 +12,9 @@ its file rather than from a decoded copy of it.
 - `Streamed` is what the board holds for such a sound (MainWindow.audio, Engine.play): it
   looks like the (n, 2) float32 array it stands for (len, shape, dtype, slices).
 - The audio thread reads it with `frames(a, b)`: only seconds already decoded, never a
-  wait. A second that isn't in yet plays as silence and is counted (`underruns`).
+  wait. A second that isn't in yet is silence there and is counted (`underruns`). The
+  native engine reads the seconds themselves, and a voice waits for one that isn't in
+  (obengine.cpp's paged_wait): so every second wanted has to come, silent if it can't.
 - One thread (`_Decoder`) keeps a few seconds decoded ahead of every place a stream plays
   (`want`, posted by the engine), a second at a time with a short rest between, and lets
   go of what's far behind. A press decodes the first second where it starts on the
@@ -473,7 +475,10 @@ class _Core:
         if k in self.pieces or not 0 <= k < self.count:
             return
         with self._play_lock:
-            if k in self.pieces or self._play.shut:
+            if k in self.pieces:
+                return
+            if self._play.shut:   # its file's let go of: silence, or what plays it waits on
+                self._put(k, np.zeros((min(PIECE, self.n - k * PIECE), 2), F32))
                 return
             try:
                 if self._play_it is None or self._play_next != k:
@@ -553,8 +558,6 @@ class _Core:
 
     def next_job(self) -> tuple[float, int] | None:
         """(how soon it's needed, piece) of the next piece to decode, or None."""
-        if self._play.shut:
-            return None
         best = None
         for frame, loops in self._spots():
             k = min(max(int(frame), 0), self.n) // PIECE
@@ -665,7 +668,8 @@ class _Core:
         if b - a > WHOLE_WARN:
             log.info("reading %.0f min of %s into memory", (b - a) / SR / 60, self.name)
         ks = range(a // PIECE, (b - 1) // PIECE + 1)
-        if all(k in self.pieces for k in ks):
+        # (shut: those may be the silence that what still plays it gets)
+        if not self._read.shut and all(k in self.pieces for k in ks):
             got = [p for p in (self.pieces.get(k) for k in ks) if p is not None]
             if len(got) == len(ks):
                 x = np.concatenate(got) if len(got) > 1 else got[0]
@@ -866,12 +870,19 @@ class Streamed:
         """`who` (a voice) plays it at `frame`: keep the seconds ahead of there decoded."""
         core = self._core
         core.used = time.monotonic()
-        core.want[who] = (self._a + int(frame), loops)
+        core.want[who] = (self._a + int(frame), loops and self.whole)
+        # a looped part of it goes on at its own start, not the whole stream's
+        near = loops and not self.whole and frame + AHEAD_PIECES * PIECE >= len(self)
+        if near:
+            core.want[(who, "start")] = (self._a, False)
+        else:
+            core.want.pop((who, "start"), None)
         _decoder.add(core)
         _decoder.wake()
 
     def done(self, who) -> None:
         self._core.want.pop(who, None)
+        self._core.want.pop((who, "start"), None)
 
     @property
     def underruns(self) -> int:

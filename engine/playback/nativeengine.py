@@ -648,8 +648,9 @@ class NativeEngine:
                             with_core.listeners.remove(self._on_piece)
             return bool(self.hold.ob_eng_forget(sid))
 
-    def page_misses(self) -> int:
-        """Samples of streams that played as silence: their second wasn't decoded yet."""
+    def page_waits(self) -> int:
+        """Frames that streams waited for their next second to be decoded, every lane's
+        added up."""
         return int(self.hold.ob_eng_page_misses())
 
     def _reap(self, force: bool = False):

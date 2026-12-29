@@ -40,6 +40,7 @@ STALL_S = 1.5   # a stream whose callback hasn't run for this long is dead: reop
 # PC (the log's once-a-minute note, GAP_NOTE_S, says how long that was), or a reopen
 # makes a gap of its own.
 DIRECT_STALL_S = 0.5
+SONG_WAIT_S = 0.1   # songs waited this long for their file in a minute: counted (usage)
 GAP_NOTE_S = 0.1   # a stream that waited longer than this for its callback: noted, a minute at most
 STALL_DUMP_MAX = 5   # thread dumps written at stalls per run (stream-stall.txt)
 RETRY_S = 5.0   # how often to retry a device that failed to open

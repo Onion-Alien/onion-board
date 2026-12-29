@@ -18,7 +18,7 @@ from engine.mic import directmic
 from engine.playback import nativeengine, openwhy
 from engine.playback.enginenative import MicPumpLink, NativeCopy
 from soundboard.core.diagnostics import errors
-from engine.playback.engineparts import (DIRECT_STALL_S, GAP_NOTE_S, MIC_BUFFER,
+from engine.playback.engineparts import (DIRECT_STALL_S, GAP_NOTE_S, MIC_BUFFER, SONG_WAIT_S, SR,
                                          RESTART_QUIET_S, RETRY_S, STALL_DUMP_MAX, STALL_S, DEVICES,
                                          _holding_devices, close_quietly)
 from engine.playback.portaudio import INVALID_CHANNELS, open_input, sd
@@ -109,7 +109,7 @@ class EngineDevices:
         _asked: dict[str, float]
         _taken: dict[str, float]
         _gaps_noted: float
-        _misses_noted: int
+        _waits_noted: int
         _direct_seen: float
         _direct_grace: float
         _tick_seen: float | None
@@ -1028,22 +1028,25 @@ class EngineDevices:
         long = {k: g for k, g in self.cb_gap_max.items() if g > GAP_NOTE_S}
         for k in self.cb_gap_max:
             self.cb_gap_max[k] = 0.0
-        missed = 0
+        waited = 0
         if self.native is not None:
-            reads = self.native.page_misses()
-            missed, self._misses_noted = reads - self._misses_noted, reads
-        if long or missed > 0:
-            self.devices.run(lambda: self._write_gaps(long, missed))
+            frames = self.native.page_waits()
+            waited, self._waits_noted = frames - self._waits_noted, frames
+        if long or waited > 0:
+            self.devices.run(lambda: self._write_gaps(long, waited))
 
     @staticmethod
-    def _write_gaps(long: dict[str, float], missed: int):
+    def _write_gaps(long: dict[str, float], waited: int):
         """_note_gaps' lines, on the device thread."""
         if long:
             log.info("longest wait for a callback in the last minute: %s",
                      ", ".join(f"{k} {g * 1000:.0f} ms" for k, g in long.items()))
-        if missed > 0:
-            log.info("songs played as silence in the last minute, their next second "
-                     "not decoded in time: %d reads", missed)
+        if waited > 0:
+            log.info("songs waited for their file in the last minute (a slow drive), "
+                     "every output's wait added up: %.2f s", waited / SR)
+        if waited >= SONG_WAIT_S * SR:   # (long enough to hear)
+            from soundboard.core.reports import usage
+            usage.used("song-waited-for-drive")
 
     def _dump_threads(self, key: str, waited: float):
         """A stall found: what every thread is doing right now, into stream-stall.txt

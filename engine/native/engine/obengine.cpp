@@ -181,10 +181,11 @@ enum { FREE = 0, READY = 1, RELEASED = 2 };
 
 // A long sound read from its file as it plays (sounds.stream): its decoded seconds come and
 // go, each a PAGE-frame float32 piece Python owns, published here as it's decoded and taken
-// back (null) when it's let go of. A second that isn't in plays as silence (g_page_miss).
+// back (null) when it's let go of. A voice whose next second isn't in yet waits for it
+// (paged_wait), counted in g_page_wait.
 constexpr i64 PAGE = 48000;
 using PagePtr = std::atomic<const float *>;
-std::atomic<i64> g_page_miss{0};
+std::atomic<i64> g_page_wait{0};   // frames voices waited, every lane's added up
 
 struct Sound {
     const void *data = nullptr;    // (n, 2) float32 or int16, interleaved, owned by Python
@@ -256,6 +257,7 @@ struct Voice {
     float tail;     // frames of the fade-out before a one-shot's end (0: none)
     int stopping, paused;
     int staged;     // waiting for its StageSet (F_STAGED): blocks waited
+    int dry;        // paged: faded out, its next second isn't in (paged_wait)
     float tail0;    // its fade-out before the end as played (a volume line replaces it)
     int line_n;     // points in its volume line (0: none): the line is Lane::vline[its slot]
     LineAt lc;      // ...where it last was on it
@@ -748,15 +750,13 @@ inline double clamp_d(double x, double lo, double hi) { return x < lo ? lo : (x 
 // ------------------------------------------------------------------ voices
 
 // frame r (inside it) of a voice's sound, one channel: from its array, or the decoded second
-// it's in (a paged sound: silence while that isn't in, as sounds.stream's frames())
+// it's in (silence if that isn't in: paged_wait holds the voice before it gets there)
 inline float raw_at(const Voice &v, i64 r, int c) {
     if (v.pages) {
         i64 f = r + v.off, k = f / PAGE;
         const float *p = k < v.npages ? v.pages[k].load(std::memory_order_seq_cst) : nullptr;
-        if (!p) {
-            g_page_miss.fetch_add(1, std::memory_order_relaxed);
+        if (!p)
             return 0.0f;
-        }
         return p[(f - k * PAGE) * CH + c];
     }
     return v.i16 ? ((const int16_t *)v.data)[r * CH + c] * I16_SCALE
@@ -783,6 +783,59 @@ inline float at(const Voice &v, i64 k, int c) {
     if (r >= v.n)
         return 0.0f;
     return raw_at(v, r, c);
+}
+
+// Are the decoded seconds that frames a..b of a paged voice are read from (as `at` reads
+// them: a loop's end needs its start too) all in?
+bool pages_in(const Voice &v, i64 a, i64 b) {
+    const i64 head = v.n - v.xf;
+    auto in = [&v](i64 r) {
+        const i64 k = (r + v.off) / PAGE;
+        return k >= v.npages || v.pages[k].load(std::memory_order_seq_cst) != nullptr;
+    };
+    auto left = [&v](i64 r) { return PAGE - (r + v.off) % PAGE; };   // of r's second
+    if (!v.loop && b > v.n - 1)
+        b = v.n - 1;
+    for (i64 k = a; k <= b;) {
+        const i64 r = v.loop && k >= v.n ? v.xf + (k - v.xf) % head : k;
+        if (!in(r))
+            return false;
+        i64 run = left(r) < v.n - r ? left(r) : v.n - r;
+        if (v.loop && v.xf) {
+            if (r >= head && !in(r - head))
+                return false;
+            const i64 same = r >= head ? left(r - head) : head - r;
+            run = same < run ? same : run;
+        }
+        k += run;
+    }
+    return true;
+}
+
+// A paged voice about to play `frames` at `sp`: true = its next second isn't in (a slow
+// drive), so it stays where it is, silent, and goes on from there once it is. The block
+// before that one is faded out (*fade), so neither end of the wait clicks. Every lane waits
+// for the same second, so they're together again when it comes. What's behind the voice (a
+// faster read's lowpass looks back) is never waited for: nothing decodes backwards.
+bool paged_wait(Voice &v, int frames, double sp, bool *fade) {
+    const i64 pad = sp > 1.0 + 1e-4 ? 3 + AA_MAX / 2 : 3;
+    const i64 a = (i64)v.pos;
+    if (pages_in(v, a, (i64)(v.pos + sp * (double)(frames + CHUNK)) + pad)) {
+        v.dry = 0;
+        return false;
+    }
+    if (!v.dry && pages_in(v, a, (i64)(v.pos + sp * (double)frames) + pad)) {
+        v.dry = 1;
+        *fade = true;
+        return false;
+    }
+    v.dry = 1;
+    if (v.pos > 0.0)   // (one that hasn't begun keeps its first sample as it is)
+        v.gnow = 0.0f;
+    if (v.paused)      // paused as it waits: nothing to fade out
+        v.gate = 0.0f;
+    g_page_wait.fetch_add(frames, std::memory_order_relaxed);
+    return true;
 }
 
 inline double wrap(const Voice &v, double p) {
@@ -923,6 +976,7 @@ void apply(Lane *L, const Cmd &m) {
         v->preview = (m.flag & F_PREVIEW) != 0;
         v->fixed = (m.flag & F_FIXED) != 0;
         v->staged = (m.flag & F_STAGED) != 0;
+        v->dry = 0;
         i64 xf = (i64)(LOOP_XF_S * RATE);
         v->xf = (v->loop && v->n > 4 * xf) ? xf : 0;
         v->pos = (double)(m.frame < 0 ? 0 : (m.frame >= v->n ? (v->n ? v->n - 1 : 0) : m.frame));
@@ -1205,12 +1259,23 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
         const bool loud = !v.preview && !v.paused;
         if (sg && loud)
             *sounding = 1;
-        float g0 = v.gnow, g1 = v.gain;
-        float dg = (g1 - g0) / (float)frames;
         double sp = fixed ? v.speed : v.speed * live;
         if (sg)
             sp *= sg->set.speed;
         sp = sp < MIN_SPEED ? MIN_SPEED : (sp > MAX_SPEED ? MAX_SPEED : sp);
+        bool fade = false;
+        if (v.pages && paged_wait(v, frames, sp, &fade)) {
+            if (v.stopping) {   // stopped as it waits: nothing to fade out
+                free_voice(v);
+                continue;
+            }
+            ++active;
+            if (loud)   // (still playing: the mic doesn't come and go with the drive)
+                *sounding = 1;
+            continue;
+        }
+        float g0 = v.gnow, g1 = fade ? 0.0f : v.gain;
+        float dg = (g1 - g0) / (float)frames;
         double p = v.pos;
         if (sg) {   // read as it is, its stage run on it, then its gain and fades
             ++active;
@@ -5106,8 +5171,8 @@ OB_API void ob_eng_mixing(uint64_t *out) {
         out[k] = lane_if(k) ? lane_if(k)->mixing.load(std::memory_order_seq_cst) : 0;
 }
 
-// Samples read from paged sounds' seconds that weren't in yet (played as silence).
-OB_API i64 ob_eng_page_misses() { return g_page_miss.load(std::memory_order_relaxed); }
+// Frames that voices waited for a paged sound's next second, every lane's added up.
+OB_API i64 ob_eng_page_misses() { return g_page_wait.load(std::memory_order_relaxed); }
 
 // Let go of a sound, on every lane, after every play of it queued so far. 1 = asked (the
 // state turns RELEASED once each open lane has let go of it).

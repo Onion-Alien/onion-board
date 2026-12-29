@@ -1986,7 +1986,7 @@ def test_volume_only_stages_make_no_pitch_buffers():
         for _ in range(k):
             for out in outs:
                 block(e, out, B)
-    bufs = n.counters()["pitch_bufs"]
+    had = [n.lane_counters(lane)["stage_pitch_bufs"] for lane in lanes]
     e.set_sound_live("a", (1.0, 0.0, (), 1.5))
     e.set_sound_live("b", (1.2, 0.0, ({"echo": 0.3},), 0.8))
     e.play("a", music(0.3), 0.9)
@@ -1994,9 +1994,8 @@ def test_volume_only_stages_make_no_pitch_buffers():
     blocks(6)
     slots = [n.lane_counters(lane)["stage_slots"] for lane in lanes]
     assert min(slots) >= 2
-    assert n.counters()["pitch_bufs"] == bufs or all(
-        n.lane_counters(lane)["stage_pitch_bufs"] == slots[k]   # (pitched here before)
-        for k, lane in enumerate(lanes))
+    for k, lane in enumerate(lanes):   # (one another test pitched here: every slot has one)
+        assert n.lane_counters(lane)["stage_pitch_bufs"] == (slots[k] if had[k] else 0)
     e.set_sound_live("a", (1.0, 3.0, (), 1.5))
     blocks(3)
     for lane in lanes:
