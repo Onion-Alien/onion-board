@@ -86,6 +86,8 @@ extern "C" int ob_reverb_init(void *state, i64 bytes, int rate, int pre, const d
 extern "C" int ob_reverb_run(void *state, i64 bytes, const float *x, float *y, i64 n, double g,
                              double a, int pre, float mix, int combs, int aps);
 extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
+// engine/native/engine/miniaudio_impl.cpp: Windows' number for miniaudio's last failed call
+int ob_ma_hresult();
 // engine/native/engine/obvoice.cpp: the voice changer's chain (your voice, run by the pump)
 extern "C" int ob_vc_run(void *chain, float *x, int n);
 extern "C" int ob_tidy_levels(const float *x, i64 n, const i64 *edges, i64 pieces, float *lv);
@@ -102,7 +104,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 28;
+constexpr int ABI = 29;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -565,6 +567,7 @@ struct Lane {
     std::atomic<Staged *> staged[MAX_STAGED] = {};
     std::atomic<void *> svoice{nullptr};   // a voice on the sounds (ob_eng_sound_voice)
     std::atomic<int> open_err{0};    // why it last didn't open as asked (ob_eng_open_err)
+    std::atomic<int> open_hr{0};     // ...and Windows' own number for it (ob_eng_open_hr)
     std::atomic<int> open_way{-1};   // how its device opened (ob_eng_open_way)
     std::atomic<int> nstaged{0};
     int stage_pitched = 0;      // a stage was ever sent pitched (ob_eng_params' thread alone)
@@ -4680,9 +4683,12 @@ void nap_ms(int ms) {
 #endif
 }
 
-// (open_way) miniaudio's own answer, kept for ob_eng_open_err; true when it failed
+// (open_way) miniaudio's own answer, kept for ob_eng_open_err, and Windows' number behind it
+// (ob_eng_open_hr); true when it failed
 bool open_failed(Lane *L, ma_result r) {
+    const int hr = ob_ma_hresult();   // (always read: an older call's is forgotten)
     L->open_err.store((int)r, std::memory_order_relaxed);
+    L->open_hr.store(r != MA_SUCCESS ? hr : 0, std::memory_order_relaxed);
     return r != MA_SUCCESS;
 }
 
@@ -4830,6 +4836,7 @@ int open_way(Lane *L, const OpenWay &w, const char *name, const char *endpoint, 
             if (!L->running.load(std::memory_order_acquire)) {
                 close_lane(L);
                 L->open_err.store((int)MA_BUSY, std::memory_order_relaxed);
+                L->open_hr.store(0, std::memory_order_relaxed);
                 return -3;
             }
         }
@@ -4855,6 +4862,7 @@ OB_API int ob_eng_open(int lane, const char *name, const char *endpoint, int onl
     open_rings(L);
     int r = -3;
     int err = 0;   // miniaudio's answer to the first way that failed: the one that says why
+    int hr = 0;    // ...and Windows' own number for it
     bool there = false;   // the named device was found (it won't open): the default may stand in
     for (int k = 0; k < OPEN_N; ++k) {
         close_lane(L);
@@ -4872,6 +4880,7 @@ OB_API int ob_eng_open(int lane, const char *name, const char *endpoint, int onl
             if ((!(fail & 1) || (fail & FAIL_ONCE)) &&
                 open_way(L, OPEN_WAYS[0], name, endpoint, only, null_backend, period_ms) == 0) {
                 L->open_err.store(err, std::memory_order_relaxed);
+                L->open_hr.store(hr, std::memory_order_relaxed);
                 L->open_way.store(0, std::memory_order_relaxed);
                 return 0;
             }
@@ -4887,9 +4896,12 @@ OB_API int ob_eng_open(int lane, const char *name, const char *endpoint, int onl
         int got = refuse && !null_backend
                       ? -3 : open_way(L, OPEN_WAYS[k], name, endpoint, only,
                                       refuse ? NULL_REFUSES : null_backend, period_ms);
-        if (got == -3 && !err)
+        if (got == -3 && !err) {
             err = L->open_err.load(std::memory_order_relaxed);
+            hr = L->open_hr.load(std::memory_order_relaxed);
+        }
         L->open_err.store(err, std::memory_order_relaxed);
+        L->open_hr.store(hr, std::memory_order_relaxed);
         if (got == 0) {
             L->open_way.store(k, std::memory_order_relaxed);
             return 0;
@@ -4918,6 +4930,13 @@ OB_API int ob_eng_open_way(int lane) {
 OB_API int ob_eng_open_err(int lane) {
     Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
     return L ? L->open_err.load(std::memory_order_relaxed) : 0;
+}
+
+// Windows' own number (HRESULT) behind ob_eng_open_err's answer, 0 when there's none: one
+// ma_result stands for many of them.
+OB_API int ob_eng_open_hr(int lane) {
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->open_hr.load(std::memory_order_relaxed) : 0;
 }
 
 // The ways ob_eng_open tries, in order, as a "|"-separated list of names into `out`.

@@ -19,13 +19,16 @@ class Lib:
     """The engine's DLL, its answers to an open picked by the test."""
 
     def __init__(self):
-        self.result, self.err, self.way = 0, 0, 0
+        self.result, self.err, self.hr, self.way = 0, 0, 0, 0
 
     def ob_eng_open(self, *_a):
         return self.result
 
     def ob_eng_open_err(self, _lane):
         return self.err
+
+    def ob_eng_open_hr(self, _lane):
+        return self.hr
 
     def ob_eng_open_way(self, _lane):
         return self.way
@@ -91,6 +94,36 @@ def test_a_device_that_wont_open_says_why_and_is_tried_again(board, lib, caplog,
     board._last_try["mon"] = time.monotonic() - RETRY_S * 2 - 0.1
     board._watch(time.monotonic())
     assert "mon" not in board.errors and board.native.is_open(HEAR)
+
+
+@pytest.mark.parametrize("err, windows, why", [
+    (-200, 0x88890010, "no-service"), (-200, 0x800706BA, "no-service"),
+    (-200, 0x88890004, "changed"), (-200, 0x88890008, "format"), (-1, 0x80070490, "other")])
+def test_windows_own_number_says_why_headphones_wont_open(board, lib, caplog, err, windows, why):
+    """One answer of miniaudio's stands for many of Windows' errors: a device that went away
+    and an audio service that was just restarting were both "format not supported"."""
+    lib.result, lib.err, lib.hr = -3, err, windows - (1 << 32)   # (a C int)
+    with caplog.at_level(logging.DEBUG):
+        board.set_mon_device(SPEAKERS)
+    said = lines(caplog)
+    assert len(said) == 2
+    for r in said:
+        sent, _ = usagelog._read(r)
+        assert (sent["why"], sent["dev"]) == (why, "headphones")
+        assert sent["code"] & 0xFFFFFFFF == windows
+
+
+@pytest.mark.parametrize("key", ["main", "mon", "obs"])
+def test_an_output_with_one_channel_plays(board, monkeypatch, caplog, key):
+    """A Bluetooth headset in its call mode, or a device set to mono in Windows: refused with
+    "mono output devices aren't supported", though the engine mixes down for it."""
+    monkeypatch.setattr(enginedevices.sd, "query_devices", lambda *_a: {
+        "name": SPEAKERS, "max_output_channels": 1, "max_input_channels": 1,
+        "default_samplerate": 16000.0})
+    with caplog.at_level(logging.DEBUG):
+        board._set_out(key, SPEAKERS, "output")
+    assert not board.errors and not lines(caplog)
+    assert board.native.is_open(nativeengine.LANES[key])
 
 
 def test_an_unplugged_device_is_no_warning(board, lib, caplog, monkeypatch):
