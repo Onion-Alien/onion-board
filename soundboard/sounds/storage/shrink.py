@@ -30,6 +30,7 @@ from soundboard.sounds.decode import decoding
 from soundboard.sounds.soundfiles import files, origintag, sourceinfo
 from soundboard.sounds import paths
 from soundboard.sounds.config import SoundMeta
+from soundboard.sounds.saving import _replace
 from soundboard.sounds.decode.sfread import SoundReader
 from soundboard.win import recyclebin
 
@@ -310,7 +311,7 @@ class Shrinker:
                 # sound playing it keeps it open: then the bin refuses and nothing changes)
                 if not _to_bin(old):
                     raise OSError("the old file couldn't go to the Recycle Bin (in use?)")
-                os.replace(tmp, old)
+                _replace(tmp, old, 10)   # (a scanner reading the new file; the old is gone)
                 target = old
             else:
                 # Song.wav -> Song.mp3 ("Song (2).mp3" when that's taken): the new file
@@ -318,7 +319,7 @@ class Shrinker:
                 # sound is ever without a file
                 target = files.new_file(old.stem, ".mp3", files._folder_of(old), note=False)
                 try:
-                    os.replace(tmp, target)
+                    _replace(tmp, target, 10)
                 except BaseException:
                     files.discard(target)
                     raise
