@@ -59,6 +59,9 @@ class Driver:
     def ob_eng_device_rate(self, _lane):
         return 48000
 
+    def ob_eng_params(self, *_a):
+        return 1
+
     def ob_eng_open_ways(self, buf, _n):
         buf.value = b"as asked|a bigger buffer|the default device"
         return 1

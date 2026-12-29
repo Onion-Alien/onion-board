@@ -453,6 +453,7 @@ def test_errors_snapshot_is_a_copy():
 
 
 def fake_devices(monkeypatch, rate=44100, start_fails=False):
+    monkeypatch.setattr(eng, "list_devices", lambda kind: [])
     made = []
 
     class Stream:
