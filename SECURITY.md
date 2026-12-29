@@ -589,7 +589,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `clean-mic-hotkey`: never which key), playing sounds by their number switched on, with
     another key than Alt, used, or a number no sound has (`used/number-keys`,
     `number-keys-other-hold`, `number-keys-played`, `number-keys-none`: never which
-    number), the goose hidden in its card (`number-goose`), the setup guide's *Join the Discord*
+    number), holding a key of your own for it, its list of matching sounds switched on or
+    shown, and the digits set to win over your hotkeys (`used/number-keys-custom`,
+    `number-list`, `number-list-shown`, `number-digits-first`: never which key), the goose hidden in its card (`number-goose`), the setup guide's *Join the Discord*
     (`used/setup-discord-join`), and feedback or a report that couldn't be sent
     (`used/message-send-failed`; one that was sent is never counted here).
 - **Your Twitch channel's name, only if you ask:** once you're connected, the Twitch card
