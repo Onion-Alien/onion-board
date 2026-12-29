@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import html
 import logging
+import math
 import re
 import time
 from collections.abc import Callable
 
-from PySide6.QtCore import (QElapsedTimer, QEvent, QObject, QSignalBlocker, QSize, Qt, QTimer,
-                            Signal)
-from PySide6.QtGui import QColor, QIcon, QKeySequence, QPainter, QPen, QShortcut
+from PySide6.QtCore import (QElapsedTimer, QEvent, QObject, QRect, QSignalBlocker, QSize, Qt,
+                            QTimer, Signal)
+from PySide6.QtGui import (QColor, QFont, QIcon, QKeySequence, QPainter, QPen, QShortcut,
+                           QTextLayout, QTextOption)
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QCheckBox, QComboBox, QDialog, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QPushButton, QScrollArea, QStyle, QStyledItemDelegate,
@@ -61,10 +63,69 @@ NOTE = _("No ads, no account, no spying, free forever. Found a bug? Tell me. Hav
          "\n\nOnionAlien")
 
 
+def _lines(text: str, font: QFont, width: int) -> tuple[list[str], float]:
+    """`text` in lines of up to `width` px, between words where it can, and their height
+    (more than the font's own where another font has the letters, as in Thai)."""
+    layout = QTextLayout(text, font)
+    layout.setTextOption(_WRAP)
+    out, high = [], 0.0
+    raw = text.encode("utf-16-le")      # (a line's places are UTF-16 ones)
+    layout.beginLayout()
+    while (line := layout.createLine()).isValid():
+        line.setLineWidth(max(1, width))
+        at = line.textStart()
+        out.append(raw[2 * at:2 * (at + line.textLength())].decode("utf-16-le").strip())
+        high += line.height()
+    layout.endLayout()
+    return out, high
+
+
+_WRAP = QTextOption()
+_WRAP.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+
+
 class _Row(QStyledItemDelegate):
     """A category row. Narrow, it's an icon with no name: the icon goes in the middle
-    of its highlight (the style put it at the left, with twice the room on its right)."""
+    of its highlight (the style put it at the left, with twice the room on its right).
+    A name too long for one line goes on in a second, in a taller row."""
     SCROLL_GAP = 8
+    AFTER = 0       # px kept free after the name
+    ROOM = 14       # px over and under a name of two lines, together
+
+    def _text_box(self, opt: QStyleOptionViewItem) -> QRect:
+        """Where the style writes the name in `opt.rect`."""
+        style = opt.widget.style()
+        edge = style.pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, opt, opt.widget) + 1
+        return style.subElementRect(QStyle.SubElement.SE_ItemViewItemText, opt,
+                                    opt.widget).adjusted(edge, 0, -edge, 0)
+
+    def _named(self, option, index, width: int) -> tuple[list[str], float]:
+        """The row's name in the lines it takes in a row `width` px wide, and their height."""
+        opt = QStyleOptionViewItem(option)
+        opt.rect = QRect(0, 0, width - self.SCROLL_GAP, 38)
+        return _lines(index.data(Qt.ItemDataRole.DisplayRole), opt.font,
+                      self._text_box(opt).width() - self.AFTER)
+
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        if option.text:
+            lines, _high = self._named(option, index, option.widget.viewport().width())
+            option.text = "\u2028".join(lines)
+
+    def sizeHint(self, option, index):
+        size = super().sizeHint(option, index)
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        if opt.text:
+            # tall enough for the room beside the scroll bar, whether it shows or not: the
+            # rows don't move as it comes and goes
+            view = opt.widget
+            assert isinstance(view, QListWidget)
+            lines, high = self._named(
+                opt, index, view.width() - view.verticalScrollBar().sizeHint().width())
+            if len(lines) > 1:
+                size.setHeight(max(size.height(), math.ceil(high) + self.ROOM))
+        return size
 
     def paint(self, painter: QPainter, option, index):
         option = QStyleOptionViewItem(option)
@@ -92,8 +153,11 @@ class _Row(QStyledItemDelegate):
 class _AdvancedRow(_Row):
     """The Show advanced row: a clear gap over it with a thin line across, so the
     everyday pages above read as their own group. Only the row under the gap
-    highlights."""
+    highlights. After the name an arrow, as on every fold: closed or open."""
     GAP = 28
+    ARROW = 12
+    AFTER = ARROW + 6
+    open = False
 
     def sizeHint(self, option, index):
         size = super().sizeHint(option, index)
@@ -109,6 +173,19 @@ class _AdvancedRow(_Row):
         painter.restore()
         option.rect.setTop(option.rect.top() + self.GAP)
         super().paint(painter, option, index)
+        opt = QStyleOptionViewItem(option)
+        opt.rect.adjust(0, 0, -self.SCROLL_GAP, 0)
+        self.initStyleOption(opt, index)
+        if not opt.text:
+            return
+        rtl = opt.direction == Qt.LayoutDirection.RightToLeft
+        box = self._text_box(opt)
+        words = max(opt.fontMetrics.horizontalAdvance(t) for t in opt.text.split("\u2028"))
+        x = (box.right() + 1 - words - self.AFTER if rtl
+             else box.left() + words + self.AFTER - self.ARROW)
+        name = "fold_open" if self.open else "fold_back" if rtl else "fold"
+        icons.icon(name, "muted").paint(
+            painter, QRect(x, box.center().y() - self.ARROW // 2 + 1, self.ARROW, self.ARROW))
 
 
 class SettingsDialog(QDialog, Built):
@@ -455,7 +532,8 @@ class SettingsDialog(QDialog, Built):
         shows every page it finds, and hides the switch. `searching`: whether words
         are being searched for (None: whether the box has any)."""
         item = self.categories.item(self._adv_row)
-        title = (_("Hide advanced") + "  ▾") if self._advanced else (_("Show advanced") + "  ▸")
+        title = _("Hide advanced") if self._advanced else _("Show advanced")
+        self._adv_delegate.open = self._advanced
         item.setData(Qt.ItemDataRole.UserRole + 1, title)
         narrow = getattr(self, "_narrow", False)
         item.setText("" if narrow else title)
@@ -470,6 +548,7 @@ class SettingsDialog(QDialog, Built):
         for i in range(self._adv_row + 1, self.categories.count()):
             self.categories.item(i).setHidden(
                 not self._advanced or self._page_keys[i] in offline)
+        self.categories.scheduleDelayedItemsLayout()   # (the switch's row may be taller now)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)

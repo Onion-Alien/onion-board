@@ -173,11 +173,42 @@ def _about_the_key(code: int, reason: str) -> bool:
             or (code == 403 and "leaked" in reason))
 
 
+# the services' own words for "no credit left" and "your spending limit is reached"
+_NO_CREDIT_CODES = frozenset({
+    "insufficient_quota", "credit_balance_exhausted", "organization_spend_limit_exceeded",
+    "project_spend_limit_exceeded", "api_key_spend_limit_exceeded",
+    "organization_usage_limit_exceeded",                            # OpenAI, with a 429
+    "billing_error", "enforced_spend_limit_reached"})               # Anthropic
+# Anthropic says both with the 400 of a wrong request and no code: only its text tells
+_NO_CREDIT_TEXT = ("credit balance is too low", "reached your specified")
+
+
+def _no_credit(code: int, reason: str, reply: Any) -> bool:
+    """Whether the service refused because the account has nothing left to pay with."""
+    if code == 402:   # (OpenRouter, Gemini's prepaid credit, Anthropic's billing trouble)
+        return True
+    reply = reply[0] if isinstance(reply, list) and reply else reply
+    error = reply.get("error") if isinstance(reply, dict) else None
+    if code not in (400, 429) or not isinstance(error, dict):
+        return False
+    details = error.get("details")
+    said = (error.get("code"), error.get("type"),
+            details.get("error_code") if isinstance(details, dict) else None)
+    return (any(isinstance(w, str) and w in _NO_CREDIT_CODES for w in said)
+            or (code == 400 and any(w in reason.lower() for w in _NO_CREDIT_TEXT)))
+
+
 def _refused(s: Service, key: str, code: int, reply: Any) -> AskError:
     """The error for the user when `s` answered with the web status `code`, counted by
-    service, status and, for a refused key, whether it starts like that service's keys
-    (`key`) or not (`not-a-key`): never the key or the service's words."""
+    service, status and `no-credit` for an account without any or, for a refused key,
+    whether it starts like that service's keys (`key`) or not (`not-a-key`): never the key
+    or the service's words."""
     reason = _service_reason(reply, key)
+    if _no_credit(code, reason, reply):
+        usage.failed("voice-describe", s.id, f"http-{code}", "no-credit")
+        text = _("Your {name} account is out of credit or has reached its spending limit. "
+                 "Check the billing page on its website, then try again.", name=s.name)
+        return AskError(f"{text} {s.name}: {reason}" if reason else text, kind="no-credit")
     if _about_the_key(code, reason):
         ours = key.startswith(s.starts)
         usage.failed("voice-describe", s.id, f"http-{code}", "key" if ours else "not-a-key")
