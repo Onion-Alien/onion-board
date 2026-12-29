@@ -176,7 +176,8 @@ def a_mic_with(monkeypatch, channels, opens=True):
 
         def __init__(self, **kw):
             asked.append(kw["channels"])
-            if not opens or not (kw["channels"] == channels or (kw["channels"], channels) == (1, 2)):
+            n = kw["channels"]
+            if not opens or not (n == channels or (n, channels) == (1, 2)):
                 raise sd.PortAudioError("Error opening InputStream", -9998)
             self.kw, self.device = kw, kw["device"]
 
