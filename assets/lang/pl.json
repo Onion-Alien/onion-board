@@ -5247,7 +5247,6 @@
   "Voice off": "Głos wyłączony",
   "Voice on": "Głos włączony",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Najlepiej:</b> użyj tu swojego prawdziwego mikrofonu i wybierz ten sam na Discordzie i w grach.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> tworzy {app}. Windows zwykle nie uruchamia w nim Onion Board.",
   "Try anyway": "Mimo to spróbuj",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Próba mimo to może potrwać 2 minuty, kilka razy przerywa dźwięk komputera i zwykle się nie udaje.",
   "Use my real mic": "Prawdziwy mikrofon",
@@ -6623,5 +6622,9 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Efekt mikrofonu naprawia się sam, bez klikania i bez pytania Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Włącz to w Ustawienia → Skróty klawiszowe, potem przytrzymaj Alt i wpisz numer z karty dźwięku. Działa też w grach.",
   "Uses less memory": "Zużywa mniej pamięci",
-  "Your mic fixes itself after updates": "Mikrofon sam się naprawia po aktualizacji"
+  "Your mic fixes itself after updates": "Mikrofon sam się naprawia po aktualizacji",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Inna aplikacja zajmuje ten mikrofon na wyłączność, więc Onion Board nie może go użyć. Zamknij tę aplikację albo wybierz inny mikrofon.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> tworzy {app}. Windows nie zawsze uruchamia w nim Onion Board.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Próba mimo to często się udaje. Jeśli nie, trwa około 2 minut i kilka razy przerywa dźwięk komputera.",
+  "{app}'s mic might not work": "Mikrofon z {app} może nie zadziałać"
 }

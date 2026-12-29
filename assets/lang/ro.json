@@ -5247,7 +5247,6 @@
   "Voice off": "Voce oprită",
   "Voice on": "Voce pornită",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Cea mai bună soluție:</b> folosește aici microfonul tău real și alege-l pe același în Discord și în jocuri.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> e făcut de {app}. De obicei, Windows nu rulează Onion Board în el.",
   "Try anyway": "Încearcă oricum",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Dacă încerci oricum, poate dura 2 minute, întrerupe sunetul PC-ului de câteva ori și de obicei nu reușește.",
   "Use my real mic": "Microfonul real",
@@ -6623,5 +6622,9 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Efectul microfonului se repară singur, fără clic și fără întrebare de la Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Pornește-o în Setări → Taste rapide, apoi ține apăsat Alt și scrie numărul de pe cardul sunetului. Merge și în jocuri.",
   "Uses less memory": "Folosește mai puțină memorie",
-  "Your mic fixes itself after updates": "Microfonul se repară singur după actualizări"
+  "Your mic fixes itself after updates": "Microfonul se repară singur după actualizări",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Altă aplicație ține microfonul ăsta doar pentru ea, așa că Onion Board nu îl poate folosi. Închide aplicația aia sau alege alt microfon.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> e făcut de {app}. Windows nu rulează mereu Onion Board în el.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Dacă încerci oricum, de multe ori reușește. Dacă nu, durează cam 2 minute și întrerupe sunetul PC-ului de câteva ori.",
+  "{app}'s mic might not work": "Microfonul {app} s-ar putea să nu meargă"
 }

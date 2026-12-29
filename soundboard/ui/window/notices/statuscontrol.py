@@ -119,7 +119,7 @@ class StatusControl(Controller):
                     "Plugged in? It's tried again by itself.</span>",
                     status=theme.status('warn'), devices=dev)
                 dev_hint += unplugged["mon"]
-            if (dev := gone("mic")) and "mic" in off:
+            if (dev := gone("mic")) and ("mic" in off or e.whys.get("mic") == openwhy.IN_USE):
                 unplugged["mic"] = said("mic")
                 hint += unplugged["mic"]
             elif dev:

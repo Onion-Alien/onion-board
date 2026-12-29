@@ -5055,7 +5055,6 @@
   "Voice off": "ボイスオフ",
   "Voice on": "ボイスオン",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>いちばん確実な方法:</b> ここで本物のマイクを使い、Discord とゲームでも同じマイクを選んでください。",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> は {app} が作ったマイクです。Windows はふつう、その中で Onion Board を動かしません。",
   "Try anyway": "それでも試す",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "それでも試すと 2 分ほどかかることがあり、PC の音が何度か途切れ、たいていは失敗します。",
   "Use my real mic": "本物のマイクを使う",
@@ -6387,5 +6386,9 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "マイクのエフェクトが自動で修復されます。クリックも Windows の確認も不要です。",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "設定 → ホットキー でオンにしてから、Alt を押したままサウンドのカードにある番号を入力します。ゲーム中も使えます。",
   "Uses less memory": "メモリの使用量を削減",
-  "Your mic fixes itself after updates": "アップデート後もマイクが自動で直ります"
+  "Your mic fixes itself after updates": "アップデート後もマイクが自動で直ります",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "ほかのアプリがこのマイクを独占しているため、Onion Board では使えません。そのアプリを閉じるか、別のマイクを選んでください。",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> は {app} が作ったマイクです。Windows がその中で Onion Board を動かさないことがあります。",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "それでも試すと、うまくいくことがよくあります。だめな場合は 2 分ほどかかり、PC の音が何度か途切れます。",
+  "{app}'s mic might not work": "{app} のマイクは使えないかもしれません"
 }

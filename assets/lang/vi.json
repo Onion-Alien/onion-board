@@ -5055,7 +5055,6 @@
   "Voice off": "Giọng nói đã tắt",
   "Voice on": "Giọng nói đang bật",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Cách tốt nhất:</b> dùng mic thật của bạn ở đây, và chọn đúng mic đó trong Discord và game.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> do {app} tạo. Windows thường không chạy Onion Board bên trong nó.",
   "Try anyway": "Vẫn thử",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Vẫn thử có thể mất 2 phút, làm ngắt tiếng máy tính vài lần và thường thất bại.",
   "Use my real mic": "Dùng mic thật của tôi",
@@ -6387,5 +6386,9 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Hiệu ứng micro tự sửa, không cần nhấp và không có hộp hỏi của Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Bật trong Cài đặt → Phím tắt, rồi giữ Alt và gõ số trên thẻ của âm thanh. Dùng được cả trong game.",
   "Uses less memory": "Dùng ít bộ nhớ hơn",
-  "Your mic fixes itself after updates": "Micro của bạn tự sửa sau khi cập nhật"
+  "Your mic fixes itself after updates": "Micro của bạn tự sửa sau khi cập nhật",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Ứng dụng khác đang chiếm riêng mic này nên Onion Board không dùng được. Đóng ứng dụng đó, hoặc chọn mic khác.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> do {app} tạo. Không phải lúc nào Windows cũng chạy Onion Board bên trong nó.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Vẫn thử thường sẽ được. Nếu không, sẽ mất khoảng 2 phút và làm ngắt tiếng máy tính vài lần.",
+  "{app}'s mic might not work": "Mic của {app} có thể không dùng được"
 }

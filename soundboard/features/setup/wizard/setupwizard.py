@@ -23,6 +23,7 @@ built from wizardkit's sizes and wizardparts' widgets.
 from __future__ import annotations
 
 import ctypes
+import html
 import logging
 import subprocess
 import sys
@@ -35,6 +36,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QGraphicsOpacityEffect, QH
 
 from soundboard.core.startup import autostart
 from engine.mic import directmic, micstate
+from engine.playback import openwhy
 from soundboard.features.setup.wizard import mictest
 from soundboard.core.reports import usage
 from soundboard.ui.window import mouseback
@@ -660,6 +662,10 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
                                          "found.</span> Plug one in, then open this guide again "
                                          "from the Setup tab, or press Next to carry on without "
                                          "one.", colour=_bad()))
+            elif e.mic_stream is None and e.whys.get("mic") == openwhy.IN_USE:
+                self.mic_heard.setText(f"<span style='color:{_bad()}'>"
+                                       + html.escape(e.errors_snapshot().get("mic", ""))
+                                       + "</span>")
             elif e.mic_stream is None:
                 self.mic_heard.setText(_("<span style='color:{colour}'>Couldn't open that "
                                          "mic, try another one.</span>", colour=_bad()))

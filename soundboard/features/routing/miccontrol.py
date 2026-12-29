@@ -81,6 +81,7 @@ class MicControl(Controller):
     _unstarted_on = ""      # ...and directmic.mic_kind() of its mic
     _stream_slot = False    # set up in the mic's stream slot: its endpoint slot never ran
     _on_virtual = False     # set up on a virtual mic another app makes
+    _virtual_app = ""       # ...or not started on one: whose, as a fixed word
     _fell_back = False      # the picked mic was gone: Windows' default one was set up
     _helper_checking = False
     _helper_failed = False  # the last check raised: the next waits HELPER_RETRY_S
@@ -98,6 +99,7 @@ class MicControl(Controller):
     cut_off_found = Signal(object)   # _cut_off_work's answer
     _unblock_tried = False  # Voice Clarity or "enhancements off" undone by itself this run
     _click_told: frozenset[str] = frozenset()   # _tell_click: said this run, by reason
+    _click_up = False       # ...and its card was put up, not taken down yet
     _unblocked = ""         # ...what that repair undoes ("clarity"/"enh-off"), while it runs
     _probe_missing = False  # the probe didn't come out of the mic: the card says so
 
@@ -429,11 +431,14 @@ class MicControl(Controller):
         tab itself. A No is an answer: not said again."""
         mw = self.mw
         if not why or self._declined:
-            mw.unsay(NEEDS_CLICK)
+            if self._click_up:   # (asked at every redraw)
+                self._click_up = False
+                mw.unsay(NEEDS_CLICK)
             return
         if why in self._click_told or mw.tabs.currentWidget() is mw.setup_page:
             return
         self._click_told |= {why}
+        self._click_up = True
         usage.used("mic-repair-told")
 
         def repair():
@@ -837,6 +842,8 @@ class MicControl(Controller):
         self._fallback = directmic.helper_fallback()
         self._stream_slot = not err and any(map(directmic.stream_only, directmic.installed_on()))
         self._on_virtual = not err and directmic.mic_kind(mic) == "virtual"
+        self._virtual_app = directmic.virtual_app(mic) \
+            if self._on_virtual or self._unstarted_on == "virtual" else ""
         return mic, err
 
     def _mic_attached(self, mic: str, err: str):
@@ -854,6 +861,7 @@ class MicControl(Controller):
         fallback, self._fallback = self._fallback, None
         stream_slot, self._stream_slot = self._stream_slot, False
         on_virtual, self._on_virtual = self._on_virtual, False
+        virtual_app, self._virtual_app = self._virtual_app, ""
         fell_back, self._fell_back = self._fell_back, False
         if fallback:
             where, what, num = fallback
@@ -908,6 +916,8 @@ class MicControl(Controller):
                 usage.used(f"mic-effect-code-8-{unstarted}")
             if kind == "code-8" and unstarted_on:
                 usage.used(f"mic-effect-code-8-on-{unstarted_on}")
+                if virtual_app:
+                    usage.used(f"mic-effect-code-8-on-virtual-{virtual_app}")
             if not asked and (auto or err != directmic.declined()):
                 self._log_sent = micreport.send(mw.cfg, kind, mic) or self._log_sent
             if auto:
@@ -959,6 +969,8 @@ class MicControl(Controller):
                 usage.used("mic-effect-stream-slot")
             if on_virtual:
                 usage.used("mic-effect-on-virtual")
+                if virtual_app:
+                    usage.used(f"mic-effect-on-virtual-{virtual_app}")
             if fell_back and mic != mw.cfg.mic_device:
                 # the picked mic was gone: set up on Windows' default one instead
                 mw.cfg.mic_device = mic
