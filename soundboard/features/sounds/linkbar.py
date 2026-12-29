@@ -14,8 +14,6 @@ from __future__ import annotations
 
 import html
 import logging
-import shutil
-import tempfile
 import threading
 import time
 from collections.abc import Callable
@@ -26,6 +24,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
+from soundboard.features.sounds import tempdrop
 from soundboard.sounds.soundfiles import files, sourceinfo
 from soundboard.sounds import library
 from soundboard.sounds.boards import thumbs, videos
@@ -47,11 +46,8 @@ MAX_QUEUED = 30        # Adds of other links waiting their turn (Plays always qu
 
 
 def _drop_temp(path) -> None:
-    """Delete a download's folder, but only if it is the temp folder ytdl made for it."""
-    folder = Path(path).resolve().parent
-    if (folder.name.startswith("sb-ytdl-")
-            and folder.parent == Path(tempfile.gettempdir()).resolve()):
-        shutil.rmtree(folder, ignore_errors=True)
+    """Delete a download's folder, soon and on a worker (only the temp folder ytdl made)."""
+    tempdrop.drop(Path(path).parent)
 
 
 class LinkBar(QFrame):

@@ -264,6 +264,20 @@ def test_a_device_switched_away_from_is_not_counted_as_back(e, monkeypatch):
 
 
 # ------------------------------------------------------------------ the device thread
+def test_the_device_thread_waking_first_after_a_hold_reopens_nothing(e):
+    """The app stood still with a check already handed over: the device thread looked at the
+    streams before the window had noticed, and reopened a mic that ran again by itself."""
+    with_mic(e)
+    e.check_direct()
+    hold(e, 5.0)
+    assert e._watch(time.monotonic()) == [] and e.reopened == []
+    tick(e)                                  # the window ticks again: a hold, no stall
+    assert e.reopened == []
+    e._held_at -= STALL_S + 0.1              # ...and the mic really doesn't come back
+    tick(e)
+    assert e.reopened == ["Mic"]
+
+
 def test_a_stuck_driver_holds_up_neither_the_window_nor_the_other_lanes(e, monkeypatch):
     if e.native is None:
         pytest.skip("no native engine")
