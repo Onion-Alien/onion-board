@@ -6590,6 +6590,7 @@ def _helper(monkeypatch, ready):
     state = (michelper.HelperState() if ready is None
              else michelper.HelperState({True: ready, False: ready}, "test"))
     monkeypatch.setattr(michelper, "state", state)
+    monkeypatch.setattr(dm, "helper_undoes", lambda name: bool(ready))
 
 
 def _said(w, monkeypatch):
@@ -7174,6 +7175,89 @@ def test_without_the_helper_the_card_asks_for_the_click(window, monkeypatch, rea
     assert "Windows took Onion Board off your mic" in w.mic_line.text()
     assert "<b>Yes</b> when Windows asks" in w.mic_reason.text()
     assert w.btn_install.text() == "Repair (one click)" and not w.btn_install.isHidden()
+
+
+def test_a_helper_too_old_for_the_mic_isnt_tried(window, monkeypatch):  # noqa: F811
+    """Windows took the effect off and the helper there can't get it running again: the
+    Repair card straight away, never a try that can't work and "couldn't fix it"."""
+    from engine.mic import michelper
+    w = window
+    _routes(w, monkeypatch, "wiped")
+    w.cfg.mic_device = "My mic"
+    _helper(monkeypatch, True)
+    monkeypatch.setattr(michelper.state, "answers", {True: False, False: True})
+    monkeypatch.setattr(dm, "helper_undoes", lambda name: False)
+    threads = _no_threads(monkeypatch)
+    w.statusctl._update_flow()
+    _qt_run()
+    w.micctl._auto_fix("wiped")   # (queued before the answer changed)
+    assert not threads.setups()
+    assert "<b>Yes</b> when Windows asks" in w.mic_reason.text()
+    assert w.btn_install.text() == "Repair (one click)" and not w.btn_install.isHidden()
+
+
+@pytest.mark.parametrize("why, words", [
+    ("wiped", "Windows took Onion Board off your mic"), ("clarity", "Voice Clarity"),
+    ("enh-off", "Audio enhancements")])
+def test_a_mic_that_needs_a_click_says_so_on_every_tab(window, monkeypatch, why, words):  # noqa: F811
+    """One click fixes the mic and only the Setup tab said so: a card with the button, once
+    a run. Its click goes to the Setup tab and starts the repair, Windows' prompt allowed."""
+    from soundboard.core.reports import usage, usagenames
+    w = window
+    _routes(w, monkeypatch, "wiped" if why == "wiped" else "ready")
+    w.cfg.mic_device = "My mic"
+    _helper(monkeypatch, False)
+    threads = _no_threads(monkeypatch)
+    counted = []
+    monkeypatch.setattr(usage, "used", counted.append)
+    monkeypatch.setattr(w.engine, "main_stream", object())
+    monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: True)
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: False)
+    monkeypatch.setattr(dm, "clarity_blocks", lambda name: why == "clarity")
+    monkeypatch.setattr(dm, "enh_off_blocks", lambda name: why == "enh-off")
+
+    def cards():
+        w.statusctl._update_flow()
+        return [t for t in toast.shown(w) if t.key == "mic-needs-click"]
+    w.tabs.setCurrentWidget(w.setup_page)
+    assert not cards()                        # the Setup tab says it itself
+    w.tabs.setCurrentIndex(0)
+    assert w.tabs.currentWidget() is not w.setup_page
+    (card,) = cards()
+    assert "<" not in card.words()            # (its bold words, not the tags)
+    assert words in card.words() and card.card.action.text() == "Repair (one click)"
+    assert card.stays() and cards() == [card]
+    assert not threads.setups()               # never by itself
+    card.card.action.click()
+    assert w.tabs.currentWidget() is w.setup_page
+    assert threads.setups()[-1][:3] == ("My mic", False, False)
+    assert counted.count("mic-repair-told") == counted.count("mic-repair-told-clicked") == 1
+    assert {"mic-repair-told", "mic-repair-told-clicked"} <= set(usagenames.FEATURES)
+    w.micctl._mic_attached("My mic", dm.declined())
+    w.tabs.setCurrentIndex(0)
+    assert not cards()                        # they said No: not again
+
+
+def test_the_card_goes_once_the_mic_works(window, monkeypatch):  # noqa: F811
+    """Repaired another way, or another route picked: the card asking for it goes."""
+    w = window
+    _helper(monkeypatch, False)
+    _no_threads(monkeypatch)
+    for again in ("works", "route"):
+        _routes(w, monkeypatch, "wiped")
+        w.cfg.mic_device = "My mic"
+        w.micctl._click_told = frozenset()
+        w.tabs.setCurrentIndex(0)
+        w.statusctl._update_flow()
+        assert [t.key for t in toast.shown(w)].count("mic-needs-click") == 1
+        if again == "works":
+            _routes(w, monkeypatch, "ready")
+            monkeypatch.setattr(w.engine, "main_stream", object())
+            monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: False)
+        else:
+            w.cfg.route = "off"
+        w.statusctl._update_flow()
+        assert "mic-needs-click" not in [t.key for t in toast.shown(w)]
 
 
 def test_a_helper_removed_meanwhile_is_noticed_when_the_window_comes_back(window, monkeypatch):  # noqa: F811

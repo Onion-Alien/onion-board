@@ -332,7 +332,7 @@ _sound_only_on: dict = {}   # mic name -> its Bluetooth headset, on for sound on
 _clownfish_on: dict = {}   # mic name -> Clownfish Voice Changer is on it too
 _clarity_on: dict = {}   # mic name -> Windows' Voice Clarity is on, so the effect can't run
 _enh_off_on: dict = {}   # mic name -> Windows' Audio enhancements are off, so it can't run
-_helper_starts: dict = {}   # mic name -> the mic helper there can undo one of those two
+_helper_starts: dict = {}   # mic name -> the mic helper there can repair what was found
 _worked_on: dict = {}   # mic name -> the endpoint the effect last worked on for it
 STATUS_S = 2.0
 
@@ -444,9 +444,9 @@ def enh_off_blocks(mic_name: str | None) -> bool:
 
 def helper_undoes(mic_name: str | None) -> bool:
     """The mic helper on this PC, also one from an app version before, can undo what
-    clarity_blocks or enh_off_blocks found on the mic called `mic_name` and get the effect
-    running (michelper.can_start_on, as the last status() for it found: no I/O). The first
-    helpers left Voice Clarity on."""
+    clarity_blocks, enh_off_blocks or needs_repair found on the mic called `mic_name` and
+    get the effect running (michelper.can_start_on, as the last status() for it found: no
+    I/O). The first helpers left Voice Clarity on."""
     return bool(mic_name) and _helper_starts.get(mic_name, False)
 
 
@@ -471,7 +471,10 @@ def _status(mic_name: str | None) -> str:
         if works(state):
             _worked_on[mic_name] = guid
         elif state == "other" and _new_id(mic_name, on):
-            return "wiped"
+            state = "wiped"
+        if needs_repair(state):
+            from engine.mic import michelper
+            _helper_starts[mic_name] = michelper.can_start_on(guid)
     return state
 
 

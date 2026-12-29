@@ -323,6 +323,7 @@ class StatusControl(Controller):
         if mic_route:
             reason, button = mw.micctl._show_mic_status(direct, state, settling, step)
         else:
+            mw.micctl._tell_click("")   # (another route: nothing to repair)
             reason = self._show_route_status(state, bool(vm), dev, step, bool(cable_off))
         mw.mic_reason.setText(reason)
         reveal.set_shown(mw.mic_reason, bool(reason))
