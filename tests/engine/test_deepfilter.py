@@ -182,7 +182,9 @@ def test_a_busy_app_is_not_a_slow_plugin(monkeypatch):
     run = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_ulong)
     p._d = types.SimpleNamespace(run=run(ctypes.cast(k32.Sleep, ctypes.c_void_p).value))
     p._h = 1
-    done = threading.Event()
+    done, took = threading.Event(), []
+    timed = engine.deepfilter_run
+    monkeypatch.setattr(engine, "deepfilter_run", lambda *a: took.append(timed(*a)) or took[-1])
 
     def busy():
         while not done.is_set():
@@ -194,16 +196,21 @@ def test_a_busy_app_is_not_a_slow_plugin(monkeypatch):
         sys.setswitchinterval(0.1)   # the busy thread keeps the lock this long each time
         t.start()
         t0 = time.perf_counter()
-        for _ in range(8):
+        for runs in range(1, 31):   # (the busy thread doesn't get the lock in every one)
             assert p.run(np.zeros(F, np.float32)) is not None
-        waited = time.perf_counter() - t0
+            waited = time.perf_counter() - t0
+            if runs >= 8 and waited - sum(took) > 8 * F / deepfilter.RATE * 2:
+                break
     finally:
         sys.setswitchinterval(was)
         done.set()
         winmm.timeEndPeriod(1)
         t.join(10)
-    assert waited > 8 * F / deepfilter.RATE * 2   # by Python's clock every one was late
-    assert p._late <= 2                           # (the PC itself may hiccup)
+    # the wait for the lock, long enough for eight to be late, is no part of the times the
+    # engine gave (a PC slow to wake the Sleep makes both longer: no matter here)...
+    assert waited - sum(took) > 8 * F / deepfilter.RATE * 2
+    # ...and a run is late by those times alone
+    assert p._late == sum(t * deepfilter.RATE / F >= 1 for t in took)
     # what the plugin really takes still counts
     monkeypatch.setattr(deepfilter, "GIVE_UP", p._late + 3)
     p._h = 15
