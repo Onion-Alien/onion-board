@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import re
 import subprocess
 import tempfile
@@ -29,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from soundboard.sounds import library
+from soundboard.sounds import latesave, library
 
 log = logging.getLogger(__name__)
 
@@ -44,6 +43,7 @@ NAME_MAX = 60
 LOADED = 0.1             # progress once the helper has loaded the model
 MODEL_FILES = ("dit_step.onnx", "vocoder.onnx", "whisper_encoder.onnx", "config.json")
 _ID = re.compile(r"[a-f0-9]{12}")
+_lock = threading.Lock()   # changing the list: a clip is added on a thread of its own
 
 
 class Unavailable(Exception):
@@ -77,10 +77,21 @@ def speed(mod) -> dict:
 
 
 # ---------------------------------------------------------------- your clips
-def _read_list() -> list[dict]:
+def _list_path() -> Path:
+    return folder() / "clips.json"
+
+
+def _read_list(changing: bool = False) -> list[dict]:
+    """`changing`: it's saved again after, so a list that's there but can't be read raises
+    OSError (as an empty one, the save would drop every clip)."""
     try:
-        data = json.loads((folder() / "clips.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        text = latesave.waiting(_list_path())   # (newer than the file, when Windows refused it)
+        data = json.loads(_list_path().read_text(encoding="utf-8") if text is None else text)
+    except (FileNotFoundError, ValueError):
+        return []
+    except OSError:
+        if changing:
+            raise
         return []
     out = []
     for v in data.get("clips", []) if isinstance(data, dict) else []:
@@ -91,10 +102,7 @@ def _read_list() -> list[dict]:
 
 
 def _write_list(clips: list[dict]) -> None:
-    folder().mkdir(parents=True, exist_ok=True)
-    tmp = folder() / "clips.json.part"
-    tmp.write_text(json.dumps({"clips": clips}, indent=1, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, folder() / "clips.json")
+    latesave.save(_list_path(), json.dumps({"clips": clips}, indent=1, ensure_ascii=False))
 
 
 def clips() -> list[dict]:
@@ -183,7 +191,8 @@ def add(path: str, name: str, owned: bool) -> dict:
     _write_wav(folder() / f"{cid}.wav", y, CLIP_RATE)
     entry = {"id": cid, "name": name, "seconds": round(min(secs, MAX_KEEP_S), 1),
              "added": int(time.time()), "owned": True}
-    _write_list(_read_list() + [entry])
+    with _lock:
+        _write_list(_read_list(changing=True) + [entry])
     log.info("clip voice %s added (%.1f s kept)", cid, entry["seconds"])
     return entry
 
@@ -192,13 +201,16 @@ def rename(cid: str, name: str) -> None:
     name = _name(name)
     if not name:
         return
-    _write_list([dict(c, name=name) if c["id"] == cid else c for c in _read_list()])
+    with _lock:
+        _write_list([dict(c, name=name) if c["id"] == cid else c
+                     for c in _read_list(changing=True)])
 
 
 def remove(cid: str) -> None:
     """The clip and its file go (a sound already said in it keeps how it sounds)."""
+    with _lock:
+        _write_list([c for c in _read_list(changing=True) if c["id"] != cid])
     log.info("clip voice %s removed", cid)
-    _write_list([c for c in _read_list() if c["id"] != cid])
     if _ID.fullmatch(cid):
         (folder() / f"{cid}.wav").unlink(missing_ok=True)
 
@@ -219,7 +231,8 @@ def restore(clip: dict, data: bytes) -> None:
     log.info("clip voice %s put back (undo)", clip["id"])
     folder().mkdir(parents=True, exist_ok=True)
     (folder() / f"{clip['id']}.wav").write_bytes(data)
-    _write_list([c for c in _read_list() if c["id"] != clip["id"]] + [clip])
+    with _lock:
+        _write_list([c for c in _read_list(changing=True) if c["id"] != clip["id"]] + [clip])
 
 
 # ---------------------------------------------------------------- saying a sound
