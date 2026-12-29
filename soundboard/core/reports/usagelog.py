@@ -43,19 +43,27 @@ EXTRA = {
     # imported or didn't load (importreport.why_word, with its `kind`); a voice's
     # recordings that didn't download (critters._why: a download's reasons); Clean mic's
     # Strong going back to Normal (deepfilter.ERROR_WHY); the hotkey thread's messages
-    # failing (winkeys._get_failed)
+    # failing (winkeys._get_failed); a line the computer voice couldn't speak
+    # (tts.why_failed, with its `reader`)
     "why": frozenset(("unreadable", "windows", "stopped", "silent", "never",
                       "locked", "no-access", "cloud", "gone", "disk-full", "system", "empty",
                       "no-ffmpeg", "ffmpeg-broken", "no-audio", "not-sound", "damaged",
                       "timeout", "no-dsp", "memory", "switched-off", "other",
                       "not-installed", "no-start", "too-slow", "no-answer",
-                      "rewritten", "refused", "no-queue", "no-drive"))
+                      "rewritten", "refused", "no-queue", "no-drive",
+                      "no-voice", "voice-error", "updating", "too-old", "server-off",
+                      "server-error", "script"))
            | openwhy.WHYS | frozenset(DL_FAILS),
     # the kind of file: its ending when it's one of these, else "other" ("none" without one)
     "kind": frozenset(("wav mp3 ogg oga opus flac m4a m4b m4r aac wma aiff aif aifc webm weba "
                        "mp4 m4v mkv mka mov avi wmv flv mpg mpeg ts 3gp amr mp2 ac3 dts au caf "
                        "mid midi m3u m3u8 pls wpl lnk url txt htm html pdf jpg jpeg png gif webp "
                        "exe zip rar 7z part crdownload none other").split()),
+    # what reads the computer voice's lines: Windows' voices by PowerShell or our own helper,
+    # a voice of the user's own (its server, its program, or not found), a language's voice,
+    # one from the list, one made from a clip
+    "reader": frozenset(("powershell", "direct", "server", "program", "custom", "language",
+                         "computer", "clip")),
     "dev": openwhy.DEVS,
     # ...what it plays with instead, or how a mic opened after all, and how a mic that
     # didn't open in our format is listed (openwhy.listed_as)

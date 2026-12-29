@@ -6,7 +6,7 @@ answers. This is a helper process of our own that asks Windows' speech engine (S
 directly and talks to the app in the same way, a line at a time:
 
     app ── "<voice> <rate> <file> <text> <hz>" (base64) ──> helper: a .wav in <file>
-        <── "READY name<TAB>language|…", then "OK" or "ERR <why>" per line
+        <── "READY name<TAB>language|…", then "OK" or "ERR <number> <why>" per line
 
 It finds the classic desktop voices and the newer ones, by the names the PowerShell
 helper gives them. In a process of its own, as a voice that hangs can then be ended. It
@@ -152,9 +152,10 @@ def serve(voices: Voices, lines, answer) -> None:
             voices.say(_text(text), "" if voice == "-" else _text(voice), int(rate),
                        _text(path), int(hz))
         except KeyError:
-            answer("ERR no such voice on this PC")
+            answer("ERR 80131577 no such voice on this PC")   # (tts.NO_VOICE)
         except (OSError, ValueError) as e:
-            answer("ERR " + " ".join(str(e).split()))
+            code = getattr(e, "hr", 0) or getattr(e, "winerror", 0) or 0
+            answer(f"ERR {code & 0xFFFFFFFF:08X} " + " ".join(str(e).split()))
         else:
             answer("OK")
 

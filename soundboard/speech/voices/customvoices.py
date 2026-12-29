@@ -40,7 +40,7 @@ import soundfile as sf
 from soundboard.sounds import library
 from soundboard.online.network import net, netlog
 from soundboard.speech.voices import piper, pocketttsvoices, voicecatalog
-from soundboard.speech.voices.tts import TTS_RATE, SapiTTS
+from soundboard.speech.voices.tts import TTS_RATE, LineError, SapiTTS
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 
@@ -140,22 +140,25 @@ class CustomVoice:
                 return r.read(MAX_BYTES + 1)[:MAX_BYTES]
         except urllib.error.HTTPError as e:
             detail = e.read(300).decode("utf-8", "replace").strip()
-            raise RuntimeError(f"{self.name}: the server said {e.code} {detail}".strip()) from None
+            raise LineError(f"{self.name}: the server said {e.code} {detail}".strip(),
+                            "server-error", e.code) from None
         except net.FeatureOff as e:
-            raise RuntimeError(f"{self.name}: {errors.plain(e)}") from None
+            raise LineError(f"{self.name}: {errors.plain(e)}", "switched-off") from None
         except (urllib.error.URLError, OSError) as e:
             why = getattr(e, "reason", e)
-            raise RuntimeError(f"{self.name}: couldn't reach {self.url} ({why}). "
-                               "Is the server running?") from None
+            raise LineError(f"{self.name}: couldn't reach {self.url} ({why}). "
+                            "Is the server running?",
+                            "timeout" if isinstance(why, TimeoutError) else "server-off",
+                            getattr(why, "winerror", None) or 0) from None
 
     def _run(self, text: str, speed: float) -> bytes:
         if any("{text}" in a for a in self.command) and _through_a_shell(self.command):
             # the line can be anyone's in Twitch chat: in a script's or a shell's command
             # line, `x" & calc & "` runs calc (cmd.exe reads its own quoting, not
             # Windows'), and %VAR% gives away names and folders
-            raise RuntimeError(f"{self.name}: {{text}} can't go to a script or a shell. "
-                               "Put {text_file} in the command instead (or read the line "
-                               "from the input).")
+            raise LineError(f"{self.name}: {{text}} can't go to a script or a shell. "
+                            "Put {text_file} in the command instead (or read the line "
+                            "from the input).", "script")
         fd, out = tempfile.mkstemp(prefix="sb-tts-", suffix=".wav")
         os.close(fd)
         fd, text_file = tempfile.mkstemp(prefix="sb-tts-", suffix=".txt")
@@ -182,15 +185,17 @@ class CustomVoice:
                                    env=net.child_env("voice_servers"),
                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             except subprocess.TimeoutExpired:
-                raise RuntimeError(f"{self.name}: the program took too long") from None
+                raise LineError(f"{self.name}: the program took too long", "timeout") from None
             except OSError as e:
-                raise RuntimeError(f"{self.name}: couldn't start {self.command[0]} "
-                                   f"({errors.plain(e)})") from None
+                raise LineError(f"{self.name}: couldn't start {self.command[0]} "
+                                f"({errors.plain(e)})", "no-start",
+                                getattr(e, "winerror", None) or e.errno or 0) from None
             data = Path(out).read_bytes()
             if r.returncode or not data:
                 err = r.stderr.decode("utf-8", "replace").strip().splitlines()
-                raise RuntimeError(f"{self.name}: the program failed"
-                                   + (f": {err[-1]}" if err else f" (code {r.returncode})"))
+                raise LineError(f"{self.name}: the program failed"
+                                + (f": {err[-1]}" if err else f" (code {r.returncode})"),
+                                "voice-error", r.returncode)
             return data
         finally:
             Path(out).unlink(missing_ok=True)
@@ -218,12 +223,12 @@ def _through_a_shell(command: list[str]) -> bool:
 def decode(data: bytes) -> tuple[np.ndarray, int]:
     """Audio file bytes (WAV, FLAC, OGG, MP3) to float32 mono."""
     if not data:
-        raise RuntimeError("the voice sent back no audio")
+        raise LineError("the voice sent back no audio", "empty")
     try:
         x, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
     except (sf.LibsndfileError, RuntimeError, TypeError) as e:
         head = data[:80].decode("utf-8", "replace").strip()
-        raise RuntimeError(f"the voice didn't send audio ({head or e})") from None
+        raise LineError(f"the voice didn't send audio ({head or e})", "not-sound") from None
     return np.ascontiguousarray(x.mean(axis=1), np.float32), int(sr)
 
 
@@ -588,6 +593,16 @@ class VoiceSet(SapiTTS):
         self._merge()
         return self.voices
 
+    def reader_of(self, voice: str) -> str:
+        for prefix, reader in ((voicecatalog.PREFIX, "computer"), (piper.PREFIX, "language"),
+                               (pocketttsvoices.PREFIX, "clip")):
+            if voice.startswith(prefix):
+                return reader
+        if not voice.startswith(PREFIX):
+            return super().reader_of(voice)
+        cv = self.custom.get(voice)
+        return "custom" if cv is None else "server" if cv.url else "program"
+
     def synth(self, text: str, voice: str = "", rate: int = 0) -> tuple[np.ndarray, int]:
         if voice.startswith(voicecatalog.PREFIX):
             dv = self.downloaded.get(voice)
@@ -595,7 +610,7 @@ class VoiceSet(SapiTTS):
                 self.downloaded.update(voicecatalog.installed())
                 dv = self.downloaded.get(voice)
             if dv is None:
-                raise RuntimeError("that voice isn't downloaded")
+                raise LineError("that voice isn't downloaded", "no-voice")
             return self.reader.synth(text, dv[0], rate)
         if voice.startswith(piper.PREFIX):
             lv = self.languages.get(voice)
@@ -603,19 +618,21 @@ class VoiceSet(SapiTTS):
                 self.languages.update(language_voices())
                 lv = self.languages.get(voice)
             if lv is None:
-                raise RuntimeError("that language's voice isn't downloaded")
+                raise LineError("that language's voice isn't downloaded", "no-voice")
             return self.reader.synth(text, lv[0], rate)
         if voice.startswith(pocketttsvoices.PREFIX):
             cv = self.clip_voices.get(voice) or pocketttsvoices.by_id().get(voice)
             if cv is None:
-                raise RuntimeError("that clip voice was removed")
+                raise LineError("that clip voice was removed", "no-voice")
             return pocketttsvoices.reader().synth(text, cv.path, rate)
         if not voice.startswith(PREFIX):
             return super().synth(text, voice, rate)
         cv = self.custom.get(voice)
+        if cv is None:   # a line before the list was made (just started), or a new file
+            cv = next((v for v in load()[0] if v.id == voice), None)
         if cv is None:
-            raise RuntimeError(f"the custom voice {voice[len(PREFIX):]} isn't in the "
-                               "voices folder any more")
+            raise LineError(f"the custom voice {voice[len(PREFIX):]} isn't in the "
+                            "voices folder any more", "no-voice")
         text = " ".join(text.split())
         if not text:
             return np.zeros(0, np.float32), TTS_RATE
