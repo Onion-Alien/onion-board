@@ -25,7 +25,7 @@ from engine.playback.portaudio import open_input, sd
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
     from typing import Any
     import numpy as np
     from engine.playback.engineparts import AuxSource, DeviceWorker, Voice
@@ -271,15 +271,26 @@ class EngineDevices:
         on: Voicemeeter, OBS, a second cable...). Ones already open stay open; one that
         won't open is retried by check_streams."""
         names = tuple(dict.fromkeys(n for n in names if n))
-        keep = {t.name: t for t in self.copies if t.name in names}
-        old, self.copies = self.copies, tuple(keep.values())
+        with self._copies_lock:
+            keep = {t.name: t for t in self.copies if t.name in names}
+            old, self.copies = self.copies, tuple(keep.values())
         self.copy_names = names
-        for t in old:
-            if t.name not in keep:
-                t.close()
-        for n in names:
-            if n not in keep:
-                self._open_copy(n)
+        self.open_each([(f"copy:{t.name}", t.close) for t in old if t.name not in keep]
+                       + [(f"copy:{n}", lambda n=n: self._open_copy(n))
+                          for n in names if n not in keep])
+
+    def open_each(self, steps: Iterable[tuple[str | None, Callable[[], object]]]):
+        """Each step's work() (its device: "main", "mon", "obs", "mic", "copy:<name>", or
+        None), a stuck driver never holding up the others (reopens.Reopens.each). On the
+        device thread, by whoever holds its claim; not one more once the app quits."""
+        def unless_shut(work):
+            return lambda: None if self._shut else work()
+        self.reopens.each([(device, unless_shut(work)) for device, work in steps])
+
+    def slow_to_open(self) -> list[str]:
+        """The devices (as open_each names them) being opened whose driver hasn't answered
+        for reopens.STUCK_S."""
+        return self.reopens.waiting()
 
     def _retry_counts(self) -> dict[str, int]:
         """Failed opens in a row, by tag (an output's key, "mic", "lane:<key>",
@@ -969,6 +980,7 @@ class EngineDevices:
             self.native.tidy()   # (else what's let go of waits for the next press)
         with self._touched_lock:
             touched, self._touched = self._touched, []
+        touched += self.reopens.opened()   # (while another one is stuck)
         for key in self.KEYS:
             n_err = self.cb_errors[key]
             if n_err != self._cb_err_seen[key]:

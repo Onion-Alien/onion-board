@@ -6405,5 +6405,6 @@
   "It asks because adding a driver to your mic needs your OK.": "マイクにドライバーを追加するには許可が必要なため、Windows が確認しています。",
   "Without the driver, your sounds won't go through to Discord or games.": "ドライバーがないと、サウンドは Discord やゲームに届きません。",
   "Next: {name}": "次: {name}",
-  "See what plays next": "次に再生される音を見る"
+  "See what plays next": "次に再生される音を見る",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} の起動をまだ待っています。その間もほかのサウンドデバイスは使えます。"
 }

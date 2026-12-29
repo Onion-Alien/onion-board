@@ -6641,5 +6641,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Ptají se proto, že přidání ovladače k mikrofonu potřebuje tvůj souhlas.",
   "Without the driver, your sounds won't go through to Discord or games.": "Bez ovladače se tvoje zvuky do Discordu ani her nedostanou.",
   "Next: {name}": "Další: {name}",
-  "See what plays next": "Podívat se, co se přehraje dál"
+  "See what plays next": "Podívat se, co se přehraje dál",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Pořád čekáme, až se spustí {devices}. Tvoje ostatní zvuková zařízení zatím fungují."
 }

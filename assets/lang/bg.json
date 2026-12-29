@@ -6523,5 +6523,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Пита, защото добавянето на драйвер към микрофона ти изисква твоето съгласие.",
   "Without the driver, your sounds won't go through to Discord or games.": "Без драйвера звуците ти няма да стигат до Discord и игрите.",
   "Next: {name}": "Следва: {name}",
-  "See what plays next": "Виж какво следва"
+  "See what plays next": "Виж какво следва",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Още чакаме {devices} да стартира. Другите ти звукови устройства работят междувременно."
 }

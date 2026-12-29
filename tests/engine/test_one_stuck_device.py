@@ -183,11 +183,12 @@ def test_a_reopen_that_gets_on_is_not_overtaken(e, drv, monkeypatch):
     """As before: one after another on the device thread."""
     monkeypatch.setattr(reopens, "STUCK_S", 60.0)
     drv.stuck = ("open", LANES["mon"])
+    spare = list(e.reopens._beside)   # (from opening the copies)
     stop(e, drv, "mon", "obs")
     assert not ticks(e, lambda: LANES["obs"] in drv.opened, secs=0.8)
     drv.go.set()
     assert ticks(e, lambda: LANES["obs"] in drv.opened)
-    assert e.reopens._beside == []
+    assert e.reopens._beside == spare
 
 
 def test_nobody_else_gets_the_devices_till_every_reopen_is_done(e, drv):

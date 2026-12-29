@@ -6523,5 +6523,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Windows इसलिए पूछता है क्योंकि आपके माइक में ड्राइवर जोड़ने के लिए आपकी अनुमति चाहिए।",
   "Without the driver, your sounds won't go through to Discord or games.": "ड्राइवर के बिना आपके साउंड Discord या गेम तक नहीं पहुँचेंगे।",
   "Next: {name}": "अगला: {name}",
-  "See what plays next": "देखें कि आगे क्या बजेगा"
+  "See what plays next": "देखें कि आगे क्या बजेगा",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} के शुरू होने का अभी भी इंतज़ार है। तब तक आपके दूसरे साउंड डिवाइस काम करते हैं।"
 }

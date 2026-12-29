@@ -6523,5 +6523,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Windows spør fordi det trengs et ja fra deg for å legge en driver til mikrofonen din.",
   "Without the driver, your sounds won't go through to Discord or games.": "Uten driveren kommer ikke lydene dine fram til Discord eller spill.",
   "Next: {name}": "Neste: {name}",
-  "See what plays next": "Se hva som spilles av som det neste"
+  "See what plays next": "Se hva som spilles av som det neste",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Venter fortsatt på at {devices} skal starte. De andre lydenhetene dine virker imens."
 }

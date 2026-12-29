@@ -6523,5 +6523,6 @@
   "It asks because adding a driver to your mic needs your OK.": "Nagtatanong ito dahil kailangan ang OK mo para magdagdag ng driver sa mic mo.",
   "Without the driver, your sounds won't go through to Discord or games.": "Kung wala ang driver, hindi aabot ang mga sound mo sa Discord o games.",
   "Next: {name}": "Susunod: {name}",
-  "See what plays next": "Tingnan kung ano ang susunod na tutugtog"
+  "See what plays next": "Tingnan kung ano ang susunod na tutugtog",
+  "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Hinihintay pa ring magsimula ang {devices}. Gumagana naman ang iba mong sound device."
 }
