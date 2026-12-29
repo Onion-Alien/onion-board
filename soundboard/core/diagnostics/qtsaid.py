@@ -73,6 +73,20 @@ _KNOWN = (
     ("leave painters active", "painter-device"),
     ("while pixmap is being painted", "painter-device"),
     ("during painting", "painter-device"),
+    # ...one put on what another is painting already (an effect inside an effect that's at
+    # full opacity: ui/kit/toast.py dismiss)
+    ("painted by one painter at a time", "painter-nested"),
+    # ...or on something with no size or memory: a picture (Qt's type 2), or an image, which
+    # a window is drawn on too (3)
+    ("engine == 0, type: 2", "painter-no-pixmap"),
+    ("engine == 0, type: 3", "painter-no-image"),
+    ("engine == 0", "painter-no-device"),
+    # ...and each thing then asked of a painter that never began (one of the above came
+    # first, or it was never put on anything)
+    ("Painter not active", "painter-not-begun"),
+    # (its saves and restores don't match: after those too, or a bug of its own)
+    ("Unbalanced save/restore", "painter-unbalanced"),
+    ("saved states", "painter-unbalanced"),
     ("QPaint", "painter"),
     ("QPixmap", "picture"),
     ("QImage", "picture"),
