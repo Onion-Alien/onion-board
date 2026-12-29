@@ -12,8 +12,8 @@ from collections.abc import Callable
 
 import numpy as np
 from PySide6.QtCore import QTimer, Signal
-from PySide6.QtWidgets import (QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
-                               QPushButton, QRadioButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel, QLayout,
+                               QLineEdit, QPushButton, QRadioButton, QVBoxLayout, QWidget)
 
 from soundboard.sounds import library
 from engine.playback import mapped
@@ -111,6 +111,10 @@ class RecordDialog(QDialog):
         self.frame.mascot = None
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
+        # only _refit and fit make it taller. Qt's layout did, a bit more for each part
+        # _show_state showed, leaving out what words that wrap need: Windows gave it another
+        # height than asked, and Qt warned ("Unable to set geometry")
+        root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         root.addWidget(self.frame)
         lay = self.frame.body
 
@@ -293,6 +297,22 @@ class RecordDialog(QDialog):
         self.review.setVisible(have)
         self.btn_again.setVisible(have)
         self.btn_save.setVisible(have)
+        self._refit()
+
+    def _refit(self):
+        """As tall as the parts showing now need, in one go."""
+        if not self.isVisible():
+            return
+        inner, root = self.frame.layout(), self.layout()
+        if inner is not None and root is not None:
+            inner.activate()   # (hiding a part tells only the frame: the window's layout
+            root.invalidate()  # kept the height with that part in it)
+        fit.fit(self)   # (taller, or scrolling in a short window)
+        if self.property(fit.SCROLLS) or self.property(fit.INSIDE) is not None:
+            return
+        need = fit.needed_height(self, self.width())
+        if need < self.height():
+            fit.shrink(self, need)
 
     # ------------------------------------------------------------------ recording
     def _rec_clicked(self):
