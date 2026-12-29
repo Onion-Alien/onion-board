@@ -903,10 +903,13 @@ class SettingsDialog(QDialog, Built):
             self.voices_card.setVisible(on and (self._advanced or not self.voices_card.property(
                 "adv_card")))   # (gone, the Voices tab goes)
 
-    def _link_button(self, text: str, url: str, icon: str = "") -> QPushButton:
+    def _link_button(self, text: str, url: str, icon: str = "",
+                     primary: bool = False) -> QPushButton:
         btn = WrapButton(text)   # a long translation wraps rather than widen the page
+        if primary:   # the filled main button: its icon in its words' colour
+            btn.setObjectName("primary")
         if icon:
-            icons.set_icon(btn, icon)
+            icons.set_icon(btn, icon, "on_accent" if primary else None)
         btn.clicked.connect(lambda: busy.open_url(
             url, btn, opened=_("✓ Opened in your browser"),
             failed=_("Couldn't open your browser. The page is")))

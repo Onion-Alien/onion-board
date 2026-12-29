@@ -141,8 +141,8 @@ class HelpPage(Page):
                                 "problem? Report it privately on GitHub, not in a public issue."),
                               icon="speech")
         row = _button_row()
-        discord = self._link_button(_("Join the Discord"), feedback.DISCORD_URL, "discord")
-        discord.setObjectName("primary")
+        discord = self._link_button(_("Join the Discord"), feedback.DISCORD_URL, "discord",
+                                    primary=True)
         row.addWidget(discord)
         send = WrapButton(_("Send feedback"))
         icons.set_icon(send, "edit")

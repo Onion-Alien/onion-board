@@ -140,9 +140,10 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.gear.setProperty("quiet", True)
         mw.gear.setToolTip(_("Themes, hotkeys and more"))
         mw.gear.clicked.connect(lambda: mw.setctl.show_settings())
-        # (showing its page: the accent, as a selected tab's icon; on_accent was white
-        # on the soft fill, all but gone in Light)
-        icons.set_icon(mw.gear, "settings", checked_color="accent", size=sidebar.ICON, gap=False)
+        # (showing its page: as a selected tab's icon; on_accent was white on the soft
+        # fill, all but gone in Light)
+        icons.set_icon(mw.gear, "settings", checked_color=icons.ON_TINT, size=sidebar.ICON,
+                       gap=False)
         mw.gear.setProperty("railtext", _("Settings"))   # at the foot of the tab rail
         # the onion beside it: the Discord, feedback, a bug report, the code (each only
         # opens a page in the browser, feedback.py)

@@ -10,9 +10,11 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QPushButto
                                QVBoxLayout)
 from test_mainwindow import window as main_window  # noqa: F401 - the real window, offscreen
 
+from soundboard.style.palettes import _mix
 from soundboard.ui.kit.appearance import theme
 from soundboard.features.settings.settings import ThemeCard
 from soundboard.ui.kit.visuals import icons
+from soundboard.ui.rail.railtabs import RailTab
 
 
 @pytest.mark.parametrize("name", list(theme.THEMES))
@@ -52,7 +54,6 @@ def test_sound_card_contrast_across_sound_colours(name):
     """The words on a card without a picture, on its own shade and on the sound's colour
     washed over it."""
     from soundboard.sounds.library import PAD_COLORS
-    from soundboard.style.palettes import _mix
     from soundboard.ui.kit import padlook
 
     with theme.previewing(name):
@@ -407,3 +408,40 @@ def test_icons_on_accent_tiles_and_picked_voice_cards_show(qapp, name):
             got = _ink_and_ground(img, QRect(c.pos() + QPoint(x, y), QSize(LIB_ART, LIB_ART)))
             assert got >= 3, (c.compact, got)
         box.close()
+
+
+def test_the_discord_button_the_open_gear_and_the_current_tab_show(main_window, qapp):  # noqa: F811
+    """As drawn: the Discord icon kept the plain text colour on the filled button (1.2:1 in
+    Amber Terminal), the gear and the current tab's icon were the accent on its own soft
+    fill (2.8:1 in Onion, under 3:1 in six themes)."""
+    main_window.resize(1180, 720)
+    main_window.show()
+    faint, was = [], theme.current_name
+
+    def look(what, where):
+        QApplication.processEvents()
+        if (got := _ink_contrast(what)) < 3:
+            faint.append((name, where, round(got, 2)))
+    try:
+        for name in ("Amber Terminal", "Onion", "Dark", "Light"):
+            main_window.setctl.close_settings()
+            theme.apply(qapp, name)
+            icons.retheme()
+            main_window.tabs.setCurrentWidget(main_window.setup_page)
+            tab = next(b for b in main_window.rail.findChildren(RailTab)
+                       if b.isChecked() and b.isVisible())
+            look(tab, "current tab")
+            main_window.setctl.open_settings("about")
+            look(main_window.setctl._settings_dlg.discord_btn, "Discord")
+            look(main_window.gear, "gear")
+    finally:
+        theme.apply(qapp, was)
+        icons.retheme()
+    assert not faint
+
+
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_the_rails_accent_reads_on_its_own_soft_fill(name):
+    with theme.previewing(name):
+        soft = _mix(theme.rail_bg(theme.T), *theme.rail_tint())
+        assert theme._contrast(icons.resolve(icons.ON_TINT), soft) >= 3

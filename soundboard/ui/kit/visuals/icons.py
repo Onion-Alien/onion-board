@@ -138,6 +138,11 @@ def sharp_icon(draw, uniform: bool = False) -> QIcon:
 _cache: dict[tuple, QIcon] = {}
 
 
+# the accent on its own soft fill (the rail's current tab, the gear while Settings is open):
+# accent_text only promises 3:1 on the plain surfaces and was 2.8:1 there in six themes
+ON_TINT = "accent_link"
+
+
 def resolve(c: str) -> str:
     """A theme token's colour (a literal colour as it is)."""
     # an icon is drawn on the window or a card, never on an accent fill (that's
@@ -418,7 +423,7 @@ def _tab_icon(name: str, tint: str | None, badge: bool = False) -> QIcon:
     """A tab's icon, kept: the live tabs are re-iconed on every sound start and stop,
     and a badged one paints 40 pictures."""
     key = (name, theme.T.get(tint, tint) if tint else None, badge, theme.T["live_text"],
-           theme.T["muted"], theme.T["accent"])
+           theme.T["muted"], theme.T[ON_TINT])
     if key not in _tab_cache:
         _tab_cache[key] = _make_tab_icon(name, tint, badge)
     return _tab_cache[key]
@@ -429,7 +434,7 @@ def _make_tab_icon(name: str, tint: str | None, badge: bool = False) -> QIcon:
         from soundboard.ui.kit.visuals import art
         ic = art.icon(name[4:]) or QIcon()
     elif tint is None:
-        ic = icon(name, "muted", "accent")
+        ic = icon(name, "muted", ON_TINT, selected=ON_TINT)
     else:
         col = theme.T.get(tint, tint)   # one colour whatever the tab's state (e.g. live)
         ic = sharp_icon(lambda px, _mode, _state: pixmap(name, px, col))
