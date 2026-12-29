@@ -2331,8 +2331,12 @@ def test_save_as_sound_words_dont_hold_the_say_bar_wide(qapp, monkeypatch):
 
 def test_say_bar_fit_settles_when_nothing_changes(qapp, monkeypatch):
     """Fitting the Say bar sets no text when the fit is the same: setting one asks for a
-    new layout pass, and the bar fitted itself again on every pass of the event loop."""
+    new layout pass, and the bar fitted itself again on every pass of the event loop.
+    How wide the words are depends on the PC's fonts, so what must show at a width is
+    worked out from them: the box keeps room for its hint, and at the bar's narrowest
+    only the icons are left."""
     import time
+    from PySide6.QtWidgets import QToolButton
     from soundboard.features.voice.speech import speechsay
     from soundboard.features.voice.voicepanel import VoicePanel
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
@@ -2342,19 +2346,32 @@ def test_say_bar_fit_settles_when_nothing_changes(qapp, monkeypatch):
                         lambda self: (calls.append(1), real(self)))
     p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}},
                    {"voice": "Microsoft Zira Desktop"})
-    try:
-        p.show_tab("speak")
-        p.resize(1200, 700)
-        p.show()
+    s = p.speech
+
+    def settles():
         process_events(qapp, lambda: False, 0.3)
         calls.clear()
         end = time.perf_counter() + 0.5
         while time.perf_counter() < end:
             qapp.processEvents()
         assert len(calls) <= 1
+
+    try:
+        p.show_tab("speak")
+        p.resize(1200, 700)
+        p.show()
+        settles()
+        assert s.b_keep.text() and s.b_reader.text()   # room for the words
         p.resize(600, 700)   # still fits to a new width
-        process_events(qapp, lambda: False, 0.2)
-        assert p.speech.b_keep.text() == "" and p.speech.b_reader.text() == ""
+        settles()
+        assert p.width() == 600
+        hint = s.ed.fontMetrics().horizontalAdvance("Type here")
+        assert s.ed.width() >= hint + sum(b.width() for b in s.ed.findChildren(QToolButton))
+        narrow = p.minimumSizeHint().width()
+        p.resize(narrow, 700)
+        settles()
+        assert p.width() == narrow < 600
+        assert s.b_keep.text() == "" and s.b_reader.text() == ""
     finally:
         p.shutdown()
         p.deleteLater()
