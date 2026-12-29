@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QMenu, QSizePolicy, QStyle, QStyleOptionToolButton,
                                QStylePainter, QToolButton, QToolTip)
 
@@ -501,6 +501,12 @@ class VoiceTile(QToolButton):
         if not self.star.isHidden():
             self._paint_star()
 
+    def _picture(self, size: QSize) -> QPixmap:
+        """Its picture; an icon in its colour for the picked card (its grey all but
+        vanished on the accent)."""
+        return self.icon().pixmap(size, QIcon.Mode.Normal,
+                                  QIcon.State.On if self.isChecked() else QIcon.State.Off)
+
     def _paint_library(self):
         """A library card: the button's frame, then picture, name, detail and tools on
         one row (the detail under the name on a narrow card)."""
@@ -511,7 +517,7 @@ class VoiceTile(QToolButton):
         p.drawComplexControl(QStyle.ComplexControl.CC_ToolButton, opt)
         h = self.height()
         p.drawPixmap(QRect(10, (h - LIB_ART) // 2, LIB_ART, LIB_ART),
-                     self.icon().pixmap(LIB_ART, LIB_ART))
+                     self._picture(QSize(LIB_ART, LIB_ART)))
         on = self.isChecked()
         ink = "on_accent" if on else "muted"
         end = self.width() - 10
@@ -650,7 +656,7 @@ class VoiceTile(QToolButton):
         p.drawComplexControl(QStyle.ComplexControl.CC_ToolButton, opt)   # its card
         w, art = self.width(), self.iconSize()
         y = DETAIL_TOP
-        p.drawPixmap((w - art.width()) // 2, y, self.icon().pixmap(art))
+        p.drawPixmap((w - art.width()) // 2, y, self._picture(art))
         y += art.height() + 4
         on = self.isChecked()
         name = QFont(self.font())

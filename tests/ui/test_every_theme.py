@@ -4,7 +4,7 @@ import math
 import re
 
 import pytest
-from PySide6.QtCore import QPoint, QSize
+from PySide6.QtCore import QPoint, QRect, QSize
 from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QPushButton, QTabBar,
                                QVBoxLayout)
@@ -350,3 +350,60 @@ def test_settings_with_the_pink_themes_old_name_get_the_new_one():
     assert cfg.theme == "Bubblegum"
     assert cfg.achievements["s"]["themes"] == ["Dark", "Bubblegum"]   # counted once
     assert "Bubblegum" in theme.THEMES
+
+
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_the_lighter_accent_as_an_icon_reads_on_buttons_and_cards(name):
+    """An effect's icon and the plus on *Add an effect* were 2.5:1 in the light themes."""
+    with theme.previewing(name):
+        ink = icons.resolve("accent_hi")
+        for bg in ("bg", "panel", "card", "btn", "inset"):
+            assert theme._contrast(ink, theme.T[bg]) >= 3, bg
+
+
+def _ink_and_ground(img, r):
+    """What a flat picture in `r` is drawn on, and its colour that stands out most."""
+    seen = [QColor.fromRgba(img.pixel(x, y)).name() for x in range(r.left(), r.right() + 1)
+            for y in range(r.top(), r.bottom() + 1)]
+    ground = QColor.fromRgba(img.pixel(r.left(), r.top())).name()
+    return max(theme._contrast(c, ground) for c in set(seen))
+
+
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_icons_on_accent_tiles_and_picked_voice_cards_show(qapp, name):
+    """As drawn: an autoplay's icon on its soft square was 2.6:1 in Onion, and a voice
+    card's plain icon stayed grey on the accent when picked (1.4:1 in Northern Lights)."""
+    from soundboard.features.autoplay.parts import art
+    from soundboard.features.voice.presets.voicetiles import DETAIL_TOP, LIB_ART, VoiceTile
+    with theme.previewing(name):
+        box = QFrame()
+        box.setObjectName("card")
+        box.setStyleSheet(theme.stylesheet(name))
+        lay = QVBoxLayout(box)
+        tile = art("star")
+        lay.addWidget(tile)
+        cards = []
+        for kind in ("library", "detailed"):
+            c = VoiceTile("My voice")
+            c.setIcon(icons.icon("sliders", "muted"))
+            c.setIconSize(QSize(LIB_ART, LIB_ART))
+            if kind == "library":
+                c.library_card()
+            else:
+                c.set_detailed(True)
+            c.star.hide()
+            c.setChecked(True)
+            lay.addWidget(c)
+            cards.append(c)
+        box.resize(300, box.sizeHint().height())
+        box.show()
+        QApplication.processEvents()
+        img = box.grab().toImage()
+        ground = QColor.fromRgba(img.pixel(tile.x() + 5, tile.y() + 20)).name()
+        assert theme._contrast(icons.resolve("accent_text"), ground) >= 3, ground
+        for c in cards:
+            y = (c.height() - LIB_ART) // 2 if c.compact else DETAIL_TOP
+            x = 10 if c.compact else (c.width() - LIB_ART) // 2
+            got = _ink_and_ground(img, QRect(c.pos() + QPoint(x, y), QSize(LIB_ART, LIB_ART)))
+            assert got >= 3, (c.compact, got)
+        box.close()

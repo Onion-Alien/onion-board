@@ -623,6 +623,9 @@ or macOS app? If it looks like a settings form from 2005, it isn't done.
   `accent_text` (`$accent_text`; `icons.icon(..., "accent")` does it for you): the plain
   accent is for fills, and some themes' accent can't be read on their own background
   (Flashbang's yellow on white was 1.4:1). Text on an accent fill is `on_accent`.
+  The lighter accent as an icon is `icons.icon(..., "accent_hi")`, never `theme.T["accent_hi"]`:
+  it falls back to `accent_text` where it's too pale. An accent icon's soft square is
+  `$accent_wash`.
 - A rule for a widget that sits inside a card must be as specific as the card's generic
   rules (`QFrame#setcard QPushButton:checked` filled the picked theme card with the
   accent): give it a `QFrame#setcard ...` / `QFrame#card ...` twin.

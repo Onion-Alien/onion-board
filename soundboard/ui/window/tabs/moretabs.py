@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenu, QPushButton,
 from soundboard.ui.rail.tabinfo import PITCH
 from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.layout import fit
-from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panellabels import beta_tag, menu_line, menu_section
@@ -75,7 +74,7 @@ class TabCard(QFrame):
         pic.setObjectName("tabcardpic")
         pic.setFixedSize(ICON + 14, ICON + 14)
         pic.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        pm = icons.pixmap(key, int(ICON * self.devicePixelRatio()), theme.T["accent_hi"])
+        pm = icons.pixmap(key, int(ICON * self.devicePixelRatio()), icons.resolve("accent_hi"))
         pm.setDevicePixelRatio(self.devicePixelRatio())
         pic.setPixmap(pm)
         h.addWidget(pic, 0, Qt.AlignmentFlag.AlignVCenter)
