@@ -833,6 +833,41 @@ static void writer_side(int lane, uint64_t seed) {
     }
 }
 
+// A steady mic, each block answered at once, and then again and again while the pump picks it
+// up: with its own number, or one that shares its slot (128 of them) from rounds before or after.
+// On its own, before the rest starts: there the pump seldom has an answer to wait for.
+static void answer_twice(uint64_t seed) {
+    Rng r{seed * 131 + 6};
+    static float y[2 * 480];
+    uint8_t *h = ring_file;
+    pull(0);
+    mp_flags(1, 1, 0);
+    __atomic_store_n((uint64_t *)(h + 72), (uint64_t)GetTickCount64(), __ATOMIC_RELEASE);
+    if (mp_start(0, ring_file, 0) != 0) {
+        fail("the pump didn't start");
+        return;
+    }
+    for (int k = 0; k < 200 && !failed.load(); ++k) {
+        u64 wp = __atomic_load_n((uint64_t *)(h + 56), __ATOMIC_ACQUIRE);
+        __atomic_store_n((u32 *)(h + 64), 48000u, __ATOMIC_RELEASE);
+        __atomic_store_n((uint64_t *)(h + 72), (uint64_t)GetTickCount64(), __ATOMIC_RELEASE);
+        __atomic_store_n((uint64_t *)(h + 56), wp + 480, __ATOMIC_RELEASE);
+        Sleep(1);
+        i64 info[3] = {0, 0, 0};
+        int n = 0;
+        for (int m; (m = mp_take(y, 480, info)) > 0; n = m)
+            mp_insert(info[0], y, m);
+        for (int j = 0; n > 0 && j < 400; ++j)
+            mp_insert(info[0] + 128 * (i64)(r.below(5) - 2), y, n);
+    }
+    i64 st[9];
+    mp_stats(st);
+    if (st[1] < 20)
+        fail("the pump hardly used an answer");
+    mp_stop();
+    eclose(0);
+}
+
 // The mic effect (publishing clean mic into the ring file) and Python's side of the pump.
 static void mic_side(uint64_t seed) {
     Rng r{seed * 131 + 5};
@@ -1450,6 +1485,7 @@ int main(int argc, char **argv) {
     *(u32 *)(ring_file + 12) = RING_CAP;
     *(u32 *)(ring_file + 48) = RING_MIC_CAP;
     *(u32 *)(ring_file + 68) = 1440;
+    answer_twice(seed);
     std::thread a(audio_side, seed), b(audio_side, seed + 1), m(mic_side, seed);
     std::thread v(voice_side, seed);
     std::thread w0(writer_side, 0, seed), w1(writer_side, 1, seed), w2(writer_side, 2, seed);
