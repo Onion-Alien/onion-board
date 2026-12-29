@@ -18368,8 +18368,15 @@ MA_API ma_bool32 ma_is_loopback_supported(ma_backend backend)
 #define MA_DSERR_OBJECTNOTFOUND                   ((HRESULT)0x88781161)
 #define MA_DSERR_FXUNAVAILABLE                    ((HRESULT)0x887800DC)
 
+/* Onion Board: Windows' own number for this thread's last failed call, which a ma_result hides (ob_ma_hresult). */
+static thread_local HRESULT g_ob_hresult = 0;
+
 static ma_result ma_result_from_HRESULT(HRESULT hr)
 {
+    if (FAILED(hr)) {
+        g_ob_hresult = hr;  /* Onion Board */
+    }
+
     switch (hr)
     {
         case NOERROR:                                   return MA_SUCCESS;
@@ -22290,7 +22297,7 @@ static ma_result ma_device_init_internal__wasapi(ma_context* pContext, ma_device
 
                 result = MA_SUCCESS;
             } else {
-                result = MA_FORMAT_NOT_SUPPORTED;
+                result = ma_result_from_HRESULT(hr);    /* Onion Board: was always MA_FORMAT_NOT_SUPPORTED, also with the audio service stopped or the device gone. */
             }
         } else {
             /*
@@ -22439,6 +22446,7 @@ static ma_result ma_device_init_internal__wasapi(ma_context* pContext, ma_device
 
         if (FAILED(hr)) {
             /* Failed to initialize in exclusive mode. Don't fall back to shared mode - instead tell the client about it. They can reinitialize in shared mode if they want. */
+            g_ob_hresult = hr;  /* Onion Board */
             if (hr == E_ACCESSDENIED) {
                 errorMsg = "[WASAPI] Failed to initialize device in exclusive mode. Access denied.", result = MA_ACCESS_DENIED;
             } else if (hr == MA_AUDCLNT_E_DEVICE_IN_USE) {
@@ -22528,6 +22536,7 @@ static ma_result ma_device_init_internal__wasapi(ma_context* pContext, ma_device
             MA_REFERENCE_TIME bufferDuration = periodDurationInMicroseconds * pData->periodsOut * 10;   /* <-- Multiply by 10 for microseconds to 100-nanoseconds. */
             hr = ma_IAudioClient_Initialize((ma_IAudioClient*)pData->pAudioClient, shareMode, streamFlags, bufferDuration, 0, (const MA_WAVEFORMATEX*)&wf, NULL);
             if (FAILED(hr)) {
+                g_ob_hresult = hr;  /* Onion Board */
                 if (hr == E_ACCESSDENIED) {
                     errorMsg = "[WASAPI] Failed to initialize device. Access denied.", result = MA_ACCESS_DENIED;
                 } else if (hr == MA_AUDCLNT_E_DEVICE_IN_USE) {

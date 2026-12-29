@@ -33,7 +33,7 @@ from engine.playback import openwhy
 
 log = logging.getLogger(__name__)
 
-ABI = 28
+ABI = 29
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -237,6 +237,7 @@ def _declare(lib):
         ("ob_eng_sound_voice", [i, vp], i),
         ("ob_eng_open_way", [i], i),
         ("ob_eng_open_err", [i], i),
+        ("ob_eng_open_hr", [i], i),
         ("ob_eng_open_ways", [vp, i], i),
         ("ob_eng_open_fail", [u], None),
         ("ob_mp_voice_blocks", [], i64),
@@ -392,7 +393,9 @@ class NativeEngine:
                 self._done((lane,), (name or "") if r == 0 else None)
         way = self.open_way(lane) if r == 0 else -1
         err = int(self.hold.ob_eng_open_err(lane))
-        why = openwhy.native(r, err)
+        hr = int(self.hold.ob_eng_open_hr(lane))
+        why = openwhy.native(r, err, hr)
+        err = hr or err   # (Windows' own number says more)
         if r and r != -4 and openwhy.service_down():
             why = openwhy.SERVICE
         self.open_why[lane] = (why, err)
