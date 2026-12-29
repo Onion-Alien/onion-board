@@ -375,6 +375,19 @@ def test_switching_off_what_kept_it_offline_gets_it(window, qapp, monkeypatch,  
     assert used[1:] == ["get-ffmpeg-auto", "ffmpeg-got"]
 
 
+def test_low_data_mode_off_gets_it(window, qapp, monkeypatch):  # noqa: F811
+    """...and the same for Low data mode, which Offline mode's fix left out."""
+    calls, used = _fix(monkeypatch), _uses(monkeypatch)
+    window.set_option("data", quality.change(**quality.LOW))
+    _found(window, ffmpegget.MISSING)
+    window.set_option("data", quality.change(radio_kbps=32))   # still low data
+    process_events(qapp, lambda: False, 0.1)
+    assert not calls and used == ["get-ffmpeg-held"]
+    window.set_option("data", quality.change(**quality.NORMAL))
+    process_events(qapp, lambda: calls and not window.ffctl.getting)
+    assert calls == [False] and "FFmpeg works now" in said(window)
+
+
 def test_another_switch_doesnt_get_a_working_or_refused_one(window, qapp, monkeypatch):  # noqa: F811
     calls = _fix(monkeypatch)
     _found(window, ffmpegget.OK)

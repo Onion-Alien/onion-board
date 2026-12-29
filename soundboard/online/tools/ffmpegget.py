@@ -13,7 +13,8 @@ Getting it tries, in turn, until one works (fix):
    Gyan.FFmpeg.Essentials package, then with ``--force`` (winget can count a deleted or
    broken copy as installed), then uninstalled and installed fresh. winget downloads
    from Microsoft's package source itself and can't go through the app's proxy or Tor,
-   so it's skipped when Connection is set to either.
+   so it's skipped when Connection is set to either. One that stands still for
+   STUCK_S is ended and step 2 takes over; a slow one that still moves isn't.
 2. The app's own copy: a pinned essentials build (PINNED below, from the
    GyanD/codexffmpeg releases), downloaded through net.urlopen
    (so it follows Connection), checked against its SHA-256 before anything is unpacked,
@@ -54,7 +55,11 @@ log = logging.getLogger(__name__)
 
 PACKAGE = "Gyan.FFmpeg.Essentials"   # what the installer adds (OnionBoard.iss)
 FEATURE = "ffmpeg_download"          # net's switch for this download
-TIMEOUT_S = 900.0                    # winget fetches about 100 MB; a stuck one is cut here
+TIMEOUT_S = 3600.0                   # one winget run at most: 100 MB on a slow line, as
+                                     # long as it moves (_Moving)
+STUCK_S = 120.0                      # ...and one that stands still this long is cut: a
+                                     # whole install takes about 10 s on a good line
+WATCH_S = 1.0                        # how often it's looked at
 CHECK_TIMEOUT_S = 60.0               # `ffmpeg -version` answers in well under a second,
                                      # but the first run of a just-installed copy (a
                                      # 100 MB exe) waits for the virus scan, on a PC
@@ -218,7 +223,8 @@ def tidy() -> None:
     mid-fix: End task, a crash, the power): the half-downloaded zip, a half-unpacked
     bin.partial, and bin.old, put back first when the swap stopped before the new copy
     was in place. Left alone, they stay for good once FFmpeg is found elsewhere
-    (winget, PATH): the zip is up to 115 MB. Skipped while a fix is going; only ones
+    (winget, PATH): the zip is up to 115 MB. The same for the download of a winget that
+    was ended (_clear_half_install). Skipped while a fix is going; only ones
     older than TIDY_AFTER_S."""
     if not _fixing.acquire(blocking=False):
         return
@@ -239,6 +245,11 @@ def tidy() -> None:
                     shutil.rmtree(left, ignore_errors=True)
                 else:
                     left.unlink()
+        for folder in _winget_temp():   # a winget that was ended or cut short
+            files = [f for f in folder.rglob("*") if f.is_file()]
+            if files and max(f.stat().st_mtime for f in files) < cutoff:
+                log.info("removing winget's leftover FFmpeg download")
+                shutil.rmtree(folder, ignore_errors=True)
     except OSError:
         log.warning("couldn't tidy the ffmpeg folder", exc_info=True)
     finally:
@@ -432,35 +443,172 @@ BAD_ARGS = 0x8A150002
 NEWER_SWITCHES = ("--disable-interactivity",)
 
 
-def _winget(args: list[str]) -> subprocess.CompletedProcess:
-    """winget with ``args``, hidden; raises GetError with words for the user. An older
-    winget that doesn't know a newer switch gets the command again without it."""
+def _winget(args: list[str], stop: threading.Event | None = None) -> subprocess.CompletedProcess:
+    """winget with ``args``, hidden; raises GetError with words for the user (Stopped
+    when ``stop`` is set). An older winget that doesn't know a newer switch gets the
+    command again without it."""
     exe = winget()
     if exe is None:
         raise GetError(_("winget isn't on this PC."), "winget-missing")
-    p = _run_winget(exe, args)
+    p = _run_winget(exe, args, stop)
     older = [a for a in args if a not in NEWER_SWITCHES]
     if (p.returncode & 0xFFFFFFFF) == BAD_ARGS and older != args:
         log.info("winget refused %s (an older winget): again without %s",
                  args[0], ", ".join(NEWER_SWITCHES))
-        p = _run_winget(exe, older)
+        p = _run_winget(exe, older, stop)
     return p
 
 
-def _run_winget(exe: str, args: list[str]) -> subprocess.CompletedProcess:
+def _winget_dir() -> Path | None:
+    """Where winget keeps this user's programs: %LOCALAPPDATA%\\Microsoft\\WinGet."""
+    local = os.environ.get("LOCALAPPDATA")
+    return Path(local) / "Microsoft" / "WinGet" if local else None
+
+
+def _winget_temp() -> list[Path]:
+    """winget's folders for FFmpeg's download, where it's unpacked too."""
+    temp = os.environ.get("TMP") or os.environ.get("TEMP")
     try:
-        return subprocess.run([exe, *args], capture_output=True, timeout=TIMEOUT_S,
-                              stdin=subprocess.DEVNULL,
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except subprocess.TimeoutExpired:
-        raise GetError(_("winget took longer than {seconds} seconds.",
-                         seconds=int(TIMEOUT_S)), "winget-timeout") from None
+        return list((Path(temp) / "WinGet").glob(PACKAGE + ".*")) if temp else []
+    except OSError:
+        return []
+
+
+def _winget_packages() -> list[Path]:
+    """winget's folders for the installed FFmpeg."""
+    home = _winget_dir()
+    try:
+        return list((home / "Packages").glob(PACKAGE + "_*")) if home else []
+    except OSError:
+        return []
+
+
+def _folder_state(folders: list[Path]) -> tuple[int, int]:
+    """How many files are in ``folders``, and their bytes."""
+    files = size = 0
+    for folder in folders:
+        for where, _dirs, names in os.walk(folder):
+            for name in names:
+                try:
+                    size += os.stat(os.path.join(where, name)).st_size
+                    files += 1
+                except OSError:
+                    pass
+    return files, size
+
+
+def _io_bytes(p: subprocess.Popen) -> tuple[int, int]:
+    """The bytes a program has read and written so far ((0, 0) when Windows won't say)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        io = (ctypes.c_ulonglong * 6)()   # IO_COUNTERS: 3 counts, then 3 of bytes
+        k32 = ctypes.WinDLL("kernel32")
+        handle = wintypes.HANDLE(int(p._handle))   # type: ignore[attr-defined]
+        if k32.GetProcessIoCounters(handle, ctypes.byref(io)):
+            return io[3], io[4]
+    except (AttributeError, OSError):
+        pass
+    return 0, 0
+
+
+class _Moving:
+    """Whether a winget still gets anywhere: it reads or writes, or its FFmpeg folders
+    change. Both, because Windows' own service does the download: winget itself stands
+    still meanwhile and only the file in its temp folder grows."""
+
+    def __init__(self, p: subprocess.Popen):
+        self.p = p
+        self.seen: object = None
+        self.since = time.monotonic()
+
+    def still_for(self) -> float:
+        """Seconds since something last moved."""
+        now = (_io_bytes(self.p), _folder_state(_winget_temp()),
+               _folder_state(_winget_packages()))
+        if now != self.seen:
+            self.seen, self.since = now, time.monotonic()
+        return time.monotonic() - self.since
+
+
+def _run_winget(exe: str, args: list[str],
+                stop: threading.Event | None = None) -> subprocess.CompletedProcess:
+    """One run of winget. One that stands still for STUCK_S (or ``stop``) is ended, and
+    what it left half done is cleared, so nothing of it is going when the app's own
+    download starts. A slow one that still moves is left to finish."""
+    had = {d.name for d in _winget_packages()}
+    began = time.monotonic()
+    try:
+        p = subprocess.Popen([exe, *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             stdin=subprocess.DEVNULL,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except OSError as e:
         raise GetError(_("Couldn't run winget ({error}).", error=e),
                        _os_fault("winget", e)) from e
+    moving = _Moving(p)
+    while True:
+        try:
+            out, err = p.communicate(timeout=WATCH_S)
+            return subprocess.CompletedProcess([exe, *args], p.returncode, out, err)
+        except subprocess.TimeoutExpired:
+            pass
+        stopped = stop is not None and stop.is_set()
+        still, took = moving.still_for(), time.monotonic() - began
+        if stopped or still >= STUCK_S or took >= TIMEOUT_S:
+            break
+    log.info("ending winget %s after %.0f s (nothing moved for %.0f s%s)", args[0], took,
+             still, ", Stop" if stopped else "")
+    _end_winget(p)
+    _clear_half_install(had)
+    if stopped:
+        raise Stopped(_("Stopped."))
+    raise GetError(_("winget took longer than {seconds} seconds.", seconds=int(took)),
+                   "winget-stuck" if still >= STUCK_S else "winget-timeout")
 
 
-def get(progress: Callable[[], None] | None = None, force: bool = False) -> str:
+def _end_winget(p: subprocess.Popen) -> None:
+    try:
+        p.kill()
+        p.communicate(timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        log.warning("winget didn't end when told to", exc_info=True)
+
+
+def _clear_half_install(had: set[str]) -> None:
+    """What an ended winget left: its download (up to 120 MB; Windows' service may still
+    hold it, then the next start's tidy clears it), and a package folder without
+    ffmpeg.exe that wasn't there before (``had``), with its links and its line in
+    Windows' list of apps."""
+    for folder in _winget_temp():
+        shutil.rmtree(folder, ignore_errors=True)
+    home = _winget_dir()
+    for folder in _winget_packages():
+        if home is None or folder.name in had or any(folder.glob("*/bin/ffmpeg.exe")):
+            continue
+        log.info("removing winget's half-installed %s", folder.name)
+        shutil.rmtree(folder, ignore_errors=True)
+        for name in ("ffmpeg.exe", "ffplay.exe", "ffprobe.exe"):
+            link = home / "Links" / name
+            try:
+                if link.is_symlink() and not link.exists():
+                    link.unlink()
+            except OSError:
+                pass
+        _forget_app(folder.name)
+
+
+def _forget_app(name: str) -> None:
+    """Take winget's line for a package out of Windows' list of installed apps."""
+    try:
+        import winreg
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER,
+                         "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + name)
+    except (ImportError, OSError):
+        pass
+
+
+def get(progress: Callable[[], None] | None = None, force: bool = False,
+        stop: threading.Event | None = None) -> str:
     """Install FFmpeg with winget and return ffmpeg.exe's path. Raises GetError with words
     for the user. ``progress`` (called once, just before the wait) is for the UI.
     ``force`` installs it again over what's there (one that won't start)."""
@@ -473,7 +621,7 @@ def get(progress: Callable[[], None] | None = None, force: bool = False) -> str:
         progress()
     p = _winget(["install", "--id", PACKAGE, "--exact", "--silent",
                  "--disable-interactivity", "--accept-package-agreements",
-                 "--accept-source-agreements", *(["--force"] if force else [])])
+                 "--accept-source-agreements", *(["--force"] if force else [])], stop)
     found = library._ffmpeg()
     if found:                            # winget's WinGet\Links shim is found without a restart
         return found
@@ -485,15 +633,15 @@ def get(progress: Callable[[], None] | None = None, force: bool = False) -> str:
                    f"winget-exit-{p.returncode & 0xFFFFFFFF}")
 
 
-def _with_winget() -> Health:
+def _with_winget(stop: threading.Event | None = None) -> Health:
     """Steps 1: install, then uninstall + install. The Health after; raises GetError."""
-    get(force=True)   # --force: with nothing there it's a plain install
+    get(force=True, stop=stop)   # --force: with nothing there it's a plain install
     after = check()
     if after.state != OK:
         log.info("FFmpeg still won't start after winget --force: uninstalling first")
         _winget(["uninstall", "--id", PACKAGE, "--exact", "--silent",
-                 "--disable-interactivity", "--accept-source-agreements"])
-        get(force=True)
+                 "--disable-interactivity", "--accept-source-agreements"], stop)
+        get(force=True, stop=stop)
         after = check()
     return after
 
@@ -722,16 +870,18 @@ def fix(force: bool = False, progress: Callable[[int, int], None] | None = None,
         # winget can't go through a proxy or Tor: then only the app's own download
         if winget() is not None and net.mode() == net.DIRECT:
             try:
-                after = _with_winget()
+                after = _with_winget(stop)
                 if after.state == OK:
                     return after
                 reasons.append(after.why)
                 faults.append(f"winget-still-{after.fault or 'broken'}")
+            except Stopped:
+                raise
             except GetError as e:
                 log.info("winget couldn't fix FFmpeg: %s", e)
                 reasons.append(str(e))
                 faults.append(e.fault or "winget-other")
-        if stop is not None and stop.is_set():   # (winget itself can't be stopped midway)
+        if stop is not None and stop.is_set():
             raise Stopped(_("Stopped."))
         try:
             after = _own_copy(progress, stop)

@@ -3,8 +3,11 @@ loading screen, getting it by itself, the bar's Fix it and Settings > Data & qua
 No test runs the real ffmpeg or winget, or downloads anything (conftest blocks them)."""
 import hashlib
 import io
+import os
 import subprocess
+import sys
 import threading
+import time
 import urllib.error
 import zipfile
 
@@ -33,6 +36,18 @@ def _real(monkeypatch, *names):
         monkeypatch.setattr(ffmpegget, name, REAL[name])
 
 
+def _runs(monkeypatch, run):
+    """Every program started answers with ``run(args)``, a CompletedProcess."""
+    class Popen:
+        def __init__(self, args, **kw):
+            self.done = run(args, **kw)
+            self.returncode = self.done.returncode
+
+        def communicate(self, timeout=None):
+            return self.done.stdout, self.done.stderr
+    monkeypatch.setattr(ffmpegget.subprocess, "Popen", Popen)
+
+
 # --------------------------------------------------------------------------- winget
 
 def test_get_runs_winget_and_returns_the_new_ffmpeg(monkeypatch):
@@ -47,7 +62,7 @@ def test_get_runs_winget_and_returns_the_new_ffmpeg(monkeypatch):
         have.append(True)                     # winget installs it
         return subprocess.CompletedProcess(args, 0, b"", b"")
 
-    monkeypatch.setattr(ffmpegget.subprocess, "run", run)
+    _runs(monkeypatch, run)
     progress = []
     assert ffmpegget.get(progress=lambda: progress.append(True)) == "ffmpeg.exe"
     assert progress == [True]
@@ -58,7 +73,7 @@ def test_get_says_winget_could_not_install_it(monkeypatch):
     _real(monkeypatch, "_winget")
     monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
     monkeypatch.setattr(library, "_ffmpeg", lambda: None)   # still missing afterwards
-    monkeypatch.setattr(ffmpegget.subprocess, "run",
+    _runs(monkeypatch,
                         lambda *a, **kw: subprocess.CompletedProcess(
                             a, 1, b"", b"No package found matching input criteria."))
     with pytest.raises(ffmpegget.GetError) as e:
@@ -82,7 +97,7 @@ def test_an_older_winget_gets_the_command_without_the_newer_switch(monkeypatch):
         have.append(True)
         return subprocess.CompletedProcess(args, 0, b"", b"")
 
-    monkeypatch.setattr(ffmpegget.subprocess, "run", run)
+    _runs(monkeypatch, run)
     assert ffmpegget.get() == "ffmpeg.exe"
     assert len(calls) == 2
     assert "--disable-interactivity" not in calls[1]
@@ -94,7 +109,7 @@ def test_winget_isnt_asked_twice_for_other_failures(monkeypatch):
     monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
     monkeypatch.setattr(library, "_ffmpeg", lambda: None)
     calls = []
-    monkeypatch.setattr(ffmpegget.subprocess, "run", lambda args, **kw: (
+    _runs(monkeypatch, lambda args, **kw: (
         calls.append(args), subprocess.CompletedProcess(args, 0x8A150011, b"", b""))[1])
     with pytest.raises(ffmpegget.GetError) as e:
         ffmpegget.get()
@@ -119,7 +134,7 @@ def test_winget_reinstalls_then_takes_it_off_first(monkeypatch):
     monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
     monkeypatch.setattr(library, "_ffmpeg", lambda: "ffmpeg.exe")
     calls = []
-    monkeypatch.setattr(ffmpegget.subprocess, "run", lambda args, **kw: (
+    _runs(monkeypatch, lambda args, **kw: (
         calls.append(args[1:]), subprocess.CompletedProcess(args, 0, b"", b""))[1])
     _states(monkeypatch, ffmpegget.BROKEN, ffmpegget.OK)
     assert ffmpegget._with_winget().state == ffmpegget.OK
@@ -230,7 +245,7 @@ def test_getting_ffmpeg_past_a_dead_shim_keeps_wingets(monkeypatch, tmp_path):
     shim, good = _a_dead_shim_first(monkeypatch, tmp_path, winget_works=False)
     calls = []
 
-    def winget(args):
+    def winget(args, stop=None):
         calls.append(args[0])
         good.parent.mkdir(parents=True, exist_ok=True)
         good.write_bytes(b"MZ")
@@ -346,7 +361,7 @@ def _steps(monkeypatch, winget_ok=True, own_ok=True):
     did = []
     ok = ffmpegget.Health(ffmpegget.OK, "9.0.1")
 
-    def with_winget():
+    def with_winget(stop=None):
         did.append("winget")
         if not winget_ok:
             raise ffmpegget.GetError("winget couldn't install FFmpeg (it said: nope).")
@@ -646,7 +661,7 @@ def test_get_failed_keeps_each_steps_fault(monkeypatch):
     _real(monkeypatch, "_winget", "_with_winget")
     monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
     monkeypatch.setattr(library, "_ffmpeg", lambda: None)
-    monkeypatch.setattr(ffmpegget.subprocess, "run",
+    _runs(monkeypatch,
                         lambda *a, **kw: subprocess.CompletedProcess(a, 1, b"", b"no"))
     with pytest.raises(ffmpegget.GetError) as e:
         ffmpegget.get()
@@ -806,3 +821,132 @@ def test_a_disk_that_fills_up_mid_download_says_how_much_to_free(monkeypatch, tm
     assert got.value.fault == "own-err-28"
     assert "230 MB" in str(got.value) and tmp_path.drive in str(got.value)
     assert list((tmp_path / "ffmpeg").iterdir()) == []   # no half zip left
+
+
+# --------------------------------------------------------------------------- a winget that hangs
+
+# a stand-in for winget, run for real. "hangs": it starts the download, then nothing.
+# "half": the same, half-way through putting the files in place. "slow": it stands
+# still itself while its download grows (Windows' own service writes it), then installs.
+FAKE = """
+import os, pathlib, sys, time
+how, name = sys.argv[1:3]
+temp = pathlib.Path(os.environ["TMP"]) / "WinGet" / (name + ".9.1")
+temp.mkdir(parents=True)
+home = pathlib.Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet"
+package = home / "Packages" / (name + "_Microsoft.Winget.Source_x") / "ffmpeg-9.1" / "bin"
+part = temp / "DO1.tmp"
+part.write_bytes(b"x" * 1000)
+if how == "half":
+    package.mkdir(parents=True)
+    (package / "ffprobe.exe").write_bytes(b"x")
+if how != "slow":
+    time.sleep(60)
+import subprocess
+grow = ("import sys, time; [(time.sleep(.25), open(sys.argv[1], 'ab').write(b'x' * 1000))"
+        " for n in range(24)]")
+subprocess.run([sys.executable, "-c", grow, str(part)])
+package.mkdir(parents=True)
+(package / "ffmpeg.exe").write_bytes(b"x")
+"""
+
+
+def _fake_winget(monkeypatch, tmp_path, how):
+    """winget is FAKE, run for real, on a clock 200 times as fast; the app's own
+    download works. What was done, and the winget processes."""
+    _real(monkeypatch, "_with_winget", "_winget")
+    monkeypatch.setenv("TMP", str(tmp_path / "temp"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setattr(ffmpegget, "TIMEOUT_S", ffmpegget.TIMEOUT_S / 200)
+    monkeypatch.setattr(ffmpegget, "STUCK_S", 2.0, raising=False)
+    monkeypatch.setattr(ffmpegget, "WATCH_S", 0.1, raising=False)
+    monkeypatch.setattr(ffmpegget, "winget", lambda: "winget.exe")
+    monkeypatch.setattr(ffmpegget, "_forget_app", lambda name: None, raising=False)
+    exe = tmp_path / "local/Microsoft/WinGet/Packages"
+    monkeypatch.setattr(library, "_ffmpeg", lambda: next(
+        (str(f) for f in exe.glob("*/*/bin/ffmpeg.exe")), None))
+    did, started = [], []
+    start = subprocess.Popen
+
+    def popen(args, **kw):
+        if args[0] != "winget.exe":
+            return start(args, **kw)
+        did.append("winget")
+        started.append(start([sys.executable, "-c", FAKE, how, ffmpegget.PACKAGE], **kw))
+        return started[-1]
+
+    def own(progress, stop):
+        assert all(p.poll() is not None for p in started), "two installs at once"
+        did.append("own")
+        return ffmpegget.Health(ffmpegget.OK, "9.1", "own.exe")
+
+    def check():
+        found = library._ffmpeg()
+        return (ffmpegget.Health(ffmpegget.OK, "9.1", found) if found
+                else ffmpegget.Health(ffmpegget.MISSING))
+    monkeypatch.setattr(ffmpegget.subprocess, "Popen", popen)
+    monkeypatch.setattr(ffmpegget, "_own_copy", own)
+    monkeypatch.setattr(ffmpegget, "check", check)
+    return did, started
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="winget is Windows'")
+@pytest.mark.parametrize("how", ["hangs", "half"])
+def test_a_winget_that_hangs_gives_way_to_the_apps_own_download(monkeypatch, tmp_path, how):
+    """It held up FFmpeg, and every link waiting for it, for 15 minutes or more."""
+    did, started = _fake_winget(monkeypatch, tmp_path, how)
+    began = time.monotonic()
+    assert ffmpegget.fix().path == "own.exe"
+    assert did == ["winget", "own"]
+    assert time.monotonic() - began < 4.0
+    assert started[0].poll() is not None
+    assert not list((tmp_path / "temp/WinGet").iterdir())   # its download is gone
+    assert not list((tmp_path / "local").rglob("ffprobe.exe"))
+    assert not ffmpegget._leftovers()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="winget is Windows'")
+def test_a_slow_winget_that_still_moves_is_left_to_finish(monkeypatch, tmp_path):
+    """About 20 minutes on a slow line, while winget itself stands still: Windows' own
+    service writes the download."""
+    did, _started = _fake_winget(monkeypatch, tmp_path, "slow")
+    assert ffmpegget.fix().path.endswith("ffmpeg.exe") and did == ["winget"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="winget is Windows'")
+def test_stop_ends_a_winget_that_hangs(monkeypatch, tmp_path):
+    did, started = _fake_winget(monkeypatch, tmp_path, "hangs")
+    stop = threading.Event()
+    threading.Timer(0.5, stop.set).start()
+    began = time.monotonic()
+    with pytest.raises(ffmpegget.Stopped):
+        ffmpegget.fix(stop=stop)
+    assert did == ["winget"] and time.monotonic() - began < 1.9
+    assert started[0].poll() is not None
+
+
+def test_an_ended_winget_never_takes_a_package_that_was_there(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("TMP", str(tmp_path / "temp"))
+    forgot = []
+    monkeypatch.setattr(ffmpegget, "_forget_app", forgot.append)
+    packages = tmp_path / "Microsoft/WinGet/Packages"
+    before, whole, half = (f"{ffmpegget.PACKAGE}_{w}" for w in ("before", "whole", "half"))
+    for name, exe in ((before, "ffprobe"), (whole, "ffmpeg"), (half, "ffprobe")):
+        (packages / name / "ffmpeg-9.1/bin").mkdir(parents=True)
+        (packages / name / f"ffmpeg-9.1/bin/{exe}.exe").write_bytes(b"x")
+    ffmpegget._clear_half_install({before})
+    assert {p.name for p in packages.iterdir()} == {before, whole} and forgot == [half]
+
+
+def test_start_up_clears_an_old_winget_download(app_dir, monkeypatch, tmp_path):
+    """Windows' service can finish an ended winget's download after it was cleared."""
+    monkeypatch.setenv("TMP", str(tmp_path))
+    old, new = (tmp_path / "WinGet" / f"{ffmpegget.PACKAGE}.{v}" for v in ("9.0", "9.1"))
+    for folder in (old, new):
+        folder.mkdir(parents=True)
+        (folder / "DO1.tmp").write_bytes(b"x")
+    past = time.time() - ffmpegget.TIDY_AFTER_S - 60
+    os.utime(old / "DO1.tmp", (past, past))
+    ffmpegget.tidy()
+    assert not old.exists() and new.exists()
