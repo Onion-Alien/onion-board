@@ -1,2 +1,2 @@
-- Signing out of Windows or shutting down just as Onion Board starts no longer counts as
-  Onion Board having ended by itself.
+- Started with Windows and never opened since, Onion Board now closes properly when you
+  sign out or shut down. Windows used to just cut it off, so what it hadn't saved yet was lost.

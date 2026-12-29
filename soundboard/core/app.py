@@ -856,7 +856,7 @@ def main():
         bootmark.clear(APP_DIR)   # that report is the trace: not a silent start failure
         sys.exit(1)
     # Windows logging off / shutting down while the window is hidden in the tray never
-    # calls closeEvent: still save the settings
+    # calls closeEvent: still save the settings (never shown yet: sessionend.py)
     app.aboutToQuit.connect(w.shutdown)
     debugrun.watch_window(w)   # (a debug run only: every tab switch)
     debugrun.watch_ram(w)   # (a debug run only: a RAM line every minute)
@@ -922,6 +922,9 @@ def main():
         show = False
         from PySide6.QtCore import QTimer
         QTimer.singleShot(0, lambda: (w.quit_app(), app.quit()))   # (never shown)
+    if not show:   # only the tray icon: Windows needs a window to say it's signing out
+        from soundboard.core.startup import sessionend
+        app.session_window = sessionend.listen()   # pyright: ignore[reportAttributeAccessIssue]  # kept alive on the app
     if TRAY_ARG not in sys.argv and not updating:   # Bun is up: the sounds load behind it
         at = _time.monotonic()
         wait_for_sounds(app, w)
