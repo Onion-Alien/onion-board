@@ -126,7 +126,7 @@ def test_settings(qapp, window, rtl, page):  # noqa: F811
     assert _gaps(qapp, dlg._tab_area(dlg.tabs.currentIndex()), rtl) == (0, 16)
 
 
-@pytest.mark.parametrize("width", [1000, 560], ids=["names", "icons"])
+@pytest.mark.parametrize("width", [1300, 560], ids=["names", "icons"])
 def test_settings_list_of_pages(qapp, window, rtl, width):  # noqa: F811
     """Its rows are painted by a delegate: what counts is where the highlight is."""
     window.resize(width, 420)
@@ -138,7 +138,7 @@ def test_settings_list_of_pages(qapp, window, rtl, width):  # noqa: F811
     assert process_events(qapp, bar.isVisible)
     process_events(qapp, lambda: False, timeout=0.2)   # (laid out at its last width)
     assert (bar.mapTo(names, QPoint(0, 0)).x() < view.x()) is rtl
-    assert bool(names.item(0).text()) is (width == 1000)
+    assert bool(names.item(0).text()) is (width == 1300)
     row = names.visualItemRect(names.item(0))
     shot = names.grab(view.geometry()).toImage()
     y = row.top() + 4   # over the icon and the name, under the round corners' ends
