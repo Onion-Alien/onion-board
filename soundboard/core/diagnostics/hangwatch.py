@@ -438,7 +438,7 @@ class MouseAsk:
     def __init__(self):
         self._questions: queue.SimpleQueue = queue.SimpleQueue()
         self._open = threading.Lock()   # held while a question has no answer yet
-        self._since = 0.0
+        self._late = False   # the last question had no answer after ASK_S
         threading.Thread(target=self._answer, name="mouse-ask", daemon=True).start()
 
     def _answer(self):
@@ -453,18 +453,19 @@ class MouseAsk:
             del item, question, answer, done
 
     def waits(self) -> bool:
-        """Windows has left a question unanswered for ASK_S or more."""
-        return self._open.locked() and time.monotonic() - self._since >= ASK_S
+        """Windows has left a question unanswered for ASK_S. (Noted by ask(), never worked
+        out from the clock: a wait may end a moment before the clock says its time is up.)"""
+        return self._late and self._open.locked()
 
     def ask(self, question: Callable[[], bool]) -> bool | None:
         """The answer; None when Windows doesn't say (one question at a time)."""
         if not self._open.acquire(blocking=False):
             return None
-        self._since = time.monotonic()
+        self._late = False
         answer: list[bool] = []
         done = threading.Event()
         self._questions.put((question, answer, done))
-        done.wait(ASK_S)
+        self._late = not done.wait(ASK_S)
         return answer[0] if answer else None
 
     def stop(self):
