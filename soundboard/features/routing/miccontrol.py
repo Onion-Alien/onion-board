@@ -582,18 +582,23 @@ class MicControl(Controller):
         is the card meanwhile. Once per run: set again after that, somebody wants it so,
         and the card with its Repair says what it does. None: the card says so now."""
         mw = self.mw
-        if self._unblock_tried or self._declined or not michelper.known():
+        if self._unblock_tried or self._declined or not self._can_unblock():
             return None
         QTimer.singleShot(0, mw, lambda: self._unblock(why))
         return ("warn", "reload", _("Fixing your mic…"), _("Fixing…"),
                 _("Windows took Onion Board off your mic. It's going back on: your sound "
                   "drops out for a second."), None)
 
+    def _can_unblock(self) -> bool:
+        """The mic helper can undo it with no prompt: one from before an app update too
+        (known() is no for it once the effect changed), unless it's too old for this mic."""
+        return bool(michelper.known(False)) and directmic.helper_undoes(self.mw.cfg.mic_device)
+
     def _unblock(self, why: str):
         mw = self.mw
         blocks = directmic.clarity_blocks if why == "clarity" else directmic.enh_off_blocks
         if (self._unblock_tried or mw._shut_down or mw._attaching or mw.cfg.route != "mic"
-                or not michelper.known() or not blocks(mw.cfg.mic_device)):
+                or not self._can_unblock() or not blocks(mw.cfg.mic_device)):
             return
         log.info("a Windows setting (%s) stops the mic effect: undoing it by itself", why)
         self._unblock_tried = True

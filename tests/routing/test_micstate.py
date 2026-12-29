@@ -93,6 +93,8 @@ def test_clownfish_is_found_on_the_mic(monkeypatch, slots, original, there):
     """Clownfish Voice Changer's effect on a mic this one is on: noted with its status.
     On a mic this one isn't on, it's nobody's business."""
     monkeypatch.setattr(micstate, "_fx_values", lambda guid: slots)
+    for look in ("voice_clarity_on", "enh_off_on"):   # (not what this is about)
+        monkeypatch.setattr(micstate, look, lambda guid: False)
     monkeypatch.setattr(micstate.winreg, "OpenKey", lambda root, path: _Key(original))
     monkeypatch.setattr(micstate, "_value", lambda k, name: k.value)
     monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
@@ -196,6 +198,34 @@ def test_a_list_windows_cant_start(monkeypatch, driver, now, stops):
     #                                              every launch wouldn't change it)
     assert micstate.list_stops_it(NEW) is stops
     assert not micstate.list_stops_it(NEW, (13,)) and not micstate.list_stops_it(OLD)
+
+
+@pytest.mark.parametrize("helper, clarity, enh_off, undoes", [
+    (57, True, False, False),    # from before helpers switched Voice Clarity off
+    (58, True, False, True), (57, False, True, True), (0, True, False, False),
+    (58, False, False, False)])  # nothing to undo
+def test_whether_the_helper_there_can_undo_it_is_noted(monkeypatch, tmp_path, helper,
+                                                       clarity, enh_off, undoes):
+    """An app update leaves the mic helper from the version before: the app's own repair
+    uses it where it can get the effect running, with the status that found the setting."""
+    from engine.mic import michelper
+    monkeypatch.setattr(michelper, "helper_dir", lambda: tmp_path)
+    if helper:
+        (tmp_path / michelper.STAMP).write_text(f"{helper} {'ab' * 32}")
+    monkeypatch.setattr(micstate, "clownfish_in", lambda guid: False)
+    monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: "ready")
+    monkeypatch.setattr(micstate, "installed_on", lambda: [NEW])
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: clarity)
+    monkeypatch.setattr(micstate, "enh_off_on", lambda guid: enh_off)
+    for other in ("skips_calls", "list_stops_it", "on_another_mic"):
+        monkeypatch.setattr(micstate, other, lambda guid: False)
+    micstate.forget_status()
+    assert not micstate.helper_undoes("My mic")
+    micstate.status("My mic")
+    assert micstate.helper_undoes("My mic") is undoes and not micstate.helper_undoes(None)
+    micstate.forget_status()
+    assert not micstate.helper_undoes("My mic")
 
 
 def test_enh_off_on_the_effects_mic_is_noted(monkeypatch):
