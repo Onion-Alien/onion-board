@@ -134,7 +134,9 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._taken: dict[str, float] = {}
         self._fresh: set[str] = set()   # outputs opened that haven't called back yet
         self._gaps_noted = time.monotonic()          # ...since then
-        self._misses_noted = 0   # reads of songs that found silence, already logged
+        # called (device thread) for a minute songs waited SONG_WAIT_S or more: the app counts it
+        self.song_waited: Callable[[], object] = lambda: None
+        self._waits_noted = 0    # frames songs waited for their file, already logged
         self._direct_seen = 0.0    # check_direct last ran (monotonic)
         self._direct_grace = 0.0   # ...and the feed's stall clock starts no earlier than this
         self._tick_seen: float | None = None   # the last tick (_note_tick), and what the
@@ -582,8 +584,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         plays it instead: its decoder keeps the seconds ahead of there decoded.
         Parked on `wake` while none play; ends with the engine (gone or shut down).
         Holds neither the engine nor any audio between rounds."""
-        asked: dict[tuple[int, int], tuple[int, int]] = {}   # (voice, data) -> frames asked for
-        told: dict[tuple[int, int], weakref.ref] = {}   # (voice, stream) -> the stream told
+        asked: dict[tuple[object, int], tuple[int, int]] = {}   # (voice, data) -> frames asked for
+        told: dict[tuple[object, int], weakref.ref] = {}   # (voice, stream) -> the stream told
         span = int(mapped.AHEAD_S * SR)
         while True:
             eng = ref()
@@ -608,14 +610,18 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                 continue
             keys = set()
             for v in live:
-                for d, at in Engine._ahead_items(v):
-                    key = (id(v), id(d))
-                    if key in keys or not len(d):
+                for i, (d, at) in enumerate(Engine._ahead_items(v)):
+                    key: tuple[object, int] = (id(v), id(d))
+                    if not len(d):
                         continue
-                    if mapped.is_stream(d):
+                    if mapped.is_stream(d):   # (each output's own place: one may stand still)
+                        if key in keys:
+                            key = ((id(v), i), id(d))
                         keys.add(key)
                         told[key] = weakref.ref(d)
-                        d.want(id(v), int(at) % len(d), v.loop)
+                        d.want(key[0], int(at) % len(d), v.loop)
+                        continue
+                    if key in keys:
                         continue
                     if not mapped.is_mapped(d):
                         continue

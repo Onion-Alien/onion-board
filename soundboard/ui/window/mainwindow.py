@@ -366,6 +366,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.engine = Engine()
         use_output_ids(self.cfg.output_ids)
         self.engine.device_back = functools.partial(usage.timed, "device-gone")
+        self.engine.song_waited = functools.partial(usage.used, "song-waited-for-drive")
         # what changes your mic before it goes out (Clean mic, then the voices): the
         # window's, so Clean mic cleans with the Voice tab switched off too
         self.voice_chain = voicefx.VoiceChain()

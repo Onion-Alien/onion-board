@@ -338,6 +338,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     card's look-up made ahead (`used/dl-ahead`), the sites a download failed on
     (`used/dl-failed-youtube`…) and one word for why (`dl-failed-why-403`,
     `dl-failed-why-home` for a site whose name led to this PC or the home network…),
+    a song that had to wait for a slow drive (`used/song-waited-for-drive`: never which),
     the download bar's Cancel, Retry and one-line view
     (`used/dl-cancel`, `dl-retry`, `dl-bar-small`), *Show more* under search results
     (`used/search-show-more`), and a downloaded sound's *Open on…*, *Copy link*,

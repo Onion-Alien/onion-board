@@ -350,6 +350,15 @@ def test_a_hold_is_told_from_sleep_by_the_awake_clock(e):
     assert e._held_why == "held"
 
 
+def test_the_app_counts_a_song_that_waited(monkeypatch, request):
+    counted = []
+    monkeypatch.setattr(usage, "used", counted.append)
+    window = request.getfixturevalue("main_window")
+    counted.clear()
+    window.engine._write_gaps({}, 48000)
+    assert counted == ["song-waited-for-drive"] and counted[0] in usage.FEATURES
+
+
 def test_the_window_counts_a_device_that_came_back(monkeypatch, request):
     got = []
     monkeypatch.setattr(usage, "timed", lambda what, s, **w: got.append((what, s, w)))
