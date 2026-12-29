@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import dis
 import logging
+import queue
 import sys
 import threading
 import time
@@ -67,6 +68,10 @@ CALL_NOTE = "Window waits in: {call}\n"
 # ...or for the screens: Windows holds every window up while it changes them, also in
 # NtUserPeekMessage. Once: that one change took long; many: they kept changing
 SCREENS_NOTE = "Screens changed meanwhile: {times}\n"
+# Windows didn't answer a plain question about the mouse either (MouseAsk), while the
+# watch itself ran: it held up everything to do with windows, the window with it
+WINDOWS_HELD_NOTE = "(Windows didn't answer the watch's own question about the mouse either)"
+ASK_S = 0.5            # its answer takes microseconds
 SCREENS_LEAD_S = 1.0   # a change this long before the window's last sign of life counts too
 NO_CPU_SHARE = 0.02   # of one core, over the time it was held up
 # A thread waiting for Python's lock (the GIL) can look busy while the thread holding it
@@ -99,6 +104,7 @@ class HangWatch(QObject):
         self.saved = None               # the last freeze report's file
         self._ui = threading.get_ident()
         self._dragging = False          # in QDrag.exec, the mouse button not let go yet
+        self._mouse = MouseAsk()
         self._no_hold = 0.0             # a beat no held button excuses (_on_title_button)
         self.waiting: set[int] = set()  # threads likely waiting for the GIL (_cpu_use)
         self.late = 0.0                 # the watch's typical wait for the GIL (_cpu_use)
@@ -141,7 +147,10 @@ class HangWatch(QObject):
         (a click on the stuck window mustn't start it over)."""
         if not self._dragging:
             return False
-        if not mouse_held():
+        held = self._mouse.ask(mouse_held)
+        if held is None:   # (can't be told: neither over nor a beat)
+            return False
+        if not held:
             self._dragging = False
             return False
         self.beat = self._clock()
@@ -159,7 +168,10 @@ class HangWatch(QObject):
         beat, now = self.beat, self._clock()
         if now - beat < 2 * BEAT_MS / 1000 or beat == self._no_hold:
             return False
-        if not mouse_held() or not has_mouse(self._ui):
+        held = self._mouse.ask(lambda: windows_answers() and mouse_held() and has_mouse(self._ui))
+        if held is None:   # (asked again at the next look)
+            return False
+        if not held:
             self._no_hold = beat
             return False
         if not self._in_event_loop():   # (our own code, or Qt's under it, has the window)
@@ -180,6 +192,7 @@ class HangWatch(QObject):
 
     def stop(self):
         self._stop.set()
+        self._mouse.stop()
         self._timer.stop()
 
     def _slept(self, gap: float, ran: bool | None = None) -> bool:
@@ -252,6 +265,8 @@ class HangWatch(QObject):
                     stack += f"\n{PAUSED_NOTE}\n"
                     if pcsleep.modern_standby():
                         stack += f"\n{STANDBY_NOTE}\n"
+            if self._mouse.waits():
+                stack += f"\n{WINDOWS_HELD_NOTE}\n"
             if self._awoke is not None and since - self._awoke < AWOKE_S:
                 stack += "\n" + AWOKE_NOTE.format(ago=max(0.0, since - self._awoke)) + "\n"
             took = deep_sweep_within(stuck)
@@ -310,7 +325,9 @@ class HangWatch(QObject):
             woke = now
             if self.beat != since:
                 from soundboard.core.diagnostics import applog, exitwatch
-                applog.note_freeze_end(saved, max(0.0, self.beat - since - slept))
+                # (the screens once more: Windows tells the window when it's free again)
+                applog.note_freeze_end(saved, max(0.0, self.beat - since - slept),
+                                       self._screens(woke - since))
                 try:
                     exitwatch.note_unstuck()
                 except Exception:  # noqa: BLE001 - extra detail for exitwatch only
@@ -408,6 +425,58 @@ class HangWatch(QObject):
 
 HELD_WAIT_S = 0.001   # held_wait_late's wait: short, as it keeps Python's lock meanwhile
 _held: list = []      # [the timer's handle, kernel32 that keeps the lock] once made
+
+
+class MouseAsk:
+    """Asks Windows about the mouse on a thread of its own, for ASK_S at most. While Windows
+    changes the screens such a question waits till it's done, whatever program asks. On the
+    watch's own thread the watch stood still as long as the window, and its report, only
+    made afterwards, said the whole app had. One thread, there from the start: nothing has
+    to be made while the PC is stuck."""
+
+    def __init__(self):
+        self._questions: queue.SimpleQueue = queue.SimpleQueue()
+        self._open = threading.Lock()   # held while a question has no answer yet
+        self._since = 0.0
+        threading.Thread(target=self._answer, name="mouse-ask", daemon=True).start()
+
+    def _answer(self):
+        while (item := self._questions.get()) is not None:
+            question, answer, done = item
+            try:
+                answer.append(question())
+            except Exception:  # noqa: BLE001 - no answer then
+                log.debug("couldn't ask about the mouse", exc_info=True)
+            self._open.release()
+            done.set()
+            del item, question, answer, done
+
+    def waits(self) -> bool:
+        """Windows has left a question unanswered for ASK_S or more."""
+        return self._open.locked() and time.monotonic() - self._since >= ASK_S
+
+    def ask(self, question: Callable[[], bool]) -> bool | None:
+        """The answer; None when Windows doesn't say (one question at a time)."""
+        if not self._open.acquire(blocking=False):
+            return None
+        self._since = time.monotonic()
+        answer: list[bool] = []
+        done = threading.Event()
+        self._questions.put((question, answer, done))
+        done.wait(ASK_S)
+        return answer[0] if answer else None
+
+    def stop(self):
+        self._questions.put(None)
+
+
+def windows_answers() -> bool:
+    """True, once Windows gets round to it: where the mouse is, it never has ready."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        ctypes.WinDLL("user32").GetCursorPos(ctypes.byref(wintypes.POINT()))
+    return True
 
 
 def mouse_held() -> bool:

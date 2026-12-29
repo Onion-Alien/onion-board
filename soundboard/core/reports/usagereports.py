@@ -101,6 +101,7 @@ NO_CPU_MARK = "the app used no CPU meanwhile"   # hangwatch.NO_CPU_NOTE
 
 
 PAUSED_MARK = "nothing in the app could run meanwhile"   # hangwatch.PAUSED_NOTE
+WINDOWS_HELD_MARK = "Windows didn't answer the watch's own question"   # hangwatch.WINDOWS_HELD_NOTE
 STANDBY_MARK = "this PC sleeps in Modern Standby"   # hangwatch.STANDBY_NOTE
 AWOKE_MARK = "the PC had just woken from sleep"   # hangwatch.AWOKE_NOTE
 # hangwatch.NATIVE_NOTE: names nativewhere.said_name let through, and nothing else
@@ -118,8 +119,8 @@ _LOCK_WAIT = re.compile(r"^Watch waited for Python's lock: (\d{1,6}) ms", re.M)
 
 
 def _screen_changes(window: str) -> int | None:
-    m = _SCREENS.search(window)
-    return int(m.group(1)) if m else None
+    times = _SCREENS.findall(window)   # when the report was made, then once the freeze was over
+    return int(times[-1]) if times else None
 
 
 def _lock_wait_ms(window: str) -> int | None:
@@ -246,6 +247,7 @@ def _freeze_attrs(head: str, window: str, others: str) -> dict:
             "gc_sweep_s": _gc_sweep_s(window),     # ...for this long: it held it, or not
             "no_cpu": NO_CPU_MARK in window,       # nobody was busy: Windows wasn't running it
             "paused": PAUSED_MARK in window,       # nothing of the app ran, Python or not
+            "windows_held": WINDOWS_HELD_MARK in window,   # every program's windows, not ours
             "modern_standby": STANDBY_MARK in window,
             "just_woke": AWOKE_MARK in window,
             "native": _native(window),             # the files the window was in
