@@ -101,7 +101,8 @@ from soundboard.online.network.nethttp import (content_length, _Counted, _HTTPCo
                                                _tls_context, TLS_KEEP_S, _tls_lock, _tls_text,
                                                TooBig, urlopen)
 from soundboard.online.network.netrelay import (_apply_nam, apply_qt, child_env, _local_target,  # noqa: F401
-                                                own_env, qt_proxy, _Relay, _relay_drop_all,
+                                                own_env, qt_proxy, qt_public_roots,
+                                                qt_try_roots, _Relay, _relay_drop_all,
                                                 relay_failure, RelayFailure, relay_seen,
                                                 _relay_start, relay_url, _set_env, _sniff,
                                                 _without_proxy_vars, ytdlp_proxy)

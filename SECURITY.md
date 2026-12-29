@@ -161,13 +161,14 @@ below aren't in it.
 Certificates are always checked in full, against the roots Windows trusts. A new Windows can
 lack a public site's root (it fetches one the first time its own programs need it), so the
 fixed services in the table that the app itself talks to (GitHub, PyPI, Hugging Face, the Tor
-Project, the sound store, Twitch, Community's sites…: `_DOWNLOAD_HOSTS` and `_service_hosts` in
-`soundboard/online/network/nethttp.py`) are then checked once more with Mozilla's list of
-public roots (`certifi`) as well. The AI voices, clip voices, voice import and voice trainer
-add-ons fetch their models from GitHub or Hugging Face in a process of their own: that one
-download is given both lists too (`SSL_CERT_FILE`). A certificate that neither list vouches
-for, one for another name or one that's out of date is refused. An address you typed never
-gets that second check, nor does a download started while the app goes through a proxy or Tor.
+Project, the sound store, Twitch, Radio Browser's station list, Community's sites…:
+`_DOWNLOAD_HOSTS` and `_service_hosts` in `soundboard/online/network/nethttp.py`) are then
+checked once more with Mozilla's list of public roots (`certifi`) as well. The AI voices, clip
+voices, voice import and voice trainer add-ons fetch their models from GitHub or Hugging Face
+in a process of their own: that one download is given both lists too (`SSL_CERT_FILE`). A
+certificate that neither list vouches for, one for another name or one that's out of date is
+refused. An address you typed or a radio station's own stream never gets that second check, nor
+does a download started while the app goes through a proxy or Tor.
 
 ### The mic set-up log
 

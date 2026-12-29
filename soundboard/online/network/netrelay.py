@@ -10,6 +10,7 @@ import os
 import secrets
 import select
 import socket
+import sys
 import threading
 import time
 import urllib.parse
@@ -25,7 +26,7 @@ from soundboard.online.network.netconfig import (CONNECT_TIMEOUT_S, DIRECT, DIRE
                                                  ProxyError, RELAY_HEADER, RELAY_MARK,
                                                  RELAY_WAITING_MAX, _failed, _lock, _nams, allowed,
                                                  is_loopback, off_message)
-from soundboard.online.network import netconnect
+from soundboard.online.network import netconnect, nethttp
 
 
 _env_saved: dict[str, str | None] | None = None
@@ -58,6 +59,25 @@ def qt_proxy(feature: str):
     # names go to the relay unresolved; the relay hands them on (to the proxy)
     p.setCapabilities(p.capabilities() | QNetworkProxy.Capability.HostNameLookupCapability)
     return p
+
+
+def qt_try_roots(feature: str, url) -> bool:
+    """Whether what Qt asked of `url` (a QUrl) may be tried once more with
+    qt_public_roots() after its certificate was refused: our fixed services only, as for
+    urlopen(). Qt has Windows fetch a root it lacks, but a PC where that's blocked or
+    switched off never gets it."""
+    return sys.platform == "win32" and nethttp._public_host(feature, url.host())
+
+
+def qt_public_roots():
+    """Qt's TLS settings with the public roots that come with the app on top of Windows'.
+    Everything is still checked. A QNetworkAccessManager keeps the settings it first
+    reached a site with, so a second try needs one of its own."""
+    import certifi
+    from PySide6.QtNetwork import QSslConfiguration
+    conf = QSslConfiguration.defaultConfiguration()
+    conf.addCaCertificates(certifi.where())
+    return conf
 
 
 def _apply_nam(nam):

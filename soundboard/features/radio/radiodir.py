@@ -58,23 +58,27 @@ def _let_go():
 
 _nam: QNetworkAccessManager | None = None
 _direct_nam: QNetworkAccessManager | None = None
+_roots_nam: QNetworkAccessManager | None = None
 
 
-def _the_nam(direct: bool = False) -> QNetworkAccessManager:
+def _the_nam(direct: bool = False, roots: bool = False) -> QNetworkAccessManager:
     """The one network manager every RadioDirectory asks through, made on first use and
     kept as long as the app. One per directory was made and freed with every Radio
     tab: switching the tab off and on, making the next one crashed Windows now and
     then (an access violation in QNetworkAccessManager's constructor, issue #339).
     `direct`: the one for the user's "without Tor" click (the relay connects straight
-    to the directory; the switches still hold)."""
-    global _nam, _direct_nam
-    nam = _direct_nam if direct else _nam
+    to the directory; the switches still hold). `roots`: the one for a second try with
+    the public roots (net.qt_public_roots)."""
+    global _nam, _direct_nam, _roots_nam
+    nam = _roots_nam if roots else _direct_nam if direct else _nam
     if nam is None:
         from PySide6.QtCore import QCoreApplication
         nam = QNetworkAccessManager(QCoreApplication.instance())
         # Settings > Connection and Privacy & security
         net.apply_qt(nam, (net.DIRECT_LOGIN if direct else "") + FEATURE)
-        if direct:
+        if roots:
+            _roots_nam = nam
+        elif direct:
             _direct_nam = nam
         else:
             _nam = nam
@@ -161,7 +165,7 @@ class RadioDirectory(QObject):
 
     # -- plumbing
     def _get(self, path: str, done, fail, attempt: int = 0, parse=loads_gently,
-             direct: bool = False, tor_tries: int = TOR_TRIES):
+             direct: bool = False, tor_tries: int = TOR_TRIES, roots: bool = False):
         """GET `path` from a mirror; on a network error or a reply that isn't JSON,
         try the next mirror. done() gets parse(the answer), worked out on a thread
         (parse raises ValueError for a reply that isn't what was asked for).
@@ -169,7 +173,8 @@ class RadioDirectory(QObject):
         (Radio Browser closes some exits' connections), up to `tor_tries` new Tor
         identities, then directory_silent_over_tor(): the internet is fine, so "check
         your internet" would be wrong. Never without Tor unless `direct` (the user's
-        click)."""
+        click). `roots`: the same mirror again, its certificate checked with the public
+        roots too (Windows didn't know its root)."""
         base = self.bases[attempt % len(self.bases)]
         if not net.allowed(FEATURE):   # switched off: nothing is asked
             why = _refused(base + path)
@@ -180,8 +185,13 @@ class RadioDirectory(QObject):
         req.setTransferTimeout(TIMEOUT_MS)
         req.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
                          QNetworkRequest.RedirectPolicy.NoLessSafeRedirectPolicy)
+        if roots:   # for this mirror only: never on to another site
+            req.setSslConfiguration(net.qt_public_roots())
+            req.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
+                             QNetworkRequest.RedirectPolicy.SameOriginRedirectPolicy)
         started = time.monotonic()
-        reply = _the_nam(direct).get(req)
+        nam = _the_nam(direct, roots)
+        reply = nam.get(req)
         reply.setParent(self)   # this directory going (its tab switched off) aborts it
 
         def finished():
@@ -191,8 +201,14 @@ class RadioDirectory(QObject):
             # manager's to free now, not the directory's.
             if not qt_valid(reply):   # the window closed mid-way: freed with the
                 return                # directory, its answer goes nowhere
-            reply.setParent(_the_nam(direct))
+            reply.setParent(nam)
             reply.deleteLater()
+            if (reply.error() == QNetworkReply.NetworkError.SslHandshakeFailedError
+                    and not roots and net.qt_try_roots(FEATURE, reply.url())):
+                log.info("radio directory %s: certificate refused (%s); checking it with "
+                         "the public roots", base, reply.errorString())
+                self._get(path, done, fail, attempt, parse, direct, tor_tries, roots=True)
+                return
             if reply.error() != QNetworkReply.NetworkError.NoError:
                 status = reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
                 # the relay's own 502 is "couldn't connect", not the directory being down
