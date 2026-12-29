@@ -8,6 +8,7 @@ AudioRelay's virtual mic: nothing in the stream, mode or endpoint slots, alone o
 and every stream in the old ones."""
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import logging
 import re
@@ -35,33 +36,65 @@ ANSWER_S = 2.0            # a driver that takes longer: can't tell
 KEEP_S = 600.0            # an answer is kept this long (the mic's status asks every 2 s)
 
 _kept: dict[str, tuple[float, list[str] | None]] = {}
+_out: dict[str, tuple[float, threading.Event]] = {}   # mic -> its question, still out
 _lock = threading.Lock()
+_here = threading.local()
+
+
+@contextlib.contextmanager
+def no_wait():
+    """In here, on this thread, modes() gives what's known now ("can't tell" at first) and
+    lets the answer come in for the next look: for the window's thread."""
+    was, _here.no_wait = getattr(_here, "no_wait", False), True
+    try:
+        yield
+    finally:
+        _here.no_wait = was
 
 
 def modes(guid: str) -> list[str] | None:
     """The kinds of stream the driver of the mic `guid` says it makes, as Windows' GUIDs;
     [] when it doesn't know the question (an old-style driver); None when that can't be told
-    (unplugged, a filter that won't open, no answer in ANSWER_S). Never fails."""
+    (unplugged, a filter that won't open, no answer in ANSWER_S). Never fails.
+
+    Asked on a thread of its own: a driver may never answer. One question at a time for a
+    mic, so such a driver keeps one thread, not one more with every look."""
     guid, now = guid.lower(), time.monotonic()
     with _lock:
         kept = _kept.get(guid)
-    if kept is not None and now - kept[0] < KEEP_S:
-        return kept[1]
-    said: list[list[str] | None] = []
-
-    def ask():
+        if kept is not None and now - kept[0] < KEEP_S:
+            return kept[1]
+        asked = _out.get(guid)
+        new = asked is None
+        if asked is None:
+            asked = _out[guid] = now, threading.Event()
+    since, answered = asked
+    if new:
         try:
-            said.append(_ask(_filters(guid)))
-        except Exception:  # noqa: BLE001 - a look
-            log.info("couldn't ask the mic's driver about its streams", exc_info=True)
-    # its own thread: a driver that never answers mustn't hold up the window
-    t = threading.Thread(target=ask, name="mic driver look", daemon=True)
-    t.start()
-    t.join(ANSWER_S)
-    got = said[0] if said else None
+            threading.Thread(target=_answer, args=(guid, answered), name="mic driver look",
+                             daemon=True).start()
+        except RuntimeError:   # Windows gives no new thread now: the next look asks again
+            log.info("couldn't start asking the mic's driver", exc_info=True)
+            with _lock:
+                _out.pop(guid, None)
+            return kept[1] if kept else None
+    if not getattr(_here, "no_wait", False):
+        answered.wait(max(0.0, since + ANSWER_S - now))
     with _lock:
-        _kept[guid] = now, got
-    return got
+        kept = _kept.get(guid)
+    return kept[1] if kept else None
+
+
+def _answer(guid: str, answered: threading.Event):
+    got = None
+    try:
+        got = _ask(_filters(guid))
+    except Exception:  # noqa: BLE001 - a look
+        log.info("couldn't ask the mic's driver about its streams", exc_info=True)
+    with _lock:
+        _kept[guid] = time.monotonic(), got
+        _out.pop(guid, None)
+    answered.set()
 
 
 def old_style(guid: str) -> bool:
