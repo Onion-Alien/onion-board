@@ -363,7 +363,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     which of Windows' audio services wouldn't stop (`mic-effect-code-6-<which>`:
     `audio`, `builder`, `both`, `other`), a Windows setting that stopped it, undone by
     itself (`mic-effect-unblock-clarity`: Voice Clarity, `mic-effect-unblock-enh-off`:
-    Audio enhancements switched off), and the check after a set-up: its quiet test sound
+    Audio enhancements switched off), that a card said the mic needs one click on Repair,
+    and that click (`mic-repair-told`, `mic-repair-told-clicked`), and the check after a set-up: its quiet test sound
     heard in the mic, missing or no telling (`mic-probe-heard`, `-missing`, `-unsure`),
     and another app's mic silent since then, back after Voicemeeter was told to restart
     its audio, or no telling (`mic-probe-app-cut-off`, `-restarted`, `-unsure`): never the
