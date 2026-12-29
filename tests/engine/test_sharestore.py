@@ -139,3 +139,58 @@ def test_a_press_never_reads_a_song_on_disk_on_its_own_thread(tmp_path, monkeypa
         disk.set()   # (the worker is every engine's: held, the next test would wait on it)
     assert read.wait(60) and e.cut_shares("s2", song)   # in for the next press
     assert len(readers) == 2 and me not in readers
+
+
+def test_a_save_writes_only_what_changed(tmp_path):
+    """Every folder ever used was written again each time: after hundreds of tests, each in
+    a folder of its own, one save took seconds and the next began beside it."""
+    for name in ("one", "two"):
+        (tmp_path / name).mkdir()
+        Engine().cut_shares("s", _mapped(tmp_path / name / "s.npy"))
+    sharestore.save()
+    (tmp_path / "one" / sharestore.NAME).unlink()
+    Engine().cut_shares("t", _mapped(tmp_path / "two" / "t.npy"))
+    sharestore.save()
+    assert not (tmp_path / "one" / sharestore.NAME).exists()
+    files = json.loads((tmp_path / "two" / sharestore.NAME).read_text())["files"]
+    assert set(files) == {"s.npy", "t.npy"}
+
+
+def test_a_save_on_a_slow_disk_never_undoes_the_next_one(tmp_path, monkeypatch):
+    """The first one's older table was written last."""
+    from soundboard.sounds import library
+    real, slow, going = library.atomic_write_text, threading.Event(), threading.Event()
+
+    def write(path, text):
+        if not going.is_set():
+            going.set()
+            slow.wait(10)
+        real(path, text)
+    monkeypatch.setattr(library, "atomic_write_text", write)
+    monkeypatch.setattr(sharestore, "SAVE_AFTER_S", 3600)   # only the saves below
+    Engine().cut_shares("a", _mapped(tmp_path / "a.npy"))
+    first = threading.Thread(target=sharestore.save)
+    first.start()
+    assert going.wait(10)
+    Engine().cut_shares("b", _mapped(tmp_path / "b.npy"))
+    second = threading.Thread(target=sharestore.save)
+    second.start()
+    second.join(0.5)
+    slow.set()
+    first.join(10)
+    second.join(10)
+    files = json.loads((tmp_path / sharestore.NAME).read_text())["files"]
+    assert set(files) == {"a.npy", "b.npy"}
+
+
+def test_a_save_that_failed_is_made_up_for(tmp_path, monkeypatch):
+    from soundboard.sounds import library
+    Engine().cut_shares("s", _mapped(tmp_path / "s.npy"))
+
+    def full(path, text):
+        raise OSError("disk full")
+    with monkeypatch.context() as m:
+        m.setattr(library, "atomic_write_text", full)
+        sharestore.save()
+    sharestore.save()
+    assert (tmp_path / sharestore.NAME).exists()

@@ -28,7 +28,9 @@ SAVE_AFTER_S = 2.0   # one write for a whole load, not one per song
 VERSION = 1          # bump if cut_shares changes how it measures
 
 _lock = threading.Lock()
+_writing = threading.Lock()   # one save at a time, each with the newest table
 _dirs: dict[str, dict] = {}   # cache folder -> {file name: [size, mtime_ns, rate, shares]}
+_changed: set[str] = set()     # the folders to write at the next save
 _timer: threading.Timer | None = None
 
 
@@ -123,6 +125,7 @@ def _put(folder: str, name: str, row: list) -> None:
     global _timer
     with _lock:
         _table(folder)[name] = row
+        _changed.add(folder)
         if _timer is None:
             _timer = threading.Timer(SAVE_AFTER_S, save)
             _timer.daemon = True
@@ -138,15 +141,8 @@ def remember(data: np.ndarray, rate: int, shares: dict) -> None:
     key = _key(path)
     if not key:
         return
-    global _timer
-    with _lock:
-        _table(os.path.dirname(path))[os.path.basename(path)] = [
-            key[0], key[1], rate, {str(c): float(s) for c, s in shares.items()}]
-        if _timer is None:
-            _timer = threading.Timer(SAVE_AFTER_S, save)
-            _timer.daemon = True
-            _timer.name = "cut-shares"
-            _timer.start()
+    _put(os.path.dirname(path), os.path.basename(path),
+         [key[0], key[1], rate, {str(c): float(s) for c, s in shares.items()}])
 
 
 def retimed(path: Path, before: os.stat_result) -> None:
@@ -161,12 +157,20 @@ def retimed(path: Path, before: os.stat_result) -> None:
 
 
 def save() -> None:
-    """Write every folder's table, leaving out files that are gone."""
+    """Write the changed folders' tables, leaving out files that are gone. With a slow
+    disk the next save can be due before this one is through: it waits its turn, or the
+    older table could land on the newer one's file."""
+    from soundboard.sounds import library  # imports engine, which imports this module
+    with _writing:
+        _save(library)
+
+
+def _save(library) -> None:
     global _timer
     with _lock:
         _timer = None
-        todo = {d: dict(t) for d, t in _dirs.items()}
-    from soundboard.sounds import library  # imports engine, which imports this module
+        todo = {d: dict(_dirs[d]) for d in _changed if d in _dirs}
+        _changed.clear()
     for folder, table in todo.items():
         table = {n: v for n, v in table.items()
                  if os.path.exists(v[4] if n.startswith("stream/") and len(v) > 4
@@ -178,3 +182,5 @@ def save() -> None:
                                        "files": table}, separators=(",", ":")))
         except OSError:
             log.debug("couldn't save %s", NAME, exc_info=True)
+            with _lock:   # tried again with the next save
+                _changed.add(folder)

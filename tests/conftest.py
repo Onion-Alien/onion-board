@@ -98,6 +98,11 @@ latercalls.install()   # as the app does (uigc.from_start)
 gc.disable()
 uigc.hand_threads_to_ui()
 
+# A test over pytest's faulthandler_timeout ends its worker for certain (hardexit.py)
+import hardexit  # noqa: E402
+
+hardexit.install()
+
 # A test worker (pytest-xdist) dies with the run that started it. Killing pytest (an
 # editor's or agent's timeout, a closed terminal) used to leave its workers running,
 # each holding ~500 MB, until someone noticed. The run's PID is handed down in the
@@ -115,7 +120,7 @@ elif sys.platform == "win32" and os.environ.get(_RUN_PID, "").isdigit():
         handle = k32.OpenProcess(0x00100000, False, pid)   # SYNCHRONIZE
         if handle:
             k32.WaitForSingleObject(ctypes.c_void_p(handle), 0xFFFFFFFF)   # INFINITE
-        os._exit(1)
+        hardexit.now(1)
 
     threading.Thread(target=_exit_with_the_run, args=(int(os.environ[_RUN_PID]),),
                      name="exit-with-the-run", daemon=True).start()
@@ -604,6 +609,19 @@ def app_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(library, "THUMBS_DIR", tmp_path / "thumbs")
     monkeypatch.setattr(library, "CONFIG_PATH", tmp_path / "config.json")
     return tmp_path
+
+
+@pytest.fixture(autouse=True)
+def _collections_stay_on_the_main_thread():
+    """gc.disable() above, for every test: one that ended in a plain gc.enable() left it on
+    for the rest of its worker's tests, and a collection on the thread saving a song's shares
+    took a dead window's Qt connection apart there: that thread had Qt's lock and waited for
+    Python's, a new window had Python's and waited for Qt's, for good."""
+    yield
+    if gc.isenabled():
+        gc.disable()
+        pytest.fail("this test left Python's collector on: put it back as it was "
+                    "((gc.enable if was else gc.disable)())")
 
 
 @pytest.fixture(autouse=True)
