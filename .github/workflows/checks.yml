@@ -302,6 +302,8 @@ jobs:
           & $gxx -O2 -shared -static -o "$env:RUNNER_TEMP\heapdump.dll" tests/native/heapdump.cpp -ldbghelp
           if ($LASTEXITCODE) { exit 1 }
           "OB_CRASH_DUMPS=$env:RUNNER_TEMP\crashdumps" >> $env:GITHUB_ENV
+          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\fulldumps" -Force | Out-Null
+          "OB_FULL_DUMPS=$env:RUNNER_TEMP\fulldumps" >> $env:GITHUB_ENV
           "OB_HEAPDUMP_DLL=$env:RUNNER_TEMP\heapdump.dll" >> $env:GITHUB_ENV
       # --durations: the slowest tests are listed at the end of every run, so one that
       # got slow (or hangs: pyproject's faulthandler_timeout stops it) shows up there.
@@ -345,6 +347,18 @@ jobs:
           path: flaky.txt
           if-no-files-found: ignore
           retention-days: 2
+      # A damaged heap's full dump (the worker's whole memory: not for a public upload) is
+      # read here, what it says is kept beside the small one, and it's deleted.
+      - name: Read the damaged heap
+        if: always() && hashFiles('pytest.log') != ''
+        continue-on-error: true
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          full="$RUNNER_TEMP/fulldumps"
+          ls "$full"/*.dmp >/dev/null 2>&1 || exit 0
+          trap 'rm -rf "$full"' EXIT
+          .venv/Scripts/python tests/native/heaprecord.py "$full" "$RUNNER_TEMP/crashdumps"
       # always: a crashed worker's test mostly passes on its rerun, and the job with it
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
