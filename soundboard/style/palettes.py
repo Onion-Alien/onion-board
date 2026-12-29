@@ -563,6 +563,12 @@ def _add_accent_text_token(t: dict[str, str]) -> None:
     themes' accent keeps its exact colour for icons."""
     if "accent_text" not in t:
         t["accent_text"] = _readable_text(t["accent"], t, 3.0, ("bg", "panel", "card", "btn"))
+    # the lighter accent as an icon: where that's too pale for it (the light themes' was
+    # 2.5:1 on a button), accent_text
+    seen = ("bg", "panel", "card", "btn", "inset")
+    t["accent_hi_text"] = (t["accent_hi"] if all(_contrast(t["accent_hi"], t[b]) >= 3
+                                                 for b in seen if b in t)
+                           else t["accent_text"])
     if "accent_link" not in t:
         t["accent_link"] = _readable_text(t["accent"], t, 4.5, TEXT_ON + ("item_hover",))
 

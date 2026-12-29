@@ -270,7 +270,7 @@ QPushButton#chipplay { border-radius:10px; background:$accent_tint; border:none;
 QPushButton#chipplay:hover { background:$accent_tint_hi; }
 QPushButton#chipplay[playing="true"] { background:$accent; }
 QDialog#settingspage, QDialog#packspage { background:transparent; }
-QFrame#card QLabel#packart, QDialog#packspage QLabel#packart { background:$accent_tint;
+QFrame#card QLabel#packart, QDialog#packspage QLabel#packart { background:$accent_wash;
     border-radius:12px; }
 QPushButton#filterchip { border-radius:13px; padding:4px 12px; min-height:18px; font-size:8.5pt;
     background:$btn; border:1px solid transparent; color:$text; }

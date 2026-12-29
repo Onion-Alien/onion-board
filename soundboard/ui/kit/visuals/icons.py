@@ -142,7 +142,7 @@ def resolve(c: str) -> str:
     """A theme token's colour (a literal colour as it is)."""
     # an icon is drawn on the window or a card, never on an accent fill (that's
     # on_accent): the accent's readable shade there (Flashbang's yellow on white)
-    return theme.T.get("accent_text" if c == "accent" else c, c)
+    return theme.T.get({"accent": "accent_text", "accent_hi": "accent_hi_text"}.get(c, c), c)
 
 
 def icon(name: str, color: str | None = None, checked_color: str | None = None,
