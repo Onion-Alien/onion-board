@@ -339,7 +339,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     out, Windows having taken it off (`used/mic-effect-on`, `mic-effect-fixed`,
     `mic-effect-updated`, `mic-effect-said-no`, `mic-effect-failed`,
     `mic-effect-fix-failed`, `mic-effect-no-load`, `mic-effect-taken-off`), that the mic it
-    went on is a virtual one another app makes (`mic-effect-on-virtual`), why it
+    went on is a virtual one another app makes (`mic-effect-on-virtual`), or the one it
+    didn't start on, and whose as a word from our own list (`mic-effect-on-virtual-<app>`,
+    `mic-effect-code-8-on-virtual-<app>`: `nvidia-broadcast`, `voicemod`, `audiorelay`,
+    `krisp`, `easeus`, `steam`, `droidcam`, `mixline`, `maono`, `rtx-voice`, `ivcam`,
+    `virtual-desktop`, `iriun`, `asus`, `sonar`, `voicemeeter`, or `other` for any other
+    one: never its name), why it
     wasn't working when the wait ran out as one word (`mic-effect-no-load-<why>`:
     `off-route`, `wiped`, `not-on`, `no-stream`, `not-running`), Windows not running it
     on an open mic, why as one word, and it running again

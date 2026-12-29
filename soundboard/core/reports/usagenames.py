@@ -84,6 +84,10 @@ MIC_UNSTARTED = ("silent", "no-dll", "enh-off", "never-logged", "no-init", "unna
                  "other-mics", "other", "unlogged")
 # what kind of mic it didn't start on (micstate.mic_kind)
 MIC_KINDS = ("usb", "bluetooth", "built-in", "virtual", "other")
+# whose virtual mic the effect went on, or didn't start on (directmic.VIRTUAL_APPS)
+VIRTUAL_MIC_APPS = ("nvidia-broadcast", "voicemod", "audiorelay", "krisp", "easeus", "steam",
+                    "droidcam", "mixline", "maono", "rtx-voice", "ivcam", "virtual-desktop",
+                    "iriun", "asus", "sonar", "voicemeeter", "other")
 # why a download from a link or search failed (errors.download_reason): the kind only
 DL_FAILS = ("private", "age", "bot", "members", "region", "gone", "no-formats", "429",
             "403", "5xx", "stalled", "timeout", "cut-off", "offline", "proxy", "sign-in",
@@ -297,6 +301,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             *(f"mic-effect-code-6-{k}" for k in MIC_STUCK),
             *(f"mic-effect-code-8-{k}" for k in MIC_UNSTARTED),
             *(f"mic-effect-code-8-on-{k}" for k in MIC_KINDS),
+            *(f"mic-effect-on-virtual-{k}" for k in VIRTUAL_MIC_APPS),
+            *(f"mic-effect-code-8-on-virtual-{k}" for k in VIRTUAL_MIC_APPS),
             # the helper's step raised and Windows' prompt was asked instead, and where
             # the helper's raised (MIC_RAISED)
             "mic-effect-helper-fallback",

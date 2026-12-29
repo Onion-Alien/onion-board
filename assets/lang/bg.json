@@ -5151,7 +5151,6 @@
   "Voice off": "Гласът е изключен",
   "Voice on": "Гласът е включен",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Най-доброто решение:</b> ползвай истинския си микрофон тук и избери същия в Discord и игрите.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> е направен от {app}. Windows обикновено не пуска Onion Board в него.",
   "Try anyway": "Опитай все пак",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Опитът въпреки това може да отнеме 2 минути, прекъсва звука на компютъра няколко пъти и обикновено не успява.",
   "Use my real mic": "Истинския микрофон",
@@ -6505,5 +6504,8 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Ефектът на микрофона се поправя сам, без кликване и без въпрос от Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Включи го в Настройки → Бързи клавиши, после задръж Alt и въведи номера от картата на звука. Работи и в игри.",
   "Uses less memory": "Ползва по-малко памет",
-  "Your mic fixes itself after updates": "Микрофонът се поправя сам след актуализации"
+  "Your mic fixes itself after updates": "Микрофонът се поправя сам след актуализации",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> е направен от {app}. Windows невинаги пуска Onion Board в него.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Опитът въпреки това често успява. Ако не успее, отнема около 2 минути и прекъсва звука на компютъра няколко пъти.",
+  "{app}'s mic might not work": "Микрофонът на {app} може да не работи"
 }

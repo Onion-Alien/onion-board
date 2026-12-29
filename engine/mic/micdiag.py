@@ -1212,6 +1212,8 @@ def findings(guids: Sequence[str], code: int | None = None) -> list[str]:
                    for v in values.values()
                    for c in re.findall(r"\{[0-9a-fA-F-]{36}\}", v)):
                 causes.append("equalizer-apo-on-mic")   # its Configurator rewrites the slots
+        if _modes_gone(g):   # (ours is in the slot, and Windows has no streams to run it on)
+            causes.append("stream-list-gone")
         if _changed_by_restart(g, values):
             causes.append("settings-rewritten")
         lines, found = _tried(mic_check_lines, g, ours_in(values) or _run_by_eapo(g))
@@ -1230,6 +1232,11 @@ def findings(guids: Sequence[str], code: int | None = None) -> list[str]:
 def _voice_clarity_on(guid: str) -> bool:
     from engine.mic import micstate
     return micstate.voice_clarity_on(guid)
+
+
+def _modes_gone(guid: str) -> bool:
+    from engine.mic import micstate
+    return micstate.modes_gone(guid)
 
 
 def _clarity_kept(guid: str) -> bool:

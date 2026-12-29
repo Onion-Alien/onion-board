@@ -48,7 +48,7 @@ def looks(monkeypatch, **over):
     fine = {"dll_lines": ([], []), "log_lines": ([], []), "ring_lines_causes": ([], []),
             "service_lines": ([], []), "event_lines": ([], []), "protection_lines": [],
             "device_lines": [], "mic_check_lines": ([], []), "_run_by_eapo": False,
-            "_voice_clarity_on": False, "_clarity_kept": False,
+            "_voice_clarity_on": False, "_clarity_kept": False, "_modes_gone": False,
             "ring_only_for_another": ([], [])}
     fx = over.pop("fx", lambda g: {micdiag.FX % 6: micdiag.CLSID})
     for name, value in {**fine, **over}.items():
@@ -61,6 +61,7 @@ def looks(monkeypatch, **over):
     ({"dll_lines": (["effect file: not there"], ["effect-file-missing"])}, "effect-file-missing"),
     ({"_voice_clarity_on": True}, "voice-clarity-on"),
     ({"_clarity_kept": True}, "voice-clarity-kept"),
+    ({"_modes_gone": True}, "stream-list-gone"),
     ({"log_lines": ([], ["log-file-denied"])}, "log-file-denied"),
     ({"event_lines": ([], ["blocked-by-code-integrity"])}, "blocked-by-code-integrity"),
     ({"mic_check_lines": ([], ["mic-held-exclusively"])}, "mic-held-exclusively"),
