@@ -402,11 +402,20 @@ class UpdateControl(Controller):
             mw.pocket_offer = None   # the Pocket tab: nothing to offer once it's in
             netlog.cause(autoupdate.FEATURE, "Installing a newer Onion Pocket by itself")
             worker.start(lambda: autoupdate.install_pocket(offer), name="onion-pocket-auto")
-        from soundboard.ui.window.taboff import VoiceLoading, require_voice
+        if found.ai is None and found.trainer is None and not found.voiceless:
+            return
+        # their panels are on the Voice tab: not made yet, it's made a piece at a time first
+        # (in one go it held the window for 7-10 s on a slower PC)
+        if not mw.tabctl.when_made("voice", lambda: self._update_voice_addons(found)):
+            self._update_voice_addons(found)
+
+    def _update_voice_addons(self, found: autoupdate.Found):
+        """_on_addons_update's part on the Voice tab, once that's there (switched off, or it
+        couldn't be made: nothing, the next start has another go)."""
+        mw = self.mw
+        if not autoupdate.wanted(mw.cfg):   # (unticked while the tab was made)
+            return
         voice = getattr(mw, "voice", None)
-        if (isinstance(voice, VoiceLoading)
-                and (found.ai is not None or found.trainer is not None or found.voiceless)):
-            voice = require_voice(mw)
         ai = getattr(voice, "ai", None)
         if found.ai is not None and ai is not None and hasattr(ai, "auto_update"):
             netlog.cause(autoupdate.FEATURE, "Installing a newer AI voices add-on by itself")

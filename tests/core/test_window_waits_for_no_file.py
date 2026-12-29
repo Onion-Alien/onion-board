@@ -63,7 +63,6 @@ def test_a_language_file_that_wont_open_holds_up_no_window(window, qapp, monkeyp
     from soundboard.addons import autoupdate, modules, watchaddon
     from soundboard.online.network import net
     from soundboard.speech.realtime import translation
-    from soundboard.ui.window import taboff
     spanish = SimpleNamespace(id="translate-es", kind="translation", voice={"url": "x"})
     asked_by, opens, got = [], threading.Event(), []
 
@@ -78,9 +77,10 @@ def test_a_language_file_that_wont_open_holds_up_no_window(window, qapp, monkeyp
     monkeypatch.setattr(modules, "discover", lambda *a: [spanish])
     monkeypatch.setattr(translation, "is_downloaded", is_downloaded)
     monkeypatch.setattr(translation, "voice_ready", lambda m: False)
-    installs = SimpleNamespace(auto_get_voice=lambda *a: got.append(a))
-    monkeypatch.setattr(taboff, "require_voice", lambda mw: SimpleNamespace(
-        ai=None, speech=SimpleNamespace(installs=installs)))
+    # (what's done with the answer needs the Voice tab: test_addon_updates_and_the_voice_tab)
+    monkeypatch.setattr(window.tabctl, "when_made", lambda key, then: False)
+    monkeypatch.setattr(window.updctl, "_update_voice_addons",
+                        lambda found: got.append(found.voiceless))
     window.cfg.update_check = window.cfg.update_auto = True
 
     window.updctl.check_addons_at_start(watch=False)
@@ -89,5 +89,5 @@ def test_a_language_file_that_wont_open_holds_up_no_window(window, qapp, monkeyp
     assert got == []                       # still waiting for the file, and the window isn't
     opens.set()
     assert process_events(qapp, lambda: bool(got))
-    assert got == [({"translate-es"},)]
+    assert got == [{"translate-es"}]
     assert threading.main_thread() not in asked_by
