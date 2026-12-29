@@ -1,9 +1,13 @@
 """Clean mic: RNNoise on the mic before every voice (voicefx.cleanmic, the chain, the card)."""
+import threading
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
 from engine.dsp import voicefx
 from engine.dsp.voicefx import cleanmic
+from conftest import process_events
 from test_voicepanel import FakeEngine
 
 real = pytest.mark.skipif(not cleanmic.available(),
@@ -477,15 +481,40 @@ def test_hear_the_difference_records_then_plays_before_and_after(panel, monkeypa
     monkeypatch.setattr(cleanmic, "clean_clip", lambda m, rate, s, o: m * np.float32(0.5))
     c.b_rec.click()
     assert c._take is not None and "Stop" in c.b_rec.text()
-    c._stop_record()
-    for _ in range(200):                     # the worker hands the cleaned copy back
-        qapp.processEvents()
-        if c.b_after.isEnabled():
-            break
-    assert c.b_before.isEnabled() and c.b_after.isEnabled()
+    c._stop_record()                         # (a worker hands the cleaned copy back)
+    assert process_events(qapp, c.b_after.isEnabled)
+    assert c.b_before.isEnabled()
     c.b_before.click()
     c.b_after.click()
     assert played == [(True, pytest.approx(0.1), 48000), (True, pytest.approx(0.05), 48000)]
+
+
+def test_an_older_recording_cleaned_late_never_replaces_the_newer_one(panel, monkeypatch,
+                                                                      qapp):
+    """Recorded again while the first was still being cleaned: its answer came after the
+    second's, and Before / After played the first."""
+    c = panel[0].clean
+    first, done = threading.Event(), []
+
+    def clean(m, rate, s, o):
+        if m[0] < 0.15:
+            assert first.wait(20)
+        done.append(float(m[0]))
+        return m * np.float32(0.5)
+    monkeypatch.setattr(cleanmic, "clean_clip", clean)
+    c.engine = SimpleNamespace(stop_mic_take=lambda: blocks, rates={"mic": 48000})
+    for level in (0.1, 0.2):
+        blocks = [np.full((48000, 2), level, np.float32)]
+        c._take = blocks
+        c._stop_record()
+    assert process_events(qapp, lambda: c._test is not None)
+    c._take, said = [], c.lbl_test.text()    # (a third one is being recorded)
+    first.set()
+    assert process_events(qapp, lambda: len(done) == 2)
+    process_events(qapp, lambda: False, timeout=0.2)
+    assert c._test[0][0] == pytest.approx(0.2) and c._test[1][0] == pytest.approx(0.1)
+    assert c.lbl_test.text() == said
+    c._take = None
 
 
 def test_after_an_error_it_says_the_mic_goes_out_uncleaned(panel):
@@ -551,11 +580,7 @@ def test_mic_settings_popup_includes_hear_the_difference(panel, qapp, monkeypatc
         c.b_rec.click()
         assert c._take is not None
         c._stop_record()
-        for _ in range(200):
-            qapp.processEvents()
-            if c.b_after.isEnabled():
-                break
-        assert c.b_before.isEnabled() and c.b_after.isEnabled()
+        assert process_events(qapp, c.b_after.isEnabled) and c.b_before.isEnabled()
         c.b_before.click()
         c.b_after.click()
         assert len(played) == 2

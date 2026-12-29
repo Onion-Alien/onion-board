@@ -4526,6 +4526,19 @@ def _pump_until(s, w, block, done, most_s=5.0):
     return done()
 
 
+def _voice_sent(s, w, frames=4800):
+    """Say 0.2 into the clean mic until `frames` of it are in what's sent (the native pump
+    sends them from its own thread, when it gets to it): those, from half a block in."""
+    at, voice = w.write_pos, np.full((480, 2), 0.2, np.float32)
+
+    def sent():
+        x = w.data[np.arange(at, w.write_pos) % dm.CAPACITY]
+        on = np.flatnonzero(np.abs(x) > 0.05)
+        return x[on[0] + 240:] if len(on) else x[:0]
+    assert _pump_until(s, w, voice, lambda: len(sent()) >= frames), "your voice isn't sent"
+    return sent()
+
+
 def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
     """Route "mic": the board's mic is the clean mic the effect hands over (the
     board's own mic stream carries its sounds by then, so it's ignored), and in
@@ -4544,16 +4557,52 @@ def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
         _native_pump_on(s, w)
         e.mic_vol = 0.5
         voice = np.full((480, 2), 0.2, np.float32)
+        assert _pump_until(s, w, voice * 0, lambda: s.mic_live)
         for _ in range(10):
-            _publish(w, voice)
-            s.pump()
             e._cb_mic(np.full((480, 1), 0.9, np.float32), 480, None, None)   # ignored
+        # the voice at mic volume, mono, and no hole in it
+        assert np.allclose(_voice_sent(s, w), 0.1, atol=1e-3)
         assert abs(e.level_mic - 0.2) < 1e-6   # the clean mic, not the 0.9 block
-        out = w.data[w.write_pos - 480:w.write_pos]
-        assert np.allclose(out, 0.1, atol=1e-3)   # the voice at mic volume, mono
         e.mic_muted = True   # (the pump's thread takes it, and the limiter looks ahead)
         assert _pump_until(s, w, voice, lambda: np.abs(
             w.data[w.write_pos - 480:w.write_pos]).max() < 1e-6)
+        w.close()
+    finally:
+        e.shutdown()
+
+
+@pytest.mark.parametrize("how", ["a check failed", "a start refused"])
+def test_your_voice_is_back_after_the_native_pump_starts_again(ring_file, monkeypatch, how):
+    """Its lane starts over with empty settings (mic volume 0): they weren't sent again
+    unless one had changed, and others heard your sounds but never your voice."""
+    from engine.playback.engine import Engine
+    monkeypatch.setattr(dm, "ring_path", lambda: ring_file)
+    monkeypatch.setattr("engine.mic.micring.NATIVE_RETRY_S", 0.05)
+    e = Engine()
+    e.mic_vol = 0.5
+    e.set_main_device(dm.DEVICE)
+    s = e.main_stream
+    try:
+        s.stop()   # pump by hand from here
+        s.active = True
+        w = dm.RingWriter(ring_file)
+        where, name = ((e, "_native_ok") if how == "a check failed"
+                       else (s._link().engine, "mic_start"))
+        real, went = getattr(where, name), []
+
+        def once(*a, **k):
+            if not went:
+                went.append(1)
+                if name == "mic_start":
+                    return -4
+                raise MemoryError
+            return real(*a, **k)
+        if name == "_native_ok":
+            _native_pump_on(s, w)
+        monkeypatch.setattr(where, name, once)
+        assert _pump_until(s, w, np.zeros((480, 2), np.float32), lambda: went)
+        _native_pump_on(s, w)
+        assert np.allclose(_voice_sent(s, w), 0.1, atol=1e-3)
         w.close()
     finally:
         e.shutdown()

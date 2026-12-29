@@ -891,6 +891,7 @@ class EngineNative:
         try:
             if starting:
                 nat.pull(lane)
+                self._nat_sig.pop("main", None)   # (its settings are gone: all sent again)
             ok = self._native_ok("main", pump=True)
             if starting and not ok:
                 nat.close(lane)
