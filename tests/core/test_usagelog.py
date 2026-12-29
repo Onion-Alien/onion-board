@@ -104,7 +104,7 @@ def test_a_refused_windows_call_says_its_number(counting):
 
 
 @pytest.mark.parametrize("code, why", [(1, "not-installed"), (2, "no-start"),
-                                       (3, "too-slow"), (4, "no-answer")])
+                                       (3, "too-slow"), (4, "no-answer"), (6, "busy-pc")])
 def test_clean_mic_strong_going_back_to_normal_says_why(counting, code, why):
     """Counted with its line only: too slow a PC and a missing download looked the same."""
     from engine.playback.enginenative import EngineNative
@@ -130,7 +130,8 @@ def test_clean_mic_strong_tried_again_is_no_warning(counting, caplog):
     usagelog.flush(cfg(), closing=True)
     assert noted(LOG_WARNING) == []
     assert [r.message for r in caplog.records if "Strong" in r.message] == [
-        "Clean mic Strong stopped answering: Normal cleans until it's back"]
+        "Clean mic Strong stopped answering: Normal cleans until it's back",
+        "Clean mic Strong is back"]
 
 
 def test_a_message_with_a_path_and_a_name_never_reaches_the_wire(counting, monkeypatch):

@@ -68,6 +68,13 @@ BACKLOG = 8 * FRAME  # Stream: mic waiting to be cleaned, at most (80 ms)
 # a third less CPU than its defaults (-15, 35, 35), the same cleaning (measured)
 CONTROLS = (100.0, -10.0, 30.0, 20.0, 0.0, 0.0)
 GIVE_UP = 40         # late runs before we stop (the plugin panics at ~100)
+# ...which may be a crowded PC, not a slow plugin: Normal cleans, and the same plugin goes on
+# over silence, a frame for each of the mic's, till its quick runs have taken every late one
+# back. Late while it rests: a break first (frames). At REST_STOP, or the time after RESTS,
+# it's too slow for good (the same in obengine.cpp: DF_REST_STOP)
+REST_STOP = 60
+RESTS = 3
+BREAK = 30 * RATE // FRAME
 STALL_S = 0.5        # Stream: this long with nothing back and it has stopped
 START_S = 10.0       # ...or this long to start
 # a stall may be one hold-up of a busy PC: Strong is tried again after so much mic time,
@@ -321,15 +328,16 @@ def descriptor_addr() -> int | None:
 
 def error_text(code: int) -> str:
     """Why Strong stopped in the native mic pump (ob_mp_clean_strong_err's code), as
-    Stream.error says it, or "" (0: it hasn't; TRIED_AGAIN: it may well come back)."""
+    Stream.error says it, or "" (0: it hasn't; TRIED_AGAIN, RESTING: it may well come back)."""
     return {1: _("Strong isn't downloaded"), 2: _("it didn't start"),
             3: _("it's too slow on this PC"), 4: _("it stopped answering")}.get(code, "")
 
 
 TRIED_AGAIN = 5   # the code while a stalled Strong waits for its next try
+RESTING = 6       # ...and while one with too many late runs makes up for them
 
 # ...and as the usage count's word (usagelog.EXTRA)
-ERROR_WHY = {1: "not-installed", 2: "no-start", 3: "too-slow", 4: "no-answer"}
+ERROR_WHY = {1: "not-installed", 2: "no-start", 3: "too-slow", 4: "no-answer", RESTING: "busy-pc"}
 
 
 @contextlib.contextmanager
@@ -349,6 +357,9 @@ class _Plugin:
     (`lock`). `broken` says why it can't be used any more, for good."""
 
     _engine: NativeEngine | None = None   # times its runs (_run)
+    resting = False   # too many late runs: only silence till they're made up for (rest)
+    _rests = 0        # how many more times it may
+    _skip = 0         # frames of its break left
 
     def __init__(self, use: str):
         from engine.playback import nativeengine
@@ -360,6 +371,7 @@ class _Plugin:
         self.broken = ""
         self._late = 0    # as the plugin counts its late runs (each adds a frame of delay)
         self._calm = 0
+        self._rests = RESTS if use == "live" else 0   # (a clip is over by then)
 
     def _start(self, lib):
         ptr = lib.ladspa_descriptor(0)
@@ -392,7 +404,7 @@ class _Plugin:
 
     def run(self, frame: np.ndarray) -> np.ndarray | None:
         """One frame cleaned (a frame behind: the first answers are silence), or None
-        once it's too slow to go on (`broken`)."""
+        once it's too slow to go on (`broken`, or `resting` for now)."""
         if self.broken:
             return None
         if not np.all(np.isfinite(frame)):
@@ -406,7 +418,17 @@ class _Plugin:
         if took >= 1.0:
             self._late += 1
             self._calm = 0
-            if self._late >= GIVE_UP:
+            if self.resting and self._late < REST_STOP:
+                self._skip = BREAK
+            elif self._late >= GIVE_UP and self._rests > 0 and not self.resting:
+                self._rests -= 1
+                self._skip = BREAK
+                self.resting = True
+                log.warning("DeepFilterNet: %d late frames, resting", self._late,
+                            extra={"why": ERROR_WHY[RESTING]})
+                return None
+            elif self._late >= GIVE_UP:
+                self.resting = False
                 self.broken = _("it's too slow on this PC")
                 log.warning("DeepFilterNet: %d late frames, stopped", self._late)
                 return None
@@ -415,10 +437,19 @@ class _Plugin:
             if self._calm > 1000 and took < 0.5 and self._late > 0:
                 self._late -= 1
                 self._calm = 0
+                if not self._late:
+                    self.resting = False
         out = self._out.copy()
         if not np.all(np.isfinite(out)):
             out = np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
         return out
+
+    def rest(self):
+        """One of the mic's frames gone by while `resting`."""
+        if self._skip > 0:
+            self._skip -= 1
+        else:
+            self.run(np.zeros(FRAME, np.float32))
 
 
 def plugin(use: str) -> _Plugin:
@@ -442,6 +473,7 @@ class Stream:
     def __init__(self):
         self.ready = False
         self.error = ""
+        self.resting = False   # not ready, and it's not the start (_Plugin.resting)
         self.stalled = False   # ...it was a stall: worth another try
         self._todo: deque[np.ndarray] = deque()   # mic in, for our thread
         self._done: deque[np.ndarray] = deque()   # cleaned frames back
@@ -464,6 +496,10 @@ class Stream:
         if self.error:
             return None
         if not self.ready:
+            if self.resting:
+                self._todo.append(x)
+                self._wake.set()
+                return None
             if time.monotonic() - self._started > START_S:
                 self.error = _("it didn't start")
             return None
@@ -503,7 +539,8 @@ class Stream:
             with p.lock:
                 p.run(np.zeros(FRAME, np.float32))   # what's left from an earlier use
                 self._plugin = p
-                self.ready = True
+                self.resting = p.resting   # (from an earlier use)
+                self.ready = not p.resting
                 pending = np.zeros(0, np.float32)
                 while not self._stop:
                     self._wake.wait(0.05)
@@ -520,7 +557,27 @@ class Stream:
                         pending = pending[-BACKLOG:]
                     i = 0
                     while len(pending) - i >= FRAME and not self._stop:
+                        if self.resting:
+                            p.rest()
+                            i += FRAME
+                            if p.broken:
+                                self.error = p.broken
+                                return
+                            if not p.resting:   # as at the start
+                                self._todo.clear()
+                                self._done.clear()
+                                self._have = np.zeros(PRIME, np.float32)
+                                self._late = self._dropped = 0
+                                self._short_s = 0.0
+                                pending, i = np.zeros(0, np.float32), 0
+                                self.ready = True   # (first: feed() never sees neither)
+                                self.resting = False
+                                log.info("Clean mic Strong is back")
+                            continue
                         y = p.run(pending[i:i + FRAME])
+                        if y is None and p.resting:
+                            self.resting, self.ready = True, False
+                            continue
                         if y is None:
                             self.error = p.broken
                             return

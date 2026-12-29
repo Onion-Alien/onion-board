@@ -1064,12 +1064,19 @@ class EngineNative:
             from engine.dsp.voicefx import deepfilter
             if code == deepfilter.TRIED_AGAIN:
                 log.info("Clean mic Strong stopped answering: Normal cleans until it's back")
+            elif code == deepfilter.RESTING:
+                lvl = logging.INFO if code in self._nat_strong_warned else logging.WARNING
+                self._nat_strong_warned.add(code)
+                log.log(lvl, "Clean mic Strong had too many late runs: Normal cleans until "
+                        "it's back", extra={"why": deepfilter.ERROR_WHY[code]})
             else:
                 lvl = logging.INFO if code in self._nat_strong_warned else logging.WARNING
                 self._nat_strong_warned.add(code)   # (a warning once per reason, a run)
                 log.log(lvl, "Clean mic Strong fell back to Normal: %s",
                         deepfilter.error_text(code),
                         extra={"why": deepfilter.ERROR_WHY.get(code, "other")})
+        elif self._nat_strong_err and not code and strong_err is not None:
+            log.info("Clean mic Strong is back")
         self._nat_strong_err = code
 
     def _native_pump_ended(self):

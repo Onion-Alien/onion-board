@@ -3788,7 +3788,15 @@ constexpr double DF_AGAIN_S[] = {2.0, 10.0, 30.0};
 constexpr int DF_TRIES = 3;
 constexpr double DF_GOOD_S = 300.0;
 constexpr int DF_OK = 0, DF_NO_DLL = 1, DF_NO_START = 2, DF_TOO_SLOW = 3, DF_STALLED = 4,
-              DF_AGAIN = 5;   // (stalled, and it's tried again)
+              DF_AGAIN = 5,     // (stalled, and it's tried again)
+              DF_RESTING = 6;   // (too many late runs: Normal cleans till they're made up for)
+// DF_GIVE_UP late runs may be a crowded PC, not a slow plugin. Normal cleans, and the same
+// plugin goes on over silence, a frame for each of the mic's, till its quick runs have taken
+// every late one back (so has its delay). Late while it rests: a break first. At DF_REST_STOP,
+// or the time after DF_RESTS, it's too slow for good.
+constexpr int DF_REST_STOP = 60;
+constexpr int DF_RESTS = 3;
+constexpr int DF_BREAK = 30 * RATE / CL_FRAME;   // 30 s of the mic's frames
 
 struct DeepWorker {
     std::atomic<LadspaDescriptorFn> desc_fn{nullptr};
@@ -3798,6 +3806,8 @@ struct DeepWorker {
     float df_out[CL_FRAME];
     float df_ctl[6];
     int late = 0, calm = 0;
+    int rests = 0, skip = 0;       // worker: rests taken, frames of a break left
+    std::atomic<int> rest{0};      // worker sets and clears it; the pump sends silence meanwhile
 
     // pump -> worker SPSC frame ring (pump writes in_head, worker writes in_tail)
     float in_buf[DF_QCAP][CL_FRAME];
@@ -3908,7 +3918,15 @@ bool df_run_one(const float *frame) {
     if (took >= 1.0) {
         w.late++;
         w.calm = 0;
-        if (w.late >= DF_GIVE_UP) {
+        const bool resting = w.rest.load(std::memory_order_relaxed) != 0;
+        if (resting ? w.late < DF_REST_STOP : w.late >= DF_GIVE_UP && w.rests < DF_RESTS) {
+            w.skip = DF_BREAK;
+            if (!resting) {
+                w.rests++;
+                w.rest.store(1, std::memory_order_release);
+            }
+        } else if (w.late >= DF_GIVE_UP) {
+            w.rest.store(0, std::memory_order_release);
             w.broken.store(DF_TOO_SLOW, std::memory_order_release);
             w.err.store(DF_TOO_SLOW, std::memory_order_release);
             return false;
@@ -3918,6 +3936,8 @@ bool df_run_one(const float *frame) {
         if (w.calm > 1000 && took < 0.5 && w.late > 0) {
             w.late--;
             w.calm = 0;
+            if (w.late == 0)
+                w.rest.store(0, std::memory_order_release);
         }
     }
     return true;
@@ -3977,6 +3997,10 @@ void *df_thread_main(void *) {
             float frame[CL_FRAME];
             memcpy(frame, w.in_buf[tail & (DF_QCAP - 1)], sizeof(float) * CL_FRAME);
             w.in_tail.store(tail + 1, std::memory_order_release);
+            if (w.skip > 0 && w.rest.load(std::memory_order_relaxed)) {
+                w.skip--;
+                continue;
+            }
             if (!df_run_one(frame)) {
                 w.active.store(0, std::memory_order_release);
                 continue;
@@ -4215,7 +4239,7 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
                     c.df_stalls = 0;
                 if (brk != DF_OK) {
                     g_deep.err.store(brk, std::memory_order_release);
-                } else if (err == DF_OK ||
+                } else if (err == DF_OK || err == DF_RESTING ||
                            (err == DF_AGAIN &&
                             c.df_wait_s >= DF_AGAIN_S[c.df_stalls > 0 && c.df_stalls <= DF_TRIES
                                                            ? c.df_stalls - 1 : 0])) {
@@ -4235,14 +4259,27 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
         }
         if (c.df_gen) {
             int err = g_deep.err.load(std::memory_order_acquire);
-            const bool again = err == DF_AGAIN && !c.df_ready;
+            const bool rest = g_deep.rest.load(std::memory_order_acquire) != 0;
+            if (rest && (err == DF_OK || err == DF_AGAIN) &&
+                g_deep.err.compare_exchange_strong(err, DF_RESTING))
+                err = DF_RESTING;
+            if (err == DF_RESTING) {   // (its thread may just have said it's too slow)
+                c.df_ready = 0;
+                c.df_have_n = 0;
+                c.df_wait_s = 0.0;
+                c.df_start_t = now_s();
+            }
+            const bool again = (err == DF_AGAIN || err == DF_RESTING) && !c.df_ready;
             if (err != DF_OK && !again) {
                 g_deep.active.store(0, std::memory_order_release);
                 df_wake();
                 c.df_gen = 0;
                 c.df_ready = 0;
                 c.df_have_n = 0;
-            } else if (!c.df_ready) {
+            } else if (!c.df_ready && !rest &&
+                       (err != DF_RESTING ||   // back once it's through the silence it was sent
+                        g_deep.in_tail.load(std::memory_order_acquire) >=
+                            g_deep.in_head.load(std::memory_order_relaxed))) {
                 if (g_deep.ready_gen.load(std::memory_order_acquire) == c.df_gen) {
                     g_deep.out_tail.store(g_deep.out_head.load(std::memory_order_acquire),
                                           std::memory_order_release);
@@ -4276,6 +4313,15 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
         if (c.pn < CL_FRAME)
             continue;
         c.pn = 0;
+        if (cf.strength == CL_STRONG && c.df_gen && !c.df_ready &&
+            g_deep.rest.load(std::memory_order_acquire)) {   // resting: silence at the mic's pace
+            i64 ih = g_deep.in_head.load(std::memory_order_relaxed);
+            if (ih - g_deep.in_tail.load(std::memory_order_acquire) < DF_QCAP) {
+                memset(g_deep.in_buf[ih & (DF_QCAP - 1)], 0, sizeof(float) * CL_FRAME);
+                g_deep.in_head.store(ih + 1, std::memory_order_release);
+                df_wake();
+            }
+        }
         if (cf.strength == CL_STRONG && c.df_ready) {
             c.rn_silent = 0;
             i64 ih = g_deep.in_head.load(std::memory_order_relaxed);
@@ -5936,6 +5982,9 @@ OB_API int ob_mp_deepfilter(void *descriptor_fn) {
         w.inst = nullptr;
         w.late = 0;
         w.calm = 0;
+        w.rests = 0;
+        w.skip = 0;
+        w.rest.store(0, std::memory_order_release);
         w.broken.store(DF_OK, std::memory_order_release);
         w.err.store(DF_OK, std::memory_order_release);
     }
@@ -5982,7 +6031,7 @@ OB_API double ob_df_run(void *run, void *inst, unsigned int n) {
 
 // Strong (DeepFilterNet) status in the pump: 0 OK, 1 no DLL / bad plugin, 2 didn't start,
 // 3 too slow on this PC, 4 stopped answering (stalled) for good, 5 stalled: Normal cleans and
-// it's tried again.
+// it's tried again, 6 resting after too many late runs: Normal cleans till it's back.
 OB_API int ob_mp_clean_strong_err() {
     return mp::g_deep.err.load(std::memory_order_acquire);
 }

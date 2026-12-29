@@ -475,6 +475,61 @@ def test_five_good_minutes_give_strong_its_tries_back(strong):
     assert strong.stall() == 5
 
 
+def _through(strong, what, most: float) -> list[int]:
+    """Fed as fast as the plugin's thread goes until what(): the codes seen on the way."""
+    codes: list[int] = []
+    for _ in range(round(most / 0.08)):
+        code = strong.n.mic_clean_strong_err()
+        if not codes or codes[-1] != code:
+            codes.append(code)
+        if what():
+            return codes
+        strong.feed(0.08)
+        time.sleep(0.0005)
+    raise AssertionError(f"not in time: {codes}")
+
+
+def _late(strong) -> int:
+    """Every run late, at the mic's own pace, until Strong stops: the runs before that."""
+    before = strong.fake.runs
+    strong.fake.delay_s = 0.011
+    for _ in range(200):
+        if strong.n.mic_clean_strong_err():
+            return before
+        strong.feed(0.01)
+        time.sleep(0.013)
+    raise AssertionError("never stopped")
+
+
+@needs_rn
+def test_strong_comes_back_after_a_crowded_spell(strong):
+    """The bug: a PC that woke the plugin late 40 times (a game loading) lost Strong until
+    the app was restarted, "too slow on this PC", though it was quick again right after."""
+    strong.works()
+    _late(strong)
+    strong.fake.delay_s = 0.0
+    assert strong.n.mic_clean_strong_err() == 6   # DF_RESTING: Normal cleans meanwhile
+    runs = strong.fake.runs
+    codes = _through(strong, lambda: strong.n.mic_clean_strong_err() == 0, 3000)
+    assert codes == [6, 0]
+    # not before the plugin has taken every late run back itself, 1000 quick ones for each
+    assert strong.fake.runs - runs >= 40 * 1000
+    strong.works()
+
+
+@needs_rn
+def test_a_plugin_too_slow_for_the_pc_stops_for_good(strong):
+    strong.works()
+    late = _late(strong)
+    codes = _through(strong, lambda: strong.n.mic_clean_strong_err() == 3, 3000)
+    assert codes == [6, 3]              # never back in between
+    assert strong.fake.runs - late < 100   # the plugin ends the app at about 100 late ones
+    runs = strong.fake.runs
+    strong.fake.delay_s = 0.0
+    strong.feed(60)
+    assert strong.n.mic_clean_strong_err() == 3 and strong.fake.runs == runs
+
+
 def _real_df_path():
     env = os.environ.get("ONIONBOARD_TEST_DEEPFILTER", "")
     if env and os.path.isfile(env):

@@ -166,6 +166,72 @@ def test_it_stops_long_before_the_plugin_would_end_the_app(monkeypatch):
     assert deepfilter.GIVE_UP < 100   # the plugin ends the process at a second of delay
 
 
+class _Timed(deepfilter._Plugin):
+    """Python's plugin with its runs' length set by the test, `took` (1: its frame's)."""
+
+    def __init__(self):
+        self.lock, self.broken = threading.Lock(), ""
+        self._late = self._calm = 0
+        self._rests = getattr(deepfilter, "RESTS", 0)
+        self._in, self._out = np.zeros(F, np.float32), np.zeros(F, np.float32)
+        self.took, self.runs, self.most = 0.0, 0, 0
+
+    def _run(self):
+        self.runs += 1
+        self.most = max(self.most, self._late)
+        return self.took * F / deepfilter.RATE
+
+
+def _fed(s, what):
+    for _ in range(200_000):
+        s.feed(np.zeros(4 * F, np.float32))
+        if what():
+            return
+        if len(s._todo) > 1:
+            time.sleep(0.0002)
+    raise AssertionError("not in time")
+
+
+def test_strong_comes_back_after_a_crowded_spell_three_times(monkeypatch):
+    """The bug: late 40 times on a crowded PC, Strong was off until the app was restarted."""
+    p = _Timed()
+    monkeypatch.setattr(deepfilter, "plugin", lambda use: p)
+    monkeypatch.setattr(deepfilter, "BREAK", 20, raising=False)
+    s = deepfilter.Stream()
+    try:
+        for _ in range(3):
+            _ready(s)
+            p.took = 1.5
+            _fed(s, lambda: not s.ready or s.error)
+            p.took = 0.0
+            assert s.error == "" and s.feed(np.zeros(F, np.float32)) is None   # Normal cleans
+            runs = p.runs
+            _fed(s, lambda: s.ready)
+            assert p.runs - runs >= 30_000 and p._late == 0
+            assert p.delay() == deepfilter.DELAY   # and none of the delay it added is left
+        p.took = 1.5
+        _fed(s, lambda: s.error)
+        assert "too slow" in s.error and p.most < 100    # that's not one crowded spell
+    finally:
+        s.close()
+
+
+def test_a_slow_plugin_isnt_brought_back(monkeypatch):
+    p = _Timed()
+    monkeypatch.setattr(deepfilter, "plugin", lambda use: p)
+    s = deepfilter.Stream()
+    try:
+        _ready(s)
+        p.took = 1.5
+        _fed(s, lambda: not s.ready)
+        ready = []
+        _fed(s, lambda: ready.append(s.ready) or s.error)
+        assert not any(ready) and "too slow" in s.error
+        assert p._late == deepfilter.REST_STOP < 100   # the plugin ends the app at about 100
+    finally:
+        s.close()
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own Sleep is the plugin")
 def test_a_busy_app_is_not_a_slow_plugin(monkeypatch):
     """The bug: a run was timed by Python, so the wait to get Python's lock back afterwards

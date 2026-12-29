@@ -681,7 +681,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   Windows or a library that was caught before it could end the app adds which (`native`:
   `access-violation`…, or Windows' code) and its stack, as for a crash above.
   The line about Clean mic's Strong going back to Normal adds why (`not-installed`,
-  `no-start`, `too-slow` or `no-answer`).
+  `no-start`, `too-slow`, `no-answer` or `busy-pc`).
   A line about memory running out (`MemoryError`) adds, in MB, how much memory Windows still
   had for any app (`left_mb`) and how much Onion Board itself used (`app_mb`) at that moment.
   Every line also says the thread it was

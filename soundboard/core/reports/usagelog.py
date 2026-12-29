@@ -48,7 +48,7 @@ EXTRA = {
                       "locked", "no-access", "cloud", "gone", "disk-full", "system", "empty",
                       "no-ffmpeg", "ffmpeg-broken", "no-audio", "not-sound", "damaged",
                       "timeout", "no-dsp", "memory", "switched-off", "other",
-                      "not-installed", "no-start", "too-slow", "no-answer",
+                      "not-installed", "no-start", "too-slow", "no-answer", "busy-pc",
                       "rewritten", "refused", "no-queue", "no-drive"))
            | openwhy.WHYS | frozenset(DL_FAILS),
     # the kind of file: its ending when it's one of these, else "other" ("none" without one)
