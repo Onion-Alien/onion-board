@@ -967,18 +967,18 @@ def test_overlay_shows_fits_the_window_it_has_now(window, monkeypatch, label, fo
     assert seen[1180] == pick.WIDE
 
 
-def test_the_overlay_page_is_never_wider_than_its_view(request, monkeypatch):
+def test_the_overlay_page_is_never_wider_than_its_view(window, monkeypatch):  # noqa: F811
     """Settings > Overlay: in Greek, "Auto-hide after" and its choice side by side were
     wider than a 560 px window's page, whose right edge was cut off."""
-    if uicheck.run_with_windows_fonts(request):   # (its stand-in letters are too wide)
-        return
-    window = request.getfixturevalue("window")  # noqa: F811
     from PySide6.QtWidgets import QApplication, QScrollArea
     from soundboard import i18n
     from soundboard.features.settings import keys
     from soundboard.features.sounds.overlays import overlay as ovl
-    monkeypatch.setattr(keys, "_", lambda s, **kw: "Αυτόματη απόκρυψη μετά από"
-                        if s == "Auto-hide after" else i18n._(s, **kw))
+    # (offscreen Qt's stand-in letters are twice as wide as real ones: the two other long
+    # lines on the page are short here, or they'd be what is too wide)
+    said = {"Auto-hide after": "Αυτόματη απόκρυψη μετά από",
+            "Hide after picking a sound": "Hide", "Change position": "Move"}
+    monkeypatch.setattr(keys, "_", lambda s, **kw: said.get(s) or i18n._(s, **kw))
     monkeypatch.setattr(ovl, "AUTOHIDE", [(0, "Ποτέ")] + [(s, f"{s} δευτερόλεπτα")
                                                           for s in (3, 4, 6, 10)])
     window.resize(1180, 800)

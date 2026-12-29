@@ -1,6 +1,7 @@
 """Layout checks any UI test can call on a real widget (DESIGN.md section 2, *Breathing
 room*). They catch what keeps slipping into pictures: a list's rows hard against its
 scroll bar, a control touching its card's edge."""
+import faulthandler
 import os
 import subprocess
 import sys
@@ -22,13 +23,19 @@ def run_with_windows_fonts(request) -> bool:
     if sys.platform != "win32" or os.environ.get("QT_QPA_FONTDIR"):
         return False
     fonts = Path(os.environ["SystemRoot"]) / "Fonts"
+    # The fresh Python, its imports and a first window took 13 to 84 s on a busy CI PC, and
+    # a limit of 90 here failed tests that were only slow. The fresh pytest has the same
+    # guard as every test (pyproject.toml, faulthandler_timeout): a hung one is stopped
+    # there and says where it hung. So this test's own guard, which would stop the whole
+    # worker, is off while it waits; the limit left is for a Python that never starts.
+    faulthandler.cancel_dump_traceback_later()
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-n0", "-p", "no:cacheprovider",
          # its own temp folder: two of these ending at once on the shared one failed with
          # "Access is denied: pytest-current"
          f"--basetemp={request.getfixturevalue('tmp_path') / 'child'}", request.node.nodeid],
         cwd=request.config.rootpath, env={**os.environ, "QT_QPA_FONTDIR": str(fonts)},
-        capture_output=True, text=True, timeout=90)
+        capture_output=True, text=True, timeout=600)
     assert result.returncode == 0, result.stdout + result.stderr
     return True
 
