@@ -6505,6 +6505,7 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Active-le dans Paramètres → Raccourcis, puis maintiens Alt et tape le numéro affiché sur la carte du son. Ça marche aussi en jeu.",
   "Uses less memory": "Utilise moins de mémoire",
   "Your mic fixes itself after updates": "Ton micro se répare tout seul après les mises à jour",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Une autre appli a ce micro pour elle seule, donc Onion Board ne peut pas l'utiliser. Ferme cette appli, ou choisis un autre micro.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> est créé par {app}. Windows ne fait pas toujours tourner Onion Board dedans.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Essayer quand même marche souvent. Sinon, ça prend environ 2 minutes et coupe le son du PC plusieurs fois.",
   "{app}'s mic might not work": "Le micro de {app} ne marchera peut-être pas"

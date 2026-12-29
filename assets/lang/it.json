@@ -6505,6 +6505,7 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Attivalo in Impostazioni → Scorciatoie, poi tieni premuto Alt e digita il numero sulla scheda del suono. Funziona anche nei giochi.",
   "Uses less memory": "Usa meno memoria",
   "Your mic fixes itself after updates": "Il microfono si sistema da solo dopo gli aggiornamenti",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Un'altra app tiene questo microfono tutto per sé, quindi Onion Board non può usarlo. Chiudi quell'app o scegli un altro microfono.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> è creato da {app}. Windows non sempre avvia Onion Board al suo interno.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Provare comunque spesso riesce. Se non riesce, ci vogliono circa 2 minuti e l'audio del PC si interrompe alcune volte.",
   "{app}'s mic might not work": "Il microfono di {app} potrebbe non funzionare"

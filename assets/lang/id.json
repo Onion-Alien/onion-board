@@ -6387,6 +6387,7 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Aktifkan di Pengaturan → Hotkey, lalu tahan Alt dan ketik nomor di kartu suara. Bisa juga di dalam game.",
   "Uses less memory": "Memakai lebih sedikit memori",
   "Your mic fixes itself after updates": "Mikrofonmu pulih sendiri setelah pembaruan",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Aplikasi lain memakai mikrofon ini secara eksklusif, jadi Onion Board tidak bisa memakainya. Tutup aplikasi itu, atau pilih mikrofon lain.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> dibuat oleh {app}. Windows tidak selalu menjalankan Onion Board di dalamnya.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Tetap mencoba sering berhasil. Kalau tidak, butuh sekitar 2 menit dan suara PC terputus beberapa kali.",
   "{app}'s mic might not work": "Mic {app} mungkin tidak berfungsi"

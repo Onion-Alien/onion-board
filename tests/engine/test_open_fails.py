@@ -155,6 +155,32 @@ def test_a_mic_that_wont_open_says_windows_own_reason(board, caplog, monkeypatch
     assert "mic" in board.errors and board.mic_stream is None
 
 
+@pytest.mark.parametrize("windows, why, code", [
+    (0x88890004, "unplugged", 0x88890004), (0x88890008, "format", 0x88890008),
+    (0, "changed", -9996)])   # (0: PortAudio's own answer, no such device)
+def test_invalid_device_says_windows_own_reason(board, caplog, monkeypatch, windows, why, code):
+    no_input_stream(monkeypatch, windows, ("Error opening InputStream", -9996))
+    with caplog.at_level(logging.DEBUG):
+        board.set_mic_device("Headset mic")
+    (r,) = lines(caplog, logging.INFO)
+    assert (r.why, r.code & 0xFFFFFFFF) == (why, code & 0xFFFFFFFF)
+
+
+def test_a_mic_another_app_has_to_itself_is_said_as_that(board, caplog, monkeypatch):
+    """A real mic held by another program: PortAudio says "Invalid device" (-9996), with
+    0x8889000A behind it. It was shown as unplugged and re-scanned for, which can't help and
+    cuts every other device's sound. Tried again every RETRY_S: it's free any moment."""
+    no_input_stream(monkeypatch, 0x8889000A, ("Error opening InputStream", -9996))
+    with caplog.at_level(logging.DEBUG):
+        for _again in range(4):
+            board.set_mic_device("Headset mic")
+    (r,) = lines(caplog)
+    assert (r.why, r.dev, r.code & 0xFFFFFFFF) == ("in-use", "mic", 0x8889000A)
+    assert board.whys["mic"] == openwhy.IN_USE   # (no re-scan: _recover_devices)
+    assert "Another app has this mic to itself" in board.errors["mic"]
+    assert board._retry_wait("mic") == RETRY_S
+
+
 def test_portaudios_other_errors_stay_as_they_are(board, caplog, monkeypatch):
     no_input_stream(monkeypatch, 0x88890008, ("Error opening InputStream", -9997))
     with caplog.at_level(logging.DEBUG):

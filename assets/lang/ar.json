@@ -6977,6 +6977,7 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "فعّله في الإعدادات → الاختصارات، ثم اضغط على Alt باستمرار واكتب الرقم الظاهر على بطاقة الصوت. يعمل داخل الألعاب أيضًا.",
   "Uses less memory": "يستهلك ذاكرة أقل",
   "Your mic fixes itself after updates": "ميكروفونك يصلح نفسه بعد التحديثات",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "تطبيق آخر يستأثر بهذا الميكروفون، لذا لا يستطيع Onion Board استخدامه. أغلق ذلك التطبيق، أو اختر ميكروفونًا آخر.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> من صنع {app}. لا يشغّل Windows برنامج Onion Board بداخله دائمًا.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "المحاولة على أي حال تنجح كثيرًا. وإن لم تنجح، فستستغرق نحو دقيقتين وتقطع صوت جهازك عدة مرات.",
   "{app}'s mic might not work": "قد لا يعمل ميكروفون {app}"

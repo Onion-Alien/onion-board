@@ -6505,6 +6505,7 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Включи го в Настройки → Бързи клавиши, после задръж Alt и въведи номера от картата на звука. Работи и в игри.",
   "Uses less memory": "Ползва по-малко памет",
   "Your mic fixes itself after updates": "Микрофонът се поправя сам след актуализации",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Друго приложение е заело този микрофон само за себе си и Onion Board не може да го използва. Затвори го или избери друг микрофон.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> е направен от {app}. Windows невинаги пуска Onion Board в него.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Опитът въпреки това често успява. Ако не успее, отнема около 2 минути и прекъсва звука на компютъра няколко пъти.",
   "{app}'s mic might not work": "Микрофонът на {app} може да не работи"
