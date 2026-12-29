@@ -43,6 +43,11 @@ from engine.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo,
 # ---------------------------------------------------------------------- admin part
 # Everything below runs in the admin copy only (`--direct-mic ...`).
 
+class NoRight(PermissionError):
+    """This process' token doesn't have a right the step needs, though it's an admin's (a
+    policy or a "tweaked" Windows took it from admins, or what started the app did)."""
+
+
 def _enable_privileges(*names: str):
     from ctypes import wintypes
 
@@ -72,8 +77,8 @@ def _enable_privileges(*names: str):
             if not advapi.LookupPrivilegeValueW(None, name, ctypes.byref(tp.Luid)):
                 raise ctypes.WinError(ctypes.get_last_error())
             advapi.AdjustTokenPrivileges(token, False, ctypes.byref(tp), 0, None, None)
-            if ctypes.get_last_error():   # ERROR_NOT_ALL_ASSIGNED: not admin
-                raise PermissionError(f"can't enable {name}")
+            if ctypes.get_last_error():   # ERROR_NOT_ALL_ASSIGNED: it doesn't have it
+                raise NoRight(f"can't enable {name}")
     finally:
         kernel.CloseHandle(token)
 
@@ -1167,6 +1172,31 @@ def _secure_start():
                 raise RuntimeError(f"{part}: {type(e).__name__}: {e}{before}") from e
     finally:
         log.removeHandler(keep)
+
+
+def through_helper(args: list[str], user: str | None = None, keep: bool = True) -> int | None:
+    """The admin step `args` for a process without the backup rights (NoRight): Windows
+    always gives them to SYSTEM, so the mic helper is set up (an admin may do that without
+    them) and does the step. Its exit code; None if there's no helper to do it. Not `keep`
+    (Settings has the helper off): one that wasn't there before goes again. The caller
+    must not hold _admin_lock: the helper's step takes it."""
+    from engine.mic import michelper
+    if michelper.is_helper() or not michelper.allowed(args):
+        return None
+    before = michelper.leftover()
+    try:
+        # (one that's there already does too, when this copy carries none)
+        if not michelper.install_helper(user) \
+                and not michelper.ready(args[0] in ("install", "reinstall"), "no backup right"):
+            return None
+        code = michelper.ask(args)
+    finally:
+        if not keep and not before:
+            michelper.remove_helper()
+    if args == ["remove-all"] and code == 0:
+        michelper.wait_gone()   # (it removes itself just after answering)
+    log.info("the mic helper did %s: code %s", args[0], code)
+    return code
 
 
 def secure_data_dirs():
@@ -2542,7 +2572,13 @@ def cli(args: list[str]) -> int:
         try:
             _secure_start()   # before the log or anything else is written there
         except Exception as e:  # noqa: BLE001 - nowhere safe to log to: the event log
-            event(f"{micdiag.ADMIN_START_FAILED}: {e}")
+            if isinstance(e.__cause__, NoRight) and not michelper.is_helper():
+                _release(lock)   # the helper's step takes it
+                lock = None
+                code = _without_rights(args, user, helper)
+                if code is not None:
+                    return code
+            event(f"{micdiag.ADMIN_START_FAILED}: {e} ({micdiag.rights()})")
             return 5
         log_to(data_dir().parent / "directmic-admin.log")
         # the app sees this log grow: the prompt was answered (directmic.NO_ANSWER)
@@ -2567,7 +2603,24 @@ def cli(args: list[str]) -> int:
             michelper.install_helper(user)
         return code
     finally:
-        _release(lock)
+        if lock is not None:
+            _release(lock)
+
+
+def _without_rights(args: list[str], user: str | None, helper: bool) -> int | None:
+    """cli's step in a process without the backup rights: through the mic helper (removing
+    that needs none of them). None if it couldn't be done. Never raises."""
+    try:
+        secure_data_dirs()   # (as an admin, the folders need no more than that)
+        log_to(data_dir().parent / "directmic-admin.log")
+        log.info("admin step started: %s, without the backup rights (%s)", args[0],
+                 micdiag.rights())
+        if args == ["remove-helper"]:
+            return admin_remove_helper()
+        return through_helper(args, user, helper)
+    except Exception:  # noqa: BLE001
+        log.exception("mic effect %s through the mic helper failed", args[:1])
+        return None
 
 
 LOG_BYTES = 1 << 20

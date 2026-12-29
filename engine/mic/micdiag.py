@@ -218,7 +218,7 @@ def _about_this_pc() -> list[str]:
     lines.append(f"windows: build {build}.{v.get('UBR', '?')}, {v.get('EditionID', '?')}, "
                  f"{v.get('DisplayVersion', v.get('ReleaseId', '?'))}, this version put on "
                  f"{_since(v.get('InstallDate'))}")
-    lines.append(f"running as: {_account()}")
+    lines.append(f"running as: {_account()}, {rights()}")
     return lines + _tried(_copies)[0]
 
 
@@ -253,6 +253,57 @@ def _account() -> str:
         admin = False
     system = os.environ.get("USERNAME", "").upper().endswith("$")
     return "SYSTEM (the mic helper)" if system else "admin" if admin else "the signed-in user"
+
+
+# what the admin step needs, or could use instead (rights())
+RIGHTS = ("SeBackupPrivilege", "SeRestorePrivilege", "SeTakeOwnershipPrivilege",
+          "SeSecurityPrivilege")
+
+
+def rights() -> str:
+    """Which of RIGHTS this process has, how many rights in all, and what kind of token it
+    is (elevation 1: UAC is off or a built-in account, 2: a prompt's, 3: not elevated;
+    integrity 12288: high): why an admin step has no backup rights. Never fails."""
+    from ctypes import wintypes
+    try:
+        advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        advapi.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD,
+                                            ctypes.POINTER(wintypes.HANDLE)]
+        advapi.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p,
+                                               wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+        advapi.LookupPrivilegeValueW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR,
+                                                 ctypes.c_void_p]
+        token = wintypes.HANDLE()
+        if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 0x0008,
+                                       ctypes.byref(token)):
+            return f"rights: can't tell (error {ctypes.get_last_error()})"
+        try:
+            def ask(what: int) -> bytes:
+                buf, size = ctypes.create_string_buffer(4096), wintypes.DWORD()
+                if not advapi.GetTokenInformation(token, what, buf, len(buf),
+                                                  ctypes.byref(size)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                if what == 25:   # TokenIntegrityLevel: its SID's last number
+                    sid = ctypes.string_at(ctypes.c_void_p.from_buffer(buf).value or 0, 12)
+                    return sid[8:12]
+                return buf.raw[:size.value]
+            held = ask(3)   # TokenPrivileges: a count, then 12 bytes each (LUID, attributes)
+            luids = {held[i:i + 8] for i in range(4, len(held) - 11, 12)}
+            have = []
+            for name in RIGHTS:
+                luid = ctypes.create_string_buffer(8)
+                there = advapi.LookupPrivilegeValueW(None, name, luid) and luid.raw in luids
+                have.append(f"{name[2:-9]} {'yes' if there else 'no'}")
+            kind, level = (int.from_bytes(ask(w)[:4], "little") for w in (18, 25))
+            return (f"rights: {', '.join(have)}, {len(luids)} in all, elevation {kind}, "
+                    f"integrity {level}")
+        finally:
+            kernel.CloseHandle(token)
+    except Exception as e:  # noqa: BLE001
+        return f"rights: can't tell ({type(e).__name__})"
 
 
 def _key_values(root, path: str) -> dict:

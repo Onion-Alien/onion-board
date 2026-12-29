@@ -336,14 +336,37 @@ def close_apps(dirs: list[Path]):
     time.sleep(1)
 
 
+def _mics_through_helper() -> bool:
+    """The mic effect off every mic by the mic helper, for an admin without the backup
+    rights (directmic.through_helper). True when none of it is left on a mic."""
+    from engine.mic import directmic as dm
+    steps = [["cleanup", g] for g in mics_with_effect()]
+    if dm.installed_on() or dm.anything_installed():
+        steps.append(["remove-all"])
+    for args in steps:
+        code = dm.through_helper(args)
+        log.info("%s through the mic helper: %s", args, code)
+        if code not in dm.DONE_CODES:
+            log.error("the mic effect is still on a mic: this account can't take it off")
+            return False
+    return True
+
+
 def admin_part() -> int:
     """Elevated: the mic effect, the mic helper, and everything machine-wide. 0 when
     done, RESTART when a file in use goes at the next restart, 1 if the mic effect
     couldn't come off (its notes are kept, so running this again can finish)."""
     from engine.mic import directmic as dm, michelper
-    dm._enable_privileges("SeBackupPrivilege", "SeRestorePrivilege")
+    try:
+        dm._enable_privileges("SeBackupPrivilege", "SeRestorePrivilege")
+        rights = True
+    except dm.NoRight:   # an admin without them: the mic helper takes the effect off
+        log.warning("no backup rights here", exc_info=True)
+        rights = False
     machine_dirs = install_dirs((winreg.HKEY_LOCAL_MACHINE,))
     close_apps(machine_dirs)
+    if not rights and not _mics_through_helper():
+        return 1
     failed = False
     lock = dm._admin_lock()   # never at the same time as an app's own admin step
     if lock is None:
