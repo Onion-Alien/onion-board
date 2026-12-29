@@ -68,6 +68,14 @@ def say_after_closing(text: str):
     box.join()
 
 
+def start_copy(args: list[str]) -> None:
+    """Start the app once more with `args`, on its own: it lives on when this copy ends.
+    (Windows' way: Python refuses `creationflags` on any other system.)"""
+    subprocess.Popen([sys.executable, *args],
+                     creationflags=0x00000008 | 0x00000200,   # detached, own group
+                     close_fds=True, env=earlystart.restart_env(net.own_env()))
+
+
 class _LeftMenu(QMenu):
     """A menu in the tray's menu: the tray sits in the screen's bottom right, so it
     opens to the left of the menu it's in, like steps, instead of back over it. A click
@@ -377,10 +385,8 @@ class WindowLife(WindowParts):
         if self.after_clips(self.restart_app):   # (the new copy only waits 30 s for this one)
             return
         try:
-            subprocess.Popen([sys.executable, *self.restart_args()],
-                             creationflags=0x00000008 | 0x00000200,   # detached, own group
-                             close_fds=True, env=earlystart.restart_env(net.own_env()))
-        except OSError:
+            start_copy(self.restart_args())
+        except Exception:   # noqa: BLE001 - whatever it was, the window has to say it
             log.exception("couldn't start the app again")
             self.toast(_("Close Onion Board and open it again to finish."), "warn")
             return
