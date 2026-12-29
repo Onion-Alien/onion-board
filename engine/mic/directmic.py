@@ -177,8 +177,9 @@ def _elevated(args: list[str], wait_s: float = 300.0, *,
         elif code is not None or not ask_windows:
             return code
         extra = michelper.for_user(args) if helper_on else [NO_HELPER]
+        # (not Windows' own error box: closing it reads as a No, and hides the reason)
         asked = run_elevated(sys.executable, relaunch_params(args + extra), wait_s,
-                             progress=data_dir().parent / "directmic-admin.log")
+                             progress=data_dir().parent / "directmic-admin.log", own_box=False)
         return 1 if asked is None and code == 1 else asked
     finally:
         # what the UI shows follows the helper as it is now: the prompt's step may
@@ -247,6 +248,12 @@ UNFINISHED = -1    # it started (its log changed), then went silent for wait_s
 NOT_STARTED = -2   # Windows couldn't start it (an error other than a No)
 NO_ANSWER = -3     # silent from the start: the prompt still open, or it never got going
 UNFINISHED_CODES = (UNFINISHED, NOT_STARTED, NO_ANSWER)
+start_error: int | None = None   # Windows' error number of the last NOT_STARTED (0: none given)
+# the ones that mean something on the PC refused the program, on every try: a virus
+# scanner (225, 226), group policy (786, 1260), only signed programs may run as admin
+# (8235), App Control (4551, 4556 to 4559). Smart App Control gives App Control's.
+APP_CONTROL_ERRORS = (4551, 4556, 4557, 4558, 4559)
+REFUSED_ERRORS = (225, 226, 786, 1260, 8235, *APP_CONTROL_ERRORS)
 
 
 PROMPT_CAP_S = 900.0   # an admin step still writing its log is waited for up to this
@@ -286,7 +293,10 @@ def run_elevated(exe: str, params: str, wait_s: float = 90.0,
     or didn't finish (silent for `wait_s`: the log `progress` didn't change either;
     NO_ANSWER if it never changed, the prompt may still be open: nobody clicked No).
     `own_box`: a program Windows can't start gets Windows' own error box, and closing that
-    reads as turned down too (1223); without it, it's NOT_STARTED."""
+    reads as turned down too (1223); without it, it's NOT_STARTED. NOT_STARTED leaves
+    Windows' error number in `start_error`."""
+    global start_error
+    start_error = None
     from ctypes import wintypes
 
     class SHELLEXECUTEINFOW(ctypes.Structure):
@@ -312,7 +322,10 @@ def run_elevated(exe: str, params: str, wait_s: float = 90.0,
     if not shell32.ShellExecuteExW(ctypes.byref(info)) or not info.hProcess:
         error = ctypes.get_last_error()
         log.info("%s %s not run (error %s)", Path(exe).name, params[-40:], error)
-        return None if error == 1223 else NOT_STARTED   # ERROR_CANCELLED: turned down
+        if error == 1223:   # ERROR_CANCELLED: turned down
+            return None
+        start_error = error
+        return NOT_STARTED
     try:
         handle = info.hProcess
         if not wait_for(lambda t: kernel32.WaitForSingleObject(handle, int(t * 1000)) == 0,
@@ -333,8 +346,8 @@ def declined() -> str:
 
 
 def unfinished() -> str:
-    """What install/uninstall return when the admin step didn't finish (or couldn't
-    start): not a No, so the card never says one was clicked."""
+    """What install/uninstall return when the admin step didn't finish: not a No, so the
+    card never says one was clicked."""
     return _("Windows' admin step didn't finish. If its prompt is still open, answer it; "
              "then try again.")
 
@@ -348,7 +361,24 @@ def stuck_half_way() -> str:
 
 
 def _unfinished_text(code: int) -> str:
-    return stuck_half_way() if code == UNFINISHED else unfinished()
+    return stuck_half_way() if code == UNFINISHED else \
+        not_started() if code == NOT_STARTED else unfinished()
+
+
+def not_started() -> str:
+    """What a step returns when Windows couldn't start it at all (NOT_STARTED): no prompt
+    is open anywhere, so never "answer it"."""
+    return _("Windows couldn't start Onion Board as admin (error {code}). Restart your PC, "
+             "then try again.", code=start_error or 0)
+
+
+def _install_not_started() -> str:
+    """not_started() for a set-up: what blocks it when Windows said so, and the cable."""
+    if start_error in APP_CONTROL_ERRORS and smart_app_control_on():
+        return smart_app_blocks() + f" (error {start_error})"
+    if start_error in REFUSED_ERRORS:
+        return security_app_blocks() + f" (error {start_error})"
+    return start_failed() + f" (error {start_error or 0})"
 
 
 def mic_silent() -> str:
@@ -675,6 +705,10 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
     if code is None:
         return Failure(declined(), "said-no") if ask_windows else \
             Failure(no_helper(), "no-helper")
+    if code == NOT_STARTED:
+        from soundboard.core.reports import usage
+        usage.failed("mic-code", "no-start", f"err-{start_error or 0}")
+        return Failure(_install_not_started(), _UNFINISHED_KIND[code])
     if code in UNFINISHED_CODES:
         return Failure(_unfinished_text(code), _UNFINISHED_KIND[code])
     if code == MIC_SILENT:

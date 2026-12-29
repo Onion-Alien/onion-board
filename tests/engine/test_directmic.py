@@ -5690,9 +5690,68 @@ def test_install_says_what_happened_to_the_prompt(monkeypatch, code):
     assert dm.install_on(GUID) == dm.declined()
     monkeypatch.setattr(dm, "_elevated", lambda *a, **k: code)
     # one that had started was let through: never "If its prompt is still open"
+    if code == dm.NOT_STARTED:   # (its own words: the tests below)
+        assert dm.uninstall() == dm.not_started() == dm.cleanup(GUID)
+        return
     said = dm.stuck_half_way() if code == dm.UNFINISHED else dm.unfinished()
     assert dm.install_on(GUID) == said
     assert dm.uninstall() == said and dm.cleanup(GUID) == said
+
+
+@pytest.mark.parametrize("error,smart,says", [
+    (4551, True, "smart_app_blocks"), (4559, True, "smart_app_blocks"),
+    (4551, False, "security_app_blocks"),   # (another App Control policy)
+    (225, True, "security_app_blocks"), (1260, False, "security_app_blocks"),
+    (2, True, "start_failed"), (1058, False, "start_failed"), (0, False, "start_failed")])
+def test_a_set_up_windows_wont_start_says_what_stopped_it(monkeypatch, tmp_path, error, smart,
+                                                          says):
+    """A set-up whose admin step Windows refused to start said "If its prompt is still open,
+    answer it" with no prompt open, and Windows' error number was lost. Now the number is
+    kept, counted and said, with what blocks it when the number tells."""
+    from soundboard.core.reports import usage
+    from soundboard.online.services import micreport
+    from engine.mic import micdiag, michelper
+    counted = []
+    monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
+    monkeypatch.setattr(dm, "bundled_dll", lambda: Path(dm.__file__))
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path / "MicPlugin")
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: smart)
+    monkeypatch.setattr(dm, "_via_helper", lambda *a, **k: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda *a: True)
+    monkeypatch.setattr(michelper, "for_user", lambda args: [])
+    _fake_shell(monkeypatch, started=False, error=error)
+    err = dm.install_on(GUID)
+    assert err.kind == "no-start" and err == getattr(dm, says)() + f" (error {error})"
+    assert ("mic-code", "no-start", f"err-{error}") in counted
+    assert str(error) in dm.uninstall()
+    # the log it sends names it too, first thing
+    monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "none.log")
+    monkeypatch.setattr(micdiag, "snapshot", lambda g: ["verdict: settings-lost"])
+    head = micreport.build("recovery-install-no-start", "My mic", GUID).split("#####")[0]
+    said = f"error-{error}" if error else "no-error-given"
+    assert f"verdict: settings-lost admin-step-not-started-{said}" in head
+    assert "Windows couldn't start" in head
+    assert "not-started" not in micreport.build("code-8", "My mic", GUID).split("#####")[0]
+
+
+def test_the_admin_step_never_gets_windows_own_error_box(monkeypatch, tmp_path):
+    """Closing that box reads as a No (1223): a program Windows couldn't start was counted
+    and shown as "turned down", with no log sent."""
+    from engine.mic import michelper
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path / "MicPlugin")
+    monkeypatch.setattr(dm, "_via_helper", lambda *a, **k: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda *a: True)
+    monkeypatch.setattr(michelper, "for_user", lambda args: [])
+    _fake_shell(monkeypatch, started=False)
+    lib = dm.ctypes.WinDLL("shell32")
+
+    def shell(info):   # as Windows answers for a file that's gone (measured)
+        monkeypatch.setattr(dm.ctypes, "get_last_error",
+                            lambda: 2 if info._obj.fMask & 0x400 else 1223)
+        return 0
+    lib.ShellExecuteExW.f = shell
+    monkeypatch.setattr(dm.ctypes, "WinDLL", lambda name, use_last_error=False: lib)
+    assert dm._elevated(["install", GUID]) == dm.NOT_STARTED and dm.start_error == 2
 
 
 @pytest.mark.parametrize("code,ask,kind", [

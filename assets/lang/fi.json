@@ -6518,5 +6518,6 @@
   "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Toinen sovellus pitää tätä mikkiä yksin, joten Onion Board ei voi käyttää sitä. Sulje se sovellus tai valitse toinen mikki.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> on sovelluksen {app} tekemä. Windows ei aina aja Onion Boardia sen sisällä.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Yrittäminen silti onnistuu usein. Jos ei, siihen menee noin 2 minuuttia ja koneen ääni katkeaa muutaman kerran.",
-  "{app}'s mic might not work": "Sovelluksen {app} mikki ei ehkä toimi"
+  "{app}'s mic might not work": "Sovelluksen {app} mikki ei ehkä toimi",
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows ei voinut käynnistää Onion Boardia järjestelmänvalvojana (virhe {code}). Käynnistä tietokone uudelleen ja yritä sitten uudestaan."
 }

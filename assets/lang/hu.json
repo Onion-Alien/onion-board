@@ -6518,5 +6518,6 @@
   "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Egy másik app kizárólag magának foglalja ezt a mikrofont, ezért az Onion Board nem tudja használni. Zárd be azt az appot, vagy válassz másik mikrofont.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "A(z) <b>{mic}</b> mikrofont a(z) {app} készíti. A Windows nem mindig futtatja benne az Onion Boardot.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Ha mégis megpróbálod, gyakran sikerül. Ha nem, nagyjából 2 percig tart, és néhányszor megszakítja a gép hangját.",
-  "{app}'s mic might not work": "Lehet, hogy a(z) {app} mikrofonja nem fog működni"
+  "{app}'s mic might not work": "Lehet, hogy a(z) {app} mikrofonja nem fog működni",
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "A Windows nem tudta rendszergazdaként elindítani az Onion Boardot (hiba: {code}). Indítsd újra a géped, aztán próbáld újra."
 }

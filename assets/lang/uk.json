@@ -6636,5 +6636,6 @@
   "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Інша програма повністю зайняла цей мікрофон, тому Onion Board не може ним користуватися. Закрий цю програму або вибери інший мікрофон.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> створює {app}. Windows не завжди запускає в ньому Onion Board.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Спробувати все одно часто допомагає. Якщо ні, це триватиме близько 2 хвилин і кілька разів перерве звук комп'ютера.",
-  "{app}'s mic might not work": "Мікрофон {app} може не запрацювати"
+  "{app}'s mic might not work": "Мікрофон {app} може не запрацювати",
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows не вдалося запустити Onion Board від імені адміністратора (помилка {code}). Перезавантажте ПК і спробуйте ще раз."
 }

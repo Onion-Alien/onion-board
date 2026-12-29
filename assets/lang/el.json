@@ -6518,5 +6518,6 @@
   "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Μια άλλη εφαρμογή κρατάει αυτό το μικρόφωνο μόνο για τον εαυτό της, οπότε το Onion Board δεν μπορεί να το χρησιμοποιήσει. Κλείσε την ή διάλεξε άλλο μικρόφωνο.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "Το <b>{mic}</b> είναι φτιαγμένο από το {app}. Τα Windows δεν τρέχουν πάντα το Onion Board μέσα του.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Η δοκιμή έτσι κι αλλιώς συχνά πετυχαίνει. Αν όχι, παίρνει περίπου 2 λεπτά και κόβει τον ήχο του υπολογιστή μερικές φορές.",
-  "{app}'s mic might not work": "Το μικρόφωνο του {app} μπορεί να μη δουλέψει"
+  "{app}'s mic might not work": "Το μικρόφωνο του {app} μπορεί να μη δουλέψει",
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Τα Windows δεν μπόρεσαν να ξεκινήσουν το Onion Board ως διαχειριστής (σφάλμα {code}). Κάνε επανεκκίνηση και δοκίμασε ξανά."
 }

@@ -6400,5 +6400,6 @@
   "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "其他程式獨佔了這支麥克風，所以 Onion Board 無法使用。請關閉那個程式，或選擇其他麥克風。",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> 是 {app} 建立的。Windows 不一定會在裡面執行 Onion Board。",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "仍然嘗試往往能成功。如果不行，大約要 2 分鐘，還會讓電腦聲音中斷幾次。",
-  "{app}'s mic might not work": "{app} 的麥克風可能用不了"
+  "{app}'s mic might not work": "{app} 的麥克風可能用不了",
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows 無法以系統管理員身分啟動 Onion Board（錯誤 {code}）。請重新啟動電腦，然後再試一次。"
 }

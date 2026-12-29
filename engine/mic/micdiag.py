@@ -668,6 +668,16 @@ def event_lines() -> tuple[list[str], list[str]]:
     def mentions(events: list[dict], *marks: str) -> list[dict]:
         return [e for e in events if any(m in e["text"].lower() for m in marks)]
 
+    app = Path(sys.executable).name.lower()
+
+    def about_app(events: list[dict], log_name: str):
+        """The app's own program in this log: what stops it running as admin is there (a
+        blocked file it only loaded names it too, so it's never a cause by itself)."""
+        found = [e for e in mentions(events, app) if e not in hits]
+        if found:
+            lines.append(f"{log_name} log: {len(found)} about {app}")
+            lines.extend(f"  {e['time']} event {e['id']}: {e['text'][:300]}" for e in found[:4])
+
     ci, why = _events("Microsoft-Windows-CodeIntegrity/Operational",
                       f"*[System[{_RECENT}]]", 500)
     hits = mentions(ci, DLL_MARK)
@@ -677,6 +687,7 @@ def event_lines() -> tuple[list[str], list[str]]:
         lines.append(f"  {e['time']} event {e['id']}: {e['text'][:300]}")
     if hits:
         causes.append("blocked-by-code-integrity")
+    about_app(ci, "Code Integrity")
     for channel, name in (("Microsoft-Windows-AppLocker/EXE and DLL", "AppLocker"),
                           ("Microsoft-Windows-Windows Defender/Operational", "Defender")):
         got, why = _events(channel, f"*[System[{_RECENT}]]", 300)
@@ -687,6 +698,7 @@ def event_lines() -> tuple[list[str], list[str]]:
             lines.append(f"  {e['time']} event {e['id']}: {e['text'][:300]}")
         if hits:
             causes.append(f"blocked-by-{name.lower()}")
+        about_app(got, name)
     own, why = _events("Application",
                        f"*[System[Provider[@Name='{EVENT_SOURCE}'] and {_RECENT}]]", 30)
     lines.append(f"the effect's own events: {why or len(own)}")
@@ -837,6 +849,7 @@ def protection_lines() -> list[str]:
                      r"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios"
                      r"\HypervisorEnforcedCodeIntegrity")
     lines.append(f"memory integrity (HVCI): {'on' if hv.get('Enabled') else 'off'}")
+    lines += _tried(admin_rules)[0]
     audio = _key_values(winreg.HKEY_LOCAL_MACHINE,
                         r"SOFTWARE\Microsoft\Windows\CurrentVersion\Audio")
     lines.append(f"Windows' audio settings: {_shown_all(audio)}")
@@ -857,6 +870,20 @@ def protection_lines() -> list[str]:
     except (OSError, subprocess.TimeoutExpired, ValueError) as e:
         lines.append(f"antivirus list: {type(e).__name__}")
     return lines
+
+
+def admin_rules() -> list[str]:
+    """Windows' settings for running a program as admin, and the service that does it
+    (Application Information): what can refuse the admin step before it starts."""
+    uac = _key_values(winreg.HKEY_LOCAL_MACHINE,
+                      r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System")
+    names = ("EnableLUA", "ConsentPromptBehaviorAdmin", "ConsentPromptBehaviorUser",
+             "ValidateAdminCodeSignatures", "TypeOfAdminApprovalMode")
+    service = _key_values(winreg.HKEY_LOCAL_MACHINE,
+                          r"SYSTEM\CurrentControlSet\Services\Appinfo")
+    start = {2: "automatic", 3: "when needed", 4: "DISABLED"}.get(service.get("Start", -1), "?")
+    return ["running as admin: " + ", ".join(f"{n} {uac.get(n, 'not set')}" for n in names)
+            + f"; its service: {start}"]
 
 
 def _shown_all(values: dict) -> str:

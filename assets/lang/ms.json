@@ -6400,5 +6400,6 @@
   "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Apl lain memiliki mikrofon ini sendiri, jadi Onion Board tidak boleh menggunakannya. Tutup apl itu, atau pilih mikrofon lain.",
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> dibuat oleh {app}. Windows tidak selalu menjalankan Onion Board di dalamnya.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Mencuba juga selalunya berjaya. Jika tidak, ia mengambil kira-kira 2 minit dan memutuskan bunyi PC beberapa kali.",
-  "{app}'s mic might not work": "Mikrofon {app} mungkin tidak berfungsi"
+  "{app}'s mic might not work": "Mikrofon {app} mungkin tidak berfungsi",
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows tidak dapat memulakan Onion Board sebagai admin (ralat {code}). Mulakan semula PC anda, kemudian cuba lagi."
 }
