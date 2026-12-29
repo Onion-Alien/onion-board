@@ -74,7 +74,10 @@ picks the route (`Config.route`, `library.ROUTES`):
   `michelper.ready()`/`installed()` run `schtasks`: never on the UI thread (it logs a
   warning if they are). The uninstaller's `--direct-mic remove` runs `remove-all` when
   any piece of a helper is there (`leftover()`): the effect off every mic, then the
-  task is deleted and the helper's files go (those in use at the next restart). When the admin code changes, bump
+  task is deleted and the helper's files go (those in use at the next restart). An admin copy
+  whose token has no backup rights (some PCs take them from admins) can't write a mic's
+  settings: it sets the helper up first and has it do the step (`micadmin.through_helper`).
+  When the admin code changes, bump
   `HELPER_VERSION` (`tests/engine/test_michelper.py` fails until it is).
 
   Board ↔ effect: `%ProgramData%\OnionBoard\MicPlugin\ring2.bin`, a shared file
