@@ -208,6 +208,72 @@ def test_a_403_about_a_leaked_key_does(monkeypatch):
     assert counted == [("voice-describe", "gemini", "http-403", "key")]
 
 
+NO_CREDIT = [
+    ("anthropic", 400, {"type": "error", "error": {"type": "invalid_request_error", "message":
+     "Your credit balance is too low to access the Anthropic API. Please go to Plans & "
+     "Billing to upgrade or purchase credits."}}),
+    ("anthropic", 400, {"type": "error", "error": {"type": "invalid_request_error", "message":
+     "You have reached your specified API usage limits."}}),
+    ("anthropic", 402, {"type": "error", "error": {"type": "billing_error", "message": "x"}}),
+    ("anthropic", 429, {"type": "error", "error": {
+        "type": "rate_limit_error", "message": "You have reached your API usage limits: ...",
+        "details": {"error_code": "enforced_spend_limit_reached"}}}),
+    ("openai", 429, {"error": {"type": "insufficient_quota", "code": "credit_balance_exhausted",
+                               "message": "x"}}),
+    ("openai", 429, {"error": {"code": "project_spend_limit_exceeded", "message": "x"}}),
+    ("openrouter", 402, {"error": {"code": 402, "message": "Insufficient credits"}}),
+    ("gemini", 402, {"error": {"code": 402, "message":
+                               "Your Prepay credit balance is depleted."}})]
+
+
+@pytest.mark.parametrize("service, code, body", NO_CREDIT)
+def test_no_credit_says_so_and_is_counted_apart(monkeypatch, service, code, body):
+    text, kind, counted = refusal(monkeypatch, service, code, body)
+    name = aichat.BY_ID[service].name
+    assert text.startswith(f"Your {name} account is out of credit") and "HTTP" not in text
+    assert text.endswith(body["error"]["message"]) and kind == "no-credit"
+    assert counted == [("voice-describe", service, f"http-{code}", "no-credit")]
+
+
+@pytest.mark.parametrize("service, code, error", [
+    ("anthropic", 400, {"type": "invalid_request_error", "message": "max_tokens: Field required"}),
+    ("anthropic", 429, {"type": "rate_limit_error", "message": "Too many requests"}),
+    ("openai", 429, {"type": "rate_limit_error", "code": "slow_down", "message": "Slow down"}),
+    ("gemini", 429, {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "Quota exceeded"})])
+def test_a_wrong_request_or_a_rate_limit_isnt_called_no_credit(monkeypatch, service, code, error):
+    text, kind, counted = refusal(monkeypatch, service, code, {"error": error})
+    assert "credit" not in text and f"HTTP {code}" in text and kind != "no-credit"
+    assert counted == [("voice-describe", service, f"http-{code}")]
+
+
+def test_the_anthropic_request_is_the_documented_one(monkeypatch):
+    """Their structured outputs, effort and versioning pages: anything else is a 400."""
+    sent = fake_service(monkeypatch)
+    describe.make("pirate", "anthropic", KEYS["anthropic"])
+    request, = sent
+    assert request.get_header("Anthropic-version") == "2023-06-01"
+    assert request.get_header("Content-type") == "application/json"
+    body = json.loads(request.data)
+    # nothing that model refuses: temperature, thinking switched off, a last assistant message
+    assert set(body) == {"model", "max_tokens", "system", "messages", "output_config"}
+    assert [m["role"] for m in body["messages"]] == ["user"]
+    assert set(body["output_config"]) == {"effort", "format"}
+    assert body["output_config"]["effort"] in ("low", "medium", "high", "xhigh", "max")
+    assert set(body["output_config"]["format"]) == {"type", "schema"}
+
+    def check(schema):   # only words every service's strict schemas take
+        assert set(schema) <= {"type", "properties", "required", "additionalProperties",
+                               "items", "enum"}
+        if schema["type"] == "object":
+            assert schema["additionalProperties"] is False
+            assert set(schema["required"]) == set(schema["properties"])
+            for part in schema["properties"].values():
+                check(part)
+        elif schema["type"] == "array":
+            check(schema["items"])
+    check(body["output_config"]["format"]["schema"])
+
+
 def test_a_key_that_isnt_sent_and_a_timeout_are_counted_apart(monkeypatch):
     counted = []
     monkeypatch.setattr(usage, "failed", lambda *a: counted.append(a))
@@ -309,7 +375,8 @@ def test_errors_show_the_services_own_reason(monkeypatch):
     fake_service(monkeypatch, fail=429, fail_body=json.dumps(no_credit).encode())
     with pytest.raises(aichat.AskError) as err:
         describe.make("pirate", "openai", KEY)
-    assert str(err.value) == "OpenAI · HTTP 429: You have no credits remaining. Add credits."
+    assert str(err.value).startswith("Your OpenAI account is out of credit")
+    assert str(err.value).endswith("OpenAI: You have no credits remaining. Add credits.")
     # a refused key says so in our words, then theirs, without ever echoing the key
     key = KEYS["openai"]
     wrong = {"error": {"message": f"Incorrect API key provided: {key}"}}
@@ -565,6 +632,7 @@ def test_usage_counts_open_success_and_failures(  # noqa: F811
     # Failures log voice-describe-failed and the failure kind
     cases = [
         ("auth", lambda: fake_service(monkeypatch, fail=401)),
+        ("no-credit", lambda: fake_service(monkeypatch, fail=402)),
         ("403", lambda: fake_service(monkeypatch, fail=403)),
         ("429", lambda: fake_service(monkeypatch, fail=429)),
         ("5xx", lambda: fake_service(monkeypatch, fail=503)),
