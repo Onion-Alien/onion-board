@@ -22,6 +22,7 @@ from soundboard.ui.kit.controls.hotkeypick import pretty_key
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.panels.panel import EmptyList
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 PAGE = 50        # rows made at a time ("Show more" for the next ones)
 LIST_H = 380     # the list's height, px
@@ -130,7 +131,7 @@ class HistoryDialog(QDialog):
         page = QWidget()
         page.setObjectName("modalpoint")   # (see-through: the card's own surface)
         self.list = QVBoxLayout(page)
-        self.list.setContentsMargins(0, 0, 8, 0)
+        self.list.setContentsMargins(sided(page, 0, 0, 8, 0))
         self.list.setSpacing(0)
         self.more = QPushButton(_("Show more"))
         self.more.setProperty("quiet", True)

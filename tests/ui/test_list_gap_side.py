@@ -116,3 +116,97 @@ def test_the_overlay_editor(qapp, window, rtl):  # noqa: F811
         outer = area.parentWidget().layout().contentsMargins()
         ends = [(x.left(), x.right())[::-1 if rtl else 1] for x in (m, outer)]
         assert ends == [inner, (16 - inner[0], 8)]
+
+
+@pytest.mark.parametrize("page", ["privacy", "achievements"])
+def test_settings(qapp, window, rtl, page):  # noqa: F811
+    window.resize(1000, 600)
+    window.show()
+    dlg = window.setctl.open_settings(page)
+    assert _gaps(qapp, dlg._tab_area(dlg.tabs.currentIndex()), rtl) == (0, 16)
+
+
+def test_the_voice_tab(qapp, window, rtl):  # noqa: F811
+    window.resize(1000, 600)
+    window.show()
+    window.tabs.setCurrentWidget(window.voice)
+    body = window.voice._body
+    _gaps(qapp, window.voice._scroll, rtl)
+    m = body.layout().contentsMargins()
+    assert (m.left(), m.right()) == ((8, 0) if rtl else (0, 8))
+
+
+def test_the_advanced_editor(qapp, window, rtl):  # noqa: F811
+    from soundboard.features.sounds.editor.dialogs import EditDialog
+    d = EditDialog(window.meta("s0"), window.hotkeys, lambda *a: None, window, advanced=True)
+    d.show()
+    try:
+        for section in ("speed", "fades", "effects", "eq"):
+            page = d.adv.stack.widget(list(d.adv.holders).index(section))
+            m = page.findChild(QScrollArea).widget().layout().contentsMargins()
+            assert (m.left(), m.right()) == ((8, 0) if rtl else (0, 8)), section
+    finally:
+        d.reject()
+
+
+def test_a_sounds_history(qapp, window, rtl, monkeypatch):  # noqa: F811
+    from soundboard.features.sounds.editor.dialogs import EditDialog
+    from soundboard.sounds.storage import edithistory
+    now = {k: getattr(window.meta("s0"), k) for k in edithistory.FIELDS}
+    old = [edithistory.Version(1.7e9 + i * 60, {**now, "volume": i / 100}, first=i == 0)
+           for i in range(40)]
+    monkeypatch.setattr(edithistory, "read", lambda sid: old)
+    d = EditDialog(window.meta("s0"), window.hotkeys, lambda *a: None, window)
+    d.show()
+    try:
+        d.show_history()
+        assert process_events(qapp, d.history.isVisible)
+        assert _gaps(qapp, d.history.area, rtl) == (0, 8)
+        d.history.reject()
+    finally:
+        d.reject()
+
+
+def test_web_search(qapp, host, rtl, monkeypatch):
+    from soundboard.features.sounds.youtube.ytsearch import SearchResults
+    from soundboard.online.youtube import ytdl
+    hits = [ytdl.Result(id=f"x{i}", title=f"Bruh {i}", channel="c", seconds=3.0,
+                        source="myinstants") for i in range(20)]
+    monkeypatch.setattr(ytdl, "search", lambda q, count=20, source="youtube": hits)
+    panel = SearchResults()
+    panel.setParent(host)
+    panel.resize(700, 500)
+    panel.search("bruh")
+    assert process_events(qapp, lambda: panel.scroll_area.isVisible())
+    assert _gaps(qapp, panel.scroll_area, rtl) == (0, 6)
+    panel.close_results()
+
+
+def test_files_not_added(qapp, host, rtl):
+    from soundboard.features.sounds.imports.importreport import Skipped, SkippedDialog
+    dlg = SkippedDialog([Skipped(f"Sound {i}.mp3", "The file is damaged", "not_sound")
+                         for i in range(40)], host)
+    dlg.show()
+    assert _gaps(qapp, dlg.report, rtl) == (0, 12)
+    dlg.close()
+
+
+def test_a_pop_up_that_scrolls(qapp, rtl):
+    """... its words, its ✕ and its buttons still end on one line."""
+    from soundboard.ui.kit.dialogs.modalframe import ModalFrame
+    frame = ModalFrame("A pop-up")
+    frame.add_text("Some words.")
+    done = frame.add_button("Done", primary=True)
+    area = frame.scroll_body()
+    frame.body.addSpacing(2000)
+    frame.resize(500, 300)
+    frame.show()
+    try:
+        assert _gaps(qapp, area, rtl) == (0, 4)
+        at = [w.mapTo(frame, QPoint(0, 0)).x() for w in (done, area)]
+        ends = ((at[0], at[1]) if rtl else
+                (frame.width() - at[0] - done.width(), frame.width() - at[1] - area.width()))
+        assert ends[0] - ends[1] == 4   # (the list's gap)
+    finally:
+        frame.close()
+        frame.deleteLater()

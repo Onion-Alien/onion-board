@@ -34,6 +34,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.ui.kit.layout.layouts import widget_at
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 WIDTH = 480      # the panel's width (a pop-up card); dialogs stay <= 620 (DESIGN.md)
 NARROWEST = 320  # a pop-up card's panel squeezed into a narrow window (InfoCard.place_at)
@@ -501,7 +502,8 @@ class ModalFrame(QFrame):
         self.setObjectName("modalframe")
         self.setProperty("docked", docked)
         v = QVBoxLayout(self)
-        v.setContentsMargins(24, 20, 20, 20)   # 20 on the right: the ✕ sits in its corner
+        # 20 at the end: the ✕ sits in its corner
+        v.setContentsMargins(sided(self, 24, 20, 20, 20))
         v.setSpacing(0)
 
         header = self.header = QHBoxLayout()
@@ -552,7 +554,7 @@ class ModalFrame(QFrame):
                                 QSizePolicy.Policy.Fixed)   # none when the body is empty
         v.addSpacerItem(self._gap)
         self.body = QVBoxLayout()
-        self.body.setContentsMargins(0, 0, 4, 0)   # (lines up with the ✕'s inner edge)
+        self.body.setContentsMargins(sided(self, 0, 0, 4, 0))   # (lines up with the ✕'s inner edge)
         self.body.setSpacing(14)
         v.addLayout(self.body)
         self._body_root = self.body   # (framed(scroll=True) points `body` into its scroll)
@@ -562,7 +564,7 @@ class ModalFrame(QFrame):
         self._foot = QWidget()
         self._foot.setObjectName("modalfoot")
         self.footer = QHBoxLayout(self._foot)
-        self.footer.setContentsMargins(0, 20, 4, 0)
+        self.footer.setContentsMargins(sided(self, 0, 20, 4, 0))
         self.footer.setSpacing(8)
         self.footer.addStretch(1)
         self._lefts = 0   # buttons before the stretch (add_button(left=True))

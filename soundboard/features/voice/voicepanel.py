@@ -31,6 +31,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import Flow, UndoBar
 from soundboard.ui.kit.layout.responsive import FitWidth
 from soundboard.ui.kit.layout.steps import finish
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.voice.ai import aivoicefx
 from soundboard.features.voice.speech.speechpanel import SpeechPanel
 from soundboard.features.voice.effects.voicefxpanel import EffectRow, VoiceFxPanel
@@ -169,7 +170,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         pl.addWidget(body)
         self._body = body
         pv = QVBoxLayout(body)
-        pv.setContentsMargins(0, 4, 8, 12)   # left edge in line with the download bar
+        pv.setContentsMargins(sided(body, 0, 4, 8, 12))   # left edge in line with the download bar
         pv.setSpacing(12)
         # a row of tabs, one card under it: the voice changer, AI voices, another
         # language (they wrap onto two lines when narrow).
