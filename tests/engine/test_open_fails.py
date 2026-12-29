@@ -612,7 +612,7 @@ def test_an_app_that_takes_and_frees_them_over_and_over_doesnt_move_the_sound_al
     for _ in range(4):
         held.take(False)
         opened, waited = held._last_try["mon"], 0
-        while held._last_try["mon"] == opened:
+        while held._last_try["mon"] == opened and waited < 60:
             held.look(2.0)
             waited += 2
         waits.append(waited)
