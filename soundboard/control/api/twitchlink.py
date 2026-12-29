@@ -19,6 +19,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
+from PySide6.QtNetwork import QAbstractSocket
 
 from soundboard.control.api import streamapi
 from soundboard.core.reports import usage
@@ -358,12 +359,15 @@ class TwitchLink(QObject):
         else:
             self.rewards_loaded.emit(self.message or _("Connecting"))
 
-    def _open(self, url: str, moving: bool = False):
+    def _open(self, url: str, moving: bool = False, roots: bool = False):
+        """`roots`: check its certificate with the public roots too (net.qt_public_roots)."""
         from PySide6.QtWebSockets import QWebSocket
         sock = QWebSocket()
+        if roots:
+            sock.setSslConfiguration(net.qt_public_roots())
         sock.setProxy(net.qt_proxy(twitch.FEATURE))   # the relay: the switches, proxy, Tor
         sock.textMessageReceived.connect(lambda text, s=sock: self._message(s, text))
-        sock.disconnected.connect(lambda s=sock: self._closed(s))
+        sock.disconnected.connect(lambda s=sock: self._closed(s, roots))
         if moving:
             self._next = sock
         else:
@@ -377,7 +381,10 @@ class TwitchLink(QObject):
             sock.disconnected.disconnect()
         except (RuntimeError, TypeError):
             pass
-        sock.close()
+        # Already closed: only freed. Closing it again from its own `disconnected`, after a
+        # refused certificate, crashed Qt (an access violation)
+        if sock.state() != QAbstractSocket.SocketState.UnconnectedState:
+            sock.close()
         sock.deleteLater()
 
     def stop(self):
@@ -407,9 +414,17 @@ class TwitchLink(QObject):
         self._set(PROBLEM, why or _("Lost the connection to Twitch. Trying again…"))
         self._retry.start(wait * 1000)
 
-    def _closed(self, sock):
-        if sock is self._sock or sock is self._next:
-            self._later(_("Lost the connection to Twitch. Trying again…"))
+    def _closed(self, sock, roots: bool = False):
+        if sock is not self._sock and sock is not self._next:
+            return
+        if (not roots and sock.error() == QAbstractSocket.SocketError.SslHandshakeFailedError
+                and net.qt_try_roots(twitch.FEATURE, sock.requestUrl())):
+            log.info("Twitch's certificate was refused (%s); checking it with the public "
+                     "roots", sock.errorString())
+            self._drop(sock)
+            self._open(sock.requestUrl().toString(), sock is self._next, roots=True)
+            return
+        self._later(_("Lost the connection to Twitch. Trying again…"))
 
     def _went_quiet(self):
         self._later(_("Twitch went quiet. Connecting again…"))

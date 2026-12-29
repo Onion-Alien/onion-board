@@ -487,7 +487,10 @@ _DOWNLOAD_HOSTS: dict[str, tuple[str, ...]] = {
     "tor_download": ("dist.torproject.org", "archive.torproject.org"),
     "voices": (*_GITHUB, _GITHUB_RAW, "onionalien.com", "argos-net.com",
                "huggingface.co", ".hf.co"),
-    "twitch": ("id.twitch.tv", "api.twitch.tv"),
+    "twitch": ("id.twitch.tv", "api.twitch.tv", "eventsub.wss.twitch.tv"),
+    # the station list only (radiostation.API_BASES): a station's own address is anyone's
+    "radio": ("all.api.radio-browser.info", "fi1.api.radio-browser.info",
+              "de1.api.radio-browser.info"),
     # Community's sites (online/services/sites.py). A link you paste carries its own site's
     # key ("sounds_web.other"), so it never comes under these
     "sounds_web": ("api.openverse.org", "cdn.freesound.org", "soundbible.com"),
