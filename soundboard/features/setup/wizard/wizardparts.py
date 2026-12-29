@@ -6,9 +6,10 @@ from PySide6.QtCore import (QEasingCurve, QEvent, QPointF, QRectF, QSize, Qt,
                             QVariantAnimation, Signal)
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
-                               QScrollArea, QVBoxLayout, QWidget)
+                               QVBoxLayout, QWidget)
 
 from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.layout.steadyscroll import SteadyScroll
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.titletext import TitleText
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
@@ -126,7 +127,7 @@ class _PageStack(QWidget):
         self.currentChanged.emit(i)
 
 
-class _StepScroll(QScrollArea):
+class _StepScroll(SteadyScroll):
     """The steps, scrolling when the window can't be tall enough for one (1920x1080 at
     150% scaling: 1280x672): Qt squeezed the page instead, and its fixed-size tiles
     drew over each other and over the words. As tall as the step needs otherwise, so
@@ -135,23 +136,13 @@ class _StepScroll(QScrollArea):
     ROOM = 18   # the bar (10 px, theme.py) and the gap before the page (DESIGN.md: 8)
 
     def __init__(self, stack: QWidget):
-        super().__init__()
+        super().__init__(gap=8)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setWidgetResizable(True)
         self._page = stack   # (before setWidget: that already filters its events)
         self.setWidget(stack)
         stack.installEventFilter(self)
-        self.verticalScrollBar().rangeChanged.connect(self._room)
-        self._room()
-
-    def _room(self, *_a):
-        """The page's right margin: ROOM, less the bar's width while it shows."""
-        bar = self.verticalScrollBar()
-        shown = bar.maximum() > 0
-        lay = self._page.layout()
-        if lay is not None:
-            lay.setContentsMargins(0, 0, self.ROOM - (bar.sizeHint().width() if shown else 0), 0)
 
     def eventFilter(self, obj, ev):
         if obj is self._page and ev.type() == QEvent.Type.LayoutRequest:

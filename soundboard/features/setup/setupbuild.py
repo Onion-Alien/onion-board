@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPushButton,
-    QScrollArea,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
@@ -31,6 +30,7 @@ from soundboard.ui.kit import a11y
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.setup.devices import alsosend
 from soundboard.ui.kit.layout.responsive import BODY_END, BODY_SIDE
+from soundboard.ui.kit.layout.steadyscroll import SteadyScroll
 from soundboard.ui.kit.panels.panel import (
     EqPanel,
     Flow,
@@ -72,7 +72,7 @@ class _SwitchRow(QWidget):
                      max((h.height() for h in hints), default=0))
 
 
-class WidthScroll(QScrollArea):
+class WidthScroll(SteadyScroll):
     """While it's the page showing, it needs its content's width, so a narrow window
     shuts the rail before the page gets a sideways scroll bar (that only worked while
     the levels strip happened to shut the rail first). Only when shutting it would be
@@ -80,39 +80,11 @@ class WidthScroll(QScrollArea):
     sideways rather than turn the window into the mini player."""
 
     def __init__(self, room, narrowest=None):
-        super().__init__()
+        super().__init__(gap=12)
         self._room = room
         # the content's width in its narrowest arrangement (Setup: one column). What it
         # needs, not what it has now: two columns side by side mustn't shut the rail
         self._narrowest = narrowest
-        self.verticalScrollBar().installEventFilter(self)
-        self._sync_gutter()
-
-    def _sync_gutter(self, visible: bool | None = None):
-        """Reserve the vertical scrollbar's width while it's hidden so unfolding a card
-        (such as toggling EQ on) never shifts the page horizontally when the bar appears."""
-        sb = self.verticalScrollBar()
-        shown = sb.isVisible() if visible is None else visible
-        right = 0 if shown else sb.sizeHint().width()
-        if self.viewportMargins().right() != right:
-            self.setViewportMargins(0, 0, right, 0)
-
-    def eventFilter(self, obj, ev):
-        if obj is self.verticalScrollBar():
-            if ev.type() == QEvent.Type.Show:
-                self._sync_gutter(True)
-            elif ev.type() == QEvent.Type.Hide:
-                self._sync_gutter(False)
-        return super().eventFilter(obj, ev)
-
-    def showEvent(self, event):
-        super().showEvent(event)
-        self._sync_gutter()
-
-    def changeEvent(self, event):
-        super().changeEvent(event)
-        if event.type() == QEvent.Type.StyleChange:
-            self._sync_gutter()
 
     def minimumSizeHint(self) -> QSize:
         m = super().minimumSizeHint()
@@ -121,7 +93,8 @@ class WidthScroll(QScrollArea):
             return m
         content = (self._narrowest() if self._narrowest is not None
                    else page.minimumSizeHint().width())
-        need = content + self.verticalScrollBar().sizeHint().width()
+        # (the page's margin has the bar's room in it while that's hidden)
+        need = content - self.kept() + self.verticalScrollBar().sizeHint().width()
         return QSize(max(m.width(), need), m.height()) if need <= self._room() else m
 
 

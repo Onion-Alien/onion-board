@@ -3,7 +3,7 @@ and Rules; a preset shows only what it needs until More options."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from soundboard.core.reports import usage
 from soundboard.i18n import _
@@ -17,30 +17,12 @@ from soundboard.features.autoplay.runner import Runner
 from soundboard.features.autoplay.wording import presets, state
 from soundboard.features.store.storelook import StoreBanner, fits, make_bun
 from soundboard.ui.kit.appearance.restyled import measured
+from soundboard.ui.kit.layout.steadyscroll import SteadyScroll
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import UndoBar, hint_label
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
 
 Align = Qt.AlignmentFlag
-
-
-class _CardArea(QScrollArea):
-    """Reserve the scrollbar gutter even when all the cards fit."""
-
-    def resizeEvent(self, event):
-        # Qt sends this for the viewport, including when the bar appears.
-        # Apply the same available width before laying out the page.
-        body = self.widget()
-        layout = body.layout() if body is not None else None
-        if layout is not None:
-            taken = self.width() - event.size().width()
-            space = max(0, self.verticalScrollBar().sizeHint().width() - taken)
-            layout.setContentsMargins(0, 0, 8 + space, 0)
-        super().resizeEvent(event)
-        # As the bar goes, Qt has widened the page before this: its size stays, and the new
-        # margin waited for the next event. A paint before that drew every card 10 px too wide.
-        if layout is not None:
-            layout.activate()
 
 
 class AutoplayTab(QWidget):
@@ -87,7 +69,7 @@ class AutoplayTab(QWidget):
         self.new.clicked.connect(lambda: self._picker(not self.choosing))
         self.choosing = False
         h.addWidget(self.new, 0, Align.AlignVCenter)
-        self.area = _CardArea()
+        self.area = SteadyScroll()
         self.area.setWidgetResizable(True)
         self.area.setFrameShape(QFrame.Shape.NoFrame)
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -102,10 +84,12 @@ class AutoplayTab(QWidget):
         pv.addLayout(self.list)
         self.tail = QWidget()
         pv.addWidget(self.tail, 1)
-        # in a frame that gives up the scroll bar's room (_CardArea): changing the page's own
+        # in a frame that gives up the scroll bar's room (SteadyScroll): changing the page's own
         # margins drew a card off its place for a moment as the bar came and went
         frame = QWidget()
-        QVBoxLayout(frame).addWidget(page)
+        around = QVBoxLayout(frame)
+        around.setContentsMargins(0, 0, 0, 0)
+        around.addWidget(page)
         self.area.setWidget(frame)
         self.bar = QWidget()
         row = QHBoxLayout(self.bar)
