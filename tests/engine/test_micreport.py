@@ -686,7 +686,9 @@ def test_the_log_says_which_mic_the_board_told_the_effect_to_run_on(monkeypatch,
 def test_an_older_apps_effect_file_is_named(monkeypatch, tmp_path):
     installed, bundled = tmp_path / "obmic-old.dll", tmp_path / "obmic.dll"
     installed.write_bytes(b"old")
-    bundled.write_bytes(b"new")
+    # (of another length: written again below, a file of the same length within one tick of
+    # Windows' file clock is taken for the one before, micstate._digest)
+    bundled.write_bytes(b"newer")
     monkeypatch.setattr(micdiag, "_key_values", lambda root, path: {"": str(installed)})
     monkeypatch.setattr(micdiag, "bundled_dll", lambda: bundled)
     monkeypatch.setattr(micdiag, "_sddl", lambda p: "")
