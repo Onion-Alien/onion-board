@@ -215,6 +215,7 @@ class CleanMicPanel(QWidget):
         v.addStretch(1)
 
         self._take = None           # the test's blocks while it records
+        self._newest = None       # the newest recording handed to be cleaned
         self._rec_timer = QTimer(self)
         self._rec_timer.setSingleShot(True)
         self._rec_timer.timeout.connect(self._stop_record)
@@ -599,6 +600,7 @@ class CleanMicPanel(QWidget):
 
     def _clean_test(self, raw: np.ndarray, rate: int):
         strength, opts = self.s["strength"], cleanmic.options(self.s)
+        self._newest = raw
 
         def work():
             try:
@@ -610,13 +612,16 @@ class CleanMicPanel(QWidget):
 
     def _test_ready(self, rec, out):
         raw, rate = rec
+        if raw is not self._newest:   # (an older recording's, after a newer one)
+            return
+        say = self._say if self._take is None else lambda *a: None   # (recording again)
         if out is None:
-            self._say(_("Your recording couldn't be cleaned."), "error")
+            say(_("Your recording couldn't be cleaned."), "error")
             return
         self._test = (raw, out, rate)
         self.b_before.setEnabled(True)
         self.b_after.setEnabled(True)
-        self._say(_("Only you hear these, in your headphones."))
+        say(_("Only you hear these, in your headphones."))
 
     def _play(self, cleaned: bool):
         if self._test is None:
