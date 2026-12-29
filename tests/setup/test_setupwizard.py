@@ -2058,6 +2058,15 @@ def test_a_short_screen_scrolls_the_step_instead_of_piling_it_up(qapp, app_dir, 
         w.close()
 
 
+def test_a_mic_another_app_has_is_said_in_the_guide(wizard):
+    w, wiz = wizard
+    w.engine.mic_stream = None
+    w.engine.errors["mic"] = "Another app has this mic to itself."
+    w.engine.whys["mic"] = "in-use"
+    wiz._tick()
+    assert "Another app has this mic to itself." in wiz.mic_heard.text()
+
+
 def test_a_failed_mic_test_offers_a_report(wizard, qapp, sent_messages):
     """The mic won't open, or opens and hears nothing: "Didn't work? Send us a report"
     under it. A click opens Report a problem with a short code, never the error's own text;

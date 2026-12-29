@@ -225,6 +225,20 @@ def test_windows_audio_service_off_is_not_said_as_unplugged(window, monkeypatch)
     assert said(w).count("audio service") == 1
 
 
+def test_a_mic_another_app_has_is_not_said_as_unplugged(window, monkeypatch):  # noqa: F811
+    w = window
+    e = w.engine
+    w._attaching, w._settle_until = False, 0.0
+    words = "Another app has this mic to itself."
+    monkeypatch.setitem(e.names, "mic", "Example Headset")
+    monkeypatch.setattr(e, "mic_stream", None)
+    monkeypatch.setitem(e.errors, "mic", words)
+    monkeypatch.setitem(e.whys, "mic", "in-use")
+    w.statusctl._update_status()
+    assert words in w.setup_hint.text() and "Plugged in?" not in w.setup_hint.text()
+    assert words in said(w)
+
+
 def test_unplugged_headphones_and_mic_stay_said_in_their_cards(window, monkeypatch):  # noqa: F811
     """The headphones or mic picked won't open (unplugged): the toast about it fades, so
     the card each is picked in says so until it's back, and stops once it is."""

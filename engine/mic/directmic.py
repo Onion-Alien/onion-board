@@ -684,7 +684,7 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         return Failure(smart_app_blocks() + f" (code {code})", f"code-{code}")
     if code in (EFFECT_NOT_STARTED, MIC_SHUT_UNDONE) and _is_virtual(guid):
         # a restart won't help there: what does is the cable (Use the cable, beside it)
-        app = blocking_app(guid)   # (Try anyway: named here too)
+        app = mic_app(guid)   # (Try anyway: named here too)
         text = app_mic(app) if app else effect_not_started_virtual()
         return Failure(text + f" (code {code})", f"code-{code}")
     if code == EFFECT_NOT_STARTED and _driver_brand(guid):   # (Try anyway)
@@ -777,12 +777,14 @@ def driver_mic(brand: str) -> str:
 
 
 # virtual mics of apps that do the voice work in their own process and hand the result to
-# a driver Windows never runs a mic effect in: on every PC that sent a mic log with one
-# (NVIDIA Broadcast's on two, Voicemod's, AudioRelay's, Krisp's, EaseUS VoiceWave's, Iriun
-# Webcam's, ASUS Utility's), the effect started in neither slot, after 70-150 s and up to
-# five audio restarts. Matched in the mic's device name (beside it, the app's own name to
-# tell the user). Other virtual mics still get the set-up: a test PC's ran the effect in the
-# stream slot.
+# a driver Windows may never run a mic effect in: PCs with one sent a mic log where it
+# started in neither slot, after 70-150 s and up to five audio restarts. Only failed set-ups
+# send a log, though: of the 17 PCs that used Try anyway on one of these, it went on on 13,
+# and 9 of them then heard the app's test sound in that mic (NVIDIA Broadcast's failed on
+# two PCs and runs it in the stream slot on a third). So the box says it might not work,
+# never that it won't, and which app each one was is counted (VIRTUAL_APPS). Matched in the
+# mic's device name (beside it, the app's own name to tell the user). Other virtual mics
+# still get the set-up: a test PC's ran the effect in the stream slot.
 NO_EFFECT_MICS = {"nvidia broadcast": "NVIDIA Broadcast", "voicemod": "Voicemod",
                   "audiorelay": "AudioRelay", "krisp": "Krisp", "easeus": "EaseUS",
                   "steam streaming microphone": "Steam", "droidcam audio": "DroidCam",
@@ -790,11 +792,26 @@ NO_EFFECT_MICS = {"nvidia broadcast": "NVIDIA Broadcast", "voicemod": "Voicemod"
                   "nvidia rtx voice": "NVIDIA RTX Voice", "ivcam": "iVCam",
                   "virtual desktop audio": "Virtual Desktop",
                   "iriun webcam": "Iriun Webcam", "asus utility": "ASUS Utility"}
+# every app whose virtual mic is counted by name (usagenames.VIRTUAL_MIC_APPS), by a part
+# of its device name: did the set-up work there or not. Any other one is "other"
+VIRTUAL_APPS = {"nvidia broadcast": "nvidia-broadcast", "voicemod": "voicemod",
+                "audiorelay": "audiorelay", "krisp": "krisp", "easeus": "easeus",
+                "steam streaming": "steam", "droidcam": "droidcam", "mixline": "mixline",
+                "maono": "maono", "nvidia rtx voice": "rtx-voice", "ivcam": "ivcam",
+                "virtual desktop": "virtual-desktop", "iriun": "iriun",
+                "asus utility": "asus", "steelseries": "sonar", "voicemeeter": "voicemeeter"}
 # how Windows found a virtual mic: software (ROOT, SW, SWD), or Krisp's own bus
 VIRTUAL_ENUMS = ("ROOT", "SW", "SWD", "KRISPVUSB")
 
 
 def blocking_app(guid: str | None) -> str:
+    """mic_app(), but "" for a mic the effect has run on, as blocking_driver: PCs it works
+    on after Try anyway had every update and repair of it stopped by the box."""
+    app = mic_app(guid)
+    return "" if app and _ran_on(guid or "") else app
+
+
+def mic_app(guid: str | None) -> str:
     """The app whose virtual mic (VIRTUAL_ENUMS, NO_EFFECT_MICS) the mic `guid` is, ""
     for any other mic. Reads the registry. Never fails."""
     try:
@@ -806,6 +823,21 @@ def blocking_app(guid: str | None) -> str:
         return next((app for part, app in NO_EFFECT_MICS.items() if part in device), "")
     except Exception:  # noqa: BLE001
         log.info("couldn't tell what kind of mic it is", exc_info=True)
+        return ""
+
+
+def virtual_app(mic_name: str | None) -> str:
+    """Whose virtual mic the one called `mic_name` is, as one of VIRTUAL_APPS' words or
+    "other"; "" for a real mic. Reads the registry. Never fails."""
+    try:
+        if micstate.mic_kind(mic_name) != "virtual":
+            return ""
+        guid = endpoint_for(mic_name)
+        e = next((e for e in capture_endpoints() if e["guid"] == guid), {})
+        device = e.get("device", "").lower()
+        return next((app for part, app in VIRTUAL_APPS.items() if part in device), "other")
+    except Exception:  # noqa: BLE001
+        log.info("couldn't tell whose virtual mic it is", exc_info=True)
         return ""
 
 
@@ -839,8 +871,11 @@ def _ran_on(guid: str) -> bool:
     """The effect has started on the mic `guid`: its log names every mic it starts on. A log
     that got full starts afresh (obmic.cpp logv), and only a whole one, which begins with
     its first "dll loaded" line, says it never started on one. Else: it's on this mic and
-    has run on some mic. Never fails."""
+    has run on some mic. One it only started on in the stream slot is remembered as such
+    (stream_only). Never fails."""
     guid = guid.lower()
+    if micstate.stream_only(guid):
+        return True
     try:
         text = (data_dir() / micadmin.APO_LOG).read_text("utf-8", "replace").lower()
     except OSError:

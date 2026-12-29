@@ -585,6 +585,11 @@ class EngineDevices:
                                    latency=MIC_BUFFER.get(self.latency, "low"),
                                    blocksize=self._blocksize(rate), callback=self._cb_mic)
                 except sd.PortAudioError as e:
+                    if openwhy.of(e)[0] == openwhy.IN_USE:
+                        raise openwhy.WontOpen(_(
+                            "Another app has this mic to itself, so Onion Board can't use it. "
+                            "Close that app, or pick another mic."),
+                            openwhy.IN_USE, openwhy.of(e)[1]) from e
                     if not openwhy.is_gone(e):
                         raise
                     # just unplugged: it's in PortAudio's list until the next re-scan
@@ -606,9 +611,8 @@ class EngineDevices:
                 log.info("opened mic: %s @ %d Hz, %d ch", name, rate, chans)
             except Exception as err:  # noqa: BLE001
                 e = self._real_reason(err)
-                if openwhy.of(e)[0] == openwhy.SERVICE:   # (what the window asks about)
-                    self.whys["mic"] = openwhy.SERVICE
-                self._retry_bump("mic")
+                self.whys["mic"] = openwhy.of(e)[0]
+                self._retry_bump("mic", self.whys["mic"])
                 self._warn_open(f"mic:{name}", "can't open mic %r: %s", name, e, error=e)
                 self.errors["mic"] = errors.plain(e)
                 if s is not None:
