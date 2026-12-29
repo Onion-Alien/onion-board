@@ -35,6 +35,7 @@ from soundboard.features.settings.help import HelpPage
 from soundboard.features.settings.audio import AudioPage
 from soundboard.features.settings.appearance import AppearancePage
 from soundboard.ui.kit.appearance.themecards import ThemeCard, ThemeGrid as ThemeGrid
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.sounds.overlays.overlaypad import PadWatch
 from soundboard.features.settings.keys import (KeysPage, HOTKEY_ACTIONS as HOTKEY_ACTIONS,
                                          HotkeyDialog as HotkeyDialog, pretty_key as pretty_key)
@@ -842,7 +843,7 @@ class SettingsDialog(QDialog, Built):
         w = SettingsPage()
         v = QVBoxLayout(w)
         # no top margin: the first card starts level with the search box
-        v.setContentsMargins(0, 0, 16, 12)
+        v.setContentsMargins(sided(w, 0, 0, 16, 12))
         v.setSpacing(12)
         return w, v
 

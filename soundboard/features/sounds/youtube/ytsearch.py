@@ -37,6 +37,7 @@ from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import CardGrid, Flow, RoundedFrame
 from soundboard.ui.kit.layout.responsive import FitWidth
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _, ngettext
 from soundboard.features.sounds.youtube.ytcard import ResultRow
@@ -267,7 +268,7 @@ class SearchResults(RoundedFrame):
         v.addWidget(self.loading, 1)
         self.list = FitWidth()   # the cards re-flow to the width they get
         lv = QVBoxLayout(self.list)
-        lv.setContentsMargins(0, 0, 6, 0)
+        lv.setContentsMargins(sided(self.list, 0, 0, 6, 0))
         self.link_row = QHBoxLayout()   # a pasted link's one wide card
         self.link_row.addStretch(1)
         lv.addLayout(self.link_row)

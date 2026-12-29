@@ -25,6 +25,7 @@ from soundboard.features.effects.effectrow import ADDON_GROUP, GROUPS, EffectRow
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.dialogs import modalframe
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 COL_GAP = 32   # px between Advanced's two columns of sliders
 CUSTOM = "Custom"   # the preset box's item data when no preset matches
@@ -39,7 +40,7 @@ VOLUME_QUICK = (50, 100, 150, 200)
 def _page() -> tuple[QWidget, QVBoxLayout]:
     w = QWidget()
     v = QVBoxLayout(w)
-    v.setContentsMargins(0, 4, 8, 0)   # (Advanced's sections: the panel has the room)
+    v.setContentsMargins(sided(w, 0, 4, 8, 0))   # (Advanced's sections: the panel has the room)
     v.setSpacing(8)
     return w, v
 

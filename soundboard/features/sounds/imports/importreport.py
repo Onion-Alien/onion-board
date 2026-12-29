@@ -23,6 +23,7 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import BADGE, GAP, GLYPH, ModalFrame
 from soundboard.ui.kit.panels.panel import BREAK, icon_button, wraps
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.sounds.decode import decoding
 from soundboard.win import winpath
 
@@ -216,7 +217,7 @@ class SkippedDialog(QDialog):
         root.addWidget(self.frame)
 
         lay = self.frame.body
-        lay.setContentsMargins(0, 0, 12, 4)
+        lay.setContentsMargins(sided(self.frame, 0, 0, 12, 4))
         lay.setSpacing(20)
         shown = 0
         for group in GROUPS:

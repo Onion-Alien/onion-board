@@ -33,6 +33,7 @@ from soundboard.ui.kit.layout.layouts import take_out
 from soundboard.ui.kit.dialogs.modalframe import SHADOW, ModalFrame
 from soundboard.ui.kit.panels.panel import card, hint_label, icon_button, section_label
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.sounds.editor.splicepanel import SpliceBar, SpliceList
 from soundboard.features.effects.effectrow import ADDON_GROUP, FX_ICONS, GROUPS
 
@@ -346,7 +347,7 @@ class AdvancedView(QWidget):
         # Fades: the Simple page's own sliders, mirrored, and drawn on the waveform
         self.fades = QWidget()
         fl = QVBoxLayout(self.fades)
-        fl.setContentsMargins(0, 4, 8, 0)
+        fl.setContentsMargins(sided(self.fades, 0, 4, 8, 0))
         fl.setSpacing(12)
         fg = QGridLayout()
         fg.setHorizontalSpacing(24)

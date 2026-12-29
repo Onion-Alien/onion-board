@@ -30,6 +30,7 @@ from soundboard.features.settings.badges import TIER_SPLASH, tier_colour
 from soundboard.features.settings.pagelayout import SettingsPage
 from soundboard.ui.kit.visuals import art
 from soundboard.ui.kit.layout.responsive import settled
+from soundboard.ui.kit.layout.steadyscroll import sided
 
 TILE_W = 250   # the narrowest a tile gets; they share each row's width
 BADGE = 56
@@ -641,7 +642,7 @@ class AchievementsPage(Page):
         # Read the finished counts on the UI thread after the signal returns.
         self.mw.achievepops.earned.connect(w.unlocked, Qt.ConnectionType.QueuedConnection)
         v = QVBoxLayout(w)
-        v.setContentsMargins(0, 0, 16, 12)   # (as SettingsDialog._page's)
+        v.setContentsMargins(sided(w, 0, 0, 16, 12))   # (as SettingsDialog._page's)
         v.setSpacing(12)
         ach.sounds_now(len(self.mw.cfg.sounds))   # (sounds added since the last tick)
         words = texts()
