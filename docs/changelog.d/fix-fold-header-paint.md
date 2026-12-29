@@ -1,0 +1,1 @@
+- Autoplay: folding a card no longer makes the cards jump sideways for a moment.

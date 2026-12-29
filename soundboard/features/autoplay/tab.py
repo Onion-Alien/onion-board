@@ -31,11 +31,16 @@ class _CardArea(QScrollArea):
         # Qt sends this for the viewport, including when the bar appears.
         # Apply the same available width before laying out the page.
         body = self.widget()
-        if body is not None and (layout := body.layout()) is not None:
+        layout = body.layout() if body is not None else None
+        if layout is not None:
             taken = self.width() - event.size().width()
             space = max(0, self.verticalScrollBar().sizeHint().width() - taken)
             layout.setContentsMargins(0, 0, 8 + space, 0)
         super().resizeEvent(event)
+        # As the bar goes, Qt has widened the page before this: its size stays, and the new
+        # margin waited for the next event. A paint before that drew every card 10 px too wide.
+        if layout is not None:
+            layout.activate()
 
 
 class AutoplayTab(QWidget):
