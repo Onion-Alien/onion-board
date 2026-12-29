@@ -133,9 +133,10 @@ class Piece(QCheckBox):
         words = at(33, self.width() - 33 - 32)
         p.setFont(self.font())
         p.setPen(QColor(T["text_hi" if on else "text"]))
-        side = Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft
-        p.drawText(words, side | Qt.AlignmentFlag.AlignVCenter, p.fontMetrics().elidedText(
-            NAMES[self.part], Qt.TextElideMode.ElideRight, int(words.width())))
+        # (left: Qt mirrors it itself)
+        p.drawText(words, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                   p.fontMetrics().elidedText(NAMES[self.part], Qt.TextElideMode.ElideRight,
+                                              int(words.width())))
         tick = at(self.width() - 27, 18)
         tick = QRectF(tick.x(), mid - 9, 18, 18)
         if on:

@@ -158,6 +158,8 @@ class ChoiceTile(QRadioButton):
         t = theme.T
         p = QPainter(self)
         snap_to_pixels(p)
+        # (a device's name is read the way its own letters are)
+        p.setLayoutDirection(Qt.LayoutDirection.LayoutDirectionAuto)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         on, hover = self.isChecked(), self.underMouse()
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
@@ -222,9 +224,10 @@ class ChoiceTile(QRadioButton):
             rtl = self.isRightToLeft()
             x = self.width() - PAD - size if rtl else PAD
             p.drawPixmap(round(x), round((self.height() - size) / 2), pm)
-            left = PAD if rtl else PAD + size + 12
+            left = PAD + 22 if rtl else PAD + size + 12   # (22: the tick badge)
             words = QRectF(left, 0, self.width() - PAD - size - 12 - PAD - 22, self.height())
             align = ((Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft)
+                     | Qt.AlignmentFlag.AlignAbsolute   # (or Qt mirrors it again)
                      | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap)
             p.drawText(words, align, text)
 

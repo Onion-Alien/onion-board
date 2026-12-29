@@ -786,8 +786,8 @@ def main():
     from soundboard.core.runtime import uigc
     uigc.from_start(app)   # garbage collection on this thread only, from now on
     if i18n.is_rtl():   # Arabic: the whole app mirrored, add-on tabs included
-        from PySide6.QtCore import Qt as _Qt
-        app.setLayoutDirection(_Qt.LayoutDirection.RightToLeft)
+        from soundboard.ui.kit.layout import labelside
+        labelside.right_to_left(app)
     from soundboard.ui.kit.appearance import theme as _theme
     i18n.use_fonts(_theme.font_families())
     # same-width digits everywhere, so a number that changes doesn't make its text jump
