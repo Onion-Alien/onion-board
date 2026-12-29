@@ -204,3 +204,4 @@ class Heading(Page):
             item.setToolTip(title if narrow else "")
             item.setSizeHint(QSize(40 if narrow else 180, 38))
         self.dlg.categories.setFixedWidth(48 if narrow else 196)
+        self.dlg.categories.scheduleDelayedItemsLayout()   # (a name may take two lines)
