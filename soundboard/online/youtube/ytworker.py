@@ -128,22 +128,31 @@ def yt_place(e: BaseException) -> str:
     one word (`ytdlp-extractor.youtube._video-_real_extract-4419`), "" when it didn't
     break there. yt-dlp's own fixed names only, never a value, a link or a path."""
     inner = getattr(e, "exc_info", None)   # what yt-dlp's DownloadError wraps
-    cause = inner[1] if isinstance(inner, tuple) and len(inner) > 1 else None
-    for err in (cause, e):
+    first = inner[1] if isinstance(inner, tuple) and len(inner) > 1 else None
+    # ...then the errors on the way out: a page that isn't JSON fails in the shared
+    # parser, and only the error around that one passed through the site's code
+    errs = [first, e]
+    while len(errs) < 8 and (up := errs[-1]) is not None:
+        errs.append(up.__cause__ or up.__context__)
+    shared = None
+    for err in errs:
         if not isinstance(err, BaseException):
             continue
-        found = []
-        for frame, line in traceback.walk_tb(err.__traceback__):
+        for frame, line in reversed(list(traceback.walk_tb(err.__traceback__))):
             module = str(frame.f_globals.get("__name__") or "")
-            if module.startswith("yt_dlp."):
-                found.append((module, frame.f_code.co_name, line))
-        if found:
-            site = [f for f in found if not f[0].startswith(_SHARED)]
-            module, func, line = (site or found)[-1]
-            # (usage.failed takes a word of up to 61 letters: the line always fits)
-            word = re.sub(r"[^\w.-]", "", f"ytdlp-{module.removeprefix('yt_dlp.')}-{func}")
-            return f"{word[:53]}-{line}"
-    return ""
+            if not module.startswith("yt_dlp."):
+                continue
+            here = (module, frame.f_code.co_name, line)
+            if not module.startswith(_SHARED):
+                return _place_word(*here)
+            shared = shared or here
+    return _place_word(*shared) if shared else ""
+
+
+def _place_word(module: str, func: str, line: int) -> str:
+    """yt_place's word (usage.failed takes up to 61 letters: the line always fits)."""
+    word = re.sub(r"[^\w.-]", "", f"ytdlp-{module.removeprefix('yt_dlp.')}-{func}")
+    return f"{word[:53]}-{line}"
 
 
 def _error(e: BaseException) -> tuple[str, str, str, str]:
