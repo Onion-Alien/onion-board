@@ -136,19 +136,18 @@ def test_long_waits_between_callbacks_are_noted(caplog):
     assert len(notes) == 1 and "main 2" in notes[0] and e.cb_gap_max["main"] == 0.0
 
 
-def test_the_window_never_writes_the_gap_lines_itself(caplog, monkeypatch):
+def test_the_window_never_writes_the_gap_lines_itself(caplog):
     """A log line reads hundreds of memory pages that nothing else used in that minute:
     on a PC short of memory they come back from the disk one by one, and the window
     stood still for 10 s and more in _note_gaps."""
-    from soundboard.core.reports import usage
     counted = []
-    monkeypatch.setattr(usage, "used", counted.append)
 
     class Native:
         def page_waits(self):
             return 7 * 4800
     e = Engine()
     e.native, e._waits_noted = Native(), 4 * 4800
+    e.song_waited = lambda: counted.append(1)
     e.cb_gap_max["main"] = 0.6
     e._gaps_noted -= 61
     with caplog.at_level(logging.INFO, logger="engine.playback.engine"):
@@ -158,15 +157,14 @@ def test_the_window_never_writes_the_gap_lines_itself(caplog, monkeypatch):
     assert [r.getMessage().rsplit(": ", 1)[1] for r in said] == ["main 600 ms", "0.30 s"]
     assert threading.get_ident() not in {r.thread for r in said}
     assert e._waits_noted == 7 * 4800 and not e.devices.busy   # (a reopen isn't held up by it)
-    assert counted == ["song-waited-for-drive"] and counted[0] in usage.FEATURES
+    assert counted == [1]
 
 
-def test_a_song_that_hardly_waited_isnt_counted(monkeypatch):
-    from soundboard.core.reports import usage
-    counted = []
-    monkeypatch.setattr(usage, "used", counted.append)
-    Engine._write_gaps({}, 4799)
-    Engine._write_gaps({"main": 0.6}, 0)
+def test_a_song_that_hardly_waited_isnt_counted():
+    e, counted = Engine(), []
+    e.song_waited = lambda: counted.append(1)
+    e._write_gaps({}, 4799)
+    e._write_gaps({"main": 0.6}, 0)
     assert not counted
 
 

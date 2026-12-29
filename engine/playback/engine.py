@@ -134,6 +134,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._taken: dict[str, float] = {}
         self._fresh: set[str] = set()   # outputs opened that haven't called back yet
         self._gaps_noted = time.monotonic()          # ...since then
+        # called (device thread) for a minute songs waited SONG_WAIT_S or more: the app counts it
+        self.song_waited: Callable[[], object] = lambda: None
         self._waits_noted = 0    # frames songs waited for their file, already logged
         self._direct_seen = 0.0    # check_direct last ran (monotonic)
         self._direct_grace = 0.0   # ...and the feed's stall clock starts no earlier than this

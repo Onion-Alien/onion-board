@@ -104,6 +104,7 @@ class EngineDevices:
         _no_block: dict[str, float]
         _awake: Callable[[], float]
         device_back: Callable[..., object]
+        song_waited: Callable[[], object]
         _lane_down: dict[str, float]
         stand_ins: dict[str, str]
         _asked: dict[str, float]
@@ -1035,8 +1036,7 @@ class EngineDevices:
         if long or waited > 0:
             self.devices.run(lambda: self._write_gaps(long, waited))
 
-    @staticmethod
-    def _write_gaps(long: dict[str, float], waited: int):
+    def _write_gaps(self, long: dict[str, float], waited: int):
         """_note_gaps' lines, on the device thread."""
         if long:
             log.info("longest wait for a callback in the last minute: %s",
@@ -1045,8 +1045,7 @@ class EngineDevices:
             log.info("songs waited for their file in the last minute (a slow drive), "
                      "every output's wait added up: %.2f s", waited / SR)
         if waited >= SONG_WAIT_S * SR:   # (long enough to hear)
-            from soundboard.core.reports import usage
-            usage.used("song-waited-for-drive")
+            self.song_waited()
 
     def _dump_threads(self, key: str, waited: float):
         """A stall found: what every thread is doing right now, into stream-stall.txt
