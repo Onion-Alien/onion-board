@@ -162,7 +162,7 @@ def download_audio(url: str, dest: Path | None = None,
         try:
             return fetch()
         except FetchError as usual:
-            if not _robot_checked(usual):
+            if not _robot_checked(usual) or _said_protected(e):
                 e = usual
     if _worth_another_try(e):
         # most of these pass by themselves: try once more, YouTube with other players,
@@ -180,7 +180,8 @@ def download_audio(url: str, dest: Path | None = None,
             try:
                 done = fetch(players)
             except FetchError as second:
-                e = second
+                if not (players and feature == f"{FEATURE}.youtube" and _said_protected(second)):
+                    e = second   # (else the first answer is the real reason)
                 continue
             _count_used("dl-retried-ok")
             if robot and feature == f"{FEATURE}.youtube" and _reusable(direct):
@@ -204,6 +205,12 @@ def download_audio(url: str, dest: Path | None = None,
 def _robot_checked(e: FetchError) -> bool:
     """YouTube's "Sign in to confirm you're not a bot"."""
     return bool(ROBOT_CHECK.search(f"{getattr(e, 'raw', '')} {e}"))
+
+
+def _said_protected(e: FetchError) -> bool:
+    """"DRM protected" (copy-protected). YouTube's other players (RETRY_CLIENTS) say it of
+    ordinary videos too: only its usual ones are believed."""
+    return "drm protected" in getattr(e, "raw", "").lower()
 
 
 def _worth_another_try(e: FetchError) -> bool:
@@ -729,6 +736,7 @@ def _extract(target: str, opts: dict, keep: bool = False, full: bool = False) ->
 
 
 def _extract_once(target: str, opts: dict, keep: bool = False, full: bool = False) -> Any:
+    began = time.monotonic()
     if ytworker.enabled:
         try:
             more = [keep, True] if full else [True] if keep else []
@@ -736,7 +744,7 @@ def _extract_once(target: str, opts: dict, keep: bool = False, full: bool = Fals
         except ytworker.RemoteError as e:
             if _went_nowhere(target, str(e)):
                 raise _gone() from None
-            raise _readable(_remote(e)) from None
+            raise _readable(_remote(e), began) from None
         except TimeoutError as e:
             log.info("lookup helper timed out: %s", e)
             out = FetchError(_("The site took too long to answer. Try again."))
@@ -754,7 +762,7 @@ def _extract_once(target: str, opts: dict, keep: bool = False, full: bool = Fals
         except Exception as e:  # noqa: BLE001 - yt-dlp raises many kinds; show its message
             if _went_nowhere(target, str(e)):
                 raise _gone() from e
-            raise _readable(e) from e
+            raise _readable(e, began) from e
 
 
 def _unsupported(msg: str) -> DownloadError:
@@ -824,17 +832,19 @@ _RELAY_SAID_NO = re.compile(r"tunnel connection failed: 403|connect tunnel faile
 _PLAIN_NO = re.compile(r"http error 403", re.I)
 
 
-def _led_home(e: BaseException) -> bool:
+def _led_home(e: BaseException, since: float | None = None) -> bool:
     """The site's name leads to this PC or the home network (a web filter's or an ad
     blocker's answer), so the app itself refused the connection: the relay with a 403
-    that read as the site's own, net.urlopen with LeadsHome."""
+    that read as the site's own, net.urlopen with LeadsHome. `since`: when the request
+    that failed through the relay began (time.monotonic()), so a refusal of an earlier one
+    isn't blamed for a site's own 403 (None: only what `e` itself says)."""
     reason = getattr(e, "reason", None)   # urllib's URLError around it
     if isinstance(e, net.LeadsHome) or isinstance(reason, net.LeadsHome):
         return True
     ours = _RELAY_SAID_NO.search(str(e))
-    if not ours and not _PLAIN_NO.search(str(e)):
+    if since is None or (not ours and not _PLAIN_NO.search(str(e))):
         return False
-    said = net.relay_failure(FEATURE, time.monotonic() - 60)
+    said = net.relay_failure(FEATURE, since)
     # (a 403 that could be the site's is only the relay's if it refused an http:// one)
     return said is not None and said.kind == "home" and (bool(ours) or said.plain)
 
@@ -852,13 +862,14 @@ def blocked_on_the_way(e: BaseException) -> FetchError:
     return out
 
 
-def _readable(e: Exception) -> FetchError:
+def _readable(e: Exception, since: float | None = None) -> FetchError:
     """yt-dlp's error in plain words (errors.describe): no "[youtube] id:" prefix,
     command-line tips or "report this on yt-dlp's GitHub"; one we can't explain is
-    marked for reporting to us. The original text stays in `.raw`."""
+    marked for reporting to us. The original text stays in `.raw`. `since`: when the
+    request that failed began (_led_home)."""
     if _not_live(e):
         return _live_link(e)
-    if _led_home(e):
+    if _led_home(e, since):
         return blocked_on_the_way(e)
     p = errors.describe(e, downloader=True)
     text = p.text
@@ -1020,6 +1031,7 @@ def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
               direct: bool = False, video: bool = False, thumbnail: bool = True,
               again: tuple[str, ...] = ()) -> tuple[Path, str]:
     _won.url = ""
+    began = time.monotonic()
     try:
         opts = _opts(dest, progress, thumbnail=thumbnail, feature=feature, direct=direct,
                      video=video, again=again)
@@ -1052,7 +1064,7 @@ def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
     except Exception as e:  # noqa: BLE001 - yt-dlp raises many kinds; show its message
         if _went_nowhere(url, str(e)):
             raise _gone() from e
-        raise _readable(e) from e
+        raise _readable(e, began) from e
     return _found(url, dest, path, info)
 
 
@@ -1069,6 +1081,7 @@ def _run_helper(url: str, opts: dict, progress, kept: dict | None = None,
                 video: bool = False) -> tuple[dict, Path] | None:
     """_run's yt-dlp part in the helper process (ytworker); None: do it here. `kept`:
     its card's look-up (_kept_info), so it isn't looked up a second time."""
+    began = time.monotonic()
     try:
         info, name = ytworker.run("download", url, _sendable(opts),
                                   0 if video else MAX_SECONDS,   # (a video is kept whole)
@@ -1081,7 +1094,7 @@ def _run_helper(url: str, opts: dict, progress, kept: dict | None = None,
             raise _too_big(opts.get("max_filesize") or MAX_BYTES) from None
         if _went_nowhere(url, str(e)):
             raise _gone() from None
-        raise _readable(_remote(e)) from None
+        raise _readable(_remote(e), began) from None
     except TimeoutError as e:
         log.info("download helper timed out for %s: %s", url, e)
         raise _stalled() from e
