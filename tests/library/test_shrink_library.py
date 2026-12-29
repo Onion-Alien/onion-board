@@ -1,11 +1,13 @@
 """Shrink sounds I already have (soundboard.sounds.storage.shrink): what it picks, the swap, the
 Recycle Bin, Cancel."""
 import shutil
+import sys
 import threading
 
 import numpy as np
 import pytest
 import soundfile as sf
+from conftest import held_open
 
 from soundboard.online.network import quality
 from soundboard.sounds.decode import decoding
@@ -222,3 +224,20 @@ def test_leftovers_from_a_closed_run_are_dropped(board):
     left.write_bytes(b"half")
     assert shrink.drop_leftovers() == 1 and not left.exists()
     assert (library.SOUNDS_DIR / "My sounds" / "Wave.wav").is_file()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_a_scanner_in_the_new_file_never_costs_the_sound(board, bin_, monkeypatch):
+    """The old file is in the Recycle Bin by then: refused once, the sound had no file."""
+    real, holds = shrink.origintag.carry, []
+
+    def carry(old, tmp):
+        real(old, tmp)
+        holds.append(held_open(tmp, 0.5))
+        holds[-1].__enter__()
+    monkeypatch.setattr(shrink.origintag, "carry", carry)
+    out = _run(board)
+    for h in holds:
+        h.__exit__(None, None, None)
+    assert out.shrunk == 2 and not out.failed
+    assert all(shrink.Path(m.file).is_file() for m in board[:2])

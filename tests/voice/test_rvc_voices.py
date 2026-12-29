@@ -13,7 +13,7 @@ from soundboard.addons import modules
 from soundboard.speech.ai import aivoiceimport as imp
 from soundboard.speech.ai import rvcvoices
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
-from tests.conftest import process_events
+from tests.conftest import held_open, process_events
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CONVERTER = ROOT / "addons" / "voice-import"
@@ -468,3 +468,21 @@ def test_edit_sounds_voice_is_where_the_import_says(window):  # noqa: F811
         finally:
             d.close()
             d.deleteLater()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_an_rvc_import_waits_for_a_scanner_in_its_new_files(app_dir, tmp_path, monkeypatch):
+    """Minutes of converting were thrown away for one file open for a moment."""
+    conv, real, holds = _converter(tmp_path), imp._run, []
+
+    def run(*a, **k):
+        code = real(*a, **k)
+        for part in imp.models_dir().glob("*.part"):
+            holds.append(held_open(next(p for p in part.rglob("*") if p.is_file()), 0.5))
+            holds[-1].__enter__()
+        return code
+    monkeypatch.setattr(imp, "_run", run)
+    (v,) = rvcvoices.run_import(conv, imp.inspect(pth(tmp_path / "m")), "Robin", lambda s: None)
+    for h in holds:
+        h.__exit__(None, None, None)
+    assert holds and (imp.models_dir() / v["id"] / "rvc.onnx").is_file()

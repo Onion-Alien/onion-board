@@ -2,13 +2,14 @@
 fake store: no test goes online."""
 import io
 import json
+import sys
 import re
 import time
 import wave
 
 import numpy as np
 import pytest
-from conftest import process_events
+from conftest import held_open, process_events
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 from soundboard.online.network import net
@@ -1291,3 +1292,18 @@ def test_header_rows_end_on_one_line(qapp, fake):
         assert len(ends) == 1 and ends.pop() < t.width(), width
         assert len({w.height() for w in (*last, t.search, t.cat_pick)}) == 1, width
     t.shutdown()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows refuses")
+def test_a_stores_sound_waits_for_a_scanner(fake):
+    s = store.parse({"sounds": [_sound(7, name="tricky")]})[0][0]
+    s.path.parent.mkdir(parents=True, exist_ok=True)
+    s.path.write_bytes(b"")
+    with held_open(s.path, 0.3):
+        assert store.fetch(s).stat().st_size
+    with held_open(s.path):   # kept from before: nothing to fetch
+        assert store.fetch(s) == s.path
+    s.path.write_bytes(b"")
+    with held_open(s.path), pytest.raises(PermissionError):
+        store.fetch(s)
+    assert not s.path.with_name(s.path.name + ".part").exists()

@@ -42,6 +42,7 @@ from soundboard.core.userdata import backup
 from soundboard.core.diagnostics import errors
 from soundboard.core.upkeep import updates
 from soundboard.sounds import library
+from soundboard.sounds.saving import _replace
 from soundboard.online.network import net, netlog
 from soundboard.i18n import _
 
@@ -953,9 +954,12 @@ def download_links(pack: Pack, progress: Callable[[int, int], object] | None = N
                 one(i, pack.links[i], last=True)
         if cancelled is not None and cancelled():
             raise updates.UpdateError(_("Stopped."))
-        backup.note_free_links(pack.id, pack.name,
-                               [pack.links[i].url for i in sorted(failed + still)],
-                               sorted(gone_urls | {pack.links[i].url for i in gone}))
+        try:
+            backup.note_free_links(pack.id, pack.name,
+                                   [pack.links[i].url for i in sorted(failed + still)],
+                                   sorted(gone_urls | {pack.links[i].url for i in gone}))
+        except OSError:   # only the note: some sounds are on the board, the rest still go
+            log.warning("pack %s: couldn't note what didn't come", pack.id, exc_info=True)
         if not got and still and not errs:
             raise TryLater(_("Couldn't reach Myinstants. It tries again by itself in "
                              "2 hours.")) from causes[-1]
@@ -1012,7 +1016,7 @@ def _zip_links(pack: Pack, got: dict[int, Path], dest: Path, base: Path | None =
                     k.category for i, k in enumerate(pack.links)
                     if k.category and link_folder(i) in folders)),
                 "sounds": sorted(folders), "settings": None}, ensure_ascii=False))
-        part.replace(dest)
+        _replace(part, dest)   # a scanner can hold either one a moment
     except BaseException:
         part.unlink(missing_ok=True)
         raise
