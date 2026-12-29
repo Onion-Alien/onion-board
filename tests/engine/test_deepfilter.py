@@ -196,15 +196,17 @@ def test_a_busy_app_is_not_a_slow_plugin(monkeypatch):
         sys.setswitchinterval(0.1)   # the busy thread keeps the lock this long each time
         t.start()
         t0 = time.perf_counter()
-        for _ in range(8):
+        for runs in range(1, 31):   # (the busy thread doesn't get the lock in every one)
             assert p.run(np.zeros(F, np.float32)) is not None
-        waited = time.perf_counter() - t0
+            waited = time.perf_counter() - t0
+            if runs >= 8 and waited - sum(took) > 8 * F / deepfilter.RATE * 2:
+                break
     finally:
         sys.setswitchinterval(was)
         done.set()
         winmm.timeEndPeriod(1)
         t.join(10)
-    # the wait for the lock, long enough for every one to be late, is no part of the times the
+    # the wait for the lock, long enough for eight to be late, is no part of the times the
     # engine gave (a PC slow to wake the Sleep makes both longer: no matter here)...
     assert waited - sum(took) > 8 * F / deepfilter.RATE * 2
     # ...and a run is late by those times alone
