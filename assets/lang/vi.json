@@ -6387,5 +6387,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Hiệu ứng micro tự sửa, không cần nhấp và không có hộp hỏi của Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Bật trong Cài đặt → Phím tắt, rồi giữ Alt và gõ số trên thẻ của âm thanh. Dùng được cả trong game.",
   "Uses less memory": "Dùng ít bộ nhớ hơn",
-  "Your mic fixes itself after updates": "Micro của bạn tự sửa sau khi cập nhật"
+  "Your mic fixes itself after updates": "Micro của bạn tự sửa sau khi cập nhật",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Ứng dụng khác đang chiếm riêng mic này nên Onion Board không dùng được. Đóng ứng dụng đó, hoặc chọn mic khác."
 }

@@ -6505,5 +6505,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "A mikrofoneffekt magától megjavul, kattintás és Windows-kérdés nélkül.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Kapcsold be itt: Beállítások → Gyorsbillentyűk, majd tartsd nyomva az Altot, és írd be a hang kártyáján lévő számot. Játékban is működik.",
   "Uses less memory": "Kevesebb memóriát használ",
-  "Your mic fixes itself after updates": "A mikrofonod frissítés után magától megjavul"
+  "Your mic fixes itself after updates": "A mikrofonod frissítés után magától megjavul",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Egy másik app kizárólag magának foglalja ezt a mikrofont, ezért az Onion Board nem tudja használni. Zárd be azt az appot, vagy válassz másik mikrofont."
 }

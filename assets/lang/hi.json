@@ -6505,5 +6505,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "माइक इफ़ेक्ट खुद ठीक हो जाता है, बिना क्लिक और बिना Windows के सवाल के।",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "इसे सेटिंग्स → हॉटकी में चालू करें, फिर Alt दबाकर रखें और साउंड के कार्ड पर लिखा नंबर टाइप करें। यह गेम में भी चलता है।",
   "Uses less memory": "कम मेमोरी लेता है",
-  "Your mic fixes itself after updates": "अपडेट के बाद आपका माइक खुद ठीक हो जाता है"
+  "Your mic fixes itself after updates": "अपडेट के बाद आपका माइक खुद ठीक हो जाता है",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "किसी और ऐप ने इस माइक को अकेले अपने पास रखा है, इसलिए Onion Board इसे इस्तेमाल नहीं कर सकता। वह ऐप बंद करो, या दूसरा माइक चुनो।"
 }

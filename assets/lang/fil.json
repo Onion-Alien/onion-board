@@ -6505,5 +6505,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Kusang naaayos ang mic effect, walang click at walang tanong ang Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "I-on ito sa Settings → Mga hotkey, tapos i-hold ang Alt at i-type ang numero sa card ng sound. Gumagana rin ito sa mga laro.",
   "Uses less memory": "Mas kaunting memory ang gamit",
-  "Your mic fixes itself after updates": "Kusang naaayos ang mic mo pagkatapos ng update"
+  "Your mic fixes itself after updates": "Kusang naaayos ang mic mo pagkatapos ng update",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Sinosolo ng ibang app ang mic na 'to, kaya hindi ito magamit ng Onion Board. Isara ang app na 'yon, o pumili ng ibang mic."
 }

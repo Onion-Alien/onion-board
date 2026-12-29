@@ -6505,5 +6505,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Mikrofoneffekten reparerer sig selv, uden et klik og uden en besked fra Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Slå det til under Indstillinger → Genvejstaster, hold Alt nede, og skriv nummeret på lydens kort. Det virker også i spil.",
   "Uses less memory": "Bruger mindre hukommelse",
-  "Your mic fixes itself after updates": "Din mikrofon retter sig selv efter opdateringer"
+  "Your mic fixes itself after updates": "Din mikrofon retter sig selv efter opdateringer",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "En anden app har denne mikrofon for sig selv, så Onion Board kan ikke bruge den. Luk den app, eller vælg en anden mikrofon."
 }

@@ -6505,5 +6505,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "L'effetto del microfono si ripara da solo, senza clic e senza richieste di Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Attivalo in Impostazioni → Scorciatoie, poi tieni premuto Alt e digita il numero sulla scheda del suono. Funziona anche nei giochi.",
   "Uses less memory": "Usa meno memoria",
-  "Your mic fixes itself after updates": "Il microfono si sistema da solo dopo gli aggiornamenti"
+  "Your mic fixes itself after updates": "Il microfono si sistema da solo dopo gli aggiornamenti",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Un'altra app tiene questo microfono tutto per sé, quindi Onion Board non può usarlo. Chiudi quell'app o scegli un altro microfono."
 }

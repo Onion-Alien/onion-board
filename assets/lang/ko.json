@@ -6387,5 +6387,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "마이크 효과가 스스로 복구돼요. 클릭도 Windows 확인 창도 필요 없어요.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "설정 → 단축키에서 켠 다음, Alt를 누른 채 사운드 카드에 있는 번호를 입력하세요. 게임 중에도 됩니다.",
   "Uses less memory": "메모리를 덜 써요",
-  "Your mic fixes itself after updates": "업데이트 후에도 마이크가 저절로 고쳐져요"
+  "Your mic fixes itself after updates": "업데이트 후에도 마이크가 저절로 고쳐져요",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "다른 앱이 이 마이크를 혼자 쓰고 있어서 Onion Board가 쓸 수 없습니다. 그 앱을 닫거나 다른 마이크를 고르세요."
 }

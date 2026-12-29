@@ -6387,5 +6387,6 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "麥克風效果會自己修復，不用點擊，也沒有 Windows 提示。",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "在 設定 → 快速鍵 裡開啟，然後按住 Alt，輸入音效卡片上的編號。在遊戲裡也能用。",
   "Uses less memory": "佔用記憶體更少",
-  "Your mic fixes itself after updates": "更新後麥克風會自動修復"
+  "Your mic fixes itself after updates": "更新後麥克風會自動修復",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "其他程式獨佔了這支麥克風，所以 Onion Board 無法使用。請關閉那個程式，或選擇其他麥克風。"
 }
