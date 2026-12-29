@@ -285,9 +285,9 @@ jobs:
         if: steps.engine.outputs.cache-hit == 'true'
         shell: bash
         run: touch build/engine/obengine.dll build/dsp/obdsp.dll
-      # A test worker that dies outright ("worker 'gw0' crashed", no traceback: a heap
-      # corruption fast-fail is past faulthandler) leaves a Windows crash dump here,
-      # uploaded below, so the native stack of the crash can be read.
+      # A test worker that dies outright ("worker 'gw0' crashed") leaves a crash dump here,
+      # uploaded below, so the native stack of the crash can be read. Windows writes none for
+      # a damaged heap (0xc0000374): tests/native/heapdump.cpp does, loaded by conftest.py.
       - name: Keep crash dumps
         shell: pwsh
         run: |
@@ -296,6 +296,13 @@ jobs:
           New-ItemProperty -Path $key -Name DumpFolder -Value "$env:RUNNER_TEMP\crashdumps" -PropertyType ExpandString -Force | Out-Null
           New-ItemProperty -Path $key -Name DumpType -Value 1 -PropertyType DWord -Force | Out-Null
           New-ItemProperty -Path $key -Name DumpCount -Value 5 -PropertyType DWord -Force | Out-Null
+          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\crashdumps" -Force | Out-Null
+          $gxx = 'C:\mingw64\bin\g++.exe'
+          if (-not (Test-Path $gxx)) { $gxx = (Get-Command g++ -ErrorAction Stop).Source }
+          & $gxx -O2 -shared -static -o "$env:RUNNER_TEMP\heapdump.dll" tests/native/heapdump.cpp -ldbghelp
+          if ($LASTEXITCODE) { exit 1 }
+          "OB_CRASH_DUMPS=$env:RUNNER_TEMP\crashdumps" >> $env:GITHUB_ENV
+          "OB_HEAPDUMP_DLL=$env:RUNNER_TEMP\heapdump.dll" >> $env:GITHUB_ENV
       # --durations: the slowest tests are listed at the end of every run, so one that
       # got slow (or hangs: pyproject's faulthandler_timeout stops it) shows up there.
       # --reruns 2: a failed test gets two more tries, a crashed worker's test too
@@ -338,7 +345,8 @@ jobs:
           path: flaky.txt
           if-no-files-found: ignore
           retention-days: 2
-      - if: failure()
+      # always: a crashed worker's test mostly passes on its rerun, and the job with it
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: crashdumps-${{ strategy.job-index }}
