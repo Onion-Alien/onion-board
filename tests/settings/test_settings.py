@@ -1734,10 +1734,15 @@ def test_remote_page_puts_the_tasks_before_the_port_and_key(qapp, window):  # no
 
 def test_remote_page_gets_the_stream_deck_plugin_and_turns_remote_control_on(
         qapp, window, monkeypatch):  # noqa: F811
-    from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN
+    from PySide6.QtGui import QShowEvent
+
+    from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN, TAURILANZI
+    from soundboard.core.reports import usage
     from soundboard.ui.kit import busy
+    from soundboard.ui.kit.appearance import theme
     from soundboard.ui.kit.visuals import icons
-    opened = []
+    opened, counted = [], []
+    monkeypatch.setattr(usage, "used", counted.append)
     monkeypatch.setattr(busy, "open_url", lambda url, *a, **k: opened.append(url))
     window.cfg.api_enabled, window.cfg.api_port = False, 0
     d = SettingsDialog(window, "remote")
@@ -1748,6 +1753,15 @@ def test_remote_page_gets_the_stream_deck_plugin_and_turns_remote_control_on(
         assert icons._applied[get][1] == "on_accent"
         get.click()
         assert opened == [STREAM_DECK_PLUGIN]
+        # an Ulanzi deck: the app that takes the same file, its link in the theme's colour
+        hint = next(lb for lb in card.findChildren(QLabel) if "Ulanzi" in lb.text())
+        for name in ("Light", "Dark"):
+            theme.apply(qapp, name)
+            hint.showEvent(QShowEvent())
+            assert f"color:{theme.T['accent_link']}'" in hint.text()
+        hint.linkActivated.emit(TAURILANZI)
+        assert opened == [STREAM_DECK_PLUGIN, TAURILANZI]
+        assert counted[-2:] == ["remote-get-stream-deck", "remote-get-taurilanzi"]
         on = _button(d, "Turn on remote control")
         assert on.isVisibleTo(card) and "once remote control is on" in _labels(card)
         on.click()

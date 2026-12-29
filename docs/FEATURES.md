@@ -405,7 +405,8 @@ The full list. The [README](../README.md) has the short version and how to get s
 - **Stream Deck and scripts (optional, off by default):** Settings → Remote →
   *Remote control* lets programs on this PC play your sounds: a Stream Deck (with
   the [Onion Board plugin](https://github.com/Onion-Alien/onion-board/releases/latest/download/com.onionalien.onionboard.streamDeckPlugin), a *Play sound* key per sound
-  picked from a list, lit while it plays; or Bitfocus Companion, Touch Portal, website
+  picked from a list, lit while it plays; the same file works on a Ulanzi D200 or D200X in the free
+  app [Taurilanzi](https://taurilanzi.com/en); or Bitfocus Companion, Touch Portal, website
   buttons), AutoHotkey or a script.
   It only listens on this PC and needs the key shown there (*Copy an example link* gives a
   ready-made "play a random sound" link). *Let my other devices connect too* (its own

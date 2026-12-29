@@ -33,6 +33,14 @@ default). There's nothing to copy: the plugin reads the port and key from Onion 
 `127.0.0.1`. If that doesn't work (a portable copy, say), a key's settings have *Connect by
 hand* for the port and key from Settings → Remote.
 
+## Ulanzi decks
+
+The packed file also installs in [Taurilanzi](https://taurilanzi.com/en), a free app for the
+Ulanzi D200 and D200X that isn't ours: *Install plugin → Install by hand → Install from a file*.
+Tried with 2026.1227.231 (its Linux build, on the pretend D200X it has for testing): the keys, their
+settings and the dials work. Ulanzi's own app, Ulanzi Studio, has plugins of another kind and
+can't open the file.
+
 ## Languages
 
 - The keys and dials follow **Onion Board's** language (`language` in `/api/status`), in every
