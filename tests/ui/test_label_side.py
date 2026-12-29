@@ -6,9 +6,10 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QRect, Qt
+from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtGui import QFont, QFontDatabase
-from PySide6.QtWidgets import QLabel
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QLabel, QLineEdit, QPlainTextEdit
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.ui.kit import wheelguard
@@ -172,3 +173,72 @@ def test_a_typed_name_reads_its_own_way(qapp, rtl, real_letters, name):
         assert max(abs(p - q) for p, q in zip(*ends)) < 600
         lab.close()
         plain.close()
+
+
+def _box(kind, text=""):
+    """A text box with `text` in it and nothing else to see."""
+    box = _shown(kind(text))
+    box.setStyleSheet("background: white; color: black; border: none; padding: 0")
+    return box
+
+
+@pytest.mark.parametrize("name", [*NAMES.values(), "123"], ids=[*NAMES, "digits"])
+@pytest.mark.parametrize("kind", [QLineEdit, QPlainTextEdit])
+def test_a_text_box(qapp, rtl, kind, name):
+    if not rtl and name == NAMES["arabic"]:
+        pytest.skip("Qt's own side in an English app")
+    box = _box(kind, name)
+    before, after = _room_before(box, rtl)
+    assert before < 2 * NEAR and after > 200
+    box.close()
+
+
+def test_an_empty_boxs_cursor_is_by_its_hint(qapp, rtl):
+    box = _box(QLineEdit)
+    box.setPlaceholderText("Name")
+    before, _after = _room_before(box, rtl)
+    at = box.cursorRect().center().x()
+    assert before < NEAR and (box.width() - at if rtl else at) < 2 * NEAR
+    box.close()
+
+
+def test_a_box_that_picked_its_side_keeps_it(qapp, rtl):
+    box = QLineEdit("1:30")
+    box.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    _shown(box)
+    assert box.alignment() == Qt.AlignmentFlag.AlignCenter
+    box.close()
+    log = QPlainTextEdit("GET example.com")
+    log.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+    _shown(log)
+    assert not log.document().defaultTextOption().alignment() & Qt.AlignmentFlag.AlignRight
+    log.close()
+
+
+@pytest.mark.fonts
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_typing_and_selecting_go_the_way_the_letters_read(qapp, rtl, real_letters, name):
+    box = _box(QLineEdit)
+    box.setFont(real_letters)
+    if name.isascii():
+        QTest.keyClicks(box, name)
+    else:
+        for letter in name:
+            box.insert(letter)
+    assert box.text() == name and box.cursorPosition() == len(name)
+    end = box.cursorRect().center()
+    QTest.keyClick(box, Qt.Key.Key_Home)
+    start = box.cursorRect().center()
+    assert (start.x() < end.x()) == name.isascii()
+    word = name.index(" ")   # the first word, by dragging over it from where it starts
+    box.setCursorPosition(word)
+    to = box.cursorRect().center()
+    assert box.cursorPositionAt(to) == word
+    inside = QPoint(1 if name.isascii() else -1, 0)
+    QTest.mousePress(box, Qt.MouseButton.LeftButton, pos=start + inside)
+    QTest.mouseMove(box, to)
+    QTest.mouseRelease(box, Qt.MouseButton.LeftButton, pos=to)
+    assert box.selectedText() == name[:word]
+    QTest.keyClick(box, Qt.Key.Key_Delete)
+    assert box.text() == name[word:]
+    box.close()
