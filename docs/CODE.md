@@ -760,6 +760,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/layout/focuschain.py` | `next_in_focus` and `previous_in_focus`: a step along Tab's order that doesn't leave PySide thinking the widget it returns is a child of the one asked |
 | `soundboard/ui/kit/layout/layouts.py` | `take_out` and `widget_at`: take an item out of a layout, or read its widget, without leaving Qt items or PySide wrappers behind |
 | `soundboard/ui/kit/layout/responsive.py` | small windows: what hides, in which order, as the window shrinks |
+| `soundboard/ui/kit/layout/steadyscroll.py` | `SteadyScroll`: a scroll area that keeps its bar's room free while the bar is hidden, so nothing moves sideways as it comes or goes (Autoplay, Setup, the setup guide) |
 | `soundboard/ui/kit/layout/steps.py` | `finish`: runs a widget's piece-at-a-time making (a generator that yields between pieces) to the end at once; a tab's first open drives it a few pieces a frame instead (`TabControl._step`), so its loading circle keeps turning |
 
 #### Themes, language selection and styling
