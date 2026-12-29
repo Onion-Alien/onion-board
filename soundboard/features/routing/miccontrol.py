@@ -17,7 +17,8 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from engine.mic import directmic, michelper, micprobe, micring, sonarkeep, voicemeeter
+from engine.mic import (directmic, michelper, micprobe, micring, processor, sonarkeep,
+                        voicemeeter)
 from soundboard.core.community import achievements
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.diagnostics import errors
@@ -106,7 +107,9 @@ class MicControl(Controller):
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
         self.cable_bad = []               # cable ends not at 48 kHz (_check_cable_format)
-        self.sac_blocks = False   # Smart App Control blocks the effect (_show_mic_status)
+        # Smart App Control blocks the effect, or this PC's processor can't run it: only
+        # the cable carries sounds (_show_mic_status)
+        self.only_cable = False
         # SteelSeries Sonar's devices, set back after Windows' audio restarts (keep_sonar)
         self.sonar = sonarkeep.SonarKeep(directmic.sonar_devices, directmic.sonar_set_back)
         self.sonar_poll = PollThread("sonar-keep")
@@ -268,7 +271,8 @@ class MicControl(Controller):
                and directmic.smart_app_control_on())
         no_sound = self.mic_no_sound()
         sac = sac and not no_sound
-        self.sac_blocks = sac
+        arm = state != "ok" and directmic.wrong_processor()
+        self.only_cable = sac or arm
         # (tone, icon, headline, pill, reason, button)
         if mw._attaching and self._autofixing:
             look = ("warn", "reload", _("Fixing your mic…"), _("Fixing…"),
@@ -279,6 +283,11 @@ class MicControl(Controller):
             look = ("warn", "reload", off, off, step, None)
         elif mw._attaching:
             look = ("warn", "reload", _("Setting up…"), _("Setting up…"), step, None)
+        elif arm:
+            # before "No mic found" and Repair: neither a mic nor a repair changes it
+            said = "mic-arm-pc"
+            look = ("error", "warn", _("The driver doesn't work on this PC"),
+                    _("Not working"), directmic.arm_pc(), _("Use the cable"))
         elif state == "missing" and settling:
             look = ("warn", "reload", _("Starting…"), _("Setting up…"), step, None)
         elif no_mic:
@@ -411,7 +420,8 @@ class MicControl(Controller):
             click = said
         self._tell_click(click, look[2], look[4], look[5])
         self._count_mic_back(said)
-        for k in ("mic-unplugged", "mic-silent", "mic-no-sound", "mic-clownfish", "mic-sac-blocked",
+        for k in ("mic-unplugged", "mic-silent", "mic-no-sound", "mic-clownfish", "mic-arm-pc",
+                  "mic-sac-blocked",
                   "mic-voice-clarity", "mic-enh-off"):
             usage.shown(k, said == k)
         tone, icon, headline, pill, reason, button = look
@@ -661,7 +671,8 @@ class MicControl(Controller):
         Once per time it's found off: if it fails, the card asks for the click."""
         mw = self.mw
         if (mw._shut_down or mw._attaching or self._autofix_err
-                or mw.cfg.route != "mic" or not michelper.known(False)):
+                or mw.cfg.route != "mic" or not michelper.known(False)
+                or directmic.wrong_processor()):
             return
         if not directmic.needs_repair(directmic.status(mw.cfg.mic_device)) \
                 or not directmic.helper_undoes(mw.cfg.mic_device):
@@ -769,6 +780,19 @@ class MicControl(Controller):
         other app turned off): Windows' default mic when that app's went with it."""
         mw = self.mw
         if mw._attaching:
+            return
+        if directmic.wrong_processor():
+            # every button that starts a set-up, a repair or an update: no admin prompt and
+            # no audio restart, only why and the way that works
+            self._mic_updating = False
+            log.info("not put on the mic: this PC's processor is %s", processor.native())
+            # (the Setup tab's card says the same, with the same button)
+            seen = mw.cfg.route == "mic" and mw.tabs.currentWidget() is mw.setup_page
+            if not auto and not seen:
+                mw.tell(_("The driver doesn't work on this PC"), directmic.arm_pc(), "warn",
+                        action=(_("Use the cable"), mw.routectl.use_cable), key=MIC_FAILED)
+            mw.routectl._show_route()   # (the switch, clicked to Driver, goes back)
+            mw.statusctl._update_flow()
             return
         mic = mw.cfg.mic_device
         if not mic:
@@ -1306,6 +1330,8 @@ class MicControl(Controller):
         mic = self.mw.cfg.mic_device
         if directmic.smart_app_control_on():
             return "sac"
+        if directmic.wrong_processor():
+            return "arm-pc"
         if directmic.clarity_blocks(mic):
             return "clarity"
         if directmic.enh_off_blocks(mic):

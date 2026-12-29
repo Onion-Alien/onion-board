@@ -6413,5 +6413,9 @@
   "the path to the add-on's folder is too long for Windows": "此附加元件的資料夾路徑對 Windows 來說太長了",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>其他程式獨佔了 {device}，在它釋放之前，你會在 {other} 聽到音效。</span>",
   "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "它需要 FFmpeg，而 FFmpeg 仍在下載。下載完成後請再按一次播放。",
-  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "網站傳來的回應無法讀取。請一分鐘後再試。如果一直這樣，可能是 VPN、代理伺服器或網頁過濾器改動了它。"
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "網站傳來的回應無法讀取。請一分鐘後再試。如果一直這樣，可能是 VPN、代理伺服器或網頁過濾器改動了它。",
+  "<b style='color:{colour}'>One step left:</b> install the free virtual cable. Onion Board's driver doesn't work on this PC yet, because it has an ARM processor (like Snapdragon).": "<b style='color:{colour}'>還差一步：</b>安裝免費的虛擬音源線。Onion Board 的驅動程式在這台電腦上還無法使用，因為它用的是 ARM 處理器（例如 Snapdragon）。",
+  "<b style='color:{colour}'>Only you can hear your sounds so far.</b> Install the free virtual cable. Onion Board's driver doesn't work on this PC yet, because it has an ARM processor (like Snapdragon).": "<b style='color:{colour}'>目前只有你聽得到自己的音效。</b>安裝免費的虛擬音源線。Onion Board 的驅動程式在這台電腦上還無法使用，因為它用的是 ARM 處理器（例如 Snapdragon）。",
+  "The driver doesn't work on this PC": "驅動程式在這台電腦上無法使用",
+  "Onion Board's driver doesn't work on this PC yet, because it has an ARM processor (like Snapdragon). Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "Onion Board 的驅動程式在這台電腦上還無法使用，因為它用的是 ARM 處理器（例如 Snapdragon）。請改用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。你的聲音也會經過它。"
 }

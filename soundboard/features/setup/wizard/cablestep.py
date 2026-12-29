@@ -460,6 +460,12 @@ class CableStep(WizardStep):
         if not busy and self.bun_cable.building:
             self.bun_cable.stop_building(self.cable_ok())
         route = self.win.cfg.route
+        # this PC's processor can't run the driver: the step is the cable's from the start,
+        # with nothing on it that installs the driver
+        no_driver = directmic.wrong_processor()
+        if no_driver and route == "mic" and not self.win._attaching:
+            self.win.routectl.set_route("cable")
+            route = self.win.cfg.route
         # on the cable, but the mic effect is already on the mic and working: use the mic
         # (the page leads with it) instead of offering to set it up all over again
         if (route == "cable" and not busy and not self._chose_cable
@@ -474,7 +480,8 @@ class CableStep(WizardStep):
         self.alt_card.hide()   # the mic's other ways: shown below once it's the mic's page
         self.alt_fold_row.hide()
         attaching = self.win._attaching
-        self.btn_attach.setVisible(not busy and not (route == "mic" and self.route_ok())
+        self.btn_attach.setVisible(not busy and not no_driver
+                                   and not (route == "mic" and self.route_ok())
                                    and not self.setup_show.on)
         self.btn_attach.setEnabled(not attaching)
         state = directmic.status(self.win.cfg.mic_device)
@@ -488,7 +495,8 @@ class CableStep(WizardStep):
         other_works = route != "mic" and not attaching and (opening or self.route_ok())
         if other_works:
             self.btn_attach.hide()
-        self.btn_mic_instead.setVisible(other_works and not busy and not self.setup_show.on)
+        self.btn_mic_instead.setVisible(other_works and not busy and not no_driver
+                                        and not self.setup_show.on)
         ask = michelper.will_ask()   # (the mic helper does it without Windows' prompt)
         self.btn_attach.setText((_("Setting up… click Yes when Windows asks") if ask
                                  else _("Setting up…")) if attaching
@@ -651,9 +659,14 @@ class CableStep(WizardStep):
         else:
             self.status_card.set_state("warn", _("Not set up"))
             # (said what "it" is: the step's title asks where the sounds go)
-            self.cable_status.setText(_("<b style='color:{colour}'>Only you can hear your sounds "
-                                        "so far.</b> Install the driver on your mic, or the "
-                                        "free virtual cable.", colour=_bad()))
+            self.cable_status.setText(
+                _("<b style='color:{colour}'>Only you can hear your sounds so far.</b> Install "
+                  "the free virtual cable. Onion Board's driver doesn't work on this PC yet, "
+                  "because it has an ARM processor (like Snapdragon).", colour=_bad())
+                if no_driver else
+                _("<b style='color:{colour}'>Only you can hear your sounds "
+                  "so far.</b> Install the driver on your mic, or the "
+                  "free virtual cable.", colour=_bad()))
             self.btn_cable.setText(_("Install the cable"))
             self.btn_cable.show()
             self.btn_recheck.hide()

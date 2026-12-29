@@ -63,7 +63,7 @@ RECOVERY_FAILS = ("leftovers", "not-removed", "unverified", "error")
 MIC_FAILS = ("unanswered", "no-start", "stuck", "silent", "no-helper", "no-mic",
              "no-mic-off", "no-mic-unsure", "no-mic-gone", "no-effect", "code-1", "code-2",
              "code-3", "code-4", "code-5", "code-6", "code-8", "code-9", "code-10",
-             "code-other", "virtual-mic")
+             "code-other", "virtual-mic", "arm-pc")
 # exit code 1 (the admin step raised): where in it (or that it logged nothing), what
 # Windows said (or, with no error number, the kind of error) and its error number
 # (directmic RAISED_WHERE / RAISED_WHAT / RAISED_ERR, read back from its log)
@@ -99,8 +99,9 @@ DL_FAILS = ("private", "age", "bot", "members", "region", "gone", "no-formats", 
 MIC_NO_LOAD = ("off-route", "wiped", "not-on", "no-stream", "not-running")
 # why Windows isn't running the mic effect while the mic is open (miccontrol.
 # _not_running_why): Smart App Control on, Voice Clarity or "Audio enhancements: off" on
-# that mic, none of those and it never ran on this PC, or none and it did run before
-MIC_NOT_RUNNING = ("sac", "clarity", "enh-off", "never-ran", "stopped")
+# that mic, a processor it isn't built for (ARM), none of those and it never ran on this
+# PC, or none and it did run before
+MIC_NOT_RUNNING = ("sac", "arm-pc", "clarity", "enh-off", "never-ran", "stopped")
 # why "Remove the virtual cable" failed (engine/mic/cableremove.FAILS): its setup program
 # isn't there, a No at Windows' prompt, nobody answered it, Windows couldn't start it, it
 # didn't finish in time, Windows still lists the cable, or an error in the app itself
@@ -590,9 +591,12 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "number-goose", "number-list", "number-list-shown", "number-digits-first",
             "number-keys-custom",   # ...a key of your own held
             "scoped-hotkeys", "eq-on", "ducking-on", "mic-gate",
-            # Mic card notices: Clownfish Voice Changer on the same mic, Smart App Control,
-            # Windows' Voice Clarity or Audio enhancements off keeping the effect from running
-            "mic-clownfish", "mic-sac-blocked", "mic-voice-clarity", "mic-enh-off",
+            # Mic card notices: Clownfish Voice Changer on the same mic, an ARM processor,
+            # Smart App Control, Windows' Voice Clarity or Audio enhancements off keeping
+            # the effect from running
+            "mic-clownfish", "mic-arm-pc", "mic-sac-blocked", "mic-voice-clarity", "mic-enh-off",
+            # this PC has an ARM processor (features_now), whatever the sounds go through
+            "arm-pc",
             # Recently deleted: opened, items restored, items deleted for good
             "deleted-opened", "deleted-restored", "deleted-purged",
             # Pop-out video window opened; Community My submissions opened

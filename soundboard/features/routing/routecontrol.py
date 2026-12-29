@@ -606,7 +606,8 @@ class RouteControl(Controller):
         mic as it is, so unticking "Others hear it" can't keep your voice from them."""
         mw = self.mw
         return (mw.cfg.route == "mic"
-                and not directmic.works(directmic.status(mw.cfg.mic_device)))
+                and not directmic.works(directmic.status(mw.cfg.mic_device))
+                and not directmic.wrong_processor())   # (no one click sets it up there)
 
     def _warn_mute_does_nothing(self, on: bool):
         """Unticked by a click while that's so: say it, and offer the one-click set-up.

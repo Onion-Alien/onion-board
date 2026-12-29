@@ -69,13 +69,13 @@ from soundboard.i18n import _
 
 # its parts, each building on the ones before; all they have is reached through
 # this module too (directmic.status, directmic.admin_install, ...): see _Parts
-from engine.mic import micadmin, micbase, micring, micstate
+from engine.mic import micadmin, micbase, micring, micstate, processor
 from engine.mic.micbase import *  # noqa: F403
 from engine.mic.micring import *  # noqa: F403
 from engine.mic.micstate import *  # noqa: F403
 from engine.mic.micadmin import *  # noqa: F403
 
-from engine.mic.micbase import FLAG, bundled_dll, data_dir
+from engine.mic.micbase import FLAG, bundled_dll, data_dir, ring_path
 from engine.mic.micstate import capture_endpoints, endpoint_for, installed_on, mic_lookup
 from engine.mic.micadmin import (AUDIO_STUCK, EFFECT_NOT_STARTED, MIC_SHUT, MIC_SHUT_UNDONE,
                                  MIC_SILENT, NO_HELPER, UNSTARTED, UNSTARTED_HOW)
@@ -108,6 +108,20 @@ def smart_app_control_on() -> bool:
             on = False
     _sac_seen = (now, on)
     return on
+
+
+# the processors whose Windows can load the effect. Windows' audio engine is a program of
+# the PC's own processor and only loads effects built for it: x64 emulation is for whole
+# programs. An ARM build of the effect is all "arm64" here needs
+EFFECT_PROCESSORS = ("x64", "")   # ("": Windows didn't say, so it's tried as ever)
+
+
+def wrong_processor() -> bool:
+    """This PC's processor (a Snapdragon) is one the effect isn't built for, so a set-up, a
+    repair or a restart can't make it start. Not on a PC where it has run all the same.
+    Asked at every redraw: quick, no mic opened. Never fails."""
+    return processor.native() not in EFFECT_PROCESSORS and not micring.effect_ever_ran(
+        ring_path())
 
 
 # ---------------------------------------------------------------------- the app's side
@@ -494,7 +508,7 @@ FAIL_CODES = (1, 2, 3, 4, 5, 6, EFFECT_NOT_STARTED, MIC_SHUT, MIC_SHUT_UNDONE)
 NO_MIC_KINDS = ("no-mic-off", "no-mic-unsure", "no-mic-gone")
 FAIL_KINDS = ("unanswered", "no-start", "stuck", "silent", "no-helper", "no-mic",
               *NO_MIC_KINDS, "no-effect", *(f"code-{c}" for c in FAIL_CODES), "code-other",
-              "virtual-mic")
+              "virtual-mic", "arm-pc")
 _UNFINISHED_KIND = {NO_ANSWER: "unanswered", NOT_STARTED: "no-start", UNFINISHED: "stuck"}
 
 
@@ -704,6 +718,8 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         return Failure(no_mic(), "no-mic")
     if not bundled_dll().is_file():
         return Failure(no_effect(), "no-effect")
+    if wrong_processor():   # (nor with `force`: there's nothing it could change)
+        return Failure(arm_pc(), "arm-pc")
     app = "" if force else blocking_app(guid)
     if app:
         # no admin prompt and no audio restarts for a set-up that won't work there
@@ -807,6 +823,13 @@ def smart_app_blocks() -> str:
              "repair can't change that. Use the virtual cable instead: your "
              "voice and sounds go in together, and you pick it as the mic "
              "in your games and voice chat.")
+
+
+def arm_pc() -> str:
+    """wrong_processor(): the mic card's reason, and what install returns."""
+    return _("Onion Board's driver doesn't work on this PC yet, because it has an ARM "
+             "processor (like Snapdragon). Use the virtual cable instead: pick it as the "
+             "mic in your games and voice chat. Your voice goes through it too.")
 
 
 def effect_not_started_virtual() -> str:

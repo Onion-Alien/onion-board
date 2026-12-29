@@ -76,7 +76,7 @@ def build(kind: str, mic: str, guid: str | None = None,
           own_mic: Callable[[str | None], str] | None = None) -> str:
     """The whole log for one failure, the verdicts on top. `own_mic`: Engine.own_mic_line,
     a line about the mic the app itself has open."""
-    from engine.mic import directmic, micdiag
+    from engine.mic import directmic, micdiag, processor
     step = micdiag.report_path()
     try:
         age = time.time() - step.stat().st_mtime
@@ -106,7 +106,9 @@ def build(kind: str, mic: str, guid: str | None = None,
         except Exception as e:  # noqa: BLE001 - the look still goes
             look += f"\n(the app's own mic: can't tell, {type(e).__name__})"
     parts.append(("a look now", look[-LOOK_KB * 1024:]))
+    # (the PC's own: an x64 app on an ARM PC is told x64)
     head = [f"Onion Board {__version__}, mic set-up failed: {kind}", f"mic picked: {mic}",
+            f"processor: {processor.native() or 'unknown'}",
             f"verdict: {verdict(kind, parts)}"]
     if kind.endswith("no-start"):   # Windows never started the step: its answer is the cause
         err = directmic.start_error

@@ -327,7 +327,11 @@ class StatusControl(Controller):
         elif not any_cable:
             state = "missing"
             # not wrong, just not done yet: orange like the step below, not a red cross
-            step = (_("<b style='color:{colour}'>One step left:</b> restart your PC, then you "
+            step = (_("<b style='color:{colour}'>One step left:</b> install the free virtual "
+                      "cable. Onion Board's driver doesn't work on this PC yet, because it "
+                      "has an ARM processor (like Snapdragon).", colour=warn)
+                    if directmic.wrong_processor() and not mw._cable_gone else
+                    _("<b style='color:{colour}'>One step left:</b> restart your PC, then you "
                       "can install the virtual cable again. Or pick <b>Driver</b> above: "
                       "nothing to install.", colour=warn) if mw._cable_gone else
                     _("<b style='color:{colour}'>One-time setup:</b> the virtual cable is a "
@@ -406,10 +410,11 @@ class StatusControl(Controller):
         # no mic picked: nothing to reinstall or remove, only a mic to pick
         no_mic = mic_route and not mic_busy and not mw.cfg.mic_device
         mw.btn_michange.setVisible(no_mic and mw.cb_mic.count() > 0)
-        # (Smart App Control blocking it: a reinstall puts the same blocked file back)
+        # (Smart App Control or an ARM processor stopping it: a reinstall puts the same
+        # file back)
         mw.btn_mictest.setVisible(state == "ok" and route != "off"
                                   and not mic_busy and not mw.setup_show.on)
-        mw.btn_micredo.setVisible(effect_on and not no_mic and not mw.micctl.sac_blocks)
+        mw.btn_micredo.setVisible(effect_on and not no_mic and not mw.micctl.only_cable)
         mw.btn_micoff.setVisible(effect_on and not no_mic)
         said = mw._done_toast
         if said and not mic_busy:
@@ -441,7 +446,7 @@ class StatusControl(Controller):
         # sad ending (up to ~8 s) waits on nothing, so the buttons come back at once
         # with the message that says to try again
         show = mw.setup_show.on and not mw.setup_show.failing
-        failed = (mic_route and button is not None and not mw.micctl.sac_blocks
+        failed = (mic_route and button is not None and not mw.micctl.only_cable
                   and not mw._attaching
                   and not show
                   and (state == "unrouted" or bool(mw.micctl.fail_code)))
@@ -456,7 +461,7 @@ class StatusControl(Controller):
             # white only while it's the filled main button (white vanished on Light's grey)
             # (the cable, Smart App Control blocking the mic part: no prompt, no shield)
             look = (("shield" if michelper.will_ask() else "mic")
-                    if mic_route and not mw.micctl.sac_blocks else "cable",
+                    if mic_route and not mw.micctl.only_cable else "cable",
                     "muted" if update else "on_accent")
             if look != mw._install_icon:
                 mw._install_icon = look
