@@ -6519,5 +6519,6 @@
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b>, {app} tarafından yapılmış. Windows, Onion Board'u onun içinde her zaman çalıştırmaz.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Yine de denemek çoğu zaman işe yarar. Yaramazsa yaklaşık 2 dakika sürer ve bilgisayarının sesini birkaç kez keser.",
   "{app}'s mic might not work": "{app} mikrofonu çalışmayabilir",
-  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows, Onion Board'u yönetici olarak başlatamadı (hata {code}). Bilgisayarınızı yeniden başlatın, sonra tekrar deneyin."
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows, Onion Board'u yönetici olarak başlatamadı (hata {code}). Bilgisayarınızı yeniden başlatın, sonra tekrar deneyin.",
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows'un Akıllı Uygulama Denetimi (Smart App Control), Onion Board'un kurulumunu durdurdu (hata {code}). Bir dakika sonra tekrar dene. Olmaya devam ederse sanal kabloyu kullan: oyunlarında ve sesli sohbette onu mikrofon olarak seçersin."
 }

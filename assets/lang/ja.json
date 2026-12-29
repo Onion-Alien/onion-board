@@ -6401,5 +6401,6 @@
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> は {app} が作ったマイクです。Windows がその中で Onion Board を動かさないことがあります。",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "それでも試すと、うまくいくことがよくあります。だめな場合は 2 分ほどかかり、PC の音が何度か途切れます。",
   "{app}'s mic might not work": "{app} のマイクは使えないかもしれません",
-  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows が Onion Board を管理者として起動できませんでした (エラー{code})。PC を再起動してから、もう一度お試しください。"
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows が Onion Board を管理者として起動できませんでした (エラー{code})。PC を再起動してから、もう一度お試しください。",
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows の Smart App Control (スマート アプリ コントロール) が Onion Board のセットアップを止めました (エラー{code})。1 分ほど待ってからもう一度試してください。何度も起きる場合は仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。"
 }

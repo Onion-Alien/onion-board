@@ -6637,5 +6637,6 @@
   "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> создаёт {app}. Windows не всегда запускает в нём Onion Board.",
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Попробовать всё равно часто помогает. Если нет, это займёт около 2 минут и несколько раз прервёт звук компьютера.",
   "{app}'s mic might not work": "Микрофон {app} может не заработать",
-  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows не удалось запустить Onion Board от имени администратора (ошибка {code}). Перезагрузи ПК и попробуй ещё раз."
+  "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows не удалось запустить Onion Board от имени администратора (ошибка {code}). Перезагрузи ПК и попробуй ещё раз.",
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Интеллектуальное управление приложениями (Smart App Control) в Windows остановило настройку Onion Board (ошибка {code}). Попробуй ещё раз через минуту. Если это повторяется, используй виртуальный кабель: выбери его как микрофон в играх и голосовом чате."
 }

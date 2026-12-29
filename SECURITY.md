@@ -704,7 +704,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   download) and the line of Onion Board's code it came from, for a download the
   site's name from the same fixed list as the download count (`site-youtube`), a web status
   (`http-403`), a Windows error or exit number (`err-5`, `exit-2`; for a mic set-up whose
-  admin step Windows couldn't start: `no-start` and that number), or which wait ran
+  admin step Windows couldn't start: `no-start` and that number, `no-start-first` when
+  that was only the first of its two tries), or which wait ran
   out (`helper`, `connect`, `read`). For an FFmpeg that won't start (`ffmpeg-broken`, or
   `ffmpeg-passed` when another copy on the PC works and is used), whose it is, in one word
   (`own`, `winget`, `scoop`, `choco`, `python`, `script`, `path`), never where it is. For an add-on install step none of its fixed words

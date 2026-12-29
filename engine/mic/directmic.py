@@ -178,8 +178,18 @@ def _elevated(args: list[str], wait_s: float = 300.0, *,
             return code
         extra = michelper.for_user(args) if helper_on else [NO_HELPER]
         # (not Windows' own error box: closing it reads as a No, and hides the reason)
-        asked = run_elevated(sys.executable, relaunch_params(args + extra), wait_s,
-                             progress=data_dir().parent / "directmic-admin.log", own_box=False)
+        def ask():
+            return run_elevated(sys.executable, relaunch_params(args + extra), wait_s,
+                                progress=data_dir().parent / "directmic-admin.log",
+                                own_box=False)
+        asked = ask()
+        if asked == NOT_STARTED and start_error not in LASTING_ERRORS:
+            # Windows can refuse once and allow the next try: a PC whose first set-up
+            # couldn't start had the mic working on the second
+            from soundboard.core.reports import usage
+            usage.failed("mic-code", "no-start-first", f"err-{start_error or 0}")
+            time.sleep(START_AGAIN_S)
+            asked = ask()
         return 1 if asked is None and code == 1 else asked
     finally:
         # what the UI shows follows the helper as it is now: the prompt's step may
@@ -254,6 +264,9 @@ start_error: int | None = None   # Windows' error number of the last NOT_STARTED
 # (8235), App Control (4551, 4556 to 4559). Smart App Control gives App Control's.
 APP_CONTROL_ERRORS = (4551, 4556, 4557, 4558, 4559)
 REFUSED_ERRORS = (225, 226, 786, 1260, 8235, *APP_CONTROL_ERRORS)
+# the same on every try: the file gone or damaged, a virus scanner's or a policy's no
+LASTING_ERRORS = (2, 3, 193, 216, 225, 226, 786, 1260, 8235)
+START_AGAIN_S = 2.0   # this long before the second try at the others
 
 
 PROMPT_CAP_S = 900.0   # an admin step still writing its log is waited for up to this
@@ -372,10 +385,19 @@ def not_started() -> str:
              "then try again.", code=start_error or 0)
 
 
+def smart_app_stopped() -> str:
+    """What install returns when Smart App Control refused to start the admin step. Never
+    smart_app_blocks (that's the effect's file, blocked for good): the app itself runs, so
+    another try can go through."""
+    return _("Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try "
+             "again in a minute. If it keeps happening, use the virtual cable: you pick it as "
+             "the mic in your games and voice chat.", code=start_error or 0)
+
+
 def _install_not_started() -> str:
     """not_started() for a set-up: what blocks it when Windows said so, and the cable."""
     if start_error in APP_CONTROL_ERRORS and smart_app_control_on():
-        return smart_app_blocks() + f" (error {start_error})"
+        return smart_app_stopped()
     if start_error in REFUSED_ERRORS:
         return security_app_blocks() + f" (error {start_error})"
     return start_failed() + f" (error {start_error or 0})"
