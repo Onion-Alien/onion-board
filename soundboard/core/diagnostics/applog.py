@@ -627,10 +627,11 @@ def save_freeze(seconds: float, stack: str) -> Path | None:
 FREEZE_NOT_ENDED = "still frozen"   # until note_freeze_end; left if the app never came back
 
 
-def note_freeze_end(path: Path | None, seconds: float):
+def note_freeze_end(path: Path | None, seconds: float, more: str = ""):
     """Write how long a saved freeze lasted in all on its `Lasted:` line, once the
-    window answers again. The file keeps its old time, so a report already counted
-    (usage.py reads the ones newer than the last send) isn't counted again. Left
+    window answers again, and `more` (a line of its own) under the window's stack. The
+    file keeps its old time, so a report already counted (usage.py reads the ones newer
+    than the last send) isn't counted again. Left
     saying FREEZE_NOT_ENDED: the app was ended while frozen (or never came back)."""
     if path is None:
         return
@@ -640,6 +641,8 @@ def note_freeze_end(path: Path | None, seconds: float):
         new = text.replace(f"Lasted:   {FREEZE_NOT_ENDED}", f"Lasted:   {seconds:.0f} s", 1)
         if new == text:
             return
+        if more:
+            new = new.replace("\nOther threads\n", f"\n{more}\nOther threads\n", 1)
         # a new copy with the old time, swapped in at once: written in place, a copy
         # ended between emptying the file and putting the old time back left an empty
         # report with a new time, counted again as a blank error/<version>

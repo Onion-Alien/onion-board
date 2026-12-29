@@ -98,6 +98,60 @@ def test_a_freeze_report_says_how_often_the_screens_changed_meanwhile(qapp, watc
 
 
 @windows
+def test_windows_holding_every_window_up_is_not_the_whole_app(qapp, watch, monkeypatch):
+    """Windows answers nobody about the mouse while it changes the screens. The watch asked
+    it on its own thread: it stood still as long as the window, its report came only once
+    that was over and said the whole app had (`all_held`)."""
+    beat_for(qapp, HANG_S / 2)
+    held = threading.Event()   # as Windows' own lock: whoever asks waits
+    monkeypatch.setattr(hangwatch, "mouse_held", lambda: bool(held.wait(30)) and False)
+    monkeypatch.setattr(screenkeep, "_changes", [])
+    try:
+        end = time.monotonic() + HANG_S * 4 + 10   # (a busy PC takes longer to report)
+        time.sleep(HANG_S * 4)
+        while not watch.reports and time.monotonic() < end:
+            time.sleep(0.05)
+        assert watch.reports == 1   # while the window is stuck, not after it
+    finally:
+        held.set()
+    a = attrs(watch)
+    assert a.get("windows_held") and not a.get("all_held") and "screen_changes" not in a
+    # Windows tells the window of the change only now
+    screenkeep._changes.append(time.monotonic())
+    assert process_events(qapp, lambda: "lasted_s" in attrs(watch), timeout=20)
+    assert attrs(watch).get("screen_changes") == 1
+
+
+@windows
+def test_a_freeze_windows_has_no_part_in_says_so(qapp, watch):
+    beat_for(qapp, HANG_S / 2)
+    frozen_in_a_long_wait(watch, HANG_S * 2)
+    assert watch.reports == 1 and "windows_held" not in attrs(watch)
+
+
+def test_a_mouse_question_left_unanswered_is_asked_once(monkeypatch):
+    monkeypatch.setattr(hangwatch, "ASK_S", 0.1)
+    ask, go = hangwatch.MouseAsk(), threading.Event()
+    asked = []
+
+    def question():
+        asked.append(1)
+        return go.wait(30)
+    try:
+        # (nothing new is made while the PC is stuck)
+        monkeypatch.setattr(threading.Thread, "start", None)
+        assert ask.ask(question) is None and ask.waits()
+        assert ask.ask(question) is None and len(asked) == 1
+        go.set()
+        end = time.monotonic() + 20
+        while (said := ask.ask(question)) is None and time.monotonic() < end:
+            time.sleep(0.05)
+        assert said is True and not ask.waits()
+    finally:
+        ask.stop()
+
+
+@windows
 def test_a_freeze_without_a_screen_change_says_nothing_of_one(qapp, watch, monkeypatch):
     beat_for(qapp, HANG_S / 2)
     monkeypatch.setattr(screenkeep, "_changes", [time.monotonic() - 600])
