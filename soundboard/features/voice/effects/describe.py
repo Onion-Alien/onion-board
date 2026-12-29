@@ -11,6 +11,8 @@ stay below `CAPS`, so a reply can only ever pick effects and move sliders.
 from __future__ import annotations
 
 import json
+import threading
+from collections.abc import Callable
 
 from engine.dsp import voicefx
 from engine.dsp.voicefx import layers
@@ -129,13 +131,15 @@ def language() -> str:
     return f"{i18n.name_of(code)} ({code})"
 
 
-def make(description: str, service: str, key: str) -> tuple[dict, str]:
+def make(description: str, service: str, key: str,
+         trying: Callable[[], None] | None = None,
+         stop: threading.Event | None = None) -> tuple[dict, str]:
     """The voice changer mix for `description` from `service`, and what the service says
-    it made. AskError if it fails."""
+    it made. AskError if it fails. `trying` and `stop`: aichat.ask's."""
     description = " ".join(description.split())[:LIMIT]
     effects = usable()
     answer = aichat.ask(service, key, instructions(effects, language()), description,
-                        schema(effects))
+                        schema(effects), trying, stop)
     mix = read(answer, effects)
     if not mix:
         raise aichat.AskError(_("Couldn't make that voice. Try describing it "

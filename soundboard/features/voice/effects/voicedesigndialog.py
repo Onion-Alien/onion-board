@@ -2,6 +2,8 @@
 voice changer's effects for it (soundboard.features.voice.effects.describe)."""
 from __future__ import annotations
 
+import threading
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLineEdit,
                                QPushButton, QVBoxLayout)
@@ -30,6 +32,7 @@ class VoiceDesignDialog(QDialog):
     """Once it's accepted: `mix`, the effects ({type: settings}), and `summary`, what
     the service says it made."""
     _made = Signal(object, str, str, str)
+    _still_trying = Signal(str)   # the service's name: it's busy, and asked again
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -39,6 +42,7 @@ class VoiceDesignDialog(QDialog):
         self.mix: dict = {}
         self.summary = ""
         self._busy = False
+        self._stop = threading.Event()   # set: the answer being waited for isn't wanted
         self._pending_service = ""
 
         outer = QVBoxLayout(self)
@@ -85,10 +89,12 @@ class VoiceDesignDialog(QDialog):
         frame.body.addWidget(self.status)
 
         self.cancel = frame.add_button(_("Close"))
-        self.cancel.clicked.connect(self.reject)
+        self.cancel.clicked.connect(self._cancel)
+        self.finished.connect(lambda _r: self._stop.set())   # (Esc)
         self.make = frame.add_button(_("Make the voice"), primary=True)
         self.make.clicked.connect(self._make)
         self._made.connect(self._finished)
+        self._still_trying.connect(self._service_busy)
         # start on the first service with a key saved
         for i, s in enumerate(aichat.SERVICES):
             if _saved_key(s.id):
@@ -145,6 +151,23 @@ class VoiceDesignDialog(QDialog):
         for w in (self.key, self.description):
             w.setReadOnly(busy)   # (not disabled: the description keeps the focus)
         self.make.setEnabled(self._ready())
+        self.cancel.setText(_("Cancel") if busy else _("Close"))
+
+    def _cancel(self):
+        """Close; while it works, Cancel: it stops asking, and what was typed stays."""
+        if not self._busy:
+            self.reject()
+            return
+        self._stop.set()
+        self._busy = False
+        self._status()
+        fit.shrink(self, 1)   # (no gap where the status was)
+        self._sync()
+        self.description.setFocus()   # (not left on Close: the next Enter would close it)
+
+    def _service_busy(self, name: str):
+        if self._busy:
+            self._status(_("{name} is busy. Still trying…", name=name))
 
     def _make(self):
         if not self._ready():
@@ -153,11 +176,17 @@ class VoiceDesignDialog(QDialog):
         description = self.description.text().strip()
         self._pending_service = service
         self._busy = True
+        self._stop = stop = threading.Event()
         self._status(_("Loading…"))
         self._sync()
 
+        def trying():
+            busy.emit(self._still_trying, aichat.BY_ID[service].name, owner=self)
+
         def work():
-            mix, summary = describe.make(description, service, key)
+            mix, summary = describe.make(description, service, key, trying, stop)
+            if stop.is_set():
+                return worker.SKIP
             try:
                 aichat.remember_key(service, key)   # it worked: next time it's filled in
             except (OSError, ValueError):
@@ -165,12 +194,14 @@ class VoiceDesignDialog(QDialog):
             return mix, summary, "", ""
 
         worker.start(work, self._made, "voice-describe", owner=self,
-                     error=lambda e: (
+                     error=lambda e: worker.SKIP if stop.is_set() else (
                          ({}, "", str(e), e.kind) if isinstance(e, aichat.AskError)
                          else ({}, "", _("Couldn't make that voice. Try describing "
                                          "it another way."), "error")))
 
     def _finished(self, mix, summary, error, fail_kind=""):
+        if not self._busy:   # cancelled just as the answer came
+            return
         self._busy = False
         if error or not mix:
             usage.used("voice-describe-failed")
