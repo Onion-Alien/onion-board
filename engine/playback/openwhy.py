@@ -2,8 +2,8 @@
 sends it, never the device's name) and to tell a device that simply isn't there (unplugged:
 nothing is wrong) from one that is there and won't open.
 
-The native lanes give miniaudio's ma_result (nativeengine.open), the mic PortAudio's error
-with Windows' own code in it."""
+The native lanes give miniaudio's ma_result with Windows' own number (nativeengine.open), the
+mic PortAudio's error with Windows' number in it."""
 from __future__ import annotations
 
 from typing import Any
@@ -35,7 +35,7 @@ _NATIVE = {-6: DENIED, -19: IN_USE, -22: CHANGED, -47: SERVICE, -200: FORMAT, -2
 # portaudio.h's PaErrorCode
 _PORTAUDIO = {-9998: FORMAT, -9997: FORMAT, -9996: CHANGED, -9994: FORMAT, -9985: IN_USE}
 GONE = 0x88890004   # AUDCLNT_E_DEVICE_INVALIDATED
-# Windows' (HRESULT), as PortAudio hands it on
+# Windows' (HRESULT), as PortAudio and the native engine hand it on
 _WINDOWS = {GONE: CHANGED, 0x88890008: FORMAT, 0x8889000A: IN_USE, 0x8889000E: EXCLUSIVE,
             0x8889000F: DRIVER, 0x88890010: SERVICE, 0x80070005: DENIED, 0x800706BA: SERVICE}
 
@@ -48,11 +48,13 @@ class WontOpen(RuntimeError):
         self.why, self.code = why, code
 
 
-def native(result: int, err: int) -> str:
-    """nativeengine.open's: ob_eng_open's answer and ob_eng_open_err's."""
+def native(result: int, err: int, hr: int = 0) -> str:
+    """nativeengine.open's: ob_eng_open's answer, ob_eng_open_err's and ob_eng_open_hr's."""
     if result == -2:
         return UNPLUGGED
-    return SAME_NAME if result == -4 else _NATIVE.get(err, OTHER)
+    if result == -4:
+        return SAME_NAME
+    return _WINDOWS.get(hr & 0xFFFFFFFF) or _NATIVE.get(err, OTHER)
 
 
 def service_down() -> bool:
