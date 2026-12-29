@@ -81,6 +81,7 @@ class MicControl(Controller):
     _unstarted_on = ""      # ...and directmic.mic_kind() of its mic
     _stream_slot = False    # set up in the mic's stream slot: its endpoint slot never ran
     _on_virtual = False     # set up on a virtual mic another app makes
+    _virtual_app = ""       # ...or not started on one: whose, as a fixed word
     _fell_back = False      # the picked mic was gone: Windows' default one was set up
     _helper_checking = False
     _helper_failed = False  # the last check raised: the next waits HELPER_RETRY_S
