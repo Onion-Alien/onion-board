@@ -5247,7 +5247,6 @@
   "Voice off": "Hlas vypnutý",
   "Voice on": "Hlas zapnutý",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Nejlepší řešení:</b> použij tu svůj skutečný mikrofon a vyber ten samý v Discordu a ve hrách.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> vytváří {app}. Windows v něm Onion Board většinou nespustí.",
   "Try anyway": "Přesto zkusit",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Zkusit to přesto může trvat 2 minuty, několikrát přeruší zvuk počítače a většinou to nevyjde.",
   "Use my real mic": "Použít skutečný mikrofon",
@@ -6624,5 +6623,8 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Zapni to v Nastavení → Zkratky, pak podrž Alt a napiš číslo z karty zvuku. Funguje to i ve hrách.",
   "Uses less memory": "Zabírá méně paměti",
   "Your mic fixes itself after updates": "Mikrofon se po aktualizaci opraví sám",
-  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Tenhle mikrofon má jen pro sebe jiná aplikace, takže ho Onion Board nemůže použít. Zavři ji, nebo vyber jiný mikrofon."
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Tenhle mikrofon má jen pro sebe jiná aplikace, takže ho Onion Board nemůže použít. Zavři ji, nebo vyber jiný mikrofon.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> vytváří {app}. Windows v něm Onion Board nespustí vždy.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Zkusit to přesto často vyjde. Když ne, trvá to asi 2 minuty a několikrát to přeruší zvuk počítače.",
+  "{app}'s mic might not work": "Mikrofon aplikace {app} nemusí fungovat"
 }

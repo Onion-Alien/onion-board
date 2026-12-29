@@ -1,6 +1,6 @@
-"""The picked mic is one another app makes (Voicemod's, NVIDIA Broadcast's, Steam's...), or
-a real one of a brand whose driver doesn't run mic effects (Focusrite), and Onion Board
-almost never works in it: which app or brand, and the ways on."""
+"""The picked mic is one another app makes (Voicemod's, Krisp's, Steam's...), where Onion
+Board doesn't always work, or a real one of a brand whose driver doesn't run mic effects
+(Focusrite), where it almost never does: which app or brand, and the ways on."""
 from __future__ import annotations
 
 import html
@@ -17,12 +17,12 @@ from soundboard.features.setup.wizard.wizardkit import SMALL_W, rich, small_ask
 
 class VirtualMicBox(ModalDialog):
     def __init__(self, parent, app: str, mic: str, real: Sequence[str]):
-        super().__init__(parent, _("{app}'s mic probably won't work", app=app),
+        super().__init__(parent, _("{app}'s mic might not work", app=app),
                          mascot="bun", width=SMALL_W)
         self.setObjectName("virtualmicbox")
         f = small_ask(self)
         words = {"app": html.escape(app), "mic": html.escape(mic)}
-        rich(f, _("<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board "
+        rich(f, _("<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board "
                   "inside it.", **words))
         self.mic_box: QComboBox | None = None
         if real:
@@ -35,8 +35,8 @@ class VirtualMicBox(ModalDialog):
             f.add_widget(self.mic_box)
         rich(f, _("Quit {app} or turn its mic off in Windows, then try again.",
                   **words))
-        rich(f, _("Trying anyway can take 2 minutes, cuts your PC's sound a few times and "
-                  "usually fails."), hint=True)
+        rich(f, _("Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts "
+                  "your PC's sound a few times."), hint=True)
         self.mic_button: QPushButton | None = None
         if real:
             self.mic_button = f.add_button(_("Use my real mic"), primary=True)

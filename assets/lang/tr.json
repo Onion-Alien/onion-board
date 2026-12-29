@@ -5151,7 +5151,6 @@
   "Voice off": "Ses kapalı",
   "Voice on": "Ses açık",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>En iyi çözüm:</b> burada gerçek mikrofonunu kullan, Discord'da ve oyunlarında da aynısını seç.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b>, {app} tarafından yapılmış. Windows genelde Onion Board'u onun içinde çalıştırmaz.",
   "Try anyway": "Yine de dene",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Yine de denemek 2 dakika sürebilir, bilgisayarının sesini birkaç kez keser ve genelde başarısız olur.",
   "Use my real mic": "Gerçek mikrofonumu kullan",
@@ -6506,5 +6505,8 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Ayarlar → Kısayol tuşları bölümünden aç, sonra Alt tuşunu basılı tutup sesin kartındaki numarayı yaz. Oyunlarda da çalışır.",
   "Uses less memory": "Daha az bellek kullanır",
   "Your mic fixes itself after updates": "Mikrofonun güncellemelerden sonra kendini onarır",
-  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Başka bir uygulama bu mikrofonu tek başına kullanıyor, bu yüzden Onion Board onu kullanamıyor. O uygulamayı kapat ya da başka bir mikrofon seç."
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Başka bir uygulama bu mikrofonu tek başına kullanıyor, bu yüzden Onion Board onu kullanamıyor. O uygulamayı kapat ya da başka bir mikrofon seç.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b>, {app} tarafından yapılmış. Windows, Onion Board'u onun içinde her zaman çalıştırmaz.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Yine de denemek çoğu zaman işe yarar. Yaramazsa yaklaşık 2 dakika sürer ve bilgisayarının sesini birkaç kez keser.",
+  "{app}'s mic might not work": "{app} mikrofonu çalışmayabilir"
 }

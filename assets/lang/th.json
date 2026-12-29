@@ -5055,7 +5055,6 @@
   "Voice off": "ปิดเสียงพูด",
   "Voice on": "เปิดเสียงพูด",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>วิธีที่ดีที่สุด:</b> ใช้ไมค์จริงของคุณที่นี่ แล้วเลือกไมค์เดียวกันใน Discord และเกมของคุณ",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> สร้างโดย {app} ปกติ Windows จะไม่เรียกใช้ Onion Board ในไมค์นี้",
   "Try anyway": "ลองอยู่ดี",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "การลองต่อไปอาจใช้เวลา 2 นาที ตัดเสียงพีซีสองสามครั้ง และมักไม่สำเร็จ",
   "Use my real mic": "ใช้ไมค์จริงของฉัน",
@@ -6388,5 +6387,8 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "เปิดใช้ใน การตั้งค่า → ปุ่มลัด แล้วกด Alt ค้างไว้และพิมพ์หมายเลขบนการ์ดของเสียง ใช้ในเกมได้ด้วย",
   "Uses less memory": "ใช้หน่วยความจำน้อยลง",
   "Your mic fixes itself after updates": "ไมค์ซ่อมตัวเองหลังอัปเดต",
-  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "แอปอื่นยึดไมค์นี้ไว้ใช้คนเดียว Onion Board จึงใช้ไม่ได้ ปิดแอปนั้น หรือเลือกไมค์อื่น"
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "แอปอื่นยึดไมค์นี้ไว้ใช้คนเดียว Onion Board จึงใช้ไม่ได้ ปิดแอปนั้น หรือเลือกไมค์อื่น",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> สร้างโดย {app} บางครั้ง Windows จะไม่เรียกใช้ Onion Board ในไมค์นี้",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "การลองต่อไปมักสำเร็จ ถ้าไม่สำเร็จ จะใช้เวลาประมาณ 2 นาทีและตัดเสียงพีซีสองสามครั้ง",
+  "{app}'s mic might not work": "ไมค์ของ {app} อาจใช้ไม่ได้"
 }

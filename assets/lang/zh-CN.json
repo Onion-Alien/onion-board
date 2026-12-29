@@ -5055,7 +5055,6 @@
   "Voice off": "变声已关闭",
   "Voice on": "变声已开启",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>最好的办法：</b>在这里用你的真实麦克风，并在 Discord 和游戏里选同一个。",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> 是 {app} 创建的。Windows 通常不会在里面运行 Onion Board。",
   "Try anyway": "仍然尝试",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "仍然尝试可能要 2 分钟，会让电脑声音中断几次，而且通常会失败。",
   "Use my real mic": "用我的真实麦克风",
@@ -6388,5 +6387,8 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "在 设置 → 快捷键 里打开，然后按住 Alt，输入音效卡片上的编号。在游戏里也能用。",
   "Uses less memory": "占用内存更少",
   "Your mic fixes itself after updates": "更新后麦克风会自动修复",
-  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "其他应用独占了这个麦克风，所以 Onion Board 无法使用它。请关闭那个应用，或选择其他麦克风。"
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "其他应用独占了这个麦克风，所以 Onion Board 无法使用它。请关闭那个应用，或选择其他麦克风。",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> 是 {app} 创建的。Windows 不一定会在里面运行 Onion Board。",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "仍然尝试往往能成功。如果不行，大约要 2 分钟，还会让电脑声音中断几次。",
+  "{app}'s mic might not work": "{app} 的麦克风可能用不了"
 }

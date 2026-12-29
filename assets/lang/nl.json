@@ -5119,7 +5119,6 @@
   "Voice off": "Stem uit",
   "Voice on": "Stem aan",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Beste oplossing:</b> gebruik hier je echte mic en kies dezelfde in Discord en je games.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> is gemaakt door {app}. Windows draait Onion Board daar meestal niet in.",
   "Try anyway": "Toch proberen",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Toch proberen kan 2 minuten duren, onderbreekt een paar keer het geluid van je pc en mislukt meestal.",
   "Use my real mic": "Mijn echte mic gebruiken",
@@ -6506,5 +6505,8 @@
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Zet het aan in Instellingen → Sneltoetsen, houd dan Alt ingedrukt en typ het nummer op de kaart van een geluid. Het werkt ook in games.",
   "Uses less memory": "Gebruikt minder geheugen",
   "Your mic fixes itself after updates": "Je microfoon herstelt zichzelf na updates",
-  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Een andere app heeft deze mic voor zichzelf, dus Onion Board kan hem niet gebruiken. Sluit die app, of kies een andere mic."
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Een andere app heeft deze mic voor zichzelf, dus Onion Board kan hem niet gebruiken. Sluit die app, of kies een andere mic.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> is gemaakt door {app}. Windows draait Onion Board daar niet altijd in.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Toch proberen lukt vaak. Lukt het niet, dan duurt het ongeveer 2 minuten en valt het geluid van je pc een paar keer weg.",
+  "{app}'s mic might not work": "De mic van {app} werkt misschien niet"
 }
