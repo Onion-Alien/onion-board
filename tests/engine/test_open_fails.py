@@ -639,3 +639,76 @@ def test_headphones_that_wont_open_for_another_reason_stay_where_they_play(board
     lib.err, lib.way = -200, 3
     board.set_mon_device(SPEAKERS)
     assert board.stand_ins == {}
+
+
+# ---------------------------------- an app that takes the headphones for a second at a time
+@pytest.fixture
+def grabbed(held, lib, monkeypatch):
+    """The board on its headphones; `grab(says)`: their lane stops, Windows says `says` to
+    opening them just then, and they're free again long before the reopen. Gives how long
+    nothing played."""
+    says = [0]
+    monkeypatch.setattr(appaudio, "output_opens", lambda _guid: says[0], raising=False)
+    monkeypatch.setattr(held, "_native_lane", lambda _out: None)
+    monkeypatch.setattr(held, "native_places", lambda: None)
+    monkeypatch.setattr(held, "_native_tap", lambda: None)
+    monkeypatch.setattr(held.native, "meter", lambda _lane: (0.0, 0.0, 0.0))
+    held.take(False)
+    held.set_mon_device(SPEAKERS)
+
+    def grab(hr):
+        says[0], lib.ob_eng_running = hr, lambda _lane: 0
+        held.look(0.1)
+        held.native_tick()
+        assert held.devices.wait(5)
+        says[0], opened, waited = 0, held._last_try["mon"], 0.1
+        while held._last_try["mon"] == opened and waited < 100:
+            held.look(0.5)
+            held.native_tick()
+            assert held.devices.wait(5)
+            waited += 0.5
+        lib.ob_eng_running = lambda _lane: 1
+        held.native_tick()
+        held.look(3.0)
+        return waited
+    held.grab = grab
+    return held
+
+
+IN_USE_HR = 0x8889000A
+GONE_HR = 0x88890004
+
+
+def test_an_app_that_takes_the_headphones_for_a_second_isnt_a_fault(grabbed, caplog):
+    """It had let go by the reopen, so each time counted as a failing device: you heard
+    nothing for 5, 10, then 20 s after it."""
+    with caplog.at_level(logging.INFO):
+        assert all(grabbed.grab(IN_USE_HR) < 3 for _ in range(6))
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+    assert grabbed.stand_ins == {}
+
+
+@pytest.mark.parametrize("hr", [0, GONE_HR, None])
+def test_headphones_that_stop_by_themselves_are_still_tried_less_often(grabbed, hr):
+    waits = [grabbed.grab(hr) for _ in range(4)]
+    assert waits[0] < 3 and waits[1] > 4 and waits[2] > 9 and waits[3] > 19
+
+
+def test_a_failing_device_taken_once_isnt_made_to_wait_and_keeps_its_count(grabbed):
+    for _ in range(3):
+        grabbed.grab(GONE_HR)
+    assert grabbed.grab(IN_USE_HR) < 3
+    assert grabbed.grab(GONE_HR) > 9
+
+
+def test_windows_is_asked_once_for_each_stop_and_never_while_it_plays(grabbed, monkeypatch, lib):
+    asked = []
+    monkeypatch.setattr(appaudio, "output_opens", lambda g: asked.append(g) or 0)
+    for _ in range(5):
+        grabbed.native_tick()
+    assert grabbed.devices.wait(5) and asked == []
+    lib.ob_eng_running = lambda _lane: 0
+    for _ in range(5):
+        grabbed.native_tick()
+        assert grabbed.devices.wait(5)
+    assert asked == ["{a}"]

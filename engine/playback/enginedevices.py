@@ -106,6 +106,8 @@ class EngineDevices:
         device_back: Callable[..., object]
         _lane_down: dict[str, float]
         stand_ins: dict[str, str]
+        _asked: dict[str, float]
+        _taken: dict[str, float]
         _gaps_noted: float
         _misses_noted: int
         _direct_seen: float
@@ -214,6 +216,33 @@ class EngineDevices:
             return False
         self._backs += (now,)
         return True
+
+    def _look_taken(self):
+        """(the UI's tick) An output whose device just stopped: Windows is asked right away, on
+        the device thread, whether another app has it to itself. By its reopen, STALL_S later,
+        that app may have let go: it looked like a device that keeps failing, and each time you
+        heard nothing for longer (5, 10, 20 s) before it was opened again."""
+        for key in nativeengine.LANES:
+            opened = self._last_try[key]
+            if not self.native_down(key):   # (just opened, it can look stopped for a moment)
+                self._asked.pop(key, None)
+            elif (self._asked.get(key) != opened and self.names[key]
+                    and self.devices.claim()):   # (busy: at the next tick)
+                self._asked[key] = opened
+                self.devices.run(lambda k=key, o=opened: self._ask_taken(k, o),
+                                 lambda _: self.devices.release())
+
+    def _ask_taken(self, key: str, opened: float):
+        from engine.capture import appaudio
+        name = self.names[key]
+        idx = _eng.find_device("output", name) if name and not self._shut else None
+        guid = _eng.endpoint_of(idx) if idx is not None else None
+        if guid and appaudio.output_opens(guid) == appaudio.DEVICE_IN_USE:
+            self._taken[key] = opened
+
+    def _was_taken(self, key: str) -> bool:
+        """`key`'s device stopped as another app took it to itself: no fault of the device's."""
+        return self._taken.get(key) == self._last_try[key]
 
     @staticmethod
     def _which(name: str, idx: int) -> tuple[str | None, bool]:
@@ -826,7 +855,8 @@ class EngineDevices:
         if self.native is not None and self.native_down(key):
             since = self._lane_down.setdefault(key, now)
             tag = f"lane:{key}"
-            wait = self._retry_wait(tag) if tag in self._retry_counts() else STALL_S
+            wait = (self._retry_wait(tag) if tag in self._retry_counts()
+                    and not self._was_taken(key) else STALL_S)
             return "lane" if now - since > wait else None
         self._lane_down.pop(key, None)
         if self.native is not None and self._lane_silent(key, now):
@@ -1126,11 +1156,14 @@ class EngineDevices:
         else:
             stopped: dict[str, str] | None = None
             if why == "lane":
-                self._retry_bump(f"lane:{key}")
+                taken = self._was_taken(key)
+                if not taken:
+                    self._retry_bump(f"lane:{key}")
                 # (said the first time; none counted while Windows' audio restarts)
                 again = self._retry_counts().get(f"lane:{key}", 0) > 1
                 how = self._stopped_how(key, why)
-                level = logging.DEBUG if again else self._fault_level()
+                level = (logging.INFO if taken else logging.DEBUG if again
+                         else self._fault_level())
                 stopped = self._stop_words(key, how, now, self._others(sounding, key))
                 self._note_gone(key, min(self._lane_down.get(key, now),
                                          now - max(self.native_quiet(key), 0.0)), how)
