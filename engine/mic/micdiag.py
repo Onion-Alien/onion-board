@@ -984,11 +984,17 @@ def ring_only_for_another(guid: str) -> tuple[list[str], list[str]]:
 
 
 def runs_now(guid: str, on: Collection[str]) -> bool:
-    """The effect runs on the mic `guid` itself, tried right now: the mic is opened for a
-    moment, and the effect marks a block in the ring meanwhile. Only told when no other
-    mic's effect could be the one marking: the board's sounds are for this mic
-    (ring_only_for_another), or for any and it's the only one of `on`, the mics the effect
-    is on. False when it can't tell."""
+    """ring_says() that the effect runs on the mic `guid`. False when it can't tell."""
+    return ring_says(guid, on) is True
+
+
+def ring_says(guid: str, on: Collection[str]) -> bool | None:
+    """Whether the effect runs on the mic `guid` itself, tried right now: the mic is opened
+    for a moment, and the effect marks a block in the ring meanwhile (True), or sound came
+    and nothing was marked (False). Only told when no other mic's effect could be the one
+    marking: the board's sounds are for this mic (ring_only_for_another), or for any and
+    it's the only one of `on`, the mics the effect is on. None when it can't tell. An effect
+    that can't use the ring marks nothing either: it says that in Windows' event log."""
     from engine.capture import appaudio
     from engine.mic import micring
 
@@ -998,13 +1004,15 @@ def runs_now(guid: str, on: Collection[str]) -> bool:
         return only == micring.mic_hash(guid) or (not only and {*on} == {guid})
     try:
         if guid not in on or not its_ring():
-            return False
+            return None
         before = ring_last_tick()
-        if before is None or not appaudio.mic_opens(guid, 1.0):
-            return False
-        return ring_last_tick() not in (None, before) and its_ring()
+        got = appaudio.mic_open_report(guid, wait=1.0)
+        after = ring_last_tick()
+        if None in (before, after) or not got.get("opens") or not its_ring():
+            return None
+        return True if after != before else False if got.get("frames") else None
     except (OSError, struct.error):
-        return False
+        return None
 
 
 def _still_running(guid: str) -> bool:

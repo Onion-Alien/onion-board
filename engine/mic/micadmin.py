@@ -1588,14 +1588,32 @@ def _unwritten() -> str:
     if not _marked_at:
         return ""
     try:
-        ms = int((time.time() - _marked_at) * 1000) + 5000   # (clocks a moment apart)
-        events, _why = micdiag._events(
-            "Application", f"*[System[Provider[@Name='{micdiag.EVENT_SOURCE}'] and "
-                           f"TimeCreated[timediff(@SystemTime) <= {ms}]]]", 20)
+        events, _why = _effect_events(20)
         return "\n".join(e["text"] for e in events if UNWRITTEN in e["text"]).lower()
     except Exception:  # noqa: BLE001
         log.info("couldn't read the effect's events", exc_info=True)
         return ""
+
+
+def _effect_events(count: int) -> tuple[list[dict], str]:
+    """micdiag._events: the effect's own since _log_mark(), at most `count`."""
+    ms = int((time.time() - _marked_at) * 1000) + 5000   # (clocks a moment apart)
+    return micdiag._events(
+        "Application", f"*[System[Provider[@Name='{micdiag.EVENT_SOURCE}'] and "
+                       f"TimeCreated[timediff(@SystemTime) <= {ms}]]]", count)
+
+
+def _runs_by_ring(guid: str, on: Collection[str]) -> bool | None:
+    """micdiag.ring_says for the mic `guid` while the effect can't write its log. None too
+    when an effect had trouble with the ring since _log_mark(), or that can't be read: with
+    the folder denied, one that runs marks nothing there either."""
+    ran = micdiag.ring_says(guid, on)
+    if ran is not False:
+        return ran
+    events, why = _effect_events(100)
+    trouble = why or any(UNWRITTEN not in e["text"] and re.search(r"\bring", e["text"])
+                         for e in events)
+    return None if trouble else False
 
 
 # the most of the effect's log read after a mark: it starts again at 256 kB, but the
@@ -1715,12 +1733,17 @@ def _effect_runs(guids: Sequence[str], mark: int) -> bool:
         if unwritten:
             # it runs, but its log can't be written (the effect ran fine on a test PC
             # whose log was denied, and the step said exit code 8): what it couldn't
-            # write is in the event log, only the first few lines of each process
-            started = [g for g in waiting if g in starts(unwritten)]
-            _proven.update(started)
-            log.info("the effect can't write its log: %s", "it started on " + ", ".join(
-                started) if started else "can't tell it started on " + ", ".join(waiting))
-            return True
+            # write is in the event log, only the first few lines of each process. A mic
+            # not named there is asked about in the ring; one that can't be told about
+            # counts as done, but isn't noted as one the effect has started on
+            text, named = unwritten, starts(unwritten)
+            on = {g.lower() for g in installed_on()}
+            says = {g: g in named or _runs_by_ring(g, on) for g in waiting}
+            _proven.update(g for g, ran in says.items() if ran)
+            log.info("the effect can't write its log: %s", ", ".join(
+                f"{'can not tell' if ran is None else 'started' if ran else 'not started'} on {g}"
+                for g, ran in says.items()))
+            waiting = [g for g, ran in says.items() if ran is False]
         if waiting:
             log.warning("the effect didn't start on %s", ", ".join(waiting))
             # what its log showed instead, for the app to count (unstarted_why)
