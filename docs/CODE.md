@@ -1085,6 +1085,7 @@ The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorte
 |---|---|
 | `soundboard/win/filedialog.py` | Windows' open, save and folder window (`IFileDialog`) on the thread that asks; used only by `ui/kit/dialogs/filewindow.py` |
 | `soundboard/win/filelock.py` | which programs have a file open (Windows' Restart Manager), for the log when `config.json` can't be replaced |
+| `soundboard/win/processor.py` | this PC's own processor (`native`: x64, arm64), which an x64 program on an ARM PC isn't told by the usual questions |
 | `soundboard/win/shellicon.py` | the app icon in the theme's colours outside its windows: writes `%APPDATA%\OnionBoard\icons\onionboard-<hash>.ico`, puts it on the main window's relaunch properties (taskbar right-click menu, a pin) and on this copy's own *Onion Board* Desktop / Start menu / taskbar-pin shortcuts |
 | `soundboard/win/thumbbar.py` | the buttons in the taskbar's hover preview of the main window (play last, pause, stop all, random, Live / Muted), through `ITaskbarList3`; the window's `nativeEvent` hands it the clicks |
 | `soundboard/win/traycalls.py` | tray notifications and icon changes that never wait for a hung Explorer: it's asked on a thread of its own first (`say`, `run`). Use it for every `showMessage` |

@@ -6413,5 +6413,9 @@
   "the path to the add-on's folder is too long for Windows": "アドオンのフォルダーのパスが Windows には長すぎます",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>ほかのアプリが {device} を独占しているため、解放されるまでサウンドは {other} で聞こえます。</span>",
   "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "FFmpeg が必要ですが、まだダウンロード中です。終わったら、もう一度「再生」を押してください。",
-  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "サイトから読み取れない応答が返ってきました。1分ほどしてからもう一度お試しください。何度も起きる場合は、VPN、プロキシ、Webフィルターが応答を書き換えている可能性があります。"
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "サイトから読み取れない応答が返ってきました。1分ほどしてからもう一度お試しください。何度も起きる場合は、VPN、プロキシ、Webフィルターが応答を書き換えている可能性があります。",
+  "<b style='color:{colour}'>One step left:</b> install the free virtual cable. Onion Board's driver doesn't work on this PC yet, because it has an ARM processor (like Snapdragon).": "<b style='color:{colour}'>あと1ステップ:</b> 無料の仮想ケーブルをインストールしてください。このPCはARMプロセッサ（Snapdragonなど）なので、Onion Boardのドライバーはまだ動きません。",
+  "<b style='color:{colour}'>Only you can hear your sounds so far.</b> Install the free virtual cable. Onion Board's driver doesn't work on this PC yet, because it has an ARM processor (like Snapdragon).": "<b style='color:{colour}'>今のところ、サウンドが聞こえるのは自分だけです。</b>無料の仮想ケーブルをインストールしてください。このPCはARMプロセッサ（Snapdragonなど）なので、Onion Boardのドライバーはまだ動きません。",
+  "The driver doesn't work on this PC": "このPCではドライバーが動きません",
+  "Onion Board's driver doesn't work on this PC yet, because it has an ARM processor (like Snapdragon). Use the virtual cable instead: pick it as the mic in your games and voice chat. Your voice goes through it too.": "このPCはARMプロセッサ（Snapdragonなど）なので、Onion Boardのドライバーはまだ動きません。代わりに仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。あなたの声もそこを通ります。"
 }

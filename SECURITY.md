@@ -162,7 +162,7 @@ below aren't in it.
 
 When the mic effect can't be put on your mic, or Windows won't run it there, the app sends one log so we can see why. **This is not anonymous in the way the count is:** it names your mic and its device, because a driver is usually what's wrong.
 
-- **What's in it:** the app's version; Windows' build and edition, and how long ago that version was put on; your mic's name, how it's connected, its hardware model id (not its serial number) and its driver's name and version, which kinds of stream that driver says it makes, how long ago that driver was put on, how long ago the mic's effect settings and the app's own notes on them last changed; the mic's effect settings at each stage, with the names of other effects on it; the effect file's size, hash and access rights; what Windows' Code Integrity, AppLocker, Defender and application logs say about the effect; crashes of Windows' audio engine in the last week: when, in which file, how long it had run, whether the mic effect was in it or running, and the names of the effects loaded in it; Smart App Control and memory integrity on or off; the names of your virus scanners and of non-Windows files loaded in the audio engine; what Windows answered when the mic was opened, Windows' microphone access settings (on or off, and how long ago each was set) when it refused, and whether any sound came from it (how much, never the sound); whether the app itself listens to that mic or another one, and how long ago its last sound came; how many copies of the app run, how long ago this one and Windows started, and whether Windows is shutting down; each step's timing; the effect's own log.
+- **What's in it:** the app's version; Windows' build and edition, and how long ago that version was put on; the kind of processor (x64 or ARM); your mic's name, how it's connected, its hardware model id (not its serial number) and its driver's name and version, which kinds of stream that driver says it makes, how long ago that driver was put on, how long ago the mic's effect settings and the app's own notes on them last changed; the mic's effect settings at each stage, with the names of other effects on it; the effect file's size, hash and access rights; what Windows' Code Integrity, AppLocker, Defender and application logs say about the effect; crashes of Windows' audio engine in the last week: when, in which file, how long it had run, whether the mic effect was in it or running, and the names of the effects loaded in it; Smart App Control and memory integrity on or off; the names of your virus scanners and of non-Windows files loaded in the audio engine; what Windows answered when the mic was opened, Windows' microphone access settings (on or off, and how long ago each was set) when it refused, and whether any sound came from it (how much, never the sound); whether the app itself listens to that mic or another one, and how long ago its last sound came; how many copies of the app run, how long ago this one and Windows started, and whether Windows is shutting down; each step's timing; the effect's own log.
 - **What isn't:** your user name, home folder, PC name and e-mail addresses are taken out before it's sent. No sounds, no audio, no install ID: it can't be linked to the daily count. The server keeps a salted hash of your address (to limit how many it takes), never the address.
 - **Who sees it, how long:** only the project's owner, through a password-protected page. Deleted after 90 days.
 - **Switching it off:** untick *Count me in*, or use Offline mode. A copy running from source never sends one. The code: `engine/mic/micdiag.py`, `soundboard/online/services/micreport.py`.
@@ -354,7 +354,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `off-route`, `wiped`, `not-on`, `no-stream`, `not-running`), Windows not running it
     on an open mic, why as one word, and it running again
     (`mic-effect-not-running`, `mic-effect-not-running-<why>`: `sac` (Smart App Control
-    is on), `clarity` (Voice Clarity), `enh-off` (Audio enhancements off), `never-ran`
+    is on), `arm-pc` (an ARM processor), `clarity` (Voice Clarity), `enh-off` (Audio enhancements off), `never-ran`
     or `stopped` (none of those: it never ran on this PC, or it did before);
     `mic-effect-ran-again-repair` or `-itself`; `mic-effect-cable-instead`: the virtual
     cable carries the sounds until it does), and why a
@@ -364,7 +364,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     switched off), `no-mic-unsure` (two mics with names alike), `no-mic-gone` (not known
     to Windows), `no-effect`, the admin step's
     exit code as `code-1` to `code-6`, `code-8` (the effect didn't start on the mic) and
-    `code-9` (a mic stopped opening), or `code-other`), and for exit code 1 which part
+    `code-9` (a mic stopped opening), `arm-pc` (an ARM processor), or `code-other`), and for exit code 1 which part
     of the admin step stopped and what Windows said, as words read from its log
     (`mic-effect-code-1-at-<part>`: `register`, `mic-settings`, `ring`, `files`, `audio`,
     `rights`, `other`; `mic-effect-code-1-<what>`: `denied`, `in-use`, `missing`,
@@ -555,7 +555,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `hidden-from-all`, `api-chat-rules`, `api-alerts`: never which sounds, category,
     commands or alerts); the themes' Plain look instead of Textured
     (`used/textures-off`); Lite mode on and *Use less CPU* picked on or off by hand
-    (`used/lite-mode`, `light-voice-on`, `light-voice-off`); Twitch connected
+    (`used/lite-mode`, `light-voice-on`, `light-voice-off`); this PC having an ARM
+    processor, where the mic effect can't run (`used/arm-pc`), and the mic card saying so
+    (`used/mic-arm-pc`); Twitch connected
     (`used/twitch-connected`: never the account); the achievement pop-ups and their
     chime on (`used/achievement-popups`, `achievement-chime`);
   - the in-game overlay: its editor opened and its layout changed, a view or preset

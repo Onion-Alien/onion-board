@@ -8,6 +8,7 @@ from collections.abc import Callable
 
 from PySide6.QtWidgets import QDialog
 
+from engine.mic import directmic
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
@@ -16,10 +17,13 @@ from soundboard.features.setup.wizard.wizardkit import SMALL_W, rich, small_ask
 
 
 def ask(parent, install: Callable[[], None], use_mic: Callable[[], None],
-        mic_text: str | None = None) -> QDialog:
+        mic_text: str | None = None) -> QDialog | None:
     """Open the box (not modal): `install` runs on Install the cable anyway, `use_mic`
     on the main button (`mic_text` its words, when the mic is set up already). Returns
-    it, open."""
+    it, open. No box where only the cable works (directmic.wrong_processor): None."""
+    if directmic.wrong_processor():
+        install()
+        return None
     usage.used("cable-confirm")
     # kit's small modal, the same box as every short question (confirm)
     d = ModalDialog(parent, _("Install the virtual cable?"), mascot="bun", width=SMALL_W)

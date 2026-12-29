@@ -28,6 +28,7 @@ from soundboard.core.reports import usage
 from soundboard.core.runtime import threadnames
 from soundboard.online.network import net
 from soundboard.sounds import paths
+from soundboard.win import processor
 
 log = logging.getLogger(__name__)
 
@@ -106,7 +107,9 @@ def build(kind: str, mic: str, guid: str | None = None,
         except Exception as e:  # noqa: BLE001 - the look still goes
             look += f"\n(the app's own mic: can't tell, {type(e).__name__})"
     parts.append(("a look now", look[-LOOK_KB * 1024:]))
+    # (the PC's own: an x64 app on an ARM PC is told x64)
     head = [f"Onion Board {__version__}, mic set-up failed: {kind}", f"mic picked: {mic}",
+            f"processor: {processor.native() or 'unknown'}",
             f"verdict: {verdict(kind, parts)}"]
     if kind.endswith("no-start"):   # Windows never started the step: its answer is the cause
         err = directmic.start_error
