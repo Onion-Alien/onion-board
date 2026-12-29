@@ -6529,5 +6529,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "er verdween een bestand tijdens de installatie: misschien heeft een antivirus- of opschoonprogramma het verwijderd",
   "the disk is full: this add-on needs about {size} free to install": "de schijf is vol: deze add-on heeft ongeveer {size} vrije ruimte nodig om te installeren",
   "the path to the add-on's folder is too long for Windows": "het pad naar de map van de add-on is te lang voor Windows",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Een andere app heeft {device} voor zichzelf, dus je hoort je geluiden op {other} tot die app hem loslaat.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Een andere app heeft {device} voor zichzelf, dus je hoort je geluiden op {other} tot die app hem loslaat.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Het heeft FFmpeg nodig, dat nog wordt gedownload. Druk nog een keer op Afspelen als dat klaar is."
 }

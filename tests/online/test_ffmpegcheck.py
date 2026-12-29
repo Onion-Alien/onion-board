@@ -351,3 +351,101 @@ def test_fix_it_during_a_wait_goes_at_once(window, qapp, monkeypatch):  # noqa: 
 def test_worth_retrying(fault, again):
     assert ffmpegget.worth_retrying(ffmpegget.GetError("x", fault)) is again
     assert not ffmpegget.worth_retrying(ffmpegget.Stopped("x", fault))
+
+
+def _uses(monkeypatch) -> list[str]:
+    used = []
+    monkeypatch.setattr(usage, "used", used.append)
+    monkeypatch.setattr(usage, "used_once", used.append)
+    return used
+
+
+@pytest.mark.parametrize("off, offline", [((), True), ((ffmpegget.FEATURE,), False)])
+def test_switching_off_what_kept_it_offline_gets_it(window, qapp, monkeypatch,  # noqa: F811
+                                                    off, offline):
+    """Started in Offline mode (the installer's box), it was asked for once, at the start:
+    after Offline mode every YouTube download failed until the next start."""
+    calls, used = _fix(monkeypatch), _uses(monkeypatch)
+    net.configure_features(off, offline=offline)
+    _found(window, ffmpegget.MISSING)
+    assert not calls and used == ["get-ffmpeg-held"]
+    net.configure_features((), offline=False)
+    process_events(qapp, lambda: calls and not window.ffctl.getting)
+    assert calls == [False] and "FFmpeg works now" in said(window)
+    assert used[1:] == ["get-ffmpeg-auto", "ffmpeg-got"]
+
+
+def test_another_switch_doesnt_get_a_working_or_refused_one(window, qapp, monkeypatch):  # noqa: F811
+    calls = _fix(monkeypatch)
+    _found(window, ffmpegget.OK)
+    net.configure_features(("radio",))
+    process_events(qapp, lambda: False, 0.1)
+    window.cfg.tips_seen.append(ffmpegcontrol.ASK_OFF)
+    _found(window, ffmpegget.MISSING)
+    net.configure_features(())
+    process_events(qapp, lambda: False, 0.1)
+    assert not calls and not window.ffctl.needed()
+
+
+URL = "https://www.youtube.com/watch?v=abc"
+
+
+def _needs_it(w, kind="add"):
+    """A link's download ended with no FFmpeg to read it with."""
+    bar = w.linkbar
+    bar.open(URL, "A song", 60.0)
+    bar._busy, bar._busy_url, bar._busy_title = kind, URL, "A song"
+    bar._on_msg("why", URL, "no-ffmpeg")
+    bar._on_msg("error", URL, "Couldn't: this file needs FFmpeg")
+    return bar
+
+
+def test_an_add_that_needs_it_gets_it_and_goes_in_after(window, qapp, monkeypatch):  # noqa: F811
+    go = threading.Event()
+    calls, used = _fix(monkeypatch, wait=go), _uses(monkeypatch)
+    started = []
+    monkeypatch.setattr(window.linkbar, "_start",
+                        lambda kind, direct=False: started.append((kind, window.linkbar.url)))
+    bar = _needs_it(window)
+    assert window.ffctl.getting and "added by itself" in bar.info.text()
+    assert not started
+    go.set()
+    process_events(qapp, lambda: bool(started))
+    assert calls == [False] and started == [("add", URL)] and "dl-after-ffmpeg" in used
+    window.ffctl.on_answer(OK, None)
+    assert len(started) == 1   # once only
+
+
+def test_a_play_that_needs_it_gets_it_but_never_starts_by_itself(window, qapp,  # noqa: F811
+                                                                 monkeypatch):
+    calls, started = _fix(monkeypatch), []
+    monkeypatch.setattr(window.linkbar, "_start",
+                        lambda kind, direct=False: started.append(kind))
+    bar = _needs_it(window, "play")
+    assert "Press Play again" in bar.info.text()
+    process_events(qapp, lambda: calls and not window.ffctl.getting)
+    assert calls == [False] and not started
+
+
+def test_one_that_isnt_coming_says_where_to_get_it(window, monkeypatch):  # noqa: F811
+    calls = _fix(monkeypatch)
+    quality.load({"low_data": True})
+    if not quality.current.low_data:
+        monkeypatch.setattr(ffmpegget, "why_not", lambda: "off")
+    bar = _needs_it(window)
+    assert not calls and "this file needs FFmpeg" in bar.info.text()
+
+
+def test_stop_and_closing_meanwhile_are_counted(window, qapp, monkeypatch):  # noqa: F811
+    _fix(monkeypatch, wait=threading.Event())
+    used = _uses(monkeypatch)
+    _found(window, ffmpegget.MISSING)
+    window.ffctl.closing()
+    window.ffctl.slow_timer.timeout.emit()
+    window.ffctl.stop_btn.click()
+    process_events(qapp, lambda: not window.ffctl.getting)
+    assert used == ["get-ffmpeg-auto", "get-ffmpeg-cut", "get-ffmpeg-slow",
+                    "get-ffmpeg-stopped"]
+    assert not window.ffctl.slow_timer.isActive()
+    window.ffctl.closing()
+    assert used.count("get-ffmpeg-cut") == 1

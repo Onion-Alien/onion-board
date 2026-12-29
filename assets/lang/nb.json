@@ -6529,5 +6529,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "en fil forsvant under installasjonen: et antivirus- eller oppryddingsprogram har kanskje fjernet den",
   "the disk is full: this add-on needs about {size} free to install": "disken er full: dette tillegget trenger omtrent {size} ledig plass for å installeres",
   "the path to the add-on's folder is too long for Windows": "banen til mappen til tillegget er for lang for Windows",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>En annen app har {device} for seg selv, så du hører lydene dine på {other} til den slipper.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>En annen app har {device} for seg selv, så du hører lydene dine på {other} til den slipper.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Den trenger FFmpeg, som fortsatt lastes ned. Trykk på Spill igjen når det er ferdig."
 }

@@ -6647,5 +6647,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "під час встановлення зник файл: можливо, його видалив антивірус або програма для очищення",
   "the disk is full: this add-on needs about {size} free to install": "диск заповнений: для встановлення цього доповнення потрібно близько {size} вільного місця",
   "the path to the add-on's folder is too long for Windows": "шлях до папки доповнення задовгий для Windows",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Інша програма повністю зайняла {device}, тому ви чуєте звуки на {other}, доки вона його не звільнить.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Інша програма повністю зайняла {device}, тому ви чуєте звуки на {other}, доки вона його не звільнить.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Потрібен FFmpeg, який ще завантажується. Коли це завершиться, натисни «Грати» ще раз."
 }

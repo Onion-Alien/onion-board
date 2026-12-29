@@ -6647,5 +6647,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "un fișier a dispărut în timpul instalării: poate l-a șters un antivirus sau o aplicație de curățare",
   "the disk is full: this add-on needs about {size} free to install": "discul este plin: acest supliment are nevoie de circa {size} liberi pentru instalare",
   "the path to the add-on's folder is too long for Windows": "calea către folderul suplimentului este prea lungă pentru Windows",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Altă aplicație ține {device} doar pentru ea, așa că îți auzi sunetele pe {other} până îl eliberează.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Altă aplicație ține {device} doar pentru ea, așa că îți auzi sunetele pe {other} până îl eliberează.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Are nevoie de FFmpeg, care încă se descarcă. Apasă din nou pe Redă când e gata."
 }

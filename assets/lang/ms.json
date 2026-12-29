@@ -6411,5 +6411,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "satu fail hilang semasa pemasangan: mungkin dibuang oleh antivirus atau aplikasi pembersihan",
   "the disk is full: this add-on needs about {size} free to install": "cakera penuh: tambahan ini memerlukan kira-kira {size} ruang kosong untuk dipasang",
   "the path to the add-on's folder is too long for Windows": "laluan ke folder tambahan ini terlalu panjang untuk Windows",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Apl lain memiliki {device} sendiri, jadi anda mendengar bunyi anda pada {other} sehingga apl itu melepaskannya.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Apl lain memiliki {device} sendiri, jadi anda mendengar bunyi anda pada {other} sehingga apl itu melepaskannya.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Ia perlukan FFmpeg, yang masih dimuat turun. Tekan Main sekali lagi selepas selesai."
 }

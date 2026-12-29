@@ -6529,5 +6529,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "един файл изчезна по време на инсталирането: може да го е премахнала антивирусна или почистваща програма",
   "the disk is full: this add-on needs about {size} free to install": "дискът е пълен: тази добавка иска около {size} свободно място, за да се инсталира",
   "the path to the add-on's folder is too long for Windows": "пътят до папката на добавката е твърде дълъг за Windows",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Друго приложение е заело {device} само за себе си, затова чуваш звуците си на {other}, докато го освободи.</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Друго приложение е заело {device} само за себе си, затова чуваш звуците си на {other}, докато го освободи.</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Нужен му е FFmpeg, който още се изтегля. Натисни „Пусни“ отново, щом това приключи."
 }

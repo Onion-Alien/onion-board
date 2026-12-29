@@ -6529,5 +6529,6 @@
   "a file went missing during the install: an antivirus or a clean-up app may have removed it": "इंस्टॉल के दौरान एक फ़ाइल गायब हो गई: शायद एंटीवायरस या किसी क्लीन-अप ऐप ने उसे हटा दिया",
   "the disk is full: this add-on needs about {size} free to install": "डिस्क भर गई है: इस ऐड-ऑन को इंस्टॉल होने के लिए लगभग {size} खाली जगह चाहिए",
   "the path to the add-on's folder is too long for Windows": "ऐड-ऑन के फ़ोल्डर का पाथ Windows के लिए बहुत लंबा है",
-  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>किसी और ऐप ने {device} को अकेले अपने पास रखा है, इसलिए जब तक वह उसे नहीं छोड़ता, आप अपने साउंड {other} पर सुनते हैं।</span>"
+  "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>किसी और ऐप ने {device} को अकेले अपने पास रखा है, इसलिए जब तक वह उसे नहीं छोड़ता, आप अपने साउंड {other} पर सुनते हैं।</span>",
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "इसे FFmpeg चाहिए, जो अभी डाउनलोड हो रहा है। वह पूरा होने पर फिर से चलाएँ दबाएँ।"
 }
