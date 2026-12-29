@@ -2,12 +2,23 @@
 import gc
 import json
 import os
+import threading
 
 import numpy as np
+import pytest
 
 from engine.mic import destination
-from engine.playback import sharestore
+from engine.playback import sharestore, soundcache
 from engine.playback.engine import SR, Engine
+
+PRESS_WAIT_S = soundcache.SHARES_WAIT_S   # the app's own
+
+
+@pytest.fixture(autouse=True)
+def _the_answer_is_waited_for(monkeypatch):
+    """A press gives the worker 0.2 s, then plays without the shares: on a busy PC these
+    tests got {} now and then. They ask what the answer is, not how soon it's in."""
+    monkeypatch.setattr(soundcache, "SHARES_WAIT_S", 60.0)
 
 
 def _mapped(path, seconds=3.0, amp=0.3):
@@ -104,23 +115,27 @@ def test_a_press_never_reads_a_song_on_disk_on_its_own_thread(tmp_path, monkeypa
     """Working out a mapped song's shares reads it from disk: on the pressing thread
     (the window's) a disk waking up froze it for 10-30 s. A worker reads it; the press
     waits a moment for the answer, and plays without the make-up if it isn't in yet."""
-    import threading
-    import time
-    from engine.playback import soundcache
-    real = destination.cut_shares
-    readers, slow = [], [0.0]
+    real, me = destination.cut_shares, threading.current_thread()
+    readers, disk = [], threading.Event()
+    disk.set()
 
     def reading(d, r, *a, **k):
         readers.append(threading.current_thread())
-        time.sleep(slow[0])
+        if readers[-1] is not me:   # (the press itself would wait here for good)
+            disk.wait(60)
         return real(d, r, *a, **k)
     monkeypatch.setattr(destination, "cut_shares", reading)
-    song = _mapped(tmp_path / "s.npy")
-    shares = Engine().cut_shares("s", song)
-    assert shares and readers and threading.current_thread() not in readers
-    # a disk too slow to answer in time: the press goes on without them
-    slow[0] = 1.0
-    t = time.perf_counter()
-    assert Engine().cut_shares("s2", _mapped(tmp_path / "s2.npy")) == {}
-    assert time.perf_counter() - t < soundcache.SHARES_WAIT_S + 0.5
-    assert threading.current_thread() not in readers
+    assert Engine().cut_shares("s", _mapped(tmp_path / "s.npy"))
+    assert readers and me not in readers
+    # a disk that doesn't answer until the press is over: the press goes on without them.
+    # No clock: a press that waited for the disk would come back with the shares
+    monkeypatch.setattr(soundcache, "SHARES_WAIT_S", PRESS_WAIT_S)
+    e, song = Engine(), _mapped(tmp_path / "s2.npy")
+    disk.clear()
+    try:
+        assert e.cut_shares("s2", song) == {} and me not in readers
+        read = e._share_jobs["s2"]   # still being read
+    finally:
+        disk.set()   # (the worker is every engine's: held, the next test would wait on it)
+    assert read.wait(60) and e.cut_shares("s2", song)   # in for the next press
+    assert len(readers) == 2 and me not in readers
