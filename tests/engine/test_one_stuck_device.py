@@ -161,9 +161,11 @@ def test_a_healthy_device_comes_back_while_another_is_stuck(e, drv, how, slow, h
     want = "mic" if healthy == "mic" else lane(e, healthy)
     drv.stuck = (how, "mic" if slow == "mic" else lane(e, slow))
     stop(e, drv, slow, healthy)
-    assert ticks(e, lambda: want in drv.opened or (
-        healthy.startswith("Copy") and any(t.name == healthy and t.playing for t in e.copies)))
-    assert drv.entered.is_set() and not drv.go.is_set()   # (the slow one still hangs)
+    # (both: one check looks at the copies, the outputs, then the mic: a healthy one before the
+    # slow one can be back before that one hangs)
+    assert ticks(e, lambda: drv.entered.is_set() and (want in drv.opened or (
+        healthy.startswith("Copy") and any(t.name == healthy and t.playing for t in e.copies))))
+    assert not drv.go.is_set()   # (the slow one still hangs)
 
 
 def test_a_device_that_stops_while_another_is_stuck_comes_back_too(e, drv):
