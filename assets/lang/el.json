@@ -6520,5 +6520,7 @@
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Η δοκιμή έτσι κι αλλιώς συχνά πετυχαίνει. Αν όχι, παίρνει περίπου 2 λεπτά και κόβει τον ήχο του υπολογιστή μερικές φορές.",
   "{app}'s mic might not work": "Το μικρόφωνο του {app} μπορεί να μη δουλέψει",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Τα Windows δεν μπόρεσαν να ξεκινήσουν το Onion Board ως διαχειριστής (σφάλμα {code}). Κάνε επανεκκίνηση και δοκίμασε ξανά.",
-  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Το Smart App Control των Windows σταμάτησε τη ρύθμιση του Onion Board (σφάλμα {code}). Δοκίμασε ξανά σε ένα λεπτό. Αν συνεχίσει να συμβαίνει, χρησιμοποίησε το εικονικό καλώδιο: το διαλέγεις ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία."
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Το Smart App Control των Windows σταμάτησε τη ρύθμιση του Onion Board (σφάλμα {code}). Δοκίμασε ξανά σε ένα λεπτό. Αν συνεχίσει να συμβαίνει, χρησιμοποίησε το εικονικό καλώδιο: το διαλέγεις ως μικρόφωνο στα παιχνίδια και στη φωνητική συνομιλία.",
+  "It asks because adding a driver to your mic needs your OK.": "Ρωτούν επειδή η προσθήκη οδηγού στο μικρόφωνό σου χρειάζεται την έγκρισή σου.",
+  "Without the driver, your sounds won't go through to Discord or games.": "Χωρίς τον οδηγό, οι ήχοι σου δεν θα φτάνουν στο Discord ή στα παιχνίδια."
 }

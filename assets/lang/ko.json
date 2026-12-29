@@ -6402,5 +6402,7 @@
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "그래도 시도하면 되는 경우가 많아요. 안 되면 2분쯤 걸리고 PC 소리가 몇 번 끊겨요.",
   "{app}'s mic might not work": "{app} 마이크는 안 될 수도 있어요",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows가 Onion Board를 관리자로 시작하지 못했습니다(오류 {code}). PC를 다시 시작한 다음 다시 시도하세요.",
-  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows의 Smart App Control(스마트 앱 컨트롤)이 Onion Board 설정을 멈췄어요(오류 {code}). 1분 뒤에 다시 시도하세요. 계속 그러면 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다."
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows의 Smart App Control(스마트 앱 컨트롤)이 Onion Board 설정을 멈췄어요(오류 {code}). 1분 뒤에 다시 시도하세요. 계속 그러면 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다.",
+  "It asks because adding a driver to your mic needs your OK.": "마이크에 드라이버를 추가하려면 허락이 필요해서 Windows가 묻는 것입니다.",
+  "Without the driver, your sounds won't go through to Discord or games.": "드라이버가 없으면 사운드가 Discord나 게임에 전달되지 않습니다."
 }

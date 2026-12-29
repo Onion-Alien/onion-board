@@ -207,6 +207,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # its send step skipped, finished sending or not
             *(f"setup-closed-{k}" for k in ("mic", "headphones", "send", "look", "last")),
             "setup-skipped-send", "setup-finished", "setup-finished-not-sending",
+            "mic-later-install",
             # the Triggers tab's Add Onion Watch window: shown, Add clicked, closed
             "watch-prompt-shown", "watch-prompt-get", "watch-prompt-closed",
             # Get FFmpeg clicked / failed; a file that couldn't play without it

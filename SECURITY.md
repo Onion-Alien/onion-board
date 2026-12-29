@@ -305,7 +305,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     finished with or without your sounds going out (`used/setup-closed-mic`,
     `setup-closed-headphones` from older versions, `setup-closed-send`,
     `setup-closed-last`, `setup-skipped-send`, `setup-finished`,
-    `setup-finished-not-sending`), its *Set up Discord* ticked (`used/setup-discord`),
+    `setup-finished-not-sending`), the box after it that sets the mic up
+    (`used/mic-later-install`), its *Set up Discord* ticked (`used/setup-discord`),
     the Setup tab's *Step-by-step guide* (`used/setup-guide-opened`);
   - Bun's first-run tour of the empty board shown, searched from, a first sound added
     (`tour-files` in the version for Offline mode), put off, or ended by an error
