@@ -1,5 +1,5 @@
 """An answer from YouTube that yt-dlp can't read (a piece missing, cut short or changed on
-the way): tried once more another way, plain words, and a count that says where in yt-dlp
+the way): tried once more, plain words, and a count that says where in yt-dlp
 it broke. The download helper's answers are made up here: nothing goes online."""
 import types
 
@@ -42,10 +42,12 @@ def helper(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("said", [BROKE, NOTHING, ("builtins.TypeError", "'NoneType'")])
-def test_it_is_tried_once_more_another_way(helper, tmp_path, said):
+def test_it_is_tried_once_more_with_the_usual_players(helper, tmp_path, said):
+    """Not YouTube's other players, as after a refusal: they call some ordinary videos
+    copy-protected, which would then be what the user reads."""
     helper.answers += [said, None]
     assert ytdl.download_audio(URL, tmp_path, auto_update=False)[1] == "Boom"
-    assert helper.asked == [None, list(ytdl.RETRY_CLIENTS)]
+    assert helper.asked == [None, None]
 
 
 def test_twice_says_it_plainly_and_never_goes_on_trying(helper, tmp_path):
@@ -105,9 +107,9 @@ def test_the_place_comes_from_yt_dlps_own_error(monkeypatch):
 
 
 def test_the_place_is_the_sites_code_not_the_shared_parts(monkeypatch):
-    e = _real_error(monkeypatch, lambda self, url: self._extract_player_responses(
-        [], "dQw4w9WgXcQ", None, None, None))
-    place = ytworker._error(e)[3]
-    assert place.startswith("ytdlp-extractor.youtube._video-_extract_player_respo")
-    assert usage._DETAIL.fullmatch(place)
+    site: dict = {"__name__": "yt_dlp.extractor.somesite"}   # a site's code, as yt-dlp's own
+    exec("def _real_extract(self, url):\n    return self._parse_json('{', 'x')", site)
+    e = _real_error(monkeypatch, site["_real_extract"])
+    assert ytworker._error(e)[3] == "ytdlp-extractor.somesite-_real_extract-2"
+    assert ytfetch._readable(e).odd
     assert ytworker.yt_place(ValueError("x")) == ""

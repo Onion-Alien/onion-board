@@ -169,7 +169,9 @@ def download_audio(url: str, dest: Path | None = None,
         # before the user sees an error (and gives up on the app)
         log.info("%s failed (%s); trying once more", _site_name(url), e)
         robot = _robot_checked(e)
-        tries: list[tuple[str, ...]] = [RETRY_CLIENTS]
+        # an answer that couldn't be read: nothing was refused, so the same question again
+        # (the other players call some ordinary videos copy-protected)
+        tries: list[tuple[str, ...]] = [() if e.odd else RETRY_CLIENTS]
         if not robot:   # a pause doesn't get past the robot check: other players do
             time.sleep(RETRY_PAUSE_S)
         elif feature == f"{FEATURE}.youtube" and not remembered:
