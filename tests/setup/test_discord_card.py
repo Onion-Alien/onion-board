@@ -4,7 +4,7 @@ from __future__ import annotations
 import threading
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 from test_mainwindow import window  # noqa: F401  (fixture)
 
 from soundboard.features.setup import discordcfg, discordtalk
@@ -15,31 +15,6 @@ FILTERS_ON = discordcfg.Settings("Discord", "CUSTOM", True, False, True, True, F
                                  "default", 1.0)
 FILTERS_OFF = discordcfg.Settings("Discord", "CUSTOM", False, False, False, False, False, False,
                                   "default", 1.0)
-
-
-class Clean:
-    """The window's Clean mic, as far as the card cares."""
-    ok = True
-
-    def __init__(self):
-        self.on = False
-        self.live_changed = _Signal()
-        self.answer, self.asked = True, 0   # "Turn off Clean mic?": what's clicked
-
-    def ask_off(self, parent=None):
-        self.asked += 1
-        return self.answer
-
-    def is_on(self):
-        return self.on
-
-    def set_on(self, on):
-        self.on = on
-
-
-class _Signal:
-    def connect(self, _fn):
-        pass
 
 
 def pump(until=lambda: True):
@@ -161,23 +136,14 @@ def test_no_fix_discord_bar_once_switched_off_on_purpose(window, card):  # noqa:
     assert not window.cfg.discord_off
 
 
-def test_clean_mic_row(window, card, monkeypatch):  # noqa: F811
+def test_clean_mic_has_one_switch_on_setup(window, card):  # noqa: F811
+    """Your mic has Clean mic's switch; Discord's card beside it once had the same one."""
     show(window, FILTERS_OFF)
-    assert card.clean_row.isHidden()   # no cleaner: no row
-    clean = Clean()
-    monkeypatch.setattr(chatguide, "clean_mic", lambda mw: clean)
-    card.refresh()
-    assert not card.clean_row.isHidden() and "Recommended" in card.clean_why.text()
-    card.clean.click()
-    assert clean.on and "Recommended" not in card.clean_why.text() and not clean.asked
-    clean.answer = False
-    card.clean.click()                       # off: asked first, Keep it on
-    assert clean.asked == 1 and clean.on and card.clean.isChecked()
-    clean.answer = True
-    card.clean.click()                       # Turn off anyway
-    assert clean.asked == 2 and not clean.on
-    show(window, FILTERS_ON)   # Discord's filter is doing the job
-    assert "Recommended" not in card.clean_why.text()
+    page = window.setup_page.widget()
+    assert card.shown and page.isAncestorOf(card.frame)
+    named = [w for w in page.findChildren(QLabel) if w.text() == "Clean mic"
+             and w.objectName() == "section" and not window.clean_mic.isAncestorOf(w)]
+    assert len(named) == 1 and window.setup_clean_row.isAncestorOf(named[0])
 
 
 def test_the_tick_is_the_close_setting(window, card):  # noqa: F811
