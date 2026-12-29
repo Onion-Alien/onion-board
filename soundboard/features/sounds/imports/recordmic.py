@@ -282,7 +282,8 @@ class RecordDialog(QDialog):
         self.rec_row.setVisible(not have)
         self.btn_rec.setEnabled(self._reading is None and (recording or not problem))
         self.btn_rec.setChecked(recording)
-        self.phase.setText(_("Recording…") if recording else _("Ready"))
+        self.phase.setText(_("Recording…") if recording else
+                           _("Loading…") if self._reading is not None else _("Ready"))
         self.phase.setProperty("recording", recording)
         self.phase.style().unpolish(self.phase)
         self.phase.style().polish(self.phase)
@@ -338,7 +339,7 @@ class RecordDialog(QDialog):
             return
         # A long one: reading, or mixing, two hours takes half a minute on a slow PC
         self._reading = take
-        self.status.setText(_("Loading…"))
+        self.status.setText("")
         self._show_state()
 
         def work():
