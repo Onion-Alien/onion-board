@@ -453,6 +453,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     on when it's one that comes with the app, by its name there (`used/voice-used-robot`,
     `ai-voice-used-bear`); a voice you made or imported only as `voice-used-own` /
     `ai-voice-used-own`: never its name, its settings or its code;
+  - *Describe a voice*: Google Gemini refused the request in its new form and answered the
+    older one (`used/voice-describe-older`): never your words or the key;
   - computer voices to download: the list opened, a voice heard, downloaded or removed,
     a downloaded voice's card picked and *Get AI voices* from the list
     (`used/computer-voices-list`, `computer-voice-hear`, `computer-voice-download`,

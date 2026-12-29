@@ -48,6 +48,8 @@ class Service:
     answer: Callable[[Any], str]       # the reply's JSON -> the answer's text
     keys: str                          # the service's page where you make a key
     starts: tuple[str, ...]            # what its keys begin with
+    # the request in the service's older form, for when it refuses `body`'s
+    older_body: Callable[[str, str, dict], dict] | None = None
 
 
 def _chat_body(model: str) -> Callable[[str, str, dict], dict]:
@@ -85,6 +87,22 @@ def _gemini_body(system: str, question: str, schema: dict) -> dict:
                 "mimeType": "APPLICATION_JSON", "schema": schema}}}}
 
 
+def _gemini_older_body(system: str, question: str, schema: dict) -> dict:
+    """The same with the fields `responseFormat` took over from: deprecated, still taken."""
+    return {**_gemini_body(system, question, schema),
+            "generationConfig": {"responseMimeType": "application/json",
+                                 "responseSchema": _no_extras(schema)}}
+
+
+def _no_extras(schema):
+    """`responseSchema` has no `additionalProperties`: the same schema without it."""
+    if isinstance(schema, dict):
+        return {k: _no_extras(v) for k, v in schema.items() if k != "additionalProperties"}
+    if isinstance(schema, list):
+        return [_no_extras(v) for v in schema]
+    return schema
+
+
 def _gemini_answer(reply) -> str:
     return "".join(p.get("text", "") for p in reply["candidates"][0]["content"]["parts"])
 
@@ -95,7 +113,7 @@ SERVICES: tuple[Service, ...] = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
             "gemini-3.8-flash:generateContent",
             lambda key: {"x-goog-api-key": key}, _gemini_body, _gemini_answer,
-            "https://aistudio.google.com/apikey", ("AIza", "AQ.")),
+            "https://aistudio.google.com/apikey", ("AIza", "AQ."), _gemini_older_body),
     Service("openai", "OpenAI", "https://api.openai.com/v1/chat/completions",
             lambda key: {"Authorization": f"Bearer {key}"},
             _chat_body("gpt-6.1-terra"), _chat_answer,
@@ -190,6 +208,14 @@ def _no_credit(code: int, reason: str, reply: Any) -> bool:
             or (code == 400 and any(w in reason.lower() for w in _NO_CREDIT_TEXT)))
 
 
+def _wrong_request(key: str, code: int, reply: Any) -> bool:
+    """Whether a refusal can be about the request's form: a 400 that isn't about the key
+    or the credit."""
+    reason = _service_reason(reply, key)
+    return (code == 400 and not _about_the_key(code, reason)
+            and not _no_credit(code, reason, reply))
+
+
 def _refused(s: Service, key: str, code: int, reply: Any) -> AskError:
     """The error for the user when `s` answered with the web status `code`, counted by
     service, status and `no-credit` for an account without any or, for a refused key,
@@ -249,6 +275,39 @@ def _send(req: urllib.request.Request) -> bytes:
     raise AssertionError("unreachable")
 
 
+def _request(s: Service, key: str, body: dict) -> urllib.request.Request:
+    req = urllib.request.Request(s.url, json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    for name, value in s.headers(key).items():
+        # never forwarded on a redirect, even to another HTTPS host
+        req.add_unredirected_header(name, value)
+    return req
+
+
+def _error_reply(exc: urllib.error.HTTPError) -> Any:
+    try:
+        return json.loads(exc.read(64 * 1024) or b"null")
+    except (OSError, ValueError, AttributeError):   # (a web page, or nothing at all)
+        return None
+
+
+def _send_either(s: Service, key: str, system: str, question: str, schema: dict) -> bytes:
+    """The service's reply. One that refuses the request itself is asked once more in its
+    older form, if it has one; that one being taken is counted (`voice-describe-older`)."""
+    try:
+        return _send(_request(s, key, s.body(system, question, schema)))
+    except urllib.error.HTTPError as exc:
+        reply = _error_reply(exc)
+        if s.older_body is None or not _wrong_request(key, exc.code, reply):
+            raise _refused(s, key, exc.code, reply) from None
+    try:
+        raw = _send(_request(s, key, s.older_body(system, question, schema)))
+    except urllib.error.HTTPError as exc:
+        raise _refused(s, key, exc.code, _error_reply(exc)) from None
+    usage.used("voice-describe-older")
+    return raw
+
+
 def ask(service: str, key: str, system: str, question: str, schema: dict) -> dict:
     """One question to `service` with the user's `key`; the answer, which must be one
     JSON object (nothing around it). Raises AskError with a message for the user."""
@@ -258,21 +317,10 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
     if not KEY_RE.fullmatch(key):
         usage.failed("voice-describe", s.id, "key-not-sent")
         raise AskError(_not_a_key(), kind="key-not-sent")
-    req = urllib.request.Request(s.url, json.dumps(s.body(system, question, schema)).encode(),
-                                 {"Content-Type": "application/json"})
-    for name, value in s.headers(key).items():
-        # never forwarded on a redirect, even to another HTTPS host
-        req.add_unredirected_header(name, value)
     try:
-        raw = _send(req)
+        raw = _send_either(s, key, system, question, schema)
     except net.FeatureOff as exc:
         raise AskError(str(exc), kind="offline") from None
-    except urllib.error.HTTPError as exc:
-        try:
-            reply = json.loads(exc.read(64 * 1024) or b"null")
-        except (OSError, ValueError, AttributeError):   # (a web page, or nothing at all)
-            reply = None
-        raise _refused(s, key, exc.code, reply) from None
     except OSError as exc:
         usage.failed("voice-describe", s.id, *(["timed-out"] if _timed_out(exc) else
                                                usage.error_detail(exc)))

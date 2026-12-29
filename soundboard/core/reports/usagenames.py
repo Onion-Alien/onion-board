@@ -369,6 +369,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # failed (and why: VOICE_DESCRIBE_FAILS) — never the description or the key
             "voice-describe-opened", "voice-describe-made",
             *(f"voice-describe-made-{k}" for k in AI_SERVICES),
+            # Google Gemini refused the request in its new form and took the older one
+            "voice-describe-older",
             "voice-describe-failed",
             *(f"voice-describe-failed-{k}" for k in VOICE_DESCRIBE_FAILS),
             # Computer voices to download: the list opened, a voice heard, downloaded or
