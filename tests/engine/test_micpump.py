@@ -838,10 +838,42 @@ def test_closing_the_lane_stops_the_pump_first(nat, ring):
     assert nat.mic_stop() == -1
 
 
-def test_bad_inserts_are_refused_or_cleaned(nat):
-    assert not nat.mic_insert(0, np.zeros((dm.BLOCK + 1, 2), np.float32))
-    assert not nat.mic_insert(0, np.zeros((5, 1), np.float32))
-    assert nat.mic_insert(3, np.full((8, 2), np.nan, np.float32))
+def handed(nat, w) -> int:
+    """The number of a block the running pump just handed over."""
+    publish(w, sine(w.mic_write_pos, B))
+    buf = np.zeros((nativeengine.MIC_BLOCK, 2), np.float32)
+    until = time.monotonic() + 5
+    while time.monotonic() < until:
+        n, seq, _end, _live = nat.mic_take(buf)
+        if n:
+            return seq
+        time.sleep(0.001)
+    raise AssertionError("no block came")
+
+
+def test_bad_inserts_are_refused_or_cleaned(nat, ring):
+    started(nat, ring)
+    seq = handed(nat, ring)
+    assert not nat.mic_insert(seq, np.zeros((dm.BLOCK + 1, 2), np.float32))
+    assert not nat.mic_insert(seq, np.zeros((5, 1), np.float32))
+    assert nat.mic_insert(seq, np.full((8, 2), np.nan, np.float32))
+
+
+def test_a_block_is_answered_once_and_only_after_it_was_handed_over(nat, ring):
+    """An answer written over one the pump may be reading: half of each went out (a click)."""
+    started(nat, ring)
+    seq, y = handed(nat, ring), np.zeros((B, 2), np.float32)
+    assert not nat.mic_insert(seq + 128, y)      # (128 slots: the same one, much later)
+    assert nat.mic_insert(seq, y)
+    assert not nat.mic_insert(seq, y)
+
+
+def test_an_answer_from_before_a_restart_is_no_block_of_the_new_run(nat, ring):
+    started(nat, ring)
+    old = handed(nat, ring)
+    nat.mic_stop()
+    started(nat, ring)
+    assert handed(nat, ring) > old
 
 
 # ------------------------------------------------------------------ DirectMicStream

@@ -3165,6 +3165,7 @@ constexpr i64 MIC_LIVE_MS = 150, ALIVE_MS = 250, AHEAD_MS = 50;   // micring's
 constexpr i64 POS_MAX = (i64)1 << 52;
 constexpr i64 GAP_MAX = (i64)1 << 30;   // the most one gap counts for: past it the position is junk
 constexpr int DECLICK = 120;         // 2.5 ms: the offset ramp when the voice's source changes
+static_assert(PENDING < QCAP);       // (a waiting block's slot is no other waiting block's)
 constexpr double MIN_WAIT_S = 0.015; // an insert is waited for at least this long...
 constexpr double MAX_WAIT_S = 0.25;  // ...and never longer than this
 constexpr int URGENT = 3 * BLOCK + BLOCK / 2;   // the effect wants two blocks ahead when it reads
@@ -3182,8 +3183,9 @@ struct Block {
     float x[BLOCK * CH];
 };
 
+constexpr i64 WRITING = -2;          // a Result's seq while an answer is written into it
 struct Result {
-    std::atomic<i64> seq{-1};
+    std::atomic<i64> seq{-1};        // the block it answers (only ever a newer one)
     int n = 0;
     float y[BLOCK * CH];
 };
@@ -3324,7 +3326,14 @@ struct Pump {
     // the pump's own
     Block pend[PENDING];
     int pstart = 0, pn = 0;
-    i64 seq = 0;
+    // the next block's number: never starts over, so an answer to a block of the last run is
+    // never taken for one of this run's (ob_mp_insert reads it)
+    std::atomic<i64> seq{0};
+    i64 next_seq() {
+        i64 s = seq.load(std::memory_order_relaxed);
+        seq.store(s + 1, std::memory_order_release);
+        return s;
+    }
     float voice[BLOCK * CH], out[BLOCK * CH], mono[BLOCK], vmono[BLOCK];
     float last_v[CH] = {0.0f, 0.0f};
     int last_src = -1;
@@ -3568,7 +3577,7 @@ bool take_mic() {
                     end = P.mic_pos;
             }
             b.n = n;
-            b.seq = P.seq++;
+            b.seq = P.next_seq();
             b.mic_end = end;
             b.t = t;
             b.live = 1;
@@ -4386,6 +4395,8 @@ void emit_ready(bool flush) {
             src = SRC_CLEAN;
             P.st[ST_CLEAN].fetch_add(1, std::memory_order_relaxed);
         } else {
+            // (nobody writes it while it's read: the next block with this slot is QCAP later,
+            // and none that far is made before this one went out: ob_mp_insert)
             Result &r = P.res[b.seq & (QCAP - 1)];
             if (r.seq.load(std::memory_order_acquire) == b.seq && r.n == n) {
                 memcpy(P.voice, r.y, sizeof(float) * (size_t)n * CH);
@@ -4517,7 +4528,7 @@ int clock() {
     while (need > 0) {
         int k = need < BLOCK ? (int)need : BLOCK;
         b.n = k;
-        b.seq = P.seq++;
+        b.seq = P.next_seq();
         b.mic_end = P.mic_pos;
         b.t = t0;
         b.live = 0;
@@ -5733,10 +5744,7 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
     P.publisher = ld32(H_PUBLISHER);
     P.qhead.store(0, std::memory_order_relaxed);
     P.qtail.store(0, std::memory_order_relaxed);
-    for (auto &r : P.res)
-        r.seq.store(-1, std::memory_order_relaxed);
     P.pstart = P.pn = 0;
-    P.seq = 0;
     P.last_src = -1;
     P.pw[0] = P.pw[1] = 0.0;   // the mic's way in starts over (as a new VoiceLeveler would)
     P.dead = -1;
@@ -6111,14 +6119,20 @@ OB_API int ob_mp_take(float *x, int max_frames, i64 *info) {
 }
 
 // (Python's thread) Its voice effects' version of block `seq` (n frames of stereo): used if
-// it comes before the block has to go out. 1 = taken, 0 = not (a bad block).
+// it comes before the block has to go out. 1 = taken, 0 = not: a bad block, or a number that
+// wasn't handed out yet or has its answer already (or a newer block's is in its slot). That
+// keeps the pump's read of a slot apart from every write to it, whatever the numbers here: a
+// newer block of the slot is only made once the pump is done with the one it holds.
 OB_API int ob_mp_insert(i64 seq, const float *y, int n) {
     using namespace mp;
     Pump &P = g_pump;
-    if (!y || seq < 0 || n <= 0 || n > BLOCK)
+    if (!y || seq < 0 || n <= 0 || n > BLOCK || seq >= P.seq.load(std::memory_order_acquire))
         return 0;
     Result &r = P.res[seq & (QCAP - 1)];
-    r.seq.store(-1, std::memory_order_release);
+    i64 was = r.seq.load(std::memory_order_acquire);
+    if (was == WRITING || was >= seq ||
+            !r.seq.compare_exchange_strong(was, WRITING, std::memory_order_acquire))
+        return 0;
     for (int i = 0; i < n * CH; ++i) {
         float v = y[i];
         r.y[i] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
