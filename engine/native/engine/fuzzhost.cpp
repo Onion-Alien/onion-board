@@ -79,6 +79,12 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
+// the ways there are to open the default device (ob_eng_open_ways, less its last)
+#if defined(_WIN32)
+constexpr unsigned EVERY_WAY = 31;
+#else
+constexpr unsigned EVERY_WAY = 15;
+#endif
 constexpr int LANES = 11, RINGS = 35, ABI = 30;   // (3 outputs + 8 Also play on)
 
 typedef int (*int0_t)();
@@ -606,8 +612,14 @@ static void python_side(double secs, uint64_t seed) {
     DWORD t0 = GetTickCount();
     for (int k = 0; k < LANES; ++k) {
         if (r.below(2)) {
-            unsigned fails = r.below(2) ? 0u : (unsigned)r.below(32);   // (never every way)
+            unsigned fails = r.below(2) ? 0u : (unsigned)r.below(32);
             open_fail(fails);
+            if ((fails & EVERY_WAY) == EVERY_WAY) {   // refused, twice: then it opens as ever
+                for (int again = 0; again < 2; ++again)
+                    if (eopen(k, nullptr, nullptr, 0, 1, 10, 1) == 0 || open_way(k) != -1)
+                        fail("a lane opened with every way failing");
+                open_fail(fails = 0);
+            }
             if (eopen(k, nullptr, nullptr, 0, 1, 1 + r.below(20), 1) != 0)
                 fail("the null backend wouldn't open");
             int way = open_way(k);
