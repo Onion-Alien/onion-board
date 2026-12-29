@@ -62,6 +62,7 @@ from engine.playback.soundcache import SoundCache
 from engine.playback.soundcache import CACHE_BUDGET, resample  # noqa: F401
 from engine.playback.engineparts import (SR, CH, is_fixed, DeviceWorker, START_FADE_S, _hard_start,
                                          peak, AuxSource, Voice)
+from engine.playback.reopens import Reopens
 # not used here any more, still imported from here elsewhere
 from engine.playback.engineparts import (STALL_S, RETRY_S, _holding_devices, close_quietly,  # noqa: F401
                                          FIXED_SIDS, LOOP_XF_S, AA_DB, soft_limit, _AA_CACHE,
@@ -224,6 +225,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # the watchdog's reopens run here (check_streams), and so do the window's
         # re-scans: one at a time, never on the UI thread
         self.devices = DeviceWorker()
+        self.reopens = Reopens(self.devices)   # (a stuck one never holds up the others)
+        self._copies_lock = threading.Lock()   # `copies` changing: two may reopen at once
         self._touched: list[str] = []   # keys the device thread's last reopens touched
         self._touched_lock = threading.Lock()
         self._shut = False   # shutdown() ran: the watchdog never reopens a device again

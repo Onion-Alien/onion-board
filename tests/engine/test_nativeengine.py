@@ -1492,6 +1492,7 @@ def test_opening_and_closing_an_output_takes_its_lane_along():
 
 def fake_driver(monkeypatch):
     """sounddevice with one stereo output that always opens (the lane may not)."""
+    monkeypatch.setattr(engmod, "list_devices", lambda kind: [])
     from engine.playback import engine as eng
 
     class Stream:
@@ -1687,6 +1688,7 @@ def test_a_device_another_output_plays_on_is_never_taken_for_one_alone(nat, used
 def test_headphones_get_a_device_another_output_is_leaving(monkeypatch, fails, holder):
     """Picked on a device "Also play on" or the stream output had to itself: that one lets go
     first. They opened first, so they landed on Windows' default device and stayed there."""
+    monkeypatch.setattr(engmod, "list_devices", lambda kind: [])
     monkeypatch.setattr(engmod, "find_device", lambda kind, name: name)
     monkeypatch.setattr(enginedevices.sd, "query_devices", lambda name, *_a: {
         "name": name, "max_output_channels": 2, "default_samplerate": 48000.0})
@@ -1710,6 +1712,7 @@ def test_headphones_get_a_device_another_output_is_leaving(monkeypatch, fails, h
 
 @needs_dll
 def test_an_output_that_shares_its_device_is_not_made_to_let_go(monkeypatch):
+    monkeypatch.setattr(engmod, "list_devices", lambda kind: [])
     monkeypatch.setattr(engmod, "find_device", lambda kind, name: name)
     monkeypatch.setattr(enginedevices.sd, "query_devices", lambda name, *_a: {
         "name": name, "max_output_channels": 2, "default_samplerate": 48000.0})

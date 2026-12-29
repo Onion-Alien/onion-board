@@ -57,6 +57,7 @@ def board(monkeypatch, lib):
     nat.fault_level = e._fault_level
     e.native = nat
     monkeypatch.setattr(eng, "find_device", lambda kind, name: 0)
+    monkeypatch.setattr(eng, "list_devices", lambda kind: [])
     monkeypatch.setattr(enginedevices.sd, "query_devices", lambda *_a: {
         "name": SPEAKERS, "max_output_channels": 2, "max_input_channels": 1,
         "default_samplerate": 48000.0})

@@ -344,6 +344,7 @@ class NativeEngine:
         # a lane whose device is opening or closing outside the lock (see _claim)
         self._busy = [False] * NLANES
         self._dev_free = threading.Condition(self.lock)
+        self._mic_lane = 0   # the lane the mic pump was last started on (mic_start)
         self.epoch = [int(self.hold.ob_eng_epoch(k)) for k in range(NLANES)]
         # the device each lane plays on (None: closed; "" the default; "pulled": none,
         # ob_eng_render makes its blocks)
@@ -907,6 +908,7 @@ class NativeEngine:
         with self.lock:
             if self.device[lane] != "pulled":
                 return -1
+            self._mic_lane = lane
             return int(self.lib.ob_mp_start(lane, ring_addr, int(mic_pos)))
 
     def mic_stop(self) -> int:
@@ -914,8 +916,9 @@ class NativeEngine:
         if it wasn't running. Waits for its thread (a block, at most), without Python's lock
         (one at a time with closing its lane, which stops it too)."""
         with self.lock:
-            # (a lane opening or closing stops the pump too, if it's on that lane)
-            self._wait_free(range(NLANES))
+            # (its lane opening or closing stops the pump too. Not the others: headphones
+            # whose driver is stuck would keep what others hear from being reopened)
+            self._wait_free((self._mic_lane,))
             return int(self.lib.ob_mp_stop())
 
     def mic_state(self) -> int:
