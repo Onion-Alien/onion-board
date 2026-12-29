@@ -5119,7 +5119,6 @@
   "Voice off": "Röst av",
   "Voice on": "Röst på",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Bästa lösningen:</b> använd din riktiga mikrofon här, och välj samma i Discord och dina spel.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> är gjord av {app}. Windows kör oftast inte Onion Board i den.",
   "Try anyway": "Försök ändå",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Att försöka ändå kan ta 2 minuter, bryter datorns ljud några gånger och misslyckas oftast.",
   "Use my real mic": "Använd riktiga mikrofonen",
@@ -6505,5 +6504,8 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Mikrofoneffekten lagar sig själv, utan klick och utan fråga från Windows.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Slå på det under Inställningar → Snabbtangenter, håll sedan ner Alt och skriv numret på ljudets kort. Det funkar i spel också.",
   "Uses less memory": "Använder mindre minne",
-  "Your mic fixes itself after updates": "Din mikrofon lagar sig själv efter uppdateringar"
+  "Your mic fixes itself after updates": "Din mikrofon lagar sig själv efter uppdateringar",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> är gjord av {app}. Windows kör inte alltid Onion Board i den.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Att försöka ändå fungerar ofta. Om inte tar det ungefär 2 minuter och bryter datorns ljud några gånger.",
+  "{app}'s mic might not work": "Mikrofonen från {app} kanske inte fungerar"
 }

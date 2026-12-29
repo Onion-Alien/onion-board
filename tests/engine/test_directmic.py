@@ -4542,6 +4542,24 @@ def test_a_mic_whose_voice_calls_skip_the_effect_gets_the_update(fake_reg, monke
     assert dm.status_on(GUID) == expected
 
 
+@pytest.mark.parametrize("slot, pid", [(None, 7), ("sfx", 5)])
+def test_a_mic_that_lost_its_list_of_streams_is_repaired(fake_reg, monkeypatch, slot, pid):
+    """A virtual mic's list was taken out 40 minutes after the set-up, with the effect left
+    in its slot: Windows stopped running it, and the app went on saying the mic was fine."""
+    _mic(fake_reg, MICS["no effects at all"])
+    dm._install_endpoint(GUID, slot)
+    _read_from(fake_reg, monkeypatch)
+    monkeypatch.setattr(dm, "stream_only", lambda guid: slot == "sfx")
+    monkeypatch.setattr(dm, "same_dll", lambda a, b: True)
+    monkeypatch.setattr(dm, "registered_dll", lambda: Path(__file__))
+    monkeypatch.setattr(dm, "make_ring", lambda path=None: True)
+    assert dm.status_on(GUID) == "ready"
+    del fake_reg.keys[FXKEY.lower()][dm.MODES_KEY % pid]
+    assert dm.status_on(GUID) == "wiped" and dm.needs_repair("wiped")
+    dm._install_endpoint(GUID, slot)   # the repair puts it back
+    assert dm.status_on(GUID) == "ready"
+
+
 def test_a_mic_without_effects_gets_the_endpoint_modes(fake_reg):
     dm._install_endpoint(GUID, None)
     fx = fake_reg.keys[FXKEY.lower()]
@@ -5923,10 +5941,19 @@ def test_a_set_up_on_a_virtual_mic_is_counted(window, monkeypatch):  # noqa: F81
     monkeypatch.setattr(dm, "install", lambda *a, **k: None)
     monkeypatch.setattr(dm, "installed_on", lambda: ["{a}"])
     monkeypatch.setattr(dm, "mic_kind", lambda name: "virtual")
+    monkeypatch.setattr(dm, "virtual_app", lambda name: "sonar")
     w.micctl._attach_mic_work("My mic")
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
     w.micctl._mic_attached("My mic", "")
     assert "mic-effect-on-virtual" in counted and set(counted) <= set(usagenames.FEATURES)
+    assert "mic-effect-on-virtual-sonar" in counted
+    # one it doesn't start on says whose too
+    counted.clear()
+    monkeypatch.setattr(dm, "install", lambda *a, **k: dm.Failure("no (code 8)", "code-8"))
+    w.micctl._attach_mic_work("My mic")
+    w.micctl._mic_attached("My mic", "no (code 8)")
+    assert "mic-effect-code-8-on-virtual-sonar" in counted
+    assert set(counted) <= set(usagenames.FEATURES)
 
 
 def test_a_failed_mic_update_never_cheers(window, monkeypatch):  # noqa: F811

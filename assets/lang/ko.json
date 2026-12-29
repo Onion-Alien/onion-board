@@ -5055,7 +5055,6 @@
   "Voice off": "음성 꺼짐",
   "Voice on": "음성 켜짐",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>가장 좋은 방법:</b> 여기서 진짜 마이크를 쓰고, Discord와 게임에서도 같은 마이크를 고르세요.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b>: {app}에서 만든 마이크예요. Windows는 보통 그 안에서 Onion Board를 실행하지 않아요.",
   "Try anyway": "그래도 시도",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "그래도 시도하면 2분쯤 걸릴 수 있고, PC 소리가 몇 번 끊기며, 보통 실패해요.",
   "Use my real mic": "진짜 마이크 쓰기",
@@ -6387,5 +6386,8 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "마이크 효과가 스스로 복구돼요. 클릭도 Windows 확인 창도 필요 없어요.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "설정 → 단축키에서 켠 다음, Alt를 누른 채 사운드 카드에 있는 번호를 입력하세요. 게임 중에도 됩니다.",
   "Uses less memory": "메모리를 덜 써요",
-  "Your mic fixes itself after updates": "업데이트 후에도 마이크가 저절로 고쳐져요"
+  "Your mic fixes itself after updates": "업데이트 후에도 마이크가 저절로 고쳐져요",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b>: {app}에서 만든 마이크예요. Windows가 그 안에서 Onion Board를 항상 실행하지는 않아요.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "그래도 시도하면 되는 경우가 많아요. 안 되면 2분쯤 걸리고 PC 소리가 몇 번 끊겨요.",
+  "{app}'s mic might not work": "{app} 마이크는 안 될 수도 있어요"
 }

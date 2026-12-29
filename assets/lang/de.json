@@ -5119,7 +5119,6 @@
   "Voice off": "Stimme aus",
   "Voice on": "Stimme an",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Beste Lösung:</b> Nimm hier dein echtes Mikro und wähl dasselbe in Discord und deinen Spielen.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> kommt von {app}. Windows startet Onion Board darin meistens nicht.",
   "Try anyway": "Trotzdem versuchen",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Trotzdem versuchen kann 2 Minuten dauern, unterbricht ein paarmal den Ton deines PCs und klappt meistens nicht.",
   "Use my real mic": "Echtes Mikro nutzen",
@@ -6505,5 +6504,8 @@
   "The mic effect repairs itself, with no click and no Windows prompt.": "Der Mikrofon-Effekt repariert sich selbst, ohne Klick und ohne Windows-Abfrage.",
   "Turn it on in Settings → Hotkeys, then hold Alt and type the number on a sound's card. It works in games too.": "Schalte es unter Einstellungen → Hotkeys ein, halte dann Alt und tippe die Nummer auf der Karte des Sounds. Das geht auch in Spielen.",
   "Uses less memory": "Braucht weniger Speicher",
-  "Your mic fixes itself after updates": "Dein Mikro repariert sich nach Updates selbst"
+  "Your mic fixes itself after updates": "Dein Mikro repariert sich nach Updates selbst",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> kommt von {app}. Windows startet Onion Board darin nicht immer.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Trotzdem versuchen klappt oft. Wenn nicht, dauert es etwa 2 Minuten und unterbricht ein paarmal den Ton deines PCs.",
+  "{app}'s mic might not work": "Das Mikro von {app} klappt vielleicht nicht"
 }
