@@ -193,6 +193,10 @@ class AutoplayCard(HoverCard):
         self.status.setAlignment(Align.AlignCenter)
         _retain_when_hidden(self.status, True)
         h.addWidget(self.status, 0, Align.AlignVCenter)
+        self.list = icon_button("list", _("See what plays next"))
+        self.list.clicked.connect(lambda: tab.coming.open(a, self.list))
+        _retain_when_hidden(self.list, True)
+        h.addWidget(self.list)
         self.skip = icon_button("next", _("Play next now"))
         self.skip.clicked.connect(lambda: self.run.next_now(a))
         _retain_when_hidden(self.skip, True)
@@ -205,7 +209,7 @@ class AutoplayCard(HoverCard):
         self.more = icon_button("more", _("More options"))
         self.more.clicked.connect(self._menu)
         h.addWidget(self.more)
-        for b in (self.skip, self.more, self.foldbtn):
+        for b in (self.list, self.skip, self.more, self.foldbtn):
             b.setProperty("tight", True)
             b.setFixedSize(32, 32)
         v.addLayout(h)
@@ -259,6 +263,7 @@ class AutoplayCard(HoverCard):
             said.append(orders()[a.order][0])
         self.said.setText(wraps("  ·  ".join(said)))
         self.skip.setVisible(a.running)
+        self.list.setVisible(not self._slim and bool(self.run.coming(a)))   # (else in ⋯)
         self.status.setVisible(a.running and not self._slim)
         if not a.running:
             self.status.setText("")
@@ -352,6 +357,7 @@ class AutoplayCard(HoverCard):
         if slim != self._slim:   # its countdown under its name, Start without its word
             self._slim = slim
             _retain_when_hidden(self.status, not slim)
+            _retain_when_hidden(self.list, not slim)
             self._size_go()
             self._look = None
             self.refresh()
@@ -661,6 +667,10 @@ class AutoplayCard(HoverCard):
 
     def _menu(self):
         m = DropdownMenu(self)
+        if self._slim and self.run.coming(self.a):   # (no room for its button)
+            act = m.addAction(_("See what plays next"))
+            icons.set_icon(act, "list")
+            act.triggered.connect(lambda: self.tab.coming.open(self.a, self.more))
         for icon, text, fn in (("rename", _("Rename"), self._rename),
                                ("image", _("Change picture"), self.art.open_menu),
                                ("copy", _("Duplicate"), lambda: self.tab.duplicate(self.a)),

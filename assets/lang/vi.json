@@ -6402,5 +6402,7 @@
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Vẫn thử thường sẽ được. Nếu không, sẽ mất khoảng 2 phút và làm ngắt tiếng máy tính vài lần.",
   "{app}'s mic might not work": "Mic của {app} có thể không dùng được",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows không thể mở Onion Board với quyền quản trị (lỗi {code}). Khởi động lại PC rồi thử lại.",
-  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control của Windows đã dừng thiết lập Onion Board (lỗi {code}). Hãy thử lại sau một phút. Nếu vẫn tiếp tục xảy ra, hãy dùng cáp ảo: bạn chọn nó làm mic trong game và trò chuyện thoại."
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control của Windows đã dừng thiết lập Onion Board (lỗi {code}). Hãy thử lại sau một phút. Nếu vẫn tiếp tục xảy ra, hãy dùng cáp ảo: bạn chọn nó làm mic trong game và trò chuyện thoại.",
+  "Next: {name}": "Tiếp theo: {name}",
+  "See what plays next": "Xem âm thanh nào sẽ phát tiếp theo"
 }

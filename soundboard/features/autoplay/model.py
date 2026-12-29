@@ -38,7 +38,7 @@ RULE_MENU = {"count": "Stop after a number of sounds", "time": "Stop after a whi
              "hours": "Only between two times", "volume": "Its own volume"}
 ICONS = ("shuffle", "ear", "clock", "star", "autoplay")
 RUNNING = ("running", "left", "total", "at", "due", "now", "heard", "until", "held", "played",
-           "failed", "ran", "loud", "id")
+           "failed", "ran", "loud", "id", "coming", "drawn")
 _ids = itertools.count(1)
 
 
@@ -80,10 +80,13 @@ class Autoplay:
     failed: int = 0     # sounds in a row that couldn't play
     ran: float = 0.0
     loud: float = 0.0   # the last time another sound played (monotonic)
+    coming: list = field(default_factory=list)   # the next sounds, picked ahead (runner.coming)
+    drawn: tuple = ()   # the order and sounds they were picked from
 
     def duplicate(self) -> Autoplay:
         b = copy.deepcopy(self)
         b.id, b.running, b.now, b.held, b.due = next(_ids), False, "", "", False
+        b.coming, b.drawn = [], ()
         b.name = self.name[:38] + " 2"
         return b
 

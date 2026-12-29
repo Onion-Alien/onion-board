@@ -6638,5 +6638,7 @@
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Dacă încerci oricum, de multe ori reușește. Dacă nu, durează cam 2 minute și întrerupe sunetul PC-ului de câteva ori.",
   "{app}'s mic might not work": "Microfonul {app} s-ar putea să nu meargă",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows nu a putut porni Onion Board ca administrator (eroare {code}). Repornește PC-ul, apoi încearcă din nou.",
-  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control din Windows a oprit configurarea Onion Board (eroare {code}). Încearcă din nou peste un minut. Dacă se tot întâmplă, folosește cablul virtual: îl alegi ca microfon în jocuri și în chatul vocal."
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control din Windows a oprit configurarea Onion Board (eroare {code}). Încearcă din nou peste un minut. Dacă se tot întâmplă, folosește cablul virtual: îl alegi ca microfon în jocuri și în chatul vocal.",
+  "Next: {name}": "Urmează: {name}",
+  "See what plays next": "Vezi ce se redă în continuare"
 }

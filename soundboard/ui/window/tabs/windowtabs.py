@@ -159,6 +159,8 @@ class WindowTabs(WindowParts):
                 set_tab_live(self.tabs, TAB_INDEX[key], bool(auto.run.running()),
                              _("Autoplay is on"), key)
                 self.playctl._update_chips(self.engine.playing())
+                if self.playctl._auto_put:   # (its next sound may have changed)
+                    self.playctl._auto_put()
 
             auto.run.changed.connect(update_autoplay)
             auto.run.note.connect(lambda text: self.toast(html.escape(stop_message(text)), "warn"))

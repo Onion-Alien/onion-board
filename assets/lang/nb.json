@@ -6520,5 +6520,7 @@
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Å prøve likevel virker ofte. Hvis ikke, tar det omtrent 2 minutter og kutter lyden på PC-en noen ganger.",
   "{app}'s mic might not work": "Mikrofonen til {app} virker kanskje ikke",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Windows kunne ikke starte Onion Board som administrator (feil {code}). Start PC-en på nytt, og prøv igjen.",
-  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control i Windows stoppet oppsettet av Onion Board (feil {code}). Prøv igjen om et minutt. Skjer det hele tiden, bruk den virtuelle kabelen: du velger den som mikrofon i spillene og talechatten din."
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control i Windows stoppet oppsettet av Onion Board (feil {code}). Prøv igjen om et minutt. Skjer det hele tiden, bruk den virtuelle kabelen: du velger den som mikrofon i spillene og talechatten din.",
+  "Next: {name}": "Neste: {name}",
+  "See what plays next": "Se hva som spilles av som det neste"
 }

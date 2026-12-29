@@ -4,6 +4,7 @@ from datetime import datetime
 import pytest
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QPushButton
 
 from autoplay_board import board  # noqa: F401
 from soundboard.sounds.library import Config
@@ -829,6 +830,130 @@ def test_a_missing_or_odd_picture_shows_the_icon(board):  # noqa: F811
     tile = board.autoplay.cards[0].art
     assert not tile.pixmap().isNull()
     assert [x.text() for x in tile.menu().actions()][0] == "From a file…"
+
+
+@pytest.mark.parametrize("order", ["shuffle", "random", "order"])
+def test_what_it_says_comes_next_is_what_plays(board, order):  # noqa: F811
+    a, run = add(board, order=order), board.autoplay.run
+    run.start(a)
+    said = run.coming(a)
+    assert len(said) == runner.COMING
+    heard = []
+    for _ in said:
+        run.next_now(a)
+        heard.append(a.now)
+    assert heard == said
+    if order == "order":
+        assert said == [m.id for m in board.cfg.sounds][:runner.COMING]
+
+
+def test_a_shuffle_plays_all_once_with_its_next_ones_picked_ahead(board):  # noqa: F811
+    a, run = add(board, order="shuffle"), board.autoplay.run
+    run.start(a)
+    heard = []
+    for i in range(len(board.cfg.sounds)):
+        if i == 5:   # stopped and started again: it goes on, no sound comes back early
+            run.stop(a)
+            run.start(a)
+        run.next_now(a)
+        heard.append(a.now)
+    assert sorted(heard) == sorted(m.id for m in board.cfg.sounds)
+
+
+def test_next_ones_follow_the_settings_and_the_board(board):  # noqa: F811
+    a, run = add(board, order="shuffle"), board.autoplay.run
+    assert run.coming(a) == []   # stopped: nothing comes
+    run.start(a)
+    run.coming(a)
+    a.everything, a.picks = False, ["Animals"]
+    ids = {m.id for m in board.cfg.sounds if "Animals" in m.tags}
+    assert set(run.coming(a)) == ids
+    a.rules["count"] = 3
+    assert len(run.coming(a)) == 3
+    for _ in range(3):
+        run.next_now(a)
+    assert run.coming(a) == [] and run.next_name(a) == ""
+    assert "coming" not in a.to_raw() and a.duplicate().coming == []
+
+
+def test_next_list_plays_removes_and_moves(board, qapp):  # noqa: F811
+    from soundboard.ui.player.upnext import UpNextPopup
+
+    board.resize(1180, 720)
+    board.show()
+    a, tab, run = add(board, order="random"), board.autoplay, board.autoplay.run
+    board.tabs.setCurrentWidget(tab)
+    card = tab.cards[0]
+    assert card.list.isHidden()
+    run.start(a)
+    assert card.list.isVisible()
+    card.list.click()
+    pop = tab.coming.popup
+    assert isinstance(pop, UpNextPopup) and pop.isVisible() and pop.clear.isHidden()
+    a.coming = [f"s{i}" for i in range(runner.COMING)]   # (no two the same)
+    run.changed.emit()
+    rows = pop._rows
+    assert [r[2].text for r in rows] == [m.name for m in board.cfg.sounds[:runner.COMING]]
+    out = rows[0][2]
+    out.on_x()
+    out.on_x()   # a double click takes out one, not two
+    assert a.coming[:2] == ["s1", "s2"] and len(a.coming) == runner.COMING
+    pop._rows[0][2].on_move(1)
+    assert a.coming[:2] == ["s2", "s1"]
+    assert run.next_name(a) == board.meta("s2").name
+    pop._rows[2][2].on_play()
+    assert a.now == "s3" and a.coming[:2] == ["s2", "s1"]
+    assert pop.isVisible()
+    run.stop(a)
+    assert not pop.isVisible() and card.list.isHidden()
+
+
+def test_next_list_is_in_the_menu_of_a_narrow_card(board, qapp):  # noqa: F811
+    tab, run = board.autoplay, board.autoplay.run
+    a = Autoplay("Test", everything=True, when="same", order="random")
+    tab.add(a, opened=False)
+    board.resize(440, 720)
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    run.start(a)
+    qapp.processEvents()
+    card = tab.cards[0]
+    assert card.list.isHidden()
+    assert card.width() <= tab.area.viewport().width()   # (nothing past the window's edge)
+    card._menu()
+    menu = qapp.activePopupWidget()
+    act = next(x for x in menu.actions() if x.text() == "See what plays next")
+    menu.close()
+    act.trigger()
+    assert tab.coming.popup.isVisible()
+    tab.coming.popup.close()
+
+
+def test_chip_says_the_next_sound_and_opens_the_list(board, qapp):  # noqa: F811
+    a, tab, run = add(board, order="random"), board.autoplay, board.autoplay.run
+    board.resize(1180, 720)
+    board.show()
+    run.start(a)
+
+    def after():
+        qapp.processEvents()
+        return next(b for b in board.playing_row.findChildren(QPushButton)
+                    if b.text().startswith("Next: ") and b.isVisible())
+    assert after().text()[:12] == f"Next: {run.next_name(a)}"[:12]   # (a long name is cut)
+    after().click()
+    pop = tab.coming.popup
+    assert pop.isVisible()
+    run.next_now(a)
+    sounds(board, a)   # the chip is made again as the sound starts: the list hangs on it
+    board.playctl._update_chips(board.engine.playing())
+    qapp.processEvents()
+    assert pop.isVisible() and pop._anchor is after()
+    board.resize(1180, 640)   # the row moves up: the list goes with it, never over it
+    qapp.processEvents()
+    board.playctl._fit_up_next()   # (what the row calls when it moves)
+    assert pop.geometry().bottom() < after().mapToGlobal(after().rect().topLeft()).y()
+    assert after().text()[:12] == f"Next: {run.next_name(a)}"[:12]   # (a long name is cut)
+    pop.close()
 
 
 @pytest.mark.parametrize("size", [(1180, 720), (960, 700)])

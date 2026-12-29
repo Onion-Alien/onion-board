@@ -6520,5 +6520,7 @@
   "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Madalas gumana ang pagsubok pa rin. Kung hindi, tatagal ito nang mga 2 minuto at ilang beses puputulin ang tunog ng PC mo.",
   "{app}'s mic might not work": "Baka hindi gumana ang mic ng {app}",
   "Windows couldn't start Onion Board as admin (error {code}). Restart your PC, then try again.": "Hindi masimulan ng Windows ang Onion Board bilang admin (error {code}). I-restart ang PC mo, tapos subukan ulit.",
-  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Pinahinto ng Smart App Control ng Windows ang setup ng Onion Board (error {code}). Subukan ulit pagkalipas ng isang minuto. Kung paulit-ulit itong mangyari, gamitin ang virtual cable: pipiliin mo ito bilang mic sa games at voice chat mo."
+  "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Pinahinto ng Smart App Control ng Windows ang setup ng Onion Board (error {code}). Subukan ulit pagkalipas ng isang minuto. Kung paulit-ulit itong mangyari, gamitin ang virtual cable: pipiliin mo ito bilang mic sa games at voice chat mo.",
+  "Next: {name}": "Susunod: {name}",
+  "See what plays next": "Tingnan kung ano ang susunod na tutugtog"
 }

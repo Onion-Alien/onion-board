@@ -1048,7 +1048,7 @@ class PlaybackControl(Controller):
                 lbl.setObjectName("muted")
                 mw._chips_hl.addWidget(lbl)
                 c, self._auto_put = auto_chip(
-                    auto.run, lambda: mw.tabs.setCurrentIndex(mw.tabs.indexOf(auto)))
+                    auto.run, lambda: mw.tabs.setCurrentIndex(mw.tabs.indexOf(auto)), auto.coming)
                 mw._chips_hl.addWidget(c)
             # Up next: one chip, "Up next" and how many wait, that opens the whole list
             mw._up_next_chip = None
@@ -1224,6 +1224,9 @@ class PlaybackControl(Controller):
         pop = self.mw._up_next_popup
         if pop is not None and pop.isVisible():
             pop._place()
+        coming = getattr(getattr(self.mw, "autoplay", None), "coming", None)
+        if coming is not None:   # (an autoplay's list hangs on this row too)
+            coming.place()
         self._fit_chip_name()
 
     def _fit_chip_name(self):
