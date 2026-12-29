@@ -166,10 +166,9 @@ def test_a_full_disk_still_raises(app_dir, latesave, monkeypatch):
     def full(*a, **k):
         raise OSError(28, "No space left on device")
     file = app_dir / "list.json"
-    monkeypatch.setattr(type(file), "write_text", full)
-    with pytest.raises(OSError):
+    with monkeypatch.context() as m, pytest.raises(OSError):
+        m.setattr(type(file), "write_text", full)
         latesave.save(file, "x")
-    monkeypatch.undo()
     assert latesave.waiting(file) is None
 
 
