@@ -963,8 +963,16 @@ def test_overlay_shows_fits_the_window_it_has_now(window, monkeypatch, label, fo
         assert pick.width() == pick.room, width
         assert pick.fontMetrics().horizontalAdvance(follow) <= room, width
         assert pick.mapTo(card, pick.rect().topRight()).x() < card.width(), width
-        assert seen.setdefault(width, pick.width()) == pick.width()   # whatever came before
-    assert seen[1180] == pick.WIDE
+        # whatever came before: the same room, the same box (by the page's width: with
+        # Windows' own letters the side bar isn't always as wide at the same window size),
+        # and worked out afresh it stays as it is
+        page, now = card.controls.width(), pick.width()
+        assert seen.setdefault(page, now) == now, (width, page)
+        card._fit_pick()
+        assert pick.room == now, width
+        if width == 1180:
+            assert now == pick.WIDE
+    assert len(seen) < 5   # (one came back)
 
 
 def test_the_overlay_page_is_never_wider_than_its_view(window, monkeypatch):  # noqa: F811

@@ -89,13 +89,15 @@ def test_voice_only_keeps_the_strip_whole_and_gives_it_back(window, monkeypatch)
     w.statusctl._update_status()
     pump()
     whole_at = w.width()
-    for width in range(whole_at, 700, -20):
+    for width in range(whole_at, 440, -20):
         w.resize(width, 760)
         pump()
         assert w.mixer.width() >= w.mixer.minimumSizeHint().width()
         assert not w.fitctl.is_mini()
         if not w._mixer_one:
             whole_at = width
+        elif width <= 720:   # (Windows' own letters are narrower: it's further down with them)
+            break
     assert w._mixer_one
 
     # and wider again: back as soon as they fit, not only at the width that took the boxes
