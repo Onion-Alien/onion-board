@@ -22,11 +22,14 @@ from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMenu, QPushBu
                                QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.ui.kit.appearance import theme
-from soundboard.sounds.clips.clipedit import BIN, LiveBuffer, Take, bin_peaks
+from soundboard.sounds.clips.clipedit import BIN, MAX_FRAMES, LiveBuffer, Take, bin_peaks
+from soundboard.sounds.clips.clipshelf import Clip, hold_copied
+from engine.playback import mapped
 from engine.playback.engine import SR
+from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.sounds.library import level_gain
-from soundboard.ui.kit import appstate, busy
+from soundboard.ui.kit import appstate, busy, worker
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import CONTROL_H, Flow
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
@@ -44,12 +47,15 @@ clipboard: np.ndarray | None = None   # Ctrl+C in one card, Ctrl+V in any other
 MIME = "application/x-onionboard-clip"   # on the system clipboard while `clipboard` is the copy
 
 
-def set_clipboard(data: np.ndarray, own: bool = False):
+def set_clipboard(data: np.ndarray, clip: Clip | None = None):
     """Copy audio: for any card's editor, and (marked on the system clipboard, so
-    the newest copy wins over a picture) for Ctrl+V on the Sounds tab. `own`: nobody else
-    has `data`, so it isn't copied (an hour is 1.4 GB)."""
+    the newest copy wins over a picture) for Ctrl+V on the Sounds tab. The sound itself
+    never goes on the system clipboard: other programs get the line of text. `clip`: a
+    saved one `data` is (Clip.source), so it isn't copied: a long one is read from its file
+    when it's pasted (two hours in memory are 2.6 GB), and the file is kept for that."""
     global clipboard
-    clipboard = data if own else np.array(data, np.float32)
+    clipboard = np.array(data, np.float32) if clip is None else data
+    hold_copied(clip)
     md = QMimeData()
     md.setData(MIME, b"1")
     md.setText(_("Onion Board clip ({length})", length=fmt(len(clipboard))))
@@ -320,6 +326,7 @@ class ClipEditor(QWidget):
     nothing was selected, so dead air at its ends may be trimmed)."""
     save_clip = Signal(object, bool)
     big_toggled = Signal(bool)   # the Big view button: this card takes the whole tab
+    _piece_read = Signal(object, object)   # a long copied clip's audio, or why not (paste)
 
     def __init__(self, engine, cfg, parent=None):
         super().__init__(parent)
@@ -335,6 +342,8 @@ class ClipEditor(QWidget):
         self._saved_total = -1   # buf.total when all of it was last saved from live
         self._saving: tuple | None = None   # what's being saved now (_state)
         self._play: tuple[str, int, int] | None = None   # (sid, start, end) while playing
+        self._pasting = False   # a long clip is being read for a paste
+        self._piece_read.connect(self._paste_read)
         self._msg = ""
         self._msg_timer = QTimer(self)
         self._msg_timer.setSingleShot(True)
@@ -580,7 +589,13 @@ class ClipEditor(QWidget):
         if take is None:
             return False
         self.stop_playing()
-        done = fn(take)
+        try:
+            done = fn(take)
+        except MemoryError as e:   # the take is as it was
+            take.unpush()
+            self.say(errors.describe(e).text, "error")
+            self._sync()
+            return False
         if done:
             self._peaks = None
             v0, v1 = self.view
@@ -634,7 +649,28 @@ class ClipEditor(QWidget):
         if clipboard is None:
             self.flash(_("Nothing copied yet: select a bit and press Ctrl+C."))
             return False
-        piece = clipboard
+        if not mapped.is_stream(clipboard):
+            return self._paste(clipboard)
+        # A long saved clip: what's edited is in memory (Undo keeps each version of it), so
+        # here all of it is read in, on a worker (two hours take half a minute). It has to
+        # fit: "Ran out of memory" if it doesn't. A paste on the Sounds tab has no such limit
+        if not self._pasting:
+            self._pasting = True
+            self.flash(_("Loading…"))
+            piece = clipboard[:MAX_FRAMES]
+            worker.start(lambda: (np.asarray(piece), None), self._piece_read, "read-clip",
+                         error=lambda e: (None, e), owner=self)
+        return True
+
+    def _paste_read(self, piece: np.ndarray | None, error: Exception | None):
+        self._pasting = False
+        self._clear_msg()
+        if piece is None:
+            self.say(errors.describe(error).text, "error")
+        else:
+            self._paste(piece)
+
+    def _paste(self, piece: np.ndarray) -> bool:
         take = self.freeze()
         if take is None:
             return False
@@ -643,6 +679,8 @@ class ClipEditor(QWidget):
             #                               nothing, so it goes in after it (a copy of it)
         at = take.a
         if not self._edit(lambda t: t.paste(piece)):
+            if take.room():   # (else it said why: no memory)
+                return False
             self.say(_("Couldn't paste: the clip can't get any longer."), "warn")
             return False
         self._copied_from = None

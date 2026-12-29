@@ -235,10 +235,10 @@ class ClipShelfActions(_Base):
 
         def copied(data):
             self._count("copy")
-            clipeditor.set_clipboard(data, own=True)
+            clipeditor.set_clipboard(data, clip=c)
             busy.toast(self, _("Copied “{name}”: Ctrl+V pastes it in an editor or on the "
                                "Sounds tab", name=html.escape(c.name)), "ok")
-        self._read(c.audio, copied)
+        self._read(c.source, copied)
 
     def delete_picked(self):
         picked = self._picked()

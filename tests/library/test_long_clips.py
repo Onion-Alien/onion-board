@@ -6,9 +6,10 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from engine.capture.recorder import ArmedRecorder, Recorder
+from engine.capture import recorder
+from engine.capture.recorder import ArmedRecorder, BothTake, MicTake, Recorder
 from engine.playback import mapped
-from engine.playback.engine import SR
+from engine.playback.engine import SR, resample
 from soundboard.sounds import library
 from soundboard.sounds.clips.clipshelf import PEAKS, Shelf, peaks_of
 from soundboard.sounds.decode import decoding, levels
@@ -150,3 +151,156 @@ def test_a_recording_that_couldnt_be_read_is_still_there(app_dir, monkeypatch):
     assert len(got()) > 0.9 * SR
     got.let_go()
     assert not got.path.exists()
+
+
+# ------------------------------------------------------------------ copy and paste
+
+def test_a_copied_long_clip_is_pasted_from_its_file(clip, qapp):
+    from soundboard.features.apps import clipeditor
+    whole = clip.audio()
+    try:
+        _none, took = peak_of(lambda: clipeditor.set_clipboard(clip.source(), clip=clip))
+        assert took < 3, "copying read the clip in"
+        shelf = Shelf()
+        shelf.discard_files(shelf.remove_many({clip.id}))   # deleted for good meanwhile
+        Shelf()   # (another list of the same folder tidies up)
+        got = clipeditor.pasted_clip()
+        (meta, stored), took = peak_of(lambda: files.save_clip(got, "Pasted", "#fff"))
+        assert took < 8 and len(stored) == len(whole) and meta.level_gain == whole_gain(whole)
+        stored.close()
+        assert np.array_equal(np.asarray(got), whole)
+        got.close()
+        clipeditor.set_clipboard(noise(1))   # copied something else: the file can go
+        assert clip.path.exists()
+        Shelf()
+        assert not clip.path.exists()
+    finally:
+        clipeditor.clipboard = None
+
+
+@pytest.mark.parametrize("n", [1, 7, 599, 3 * SR, 25 * SR + 17])
+def test_a_waveform_made_in_pieces_is_the_same(n, monkeypatch):
+    x = noise(26, 1.4)[-n:]
+    whole = levels.peaks(x, 600)
+
+    class Pieces:   # what a stream is to peaks: not an array, read a slice at a time
+        dtype, __len__ = x.dtype, lambda self: len(x)
+
+        def __getitem__(self, s):
+            return x[s]
+    assert np.array_equal(levels.peaks(Pieces(), 600), whole)
+
+
+# ------------------------------------------------------------------ the Record window's takes
+
+class Mic:
+    """An engine whose mic (and what's playing) sent `x` at `rate`."""
+    duck_db = 0.0
+    play_take_out = "out"
+
+    def __init__(self, x, sound=None, rate=SR):
+        self.rates = {"mic": rate, "out": SR}
+        self._x, self._sound = x, sound
+
+    def start_mic_take(self, _processed):
+        self._take = [self._x[i:i + 4800] for i in range(0, len(self._x), 4800)]
+        return self._take
+
+    def start_play_take(self):
+        self._play_take = [self._sound]
+        return self._play_take
+
+    def stop_mic_take(self):
+        self._take = None
+
+    def stop_play_take(self):
+        self._play_take = None
+
+
+@pytest.mark.parametrize("rate", [SR, 44100])
+def test_a_long_mic_take_is_read_from_its_file(app_dir, rate):
+    t = MicTake(Mic(noise(40), rate=rate))
+    t.pump()
+    path = t.spool_path
+    whole = resample(sf.read(_flushed(t), dtype="float32")[0], rate, SR)
+    got, took = peak_of(t.stop)
+    assert took < 3 and mapped.is_stream(got) and len(got) == len(whole)
+    assert np.allclose(np.asarray(got), whole, atol=1e-5 if rate != SR else 0)
+    # a new one meanwhile doesn't write over it
+    other = MicTake(Mic(noise(1)))
+    assert other.spool_path != path and path.exists()
+    other.cancel()
+    t.let_go()
+    assert not list(app_dir.glob("mictake*")) and not recorder._in_use
+
+
+def _flushed(t):
+    t._spool.flush()
+    dest = t.spool_path.with_name("copy.wav")
+    dest.write_bytes(t.spool_path.read_bytes())
+    return str(dest)
+
+
+@pytest.mark.parametrize("level", [0.2, 1.5])   # (1.5: the two together go over full scale)
+def test_a_long_take_of_both_is_mixed_the_same_on_disk(app_dir, level):
+    voice, sound = noise(40, level), noise(35, level, seed=2)
+    voice[5 * SR:20 * SR] = 0
+    t = BothTake(Mic(voice, sound))
+    t.pump()
+    v, s = (sf.read(_flushed(x), dtype="float32")[0] for x in (t.voice, t.sound))
+    whole = recorder.mix_voice(v, s, recorder.BOTH_DUCK_DB)
+    got, took = peak_of(t.stop)
+    assert took < 14, "a take was read in whole"
+    assert mapped.is_stream(got) and np.array_equal(np.asarray(got), whole)
+    t.let_go()
+    assert not list(app_dir.glob("*take*")) and not recorder._in_use
+
+
+def test_a_mix_the_disk_has_no_room_for_can_be_asked_again(app_dir, monkeypatch):
+    t = BothTake(Mic(noise(40), noise(40, seed=2)))
+    t.pump()
+    real = recorder._mixed
+
+    def full(*a):
+        yield next(real(*a))
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(recorder, "_mixed", full)
+    with pytest.raises(OSError):
+        t.stop()
+    assert not list(app_dir.glob("bothtake*"))
+    monkeypatch.setattr(recorder, "_mixed", real)
+    assert len(t.stop()) == 40 * SR
+    t.let_go()
+
+
+@pytest.mark.parametrize("kind", ["app", "mic"])
+def test_a_recording_goes_on_in_memory_when_its_file_is_full(app_dir, monkeypatch, kind):
+    """What's in the file so far was read back into memory on the spot, and lost if there
+    wasn't enough."""
+    x = noise(3)
+    if kind == "app":
+        r = Recorder(app_dir / "spool.wav", seconds=0)
+        r.start()
+        push = r.push
+    else:
+        r = MicTake(Mic(x[:0]), spool_path=app_dir / "spool.wav")
+        push = r._write
+    push(x[:SR])
+
+    def no(*_a, **_k):
+        raise MemoryError
+    real = sf.read
+    monkeypatch.setattr(sf, "read", no)
+    r._spool.close()   # (every write after this fails)
+    push(x[SR:2 * SR])
+    push(x[2 * SR:])
+    got = r.take() if kind == "app" else r.stop
+    with pytest.raises(MemoryError):
+        got()
+    monkeypatch.setattr(sf, "read", real)
+    data = got()
+    assert abs(len(data) - 3 * SR) < SR // 10
+    assert np.allclose(data[-SR:], x[-SR:], atol=1e-4)
+    if kind == "app":
+        got.let_go()
+    assert not (app_dir / "spool.wav").exists()

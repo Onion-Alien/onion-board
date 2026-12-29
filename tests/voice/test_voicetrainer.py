@@ -543,6 +543,9 @@ def test_wizard_keeps_a_recording_theres_no_memory_for(section, monkeypatch):
 
         def cancel(self):
             self.gone = True
+
+        def let_go(self):
+            pass
     warned = []
     monkeypatch.setattr("soundboard.core.diagnostics.errors.warn",
                         lambda *a, **_k: warned.append(a[2]))
@@ -560,6 +563,21 @@ def test_wizard_keeps_a_recording_theres_no_memory_for(section, monkeypatch):
     take = w.take
     assert not w.close() and w.take is take
     assert w.close() and take.gone and w.take is None
+
+
+def test_a_long_take_is_written_for_the_trainer_a_bit_at_a_time(tmp_path):
+    import soundfile as sf
+
+    from soundboard.sounds import library
+    x = np.random.default_rng(1).normal(0, 0.1, (48000 * 33 + 311, 2)).astype(np.float32)
+    sf.write(str(tmp_path / "take.wav"), x, 48000, subtype="FLOAT")
+    long = library.open_long(tmp_path / "take.wav")
+    vt.write_take(tmp_path / "long.wav", long)
+    long.close()
+    vt.write_take(tmp_path / "whole.wav", x)
+    a, b = (sf.read(str(tmp_path / f), dtype="int16")[0].astype(int)
+            for f in ("long.wav", "whole.wav"))
+    assert len(a) == len(b) and np.abs(a - b).max() <= 1
 
 
 def test_wizard_says_what_cleaning_kept(section, monkeypatch):

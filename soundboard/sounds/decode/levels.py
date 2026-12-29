@@ -10,6 +10,7 @@ from engine.playback.engine import SR
 TARGET_RMS_DB = -17.0  # loudness everything is levelled to when "Level volumes" is on
 I16 = 32767.0
 LEVEL_WIN = 2400   # level_gain's blocks (50 ms); a second (SR) is a whole number of them
+PEAKS_AT_ONCE = 10 * SR   # frames of a long sound looked at in one go
 
 
 def _peak(data: np.ndarray) -> float:
@@ -101,7 +102,7 @@ def to_float32(data: np.ndarray) -> np.ndarray:
 
 def peaks(data: np.ndarray, n: int) -> np.ndarray:
     """(n,) loudest absolute sample in each of n equal slices of (m, 2) audio,
-    0..1: enough to draw a waveform."""
+    0..1: enough to draw a waveform. A long one read from its file: a bit at a time."""
     if not len(data) or n <= 0:
         return np.zeros(max(n, 0), np.float32)
     scale = 1 / I16 if data.dtype == np.int16 else 1.0
@@ -109,9 +110,17 @@ def peaks(data: np.ndarray, n: int) -> np.ndarray:
     at = np.minimum(starts, len(data) - 1)   # more slices than frames: the last ones are empty
     # max and min, not abs: abs of an int16 -32768 is still -32768. Per channel, then
     # both: numpy's max(axis=1) over two columns is many times slower
-    hi = np.maximum(np.maximum.reduceat(data[:, 0], at), np.maximum.reduceat(data[:, -1], at))
-    lo = np.minimum(np.minimum.reduceat(data[:, 0], at), np.minimum.reduceat(data[:, -1], at))
-    hi, lo = hi.astype(np.float32), lo.astype(np.float32)
+    hi, lo = np.full(n, -np.inf, np.float32), np.full(n, np.inf, np.float32)
+    step = len(data) if type(data) is np.ndarray else PEAKS_AT_ONCE
+    for a in range(0, len(data), step):
+        x = np.asarray(data[a:a + step])
+        # the slices with some of a..a+step in them
+        i = int(np.searchsorted(at, a, "right")) - 1 if a else 0
+        j = int(np.searchsorted(at, a + len(x), "left"))
+        cut = np.maximum(at[i:j] - a, 0)
+        for c in (x[:, 0], x[:, -1]):
+            hi[i:j] = np.maximum(hi[i:j], np.maximum.reduceat(c, cut))
+            lo[i:j] = np.minimum(lo[i:j], np.minimum.reduceat(c, cut))
     out = np.maximum(hi, -lo) * np.float32(scale)
     out[starts >= len(data)] = 0.0
     return np.clip(out, 0.0, 1.0)

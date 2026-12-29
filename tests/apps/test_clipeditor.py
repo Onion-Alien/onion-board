@@ -12,13 +12,14 @@ from PySide6.QtTest import QTest
 from engine.capture import appaudio
 from engine.capture.appaudio import App
 from soundboard.sounds.clips.clipedit import BIN
+from engine.playback import mapped
 from engine.playback.engine import SR, Engine
 from soundboard.sounds.library import Config
 from soundboard.features.apps import clipeditor
 from soundboard.features.apps.appspanel import AppsTab
 from soundboard.features.apps.clipeditor import ClipEditor, columns
 from soundboard.ui.kit.widgets import Meter
-from conftest import clip_read, clips_saved
+from conftest import clip_read, clips_saved, process_events
 from tests.apps.test_appspanel import FakeCapture, music
 
 
@@ -402,6 +403,41 @@ def test_copy_marks_the_clipboard_so_the_sounds_tab_can_paste_it(tab, qapp):
     assert said(row.editor, "Sounds tab")
     QApplication.clipboard().setText("something else copied since")
     assert clipeditor.pasted_clip() is None          # the newer copy wins
+
+
+def test_a_long_saved_clip_is_pasted_without_the_window_standing_still(tab, qapp):
+    row = opened(tab, qapp)
+    row.capture.sink(tone(1.0))
+    ed = row.editor
+    clip = tab.shelf.shelf.add(np.tile(tone(1.0), (32, 1)), "Long one", "Test")
+    tab.shelf.reload(pick=clip.id)
+    tab.shelf.copy_picked()
+    assert process_events(qapp, lambda: mapped.is_stream(clipeditor.clipboard), timeout=10)
+    ed.freeze()
+    before = len(ed.take)
+    assert ed.paste() and len(ed.take) == before   # (a worker reads it)
+    assert process_events(qapp, lambda: len(ed.take) == before + 32 * SR, timeout=20)
+    ed.undo()
+    assert len(ed.take) == before
+    clipeditor.clipboard.close()
+    clipeditor.set_clipboard(tone(0.1))
+
+
+def test_a_paste_theres_no_memory_for_leaves_the_clip_as_it_was(tab, qapp, monkeypatch):
+    row = opened(tab, qapp)
+    row.capture.sink(tone(1.0))
+    ed = row.editor
+    ed.freeze()
+    was, undo = ed.take.data, len(ed.take._undo)
+    clipeditor.set_clipboard(tone(0.2))
+
+    def full(*_a, **_k):
+        raise MemoryError
+    from soundboard.sounds.clips import clipedit
+    monkeypatch.setattr(clipedit, "smooth_join", full)
+    assert not ed.paste()
+    assert ed.take.data is was and len(ed.take._undo) == undo
+    assert said(ed, "Ran out of memory")
 
 
 def test_big_view_gives_one_card_the_tab(tab, qapp):

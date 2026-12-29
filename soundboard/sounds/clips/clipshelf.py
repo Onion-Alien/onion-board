@@ -44,6 +44,15 @@ PEAKS_AT_ONCE = 10 * SR   # frames of a clip looked at (or written) at a time
 _locks: dict[Path, threading.RLock] = {}   # a folder's index.json -> its lists' lock
 _newest: weakref.WeakValueDictionary[Path, Shelf] = weakref.WeakValueDictionary()
 _writing: set[str] = set()   # names of the files being written now
+_copied: set[str] = set()    # ...and of the copied clip, pasted from its file (hold_copied)
+
+
+def hold_copied(clip: Clip | None):
+    """This clip is the copied one now (None: something else is): its file stays till the
+    next start, even if the clip is deleted, so it can still be pasted."""
+    _copied.clear()
+    if clip is not None:
+        _copied.add(clip.file)
 
 
 def clips_dir(folder: str = "clips") -> Path:
@@ -212,7 +221,7 @@ class Shelf:
     def _tidy(self):
         """Files no clip points at (deleted ones, from an earlier run) go, and ones a
         crash left half written."""
-        keep = {c.file for c in self.clips} | _writing
+        keep = {c.file for c in self.clips} | _writing | _copied
         folder = clips_dir(self.kind.folder)
         try:
             for f in (*folder.glob("*.flac"), *folder.glob("*.part")):
@@ -389,7 +398,7 @@ class Shelf:
     def discard_files(self, gone: list[tuple[int, Clip]]):
         """After the cleanup Undo expires, free files that are still unreferenced."""
         with self._lock:
-            keep = {c.file for c in self.clips}
+            keep = {c.file for c in self.clips} | _copied
             for _at, c in gone:
                 if c.file not in keep:
                     stream.shut_file(str(c.path))   # (played a moment ago: still open)

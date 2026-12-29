@@ -186,6 +186,15 @@ class Take:
         while len(self._undo) > 1 and used > UNDO_BYTES:
             used -= self._undo.pop(0)[0].nbytes
 
+    def unpush(self):
+        """The edit after _push couldn't be made (no memory): as if it was never tried."""
+        if self._undo and self._undo[-1][0] is self.data:
+            self._undo.pop()
+
+    def room(self) -> int:
+        """Frames a paste can add before the take is as long as a sound may be."""
+        return max(0, MAX_FRAMES - (len(self.data) - (self.b - self.a)))
+
     def _set(self, data: np.ndarray, a: int, b: int):
         self.data = data
         self.edited = True
@@ -240,8 +249,7 @@ class Take:
         if piece is None or not len(piece):
             return False
         a, b = (self.a, self.b) if self.has_selection else (self.a, self.a)
-        room = MAX_FRAMES - (len(self.data) - (b - a))
-        piece = np.asarray(piece, np.float32)[:max(room, 0)]
+        piece = np.asarray(piece, np.float32)[:self.room()]
         if not len(piece):
             return False
         self._push()
