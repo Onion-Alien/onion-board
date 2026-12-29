@@ -5151,7 +5151,6 @@
   "Voice off": "Ääni pois",
   "Voice on": "Ääni päällä",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Paras ratkaisu:</b> käytä tässä oikeaa mikkiäsi ja valitse sama Discordissa ja peleissä.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> on sovelluksen {app} tekemä. Windows ei yleensä aja Onion Boardia sen sisällä.",
   "Try anyway": "Yritä silti",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Yrittäminen silti voi kestää 2 minuuttia, katkaisee koneen äänen muutaman kerran ja yleensä epäonnistuu.",
   "Use my real mic": "Käytä oikeaa mikkiäni",
@@ -6515,5 +6514,9 @@
   "Show matching sounds while I type": "Näytä sopivat äänet, kun kirjoitan",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} kirjoittaa äänen numeroa, joten tämä pikanäppäin ei toimi. Valitse toinen näppäin tai laita ”Omat pikanäppäimeni ensin” päälle: Asetukset → Pikanäppäimet.",
   "+{n}: keep typing": "+{n}: jatka kirjoittamista",
-  "Custom key": "Oma näppäin"
+  "Custom key": "Oma näppäin",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Toinen sovellus pitää tätä mikkiä yksin, joten Onion Board ei voi käyttää sitä. Sulje se sovellus tai valitse toinen mikki.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> on sovelluksen {app} tekemä. Windows ei aina aja Onion Boardia sen sisällä.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Yrittäminen silti onnistuu usein. Jos ei, siihen menee noin 2 minuuttia ja koneen ääni katkeaa muutaman kerran.",
+  "{app}'s mic might not work": "Sovelluksen {app} mikki ei ehkä toimi"
 }

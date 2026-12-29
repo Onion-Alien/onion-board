@@ -5055,7 +5055,6 @@
   "Voice off": "語音已關閉",
   "Voice on": "語音已開啟",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>最好的辦法：</b>在這裡用你的真實麥克風，並在 Discord 和遊戲裡選同一個。",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> 是 {app} 建立的。Windows 通常不會在裡面執行 Onion Board。",
   "Try anyway": "仍然嘗試",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "仍然嘗試可能要 2 分鐘，會讓電腦聲音中斷幾次，而且通常會失敗。",
   "Use my real mic": "用我的真實麥克風",
@@ -6397,5 +6396,9 @@
   "Show matching sounds while I type": "輸入時顯示符合的音效",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} 用來輸入音效編號，所以這個快速鍵無法使用。請換一個按鍵，或在「設定 → 快速鍵」裡開啟「我的快速鍵優先」。",
   "+{n}: keep typing": "+{n}：繼續輸入",
-  "Custom key": "自訂按鍵"
+  "Custom key": "自訂按鍵",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "其他程式獨佔了這支麥克風，所以 Onion Board 無法使用。請關閉那個程式，或選擇其他麥克風。",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> 是 {app} 建立的。Windows 不一定會在裡面執行 Onion Board。",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "仍然嘗試往往能成功。如果不行，大約要 2 分鐘，還會讓電腦聲音中斷幾次。",
+  "{app}'s mic might not work": "{app} 的麥克風可能用不了"
 }

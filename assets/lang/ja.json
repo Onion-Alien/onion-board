@@ -5055,7 +5055,6 @@
   "Voice off": "ボイスオフ",
   "Voice on": "ボイスオン",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>いちばん確実な方法:</b> ここで本物のマイクを使い、Discord とゲームでも同じマイクを選んでください。",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> は {app} が作ったマイクです。Windows はふつう、その中で Onion Board を動かしません。",
   "Try anyway": "それでも試す",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "それでも試すと 2 分ほどかかることがあり、PC の音が何度か途切れ、たいていは失敗します。",
   "Use my real mic": "本物のマイクを使う",
@@ -6397,5 +6396,9 @@
   "Show matching sounds while I type": "入力中に候補のサウンドを表示",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} はサウンド番号の入力に使われるため、このホットキーは動きません。別のキーを選ぶか、設定 → ホットキー で「自分のホットキーを優先」をオンにしてください。",
   "+{n}: keep typing": "+{n}: 続けて入力",
-  "Custom key": "自分で選んだキー"
+  "Custom key": "自分で選んだキー",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "ほかのアプリがこのマイクを独占しているため、Onion Board では使えません。そのアプリを閉じるか、別のマイクを選んでください。",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> は {app} が作ったマイクです。Windows がその中で Onion Board を動かさないことがあります。",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "それでも試すと、うまくいくことがよくあります。だめな場合は 2 分ほどかかり、PC の音が何度か途切れます。",
+  "{app}'s mic might not work": "{app} のマイクは使えないかもしれません"
 }

@@ -5247,7 +5247,6 @@
   "Voice off": "Голос выключен",
   "Voice on": "Голос включён",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Лучше всего:</b> используй здесь свой настоящий микрофон и выбери его же в Discord и играх.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> создаёт {app}. Обычно Windows не запускает в нём Onion Board.",
   "Try anyway": "Всё равно",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Попытка всё равно может занять 2 минуты, несколько раз прервёт звук компьютера и обычно не удаётся.",
   "Use my real mic": "Настоящий микрофон",
@@ -6633,5 +6632,9 @@
   "Show matching sounds while I type": "Показывать подходящие звуки, пока я набираю",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} набирает номер звука, поэтому эта горячая клавиша не сработает. Выбери другую клавишу или включи «Мои горячие клавиши важнее»: Настройки → Горячие клавиши.",
   "+{n}: keep typing": "+{n}: набирай дальше",
-  "Custom key": "Своя клавиша"
+  "Custom key": "Своя клавиша",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Другое приложение полностью заняло этот микрофон, поэтому Onion Board не может его использовать. Закрой это приложение или выбери другой микрофон.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> создаёт {app}. Windows не всегда запускает в нём Onion Board.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Попробовать всё равно часто помогает. Если нет, это займёт около 2 минут и несколько раз прервёт звук компьютера.",
+  "{app}'s mic might not work": "Микрофон {app} может не заработать"
 }

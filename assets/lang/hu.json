@@ -5151,7 +5151,6 @@
   "Voice off": "Hang kikapcsolva",
   "Voice on": "Hang bekapcsolva",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>A legjobb megoldás:</b> használd itt a valódi mikrofonodat, és válaszd ugyanazt a Discordban és a játékaidban.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "A(z) <b>{mic}</b> mikrofont a(z) {app} készíti. A Windows általában nem futtatja benne az Onion Boardot.",
   "Try anyway": "Próbáld meg mégis",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Ha mégis megpróbálod, 2 percig is tarthat, néhányszor megszakítja a gép hangját, és általában nem sikerül.",
   "Use my real mic": "Valódi mikrofon",
@@ -6515,5 +6514,9 @@
   "Show matching sounds while I type": "Mutasd az illő hangokat gépelés közben",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "A(z) {key} hang számát írja, ezért ez a gyorsbillentyű nem fog működni. Válassz másik billentyűt, vagy kapcsold be itt: Beállítások → Gyorsbillentyűk, „Az én gyorsbillentyűim az elsők”.",
   "+{n}: keep typing": "+{n}: gépelj tovább",
-  "Custom key": "Saját billentyű"
+  "Custom key": "Saját billentyű",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Egy másik app kizárólag magának foglalja ezt a mikrofont, ezért az Onion Board nem tudja használni. Zárd be azt az appot, vagy válassz másik mikrofont.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "A(z) <b>{mic}</b> mikrofont a(z) {app} készíti. A Windows nem mindig futtatja benne az Onion Boardot.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Ha mégis megpróbálod, gyakran sikerül. Ha nem, nagyjából 2 percig tart, és néhányszor megszakítja a gép hangját.",
+  "{app}'s mic might not work": "Lehet, hogy a(z) {app} mikrofonja nem fog működni"
 }

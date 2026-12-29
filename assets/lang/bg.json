@@ -5151,7 +5151,6 @@
   "Voice off": "Гласът е изключен",
   "Voice on": "Гласът е включен",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Най-доброто решение:</b> ползвай истинския си микрофон тук и избери същия в Discord и игрите.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> е направен от {app}. Windows обикновено не пуска Onion Board в него.",
   "Try anyway": "Опитай все пак",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Опитът въпреки това може да отнеме 2 минути, прекъсва звука на компютъра няколко пъти и обикновено не успява.",
   "Use my real mic": "Истинския микрофон",
@@ -6515,5 +6514,9 @@
   "Show matching sounds while I type": "Показвай подходящите звуци, докато пиша",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} въвежда номер на звук, затова този бърз клавиш няма да работи. Избери друг клавиш или включи „Моите бързи клавиши са с предимство“ в Настройки → Бързи клавиши.",
   "+{n}: keep typing": "+{n}: продължавай да пишеш",
-  "Custom key": "Мой клавиш"
+  "Custom key": "Мой клавиш",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Друго приложение е заело този микрофон само за себе си и Onion Board не може да го използва. Затвори го или избери друг микрофон.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> е направен от {app}. Windows невинаги пуска Onion Board в него.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Опитът въпреки това често успява. Ако не успее, отнема около 2 минути и прекъсва звука на компютъра няколко пъти.",
+  "{app}'s mic might not work": "Микрофонът на {app} може да не работи"
 }

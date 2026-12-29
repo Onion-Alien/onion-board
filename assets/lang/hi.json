@@ -5151,7 +5151,6 @@
   "Voice off": "वॉइस बंद है",
   "Voice on": "वॉइस चालू है",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>सबसे अच्छा उपाय:</b> यहाँ अपना असली माइक इस्तेमाल करें, और Discord व अपने गेम में भी वही चुनें।",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> को {app} ने बनाया है। Windows आमतौर पर उसके अंदर Onion Board नहीं चलाता।",
   "Try anyway": "फिर भी आज़माएँ",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "फिर भी कोशिश करने में 2 मिनट लग सकते हैं, PC की आवाज़ कुछ बार कटती है और यह आमतौर पर नाकाम रहता है।",
   "Use my real mic": "असली माइक लें",
@@ -6515,5 +6514,9 @@
   "Show matching sounds while I type": "टाइप करते समय मिलते-जुलते साउंड दिखाएँ",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} साउंड का नंबर टाइप करती है, इसलिए यह हॉटकी काम नहीं करेगी। कोई और की चुनें, या सेटिंग्स → हॉटकी में “मेरी हॉटकी पहले” चालू करें।",
   "+{n}: keep typing": "+{n}: टाइप करते रहें",
-  "Custom key": "अपनी की"
+  "Custom key": "अपनी की",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "किसी और ऐप ने इस माइक को अकेले अपने पास रखा है, इसलिए Onion Board इसे इस्तेमाल नहीं कर सकता। वह ऐप बंद करो, या दूसरा माइक चुनो।",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> को {app} ने बनाया है। Windows हर बार उसके अंदर Onion Board नहीं चलाता।",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "फिर भी कोशिश करना अक्सर काम कर जाता है। अगर न करे, तो करीब 2 मिनट लगते हैं और PC की आवाज़ कुछ बार कटती है।",
+  "{app}'s mic might not work": "हो सकता है {app} का माइक काम न करे"
 }

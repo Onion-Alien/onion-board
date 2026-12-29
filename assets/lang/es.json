@@ -5119,7 +5119,6 @@
   "Voice off": "Voz desactivada",
   "Voice on": "Voz activa",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Lo mejor:</b> usa aquí tu micro real y elige el mismo en Discord y en tus juegos.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> lo crea {app}. Windows normalmente no ejecuta Onion Board dentro de él.",
   "Try anyway": "Intentar igualmente",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "Intentarlo igualmente puede tardar 2 minutos, corta el sonido de tu PC varias veces y normalmente falla.",
   "Use my real mic": "Usar mi micro real",
@@ -6515,5 +6514,9 @@
   "Show matching sounds while I type": "Mostrar los sonidos que coinciden mientras escribo",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} escribe un número de sonido, así que este atajo no funcionará. Elige otra tecla o activa «Mis atajos van primero» en Ajustes → Atajos.",
   "+{n}: keep typing": "+{n}: sigue escribiendo",
-  "Custom key": "Tecla personalizada"
+  "Custom key": "Tecla personalizada",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "Otra app tiene este micro solo para ella, así que Onion Board no puede usarlo. Cierra esa app o elige otro micro.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> lo crea {app}. Windows no siempre ejecuta Onion Board dentro de él.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "Intentarlo igualmente suele funcionar. Si no, tarda unos 2 minutos y corta el sonido de tu PC varias veces.",
+  "{app}'s mic might not work": "Puede que el micro de {app} no funcione"
 }

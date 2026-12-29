@@ -135,6 +135,37 @@ def test_a_mic_the_effect_never_started_on_is_warned_about(mics, name, app):
     assert dm.blocking_app("e") == ""
 
 
+def test_an_apps_mic_the_effect_has_run_on_isnt_warned_about(mics, monkeypatch, tmp_path):
+    """Try anyway worked, and then every update and repair of it was stopped by the box:
+    the mic kept an old set-up, or none."""
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm, "installed_on", lambda: [])
+    mics.append(_endpoint("{d}", "Microphone (NVIDIA Broadcast)", "ROOT"))
+    assert dm.blocking_app("{d}") == "NVIDIA Broadcast"
+    (tmp_path / "apo.log").write_text(_starts("{D}"), "utf-8")
+    assert dm.blocking_app("{d}") == ""
+    assert dm.mic_app("{d}") == "NVIDIA Broadcast"   # (a set-up that fails still names it)
+    # the log is gone, and the set-up remembers the one slot it started in
+    (tmp_path / "apo.log").unlink()
+    assert dm.blocking_app("{d}") == "NVIDIA Broadcast"
+    monkeypatch.setattr(dm.micstate, "stream_only", lambda g: g == "{d}")
+    assert dm.blocking_app("{d}") == ""
+
+
+@pytest.mark.parametrize("device, word", [
+    ("NVIDIA Broadcast", "nvidia-broadcast"), ("Voicemod Virtual Audio Device (WDM)", "voicemod"),
+    ("SteelSeries Sonar Virtual Audio Device", "sonar"), ("Pat's own thing", "other")])
+def test_whose_virtual_mic_it_is_as_a_fixed_word(mics, device, word):
+    from soundboard.core.reports import usagenames
+    mics.append({**_endpoint("{d}", f"Microphone ({device})", "ROOT"), "device": device})
+    assert dm.virtual_app(f"Microphone ({device})") == word
+    assert {f"mic-effect-on-virtual-{word}", f"mic-effect-code-8-on-virtual-{word}"} \
+        <= set(usagenames.FEATURES)
+    assert {*dm.VIRTUAL_APPS.values(), "other"} == set(usagenames.VIRTUAL_MIC_APPS)
+    mics.append({**_endpoint("{e}", "A real mic", "USB"), "device": device})
+    assert dm.virtual_app("A real mic") == ""
+
+
 FOCUSRITE = "Analogue 1 + 2 (Focusrite USB Audio)"
 
 

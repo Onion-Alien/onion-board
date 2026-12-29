@@ -5119,7 +5119,6 @@
   "Voice off": "Stemme fra",
   "Voice on": "Stemme til",
   "<b>Best fix:</b> use your real mic here, and pick the same one in Discord and your games.": "<b>Bedste løsning:</b> brug din rigtige mikrofon her, og vælg den samme i Discord og dine spil.",
-  "<b>{mic}</b> is made by {app}. Windows usually won't run Onion Board inside it.": "<b>{mic}</b> er lavet af {app}. Windows kører som regel ikke Onion Board i den.",
   "Try anyway": "Prøv alligevel",
   "Trying anyway can take 2 minutes, cuts your PC's sound a few times and usually fails.": "At prøve alligevel kan tage 2 minutter, afbryder pc'ens lyd et par gange og mislykkes som regel.",
   "Use my real mic": "Brug min rigtige mikrofon",
@@ -6515,5 +6514,9 @@
   "Show matching sounds while I type": "Vis lyde, der passer, mens jeg skriver",
   "{key} types a sound number, so this hotkey won't work. Pick another key, or turn on “My hotkeys come first” in Settings → Hotkeys.": "{key} skriver et lydnummer, så denne genvejstast virker ikke. Vælg en anden tast, eller slå “Mine genvejstaster kommer først” til i Indstillinger → Genvejstaster.",
   "+{n}: keep typing": "+{n}: skriv videre",
-  "Custom key": "Egen tast"
+  "Custom key": "Egen tast",
+  "Another app has this mic to itself, so Onion Board can't use it. Close that app, or pick another mic.": "En anden app har denne mikrofon for sig selv, så Onion Board kan ikke bruge den. Luk den app, eller vælg en anden mikrofon.",
+  "<b>{mic}</b> is made by {app}. Windows doesn't always run Onion Board inside it.": "<b>{mic}</b> er lavet af {app}. Windows kører ikke altid Onion Board i den.",
+  "Trying anyway often works. If it doesn't, it takes about 2 minutes and cuts your PC's sound a few times.": "At prøve alligevel virker ofte. Hvis ikke, tager det cirka 2 minutter og afbryder pc'ens lyd et par gange.",
+  "{app}'s mic might not work": "Mikrofonen fra {app} virker måske ikke"
 }
