@@ -576,6 +576,12 @@ def memory_left() -> int | None:
     return None if s is None else int(s.avail_pf)
 
 
+def memory_total() -> int | None:
+    """Bytes of RAM the PC has; None where unknown."""
+    s = _pc_memory()
+    return None if s is None else int(s.total)
+
+
 def _memory_info_fn(k32):
     """GetProcessMemoryInfo, from kernel32 (K32…, Windows 7 and later) so psapi.dll
     needn't be loaded, else from psapi. k32 is a WinDLL of its own: its argtypes don't
