@@ -28,6 +28,14 @@ DEV_OF = {"main": "send", "mon": "headphones", "obs": "stream", "mic": "mic", "c
 # how a device that didn't open as asked plays after all (nativeengine.open_ways): a line's `way`
 WAYS = {"a bigger buffer": "bigger-buffer", "DirectSound": "directsound", "WinMM": "winmm",
         "ALSA": "alsa", "exclusive mode": "exclusive", "the default device": "default"}
+OWN_CHANNELS = "own-channels"   # ...and a mic: with every channel it has, not the usual two
+
+# how a mic that didn't open in that format is listed (listed_as): fixed words, never its name
+CHANNELS = ("0", "1", "2", "3-4", "5-8", "9-plus")
+RATES = frozenset(("8000", "16000", "22050", "24000", "32000", "44100", "48000", "88200", "96000",
+                   "176400", "192000", "other"))
+APIS = {"WASAPI": "wasapi", "DirectSound": "directsound", "MME": "mme", "WDM-KS": "wdm-ks",
+        "ALSA": "alsa"}
 
 # miniaudio.h's ma_result
 _NATIVE = {-6: DENIED, -19: IN_USE, -22: CHANGED, -47: SERVICE, -200: FORMAT, -201: FORMAT,
@@ -84,6 +92,15 @@ def of(e: BaseException) -> tuple[str, int]:
 def is_gone(e: BaseException) -> bool:
     """Opening it failed because Windows doesn't have the device any more."""
     return of(e)[1] & 0xFFFFFFFF == GONE
+
+
+def listed_as(channels: int, rate: float, api: str) -> dict:
+    """For the log line's `extra`: how many channels the mic is listed with, its sample rate
+    and the sound system that lists it."""
+    n = next((w for w, top in zip(CHANNELS, (0, 1, 2, 4, 8)) if channels <= top), CHANNELS[-1])
+    hz = str(int(rate))
+    return {"channels": n, "rate": hz if hz in RATES else "other",
+            "api": next((w for k, w in APIS.items() if k in api), "other")}
 
 
 def extra(key: str, why: str, code: int = 0) -> dict:

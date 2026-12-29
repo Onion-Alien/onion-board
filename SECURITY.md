@@ -659,7 +659,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
   `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`);
   one that plays another way after all, which (`way`: `bigger-buffer`, `directsound`, `winmm`,
-  `alsa`, `exclusive` or `default`); never which device. The lines about a sound device that stopped add which of the app's
+  `alsa`, `exclusive` or `default`; for a mic `own-channels`: with all its channels, not the usual
+  two); and for a mic that doesn't open in the format asked for, how many channels it has
+  (`channels`: `0`, `1`, `2`, `3-4`, `5-8` or `9-plus`), its sample rate (`rate`: `48000`…, or
+  `other`) and the Windows sound system it's in (`api`: `wasapi`, `mme`…); never which device. The lines about a sound device that stopped add which of the app's
   streams it was (`lane`: `main`, `mon`, `mic`, `obs` or `copy`), how it stopped (`why`:
   `stopped`, `silent` or `never`, it never started), whether the PC `slept` or stood still
   (`held`) just before (`after`) and what the app's other sound devices did (`others`:

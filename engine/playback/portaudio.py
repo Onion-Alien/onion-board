@@ -101,6 +101,7 @@ import sounddevice as sd  # noqa: E402 - after _load
 
 NO_MEMORY = -9992        # paInsufficientMemory
 INVALID_DEVICE = -9996   # paInvalidDevice
+INVALID_CHANNELS = -9998   # paInvalidChannelCount
 
 
 def open_input(**kw: Any) -> Any:

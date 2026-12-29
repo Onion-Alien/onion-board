@@ -165,6 +165,77 @@ def no_input_stream(monkeypatch, windows, args=("Error opening InputStream", -99
     monkeypatch.setattr(sd, "InputStream", NoStream)
 
 
+def a_mic_with(monkeypatch, channels, opens=True):
+    """The mic as Windows and PortAudio have it (checked on a virtual mic set to 1, 2, 4 and 8
+    channels): it opens with the channels it has and nothing else, or one of two. Every
+    number it was asked for."""
+    sd, asked = enginedevices.sd, []
+
+    class Mic:
+        latency, active = 0.01, True
+
+        def __init__(self, **kw):
+            asked.append(kw["channels"])
+            if not opens or not (kw["channels"] == channels or (kw["channels"], channels) == (1, 2)):
+                raise sd.PortAudioError("Error opening InputStream", -9998)
+            self.kw, self.device = kw, kw["device"]
+
+        def start(self): pass
+        def stop(self): pass
+        def abort(self): pass
+        def close(self): pass
+    monkeypatch.setattr(sd, "InputStream", Mic)
+    monkeypatch.setattr(sd, "query_hostapis", lambda *_a: {"name": "Windows WASAPI"})
+    monkeypatch.setattr(sd, "query_devices", lambda *_a: {
+        "name": "Interface", "hostapi": 2, "max_output_channels": 0, "max_input_channels": channels,
+        "default_samplerate": 48000.0})
+    return asked
+
+
+@pytest.mark.parametrize("channels, asked, listed", [
+    (1, [1], ""), (2, [2], ""), (3, [2, 3], "3-4"), (4, [2, 4], "3-4"), (8, [2, 8], "5-8"),
+    (18, [2, 18], "9-plus")])
+def test_a_mic_opens_with_the_channels_it_has(board, caplog, monkeypatch, channels, asked, listed):
+    """More than two: "Invalid number of channels", every try, so that mic never worked."""
+    opened = a_mic_with(monkeypatch, channels)
+    with caplog.at_level(logging.DEBUG):
+        board.set_mic_device("Interface")
+        assert board.mic_stream is not None and "mic" not in board.errors
+        assert opened == asked
+        board._renew_mic()   # (a new block or latency)
+        assert opened == asked * 2 and board.mic_stream.kw["channels"] == channels
+    said = lines(caplog)
+    assert len(said) == bool(listed)   # (once, and nothing for a mic that opens as asked)
+    for r in said:
+        sent, _ = usagelog._read(r)
+        assert {k: sent[k] for k in ("why", "dev", "code", "way", "channels", "rate", "api")} == {
+            "why": "format", "dev": "mic", "code": -9998, "way": "own-channels",
+            "channels": listed, "rate": "48000", "api": "wasapi"}
+        assert "Interface" not in str(sent)
+
+
+def test_a_mic_that_opens_in_no_format_says_how_its_listed(board, caplog, monkeypatch):
+    a_mic_with(monkeypatch, 4, opens=False)
+    with caplog.at_level(logging.DEBUG):
+        board.set_mic_device("Interface")
+    assert "mic" in board.errors and board.mic_stream is None
+    (r,) = lines(caplog)
+    sent, _ = usagelog._read(r)
+    assert (sent["why"], sent["code"], sent["channels"], sent["rate"], sent["api"]) == (
+        "format", -9998, "3-4", "48000", "wasapi")
+    assert "way" not in sent and "Interface" not in str(sent)
+
+
+@pytest.mark.parametrize("channels, rate, api, words", [
+    (0, 44100.0, "MME", ("0", "44100", "mme")),
+    (2, 12345.0, "Windows DirectSound", ("2", "other", "directsound")),
+    (64, 192000.0, "Something else", ("9-plus", "192000", "other"))])
+def test_how_a_mic_is_listed_is_fixed_words(channels, rate, api, words):
+    d = openwhy.listed_as(channels, rate, api)
+    assert (d["channels"], d["rate"], d["api"]) == words
+    assert all(v in usagelog.EXTRA[k] for k, v in d.items())
+
+
 def test_a_mic_just_unplugged_is_not_insufficient_memory(board, caplog, monkeypatch):
     """It's in PortAudio's list until the next re-scan, and opening it says "Insufficient
     memory": that was shown, and reported as a mic that won't open for no known reason."""
