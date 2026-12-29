@@ -29,6 +29,7 @@ from soundboard.ui.kit.panels.panel import CONTROL_H, UndoBar, fold_button
 from soundboard.ui.kit.appearance.restyled import on_restyle
 from engine.playback.engine import SR
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.apps.cliprows import (  # noqa: F401
     _locale_time,
     ACT,
@@ -123,7 +124,7 @@ class ClipShelf(ClipShelfActions, QWidget):
         # the heading: icon, fold, count; then (Apps) find and group; then ⓘ
         self.head = QWidget(self)   # as wide as the list under it
         head = QHBoxLayout(self.head)
-        head.setContentsMargins(4, 0, 0, 0)
+        head.setContentsMargins(sided(self.head, 4, 0, 0, 0))
         head.setSpacing(8)
         self.body = QWidget(self)
         self.icon = QLabel(self)

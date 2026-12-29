@@ -283,7 +283,7 @@ def indent(frame: ModalFrame) -> int:
 def aligned(frame: ModalFrame, w: QWidget | QHBoxLayout) -> QHBoxLayout:
     """`w` in the frame's body, starting on the title's edge like the points' words."""
     row = QHBoxLayout()
-    row.setContentsMargins(indent(frame), 0, 0, 0)
+    row.setContentsMargins(sided(frame, indent(frame), 0, 0, 0))
     row.setSpacing(8)
     if isinstance(w, QHBoxLayout):
         row.addLayout(w, 1)

@@ -32,6 +32,7 @@ from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.panels.panel import (Flow, hint_label, light_reset, reset_button,
                                                section_label)
 from soundboard.ui.kit.layout.steps import finish
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.features.effects.soundpanel import (QUICK, SoundPanel, ValueBox,  # noqa: F401
@@ -548,7 +549,8 @@ class SpeedPitchButton(QPushButton):
                          else _("Up to {hi:g} st higher or lower", hi=REDLINE_PITCH.hi))
         red_sub.setObjectName("hint")
         red_sub.setWordWrap(True)
-        red_sub.setContentsMargins(self.redline.sizeHint().height() + 4, 0, 0, 0)
+        red_sub.setContentsMargins(
+            sided(red_sub, self.redline.sizeHint().height() + 4, 0, 0, 0))
         ticks.addWidget(red_sub, 1, 0, Qt.AlignmentFlag.AlignTop)
         ticks.setColumnStretch(0, 1)
         v.addLayout(ticks)

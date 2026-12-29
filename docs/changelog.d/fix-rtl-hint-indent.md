@@ -1,0 +1,1 @@
+- **Arabic: hints sit under the words they explain**, not under the tick box, pop-ups' words line up with their title, and a message's coloured stripe no longer covers its icon.

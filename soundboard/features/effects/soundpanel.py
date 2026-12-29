@@ -22,6 +22,7 @@ from soundboard.ui.kit.controls.knob import Knob
 from soundboard.features.effects.presettile import MIN_W as MIN_TILE_W, PresetTile
 from soundboard.ui.kit.panels.panel import hint_label
 from soundboard.ui.kit.widgets import widget_at
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.features.effects.fxcontrols import ParamSlider
 
 NAME_W, VAL_W, GAP = 48, 52, 10         # slider columns: name | track | value
@@ -193,12 +194,12 @@ def popup_slider(q: voicefx.Param, value: float, name_w: int = NAME_W) -> ParamS
     return s
 
 
-def quick_row(items, indent: int, pick, narrow: bool = False) -> QHBoxLayout:
-    """Small buttons under a slider's track, so they read as part of it: `items` are
+def quick_row(on: QWidget, items, indent: int, pick, narrow: bool = False):
+    """Small buttons on `on`, under a slider's track, so they read as part of it: `items` are
     (text, value) pairs, `pick(value)` runs on a click. `narrow`: each as wide as its
     words (a wide column), not spread across the track."""
-    q = QHBoxLayout()
-    q.setContentsMargins(indent, 0, 0, 0)
+    q = QHBoxLayout(on)
+    q.setContentsMargins(sided(on, indent, 0, 0, 0))
     q.setSpacing(4)
     for text, val in items:
         b = QPushButton(text)
@@ -208,7 +209,6 @@ def quick_row(items, indent: int, pick, narrow: bool = False) -> QHBoxLayout:
         q.addWidget(b)
     if narrow:
         q.addStretch(1)
-    return q
 
 
 def preset_name(name: str) -> str:
@@ -252,9 +252,8 @@ class SoundPanel(QObject):
         # stop fitting (Äänenvoimakkuus): then a little left of it
         self.quick_x = min(self.name_w, NAME_W + QUICK_SLACK) + GAP
         self.speed_quick = _clear(QWidget())
-        self.speed_quick.setLayout(quick_row(
-            [(f"{x:g}x", x) for x in QUICK], self.quick_x,
-            lambda x: self.speed.set_value(x) or self.tuning_edited.emit(), narrow))
+        quick_row(self.speed_quick, [(f"{x:g}x", x) for x in QUICK], self.quick_x,
+                  lambda x: self.speed.set_value(x) or self.tuning_edited.emit(), narrow)
         # with keep pitch off the speed moves the pitch too (Nightcore's +4.5 st): said
         # under the slider, which only holds the shift on top. Its line is kept while
         # hidden, so nothing jumps under a speed drag (some text from the start: a label
@@ -269,9 +268,8 @@ class SoundPanel(QObject):
         self.keep.setChecked(True)
         self.keep.setToolTip(_("Off: slower is also deeper and faster is higher, like a tape"))
         self.volume_quick = _clear(QWidget())
-        self.volume_quick.setLayout(quick_row(
-            [(f"{lv:g}%", lv) for lv in volume_quick], self.quick_x,
-            lambda lv: self.volume.set_value(lv) or self.volume_edited.emit(), narrow))
+        quick_row(self.volume_quick, [(f"{lv:g}%", lv) for lv in volume_quick], self.quick_x,
+                  lambda lv: self.volume.set_value(lv) or self.volume_edited.emit(), narrow)
         self.set_name_width(self.name_w)
         for s in (self.speed, self.pitch):
             s.changed.connect(self.tuning_edited)
@@ -349,7 +347,7 @@ class SoundPanel(QObject):
         self.name_w = w
         for s in (self.speed, self.pitch, self.volume):
             name_of(s).setFixedWidth(w)
-        self.pitch_note.setContentsMargins(w + GAP, 0, 0, 0)
+        self.pitch_note.setContentsMargins(sided(self.pitch_note, w + GAP, 0, 0, 0))
 
     # ------------------------------------------------------------------ values
     def values(self) -> tuple[float, float, bool]:

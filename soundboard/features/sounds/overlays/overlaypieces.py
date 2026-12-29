@@ -190,7 +190,7 @@ class Pieces(QFrame):
         self.heads: list[tuple[QWidget, tuple[str, ...]]] = []
         for i, (title, parts) in enumerate(GROUPS):
             head = hint_label(title)
-            head.setContentsMargins(9, 10 if i else 2, 0, 4)
+            head.setContentsMargins(sided(head, 9, 10 if i else 2, 0, 4))
             v.addWidget(head)
             self.heads.append((head, parts))
             for part in parts:
