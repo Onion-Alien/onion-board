@@ -200,6 +200,25 @@ def test_a_list_windows_cant_start(monkeypatch, driver, now, stops):
     assert not micstate.list_stops_it(NEW, (13,)) and not micstate.list_stops_it(OLD)
 
 
+@pytest.mark.parametrize("listed, modes, shuts", [
+    (["{PROXY}"], False, True), ("{PROXY}", False, True),   # as the driver has it
+    ([micstate.CLSID, "{PROXY}"], True, True),              # as an older set-up left it
+    (["{PROXY}"], True, False), ([micstate.CLSID], True, False),
+    (["{X}"], False, False), (None, False, False), (b"\x01", False, False)])
+def test_a_hands_free_mic_an_older_helper_would_shut(monkeypatch, listed, modes, shuts):
+    from engine.mic import micbase
+    if isinstance(listed, list):
+        listed = [c.replace("{PROXY}", micbase.FX_PROXY.lower()) for c in listed]
+    elif isinstance(listed, str):
+        listed = micbase.FX_PROXY
+    values = {} if listed is None else {micbase.FX % 15: listed}
+    if modes:
+        values[micbase.MODES_KEY % 7] = [micbase.MODE_DEFAULT]
+    monkeypatch.setattr(micstate, "winreg", _Keys({
+        rf"{micstate.CAPTURE_KEY}\{NEW}\FxProperties": values}))
+    assert micstate.proxy_shuts_it(NEW) is shuts and not micstate.proxy_shuts_it(OLD)
+
+
 @pytest.mark.parametrize("helper, clarity, enh_off, undoes", [
     (57, True, False, False),    # from before helpers switched Voice Clarity off
     (58, True, False, True), (57, False, True, True), (0, True, False, False),

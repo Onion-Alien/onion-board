@@ -450,6 +450,7 @@ def fake_reg(monkeypatch):
 GUID = "{11111111-2222-3333-4444-555555555555}"
 FXKEY = rf"{dm.CAPTURE_KEY}\{GUID}\FxProperties"
 SZ, MULTI, DWORD, BINARY, EXPAND, QWORD = 1, 7, 4, 3, 2, 11
+PROXY = "{889C03C8-ABAD-4004-BF0A-BC7BB825E166}"   # micbase.FX_PROXY
 MICS = {
     "no effects at all": None,
     "a stream effect": {dm.FX % 5: ("{S}", SZ), dm.MODES_KEY % 5: ([dm.MODE_DEFAULT], MULTI)},
@@ -460,6 +461,9 @@ MICS = {
     "a USB headset (old LFX + an endpoint effect list)": {
         dm.FX % 1: ("{L}", SZ), dm.FX % 15: (["{X}", "{Y}"], MULTI),
         dm.MODES_KEY % 7: ([dm.MODE_DEFAULT], MULTI)},
+    "a Bluetooth headset's hands-free mic (an effect list with no modes)": {
+        dm.FX % 14: (["{M}"], MULTI), dm.FX % 15: ([PROXY], MULTI),
+        dm.MODES_KEY % 6: ([dm.MODE_DEFAULT], MULTI)},
     "enhancements off, odd kinds": {dm.DISABLE_SYSFX: (1, DWORD), dm.FX % 1: (b"\x01\x02", BINARY),
                                     dm.FX % 2: ("%x%\\{G}", EXPAND), dm.FX % 5: (7, QWORD)},
 }
@@ -491,6 +495,30 @@ def test_an_endpoint_effect_list_of_another_kind(fake_reg, value, joined):
         assert fx[dm.FX % dm.COMPOSITE_EFX] == value and dm._is_ours(fx[dm.FX % dm.EFX][0])
     dm._uninstall_endpoint(GUID)
     assert fake_reg.mics() == before
+
+
+@pytest.mark.parametrize("listed, modes, kept", [
+    (["{PROXY}"], None, []),                # as a Bluetooth headset's hands-free mic has it
+    (["{proxy}", "{X}"], None, ["{X}"]),
+    (["{PROXY}"], [dm.MODE_DEFAULT], ["{PROXY}"])])   # Windows runs it there already: stays
+def test_a_hands_free_mics_list_doesnt_shut_the_mic(fake_reg, listed, modes, kept):
+    """A Bluetooth headset's hands-free mic lists Microsoft's effect proxy with no processing
+    modes, so Windows never starts it. With the modes the set-up writes it does, the proxy
+    refuses (0x80070057) and no app can open the mic: the set-up failed every time (exit code
+    10). Left out of the list, the effect runs; taking it off puts the list back."""
+    def real(names):
+        return [n.replace("{PROXY}", PROXY).replace("{proxy}", PROXY.lower()) for n in names]
+    driver = {dm.FX % 14: (["{M}"], MULTI), dm.FX % 15: (real(listed), MULTI)}
+    if modes:
+        driver[dm.MODES_KEY % 7] = (modes, MULTI)
+    _mic(fake_reg, driver)
+    before = fake_reg.mics()
+    dm._install_endpoint(GUID, None)
+    fx = fake_reg.keys[FXKEY.lower()]
+    assert fx[dm.FX % 15][0] == [dm.CLSID, *real(kept)]
+    assert fx[dm.MODES_KEY % 7][0] == [dm.MODE_DEFAULT] and fx[dm.FX % 14][0] == ["{M}"]
+    dm._uninstall_endpoint(GUID)
+    assert fake_reg.mics() == before and not fake_reg.installed_on()
 
 
 def test_an_old_effect_beside_an_endpoint_effect_list_joins_the_list(fake_reg):
