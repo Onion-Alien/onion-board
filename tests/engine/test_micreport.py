@@ -1,6 +1,7 @@
 """The mic set-up log: what it finds, who it never names, and when it's sent."""
 from __future__ import annotations
 
+import re
 import sys
 import time
 
@@ -855,18 +856,36 @@ def test_the_look_says_how_the_mics_driver_streams():
 
 
 def test_the_look_says_when_the_mics_settings_and_driver_last_changed(monkeypatch):
-    """Five PCs' mics lost the effect's settings and no log could say to what: a driver put
-    on again changes both keys at the same time, another program only the settings."""
+    """Mics lost the effect's settings and no log could say to what. The driver's registry
+    key can't: a Realtek or Intel driver writes to it at every start of Windows, so a log
+    read as if its driver was put on just then. Windows' own date of it is what counts."""
+    def filetime(ago):
+        return int((time.time() - ago + 11644473600) * 1e7)
     keys = {rf"{micdiag.CAPTURE_KEY}\{GUID}\Properties":
-            {"{b3f8fa53-0004-438e-9003-51a46e139bfc},2": "{1}.USB\\VID_1\\5"},
+            {"{b3f8fa53-0004-438e-9003-51a46e139bfc},2": "{1}.USB\\VID_1\\5",
+             micdiag.DRIVER_PUT_ON: b"\x40\0\0\0\x01\0\0\0"
+                                    + filetime(9000).to_bytes(8, "little")},
             r"SYSTEM\CurrentControlSet\Enum\USB\VID_1\5": {"Driver": r"{4d36}\0001"}}
     monkeypatch.setattr(micdiag, "_key_values", lambda root, path: keys.get(path, {}))
     asked = []
     monkeypatch.setattr(micdiag, "_changed", lambda path: asked.append(path) or "60 s ago")
-    line = micdiag.device_lines(GUID)[-1]
-    assert "its effect settings 60 s ago, its driver 60 s ago, Windows started " in line, line
+    monkeypatch.setattr(micdiag, "_driver_put_on",
+                        lambda device: filetime(500) if device == r"USB\VID_1\5" else None)
+    changed, driver = micdiag.device_lines(GUID)[-2:]
+    assert "its effect settings 60 s ago, our notes on it 60 s ago, Windows started " in changed
     assert asked == [rf"{micdiag.CAPTURE_KEY}\{GUID}\FxProperties",
-                     rf"{micdiag.CLASS_KEY}\{{4d36}}\0001"]
+                     rf"{micdiag.ENDPOINTS_KEY}\{GUID}"]
+    ours, mics = re.findall(r"(\d+) s ago", driver)
+    assert abs(int(ours) - 500) <= 2 and abs(int(mics) - 9000) <= 2, driver
+
+
+def test_windows_tells_when_a_devices_driver_was_put_on():
+    """The real call: every PC has this device; one that never was there has no date."""
+    when = micdiag._driver_put_on("HTREE\\ROOT\\0")
+    assert when is None or 0 < micdiag._unix(when) < time.time()
+    assert micdiag._driver_put_on(r"USB\VID_NOT&PID_THERE\1") is None
+    assert micdiag._filetime(None) is micdiag._filetime(b"short") is None
+    assert micdiag._ago(None) == "?"
 
 
 @pytest.mark.parametrize("flag, said", [(b"\xff\xff", "offered"), (b"\0\0", "not offered"),
