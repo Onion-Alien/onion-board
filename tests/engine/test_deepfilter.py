@@ -30,6 +30,7 @@ real_dll = pytest.mark.skipif(not os.path.isfile(REAL_DLL),
 
 class FakePlugin:
     """Halves each frame and answers it a frame late, as the real one does."""
+    resting = False
 
     def __init__(self, hang: threading.Event | None = None):
         self.lock = threading.Lock()
