@@ -692,7 +692,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   Every line also says the thread it was
   written on. A message from Qt (the toolkit that draws the windows) is one word from a fixed
   list for what it was about (`said`: `font-old`, `media-open`, `window-size`, `wrong-thread`,
-  `painter`, `clipboard`..., or `other`; the list is `soundboard/core/diagnostics/qtsaid.py`)
+  `painter`, `painter-nested`, `painter-no-pixmap`,
+  `painter-no-image`, `painter-no-device`, `painter-not-begun`, `painter-unbalanced`,
+  `clipboard`..., or `other`; the list is `soundboard/core/diagnostics/qtsaid.py`)
   and the file, line and function of Onion Board's own code that was running. Anything else
   that logs (add-ons, libraries) is its logger's name and thread only. Never the line's text. The same place
   again is one event with a count, at most 20 different ones a run. Only `log.error` makes

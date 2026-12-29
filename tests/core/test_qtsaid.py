@@ -22,7 +22,16 @@ SECRET = r"D:\Jane\secret.mp3"
     ("QObject::killTimer: Timers cannot be stopped from another thread", "wrong-thread"),
     ("QWidget::setMinimumSize: (/CutCombo) Negative sizes (-6,36) are not possible",
      "negative-size"),
-    ("QPainter::begin: Paint device returned engine == 0, type: 2", "painter"),
+    ("QPainter::begin: Paint device returned engine == 0, type: 2", "painter-no-pixmap"),
+    ("QPainter::begin: Paint device returned engine == 0, type: 3", "painter-no-image"),
+    ("QPainter::begin: Paint device returned engine == 0, type: 1", "painter-no-device"),
+    ("QPainter::begin: A paint device can only be painted by one painter at a time.",
+     "painter-nested"),
+    ("QPainter::translate: Painter not active", "painter-not-begun"),
+    ("QWidgetEffectSourcePrivate::pixmap: Painter not active", "painter-not-begun"),
+    ("QPainter::end: Painter ended with 2 saved states", "painter-unbalanced"),
+    ("QPainter::restore: Unbalanced save/restore", "painter-unbalanced"),
+    ("QPainterPath: something new", "painter"),
     ("QPaintDevice: Cannot destroy paint device that is being painted", "painter-device"),
     ("QThread: Destroyed while thread 'x' is still running", "thread-freed"),
     ("QWaitCondition: Destroyed while threads are still waiting", "exit"),
@@ -85,3 +94,45 @@ def test_a_fatal_one_stays_fatal(heard, monkeypatch):
     from soundboard.core.diagnostics import exitwatch
     monkeypatch.setattr(exitwatch, "note_qt_fatal", lambda *a: None)
     assert applog._qt_level(QtMsgType.QtFatalMsg, "font-old") == logging.CRITICAL
+
+
+def _effects(outer: float, inner: float):
+    """A button with a fade inside a box with a fade, at those opacities."""
+    from PySide6.QtWidgets import QGraphicsOpacityEffect, QPushButton, QWidget
+    top = QWidget()
+    top.resize(200, 100)
+    box = QWidget(top)
+    box.setGeometry(0, 0, 200, 100)
+    for w, opacity in ((box, outer), (QPushButton("Go", box), inner)):
+        fx = QGraphicsOpacityEffect(w)
+        fx.setOpacity(opacity)
+        w.setGraphicsEffect(fx)
+    return top
+
+
+@pytest.mark.parametrize("outer, words", [
+    (1.0, {"painter-nested", "painter-not-begun", "painter-unbalanced"}),   # painted straight on
+    (0.999, set())])
+def test_an_effect_inside_a_fully_shown_one_is_named(qapp, heard, outer, words):
+    """In Qt's own painting: no paint function of ours runs, so the line says only who waits."""
+    _effects(outer, 0.5).grab()
+    assert {r.said for r in heard if r.said != "font"} == words
+
+
+def test_a_picture_with_no_size_names_the_paint_function(qapp, heard):
+    """A painter of ours that never began: which kind of thing, and the function painting it."""
+    from PySide6.QtGui import QImage, QPainter, QPixmap
+    from PySide6.QtWidgets import QWidget
+    code = """def paintEvent(self, ev):
+    p = QPainter(empty)
+    p.setOpacity(0.5)
+"""
+    for empty, word in ((QPixmap(), "painter-no-pixmap"), (QImage(), "painter-no-image")):
+        heard.clear()
+        ours = {"QPainter": QPainter, "empty": empty}
+        exec(compile(code, "C:/x/soundboard/ui/kit/some.py", "exec"), ours)
+        w = type("W", (QWidget,), {"paintEvent": ours["paintEvent"]})()
+        w.resize(20, 20)
+        w.grab()
+        assert {r.said for r in heard if r.said != "font"} == {word, "painter-not-begun"}
+        assert {r.at[0::2] for r in heard} == {("soundboard/ui/kit/some.py", "paintEvent")}
