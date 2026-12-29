@@ -115,7 +115,9 @@ class Keeper:
         room = (self.most << 20) // PAGE - (0 if self._held is None else len(self._held))
         got = self._win.lock(new[:room])
         if len(got):
-            self._held = got if self._held is None else np.union1d(self._held, got)
+            # (not union1d: it loads 3 MB of numpy nothing else here uses)
+            self._held = (got if self._held is None
+                          else np.sort(np.concatenate((self._held, got))))
             if not self._told:
                 self._told = True
                 log.info("keeping %.0f MB of the app in RAM (%d%% of the PC's memory in use)",
