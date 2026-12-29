@@ -360,6 +360,8 @@ class SoundsControl(Controller):
         def told(ok: bool):   # the window with the take in it closes once it's really saved
             if d is not None and qt_valid(d):
                 d.saved_later(ok)
+            elif d is not None:
+                d.let_go()
 
         def recordings():
             return getattr(getattr(mw, "voice", None), "recordings", None)

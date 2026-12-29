@@ -1,11 +1,14 @@
 """Record a sound with the mic: the engine's take (raw or through the voice changer,
 never mixed up with the mic test's recording), its spool, and the window."""
+import threading
+
 import numpy as np
 import pytest
 from PySide6.QtWidgets import QApplication
 
 from soundboard.sounds import library
 from engine.capture import recorder
+from engine.playback import mapped
 from engine.playback.engine import SR, Engine
 from engine.capture.recorder import MicTake
 from soundboard.features.sounds.imports import recordmic
@@ -148,6 +151,81 @@ def test_a_recording_theres_no_memory_for_stays_in_the_window(qapp, app_dir, mon
     d.stop()   # Stop again
     assert len(warned) == 1 and d.take is None and len(d.data) == SR
     d.discard()
+
+
+@pytest.mark.parametrize("how", ["read", "closed", "no memory"])
+def test_the_window_goes_on_while_a_long_take_is_read(qapp, app_dir, monkeypatch, how):
+    monkeypatch.setattr(recordmic, "WAIT_S", 0.5)
+    warned = []
+    monkeypatch.setattr(recordmic.errors, "warn", lambda *a, **_k: warned.append(a[2]))
+    go, real, on = threading.Event(), MicTake.stop, []
+
+    def stop(self):
+        on.append(threading.current_thread())
+        assert go.wait(20)
+        if how == "no memory" and len(on) == 1:
+            raise MemoryError
+        return real(self)
+    monkeypatch.setattr(MicTake, "stop", stop)
+    e = mic_engine()
+    d = make_dialog(e, [])
+    d.start()
+    path = d.take.spool_path
+    feed(e, 0.5, 100)
+    d._tick()
+    d.stop()
+    assert d.data is None and not d.btn_rec.isEnabled() and not d.start()
+    assert process_events(qapp, lambda: on, timeout=5)
+    assert on[0] is not threading.main_thread()
+    if how == "closed":
+        assert d._unsaved()
+        d.discard()
+    go.set()
+    if how == "no memory":
+        assert process_events(qapp, lambda: warned, timeout=5)
+        assert d.take is not None and d.btn_rec.isEnabled() and path.exists()
+        d.stop()
+    if how != "closed":
+        assert process_events(qapp, lambda: d.data is not None, timeout=5)
+        assert len(d.data) == SR and d.btn_save.isVisibleTo(d)
+        d.discard()
+    assert process_events(qapp, lambda: not path.exists(), timeout=5)
+    assert d.data is None and not e.taking
+    d.deleteLater()
+
+
+@pytest.mark.parametrize("how", ["save", "closed", "thrown away", "again"])
+def test_a_long_take_is_saved_from_its_file_which_then_goes(qapp, app_dir, how):
+    e = mic_engine()
+    sent = []
+    d = RecordDialog(e, lambda: False, lambda: [], lambda data, name: sent.append(data),
+                     lambda: None)
+    d.start()
+    path = d.take.spool_path
+    x = np.random.default_rng(1).normal(0, 0.1, (35 * SR, 2)).astype(np.float32)
+    x[:SR] = 0
+    e._take.append(x)
+    d.stop()
+    assert mapped.is_stream(d.data) and abs(d.trim.values()[0] - 0.95) < 0.02
+    if how == "thrown away":
+        d.discard()
+    elif how == "again":
+        d.record_again()
+        d.discard()
+    else:
+        d.save()
+        assert mapped.is_stream(sent[0]) and 33 * SR < len(sent[0]) < 35 * SR
+        if how == "closed":   # while it's being saved: its file is still needed
+            d.reject()
+            assert path.exists()
+        assert float(np.abs(np.asarray(sent[0])).max()) > 0.1
+        d.saved_later(False)
+        assert path.exists() == (how == "save")   # not saved: still in the window
+        if how == "save":
+            d.save()
+            d.saved_later(True)
+    assert not path.exists() and not recorder._in_use
+    d.deleteLater()
 
 
 # ------------------------------------------------------------------ helpers

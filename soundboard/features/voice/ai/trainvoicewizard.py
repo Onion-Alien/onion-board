@@ -336,7 +336,12 @@ class TrainVoiceDialog(QDialog):
         self._timer.stop()   # (first: a full take would ask again at every tick)
         try:
             data = take.stop()
-        except MemoryError as e:   # it's all still there: Stop can be clicked again
+            n = 1 + sum(1 for _f in self.job.recordings.glob("recording-*.wav"))
+            path = self.job.recordings / f"recording-{n}.wav"
+            if len(data):
+                vt.write_take(path, data)
+                take.let_go()
+        except Exception as e:  # noqa: BLE001 - no memory: it's all there, Stop works again
             self.take = take
             self.b_rec.setChecked(True)
             errors.warn(self, _("Couldn't save clip"), e)
@@ -345,14 +350,10 @@ class TrainVoiceDialog(QDialog):
         self.b_rec.setText(_("Record"))
         icons.set_icon(self.b_rec, "record", "danger_text")
         self.rec_time.hide()
-        from engine.playback.engine import SR
         if not len(data):
             busy.toast(self, html.escape(_("Nothing was recorded: your mic sent no sound. "
                                            "Check it in Setup → Your mic.")), "warn")
             return
-        n = 1 + sum(1 for _f in self.job.recordings.glob("recording-*.wav"))
-        path = self.job.recordings / f"recording-{n}.wav"
-        vt.write_wav(path, vt.to_mono(data, SR))
         self.add_clips([str(path)])
 
     def _tick(self):
