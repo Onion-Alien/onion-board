@@ -155,7 +155,7 @@ def held_open(path):
 def counting(window, monkeypatch, send):   # noqa: F811
     monkeypatch.setattr(usage, "enabled", lambda *a: True)
     monkeypatch.setattr(usage, "_off", lambda *a: False)
-    monkeypatch.setattr(usage, "send", send)
+    monkeypatch.setattr(usage, "_post", send)
     window.cfg.stats_events = [usage.event("x")]
     window.cfg.save()
 

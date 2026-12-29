@@ -71,6 +71,7 @@ KEEP = {"version", "sounds", "categories", "category", "category_hotkeys", "voic
         "stats_id", "stats_sent", "stats_heard", "stats_started", "stats_steps", "mic_first",
         "stats_installed", "stats_first_sent",
         "duck_on", "duck_off", "stats_version", "stats_pending", "stats_events",
+        "stats_unsent",
         "stats_use_counts",
         # Settings > Achievements: what was earned is never reset (Fresh Start is earned)
         "achievements",

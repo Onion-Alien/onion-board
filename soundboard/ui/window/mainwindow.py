@@ -1204,6 +1204,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                  self.micctl.sonar_poll.stop,
                  self.alertctl.start_discord_quit,   # (discord_quit, below)
                  self._remember_usage, self._count_at_quit, self.cfg.save,
+                 self._send_count_at_quit,
                  self.hkctl.numbers.shutdown, self.overlay.shutdown,
                  self.achievepops.shutdown,
                  self.hotkeys.stop, self.replay.stop, self.remote.stop,
