@@ -98,6 +98,7 @@ class MicControl(Controller):
     cut_off_found = Signal(object)   # _cut_off_work's answer
     _unblock_tried = False  # Voice Clarity or "enhancements off" undone by itself this run
     _click_told: frozenset[str] = frozenset()   # _tell_click: said this run, by reason
+    _click_up = False       # ...and its card was put up, not taken down yet
     _unblocked = ""         # ...what that repair undoes ("clarity"/"enh-off"), while it runs
     _probe_missing = False  # the probe didn't come out of the mic: the card says so
 
@@ -429,11 +430,14 @@ class MicControl(Controller):
         tab itself. A No is an answer: not said again."""
         mw = self.mw
         if not why or self._declined:
-            mw.unsay(NEEDS_CLICK)
+            if self._click_up:   # (asked at every redraw)
+                self._click_up = False
+                mw.unsay(NEEDS_CLICK)
             return
         if why in self._click_told or mw.tabs.currentWidget() is mw.setup_page:
             return
         self._click_told |= {why}
+        self._click_up = True
         usage.used("mic-repair-told")
 
         def repair():

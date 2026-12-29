@@ -7258,6 +7258,9 @@ def test_the_card_goes_once_the_mic_works(window, monkeypatch):  # noqa: F811
             w.cfg.route = "off"
         w.statusctl._update_flow()
         assert "mic-needs-click" not in [t.key for t in toast.shown(w)]
+        with monkeypatch.context() as m:   # taken down once, not at every redraw
+            m.setattr(w, "unsay", lambda key: pytest.fail(f"took {key} down again"))
+            w.statusctl._update_flow()
 
 
 def test_a_helper_removed_meanwhile_is_noticed_when_the_window_comes_back(window, monkeypatch):  # noqa: F811
