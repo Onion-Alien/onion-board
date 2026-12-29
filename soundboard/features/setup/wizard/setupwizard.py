@@ -42,6 +42,7 @@ from soundboard.core.reports import usage
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy, windowfade
 from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.alive.bunnywidget import TALK
 from soundboard.ui.kit.controls.choicetile import ChoiceTile
@@ -145,11 +146,11 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         self._discord_read.connect(self._discord_in)
 
         v = QVBoxLayout(self)
-        # (the steps reach into the right margin, for their scroll bar: _StepScroll)
-        v.setContentsMargins(MARGIN, 18, MARGIN - _StepScroll.ROOM, 18)
+        # (the steps reach into the margin on their scroll bar's side: _StepScroll)
+        v.setContentsMargins(sided(self, MARGIN, 18, MARGIN - _StepScroll.ROOM, 18))
         v.setSpacing(12)
         top = QHBoxLayout()   # the step bar, then "Step 2 of 5"
-        top.setContentsMargins(0, 0, _StepScroll.ROOM, 0)
+        top.setContentsMargins(sided(self, 0, 0, _StepScroll.ROOM, 0))
         top.setSpacing(12)
         self.step_bar = StepBar(self.PAGES)
         top.addWidget(self.step_bar, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -189,7 +190,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
             card.grab()
 
         nav = QHBoxLayout()
-        nav.setContentsMargins(0, 0, _StepScroll.ROOM, 0)
+        nav.setContentsMargins(sided(self, 0, 0, _StepScroll.ROOM, 0))
         self.btn_back = QPushButton(NAV_GAP + _nav_words(_("←  Back")))
         rtl = QApplication.isRightToLeft()
         icons.set_icon(self.btn_back, "nav_next" if rtl else "nav_back")   # painted: bolder

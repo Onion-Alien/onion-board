@@ -131,8 +131,8 @@ class _StepScroll(SteadyScroll):
     """The steps, scrolling when the window can't be tall enough for one (1920x1080 at
     150% scaling: 1280x672): Qt squeezed the page instead, and its fixed-size tiles
     drew over each other and over the words. As tall as the step needs otherwise, so
-    the guide sizes to it as before (fit.py). Its scroll bar sits in the guide's right
-    margin (ROOM), so the pages keep their edges on Back's and Next's either way."""
+    the guide sizes to it as before (fit.py). Its scroll bar sits in the guide's margin
+    at that side (ROOM), so the pages keep their edges on Back's and Next's either way."""
     ROOM = 18   # the bar (10 px, theme.py) and the gap before the page (DESIGN.md: 8)
 
     def __init__(self, stack: QWidget):
@@ -163,7 +163,7 @@ class _StepScroll(SteadyScroll):
             # as tall as the page is without the bar (its full ROOM margin): asked with
             # the bar's narrower margin, the words wrap less, the answer came out a few
             # px short and the bar never went away
-            w += lay.contentsMargins().right() - self.ROOM
+            w += self.kept() + self._gap - self.ROOM
             return max(lay.totalHeightForWidth(w), lay.totalMinimumSize().height())
         return self._page.sizeHint().height()
 
