@@ -57,7 +57,12 @@ EXTRA = {
                        "mid midi m3u m3u8 pls wpl lnk url txt htm html pdf jpg jpeg png gif webp "
                        "exe zip rar 7z part crdownload none other").split()),
     "dev": openwhy.DEVS,
-    "way": frozenset(openwhy.WAYS.values()),   # ...and what it plays with instead
+    # ...what it plays with instead, or how a mic opened after all, and how a mic that
+    # didn't open in our format is listed (openwhy.listed_as)
+    "way": frozenset((*openwhy.WAYS.values(), openwhy.OWN_CHANNELS)),
+    "channels": frozenset(openwhy.CHANNELS),
+    "rate": openwhy.RATES,
+    "api": frozenset((*openwhy.APIS.values(), "other")),
     "lane": frozenset(("main", "mon", "mic", "obs", "copy")),   # which of our streams
     "after": frozenset(("slept", "held")),   # the PC slept, or the app stood still, just before
     # what our other sound devices did when that one stopped (enginedevices._others)

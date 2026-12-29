@@ -21,7 +21,7 @@ from soundboard.core.diagnostics import errors
 from engine.playback.engineparts import (DIRECT_STALL_S, GAP_NOTE_S, MIC_BUFFER,
                                          RESTART_QUIET_S, RETRY_S, STALL_DUMP_MAX, STALL_S, DEVICES,
                                          _holding_devices, close_quietly)
-from engine.playback.portaudio import open_input, sd
+from engine.playback.portaudio import INVALID_CHANNELS, open_input, sd
 from soundboard.i18n import _
 
 if TYPE_CHECKING:
@@ -370,15 +370,17 @@ class EngineDevices:
         self._open_warned.pop(f"copy:{name}", None)
         log.info("also sending into %s", name)
 
-    def _warn_open(self, tag: str, msg: str, *args, error: BaseException | None = None):
+    def _warn_open(self, tag: str, msg: str, *args, error: BaseException | None = None,
+                   more: dict | None = None):
         """A device that won't open: a warning the first time for each reason, then debug
         lines while it's retried, until it opens (the setter drops `tag`). One that isn't
         there (unplugged) is only an info line: nothing is wrong, and it's opened once it's
         back. The same while Windows' audio restarts for the mic effect: no device opens
-        until it's back (still failing after that: then it's a warning)."""
+        until it's back (still failing after that: then it's a warning). `more`: what else
+        the line says (openwhy.listed_as)."""
         why, code = openwhy.of(error) if error is not None else (openwhy.OTHER, 0)
         said = self._open_warned.setdefault(tag, {})
-        extra = openwhy.extra(tag.partition(":")[0], why, code)
+        extra = openwhy.extra(tag.partition(":")[0], why, code) | (more or {})
         level = logging.INFO if why == openwhy.UNPLUGGED else self._fault_level()
         if said.get(why, 0) >= level:
             log.debug("still: " + msg, *args, extra=extra)
@@ -608,6 +610,40 @@ class EngineDevices:
         return (f"the app's own mic: {which}, last sound "
                 f"{time.monotonic() - self._last_cb['mic']:.1f} s ago")
 
+    def _open_mic(self, name: str, idx: int, rate: int):
+        """(the mic's stream, not started yet; its channels). Two channels, or its one. Windows
+        only opens a mic with as many as it has, so one with more (a mic array, an audio
+        interface with many inputs) is then asked for all of them: the first two are used
+        (ob_mic_in)."""
+        own = sd.query_devices(idx)["max_input_channels"]
+        want: dict = {"device": idx, "samplerate": rate, "dtype": "float32",
+                      "latency": MIC_BUFFER.get(self.latency, "low"),
+                      "blocksize": self._blocksize(rate), "callback": self._cb_mic}
+        try:
+            return open_input(channels=min(2, own), **want), min(2, own)
+        except sd.PortAudioError as e:
+            why, code = openwhy.of(e)
+            if own <= 2 or code != INVALID_CHANNELS:
+                raise
+            s = open_input(channels=own, **want)
+        said = self._open_warned.setdefault(f"way:{name}", {})
+        if not said:   # (once: it's opened again for every new block or latency)
+            said[why] = level = self._fault_level()
+            log.log(level, "mic %r doesn't open with two channels: using all its %d", name, own,
+                    extra=openwhy.extra("mic", why, code) | {"way": openwhy.OWN_CHANNELS}
+                    | self._mic_listed(idx))
+        return s, own
+
+    @staticmethod
+    def _mic_listed(idx: int | None) -> dict:
+        """openwhy.listed_as of input `idx`; {} when it can't be asked."""
+        try:
+            d = sd.query_devices(idx)
+            return openwhy.listed_as(d["max_input_channels"], d["default_samplerate"],
+                                     sd.query_hostapis(d["hostapi"])["name"])
+        except Exception:  # noqa: BLE001 - only for what the log line says
+            return {}
+
     @_holding_devices
     def set_mic_device(self, name: str | None):
         prev = self.names.get("mic")
@@ -628,11 +664,8 @@ class EngineDevices:
                     raise openwhy.WontOpen(_("device not found: {device}", device=name),
                                            openwhy.UNPLUGGED)
                 rate = self._native_rate(idx)
-                chans = min(2, sd.query_devices(idx)["max_input_channels"])
                 try:
-                    s = open_input(device=idx, samplerate=rate, channels=chans, dtype="float32",
-                                   latency=MIC_BUFFER.get(self.latency, "low"),
-                                   blocksize=self._blocksize(rate), callback=self._cb_mic)
+                    s, chans = self._open_mic(name, idx, rate)
                 except sd.PortAudioError as e:
                     if openwhy.of(e)[0] == openwhy.IN_USE:
                         raise openwhy.WontOpen(_(
@@ -662,7 +695,9 @@ class EngineDevices:
                 e = self._real_reason(err)
                 self.whys["mic"] = openwhy.of(e)[0]
                 self._retry_bump("mic", self.whys["mic"])
-                self._warn_open(f"mic:{name}", "can't open mic %r: %s", name, e, error=e)
+                self._warn_open(f"mic:{name}", "can't open mic %r: %s", name, e, error=e,
+                                more=self._mic_listed(idx) if self.whys["mic"] == openwhy.FORMAT
+                                else None)
                 self.errors["mic"] = errors.plain(e)
                 if s is not None:
                     self._close_quietly(s, "mic")
@@ -683,10 +718,7 @@ class EngineDevices:
             if idx is None or self._native_rate(idx) != rate:
                 self.set_mic_device(name)
                 return
-            chans = min(2, sd.query_devices(idx)["max_input_channels"])
-            new = sd.InputStream(device=idx, samplerate=rate, channels=chans, dtype="float32",
-                                 latency=MIC_BUFFER.get(self.latency, "low"),
-                                 blocksize=self._blocksize(rate), callback=self._cb_mic)
+            new, _chans = self._open_mic(name, idx, rate)
             old.abort()
             self._last_cb["mic"] = time.monotonic()
             new.start()
