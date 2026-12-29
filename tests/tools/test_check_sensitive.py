@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -52,3 +53,27 @@ def test_history_blobs_reads_in_bounded_batches(monkeypatch):
     assert got == [(path, sha, data) for sha, (path, data) in files.items()]
     assert len(batch_calls) == 3
     assert all(len(c) == 1 for c in batch_calls)
+
+
+def test_a_line_seen_before_is_not_searched_again_but_still_reported(monkeypatch):
+    """The nightly scan took over an hour: every version of a file was searched line by
+    line, though versions share nearly all their lines."""
+    cs = _load()
+    asked: list[str] = []
+
+    class Rule:
+        def finditer(self, line):
+            asked.append(line)
+            return re.finditer("key-[0-9]+", line)
+
+    allowed = f"key-3  # {cs.ALLOW_MARK}"
+    versions = [("a.txt", "1" * 40, b"clean\nkey-1\n"),
+                ("a.txt", "2" * 40, f"new\nclean\nkey-1 key-2\n{allowed}\nkey-1\n".encode())]
+    monkeypatch.setattr(cs, "history_blobs", lambda revs: iter(versions))
+    monkeypatch.setattr(cs, "git", lambda *args: b"")
+    assert cs.scan_history([("test key", Rule())], ["a..b"]) == [
+        "a.txt@11111111:2: test key: key-1",
+        "a.txt@22222222:3: test key: key-1",
+        "a.txt@22222222:3: test key: key-2",
+        "a.txt@22222222:5: test key: key-1"]
+    assert asked == ["clean", "key-1", "new", "key-1 key-2"]
