@@ -87,7 +87,9 @@ class AutoplayTab(QWidget):
         # in a frame that gives up the scroll bar's room (SteadyScroll): changing the page's own
         # margins drew a card off its place for a moment as the bar came and went
         frame = QWidget()
-        QVBoxLayout(frame).addWidget(page)
+        around = QVBoxLayout(frame)
+        around.setContentsMargins(0, 0, 0, 0)
+        around.addWidget(page)
         self.area.setWidget(frame)
         self.bar = QWidget()
         row = QHBoxLayout(self.bar)
