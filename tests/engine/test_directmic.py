@@ -4850,7 +4850,9 @@ def test_the_same_effect_from_another_compiler_is_this_apps_own(tmp_path):
     assert dm.same_dll(old, ours)
     changed = _effect_dll(tmp_path / "c" / "obmic.dll", b"gcc 16.1", (1 << 16 | 7, 8 << 16))
     assert not dm.same_dll(old, changed)
-    old.write_bytes(old.read_bytes().replace(b"gcc", b"\0\0\0"))   # damaged since it was put there
+    # damaged since it was put there (and shorter: micstate._digest knows a file by its size
+    # and time, and this is written within one tick of Windows' file clock)
+    old.write_bytes(old.read_bytes().replace(b"gcc", b"\0"))
     assert not dm.same_dll(old, ours)
 
 
