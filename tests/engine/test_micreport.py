@@ -270,29 +270,25 @@ def test_the_log_stays_under_the_servers_limit(monkeypatch, tmp_path):
     assert body.startswith("Onion Board")
 
 
-def test_windows_logs_about_the_app_itself_are_in_the_log(monkeypatch):
+def test_the_log_says_what_can_refuse_an_admin_step(monkeypatch):
     """Only the effect's DLL was looked for in Windows' logs: one that says the app's own
     program was blocked read "0 about the effect"."""
     blocked = {"id": 3077, "time": "2026-12-29T01:39:00", "text":
                r"\Device\HarddiskVolume3\Users\Sam Jones\AppData\OnionBoard.exe | 0xc0e90002"}
-    monkeypatch.setattr(micdiag.sys, "executable", r"C:\x\OnionBoard.exe")
-    monkeypatch.setattr(micdiag, "_events", lambda channel, query, count: (
-        [blocked] if "CodeIntegrity" in channel else [], ""))
-    lines, causes = micdiag.event_lines()
-    assert "Code Integrity log: 1 about onionboard.exe" in lines
-    assert "Code Integrity log: 1 events this week, 0 about the effect" in lines
-    text = next(s for s in lines if "event 3077" in s)
-    assert "blocked-by-code-integrity" not in causes   # (that's the effect's own)
-    out = micreport.scrub(text, {"USERNAME": "sam"})   # (a folder named otherwise)
-    assert "Jones" not in out and "OnionBoard.exe" in out
-
-
-def test_the_log_says_what_can_refuse_an_admin_step(monkeypatch):
+    monkeypatch.setattr(micreport.sys, "executable", r"C:\x\OnionBoard.exe")
     monkeypatch.setattr(micdiag, "_key_values", lambda root, path: {
         "ValidateAdminCodeSignatures": 1} if path.endswith("System") else {"Start": 4})
-    line, = micdiag.admin_rules()
-    assert "ValidateAdminCodeSignatures 1" in line and "EnableLUA not set" in line
-    assert line.endswith("its service: DISABLED")
+    monkeypatch.setattr(micdiag, "_events", lambda channel, query, count: (
+        [blocked, dict(blocked, text="other.dll")] if "CodeIntegrity" in channel else [],
+        "can't read it (code 5)" if "AppLocker" in channel else ""))
+    lines = micreport.refusals()
+    assert "ValidateAdminCodeSignatures 1" in lines[0] and "EnableLUA not set" in lines[0]
+    assert lines[0].endswith("its service: DISABLED")
+    assert "Code Integrity log: 1 of 2 about onionboard.exe" in lines
+    assert "AppLocker log: can't read it (code 5)" in lines
+    text = next(s for s in lines if "event 3077" in s)
+    out = micreport.scrub(text, {"USERNAME": "sam"})   # (a folder named otherwise)
+    assert "Jones" not in out and "OnionBoard.exe" in out
 
 
 def test_a_windows_report_that_isnt_a_crash_isnt_called_one(monkeypatch):

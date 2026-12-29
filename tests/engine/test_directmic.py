@@ -5728,7 +5728,10 @@ def test_a_set_up_windows_wont_start_says_what_stopped_it(monkeypatch, tmp_path,
     # the log it sends names it too, first thing
     monkeypatch.setattr(micdiag, "report_path", lambda: tmp_path / "none.log")
     monkeypatch.setattr(micdiag, "snapshot", lambda g: ["verdict: settings-lost"])
-    head = micreport.build("recovery-install-no-start", "My mic", GUID).split("#####")[0]
+    monkeypatch.setattr(micreport, "refusals", lambda: ["its service: DISABLED"])
+    whole = micreport.build("recovery-install-no-start", "My mic", GUID)
+    head = whole.split("#####")[0]
+    assert "its service: DISABLED" in whole
     said = f"error-{error}" if error else "no-error-given"
     assert f"verdict: settings-lost admin-step-not-started-{said}" in head
     assert "Windows couldn't start" in head

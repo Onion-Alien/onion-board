@@ -114,8 +114,38 @@ def build(kind: str, mic: str, guid: str | None = None,
         head[-1] += f" admin-step-not-started-{said}"
         head.append(f"Windows couldn't start {Path(sys.executable).name} as admin: "
                     f"error {err} ({ctypes.FormatError(err).strip() if err else 'none given'})")
+        try:
+            parts.insert(0, ("why it didn't start", "\n".join(refusals())))
+        except Exception as e:  # noqa: BLE001 - what's above still goes
+            head.append(f"(the look at why failed: {type(e).__name__}: {e})")
     body = "\n".join(head) + "".join(f"\n\n##### {name}\n{text}" for name, text in parts)
     return scrub(body).encode("utf-8", "replace")[:MAX_BYTES].decode("utf-8", "ignore")
+
+
+def refusals() -> list[str]:
+    """What on this PC can refuse to start the app as admin: Windows' settings for it, the
+    service that does it (Application Information), and what Windows' own logs say about the
+    app's program this week (micdiag looks for the effect's file, not for the app)."""
+    import winreg
+    from engine.mic import micdiag
+    uac = micdiag._key_values(winreg.HKEY_LOCAL_MACHINE,
+                              r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System")
+    names = ("EnableLUA", "ConsentPromptBehaviorAdmin", "ConsentPromptBehaviorUser",
+             "ValidateAdminCodeSignatures", "TypeOfAdminApprovalMode")
+    service = micdiag._key_values(winreg.HKEY_LOCAL_MACHINE,
+                                  r"SYSTEM\CurrentControlSet\Services\Appinfo")
+    start = {2: "automatic", 3: "when needed", 4: "DISABLED"}.get(service.get("Start", -1), "?")
+    out = ["running as admin: " + ", ".join(f"{n} {uac.get(n, 'not set')}" for n in names)
+           + f"; its service: {start}"]
+    app = Path(sys.executable).name.lower()
+    for channel, name in (("Microsoft-Windows-CodeIntegrity/Operational", "Code Integrity"),
+                          ("Microsoft-Windows-AppLocker/EXE and DLL", "AppLocker"),
+                          ("Microsoft-Windows-Windows Defender/Operational", "Defender")):
+        got, why = micdiag._events(channel, f"*[System[{micdiag._RECENT}]]", 500)
+        found = [e for e in got if app in e["text"].lower()]
+        out.append(f"{name} log: " + (why or f"{len(found)} of {len(got)} about {app}"))
+        out += [f"  {e['time']} event {e['id']}: {e['text'][:300]}" for e in found[:6]]
+    return out
 
 
 def verdict(kind: str, parts: list[tuple[str, str]]) -> str:

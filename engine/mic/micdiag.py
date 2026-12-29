@@ -218,7 +218,7 @@ def _about_this_pc() -> list[str]:
     lines.append(f"windows: build {build}.{v.get('UBR', '?')}, {v.get('EditionID', '?')}, "
                  f"{v.get('DisplayVersion', v.get('ReleaseId', '?'))}, this version put on "
                  f"{_since(v.get('InstallDate'))}")
-    lines.append(f"running as: {_account()}")
+    lines.append(f"running as: {_account()}, {rights()}")
     return lines + _tried(_copies)[0]
 
 
@@ -253,6 +253,57 @@ def _account() -> str:
         admin = False
     system = os.environ.get("USERNAME", "").upper().endswith("$")
     return "SYSTEM (the mic helper)" if system else "admin" if admin else "the signed-in user"
+
+
+# what the admin step needs, or could use instead (rights())
+RIGHTS = ("SeBackupPrivilege", "SeRestorePrivilege", "SeTakeOwnershipPrivilege",
+          "SeSecurityPrivilege")
+
+
+def rights() -> str:
+    """Which of RIGHTS this process has, how many rights in all, and what kind of token it
+    is (elevation 1: UAC is off or a built-in account, 2: a prompt's, 3: not elevated;
+    integrity 12288: high): why an admin step has no backup rights. Never fails."""
+    from ctypes import wintypes
+    try:
+        advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        advapi.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD,
+                                            ctypes.POINTER(wintypes.HANDLE)]
+        advapi.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p,
+                                               wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+        advapi.LookupPrivilegeValueW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR,
+                                                 ctypes.c_void_p]
+        token = wintypes.HANDLE()
+        if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 0x0008,
+                                       ctypes.byref(token)):
+            return f"rights: can't tell (error {ctypes.get_last_error()})"
+        try:
+            def ask(what: int) -> bytes:
+                buf, size = ctypes.create_string_buffer(4096), wintypes.DWORD()
+                if not advapi.GetTokenInformation(token, what, buf, len(buf),
+                                                  ctypes.byref(size)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                if what == 25:   # TokenIntegrityLevel: its SID's last number
+                    sid = ctypes.string_at(ctypes.c_void_p.from_buffer(buf).value or 0, 12)
+                    return sid[8:12]
+                return buf.raw[:size.value]
+            held = ask(3)   # TokenPrivileges: a count, then 12 bytes each (LUID, attributes)
+            luids = {held[i:i + 8] for i in range(4, len(held) - 11, 12)}
+            have = []
+            for name in RIGHTS:
+                luid = ctypes.create_string_buffer(8)
+                there = advapi.LookupPrivilegeValueW(None, name, luid) and luid.raw in luids
+                have.append(f"{name[2:-9]} {'yes' if there else 'no'}")
+            kind, level = (int.from_bytes(ask(w)[:4], "little") for w in (18, 25))
+            return (f"rights: {', '.join(have)}, {len(luids)} in all, elevation {kind}, "
+                    f"integrity {level}")
+        finally:
+            kernel.CloseHandle(token)
+    except Exception as e:  # noqa: BLE001
+        return f"rights: can't tell ({type(e).__name__})"
 
 
 def _key_values(root, path: str) -> dict:
@@ -668,16 +719,6 @@ def event_lines() -> tuple[list[str], list[str]]:
     def mentions(events: list[dict], *marks: str) -> list[dict]:
         return [e for e in events if any(m in e["text"].lower() for m in marks)]
 
-    app = Path(sys.executable).name.lower()
-
-    def about_app(events: list[dict], log_name: str):
-        """The app's own program in this log: what stops it running as admin is there (a
-        blocked file it only loaded names it too, so it's never a cause by itself)."""
-        found = [e for e in mentions(events, app) if e not in hits]
-        if found:
-            lines.append(f"{log_name} log: {len(found)} about {app}")
-            lines.extend(f"  {e['time']} event {e['id']}: {e['text'][:300]}" for e in found[:4])
-
     ci, why = _events("Microsoft-Windows-CodeIntegrity/Operational",
                       f"*[System[{_RECENT}]]", 500)
     hits = mentions(ci, DLL_MARK)
@@ -687,7 +728,6 @@ def event_lines() -> tuple[list[str], list[str]]:
         lines.append(f"  {e['time']} event {e['id']}: {e['text'][:300]}")
     if hits:
         causes.append("blocked-by-code-integrity")
-    about_app(ci, "Code Integrity")
     for channel, name in (("Microsoft-Windows-AppLocker/EXE and DLL", "AppLocker"),
                           ("Microsoft-Windows-Windows Defender/Operational", "Defender")):
         got, why = _events(channel, f"*[System[{_RECENT}]]", 300)
@@ -698,7 +738,6 @@ def event_lines() -> tuple[list[str], list[str]]:
             lines.append(f"  {e['time']} event {e['id']}: {e['text'][:300]}")
         if hits:
             causes.append(f"blocked-by-{name.lower()}")
-        about_app(got, name)
     own, why = _events("Application",
                        f"*[System[Provider[@Name='{EVENT_SOURCE}'] and {_RECENT}]]", 30)
     lines.append(f"the effect's own events: {why or len(own)}")
@@ -849,7 +888,6 @@ def protection_lines() -> list[str]:
                      r"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios"
                      r"\HypervisorEnforcedCodeIntegrity")
     lines.append(f"memory integrity (HVCI): {'on' if hv.get('Enabled') else 'off'}")
-    lines += _tried(admin_rules)[0]
     audio = _key_values(winreg.HKEY_LOCAL_MACHINE,
                         r"SOFTWARE\Microsoft\Windows\CurrentVersion\Audio")
     lines.append(f"Windows' audio settings: {_shown_all(audio)}")
@@ -870,20 +908,6 @@ def protection_lines() -> list[str]:
     except (OSError, subprocess.TimeoutExpired, ValueError) as e:
         lines.append(f"antivirus list: {type(e).__name__}")
     return lines
-
-
-def admin_rules() -> list[str]:
-    """Windows' settings for running a program as admin, and the service that does it
-    (Application Information): what can refuse the admin step before it starts."""
-    uac = _key_values(winreg.HKEY_LOCAL_MACHINE,
-                      r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System")
-    names = ("EnableLUA", "ConsentPromptBehaviorAdmin", "ConsentPromptBehaviorUser",
-             "ValidateAdminCodeSignatures", "TypeOfAdminApprovalMode")
-    service = _key_values(winreg.HKEY_LOCAL_MACHINE,
-                          r"SYSTEM\CurrentControlSet\Services\Appinfo")
-    start = {2: "automatic", 3: "when needed", 4: "DISABLED"}.get(service.get("Start", -1), "?")
-    return ["running as admin: " + ", ".join(f"{n} {uac.get(n, 'not set')}" for n in names)
-            + f"; its service: {start}"]
 
 
 def _shown_all(values: dict) -> str:
