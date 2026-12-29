@@ -22,6 +22,7 @@ ENDPOINTS_KEY = STATE_KEY + r"\Endpoints"
 # the mics Windows never started the effect on in their endpoint slot (a value per mic):
 # beside the notes, which a repair clears while taking the effect off first
 STREAM_ONLY_KEY = r"SOFTWARE\OnionBoard\MicStreamOnly"
+STARTED_KEY = r"SOFTWARE\OnionBoard\MicStarted"   # the mics the effect was seen to start on
 CAPTURE_KEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Capture"
 RENDER_KEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render"
 FX = "{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},%d"   # PKEY_FX_* / PKEY_CompositeFX_*

@@ -21,7 +21,6 @@ import time
 import winreg
 from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
-from datetime import UTC, datetime
 from pathlib import Path
 
 from engine.mic import micdiag, micdriver, safefs
@@ -30,14 +29,16 @@ from engine.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX, CO
                                 DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW, EFX, ENDPOINTS_KEY,
                                 ENDPOINT_SLOTS, FX, FX_PROXY, GFX, LEGACY, LFX, MODERN,
                                 MODES_KEY, MODE_DEFAULT, OUR_SLOTS, OWN_EFFECTS, SFX, SLOTS_FX,
-                                STATE_KEY, STREAM_MODES, STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID,
+                                STARTED_KEY, STATE_KEY, STREAM_MODES, STREAM_ONLY_KEY,
+                                _CREATE_NO_WINDOW, _GUID,
                                 _old_install_dirs, bundled_dll, data_dir, install_dir, log,
                                 program_data, ring_path)
 from engine.mic.micring import make_ring_ok, new_ring_bytes
 from engine.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo, _is_ours,
                                  anything_installed, capture_endpoints, eapo_runs_us, endpoint_kind,
                                  installed_on, installed_slot, is_enh_off, is_voice_clarity,
-                                 list_stops_it, old_slot, registered_dll, stream_only, without_ours)
+                                 list_stops_it, old_slot, registered_dll, started_on, starts,
+                                 stream_only, without_ours)
 
 
 # ---------------------------------------------------------------------- admin part
@@ -1276,6 +1277,7 @@ def _audio_off(work, also: Sequence[str] = ()) -> int:
     mics: list[str] | None = None
     code: int | None = None
     checked = mark = 0
+    _proven.clear()
     try:
         if not _audio_service(False):
             return 6   # don't rewrite a live endpoint if Windows couldn't stop its audio
@@ -1290,6 +1292,7 @@ def _audio_off(work, also: Sequence[str] = ()) -> int:
             _mic_apps_back(apps_quiet)
         if code == 0:
             checked = _after_restart(opened, mark, also)
+            _remember(also, checked)
         live = mics is None or _mics_come_back_live(mics, quiet)
         _mic_apps_back(apps_quiet)
     if code is None:   # (work raised: its exception goes on from the finally above)
@@ -1400,6 +1403,34 @@ def _off_shut_mics(shut: Collection[str]) -> int:
         return MIC_SHUT
 
 
+_proven: set[str] = set()   # the mics this step saw the effect start on (_effect_runs)
+
+
+def _remember(step_on: Collection[str], checked: int):
+    """After a step: which of its mics the effect was seen to start on (STARTED_KEY), for
+    when its log is gone; and forgotten again, with its slot (STREAM_ONLY_KEY), for one it
+    didn't start on. Older versions noted that slot without having seen a start there. Never
+    fails the step."""
+    try:
+        mics = {g.lower() for g in step_on}
+        _note_started(mics & _proven)
+        if checked == EFFECT_NOT_STARTED:
+            for path, noted in ((STARTED_KEY, started_on), (STREAM_ONLY_KEY, stream_only)):
+                for g in mics - _proven:
+                    if noted(g):
+                        with _StateKey(path) as k:
+                            k.delete(g)
+    except Exception:  # noqa: BLE001
+        log.info("couldn't note which mics the effect starts on", exc_info=True)
+
+
+def _note_started(mics: Collection[str]):
+    if mics:
+        with _StateKey(STARTED_KEY) as k:
+            for g in sorted(mics):
+                k.set(g, winreg.REG_DWORD, 1)
+
+
 def _starts_in_stream_slot(on: Collection[str], alone: Collection[str] = ()) -> bool:
     """Two restarts and the effect never started in the endpoint slot of the mic `on`,
     which opens fine: its driver doesn't run endpoint effects (a virtual mic's did this on
@@ -1433,7 +1464,7 @@ def _starts_in_stream_slot(on: Collection[str], alone: Collection[str] = ()) -> 
         if not _restart_audio(lambda: move(to, alone)):
             return False   # (it never ran: still in the endpoint slot)
         micdiag.stage("moved to the stream slot", mics)
-        if not _effect_runs(mics, mark, per_stream=True):
+        if not _effect_runs(mics, mark):
             log.warning("not started in the stream slot either: back in the endpoint slot")
             mark = _log_mark()
             # (None: the endpoint list it came from, which pick_slot picks again)
@@ -1525,10 +1556,25 @@ def _apo_log_size() -> int:
 
 
 def _log_mark() -> int:
-    """_apo_log_size() as a step's mark, noting when it was taken (_unwritten)."""
+    """_apo_log_size() as a step's mark, noting when it was taken (_unwritten). A log that
+    could get full before the step has read it is started again now: at 256 kB the effect
+    does that itself, and the lines since the mark went with it."""
     global _marked_at
     _marked_at = time.time()
-    return _apo_log_size()
+    size = _apo_log_size()
+    if size > APO_LOG_ROOM:
+        try:
+            with safefs.Folder(data_dir()) as folder:
+                old = (folder.read_tail(APO_LOG, 0, APO_LOG_READ) or b"").decode(
+                    "utf-8", "replace")
+                # (anyone can write in it: only mics that are there)
+                _note_started({e["guid"].lower() for e in capture_endpoints()} & {*starts(old)})
+                folder.delete(APO_LOG)
+        except Exception:  # noqa: BLE001 - (being written right now: then as it is)
+            log.info("couldn't start the effect's log again", exc_info=True)
+            return size
+        return _apo_log_size()
+    return size
 
 
 # obmic.cpp logFailed: "the effect can't write its log (error N): <line>"
@@ -1555,6 +1601,7 @@ def _unwritten() -> str:
 # the most of the effect's log read after a mark: it starts again at 256 kB, but the
 # folder is the users', so anyone could make it far bigger (or anything else)
 APO_LOG_READ = 512 << 10
+APO_LOG_ROOM = 128 << 10   # past this a step starts it again itself (_log_mark)
 
 
 def _effect_started(mark: int) -> str:
@@ -1567,23 +1614,6 @@ def _effect_started(mark: int) -> str:
     except OSError:
         return ""
     return (data or b"").decode("utf-8", "replace").lower()
-
-
-APO_LOG_BURST = 40   # the effect logs at most this many lines a process per 10 s (obmic.cpp
-                     # LOG_BURST): the rest are dropped, and the next line says how many
-_APO_PID = re.compile(r"\bpid (\d+): ")
-
-
-def _apo_log_capped(text: str) -> bool:
-    """The effect's log `text` (since a mark) hit its cap: a process wrote APO_LOG_BURST
-    lines, or a line says some were skipped. Right after an audio restart Windows starts
-    the effect on every mic and asks it about formats many times, so its "initialize"
-    line could be among the dropped ones: it may well have started (exit code 8 on PCs
-    where it had)."""
-    if "lines skipped)" in text:
-        return True
-    per_pid = Counter(m.group(1) for m in map(_APO_PID.search, text.splitlines()) if m)
-    return bool(per_pid) and max(per_pid.values()) >= APO_LOG_BURST
 
 
 # the line logged when the effect didn't start on a mic (directmic.unstarted_why reads
@@ -1601,9 +1631,8 @@ def _unstarted_how(text: str, guids: Sequence[str] = ()) -> str:
     it didn't start on the mics `guids` it's on."""
     if not text.strip():
         return _silent_how(guids)
-    starts = re.findall(r"initialize: endpoint ([^,\s]*)", text)
-    return ("no-init" if not starts else "unnamed" if not all(starts) else
-            "other-mics")
+    on = starts(text)
+    return "no-init" if not on else "unnamed" if not all(on) else "other-mics"
 
 
 def _ring_ran() -> bool:
@@ -1645,34 +1674,14 @@ def _silent_how(guids: Sequence[str]) -> str:
     return "silent"
 
 
-APO_LOG_WINDOW_S = 10   # obmic.cpp LOG_WINDOW_MS: after it the next line is written again
-_APO_TIME = re.compile(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) pid ")
-
-
-def _log_was_open(text: str, opened_at: float) -> bool:
-    """The effect's log `text` (since a mark) had room again when a mic was last opened
-    (time.time()): its newest line is more than a whole APO_LOG_WINDOW_S older, so a start
-    then would have been written. False when it can't tell."""
-    times = _APO_TIME.findall(text)
-    if not times:
-        return False
-    try:
-        newest = datetime.fromisoformat(max(times)).replace(tzinfo=UTC)
-    except ValueError:
-        return False
-    return opened_at - newest.timestamp() > APO_LOG_WINDOW_S + 1   # (its times: whole seconds)
-
-
-def _effect_runs(guids: Sequence[str], mark: int, per_stream: bool = False) -> bool:
+def _effect_runs(guids: Sequence[str], mark: int) -> bool:
     """The effect started on each of the active mics `guids` after the step (it logs
     "initialize: endpoint <guid>" whenever Windows starts it on a mic): each is opened
     once to make it, if no app has it open already. False if one doesn't within
-    EFFECT_START_S, or OPENED_START_S from when they all opened without it (unless the log
-    is full: then it can't tell yet); True when there's nothing to check or the check itself
-    fails.
-    `per_stream`: it's in the stream slot, where every opening starts it anew. Then a log
-    that was full right after the restart still tells, once it has room again
-    (_log_was_open): a virtual mic's set-up was called done though it never started."""
+    EFFECT_START_S, or OPENED_START_S from when they all opened without it; True when there's
+    nothing to check or the check itself fails. The ones it did start on go in `_proven`.
+    However full the log is, a mic's own start is in it (obmic.cpp firstStart): two other
+    mics that kept it full once made one it never started on count as done."""
     try:
         active = {e["guid"].lower() for e in capture_endpoints() if e["active"]}
         waiting = [g.lower() for g in guids if g.lower() in active]
@@ -1680,41 +1689,35 @@ def _effect_runs(guids: Sequence[str], mark: int, per_stream: bool = False) -> b
         end = began + EFFECT_START_S
         attempts = 0
         opened: set[str] = set()
-        opened_at = 0.0   # when every mic still waiting was last opened
         without: float | None = None   # when they first all opened (monotonic)
         log.info("effect start check: targets %s, active %s, log offset %d, budget %d s",
                  list(guids), waiting, mark, EFFECT_START_S)
         while waiting:
             text = _effect_started(mark)
-            waiting = [g for g in waiting if f"initialize: endpoint {g}" not in text]
+            on = starts(text)
+            _proven.update(g for g in waiting if g in on)
+            waiting = [g for g in waiting if g not in on]
             if not waiting or time.monotonic() > end:
                 break
-            if (without is not None and time.monotonic() - without > OPENED_START_S
-                    and not _apo_log_capped(text)):
+            if without is not None and time.monotonic() - without > OPENED_START_S:
                 break
             attempts += 1
-            now = time.time()
             ok = _mics_open(waiting) or ()   # opening starts it (muted too)
             opened.update(ok)
             if set(waiting) <= set(ok):
-                opened_at = now
                 without = time.monotonic() if without is None else without
             else:
                 time.sleep(REFUSED_PAUSE_S)
         log.info("effect start check: %.2f s, %d attempts, opened %s, waiting %s",
                  time.monotonic() - began, attempts, sorted(opened), waiting)
         text = _effect_started(mark) if waiting else ""
-        if waiting and _apo_log_capped(text) and not (
-                per_stream and _log_was_open(text, opened_at)):
-            log.info("the effect's log was full: can't tell it started on %s",
-                     ", ".join(waiting))
-            return True
         unwritten = _unwritten() if waiting else ""
         if unwritten:
             # it runs, but its log can't be written (the effect ran fine on a test PC
             # whose log was denied, and the step said exit code 8): what it couldn't
             # write is in the event log, only the first few lines of each process
-            started = [g for g in waiting if f"initialize: endpoint {g}" in unwritten]
+            started = [g for g in waiting if g in starts(unwritten)]
+            _proven.update(started)
             log.info("the effect can't write its log: %s", "it started on " + ", ".join(
                 started) if started else "can't tell it started on " + ", ".join(waiting))
             return True
@@ -2359,10 +2362,9 @@ def admin_remove_all() -> int:
     from engine.mic import michelper
     code = admin_uninstall()
     if code == 0:
-        try:
-            winreg.DeleteKey(winreg.HKEY_LOCAL_MACHINE, STREAM_ONLY_KEY)
-        except OSError:
-            pass   # (not there on nearly every PC)
+        for path in (STREAM_ONLY_KEY, STARTED_KEY):
+            with contextlib.suppress(OSError):   # (often not there)
+                winreg.DeleteKey(winreg.HKEY_LOCAL_MACHINE, path)
     if code == 0 and not michelper.is_helper():
         michelper.remove_helper()   # (the helper removes itself after answering)
     return code

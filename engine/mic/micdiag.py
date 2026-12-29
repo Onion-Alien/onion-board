@@ -25,7 +25,7 @@ import time
 import uuid
 import winreg
 from collections import deque
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from pathlib import Path
 
 from engine.mic import micdriver
@@ -981,6 +981,30 @@ def ring_only_for_another(guid: str) -> tuple[list[str], list[str]]:
         return ["  the board's sounds are for: this mic"], []
     return ["  the board's sounds are for: ANOTHER mic, so the effect stands down here"], \
         ["effect-told-another-mic"]
+
+
+def runs_now(guid: str, on: Collection[str]) -> bool:
+    """The effect runs on the mic `guid` itself, tried right now: the mic is opened for a
+    moment, and the effect marks a block in the ring meanwhile. Only told when no other
+    mic's effect could be the one marking: the board's sounds are for this mic
+    (ring_only_for_another), or for any and it's the only one of `on`, the mics the effect
+    is on. False when it can't tell."""
+    from engine.capture import appaudio
+    from engine.mic import micring
+
+    def its_ring() -> bool:
+        with open(ring_path(), "rb", buffering=0) as f:
+            only = _only_mic(f)
+        return only == micring.mic_hash(guid) or (not only and {*on} == {guid})
+    try:
+        if guid not in on or not its_ring():
+            return False
+        before = ring_last_tick()
+        if before is None or not appaudio.mic_opens(guid, 1.0):
+            return False
+        return ring_last_tick() not in (None, before) and its_ring()
+    except (OSError, struct.error):
+        return False
 
 
 def _still_running(guid: str) -> bool:

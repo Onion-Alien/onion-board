@@ -2017,7 +2017,7 @@ def test_the_kept_stream_slot_goes_when_the_app_does(monkeypatch):
     monkeypatch.setattr(michelper, "is_helper", lambda: True)
     monkeypatch.setattr(dm.winreg, "DeleteKey", lambda root, path: gone.append(path))
     assert dm.admin_remove_all() == 0
-    assert gone == [dm.STREAM_ONLY_KEY]
+    assert gone == [dm.STREAM_ONLY_KEY, dm.STARTED_KEY]
 
 
 @pytest.mark.parametrize("op", ["install", "uninstall"])
@@ -2228,52 +2228,85 @@ def test_a_mic_that_opened_without_the_effect_isnt_waited_for_20_s(monkeypatch, 
     assert (13 if comes else 15) <= now[0] < 16
 
 
-@pytest.mark.parametrize("burst", [
-    # (40: obmic.cpp LOG_BURST, dm.APO_LOG_BURST)
-    "".join(f"t pid 7: format asked: tag 3, 48000 Hz {i}\n" for i in range(40)),
-    "t pid 7: (12 lines skipped) unlock\n"])
-def test_an_effect_log_at_its_cap_cant_say_it_didnt_start(monkeypatch, tmp_path, burst):
-    """The effect logs at most APO_LOG_BURST lines a process per 10 s and drops the
-    rest: right after an audio restart its "initialize" line can be one of them. A
-    full log can't tell, so it doesn't fail the step (exit code 8, new in 2.7.1)."""
-    (tmp_path / dm.APO_LOG).write_text(burst, encoding="utf-8")
+def _two_chatty_mics(monkeypatch, tmp_path, starts):
+    """Three mics with the effect on: {bbbb} and {cccc} start it all the time and keep its log
+    full, {aaaa} opens fine and starts it only if `starts` (its line then gets through:
+    firstStart). Returns the seconds gone by."""
+    import datetime
+    log_ = tmp_path / dm.APO_LOG
     monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
-    monkeypatch.setattr(dm, "capture_endpoints",
-                        lambda: [{"guid": "{aaaa}", "name": "Mic", "active": True}])
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [
+        {"guid": g, "name": g, "active": True} for g in ("{aaaa}", "{bbbb}", "{cccc}")])
     now = [0.0]
+
+    def opens(guids):
+        now[0] += 0.15
+        stamp = datetime.datetime.fromtimestamp(1_800_000_000 + now[0], datetime.UTC)
+        with open(log_, "a", encoding="utf-8") as f:
+            for g in ("{BBBB}", "{CCCC}") * 5 + (("{AAAA}",) if starts else ()):
+                f.write(f"{stamp:%Y-%m-%d %H:%M:%S} pid 7: (3 lines skipped) initialize: "
+                        f"endpoint {g}, 56 bytes, discovery 0, child no\n")
+        return set(guids)
     monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
-    monkeypatch.setattr(dm, "_mics_open", lambda guids: now.__setitem__(0, now[0] + 3))
-    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0)
-    # a few lines, none of them its own: it didn't start
-    (tmp_path / dm.APO_LOG).write_text("t pid 7: unlock\n" * 5, encoding="utf-8")
+    monkeypatch.setattr(dm.time, "time", lambda: 1_800_000_000 + now[0])
+    monkeypatch.setattr(dm.time, "sleep", lambda s: None)
+    monkeypatch.setattr(dm, "_unwritten", lambda: "")
+    monkeypatch.setattr(dm, "_mics_open", opens)
+    return now
+
+
+@pytest.mark.parametrize("starts", [False, True])
+def test_two_other_mics_filling_the_log_dont_make_it_a_success(monkeypatch, tmp_path, starts):
+    """A mic log: NVIDIA Broadcast's mic never started the effect, two other mics kept its log
+    full, so the set-up said "can't tell" and ended as done, twice."""
+    now = _two_chatty_mics(monkeypatch, tmp_path, starts)
+    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0) is starts
+    assert now[0] < 7   # (not the whole 20 s either)
+
+
+def test_a_mic_windows_only_looked_at_hasnt_started_it(monkeypatch, tmp_path):
+    """Its settings page asks the effect what it does: that isn't it running."""
+    _two_chatty_mics(monkeypatch, tmp_path, False)
+    (tmp_path / dm.APO_LOG).write_text(
+        "t pid 7: initialize: endpoint {AAAA}, 80 bytes, discovery 1, child no\n", "utf-8")
     assert not _REAL_EFFECT_RUNS(["{aaaa}"], 0)
 
 
-def test_a_full_log_with_room_again_says_a_stream_never_started(monkeypatch, tmp_path):
-    """A mic log: on a virtual mic the effect didn't start in the stream slot either, but
-    the other mics had filled its log right after the restart, so the step said "can't
-    tell", then that it had started, and ended as done. Every opening starts a stream's
-    effect anew: once the log has room again, silence says it didn't."""
-    import datetime
-    base = 1_800_000_000.0
-    stamp = datetime.datetime.fromtimestamp(base, datetime.UTC).strftime("%Y-%m-%d %H:%M:%S")
-    (tmp_path / dm.APO_LOG).write_text("".join(
-        f"{stamp} pid 7: initialize: endpoint {{BBBB}}, {i}\n" for i in range(40)),
-        encoding="utf-8")
+def test_what_a_set_up_saw_is_noted_for_that_mic(fake_reg, monkeypatch, tmp_path):
+    """Seen starting: noted. Not started: that, and the stream slot an older version noted
+    without a start there, are forgotten."""
+    keys = dm.STARTED_KEY.lower(), dm.STREAM_ONLY_KEY.lower()
+    _after_kit(fake_reg, monkeypatch, tmp_path, [False] * 4, [{GUID}] * 8)
+    slot, _only = _slots_read_from(fake_reg, monkeypatch)
+    monkeypatch.setattr(dm, "started_on", lambda g: g in fake_reg.keys.get(keys[0], {}))
+    for k in keys:
+        fake_reg.keys[k] = {GUID.lower(): (1, DWORD), "{other}": (1, DWORD)}
+    assert dm.admin_install(GUID) == dm.EFFECT_NOT_STARTED
+    assert [list(fake_reg.keys[k]) for k in keys] == [["{other}"]] * 2
+
+    def runs(guids, mark):
+        dm.micadmin._proven.update(guids)
+        return True
+    monkeypatch.setattr(dm, "_effect_runs", runs)
+    monkeypatch.setattr(dm, "_mics_open", lambda guids: {g.lower() for g in guids})
+    assert dm.admin_install(GUID) == 0
+    assert fake_reg.keys[keys[0]][GUID.lower()] == (1, DWORD)
+
+
+def test_a_nearly_full_effect_log_is_started_again_before_a_step(fake_reg, monkeypatch,
+                                                                 tmp_path):
+    """The set-up's check began 5 kB before the effect starts its log again: a start written
+    before that was gone. What the old one proved is kept, for mics that are there."""
+    line = "t pid 7: initialize: endpoint {}, 56 bytes, discovery 0, child no\n"
+    log_ = tmp_path / dm.APO_LOG
     monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
     monkeypatch.setattr(dm, "capture_endpoints",
                         lambda: [{"guid": "{aaaa}", "name": "Mic", "active": True}])
-    now, opens = [0.0], [{"{aaaa}"}]
-    monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
-    monkeypatch.setattr(dm.time, "time", lambda: base + now[0])
-    monkeypatch.setattr(dm, "_unwritten", lambda: "")
-    monkeypatch.setattr(dm, "_mics_open",
-                        lambda guids: now.__setitem__(0, now[0] + 3) or opens[0])
-    assert not _REAL_EFFECT_RUNS(["{aaaa}"], 0, per_stream=True)
-    now[0] = 0.0   # the endpoint slot: an app holding the mic has it started already
-    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0)
-    now[0], opens[0] = 0.0, set()   # it never opened: that says nothing about the effect
-    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0, per_stream=True)
+    log_.write_text(line.format("{AAAA}") * 20, "utf-8")
+    assert dm._log_mark() == log_.stat().st_size and dm.STARTED_KEY.lower() not in fake_reg.keys
+    log_.write_text((line.format("{AAAA}") + line.format("{GONE}")) * 1500, "utf-8")
+    assert dm._log_mark() == 0 and not log_.exists()
+    assert fake_reg.keys[dm.STARTED_KEY.lower()] == {"{aaaa}": (1, DWORD)}
 
 
 @pytest.mark.parametrize("line, runs", [
@@ -3496,6 +3529,21 @@ def _run_host(ring_file, rate, ch, seconds, mic=0.0, instances=1, mic_hz=0.0,
 def _block_rms(y, rate):
     b = rate // 100
     return np.sqrt((y[: len(y) // b * b].reshape(-1, b) ** 2).mean(axis=1))
+
+
+@needs_host
+def test_each_mics_first_start_gets_into_a_full_log(ring_file):
+    """At most 40 lines per 10 s: two mics starting the effect over and over filled that, and
+    a third one's start was dropped. Nothing else gets past the cap."""
+    a, b, late = ("{%s}" % (c * 8 + "-1111-2222-3333-444444444444") for c in "ABC")
+    env = dict(os.environ, ProgramData=str(ring_file.parent.parent.parent))
+    r = subprocess.run([str(HOST), str(DLL), "starts", *[a, b] * 40, late, late], env=env,
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stdout + r.stderr
+    text = (ring_file.parent / "apo.log").read_text("utf-8")
+    on = dm.micstate.starts(text)
+    assert on.count(late.lower()) == 1 and {a.lower(), b.lower()} <= set(on)
+    assert len(text.splitlines()) <= 45, text
 
 
 @needs_host

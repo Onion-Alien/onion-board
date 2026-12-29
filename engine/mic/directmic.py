@@ -837,7 +837,7 @@ def driver_mic(brand: str) -> str:
 # started in neither slot, after 70-150 s and up to five audio restarts. Only failed set-ups
 # send a log, though: of the 17 PCs that used Try anyway on one of these, it went on on 13,
 # and 9 of them then heard the app's test sound in that mic (NVIDIA Broadcast's failed on
-# two PCs and runs it in the stream slot on a third). So the box says it might not work,
+# all three PCs whose logs tell). So the box says it might not work,
 # never that it won't, and which app each one was is counted (VIRTUAL_APPS). Matched in the
 # mic's device name (beside it, the app's own name to tell the user). Other virtual mics
 # still get the set-up: a test PC's ran the effect in the stream slot, AudioRelay's runs it
@@ -925,25 +925,28 @@ def blocking_driver(guid: str | None) -> str:
 
 
 def _ran_on(guid: str) -> bool:
-    """The effect has started on the mic `guid`: its log names every mic it starts on. A log
-    that got full starts afresh (obmic.cpp logv), and only a whole one, which begins with
-    its first "dll loaded" line, says it never started on one. Else: it's on this mic and
-    has run on some mic. One it only started on in the stream slot is remembered as such
-    (stream_only). Never fails."""
+    """The effect has started on the mic `guid`, by proof for that mic itself: a set-up saw it
+    (micstate.started_on), its log names it, or it runs there now (micdiag.runs_now). Its log
+    starts afresh once it's full, and an older effect dropped lines in a burst, so only a
+    whole one, from its first "dll loaded" line on with none skipped, says it never did.
+    That it's on this mic and has run on some mic isn't proof, nor is stream_only from an
+    older version: NVIDIA Broadcast's mic counted as one it works on, and never ran it.
+    Opens the mic: not on the UI thread. Never fails."""
     guid = guid.lower()
-    if micstate.stream_only(guid):
+    if micstate.started_on(guid):
         return True
     try:
         text = (data_dir() / micadmin.APO_LOG).read_text("utf-8", "replace").lower()
     except OSError:
         text = ""
-    started = re.findall(r"initialize: endpoint ([^,\s]+)", text)
+    started = micstate.starts(text)
     if guid in started:
         return True
-    if started and "dll loaded" in text.partition("\n")[0]:
+    if started and "dll loaded" in text.partition("\n")[0] and "lines skipped)" not in text:
         return False
     try:
-        return guid in installed_on() and micring.effect_ever_ran()
+        from engine.mic import micdiag
+        return micdiag.runs_now(guid, installed_on())
     except Exception:  # noqa: BLE001
         log.info("couldn't tell if the effect ran on this mic", exc_info=True)
         return False

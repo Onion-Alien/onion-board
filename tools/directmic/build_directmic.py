@@ -161,7 +161,7 @@ def build(testhost: bool = False, fuzz: bool = False) -> int:
              str(res), "-lole32", "-ladvapi32", "-luuid"]]
     if testhost:
         jobs.append([gxx, *FLAGS, "-o", str(OUT / "testhost.exe"), str(SRC / "testhost.cpp"),
-                     "-lole32", "-lwinmm", "-luuid"])
+                     "-lole32", "-lwinmm", "-lpropsys", "-luuid"])
     if fuzz:
         jobs.append([gxx, *FUZZ_FLAGS, "-shared", "-o", str(OUT / "obmic_fuzz.dll"),
                      str(SRC / "obmic.cpp"), "-lole32", "-ladvapi32", "-luuid"])
