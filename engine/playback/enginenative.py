@@ -31,7 +31,7 @@ import logging
 import threading
 import time
 import weakref
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 
@@ -1426,13 +1426,27 @@ class NativeCopy:
     over in C++ (Params.copies) into its RING_SENT, which follows the drift between the two
     clocks."""
 
+    # (engine, lane) opening or closing right now, not to be picked for another copy: that one
+    # would wait for its device, then take the lane from it
+    _moving: ClassVar[set[tuple[int, int]]] = set()
+    _pick = threading.Lock()
+
     def __init__(self, nat: nativeengine.NativeEngine, name: str, null: bool = False,
                  endpoint: str | None = None, only: bool = False):
-        free = [k for k in range(nativeengine.LANE_COPY, nativeengine.NLANES)
-                if not nat.is_open(k)]
-        if not free:
-            raise RuntimeError("no native lane left")
-        self.nat, self.lane, self.name = nat, free[0], name
+        with self._pick:
+            free = [k for k in range(nativeengine.LANE_COPY, nativeengine.NLANES)
+                    if not nat.is_open(k) and (id(nat), k) not in self._moving]
+            if not free:
+                raise RuntimeError("no native lane left")
+            self.nat, self.lane, self.name = nat, free[0], name
+            self._moving.add((id(nat), self.lane))
+        try:
+            self._open(name, null, endpoint, only)
+        finally:
+            self._moving.discard((id(nat), self.lane))
+
+    def _open(self, name: str, null: bool, endpoint: str | None, only: bool):
+        nat = self.nat
         self.rate = nativeengine.RATE
         self._rs: StreamResampler | None = None
         self._down_since: float | None = None
@@ -1479,7 +1493,12 @@ class NativeCopy:
         self.nat.write(self.lane, nativeengine.RING_SENT, np.ascontiguousarray(mix, np.float32))
 
     def close(self):
-        self.nat.close(self.lane)
+        with self._pick:
+            self._moving.add((id(self.nat), self.lane))
+        try:
+            self.nat.close(self.lane)
+        finally:
+            self._moving.discard((id(self.nat), self.lane))
 
 
 class MicPumpLink:

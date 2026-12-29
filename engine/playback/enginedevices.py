@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from typing import Any
     import numpy as np
     from engine.playback.engineparts import AuxSource, DeviceWorker, Voice
+    from engine.playback.reopens import Reopens
 
 # the engine's logger, as before the move (log lines and filters keep their name)
 log = logging.getLogger("engine.playback.engine")
@@ -82,6 +83,8 @@ class EngineDevices:
         errors: dict[str, str]
         whys: dict[str, str]
         devices: DeviceWorker
+        reopens: Reopens
+        _copies_lock: threading.Lock
         main_stream: Any
         mon_stream: Any
         obs_stream: Any
@@ -266,7 +269,6 @@ class EngineDevices:
         s = self.main_stream
         return isinstance(s, directmic.DirectMicStream) and s.effect_alive()
 
-    @_holding_devices
     def set_copy_devices(self, names):
         """Also play what others hear into each of `names` (Setup -> Devices -> Also play
         on: Voicemeeter, OBS, a second cable...). Ones already open stay open; one that
@@ -338,7 +340,8 @@ class EngineDevices:
             return
         self._retry_clear(f"copy:{name}")
         self._opened(name)
-        self.copies = (*self.copies, t)
+        with self._copies_lock:
+            self.copies = (*self.copies, t)
 
     @staticmethod
     def _real_reason(e: Exception) -> Exception:
@@ -396,29 +399,56 @@ class EngineDevices:
         return [n for n in self.copy_names if n not in up]
 
     def _copies_due(self, now: float) -> bool:
-        return (any(self._copy_stalled(t, now) for t in self.copies)
-                or any(now - self._copy_try.get(n, 0.0) >= self._retry_wait(f"copy:{n}")
-                       for n in self.copies_down()))
+        return any(self.reopens.free(f"copy:{n}") and self._copy_due(n, now)
+                   for n in self._copies_seen())
+
+    def _copies_seen(self) -> list[str]:
+        """The "Also play on" devices: the open ones, then the others."""
+        return list(dict.fromkeys([*(t.name for t in self.copies), *self.copy_names]))
+
+    def _copy_due(self, name: str, now: float) -> bool:
+        t = next((t for t in self.copies if t.name == name), None)
+        if t is not None:
+            return self._copy_stalled(t, now)
+        return now - self._copy_try.get(name, 0.0) >= self._retry_wait(f"copy:{name}")
 
     def _copy_stalled(self, t: NativeCopy, now: float) -> bool:
         return now - max(t.last_cb, self._held_at) > STALL_S
 
-    @_holding_devices
     def _check_copies(self, now: float):
         """The "Also play on" copies' watchdog (see check_streams)."""
         sounding = self._sounding(now)
-        for t in self.copies:
-            if self._copy_stalled(t, now):
-                how = "silent" if t.playing else "stopped"
-                log.log(self._fault_level(), "copy to %s stalled; reopening", t.name,
-                        extra=self._stop_words("copy", how, now,
-                                               self._others(sounding, f"copy:{t.name}")))
-                self.copies = tuple(c for c in self.copies if c is not t)
-                t.close()
-                self._open_copy(t.name)
-        for n in self.copies_down():
-            if now - self._copy_try.get(n, 0.0) >= self._retry_wait(f"copy:{n}"):
-                self._open_copy(n)
+        for name in self._copies_seen():
+            self._reopen(f"copy:{name}", lambda n=name: self._check_copy(n, now, sounding))
+
+    def _check_copy(self, name: str, now: float, sounding: dict[str, bool]):
+        if not self._copy_due(name, now):
+            return
+        t = next((t for t in self.copies if t.name == name), None)
+        if t is not None:
+            how = "silent" if t.playing else "stopped"
+            log.log(self._fault_level(), "copy to %s stalled; reopening", name,
+                    extra=self._stop_words("copy", how, now,
+                                           self._others(sounding, f"copy:{name}")))
+            self._drop_copy(t)
+        self._open_copy(name)
+
+    def _drop_copy(self, t: NativeCopy):
+        with self._copies_lock:
+            self.copies = tuple(c for c in self.copies if c is not t)
+        t.close()
+
+    def _reopen(self, device: str, work: Callable[[], object]):
+        """work(), the reopening of `device` (an output's key, "mic" or "copy:<name>"), or
+        nothing while another thread does it (reopens.Reopens)."""
+        if self._shut or not self.reopens.take(device):
+            return
+        try:
+            work()
+        finally:
+            self.reopens.drop(device)
+        if self._shut:   # the app quit meanwhile, and closed the others beside this one
+            self.close_streams()
 
     def direct_apps(self) -> int:
         """Apps whose mic stream carries the board right now (its own one too)."""
@@ -489,12 +519,20 @@ class EngineDevices:
         new one out: headphones went to Windows' default device and stayed on it."""
         for lane in self.native.alone_on(name) if self.native is not None else ():
             log.info("lane %d lets go of %s for another output", lane, name)
+            # (one being reopened on another thread right now lets go of it by itself)
             for key, at in nativeengine.LANES.items():
-                if at == lane:
-                    self._set_out(key, None, "")
-            gone = {t.name for t in self.copies if t.lane == lane}
-            if gone:
-                self.set_copy_devices([n for n in self.copy_names if n not in gone])
+                if at == lane and self.reopens.take(key):
+                    try:
+                        self._set_out(key, None, "")
+                    finally:
+                        self.reopens.drop(key)
+            for t in self.copies:
+                if t.lane == lane and self.reopens.take(f"copy:{t.name}"):
+                    try:
+                        self.copy_names = tuple(n for n in self.copy_names if n != t.name)
+                        self._drop_copy(t)
+                    finally:
+                        self.reopens.drop(f"copy:{t.name}")
 
     def _set_out(self, key: str, name: str | None, what: str):
         prev = self.names.get(key)
@@ -524,15 +562,15 @@ class EngineDevices:
                 self._retry_clear(key)
                 self._open_warned.pop(f"{key}:{name}", None)
 
-    @_holding_devices
+    # (the outputs don't hold DEVICES: a mic stuck in PortAudio would keep them all out. They
+    # are the native engine's, and only look in PortAudio's list; whoever holds the device
+    # thread's claim keeps a re-scan away)
     def set_main_device(self, name: str | None):
         self._set_out("main", name, "main output")
 
-    @_holding_devices
     def set_mon_device(self, name: str | None):
         self._set_out("mon", name, "headphone output")
 
-    @_holding_devices
     def set_obs_device(self, name: str | None):
         """The stream output: a device OBS captures (None = off)."""
         self._set_out("obs", name, "stream output")
@@ -860,8 +898,8 @@ class EngineDevices:
         self._direct_seen = now
         if late:
             self._direct_grace = now
-        elif self._key_due("main", now) == "stall" and self.devices.claim():
-            self.devices.run(lambda: self._watch(time.monotonic()), self._watched, "reopen")
+        elif self.reopens.free("main") and self._key_due("main", now) == "stall":
+            self._start_watch()
 
     def _note_gaps(self, now: float):
         """check_streams: once a minute at most, the streams that waited longer than
@@ -940,69 +978,76 @@ class EngineDevices:
                 self._cb_err_seen[key] = n_err
                 touched.append(key)
         due = (self._copies_due(now)
-               or any(self._key_due(k, now) for k in self.KEYS))
-        if due and self.devices.claim():
-            self.devices.run(lambda: self._watch(time.monotonic()), self._watched, "reopen")
+               or any(self.reopens.free(k) and self._key_due(k, now) for k in self.KEYS))
+        if due:
+            self._start_watch()
         return list(dict.fromkeys(touched))
+
+    def _start_watch(self):
+        self.reopens.start(lambda: self._watch(time.monotonic()), self._watched)
 
     def _watched(self, keys: list[str] | None):
         with self._touched_lock:
             self._touched += keys or []
-        self.devices.release()
+        self.reopens.finished()
 
-    @_holding_devices
     def _watch(self, now: float) -> list[str]:
-        """check_streams' reopens, on the device thread. Returns the keys touched."""
+        """check_streams' reopens, on the device thread (or beside it: reopens.Reopens).
+        Returns the keys touched."""
         if self._shut:   # queued before shutdown() closed everything
             return []
         if self._standing_still():   # (the next check tells, once the window ticks again)
             return []
-        touched = []
+        touched: list[str] = []
         # (looked at before the first reopen: with Windows' audio stuck that one waits until
         # it's over, and the others run again by then)
         sounding = self._sounding(now)
         self._check_copies(now)
         for key in self.KEYS:
-            why = self._key_due(key, now)
-            if why is None:
-                continue
-            name = self.names[key]
-            setter = getattr(self, f"set_{key}_device")
-            if why == "stall":
-                waited = now - self._last_cb[key]
-                how = self._stopped_how(key, why)
-                level = logging.DEBUG if self._never_ran(key) else self._fault_level()
-                said = self._stop_words(key, how, now, self._others(sounding, key))
-                self._note_gone(key, self._last_cb[key], how)
-                self._dump_threads(key, waited)
-                self.stalls += 1
-                setter(name)
-                self._say_stopped(key, name, level,
-                                  "%s stream stalled (%.1fs without a callback, %s); reopening %s",
-                                  key, waited, how, name, extra=said)
-                self._stall_mark[key] = self._last_cb[key]
-                touched.append(key)
-            else:
-                stopped: dict[str, str] | None = None
-                if why == "lane":
-                    self._retry_bump(f"lane:{key}")
-                    # (said the first time; none counted while Windows' audio restarts)
-                    again = self._retry_counts().get(f"lane:{key}", 0) > 1
-                    how = self._stopped_how(key, why)
-                    level = logging.DEBUG if again else self._fault_level()
-                    stopped = self._stop_words(key, how, now, self._others(sounding, key))
-                    self._note_gone(key, min(self._lane_down.get(key, now),
-                                             now - max(self.native_quiet(key), 0.0)), how)
-                    touched.append(key)
-                setter(name)
-                if stopped is not None:
-                    self._say_stopped(key, name, level,
-                                      "%s device stopped playing (%s); reopening %s",
-                                      key, stopped["why"], name, extra=stopped)
-                if key not in self.errors and why == "retry":
-                    log.info("%s device came back: %s", key, name)
-                    touched.append(key)
+            self._reopen(key, lambda k=key: self._check_key(k, now, sounding, touched))
         return touched
+
+    def _check_key(self, key: str, now: float, sounding: dict[str, bool], touched: list[str]):
+        """_watch's look at one output or the mic, reopened if it stopped."""
+        why = self._key_due(key, now)
+        if why is None:
+            return
+        name = self.names[key]
+        setter = getattr(self, f"set_{key}_device")
+        if why == "stall":
+            waited = now - self._last_cb[key]
+            how = self._stopped_how(key, why)
+            level = logging.DEBUG if self._never_ran(key) else self._fault_level()
+            said = self._stop_words(key, how, now, self._others(sounding, key))
+            self._note_gone(key, self._last_cb[key], how)
+            self._dump_threads(key, waited)
+            self.stalls += 1
+            setter(name)
+            self._say_stopped(key, name, level,
+                              "%s stream stalled (%.1fs without a callback, %s); reopening %s",
+                              key, waited, how, name, extra=said)
+            self._stall_mark[key] = self._last_cb[key]
+            touched.append(key)
+        else:
+            stopped: dict[str, str] | None = None
+            if why == "lane":
+                self._retry_bump(f"lane:{key}")
+                # (said the first time; none counted while Windows' audio restarts)
+                again = self._retry_counts().get(f"lane:{key}", 0) > 1
+                how = self._stopped_how(key, why)
+                level = logging.DEBUG if again else self._fault_level()
+                stopped = self._stop_words(key, how, now, self._others(sounding, key))
+                self._note_gone(key, min(self._lane_down.get(key, now),
+                                         now - max(self.native_quiet(key), 0.0)), how)
+                touched.append(key)
+            setter(name)
+            if stopped is not None:
+                self._say_stopped(key, name, level,
+                                  "%s device stopped playing (%s); reopening %s",
+                                  key, stopped["why"], name, extra=stopped)
+            if key not in self.errors and why == "retry":
+                log.info("%s device came back: %s", key, name)
+                touched.append(key)
 
     def errors_snapshot(self) -> dict[str, str]:
         """A copy of `errors` that is safe to iterate. A failing audio callback adds
