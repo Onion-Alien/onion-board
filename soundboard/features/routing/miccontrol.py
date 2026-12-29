@@ -41,6 +41,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+NEEDS_CLICK = "mic-needs-click"   # the toast key of _tell_click
 HELPER_RETRY_S = 60.0   # a mic helper check that failed is tried again after this long
 # The mic check after a set-up (probe_mic) is only counted for now: how often the probe
 # goes missing on mics nobody here could test (a headset brand's own effect on the mic)
@@ -96,6 +97,7 @@ class MicControl(Controller):
     _probe_waiting = False  # a sound was playing: probe_mic is tried again (PROBE_WAIT_S)
     cut_off_found = Signal(object)   # _cut_off_work's answer
     _unblock_tried = False  # Voice Clarity or "enhancements off" undone by itself this run
+    _click_told: frozenset[str] = frozenset()   # _tell_click: said this run, by reason
     _unblocked = ""         # ...what that repair undoes ("clarity"/"enh-off"), while it runs
     _probe_missing = False  # the probe didn't come out of the mic: the card says so
 
@@ -250,6 +252,7 @@ class MicControl(Controller):
         name = mw.cfg.mic_device or _("your mic")
         needed_no = self.declined_text()
         said = ""   # a usage count's name for what the card says, or ""
+        click = ""   # what one click on Repair fixes, said outside this tab too (_tell_click)
 
         def needed(reason):   # a No beats every other reason: it's what just happened
             return needed_no if self._declined else reason
@@ -300,7 +303,8 @@ class MicControl(Controller):
                 "it's wireless. No mic at all? Pick <b>Virtual cable</b> above: it works "
                 "without one.", mic=html.escape(name)), None)
         elif directmic.needs_repair(direct):
-            known = michelper.known(False)   # (an older one will do: directmic._via_helper)
+            # (an older one will do, unless it's too old for this mic: directmic._via_helper)
+            known = michelper.known(False) and directmic.helper_undoes(mw.cfg.mic_device)
             if known and self._autofix_tried and not self._autofix_err:
                 # fixed, and Windows took it off again: no loop of audio restarts
                 self._autofix_err = _("Windows took it off again")
@@ -319,6 +323,7 @@ class MicControl(Controller):
                             error=html.escape(self._autofix_err.rstrip(".")))),
                         _("Try again"))
             else:
+                click = "taken-off"
                 look = ("error", "warn", _("Windows took Onion Board off your mic"),
                         _("Repair needed"), needed(_(
                             "A driver or Windows update does that. Click <b>Repair</b>, then "
@@ -398,6 +403,9 @@ class MicControl(Controller):
                     _("Not running") if state == "unrouted" and e.main_stream is not None
                     else _("Can't reach it"), _("Not working"), needed(step),
                     _("Repair (one click)"))
+        if look[-1] and said in ("mic-voice-clarity", "mic-enh-off"):
+            click = said
+        self._tell_click(click, look[2], look[4], look[5])
         self._count_mic_back(said)
         for k in ("mic-unplugged", "mic-silent", "mic-no-sound", "mic-clownfish", "mic-sac-blocked",
                   "mic-voice-clarity", "mic-enh-off"):
@@ -412,6 +420,30 @@ class MicControl(Controller):
             reveal.flash(mw.mic_status, mw.mic_state_icon)
         mw._mic_tone = tone
         return reason or "", button
+
+    def _tell_click(self, why: str, title: str = "", reason: str = "",
+                    button: str | None = None):
+        """The mic needs one click (`why`; "": it doesn't, or not any more): said on a card
+        with that button, since the reason is only on the Setup tab and people who never
+        open it stayed unheard for days. Once a run for each reason, and not over the Setup
+        tab itself. A No is an answer: not said again."""
+        mw = self.mw
+        if not why or self._declined:
+            mw.unsay(NEEDS_CLICK)
+            return
+        if why in self._click_told or mw.tabs.currentWidget() is mw.setup_page:
+            return
+        self._click_told |= {why}
+        usage.used("mic-repair-told")
+
+        def repair():
+            usage.used("mic-repair-told-clicked")
+            mw.tabs.setCurrentWidget(mw.setup_page)   # (what happens now, and Windows' Yes)
+            self.attach_mic()
+        # (`reason` is the Setup tab's own rich text, so not through `tell`, which escapes it)
+        head = title if why == "taken-off" else _("Your sounds aren't in your mic yet")
+        mw.toast(f"<b>{head}</b><br>{reason}", "error", action=(button, repair),
+                 key=NEEDS_CLICK, on_window=True)
 
     def _set_status(self, tone: str, icon: str, headline: str):
         """The status box's icon and headline, on every route."""
@@ -624,7 +656,8 @@ class MicControl(Controller):
         if (mw._shut_down or mw._attaching or self._autofix_err
                 or mw.cfg.route != "mic" or not michelper.known(False)):
             return
-        if not directmic.needs_repair(directmic.status(mw.cfg.mic_device)):
+        if not directmic.needs_repair(directmic.status(mw.cfg.mic_device)) \
+                or not directmic.helper_undoes(mw.cfg.mic_device):
             return
         log.info("the mic effect was taken off the mic (%s): fixing it by itself", direct)
         usage.used("mic-effect-taken-off")
