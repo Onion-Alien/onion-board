@@ -39,6 +39,7 @@ log = logging.getLogger("engine.capture.appaudio")
 IID_IAudioEndpointVolume = GUID.of("5CDF2C82-841E-4546-9722-0CF74078229A")
 CAPTURE_ID = "{0.0.1.00000000}."   # a recording endpoint's id: this + its GUID
 RENDER_ID = "{0.0.0.00000000}."    # ...a playback one's
+DEVICE_IN_USE = 0x8889000A   # AUDCLNT_E_DEVICE_IN_USE: an app has it to itself
 
 
 def mic_is_silent(guid: str, seconds: float = 1.0, wait: float = 8.0) -> bool | None:
@@ -87,8 +88,15 @@ def mic_opens(guid: str, wait: float = 8.0) -> bool | None:
 
 def output_free(guid: str) -> bool | None:
     """Whether the playback endpoint `guid` opens in shared mode now: False while another app
-    has it to itself, or it's gone; None when it can't be asked. Nothing is played, and what
-    plays anywhere goes on."""
+    has it to itself, or it's gone; None when it can't be asked."""
+    hr = output_opens(guid)
+    return None if hr is None else hr == 0
+
+
+def output_opens(guid: str) -> int | None:
+    """What Windows says to opening the playback endpoint `guid` in shared mode now: 0 (it
+    opens), its error (DEVICE_IN_USE: another app has it to itself), or None when it can't be
+    asked. Nothing is played, and what plays anywhere goes on."""
     if not _win:
         return None
     own = False
@@ -109,10 +117,10 @@ def output_free(guid: str) -> bool | None:
                             AUDCLNT_SHAREMODE_SHARED, 0, 0, 0, pfmt, None, what="Initialize")
             finally:
                 _ole32.CoTaskMemFree(pfmt)
-        return True
+        return 0
     except ComError as e:
         log.debug("output %s isn't free: %s", guid, e)
-        return False
+        return e.hr
     finally:
         if own:
             _ole32.CoUninitialize()

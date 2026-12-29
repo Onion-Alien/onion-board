@@ -165,6 +165,7 @@ class EngineNative:
         obs_stream: Any
 
         def _fault_level(self) -> int: ...
+        def _look_taken(self) -> None: ...
 
         copies: tuple
         main_tap: Any
@@ -659,6 +660,7 @@ class EngineNative:
         for out in LANES:
             if not (out == "main" and self.main_direct):   # (the mic pump sets that one up)
                 self._native_lane(out)
+        self._look_taken()
         self.native_places()
         (main, play, g), (mon, play_mon, g_mon), (obs, _, g_obs) = (
             nat.meter(LANES[o]) for o in ("main", "mon", "obs"))

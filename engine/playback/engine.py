@@ -128,6 +128,10 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # an output whose device another app has to itself -> Windows' default one, which plays
         # in its place till then (enginedevices._look_back)
         self.stand_ins: dict[str, str] = {}
+        # outputs that stopped: which opening (its _last_try) Windows was asked about, and which
+        # one another app had taken (enginedevices._look_taken)
+        self._asked: dict[str, float] = {}
+        self._taken: dict[str, float] = {}
         self._fresh: set[str] = set()   # outputs opened that haven't called back yet
         self._gaps_noted = time.monotonic()          # ...since then
         self._misses_noted = 0   # reads of songs that found silence, already logged
