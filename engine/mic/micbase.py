@@ -51,6 +51,10 @@ EAPO_CLSIDS = ("{EACD2258-FCAC-4FF4-B36D-419E924A6D79}",   # its pre-mix effect
 EAPO_NONE = "!VALUE"
 # the effect Clownfish Voice Changer puts on every mic
 CLOWNFISH = "{80E0C6D1-9465-43B2-9BD5-27A3A56CF1B3}"
+# Microsoft's proxy that only tells apps which effects a Bluetooth headset has itself. It
+# can't start as an effect (0x80070057, on every mic seen). A hands-free mic's driver lists
+# it as an endpoint effect with no processing modes, so Windows never starts it.
+FX_PROXY = "{889C03C8-ABAD-4004-BF0A-BC7BB825E166}"
 DISABLE_SYSFX = "{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5"   # "Audio enhancements: off"
 # Which set of effects Windows runs on the mic (its Properties key), chosen with Sound
 # settings' "Audio enhancements": the mic's own ("Device Default Effects") or a set that

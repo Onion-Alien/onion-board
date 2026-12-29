@@ -16,10 +16,11 @@ from pathlib import Path
 from soundboard.core.runtime.pollthread import PollThread
 from engine.mic.micbase import (CAPTURE_KEY, CLOWNFISH, CLSID, COMPOSITE_EFX, COMPOSITE_SFX,
                                 DISABLE_SYSFX, EAPO_CLSIDS, EAPO_KEY, EAPO_NONE, EFFECT_SET,
-                                EFFECT_SET_NOW, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, MODES_KEY,
-                                MODE_DEFAULT, NAME_DESC, NAME_ENUM, NAME_IFACE, OUR_SLOTS,
-                                OWN_EFFECTS, RENDER_KEY, SFX, STREAM_ONLY_KEY, UNPLUGGED_STATES,
-                                VOICE_CLARITY, _old_install_dirs, bundled_dll, install_dir, log)
+                                EFFECT_SET_NOW, EFX, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX,
+                                FX_PROXY, MODES_KEY, MODE_DEFAULT, NAME_DESC, NAME_ENUM,
+                                NAME_IFACE, OUR_SLOTS, OWN_EFFECTS, RENDER_KEY, SFX,
+                                STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY, _old_install_dirs,
+                                bundled_dll, install_dir, log)
 from engine.mic.micring import make_ring
 
 
@@ -714,6 +715,22 @@ def list_stops_it(guid: str, slots: Sequence[int] = (COMPOSITE_SFX, COMPOSITE_EF
               if isinstance(c, str) and c and not _is_ours(c)]
     return bool(others) and (clarity_kept(guid)
                              or any(not effect_registered(c) for c in others))
+
+
+def proxy_shuts_it(guid: str) -> bool:
+    """This effect in the mic's endpoint effect list as it is would shut the mic (or has):
+    FX_PROXY is in it, and starts with the processing modes this effect needs. Helpers
+    before michelper.PROXY_SINCE leave it in. Reads only: no admin."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\FxProperties") as k:
+            listed, modes = _value(k, FX % COMPOSITE_EFX), _value(k, MODES_KEY % EFX)
+    except OSError:
+        return False
+    effects = [c for c in ([listed] if isinstance(listed, str) else listed or [])
+               if isinstance(c, str)]
+    return FX_PROXY in (c.upper() for c in effects) \
+        and (not modes or any(map(_is_ours, effects)))
 
 
 def is_enh_off(value) -> bool:
