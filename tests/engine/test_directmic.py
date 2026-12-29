@@ -5719,6 +5719,7 @@ def test_a_set_up_windows_wont_start_says_what_stopped_it(monkeypatch, tmp_path,
     monkeypatch.setattr(dm, "_via_helper", lambda *a, **k: None)
     monkeypatch.setattr(dm, "_helper_check", lambda *a: True)
     monkeypatch.setattr(michelper, "for_user", lambda args: [])
+    monkeypatch.setattr(dm, "_elevated", _REAL_ELEVATED)   # (on _fake_shell: nothing runs)
     _fake_shell(monkeypatch, started=False, error=error)
     err = dm.install_on(GUID)
     assert err.kind == "no-start" and err == getattr(dm, says)() + f" (error {error})"
@@ -5751,7 +5752,7 @@ def test_the_admin_step_never_gets_windows_own_error_box(monkeypatch, tmp_path):
         return 0
     lib.ShellExecuteExW.f = shell
     monkeypatch.setattr(dm.ctypes, "WinDLL", lambda name, use_last_error=False: lib)
-    assert dm._elevated(["install", GUID]) == dm.NOT_STARTED and dm.start_error == 2
+    assert _REAL_ELEVATED(["install", GUID]) == dm.NOT_STARTED and dm.start_error == 2
 
 
 @pytest.mark.parametrize("code,ask,kind", [
