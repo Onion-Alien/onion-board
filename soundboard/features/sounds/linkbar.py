@@ -773,11 +773,12 @@ class LinkBar(QFrame):
             why = errors.download_reason(e)
             log.log(logging.INFO if dup else logging.WARNING,
                     "link %s failed (%s, %s) for %s: %s", kind, why,
-                    getattr(e, "kind", "") or type(e).__name__, url, e)
+                    " ".join(filter(None, (getattr(e, "kind", "") or type(e).__name__,
+                                           getattr(e, "place", "")))), url, e)
             emit("why", url, why)   # for the usage count only
             if why == "other" and not dup:   # what's known of it, never its words
                 # ...and the site's name (DL_SITES), so one site's breakage shows apart
-                usage.failed("dl-other", *usage.error_detail(e)[:2],
+                usage.failed("dl-other", *usage.error_detail(e)[:3],
                              f"site-{usage.download_site(url)}")
             # a bot check or rate limit is about the user's address, not yt-dlp; with
             # auto-update on, download_audio() already tried a newer one

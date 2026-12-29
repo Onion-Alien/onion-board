@@ -6412,5 +6412,6 @@
   "the disk is full: this add-on needs about {size} free to install": "đĩa đã đầy: tiện ích này cần khoảng {size} trống để cài đặt",
   "the path to the add-on's folder is too long for Windows": "đường dẫn tới thư mục của tiện ích quá dài đối với Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Ứng dụng khác đang chiếm riêng {device}, nên bạn nghe âm thanh trên {other} cho đến khi ứng dụng đó nhả ra.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Cần có FFmpeg, hiện vẫn đang tải xuống. Nhấn Phát lần nữa khi tải xong."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Cần có FFmpeg, hiện vẫn đang tải xuống. Nhấn Phát lần nữa khi tải xong.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Trang web gửi về một câu trả lời không đọc được. Hãy thử lại sau một phút. Nếu vẫn bị, có thể VPN, proxy hoặc bộ lọc web đang thay đổi nó."
 }

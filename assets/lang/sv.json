@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "disken är full: tillägget behöver ungefär {size} ledigt utrymme för att installeras",
   "the path to the add-on's folder is too long for Windows": "sökvägen till tilläggets mapp är för lång för Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>En annan app har {device} för sig själv, så du hör dina ljud på {other} tills den släpper.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Den behöver FFmpeg, som fortfarande laddas ner. Tryck på Spela igen när det är klart."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Den behöver FFmpeg, som fortfarande laddas ner. Tryck på Spela igen när det är klart.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Webbplatsen skickade ett svar som inte gick att läsa. Försök igen om en minut. Om det fortsätter kan ett VPN, en proxy eller ett webbfilter ändra det."
 }

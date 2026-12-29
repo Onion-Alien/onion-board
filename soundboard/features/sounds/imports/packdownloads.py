@@ -46,7 +46,8 @@ def fail_words(p: packs.Pack, e: BaseException) -> list[str]:
     chain.reverse()
     why = next((w for w in map(errors.download_reason, chain) if w != "other"),
                usage.error_detail(chain[0])[0])
-    number = [n for x in chain for n in usage.error_detail(x)[1:]][:1]
+    number = [n for x in chain for n in usage.error_detail(x)[1:]
+              if not n.startswith("ytdlp-")][:1]
     return ["links" if p.links else "file", why, *number]
 
 

@@ -34,6 +34,7 @@ from soundboard.online.youtube.ytsites import (BROWSER_HEADERS, Cancelled, Downl
                                                Result, SwitchedOff,
                                                TorBlocked, robot_forget, robot_passed,
                                                robot_players,
+                                               odd_answer,
                                                UPDATE_FEATURE, VIDEO_EXTS, VIDEO_MAX_BYTES,
                                                _TRY_AGAIN, _gate, _lock, _over_tor, _site_name,
                                                temp_folder)
@@ -208,7 +209,8 @@ def _worth_another_try(e: FetchError) -> bool:
     has its own tries, with new identities) or the proxy's fault."""
     if isinstance(e, TorBlocked) or getattr(e, "proxy", False) or net.mode() == net.TOR:
         return False
-    return bool(_TRY_AGAIN.search(f"{getattr(e, 'raw', '')} {e}"))
+    return (getattr(e, "odd", False)
+            or bool(_TRY_AGAIN.search(f"{getattr(e, 'raw', '')} {e}")))
 
 
 def _robot_players(feature: str) -> tuple[str, ...]:
@@ -685,6 +687,7 @@ def _remote(e: ytworker.RemoteError) -> Exception:
     if cause and cause.isidentifier():   # what it wraps, as yt-dlp's DownloadError has it
         inner = type(cause, (Exception,), {"__module__": "yt_dlp"})()
         setattr(out, "exc_info", (type(inner), inner, None))  # noqa: B010 - made-up class
+    setattr(out, "yt_place", getattr(e, "place", ""))  # noqa: B010 - made-up class
     return out
 
 
@@ -870,14 +873,27 @@ def _readable(e: Exception) -> FetchError:
         if failure and net.mode() == net.PROXY and net.proxy() is not None:
             failure += " " + _("You can change the proxy in Settings > Connection.")
         text = failure or text
+    # yt-dlp's class (_remote names it the same); its DownloadError keeps the one it wraps
+    inner = getattr(e, "exc_info", None)
+    cause = inner[1] if isinstance(inner, tuple) and len(inner) > 1 else None
+    kind = type(cause if isinstance(cause, BaseException) else e).__name__
+    # an error with no plain words of its own (p.reportable) after an answer yt-dlp
+    # couldn't read: "An extractor error has occurred. (caused by KeyError('…'))" helped
+    # nobody. Still one to report: a site that changed gives the same
+    odd = p.reportable and odd_answer(kind, str(e))
+    if odd:
+        text = _("The site sent an answer that couldn't be read. Try again in a minute. If it "
+                 "keeps happening, a VPN, a proxy or a web filter may be changing it.")
+        p = errors.Problem(text, p.detail, True, site=True)
     out = FetchError(text)
     # the words shown are the problem's (errors.describe reads .problem back)
     out.problem = p if text == p.text else errors.Problem(text, p.detail)
     out.raw = str(e)
-    # yt-dlp's class (_remote names it the same); its DownloadError keeps the one it wraps
-    inner = getattr(e, "exc_info", None)
-    cause = inner[1] if isinstance(inner, tuple) and len(inner) > 1 else None
-    out.kind = type(cause if isinstance(cause, BaseException) else e).__name__
+    out.kind = kind
+    out.odd = odd
+    if odd:
+        out.dl_why = "other"   # errors.download_reason: its words name a proxy
+    out.place = getattr(e, "yt_place", "") or ytworker.yt_place(e)
     out.proxy = text != p.text   # the proxy / Tor's fault: no newer yt-dlp fixes that
     return out
 

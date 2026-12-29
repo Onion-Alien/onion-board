@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "disk dolu: bu eklentinin kurulması için yaklaşık {size} boş alan gerekiyor",
   "the path to the add-on's folder is too long for Windows": "eklenti klasörünün yolu Windows için çok uzun",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Başka bir uygulama {device} aygıtını tek başına kullanıyor, bu yüzden o bırakana kadar seslerinizi {other} üzerinden duyuyorsunuz.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "FFmpeg gerekiyor ve o hâlâ indiriliyor. Bitince Çal'a tekrar bas."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "FFmpeg gerekiyor ve o hâlâ indiriliyor. Bitince Çal'a tekrar bas.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Site okunamayan bir yanıt gönderdi. Bir dakika sonra tekrar deneyin. Bu sürekli oluyorsa bir VPN, proxy veya web filtresi yanıtı değiştiriyor olabilir."
 }

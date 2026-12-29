@@ -68,12 +68,12 @@ def test_the_helper_sends_the_error_yt_dlp_wrapped_so_the_count_can_tell_them_ap
     inner = CertificateVerifyError("certificate verify failed")
     from yt_dlp.utils import DownloadError
     sent = ytworker._error(DownloadError(CERT, (type(inner), inner, None)))
-    assert sent == ("yt_dlp.utils.DownloadError", CERT, "CertificateVerifyError")
+    assert sent == ("yt_dlp.utils.DownloadError", CERT, "CertificateVerifyError", "")
     got = ytfetch._readable(ytfetch._remote(ytworker.RemoteError(*sent)))
     assert got.kind == "CertificateVerifyError"
     assert usage.error_detail(got)[0].startswith("CertificateVerifyError")
     # an error without one is counted by its own class, as before
-    assert ytworker._error(ValueError("x")) == ("builtins.ValueError", "x", "")
+    assert ytworker._error(ValueError("x")) == ("builtins.ValueError", "x", "", "")
     assert ytfetch._readable(_ytdlp_error("Some new refusal")).kind == "DownloadError"
 
 

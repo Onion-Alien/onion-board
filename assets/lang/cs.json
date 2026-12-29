@@ -6648,5 +6648,6 @@
   "the disk is full: this add-on needs about {size} free to install": "disk je plný: tenhle doplněk potřebuje k instalaci asi {size} volného místa",
   "the path to the add-on's folder is too long for Windows": "cesta ke složce doplňku je pro Windows moc dlouhá",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>{device} má jen pro sebe jiná aplikace, takže svoje zvuky slyšíš na {other}, dokud ho neuvolní.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Potřebuje FFmpeg, který se ještě stahuje. Až to bude hotové, klikni znovu na Přehrát."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Potřebuje FFmpeg, který se ještě stahuje. Až to bude hotové, klikni znovu na Přehrát.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Web poslal odpověď, kterou nešlo přečíst. Zkus to znovu za minutu. Pokud se to opakuje, možná ji mění VPN, proxy nebo webový filtr."
 }

@@ -6412,5 +6412,6 @@
   "the disk is full: this add-on needs about {size} free to install": "ดิสก์เต็ม: ส่วนเสริมนี้ต้องใช้พื้นที่ว่างประมาณ {size} ในการติดตั้ง",
   "the path to the add-on's folder is too long for Windows": "พาธไปยังโฟลเดอร์ของส่วนเสริมยาวเกินไปสำหรับ Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>แอปอื่นยึด {device} ไว้ใช้คนเดียว คุณจึงได้ยินเสียงผ่าน {other} จนกว่าแอปนั้นจะปล่อย</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "ต้องใช้ FFmpeg ซึ่งยังดาวน์โหลดอยู่ กดเล่นอีกครั้งเมื่อเสร็จแล้ว"
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "ต้องใช้ FFmpeg ซึ่งยังดาวน์โหลดอยู่ กดเล่นอีกครั้งเมื่อเสร็จแล้ว",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "ไซต์ส่งคำตอบที่อ่านไม่ได้มา ลองอีกครั้งในอีกหนึ่งนาที หากยังเป็นอยู่ VPN พร็อกซี หรือตัวกรองเว็บอาจกำลังเปลี่ยนคำตอบนั้น"
 }

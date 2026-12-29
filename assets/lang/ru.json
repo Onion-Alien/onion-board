@@ -6648,5 +6648,6 @@
   "the disk is full: this add-on needs about {size} free to install": "диск заполнен: для установки этого дополнения нужно около {size} свободного места",
   "the path to the add-on's folder is too long for Windows": "путь к папке дополнения слишком длинный для Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Другое приложение полностью заняло {device}, поэтому ты слышишь звуки через {other}, пока оно его не освободит.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Нужен FFmpeg, который ещё скачивается. Когда это закончится, нажми «Играть» ещё раз."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Нужен FFmpeg, который ещё скачивается. Когда это закончится, нажми «Играть» ещё раз.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Сайт прислал ответ, который не удалось прочитать. Попробуй через минуту. Если это повторяется, возможно, его меняет VPN, прокси или веб-фильтр."
 }

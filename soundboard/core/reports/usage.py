@@ -842,7 +842,7 @@ def failed(what: str, *detail: str) -> None:
     an error's type and place (error_detail, timeout_kind), and those as fields of their own
     when they have one (_detail_fields). Never its message. Once per distinct one per run;
     a part that isn't one of those is left out."""
-    parts = [d for d in detail if d and _DETAIL.fullmatch(d)][:3]
+    parts = [d for d in detail if d and _DETAIL.fullmatch(d)][:4]
     if what not in FAILED or not parts:
         return
     key = "/".join((what, *parts))
@@ -865,7 +865,7 @@ def audio_dlls() -> None:
 def _detail_fields(parts: list[str]) -> dict:
     """failed()'s words as fields: `OSError@soundboard/x.py:12` as type, file and line,
     `http-404` as http, `err-5` as win_error, `errno-13` as errno, `site-youtube` (a
-    download's site, DL_SITES) as site."""
+    download's site, DL_SITES) as site, `ytdlp-…` (where in yt-dlp, error_detail) as ytdlp."""
     out: dict = {}
     for p in parts:
         kind, at, where = p.partition("@")
@@ -877,19 +877,24 @@ def _detail_fields(parts: list[str]) -> dict:
             out[key] = int(m.group(2))
         elif (site := p.removeprefix("site-")) != p and site in DL_SITES:
             out["site"] = site
+        elif p.startswith("ytdlp-"):
+            out["ytdlp"] = p.removeprefix("ytdlp-")
     return out
 
 
 def error_detail(e: BaseException | None) -> list[str]:
     """What failed() may say about exception `e`: its type (yt-dlp's own class for a
-    download error, `.kind`), where in our code it was raised when that's known, and the
-    number it carried: a web status (`http-404`), a Windows error (`err-5`) or an errno
+    download error, `.kind`), where in our code it was raised when that's known, where in
+    yt-dlp it broke (`.place`, ytworker.yt_place), and the number it carried:
+    a web status (`http-404`), a Windows error (`err-5`) or an errno
     (`errno-13`), read from the exception or its text. Nothing else of the text."""
     if e is None:
         return []
     kind = getattr(e, "kind", "") or type(e).__name__
     where = _tb_where(e.__traceback__)
     out = [f"{kind}@{where}" if where else kind]
+    if place := getattr(e, "place", ""):
+        out.append(str(place))
     text = f"{getattr(e, 'raw', '')} {e}"
     code = getattr(e, "code", None)
     m = re.search(r"HTTP Error (\d{3})", text)
