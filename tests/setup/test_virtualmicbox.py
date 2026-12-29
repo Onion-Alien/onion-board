@@ -124,7 +124,7 @@ def test_virtual_desktops_mic_is_warned_about(mics):
     assert dm.blocking_app("d") == "Virtual Desktop"
 
 
-@pytest.mark.parametrize("name, app", [("Microphone (Iriun Webcam)", "Iriun Webcam"),
+@pytest.mark.parametrize("name, app", [("Mic (Krisp)", "Krisp"),
                                        ("AI Noise-cancelling Input (ASUS Utility)",
                                         "ASUS Utility")])
 def test_a_mic_the_effect_never_started_on_is_warned_about(mics, name, app):

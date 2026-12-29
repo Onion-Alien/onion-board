@@ -30,7 +30,7 @@ MARKER = "compiled-here.txt"
 # What the helper runs: never left out (the build stops if one can't load without EXCLUDE)
 NEEDS = ("engine.mic.michelper", "engine.mic.directmic", "engine.mic.micbase",
          "engine.mic.micring", "engine.mic.micstate", "engine.mic.micadmin",
-         "engine.mic.micdiag", "engine.mic.safefs",
+         "engine.mic.micdiag", "engine.mic.micdriver", "engine.mic.safefs",
          "engine.capture.appaudio", "engine.capture.appcom", "engine.capture.appprocs",
          "engine.capture.appmics")
 # Imports every module of engine and soundboard with EXCLUDE refused, as in the helper,
