@@ -6648,5 +6648,6 @@
   "the disk is full: this add-on needs about {size} free to install": "discul este plin: acest supliment are nevoie de circa {size} liberi pentru instalare",
   "the path to the add-on's folder is too long for Windows": "calea către folderul suplimentului este prea lungă pentru Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Altă aplicație ține {device} doar pentru ea, așa că îți auzi sunetele pe {other} până îl eliberează.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Are nevoie de FFmpeg, care încă se descarcă. Apasă din nou pe Redă când e gata."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Are nevoie de FFmpeg, care încă se descarcă. Apasă din nou pe Redă când e gata.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Site-ul a trimis un răspuns care nu a putut fi citit. Încearcă din nou peste un minut. Dacă se tot întâmplă, poate că un VPN, un proxy sau un filtru web îl modifică."
 }

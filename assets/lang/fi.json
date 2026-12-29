@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "levy on täynnä: tämä lisäosa tarvitsee asennukseen noin {size} vapaata tilaa",
   "the path to the add-on's folder is too long for Windows": "polku lisäosan kansioon on liian pitkä Windowsille",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Toinen sovellus pitää laitetta {device} yksin, joten kuulet äänesi laitteesta {other}, kunnes se vapauttaa sen.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Se tarvitsee FFmpegin, jota ladataan vielä. Paina Soita uudelleen, kun lataus on valmis."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Se tarvitsee FFmpegin, jota ladataan vielä. Paina Soita uudelleen, kun lataus on valmis.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Sivusto lähetti vastauksen, jota ei voitu lukea. Yritä uudelleen minuutin kuluttua. Jos näin käy toistuvasti, VPN, välityspalvelin tai verkkosuodatin saattaa muuttaa sitä."
 }

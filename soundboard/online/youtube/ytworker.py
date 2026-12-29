@@ -22,6 +22,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from multiprocessing.connection import Client, Listener
 
 from soundboard.core.runtime import quitclock
@@ -108,15 +109,53 @@ def guard_requests(ydl) -> None:
 
 class RemoteError(Exception):
     """yt-dlp's error in the helper; `kind` is its class ("module.Name"), `cause` the
-    class of the error a DownloadError wraps ("" when none)."""
+    class of the error a DownloadError wraps ("" when none), `place` where in yt-dlp it
+    broke (yt_place)."""
 
-    def __init__(self, kind: str, text: str, cause: str = ""):
+    def __init__(self, kind: str, text: str, cause: str = "", place: str = ""):
         super().__init__(text)
         self.kind = kind
         self.cause = cause
+        self.place = place
 
 
-def _error(e: BaseException) -> tuple[str, str, str]:
+# yt-dlp's modules every site's code goes through: where they were called from says more
+_SHARED = ("yt_dlp.extractor.common", "yt_dlp.utils", "yt_dlp.networking", "yt_dlp.YoutubeDL")
+
+
+def yt_place(e: BaseException) -> str:
+    """Where in yt-dlp `e` broke, for the usage count: its module, function and line as
+    one word (`ytdlp-extractor.youtube._video-_real_extract-4419`), "" when it didn't
+    break there. yt-dlp's own fixed names only, never a value, a link or a path."""
+    inner = getattr(e, "exc_info", None)   # what yt-dlp's DownloadError wraps
+    first = inner[1] if isinstance(inner, tuple) and len(inner) > 1 else None
+    # ...then the errors on the way out: a page that isn't JSON fails in the shared
+    # parser, and only the error around that one passed through the site's code
+    errs = [first, e]
+    while len(errs) < 8 and (up := errs[-1]) is not None:
+        errs.append(up.__cause__ or up.__context__)
+    shared = None
+    for err in errs:
+        if not isinstance(err, BaseException):
+            continue
+        for frame, line in reversed(list(traceback.walk_tb(err.__traceback__))):
+            module = str(frame.f_globals.get("__name__") or "")
+            if not module.startswith("yt_dlp."):
+                continue
+            here = (module, frame.f_code.co_name, line)
+            if not module.startswith(_SHARED):
+                return _place_word(*here)
+            shared = shared or here
+    return _place_word(*shared) if shared else ""
+
+
+def _place_word(module: str, func: str, line: int) -> str:
+    """yt_place's word (usage.failed takes up to 61 letters: the line always fits)."""
+    word = re.sub(r"[^\w.-]", "", f"ytdlp-{module.removeprefix('yt_dlp.')}-{func}")
+    return f"{word[:53]}-{line}"
+
+
+def _error(e: BaseException) -> tuple[str, str, str, str]:
     """The helper's error `e` as RemoteError's arguments. yt-dlp's DownloadError wraps
     the error it hit (a certificate refused, a dropped connection, YouTube's page
     changing): that one's class goes too, so the app counts it as it does an error in
@@ -125,7 +164,7 @@ def _error(e: BaseException) -> tuple[str, str, str]:
     inner = getattr(e, "exc_info", None)
     cause = inner[1] if isinstance(inner, tuple) and len(inner) > 1 else None
     return (f"{t.__module__}.{t.__name__}", str(e),
-            type(cause).__name__ if isinstance(cause, BaseException) else "")
+            type(cause).__name__ if isinstance(cause, BaseException) else "", yt_place(e))
 
 
 def _command() -> list[str]:

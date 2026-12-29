@@ -7002,5 +7002,6 @@
   "the disk is full: this add-on needs about {size} free to install": "القرص ممتلئ: تحتاج هذه الإضافة إلى نحو {size} من المساحة الفارغة للتثبيت",
   "the path to the add-on's folder is too long for Windows": "مسار مجلد الإضافة أطول مما يسمح به Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>تطبيق آخر يستأثر بـ {device}، لذا تسمع أصواتك على {other} إلى أن يتركه.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "يحتاج إلى FFmpeg الذي لا يزال قيد التنزيل. اضغط «تشغيل» مرة أخرى بعد انتهاء التنزيل."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "يحتاج إلى FFmpeg الذي لا يزال قيد التنزيل. اضغط «تشغيل» مرة أخرى بعد انتهاء التنزيل.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "أرسل الموقع ردًا تعذّرت قراءته. حاول مرة أخرى بعد دقيقة. إذا استمر ذلك، فقد يكون VPN أو وكيل أو فلتر ويب يغيّره."
 }

@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "le disque est plein : cette extension a besoin d'environ {size} libres pour s'installer",
   "the path to the add-on's folder is too long for Windows": "le chemin du dossier de l'extension est trop long pour Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Une autre appli a {device} pour elle seule, donc tu entends tes sons sur {other} jusqu'à ce qu'elle le libère.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Il a besoin de FFmpeg, encore en cours de téléchargement. Appuie de nouveau sur Jouer quand c'est fini."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Il a besoin de FFmpeg, encore en cours de téléchargement. Appuie de nouveau sur Jouer quand c'est fini.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Le site a envoyé une réponse illisible. Réessaie dans une minute. Si ça continue, un VPN, un proxy ou un filtre web la modifie peut-être."
 }

@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "a lemez megtelt: ennek a bővítménynek kb. {size} szabad hely kell a telepítéshez",
   "the path to the add-on's folder is too long for Windows": "a bővítmény mappájának elérési útja túl hosszú a Windowsnak",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Egy másik app kizárólag magának foglalja ezt: {device}. Amíg el nem engedi, itt hallod a hangjaidat: {other}.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "FFmpeg kell hozzá, ami még letöltődik. Ha kész, nyomd meg újra a Lejátszás gombot."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "FFmpeg kell hozzá, ami még letöltődik. Ha kész, nyomd meg újra a Lejátszás gombot.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Az oldal olyan választ küldött, amit nem lehetett elolvasni. Próbáld újra egy perc múlva. Ha továbbra is előfordul, lehet, hogy egy VPN, egy proxy vagy egy webszűrő módosítja."
 }

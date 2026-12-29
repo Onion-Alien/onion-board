@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "ο δίσκος είναι γεμάτος: αυτό το πρόσθετο θέλει περίπου {size} ελεύθερα για να εγκατασταθεί",
   "the path to the add-on's folder is too long for Windows": "η διαδρομή προς τον φάκελο του πρόσθετου είναι πολύ μεγάλη για τα Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Μια άλλη εφαρμογή κρατάει το {device} μόνο για τον εαυτό της, οπότε ακούς τους ήχους σου στο {other} μέχρι να το αφήσει.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Χρειάζεται το FFmpeg, που κατεβαίνει ακόμα. Πάτα ξανά Αναπαραγωγή μόλις ολοκληρωθεί."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Χρειάζεται το FFmpeg, που κατεβαίνει ακόμα. Πάτα ξανά Αναπαραγωγή μόλις ολοκληρωθεί.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Η σελίδα έστειλε μια απάντηση που δεν διαβάζεται. Ξαναδοκίμασε σε ένα λεπτό. Αν συνεχίσει, ίσως την αλλάζει ένα VPN, ένας διακομιστής μεσολάβησης ή ένα φίλτρο ιστού."
 }

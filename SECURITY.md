@@ -712,7 +712,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
 - `failed/<version>/<what>/<detail>`: a download, search, FFmpeg get or check, mic effect
   set-up or add-on install that failed for a reason the count's fixed words don't
   cover, with what was known where it failed: the error's type (yt-dlp's own, for a
-  download) and the line of Onion Board's code it came from, for a download the
+  download) and the line of Onion Board's code it came from, for a download where in
+  yt-dlp it broke (yt-dlp's own module, function and line, as
+  `ytdlp-extractor.youtube._video-_real_extract-4419`: never a value, link or title), the
   site's name from the same fixed list as the download count (`site-youtube`), a web status
   (`http-403`), a Windows error or exit number (`err-5`, `exit-2`; for a mic set-up whose
   admin step Windows couldn't start: `no-start` and that number, `no-start-first` when

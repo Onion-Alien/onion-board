@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "de schijf is vol: deze add-on heeft ongeveer {size} vrije ruimte nodig om te installeren",
   "the path to the add-on's folder is too long for Windows": "het pad naar de map van de add-on is te lang voor Windows",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Een andere app heeft {device} voor zichzelf, dus je hoort je geluiden op {other} tot die app hem loslaat.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Het heeft FFmpeg nodig, dat nog wordt gedownload. Druk nog een keer op Afspelen als dat klaar is."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Het heeft FFmpeg nodig, dat nog wordt gedownload. Druk nog een keer op Afspelen als dat klaar is.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "De site stuurde een antwoord dat niet te lezen was. Probeer het over een minuut opnieuw. Blijft het gebeuren, dan verandert een VPN, een proxy of een webfilter het misschien."
 }

@@ -6412,5 +6412,6 @@
   "the disk is full: this add-on needs about {size} free to install": "磁盘已满：安装此附加组件约需 {size} 可用空间",
   "the path to the add-on's folder is too long for Windows": "此附加组件的文件夹路径对 Windows 来说太长了",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>其他应用独占了 {device}，在它释放之前，你会在 {other} 上听到音效。</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "它需要 FFmpeg，而 FFmpeg 仍在下载。下载完成后请再按一次播放。"
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "它需要 FFmpeg，而 FFmpeg 仍在下载。下载完成后请再按一次播放。",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "网站发来的回应无法读取。过一分钟再试。如果一直这样，可能是 VPN、代理或网页过滤器改动了它。"
 }

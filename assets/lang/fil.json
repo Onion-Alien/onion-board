@@ -6530,5 +6530,6 @@
   "the disk is full: this add-on needs about {size} free to install": "puno na ang disk: mga {size} na bakante ang kailangan ng add-on na ito para ma-install",
   "the path to the add-on's folder is too long for Windows": "masyadong mahaba para sa Windows ang path papunta sa folder ng add-on",
   "<br><span style='color:{status}'>Another app has {device} to itself, so you hear your sounds on {other} until it lets go.</span>": "<br><span style='color:{status}'>Sinosolo ng ibang app ang {device}, kaya sa {other} mo muna maririnig ang mga sound mo hanggang bitawan nito.</span>",
-  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Kailangan nito ang FFmpeg, na dina-download pa. Pindutin ulit ang I-play kapag tapos na iyon."
+  "It needs FFmpeg, which is still being downloaded. Press Play again once that's done.": "Kailangan nito ang FFmpeg, na dina-download pa. Pindutin ulit ang I-play kapag tapos na iyon.",
+  "The site sent an answer that couldn't be read. Try again in a minute. If it keeps happening, a VPN, a proxy or a web filter may be changing it.": "Nagpadala ang site ng sagot na hindi mabasa. Subukan ulit pagkalipas ng isang minuto. Kung paulit-ulit ito, baka binabago ito ng VPN, proxy o web filter."
 }

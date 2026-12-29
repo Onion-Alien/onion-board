@@ -106,6 +106,21 @@ _TRY_AGAIN = re.compile(
     r"no new data|incomplete ?read|bytes, expected|cut off|connection (?:reset|aborted)|"
     r"having trouble", re.I)
 
+
+# yt-dlp got an answer it couldn't make sense of: a piece missing, cut short or changed
+# on the way. Its own words for one, and the errors it stumbles over (FetchError.kind)
+_ODD_WORDS = re.compile(r"an extractor error has occurred|incomplete data received|"
+                        r"failed to extract any player response|failed to parse (?:json|xml)",
+                        re.I)
+_ODD_KINDS = frozenset({"KeyError", "IndexError", "TypeError", "AttributeError",
+                        "StopIteration", "JSONDecodeError"})
+
+
+def odd_answer(kind: str, text: str) -> bool:
+    """Is this error (its class name and words) about an answer yt-dlp couldn't read?"""
+    return kind in _ODD_KINDS or bool(_ODD_WORDS.search(text))
+
+
 class _SharedLock:
     """Searches, lookups and downloads share yt-dlp (one slow site mustn't hold up
     the rest); swapping in a new copy waits until none of them is using it."""
@@ -156,6 +171,8 @@ class FetchError(DownloadError):
     # or `helper-timeout` when the download helper didn't answer in time
     kind = ""
     proxy = False   # the proxy / Tor failed, not yt-dlp (set by _readable)
+    odd = False     # the site's answer couldn't be read (odd_answer, set by _readable)
+    place = ""      # where in yt-dlp it broke, for the usage count (ytworker.yt_place)
 
 
 class Cancelled(BaseException):
