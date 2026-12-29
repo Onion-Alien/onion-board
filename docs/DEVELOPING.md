@@ -181,8 +181,10 @@ on 127.0.0.1, and `localhost` tries `::1` first (hence the tests' `closed_port()
 `ipv4_only()` helpers in `tests/conftest.py`). `--durations=20` shows what's slow (CI lists them on every run).
 
 Hangs and flakes: a test still running after 2 minutes is hung; every thread's stack
-is printed and its worker stopped (`faulthandler_timeout` in `pyproject.toml`), and
-the run goes on. Wall-clock audio timing tests carry `conftest.real_pc_timing`: CI's
+is printed and its worker stopped (`faulthandler_timeout` in `pyproject.toml`, and
+`tests/hardexit.py`, which ends one that can't exit by itself), and the run goes on.
+Python's collector stays off in the tests (`gc.disable` in `conftest.py`): one that needs
+it puts it back as it was, or a later collection on some thread can lock up with Qt. Wall-clock audio timing tests carry `conftest.real_pc_timing`: CI's
 shared runners stall a thread as long as the hitch they measure, so they run on a
 real PC only. Something a test makes that a thread of its own (or Qt's) calls back
 into is stopped after the test (`_STOP_AFTER_TEST` in `conftest.py`), as the app

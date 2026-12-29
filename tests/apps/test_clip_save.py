@@ -360,6 +360,7 @@ def test_a_clip_theres_no_memory_for_isnt_held_on_to(tab, monkeypatch, qapp):  #
     monkeypatch.setattr(type(tab.shelf), "_gain", full)
     # (pytest keeps what's logged, the error with it)
     monkeypatch.setattr(worker.log, "exception", lambda *_a: None)
+    was = gc.isenabled()
     gc.disable()
     try:
         for n in (1, 2):
@@ -368,7 +369,7 @@ def test_a_clip_theres_no_memory_for_isnt_held_on_to(tab, monkeypatch, qapp):  #
                                   timeout=10), "the press did nothing"
         assert process_events(qapp, lambda: not any(r() is not None for r in read), timeout=3)
     finally:
-        gc.enable()
+        (gc.enable if was else gc.disable)()
     assert cards(tab, "Ran out of memory")
 
 

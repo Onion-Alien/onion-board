@@ -8,6 +8,7 @@ import pytest
 from PySide6.QtWidgets import QApplication, QLabel
 
 from soundboard.ui.window import taboff
+from soundboard.ui.window.tabs.tabcontrol import TabControl
 from soundboard.ui.rail.tabinfo import TAB_INDEX
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
@@ -206,20 +207,20 @@ def test_every_lazy_tab_is_made_in_pieces(window):  # noqa: F811
         tab.deleteLater()
 
 
-def test_the_window_resized_and_drawn_while_a_tab_is_made(window):  # noqa: F811
-    """Between any two pieces the half-made tab can get a resize or be drawn."""
+# (Radio: its last pieces wait for the stations, the test below)
+@pytest.mark.parametrize("key", [k for k in TabControl.LAZY if k != "radio"])
+def test_the_window_resized_and_drawn_while_a_tab_is_made(window, key):  # noqa: F811
+    """Between any two pieces the half-made tab can get a resize or be drawn. (A test a tab:
+    900 resizes in one took up to 78 s on a busy PC, near the limit for a hung test.)"""
     w, widths = window, (640, 1180, 900, 1700)
     w.show()
-    for key in w.tabctl.LAZY:
-        if key == "radio":
-            continue   # (its last pieces wait for the stations: the test below)
-        w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
-        for n, _piece in enumerate(w.tabctl._make_steps(key)):
-            w.resize(widths[n % 4], 720)
-            if n % 10 == 0:
-                w.grab()
-            QApplication.processEvents()
-        assert key in w.tabctl.made
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
+    for n, _piece in enumerate(w.tabctl._make_steps(key)):
+        w.resize(widths[n % 4], 720)
+        if n % 10 == 0:
+            w.grab()
+        QApplication.processEvents()
+    assert key in w.tabctl.made
 
 
 def _pieces(w, monkeypatch, key):
