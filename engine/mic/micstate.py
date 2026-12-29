@@ -377,7 +377,8 @@ def status(mic_name: str | None = None) -> str:
                 _status_poll.run(lambda: _refresh_status(mic_name, gen))
             return hit[1]
         gen = _status_gen[0]
-    result = _status(mic_name)
+    with micdriver.no_wait():   # (the window's thread asks; the re-check has the answer)
+        result = _status(mic_name)
     with _status_lock:
         if gen == _status_gen[0]:
             _status_cache[mic_name] = (time.monotonic(), result)
