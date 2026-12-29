@@ -31,6 +31,8 @@ from soundboard.addons import addonmarks, modules
 from soundboard.online.network import net
 from soundboard.core.upkeep import updates
 from soundboard.addons.modules import ModuleInfo
+from soundboard.core.diagnostics import errors
+from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -118,10 +120,11 @@ def install(path: Path, base: Path | None = None) -> ModuleInfo:
 
 def get(base: Path | None = None, progress: Callable[[int, int], None] | None = None,
         cancelled: Callable[[], bool] | None = None,
-        offer: Offer | None = None) -> ModuleInfo | None:
+        offer: Offer | None = None,
+        failed: Callable[[Exception], object] | None = None) -> ModuleInfo | None:
     """Download and install the newest Onion Pocket (or `offer`). The installed
-    add-on's info, or None when anything went wrong (logged, never raised). Call off
-    the UI thread."""
+    add-on's info, or None when anything went wrong (logged and given to `failed`, never
+    raised). Call off the UI thread."""
     try:
         if offer is None:
             try:
@@ -136,7 +139,17 @@ def get(base: Path | None = None, progress: Callable[[int, int], None] | None = 
             return install(fetch(offer, progress, cancelled), base)
     except Exception as e:  # noqa: BLE001 - optional: any failure just means no card
         log.info("getting Onion Pocket failed: %s", e)
+        if failed is not None:
+            failed(e)
         return None
+
+
+def friendly(e: Exception | None) -> str:
+    """Why get() gave nothing, as a sentence for the tab."""
+    if e is not None and updates.failure_reason(e) == "cert":   # GitHub answered
+        return errors.web_blocked()
+    return _("Couldn't get Onion Pocket right now. Check your "
+             "internet connection and try again.")
 
 
 def check_update(info: ModuleInfo | None) -> Offer | None:

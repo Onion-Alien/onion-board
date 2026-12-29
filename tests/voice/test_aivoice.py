@@ -687,6 +687,34 @@ def test_update_without_a_newer_release_only_repairs(qapp, tmp_path, monkeypatch
         p.deleteLater()
 
 
+@pytest.mark.parametrize("update", [False, True])
+def test_a_failed_look_up_says_why(qapp, tmp_path, monkeypatch, update):
+    """Get AI voices only said it failed, never that GitHub's certificate was refused."""
+    import ssl
+    import urllib.error
+    from soundboard.core.diagnostics import errors
+    from soundboard.core.upkeep import updates
+    counted = []
+    monkeypatch.setattr(updates, "report_failure", lambda *a: counted.append(a))
+
+    def refused():
+        raise urllib.error.URLError(ssl.SSLCertVerificationError(1, "certificate verify failed"))
+    p, *_rest = _update_panel(tmp_path, monkeypatch, refused)
+    said = []
+    p._install_done.connect(lambda ok, err: said.append((ok, err)))
+    try:
+        if update:
+            _press_update(qapp, p)
+        else:
+            p._get()
+            assert process_events(qapp, lambda: not p.installing())
+            assert said == [(False, errors.web_blocked())]
+        assert counted == [("ai-voices", "", "lookup", "cert")]
+    finally:
+        p.shutdown()
+        p.deleteLater()
+
+
 def test_update_whose_download_fails_leaves_the_copy_alone(qapp, tmp_path, monkeypatch):
     from soundboard.core.upkeep import updates
 

@@ -656,7 +656,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
 
         def work():
             try:
-                offer = aiaddon.latest()
+                offer = aiaddon.look_up()
                 if offer is None:
                     raise mods.ModuleError(_("there's no AI voices add-on to download yet"))
                 info = aiaddon.install(aiaddon.fetch(offer, progress))
@@ -724,7 +724,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         if not aiaddon.removable(m):
             return m
         try:
-            offer = aiaddon.latest()
+            offer = aiaddon.look_up()
         except (OSError, ValueError, updates.UpdateError) as e:
             log.info("AI voices: couldn't ask for a newer version: %s", e)
             return m

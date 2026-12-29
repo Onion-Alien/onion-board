@@ -386,6 +386,7 @@ class AddonsPage(Page):
         netlog.cause(pocketaddon.FEATURE, "You clicked to get Onion Pocket "
                                           "(Settings > Add-ons)")
         relay = _PocketRelay(self.mw)   # the main window's: it's loaded even if Settings closes
+        why: list[Exception] = []
 
         def finish(new):
             relay.deleteLater()
@@ -396,8 +397,7 @@ class AddonsPage(Page):
                 return
             if addon is None:
                 release(_("✗ Didn't work"))
-                busy.toast(self.dlg, _("Couldn't get Onion Pocket right now. Check your "
-                                       "internet connection and try again."), "warn")
+                busy.toast(self.dlg, pocketaddon.friendly(why[0] if why else None), "warn")
                 self._pocket_changed()
                 return
             release(_("✓ Done"))
@@ -407,8 +407,8 @@ class AddonsPage(Page):
                                    version=html.escape(new.version)), "ok")
 
         relay.done.connect(finish)
-        threading.Thread(target=lambda: relay.done.emit(pocketaddon.get(offer=offer)),
-                         daemon=True, name="onion-pocket-addons").start()
+        threading.Thread(target=lambda: relay.done.emit(pocketaddon.get(
+            offer=offer, failed=why.append)), daemon=True, name="onion-pocket-addons").start()
 
     def _remote(self):
         from soundboard.features.settings.twitchcard import twitch_card

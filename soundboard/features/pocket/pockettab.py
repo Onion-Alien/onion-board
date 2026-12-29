@@ -303,6 +303,7 @@ class PocketTab(TabOff):
         self.error.hide()
         netlog.cause(pocketaddon.FEATURE, "You clicked to get Onion Pocket (the Pocket tab)")
         relay = _Relay(self.mw)   # the window's: it's loaded even if this tab goes
+        why: list[Exception] = []
 
         def finish(new):
             relay.deleteLater()
@@ -315,8 +316,7 @@ class PocketTab(TabOff):
                 return
             if addon is None or new is None:
                 release(_("✗ Didn't work"))
-                self.error.setText(_("Couldn't get Onion Pocket right now. Check your "
-                                     "internet connection and try again."))
+                self.error.setText(pocketaddon.friendly(why[0] if why else None))
                 self.error.show()
                 return
             release()
@@ -326,8 +326,8 @@ class PocketTab(TabOff):
                                   version=html.escape(new.version)), "ok")
 
         relay.done.connect(finish)
-        threading.Thread(target=lambda: relay.done.emit(pocketaddon.get(offer=offer)),
-                         daemon=True, name="onion-pocket-tab").start()
+        threading.Thread(target=lambda: relay.done.emit(pocketaddon.get(
+            offer=offer, failed=why.append)), daemon=True, name="onion-pocket-tab").start()
 
     def check(self):
         """Check for updates; once one is found the button says *Update to X* and a
