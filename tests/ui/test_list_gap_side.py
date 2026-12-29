@@ -129,7 +129,7 @@ def test_settings(qapp, window, rtl, page):  # noqa: F811
 @pytest.mark.parametrize("width", [1300, 560], ids=["names", "icons"])
 def test_settings_list_of_pages(qapp, window, rtl, width):  # noqa: F811
     """Its rows are painted by a delegate: what counts is where the highlight is."""
-    window.resize(width, 420)
+    window.resize(width, 600)
     window.show()
     dlg = window.setctl.open_settings("audio")
     dlg._set_advanced(True)
