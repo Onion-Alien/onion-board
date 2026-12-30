@@ -201,7 +201,7 @@ def test_the_mini_player_goes_once_the_board_fits_again(window, qapp, monkeypatc
     monkeypatch.setattr(fitcontrol, "SETTLE_MS", 0)
     window.show()
     window.tabs.setCurrentWidget(window.sounds_page)
-    window.resize(1800, 800)
+    window.resize(1800, 850)   # (ten tabs on the rail, none made smaller)
     _idle(qapp)
     window.fitctl._refit()
     assert window.fitctl._fit.compact_count() == 0
