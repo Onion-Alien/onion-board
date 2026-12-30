@@ -91,11 +91,14 @@ class StatusControl(Controller):
             # step above it says who gets them)
             hint = ""
         elif main:
-            hint = _("<span style='color:{status}'>That's a normal "
-                     "speaker/headphone device, so only you will hear the "
-                     "sounds. Pick <b>Driver</b> above, unless that's on "
-                     "purpose.</span>",
-                     status=theme.status('warn'))
+            hint = (_("<span style='color:{status}'>That's a normal "
+                      "speaker/headphone device, so only you will hear the "
+                      "sounds.</span>", status=theme.status('warn'))
+                    if directmic.wrong_processor() else
+                    _("<span style='color:{status}'>That's a normal "
+                      "speaker/headphone device, so only you will hear the "
+                      "sounds. Pick <b>Driver</b> above, unless that's on "
+                      "purpose.</span>", status=theme.status('warn')))
         elif c.route == "cable":
             # the cable is picked, just not installed yet: the line above it and Your
             # virtual mic already say so ("Nothing picked" was wrong, and said it twice)
@@ -233,6 +236,7 @@ class StatusControl(Controller):
         any_cable = mw.routectl._cable_out() is not None
         direct = directmic.status(mw.cfg.mic_device) if route == "mic" else ""
         ok, warn = theme.status("ok"), theme.status("warn")
+        no_driver = directmic.wrong_processor()   # (then no text here sends them to it)
         # just set up: until Windows has it running, say so (not "Repair" straight away)
         settling = (route == "mic" and not mw._attaching
                     and time.monotonic() < mw._settle_until)
@@ -294,10 +298,15 @@ class StatusControl(Controller):
                       "through the virtual cable instead."))
         elif route == "off":
             state = "off"
-            step = _("<b>Nothing goes out as a mic</b>, so Discord and games don't hear your "
-                     "sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks "
-                     "them up there) and on the <b>stream output</b> if you set one "
-                     "(Settings → Audio). To send them out, pick <b>Driver</b> above.")
+            step = (_("<b>Nothing goes out as a mic</b>, so Discord and games don't hear your "
+                      "sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks "
+                      "them up there) and on the <b>stream output</b> if you set one "
+                      "(Settings → Audio). To send them out, pick <b>Virtual cable</b> above.")
+                    if no_driver else
+                    _("<b>Nothing goes out as a mic</b>, so Discord and games don't hear your "
+                      "sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks "
+                      "them up there) and on the <b>stream output</b> if you set one "
+                      "(Settings → Audio). To send them out, pick <b>Driver</b> above."))
         elif cable_off:
             state = "unrouted"
             step = _("Others hear nothing: <b>{device}</b>, the mic you picked in Discord or "
@@ -314,9 +323,15 @@ class StatusControl(Controller):
                      "<b>Send in mono</b> under Who's listening to keep it stereo.", name=name)
         elif mixer and not (dev and e.main_stream is not None):
             state = "unrouted"
+            own = mw.cfg.main_device and dev is None   # (sent to their own headphones)
             step = (_("<b style='color:{colour}'>Almost:</b> that's your headphones too. "
+                      "Pick <b>Virtual cable</b> above.", colour=warn)
+                    if own and no_driver else
+                    _("<b style='color:{colour}'>Almost:</b> check that device is plugged in, "
+                      "or pick <b>Virtual cable</b> above.", colour=warn) if no_driver else
+                    _("<b style='color:{colour}'>Almost:</b> that's your headphones too. "
                       "Pick <b>Driver</b> or <b>Virtual cable</b> above.", colour=warn)
-                    if mw.cfg.main_device and dev is None else
+                    if own else
                     _("<b style='color:{colour}'>Almost:</b> check that device is plugged in, "
                       "or pick <b>Driver</b> or <b>Virtual cable</b> above.", colour=warn))
         elif route == "device":   # another virtual cable: its other end is the mic
@@ -330,7 +345,9 @@ class StatusControl(Controller):
             step = (_("<b style='color:{colour}'>One step left:</b> install the free virtual "
                       "cable. Onion Board's driver doesn't work on this PC yet, because it "
                       "has an ARM processor (like Snapdragon).", colour=warn)
-                    if directmic.wrong_processor() and not mw._cable_gone else
+                    if no_driver and not mw._cable_gone else
+                    _("<b style='color:{colour}'>One step left:</b> restart your PC, then you "
+                      "can install the virtual cable again.", colour=warn) if no_driver else
                     _("<b style='color:{colour}'>One step left:</b> restart your PC, then you "
                       "can install the virtual cable again. Or pick <b>Driver</b> above: "
                       "nothing to install.", colour=warn) if mw._cable_gone else
@@ -348,8 +365,10 @@ class StatusControl(Controller):
             step = " ".join(filter(None, (step, clean_mic_note())))
         else:
             state = "unrouted"
-            step = _("<b style='color:{colour}'>Almost:</b> check your virtual cable is "
-                     "plugged in or installed, or pick <b>Driver</b> above.", colour=warn)
+            step = (_("<b style='color:{colour}'>Almost:</b> check your virtual cable is "
+                      "plugged in or installed.", colour=warn) if no_driver else
+                    _("<b style='color:{colour}'>Almost:</b> check your virtual cable is "
+                      "plugged in or installed, or pick <b>Driver</b> above.", colour=warn))
         if route != "mic" and mw.micctl._declined and not mw._attaching:
             # a No to the set-up from another route: the route stays, the card says why
             step = mw.micctl.declined_text()

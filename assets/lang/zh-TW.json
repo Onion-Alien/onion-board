@@ -6420,5 +6420,10 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Ulanzi 上的按鍵。</b>同一個外掛檔案也能在 <a href='{url}'>Taurilanzi</a> 裡使用，這是一款適用於 Ulanzi D200 和 D200X 的免費應用程式（不是我們做的）。在那裡點選 <b>Install plugin → Install by hand → Install from a file</b> 並選擇該檔案。然後點選一個空按鍵，選擇 <b>Onion Board → Play sound</b>。Ulanzi 自家的應用程式 Ulanzi Studio 無法開啟它。",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "用的是 Ulanzi？同一個檔案也能在免費應用程式 <a href='{url}'>Taurilanzi</a> 裡使用。在那裡點選 <b>Install plugin → Install by hand → Install from a file</b>。",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "{name} 目前很忙。請過幾分鐘再試，或在上方選擇其他 AI 服務。",
-  "{name} is busy. Still trying…": "{name} 忙碌中，仍在嘗試…"
+  "{name} is busy. Still trying…": "{name} 忙碌中，仍在嘗試…",
+  "<b style='color:{colour}'>Almost:</b> check that device is plugged in, or pick <b>Virtual cable</b> above.": "<b style='color:{colour}'>快好了：</b>檢查那個裝置有沒有插好，或在上面選<b>虛擬音源線</b>。",
+  "<b style='color:{colour}'>Almost:</b> check your virtual cable is plugged in or installed.": "<b style='color:{colour}'>快好了：</b>檢查虛擬音源線是否已插好或已安裝。",
+  "<b style='color:{colour}'>Almost:</b> that's your headphones too. Pick <b>Virtual cable</b> above.": "<b style='color:{colour}'>快好了：</b>那也是你的耳機。在上面選<b>虛擬音源線</b>。",
+  "<b>Nothing goes out as a mic</b>, so Discord and games don't hear your sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks them up there) and on the <b>stream output</b> if you set one (Settings → Audio). To send them out, pick <b>Virtual cable</b> above.": "<b>不會有任何內容作為麥克風送出</b>，所以 Discord 和遊戲聽不到你的音效。它們會在你的耳機裡播放（OBS 的 <b>Desktop Audio</b> 在那裡擷取），如果你設定了<b>直播輸出</b>，也會從那裡播放（設定 → 音訊）。要把它們送出去，請在上面選<b>虛擬音源線</b>。",
+  "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>這是一般的喇叭或耳機裝置，所以只有你能聽到音效。</span>"
 }

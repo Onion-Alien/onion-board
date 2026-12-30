@@ -758,7 +758,7 @@ class RecoveryCard(QFrame):
         if self.mw.cfg.route != "mic" and not any(has_effect(m["state"]) for m in mics):
             mics = []   # sent elsewhere (the cable) and on no mic: no mic to talk about
         self.new_mic.setVisible(bool(mics))
-        self.not_mic.setVisible(not mics)
+        self.not_mic.setVisible(not mics and not directmic.wrong_processor())
         sig = (tuple((m["guid"], m["name"], m["active"], m["state"], m["pa"]) for m in mics),
                self.mw.cfg.mic_device)
         if sig == self._shown:
