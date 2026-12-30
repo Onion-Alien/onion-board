@@ -804,6 +804,8 @@ class PrivacyPage(Page):
         off = [k for k in cfg.net_off if k != key] + ([] if on else [key])
         if key == usage.FEATURE and on:   # still off here: nothing from before goes now
             usage.remember(cfg)
+        if key == usage.FEATURE and not on:   # a send on its way stops
+            usage.switched_off()
         self.mw.set_option("net_off", off)   # saves
         if key == usage.FEATURE and was_on and not on and net.allowed(key):
             # Count me in switched off: one anonymous "opt-out/settings" goes first

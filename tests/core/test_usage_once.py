@@ -13,7 +13,8 @@ import pytest
 from soundboard.core.reports import usage
 from soundboard.online.network import net
 from soundboard.sounds.config import Config
-from conftest import closed_port
+from conftest import closed_port, process_events
+from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 
 class Counter:
@@ -405,3 +406,73 @@ def test_nothing_goes_after_a_refused_one_once_switched_off(counter, monkeypatch
     monkeypatch.setattr(usage, "_post", then_off)
     next_start(cfg, counter)
     assert counter.refused == [bad] and counter.got == []
+
+
+SENDS = {   # each has two messages or more to go
+    "waiting": lambda cfg: usage.maybe_send(cfg),
+    "daily": lambda cfg: usage.maybe_send(cfg),
+    "one-off": lambda cfg: usage.improve(cfg, ["sounds", "bugs"]),
+}
+
+
+@pytest.mark.parametrize("again", [False, True])
+@pytest.mark.parametrize("what", SENDS)
+def test_unticking_count_me_in_stops_a_send_on_its_way(counter, window, qapp,  # noqa: F811
+                                                       monkeypatch, what, again):
+    """The box in Settings, while the counter still holds its first answer. `again`: ticked
+    once more before that answer comes."""
+    from soundboard.features.settings.settings import SettingsDialog
+    monkeypatch.setattr(window, "_save_later", lambda: None)
+    monkeypatch.setattr(usage, "MAX_EVENTS", 1)
+    opted, opt_out = threading.Event(), usage.opt_out
+
+    def slow_opt_out(where):   # its answer takes a while: until then net still allows the count
+        opt_out(where)
+        opted.wait(10)
+    monkeypatch.setattr(usage, "opt_out", slow_opt_out)
+    cfg = window.cfg
+    cfg.net_off, cfg.stats_problems_seen, cfg.stats_sent = [], 1.0, 1e18
+    cfg.stats_unsent = [waiting_message(1), waiting_message(2)] if what == "waiting" else []
+    if what == "daily":
+        cfg.stats_sent, cfg.stats_tabs = 1.0, ["radio"]
+    d = SettingsDialog(window)
+    try:
+        counter.answers = False
+        SENDS[what](cfg)
+        counter.wait_for(1)
+        first = counter.got[0]
+        box = d.net_boxes[usage.FEATURE]
+        box.setChecked(False)
+        counter.wait_for(2)
+        if again:
+            box.setChecked(True)
+        assert net.allowed(usage.FEATURE)
+        counter.let_go()
+        ended()
+        usage._keep_ones(cfg)
+        opted.set()
+        ended("usage-opt-out")
+        assert process_events(qapp, lambda: net.allowed(usage.FEATURE) == again)
+        assert [m for m in counter.got if m != first] == [counter.got[1]]
+        assert [e["name"] for e in counter.got[1]["events"]] == ["opt_out"]
+        assert counter.got.count(first) == 1 and cfg.stats_unsent == []
+    finally:
+        opted.set()
+        d.close()
+
+
+@pytest.mark.parametrize("off", [{"off": [usage.FEATURE]}, {"offline": True}])
+def test_a_quits_send_stops_once_its_not_allowed(counter, monkeypatch, off):
+    """What it had left waits: only Count me in's own switch drops it (remember)."""
+    first, second = waiting_message(1), waiting_message(2)
+    counter.answers = False
+    cfg = board()
+    cfg.stats_tabs, cfg.stats_unsent = [], [first, second]
+    going = usage.at_quit(cfg)
+    going.start()
+    counter.wait_for(1)
+    net.configure_features(**off)
+    counter.let_go()
+    going.thread.join(5)
+    going.finish()
+    assert counter.got == [first] and cfg.stats_unsent == [second]
