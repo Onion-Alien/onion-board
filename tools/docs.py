@@ -47,9 +47,8 @@ def vt_link(r: dict) -> str:
 
 def readme_block(r: dict) -> str:
     vt = f"VirusTotal: {r['vt_clean']} of {r['vt_total']} clean"
-    return (f"Version **{r['version']}** · Windows 10 / 11 · free, no account, no ads, "
-            f"anonymous usage count you can switch off ·\n"
-            f"[{vt}]({vt_link(r)}) ·\n[what's new](docs/CHANGELOG.md)")
+    return (f"Version **{r['version']}** · Windows 10 / 11 · [{vt}]({vt_link(r)}) · "
+            f"[what's new](docs/CHANGELOG.md)")
 
 
 def site_block(r: dict) -> str:
