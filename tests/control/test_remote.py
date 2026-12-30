@@ -771,7 +771,7 @@ def test_voices_say_queue_and_hear(qapp, window):
     for sid in ("s0", "s1"):
         w.catctl.toggle_tag(sid, "Memes")
     played = []
-    w.playctl.play = lambda sid, now=False: played.append(sid)
+    w.playctl.play = lambda sid, now=False, after=None: played.append(sid)
     w.playctl._pads_playing = lambda: bool(played)
     st, body = d("queue", category="Memes")
     assert st == 200 and played == ["s0"] and body["queue"] == [{"id": "s1", "name": "Airhorn"}]
