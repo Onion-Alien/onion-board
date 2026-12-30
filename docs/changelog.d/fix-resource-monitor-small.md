@@ -1,0 +1,1 @@
+- The Resource monitor has a ✕ to close it.

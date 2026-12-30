@@ -226,5 +226,15 @@ class Pieces(QFrame):
             row.show_as(part in on, part == picked)
 
     def reveal(self, part: str):
-        if (row := self.rows.get(part)) is not None and row.isVisible():
-            self.area.ensureWidgetVisible(row, 0, ROW_H)
+        """Scroll to `part`'s row; for the sounds' cards to everything that's about them."""
+        row = self.rows.get(part)
+        if row is None or not row.isVisible() or row.underMouse():
+            return   # (a row that was clicked stays under the mouse)
+        self.box.activate()   # (what's over the list may just have got taller)
+        if part == TILES:
+            head, parts = next((h, p) for h, p in self.heads if TILES in p)
+            self.area.ensureWidgetVisible([self.rows[p] for p in parts
+                                           if self.rows[p].isVisible()][-1], 0, 0)
+            self.area.ensureWidgetVisible(head, 0, 0)
+            return
+        self.area.ensureWidgetVisible(row, 0, ROW_H)

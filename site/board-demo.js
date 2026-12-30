@@ -3468,15 +3468,11 @@
       fetch("release.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (r) {
         var v = /^[\w.\-]+$/.test(r.version || "") ? r.version : "2";
         var el = build(v);
-        var chrome = h("div", { class: "ob-chrome" }, [
-          h("span", { text: "A working copy of the app, right here. Click, right-click, drop in your own sounds." })
-        ]);
         frame.classList.add("live");
         box.classList.add("live");
         frame.insertBefore(el, frame.firstChild);
-        box.insertBefore(chrome, frame);
         var sub = box.parentNode.querySelector(".sub");
-        if (sub) sub.textContent = "Click a pad, or hit its key. The bits that need Windows tell you so.";
+        if (sub) sub.textContent = "This is a working copy of the app: click, right-click, drop in your own sounds. The bits that need Windows tell you so.";
       });
     }
   };

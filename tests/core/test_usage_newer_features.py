@@ -169,8 +169,11 @@ def test_the_overlays_own_size_is_counted_without_the_numbers(seen, window):  # 
     page.numbers.box["w"].setValue(777)
     page.numbers.box["w"].setValue(780)   # once a run
     page.numbers.box["scale"].setValue(130)
+    page.canvas.pick("tiles")
+    page.numbers.slider.setValue(150)
+    page.numbers.slider.setValue(160)
     assert seen == ["overlay-editor-opened", "overlay-numbers-typed", "overlay-window-sized",
-                    "overlay-laid-out", "overlay-scaled"]
+                    "overlay-laid-out", "overlay-scaled", "overlay-card-size"]
     now = usage._overlay_now(window.cfg.overlay)
     assert {"overlay-has-window", "overlay-has-layout", "overlay-size"} <= set(now)
     assert set(now) | set(seen) <= set(usagenames.FEATURES)

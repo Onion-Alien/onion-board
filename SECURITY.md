@@ -592,7 +592,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     its name), opened with a gamepad, which of
     its added buttons were pressed (`used/overlay-editor-opened`, `overlay-laid-out`,
     its window resized, all of it made bigger or smaller, or a number typed in its editor:
-    `overlay-window-sized`, `overlay-scaled`, `overlay-numbers-typed`, never the numbers,
+    `overlay-window-sized`, `overlay-scaled`, `overlay-numbers-typed`,
+    `overlay-card-size`, never the numbers,
     `overlay-view-added`, `overlay-preset-added`, `overlay-gamepad`,
     `overlay-do-random`…), and whether you have presets, more views, your own layout, hold
     to show or a hotkey on a gamepad (`used/overlay-has-presets`, `overlay-has-views`,

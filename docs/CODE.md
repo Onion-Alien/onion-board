@@ -606,7 +606,7 @@ problem reports can identify each source file without including its parent path.
 
 | file | what it does |
 |---|---|
-| `soundboard/ui/window/resources/resourcedetail.py` | a debug run's extra part of the resource monitor (`debugrun.ON` only, English only): CPU by thread, RAM by part, helper programs, disk use, handle counts and the biggest DLLs, also in Report a problem |
+| `soundboard/ui/window/resources/resourcedetail.py` | a debug run's extra part of the resource monitor, behind its *Details* button (`debugrun.ON` only, English only): CPU by thread, RAM by part, helper programs, disk use, handle counts and the biggest DLLs, also in Report a problem |
 | `soundboard/ui/window/resources/resourcemonitor.py` | Onion Board's own CPU and RAM and the sounds folder's size, and scheduled or manual RAM cleanup from the Sounds toolbar and Bun's menu |
 
 #### Window sizing, language and theme changes
