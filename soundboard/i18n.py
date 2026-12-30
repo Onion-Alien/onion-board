@@ -338,7 +338,8 @@ def set_language(code: str) -> str:
     _catalog = {k: v for k, v in data.items() if not k.startswith("_")}
     if code in RTL:
         _catalog = {k: v if k in SAVED_NAMES else
-                    [_reads_rtl(f) for f in v] if isinstance(v, list) else _reads_rtl(v)
+                    [_names_apart(_reads_rtl(f)) for f in v] if isinstance(v, list)
+                    else _names_apart(_reads_rtl(v))
                     for k, v in _catalog.items()}
     return code
 
@@ -366,6 +367,33 @@ def _reads_rtl(text: str) -> str:
                 and any(unicodedata.bidirectional(c) in ("R", "AL") for c in line[at:]):
             lines[i] = line[:at] + RLM + line[at:]
     return "".join(lines)
+
+
+# the placeholders filled in with a name: somebody's own (a sound, a voice, a folder), a
+# device's or a program's. Not numbers, file patterns, addresses or errors: some of those
+# are read by code
+NAMES = frozenset((
+    "app", "backup", "cat", "categories", "category", "channel", "dev", "device", "devices",
+    "exe", "file", "file_name", "folder", "group", "headset", "label", "link", "lost", "mic",
+    "monitor", "name", "names", "new", "other", "path", "program", "programs", "progs", "q",
+    "query", "shown", "sound", "sounds_dir", "title", "user", "vm", "voice", "voices"))
+FSI, PDI = "\u2068", "\u2069"   # invisible: what's between them is read its own way
+_NAME = re.compile(rf"(<[^<>]*>)|\{{(?:{'|'.join(sorted(NAMES))})\}}")   # (or a whole tag)
+
+
+def _names_apart(text: str) -> str:
+    """A name filled into a right-to-left sentence is still read its own way: "Boo (loud)!"
+    was "!Boo (loud)". (ui/kit/plaintext.isolated's marks, around the placeholder. None
+    inside a tag: a colour or a link there is read by code.)"""
+    if not isinstance(text, str):
+        return text
+    return _NAME.sub(lambda m: m[0] if m[1] else f"{FSI}{m[0]}{PDI}", text)
+
+
+def unmarked(text: str) -> str:
+    """`text` without the marks around names, for text that leaves the screen (copied, the
+    log, a report). In a left-to-right language there are none: `text` itself."""
+    return text.replace(FSI, "").replace(PDI, "") if is_rtl() else text
 
 
 def in_language(code: str, make):

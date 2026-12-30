@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QHead
                                QStyleOption, QStyleOptionMenuItem, QStylePainter, QWidget,
                                QWidgetAction)
 
+from soundboard.ui.kit import copying
 from soundboard.ui.kit.controls.cutcombo import CutCombo, paint_box
 from soundboard.ui.kit.plaintext import isolated
 from soundboard.ui.kit.wheelguard import on_polish
@@ -25,6 +26,7 @@ def right_to_left(app: QApplication) -> None:
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     on_polish(keep_side)
     on_polish(keep_names)
+    copying.leave_marks_out()
 
 
 def keep_side(w: QWidget) -> None:
