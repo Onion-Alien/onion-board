@@ -717,6 +717,7 @@ def _install_endpoint(guid: str, slot: str | None):
             fx.delete(FX % GFX)
         if fx.get(DISABLE_SYSFX):   # "Audio enhancements: off" would stop every effect
             fx.delete(DISABLE_SYSFX)
+        _out_of_slots(fx, guid, but=pid)
     log.info("mic effect on %s (slot %s)", guid, pid)
 
 
@@ -830,7 +831,8 @@ def _uninstall_endpoint(guid: str):
     effect off (a driver update or "Reset sound settings" rewrote the mic's effects),
     what's there now is the driver's own and stays: the notes are only dropped. If the
     uninstall itself was cut off half-way (a crash, a reboot), the slot already matches
-    the notes and the rest of the change is finished now."""
+    the notes and the rest of the change is finished now. Either way this effect leaves
+    every other slot too (_out_of_slots): the notes only know the one it was put in."""
     base = rf"{CAPTURE_KEY}\{guid}"
     with _StateKey(rf"{ENDPOINTS_KEY}\{guid}") as state:
         before = (state.get("Before") or ([],))[0] or []
@@ -870,12 +872,31 @@ def _uninstall_endpoint(guid: str):
                     _effect_set_back(guid, effect_set)
             else:
                 log.info("%s: Windows already took the effect off; left as it is", guid)
+            _out_of_slots(fx, guid)
         if created and restore:
             _delete_if_empty(base + r"\FxProperties")
     except FileNotFoundError:
         pass   # the mic is gone
     winreg.DeleteKey(winreg.HKEY_LOCAL_MACHINE, rf"{ENDPOINTS_KEY}\{guid}")
     log.info("mic effect taken off %s", guid)
+
+
+def _out_of_slots(fx, guid: str, but: int | None = None):
+    """This effect out of every effect slot of the mic whose FxProperties are `fx`, except
+    the slot `but`. Another program that writes back effects it saved earlier can leave it
+    in a slot the notes don't name. There it stayed after an uninstall, with nothing
+    registered for Windows to load. Only this effect goes: a list keeps its others."""
+    for pid in range(20):   # (every effect slot Windows knows, the odd ones too)
+        if pid == but:
+            continue
+        changed, rest = without_ours((fx.get(FX % pid) or (None,))[0])
+        if not changed:
+            continue
+        if rest is None:
+            fx.delete(FX % pid)
+        else:
+            fx.set(FX % pid, winreg.REG_MULTI_SZ, rest)
+        log.info("%s: took a leftover effect out of slot %s", guid, pid)
 
 
 def _delete_if_empty(path: str):
@@ -2398,15 +2419,7 @@ def _strip_endpoint(guid: str):
     replaced isn't known, so the slot is left without it: everything else stays."""
     try:
         with _BackupKey(rf"{CAPTURE_KEY}\{guid}\FxProperties", create=False) as fx:
-            for name, value in _fx_values(guid).items():
-                changed, rest = without_ours(value)
-                if not changed:
-                    continue
-                if rest is None:
-                    fx.delete(name)
-                else:
-                    fx.set(name, winreg.REG_MULTI_SZ, rest)
-                log.info("%s: took a leftover effect out of %s", guid, name)
+            _out_of_slots(fx, guid)
     except FileNotFoundError:
         pass   # the mic is gone
 
