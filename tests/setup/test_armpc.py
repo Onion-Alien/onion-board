@@ -134,6 +134,7 @@ SENT_ELSEWHERE = {   # route, the device picked, the one it sends to, cable ther
     "a device that isn't open": ("device", SPEAKERS, SPEAKERS, None, False),
     "cable just removed": ("cable", None, None, None, True),
     "cable that isn't open": ("cable", None, CABLE, CABLE, False),
+    "cable picked, sent to speakers": ("cable", SPEAKERS, SPEAKERS, CABLE, False),
 }
 
 
@@ -159,6 +160,8 @@ def test_no_hint_in_setup_sends_an_arm_pc_to_the_driver(window, monkeypatch, sta
     said = _setup_says(window, monkeypatch, state)
     assert "Driver" not in said
     assert "irtual cable" in said   # the way that works there
+    if state == "cable picked, sent to speakers":
+        assert "normal speaker/headphone device" in window.setup_hint.text()
 
 
 def test_the_driver_card_doesnt_send_an_arm_pc_to_it(window, monkeypatch, arm):  # noqa: F811
