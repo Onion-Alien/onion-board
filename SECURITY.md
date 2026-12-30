@@ -192,7 +192,9 @@ running; also once when you click *Update now*, and once at the end of a new ins
 for the next count (tabs opened and features used since the last one, one-off and problem
 events, `run.end`) goes then, so a last day of use isn't lost: the same
 names the next count would send (and `first-start` if the app is closed before its
-first daily count, marked `at_quit`), never the daily count itself, and the close waits
+first daily count, marked `at_quit`), never the daily count itself. With them goes a
+`closing` event: the same buckets and fixed names as the daily count (below), as they are
+then, and the features set up since it. The close waits
 2 s at most (if it can't send, they wait for the next count as before).
 
 **Where and how:** one HTTPS POST to `onion-board-count.onion-alien.workers.dev/v2/events`,

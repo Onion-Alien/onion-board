@@ -8,6 +8,7 @@ import random
 from typing import TYPE_CHECKING
 
 from soundboard.control.api.remoteparams import BAD_ON, number, on_value, set_volume
+from soundboard.voices import livesetup
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -375,6 +376,14 @@ def prepare(mw: MainWindow, action: str, params: dict, go: Callable[[], None]) -
         key = "voice"
     elif action == "setup":
         key = (params.get("tab") or "").strip().lower()
+        ls = mw.livesetups
+        want = (params.get("name") or "").strip().casefold()
+        if any(n.casefold() == want and livesetup.lang_of(s) for n, s in ls.setups().items()):
+            # one with a language needs the Voice tab too, or the answer comes before it's on
+            def voice_too():
+                if not mw.tabctl.when_made("voice", go):
+                    go()
+            return mw.tabctl.when_made(key, voice_too) or mw.tabctl.when_made("voice", go)
     else:
         return False
     return mw.tabctl.when_made(key, go)

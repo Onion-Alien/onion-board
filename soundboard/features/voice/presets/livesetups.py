@@ -69,6 +69,7 @@ class LiveSetups(Controller):
         super().__init__(mw)
         self.names = {t: "" for t in TABS}   # the setup on each, "" = none
         self._before = dict(self.names)      # what Cancel puts back
+        self._asked: dict[str, object] = {}  # each one's newest pick (pick)
         self._ai_said = ""                   # the AI voice's last error (toasted once)
         self._ai: dict | None = None         # the sounds' AI voice
         self._lang: livesetup.Lang | None = None   # the sounds' language
@@ -140,6 +141,20 @@ class LiveSetups(Controller):
         setup = self.setups().get(name) if name else None
         if name and setup is None:
             self.refresh(tab)   # deleted on the Voice tab meanwhile
+            return
+        asked = self._asked[tab] = object()
+        # its language is run with the Voice tab's downloads and settings. Not made yet: a
+        # piece at a time, then this pick goes on, unless another came after it
+        def go():
+            if asked is self._asked[tab]:
+                self._pick(tab, name, ask)
+        if not (livesetup.lang_of(setup) and self.mw.tabctl.when_made("voice", go)):
+            go()
+
+    def _pick(self, tab: str, name: str, ask: bool):
+        setup = self.setups().get(name) if name else None
+        if name and setup is None:
+            self.refresh(tab)   # (deleted while the Voice tab was made)
             return
         module = None
         has_ai = livesetup.ai_of(setup) is not None

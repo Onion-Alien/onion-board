@@ -43,6 +43,7 @@ UNKNOWN = "unknown"   # the version of an event nobody noted one for
 
 # what a count can say; the server takes any name of this shape
 DAILY = "daily"
+CLOSING = "closing"   # the daily event's picture again, as the app closes (usage.at_quit)
 FEATURE_USED = "feature.used"   # `count` is how many times since the last send
 FEATURE_ON = "feature.on"       # set up, counted every day it is
 TAB = "tab.opened"

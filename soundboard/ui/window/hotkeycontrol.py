@@ -43,8 +43,8 @@ log = logging.getLogger(__name__)
 RANDOM = "__random__:"   # hotkey action prefix: a random sound from the category after it
 PICK_VOICE = "__pickvoice__:"   # ...: the voice (Voice tab) named after it
 PICK_AI = "__pickai__:"         # ...: the AI voice with the id after it
-# the keys that work through the Voice tab (not __voicehold__: let go before the tab is in,
-# its press would come after its release and leave the voice on)
+# the keys that work through the Voice tab (__voicehold__ too, on its own: let go before
+# the tab is in, it does nothing. HotkeyControl._voice_hold)
 VOICE_KEYS = ("__voice__", "__voices__", "__voicerandom__", "__sayclip__", "__saybox__",
               PICK_VOICE, PICK_AI)
 # an AI voice's key sits with the voices' keys under this and its id (older versions
@@ -65,6 +65,7 @@ class HotkeyControl(Controller):
         self._hotkeys_off = False         # "All hotkeys off": only that key still works
         self._off_remote = False          # ...turned off by the control API, which turns them on
         self._voice_was: bool | None = None   # voice changer state before a held key
+        self._held: object | None = None      # that key's press, until it's let go
         self._admin: adminfront.Watcher | None = None   # looks for games run as admin
         self._admin_started.connect(self._admin_answer)
         self._failed_said: dict[str, str] = {}   # hotkeys said not to work, and why
@@ -271,6 +272,7 @@ class HotkeyControl(Controller):
         self.numbers.released(action)
         m = mw._meta.get(action)
         if action == "__voicehold__":
+            self._held = None   # (still waiting for the Voice tab: it never goes on)
             if self._voice_was is not None:
                 self._set_voice(self._voice_was)
                 self._voice_was = None
@@ -520,9 +522,11 @@ class HotkeyControl(Controller):
         elif action == "__clean__":
             self.toggle_clean_mic()
         elif action == "__voicehold__":
-            if self._voice_was is None and mw.tabctl.tab_on("voice"):
-                self._voice_was = require_voice(mw).fx.btn_power.isChecked()
-            self._set_voice(True)
+            # the Voice tab not made yet: a piece at a time, then the voice goes on if the
+            # key is still held
+            held = self._held = object()
+            if not mw.tabctl.when_made("voice", lambda: self._voice_hold(held)):
+                self._voice_hold(held)
         elif action == "__show__":
             self.show_app()
         elif action == "__replay__":
@@ -553,6 +557,16 @@ class HotkeyControl(Controller):
             in_front = winkeys.to_front(int(mw.winId()))   # button while another app has focus
         log.info("open Onion Board hotkey: %s", "in front" if in_front else
                  "Windows kept another window in front")
+
+    def _voice_hold(self, held: object):
+        """Change my voice while held, the Voice tab there (or switched off): on, unless
+        that press (`held`) was let go or pressed again meanwhile."""
+        if held is not self._held:
+            return
+        mw = self.mw
+        if self._voice_was is None and mw.tabctl.tab_on("voice"):
+            self._voice_was = require_voice(mw).fx.btn_power.isChecked()
+        self._set_voice(True)
 
     def _voice_key(self, action: str):
         """One of the VOICE_KEYS, the Voice tab there (or switched off)."""
@@ -729,6 +743,8 @@ class HotkeyControl(Controller):
             return   # already so
         self._hotkeys_off = not on
         self._off_remote = remote and not on
+        if self._hotkeys_off:
+            self._held = None
         if self._hotkeys_off and self._voice_was is not None:   # a held voice key
             self._set_voice(self._voice_was)
             self._voice_was = None

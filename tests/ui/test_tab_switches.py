@@ -202,6 +202,8 @@ def test_an_open_settings_window_follows_the_voice_tab(window, qapp, monkeypatch
     monkeypatch.setattr(SpeechPanel, "show_custom_voices",
                         lambda self: shown.append(self))
     d.voices_show.click()
+    # (switched on again, the tab is made a piece at a time)
+    assert process_events(qapp, lambda: shown, timeout=15)
     assert shown == [window.voice.speech]          # the new tab's, not the deleted one's
     assert window.tabs.currentWidget() is window.voice
     d.close()

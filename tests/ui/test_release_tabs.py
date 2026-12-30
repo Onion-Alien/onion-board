@@ -711,7 +711,10 @@ def test_a_star_in_the_voice_picker_works_once_the_voice_tab_went(window):  # no
     name = next(n for n in voicefx.PRESETS if n not in w.voice.fx.favorites)
     _let_go(w)
     assert not w.tabctl.loaded("voice")
-    cat.star_fx(name, True)
+    cat.star_fx(name, True)   # (made a piece at a time first)
+    end = time.monotonic() + 15
+    while not w.tabctl.loaded("voice") and time.monotonic() < end:
+        QApplication.processEvents()
     assert name in w.voice.fx.favorites
 
 
