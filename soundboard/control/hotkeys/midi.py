@@ -260,13 +260,15 @@ class MidiIn(QObject):
                         usage.failed("midi-open", open_fail(e.errno))
                     else:
                         log.debug("MIDI: still can't open %s: %s", name, e)
-        if busy != self.busy:
+        # both lists new before either is told: the hotkey dialog reads both, and one that
+        # was still old made it change its words, and its height, twice
+        new_busy, new_failed = busy != self.busy, stuck != self.failed
+        self.busy, self.failed = busy, stuck
+        if new_busy:
             if busy:
                 log.info("MIDI devices in use by another program: %s", busy)
-            self.busy = busy
             self.busy_changed.emit(list(busy))
-        if stuck != self.failed:
-            self.failed = stuck
+        if new_failed:
             self.failed_changed.emit(list(stuck))
         tidy = getattr(self.backend, "tidy", None)
         if tidy is not None:   # (what was being opened isn't wanted any more)
