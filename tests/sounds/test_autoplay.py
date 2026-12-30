@@ -88,6 +88,34 @@ def test_saved_and_follows_a_renamed_category(board):  # noqa: F811
     assert board.tabctl.load_tab("autoplay").run.items[0].picks == ["Comedy / Loud"]
 
 
+def test_the_tab_never_opened_leaves_saved_autoplays_as_they_were(board):  # noqa: F811
+    """The tab is only made when first opened: until then playing by hand, by hotkey and
+    Stop all work without it, nothing starts by itself, and what's saved stays saved."""
+    saved = Autoplay("Mine", everything=True, when="event", event="play").to_raw()
+    board.set_option("autoplays", [saved])
+    board.tabctl._swap_tab("autoplay")   # as at a start
+    assert not board.tabctl.loaded("autoplay")
+    press(board, "s0")
+    board.hkctl.on_hotkey("s1")
+    until(lambda: "s1" in board.engine.playing())
+    board.tickctl.tick()
+    board._tick_achievements()
+    board.playctl.stop_all()
+    board._save_now()
+    assert not board.tabctl.loaded("autoplay") and board.cfg.autoplays == [saved]
+    # opened: it's there, stopped; started, it goes on with another tab open
+    tab = board.tabctl.load_tab("autoplay")
+    a, = tab.run.items
+    assert a.to_raw() == saved and not a.running and not tab.run.timer.isActive()
+    tab.cards[0].go.click()
+    board.tabs.setCurrentWidget(board.sounds_page)
+    assert a.running and not a.due
+    board.hkctl.on_hotkey("s2")   # its event: a sound played by hand
+    until(lambda: a.due or a.now)
+    board.playctl.stop_all()
+    assert not a.running
+
+
 def test_pause_starts_when_the_sound_ended(board):  # noqa: F811
     a, run = add(board), board.autoplay.run
     run.start(a)
