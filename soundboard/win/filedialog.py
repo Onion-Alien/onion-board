@@ -8,6 +8,7 @@ import logging
 import os
 import re
 import tempfile
+from collections.abc import Callable
 from ctypes import POINTER, byref, c_int, c_ulong, c_void_p, c_wchar_p
 from pathlib import Path
 from typing import Literal
@@ -37,6 +38,7 @@ FOS_SHOW_HIDDEN = 0x10000000
 NAME_PATH, NAME_SHOWN, NAME_INSIDE = 0x80058000, 0, 0x80018001
 CANCELLED = 0x800704C7
 STA, STGM_WRITE_NEW = 2, 0x1001
+FROM_ADDRESS = 0x6   # the file an address is in, without keeping it loaded
 
 
 class _Key(ctypes.Structure):
@@ -62,9 +64,10 @@ def file_types(patterns: str) -> list[tuple[str, str]]:
 
 
 def ask(kind: Kind, owner: int = 0, title: str = "", folder: str = "", name: str = "",
-        patterns: str = "") -> list[str]:
+        patterns: str = "", replaced: Callable[[], None] = lambda: None) -> list[str]:
     """What was picked ([]: nothing), after the window closed. `owner`: the window it's
-    over, switched off meanwhile."""
+    over, switched off meanwhile. `replaced` is called before it opens when it won't be
+    Windows' own (_is_windows)."""
     ole = ctypes.WinDLL("ole32")
     ole.CoInitializeEx.argtypes, ole.CoInitializeEx.restype = (c_void_p, c_ulong), ctypes.c_long
     ole.CoCreateInstance.argtypes = (c_void_p, c_void_p, c_ulong, c_void_p, c_void_p)
@@ -78,6 +81,8 @@ def ask(kind: Kind, owner: int = 0, title: str = "", folder: str = "", name: str
         if hr < 0:
             raise ComError(hr, "IFileDialog")
         with Com(ptr.value) as dlg:
+            if not _is_windows(dlg):
+                replaced()
             dlg.call(SET_OPTIONS, (c_ulong,), FOS[kind] | (FOS_SHOW_HIDDEN if _hidden() else 0))
             dlg.call(SET_TITLE, (c_wchar_p,), title)
             if types := file_types(patterns):
@@ -100,6 +105,21 @@ def ask(kind: Kind, owner: int = 0, title: str = "", folder: str = "", name: str
     finally:
         if started:
             ole.CoUninitialize()
+
+
+def _is_windows(dlg: Com) -> bool:
+    """The code behind it is in Windows' own comdlg32.dll. A file manager can put itself in
+    its place for the whole PC: then a window of that program opens, not one of ours."""
+    k32 = ctypes.WinDLL("kernel32")
+    k32.GetModuleHandleExW.argtypes = (c_ulong, c_void_p, c_void_p)
+    k32.GetModuleFileNameW.argtypes = (c_void_p, c_wchar_p, c_ulong)
+    module, path = c_void_p(), ctypes.create_unicode_buffer(1024)
+    assert dlg.ptr, "the interface was released"
+    calls = ctypes.cast(dlg.ptr, POINTER(c_void_p))[0]
+    if (not k32.GetModuleHandleExW(FROM_ADDRESS, calls, byref(module))
+            or not k32.GetModuleFileNameW(module, path, len(path))):
+        return False
+    return Path(path.value).name.lower() == "comdlg32.dll"
 
 
 def _hidden() -> bool:
