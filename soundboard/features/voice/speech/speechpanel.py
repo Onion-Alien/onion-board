@@ -52,7 +52,8 @@ from soundboard.i18n import _
 from soundboard.features.voice.speech import saybig, sayhistory
 from soundboard.features.voice.speech.speechsay import SpeechSay
 from soundboard.features.voice.speech.speechtiles import ALL, FAVS, READY, SpeechTiles, lang_icon  # noqa: F401
-from soundboard.features.voice.speech.speechlangs import LIVE_MODULE, SpeechLangs, translations  # noqa: F401
+from soundboard.features.voice.speech.speechlangs import (  # noqa: F401
+    LIVE_MODULE, SpeechLangs, look_at_all, translations)
 
 
 log = logging.getLogger(__name__)
@@ -96,6 +97,12 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
                            None)
         self.langs = translations(module_list)
         self._ready: dict[int, bool] = {}   # see _is_ready
+        self._rest: dict[int, tuple[bool, int]] = {}   # see _look
+        # what's downloaded, off the window's thread while the rest is made: on a slow
+        # drive that held the window
+        looking = threading.Thread(target=look_at_all, name="languages-look", daemon=True,
+                                   args=(self.langs, self._ready, self._rest))
+        looking.start()
         self._last_said = ""   # Save as sound with the box empty keeps this line
         # every line said, oldest first (the bar's history: sayhistory.py), and where Up
         # / Down in the box are in it (-1: at the end, a new line)
@@ -500,7 +507,10 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
                     self.chk_mute.toggled, self.chk_fx.toggled):
             sig.connect(self._settings_edited)
         self.ed_lang.editingFinished.connect(self._settings_edited)
-        self._fill_langs()
+        while looking.is_alive():   # (not steps.WAITING: a tab wanted at once needs this)
+            looking.join(0.005)
+            yield
+        self._show_langs()
         self.cb_lang.currentIndexChanged.connect(self._lang_picked)
         self.downloaded.connect(self._after_download)
         yield

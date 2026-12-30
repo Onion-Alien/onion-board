@@ -442,7 +442,6 @@ class SpeechInstalls(QObject):
             release(_("Didn't work, try again"))
             return
         release()
-        p._ready.clear()
         p._fill_langs()
         self._refresh_module()
         p.downloaded.emit()
@@ -467,8 +466,8 @@ class SpeechInstalls(QObject):
 
     def _refresh_module(self):
         p = self.p
-        p._ready.clear()   # installed, repaired or rescanned: ask the disk again
         m = p.module
+        p._ready.pop(id(m), None)   # installed or repaired: ask the disk again
         ok = m is not None and m.installed
         p.show_lang_box(ok and bool(p.langs))
         p.livevoice.set_installed(ok)

@@ -36,6 +36,23 @@ def translations(module_list: list[mods.ModuleInfo]) -> list[mods.ModuleInfo]:
                   key=langnames.sort_key)
 
 
+def look(m: mods.ModuleInfo, ready: bool) -> tuple[bool, int]:
+    """What a language's card says besides `ready` (its model is in): its voice is
+    missing, and the MB its download still has to fetch. Reads the disk."""
+    return (ready and bool(getattr(m, "voice", None)) and not translation.voice_ready(m),
+            translation.size_mb(m))
+
+
+def look_at_all(langs: list[mods.ModuleInfo], ready: dict[int, bool],
+                rest: dict[int, tuple[bool, int]]):
+    """Every language looked up on the disk once, into the panel's `_ready` and `_rest`.
+    On a thread (a slow drive took seconds), so it's handed the dicts, never the panel:
+    a widget let go of on another thread crashes."""
+    for m in langs:
+        ready[id(m)] = m.installed
+        rest[id(m)] = look(m, ready[id(m)])
+
+
 class SpeechLangs(_Panel):
     """SpeechPanel's translation and live voice."""
 
@@ -55,15 +72,21 @@ class SpeechLangs(_Panel):
         return next((m for m in self.langs if m.language == code), None)
 
     def _fill_langs(self):
-        self._ready.clear()   # called after every download, removal and module rescan
+        """After every download, removal and module rescan: the disk is asked again."""
+        self._ready.clear()
+        self._rest.clear()
+        self._show_langs()
+
+    def _show_langs(self):
+        """The list and the cards, from what's known of each language."""
         self.cb_lang.blockSignals(True)
         self.cb_lang.clear()
         self.cb_lang.addItem(_("Don't translate"), "")
         for m in self.langs:
             name = langnames.of(m)
-            self.cb_lang.addItem(name if m.installed
+            self.cb_lang.addItem(name if self._is_ready(m)
                                  else _("{language}  (download {size} MB)", language=name,
-                                        size=translation.size_mb(m)),
+                                        size=self._size_mb(m)),
                                  m.language)
         self.cb_lang.setIconSize(QSize(20, 20))
         self._fit_lang_list()
@@ -129,8 +152,17 @@ class SpeechLangs(_Panel):
 
     def _voice_missing(self, m: mods.ModuleInfo) -> bool:
         """`m` is downloaded but the voice that speaks it isn't."""
-        return (self._is_ready(m) and bool(getattr(m, "voice", None))
-                and not translation.voice_ready(m))
+        return self._look(m)[0]
+
+    def _size_mb(self, m: mods.ModuleInfo) -> int:
+        """The MB `m`'s download still has to fetch."""
+        return self._look(m)[1]
+
+    def _look(self, m: mods.ModuleInfo) -> tuple[bool, int]:
+        """look(m), remembered as _is_ready is."""
+        if id(m) not in self._rest:
+            self._rest[id(m)] = look(m, self._is_ready(m))
+        return self._rest[id(m)]
 
     def set_language(self, code: str, tell: bool = True):
         """Turn `code` on (the AI voice or the voice changer says it, else the
@@ -160,8 +192,8 @@ class SpeechLangs(_Panel):
             self.set_language("")
             return
         m = self._module(self.s.get("translate") or "")
-        if m is None or not m.installed:
-            m = next((x for x in self.langs if x.installed), None)
+        if m is None or not self._is_ready(m):
+            m = next((x for x in self.langs if self._is_ready(x)), None)
         if m is None:
             self._sync_switch()
             busy.toast(self, html.escape(_("Pick a language first: click one below.")))
@@ -355,18 +387,18 @@ class SpeechLangs(_Panel):
             return
         name = langnames.of(m)
         live = self.ctl.live
-        if not m.installed:
+        if not self._is_ready(m):
             self.lbl_tr.setText(_("{language} needs a one-time download of its translation "
                                   "model ({size} MB). After that, translating happens on this "
                                   "PC; what you say never leaves it.", language=name,
-                                  size=translation.size_mb(m)))
+                                  size=self._size_mb(m)))
             i.b_dl.setText(_("Download {language}", language=name))
             i.b_dl.setVisible(not net.offline())   # Offline mode: no dead button
             if net.offline():
                 self.lbl_tr.setText(_("{language} needs a one-time download of its "
                                       "translation model ({size} MB). Offline mode is on, so "
                                       "it can't be downloaded now.", language=name,
-                                      size=translation.size_mb(m)))
+                                      size=self._size_mb(m)))
             # downloading voices switched off in Settings > Privacy: greyed, saying why
             i.b_dl.setEnabled(not live and net.allowed("voices"))
             i.b_dl.setToolTip(net.off_message("voices") if not net.allowed("voices") else
@@ -390,7 +422,7 @@ class SpeechLangs(_Panel):
                   "under More options on the AI voices tab.", language=name))
         elif m.voice and not voice.startswith(piper.PREFIX):
             # downloaded before it had a voice: a Windows one reads it until it's in
-            size = translation.size_mb(m)
+            size = self._size_mb(m)
             self.lbl_tr.setText(
                 _("{voice} reads {language} for now. The {language} voice is a {size} MB "
                   "download.", voice=customvoices.label(voice), language=name, size=size)
