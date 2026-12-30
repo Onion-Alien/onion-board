@@ -682,7 +682,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/kit/padlook.py` | a sound card's shape and its words' colours, readable in every theme |
 | `soundboard/ui/kit/pad.py` | one sound's pad (`Pad`): the hand-painted button on the board (picture, how far it has played), its sizes and colours |
 | `soundboard/ui/kit/padgrid.py` | the board: `PadGrid`, the grid that lays out the pads (the empty board's Bun, dropped files) |
-| `soundboard/ui/kit/plaintext.py` | `plain_tip`: text from outside the app (web titles, names from boards, backups and packs) as rich text that says exactly that text, for tooltips and message boxes (Qt reads HTML-looking text as HTML) |
+| `soundboard/ui/kit/plaintext.py` | `plain_tip`: text from outside the app (web titles, names from boards, backups and packs) as rich text that says exactly that text, for tooltips and message boxes (Qt reads HTML-looking text as HTML); `isolated`: a name read its own way inside a line of another script |
 | `soundboard/ui/kit/reveal.py` | Boxes that fold away and out instead of blinking (the Setup tab's mic card), and the green flash when the mic starts working |
 | `soundboard/ui/kit/tabhelp.py` | a tab's About this tab card on the shared frame: each tab's subtitle and points (`tab_card`), Bun or Hoot in its header |
 | `soundboard/ui/kit/toast.py` | the result cards in the window's bottom corner (`busy.toast` / `MainWindow.toast`): green / yellow / red, up to three stacked above the player, a repeat counted as ×2, an action button (Undo, See why), Copy on problems, a bar for progress |
@@ -726,7 +726,7 @@ problem reports can identify each source file without including its parent path.
 |---|---|
 | `soundboard/ui/kit/controls/choicetile.py` | ChoiceTile (a choice as a fixed-size tile: icon, name, tick, optional level bar; the setup guide's devices) and FoldPill (a small pill that opens something under it) |
 | `soundboard/ui/kit/controls/clamplabel.py` | Fixed-height wrapping labels shared by search and Store cards |
-| `soundboard/ui/kit/controls/cutcombo.py` | `CutCombo`: a dropdown whose choice ends in "…" when it is squeezed; with `whole_names` the whole choice is its tooltip and the open list widens to it (device boxes, the Store's categories) |
+| `soundboard/ui/kit/controls/cutcombo.py` | `CutCombo`: a dropdown whose choice ends in "…" when it is squeezed; with `whole_names` the whole choice is its tooltip and the open list widens to it (device boxes, the Store's categories). `paint_box`: what a dropdown paints, plain ones in Arabic too |
 | `soundboard/ui/kit/controls/elide.py` | Single-line labels and clickable names for downloads, clips, the queue and speech history |
 | `soundboard/ui/kit/controls/glowbutton.py` | `GlowButton`: a primary button with a soft accent glow, for the install a card needs before it works (AI voices, speech recognition) |
 | `soundboard/ui/kit/controls/hotkeypick.py` | hotkey names and the key picker: the global hotkey actions (`HOTKEY_GROUPS`, `HOTKEY_ACTIONS`), how a combo reads (`pretty_key`) and the window asking for one (`HotkeyDialog`). Pads, menus, Edit sound and Settings import them from here, so none of them loads the Settings window |
@@ -759,7 +759,7 @@ problem reports can identify each source file without including its parent path.
 |---|---|
 | `soundboard/ui/kit/layout/fit.py` | dialogs grow to fit their wrapped text instead of clipping it (`fit.watch(self)` in every dialog's `__init__`) |
 | `soundboard/ui/kit/layout/focuschain.py` | `next_in_focus` and `previous_in_focus`: a step along Tab's order that doesn't leave PySide thinking the widget it returns is a child of the one asked |
-| `soundboard/ui/kit/layout/labelside.py` | `keep_side`: in Arabic every label's and text box's words sit on the app's side, names in Latin letters too (`AppStyle` calls it for each widget) |
+| `soundboard/ui/kit/layout/labelside.py` | `keep_side`: in Arabic every label's and text box's words sit on the app's side, names in Latin letters too; `keep_names`: a name in a dropdown is read its own way (`AppStyle` calls both for each widget) |
 | `soundboard/ui/kit/layout/layouts.py` | `take_out` and `widget_at`: take an item out of a layout, or read its widget, without leaving Qt items or PySide wrappers behind |
 | `soundboard/ui/kit/layout/responsive.py` | small windows: what hides, in which order, as the window shrinks |
 | `soundboard/ui/kit/layout/steadyscroll.py` | `SteadyScroll`: a scroll area that keeps its bar's room free while the bar is hidden, so nothing moves sideways as it comes or goes (Autoplay, Setup, the setup guide) |

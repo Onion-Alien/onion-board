@@ -33,6 +33,7 @@ from soundboard.online.network import net
 from soundboard.speech.voices import voicecatalog as vc
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.layout import fit
+from soundboard.ui.kit.plaintext import isolated
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals.meters import LoadingBar
@@ -74,12 +75,6 @@ def language_label(code: str, regions: bool = False) -> str:
     if regions and where and name.casefold() == plain.casefold():
         return f"{name} ({where})"
     return name
-
-
-def isolated(text: str) -> str:
-    """Text in another script kept apart from the words around it (an Arabic name
-    turned the whole line right to left)."""
-    return f"⁨{text}⁩"
 
 
 def size_mb(n: int) -> str:
