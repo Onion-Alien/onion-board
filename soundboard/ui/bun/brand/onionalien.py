@@ -395,6 +395,8 @@ class AlienNote(QWidget):
             lay = QTextLayout(para, font)
             opt = QTextOption()
             opt.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+            if self.isRightToLeft():   # (Qt starts every line at the left by itself)
+                opt.setAlignment(Qt.AlignmentFlag.AlignRight)
             lay.setTextOption(opt)
             lay.beginLayout()
             y = 0.0
@@ -409,6 +411,18 @@ class AlienNote(QWidget):
             out.append((lay, start))
             start += len(para) + 1
         return out
+
+    @staticmethod
+    def _typed_span(line, cut: int, width: int) -> tuple[float, float]:
+        """From where to where `line` shows once typed up to letter `cut` of its paragraph:
+        from its left, or in Arabic from its right."""
+        def at(i: int) -> float:
+            return line.cursorToX(i)[0]   # pyright: ignore[reportIndexIssue]  (PySide returns (x, cursor))
+        first = line.textStart()
+        if at(first) <= at(first + line.textLength()):
+            return -1, at(cut)
+        # (the furthest it's been: in a Latin word the cursor turns back for a bit)
+        return min(at(i) for i in range(first, cut + 1)), width + 1
 
     @staticmethod
     def _para_h(lay: QTextLayout, fm: QFontMetricsF) -> float:
@@ -483,9 +497,9 @@ class AlienNote(QWidget):
                 origin = QPointF(x, y)
                 cut = self.shown - start
                 if cut < line.textStart() + line.textLength():
-                    right = x + line.cursorToX(cut)[0]  # pyright: ignore[reportIndexIssue]  (PySide returns (x, cursor))
+                    left, right = self._typed_span(line, cut, tw)
                     q.save()
-                    q.setClipRect(QRectF(x - 1, y + line.y(), right - x + 1, line.height()))
+                    q.setClipRect(QRectF(x + left, y + line.y(), right - left, line.height()))
                     line.draw(q, origin)
                     q.restore()
                 else:
