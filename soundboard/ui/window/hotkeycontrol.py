@@ -150,15 +150,7 @@ class HotkeyControl(Controller):
             from soundboard.voices import savedvoices
 
             known = set(voicefx.PRESETS) | set(savedvoices.Store().voices)
-            ids = set()
-            if ai_keys:
-                from soundboard.addons import modules
-                from soundboard.speech.ai import aivoice
-                from soundboard.features.voice.ai.aivoicepanel import read_voices
-
-                module = next((m for m in modules.discover()
-                               if m.id == aivoice.MODULE_ID and not m.error), None)
-                ids = {vo["id"] for vo in read_voices(module)}
+            ids = {vo["id"] for vo in self.ai_voices()} if ai_keys else set()
         else:
             fx, ai = self._voice_fx(), self._ai_panel()
             if fx is not None:
@@ -626,9 +618,19 @@ class HotkeyControl(Controller):
         return (getattr(require_voice(mw), "ai", None)
                 if voice is not None and mw.tabctl.tab_on("voice") else None)
 
+    def ai_voices(self) -> list[dict]:
+        """The AI voices there are. The Voice tab not made yet: read from the add-on, the
+        tab isn't made for it."""
+        if not isinstance(getattr(self.mw, "voice", None), VoiceLoading):
+            return getattr(self._ai_panel(), "voices", [])
+        from soundboard.addons import modules
+        from soundboard.features.voice.ai.aivoicelook import read_voices
+        from soundboard.speech.ai import aivoice
+        return read_voices(next((m for m in modules.discover()
+                                 if m.id == aivoice.MODULE_ID and not m.error), None))
+
     def _ai_name(self, vid: str) -> str:
-        ai = self._ai_panel()
-        vo = next((v for v in ai.voices if v["id"] == vid), None) if ai is not None else None
+        vo = next((v for v in self.ai_voices() if v["id"] == vid), None)
         return str(vo.get("name") or vid) if vo else vid
 
     def pick_ai_voice(self, vid: str):

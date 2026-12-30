@@ -8,6 +8,7 @@ import random
 from typing import TYPE_CHECKING
 
 from soundboard.control.api.remoteparams import BAD_ON, number, on_value, set_volume
+from soundboard.online.network import net
 from soundboard.voices import livesetup
 
 if TYPE_CHECKING:
@@ -24,8 +25,16 @@ SAY_MAX = 2000          # characters in one ?text= (or a request's body)
 
 def voice_names(mw: MainWindow) -> list[str]:
     """The voices a request can pick: the built-in ones, then the saved ones ("My own
-    mix" isn't one: picking it opens a window to make it)."""
+    mix" isn't one: picking it opens a window to make it). The Voice tab not made yet: from
+    your saved voices' file, the tab isn't made for a list."""
     from engine.dsp import voicefx
+    from soundboard.ui.window.taboff import VoiceLoading
+    if isinstance(mw.voice, VoiceLoading):
+        from soundboard.voices import savedvoices
+        saved = savedvoices.Store().voices
+        every = {**saved, **voicefx.PRESETS}
+        return [n for n in (*voicefx.PRESETS, *(n for n in saved if n not in voicefx.PRESETS))
+                if net.allowed("voices") or not voicefx.needs_download(every[n] or {})]
     fx = _voice_tab(mw).fx
     return [n for n in (*voicefx.PRESETS, *(n for n in fx.store.voices
                                             if n not in voicefx.PRESETS))
