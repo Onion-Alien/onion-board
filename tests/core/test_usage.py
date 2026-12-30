@@ -1013,7 +1013,8 @@ def _paths(req) -> list[str]:
 
 
 def test_the_daily_count_says_roughly_how_its_used(sent):
-    cfg = Config(route="mic", language="de", sounds=[_sound(i, plays=2) for i in range(12)])
+    cfg = Config(tabs_off=["upnext"], route="mic", language="de",
+                 sounds=[_sound(i, plays=2) for i in range(12)])
     cfg.sounds[0].hotkey = "ctrl+f1"
     usage.used("voice-changer")
     usage.used("not-a-feature")   # never sent: only FEATURES
@@ -1124,7 +1125,7 @@ def test_the_triggers_tab_counts_its_features(sent):
     host.count("mode-colour")
     host.count("pack-import")
     host.count("D:/pics/secret.png")
-    usage.maybe_send(Config())
+    usage.maybe_send(Config(tabs_off=["upnext"]))
     used = {p for p in _paths(sent[0][0]) if p.startswith("used/")}
     assert used == {"used/triggers-mode-colour", "used/triggers-pack-import"}
 
@@ -1199,7 +1200,8 @@ def test_features_used_survive_a_quit(app_dir):
 def test_a_quit_sends_what_waits_for_the_next_count(sent, app_dir):
     """Someone who never starts it again: their last day's features, tabs and
     one-off events still arrive. Never the daily count or its buckets."""
-    cfg = Config(stats_sent=1e18, stats_problems_seen=1.0, stats_tabs=["radio"],
+    cfg = Config(tabs_off=["upnext"], stats_sent=1e18, stats_problems_seen=1.0,
+                 stats_tabs=["radio"],
                  stats_events=[usage.event("updated", **{"from": "2.0.0"})])
     usage.used("youtube")
     usage.note(usage.event("warned", type="KeyError"))
@@ -1217,7 +1219,7 @@ def test_a_quit_sends_what_waits_for_the_next_count(sent, app_dir):
 def test_a_quit_before_the_first_count_sends_the_first_start_once(sent, app_dir):
     """Closed within the first minute: the first start still counts (marked at_quit), and
     the next start's daily count doesn't send it again."""
-    cfg = Config(stats_problems_seen=1.0, stats_heard="YouTube")
+    cfg = Config(tabs_off=["upnext"], stats_problems_seen=1.0, stats_heard="YouTube")
     assert _quit(cfg, app_dir) is True
     assert _names(_body(sent[0][0])["events"]) == ["first-start/heard-youtube/at-quit"]
     assert cfg.stats_first_sent and not cfg.stats_sent
@@ -1231,7 +1233,7 @@ def test_a_quick_quit_that_cant_send_keeps_the_first_start_for_the_next(sent, ap
                                                                        monkeypatch):
     real = usage._post
     monkeypatch.setattr(usage, "_post", lambda *a: False)
-    cfg = Config(stats_problems_seen=1.0)
+    cfg = Config(tabs_off=["upnext"], stats_problems_seen=1.0)
     assert _quit(cfg, app_dir) is False
     monkeypatch.setattr(usage, "_post", real)
     usage.maybe_send(cfg)   # the next start: the quit's own message, then the daily without it
@@ -1259,7 +1261,8 @@ def test_a_quit_follows_the_switch(sent, app_dir, monkeypatch, why):
 
 def test_a_quit_that_cant_send_keeps_it_all_for_the_next_count(sent, app_dir, monkeypatch):
     monkeypatch.setattr(usage, "_post", lambda *a: False)
-    cfg = Config(stats_sent=1e18, stats_problems_seen=1.0, stats_tabs=["radio"],
+    cfg = Config(tabs_off=["upnext"], stats_sent=1e18, stats_problems_seen=1.0,
+                 stats_tabs=["radio"],
                  stats_used=["youtube"],
                  stats_events=[usage.event("unclean_exit", version="2.0.0")])
     assert _quit(cfg, app_dir) is False
@@ -1274,7 +1277,7 @@ def test_a_slow_quit_send_is_waited_for_only_briefly(sent, app_dir, monkeypatch)
     monkeypatch.setattr(usage, "threading", threading)
     monkeypatch.setattr(usage, "QUIT_WAIT_S", 0.2)
     monkeypatch.setattr(usage, "_post", lambda *a: gate.wait(5))
-    cfg = Config(stats_sent=1e18, stats_tabs=["radio"])
+    cfg = Config(tabs_off=["upnext"], stats_sent=1e18, stats_tabs=["radio"])
     t0 = time.monotonic()
     assert _quit(cfg, app_dir) is False
     assert time.monotonic() - t0 < 2
@@ -1283,6 +1286,7 @@ def test_a_slow_quit_send_is_waited_for_only_briefly(sent, app_dir, monkeypatch)
 
 
 def test_closing_the_window_sends_what_waits_and_saves(window, sent):  # noqa: F811
+    window.cfg.tabs_off = ["upnext"]
     window.cfg.stats_sent = 1e18
     window.cfg.stats_tabs = ["radio"]
     window.shutdown()
