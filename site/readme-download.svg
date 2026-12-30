@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="60" viewBox="0 0 300 60" role="img" aria-label="Download for Windows">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4df0"/><stop offset="1" stop-color="#9a45b8"/></linearGradient></defs>
+  <rect width="300" height="60" rx="14" fill="url(#g)"/>
+  <path d="M40 18v17m-7-7 7 7 7-7M30 42h20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="168" y="37" text-anchor="middle" fill="#fff" font-family="'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif" font-size="20" font-weight="600">Download for Windows</text>
+</svg>
