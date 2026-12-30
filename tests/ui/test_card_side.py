@@ -1,7 +1,11 @@
 """Cards fill their row from the side the app's language is read from (Arabic: the right),
 a row that isn't full too, and what's done to a card happens where it's drawn."""
+import os
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import QMimeData, QPointF, Qt
+from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QWidget
 
 from engine.capture.appaudio import App
@@ -136,9 +140,22 @@ def _ink(note) -> tuple[int, int]:
     return xs[0] - box[0], box[-1] - xs[-1]
 
 
-def test_the_about_note_is_typed_from_its_side(qapp, rtl):
+@pytest.fixture
+def real_letters(qapp):
+    """A font with Arabic letters (without one they draw nothing)."""
+    path = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "segoeui.ttf"
+    if not path.is_file():
+        pytest.skip("no Segoe UI here")
+    font_id = QFontDatabase.addApplicationFont(str(path))
+    yield QFont("Segoe UI", 10)
+    QFontDatabase.removeApplicationFont(font_id)
+
+
+@pytest.mark.fonts   # (conftest runs these last)
+def test_the_about_note_is_typed_from_its_side(qapp, rtl, real_letters):
     words = "مرحبا بكم جميعا" if rtl else "Hello there all"
     note = AlienNote(words + "\n" + "x" * 40)   # (the long line keeps the bubble wide)
+    note.setFont(real_letters)
     note.resize(900, note.heightForWidth(900))
     note.show()
     note._timer.stop()
