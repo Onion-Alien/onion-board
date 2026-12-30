@@ -6504,5 +6504,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan suara lalu pilih Putar berikutnya, atau mulai Putar otomatis. Yang diputar berikutnya muncul di sini secara berurutan.",
   "See what's playing and what plays next, in order.": "Lihat apa yang diputar sekarang dan berikutnya, berurutan.",
   "The sounds it has picked next, shuffled ones too.": "Suara berikutnya yang dipilihnya, termasuk yang diacak.",
-  "Your queue": "Antreanmu"
+  "Your queue": "Antreanmu",
+  "Fade between songs": "Fade antarlagu",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Saat lagu berikutnya mulai sendiri (Berikutnya, atau Putar otomatis pada Tanpa henti), suaranya naik perlahan sementara lagu sebelumnya mengecil. Lagu yang diatur ke Ulangi tidak pernah di-fade."
 }

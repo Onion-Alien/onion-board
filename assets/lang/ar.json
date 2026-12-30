@@ -7094,5 +7094,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "انقر بزر الفأرة الأيمن على صوت واختر «شغّل التالي»، أو ابدأ «التشغيل التلقائي». ما سيُشغَّل بعد ذلك يظهر هنا بالترتيب.",
   "See what's playing and what plays next, in order.": "شاهد ما يُشغَّل الآن وما سيأتي بعده، بالترتيب.",
   "The sounds it has picked next, shuffled ones too.": "الأصوات التي اختارها لما بعد، حتى العشوائية منها.",
-  "Your queue": "قائمة انتظارك"
+  "Your queue": "قائمة انتظارك",
+  "Fade between songs": "تلاشٍ بين الأغاني",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "عندما تبدأ الأغنية التالية من تلقاء نفسها (من «التالي»، أو «التشغيل التلقائي» على «بلا توقف»)، تظهر تدريجيًا بينما تتلاشى السابقة. الأغنية التي عليها «تكرار» لا تتلاشى أبدًا."
 }

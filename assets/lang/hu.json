@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Kattints jobb gombbal egy hangra, és válaszd ezt: Következőként lejátszás, vagy indíts el egy Automatikus lejátszás listát. Ami következik, itt látszik sorrendben.",
   "See what's playing and what plays next, in order.": "Nézd meg, mi szól most és mi jön utána, sorrendben.",
   "The sounds it has picked next, shuffled ones too.": "A következőnek kiválasztott hangok, a kevertek is.",
-  "Your queue": "A te sorod"
+  "Your queue": "A te sorod",
+  "Fade between songs": "Átúsztatás a dalok között",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Ha a következő dal magától indul (Következik, vagy Automatikus lejátszás Szünet nélkül módban), felúszik, miközben az előző elhalkul. Az Ismétlésre állított dal sosem úszik át."
 }

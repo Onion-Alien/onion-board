@@ -7,12 +7,14 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushB
 from soundboard.features.setup import appsetup
 from engine.mic import profiles
 from soundboard.core.startup import autostart
-from soundboard.i18n import _
+from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.layout.layouts import take_out, widgets_of
+
+SONG_FADES = (0.0, 2.0, 4.0, 6.0, 8.0, 12.0)   # seconds, Off first
 
 
 class GeneralPage(Page):
@@ -31,6 +33,7 @@ class GeneralPage(Page):
                      _("For pads and hotkeys. Sounds set to Overlap or Queue in "
                        "Edit sound keep doing that."), self.mw.cfg.press_again_stops,
                      lambda b: self.mw.set_option("press_again_stops", b))
+        self._song_fade_row(cv)
         w.pair(v, card, self._speed_card())
         v.addWidget(self._background_card())
         v.addWidget(self._app_setup_card())
@@ -39,6 +42,32 @@ class GeneralPage(Page):
         w.pair(v, self._backup_card(), self._reset_card())
         v.addStretch(1)
         return w
+
+    def _song_fade_row(self, cv):
+        """Fade between songs: how long one that ends by itself fades into the next."""
+        name = QLabel(_("Fade between songs"))
+        pick = QComboBox()
+        pick.setAccessibleName(name.text())
+        now = self.mw.cfg.song_fade
+        for secs in sorted({*SONG_FADES, now}):
+            pick.addItem(ngettext("{n} second", "{n} seconds", round(secs)) if secs
+                         else _("Off"), secs)
+        pick.setCurrentIndex(pick.findData(now))
+        no_wheel(pick)
+        pick.currentIndexChanged.connect(
+            lambda _i: self.mw.set_option("song_fade", pick.currentData()))
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        row.addWidget(name)
+        row.addWidget(pick)
+        row.addStretch(1)
+        cv.addLayout(row)
+        hint = QLabel(_("When the next song starts by itself (Up next, or Autoplay on "
+                        "Non-stop), it fades in while the last one fades out. A song on "
+                        "Repeat never fades."))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        cv.addWidget(hint)
 
     def _speed_card(self):
         """Lite mode (ui/kit/lite.py): calmer and lighter for slower PCs, applied at

@@ -10,6 +10,7 @@ import soundfile as sf
 from soundboard.core.userdata import backup
 from soundboard.sounds.decode import decoding, stream
 from soundboard.sounds import library
+from soundboard.sounds.decode import sfread
 from soundboard.sounds.decode.sfread import SoundReader
 
 SR = library.SR
@@ -53,6 +54,43 @@ def test_a_seek_gives_what_is_there(mp3):
             assert np.allclose(x, whole[at:at + 20_000], atol=1e-5)
         f.seek(48_000)
         assert len(f.read(dtype="float32")) == len(whole) - 48_000   # the rest of it
+
+
+@pytest.mark.parametrize("name", ["a.mp3", "b.ogg", "c.flac", "d.wav"])
+def test_a_file_read_in_blocks_is_the_same_audio(tmp_path, monkeypatch, name):
+    """From the start, after seeks, and across the blocks' edges."""
+    monkeypatch.setattr(sfread, "BLOCK", 5000)
+    p = tmp_path / name
+    whole = _tone(p)
+    with SoundReader(p) as ref, SoundReader.in_blocks(p) as f:
+        assert f._blocks is not None and f.frames == ref.frames
+        assert np.array_equal(np.concatenate(list(f.pieces(SR))), whole)
+        for at in (100_000, 5_000, 0, 150_000):
+            f.seek(at), ref.seek(at)
+            f.ahead()
+            assert np.array_equal(f.read(20_000), ref.read(20_000))
+        assert len(f._blocks._blocks) <= sfread.BLOCKS
+    p.unlink()   # (closed: its file is let go of)
+
+
+def test_a_failed_read_in_blocks_is_the_end_of_the_file(mp3):
+    f = SoundReader.in_blocks(mp3[0])
+    f._blocks._blocks.clear()
+    f._blocks._f.close()
+    assert len(f.read(SR)) < SR
+    f.close()
+
+
+def test_a_file_only_its_name_tells_is_opened_by_its_name(mp3, monkeypatch):
+    real = sf.SoundFile.__init__
+
+    def init(self, file, *a, **kw):
+        if isinstance(file, sfread.BlockFile):
+            raise sf.LibsndfileError(1)
+        real(self, file, *a, **kw)
+    monkeypatch.setattr(sf.SoundFile, "__init__", init)
+    with SoundReader.in_blocks(mp3[0]) as f:
+        assert f._blocks is None and len(f.read(SR)) == SR
 
 
 def test_an_mp3_is_imported_whole(mp3):

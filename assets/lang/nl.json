@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik met rechts op een geluid en kies Hierna afspelen, of start Automatisch afspelen. Wat hierna speelt, staat hier op volgorde.",
   "See what's playing and what plays next, in order.": "Bekijk wat er speelt en wat er hierna komt, op volgorde.",
   "The sounds it has picked next, shuffled ones too.": "De volgende geluiden die het heeft gekozen, ook in willekeurige volgorde.",
-  "Your queue": "Je wachtrij"
+  "Your queue": "Je wachtrij",
+  "Fade between songs": "Nummers in elkaar laten overlopen",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Als het volgende nummer vanzelf begint (Hierna, of Automatisch afspelen op Non-stop), komt het langzaam op terwijl het vorige wegfadet. Een nummer op Herhalen fadet nooit."
 }

@@ -6740,5 +6740,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Dă clic dreapta pe un sunet și alege Redă următorul sau pornește o Redare automată. Ce urmează apare aici, în ordine.",
   "See what's playing and what plays next, in order.": "Vezi ce se redă acum și ce urmează, în ordine.",
   "The sounds it has picked next, shuffled ones too.": "Următoarele sunete alese, chiar și cele amestecate.",
-  "Your queue": "Coada ta"
+  "Your queue": "Coada ta",
+  "Fade between songs": "Fade între melodii",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Când melodia următoare pornește singură (Urmează sau Redare automată pe Fără pauză), intră treptat în timp ce ultima se stinge. O melodie pe Repetă nu are niciodată fade."
 }

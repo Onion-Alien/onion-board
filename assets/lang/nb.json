@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Høyreklikk på en lyd og velg Spill neste, eller start Autoavspilling. Det neste vises her i rekkefølge.",
   "See what's playing and what plays next, in order.": "Se hva som spilles nå og hva som kommer, i rekkefølge.",
   "The sounds it has picked next, shuffled ones too.": "De neste lydene den har valgt, også de tilfeldige.",
-  "Your queue": "Køen din"
+  "Your queue": "Køen din",
+  "Fade between songs": "Glidende overgang mellom sanger",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Når neste sang starter av seg selv (Neste i køen, eller Autoavspilling på Uten pause), fader den inn mens den forrige fader ut. En sang på Gjenta fader aldri."
 }

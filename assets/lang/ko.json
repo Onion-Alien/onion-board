@@ -6504,5 +6504,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "소리를 마우스 오른쪽 버튼으로 클릭하고 ‘다음에 재생’을 고르거나 자동 재생을 시작하세요. 다음에 재생될 소리가 여기에 순서대로 나와요.",
   "See what's playing and what plays next, in order.": "지금 재생 중인 소리와 다음 소리를 순서대로 봐요.",
   "The sounds it has picked next, shuffled ones too.": "다음으로 고른 소리들, 셔플도 보여 줘요.",
-  "Your queue": "내 대기열"
+  "Your queue": "내 대기열",
+  "Fade between songs": "노래 사이 페이드",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "다음 노래가 저절로 시작될 때(다음 재생 또는 연속 재생으로 설정한 자동 재생) 앞 노래가 페이드 아웃되는 동안 다음 노래가 페이드 인됩니다. 반복 중인 노래는 페이드되지 않습니다."
 }

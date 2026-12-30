@@ -6504,5 +6504,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "在聲音上按右鍵並選擇「下一首播放」，或開始自動播放。接下來要播放的會依序顯示在這裡。",
   "See what's playing and what plays next, in order.": "依序查看正在播放和接下來播放的聲音。",
   "The sounds it has picked next, shuffled ones too.": "它接下來選好的聲音，隨機播放的也有。",
-  "Your queue": "你的佇列"
+  "Your queue": "你的佇列",
+  "Fade between songs": "歌曲間淡入淡出",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "下一首歌自動開始時（「下一首」，或設為「連續播放」的自動播放），它會淡入，同時上一首淡出。設為「重複」的歌曲不會淡出。"
 }

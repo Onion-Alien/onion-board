@@ -6504,5 +6504,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan bunyi dan pilih Main seterusnya, atau mulakan Automain. Yang dimainkan seterusnya muncul di sini mengikut susunan.",
   "See what's playing and what plays next, in order.": "Lihat apa yang sedang dimainkan dan seterusnya, mengikut susunan.",
   "The sounds it has picked next, shuffled ones too.": "Bunyi seterusnya yang dipilihnya, termasuk yang rawak.",
-  "Your queue": "Barisan anda"
+  "Your queue": "Barisan anda",
+  "Fade between songs": "Fade antara lagu",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Apabila lagu seterusnya bermula sendiri (Seterusnya, atau Automain pada Tanpa henti), ia semakin kuat sambil lagu sebelumnya semakin perlahan. Lagu pada Ulang tidak akan di-fade."
 }

@@ -6740,5 +6740,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Нажми на звук правой кнопкой и выбери «Сыграть следующим» или включи Автозапуск. Что будет дальше, появится здесь по порядку.",
   "See what's playing and what plays next, in order.": "Смотри, что играет сейчас и что будет дальше, по порядку.",
   "The sounds it has picked next, shuffled ones too.": "Следующие звуки, которые он выбрал, даже вперемешку.",
-  "Your queue": "Твоя очередь"
+  "Your queue": "Твоя очередь",
+  "Fade between songs": "Плавный переход между песнями",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Когда следующая песня начинается сама («Дальше» или «Автозапуск» в режиме «Без пауз»), она плавно нарастает, а прошлая затихает. Песня на «Повторе» никогда не затихает."
 }

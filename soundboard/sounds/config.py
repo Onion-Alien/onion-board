@@ -186,7 +186,7 @@ SETTING_RANGES = {"sound_vol": (0.0, VOLUME_MAX), "mic_vol": (0.0, VOLUME_MAX),
                   "pad_width": PAD_WIDTH_RANGE, "app_card_width": (240, 480),
                   "app_clip_height": (0, 600), "voice_clip_height": (0, 600),
                   "playing_background_opacity": (0, 100),
-                  "duck_db": (-24.0, 0.0), "replay_seconds": (5, 120)}
+                  "duck_db": (-24.0, 0.0), "song_fade": (0.0, 12.0), "replay_seconds": (5, 120)}
 
 
 def clean_programs(v) -> dict[str, str]:
@@ -506,6 +506,7 @@ class Config:
     monitor_sounds: bool = True
     overlap_sounds: bool = False      # the player's Overlap: a Solo press doesn't stop others
     press_again_stops: bool = False   # a Solo sound's second press stops it (playctl.press)
+    song_fade: float = 0.0            # seconds one song fades into the next for (0: off)
     level_volumes: bool = True
     stop_hotkey: str = "ctrl+alt+s"
     stop_sounds_hotkey: str = ""      # only the sounds: the radio, programs, voices carry on

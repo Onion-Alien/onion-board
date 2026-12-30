@@ -613,7 +613,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `combine-failed`), an autoplay's own picture (`used/autoplay-picture`,
     `autoplay-picture-failed`), an autoplay's Up next list opened, a row played now,
     taken out or dragged (`used/autoplay-upnext-opened`, `autoplay-upnext-play-now`,
-    `autoplay-upnext-removed`, `autoplay-upnext-reordered`: never which sound);
+    `autoplay-upnext-removed`, `autoplay-upnext-reordered`: never which sound); one song
+    faded into the next, and *Fade between songs* being on (`used/song-fade`,
+    `song-fade-on`: never which songs or how many seconds);
   - another site picked in Community and what didn't load (`used/store-site-freesound`…,
     `store-site-failed-freesound`…, `store-list-failed`, `store-get-failed`: never what
     you searched), the Twitch card's rules saved, removed or tested, its chat rules saved

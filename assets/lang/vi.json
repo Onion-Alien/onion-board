@@ -6504,5 +6504,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Nhấp chuột phải vào một âm thanh rồi chọn Phát tiếp theo, hoặc bật Tự phát. Những gì phát tiếp theo hiện ở đây theo thứ tự.",
   "See what's playing and what plays next, in order.": "Xem âm thanh đang phát và sắp phát, theo thứ tự.",
   "The sounds it has picked next, shuffled ones too.": "Những âm thanh tiếp theo nó đã chọn, kể cả ngẫu nhiên.",
-  "Your queue": "Hàng đợi của bạn"
+  "Your queue": "Hàng đợi của bạn",
+  "Fade between songs": "Chuyển dần giữa các bài",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Khi bài kế tiếp tự bắt đầu (Tiếp theo, hoặc Tự phát ở chế độ Liên tục), bài đó lớn dần trong khi bài trước nhỏ dần. Bài đang Lặp lại sẽ không bao giờ chuyển dần."
 }

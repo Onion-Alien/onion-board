@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "I-right-click ang sound at piliin ang Isunod sa pag-play, o magsimula ng Autoplay. Dito lalabas ang mga susunod na tutugtog, ayon sa ayos.",
   "See what's playing and what plays next, in order.": "Tingnan kung ano ang tumutugtog at ang susunod, ayon sa ayos.",
   "The sounds it has picked next, shuffled ones too.": "Ang mga susunod na sound na napili nito, pati ang mga naka-shuffle.",
-  "Your queue": "Ang queue mo"
+  "Your queue": "Ang queue mo",
+  "Fade between songs": "Fade sa pagitan ng mga kanta",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Kapag kusang nagsimula ang susunod na kanta (Susunod, o Autoplay na naka-Tuloy-tuloy), unti-unti itong lumalakas habang humihina ang nauna. Hindi kailanman nagfe-fade ang kantang naka-Ulitin."
 }

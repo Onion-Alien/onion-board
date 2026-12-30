@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Κάνε δεξί κλικ σε έναν ήχο και διάλεξε «Παίξε μετά» ή ξεκίνα την «Αυτόματη αναπαραγωγή». Ό,τι παίζει μετά φαίνεται εδώ με τη σειρά.",
   "See what's playing and what plays next, in order.": "Δες τι παίζει τώρα και τι παίζει μετά, με τη σειρά.",
   "The sounds it has picked next, shuffled ones too.": "Οι επόμενοι ήχοι που διάλεξε, και οι τυχαίοι.",
-  "Your queue": "Η ουρά σου"
+  "Your queue": "Η ουρά σου",
+  "Fade between songs": "Ομαλή μετάβαση ανάμεσα στα τραγούδια",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Όταν το επόμενο τραγούδι ξεκινά μόνο του (Επόμενο ή Αυτόματη αναπαραγωγή στο Χωρίς παύση), δυναμώνει σταδιακά όσο το προηγούμενο σβήνει. Ένα τραγούδι σε Επανάληψη δεν σβήνει ποτέ."
 }

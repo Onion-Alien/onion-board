@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Bir sese sağ tıklayıp “Sıradakini çal” seçeneğini seçin veya Otomatik çalma başlatın. Sırada çalacaklar burada sırayla görünür.",
   "See what's playing and what plays next, in order.": "Şu an çalanı ve sıradakileri sırayla görün.",
   "The sounds it has picked next, shuffled ones too.": "Sıradaki için seçtiği sesler, karışık olanlar da.",
-  "Your queue": "Sıranız"
+  "Your queue": "Sıranız",
+  "Fade between songs": "Şarkılar arasında yumuşak geçiş",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Sıradaki şarkı kendiliğinden başladığında (Sıradaki veya Kesintisiz ayarlı Otomatik çalma), önceki şarkı kısılırken o yavaşça açılır. Tekrarla açık olan şarkıda geçiş olmaz."
 }

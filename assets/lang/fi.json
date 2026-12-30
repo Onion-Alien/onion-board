@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Napsauta ääntä oikealla ja valitse Soita seuraavaksi, tai käynnistä Automaattitoisto. Seuraavaksi soivat näkyvät täällä järjestyksessä.",
   "See what's playing and what plays next, in order.": "Katso, mitä soi nyt ja mitä seuraavaksi, järjestyksessä.",
   "The sounds it has picked next, shuffled ones too.": "Sen seuraavaksi valitsemat äänet, sekoitetutkin.",
-  "Your queue": "Oma jonosi"
+  "Your queue": "Oma jonosi",
+  "Fade between songs": "Häivytys kappaleiden välillä",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Kun seuraava kappale alkaa itsestään (Seuraavana tai Automaattitoisto tilassa Tauotta), se voimistuu samalla kun edellinen häipyy. Toistettava kappale ei koskaan häivy."
 }

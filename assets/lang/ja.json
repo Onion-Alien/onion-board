@@ -6504,5 +6504,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "音を右クリックして「次に再生」を選ぶか、自動再生を始めてください。次に再生される音がここに順番に表示されます。",
   "See what's playing and what plays next, in order.": "今再生中の音と次に再生される音を順番に見る。",
   "The sounds it has picked next, shuffled ones too.": "次に選ばれた音。シャッフルの分も表示します。",
-  "Your queue": "あなたのキュー"
+  "Your queue": "あなたのキュー",
+  "Fade between songs": "曲と曲をフェードでつなぐ",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "次の曲が自動で始まるとき（「次に再生」、または「連続再生」の自動再生）、前の曲がフェードアウトしながら次の曲がフェードインします。リピート中の曲はフェードしません。"
 }

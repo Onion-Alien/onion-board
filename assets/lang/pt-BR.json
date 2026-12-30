@@ -6622,5 +6622,7 @@
   "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Clique com o botão direito em um som e escolha Tocar em seguida, ou inicie uma Reprodução automática. O que toca a seguir aparece aqui, em ordem.",
   "See what's playing and what plays next, in order.": "Veja o que está tocando e o que vem a seguir, em ordem.",
   "The sounds it has picked next, shuffled ones too.": "Os próximos sons que ela escolheu, até os aleatórios.",
-  "Your queue": "Sua fila"
+  "Your queue": "Sua fila",
+  "Fade between songs": "Fade entre músicas",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quando a próxima música começa sozinha (A seguir, ou Reprodução automática em Sem pausa), ela entra aos poucos enquanto a anterior vai sumindo. Uma música em Repetir nunca tem fade."
 }
