@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>C'est un appareil normal haut-parleur/casque, donc toi seul entendras les sons.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Non installé.</b> Le mode hors ligne est activé, donc impossible de le télécharger ici. Désactive le mode hors ligne, ou installe le câble toi-même depuis vb-audio.com/Cable. Clique ensuite sur <b>Vérifier à nouveau</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Impossible de copier : un autre programme utilise le presse-papiers. Réessaie dans un instant.",
-  "✗ Couldn't copy": "✗ Impossible de copier"
+  "✗ Couldn't copy": "✗ Impossible de copier",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Pour l'instant, toi seul entendras tes sons.</span> Appuie sur <b>Retour</b> et utilise le câble virtuel, ou termine maintenant et fais-le plus tard."
 }

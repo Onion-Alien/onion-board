@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Ez egy sima hangszóró/fejhallgató eszköz, így csak te hallod a hangokat.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Nincs telepítve.</b> Az offline mód be van kapcsolva, ezért itt nem tölthető le. Kapcsold ki az offline módot, vagy telepítsd a kábelt magad innen: vb-audio.com/Cable. Utána kattints erre: <b>Ellenőrzés újra</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Nem sikerült másolni: egy másik program használja a vágólapot. Próbáld újra egy pillanat múlva.",
-  "✗ Couldn't copy": "✗ Nem sikerült másolni"
+  "✗ Couldn't copy": "✗ Nem sikerült másolni",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Egyelőre csak te fogod hallani a hangjaidat.</span> Lépj a <b>Vissza</b> gombbal, és használd a virtuális kábelt, vagy fejezd be most, és csináld meg később."
 }

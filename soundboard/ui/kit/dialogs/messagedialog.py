@@ -9,7 +9,6 @@ import threading
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QLabel, QLineEdit, QPlainTextEdit, QSizePolicy, QStackedWidget,
                                QVBoxLayout, QWidget)
-import shiboken6
 
 from soundboard.core.community import feedback
 from soundboard.core.reports import usage
@@ -17,6 +16,7 @@ from soundboard.i18n import _
 from soundboard.online.services import messages
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
+from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 
 log = logging.getLogger(__name__)
@@ -30,6 +30,7 @@ class MessageDialog(ModalDialog):
 
     def __init__(self, cfg, parent, title: str, **kw):
         super().__init__(parent, title, width=550, **kw)
+        fit.only_refit(self)
         self.cfg = cfg
         self.sent = False
         self.ref = messages.new_ref()
@@ -148,6 +149,12 @@ class MessageDialog(ModalDialog):
     def _thanks_done(self):
         self.done_btn = self.frame.add_button(_("Done"))
         self.done_btn.clicked.connect(self.accept)
+        foot = self.frame.footer
+        for i in range(foot.count()):
+            item = foot.itemAt(i)
+            w = item.widget() if item is not None else None
+            if w is not None:
+                w.show()   # (Qt shows a new button a moment later: the row grew once more)
         self._fit_height()
         self.discord_btn.setFocus()
 
@@ -173,28 +180,9 @@ class MessageDialog(ModalDialog):
 
     # ---------------------------------------------------------------- size
     def _fit_height(self):
-        if not shiboken6.isValid(self):
-            return
         page = self.pages.currentWidget()
         if page is not None:
-            page_layout = page.layout()
-            assert page_layout is not None   # both pages have a vertical layout
-            page_layout.invalidate()
-            page.updateGeometry()
-        stack_layout = self.pages.layout()
-        assert stack_layout is not None   # QStackedWidget owns its layout
-        stack_layout.invalidate()
-        self.pages.updateGeometry()
-        card = self.frame.layout()
-        assert card is not None   # the frame's own
-        card.invalidate()
-        card.activate()
-        self.updateGeometry()
-        lay = self.layout()
-        assert lay is not None   # made in ModalDialog
-        lay.activate()
-        need = lay.totalHeightForWidth(self.width()) if lay.hasHeightForWidth() else 0
-        self.resize(self.width(), max(need, self.minimumSizeHint().height()))
+            fit.refit(self, page)
 
 
 def opened[D: MessageDialog](dlg: D) -> D:

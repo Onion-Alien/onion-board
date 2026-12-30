@@ -6428,5 +6428,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>这是普通的扬声器或耳机设备，所以只有你能听到音效。</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>未安装。</b>离线模式已开启，所以这里无法下载。请关闭离线模式，或自己从 vb-audio.com/Cable 安装音频线。然后点击<b>再检查一次</b>。",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "复制失败：另一个程序正在使用剪贴板。请稍后再试。",
-  "✗ Couldn't copy": "✗ 复制失败"
+  "✗ Couldn't copy": "✗ 复制失败",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>目前只有你能听到自己的音效。</span>点 <b>返回</b> 使用虚拟音频线，或者先完成，以后再做。"
 }
