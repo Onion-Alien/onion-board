@@ -21,6 +21,7 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.dialogs.modalframe import MASCOT, ModalFrame
 from soundboard.ui.kit.panels.panel import EmptyList
+from soundboard.ui.kit.plaintext import painted
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.dialogs import modalframe
 
@@ -77,7 +78,8 @@ class _DeletedRow(QStyledItemDelegate):
         painter.setFont(opt.font)
         painter.setPen(QColor(theme.T["text_hi"]))
         painter.drawText(title, Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter,
-                         elide(name, Qt.TextElideMode.ElideMiddle, title.width()))
+                         painted(painter, elide(name, Qt.TextElideMode.ElideMiddle,
+                                                title.width())))
         painter.setPen(QColor(theme.T["text_hi" if selected else "muted"]))
         painter.drawText(when, Qt.AlignmentFlag.AlignTrailing | Qt.AlignmentFlag.AlignVCenter,
                          elide(age, Qt.TextElideMode.ElideRight, age_width))
