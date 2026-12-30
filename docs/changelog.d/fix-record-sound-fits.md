@@ -1,0 +1,1 @@
+- Record a sound: the window changes height in one step when you stop, and no longer stays too tall, with empty space, after Record again.
